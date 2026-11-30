@@ -37,8 +37,8 @@ function Preview({ message, data }: { message: MessageTemplate; data: AdminData 
         actions="none"
         size="md"
       >
-        {preview.subject && <p className="text-sm font-medium text-foreground">{preview.subject}</p>}
-        <p className="whitespace-pre-line break-words rounded-lg bg-stone p-4 text-sm text-foreground">{preview.text}</p>
+        {preview.subject && <p className="type-admin-label text-foreground">{preview.subject}</p>}
+        <p className="whitespace-pre-line break-words rounded-lg bg-stone p-4 type-admin-body text-foreground">{preview.text}</p>
         <div className="flex justify-end">
           <Button size="touch" variant="outline" onClick={() => setOpen(false)}>
             Close

@@ -22,7 +22,7 @@ export interface RowActionsSpec {
 }
 
 /** a row's text action: 14px, medium, a 44px target on a phone */
-const ACTION = "text-sm"
+const ACTION = "type-admin-body"
 
 /** A laptop row: the one action in words, then More. */
 function Lead({ spec }: { spec: RowActionsSpec }) {

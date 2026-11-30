@@ -23,7 +23,7 @@ import { useMedia } from "./use-media"
 export type { InvoiceRowData, PaymentMethod, PaymentRowData } from "./billing-model"
 
 const ICONS: Record<PaymentMethod, LucideIcon> = { card: CreditCard, check: FileCheck, venmo: Smartphone, cash: Banknote }
-const QUIET = "block whitespace-normal text-xs text-muted-foreground"
+const QUIET = "block whitespace-normal type-admin-meta text-muted-foreground"
 
 function statusOf(r: PaymentRowData): { status: PillStatus; label: string } {
   if (r.refund) return { status: "cancelled", label: "Refunded" }
@@ -68,7 +68,7 @@ export function PaymentTable({ rows, onRefund }: { rows: PaymentRowData[]; onRef
               <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="min-w-0">
                 <span className="block whitespace-normal">{row.original.refund ? `Refund of ${row.original.methodLabel}` : row.original.methodLabel}</span>
-                <span className="block text-xs text-muted-foreground">{paymentDetail(row.original)}</span>
+                <span className="block type-admin-meta text-muted-foreground">{paymentDetail(row.original)}</span>
                 {row.original.job && <MethodJob job={row.original.job} />}
               </span>
             </span>
@@ -99,7 +99,7 @@ export function PaymentTable({ rows, onRefund }: { rows: PaymentRowData[]; onRef
       <DataGrid columns={cols} card={PAYMENT_CARD} data={data} getRowId={(r) => r.id} onOpen={setOpen} toolbar={false} inCard hiddenColumns={["label", "detail"]} pageSize={10} emptyTitle="No payments yet" emptyLine="Every payment and refund on this job shows here." />
       <ConfirmDialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)} title={open ? `${open.refund ? "Refund" : "Payment"}, ${shortDate(open.at, TIME_ZONE)}` : "Payment"} actions="none" size="md" slot="payment-dialog">
         {open && (
-          <div className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-col gap-3 type-admin-body">
             <p>
               {open.amount} by {open.methodLabel}, recorded by {open.by}.
             </p>
@@ -175,7 +175,7 @@ export function InvoiceTable({ rows, onRemind, onRefund }: { rows: InvoiceRowDat
       <DataGrid columns={columns} card={INVOICE_CARD} data={data} getRowId={(r) => r.id} onOpen={setOpen} rowOpens toolbar={false} inCard hiddenColumns={["label", "detail"]} pageSize={10} emptyTitle="No invoices yet" emptyLine="Every invoice sent for this job shows here." />
       <ConfirmDialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)} title={open ? (open.kind === "invoice" ? `Invoice ${open.invoice.number}` : "Refund") : "Invoice"} actions="none" size="md" slot="invoice-dialog">
         {open && (
-          <div className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-col gap-3 type-admin-body">
             <p>{open.kind === "invoice" ? `${open.invoice.amount}, sent ${open.invoice.sent}, due ${open.invoice.due}. ${open.invoice.paidBy ? invoiceDetail(open.invoice) + "." : ""}` : `${open.payment.amount}. ${refundDetail(open.payment)}.`}</p>
             <ActionLine spec={rowSpec(open, onRemind && ((i) => (setOpen(null), onRemind(i))), onRefund && ((p) => (setOpen(null), onRefund(p))))} lead={note} />
           </div>

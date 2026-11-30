@@ -38,7 +38,7 @@ export interface NoticeProps extends Omit<HTMLAttributes<HTMLElement>, "children
 export function Notice({ tone = "info", icon: Icon, action, as: Tag = "p", className, children, ...rest }: NoticeProps) {
   const lead = Icon && <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
   return (
-    <Tag data-slot="notice" data-tone={tone} className={cn("rounded-lg border px-3 py-2 text-sm", action ? "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3" : Icon && "flex items-start gap-2", TONE[tone], className)} {...rest}>
+    <Tag data-slot="notice" data-tone={tone} className={cn("rounded-lg border px-3 py-2 type-admin-body", action ? "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3" : Icon && "flex items-start gap-2", TONE[tone], className)} {...rest}>
       {action ? (
         <>
           <span className={cn("min-w-0", Icon && "flex items-start gap-2")}>

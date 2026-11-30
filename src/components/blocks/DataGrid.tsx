@@ -271,7 +271,7 @@ export function DataGrid<T extends RowData>({
       </div>
       )}
       {!loading && table.getPageCount() > 1 && (
-        <div data-slot="data-grid-pager" className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div data-slot="data-grid-pager" className="flex items-center justify-between gap-3 type-admin-body text-muted-foreground">
           <p>{`Showing ${from} to ${to} of ${total}`}</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>

@@ -41,7 +41,7 @@ export function ToastProvider({ children, seconds = TOAST_SECONDS }: { children:
             role="status"
             aria-live="polite"
             data-slot="toast"
-            className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[70] mx-auto max-w-md rounded-lg bg-navy px-4 py-3 text-center text-sm font-medium text-white shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2"
+            className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[70] mx-auto max-w-md rounded-lg bg-navy px-4 py-3 text-center type-admin-label text-white shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2"
           >
             {toast.message}
           </div>,

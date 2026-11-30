@@ -102,7 +102,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
                   </option>
                 ))}
               </SelectField>
-              <span className="text-sm text-muted-foreground">to</span>
+              <span className="type-admin-body text-muted-foreground">to</span>
               <SelectField aria-label="End time" value={v.endTime} onChange={(e) => set("endTime", e.target.value)}>
                 {TIME_CHOICES.map((t) => (
                   <option key={t.value} value={t.value}>
@@ -117,7 +117,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-11" />
         </FormRow>
         {inside.length > 0 && (
-          <div data-slot="time-off-inside" role="status" className="rounded-lg border border-warning/40 bg-warning/14 px-3 py-2 text-sm text-warning-ink">
+          <div data-slot="time-off-inside" role="status" className="rounded-lg border border-warning/40 bg-warning/14 px-3 py-2 type-admin-body text-warning-ink">
             <p className="font-medium">{`${inside.length} ${inside.length === 1 ? "visit is" : "visits are"} inside this time. ${inside.length === 1 ? "It stays" : "They stay"} where ${inside.length === 1 ? "it is" : "they are"}.`}</p>
             <p>{inside.map((x) => x.label).join(", ")}</p>
             {onMoveThem && (

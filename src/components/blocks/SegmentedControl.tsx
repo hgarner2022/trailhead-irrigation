@@ -61,7 +61,7 @@ export function SegmentedControl({ options, value, onChange, label, dense, compa
             onClick={() => !o.disabled && onChange(o.value)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "min-h-11 min-w-16 rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "min-h-11 min-w-16 rounded-md px-4 type-admin-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               dense && "max-md:min-w-0 max-md:flex-1 max-md:px-2",
               compact && "md:min-h-9 md:min-w-14 md:px-3",
               o.disabled ? "cursor-not-allowed text-muted-foreground opacity-50" : "cursor-pointer",

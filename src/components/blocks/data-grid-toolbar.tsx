@@ -74,7 +74,7 @@ function FilterChip<T extends RowData>({ table, filter, disabled }: { table: Gri
     <span
       data-slot="data-grid-chip"
       className={cn(
-        "inline-flex h-9 items-center rounded-lg border text-sm font-medium",
+        "inline-flex h-9 items-center rounded-lg border type-admin-label",
         active ? "border-primary/40 bg-primary/10 text-primary-deep" : "border-border bg-background text-foreground",
       )}
     >
@@ -235,7 +235,7 @@ export function DataGridBulkBar<T extends RowData>({ table, actions }: { table: 
         {text}
       </div>
       {selected > 0 && (
-        <div data-slot="data-grid-bulk" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-stone px-4 py-2 text-sm">
+        <div data-slot="data-grid-bulk" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-stone px-4 py-2 type-admin-body">
           <span className="font-medium">{text}</span>
           {actions.map((action) => (
             <Button key={action.label} size="sm" variant="outline" disabled={present.length === 0} onClick={() => action.onClick(present.map((r) => r.original))}>

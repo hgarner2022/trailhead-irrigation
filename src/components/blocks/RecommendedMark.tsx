@@ -12,7 +12,7 @@ export interface RecommendedMarkProps {
 
 export function RecommendedMark({ checked = false }: RecommendedMarkProps) {
   return (
-    <span data-slot="recommended-mark" className={cn("text-xs font-semibold", checked ? "text-white/85" : "text-primary-deep")}>
+    <span data-slot="recommended-mark" className={cn("type-admin-dense font-semibold", checked ? "text-white/85" : "text-primary-deep")}>
       Recommended
     </span>
   )

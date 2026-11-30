@@ -140,7 +140,7 @@ export function PropertyBlock({ propertyId, yard, readOnly = false, actions }: {
       {editing ? (
         <PropertyFields propertyId={propertyId} yard={yard} actions={actions} onDone={() => setEditing(false)} onCancel={() => setEditing(false)} />
       ) : lines.length ? (
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 space-y-1 type-admin-body">
           {lines.map((line) => (
             <li key={line}>{line}</li>
           ))}

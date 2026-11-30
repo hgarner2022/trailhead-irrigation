@@ -40,7 +40,7 @@ function Row({ row, byPerson, onOpen }: { row: TodayRow; byPerson?: boolean; onO
 function AreaLegend({ areas }: { areas: AreaGroup[] }) {
   if (areas.length === 0) return null
   return (
-    <ul data-slot="today-area-legend" aria-label="Areas" className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+    <ul data-slot="today-area-legend" aria-label="Areas" className="flex flex-wrap gap-x-5 gap-y-1.5 type-admin-meta text-muted-foreground">
       {areas.map((area, i) => (
         <li key={area.id} className="flex items-center gap-1.5">
           <span aria-hidden className={cn("size-2.5 rounded-full", AREA_SWATCHES[i % AREA_SWATCHES.length])} />
@@ -89,7 +89,7 @@ export function TodayVisits({ view, areas, next, className }: TodayVisitsProps) 
           }
         />
         {next && (
-          <p data-slot="today-next" className="text-center text-sm text-muted-foreground">
+          <p data-slot="today-next" className="text-center type-admin-body text-muted-foreground">
             Next up:{" "}
             <Link href={`/admin/schedule?day=${next.day}`} className="rounded-sm text-foreground underline underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {next.heading}
@@ -126,7 +126,7 @@ export function TodayVisits({ view, areas, next, className }: TodayVisitsProps) 
           {people.length === 0 && <EmptyState size="sm" title="No visits yet." />}
           {people.map((person) => (
             <section key={person.personId} data-slot="today-person" aria-labelledby={`today-person-${person.personId}`} className="space-y-2">
-              <h3 id={`today-person-${person.personId}`} className="text-sm font-medium text-navy">
+              <h3 id={`today-person-${person.personId}`} className="type-admin-label text-navy">
                 {person.name}
                 <span className="ml-2 font-normal text-muted-foreground">{person.rows.length === 1 ? "1 visit" : `${person.rows.length} visits`}</span>
               </h3>

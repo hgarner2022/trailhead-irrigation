@@ -32,7 +32,7 @@ export function InfoTip({ label, children, className }: InfoTipProps) {
             <Info aria-hidden className="size-4" />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="top" align="start" className="max-w-64 text-sm leading-snug">
+        <TooltipContent side="top" align="start" className="max-w-64 type-admin-body leading-snug">
           {children}
         </TooltipContent>
       </Tooltip>

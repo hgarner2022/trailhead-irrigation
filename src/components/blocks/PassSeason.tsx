@@ -88,19 +88,19 @@ export function PassSeason({ pass, today, facts, consent, card, cardAction, pend
         <RecordFacts rows={facts} className="mt-0 min-w-0 flex-1" />
       </div>
       {pendingNote && (
-        <p data-slot="pass-pending-note" className="text-sm text-muted-foreground">
+        <p data-slot="pass-pending-note" className="type-admin-body text-muted-foreground">
           {pendingNote}
         </p>
       )}
       {/* On their own lines, not in the facts grid: beside the thumbnail on a phone they would wrap four deep. */}
       {consent && (
-        <p data-slot="pass-consent" className="text-sm">
+        <p data-slot="pass-consent" className="type-admin-body">
           <span className="text-muted-foreground">Consent </span>
           <span className="font-medium">{consent}</span>
         </p>
       )}
       {!compact && (
-        <div data-slot="pass-card-line" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <div data-slot="pass-card-line" className="flex flex-wrap items-center gap-x-3 gap-y-2 type-admin-body">
           <p className="font-medium">{card}</p>
           {cardAction}
         </div>

@@ -91,14 +91,14 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery }: { onSearch: Comman
               {rows.map((hit) => (
                 <CommandItem key={`${kind}-${hit.id}`} value={`${kind}-${hit.id}`} onSelect={() => onPick(hit)} className="min-h-11">
                   {hit.seeAll ? (
-                    <span data-slot="search-see-all" className="min-w-0 truncate text-sm font-medium text-primary-dark">{hit.title}</span>
+                    <span data-slot="search-see-all" className="min-w-0 truncate type-admin-label text-primary-dark">{hit.title}</span>
                   ) : (
                     <>
                       <Icon className="text-muted-foreground" aria-hidden />
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-foreground">{hit.title}</span>
-                        {hit.detail && <span className="block truncate text-xs text-muted-foreground">{hit.detail}</span>}
-                        {hit.contact && <span className="block truncate text-xs text-muted-foreground">{hit.contact}</span>}
+                        {hit.detail && <span className="block truncate type-admin-meta text-muted-foreground">{hit.detail}</span>}
+                        {hit.contact && <span className="block truncate type-admin-meta text-muted-foreground">{hit.contact}</span>}
                       </span>
                     </>
                   )}

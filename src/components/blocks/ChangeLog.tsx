@@ -25,7 +25,7 @@ export function ChangeLog({ changes, className }: ChangeLogProps) {
   return (
     <ol data-slot="change-log" className={cn("divide-y divide-border", className)}>
       {newestFirst.map((change) => (
-        <li key={change.id} className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline sm:gap-4">
+        <li key={change.id} className="flex flex-col gap-0.5 py-2.5 type-admin-body sm:flex-row sm:items-baseline sm:gap-4">
           <span className="shrink-0 text-muted-foreground sm:w-40">
             {change.who}
             <span className="text-muted-foreground/80">{` · `}</span>

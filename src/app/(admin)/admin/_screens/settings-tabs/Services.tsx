@@ -68,7 +68,7 @@ function ServiceFacts({ group, set, apply }: { group: ServiceGroup; set: (field:
           {group.rows.map((row, i) => (
             <div key={row.key} className="space-y-1">
               {group.banded && (
-                <span aria-hidden className="block text-xs text-muted-foreground">
+                <span aria-hidden className="block type-admin-meta text-muted-foreground">
                   {bandWords(row).replace(/^./, (c) => c.toUpperCase())}
                 </span>
               )}

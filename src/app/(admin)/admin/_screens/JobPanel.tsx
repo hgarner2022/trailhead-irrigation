@@ -42,7 +42,7 @@ function Property({ facts, readOnly }: { facts: JobFacts; readOnly: boolean }) {
   return (
     <section aria-labelledby="job-property" data-slot="job-property">
       <SectionHeading id="job-property">Property</SectionHeading>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul className="mt-2 space-y-1 type-admin-body">
         {street && <li className="font-medium">{street}</li>}
         {lines.map((line) => (
           <li key={line}>{line}</li>
@@ -144,10 +144,10 @@ export function JobPanel({ data, today, jobId, open, onOpenChange, readOnly = fa
       slot="job-panel"
       notice={
         <>
-          <p role="status" className="text-sm text-muted-foreground empty:hidden">
+          <p role="status" className="type-admin-body text-muted-foreground empty:hidden">
             {done}
           </p>
-          <p role="alert" className="text-sm text-destructive empty:hidden">
+          <p role="alert" className="type-admin-body text-destructive empty:hidden">
             {error}
           </p>
         </>
@@ -197,7 +197,7 @@ export function JobPanel({ data, today, jobId, open, onOpenChange, readOnly = fa
       {job.notes && !job.timeline && (
         <section aria-labelledby="job-notes" data-slot="job-notes">
           <SectionHeading id="job-notes">Notes</SectionHeading>
-          <p className="mt-2 whitespace-pre-line text-sm">{job.notes}</p>
+          <p className="mt-2 whitespace-pre-line type-admin-body">{job.notes}</p>
         </section>
       )}
       <PanelNotes about="job" aboutId={job.id} timeline={job.timeline} addNote={actions?.addNote} />

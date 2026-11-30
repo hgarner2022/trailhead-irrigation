@@ -17,7 +17,7 @@ export type RecordFact = [label: string, value: ReactNode]
 export function RecordFacts({ rows, className, divided }: { rows: readonly RecordFact[]; className?: string; divided?: boolean }) {
   if (divided)
     return (
-      <dl data-slot="record-facts" data-divided="true" className={cn("divide-y divide-border text-sm", className)}>
+      <dl data-slot="record-facts" data-divided="true" className={cn("divide-y divide-border type-admin-body", className)}>
         {rows.map(([term, value]) => (
           <div key={term} className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 py-2.5 first:pt-0 last:pb-0">
             <dt className="text-muted-foreground">{term}</dt>
@@ -27,7 +27,7 @@ export function RecordFacts({ rows, className, divided }: { rows: readonly Recor
       </dl>
     )
   return (
-    <dl data-slot="record-facts" className={cn("mt-2 grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm", className)}>
+    <dl data-slot="record-facts" className={cn("mt-2 grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-2 type-admin-body", className)}>
       {rows.map(([term, value]) => (
         <div key={term} className="contents">
           <dt className="text-muted-foreground">{term}</dt>
@@ -41,7 +41,7 @@ export function RecordFacts({ rows, className, divided }: { rows: readonly Recor
 /** The list a section's rows go in: 44px rows with a hairline between. */
 export function RecordList({ children, className, ...rest }: { children: ReactNode; className?: string } & Record<`data-${string}`, string>) {
   return (
-    <ul className={cn("mt-2 divide-y divide-border text-sm", className)} {...rest}>
+    <ul className={cn("mt-2 divide-y divide-border type-admin-body", className)} {...rest}>
       {children}
     </ul>
   )

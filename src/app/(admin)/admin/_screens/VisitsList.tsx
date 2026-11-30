@@ -53,7 +53,7 @@ export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, r
   return (
     <div data-slot="visits-list" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p data-slot="list-context" className="text-sm text-muted-foreground">
+        <p data-slot="list-context" className="type-admin-body text-muted-foreground">
           {forJob ? jobLine(rows) : visitsContext(rows)}
         </p>
         {forJob && (

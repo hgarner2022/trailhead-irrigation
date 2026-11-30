@@ -65,10 +65,10 @@ export function BillingBody({ line, facts, invoices = [], payments = [], card, e
       <div className="flex flex-col gap-3">
         <BillingHeadline line={line} />
         {shown.figures && (
-          <dl data-slot="billing-figures" className="flex flex-wrap gap-x-10 gap-y-2 text-sm">
+          <dl data-slot="billing-figures" className="flex flex-wrap gap-x-10 gap-y-2 type-admin-body">
             {shown.figures.map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dt className="type-admin-meta text-muted-foreground">{label}</dt>
                 <dd className="font-medium tabular-nums">{value}</dd>
               </div>
             ))}
@@ -88,7 +88,7 @@ export function BillingBody({ line, facts, invoices = [], payments = [], card, e
           <PaymentTable rows={split.payments} onRefund={onRefund} />
         </section>
       )}
-      {split.invoices.length === 0 && split.payments.length === 0 && emptyLine && <p className="mt-3 text-sm text-muted-foreground">{emptyLine}</p>}
+      {split.invoices.length === 0 && split.payments.length === 0 && emptyLine && <p className="mt-3 type-admin-body text-muted-foreground">{emptyLine}</p>}
     </div>
   )
 }

@@ -73,8 +73,8 @@ export function MessageThread({ messages, newestFirst = false, className }: Mess
         const trouble = isTrouble(message)
         return (
           <li key={message.id} data-status={message.status} className="flex max-w-[85%] flex-col items-end gap-1 self-end">
-            <p className="rounded-lg bg-navy px-3 py-2 text-sm text-white">{message.body}</p>
-            <p className={cn("text-xs", trouble ? "font-medium text-warning" : "text-muted-foreground")}>{messageMeta(message)}</p>
+            <p className="rounded-lg bg-navy px-3 py-2 type-admin-body text-white">{message.body}</p>
+            <p className={cn("type-admin-dense", trouble ? "font-medium text-warning" : "text-muted-foreground")}>{messageMeta(message)}</p>
           </li>
         )
       })}

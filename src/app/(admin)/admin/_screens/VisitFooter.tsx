@@ -68,7 +68,7 @@ function MarkDoneDialog({ visit, today, visitDay, open, onOpenChange, onDone, ac
       onOpenChange={onOpenChange}
       onConfirm={done}
     >
-      <p className="text-sm text-muted-foreground">Nothing is charged. How it is paid is the next step.</p>
+      <p className="type-admin-body text-muted-foreground">Nothing is charged. How it is paid is the next step.</p>
       <DayField label="Done on" value={day} onChange={(d) => setDay(d || today)} from={yearBefore(today)} to={today} />
     </ConfirmDialog>
   )

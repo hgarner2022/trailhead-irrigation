@@ -7,13 +7,51 @@
 //   preferred           "Preferred" is never shown: a timing choice is a Preference
 //   customer-words      on the customer's screens: Pick (never Choose), Pick another day (never Reschedule), Add your card, Book Online (docs/UX_WRITING.md glossary)
 //   admin-text-size     no arbitrary text size (text-[11px]) in the admin route group: the admin type roles (type-admin-dense, type-admin-meta)
+//   admin-type-roles    the shipped admin screens and the admin blocks set type by role: no text-xs, text-sm, text-base or larger (the debt is named in PATTERN_ALLOW and only shrinks)
 //   roles-only          the pattern blocks set type by role only: no text-xs, text-sm, text-base or larger in them
 import { readFileSync } from "node:fs"
 import { screenText, stripComments } from "./admin-rules.mjs"
 
 /** file (path suffix) -> { rule: "date, why it still fails and what removes it" } */
 export const PATTERN_ALLOW = {
-  "_screens/NewJobService.tsx": { "optional-label": "Nov 30 2026: ScheduleScreen.test.tsx reads the label \"Day (optional)\"; changes with the Schedule session (hint \"Optional.\")" },
+  "_screens/NewJob.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/NewJobPass.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/ScheduleDay.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/ScheduleMoveTo.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/ScheduleParts.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/ScheduleScreen.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/ScheduleSeasonButton.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/VisitMove.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/DayHeader.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands (the day head's second line inherits the display face)" },
+  "blocks/DayMap.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/StopRow.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/TextingStrip.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/ToScheduleTray.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/WeekGrid.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "blocks/AddToCalendarLinks.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/AddressSearch.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/DayCalendar.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/PassActions.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/Photos.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/SeasonLine.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/SignInCard.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/DayField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/TimeField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/SelectField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/ApiDocs.tsx": { "admin-type-roles": "Nov 30 2026: the developer reference (monospace, 4xl title); not a Trailhead screen" },
+  "_screens/CustomerPanel.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "_screens/RevenueScreen.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "_screens/SettingsScreen.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "_screens/VisitLines.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/AdminAccountMenu.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/AdminShell.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/CalendarKeysHelp.tsx": { "admin-type-roles": "Nov 30 2026: monospace key caps" },
+  "blocks/CollectPayment.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/MoreMenu.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/RecordChip.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/RecordPreview.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
+  "blocks/StatTile.tsx": { "admin-type-roles": "Nov 30 2026: the phone override @max-[220px]:text-3xl on the figure" },
+  "_screens/NewJobService.tsx": { "optional-label": "Nov 30 2026: ScheduleScreen.test.tsx reads the label \"Day (optional)\"; changes with the Schedule session (hint \"Optional.\")", "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
 }
 
 /** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */
@@ -41,6 +79,8 @@ const CUSTOMER_WORDS = [
 
 const RAW_SIZE = /\btext-(xs|sm|base|lg|xl|[2-9]xl)\b/g
 const ARBITRARY_SIZE = /\btext-\[\d+(\.\d+)?(px|rem)\]/g
+/** The shipped admin screens and the admin blocks; the prototype pages (design/, walkthrough/), the field view and the customer's blocks are not in it. */
+const adminTypeScope = (rel, dirs) => (dirs.includes("(admin)") && !/\/(design|walkthrough|field)\//.test(rel)) || (dirs.includes("blocks") && !CUSTOMER_BLOCK.test(rel))
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
 
 function run(rel, text, dirs) {
@@ -55,6 +95,7 @@ function run(rel, text, dirs) {
   // JSX text with brackets in it is not screen text to the reader above, so "(optional)" is looked for in the whole source, comments left out
   for (const m of src.matchAll(/\(optional\)/gi)) add("optional-label", lineOf(src, m.index), '"(optional)" in a label (use the hint "Optional.")')
   if (dirs.includes("(admin)")) for (const m of src.matchAll(ARBITRARY_SIZE)) add("admin-text-size", lineOf(src, m.index), `arbitrary text size ${m[0]} (use a type-admin-* role)`)
+  if (adminTypeScope(rel, dirs)) for (const m of src.matchAll(RAW_SIZE)) add("admin-type-roles", lineOf(src, m.index), `raw size ${m[0]} in the admin (use a type-admin-* role)`)
   const name = rel.split("/").pop().replace(/\.tsx?$/, "")
   if (dirs.includes("blocks") && ROLE_ONLY.includes(name)) for (const m of src.matchAll(RAW_SIZE)) add("roles-only", lineOf(src, m.index), `raw size ${m[0]} in a pattern block (use its type role)`)
   return found

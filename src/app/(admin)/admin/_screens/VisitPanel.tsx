@@ -77,13 +77,13 @@ function AtTheProperty({ facts, readOnly }: { facts: VisitFacts; readOnly: boole
   return (
     <section aria-labelledby="visit-property" data-slot="visit-property">
       <SectionHeading id="visit-property">At the property</SectionHeading>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul className="mt-2 space-y-1 type-admin-body">
         <li className="font-medium">{street}</li>
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      {!readOnly && client?.email && <p className="mt-2 text-sm text-muted-foreground">{client.email}</p>}
+      {!readOnly && client?.email && <p className="mt-2 type-admin-body text-muted-foreground">{client.email}</p>}
     </section>
   )
 }
@@ -96,7 +96,7 @@ function JobBlock({ facts, today, onOpenVisit }: { facts: VisitFacts; today: str
   return (
     <section aria-labelledby="visit-job" data-slot="visit-job">
       <SectionHeading id="visit-job">Job</SectionHeading>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 type-admin-body">
         <span className="font-medium">{title}</span>
         {facts.money && <span className="text-muted-foreground">{`. ${facts.money}.`}</span>}
       </p>
@@ -184,7 +184,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
       slot="visit-panel"
       notice={
         !collectPlan && notes.length > 0 ? (
-          <div data-slot="customer-change" className="space-y-1 text-sm text-muted-foreground">
+          <div data-slot="customer-change" className="space-y-1 type-admin-body text-muted-foreground">
             {notes.map((note) => (
               <p key={note}>{note}</p>
             ))}
@@ -216,7 +216,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
         <div data-slot="collect-dialog">
           <SectionHeading id="visit-collect">How is this paid?</SectionHeading>
           {photosAddedWords(staffPhotos) && (
-            <p data-slot="photos-added" className="mt-1 text-sm text-muted-foreground">
+            <p data-slot="photos-added" className="mt-1 type-admin-body text-muted-foreground">
               {photosAddedWords(staffPhotos)}
             </p>
           )}

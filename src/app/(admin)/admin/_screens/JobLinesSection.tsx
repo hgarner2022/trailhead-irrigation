@@ -175,12 +175,12 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
         <JobLines lines={lines} visitId="" />
       )}
       {tax > 0 && (
-        <p className="mt-2 flex justify-between text-sm" data-slot="job-tax">
+        <p className="mt-2 flex justify-between type-admin-body" data-slot="job-tax">
           <span>Tax</span>
           <span className="tabular-nums">{money(tax)}</span>
         </p>
       )}
-      <p className="mt-2 flex justify-between text-sm font-semibold" data-slot="job-total">
+      <p className="mt-2 flex justify-between type-admin-body font-semibold" data-slot="job-total">
         <span>Total</span>
         <span className="tabular-nums"><TotalWords total={total} lines={lines} /></span>
       </p>

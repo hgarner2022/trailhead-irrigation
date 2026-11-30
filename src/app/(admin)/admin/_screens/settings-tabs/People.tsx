@@ -42,10 +42,10 @@ function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
   return (
     <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
       <div className="flex flex-col items-start gap-1">
-        {mine.length === 0 && <p className="py-2 text-sm text-muted-foreground">None</p>}
+        {mine.length === 0 && <p className="py-2 type-admin-body text-muted-foreground">None</p>}
         <ul className="w-full divide-y divide-border">
           {mine.map((o) => (
-            <li key={o.id} className="flex min-h-11 items-center justify-between gap-2 text-sm">
+            <li key={o.id} className="flex min-h-11 items-center justify-between gap-2 type-admin-body">
               <span>{t.words(o)}</span>
               <Button type="button" variant="ghost" size="sm" className="min-h-11" aria-label={`Remove time off ${t.words(o)} for ${person.name}`} onClick={() => t.onRemove(o.id)}>
                 Remove
@@ -103,7 +103,7 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
           {WEEKDAYS.map((day) => (
             <div key={day} className="flex flex-col items-center gap-1.5">
               <Checkbox id={`${person.id}-${day}`} className={TAP_TARGET} aria-label={`${DAY_WORDS[day]} for ${name}`} checked={person.workingDays.includes(day)} onCheckedChange={() => apply((s, a) => toggleWorkingDay(s, person.id, day, a))} />
-              <span aria-hidden className="text-xs font-normal text-muted-foreground">
+              <span aria-hidden className="type-admin-meta font-normal text-muted-foreground">
                 {DAY_WORDS[day]}
               </span>
             </div>
@@ -113,7 +113,7 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
       <FormRow label="Hours" inline className="lg:col-span-2" htmlFor={`${person.id}-hours-start`} hint={timeOff ? "The weekly rule. A day off or a dentist visit goes under Time off." : "The weekly rule."}>
         <div className="flex items-center gap-2">
           <TimeField id={`${person.id}-hours-start`} label={`${name} day starts`} value={hours.start} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursStart", v, a))} />
-          <span className="text-sm text-muted-foreground">to</span>
+          <span className="type-admin-body text-muted-foreground">to</span>
           <TimeField label={`${name} day ends`} value={hours.end} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursEnd", v, a))} />
         </div>
       </FormRow>
@@ -122,7 +122,7 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
         <div className="grid max-w-md grid-cols-2 gap-3 sm:grid-cols-4">
           {PER_DAY.map((kind) => (
             <div key={kind} className="min-w-0 space-y-1">
-              <span aria-hidden className="block text-xs text-muted-foreground">
+              <span aria-hidden className="block type-admin-meta text-muted-foreground">
                 {KIND_PLURALS[kind].replace(/^./, (c) => c.toUpperCase())}
               </span>
               <CommitInput
@@ -139,7 +139,7 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
         </div>
       </FormRow>
       <details className="lg:col-span-2">
-        <summary className="min-h-11 cursor-pointer text-sm font-medium text-foreground md:min-h-0">Advanced</summary>
+        <summary className="min-h-11 cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
         <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />

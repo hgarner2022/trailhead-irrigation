@@ -55,7 +55,7 @@ export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, 
       <article data-slot="record-page" data-tab={tab} aria-labelledby="record-page-title" className={cn("mx-auto grid w-full max-w-6xl grid-cols-1 gap-x-6 gap-y-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto]", className)}>
         <header data-slot="record-page-header" className="flex min-w-0 flex-col gap-1 lg:col-start-1 lg:row-start-1">
           {crumb && (
-            <TextLink href={crumb.href} className="-ml-1 flex w-fit gap-0 px-1 text-sm">
+            <TextLink href={crumb.href} className="-ml-1 flex w-fit gap-0 px-1 type-admin-body">
               <span aria-hidden>‹&nbsp;</span>
               {crumb.label}
             </TextLink>

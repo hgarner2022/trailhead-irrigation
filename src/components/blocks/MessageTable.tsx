@@ -124,7 +124,7 @@ export function MessageTable({ messages, to, compact, toolbar = true }: MessageT
         slot="message-dialog"
       >
         {open && (
-          <div className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-col gap-3 type-admin-body">
             <p className="text-muted-foreground">
               {open.channel === "sms" ? "Text" : "Email"} to {open.to} · {open.date} · {open.statusLabel}
             </p>

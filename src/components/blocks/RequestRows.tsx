@@ -44,11 +44,11 @@ function Body({ icon: Icon, tone, name, message, sub, since }: { icon: LucideIco
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm text-foreground">
+        <span className="type-admin-body text-foreground">
           <span className="sr-only">{`${name}: `}</span>
           {message}
         </span>
-        <time dateTime={since} className="text-xs text-muted-foreground">
+        <time dateTime={since} className="type-admin-meta text-muted-foreground">
           {sub}
         </time>
       </span>

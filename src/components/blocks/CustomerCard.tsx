@@ -56,7 +56,7 @@ export function CustomerCard({ customer, phone, email, address, channel, title =
       <div data-slot="customer-card" className="flex flex-col gap-1">
         {customer && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {lead && <span className="text-sm font-semibold">{lead}</span>}
+            {lead && <span className="type-admin-body font-semibold">{lead}</span>}
             <RecordChip
               kind="customer"
               name={customer.name}
@@ -68,7 +68,7 @@ export function CustomerCard({ customer, phone, email, address, channel, title =
           </p>
         )}
         {lines && (
-          <ul className="flex flex-col text-sm">
+          <ul className="flex flex-col type-admin-body">
             {phone && (
               <li>
                 <TextLink href={telHref(phone)} weight="medium" className={ROW}>
@@ -99,7 +99,7 @@ export function CustomerCard({ customer, phone, email, address, channel, title =
             )}
           </ul>
         )}
-        {channel && <p data-slot="customer-channel" className="text-sm text-muted-foreground">Contact by {channel === "both" ? "text and email" : channel}</p>}
+        {channel && <p data-slot="customer-channel" className="type-admin-body text-muted-foreground">Contact by {channel === "both" ? "text and email" : channel}</p>}
         {children}
       </div>
     </SectionCard>

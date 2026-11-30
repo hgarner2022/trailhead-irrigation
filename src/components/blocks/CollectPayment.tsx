@@ -49,7 +49,7 @@ export interface CollectPaymentProps {
 }
 
 // a way to pay is an option: navy when chosen, the same look as every choice in a form (`optionClass`); the radio inside keeps the group's keyboard behaviour and its ring shows on the box, only while the keyboard is steering (a click leaves no orange ring round the navy fill)
-const RADIO = "flex min-h-14 items-start gap-3 px-3 py-2 text-sm has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed"
+const RADIO = "flex min-h-14 items-start gap-3 px-3 py-2 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed"
 
 function Choice({ option, checked, disabled, onPick, effect }: { option: PayOption; checked: boolean; disabled: boolean; onPick: () => void; effect?: ReactNode }) {
   const title = useId()
@@ -137,9 +137,9 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   if (result) {
     return (
       <div data-slot="collect-payment" data-state="done" className={cn("flex flex-col gap-3", className)}>
-        <p className="text-sm text-muted-foreground">{summary}</p>
+        <p className="type-admin-body text-muted-foreground">{summary}</p>
         <p role="status" className="font-display text-2xl text-navy">{result.title}</p>
-        <p className="text-sm">{result.line}</p>
+        <p className="type-admin-body">{result.line}</p>
         {place(
           <Button type="button" size="touch" className={cn(!slot && "self-start")} onClick={onClose}>
             Close
@@ -150,9 +150,9 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   }
   return (
     <div data-slot="collect-payment" className={cn("flex flex-col gap-3", className)}>
-      <p className="text-sm text-muted-foreground">{summary}</p>
+      <p className="type-admin-body text-muted-foreground">{summary}</p>
       {charging && plan.cardWords && (
-        <p role="status" className="text-sm font-medium">
+        <p role="status" className="type-admin-label">
           {chargingWords(plan.amount, plan.cardWords)}
         </p>
       )}
@@ -180,7 +180,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
           )}
         </div>
       )}
-      <p role="alert" className="text-sm text-destructive empty:hidden">
+      <p role="alert" className="type-admin-body text-destructive empty:hidden">
         {problem}
       </p>
       {place(

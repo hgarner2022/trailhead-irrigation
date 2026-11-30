@@ -58,7 +58,7 @@ export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick
                     })}
                   </ul>
                 )}
-                <RecordLink kind="job" id={row.id} href={jobUrl(row.id)} className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-dark underline underline-offset-2">
+                <RecordLink kind="job" id={row.id} href={jobUrl(row.id)} className="mt-1 inline-flex min-h-11 items-center type-admin-body text-primary-dark underline underline-offset-2">
                   Open job
                 </RecordLink>
               </div>

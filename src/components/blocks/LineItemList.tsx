@@ -36,7 +36,7 @@ export function LineItemList({ lines, totals = [], className }: LineItemListProp
         ))}
       </RecordList>
       {totals.length > 0 && (
-        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-t border-border pt-2 text-sm">
+        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-t border-border pt-2 type-admin-body">
           {totals.map(([label, value, emphasis]) => (
             <div key={label} className="contents">
               <dt className={cn("text-right text-muted-foreground", emphasis === "strong" && "font-semibold text-foreground")}>{label}</dt>

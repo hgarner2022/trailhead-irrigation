@@ -66,7 +66,7 @@ export function ConfirmDialog({ title, message, blocked, children, confirmLabel,
         </DialogHeader>
         {/* a long body (a month calendar) scrolls here, so the title and the buttons stay in view on a phone */}
         {children && <div data-slot="dialog-body" className="-mx-6 grid min-h-0 gap-4 overflow-y-auto px-6 py-1">{children}</div>}
-        <p role="alert" className="text-sm text-destructive empty:hidden">
+        <p role="alert" className="type-admin-body text-destructive empty:hidden">
           {problem}
         </p>
         {actions === "confirm" && (

@@ -14,7 +14,7 @@ export function DoNotServiceTag({ reason, size = "md", className }: { reason?: s
     <span
       data-slot="do-not-service-tag"
       title={reason ? `${DO_NOT_SERVICE}: ${reason}` : DO_NOT_SERVICE}
-      className={cn("inline-flex items-center whitespace-nowrap rounded-md border border-destructive/30 bg-destructive/10 font-semibold text-destructive", size === "sm" ? "px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm", className)}
+      className={cn("inline-flex items-center whitespace-nowrap rounded-md border border-destructive/30 bg-destructive/10 font-semibold text-destructive", size === "sm" ? "px-1.5 py-0.5 type-admin-dense" : "px-2 py-1 type-admin-body", className)}
     >
       {DO_NOT_SERVICE}
     </span>

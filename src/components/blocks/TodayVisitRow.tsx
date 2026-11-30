@@ -41,20 +41,20 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
         className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:flex-nowrap"
       >
         {route !== undefined && (
-          <span data-slot="route-number" className="w-5 shrink-0 text-sm font-semibold tabular-nums text-navy">
+          <span data-slot="route-number" className="w-5 shrink-0 type-admin-body font-semibold tabular-nums text-navy">
             <span className="sr-only">Stop </span>
             {route}
           </span>
         )}
-        <span className="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">{window}</span>
-        <span className="min-w-0 flex-1 basis-40 text-sm">
+        <span className="w-24 shrink-0 type-admin-body tabular-nums text-muted-foreground">{window}</span>
+        <span className="min-w-0 flex-1 basis-40 type-admin-body">
           <span className={cn("block truncate text-foreground", done && "line-through decoration-muted-foreground/60")}>
             {firstName}
             <span className="text-muted-foreground"> · {town}</span>
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{service}</span>
+          <span className="block truncate type-admin-meta text-muted-foreground">{service}</span>
         </span>
-        <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone text-xs font-semibold text-navy">
+        <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone type-admin-dense font-semibold text-navy">
           <span aria-hidden>{initials || "?"}</span>
           <span className="sr-only">{personName}</span>
         </span>
