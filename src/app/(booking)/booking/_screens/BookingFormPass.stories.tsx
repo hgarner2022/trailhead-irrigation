@@ -165,7 +165,7 @@ export const NovemberPreferenceLaptop = prefNovember.laptop
 const contactPass = on(at("april", { step: "contact", picks: picked, fields: { ...full } }), "April, contact", {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("checkbox")).toBeNull()
-    await expect(canvas.getByText(/By continuing, you agree/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service\.$/)
+    await expect(canvas.getByText(/By continuing, you agree/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service \(opens in a new tab\)\.$/)
     await expect(canvas.queryByText(/tips and offers/)).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
     await expect(await canvas.findByText("Charged after each visit.")).toBeInTheDocument()

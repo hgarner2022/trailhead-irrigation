@@ -155,7 +155,7 @@ export const ContactTermsLine: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("checkbox")).toBeNull()
-    await expect(canvas.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service\.$/)
+    await expect(canvas.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service \(opens in a new tab\)\.$/)
     await expect(canvas.queryByText(/tips and offers/)).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
     await expect(await canvas.findByText("Season total")).toBeInTheDocument()

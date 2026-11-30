@@ -41,8 +41,7 @@ describe("step order", () => {
     expect(s.town).toBeNull()
     expect(s.turnOnPreference).toBe("recommended")
     expect(s.blowoutPreference).toBe("recommended")
-    expect("termsAccepted" in s).toBe(false)
-    expect("marketingEmail" in s).toBe(false)
+    expect(["termsAccepted", "marketingEmail"].filter((k) => k in s)).toEqual([])
   })
 
   it("takes the initial zones and prefilled fields", () => {
@@ -76,7 +75,6 @@ describe("step order", () => {
     expect(s.step).toBe(1)
     expect(reducer({ ...filled, step: 5, email: "" }, { type: "next" }).step).toBe(5)
   })
-
   it("goes back, never below the first step", () => {
     expect(reducer({ ...filled, step: 3 }, { type: "back" }).step).toBe(2)
     expect(reducer({ ...filled, step: 1 }, { type: "back" }).step).toBe(1)

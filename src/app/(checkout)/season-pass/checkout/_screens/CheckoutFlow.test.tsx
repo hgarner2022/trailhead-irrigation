@@ -430,7 +430,7 @@ describe("a renewal on the card on file", () => {
     expect(screen.getByText(/Card ending 4242 on file,/)).toHaveTextContent("Card ending 4242 on file, change it")
     expect(screen.getByRole("link", { name: /change it/ })).toHaveAttribute("href", "/account/pass")
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
-    expect(screen.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service\.$/)
+    expect(screen.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service \(opens in a new tab\)\.$/)
     const reserve = screen.getByRole("button", { name: "Reserve 2028" })
     await act(async () => {
       fireEvent.click(reserve)
