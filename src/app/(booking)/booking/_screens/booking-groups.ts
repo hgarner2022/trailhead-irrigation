@@ -13,13 +13,14 @@ export type OffersFor = (key: string, minutes: number, town: string | null, from
 
 export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 
-/** A pass asks a day only for a visit that is open now or within a month, with its own length, from tomorrow or the day its window opens, to the day it closes; any other service is one group. */
+/** A pass asks a day (no time) only for a visit that is open now or within a month, with its own length, from tomorrow or the day its window opens, to the day it closes; any other service is one group. */
 export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; zones: number; offersFor: OffersFor }): DayGroup[] {
   const { service, plan, today, town, zones, offersFor } = a
   if (!service || service.kind === "quote") return []
   const tomorrow = addDay(today, 1)
   if (plan)
-    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes) }))
+    // a pass visit takes a day only, as the checkout asks (journeys audit finding 5): its time is told the day before
+    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), timed: false, offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes) }))
   const minutes = service.minutesFor?.(zones) ?? service.minutes ?? 60
   const { from, until } = singleRange(service, today, tomorrow)
   return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until) }]
@@ -35,7 +36,7 @@ export const heldPicksOf = (groups: readonly DayGroup[], picks: Record<string, D
 /** The preference is kept per visit kind for every season: asked for a visit with no day, and for a kind booked exactly it starts as the part of the window of the day picked. */
 export function heldPrefsOf(plan: PassPlan | null, heldPicks: Record<string, DayTimePick>, prefs: Record<string, TimingPreference>): Record<string, TimingPreference> {
   return Object.fromEntries(
-    (plan?.visits ?? []).map((v) => {
+    (plan?.visits ?? []).filter((v) => v.kind !== "inspection").map((v) => {
       const day = heldPicks[v.kind]?.day
       return [v.kind, v.mode === "exact" ? (day ? preferenceOfDay(v, day) : "recommended") : (prefs[v.kind] ?? "recommended")]
     }),

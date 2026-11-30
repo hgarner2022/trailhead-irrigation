@@ -7,14 +7,17 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { InfoTip } from "@/components/blocks/InfoTip"
 import { OnFileMark } from "@/components/blocks/OnFileMark"
 import { PassUpsell } from "@/components/blocks/PassUpsell"
-import { PriceLines } from "@/components/blocks/PriceLines"
+import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 import { PhotoPicker, type PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { ZonePicker } from "@/components/blocks/ZonePicker"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { PassPlan } from "@/lib/booking/pass-visits"
-import { PRICE_AT_VISIT, type ServiceEntry } from "@/lib/booking/services"
+import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
+import { TURN_ON_PASSED, passKindsOn } from "@/lib/season-pass"
+import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { InspectionStep } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-inspection"
 import { visitCostWords, visitName } from "./booking-pass-model"
 import { ACCESS_PROBLEM, CONTROLLER_BRANDS, EFFICIENCY_GOALS, INSTALL_WORDS, WIFI_WORDS, priceFor, priceWords, type Extras, type InstallType, type Wifi } from "./booking-form-model"
 
@@ -38,9 +41,16 @@ interface Shared {
 }
 
 function Price({ service, zones, plan }: { service: ServiceEntry; zones: number; plan: PassPlan | null }) {
-  // The price is always the same list (PriceLines): what is being bought at the left, what it costs at the right. A Season Pass is a setup, not an order: what each visit costs at this zone
-  // count, with no total. A service with no catalogue price says so in a sentence.
-  if (service.kind === "pass" && plan) return <PriceLines data-slot="booking-price" lines={plan.visits.map((v) => ({ name: visitName(v), value: visitCostWords(v.kind, zones, service.passRates) }))} />
+  // The price is always the same list (PriceLines): what is being bought at the left, what it costs at the right. A Season Pass lists the visits it holds today and their season total, as the
+  // checkout does (the same visits, `passKindsOn`), and says so once the turn-on has passed. A service with no catalogue price says so in a sentence.
+  if (service.kind === "pass" && plan)
+    return (
+      <div data-slot="booking-price">
+        <PriceLines lines={plan.visits.map((v) => ({ name: visitName(v), value: visitCostWords(v.kind, zones, service.passRates) }))} />
+        <PriceTotal label="Season total" value={money(priceFor(service, zones, plan) ?? 0)} />
+        {!plan.startsNextSeason && !plan.visits.some((v) => v.kind === "turn-on") && <p data-slot="pass-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>}
+      </div>
+    )
   if (priceFor(service, zones) === null) return <p data-slot="booking-price" className="type-body text-foreground">{PRICE_AT_VISIT}</p>
   return <PriceLines data-slot="booking-price" lines={[{ name: service.name, value: priceWords(service, zones) }]} />
 }
@@ -82,6 +92,8 @@ export interface ServiceDetailsProps extends Shared {
   /** which answers started from what we hold for the address, so they carry the On file mark and the customer only confirms them */
   onFile?: { zones: boolean; access: boolean }
   upsell?: { on: boolean; onChange: (on: boolean) => void; prices: readonly { name: string; price: string }[] }
+  /** the Season Pass's July add-on (`PassAddOn`), under the price */
+  addOn?: React.ReactNode
 }
 
 const LABEL = "type-heading text-navy"
@@ -123,7 +135,7 @@ function NoteAndPhotos({ id, service, ...shared }: Shared & { id: string; servic
  * The Details step: what belongs to the chosen service and nothing else, one quiet question per section with generous space between them. Zones (when the price depends on them), the price (a pass:
  * each visit's price), the questions that belong to the service, whether we can reach the controller and shut-off without the customer (the one required answer), the note (optional, in its own label) and the photos as plain sections, and on a single turn-on or blowout the Season Pass offer card after them.
  */
-export function ServiceDetails({ service, plan = null, zones, onZones, access, onAccess, attempted, extras, onExtras, onFile, upsell, ...shared }: ServiceDetailsProps) {
+export function ServiceDetails({ service, plan = null, zones, onZones, access, onAccess, attempted, extras, onExtras, onFile, upsell, addOn, ...shared }: ServiceDetailsProps) {
   const id = useId()
   return (
     <div data-slot="service-details" className="space-y-10">
@@ -135,6 +147,7 @@ export function ServiceDetails({ service, plan = null, zones, onZones, access, o
       <Section id={`${id}-price`} label="Price">
         <Price service={service} zones={zones} plan={plan} />
       </Section>
+      {addOn}
       <ServiceQuestions service={service} extras={extras} onExtras={onExtras} />
       <div>
         {onFile?.access && <OnFileMark className="mb-2" />}
@@ -143,6 +156,19 @@ export function ServiceDetails({ service, plan = null, zones, onZones, access, o
       <NoteAndPhotos id={id} service={service} {...shared} />
       {upsell && <PassUpsell on={upsell.on} onChange={upsell.onChange} prices={upsell.prices} />}
     </div>
+  )
+}
+
+/** The July add-on on the pass's Details, the checkout's own choice (`InspectionStep`), offered while July is still ahead (`passKindsOn`). */
+export function PassAddOn({ today, fields, set }: { today: string; fields: CheckoutFields; set: <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => void }) {
+  if (!passKindsOn(today, true).includes("inspection")) return null
+  return (
+    <section aria-labelledby="pass-add-on" data-slot="pass-add-on">
+      <h2 id="pass-add-on" className={cn(LABEL, "mb-4")}>
+        Mid-season inspection
+      </h2>
+      <InspectionStep state={fields} set={set} />
+    </section>
   )
 }
 

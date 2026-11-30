@@ -104,7 +104,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
     ...passRows,
     { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: () => i.go("contact") },
     i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: () => i.go("card") },
-    priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : null,
+    priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : i.plan ? { label: "Season total", value: money(priceFor(i.service, f.zones, i.plan) ?? 0) } : null,
   ]
   return rows.filter((r): r is ReviewRow => r !== null)
 }

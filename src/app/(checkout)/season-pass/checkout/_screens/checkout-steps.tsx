@@ -6,7 +6,7 @@ import { optionClass } from "@/components/blocks/option-styles"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatMoney } from "@/lib/admin/metrics"
-import { MAX_ZONES, MIN_ZONES, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { MAX_ZONES, MIN_ZONES, TURN_ON_PASSED, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { emailSuggestion } from "@/lib/email-check"
 import { contactProblem, type CheckoutFields } from "./checkout-state"
 
@@ -82,7 +82,7 @@ export function ZonesStep({ state, set, summary }: StepProps & { summary?: React
         {visitsOnSale(state.inspection, state.today, state.passVisits).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
       </p>
       {!visitsOnSale(state.inspection, state.today, state.passVisits).some((v) => v.key === "turn-on") && (
-        <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">The spring turn-on has passed for this year. Your pass covers the visits still ahead.</p>
+        <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>
       )}
         </>
       )}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { bookingEntries, visitMinutes } from "@/lib/booking/pass-entry"
 import { passPlanFor } from "@/lib/booking/pass-visits"
 import { CATALOGUE, bookableOf } from "@/lib/booking/services"
+import { priceOnSale } from "@/lib/season-pass"
 import { priceFor, priceWords, reviewRows, stepTotal, stepsFor, type FormStep } from "./booking-form-model"
 import { bookedPassOf, passReviewRows, visitCostWords } from "./booking-pass-model"
 
@@ -14,13 +15,13 @@ describe("the steps of a Season Pass bought on a date", () => {
   it("asks a day for a visit that is open now or within a month and a preference for every other visit, this season's or next", () => {
     expect(steps("2027-04-14")).toEqual<FormStep[]>(["address", "service", "details", "day", "preference", ...tail])
   })
-  it("asks only preferences in January and from the day the last window closes, and a day and next spring's preference from September", () => {
+  it("asks only preferences in January, mid-season and from November 1, and only a day for the blowout from September (no next-spring turn-on: the checkout's rule)", () => {
     const prefOnly: FormStep[] = ["address", "service", "details", "preference", ...tail]
     expect(steps("2027-01-12")).toEqual(prefOnly)
     expect(steps("2027-11-20")).toEqual(prefOnly)
     expect(steps("2027-07-14")).toEqual(prefOnly)
-    expect(steps("2027-09-14")).toEqual<FormStep[]>(["address", "service", "details", "day", "preference", ...tail])
-    expect(steps("2027-10-12")).toEqual<FormStep[]>(["address", "service", "details", "day", "preference", ...tail])
+    expect(steps("2027-09-14")).toEqual<FormStep[]>(["address", "service", "details", "day", ...tail])
+    expect(steps("2027-10-12")).toEqual<FormStep[]>(["address", "service", "details", "day", ...tail])
   })
   it("counts seven steps to confirm for a pass with only preferences, and eight with a day", () => {
     expect(stepTotal(steps("2027-01-12"))).toBe(7)
@@ -53,11 +54,8 @@ describe("the pass in the service list for a date", () => {
       ["Fall blowout", "From $95"],
     ])
     expect(april.length).toBe("Spring turn-on and fall blowout")
-    // each kind's next visit, so July holds the blowout and next spring's turn-on; the card has no total
-    expect(entry("2027-07-14").passVisits?.map((v) => [v.name, v.mode])).toEqual([
-      ["Fall blowout", "preference"],
-      ["Spring turn-on 2028", "preference"],
-    ])
+    // the checkout's rule: a July pass holds this season's blowout alone, never next spring's turn-on
+    expect(entry("2027-07-14").passVisits?.map((v) => [v.name, v.mode])).toEqual([["Fall blowout", "preference"]])
     expect(entry("2027-07-14").price).toBe("")
     expect(entry("2027-11-20").name).toBe("Season Pass 2028")
     expect(JSON.stringify(bookingEntries(bookableOf(CATALOGUE), "2027-04-14"))).not.toMatch(/Opens|opens/)
@@ -76,18 +74,21 @@ describe("the pass in the service list for a date", () => {
 describe("what the review step and the booked card say", () => {
   const plan = passPlanFor("2027-04-14")
   const picks = { "turn-on": { day: "2027-05-04", start: "10:30" } }
-  it("gives each visit its day or its preference by name, and what it costs, with no total", () => {
+  it("gives each visit its day (a day only, as the checkout asks) or its preference by name, and what it costs", () => {
     const rows = passReviewRows(plan, picks, { "turn-on": "earlier", blowout: "later" }, noop, 8)
-    expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4 at 10:30 am", "$145"])
+    expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4", "$145"])
     expect(rows.find((r) => r.label === "Fall blowout")?.value).toEqual(["Preference: Late season, late October", "$115"])
     expect(rows.some((r) => /Renews|Total/.test(r.label))).toBe(false)
   })
   it("names the season when the pass starts next year, and a visit that belongs to next season by its year", () => {
     expect(passReviewRows(passPlanFor("2027-11-20"), {}, {}, noop)[0]).toEqual({ label: "Season", value: "2028" })
-    const july = passReviewRows(passPlanFor("2027-07-14"), {}, { "turn-on": "later" }, noop)
-    expect(july.map((r) => r.label)).toEqual(["Fall blowout", "Spring turn-on 2028"])
-    expect(july[1]!.value).toContain("Preference: Late season, late May")
+    const july = passReviewRows(passPlanFor("2027-07-14"), {}, {}, noop)
+    expect(july.map((r) => r.label)).toEqual(["Fall blowout"])
     expect(july[0]!.value).toContain("Preference: Our recommended, mid October")
+    // the July add-on months away waits for Ryan, in the account's words, with no Change link
+    const january = passReviewRows(passPlanFor("2027-01-12", true), {}, {}, noop)
+    expect(january.find((r) => r.label === "Mid-season inspection")?.value).toContain("Not scheduled yet")
+    expect(january.find((r) => r.label === "Mid-season inspection")?.onChange).toBeUndefined()
   })
   it("sends the Change link to the step that asked", () => {
     const seen: string[] = []
@@ -98,15 +99,17 @@ describe("what the review step and the booked card say", () => {
   it("puts every visit on the card, and only the visits with a day in the reminders", () => {
     const booked = bookedPassOf("Season Pass 2027", plan, picks, { blowout: "later" })
     expect(booked.lines).toEqual([
-      { name: "Spring turn-on", when: "Tue, May 4 at 10:30 am" },
+      { name: "Spring turn-on", when: "Tue, May 4" },
       { name: "Fall blowout", when: "Preference: Late season, late October", note: "We'll schedule it about two weeks before and tell you the day." },
     ])
-    expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
+    expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04" }])
   })
-  it("adds the pass's rows to the booking's rows and leaves out a price row, because each visit carries its own", () => {
+  it("adds the pass's rows to the booking's rows and ends with the season total, as the checkout shows it", () => {
     const fields = { zones: 8, access: "yes", accessNote: "", firstName: "A", lastName: "D", email: "a@b.co", phone: "9705550123", place: null, address: "", town: "Erie" } as never
     const rows = reviewRows({ service: pass, fields, town: "Erie", pick: undefined, plan: passPlanFor("2027-07-14"), picks: {}, prefs: {}, when: "", callback: false, channel: "text", photos: 0, quote: false, go: noop })
     expect(rows.some((r) => r.label === "Price")).toBe(false)
+    // July: the blowout alone at 8 zones, the same total the checkout's priceOnSale gives
+    expect(rows.find((r) => r.label === "Season total")?.value).toBe(`$${priceOnSale(8, false, "2027-07-14")}`)
     expect(rows.some((r) => r.label === "Day")).toBe(false)
     expect(rows.map((r) => r.label)).toContain("Fall blowout")
   })

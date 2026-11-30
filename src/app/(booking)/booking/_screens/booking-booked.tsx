@@ -47,13 +47,14 @@ function Trail({ lines }: { lines: { key: string; lead: string; text: string }[]
   )
 }
 
-/** A Season Pass bought on a date: its name, one card line per visit (the exact day and time or the preference), and the visits that have an exact day for the reminder and the calendar. */
+/** A Season Pass bought on a date: its name, one card line per visit (the day or the preference), and the visits that have a day for the reminder and the calendar. */
 export interface BookedPass {
   name: string
   /** "Erie · 8 zones": the town and zones on the card */
   detail?: string
   lines: BookedVisitLine[]
-  exact: { name: string; day: string; start: string }[]
+  /** a pass visit takes a day only, as the checkout asks: its time is told the day before */
+  exact: { name: string; day: string }[]
 }
 
 export interface BookingBookedProps {
@@ -109,7 +110,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         <Trail
           lines={[
             { key: "now", lead: "Now", text: sent },
-            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow at ${clock12(v.start)} for your ${v.name.toLowerCase()}.` })),
+            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow for your ${v.name.toLowerCase()}.` })),
             { key: "after", lead: "After each visit", text: CARD_CHARGED },
           ]}
         />

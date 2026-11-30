@@ -88,6 +88,8 @@ export interface FormAnswers {
   when: string
   /** a Season Pass: Our recommended, Early season or Late season for each visit that is months away */
   prefs?: Record<string, TimingPreference>
+  /** a Season Pass's days: a day only, no time (as the checkout asks) */
+  dayOnly?: boolean
 }
 
 /** Whether the day step ends in a call or a text from Ryan: no open day at all. */
@@ -109,7 +111,7 @@ export function canContinue(step: FormStep, a: FormAnswers): boolean {
     case "address":
       return areaState(a.fields.place) === "ok"
     case "day":
-      return callbackMode(a) || Object.keys(a.offers).every((key) => pickComplete(a.offers[key] ?? [], a.picks[key] ?? { day: null, start: null }))
+      return callbackMode(a) || Object.keys(a.offers).every((key) => (a.dayOnly ? (a.offers[key] ?? []).length === 0 || Boolean(a.picks[key]?.day) : pickComplete(a.offers[key] ?? [], a.picks[key] ?? { day: null, start: null })))
     default:
       return true
   }

@@ -97,7 +97,7 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 2 | 9, not-found pages | Two filled buttons: the way on and Text Ryan (`PayNotFound`, `AccountNotFound`) | High | Text Ryan and Call Ryan outline (`quiet`), as on the error screen | Fixed |
 | 3 | 5 and 9, Reschedule and Cancel refused | "Try again, or text Ryan." was added after every refusal, so the cutoff refusal named Ryan twice and told the customer to retry something that cannot change; one handler string had no full stop | High | The suffix only after the sheet's own fallback; the full stop added | Fixed |
 | 4 | 5 and 8, visit with no day | The visit page said "To pick another day, text Ryan." with a filled Text Ryan under "We'll schedule it about two weeks before" | High | Shown only for a visit inside the cutoff (`reschedule: "text"`), as Home does | Fixed |
-| 5 | 3, the two ways to buy a pass | Mid-season the checkout drops the turn-on ("the visits still ahead") while the booking form adds next spring's; the checkout shows a season total, the booking form deliberately none; the checkout asks a day only, the booking form an exact time; only the checkout offers the July add-on | High | Route both through one model | Open, decision |
+| 5 | 3, the two ways to buy a pass | Mid-season the checkout drops the turn-on ("the visits still ahead") while the booking form adds next spring's; the checkout shows a season total, the booking form deliberately none; the checkout asks a day only, the booking form an exact time; only the checkout offers the July add-on | High | Route both through one model | Fixed |
 | 6 | 1, no open day | A request for a day still asks for a card ("Charged after the visit."); the day step says "We'll call you", Review says the phone, Done says the email | Med | Leave out the card step on that path; the day step's sentence on Review and Done | Fixed |
 | 7 | 1, booked | Done says "You pay by card, check, Venmo or cash." after a card was saved, against the card step's "Charged after the visit." | Med | Reuse the pass line for a saved card; keep this one for No card | Fixed |
 | 8 | 1, Review | Rows were not in the order the steps asked them | Low | Address, service, details, day, contact, card | Fixed |
@@ -142,4 +142,4 @@ Fixes were applied only where no new words and no decision were needed, each as 
 9. Ask a preference only when we do not have one (22), and say what happens with no answer.
 10. Day set and Two weeks out in the same fortnight (21).
 
-Fixed in this branch: findings 1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15 and 16.
+Fixed in this branch: findings 1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15 and 16. Fixed after it (journey-fixes-2, the owner's six decisions): findings 5, 6, 7, 17, 20 and 23.
