@@ -1,6 +1,12 @@
-// The one list the review guide draws (ReviewGuide.tsx): every link, in the order Hannah walks them, each with ONE sentence on what to look at.
-// A story id is its group and export name (`/?path=/story/<id>`). review-steps.test.ts fails when an id here no longer exists in a stories file,
-// so renaming or deleting a story forces this list to follow.
+// The one list the review guide draws (ReviewGuide.tsx) after the customer's journeys (journeys.ts): the admin, the tech view, the messages and the empty states, each link with ONE sentence
+// on what to look at. A story id is its group and export name (`/?path=/story/<id>`). review-steps.test.ts fails when an id here or in a journey no longer exists in a stories file, so
+// renaming or deleting a story forces these lists to follow.
+
+/** What the customer journeys audit found on a screen (docs/audit/2026-11-30/customer-journeys.md): Fixed in the prototype, or Open for a decision or new words. */
+export interface JourneyNote {
+  state: "Fixed" | "Open"
+  text: string
+}
 
 export interface ReviewStep {
   /** The story id, e.g. "admin-walkthrough-clickable--laptop" */
@@ -9,6 +15,8 @@ export interface ReviewStep {
   label: string
   /** One sentence: what to look at */
   look: string
+  /** a finding of the journeys audit on this screen */
+  note?: JourneyNote
 }
 
 export interface ReviewPart {
@@ -17,9 +25,16 @@ export interface ReviewPart {
   steps: ReviewStep[]
 }
 
+/** One customer journey: its numbered title, one sentence on what the customer is doing, and its screens in the order the customer meets them. */
+export interface Journey {
+  title: string
+  doing: string
+  steps: ReviewStep[]
+}
+
 export const REVIEW_PARTS: ReviewPart[] = [
   {
-    title: "Part 1: the admin",
+    title: "Part 2: the admin",
     intro: "Start with the walkthrough, then check these in order.",
     steps: [
       { id: "admin-walkthrough-clickable--laptop", label: "Walk the admin", look: "Click from Jobs through a job, its flow, the customer, Invoices and back; Start over resets it." },
@@ -50,76 +65,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
     ],
   },
   {
-    title: "Part 2: the customer",
-    intro: "Start with the walkthrough, then check these in order.",
-    steps: [
-      { id: "customer-walkthrough-clickable--walkthrough", label: "Walk the customer side", look: "Nine steps on a phone, from booking to a quote; click Next or tap anything in the phone." },
-      { id: "customer-booking-form--address-phone", label: "The booking form's first step", look: "One address box with type-ahead and nothing else: no Type it instead link. The form is six steps, and every heading is a plain name (Address, Service, Day, Contact, Card, Review)." },
-      { id: "customer-booking-form--address-typed-phone", label: "When the search finds nothing", look: "We can't find it. Enter it here. Street, City and a required ZIP appear only now. The ZIP decides whether we serve the yard, and a city that is not the town of its ZIP is a quiet line under the city. Ryan still has to confirm the list of ZIP codes." },
-      { id: "customer-booking-form--address-outside-area-phone", label: "An address we don't serve", look: "It says so under the address with the six cities and Ryan's number, and Continue stays off. The cities are listed only here." },
-      { id: "customer-booking-form--services-phone", label: "The service cards", look: "Only the cards: a real photo, the name, one line of what it is, the price and length, and a chevron. Nothing about zones, prices or access on this step. The Season Pass is first, in navy; Need a quote is a quiet row." },
-      { id: "customer-booking-form--service-repair-open-phone", label: "A card opens in place", look: "The whole header is the button. Open, it shows only what is included, as a list, and the card has a navy border, a light tint and a check that draws in once. Continue is on." },
-      { id: "customer-booking-form--details-repair-phone", label: "Details", look: "A step of its own, one quiet section per question: the price, whether we can reach the controller and shut-off without you, then the note (optional, said in its label) and the photos, plain on the form." },
-      { id: "customer-booking-form--details-turn-on-phone", label: "Zones, and the Season Pass offer", look: "Zones are 6 or fewer, 7 to 12 and More than 12 (a number box), with the explanation in a tooltip on the info icon. The price follows the catalogue's per-zone rule. A single turn-on or blowout is followed by a small card, Make it a Season Pass: three approved lines, the two visits with their exact prices, and one outline button, Add Season Pass, which turns the card into a selected state with a check that draws in once and Remove." },
-      { id: "customer-booking-form--service-turned-off-phone", label: "Settings turns a service off", look: "Flip Sprinkler repair to Off in the strip at the top and its card disappears; We quote moves it to Need a quote." },
-      { id: "customer-booking-form--day-phone", label: "The day is a calendar", look: "A quiet dot on every open day; the soonest is chosen already, with an orange dot and the word Soonest. The chosen day's times are under the calendar and none is chosen. Pick a day or a time and it settles in with one short scale; nothing pulses. No sentence about where Ryan is." },
-      { id: "customer-booking-form--contact-address-on-file-phone", label: "An address we already have", look: "No sign-in and no code. Contact asks as normal and nothing about the customer shows, because anyone who knows an address could type it. Only the zone count and the controller fill in, on the service step." },
-      { id: "customer-booking-form--card-on-file-phone", label: "The card on file", look: "Same email as the one on file: Use the card on file, Visa ending 4242, and Use a different card. Continue goes on with it." },
-      { id: "customer-booking-form--card-other-email-phone", label: "The address is on file, another email", look: "The card on file is not offered; the step asks for a card as for a new customer. The visit still books as the same property, and the office sees Email differs from the one on file." },
-      { id: "customer-booking-form--confirm-on-file-phone", label: "On file or New", look: "Review's address row says On file for a property we have and New for any other. The card reads Visa ending 4242 only when the card on file was used." },
-      { id: "admin-requests--new-address-on-file", label: "The office is told", look: "A request from an address on file under another email: Customer match says Same address, and Email differs from the one on file." },
-      { id: "customer-a-customer-we-know--same-email-address-phone", label: "A customer we know: same email (the fast path)", look: "Open Customer / A customer we know and walk the same-email stories in order. The address carries an On file mark and nothing about who; Details has the zones and the access answer already filled in, each marked On file; on Contact, once the email typed is the one on file, only the first and last name fill in (the phone stays empty, nothing else is filled); the card on file is offered; Review marks the address On file. The office sees a booking linked to the existing customer and property." },
-      { id: "customer-a-customer-we-know--same-email-details-phone", label: "The yard is already filled in", look: "Zones and whether anyone must be home start from what we hold, each with On file. The gate code and access notes are never shown back. One tap on Continue." },
-      { id: "customer-a-customer-we-know--different-email-card-phone", label: "A different email at a known address", look: "The same On file address and the same yard facts, but nothing fills in on Contact and the card on file is not offered: the card step asks for a card as for a new customer. The office sees the booking at the same property with Email differs from the one on file (Admin, Requests)." },
-      { id: "customer-a-customer-we-know--new-address-review-phone", label: "A new address", look: "No mark, nothing filled in, Review says New. The office sees a new customer and a new property." },
-      { id: "customer-booking-form--card-phone", label: "The card step", look: "Stripe's card form, drawn, and one line that the card is charged after the visit. A one-off has Not now. Every booking has this step, a repair too." },
-      { id: "customer-booking-form--confirm-phone", label: "Review, the only place with Change links", look: "Each answer has one Change link; there is no summary with Change links over the other steps. A Change returns to Review when you continue. The card reads Visa ending 4242 or No card." },
-      { id: "customer-booking-form--contact-filled-phone", label: "Contact: terms and the reach choice", look: "No terms checkbox: one line over the buttons says By continuing, you agree to the booking terms and the Trailhead terms of service, and pressing Continue is the agreement. The booking is the opt-in for tips and offers by email, so there is no box for it. How we reach you is explained once, in a tooltip on the info icon." },
-      { id: "customer-booking-form-season-pass--april-services-phone", label: "The Season Pass card", look: "Open, it lists only the two visits it holds, and its line says we schedule every season. No opening day, no total, no prices on this step." },
-      { id: "customer-booking-form-season-pass--april-details-phone", label: "The pass's Details", look: "The zones, and what each visit costs at them. Nothing is charged at sign-up." },
-      { id: "customer-booking-form-season-pass--april-preference-phone", label: "A pass visit with no day yet", look: "The step is named for the visit (Fall blowout). The choices are Early season, Our recommended and Late season, each with its month under it in the account's own words (Early, Mid or Late October), and one line says it is scheduled about two weeks before." },
-      { id: "customer-booking-form-season-pass--july-preference-phone", label: "Next season's visit is asked too", look: "A July buyer gives a preference for the blowout and for next spring's turn-on (Spring turn-on 2028), because the pass renews and keeps the preference." },
-      { id: "customer-booking-form-season-pass--april-card-phone", label: "The card for the pass", look: "Charged after each visit. It is required for a pass, so there is no Not now." },
-      { id: "customer-booking-form-season-pass--april-confirm-phone", label: "Review a Season Pass", look: "Each visit shows its day or preference and what it costs, and the button reads Reserve my Season Pass." },
-      { id: "customer-booking-form-season-pass--april-booked-phone", label: "The Season Pass reserved card", look: "Your Season Pass is reserved. The whole wallet card is visible, nothing dark over it. The visits are a plain list under it: the turn-on with its exact day and time, the blowout as a preference with its month, and the card on file." },
-      { id: "screens-account--home-asking-phone", label: "Home: what is next", look: "The invoice if one is waiting, a quiet banner while we ask for a timing, the next visit and the Season Pass card; no list of visits, no season line, nothing sold." },
-      { id: "screens-passpage--asking-laptop", label: "The Season Pass tab: the plan", look: "The card at full size, then Your season: one line per visit with its state or its timing and Change, how it is paid, and the plan's own buttons; no money word and no receipt, those are on Visits." },
-      { id: "screens-account-season-pass-purchase--pass-page-april-phone", label: "After an April purchase", look: "The turn-on has its exact day and time and the blowout reads Preference: Early season, early October with a Change link, the sentence about scheduling said once under the list." },
-      { id: "screens-passpage--no-pass-phone", label: "A customer with no Season Pass", look: "The tab opens one quiet page, Become a Season Pass holder, with one button; Home and Visits sell nothing." },
-      { id: "screens-account--details-preferences-phone", label: "Details, Preferences", look: "For each visit, Early season, Our recommended (selected) or Late season with its month, and one Save; kept for every season." },
-      { id: "screens-account--visit-asking-phone", label: "The page a Preference request opens", look: "The same quiet banner sits above a visit that has no day yet; Pick when opens the three choices." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The texts and emails", look: "Step 2 of the walkthrough shows every text and email in the order a customer meets them; only the first text ends with Reply STOP to opt out." },
-      { id: "blocks-reschedulesheet--timed-open-phone", label: "Pick another day", look: "The same calendar: the soonest day is chosen and marked, your own day is marked Your day, and the sheet scrolls inside with its title and button in view." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The account, reschedule and cancel", look: "Steps 3 and 4: Home, a visit, Pick another day on the calendar (your own day is marked Your day), Cancel and the canceled page." },
-      { id: "screens-account--visit-paid-phone", label: "The account's navigation", look: "A visit keeps the Visits tab lit and has no second Visits link above its title; Home, Visits and Details repeat no tab as a link or a heading." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "Paying", look: "Step 5: opens on the invoice text (or email) with its one pay link, then the pay page with what we did, Stripe's card page drawn, the processing moment and Paid. The Prototype only box under the step text switches to a card on file for a one-tap pay. Step 6 is the receipt." },
-      { id: "screens-pay-how-an-invoice-is-paid--stripe-card-phone", label: "Stripe's card page", look: "Card number, expiry and CVC drawn in Stripe's look, the unticked box Save my payment method for future use, and the Pay button; nothing is entered or charged." },
-      { id: "screens-pay-how-an-invoice-is-paid--saved-card-phone", label: "Paying with the card on file", look: "Pay with Visa ending 4242 is one tap, and Use a different card opens the card page." },
-      { id: "screens-account--receipt-with-report-phone", label: "The receipt carries what we did", look: "Under the amount, only the items that were checked, each with a check mark, and the photos Ryan shared; an unchecked item is not there, not even as Not done." },
-      { id: "customer-walkthrough-clickable--sign-in-screen", label: "Sign in", look: "The live sign-in card in the phone; the four buttons over it draw the form, the link sent, an email we do not have and a link that was not sent." },
-      { id: "customer-walkthrough-clickable--card-saved-screen", label: "Card saved", look: "The page Stripe returns the customer to after the card is updated." },
-      { id: "customer-walkthrough-clickable--season-pass-page-screen", label: "The Season Pass page of the website", look: "The live marketing page in the phone, without the site header and footer; its button goes to Contact, which is still a labelled stand-in." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The pass, Details and the email switch", look: "Steps 7 and 8: the Season Pass page and Details, where one switch, Tips and offers by email, is on because the booking gave it and turns off to withdraw it (recorded in Consent). There are no marketing texts." },
-    ],
-  },
-  {
-    title: "Part 3: the messages",
-    intro: "Every text and email a customer gets, Current beside Proposed. Start with the Overview.",
-    steps: [
-      { id: "messages-overview--table", label: "Every message in one table", look: "Every message in the order of the customer's journey, with when each is sent, text or email, transactional or marketing, and a link to each." },
-      { id: "messages-booking-and-visits--day-set", label: "Booking and visits", look: "The day set, moved, two weeks out, day before, on my way and the two cancels: the text in a phone bubble, then the live email beside the proposed one." },
-      { id: "messages-billing--invoice", label: "Billing", look: "The invoice puts the amount and the due day in one block above the Pay button; the receipt comes for card, check, Venmo and cash, each with what we did, and the refund is a prototype." },
-      { id: "messages-archive-of-every-live-email--receipt-with-visit-report", label: "The receipt email with what we did", look: "The checked items and the photos under the money; an unchecked item is never shown, and with the invoice's Include the visit report box left unchecked the section is absent." },
-      { id: "messages-season-pass--purchase-confirmation", label: "Season Pass", look: "The purchase confirmation, the renewal offer with its Unsubscribe link and the cancel message." },
-      { id: "messages-season-pass--preference-request", label: "The Preference request", look: "A prototype: the text and the email ask when you would like the visit, with the three choices and one sentence about scheduling, and a link to that visit's page." },
-      { id: "messages-marketing--tips-email", label: "Marketing", look: "The layout of the tips email with its Unsubscribe footer; the words are placeholders for Ryan to write." },
-      { id: "messages-account--sign-in", label: "Account", look: "The sign-in link with the address to copy if the button fails." },
-      { id: "messages-to-the-crew--not-marked-done", label: "To the crew, not the customer", look: "The notes the office and crew get, kept apart from what a customer receives." },
-      { id: "messages-design-rules--rules", label: "The design rules", look: "The anatomy of every email, ten rules with the page each comes from, and the colour and type tables." },
-    ],
-  },
-  {
-    title: "Part 4: requests and quotes",
+    title: "Part 3: requests and quotes, in the admin",
     intro: "Someone who is not a customer asks for work that cannot be booked online. A quote is its own record and a job is made only when it is approved. Start with the walkthrough, then check these in order.",
     steps: [
       { id: "admin-walkthrough-clickable--from-requests", label: "Walk Requests to a quote to a job", look: "Open Rosa Delgado (Christmas lights has no price, so Send a quote is the way out), confirm what it is for, then price the Draft quote, send it, and Mark approved: the job is made at that moment and not before. Open Tom Ellis and Create job for the other way out: an Unscheduled job at once." },
@@ -155,58 +101,30 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-requests--home-rows", label: "Home rows", look: "New requests, each quote waiting with its age and Remind, and a decided quote." },
       { id: "admin-quotes--list", label: "Quotes", look: "Every quote with its status, Drafts too, as a pipeline with tiles, status tabs and a Next action; New quote is the one filled button; make one and watch it appear in the tiles, the tab counts and the rail." },
       { id: "admin-customer-page--pass-holder-unpaid", label: "A customer's quotes", look: "The Quotes card on the customer page has New quote, and More has it too; a customer with only a quote is New." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The customer's quote", look: "The last step: open the link in the text, Approve with and without a deposit, or Decline." },
-      { id: "customer-quote--open-deposit", label: "The quote page", look: "The deposit line shows only when one is set; Approve and Decline sit beside Text Ryan and Call Ryan." },
-      { id: "customer-quote--card-page", label: "Stripe's card page", look: "A drawn placeholder with Stripe's own unticked save box; no card field is real." },
-      { id: "customer-quote--approved-no-deposit", label: "Approved with no deposit", look: "One tap approves it; Add your card is optional and the sentence about a saved card is a marked placeholder." },
-      { id: "customer-booking-form--quote-path-done-phone", label: "The request's thank-you", look: "Thanks. We've got your request. It states no call-back time." },
-      { id: "messages-requests-and-quotes--quote", label: "The five customer messages", look: "Request received, Your quote, Quote reminder, Quote approved and Quote declined, all prototypes in the proposed layout." },
     ],
   },
   {
-    title: "Part 5: the empty states",
-    intro: "What each screen shows when there is nothing to show yet. The customer ones carry a small drawing that plays once and never loops.",
+    title: "Part 4: records as pages",
+    intro: "The job and customer pages as they would replace the side panels: the prototype features with no backend yet are hidden, and what only the panels had is in place. Storybook only; nothing is wired.",
     steps: [
-      { id: "screens-account--home-nothing-phone", label: "Customer Home, nothing booked", look: "The trail drawing, the line Nothing booked right now and one Book Online button." },
-      { id: "screens-account--visits-empty-phone", label: "Customer Visits, none at all", look: "The signpost drawing, a line about where visits will appear and one filled Book Online button." },
-      { id: "screens-account--visits-nothing-ahead-phone", label: "Customer Visits, only past visits", look: "Coming up is one quiet row with the trail drawing and an outline Book Online button, with the past visits under it." },
-      { id: "screens-account--visit-no-photos-phone", label: "A visit with no photos", look: "A small photo drawing beside the line, with Add photo under it." },
-      { id: "screens-passpage--no-pass-laptop", label: "Season Pass tab, never held one", look: "The pass artwork and one button; this one deliberately has no extra drawing." },
-      { id: "screens-account-not-found--phone", label: "A visit link that cannot be opened", look: "The compass drawing, the way on, and Text Ryan and Call Ryan." },
-      { id: "screens-pay-not-found--phone", label: "An old or wrong invoice link", look: "The compass drawing, a line saying the link is old or wrong, and the way on." },
-      { id: "blocks-customererror--phone", label: "Something went wrong, phone", look: "The compass drawing, the title Something went wrong, Try again, Text Ryan and Call Ryan. No other words." },
-      { id: "blocks-customererror--laptop", label: "Something went wrong, laptop", look: "The same error screen at laptop width." },
-      { id: "blocks-customerloading--account-home-phone", label: "Account Home while loading", look: "Grey shapes in the layout of Home: the next visit, the pass card, three visits. No words." },
-      { id: "blocks-customerloading--account-visits-phone", label: "Visits while loading", look: "Coming up and Past as grey rows." },
-      { id: "blocks-customerloading--account-pass-phone", label: "Season Pass while loading", look: "The pass card shape, its facts and two visit rows." },
-      { id: "blocks-customerloading--account-details-phone", label: "Details while loading", look: "Four grey fields and a button." },
-      { id: "blocks-customerloading--pay-phone", label: "Pay page while loading", look: "The pay card with grey lines, total and button." },
-      { id: "blocks-customerloading--checkout-phone", label: "Season Pass checkout while loading", look: "The step count, the question, three options and Continue as grey shapes." },
-      { id: "customer-booking-form--address-outside-area-phone", label: "Booking, an address outside the six towns", look: "Already there: the line saying we do not serve that town yet, the six cities and Ryan's phone number. Check whether a Text Ryan button should join the number." },
-      { id: "customer-booking-form--day-no-open-day-phone", label: "Booking, no open day", look: "Already there: the line that the days are full and we will call, a box for when would suit, and the phone number." },
-      { id: "blocks-trailicon--frame-strip", label: "The five drawings and how they animate", look: "Trail and sun, signpost, compass, photo and receipt, each shown as a strip of frames so you can see the one-second animation." },
-      { id: "admin-requests--list-empty", label: "Admin Requests, nothing yet", look: "The empty Requests list." },
-      { id: "admin-quotes--list-empty", label: "Admin Quotes, nothing yet", look: "The empty Quotes list." },
-      { id: "admin-invoices--list-empty", label: "Admin Invoices, nothing yet", look: "The empty Invoices list." },
-      { id: "screens-jobs--empty", label: "Admin Jobs, nothing yet", look: "The empty Jobs list, with the way to add one." },
-      { id: "admin-customer-page--nothing-yet", label: "A customer with nothing yet", look: "A customer page before any job, quote or invoice exists." },
-      { id: "screens-home--nothing-needs-you", label: "Admin Home, nothing needs you", look: "The Needs action area when there is nothing to do." },
-      { id: "screens-schedule--empty-week", label: "Schedule, an empty week", look: "A week with no visits on it." },
-      { id: "screens-schedule--unscheduled-empty", label: "Schedule, nothing unscheduled", look: "The Unscheduled panel when every visit has a day." },
-      { id: "admin-jobs-grid--jobs-grid-no-match", label: "Jobs, a search that finds nothing", look: "The no-match state with Clear filters, kept apart from the empty list." },
-      { id: "admin-quotes--list-no-match", label: "Quotes, a search that finds nothing", look: "The same no-match pattern on Quotes." },
-      { id: "admin-invoices--list-no-match", label: "Invoices, a search that finds nothing", look: "The same no-match pattern on Invoices." },
-      { id: "screens-customers--empty", label: "Admin Customers, nothing yet", look: "The empty Customers list on a laptop, the same block the phone shows." },
-      { id: "screens-jobs--panel-nothing-yet", label: "A job with no visits, lines or payments", look: "The job panel with No visits yet., No lines yet. and No payments yet. as quiet lines under their headings." },
-      { id: "screens-home--today-groups-empty", label: "Admin Home, a group with no visits", look: "Past its window and Done today each say No visits yet. as one quiet line." },
-      { id: "screens-settings--empty", label: "Settings, a new account", look: "Settings with no people, no catalogue and no changes." },
-      { id: "screens-reports--no-data", label: "Reports, no data", look: "The figures, charts and the upcoming list with nothing to draw." },
-      { id: "blocks-admin-error-pages--load-failed", label: "Admin, a page that could not load", look: "One line and Try again, in place of the browser's default error." },
-      { id: "blocks-admin-error-pages--not-found", label: "Admin, an address that is not a page", look: "One line and Back to Home." },
+      { id: "admin-records-as-pages--job-page-shipped", label: "The job page as it ships", look: "No Checklist and no Delete job; the buttons are the visit panel's own, so today reads Mark done first with Move and Not done beside it." },
+      { id: "admin-records-as-pages--job-page-shipped-phone", label: "The job page on a phone", look: "The crumb back to Jobs on top and the buttons in one bar pinned above the tab bar." },
+      { id: "admin-records-as-pages--customer-page-shipped", label: "The customer page as it ships", look: "Call beside Send a message, Last visit at the top of Jobs, Check delivery on Messages and Record phone opt-out in Consent, with no Archive, Merge, Delete, Do not service, Quotes or Photos." },
+      { id: "admin-records-as-pages--customer-page-shipped-phone", label: "The customer page on a phone", look: "The crumb back to Customers on top and New job, Send a message and Call in the pinned bar." },
+      { id: "admin-records-as-pages--lines-editable", label: "Changing the lines", look: "Add a line in the card's title bar and Edit on each line, with Cancel line inside it; a canceled line stays struck through and the total follows." },
+      { id: "admin-records-as-pages--lines-refused-paid", label: "Lines that cannot change", look: "PROPOSAL: a job paid in full shows its lines with the server's own sentence under them; see the canceled job and the Season Pass beside it." },
+      { id: "admin-records-as-pages--visit-actions", label: "The visit's buttons on the job page", look: "Not done and Edit open the visit panel's own dialogs, and Mark done turns the page to Collect payment." },
+      { id: "admin-records-as-pages--visit-in-focus", label: "A job opened on one visit", look: "The Season Pass with the spring visit open, the one the link named, rather than the next one." },
+      { id: "admin-records-as-pages--job-not-found", label: "A job that is not there", look: "PROPOSAL: the crumb, That page is not here. and Back to Jobs." },
+      { id: "admin-records-as-pages--page-loading", label: "A page loading", look: "Grey shapes in the page's own frame, so nothing jumps when it arrives." },
+      { id: "admin-records-as-pages--home-peek", label: "A visit clicked on Home", look: "It opens the same slim peek as the Schedule over Home, and Open job goes to the job's page." },
+      { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows and the only buttons are Mark done and On my way; no prices change, nothing is refunded." },
+      { id: "admin-records-as-pages-tech--tech-not-theirs", label: "A tech on someone else's job", look: "It reads as not found." },
+      { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "No buttons, no Billing, no Consent and no gate code." },
     ],
   },
   {
-    title: "Part 6: the tech view",
+    title: "Part 5: the tech view",
     intro: "Tech Two's Thursday on a phone: one screen per question (where next, I'm here, done and paid). Storybook only; nothing is wired.",
     steps: [
       { id: "admin-tech-view-walkthrough--phone", label: "Walk a stop", look: "Press On my way, Send text, Open visit, Mark done and Charge $95; the next visit is then one press away, Open visit." },
@@ -231,32 +149,52 @@ export const REVIEW_PARTS: ReviewPart[] = [
     ],
   },
   {
-    title: "Part 7: records as pages",
-    intro: "The job and customer pages as they would replace the side panels: the prototype features with no backend yet are hidden, and what only the panels had is in place. Storybook only; nothing is wired.",
+    title: "Part 6: the messages",
+    intro: "Every text and email a customer gets, Current beside Proposed. Start with the Overview.",
     steps: [
-      { id: "admin-records-as-pages--job-page-shipped", label: "The job page as it ships", look: "No Checklist and no Delete job; the buttons are the visit panel's own, so today reads Mark done first with Move and Not done beside it." },
-      { id: "admin-records-as-pages--job-page-shipped-phone", label: "The job page on a phone", look: "The crumb back to Jobs on top and the buttons in one bar pinned above the tab bar." },
-      { id: "admin-records-as-pages--customer-page-shipped", label: "The customer page as it ships", look: "Call beside Send a message, Last visit at the top of Jobs, Check delivery on Messages and Record phone opt-out in Consent, with no Archive, Merge, Delete, Do not service, Quotes or Photos." },
-      { id: "admin-records-as-pages--customer-page-shipped-phone", label: "The customer page on a phone", look: "The crumb back to Customers on top and New job, Send a message and Call in the pinned bar." },
-      { id: "admin-records-as-pages--lines-editable", label: "Changing the lines", look: "Add a line in the card's title bar and Edit on each line, with Cancel line inside it; a canceled line stays struck through and the total follows." },
-      { id: "admin-records-as-pages--lines-refused-paid", label: "Lines that cannot change", look: "PROPOSAL: a job paid in full shows its lines with the server's own sentence under them; see the canceled job and the Season Pass beside it." },
-      { id: "admin-records-as-pages--visit-actions", label: "The visit's buttons on the job page", look: "Not done and Edit open the visit panel's own dialogs, and Mark done turns the page to Collect payment." },
-      { id: "admin-records-as-pages--visit-in-focus", label: "A job opened on one visit", look: "The Season Pass with the spring visit open, the one the link named, rather than the next one." },
-      { id: "admin-records-as-pages--job-not-found", label: "A job that is not there", look: "PROPOSAL: the crumb, That page is not here. and Back to Jobs." },
-      { id: "admin-records-as-pages--page-loading", label: "A page loading", look: "Grey shapes in the page's own frame, so nothing jumps when it arrives." },
-      { id: "admin-records-as-pages--home-peek", label: "A visit clicked on Home", look: "It opens the same slim peek as the Schedule over Home, and Open job goes to the job's page." },
-      { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows and the only buttons are Mark done and On my way; no prices change, nothing is refunded." },
-      { id: "admin-records-as-pages-tech--tech-not-theirs", label: "A tech on someone else's job", look: "It reads as not found." },
-      { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "No buttons, no Billing, no Consent and no gate code." },
+      { id: "messages-overview--table", label: "Every message in one table", look: "Every message in the order of the customer's journey, with when each is sent, text or email, transactional or marketing, and a link to each." },
+      { id: "messages-booking-and-visits--day-set", label: "Booking and visits", look: "The day set, moved, two weeks out, day before, on my way and the two cancels: the text in a phone bubble, then the live email beside the proposed one." },
+      { id: "messages-billing--invoice", label: "Billing", look: "The invoice puts the amount and the due day in one block above the Pay button; the receipt comes for card, check, Venmo and cash, each with what we did, and the refund is a prototype." },
+      { id: "messages-archive-of-every-live-email--receipt-with-visit-report", label: "The receipt email with what we did", look: "The checked items and the photos under the money; an unchecked item is never shown, and with the invoice's Include the visit report box left unchecked the section is absent." },
+      { id: "messages-season-pass--purchase-confirmation", label: "Season Pass", look: "The purchase confirmation, the renewal offer with its Unsubscribe link and the cancel message." },
+      { id: "messages-season-pass--preference-request", label: "The Preference request", look: "A prototype: the text and the email ask when you would like the visit, with the three choices and one sentence about scheduling, and a link to that visit's page." },
+      { id: "messages-marketing--tips-email", label: "Marketing", look: "The layout of the tips email with its Unsubscribe footer; the words are placeholders for Ryan to write." },
+      { id: "messages-account--sign-in", label: "Account", look: "The sign-in link with the address to copy if the button fails." },
+      { id: "messages-to-the-crew--not-marked-done", label: "To the crew, not the customer", look: "The notes the office and crew get, kept apart from what a customer receives." },
+      { id: "messages-design-rules--rules", label: "The design rules", look: "The anatomy of every email, ten rules with the page each comes from, and the colour and type tables." },
+    ],
+  },
+  {
+    title: "Part 7: the empty states in the admin",
+    intro: "What each admin screen shows when there is nothing to show yet. The customer's empty and error states are journey 9, each with its small drawing that plays once and never loops.",
+    steps: [
+      { id: "admin-requests--list-empty", label: "Admin Requests, nothing yet", look: "The empty Requests list." },
+      { id: "admin-quotes--list-empty", label: "Admin Quotes, nothing yet", look: "The empty Quotes list." },
+      { id: "admin-invoices--list-empty", label: "Admin Invoices, nothing yet", look: "The empty Invoices list." },
+      { id: "screens-jobs--empty", label: "Admin Jobs, nothing yet", look: "The empty Jobs list, with the way to add one." },
+      { id: "admin-customer-page--nothing-yet", label: "A customer with nothing yet", look: "A customer page before any job, quote or invoice exists." },
+      { id: "screens-home--nothing-needs-you", label: "Admin Home, nothing needs you", look: "The Needs action area when there is nothing to do." },
+      { id: "screens-schedule--empty-week", label: "Schedule, an empty week", look: "A week with no visits on it." },
+      { id: "screens-schedule--unscheduled-empty", label: "Schedule, nothing unscheduled", look: "The Unscheduled panel when every visit has a day." },
+      { id: "admin-jobs-grid--jobs-grid-no-match", label: "Jobs, a search that finds nothing", look: "The no-match state with Clear filters, kept apart from the empty list." },
+      { id: "admin-quotes--list-no-match", label: "Quotes, a search that finds nothing", look: "The same no-match pattern on Quotes." },
+      { id: "admin-invoices--list-no-match", label: "Invoices, a search that finds nothing", look: "The same no-match pattern on Invoices." },
+      { id: "screens-customers--empty", label: "Admin Customers, nothing yet", look: "The empty Customers list on a laptop, the same block the phone shows." },
+      { id: "screens-jobs--panel-nothing-yet", label: "A job with no visits, lines or payments", look: "The job panel with No visits yet., No lines yet. and No payments yet. as quiet lines under their headings." },
+      { id: "screens-home--today-groups-empty", label: "Admin Home, a group with no visits", look: "Past its window and Done today each say No visits yet. as one quiet line." },
+      { id: "screens-settings--empty", label: "Settings, a new account", look: "Settings with no people, no catalogue and no changes." },
+      { id: "screens-reports--no-data", label: "Reports, no data", look: "The figures, charts and the upcoming list with nothing to draw." },
+      { id: "blocks-admin-error-pages--load-failed", label: "Admin, a page that could not load", look: "One line and Try again, in place of the browser's default error." },
+      { id: "blocks-admin-error-pages--not-found", label: "Admin, an address that is not a page", look: "One line and Back to Home." },
     ],
   },
 ]
 
 export const CHANGED_SINCE_LAST_REVIEW: string[] = [
-  "Messages: every email and text the customer can get is in one section, with a redesigned layout shown next to the current one. In the customer account, the invoice to pay is the first thing on Home.",
+  "Nov 30: Start here opens with the customer's journeys, 1 to 9, each screen in the order a customer meets it, with what the journeys audit fixed and what is still open; the page Journeys / Customer journeys draws the same journeys as numbered steps.",
   "Season Pass booking: the pass is a setup, not an order. It holds each kind's next visit; a visit that is open now gets an exact day and time and every other visit, next season's too, gets Early, Mid or Late with the real dates, scheduled about two weeks before and kept for every season. Nothing is charged at sign-up; each visit shows what it costs and that it is charged after the visit, the card is required, and the button reads Reserve my Season Pass. Customer account: the invoice to pay is still the first thing on Home.",
   "Price change after approval, on the job the quote made: Ryan can add a line, change a price or cancel a line. When the total moves, a dialog tells the customer the new total (Text, Email or Both, or keep it without telling), Notes and history records \"Price changed from $1,200 to $1,500\", and Billing and the invoice show the new total with the deposit credited. There is no second approval.",
   "The Schedule (Nov 26): click a visit to see it and edit it, with Mark done for today and Open job; pick whose schedule shows from People; after a move you can notify the customer or undo, and nothing else is tracked; the week's day header is the day and its visits; driving between stops shows in the Day view only; new words (Reorder stops, No room today, +3 min driving, 3 visits scheduled, Move anyway); the customer's recommended time says Recommended; the map is the quiet grey style.",
-  "Customer forms (Nov 26 to 30): the best time of the chosen day says Recommended in the booking form and Pick another day; errors sit under their own field with no summary box; Text and email is the default way to reach you and Tips and offers by email starts on; Preference (never Preferred) and Pick (never Choose) everywhere; the pass page and Visits rows are calmer; the July inspection is an add-on, so the sample pass has two visits; a known address says We have worked at this address before and the contact step greets by first name only once the email matches. Part 5 is new: every empty state.",
-  "Nov 30: the tech phone views (Part 6: My day, At the visit, Paid, My week); a tech sees only their own visits and, on those, the gate code and On my way; prices, descriptions, on or off and book or quote are read from Settings by the booking form, the Season Pass checkout, the pricing page, the service pages and the structured data (water efficiency defaults to We quote); one wording pass (Booked, Cancel, Reserved, Collect payment, Pick, Preference); error and loading screens for the customer routes and the admin; every empty state is in Part 5; the design system documents each pattern and a gate enforces the cheap ones. The audit of this round is its own page, Audit / Nov 30 2026.",
+  "Customer forms (Nov 26 to 30): the best time of the chosen day says Recommended in the booking form and Pick another day; errors sit under their own field with no summary box; Text and email is the default way to reach you and Tips and offers by email starts on; Preference (never Preferred) and Pick (never Choose) everywhere; the pass page and Visits rows are calmer; the July inspection is an add-on, so the sample pass has two visits; a known address says We have worked at this address before and the contact step greets by first name only once the email matches. Every empty state has its own place: the customer's in journey 9, the admin's in Part 7.",
+  "Nov 30: the tech phone views (Part 5: My day, At the visit, Paid, My week); a tech sees only their own visits and, on those, the gate code and On my way; prices, descriptions, on or off and book or quote are read from Settings by the booking form, the Season Pass checkout, the pricing page, the service pages and the structured data (water efficiency defaults to We quote); one wording pass (Booked, Cancel, Reserved, Collect payment, Pick, Preference); error and loading screens for the customer routes and the admin; every empty state is in journey 9 or Part 7; the design system documents each pattern and a gate enforces the cheap ones. The audit of this round is its own page, Audit / Nov 30 2026.",
 ]

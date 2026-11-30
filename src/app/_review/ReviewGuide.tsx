@@ -1,10 +1,14 @@
+import { JourneyList } from "./CustomerJourneys"
+import { JOURNEYS_INTRO } from "./journeys"
 import { CHANGED_SINCE_LAST_REVIEW, REVIEW_PARTS } from "./review-steps"
 
-// The review guide's Docs page: Part 1 admin, Part 2 customer, then what changed. Every link comes from review-steps.ts. The links open in the
+// The review guide's Docs page: Part 1 the customer's journeys (1 to 9), then the admin, requests and quotes, records as pages, the tech view, the messages and the admin's empty
+// states, then what changed. Every link comes from review-steps.ts. The links open in the
 // Storybook window (`target="_top"`), not inside the docs frame.
 
 const href = (id: string) => `/?path=/story/${id}`
 const AUDIT_PAGE = "/?path=/docs/audit-nov-30-2026--docs"
+const JOURNEYS_PAGE = "/?path=/docs/journeys-customer-journeys--docs"
 
 export function ReviewGuide() {
   return (
@@ -18,6 +22,16 @@ export function ReviewGuide() {
           {". "}Your questions answered, what needs deciding, and every finding by area.
         </p>
       </header>
+      <section aria-labelledby="journeys">
+        <h2 id="journeys" className="font-display text-2xl font-semibold text-navy">Part 1: the customer&apos;s journeys</h2>
+        <p className="mt-1 text-muted-foreground">
+          {JOURNEYS_INTRO} The same journeys on one page:{" "}
+          <a href={JOURNEYS_PAGE} target="_top" className="font-semibold text-primary-dark underline underline-offset-2">Customer journeys</a>.
+        </p>
+        <div className="mt-4">
+          <JourneyList />
+        </div>
+      </section>
       {REVIEW_PARTS.map((part) => (
         <section key={part.title} aria-labelledby={part.title}>
           <h2 id={part.title} className="font-display text-2xl font-semibold text-navy">{part.title}</h2>
