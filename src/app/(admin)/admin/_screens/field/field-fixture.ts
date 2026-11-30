@@ -70,9 +70,10 @@ export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
 
 export const byId = (id: string, stops: FieldStop[] = STOPS): FieldStop => stops.find((s) => s.id === id)!
 
-const pic = (hue: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="hsl(${hue} 35% 62%)"/><circle cx="200" cy="170" r="70" fill="hsl(${hue} 40% 82%)"/><rect y="290" width="400" height="110" fill="hsl(${hue} 30% 40%)"/></svg>`)}`
+// A drawn picture in shades of the default ink only (opacity, no colour value), so the fixture holds no raw colour.
+const pic = (n: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill-opacity="${0.15 + (n % 4) * 0.05}"/><circle cx="200" cy="170" r="70" fill-opacity="0.08"/><rect y="290" width="400" height="110" fill-opacity="0.45"/></svg>`)}`
 export const photo = (n: number): PhotoItem => ({
-  id: `field-photo-${n}`, visitId: "f2", jobId: "job-f2", customerId: "c3", url: pic(90 + n * 50), contentType: "image/jpeg", bytes: 1_800_000,
+  id: `field-photo-${n}`, visitId: "f2", jobId: "job-f2", customerId: "c3", url: pic(n), contentType: "image/jpeg", bytes: 1_800_000,
   addedBy: "tech@trailheadirrigation.com", addedByName: TECH.name, byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-12T18:40:00Z",
 })
 export const addPhoto = async (file: File) => ({ ok: true as const, photo: { ...photo(7), id: `field-photo-${file.name}` } })

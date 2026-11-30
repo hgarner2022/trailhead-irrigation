@@ -198,6 +198,31 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-invoices--list-no-match", label: "Invoices, a search that finds nothing", look: "The same no-match pattern on Invoices." },
     ],
   },
+  {
+    title: "Part 6: the tech view",
+    intro: "Tech Two's Thursday on a phone: one screen per question (where next, I'm here, done and paid). Storybook only; nothing is wired.",
+    steps: [
+      { id: "admin-tech-view-walkthrough--phone", label: "Walk a stop", look: "Press On my way, Send text, Open visit, Mark done and Charge $95; the next visit opens by itself." },
+      { id: "admin-tech-view-walkthrough--tech-navigation", label: "The tech's bottom bar", look: "PROPOSAL: only Home (the tech's day) and Schedule (the next days); everything else is the office's." },
+      { id: "admin-tech-view-my-day--next-stop", label: "My day", look: "The next visit first, with the street large, the gate line right above Directions, Call and Text, and one big On my way." },
+      { id: "admin-tech-view-my-day--next-stop-laptop", label: "My day on a laptop", look: "The same screen as one calm column in the middle of the page." },
+      { id: "admin-tech-view-my-day--on-my-way-sent", label: "After On my way", look: "It is confirmed once in the visit panel's words, then the card reads Active and its button is Open visit." },
+      { id: "admin-tech-view-my-day--past-window", label: "Past its window", look: "At 12:30 pm the 10 to 12 visit is still next and says Past its window in gold." },
+      { id: "admin-tech-view-my-day--day-finished", label: "Every visit done", look: "PROPOSAL: the line Every visit is done. over the list of what was done, each with its money word." },
+      { id: "admin-tech-view-my-day--nothing-today", label: "Nothing booked today", look: "The admin's own words and nothing else." },
+      { id: "admin-tech-view-my-day--after-payment", label: "After a payment", look: "One line at the top says Paid, card and who got the receipt, and the repair at Any time is next." },
+      { id: "admin-tech-view-at-the-visit--at-the-visit", label: "At the visit", look: "Directions, Call, Text and On my way in one row, the gate code large under it, what's included, photos, a note, and Mark done pinned with Not done beside it." },
+      { id: "admin-tech-view-at-the-visit--at-the-visit-laptop", label: "At the visit on a laptop", look: "The same visit as a centred column, the bottom bar the same width." },
+      { id: "admin-tech-view-at-the-visit--must-be-home", label: "A visit where someone must be home", look: "Must be home and the contact on site in the access block, with no gate code." },
+      { id: "admin-tech-view-at-the-visit--not-done", label: "Not done", look: "The four reasons as big chips to tap; Something else opens one box." },
+      { id: "admin-tech-view-at-the-visit--after-mark-done", label: "After Mark done", look: "The visit turns to How is this paid? with the card on file chosen." },
+      { id: "admin-tech-view-paid--card-on-file", label: "Paid? with a card on file", look: "The amount large, Charge the card as agreed chosen, the cash ways behind Paid another way, and Charge $95 pinned." },
+      { id: "admin-tech-view-paid--no-card", label: "Paid? with no card", look: "Check, Venmo and Cash in one row, Send an invoice and Pay later each a whole row; the check number is optional." },
+      { id: "admin-tech-view-paid--card-failed", label: "The card did not go through", look: "The panel's words, and the card is not offered again." },
+      { id: "admin-tech-view-paid--paid", label: "Paid", look: "Paid, card and who got the receipt, then Open visit for the next one." },
+      { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days read only, each day's visits by street and service; an empty day says Nothing here on its heading line." },
+    ],
+  },
 ]
 
 export const CHANGED_SINCE_LAST_REVIEW: string[] = [

@@ -52,7 +52,10 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
     const text = note.trim()
     if (!text) return
     const out = await onNote(text)
-    if (out.ok) (setNotes((n) => [...n, text]), setNote(""), setWriting(false))
+    if (!out.ok) return
+    setNotes((n) => [...n, text])
+    setNote("")
+    setWriting(false)
   }
   const footer = stop.done ? undefined : (
     <div className="grid grid-cols-[1fr_2fr] gap-4">

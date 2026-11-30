@@ -151,9 +151,6 @@ export function smsHref(phone: string): string {
   return `sms:+${digits.length === 10 ? `1${digits}` : digits}`
 }
 
-/** "Fall blowout · $95 unpaid": what is being paid for, as the visit panel's beat two says it. */
-export const paySummary = (stop: Pick<FieldStop, "service" | "price">, unpaid: number) => `${stop.service} · ${unpaid > 0 ? `$${unpaid.toLocaleString("en-US")} unpaid` : "Unpaid"}`
-
 /**
  * One person's stops from the admin's data: every visit of theirs that is not canceled or skipped. `now` is an instant; the money words are read
  * as of its Mountain day. The street comes from the customer (the property's address is a write-scope field); the yard from the visit.

@@ -3,14 +3,15 @@
 import { useState, useTransition } from "react"
 import { FormRow } from "@/components/blocks/FormRow"
 import { Notice } from "@/components/blocks/Notice"
-import { optionClass, optionDetailClass } from "@/components/blocks/option-styles"
+import { optionClass, optionGroup } from "@/components/blocks/option-styles"
+import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { money } from "@/lib/admin/format"
 import type { PayChoice } from "@/lib/money/collect"
 import { cn } from "@/lib/utils"
-import { paySummary, type FieldStop } from "./field-model"
+import type { FieldStop } from "./field-model"
 import { fieldPlan, isWide, settledWords } from "./field-pay"
 import { FieldShell } from "./FieldShell"
 
@@ -48,6 +49,7 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
   const [problem, setProblem] = useState(declined ? "The card didn't go through. Pick another way." : "")
   const [settled, setSettled] = useState<PayChoice | undefined>(initialSettled)
   const [pending, start] = useTransition()
+  const kbd = useKeyboardFocus()
   const picked = shown.find((o) => o.value === choice) ?? shown[0]!
   const handed = picked.value === "check" || picked.value === "venmo" || picked.value === "cash"
   const done = settled ? settledWords(settled, stop.firstName) : null
@@ -105,7 +107,6 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
           <h2 id="field-paid" className="type-heading text-navy">
             How is this paid?
           </h2>
-          <p className="mt-1 text-lg">{paySummary(stop, plan.amount)}</p>
           <p className="type-figure mt-2 text-navy">{money(plan.amount)}</p>
         </div>
         {problem && (
@@ -113,7 +114,7 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
             {problem}
           </Notice>
         )}
-        <div role="radiogroup" aria-label="How is this paid?" className="grid grid-cols-3 gap-4">
+        <div role="radiogroup" aria-label="How is this paid?" className={cn("grid grid-cols-3 gap-4", optionGroup)} data-kbd={kbd.shown || undefined} {...kbd.handlers}>
           {shown.map((o) => (
             <button
               key={o.value}
@@ -122,13 +123,13 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
               aria-checked={picked.value === o.value}
               disabled={pending || Boolean(o.disabled)}
               onClick={() => setChoice(o.value)}
-              className={cn(optionClass({ selected: picked.value === o.value }), "flex min-h-16 items-center justify-center px-3 py-2 text-center text-lg font-semibold disabled:cursor-not-allowed disabled:border-dashed", isWide(o.value) ? "col-span-3" : "col-span-1")}
+              className={cn(optionClass({ selected: picked.value === o.value, focus: "selfKbd" }), "flex min-h-16 items-center justify-center px-3 py-2 text-center text-lg font-semibold disabled:cursor-not-allowed disabled:border-dashed", isWide(o.value) ? "col-span-3" : "col-span-1")}
             >
               {o.label}
             </button>
           ))}
         </div>
-        <p className={cn("text-base", optionDetailClass(false))}>{picked.line}</p>
+        <p className="text-lg text-foreground">{picked.line}</p>
         {plan.anotherWay.length > 0 && !more && (
           <Button size="field" variant="outline" className="w-full" onClick={() => (setMore(true), setChoice("check"))}>
             Paid another way

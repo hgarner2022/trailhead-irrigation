@@ -18,10 +18,13 @@ export function MyWeekScreen({ days, onTab, status }: MyWeekScreenProps) {
     <FieldShell title="Schedule" status={status} tab="schedule" onTab={onTab}>
       {days.map((d) => (
         <section key={d.day} aria-labelledby={`field-week-${d.day}`} className="flex flex-col gap-3">
-          <h2 id={`field-week-${d.day}`} className="type-admin-card text-navy">
-            {d.dayWords}
-          </h2>
-          {d.rows.length ? <RouteList rows={d.rows} readOnly label={d.dayWords} /> : <p className="rounded-lg border border-dashed border-border px-4 py-4 text-lg text-muted-foreground">Nothing here</p>}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 id={`field-week-${d.day}`} className="type-admin-card text-navy">
+              {d.dayWords}
+            </h2>
+            {d.rows.length === 0 && <p className="text-lg text-muted-foreground">Nothing here</p>}
+          </div>
+          {d.rows.length > 0 && <RouteList rows={d.rows} readOnly label={d.dayWords} />}
         </section>
       ))}
     </FieldShell>
