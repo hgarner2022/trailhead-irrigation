@@ -1,5 +1,7 @@
 # Consent for the Season Pass and the booking form (Nov 30 2026)
 
+> **Owner decision Nov 30 2026.** Hannah chose agreement by Continue for the Season Pass, as she decided for the booking form on Nov 25: no renewal checkbox, no renewal-terms block and no marketing line on the checkout, its renewal or the booking form's pass path. One line above the button says "By continuing, you agree to the Season Pass terms and the Trailhead terms of service.", and the renewal terms live in the Season Pass terms that line links (the `/terms` renewal clause still says the pass does not renew and must be rewritten to match). The checkout records the terms (version and time, source "checkout") and no marketing consent. Compliance exposure on record: the research found that ROSCA asks for express informed consent to the recurring charge before the card is charged, which a line agreeing by Continue to linked terms may not meet. It also found that Colorado's C.R.S. 6-1-732 asks for the renewal terms to be shown clearly and conspicuously before purchase, with a written acknowledgment and a notice 25 to 40 days before each renewal of a term of twelve months or more, and neither the notice nor the acknowledgment is built yet.
+
 Not legal advice. This is product research to choose one consent pattern; a Colorado lawyer should read the final wording before launch. Statements marked **(inference)** are my reading, not a source's words.
 
 ## The question

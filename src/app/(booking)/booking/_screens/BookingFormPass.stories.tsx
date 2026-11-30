@@ -13,7 +13,7 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
 const home: Partial<CheckoutState> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie" }
-const person: Partial<CheckoutState> = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.org", phone: "(970) 555-0188", termsAccepted: true }
+const person: Partial<CheckoutState> = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.org", phone: "(970) 555-0188" }
 const full: Partial<CheckoutState> = { ...home, access: "yes", accessNote: "", zones: 8, ...person }
 const SAVED = { card: "saved" } as const
 const TODAY = { january: "2027-01-12", april: "2027-04-14", july: "2027-07-14", october: "2027-10-12", november: "2027-11-20" } as const
@@ -161,14 +161,14 @@ const prefNovember = on(at("november", { step: "preference" }), "November, prefe
 export const NovemberPreferencePhone = prefNovember.phone
 export const NovemberPreferenceLaptop = prefNovember.laptop
 
-/** 3b. Contact for a pass: the renewal terms and the one required, unticked box (the checkout's `RenewalConsent`), no TermsLine, no marketing box (Nov 30 2026). */
-const contactPass = on(at("april", { step: "contact", picks: picked, fields: { ...full, termsAccepted: false } }), "April, contact", {
+/** 3b. Contact for a pass: no checkbox; the checkout's one line above the buttons, the Season Pass terms and the terms of service, with no marketing line (Nov 25 2026, kept Nov 30 2026). */
+const contactPass = on(at("april", { step: "contact", picks: picked, fields: { ...full } }), "April, contact", {
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("list", { name: "How the Season Pass renews" })).toHaveTextContent("Your pass renews by itself each year, and we email you about it.")
-    await expect(canvas.getAllByRole("checkbox")).toHaveLength(1)
-    await expect(canvas.queryByText(/By continuing, you agree/)).toBeNull()
+    await expect(canvas.queryByRole("checkbox")).toBeNull()
+    await expect(canvas.getByText(/By continuing, you agree/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service \(opens in a new tab\)\.$/)
+    await expect(canvas.queryByText(/tips and offers/)).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByText("Accept the terms to continue.")).toBeInTheDocument()
+    await expect(await canvas.findByText("Charged after each visit.")).toBeInTheDocument()
   },
 })
 export const AprilContactPhone = contactPass.phone
@@ -272,7 +272,6 @@ export const WholePassPathPhoneTest: Story = {
     await userEvent.type(await c.findByLabelText("Last name"), "Dalton")
     await userEvent.type(await c.findByLabelText("Email"), "andrea@example.org")
     await userEvent.type(await c.findByLabelText("Phone"), "9705550188")
-    await userEvent.click(await c.findByRole("checkbox", { name: /renews each year/ }))
     await next()
     await expect(await c.findByText("Charged after each visit.")).toBeInTheDocument()
     await next("Save card")

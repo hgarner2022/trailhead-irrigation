@@ -21,11 +21,11 @@ export interface CheckoutSubmission {
   lastName: string
   email: string
   phone: string
-  /** the box ticked at the end of the contact step; the server records it, with email offers given, on the pending pass */
+  /** the terms agreed by pressing Continue on the contact step (always true when sent); the server records it on the pending pass, with no marketing */
   consent: CheckoutConsent
 }
 
-/** The contact step's one required box: the renewal and card terms with the Season Pass terms (`RenewalConsent`). Email offers come with the purchase (`consentForApi`). */
+/** The terms agreed by pressing Continue under the Season Pass terms line (`TermsLine`). Kept as a boolean so the API shape stays; the screen sends true. No marketing is given (`consentForApi`). */
 export interface CheckoutConsent {
   termsAccepted: boolean
 }
@@ -37,7 +37,7 @@ export type BeginResult = { ok: true; passId: string; sessionId: string; clientS
 export type FinishResult = { ok: true; pass: Pass } | { ok: false; problem: CheckoutProblem; message: string }
 
 export type BeginCheckout = (submission: CheckoutSubmission, passId?: string) => Promise<BeginResult>
-/** Called when the card form opens: records the boxes as ticked on the pending pass. Best effort, never throws. */
+/** Called when the card form opens: records the terms as agreed on the pending pass. Best effort, never throws. */
 export type RecordConsent = (passId: string, consent: CheckoutConsent) => Promise<void>
 export type FinishCheckout = (passId: string, sessionId: string, consent: CheckoutConsent, firstName?: string) => Promise<FinishResult>
 
@@ -59,7 +59,7 @@ export function toSubmission(f: CheckoutFields): CheckoutSubmission | null {
     lastName: f.lastName.trim(),
     email: f.email.trim(),
     phone: f.phone.trim(),
-    consent: { termsAccepted: f.termsAccepted },
+    consent: { termsAccepted: true },
   }
 }
 

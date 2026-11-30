@@ -21,7 +21,6 @@ const filled: CheckoutState = {
   lastName: "Anderson",
   email: "andrea@example.com",
   phone: "(970) 555-0123",
-  termsAccepted: true,
   cardSaved: false,
   days: [],
   offers: null,
@@ -42,8 +41,7 @@ describe("step order", () => {
     expect(s.town).toBeNull()
     expect(s.turnOnPreference).toBe("recommended")
     expect(s.blowoutPreference).toBe("recommended")
-    expect(s.termsAccepted).toBe(false)
-    expect("marketingEmail" in s).toBe(false)
+    expect(["termsAccepted", "marketingEmail"].filter((k) => k in s)).toEqual([])
   })
 
   it("takes the initial zones and prefilled fields", () => {
@@ -75,9 +73,8 @@ describe("step order", () => {
   it("stays put when the step is not valid", () => {
     const s = reducer(initialState(), { type: "next" })
     expect(s.step).toBe(1)
-    expect(reducer({ ...filled, step: 5, termsAccepted: false }, { type: "next" }).step).toBe(5)
+    expect(reducer({ ...filled, step: 5, email: "" }, { type: "next" }).step).toBe(5)
   })
-
   it("goes back, never below the first step", () => {
     expect(reducer({ ...filled, step: 3 }, { type: "back" }).step).toBe(2)
     expect(reducer({ ...filled, step: 1 }, { type: "back" }).step).toBe(1)
@@ -100,7 +97,6 @@ describe("step order", () => {
     expect(s.address).toBe("9 Elm St")
     expect(reducer(s, { type: "set", field: "town", value: "Longmont" }).town).toBe("Longmont")
     expect(reducer(s, { type: "set", field: "turnOnPreference", value: "later" }).turnOnPreference).toBe("later")
-    expect(reducer(s, { type: "set", field: "termsAccepted", value: true }).termsAccepted).toBe(true)
   })
 
   it("picks a place, reading the town from it, and drops the pick when typing resumes", () => {
@@ -222,23 +218,21 @@ describe("canContinue", () => {
     expect(canContinue({ ...filled, step: 5, phone: "555-0123" })).toBe(false)
     expect(canContinue({ ...filled, step: 5, phone: "970 555 0123" })).toBe(true)
     expect(canContinue({ ...filled, step: 5 })).toBe(true)
-    expect(canContinue({ ...filled, step: 5, termsAccepted: false })).toBe(false)
   })
 
-  it("card: the box was ticked on the contact step; done: never", () => {
+  it("card: the terms were agreed by Continue on the contact step; done: never", () => {
     expect(canContinue({ ...filled, step: 6 })).toBe(true)
-    expect(canContinue({ ...filled, step: 6, termsAccepted: false })).toBe(true)
     expect(canContinue({ ...filled, step: 7 })).toBe(false)
   })
 })
 
 describe("toConsent", () => {
-  it("records the terms as accepted now and email offers as given by the purchase, never texts (the booking form's pattern)", () => {
+  it("records the Season Pass terms as agreed at Continue, with their version and time, and no marketing, never texts", () => {
     expect(toConsent("2026-11-12T20:00:00Z")).toEqual({
       termsAcceptedAt: "2026-11-12T20:00:00Z",
       termsVersion: "2026-11",
-      marketingOptIn: true,
-      marketingChannels: ["email"],
+      marketingOptIn: false,
+      marketingChannels: [],
       source: "checkout",
       recordedAt: "2026-11-12T20:00:00Z",
     })
@@ -279,7 +273,7 @@ describe("toPass", () => {
     const before = Date.now()
     const pass = toPass(filled, 2027)
     expect(Date.parse(pass.consent?.termsAcceptedAt ?? "")).toBeGreaterThanOrEqual(before)
-    expect(pass.consent?.marketingChannels).toEqual(["email"])
+    expect(pass.consent?.marketingChannels).toEqual([])
     expect(pass.cardLast4).toBeUndefined()
   })
 })

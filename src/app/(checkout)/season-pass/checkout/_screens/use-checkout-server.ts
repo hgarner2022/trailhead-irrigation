@@ -54,7 +54,7 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
     if (finishing.current || !onFinish || !s.passId || !s.sessionId) return
     finishing.current = true
     setBusy(true)
-    const result = await onFinish(s.passId, s.sessionId, { termsAccepted: s.termsAccepted }, s.firstName.trim()).catch((): FinishResult => ({ ok: false, problem: "unavailable", message: NO_CONNECTION }))
+    const result = await onFinish(s.passId, s.sessionId, { termsAccepted: true }, s.firstName.trim()).catch((): FinishResult => ({ ok: false, problem: "unavailable", message: NO_CONNECTION }))
     setBusy(false)
     if (result.ok) {
       onComplete?.(result.pass)
