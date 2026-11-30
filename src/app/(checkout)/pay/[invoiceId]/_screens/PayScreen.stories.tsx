@@ -99,7 +99,7 @@ export const TaxAndCredit: Story = {
 
 /** The card form would not open: one sentence under the button, the button back. */
 export const CouldNotOpen: Story = {
-  args: { payAction: fn<PayAction>(async () => ({ message: "We couldn't open the card form. Try again, or call Ryan at (970) 692-7270." })) },
+  args: { payAction: fn<PayAction>(async () => ({ message: "We couldn't open the card form. Try again. Text or call Ryan at (970) 692-7270." })) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole("button", { name: "Pay $145 by card" }))
