@@ -81,11 +81,11 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm text-foreground">
+        <span className="type-admin-body text-foreground">
           <span className="sr-only">{`${name}: `}</span>
           {item.message}
         </span>
-        <time dateTime={item.since} className="text-xs text-muted-foreground">
+        <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
           {relativeTime(item.since, now)}
         </time>
       </span>

@@ -38,7 +38,7 @@ function Item({ item, onToggle, onNote, onPhoto }: { item: ChecklistItem; onTogg
     <li data-slot="checklist-item" data-done={item.done} className="py-3 first:pt-0 last:pb-0">
       <div className="flex min-h-11 items-center gap-3">
         <input type="checkbox" checked={item.done} onChange={onToggle} aria-labelledby={`${id}-l`} className="size-5 shrink-0 accent-primary" />
-        <span id={`${id}-l`} className={cn("min-w-0 flex-1 text-sm font-medium", item.done && "text-muted-foreground line-through")}>
+        <span id={`${id}-l`} className={cn("min-w-0 flex-1 type-admin-label", item.done && "text-muted-foreground line-through")}>
           {item.label}
         </span>
         <Button size="touch" type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a note to ${item.label}`} onClick={() => setNoting((n) => !n)}>
@@ -51,7 +51,7 @@ function Item({ item, onToggle, onNote, onPhoto }: { item: ChecklistItem; onTogg
       {(item.photos ?? 0) > 0 && (
         <ul className="mt-2 flex gap-2" aria-label={`Photos for ${item.label}`}>
           {Array.from({ length: item.photos! }, (_, n) => (
-            <li key={n} className="flex size-14 items-center justify-center rounded-lg border border-border bg-stone text-xs text-muted-foreground">Photo {n + 1}</li>
+            <li key={n} className="flex size-14 items-center justify-center rounded-lg border border-border bg-stone type-admin-meta text-muted-foreground">Photo {n + 1}</li>
           ))}
         </ul>
       )}
@@ -69,7 +69,7 @@ export function Checklist({ items: initial, onChange, bare, className }: Checkli
   const done = items.filter((i) => i.done).length
   const title = items.length ? `Checklist · ${done} of ${items.length}` : "Checklist"
   const content = items.length === 0 ? (
-    <p className="text-sm text-muted-foreground">No checklist for this service yet. Set one up in Settings › Services.</p>
+    <p className="type-admin-body text-muted-foreground">No checklist for this service yet. Set one up in Settings › Services.</p>
   ) : (
     <ul className="divide-y divide-border">
       {items.map((item) => (

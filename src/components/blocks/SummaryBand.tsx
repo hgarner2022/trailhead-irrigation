@@ -55,7 +55,7 @@ function Cell({ item, wide }: { item: SummaryItem; wide?: boolean }) {
       <div className="min-w-0 flex-1">
         <p className="type-admin-meta text-muted-foreground">{item.label}</p>
         <p className={cn("type-admin-card sm:type-heading mt-1 break-words", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
-        {item.sub && <p className={cn("mt-0.5 break-words text-sm", item.tone === "alert" ? "font-medium text-destructive" : "text-muted-foreground")}>{item.sub}</p>}
+        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : "text-muted-foreground")}>{item.sub}</p>}
       </div>
       {(href || onClick) && <ChevronRight aria-hidden className="absolute right-3 top-4 size-4 shrink-0 text-muted-foreground opacity-40 sm:static sm:mt-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
     </>

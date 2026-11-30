@@ -40,7 +40,7 @@ export function TripRow({ title, detail, pills, money, moneyTone, actions = [], 
       <RecordRowEnd>
         <span className="flex flex-col items-end gap-1">
           {pills}
-          {money !== undefined && <MoneyCell text={money} tone={moneyTone} className="text-xs text-muted-foreground" />}
+          {money !== undefined && <MoneyCell text={money} tone={moneyTone} className="type-admin-meta text-muted-foreground" />}
         </span>
       </RecordRowEnd>
       {onToggle && <ChevronDown aria-hidden className={cn("ml-1 size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />}

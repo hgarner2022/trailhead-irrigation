@@ -113,7 +113,7 @@ function Frame({ title, description, pills, back, children, footer }: Pick<SideP
       <SheetHeader className="flex-row items-start gap-3 border-b border-border px-6 py-4">
         <div className="min-w-0 flex-1">
           {back ? (
-            <TextLink data-slot="side-panel-back" onClick={back.onClick} className="-ml-1 flex max-w-full gap-0 px-1 text-sm">
+            <TextLink data-slot="side-panel-back" onClick={back.onClick} className="-ml-1 flex max-w-full gap-0 px-1 type-admin-body">
               <span aria-hidden>‹&nbsp;</span>
               <span className="truncate">{back.label}</span>
             </TextLink>

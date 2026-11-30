@@ -36,7 +36,7 @@ export function BillingSection({ summary, rows, emptyLine = "Nothing to bill yet
     <div data-slot="billing-section" className={className}>
       {summary.length > 0 && <RecordFacts rows={summary} />}
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">{emptyLine}</p>
+        <p className="mt-2 type-admin-body text-muted-foreground">{emptyLine}</p>
       ) : (
         <RecordList>
           {rows.map((r) => {

@@ -19,7 +19,7 @@ export function JobMoneySection({ row, payments, bill, actions }: { row: JobRow;
   return (
     <section aria-labelledby="job-money" data-slot="job-money">
       <SectionHeading id="job-money">Money</SectionHeading>
-      <p className="mt-2 text-sm font-medium">{row.moneyText}</p>
+      <p className="mt-2 type-admin-label">{row.moneyText}</p>
       {ok.length > 0 ? (
         <RecordList data-slot="job-payments">
           {ok.map((p) => (
@@ -37,7 +37,7 @@ export function JobMoneySection({ row, payments, bill, actions }: { row: JobRow;
       {bill.invoice && (
         <div className="mt-4" data-slot="job-bill">
           <BillSent invoice={bill.invoice} actions={actions} />
-          <p className="mt-1 text-sm text-muted-foreground">{`Sent ${shortDate(bill.invoice.sentOn)}, due ${shortDate(bill.invoice.dueOn)}`}</p>
+          <p className="mt-1 type-admin-body text-muted-foreground">{`Sent ${shortDate(bill.invoice.sentOn)}, due ${shortDate(bill.invoice.dueOn)}`}</p>
         </div>
       )}
     </section>

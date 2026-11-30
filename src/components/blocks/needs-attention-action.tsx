@@ -100,7 +100,7 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
           Dismiss
         </Button>
       </div>
-      <p role="status" className="max-w-48 text-right text-xs text-muted-foreground empty:hidden">
+      <p role="status" className="max-w-48 text-right type-admin-meta text-muted-foreground empty:hidden">
         {note}
       </p>
     </div>

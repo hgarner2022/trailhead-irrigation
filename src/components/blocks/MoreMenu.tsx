@@ -37,7 +37,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices }: Mor
             data-slot="admin-more"
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-2 text-xs font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              "flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-2 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               active ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground" : "border-sidebar-foreground/50 text-sidebar-foreground",
             )}
           >
@@ -55,7 +55,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices }: Mor
         </SheetTrigger>
         <SheetContent side="bottom" data-slot="more-sheet" className="gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <SheetHeader className="px-4 pb-2 pt-4">
-            <SheetTitle className="font-display text-xl text-navy">More</SheetTitle>
+            <SheetTitle className="type-admin-card text-navy">More</SheetTitle>
             <SheetDescription className="sr-only">The rest of the admin&apos;s screens.</SheetDescription>
           </SheetHeader>
           <nav aria-label="More">
@@ -74,7 +74,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices }: Mor
                       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
                       {count > 0 && (
-                        <span data-slot="nav-count" className="rounded-full bg-navy px-2 text-xs font-semibold leading-5 text-white tabular-nums">
+                        <span data-slot="nav-count" className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">
                           <span className="sr-only">{`${count} ${COUNT_WORD[id] ?? ""}`}</span>
                           <span aria-hidden>{count}</span>
                         </span>

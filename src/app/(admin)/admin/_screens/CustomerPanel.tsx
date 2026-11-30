@@ -131,7 +131,7 @@ export function CustomerPanel({ open, onOpenChange, row, client, data, today, re
       pills={row.pass !== "none" ? <StatusPill status={row.pass} /> : undefined}
       facts={factsOf(row, card, jobId, readOnly, actions)}
       slot="customer-panel"
-      notice={notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : undefined}
+      notice={notice ? <p role="status" className="type-admin-body text-muted-foreground">{notice}</p> : undefined}
       footer={hasFooter ? <CustomerFooter row={row} client={client} data={data} today={today} readOnly={readOnly} actions={actions} jobHref={jobId ? jobUrl(jobId) : undefined} jobId={jobId} offers={offers} onOptOut={onOptOut} optOutPending={optOutPending} /> : undefined}
     >
       <PassSeasons passes={passes} today={day} />

@@ -67,7 +67,7 @@ export function JobPhotos({ data, visits, readOnly, actions }: Common & { visits
         const label = `${kindLabel(v)}${d ? `, ${dayLabel(d)}` : ""}`
         return (
           <div key={v.id} className="mt-3">
-            <p className="text-sm font-medium">{label}</p>
+            <p className="type-admin-label">{label}</p>
             <Photos
               bare
               heading={label}

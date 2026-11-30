@@ -113,7 +113,7 @@ export function StatusPill({ status, label, size = "sm", className, ...rest }: S
   // "not-yet" has no word: nothing is due yet, so nothing is drawn
   if (!word) return null
   return (
-    <Badge {...rest} data-slot="status-pill" data-status={status} data-size={size} variant="outline" className={cn("gap-1.5 whitespace-nowrap rounded-full", size === "lg" && "px-3 py-1 text-sm", TONES[status], className)}>
+    <Badge {...rest} data-slot="status-pill" data-status={status} data-size={size} variant="outline" className={cn("gap-1.5 whitespace-nowrap rounded-full", size === "lg" && "px-3 py-1 type-admin-body", TONES[status], className)}>
       <span aria-hidden data-slot="status-dot" className="size-1.5 shrink-0 rounded-full bg-current" />
       {word}
     </Badge>
@@ -139,12 +139,12 @@ export function StatusPills({ job, waiting, className }: StatusPillsProps) {
       <StatusPill status={job.work} label={WORK_WORDS[job.work]} data-pill="work" />
       {waiting && <StatusPill status="waiting" data-pill="waiting" />}
       {job.reason && (
-        <span data-slot="not-done-reason" className="text-xs text-muted-foreground">
+        <span data-slot="not-done-reason" className="type-admin-meta text-muted-foreground">
           {`· ${REASON_WORDS[job.reason] ?? job.reason}`}
         </span>
       )}
       {job.dayPassed && (
-        <span data-slot="day-passed" className="text-xs text-muted-foreground">
+        <span data-slot="day-passed" className="type-admin-meta text-muted-foreground">
           day passed
         </span>
       )}

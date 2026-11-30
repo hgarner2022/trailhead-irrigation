@@ -51,7 +51,16 @@ test("a pattern block with a raw text size fails; another block does not", () =>
   assert.ok(ROLE_ONLY.includes("EmptyState"))
   assert.match(check(BLOCKS, "EmptyState.tsx", `export const E = () => <p className="text-sm text-muted-foreground">x</p>\n`).join(), /roles-only: .*text-sm/)
   assert.deepEqual(check(BLOCKS, "EmptyState.tsx", `export const E = () => <p className="type-admin-body text-muted-foreground">x</p>\n`), [])
-  assert.deepEqual(check(BLOCKS, "Chart.tsx", `export const E = () => <p className="text-sm">x</p>\n`), [])
+})
+
+test("an admin screen or block with a raw text size fails; the prototype pages, the customer's blocks and a role do not", () => {
+  const raw = `export const R = () => <p className="text-sm text-muted-foreground">x</p>\n`
+  assert.match(check(ADMIN, "Row.tsx", raw).join(), /admin-type-roles: .*text-sm/)
+  assert.match(check(BLOCKS, "Chart.tsx", raw).join(), /admin-type-roles: .*text-sm/)
+  assert.deepEqual(check(ADMIN, "Row.tsx", `export const R = () => <p className="type-admin-body">x</p>\n`), [])
+  assert.deepEqual(check(BLOCKS, "PassCard.tsx", raw), [])
+  assert.deepEqual(check(["(admin)", "_screens", "design"], "Page.tsx", raw), [])
+  assert.deepEqual(check(BOOKING, "Card.tsx", raw), [])
 })
 
 test("every PATTERN_ALLOW entry carries a date and a reason", () => {

@@ -63,9 +63,9 @@ export function RecordPreview({ data, onOpen, className }: RecordPreviewProps) {
       <div className="flex items-start gap-3">
         <RecordMark kind={data.kind} name={data.name} size="card" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground">{KIND_WORD[data.kind]}</p>
+          <p className="type-admin-meta text-muted-foreground">{KIND_WORD[data.kind]}</p>
           <p className="break-words font-display text-lg font-semibold leading-tight text-navy">{data.name}</p>
-          {data.subtitle && <p className="mt-0.5 break-words text-sm text-muted-foreground">{data.subtitle}</p>}
+          {data.subtitle && <p className="mt-0.5 break-words type-admin-body text-muted-foreground">{data.subtitle}</p>}
         </div>
       </div>
       {data.pill && (
@@ -74,7 +74,7 @@ export function RecordPreview({ data, onOpen, className }: RecordPreviewProps) {
         </div>
       )}
       {data.facts.length > 0 && (
-        <dl className="mt-3 divide-y divide-border border-y border-border text-sm">
+        <dl className="mt-3 divide-y divide-border border-y border-border type-admin-body">
           {data.facts.slice(0, 4).map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3 py-1.5">
               <dt className="text-muted-foreground">{label}</dt>
@@ -83,7 +83,7 @@ export function RecordPreview({ data, onOpen, className }: RecordPreviewProps) {
           ))}
         </dl>
       )}
-      <TextLink href={data.href} onClick={open} weight="semibold" className="mt-2 flex text-sm">
+      <TextLink href={data.href} onClick={open} weight="semibold" className="mt-2 flex type-admin-body">
         {data.openLabel}
       </TextLink>
     </section>

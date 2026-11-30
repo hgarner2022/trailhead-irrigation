@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 export const DETAILS = "Details"
 export const HIDE = "Hide"
 
-const PILL = "flex h-7 shrink-0 items-center gap-0.5 rounded-full pr-1.5 pl-3 text-xs font-semibold transition-colors"
+const PILL = "flex h-7 shrink-0 items-center gap-0.5 rounded-full pr-1.5 pl-3 type-admin-dense font-semibold transition-colors"
 
 export function DetailsPill({ open, className }: { open?: boolean; className?: string }) {
   if (open === undefined)

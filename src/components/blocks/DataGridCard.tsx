@@ -91,11 +91,11 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
           <>
             <span className="min-w-0 flex-1 space-y-1">
               <span className={nameTone === "plain" ? "block truncate font-medium text-foreground" : "block truncate font-medium text-primary-dark"}>{cell(slots.title ?? nameId)}</span>
-              <Joined parts={parts(slots.line)} className="block text-sm text-foreground" />
+              <Joined parts={parts(slots.line)} className="block type-admin-body text-foreground" />
               {slots.state && <span className="block">{cell(slots.state)}</span>}
-              <Joined parts={parts(slots.when)} className="block text-sm text-muted-foreground" />
+              <Joined parts={parts(slots.when)} className="block type-admin-body text-muted-foreground" />
             </span>
-            {slots.money && <span className="shrink-0 text-right text-sm tabular-nums">{cell(slots.money)}</span>}
+            {slots.money && <span className="shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
           </>
         )
         return (

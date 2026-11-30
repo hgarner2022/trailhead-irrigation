@@ -66,7 +66,7 @@ function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
           <Input className="min-h-11" value={name} onChange={(e) => setName(e.target.value)} placeholder="Appy agent" />
         </FormRow>
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm font-medium text-foreground">Scopes</legend>
+          <legend className="mb-2 type-admin-label text-foreground">Scopes</legend>
           {API_SCOPES.map((scope) => (
             <FormRow key={scope} label={SCOPE_WORDS[scope]} inline>
               <Checkbox className={`mt-2.5 ${TAP_TARGET}`} checked={scopes.includes(scope)} onCheckedChange={(v) => setScopes((cur) => (v === true ? [...cur, scope] : cur.filter((s) => s !== scope)))} />
@@ -84,7 +84,7 @@ function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
         size="md"
       >
         <div className="flex items-center gap-2">
-          <code data-slot="new-key" className="min-w-0 flex-1 break-all rounded-lg bg-stone p-3 text-sm text-foreground">
+          <code data-slot="new-key" className="min-w-0 flex-1 break-all rounded-lg bg-stone p-3 type-admin-body text-foreground">
             {secret}
           </code>
           <Button
@@ -99,7 +99,7 @@ function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
             <Copy className="size-4" aria-hidden />
           </Button>
         </div>
-        <p role="status" className="min-h-5 text-sm text-muted-foreground">
+        <p role="status" className="min-h-5 type-admin-body text-muted-foreground">
           {copied ? "Copied" : ""}
         </p>
         <div className="flex justify-end">
@@ -139,7 +139,7 @@ export function ApiKeys({ state, apply, onCreate, onRevoke }: { state: SettingsS
         children: (
           <>
             <SettingsFact label="Key">
-              <code className="text-sm">{key.prefix}</code>
+              <code className="type-admin-body">{key.prefix}</code>
             </SettingsFact>
             <SettingsFact label="Scopes">
               <div className="flex flex-wrap gap-1.5">

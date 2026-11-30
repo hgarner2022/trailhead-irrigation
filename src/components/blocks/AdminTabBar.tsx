@@ -20,7 +20,7 @@ export interface AdminTabBarProps {
   invoices?: { count: number }
 }
 
-const TAB = "flex w-full flex-col items-center gap-0.5 pb-1.5 pt-1.5 text-xs font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+const TAB = "flex w-full flex-col items-center gap-0.5 pb-1.5 pt-1.5 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
 
 function Tab({ active, children, icon }: { active: boolean; children: React.ReactNode; icon: React.ReactNode }) {
   return (

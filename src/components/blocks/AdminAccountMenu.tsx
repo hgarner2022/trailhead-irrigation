@@ -41,7 +41,7 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
               : "text-navy hover:bg-stone focus-visible:ring-ring",
           )}
         >
-          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white", rail ? "bg-sidebar-primary" : "bg-navy")}>
+          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full type-admin-dense font-semibold text-white", rail ? "bg-sidebar-primary" : "bg-navy")}>
             {user.initials}
           </span>
           {!compact && <span className={cn("font-display text-lg leading-none", rail && "min-w-0 flex-1 truncate text-left group-data-[collapsible=icon]:hidden")}>{user.name}</span>}

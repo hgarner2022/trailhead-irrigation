@@ -34,7 +34,7 @@ export function HomeMap({ visits, people, className }: { visits: Visit[]; people
         {left ? (
           <>
             <ScheduleDayMap className="h-80 min-w-0 lg:h-96" stops={stops} people={people} selectedId={selectedId} onSelect={select} />
-            <ul data-slot="home-map-legend" aria-label="People on the map" className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+            <ul data-slot="home-map-legend" aria-label="People on the map" className="flex flex-wrap gap-x-5 gap-y-1.5 type-admin-meta text-muted-foreground">
               {people.map((person, i) => (
                 <li key={person.id} className="flex items-center gap-1.5">
                   <span aria-hidden className={cn("size-2.5 rounded-full", PERSON_CLASSES[i % PERSON_CLASSES.length])} />
@@ -45,7 +45,7 @@ export function HomeMap({ visits, people, className }: { visits: Visit[]; people
             </ul>
           </>
         ) : (
-          <p data-slot="home-map-empty" className="flex h-40 items-center justify-center rounded-lg border border-dashed border-border bg-cream text-sm text-muted-foreground">
+          <p data-slot="home-map-empty" className="flex h-40 items-center justify-center rounded-lg border border-dashed border-border bg-cream type-admin-body text-muted-foreground">
             No stops left today
           </p>
         )}

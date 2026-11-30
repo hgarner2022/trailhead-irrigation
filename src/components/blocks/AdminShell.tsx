@@ -107,7 +107,7 @@ type RailAccount = Pick<AdminShellProps, "user" | "profileHref" | "helpHref" | "
 export function CountBadge({ count, className, word = "new" }: { count: number; className?: string; word?: string }) {
   if (count <= 0) return null
   return (
-    <span data-slot="nav-count" className={cn("ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-cream px-1.5 text-xs font-semibold leading-5 text-navy tabular-nums group-data-[collapsible=icon]:hidden", className)}>
+    <span data-slot="nav-count" className={cn("ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-cream px-1.5 type-admin-dense font-semibold leading-5 text-navy tabular-nums group-data-[collapsible=icon]:hidden", className)}>
       <span className="sr-only">{`${count} ${word}`}</span>
       <span aria-hidden>{count}</span>
     </span>
@@ -126,7 +126,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
           </span>
           <span className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
             <span className="truncate font-display text-lg leading-none font-semibold text-sidebar-foreground">Trailhead</span>
-            <span className="truncate text-xs leading-none text-sidebar-muted">Lawn &amp; Irrigation</span>
+            <span className="truncate type-admin-dense leading-none text-sidebar-muted">Lawn &amp; Irrigation</span>
           </span>
         </div>
         {switcher !== undefined && (

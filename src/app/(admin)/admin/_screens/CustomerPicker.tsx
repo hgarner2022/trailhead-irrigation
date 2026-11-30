@@ -14,8 +14,8 @@ import { SelectField } from "@/components/blocks/SelectField"
 // by email) says so, and asks it of an existing customer who has none on file. Pure render over `CustomerChoice`.
 
 export const TOWNS: Town[] = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
-export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"
-export const LABEL = "mb-1 block text-sm font-medium text-foreground"
+export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 type-admin-body"
+export const LABEL = "mb-1 block type-admin-label text-foreground"
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 
 export interface Person {
@@ -90,7 +90,7 @@ function EmailField({ id, value, onChange, required, className }: { id: string; 
           {`Did you mean ${suggestion}?`}
         </Button>
       )}
-      <p className="mt-1 text-sm text-destructive empty:hidden">{problem ?? ""}</p>
+      <p className="mt-1 type-admin-body text-destructive empty:hidden">{problem ?? ""}</p>
     </div>
   )
 }
@@ -117,7 +117,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
       <legend className={LABEL}>Customer</legend>
       {client && !isNew ? (
         <>
-          <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+          <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 type-admin-body">
             <span>
               <span className="block font-medium">{fullName(client)}</span>
               <span className="block text-muted-foreground">{[client.address, client.town].filter(Boolean).join(", ")}</span>
@@ -134,7 +134,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
                 Email
               </label>
               <EmailField id={`${idPrefix}-email`} value={value.email} onChange={(email) => onChange({ ...value, email })} required />
-              <p className="mt-1 text-sm text-muted-foreground">{`${client.firstName} has no email on file. The confirmation goes by email.`}</p>
+              <p className="mt-1 type-admin-body text-muted-foreground">{`${client.firstName} has no email on file. The confirmation goes by email.`}</p>
             </div>
           )}
         </>
@@ -163,14 +163,14 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <ul className="mt-1 divide-y divide-border">
             {matches.map((c) => (
               <li key={c.id}>
-                <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left text-sm" onClick={() => onChange({ ...value, chosen: c.id })}>
+                <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left type-admin-body" onClick={() => onChange({ ...value, chosen: c.id })}>
                   <span className="font-medium">{fullName(c)}</span>
                   <span className="text-muted-foreground">{[c.address, c.town, c.phone ? formatPhone(c.phone) : ""].filter(Boolean).join(" · ")}</span>
                 </button>
               </li>
             ))}
           </ul>
-          {query.trim().length >= 2 && matches.length === 0 && <p className="mt-1 text-sm text-muted-foreground">No one found. Add them as a new customer.</p>}
+          {query.trim().length >= 2 && matches.length === 0 && <p className="mt-1 type-admin-body text-muted-foreground">No one found. Add them as a new customer.</p>}
         </>
       )}
       {!customerId && (

@@ -48,7 +48,7 @@ const kindOf = (line: TimelineLine) => (line.kind === "message" ? "message" : li
 function Line({ line, now }: { line: TimelineLine; now?: Date }) {
   const kind = kindOf(line)
   return (
-    <li data-kind={kind} className={cn("py-2.5 text-sm", kind === "note" && "border-l-2 border-primary pl-3", kind === "message" && "text-muted-foreground")}>
+    <li data-kind={kind} className={cn("py-2.5 type-admin-body", kind === "note" && "border-l-2 border-primary pl-3", kind === "message" && "text-muted-foreground")}>
       <span className="text-muted-foreground">
         <time dateTime={line.at}>{lineDate(line.at, now)}</time>
         {` · ${line.actor} · `}
@@ -100,7 +100,7 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
         <Button size="touch" type="submit" variant="outline" className="mt-2" disabled={pending || !text.trim()}>
           {pending ? "Adding" : "Add note"}
         </Button>
-        <p role="alert" className="mt-1 text-sm text-destructive empty:hidden">
+        <p role="alert" className="mt-1 type-admin-body text-destructive empty:hidden">
           {problem}
         </p>
       </form>
