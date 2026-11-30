@@ -12,6 +12,7 @@ import { defineHandler } from "../../core/handler"
 import { Id } from "../shared"
 import { assertCanAdd, assertCanRead, customerSees, isOwnCustomer, loadVisitRow, mayRemove, photoRowsOf, shapePhotos, type PhotoRow, type VisitRow } from "./access"
 import { PhotoList, PhotoOut } from "./schemas"
+import { canSee } from "../visible"
 
 const visitInput = z.object({ id: Id.describe("The visit's id.") })
 
@@ -100,7 +101,8 @@ export const photosListForJob = defineHandler({
   output: PhotoList,
   async run(ctx, input) {
     const [job] = await ctx.db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.id, input.id), eq(s.job.organizationId, ctx.organizationId)))
-    if (!job) throw notFound("Job")
+    // a tech asks only about a job of their own visits; another answers not found (`visible.ts`)
+    if (!job || !canSee(ctx, "job", job.id)) throw notFound("Job")
     const visits = await ctx.db
       .select({ id: s.visit.id, organizationId: s.visit.organizationId, jobId: s.visit.jobId, customerId: s.visit.customerId, personId: s.visit.personId, status: s.visit.status, kind: s.visit.kind })
       .from(s.visit)

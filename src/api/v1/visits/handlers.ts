@@ -29,6 +29,7 @@ import { isRoutePerson, personByAnyId, resolvePersonId } from "../people/handler
 import { recordChange } from "../passes/queries"
 import { loadVisit, visitOut, visitsQuery, withJobCredit } from "./queries"
 import { VisitOut, who } from "./schemas"
+import { inScope } from "../visible"
 
 const FINAL = ["completed", "cancelled", "skipped"] as const
 
@@ -82,6 +83,7 @@ export const visitsList = defineHandler({
           input.status ? eq(s.visit.status, input.status) : undefined,
           input.kind ? eq(s.visit.kind, input.kind) : undefined,
           passJobId ? eq(s.visit.jobId, passJobId) : undefined,
+          inScope(ctx, s.visit.id, "visit"),
           afterTimeCursor(s.visit.createdAt, s.visit.id, input.cursor),
         ),
       )

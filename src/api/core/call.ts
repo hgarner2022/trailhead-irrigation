@@ -10,6 +10,7 @@ import { ApiError } from "./errors"
 import type { Handler } from "./handler"
 import { hashRequest, withIdempotency } from "./idempotency"
 import { publicCallAllowed } from "./public-rate"
+import { isTech, loadVisibleScope } from "../v1/visible"
 
 export const RATE_LIMIT_PER_MINUTE = 120
 
@@ -82,6 +83,8 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
       throw new ApiError("forbidden", "This call is only for the invoice being paid")
     if (visitor.kind === "person" && visitor.onlyVisitId && (parsed.data as { id?: string }).id !== visitor.onlyVisitId) throw new ApiError("forbidden", "This link opens one visit only")
     await checkRate(ctx, parsed.data)
+    // A tech sees only the visits assigned to them and what belongs to those visits: read their scope fresh before the handler (`visible.ts`).
+    if (isTech(ctx)) await loadVisibleScope(ctx)
     const run = async () => handler.output.parse(await handler.run(ctx, parsed.data)) as z.infer<O>
     if (ctx.idempotencyKey && WRITES.has(handler.method))
       return await withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, ctx.idempotencyKey, hashRequest(handler.name, parsed.data), run, handler.returnsSecret)

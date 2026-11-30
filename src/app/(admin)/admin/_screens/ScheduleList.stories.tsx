@@ -201,14 +201,14 @@ export const PanelProperty: Story = {
   },
 }
 
-/** A tech sees the yard with no gate code and no phone for the contact. */
+/** A tech on their own visit sees the yard as the API gives it to them: the gate code and the contact's phone included (Nov 30 2026). The customer's email stays the office's. */
 export const PanelPropertyTech: Story = {
   args: { defaultVisitId: "office-scheduled", readOnly: true },
   globals: wide,
   play: async () => {
     await expect(await body.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
-    await expect(await body.findByText("Contact Dana")).toBeInTheDocument()
-    await expect(body.queryByText(/Gate code/)).not.toBeInTheDocument()
+    await expect(await body.findByText("Gate code 4471")).toBeInTheDocument()
+    await expect(await body.findByText("Contact Dana, (303) 555-0111")).toBeInTheDocument()
   },
 }
 

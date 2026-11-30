@@ -14,6 +14,8 @@ import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
+import { hasScope } from "@/lib/auth/principal"
+import { assertSees, inScope, isTech } from "../visible"
 
 export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
 
@@ -33,7 +35,7 @@ export const messagesList = defineHandler({
     const rows = await ctx.db
       .select()
       .from(s.messageLog)
-      .where(and(eq(s.messageLog.organizationId, ctx.organizationId), input.customerId ? eq(s.messageLog.customerId, input.customerId) : undefined, input.visitId ? eq(s.messageLog.visitId, input.visitId) : undefined, afterTimeCursor(s.messageLog.createdAt, s.messageLog.id, input.cursor)))
+      .where(and(eq(s.messageLog.organizationId, ctx.organizationId), input.customerId ? eq(s.messageLog.customerId, input.customerId) : undefined, input.visitId ? eq(s.messageLog.visitId, input.visitId) : undefined, inScope(ctx, s.messageLog.visitId, "visit"), afterTimeCursor(s.messageLog.createdAt, s.messageLog.id, input.cursor)))
       .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))
       .limit(input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
@@ -64,11 +66,15 @@ export const messagesRefreshDelivery = defineHandler({
 })
 
 export const messagesSend = defineHandler({
-  name: "messages.send", method: "POST", path: "/messages", scope: "write", status: 201,
+  name: "messages.send", method: "POST", path: "/messages", scope: "collect", status: 201,
   summary: "Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
   input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
+    // Every message needs the write scope, except On my way, which a tech may send for their own visit (owner decision, Nov 30 2026).
+    const techOnTheWay = isTech(ctx) && input.kind === "on-the-way"
+    if (!hasScope(ctx.principal, "write") && !techOnTheWay) throw new ApiError("forbidden", "This call needs the write scope")
+    if (techOnTheWay) assertSees(ctx, "visit", input.visitId)
     const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId), eq(s.customer.organizationId, ctx.organizationId)))
     if (!customer) throw new ApiError("not_found", "Customer not found")
     const origin = readAppUrl()

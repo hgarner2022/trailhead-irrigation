@@ -11,6 +11,7 @@ import { page, pageInput } from "../../core/pagination"
 import { Id } from "../shared"
 import { eventOut, loadEvents, whoNameOf } from "./queries"
 import { EventOut, NOTE_TEXT_MAX } from "./schemas"
+import { canSee } from "../visible"
 
 export const eventsList = defineHandler({
   name: "events.list", method: "GET", path: "/events", scope: "read",
@@ -53,20 +54,20 @@ export const eventsNote = defineHandler({
     let visitId: string | null = null
     if (input.about === "customer") {
       const [row] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, input.aboutId), eq(s.customer.organizationId, org)))
-      if (!row) throw notFound("Customer")
+      if (!row || !canSee(ctx, "customer", row.id)) throw notFound("Customer")
       customerId = row.id
     } else if (input.about === "property") {
       const [row] = await ctx.db.select({ customerId: s.property.customerId }).from(s.property).where(and(eq(s.property.id, input.aboutId), eq(s.property.organizationId, org)))
-      if (!row) throw notFound("Property")
+      if (!row || !canSee(ctx, "property", input.aboutId)) throw notFound("Property")
       customerId = row.customerId
     } else if (input.about === "job") {
       const [row] = await ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(eq(s.job.id, input.aboutId), eq(s.job.organizationId, org)))
-      if (!row) throw notFound("Job")
+      if (!row || !canSee(ctx, "job", input.aboutId)) throw notFound("Job")
       customerId = row.customerId
       jobId = input.aboutId
     } else {
       const [row] = await ctx.db.select({ customerId: s.visit.customerId, jobId: s.visit.jobId }).from(s.visit).where(and(eq(s.visit.id, input.aboutId), eq(s.visit.organizationId, org)))
-      if (!row) throw notFound("Visit")
+      if (!row || !canSee(ctx, "visit", input.aboutId)) throw notFound("Visit")
       customerId = row.customerId
       jobId = row.jobId
       visitId = input.aboutId

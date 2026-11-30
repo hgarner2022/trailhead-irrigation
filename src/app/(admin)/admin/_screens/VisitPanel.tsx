@@ -64,12 +64,15 @@ function factsOf(facts: VisitFacts): RecordFact[] {
   ]
 }
 
-/** The yard the visit is at, as the property holds it, with the street first; the gate code and on-site phone only for a manager. */
+/**
+ * The yard the visit is at, as the property holds it, with the street first. The gate code, access note and on-site phone are shown when the
+ * data carries them: the API gives them to a manager, and to a tech only for their own visit (`canSeeYard`), so a tech at the gate has them.
+ */
 function AtTheProperty({ facts, readOnly }: { facts: VisitFacts; readOnly: boolean }) {
   const { client, visit } = facts
   // Only the fixtures (a client with no property rows) fall back to the pass; live data never does.
   const yard = visit.property ?? (client?.properties ? undefined : yardFromPass(facts.pass))
-  const lines = yard ? propertyLines(yard, { canSeeContact: !readOnly }) : []
+  const lines = yard ? propertyLines(yard, { canSeeContact: true }) : []
   const street = client?.address ? `${client.address}, ${visit.town}` : visit.town
   return (
     <section aria-labelledby="visit-property" data-slot="visit-property">

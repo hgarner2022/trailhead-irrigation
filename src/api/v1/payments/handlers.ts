@@ -14,6 +14,7 @@ import { emitEvent } from "../webhooks/deliver"
 import { recordOfficePayment } from "./record"
 import { paymentOut } from "./queries"
 import { PaymentOut } from "./schemas"
+import { assertSees, rowInScope } from "../visible"
 
 export const paymentsList = defineHandler({
   name: "payments.list",
@@ -28,7 +29,7 @@ export const paymentsList = defineHandler({
     const rows = await ctx.db
       .select()
       .from(s.charge)
-      .where(and(eq(s.charge.organizationId, ctx.organizationId), input.jobId ? eq(s.charge.jobId, input.jobId) : undefined, input.customerId ? eq(s.charge.customerId, input.customerId) : undefined))
+      .where(and(eq(s.charge.organizationId, ctx.organizationId), input.jobId ? eq(s.charge.jobId, input.jobId) : undefined, input.customerId ? eq(s.charge.customerId, input.customerId) : undefined, rowInScope(ctx, s.charge.visitId, s.charge.jobId)))
       .orderBy(asc(s.charge.createdAt), asc(s.charge.id))
     return { data: rows.map((r) => paymentOut(ctx, r)) }
   },
@@ -51,6 +52,9 @@ export const paymentsRecord = defineHandler({
   }),
   output: PaymentOut,
   async run(ctx, input) {
+    // a tech records money only on a job of their own visits, and only for their own visit when one is named
+    assertSees(ctx, "job", input.jobId)
+    if (input.visitId) assertSees(ctx, "visit", input.visitId)
     return paymentOut(ctx, await recordOfficePayment(ctx, input))
   },
 })

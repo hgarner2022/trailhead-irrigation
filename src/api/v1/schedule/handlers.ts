@@ -15,6 +15,7 @@ import { listPeople, resolvePersonId, Role, routePeople } from "../people/handle
 import { PersonIdAlias } from "../visits/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 import { VisitOut } from "../visits/schemas"
+import { inScope } from "../visible"
 
 export const scheduleRun = defineHandler({
   name: "schedule.run",
@@ -51,10 +52,10 @@ export const scheduleWeek = defineHandler({
     // Everyone with a truck, in or out of service: a visit still on someone who left stays readable in the grid.
     const people = (await listPeople(ctx)).filter((p) => p.truck !== null).map((p) => ({ id: p.id, name: p.name, role: p.role, truck: p.truck, workingDays: p.workingDays, active: p.active }))
     const visits = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), gte(s.visit.scheduledOn, input.from), lte(s.visit.scheduledOn, to), notInArray(s.visit.status, ["cancelled", "skipped"])))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), gte(s.visit.scheduledOn, input.from), lte(s.visit.scheduledOn, to), notInArray(s.visit.status, ["cancelled", "skipped"]), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.scheduledOn), asc(s.visit.stopOrder), asc(s.visit.startTime), asc(s.visit.id))
     const tray = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.status, "unscheduled")))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.status, "unscheduled"), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.createdAt), asc(s.visit.id))
       .limit(200)
     return {
@@ -97,7 +98,7 @@ export const scheduleDay = defineHandler({
     const filterId = input.personId ?? input.truckId
     const personId = filterId ? await resolvePersonId(ctx, filterId) : undefined
     const rows = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.scheduledOn, input.day), personId ? eq(s.visit.personId, personId) : undefined, notInArray(s.visit.status, ["cancelled", "skipped"])))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.scheduledOn, input.day), personId ? eq(s.visit.personId, personId) : undefined, notInArray(s.visit.status, ["cancelled", "skipped"]), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.personId), asc(s.visit.stopOrder), asc(s.visit.startTime), asc(s.visit.id))
     const position = new Map<string, number>()
     return {

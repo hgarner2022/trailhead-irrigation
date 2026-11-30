@@ -8,6 +8,7 @@ import { defineHandler } from "../../core/handler"
 import { ApiError, notFound } from "../../core/errors"
 import { assertOwnsCustomer, canSeeContact, idInput } from "../shared"
 import { selfCustomerId } from "./self"
+import { canSeeRow } from "../visible"
 import { ReceiptOut } from "./schemas"
 
 export const paymentsReceipt = defineHandler({
@@ -21,7 +22,7 @@ export const paymentsReceipt = defineHandler({
   output: ReceiptOut,
   async run(ctx, input) {
     const [pay] = await ctx.db.select().from(s.charge).where(and(eq(s.charge.id, input.id), eq(s.charge.organizationId, ctx.organizationId)))
-    if (!pay || pay.status !== "succeeded" || pay.amount <= 0 || pay.refundsPaymentId || !pay.customerId) throw notFound("Receipt")
+    if (!pay || pay.status !== "succeeded" || pay.amount <= 0 || pay.refundsPaymentId || !pay.customerId || !canSeeRow(ctx, pay)) throw notFound("Receipt")
     assertOwnsCustomer(ctx, pay.customerId)
     // A receipt carries check numbers and card receipt links: the customer it belongs to and callers who may write, never a read-only key or a tech.
     if (!selfCustomerId(ctx) && !canSeeContact(ctx)) throw new ApiError("forbidden", "This receipt is for its customer and for people who may write")
