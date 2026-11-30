@@ -273,7 +273,8 @@ export const DetailsAccessMissingPhone: Story = { ...accessMissing.phone, name: 
 const rachioOpen = on({ initial: { step: "details", service: "rachio-install", fields: { ...details, zones: 10 }, extras: { brand: "Hunter", wifi: "yes" } } }, "Details, Rachio install")
 export const DetailsRachioPhone = rachioOpen.phone
 export const DetailsRachioLaptop = rachioOpen.laptop
-const efficiencyOpen = on({ initial: { step: "details", service: "water-efficiency", fields: details, extras: { goals: ["Dry spots", "A garden bed to put on drip"] } } }, "Details, water efficiency and drip", {
+// Water efficiency is We quote by default (Nov 30 2026); this is it with Settings set to Book a day, at its $145.
+const efficiencyOpen = on({ catalogue: bookingCatalogue(SERVICE_LIST, { "water-efficiency": "bookable" }), initial: { step: "details", service: "water-efficiency", fields: details, extras: { goals: ["Dry spots", "A garden bed to put on drip"] } } }, "Details, water efficiency and drip", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("$145")).toBeInTheDocument()
   },
