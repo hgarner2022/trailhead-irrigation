@@ -28,7 +28,7 @@ export function NotDoneDialog({ open, onOpenChange, onConfirm }: NotDoneDialogPr
       slot="field-not-done"
       title="Not done"
       message="It goes back to Unscheduled, and the reason is kept."
-      confirmLabel="Mark not done"
+      confirmLabel="Not done"
       open={open}
       onOpenChange={onOpenChange}
       onConfirm={() => onConfirm(reason, note.trim() || undefined)}
