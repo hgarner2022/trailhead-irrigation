@@ -4,6 +4,8 @@ import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DayPopoverField } from "./DayField"
+import { SelectField } from "./SelectField"
 import { Switch } from "radix-ui"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { FormRow } from "./FormRow"
@@ -32,7 +34,11 @@ export interface TimeOffDialogProps {
   hidePerson?: boolean
 }
 
-const SELECT = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 md:text-sm"
+// the calendar opens from today, or from the saved first day when time off already started
+function earliest(saved: string) {
+  const today = new Date().toLocaleDateString("en-CA")
+  return saved && saved < today ? saved : today
+}
 
 export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson }: TimeOffDialogProps) {
   return (
@@ -60,13 +66,13 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
     <>
       <div className="flex flex-col gap-4">
         {!hidePerson && <FormRow label="Person">
-          <select value={v.personId} onChange={(e) => set("personId", e.target.value)} disabled={people.length < 2} className={SELECT}>
+          <SelectField value={v.personId} onChange={(e) => set("personId", e.target.value)} disabled={people.length < 2}>
             {people.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </SelectField>
         </FormRow>}
         <FormRow label="All day">
           <Switch.Root
@@ -79,31 +85,31 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           </Switch.Root>
         </FormRow>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormRow label="From" error={tried ? problems.from : undefined}>
-            <Input type="date" value={v.from} onChange={(e) => set("from", e.target.value)} className="min-h-11" />
+          <FormRow label="From" htmlFor={`${uid}-from`} error={tried ? problems.from : undefined}>
+            <DayPopoverField id={`${uid}-from`} label="From" value={v.from} onChange={(d) => d && set("from", d)} from={earliest(initial.from)} />
           </FormRow>
-          <FormRow label="To" error={tried ? problems.to : undefined}>
-            <Input type="date" value={v.to} min={v.from} onChange={(e) => set("to", e.target.value)} className="min-h-11" />
+          <FormRow label="To" htmlFor={`${uid}-to`} error={tried ? problems.to : undefined}>
+            <DayPopoverField id={`${uid}-to`} label="To" value={v.to} onChange={(d) => d && set("to", d)} from={v.from || earliest(initial.from)} />
           </FormRow>
         </div>
         {!v.allDay && (
           <FormRow label="Times" htmlFor={`${uid}-start`} error={tried ? problems.endTime : undefined}>
             <div data-slot="time-off-times" className="flex items-center gap-2">
-              <select id={`${uid}-start`} aria-label="Start time" value={v.startTime} onChange={(e) => set("startTime", e.target.value)} className={SELECT}>
+              <SelectField id={`${uid}-start`} aria-label="Start time" value={v.startTime} onChange={(e) => set("startTime", e.target.value)}>
                 {TIME_CHOICES.map((t) => (
                   <option key={t.value} value={t.value}>
                     {t.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
               <span className="text-sm text-muted-foreground">to</span>
-              <select aria-label="End time" value={v.endTime} onChange={(e) => set("endTime", e.target.value)} className={SELECT}>
+              <SelectField aria-label="End time" value={v.endTime} onChange={(e) => set("endTime", e.target.value)}>
                 {TIME_CHOICES.map((t) => (
                   <option key={t.value} value={t.value}>
                     {t.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
           </FormRow>
         )}
