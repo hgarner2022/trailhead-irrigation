@@ -6,6 +6,19 @@ import { Button } from "@/components/ui/button"
 /** What the pay page's action answers when it could not open the card form: the sentence to show. It redirects to Stripe when it can. */
 export type PayAction = () => Promise<{ message: string } | undefined | void>
 
+/** What shows under the button when the request never arrived (no connection): the button stays so it can be pressed again. */
+export const PAY_RETRY = "Try again."
+
+/** Runs the action; a redirect to Stripe passes through, a request that fails to arrive answers the one line. */
+async function attempt(action?: PayAction): Promise<{ message: string } | null> {
+  try {
+    return (await action?.()) ?? null
+  } catch (error) {
+    if (typeof (error as { digest?: unknown })?.digest === "string" && (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")) throw error
+    return { message: PAY_RETRY }
+  }
+}
+
 /** The one-tap payment with the card on file: the button's words and what pressing it does. */
 export interface SavedCardPay {
   label: string
@@ -19,8 +32,8 @@ export interface SavedCardPay {
  * as a plain outline button under it, "Use a different card" (Hannah, Nov 21 2026).
  */
 export function PayForm({ label, action, saved }: { label: string; action: PayAction; saved?: SavedCardPay }) {
-  const [problem, run, pending] = useActionState(async () => (await action()) ?? null, null)
-  const [savedProblem, runSaved, savedPending] = useActionState(async () => (await saved?.action()) ?? null, null)
+  const [problem, run, pending] = useActionState(() => attempt(action), null)
+  const [savedProblem, runSaved, savedPending] = useActionState(() => attempt(saved?.action), null)
   const busy = pending || savedPending
   return (
     <div data-slot="pay-form" className="space-y-3">

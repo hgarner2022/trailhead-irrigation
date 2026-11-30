@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch } from "react"
 import type { Pass } from "@/lib/admin/types"
 import { SESSION_MAX_AGE_MS, toPass, type CheckoutAction, type CheckoutState } from "./checkout-state"
-import { toSubmission, type BeginCheckout, type FinishCheckout, type RenewCheckout, type RenewalPrefill } from "./checkout-submit"
+import { toSubmission, type BeginCheckout, type BeginResult, type FinishResult, type FinishCheckout, type RenewCheckout, type RenewalPrefill } from "./checkout-submit"
 
 interface Options {
   state: CheckoutState
@@ -16,6 +16,9 @@ interface Options {
   /** the screen rose a step or a finish; the shell animates the next one */
   moved: () => void
 }
+
+/** What the failure line says when a request never arrived (no connection): the screen's own Try again button sits beside it. */
+export const NO_CONNECTION = "Try again."
 
 /** The round trips of the wired checkout: leaving the contact step (pending pass, the consent snapshot and card session), and finishing the card. */
 export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComplete, onRenew, renewal, season, moved }: Options) {
@@ -35,7 +38,7 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
       const submission = toSubmission(s)
       if (!submission || !onBegin) return
       setBusy(true)
-      const result = await onBegin(submission, s.passId)
+      const result = await onBegin(submission, s.passId).catch((): BeginResult => ({ ok: false, problem: "unavailable", message: NO_CONNECTION }))
       setBusy(false)
       if (!result.ok) dispatch({ type: "failed", message: result.message, retry: "begin" })
       else {
@@ -51,7 +54,7 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
     if (finishing.current || !onFinish || !s.passId || !s.sessionId) return
     finishing.current = true
     setBusy(true)
-    const result = await onFinish(s.passId, s.sessionId, { termsAccepted: s.termsAccepted, marketingEmail: s.marketingEmail, marketingSms: s.marketingSms }, s.firstName.trim())
+    const result = await onFinish(s.passId, s.sessionId, { termsAccepted: s.termsAccepted, marketingEmail: s.marketingEmail, marketingSms: s.marketingSms }, s.firstName.trim()).catch((): FinishResult => ({ ok: false, problem: "unavailable", message: NO_CONNECTION }))
     setBusy(false)
     if (result.ok) {
       onComplete?.(result.pass)
@@ -73,7 +76,7 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
     if (!onRenew) pass = { ...toPass({ ...s, cardSaved: true }, season), cardLast4: renewal.card?.last4 }
     else {
       setBusy(true)
-      const result = await onRenew({ passId: renewal.passId, token: renewal.token }, submission)
+      const result = await onRenew({ passId: renewal.passId, token: renewal.token }, submission).catch(() => ({ ok: false as const, message: NO_CONNECTION }))
       setBusy(false)
       if (result.ok) pass = result.pass
       else dispatch({ type: "failed", message: result.message })
