@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 import Link from "next/link"
 
 import { serviceJsonLd, faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { sitePrices } from "@/lib/catalogue/site"
 import { CITY_DATA } from "@/lib/city-data"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -115,7 +116,11 @@ const SERVICES = [
 
 const SERVICE_REVIEWS = recentReviews(6)
 
-export default function ServicesPage() {
+// The JSON-LD prices follow the service rows Settings edits (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+export default async function ServicesPage() {
+  const prices = await sitePrices()
   return (
     <>
       <script
@@ -123,7 +128,7 @@ export default function ServicesPage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@graph": serviceJsonLd(),
+            "@graph": serviceJsonLd(prices),
           }),
         }}
       />

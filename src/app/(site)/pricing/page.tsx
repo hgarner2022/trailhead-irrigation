@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { Sun, Search, Snowflake, Wrench, CheckCircle2, Clock } from "lucide-react"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
-import { SEASON_PASS_FROM } from "@/lib/season-pass"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 
@@ -20,16 +21,19 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/pricing` },
 }
 
-const PRICING_FAQS = [
+// Every price on the page is read from the service rows Settings edits (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+const pricingFaqs = (p: Prices) => [
   {
     question: "How much does a spring sprinkler turn-on cost?",
     answer:
-      "Spring turn-on and system check is $145 for up to 8 zones, plus $10 per additional zone. This includes turn-on, full system check, adjustments, leak check, controller programming, and a water efficiency check.",
+      `Spring turn-on and system check is ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} per additional zone. This includes turn-on, full system check, adjustments, leak check, controller programming, and a water efficiency check.`,
   },
   {
     question: "How much does sprinkler winterization cost in Northern Colorado?",
     answer:
-      "Winterization (sprinkler blowout) costs $95 for up to 6 zones, plus $10 for each additional zone. We recommend scheduling between late September and October, before the first hard freeze.",
+      `Winterization (sprinkler blowout) costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. We recommend scheduling between late September and October, before the first hard freeze.`,
     relatedLink: {
       href: "/blog/when-to-winterize-sprinklers-colorado",
       label: "Read the full winterization timing guide",
@@ -38,7 +42,7 @@ const PRICING_FAQS = [
   {
     question: "How do I get a repair quote?",
     answer:
-      "Book a $145 repair visit. It covers the diagnosis, and we take care of small fixes where we can. Anything bigger is priced before we start, at $145 an hour plus parts.",
+      `Book a ${dollars(p.repair.visit)} repair visit. It covers the diagnosis, and we take care of small fixes where we can. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
   },
   {
     question: "Do you install new irrigation systems?",
@@ -62,7 +66,9 @@ const PRICING_FAQS = [
 // text is about value, with schema matching what is displayed.
 const VALUE_REVIEWS = pickReviews("Lori Ginn", "Lauren Shields", "Nicole Duke")
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const p = await sitePrices()
+  const PRICING_FAQS = pricingFaqs(p)
   return (
     <>
       <script
@@ -105,9 +111,9 @@ export default function PricingPage() {
             <ServicePriceCard
               title="Spring Turn-On + System Check"
               icon={Sun}
-              price="$145"
-              priceUnit="up to 8 zones"
-              perZoneNote="+$10 per additional zone"
+              price={dollars(p.turnOn.price)}
+              priceUnit={`up to ${p.turnOn.includedZones} zones`}
+              perZoneNote={`+${dollars(p.turnOn.extraZonePrice)} per additional zone`}
               features={[
                 "Turn-on & full system check",
                 "Head adjustments & leak check",
@@ -123,9 +129,9 @@ export default function PricingPage() {
             <ServicePriceCard
               title="Mid-Season Sprinkler Inspection & Tune-Up"
               icon={Search}
-              price="$145"
-              priceUnit="up to 8 zones"
-              perZoneNote="+$10 per additional zone"
+              price={dollars(p.inspection.price)}
+              priceUnit={`up to ${p.inspection.includedZones} zones`}
+              perZoneNote={`+${dollars(p.inspection.extraZonePrice)} per additional zone`}
               features={[
                 "Full system check & adjustments",
                 "Coverage gaps, clogged nozzles, zones running long",
@@ -139,9 +145,9 @@ export default function PricingPage() {
               icon={Snowflake}
               iconBgClass="bg-blue-500/10"
               iconColorClass="text-blue-500"
-              price="$95"
-              priceUnit="up to 6 zones"
-              perZoneNote="+$10 per additional zone"
+              price={dollars(p.blowout.price)}
+              priceUnit={`up to ${p.blowout.includedZones} zones`}
+              perZoneNote={`+${dollars(p.blowout.extraZonePrice)} per additional zone`}
               features={[
                 "Every zone blown clear with compressed air",
                 "Drip zones and filters included",
@@ -167,7 +173,7 @@ export default function PricingPage() {
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>
               <p className="text-sm text-muted-foreground">
-                From ${SEASON_PASS_FROM} for up to 6 zones, charged per visit at the prices above. Nothing up front.
+                From {dollars(p.seasonPassFrom)} for up to 6 zones, charged per visit at the prices above. Nothing up front.
               </p>
             </div>
             <span className={cn(buttonVariants({ size: "lg" }), "shrink-0 w-fit")}>
@@ -187,8 +193,8 @@ export default function PricingPage() {
               <SectionHeader
                 tagline="Repairs and service"
                 taglineAsEyebrow
-                title="Sprinkler repair, $145 a visit"
-                description="The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at $145 an hour plus parts."
+                title={`Sprinkler repair, ${dollars(p.repair.visit)} a visit`}
+                description={`The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`}
                 align="left"
                 className="mb-6"
               />

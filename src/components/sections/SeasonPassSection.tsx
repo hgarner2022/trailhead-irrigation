@@ -1,5 +1,6 @@
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SeasonPassCalculator } from "@/components/sections/SeasonPassCalculator"
+import type { SeasonPassVisit } from "@/lib/season-pass"
 import { CalendarCheck, Snowflake, CreditCard } from "lucide-react"
 
 const POINTS = [
@@ -22,7 +23,7 @@ const POINTS = [
 
 // The card is the only action in this section; it leads to the Season Pass
 // page, which has the full table and the reserve button.
-export function SeasonPassSection() {
+export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisit[] }) {
   return (
     <section className="bg-cream section-padding-y" aria-labelledby="season-pass-heading">
       <div className="container-padding-x mx-auto max-w-7xl">
@@ -50,7 +51,7 @@ export function SeasonPassSection() {
               ))}
             </ul>
           </div>
-          <SeasonPassCalculator ctaHref="/season-pass" ctaLabel="See details and reserve" />
+          <SeasonPassCalculator ctaHref="/season-pass" ctaLabel="See details and reserve" visits={visits} />
         </div>
       </div>
     </section>

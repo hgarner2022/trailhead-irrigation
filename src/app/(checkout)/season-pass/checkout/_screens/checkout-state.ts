@@ -1,8 +1,6 @@
 /**
- * The state behind the six-screen Season Pass checkout: which step is on
- * screen and what the customer has answered so far. The reducer is pure and
- * `canContinue` holds every step's rule, so the flow can be tested without
- * rendering; `toPass` turns the answers into the `Pass` the last screen
+ * The state behind the six-screen Season Pass checkout: which step is on screen and what the customer has answered so far. The reducer is
+ * pure and `canContinue` holds every step's rule, so the flow can be tested without rendering; `toPass` turns the answers into the `Pass` the last screen
  * shows. It imports no React, so the server runs the same `canContinue` over what the browser sent (src/lib/pass/server/create.ts);
  * `useCheckoutState`, the thin hook the screen calls, lives in use-checkout-state.ts.
  */
@@ -55,8 +53,7 @@ export interface CheckoutFields {
   accessNote: string
   /** YYYY-MM-DD in Mountain time; decides which visits are still on sale this season */
   today: string
-  /** the pass's visits priced from the service rows Settings edits (`loadPassVisits`); the defaults when absent. The page's, never kept in storage. */
-  passVisits?: readonly SeasonPassVisit[]
+  passVisits?: readonly SeasonPassVisit[] // priced from the service rows (`loadPassVisits`), the defaults when absent; the page's, never stored
   zones: number
   /** the July inspection, an add-on; off unless the customer adds it */
   inspection: boolean

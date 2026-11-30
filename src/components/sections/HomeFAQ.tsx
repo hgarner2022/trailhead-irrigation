@@ -1,17 +1,18 @@
 import { FaqList, type FaqItem } from "@/components/sections/FaqList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { SEASON_PASS_FROM } from "@/lib/season-pass"
+import { DEFAULT_PRICES, dollars, type Prices } from "@/lib/catalogue/prices"
 
 // Homepage FAQ. The first three are worded the way Google's "People also ask"
 // box words them under our own result, because that is what AI answers lift.
 // Each answer gives the fact in the first sentence, detail second, and stays
 // in the 40 to 80 word range. Pairs with FAQPage JSON-LD in src/app/(site)/page.tsx.
 
-export const HOME_FAQS: FaqItem[] = [
+/** The homepage questions at the prices given (`sitePrices`, from the service rows); the defaults when left out. */
+export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
   {
     question: "What does sprinkler repair cost in Northern Colorado?",
     answer:
-      "A sprinkler repair visit is $145 anywhere we serve, which covers the diagnosis, and we take care of small fixes where we can. Larger repairs are quoted before any work starts, with labor at $145 per hour plus parts.",
+      `A sprinkler repair visit is ${dollars(p.repair.visit)} anywhere we serve, which covers the diagnosis, and we take care of small fixes where we can. Larger repairs are quoted before any work starts, with labor at ${dollars(p.repair.hourly)} per hour plus parts.`,
     relatedLink: { href: "/sprinkler-repair", label: "What a repair visit covers and what common repairs cost" },
   },
   {
@@ -22,7 +23,7 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "When should sprinklers be turned off in Colorado?",
     answer:
-      "Before the first hard freeze, which on the Front Range is usually mid-October. Shut the water off at the backflow and have every zone blown out with compressed air so no water is left in the lines. A blowout is $95 for up to 6 zones.",
+      `Before the first hard freeze, which on the Front Range is usually mid-October. Shut the water off at the backflow and have every zone blown out with compressed air so no water is left in the lines. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones.`,
     relatedLink: {
       href: "/blog/when-to-winterize-sprinklers-colorado",
       label: "Read the full winterization timing guide",
@@ -36,7 +37,7 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     question: "What does the Season Pass include?",
-    answer: `Your spring turn-on and fall blowout on a schedule we keep for you, from $${SEASON_PASS_FROM} for up to 6 zones, with a July inspection as an add-on if you want it. You pick your days when you reserve, and a card on file is charged after each visit.`,
+    answer: `Your spring turn-on and fall blowout on a schedule we keep for you, from ${dollars(p.seasonPassFrom)} for up to 6 zones, with a July inspection as an add-on if you want it. You pick your days when you reserve, and a card on file is charged after each visit.`,
     relatedLink: { href: "/season-pass", label: "Season Pass prices by zone count" },
   },
   {
@@ -52,12 +53,12 @@ export const HOME_FAQS: FaqItem[] = [
   {
     question: "Are there rebates available for smart irrigation upgrades?",
     answer:
-      "Yes. Erie, Longmont, Louisville and Lafayette offer rebates for WaterSense-certified smart controllers such as the Rachio 3 and for high-efficiency rotary nozzles. The Water Rebates page lists each program, and a Rachio install is $350 before rebates.",
+      `Yes. Erie, Longmont, Louisville and Lafayette offer rebates for WaterSense-certified smart controllers such as the Rachio 3 and for high-efficiency rotary nozzles. The Water Rebates page lists each program, and a Rachio install is ${dollars(p.rachio.controller8Zone)} before rebates.`,
     relatedLink: { href: "/water-rebates", label: "Rebates by city" },
   },
 ]
 
-export function HomeFAQ() {
+export function HomeFAQ({ faqs = homeFaqs() }: { faqs?: FaqItem[] }) {
   return (
     <section className="bg-cream section-padding-y" aria-labelledby="home-faq-heading">
       <div className="container-padding-x mx-auto max-w-3xl flex flex-col gap-10">
@@ -66,7 +67,7 @@ export function HomeFAQ() {
           titleId="home-faq-heading"
           description="What homeowners ask us most, with the short answer first."
         />
-        <FaqList faqs={HOME_FAQS} itemBg="background" />
+        <FaqList faqs={faqs} itemBg="background" />
       </div>
     </section>
   )
