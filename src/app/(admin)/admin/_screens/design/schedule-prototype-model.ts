@@ -6,7 +6,7 @@ import { placeProblems } from "./schedule-engine"
 import { clockToMinutes, clockWords, hoursSpan, rangeWords, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
 
 // The Schedule prototype's state and every change to it, pure (docs/plans/2026-11-25-scheduler-design.md, 7.8 to 7.11, and the second review, docs/plans/2026-11-26-scheduler-review-research.md,
-// point 3). A move by any route (a drag, a resize, the keyboard, the Edit visit dialog, a row dropped from Unscheduled) goes through `reduce`: the visit changes, one toast is made
+// point 3). A move by any route (a drag, a resize, the keyboard, the Edit dialog, a row dropped from Unscheduled) goes through `reduce`: the visit changes, one toast is made
 // and its Undo holds the state before, so Undo restores exactly. The toast may offer Notify the customer; nothing is ever sent here, and nothing is tracked about who was told.
 // `was` is only where a visit was before its last move, for the words of the message.
 
@@ -36,7 +36,7 @@ export interface ProtoWorld {
   was?: Record<string, Place>
 }
 export type Action =
-  | { type: "move"; id: string; to: Target; notified?: boolean; /** the new length too (Edit visit) */ minutes?: number }
+  | { type: "move"; id: string; to: Target; notified?: boolean; /** the new length too (Edit) */ minutes?: number }
   | { type: "resize"; id: string; minutes: number }
   | { type: "place"; jobId: string; to: Target; notified?: boolean; /** the length chosen in Schedule visit */ minutes?: number }
   | { type: "add"; visit: GridBlock; meta: Meta }

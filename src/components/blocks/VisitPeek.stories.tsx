@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn } from "storybook/test"
 import { VisitPeek } from "./VisitPeek"
 
-// The peek a click on a visit opens: docked beside the grid from 1280, a full-height sheet on a phone. Edit visit, Mark done (today or earlier) and Open job.
+// The peek a click on a visit opens: docked beside the grid from 1280, a full-height sheet on a phone. Edit, Mark done (today or earlier) and Open job.
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } }
 const PHONE = { viewport: { value: "phone", isRotated: false } }
 
@@ -17,10 +17,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A visit ahead: Edit visit and Open job. */
+/** A visit ahead: Edit and Open job. */
 export const Ahead: Story = {
   play: async ({ canvas, args, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Edit visit" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Edit" }))
     await expect(args.onEdit).toHaveBeenCalled()
   },
 }

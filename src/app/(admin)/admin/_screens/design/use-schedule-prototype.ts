@@ -17,7 +17,7 @@ import { startFromWords, buildWalkWorld } from "./walkthrough/visits-data"
 import { walkMoney } from "./walkthrough/walk-home"
 
 // The Schedule prototype's one hook: the calendar's data in a store (the walkthrough holds one for the session, a story makes its own), and state for what is open (the view and
-// day, the two panels, the dialogs). Every route that moves a visit (drag, resize, the keyboard, a row dropped from Unscheduled, Edit visit) ends in
+// day, the two panels, the dialogs). Every route that moves a visit (drag, resize, the keyboard, a row dropped from Unscheduled, Edit) ends in
 // `commit` or `schedule`: no problem with the place and it goes through; a problem opens "Move anyway?" first. A click on a block opens the peek (`peekId`); its Open job goes to
 // `onOpenJob` (the job page). Nothing is sent.
 

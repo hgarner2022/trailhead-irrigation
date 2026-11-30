@@ -13,7 +13,6 @@ import { screenText, stripComments } from "./admin-rules.mjs"
 
 /** file (path suffix) -> { rule: "date, why it still fails and what removes it" } */
 export const PATTERN_ALLOW = {
-  "_screens/NewJobService.tsx": { "optional-label": "Nov 30 2026: ScheduleScreen.test.tsx reads the label \"Day (optional)\"; changes with the Schedule session (hint \"Optional.\")" },
 }
 
 /** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */

@@ -30,7 +30,7 @@ function Route({ title, route, meta, moved }: { title: string; route: readonly G
   )
 }
 
-export function OrderDayDialog({ plan, meta, who, onClose, onConfirm, onAnotherDay }: { plan: OrderPlan; meta: Calendar["meta"]; who: string; onClose: () => void; onConfirm: () => void; /** the stop that has no room today goes to Edit visit to pick another day */ onAnotherDay?: (id: string) => void }) {
+export function OrderDayDialog({ plan, meta, who, onClose, onConfirm, onAnotherDay }: { plan: OrderPlan; meta: Calendar["meta"]; who: string; onClose: () => void; onConfirm: () => void; /** the stop that has no room today goes to Edit to pick another day */ onAnotherDay?: (id: string) => void }) {
   const n = plan.moves.length
   const moved = new Set(plan.moves.map((m) => m.id))
   return (

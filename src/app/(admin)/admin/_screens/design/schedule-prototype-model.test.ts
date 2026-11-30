@@ -68,12 +68,12 @@ describe("Schedule and notify the customer", () => {
     const s = reduce(start(), { type: "place", jobId: "u-1", to: { day: "2026-11-26", personId: RYAN, start: null }, notified: true })
     expect(s.toast).toMatchObject({ message: "Scheduled for Thu, Nov 26", offerNotify: false })
   })
-  it("Edit visit moves the day and the length in one move", () => {
+  it("Edit moves the day and the length in one move", () => {
     const s = reduce(start(), { type: "move", id: "v4", to: { day: "2026-11-26", personId: RYAN, start: 9 * 60 }, minutes: 90 })
     expect(at(s, "v4")).toMatchObject({ day: "2026-11-26", start: 540, minutes: 90 })
     expect(s.toast?.message).toBe("Moved to Thu, Nov 26, 9:00 am")
   })
-  it("Edit visit with only a new length is a length change", () => {
+  it("Edit with only a new length is a length change", () => {
     const b = at(start(), "v4")
     const s = reduce(start(), { type: "move", id: "v4", to: { day: b.day, personId: b.personId, start: b.start }, minutes: 90 })
     expect(s.toast?.message).toBe("Now 8:00 to 9:30 am")
