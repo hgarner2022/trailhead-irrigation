@@ -52,8 +52,9 @@ export async function loadEvents(ctx: Ctx, filter: EventFilter, page: { limit: n
         filter.about ? eq(s.event.about, filter.about) : undefined,
         filter.aboutId ? eq(s.event.aboutId, filter.aboutId) : undefined,
         canSeeContact(ctx) ? undefined : techKinds,
-        // a tech reads the story of their own visits only: an event on their visit, or on their visit's job with no visit named
-        rowInScope(ctx, s.event.visitId, s.event.jobId),
+        // a tech reads the story of their own visits only: an event on their visit, on their visit's job with no visit named, or about
+        // their visit's customer or property with neither named (a note about the customer)
+        rowInScope(ctx, s.event.visitId, s.event.jobId, s.event.customerId),
         afterTimeCursor(s.event.at, s.event.id, page.cursor),
       ),
     )

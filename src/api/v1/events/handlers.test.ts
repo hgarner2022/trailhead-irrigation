@@ -26,6 +26,9 @@ beforeAll(async () => {
   customerId = v!.customerId
   jobId = v!.jobId
   propertyId = v!.propertyId
+  // a tech reads only the story of the visits assigned to them (src/api/v1/visible.ts): this visit is the tech's
+  await db.insert(s.person).values({ id: "person_tech_events", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" })
+  await db.update(s.visit).set({ personId: "person_tech_events" }).where(eq(s.visit.id, visitId))
   await db.insert(s.organization).values({ id: OTHER, name: "Other", termsVersion: "1", settings: { windows: [], bufferPercentEarly: 0, bufferPercentLate: 0, fallTownOrder: [], springTownOrder: [], messages: [] } })
   const base = { organizationId: ORG, customerId, who: owner.email }
   // oldest first: the sale, a note, the visit done and paid, the payment, a card, the invoice, a consent, and one from the system
@@ -150,7 +153,8 @@ describe("events.note", () => {
 
   it("lets a tech add a note, and a tech reads it back", async () => {
     const out = await note({ about: "visit", aboutId: visitId, text: "Left a door hanger" }, tech)
-    expect(out).toMatchObject({ kind: "note", who: "Trailhead", detail: { text: "Left a door hanger" } })
+    // a tech reads a person's name, never an email: here their own name, since the tech is a person of the organization
+    expect(out).toMatchObject({ kind: "note", who: "Tess Tech", detail: { text: "Left a door hanger" } })
     // the stored row keeps the real email; only what a tech reads is blanked
     expect(await eventsOf(db, { kind: "note", about: "visit", aboutId: visitId })).toEqual(expect.arrayContaining([expect.objectContaining({ id: out.id, who: tech.email })]))
     expect((await list({ visitId }, tech)).data.map((e) => e.detail.text).filter(Boolean)).toContain("Left a door hanger")

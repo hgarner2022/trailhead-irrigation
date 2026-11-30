@@ -56,12 +56,18 @@ export function inScope(ctx: Pick<Ctx, "principal">, column: Column | SQL, kind:
   return ids.length ? inArray(column as Column, ids) : sql`false`
 }
 
-/** A `where` part for rows tied to a visit or a job, the SQL form of `canSeeRow` (a row on a colleague's visit of the same job stays out). */
-export function rowInScope(ctx: Pick<Ctx, "principal">, visitColumn: Column, jobColumn: Column): SQL | undefined {
+/**
+ * A `where` part for rows tied to a visit or a job, the SQL form of `canSeeRow` (a row on a colleague's visit of the same job stays out).
+ * Given `customerColumn`, a row that names neither a visit nor a job (a note about the customer or the property) is seen for a customer of
+ * the tech's own visits, as `canSeeRow(..., true)` does.
+ */
+export function rowInScope(ctx: Pick<Ctx, "principal">, visitColumn: Column, jobColumn: Column, customerColumn?: Column): SQL | undefined {
   const scope = visibleScope(ctx)
   if (!scope) return undefined
   const visits = [...scope.visitIds]
   const jobs = [...scope.jobIds]
+  const customers = [...scope.customerIds]
   if (!visits.length) return sql`false`
-  return sql`((${visitColumn} is not null and ${inArray(visitColumn, visits)}) or (${visitColumn} is null and ${jobs.length ? inArray(jobColumn, jobs) : sql`false`}))`
+  const byCustomer = customerColumn ? sql` or (${visitColumn} is null and ${jobColumn} is null and ${inArray(customerColumn, customers)})` : sql``
+  return sql`((${visitColumn} is not null and ${inArray(visitColumn, visits)}) or (${visitColumn} is null and ${inArray(jobColumn, jobs)})${byCustomer})`
 }
