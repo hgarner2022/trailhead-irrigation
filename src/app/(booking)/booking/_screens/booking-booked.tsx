@@ -10,7 +10,7 @@ import { clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 import { longDay } from "@/lib/portal/words"
-import { phoneWords } from "./booking-form-model"
+import { CARD_NONE, phoneWords } from "./booking-form-model"
 
 // The last screen: no Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
 // Add to calendar, the way into your Trailhead account and "Back to the website". A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
@@ -18,6 +18,9 @@ import { phoneWords } from "./booking-form-model"
 
 const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 const BLOCK_LINK = `${LINK} inline-flex min-h-11 items-center`
+
+/** What happens after a visit paid by the card saved here: the same line the Season Pass uses. */
+const CARD_CHARGED = "Your card is charged and we email your receipt."
 
 const dayBefore = (iso: string) => {
   const d = new Date(`${iso}T12:00:00Z`)
@@ -107,7 +110,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
           lines={[
             { key: "now", lead: "Now", text: sent },
             ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow at ${clock12(v.start)} for your ${v.name.toLowerCase()}.` })),
-            { key: "after", lead: "After each visit", text: "Your card is charged and we email your receipt." },
+            { key: "after", lead: "After each visit", text: CARD_CHARGED },
           ]}
         />
         {pass.exact.length > 0 && (
@@ -157,7 +160,8 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         lines={[
           { key: "now", lead: "Now", text: now },
           { key: "before", lead: longDay(dayBefore(pick.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow at ${clock12(pick.start)}.` },
-          { key: "after", lead: "After the visit", text: "You pay by card, check, Venmo or cash. We email your receipt." },
+          // A saved card is charged after the visit, as the card step said; with no card the customer pays as they like.
+          { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? CARD_CHARGED : "You pay by card, check, Venmo or cash. We email your receipt." },
         ]}
       />
       <div className="mt-6">
