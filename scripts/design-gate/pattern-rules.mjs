@@ -55,10 +55,10 @@ export const PATTERN_ALLOW = {
 }
 
 /** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */
-export const ROLE_ONLY = ["StepField", "KnownAddress", "OnFileMark", "EmptyState", "DataGridEmpty", "AdminErrorState", "CustomerError", "CustomerLoading", "FormRow", "TimeChips", "VisitRow", "ContactPreference", "TodayGroup", "TextRyan"]
+export const ROLE_ONLY = ["StepField", "KnownAddress", "OnFileMark", "EmptyState", "DataGridEmpty", "AdminErrorState", "CustomerError", "CustomerLoading", "FormRow", "TimeChips", "VisitRow", "ContactPreference", "TodayGroup", "TextRyan", "OfferCard"]
 
 /** The customer's own blocks (the account, the booking form, the checkout); the shared admin blocks are not in it. */
-export const CUSTOMER_BLOCK = /(^|\/)blocks\/(AccessChoice|AccountMenu|AccountNav|BookedCard|BookingReview|CancelVisitSheet|ChoiceChips|ContactPreference|CustomerError|FlowShell|InvoiceBanner|KnownAddress|NextVisitCard|OnFileMark|PassCard|PassSellCard|PassUpsell|PhotoPicker|PreferenceAsk|PreferenceDialog|PreferencePicker|ReceiptLine|RescheduleSheet|ServiceCard|ServicePicker|StepField|TextRyan|TimingChoice|VisitPage|VisitReport|VisitRow|ZoneChips|ZonePicker)\.tsx$/
+export const CUSTOMER_BLOCK = /(^|\/)blocks\/(AccessChoice|AccountMenu|AccountNav|BookedCard|BookingReview|CancelVisitSheet|ChoiceChips|ContactPreference|CustomerError|FlowShell|InvoiceBanner|KnownAddress|NextVisitCard|OfferCard|OnFileMark|PassCard|PassSellCard|PassUpsell|PhotoPicker|PreferenceAsk|PreferenceDialog|PreferencePicker|ReceiptLine|RescheduleSheet|ServiceCard|ServicePicker|StepField|TextRyan|TimingChoice|VisitPage|VisitReport|VisitRow|ZoneChips|ZonePicker)\.tsx$/
 
 const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/
 

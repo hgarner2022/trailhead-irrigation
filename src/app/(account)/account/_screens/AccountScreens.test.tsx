@@ -5,6 +5,8 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { Pass } from "@/lib/admin/types"
 import { andrea, andreaTwoProperties, canceledRepairJob, dana, invoicedJob, oneOffJob, passJob, passJobCanceled, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, pastDueJob, repairJob, TODAY } from "./account-fixtures"
 import { reportFor } from "@/emails/fixtures"
+import { bookingCatalogue } from "@/lib/booking/services"
+import { SERVICE_LIST } from "@/lib/services"
 import { DetailsScreen } from "./DetailsScreen"
 import { HomeScreen } from "./HomeScreen"
 import { ReceiptScreen } from "./ReceiptScreen"
@@ -55,18 +57,22 @@ describe("HomeScreen", () => {
     expect(screen.getByText("Repair: $115 unpaid, past due since Apr 1")).toBeInTheDocument()
   })
 
-  it("works for a customer with one-off visits and no pass: no pass card, nothing booked right now", () => {
+  it("with nothing coming up, advertises what Ryan offers now in place of the empty card (Ryan, Nov 30 2026)", () => {
     render(<HomeScreen customer={dana} jobs={[repairJob]} today={TODAY} />)
     expect(screen.queryByRole("heading", { name: /Season Pass 2027/ })).toBeNull()
-    expect(screen.getByRole("heading", { name: "Nothing booked right now." })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Book Online" })).toBeInTheDocument()
-    // Home shows the next visit and the pass: the visits that are done are the Visits tab's, and no pass is sold on Home
-    expect(screen.queryByText(/^Repair/)).toBeNull()
-    expect(screen.queryByText(/Become a Season Pass holder/)).toBeNull()
+    expect(screen.queryByRole("heading", { name: "Nothing booked right now." })).toBeNull()
+    expect(screen.getByRole("heading", { name: "Services" })).toBeInTheDocument()
+    // each offer is one whole-card link to its service page; Book Online is the one filled button
+    expect(screen.getByRole("link", { name: /^Spring turn-on/ })).toHaveAttribute("href", "/spring-turn-on")
+    expect(screen.getByRole("link", { name: /^Sprinkler repair/ })).toHaveAttribute("href", "/sprinkler-repair")
+    expect(screen.getAllByRole("link", { name: "Book Online" })).toHaveLength(1)
+    // the visits that are done stay the Visits tab's; the Season Pass is sold under the offers with an outline button
+    expect(screen.queryByText("Repair")).toBeNull()
+    expect(screen.getByRole("heading", { name: "Become a Season Pass holder" })).toBeInTheDocument()
   })
 
-  it("shows a customer with nothing at all the empty card and no Recent list", () => {
-    render(<HomeScreen customer={dana} jobs={[]} today={TODAY} />)
+  it("keeps the empty card when nothing is on offer, and shows no Recent list", () => {
+    render(<HomeScreen customer={dana} jobs={[]} today={TODAY} catalogue={bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off" })} />)
     expect(screen.getByRole("heading", { name: "Nothing booked right now." })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Recent" })).toBeNull()
   })
