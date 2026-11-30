@@ -105,7 +105,7 @@ export const Days: Story = {
   },
 }
 
-/** A renewal: filled in from the last pass, no contact or card step, the card on file named under the days and the terms ticked there. */
+/** A renewal: filled in from the last pass, no contact or card step, the card on file named under the days and the terms line above Reserve (no box). */
 export const Renewal: Story = {
   args: {
     season: 2028,
@@ -117,6 +117,8 @@ export const Renewal: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText(/Card ending 4242 on file,/)).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Reserve 2028" })).toBeInTheDocument()
+    await expect(canvas.getByText(/By continuing, you agree to the/)).toBeInTheDocument()
+    await expect(canvas.queryByRole("checkbox")).toBeNull()
   },
 }
 
@@ -127,7 +129,7 @@ export const Contact: Story = {
 
 /** Continue pressed with nothing typed: every problem under its field, in its own words, and focus on the first. No summary box. */
 export const ContactErrors: Story = {
-  args: { initialStep: 5, prefill: { ...answers, firstName: "", lastName: "", email: "", phone: "", termsAccepted: true } },
+  args: { initialStep: 5, prefill: { ...answers, firstName: "", lastName: "", email: "", phone: "" } },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
@@ -139,7 +141,7 @@ export const ContactErrors: Story = {
 
 /** The card step opens straight into the order summary and the form (the terms were accepted on the contact step). */
 export const Card: Story = {
-  args: { initialStep: 6, prefill: { ...answers, termsAccepted: true } },
+  args: { initialStep: 6, prefill: { ...answers } },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
@@ -147,14 +149,16 @@ export const Card: Story = {
   },
 }
 
-/** Continue with everything answered but the terms unticked: the line beside the box says what is missing and the box takes focus. */
-export const ContactTermsMissing: Story = {
+/** The contact step filled in: no checkbox; one quiet line above the buttons, and pressing Continue agrees to the Season Pass terms (Nov 25 2026, kept Nov 30 2026). */
+export const ContactTermsLine: Story = {
   args: { initialStep: 5, prefill: answers },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("checkbox")).toBeNull()
+    await expect(canvas.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service\.$/)
+    await expect(canvas.queryByText(/tips and offers/)).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByText("Accept the terms to continue.")).toBeInTheDocument()
-    await expect(canvas.getByRole("checkbox", { name: /I accept the Season Pass terms/ })).toHaveFocus()
+    await expect(await canvas.findByText("Season total")).toBeInTheDocument()
   },
 }
 
@@ -162,7 +166,7 @@ export const ContactTermsMissing: Story = {
 export const ContactRefused: Story = {
   args: {
     initialStep: 5,
-    prefill: { ...answers, termsAccepted: true },
+    prefill: { ...answers },
     stripeKey: "pk_test_story",
     onBegin: fn(async () => ({ ok: false as const, problem: "email-unreachable" as const, message: "We can't find that email's mail server. Check the spelling." })),
     onFinish: fn(),
@@ -188,7 +192,7 @@ export const CardSummary: Story = {
 export const CardFailed: Story = {
   args: {
     initialStep: 6,
-    prefill: { ...answers, termsAccepted: true, passId: "p-story", failure: "We couldn't reach the card form just now. Nothing was charged. Please try again.", retry: "finish" },
+    prefill: { ...answers, passId: "p-story", failure: "We couldn't reach the card form just now. Nothing was charged. Please try again.", retry: "finish" },
     stripeKey: "pk_test_story",
     onBegin: fn(),
     onFinish: fn(),
@@ -210,7 +214,7 @@ export const RestoredExpired: Story = {
 }
 
 export const Done: Story = {
-  args: { initialStep: 7, prefill: { ...answers, days: DAYS, termsAccepted: true, cardSaved: true }, onSaveImage: savePassImage },
+  args: { initialStep: 7, prefill: { ...answers, days: DAYS, cardSaved: true }, onSaveImage: savePassImage },
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 
@@ -245,7 +249,6 @@ export const WalkthroughTest: Story = {
     await userEvent.type(canvas.getByLabelText("Last name"), "Anderson")
     await userEvent.type(canvas.getByLabelText("Email"), "andrea@example.com")
     await userEvent.type(canvas.getByLabelText("Phone"), "9705550123")
-    await userEvent.click(canvas.getByRole("checkbox", { name: /I accept the Season Pass terms/ }))
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
 
     await userEvent.click(await canvas.findByRole("button", { name: "Save card and reserve" }))
@@ -266,7 +269,7 @@ export const PhoneDays: Story = {
 
 /** Contact with every error showing at 375px, each under its own field: the sticky bar keeps Continue on screen. */
 export const PhoneContactErrors: Story = {
-  args: { initialStep: 5, prefill: { ...answers, firstName: "", lastName: "", email: "", phone: "", termsAccepted: true } },
+  args: { initialStep: 5, prefill: { ...answers, firstName: "", lastName: "", email: "", phone: "" } },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
@@ -283,6 +286,6 @@ export const PhoneCard: Story = {
 }
 
 export const PhoneDone: Story = {
-  args: { initialStep: 7, prefill: { ...answers, days: DAYS, termsAccepted: true, cardSaved: true }, onSaveImage: savePassImage },
+  args: { initialStep: 7, prefill: { ...answers, days: DAYS, cardSaved: true }, onSaveImage: savePassImage },
   globals: { viewport: { value: "phone", isRotated: false } },
 }

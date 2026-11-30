@@ -38,7 +38,6 @@ const answers: Partial<CheckoutFields> = {
   lastName: "Anderson",
   email: "andrea@example.com",
   phone: "(970) 555-0123",
-  termsAccepted: true,
 }
 
 const DAYS = choicesAfterOffer(fixtureOffers(2027, ["turn-on", "blowout"]), [])
@@ -240,35 +239,24 @@ describe("CheckoutFlow", () => {
     expect(continueButton()).toBeEnabled()
   })
 
-  it("ends the contact step with the one renewal box: the renewal terms above it, Continue holds until it is ticked, no marketing boxes, email offers given by the purchase", () => {
+  it("ends the contact step with no box: one line above Continue agrees to the Season Pass terms, with no marketing line", () => {
     const onComplete = vi.fn()
-    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, termsAccepted: false }} onComplete={onComplete} />)
-    const terms = screen.getByRole("checkbox", { name: /I accept the Season Pass terms.* and the Trailhead terms of service/ })
-    expect(terms).not.toBeChecked()
-    expect(terms).toHaveAccessibleName(/renews each year and my card is charged after each visit until I cancel/)
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1)
-    expect(screen.getByRole("list", { name: "How the Season Pass renews" })).toHaveTextContent("Your pass renews by itself each year, and we email you about it.")
-    expect(screen.getByText("We'll also email you tips and offers. You can turn that off any time in your account.")).toBeInTheDocument()
+    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers }} onComplete={onComplete} />)
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.getByText(/By continuing, you agree to the/)).toHaveTextContent("By continuing, you agree to the Season Pass terms (opens in a new tab) and the Trailhead terms of service (opens in a new tab).")
+    expect(screen.queryByText(/tips and offers/)).not.toBeInTheDocument()
     const links = screen.getAllByRole("link", { name: /terms/ })
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/terms#season-pass", "/terms"])
     expect(links.every((l) => l.getAttribute("target") === "_blank")).toBe(true)
     const next = continueButton()
-    expect(screen.queryByText("Accept the terms to continue.")).not.toBeInTheDocument()
-    fireEvent.click(next)
-    expect(screen.getByRole("heading", { name: "Who should we reach?" })).toBeInTheDocument()
-    expect(screen.getByText("Accept the terms to continue.")).toBeInTheDocument()
-    expect(next).toHaveAccessibleDescription("Accept the terms to continue.")
-    expect(terms).toHaveAttribute("aria-invalid", "true")
-    expect(terms).toHaveFocus()
-    fireEvent.click(terms)
-    expect(terms).toBeChecked()
-    expect(screen.queryByText("Accept the terms to continue.")).not.toBeInTheDocument()
+    expect(next).toBeEnabled()
     expect(next).not.toHaveAttribute("aria-describedby")
     fireEvent.click(next)
     expect(screen.getByRole("heading", { name: /Save a card for after each visit/ })).toBeInTheDocument()
+    expect(screen.queryByText(/By continuing, you agree to the/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Save card and reserve" }))
     expect(onComplete).toHaveBeenCalledTimes(1)
-    expect(onComplete.mock.calls[0][0].consent).toMatchObject({ termsVersion: "2026-11", marketingOptIn: true, marketingChannels: ["email"], source: "checkout" })
+    expect(onComplete.mock.calls[0][0].consent).toMatchObject({ termsVersion: "2026-11", marketingOptIn: false, marketingChannels: [], source: "checkout" })
     expect(onComplete.mock.calls[0][0].consent.termsAcceptedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   })
 
@@ -293,7 +281,7 @@ describe("CheckoutFlow", () => {
     })
     expect(onComplete).toHaveBeenCalledTimes(1)
     expect(onComplete.mock.calls[0][0]).toMatchObject({ firstName: "Andrea", zones: 8, cardLast4: "4242" })
-    expect(onComplete.mock.calls[0][0].consent).toMatchObject({ marketingOptIn: true, marketingChannels: ["email"] })
+    expect(onComplete.mock.calls[0][0].consent).toMatchObject({ marketingOptIn: false, marketingChannels: [] })
     expect(screen.getByRole("article", { name: /Season Pass 2027 for Andrea, Erie/ })).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your season is reserved")
     expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent(/Tuesday, May 4.*Tuesday, October 5.*What you pay/)
@@ -390,12 +378,13 @@ describe("CheckoutFlow wired to the server actions", () => {
     expect(onComplete).toHaveBeenCalledWith(realPass)
     expect(screen.getByText("TH-2027-0042")).toBeInTheDocument()
   })
-  it("does not make a pass while the terms are unticked", async () => {
+  it("sends the terms as agreed when Continue is pressed on the contact step, with no box to tick", async () => {
     const onBegin = vi.fn(async () => begun)
-    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, termsAccepted: false }} stripeKey="pk_test_x" onBegin={onBegin} onFinish={vi.fn()} />)
-    fireEvent.click(continueButton())
-    expect(onBegin).not.toHaveBeenCalled()
-    expect(screen.getByText("Accept the terms to continue.")).toBeInTheDocument()
+    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers }} stripeKey="pk_test_x" onBegin={onBegin} onFinish={vi.fn()} />)
+    await act(async () => {
+      fireEvent.click(continueButton())
+    })
+    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ consent: { termsAccepted: true } }), undefined)
   })
   it("stays on the card step with a message when activation fails", async () => {
     setup({ finish: { ok: false, problem: "unavailable", message: "We couldn't reach the card form just now." } })
@@ -434,17 +423,15 @@ describe("a renewal on the card on file", () => {
     expect(screen.getByRole("button", { name: /Yes, add July/ })).toBeInTheDocument()
   })
 
-  it("goes from the days straight to Done: the card on file with a way to change it, the terms, and Reserve 2028", async () => {
+  it("goes from the days straight to Done: the card on file with a way to change it, the terms line, and Reserve 2028", async () => {
     const onRenew = vi.fn().mockResolvedValue({ ok: true, pass: reservedPass })
     render(<CheckoutFlow season={2028} today="2027-11-02" renewal={renewal} onRenew={onRenew} initialStep={4} />)
     await screen.findAllByRole("grid")
     expect(screen.getByText(/Card ending 4242 on file,/)).toHaveTextContent("Card ending 4242 on file, change it")
     expect(screen.getByRole("link", { name: /change it/ })).toHaveAttribute("href", "/account/pass")
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.getByText(/By continuing, you agree to the/)).toHaveTextContent(/Season Pass terms.*Trailhead terms of service\.$/)
     const reserve = screen.getByRole("button", { name: "Reserve 2028" })
-    fireEvent.click(reserve)
-    expect(onRenew).not.toHaveBeenCalled()
-    expect(screen.getByText(/accept the terms to continue/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ }))
     await act(async () => {
       fireEvent.click(reserve)
     })
@@ -459,7 +446,7 @@ describe("a renewal on the card on file", () => {
 
   it("says what went wrong and stays on the days when the server will not reserve", async () => {
     const onRenew = vi.fn().mockResolvedValue({ ok: false, problem: "invalid", message: "Your 2028 season is already reserved." })
-    render(<CheckoutFlow season={2028} today="2027-11-02" renewal={renewal} onRenew={onRenew} initialStep={4} prefill={{ termsAccepted: true }} />)
+    render(<CheckoutFlow season={2028} today="2027-11-02" renewal={renewal} onRenew={onRenew} initialStep={4} prefill={{}} />)
     await screen.findAllByRole("grid")
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Reserve 2028" }))

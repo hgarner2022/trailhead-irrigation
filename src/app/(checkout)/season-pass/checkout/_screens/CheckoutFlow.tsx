@@ -9,7 +9,7 @@ import type { SeasonPassVisit } from "@/lib/season-pass"
 import { STEPS, STEP_COUNT, canContinue, toPass, type CheckoutFields, type CheckoutState } from "./checkout-state"
 import type { PlaceProvider } from "@/lib/places"
 import { AddressStep } from "./checkout-address"
-import { CONSENT_PROBLEM_ID } from "./checkout-consent"
+import { TermsLine } from "./checkout-consent"
 import { DoneStep } from "./checkout-done"
 import { ContactStep, ZonesStep, useReveal } from "./checkout-steps"
 import { useCheckoutState } from "./use-checkout-state"
@@ -186,7 +186,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       body = <InspectionStep state={state} set={set} />
       break
     case "days":
-      body = <DaysStep state={state} offers={state.offers} set={set} renewal={state.skipCard ? renewal : undefined} attempted={attempted} />
+      body = <DaysStep state={state} offers={state.offers} set={set} renewal={state.skipCard ? renewal : undefined} />
       break
     case "contact":
       body = <ContactStep state={state} set={set} attempted={attempted} />
@@ -261,7 +261,9 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
         {!done && (
           // Sticky, so Continue is always on screen however tall the step is at 375px; the padding clears the phone's home indicator.
           <div data-slot="checkout-actions" className="sticky bottom-0 z-10 max-sm:border-t max-sm:border-border/60 max-sm:bg-cream/95 max-sm:backdrop-blur-sm">
-            <div className={cn(COLUMN, "flex items-center justify-between pb-8 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]", current.key === "days" && "lg:max-w-3xl")}>
+            <div className={cn(COLUMN, "flex flex-wrap items-center justify-between gap-y-3 pb-8 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]", current.key === "days" && "lg:max-w-3xl")}>
+              {/* Pressing Continue on the contact step (or Reserve on a renewal's days) agrees to the terms, said in one line above the buttons; there is no box (Nov 25 2026, kept Nov 30 2026). */}
+              {(current.key === "contact" || (state.skipCard && onDays)) && <TermsLine terms="season-pass" />}
               {step > 1 ? (
                 <Button variant="ghost" data-nav onClick={back}>
                   Back
@@ -270,7 +272,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
                 <span />
               )}
               {!(wired && current.key === "card") && (
-                <Button size="lg" data-nav disabled={busy} aria-busy={busy || undefined} aria-describedby={current.key === "contact" && attempted && !state.termsAccepted ? CONSENT_PROBLEM_ID : undefined} onClick={next}>
+                <Button size="lg" data-nav disabled={busy} aria-busy={busy || undefined} onClick={next}>
                   {busy ? "One moment" : state.skipCard && onDays ? `Reserve ${season}` : current.action}
                 </Button>
               )}

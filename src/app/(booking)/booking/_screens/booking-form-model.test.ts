@@ -10,7 +10,7 @@ import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEnt
 // The install and water efficiency are We quote by default; flipped to Book a day they are the entries a booking reads.
 const svc = (key: string) => [...SERVICES, ...bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable", "water-efficiency": "bookable" })), ...QUOTE_SERVICES].find((s) => s.key === key)!
 const base = (over = {}) => ({ service: svc("repair"), fields: initialState(), picks: {}, offers: {}, when: "", ...over })
-const person = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.com", phone: "(970) 555-0123", termsAccepted: true }
+const person = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.com", phone: "(970) 555-0123" }
 
 describe("the booking form's steps", () => {
   it("starts on the address, puts the day before contact, gives the details their own step after the service, and gives a request the address first, contact last and no day", () => {
@@ -59,7 +59,7 @@ describe("the booking form's steps", () => {
     expect(contactProblem("phone", "")).toBe("Add your phone number.")
     expect(contactProblem("phone", "970555")).toBe("A phone number has ten digits. Check yours.")
     expect(contactProblem("phone", "(970) 555-0123")).toBeNull()
-    const fields = { ...initialState(), ...person, termsAccepted: false }
+    const fields = { ...initialState(), ...person }
     expect(canContinue("contact", base({ fields }))).toBe(true)
     expect(problemsFor("contact", base({ fields }))).toEqual([])
     expect(problemsFor("contact", base({ fields: { ...fields, phone: "" } }))).toEqual(["Phone"])
