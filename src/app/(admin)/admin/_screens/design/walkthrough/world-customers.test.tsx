@@ -197,7 +197,7 @@ describe("the page renders", () => {
     render(
       <ToastProvider>
         <UndoToastProvider>
-          <CustomerPage customer={customerPage(id)!} />
+          <CustomerPage unbuilt customer={customerPage(id)!} />
         </UndoToastProvider>
       </ToastProvider>,
     )

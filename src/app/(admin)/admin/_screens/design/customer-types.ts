@@ -180,6 +180,8 @@ export interface CustomerPageData {
   openInvoice?: { id: string; number: string; amount: string; jobName: string; due: string }
   /** nothing has ever happened for this customer: Delete is offered */
   untouched?: boolean
+  /** the day of the customer's last visit done ("Oct 14"), "" when none: the panel's Last visit fact, shown at the top of Jobs */
+  lastVisit?: string
   jobs: CustomerJobRow[]
   /** the customer's quotes, newest first; a customer with none has an empty list */
   quotes?: CustomerQuoteRow[]

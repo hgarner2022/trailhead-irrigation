@@ -152,7 +152,7 @@ function StaticJob({ id }: { id: string }) {
   const toast = useToast()
   const v = jobView(id)
   // Schedule and Move are the one dialog: the calendar and the confirmation speak for it, the page itself stays the catalogue state
-  if (v.kind === "page") return <JobPage job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />
+  if (v.kind === "page") return <JobPage unbuilt job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />
   return null
 }
 
@@ -192,14 +192,14 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "job": {
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
-      if (v.kind === "flow") return <JobFlow embedded invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
+      if (v.kind === "flow") return <JobFlow embedded unbuilt invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
       if (v.kind === "trips") return <JobPagePass data={v.data} customer={v.customer} defaultOpen={route.visit} />
       if (v.kind === "page") return <StaticJob id={route.id!} />
       return <NotFound what="That job" />
     }
     case "customer": {
       const d = customerPage(route.id ?? "")
-      if (d) return <CustomerPage customer={d} />
+      if (d) return <CustomerPage unbuilt customer={d} />
       return <NotFound what="That customer" />
     }
     case "invoice": {

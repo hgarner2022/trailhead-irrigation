@@ -9,6 +9,7 @@ import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
 import { PassSeason } from "@/components/blocks/PassSeason"
 import { Photos } from "@/components/blocks/Photos"
 import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFooter"
+import { CheckDeliveryButton, type CheckDeliveryResult } from "@/components/blocks/CheckDeliveryButton"
 import { RecordPage } from "@/components/blocks/RecordPage"
 import { RecordFacts } from "@/components/blocks/RecordPanel"
 import { CustomerCard } from "@/components/blocks/CustomerCard"
@@ -34,6 +35,8 @@ import { NOW, noteOk } from "./job-fixtures"
 import { TextLink } from "@/components/blocks/TextLink"
 import { customerHeading } from "@/lib/admin/record-title"
 import { listCrumb } from "@/components/blocks/admin-nav"
+import { customerHeader, type CustomerDialog, type HeaderAct } from "./customer-page-actions"
+import { TECH_HIDDEN_FACTS } from "./record-page-model"
 
 // The customer page (Hannah: "update the customer layout to look like this"), on the page frame of the job page and the rules of
 // docs/plans/2026-11-19-admin-page-layout-research.md and her rules of Nov 19 2026. Header: the name, the badges, and the actions at the top
@@ -43,7 +46,7 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 // to reach them: the one `CustomerCard` with no name, since a page never links to itself), Property (the address is text), Consent. A job's name is its row's one link. Every action that reaches the customer or their money confirms in a dialog
 // with the effect and the customer's channel; a result is a toast, never a message in a section. Pure props, nothing wired.
 
-export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | null
+export type { CustomerDialog }
 
 const scrollTo = (id: string) => () => {
   const el = document.getElementById(id)
@@ -118,17 +121,25 @@ export interface CustomerPageProps {
   initialDialog?: CustomerDialog
   /** the Consent dialog open on first render (the stories that show one) */
   initialConsent?: "opt-in" | "history" | null
+  /** draw the prototype features with no backend yet (Archive, Merge, Delete, Do not service, Quotes, Collect payment here, the customer's Photos); off, they are hidden (decision 2) */
+  unbuilt?: boolean
+  /** a technician: no header actions, no Billing, no Edit, the yard without its gate code, access note and contact phone */
+  readOnly?: boolean
+  /** the Messages card's Check delivery (`messages.refreshDelivery`); without it the button only logs */
+  onCheckDelivery?: () => Promise<CheckDeliveryResult>
+  /** Record phone opt-out in the Consent card (`recordMarketingOptOut`) */
+  onOptOut?: () => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
-export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null }: CustomerPageProps) {
+export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, onCheckDelivery, onOptOut }: CustomerPageProps) {
   const [dialog, setDialog] = useState<CustomerDialog>(initialDialog)
   // the payment or invoice row a refund or a reminder was opened from
   const [row, setRow] = useState<{ number?: string; amount: string; how?: string; due?: string; pastDue?: boolean } | null>(null)
   const toast = useToast()
   const undoToast = useUndoToast()
   // The status is read from the facts by `customerStatusOf`; Archive is the one status the office sets, so it is the one piece of state here.
-  const [archivedAt, setArchivedAt] = useState(d.statusFacts.archivedAt ?? null)
-  const [dns, setDns] = useState(d.doNotService)
+  const [archivedAt, setArchivedAt] = useState(unbuilt ? (d.statusFacts.archivedAt ?? null) : null)
+  const [dns, setDns] = useState(unbuilt ? d.doNotService : undefined)
   const [history, setHistory] = useState<typeof d.notes>([])
   const status = customerStatusOf({ ...d.statusFacts, archivedAt }, AS_OF)
   const openJobs = d.jobs.filter((j) => j.open && j.status !== "cancelled")
@@ -136,12 +147,15 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const c = contactOf(d)
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
-  const act = (label: string, onClick: () => void): FooterAction => ({ label, onClick })
-  const unpaid = d.unpaid !== undefined
-  const secondary: [FooterAction] | [FooterAction, FooterAction] = unpaid ? [act("Send a message", open("message")), act("Collect payment", open("collect"))] : [act("Send a message", open("message"))]
-  // Selling a pass lives here and in New job, never in a card of its own. A pass renews itself, so a holder has no sell or reserve action at all.
-  const sell: FooterAction = d.area.kind === "pass" ? { label: "" } : { label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${d.id}&service=season-pass` }
-  const more = [act("Edit", open("edit")), { label: "New quote", href: `/admin/quotes?new=1&customer=${d.id}` }, ...(sell.label ? [sell] : []), act("Send card link", open("card-link")), act("Merge", open("merge")), ...(archivedAt ? [] : [act("Archive customer", open("archive"))])]
+  // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly })
+  const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
+  const property = readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
+  const optOut = async () => {
+    const out = await onOptOut!()
+    toast(out.ok ? "Marketing opt-out recorded." : out.message)
+    return out.ok
+  }
   const pay = row ?? (d.billing.payments[0] ? { amount: d.billing.payments[0].amount, how: d.billing.payments[0].how.split(" ")[0]!.toLowerCase() } : undefined)
   const inv = row?.number ? row : d.openInvoice ? { number: d.openInvoice.number, amount: d.openInvoice.amount, due: d.openInvoice.due, pastDue: false } : undefined
   const sentVia = d.contact.channel === "text" ? "texted" : "emailed"
@@ -159,7 +173,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           </>
         }
         notice={
-          archivedAt ? (
+          unbuilt && archivedAt ? (
             <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 text-sm shadow-sm">
               <span>Archived Nov 20. New work brings them back.</span>
               <Button size="touch" type="button" variant="outline" onClick={() => (setArchivedAt(null), toast(`${d.firstName} is back on the Customers list`))}>
@@ -170,31 +184,32 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         }
         band={<SummaryBand items={bandOf(d)} />}
         asideLabel="About this customer"
-        actions={<RecordFooter primary={{ label: "New job", href: `/admin/jobs?new=1&customer=${d.id}` }} secondary={secondary} more={more} destructive={d.untouched ? act("Delete customer", open("delete")) : undefined} destructiveInMenu />}
+        actions={header ? <RecordFooter primary={act(header.primary)} secondary={header.secondary.map(act) as [FooterAction] | [FooterAction, FooterAction]} more={header.more.map(act)} destructive={header.destructive && act(header.destructive)} destructiveInMenu /> : undefined}
         aside={
           <>
-            <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={<TextLink onClick={open("edit")}>Edit</TextLink>} />
-            <SectionCard title="Property" id="property-h" action={<TextLink onClick={open("edit")}>Edit</TextLink>}>
-              <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...d.property]} />
+            <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
+            <SectionCard title="Property" id="property-h" action={readOnly ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
+              <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
             </SectionCard>
-            <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} />
+            {!readOnly && <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} />}
           </>
         }
       >
         <SectionCard title="Jobs" id="jobs-h">
+          {d.lastVisit !== undefined && <RecordFacts rows={[["Last visit", d.lastVisit || "None"]]} className="mb-3 mt-0" />}
           {d.jobs.length ? (
             <JobsTable rows={d.jobs} />
           ) : (
             <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button size="touch" asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
-        <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />
+        {unbuilt && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
         <SeasonPassCard d={d} />
-        <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />
-        <SectionCard title="Messages" id="messages-h">
+        {!readOnly && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
+        <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
-        {d.photos.length > 0 && (
+        {unbuilt && d.photos.length > 0 && (
           <SectionCard title="Photos" id="photos-h">
             <Photos photos={d.photos} audience="staff" customerName={d.firstName} bare canShow={false} camera={false} heading="Photos from the customer" />
           </SectionCard>
@@ -215,6 +230,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         <EditDetailsDialog
           d={d}
           dns={dns}
+          dnsField={unbuilt}
           onClose={close}
           onDone={(v) => {
             if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-20T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])

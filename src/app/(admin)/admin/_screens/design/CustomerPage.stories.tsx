@@ -6,13 +6,14 @@ import { STATE_NOTES, customerPageOf, type CustomerState } from "./customer-fixt
 
 // The customer page on the job page's frame, at 1280 (Laptop) and 375 (Phone): a pass holder with an open repair and an unpaid invoice, a
 // two-season customer (the renewal chain), a one-off customer paid in full, a customer with nothing yet, and the dialogs behind the buttons
-// (Collect payment, the card link, Send a message). Pure screens over fixtures: no handlers, no API.
+// (Collect payment, the card link, Send a message). Pure screens over fixtures: no handlers, no API. These stories draw the features with no backend yet
+// (`unbuilt`); the page as it ships, with them hidden, is Admin / Records as pages.
 
 const meta = {
   title: "Admin/Customer page",
   component: CustomerPage,
   parameters: { layout: "fullscreen", docs: { description: { component: "The customer page for a pass holder, two seasons, a one-off customer and a customer with nothing yet, with its dialogs. Every tile and record name is a link." } } },
-  args: { customer: customerPageOf("pass-holder") },
+  args: { customer: customerPageOf("pass-holder"), unbuilt: true },
   render: (args) => (
     <DesignShell current="customers">
       <CustomerPage {...args} />
@@ -24,7 +25,7 @@ type Story = StoryObj<typeof meta>
 
 const laptop = { viewport: { value: "laptop", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
-const story = (state: CustomerState, globals: typeof laptop, initialDialog?: CustomerDialog, initialConsent?: "opt-in" | "history"): Story => ({ args: { customer: customerPageOf(state), initialDialog, initialConsent }, globals, parameters: { docs: { description: { story: STATE_NOTES[state] } } }, ...(globals === laptop && !initialDialog && !initialConsent ? { play: ({ canvasElement }) => expectTablesFitTheirCards(canvasElement) } : {}) })
+const story = (state: CustomerState, globals: typeof laptop, initialDialog?: CustomerDialog, initialConsent?: "opt-in" | "history"): Story => ({ args: { customer: customerPageOf(state), initialDialog, initialConsent, unbuilt: true }, globals, parameters: { docs: { description: { story: STATE_NOTES[state] } } }, ...(globals === laptop && !initialDialog && !initialConsent ? { play: ({ canvasElement }) => expectTablesFitTheirCards(canvasElement) } : {}) })
 
 export const PassHolderUnpaid: Story = { ...story("pass-holder", laptop), name: "Pass holder unpaid" }
 export const PassHolderUnpaidPhone: Story = { ...story("pass-holder", phone), name: "Pass holder unpaid, phone" }
