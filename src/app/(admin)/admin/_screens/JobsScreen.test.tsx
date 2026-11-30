@@ -126,7 +126,7 @@ describe("the job panel", () => {
     view({ defaultJobId: "job-d", actions, visitActions: visitActions() as VisitActions })
     const p = panel()
     expect(p.queryByRole("button", { name: "Send an invoice" })).toBeNull()
-    expect(p.queryByRole("button", { name: "Record the payment" })).toBeNull()
+    expect(p.queryByRole("button", { name: "Collect payment" })).toBeNull()
     await userEvent.click(p.getByRole("button", { name: "Collect $145" }))
     const dialog = within(screen.getAllByRole("dialog").at(-1)!)
     expect(dialog.getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
@@ -340,9 +340,9 @@ describe("the job panel", () => {
     const names = footerButtons()
     expect(names[0]).toBe("Open visit")
     expect(footer()).toHaveClass("bg-primary-dark")
-    // Collect is not drawn as a button while a visit is ahead; Record the payment is one menu away
+    // Collect is not drawn as a button while a visit is ahead; Collect payment is one menu away
     expect(names.some((n) => n?.startsWith("Collect"))).toBe(false)
-    await more("Record the payment")
+    await more("Collect payment")
     expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     // the primary opens the next visit's panel, in place of the job's

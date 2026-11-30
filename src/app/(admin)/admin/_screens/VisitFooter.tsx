@@ -36,7 +36,7 @@ const LABELS: Record<BarId, string> = {
   "on-my-way": "On my way",
   cancel: "Cancel visit",
   confirmed: "Customer confirmed",
-  collect: "Collect the payment",
+  collect: "Collect payment",
   "open-job": "Open job",
   "undo-done": "Undo done",
   refund: "Refund",

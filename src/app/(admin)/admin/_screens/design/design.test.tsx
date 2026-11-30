@@ -36,7 +36,7 @@ describe("job page, one trip", () => {
     render(<JobPage job={jobPageOf("done-unpaid")} />)
     expect(screen.queryByText(/How is this paid/i)).toBeNull()
     expect(document.querySelector("[data-slot=settled-line]")).toHaveTextContent("$145 unpaid. No invoice yet.")
-    expect(screen.queryByRole("button", { name: "Record the payment" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Collect payment" })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Collect payment" }))
     const dialog = screen.getByRole("dialog")
     expect(within(dialog).getAllByText(/How is this paid/i).length).toBeGreaterThan(0)
@@ -47,7 +47,7 @@ describe("job page, one trip", () => {
   it("keeps Collect payment beside the reminder on an invoice that is out, with no Record the payment header button", () => {
     render(<JobPage job={jobPageOf("invoice-sent")} />)
     expect(screen.getByRole("button", { name: "Collect payment" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Record the payment" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Collect payment" })).toBeNull()
     expect(document.querySelector("[data-slot=settled-line]")).toHaveTextContent(/\$145 unpaid\. Invoice INV-2026-0001 sent Nov 18, due Dec 2\./)
     const table = document.querySelector("[data-slot=invoice-table]") as HTMLElement
     expect(within(table).getByText("INV-2026-0001")).toBeInTheDocument()
