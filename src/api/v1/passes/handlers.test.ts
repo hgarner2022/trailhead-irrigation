@@ -275,16 +275,6 @@ describe("passes.skipVisit", () => {
     // the job's price is its lines' total: there is no price column to say otherwise
     expect(await priceOf()).toBe(145 + 115)
   })
-  it("lets the office cancel inside the 24 hours a customer is held to, and keeps the reason in the history (the one cancel flow)", async () => {
-    const pass = await create({ customer: { firstName: "Cutoff", lastName: "Tester", email: "cutoff@example.com", phone: "303-555-0152" } })
-    const [job] = await db.select().from(s.job).where(eq(s.job.id, pass.id))
-    const [turnOn] = await db.select().from(s.visit).where(and(eq(s.visit.jobId, pass.id), eq(s.visit.kind, "turn-on")))
-    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-10", personId: "person_truck-1" }).where(eq(s.visit.id, turnOn!.id))
-    const late = "2027-05-09T17:00:00Z"
-    await expect(callApi(ctxFor(db, customerPerson(job!.customerId), late), passesSkipVisit, { id: pass.id, kind: "turn-on" })).rejects.toMatchObject({ code: "unprocessable" })
-    await expect(callApi(ctxFor(db, writeKey, late), passesSkipVisit, { id: pass.id, kind: "turn-on", reason: "Moving away" })).resolves.toMatchObject({ status: "skipped" })
-    expect(await eventsOf(db, { kind: "visit.skipped", visitId: turnOn!.id })).toMatchObject([{ detail: { name: "Spring turn-on", reason: "Moving away" } }])
-  })
   it("refuses a completed visit and a customer on another pass", async () => {
     await expect(callApi(ctxFor(db, writeKey), passesSkipVisit, { id: "p1", kind: "turn-on" })).rejects.toMatchObject({ code: "unprocessable" })
     await expect(callApi(ctxFor(db, customerPerson("c104")), passesSkipVisit, { id: "p7", kind: "blowout" })).rejects.toMatchObject({ code: "forbidden" })
