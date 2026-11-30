@@ -13,14 +13,16 @@ export interface TextRyanProps {
   textHref: string
   /** show the line that says why; left off where the screen already said it */
   why?: boolean
+  /** both buttons outline, for a screen whose one filled button is something else (the error screen's Try again) */
+  quiet?: boolean
   className?: string
 }
 
-export function TextRyan({ textHref, why = true, className }: TextRyanProps) {
+export function TextRyan({ textHref, why = true, quiet = false, className }: TextRyanProps) {
   return (
     <div data-slot="text-ryan" className={cn("space-y-3", className)}>
       <div className="flex flex-wrap gap-3">
-        <Button asChild size="touch">
+        <Button asChild size="touch" variant={quiet ? "outline" : "default"}>
           <a href={textHref}>
             <MessageSquareText aria-hidden className="size-4" />
             Text Ryan
