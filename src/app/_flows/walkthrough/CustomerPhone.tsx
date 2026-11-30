@@ -227,7 +227,7 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
                 pass={pass}
                 today="2027-04-14"
                 onAddInspection={() => setNotice("The July inspection is added to your pass. It is charged after the visit.")}
-                onSkip={() => setNotice("That visit is skipped. Your pass stays active.")}
+                onSkip={() => setNotice("That visit is canceled. Your pass stays active.")}
                 onCancel={async () => ({ ok: true as const })}
                 onChangePreference={() => setNotice("Saved. We will use that timing.")}
               />

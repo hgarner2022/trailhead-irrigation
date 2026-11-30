@@ -69,7 +69,7 @@ export const Canceled: Story = {
   args: { bill: { ...sent, status: "cancelled" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("This invoice was voided.")).toBeInTheDocument()
+    await expect(canvas.getByText("This invoice was canceled.")).toBeInTheDocument()
     await expect(canvas.queryByRole("button")).toBeNull()
   },
 }

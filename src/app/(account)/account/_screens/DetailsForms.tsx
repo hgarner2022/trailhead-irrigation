@@ -28,7 +28,7 @@ function useSave(onSave: () => Promise<SaveResult> | SaveResult | undefined) {
         const out = await onSave()
         setNote(out && out.ok === false ? { ok: false, text: out.message } : { ok: true, text: "Saved." })
       } catch {
-        setNote({ ok: false, text: "We couldn't save that. Try again, or call or text Ryan at (970) 692-7270." })
+        setNote({ ok: false, text: "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270." })
       }
     })
   return { pending, note, save }

@@ -23,7 +23,7 @@ describe("PassPageScreen", () => {
     expect(screen.getByText("You pay after each visit, to your Visa ending 4242.")).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/Not scheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
     // the card is changed on Details, once; this page keeps no Update card button while the card is good
-    expect(screen.queryByRole("button", { name: "Update card" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Update your card" })).toBeNull()
     expect(screen.queryByText("Card on file")).toBeNull()
     expect(screen.queryByText("Need to change something?")).toBeNull()
   })
@@ -117,9 +117,9 @@ describe("PassPageScreen", () => {
     expect(rows()[1]!.textContent).toContain("Tuesday, October 12")
   })
 
-  it("keeps an Add a card button for a pass with no card, and says it is paid at each visit", () => {
+  it("keeps an Add your card button for a pass with no card, and says it is paid at each visit", () => {
     render(<PassPageScreen pass={{ ...pass, cardLast4: undefined, cardExpires: undefined }} today="2026-11-12" />)
     expect(screen.getByText("No card on file yet. You pay at each visit.")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Add a card" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Add your card" })).toBeInTheDocument()
   })
 })

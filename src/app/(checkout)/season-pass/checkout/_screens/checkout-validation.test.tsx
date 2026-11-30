@@ -36,7 +36,7 @@ describe("validation that helps", () => {
     expect(screen.getByLabelText("Last name")).toHaveAttribute("autocomplete", "family-name")
     press()
     expect(screen.getByLabelText("Last name")).toHaveFocus()
-    expect(screen.getByLabelText("Last name")).toHaveAccessibleDescription("We need a last name so Ryan knows who to ask for.")
+    expect(screen.getByLabelText("Last name")).toHaveAccessibleDescription("Add your last name.")
   })
   it("skips the summary for one problem and focuses that field", () => {
     render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, phone: "12" }} />)
@@ -56,7 +56,7 @@ describe("validation that helps", () => {
     render(<CheckoutFlow season={2027} />)
     press()
     expect(screen.getByRole("combobox", { name: "Street address" })).toHaveFocus()
-    expect(screen.getByText("Pick your address from the list so we have it right.", { selector: "p[id]" })).toBeInTheDocument()
+    expect(screen.getByText("Pick your address from the list.", { selector: "p[id]" })).toBeInTheDocument()
   })
   it("focuses the access question when only that is missing, and wires its message", () => {
     render(<CheckoutFlow season={2027} prefill={{ ...answers, access: null }} />)

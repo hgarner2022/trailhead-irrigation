@@ -3,6 +3,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { enqueue } from "@/lib/queue"
 import { preferencePhrase } from "@/lib/admin/format"
+import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import type { TimingPreference } from "@/lib/admin/types"
 
 const KIND_NAME: Record<string, string> = { "turn-on": "spring turn-on", inspection: "July inspection", blowout: "fall blowout" }
@@ -56,6 +57,6 @@ export function nextVisitLine(visits: NextVisit[]): string {
   if (!next) return ""
   const name = kindName(next.kind)
   if (next.scheduledOn) return `Your ${name} is ${longDay(next.scheduledOn)}.`
-  if (next.preference && (next.kind === "turn-on" || next.kind === "blowout")) return `Your ${name} is planned for ${preferencePhrase(next.kind, next.preference)}. We'll send the day once it is set.`
-  return `We'll send the day of your ${name} once it is set.`
+  if (next.preference && (next.kind === "turn-on" || next.kind === "blowout")) return `Your ${name} is planned for ${preferencePhrase(next.kind, next.preference)}. ${SCHEDULE_NOTE}`
+  return `Your ${name} is not scheduled yet. ${SCHEDULE_NOTE}`
 }

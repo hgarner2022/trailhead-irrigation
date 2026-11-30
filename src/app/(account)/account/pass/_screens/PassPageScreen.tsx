@@ -41,7 +41,7 @@ export interface PassPageScreenProps {
   ask?: TimingKind
 }
 
-function UpdateCardButton({ onUpdateCard, variant, className, label = "Update card" }: { onUpdateCard?: () => void | Promise<void>; variant?: "outline"; className?: string; label?: string }) {
+function UpdateCardButton({ onUpdateCard, variant, className, label = "Update your card" }: { onUpdateCard?: () => void | Promise<void>; variant?: "outline"; className?: string; label?: string }) {
   const button = (
     <Button variant={variant} className={className} type={onUpdateCard ? "submit" : "button"}>
       {label}
@@ -78,7 +78,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
           {headline.action === "update-card" && <UpdateCardButton onUpdateCard={onUpdateCard} className="mt-4" />}
           {headline.action === "book" && (
             <Button asChild variant="outline" className="mt-4">
-              <a href="/book">Book a visit</a>
+              <a href="/book">Book Online</a>
             </Button>
           )}
         </section>

@@ -98,8 +98,8 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
     const sent = channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
     return (
       <div>
-        <h2 className="mb-5 type-title text-navy">{`Your ${pass.name} is set up.`}</h2>
-        <BookedCard service={pass.name} detail={pass.detail} where={where} status="Set up" />
+        <h2 className="mb-5 type-title text-navy">{`Your ${pass.name} is reserved.`}</h2>
+        <BookedCard service={pass.name} detail={pass.detail} where={where} status="Reserved" />
         <PassVisitsList lines={pass.lines} where={where} />
         {photoLine}
         {cardLine}

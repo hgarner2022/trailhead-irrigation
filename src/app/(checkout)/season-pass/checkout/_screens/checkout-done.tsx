@@ -63,7 +63,7 @@ export function DoneStep({ pass, email, chosen, onSaveImage, onDone }: { pass: P
       <p data-slot="done-email" className="mt-8 text-base text-muted-foreground">
         We emailed your pass and a link to{" "}
         <Link href={passPageHref(email)} className="font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep">
-          your pass page
+          your Trailhead account
         </Link>{" "}
         to {email}.
       </p>

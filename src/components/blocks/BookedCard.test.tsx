@@ -13,12 +13,12 @@ describe("BookedCard", () => {
   })
 
   it("is the clean wallet card for a Season Pass: the name, the status and the town and zones, with nothing dark over the art and no visits on it", () => {
-    const { container } = render(<BookedCard service="Season Pass 2027" status="Set up" detail="Erie · 8 zones" where="123 Briggs St, Erie" interactive={false} />)
+    const { container } = render(<BookedCard service="Season Pass 2027" status="Reserved" detail="Erie · 8 zones" where="123 Briggs St, Erie" interactive={false} />)
     expect(screen.getByText("Season Pass 2027")).toBeInTheDocument()
-    expect(screen.getByText("Set up")).toBeInTheDocument()
+    expect(screen.getByText("Reserved")).toBeInTheDocument()
     expect(screen.getByText("Erie · 8 zones")).toBeInTheDocument()
     expect(container.querySelector("[data-slot=booked-card-band]")).toBeNull()
     expect(container.querySelector("article")).toHaveClass("aspect-[8/5]")
-    expect(screen.getByRole("article")).toHaveAccessibleName("Season Pass 2027, set up, Erie · 8 zones")
+    expect(screen.getByRole("article")).toHaveAccessibleName("Season Pass 2027, reserved, Erie · 8 zones")
   })
 })

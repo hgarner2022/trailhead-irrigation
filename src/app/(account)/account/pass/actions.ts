@@ -18,8 +18,8 @@ const PAGE = "/account/pass"
 type Result = { ok: true } | { ok: false; message: string }
 
 const failure = (error: unknown, fallback: string): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : fallback })
-const CANCEL_FAILED = "We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270."
-const DAY_FAILED = "We couldn't save that day. Try another, or call Ryan at (970) 692-7270."
+const CANCEL_FAILED = "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270."
+const DAY_FAILED = "We couldn't save that day. Try another. Text or call Ryan at (970) 692-7270."
 
 /** Ends the pass: unstarted visits come off the schedule, nothing further is charged, the customer is emailed. */
 export async function cancelPass(passId: string): Promise<Result> {
@@ -40,7 +40,7 @@ export async function startCardUpdate(passId: string): Promise<void> {
   redirect(url)
 }
 
-/** Earlier, recommended or later for the turn-on or the blowout, until its day is set. */
+/** Early season, Our recommended or Late season for the turn-on or the blowout, until its day is set. */
 export async function changePreference(passId: string, kind: "turn-on" | "blowout", preference: TimingPreference): Promise<void> {
   await callApi(await ctxFromAccount(), passesUpdatePreference, { id: passId, kind, preference })
   drainAfter()
@@ -60,7 +60,7 @@ export async function skipVisit(passId: string, kind: "turn-on" | "inspection" |
     await callApi(await ctxFromAccount(), passesSkipVisit, { id: passId, kind })
   } catch (error) {
     // Inside 24 hours the handler refuses a customer with the words that say to text or call Ryan; the dialog shows them.
-    return { ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : "We couldn't skip that visit. Try again, or text Ryan." }
+    return { ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : "We couldn't cancel that visit. Try again, or text Ryan." }
   }
   drainAfter()
   revalidatePath(PAGE)

@@ -86,7 +86,7 @@ describe("PayScreen", () => {
     expect(screen.getByRole("link", { name: "Open your Trailhead account" })).toHaveAttribute("href", "/account")
   })
 
-  it("a voided invoice says Text Ryan if you have a question, with the phone", () => {
+  it("a canceled invoice says Text Ryan if you have a question, with the phone", () => {
     render(<PayScreen bill={{ ...sent, status: "cancelled" }} payAction={ok} />)
     expect(screen.getByText(/if you have a question, at/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Text Ryan" }).getAttribute("href")).toMatch(/^sms:\+19706927270/)
@@ -95,7 +95,7 @@ describe("PayScreen", () => {
 
   it("shows a canceled invoice with one sentence and no button", () => {
     render(<PayScreen bill={{ ...sent, status: "cancelled" }} payAction={ok} />)
-    expect(screen.getByText("This invoice was voided.")).toBeInTheDocument()
+    expect(screen.getByText("This invoice was canceled.")).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
     expect(screen.getByRole("link", { name: "(970) 692-7270" })).toHaveAttribute("href", "tel:9706927270")
   })

@@ -14,7 +14,7 @@ import { ensureStripeCustomer } from "./customer"
 
 export type StartBillPayment = { ok: true; url: string } | { ok: false; message: string }
 
-const NO_FORM = `We couldn't open the card form. Try again, or call Ryan at ${BUSINESS.phone}.`
+const NO_FORM = `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.`
 
 /**
  * The pay page's button: opens a Stripe Checkout Session in payment mode for the invoice's total and returns the address to send the
@@ -27,10 +27,10 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
   const now = input.now ?? new Date()
   if (!verifyToken("invoice-pay", input.invoiceId, input.token)) return { ok: false, message: "This link didn't work. Use the link in your text or email." }
   const [invoice] = await db.select().from(s.invoice).where(eq(s.invoice.id, input.invoiceId))
-  if (!invoice) return { ok: false, message: `We couldn't find this invoice. Call Ryan at ${BUSINESS.phone}.` }
+  if (!invoice) return { ok: false, message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
   const status = invoiceStatus(invoice, paidDay(now))
   if (status === "paid") return { ok: false, message: "This invoice is already paid." }
-  if (status === "cancelled") return { ok: false, message: "This invoice was voided." }
+  if (status === "cancelled") return { ok: false, message: "This invoice was canceled." }
   const org = invoice.organizationId
   const [lines, payments] = await Promise.all([
     db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, invoice.jobId), eq(s.lineItem.organizationId, org))),

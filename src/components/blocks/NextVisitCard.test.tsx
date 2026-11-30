@@ -6,14 +6,14 @@ const booked: NextVisitProps = { heading: "Wednesday, April 28 at 10:30 am", det
 
 describe("NextVisitCard", () => {
   it("shows the day with its exact time once, who is coming, what and where, the pass label and Someone must be home", () => {
-    render(<NextVisitCard visit={{ ...booked, actions: <button>Reschedule</button> }} />)
+    render(<NextVisitCard visit={{ ...booked, actions: <button>Pick another day</button> }} />)
     expect(screen.getByRole("heading", { name: "Wednesday, April 28 at 10:30 am" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Wednesday, April 28 at 10:30 am" })).toHaveAttribute("href", "/account/visits/v1")
     expect(screen.getByText("Ryan is coming.")).toBeInTheDocument()
     expect(screen.getByText("Spring turn-on · 412 Briggs Street, Erie")).toBeInTheDocument()
     expect(screen.getByText("Season Pass 2027")).toBeInTheDocument()
     expect(screen.getByText("Someone must be home")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Reschedule" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
   })
 
   it("leaves Someone must be home out when the property does not say so", () => {
@@ -34,7 +34,7 @@ describe("NextVisitCard", () => {
   })
 
   it("spaces its groups on the scale: 8 inside a group, 16 between groups", () => {
-    render(<NextVisitCard visit={{ ...booked, actions: <button>Reschedule</button> }} />)
+    render(<NextVisitCard visit={{ ...booked, actions: <button>Pick another day</button> }} />)
     const stacks = [...document.querySelectorAll("[data-slot=next-visit] [data-slot=stack]")]
     expect(stacks[0]).toHaveClass("space-y-4")
     expect(stacks.slice(1).every((s) => s.classList.contains("space-y-2"))).toBe(true)

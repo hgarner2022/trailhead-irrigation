@@ -41,7 +41,7 @@ export const REST_STYLE = { "--sheen-x": SHEEN_REST.x, "--sheen-y": SHEEN_REST.y
 const never = () => () => {}
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
-/** "turn-on done on May 3", "blowout on October 12", "blowout preferred mid October". */
+/** "turn-on done on May 3", "blowout on October 12", "blowout preference mid October". */
 function describeVisit(visit: PassVisit, pass: Pass): string | null {
   const name = VISIT_NAMES[visit.kind].toLowerCase()
   if (visit.completedAt) return `${name} done on ${writtenDate(visit.completedAt)}`

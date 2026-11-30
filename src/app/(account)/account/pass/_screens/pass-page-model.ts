@@ -6,7 +6,7 @@
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { TIME_ZONE, preferenceOf, preferencePhrase, writtenDate } from "@/lib/admin/format"
 import { formatMoney } from "@/lib/admin/metrics"
-import { customerFacingFirstName } from "@/lib/portal/words"
+import { TIME_LATER, customerFacingFirstName } from "@/lib/portal/words"
 import { passVisitJob, visitPaidTotal, type JobState } from "@/lib/admin/jobs"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { clock12 } from "@/lib/booking/day-time"
@@ -25,7 +25,7 @@ export interface VisitRow {
   /** the date once there is one, else the customer's preference, else the window (the inspection's July) */
   when: string
   status: RowStatus
-  /** the customer's word for the state: Done, Booked, Preferred, or July while the inspection waits for its day */
+  /** the customer's word for the state: Done, Booked, Preference, or July while the inspection waits for its day */
   label: string
 }
 
@@ -45,7 +45,7 @@ export function visitRow(visit: PassVisit, pass: Pass): VisitRow {
   const status = visitStatus(visit)
   const preference = preferenceWords(visit, pass)
   const when = visit.completedAt ? writtenDate(visit.completedAt) : visit.scheduledAt ? writtenDate(visit.scheduledAt) : (preference ?? visit.window)
-  const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preferred" : visit.window
+  const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preference" : visit.window
   return { kind: visit.kind, name: VISIT_NAMES[visit.kind], when, status, label }
 }
 
@@ -88,19 +88,19 @@ const upcoming = (pass: Pass) => pass.visits.find((v) => !v.completedAt)
  * visit, then a season that is done (the pass renews by itself and we email the customer about it). Hannah, 2026-11-13: "think through the different states".
  */
 export function passHeadline(pass: Pass, today: string): Headline {
-  if (pass.status === "cancelled") return { title: "This pass is canceled.", line: "Nothing further is charged and no more visits are placed. Book any visit online whenever you like.", action: "book" }
+  if (pass.status === "cancelled") return { title: "This pass is canceled.", line: "We won't charge you again. Book any visit online whenever you like.", action: "book" }
   if (pass.cardFailedAt) return { title: "Your card didn't go through.", line: "Update it and we'll try again. Your visits stay as they are until then.", action: "update-card" }
   const next = upcoming(pass)
   if (!next) return { title: `Your ${pass.season} season is done.`, line: `We'll email you in January about ${pass.season + 1}.`, action: null }
   const row = visitRow(next, pass)
-  if (next.scheduledAt) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)}.`, line: "We confirm it by text two weeks before and remind you the day before.", action: "change-day", kind: next.kind }
+  if (next.scheduledAt) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)}.`, line: TIME_LATER, action: "change-day", kind: next.kind }
   // A visit with no day yet is never a prompt to pick one: it reads its preference and that we schedule it (below).
   const done = pass.visits.filter((v) => v.completedAt)
   const last = done[done.length - 1]
   const lastWords = last ? `${VISIT_NAMES[last.kind]} done ${writtenDate(last.completedAt!)}. ` : ""
   const when = next.kind === "inspection" ? "in July" : preferencePhrase(next.kind, preferenceOf(pass, next.kind) ?? "recommended")
   // A visit with a preference and no day says the preference and when it is scheduled (Hannah, Nov 20 2026); the July inspection, an add-on, keeps its own line.
-  const tell = next.kind === "inspection" ? "We'll text your date in June." : SCHEDULE_NOTE
+  const tell = SCHEDULE_NOTE
   const asked = next.kind === "inspection" ? `${row.name} ${when}. ${tell}` : `${prefStatement(next.kind, preferenceOf(pass, next.kind) ?? "recommended")}. ${tell}`
   return { title: last ? `${lastWords}Next up: ${row.name.toLowerCase()}, ${when}.` : `Your ${pass.season} season is reserved.`, line: last ? tell : asked, action: null, kind: next.kind }
 }
@@ -130,7 +130,7 @@ export function cardLine(pass: Pass): string {
 export const chargeLine = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? `You pay after each visit, to your Visa ending ${pass.cardLast4}.` : "No card on file yet. You pay at each visit.")
 
 /** The card button's verb: a pass with a card updates it, a pass with none adds one. Both open Stripe's hosted page. */
-export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? "Update card" : "Add a card")
+export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? "Update your card" : "Add your card")
 
 /** One line under the season line: what is next, or that the season is done. */
 export function seasonCaption(pass: Pass): string {

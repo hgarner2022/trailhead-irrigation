@@ -42,7 +42,7 @@ const EMAIL_LOCKED = `Above it: the greeting ("Hi Andrea,"). Under it: the day, 
 
 export const EDITABLE_MESSAGES: EditableMessage[] = [
   { key: "date-set", channel: "sms", name: "Day set, text", body: "your {service} is {day} at {time}. {who} will be there.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
-  { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is set for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
+  { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is booked for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-moved", channel: "sms", name: "Day moved, text", body: "your {service} moved to {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-moved", channel: "email", name: "Day moved, email", body: "Your {service} moved to {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-confirm", channel: "sms", name: "Two weeks out, text", body: "your {service} is still {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
@@ -95,7 +95,7 @@ const LEGACY_SEEDED = [
   "Hi {firstName}, your {visit} is booked for {date}. {who} will be there. If that day does not work, reply to this email and we will find another.",
   "Trailhead here. {who} will be there tomorrow, {date}, for your {visit}. Please leave the gate unlatched and the controller reachable. Reply STOP to stop texts.",
   "Trailhead is on the way for your {visit}. We will be there within the hour.",
-  "Hi {firstName}, your {visit} is done and the receipt is attached. The next visit on your pass is the {nextVisit}, and we will send the day when it is set. Thank you for trusting us with the yard.",
+  "Hi {firstName}, your {visit} is done and the receipt is attached. The next visit on your pass is the {nextVisit}, and we will send the day once it is booked. Thank you for trusting us with the yard.",
   "Hi {firstName}, your season is wrapped up and next season's passes are open. Renew now and your blowout date and your repair priority carry over. The price stays the same per visit.",
 ]
 

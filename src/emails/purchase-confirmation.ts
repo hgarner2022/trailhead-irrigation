@@ -1,5 +1,5 @@
 import { googleCalendarUrl } from "./calendar"
-import { ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, CONFIRM_LINE, RYAN_DOES, atVisitMoneyLine, moneyLine, whenText } from "./format"
+import { ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, RYAN_DOES, atVisitMoneyLine, moneyLine, whenText } from "./format"
 import { jobTable } from "./job-table"
 import { greetingName, blockTitle, button, emailLayout, facts, greetingText, links, paragraph, picture, plainText, ruled } from "./layout"
 import type { PurchaseConfirmationData, RenderedEmail } from "./types"
@@ -34,7 +34,7 @@ export function purchaseConfirmationEmail(d: PurchaseConfirmationData): Rendered
     title: `Welcome to the ${d.season} season`,
     greet: { firstName: d.firstName },
     lead: intro,
-    body: [image, blocks, where, sold?.html ?? "", paragraph(CONFIRM_LINE), paragraph(money), ...(addCard ? [paragraph(ADD_CARD_LINE)] : []), cta].join(""),
+    body: [image, blocks, where, sold?.html ?? "", paragraph(money), ...(addCard ? [paragraph(ADD_CARD_LINE)] : []), cta].join(""),
     why,
     signOff: PURCHASE_SIGN_OFF,
   })
@@ -43,7 +43,7 @@ export function purchaseConfirmationEmail(d: PurchaseConfirmationData): Rendered
     ...d.visits.flatMap((v) => [`${capital(v.name)}: ${dateOf(v)}`, ...(v.note ? [`  ${v.note}`] : []), ...(v.visit ? [`  ${RYAN_DOES[v.kind]}`] : []), ...(v.visit ? [`  Google Calendar: ${googleCalendarUrl(v.visit)}`, `  Apple or Outlook calendar: ${v.visit.icsUrl}`] : [])]),
     ...(d.address ? [`Where: ${d.address}`] : []),
     ...(sold ? ["", ...sold.text] : []),
-    "", CONFIRM_LINE, money, ...(addCard ? [ADD_CARD_LINE, `Add your card: ${addCard}`] : []), "", `Your ${ACCOUNT_NAME}: ${d.signInUrl}`, `Questions: ${BUSINESS.phone}`,
+    "", money, ...(addCard ? [ADD_CARD_LINE, `Add your card: ${addCard}`] : []), "", `Your ${ACCOUNT_NAME}: ${d.signInUrl}`, `Questions: ${BUSINESS.phone}`,
   ], PURCHASE_SIGN_OFF, why)
   return { subject, text, html }
 }

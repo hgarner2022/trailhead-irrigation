@@ -24,7 +24,7 @@ const base: VisitPageModel = {
   textBody: "Hi Ryan",
   textHref: "sms:+19706927270?&body=Hi%20Ryan",
 }
-const slots = { rescheduleSlot: <button>Reschedule</button>, cancelSlot: <button>Cancel visit</button>, calendarSlot: <a href="/cal">Add to calendar</a> }
+const slots = { rescheduleSlot: <button>Pick another day</button>, cancelSlot: <button>Cancel visit</button>, calendarSlot: <a href="/cal">Add to calendar</a> }
 
 describe("VisitPage photos", () => {
   it("puts the photos section after the facts and before the buttons that change the visit, and nothing when none is given", () => {
@@ -49,7 +49,7 @@ describe("VisitPage", () => {
     expect(screen.getByText("Someone must be home")).toBeInTheDocument()
     expect(screen.getByText("8 zones, start up, check each head")).toBeInTheDocument()
     expect(screen.getByText("$120, charged to the Visa ending 4242 after the visit")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Reschedule" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Add to calendar" })).toBeInTheDocument()
     expect(screen.getByText("You can change this until Monday, April 26, 11:59 pm.")).toBeInTheDocument()
@@ -58,17 +58,17 @@ describe("VisitPage", () => {
 
   it("inside 24 hours: Text Ryan and Call Ryan with the reason, and no Reschedule or Cancel", () => {
     render(<VisitPage model={{ ...base, reschedule: "text", cancel: "text", changeLine: null }} {...slots} />)
-    expect(screen.queryByRole("button", { name: "Reschedule" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Pick another day" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Cancel visit" })).toBeNull()
     expect(screen.getByRole("link", { name: "Text Ryan" })).toHaveAttribute("href", "sms:+19706927270?&body=Hi%20Ryan")
     expect(screen.getByRole("link", { name: "Call Ryan" })).toBeInTheDocument()
-    expect(screen.getByText(/Ryan plans his route the day before/)).toBeInTheDocument()
+    expect(screen.getByText(/This visit is within 24 hours, so it can't be changed online./)).toBeInTheDocument()
   })
 
   it("for work whose days are set with Ryan (an install): Cancel visit stays and Text Ryan changes the day", () => {
     render(<VisitPage model={{ ...base, reschedule: "text" }} {...slots} />)
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Reschedule" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Pick another day" })).toBeNull()
     expect(screen.getByText("To pick another day, text Ryan.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Text Ryan" })).toBeInTheDocument()
   })
@@ -82,7 +82,7 @@ describe("VisitPage", () => {
     )
     expect(screen.getByText("Paid Nov 3, card $145")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
-    expect(screen.queryByRole("button", { name: "Reschedule" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Pick another day" })).toBeNull()
     expect(screen.queryByRole("link", { name: "Add to calendar" })).toBeNull()
   })
 

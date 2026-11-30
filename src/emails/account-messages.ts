@@ -67,10 +67,10 @@ export function cancelledEmail(d: CancelledData): RenderedEmail {
   const pass = d.season ? `${d.season} Season Pass` : "Season Pass"
   const subject = `Your ${pass} is canceled`
   const intro = `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`
-  const how = `If you want a visit later, book online or call ${BUSINESS.phone}.`
+  const how = `If you want a visit later, Book Online or call ${BUSINESS.phone}.`
   const book = `${d.origin}/book`
   const why = `You are getting this because your ${pass} was canceled.`
-  return { subject, text: plainText([...greetingText(d.firstName), intro, how, "", `Book a visit: ${book}`], SIGN_OFF, why), html: wrap(d, { preheader: "Nothing more will be charged. Book online whenever you want a visit.", title: "Your Season Pass is canceled", lead: intro, body: paragraph(how) + button(book, "Book a visit"), why }) }
+  return { subject, text: plainText([...greetingText(d.firstName), intro, how, "", `Book Online: ${book}`], SIGN_OFF, why), html: wrap(d, { preheader: "Nothing more will be charged. Book Online whenever you want a visit.", title: "Your Season Pass is canceled", lead: intro, body: paragraph(how) + button(book, "Book Online"), why }) }
 }
 
 export function renewalEmail(d: RenewalData): RenderedEmail {
@@ -83,7 +83,7 @@ export function renewalEmail(d: RenewalData): RenderedEmail {
 }
 
 /** What a customer reads after canceling a visit: the fact, what is and is not charged, and how to book it again. Transactional; the office does not edit it. */
-export const visitCancelledMoney = (paid: number) => (paid > 0 ? `The ${dollars(paid)} you paid stays as it is, and Ryan will contact you about it.` : "Nothing was charged.")
+export const visitCancelledMoney = (paid: number) => (paid > 0 ? `The ${dollars(paid)} you paid stays as it is.` : "Nothing was charged.")
 
 export function visitCancelledEmail(d: VisitCancelledData): RenderedEmail {
   const when = d.day ? ` on ${longDay(d.day)}` : ""

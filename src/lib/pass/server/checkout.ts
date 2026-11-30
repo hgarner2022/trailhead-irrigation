@@ -46,7 +46,7 @@ const MESSAGE: Record<CheckoutProblem, string> = {
   "out-of-area": "We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
   "email-unreachable": "We can't find that email's mail server. Check the spelling.",
   "slow-down": "That was a lot of requests at once. Wait a minute and try again.",
-  "too-many": "We've started a few passes for that email this hour. Try again in an hour, or call Ryan at (970) 692-7270.",
+  "too-many": "We've started a few passes for that email this hour. Try again in an hour. Text or call Ryan at (970) 692-7270.",
   invalid: "One of your answers didn't save. Go back a step and check each one.",
   unavailable: "We couldn't open the card form. We haven't charged you. Try again.",
   expired: "That card form timed out. We haven't charged you. Press Try again for a fresh one.",
@@ -221,7 +221,7 @@ export async function renewCheckoutWith(deps: CheckoutDeps, renewal: Pick<Renewa
     const probe = await deps.ctx()
     // The signed link is checked against the id as it arrived (a job id, or the old pass id of an earlier link), then the id is resolved.
     const pass = await resolvePassJobAnywhere(probe.db, renewal.passId)
-    if (!pass || !mayRenew(pass, { passId: renewal.passId, token: renewal.token, principal })) return { ok: false, problem: "invalid", message: "We couldn't match that link to your pass. Sign in to your pass page and reserve from there." }
+    if (!pass || !mayRenew(pass, { passId: renewal.passId, token: renewal.token, principal })) return { ok: false, problem: "invalid", message: "We couldn't match that link to your pass. Sign in to your Trailhead account and reserve from there." }
     const ctx = await deps.ctx(undefined, renewal.passId)
     const channels = [...(f.consent.marketingEmail ? ["email" as const] : []), ...(f.consent.marketingSms ? ["sms" as const] : [])]
     const detail = await callApi(ctx, passesCreate, { ...createInput(f), renewOf: renewal.passId, consent: { termsAccepted: true as const, marketingOptIn: channels.length > 0, marketingChannels: channels, source: "checkout" as const } })

@@ -4,7 +4,7 @@
 import { googleCalendarUrl } from "../calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "../editable"
 import {
-  ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, CONFIRM_LINE, RYAN_DOES, SEE_JOB, SIGN_OFF, TEXT_RYAN_LINE, atVisitMoneyLine, dollars, longDay, moneyLine, timeText, whenText, whoIsComing,
+  ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, RYAN_DOES, SEE_JOB, SIGN_OFF, TEXT_RYAN_LINE, atVisitMoneyLine, dollars, longDay, moneyLine, timeText, whenText, whoIsComing,
 } from "../format"
 import { doneWords, linesOf, sentence } from "../job-table"
 import { greetingLine, greetingName } from "../layout"
@@ -53,15 +53,15 @@ function visitEmail(d: VisitData, kind: string, title: string, sentence_: string
   const ask: Part = o.late
     ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
     : v.visitUrl
-      ? paragraph(`Need a different day? Last day to change online: ${lastChangeDay(v.day)}.`)
-      : paragraph(`Need a different day? Change it, or anything else, in ${account}.`)
+      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day)}.`)
+      : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
   const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   const out = customerDoc(d, { preheader, title, lead: sentence_, parts: [visitSummary(v), ask, action, calendarLinks(v)], why: WHY_COMING })
   return { subject: o.subject ?? "", ...out }
 }
 
 export const dateSetEmail = (d: VisitData, t?: Overrides) =>
-  visitEmail(d, "date-set", `Your ${d.visit.name} has a day`, intro("date-set", d, t), "Add it to your calendar below, or pick another day in your Trailhead account.", { subject: subjectOf("date-set", d as never) })
+  visitEmail(d, "date-set", `Your ${d.visit.name} is booked`, intro("date-set", d, t), "Add it to your calendar below, or pick another day in your Trailhead account.", { subject: subjectOf("date-set", d as never) })
 
 export function dateMovedEmail(d: VisitData, t?: Overrides): RenderedEmail {
   const v = d.visit
@@ -158,9 +158,9 @@ export function cardFailedEmail(d: CardFailedData): RenderedEmail {
     ? `Your ${d.visitName}${at(d.address)} is done, but your ${d.card ?? "card"} didn't go through${d.amount !== null ? ` for ${dollars(d.amount)}` : ""}.`
     : `Here is the link to update the card in ${account}.`
   // Corrected words (inventory CP 2): no "right away", no "it takes a minute", no promise of a reply.
-  const how = d.updateUrl ? (d.visitName ? "Add a new card." : "") : `Call or text Ryan at ${BUSINESS.phone} to update your card.`
+  const how = d.updateUrl ? (d.visitName ? "Add a new card." : "") : `Text or call Ryan at ${BUSINESS.phone} to update your card.`
   const out = customerDoc(d, {
-    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text Ryan at ${BUSINESS.phone}.`,
+    preheader: d.updateUrl ? "The link is good for 24 hours." : `Text or call Ryan at ${BUSINESS.phone}.`,
     title: d.visitName ? "Your card needs a quick update" : "Update your card",
     lead: intro_,
     parts: [...(how ? [paragraph(how)] : []), d.updateUrl ? button(d.updateUrl, "Update your card") : button(d.signInUrl, `Open ${account}`), ...(d.updateUrl ? [small(`The link is good for 24 hours. Your ${ACCOUNT_NAME} can make a new one.`)] : [])],
@@ -173,12 +173,12 @@ export function cardExpiringEmail(d: CardExpiringData): RenderedEmail {
   const card = d.card ?? "card"
   const intro_ = `The card we have for your visits ${d.cardState}${d.left > 0 ? `, and ${dollars(d.left)} of visits are still to come` : ""}.`
   const out = customerDoc(d, {
-    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text Ryan at ${BUSINESS.phone}.`,
+    preheader: d.updateUrl ? "The link is good for 24 hours." : `Text or call Ryan at ${BUSINESS.phone}.`,
     title: d.cardState.includes("expires") ? "Your card expires soon" : "Your card needs replacing",
     lead: intro_,
     parts: [
       summary({ key: { label: card, value: d.cardState } }),
-      ...(d.updateUrl ? [] : [paragraph(`Call or text Ryan at ${BUSINESS.phone} to add a new card.`)]),
+      ...(d.updateUrl ? [] : [paragraph(`Text or call Ryan at ${BUSINESS.phone} to add a new card.`)]),
       d.updateUrl ? button(d.updateUrl, "Add a new card") : button(d.signInUrl, `Open ${account}`),
       ...(d.updateUrl ? [small("The link is good for 24 hours.")] : []),
     ],
@@ -191,12 +191,12 @@ export function cardExpiringEmail(d: CardExpiringData): RenderedEmail {
 
 export function cancelledEmail(d: CancelledData): RenderedEmail {
   const pass = d.season ? `${d.season} Season Pass` : "Season Pass"
-  const how = `If you want a visit later, book online or call ${BUSINESS.phone}.`
+  const how = `If you want a visit later, Book Online or call ${BUSINESS.phone}.`
   const out = customerDoc(d, {
-    preheader: "Nothing more will be charged. Book online whenever you want a visit.",
+    preheader: "Nothing more will be charged. Book Online whenever you want a visit.",
     title: "Your Season Pass is canceled",
     lead: `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`,
-    parts: [paragraph(how), button(`${d.origin}/book`, "Book a visit")],
+    parts: [paragraph(how), button(`${d.origin}/book`, "Book Online")],
     why: `You are getting this because your ${pass} was canceled.`,
   })
   return { subject: subjectOf("cancelled", d as never), ...out }
@@ -227,9 +227,6 @@ export function renewalEmail(d: RenewalData, unsubscribeUrl: string): RenderedEm
   return { subject: subjectOf("renewal", d as never), ...out }
 }
 
-/** CONFIRM_LINE without "by text": an email-only customer is not told about a text (inventory CP 12). */
-const CONFIRM = CONFIRM_LINE.replace("by text ", "")
-
 export function purchaseConfirmationEmail(d: PurchaseConfirmationData): RenderedEmail {
   const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
   const allDated = d.visits.every((v) => v.visit)
@@ -255,7 +252,6 @@ export function purchaseConfirmationEmail(d: PurchaseConfirmationData): Rendered
       ...visits,
       ...(d.address ? [summary({ facts: [["Where", d.address]] })] : []),
       ...(lines.length ? [summary({ lines: lineRows(lines), total: ["Season total", dollars(lines.reduce((sum, l) => sum + l.amount, 0))] })] : []),
-      paragraph(CONFIRM),
       paragraph(money),
       ...(addCard ? [paragraph(ADD_CARD_LINE)] : []),
       addCard ? button(addCard, "Add your card") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`),

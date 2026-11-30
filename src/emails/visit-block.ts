@@ -16,8 +16,8 @@ export function visitBody(d: Base, visit: VisitFacts, o: { late?: boolean } = {}
   const ask = o.late
     ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`)
     : visit.visitUrl
-      ? paragraph(`Need a different day? Last day to change online: ${lastChangeDay(visit.day)}.`)
-      : paragraph(`Need a different day? Change it, or anything else, in your ${ACCOUNT_NAME}.`)
+      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(visit.day)}.`)
+      : paragraph(`Need another day? Change it, or anything else, in your ${ACCOUNT_NAME}.`)
   const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : visit.visitUrl ? button(visit.visitUrl, CHANGE_VISIT) : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   return [
     facts([["Day", whenText(visit.day, visit.startTime)], ["Who is coming", whoIsComing(visit)], ["Where", visit.location]]),

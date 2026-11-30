@@ -104,8 +104,6 @@ export function noteLine(note: string | undefined): string {
 /** Who is coming, as a sentence subject: the person's first name, else "Ryan and the crew" while the visit has no one. */
 export const whoIsComing = (v: Pick<VisitFacts, "who">) => v.who ?? "Ryan and the crew"
 
-/** What every dated message and the done step say about confirming a visit, so no screen promises a different timeline. */
-export const CONFIRM_LINE = "We confirm it by text two weeks before and remind you the day before. If it has to move, we tell you first and you can pick another day."
 
 /** What Ryan does at each visit, one plain line, as the done step and the confirmation say it. */
 export const RYAN_DOES = {

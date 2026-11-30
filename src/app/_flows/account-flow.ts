@@ -85,7 +85,7 @@ const v1Day = (s: AccountState, id: string) => s.jobs.flatMap((j) => j.visits).f
 export const ACCOUNT_STEPS = [
   { key: "home", label: "Home" },
   { key: "visit", label: "Visit" },
-  { key: "reschedule", label: "Reschedule" },
+  { key: "reschedule", label: "Pick another day" },
   { key: "cancel", label: "Cancel" },
   { key: "canceled", label: "Canceled" },
   { key: "pay", label: "Pay invoice" },

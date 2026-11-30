@@ -38,10 +38,10 @@ export const AddInspection: Story = {
 
 export const SkipVisit: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Skip a visit" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel a visit" }))
     await userEvent.click(await screen.findByRole("radio", { name: /Fall blowout/ }))
-    await userEvent.click(await screen.findByRole("button", { name: "Skip it" }))
-    await expect(await screen.findByRole("dialog", { name: "Fall blowout skipped." })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel it" }))
+    await expect(await screen.findByRole("dialog", { name: "Fall blowout canceled." })).toBeInTheDocument()
     await expect(args.onSkip).toHaveBeenCalledWith(twoVisits.id, "blowout")
   },
 }

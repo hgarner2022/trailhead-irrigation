@@ -116,7 +116,6 @@ describe("wording per kind", () => {
     expect(text).toContain("Fall blowout: Ryan sets the day and we text it to you.")
     expect(text).toContain("Ryan sets the days that are missing and we text them to you.")
     expect(text).not.toMatch(/days are set|reserved in July|on our way/)
-    expect(text).toContain("We confirm it by text two weeks before and remind you the day before. If it has to move, we tell you first and you can pick another day.")
     expect(text).toContain("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
     expect(html).toContain("/account/sign-in?email=andrea%40example.com")
     expect(html).toContain("Season Pass TH-2027-0004")
@@ -212,7 +211,7 @@ describe("wording per kind", () => {
   })
   it("date-set, date-moved, date-confirm and day-before say their event in subject and headline", () => {
     expect(get("date-set").subject).toBe("Your spring turn-on is Wednesday, May 5")
-    expect(get("date-set").html).toContain("Your spring turn-on has a day")
+    expect(get("date-set").html).toContain("Your spring turn-on is booked")
     expect(get("date-moved").subject).toBe("Your spring turn-on moved to Wednesday, May 5")
     expect(get("date-confirm").html).toContain("Your spring turn-on is in two weeks")
     expect(get("day-before").subject).toBe("Tomorrow: your spring turn-on")
@@ -222,7 +221,7 @@ describe("wording per kind", () => {
     const saved = renderEmail("date-set", { ...base, visit: { ...visit, who: "Ryan" } }, { "date-set:email": "Hi {firstName}, {who} will be at {address} on {day} for your {service}." })!
     expect(saved.text).toContain("Hi Andrea,\n\nRyan will be at 412 Ash St on Wednesday, May 5 for your spring turn-on.")
     expect(saved.text.match(/Hi Andrea/g)).toHaveLength(1)
-    expect(renderEmail("date-set", { ...base, visit })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is set for Wednesday, May 5.")
+    expect(renderEmail("date-set", { ...base, visit })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is booked for Wednesday, May 5.")
   })
   it("the booking confirmation says who is coming, when, and what happens next", () => {
     const repair = { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: "Ryan" } }
@@ -367,8 +366,8 @@ describe("wording per kind", () => {
     const { subject, text, html } = get("cancelled")
     expect(subject).toBe("Your 2027 Season Pass is canceled")
     expect(text).toContain("Hi Andrea,\n\nYour 2027 Season Pass is canceled and your remaining visits are off the schedule. We won't charge you again.")
-    expect(text).toContain("If you want a visit later, book online or call (970) 692-7270.")
-    expect(html).toContain(">Book a visit<")
+    expect(text).toContain("If you want a visit later, Book Online or call (970) 692-7270.")
+    expect(html).toContain(">Book Online<")
     expect(html).toContain(`${origin}/book`)
   })
   it("renewal names the season, the town and the two visits, with a way to stop", () => {
@@ -464,7 +463,7 @@ describe("the greeting", () => {
       expect(out.text).toContain("Hi Andrea,\n\nRyan will be at 412 Ash St on Wednesday, May 5.")
       expect(out.text.match(/Andrea/g)).toHaveLength(1)
     }
-    expect(renderEmail("date-set", { ...base, visit }, { "date-set:email": "Hi {firstName}," })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is set for Wednesday, May 5.")
+    expect(renderEmail("date-set", { ...base, visit }, { "date-set:email": "Hi {firstName}," })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is booked for Wednesday, May 5.")
     expect(withoutGreeting("Hi {firstName}, your {service} is {day}.")).toBe("your {service} is {day}.")
     expect(capitalFirst("your spring turn-on")).toBe("Your spring turn-on")
   })

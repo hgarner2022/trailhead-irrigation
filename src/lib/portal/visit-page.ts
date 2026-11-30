@@ -2,7 +2,7 @@
 // or what was paid with its receipts, the invoice waiting, and the buttons the 24-hour rule allows. Every line reads the customer-safe `PortalJob`
 // the API sends; the words come from `./words`.
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
-import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, visitPill, type MoneyTone, type VisitPill } from "./words"
+import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, usd, visitPill, type MoneyTone, type VisitPill } from "./words"
 
 export interface VisitPageReceipt {
   id: string
@@ -60,7 +60,7 @@ export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer
   const upcoming = visit.status === "scheduled" || visit.status === "unscheduled"
   const open = job.invoices.find((i) => i.status !== "paid" && i.payUrl)
   const card = cardWords(customer.card)
-  const priceLine = upcoming && visit.price > 0 ? (card ? `$${visit.price}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
+  const priceLine = upcoming && visit.price > 0 ? (card ? `${usd(visit.price)}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
   const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn })
   const day = dayParts(visit, today, Boolean(customer.phone || customer.email))
   const owes = visit.status === "completed" || visit.money.tone === "invoice-sent" || visit.money.tone === "past-due"

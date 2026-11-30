@@ -63,7 +63,7 @@ const visit = (job: typeof passJob, id: string, today = TODAY, cal = true) => ({
 export const VisitPhone: Story = { ...phone, ...visit(passJob, "v1") }
 export const VisitLaptop: Story = { ...laptop, ...visit(passJob, "v1") }
 const openSheet = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "Reschedule" }))
+  await userEvent.click(within(canvasElement).getByRole("button", { name: "Pick another day" }))
   await expect(await within(document.body).findByRole("dialog")).toBeInTheDocument()
 }
 /** Reschedule: the booking flow's calendar, the soonest day chosen, her own day marked Your day, a button that names the day and time. */

@@ -94,7 +94,7 @@ export const Returning: Story = { args: { passes: [active, lastYear] }, globals:
 /** The card failed: the warning comes before everything else. */
 export const CardFailed: Story = { args: { pass: { ...active, cardFailedAt: "2027-05-03T17:12:00Z" }, today: "2027-05-04" }, globals: wide }
 
-/** Sold by the office with no card: the customer pays at each visit, and the line offers "Add a card". */
+/** Sold by the office with no card: the customer pays at each visit, and the line offers "Add your card". */
 export const NoCard: Story = { args: { pass: { ...fresh, cardLast4: undefined, cardExpires: undefined } }, globals: wide }
 
 /** A customer with no pass: the tab is the one quiet explanation, "Become a Season Pass holder", with one button. */
@@ -157,6 +157,6 @@ export const NoCardPlay: Story = {
   args: { pass: { ...fresh, cardLast4: undefined, cardExpires: undefined } },
   globals: wide,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("button", { name: "Add a card" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Add your card" })).toBeInTheDocument()
   },
 }

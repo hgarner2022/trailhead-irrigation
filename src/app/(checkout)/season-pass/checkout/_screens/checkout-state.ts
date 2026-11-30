@@ -153,13 +153,13 @@ export const digits = (phone: string) => phone.replace(/\D/g, "")
 
 /** Why a contact field cannot pass yet, in the words the screen shows; null when it can. */
 export function contactProblem(field: "firstName" | "lastName" | "email" | "phone", value: string): string | null {
-  if (field === "firstName" || field === "lastName") return value.trim() ? null : field === "firstName" ? "We need a first name for the visit notes." : "We need a last name so Ryan knows who to ask for."
+  if (field === "firstName" || field === "lastName") return value.trim() ? null : field === "firstName" ? "Add your first name." : "Add your last name."
   if (field === "email") return emailProblem(value)
   return digits(value).length === 10 ? null : "We need a ten-digit phone number for the day-of text."
 }
 
 export const ACCESS_PROBLEM = "Tell us whether we can get to the system without you."
-export const PICK_ADDRESS = "Pick your address from the list so we have it right."
+export const PICK_ADDRESS = "Pick your address from the list."
 
 /** The line under the address box: outside the six towns, or nothing picked after Enter; null when the step can pass. */
 export function addressProblem(state: Pick<CheckoutFields, "place">, attempted: boolean): string | null {

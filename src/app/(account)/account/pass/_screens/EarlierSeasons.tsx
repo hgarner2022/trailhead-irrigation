@@ -5,6 +5,7 @@ import { visitPaid } from "@/lib/admin/jobs"
 import type { Pass } from "@/lib/admin/types"
 import { writtenDate } from "@/lib/admin/format"
 import { seasonSummary, visitRow } from "./pass-page-model"
+import { usd } from "@/lib/portal/words"
 
 // A returning customer's earlier seasons under the current one (Hannah,
 // 2026-11-12: "if a customer has multiple years, you are only showing one
@@ -50,7 +51,7 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
                           <span className="block text-muted-foreground">{visit.completedAt ? writtenDate(visit.completedAt) : row.when}</span>
                         </span>
                         <span className="text-right tabular-nums">
-                          <span className="block">{`$${visit.amount}`}</span>
+                          <span className="block">{usd(visit.amount)}</span>
                           <span className="block text-muted-foreground">{visitPaid(visit) ? "Paid" : visit.completedAt ? "Unpaid" : "Not charged"}</span>
                         </span>
                       </li>

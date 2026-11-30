@@ -33,7 +33,7 @@ function build(d: VisitData, subject: string, title: string, sentence: string, p
 }
 
 export const dateSetEmail = (d: VisitData, o?: Opts): RenderedEmail =>
-  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} has a day`, intro("date-set", d, o), "Add it to your calendar below, or pick another day in your Trailhead account.")
+  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is booked`, intro("date-set", d, o), "Add it to your calendar below, or pick another day in your Trailhead account.")
 
 /** What Ryan added to a move: his line, and for a property that must be home the ask to confirm the day. */
 const movedSentence = (d: VisitData, o?: Opts) => [intro("date-moved", d, o), noteLine(d.visit.note), d.visit.asked ? "Someone needs to be home, so please confirm that day works, or pick another day in your Trailhead account." : ""].filter(Boolean).join(" ")

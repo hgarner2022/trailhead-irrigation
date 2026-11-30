@@ -4,7 +4,7 @@ import { fontClassName } from "@/lib/fonts"
 
 // The customer pass page has its own root layout on app.css and is never indexed.
 export const metadata: Metadata = {
-  title: { default: "Your Season Pass", template: "%s | Trailhead Lawn & Irrigation" },
+  title: { default: "Your account", template: "%s | Trailhead Lawn & Irrigation" },
   robots: { index: false, follow: false },
 }
 

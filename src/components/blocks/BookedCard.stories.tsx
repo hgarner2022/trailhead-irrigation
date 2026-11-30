@@ -25,10 +25,10 @@ export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: 
 
 /** A Season Pass: the clean wallet card, nothing dark over the art, exactly like the account's PassCard; its visits are a plain list under it. */
 export const SeasonPass: Story = {
-  args: { service: "Season Pass 2027", day: undefined, time: undefined, status: "Set up", detail: "Erie · 8 zones" },
+  args: { service: "Season Pass 2027", day: undefined, time: undefined, status: "Reserved", detail: "Erie · 8 zones" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Season Pass 2027")).toBeInTheDocument()
-    await expect(canvas.getByText("Set up")).toBeInTheDocument()
+    await expect(canvas.getByText("Reserved")).toBeInTheDocument()
     await expect(canvas.getByText("Erie · 8 zones")).toBeInTheDocument()
     await expect(canvas.queryByText(/Preference|Spring turn-on/)).toBeNull()
   },
