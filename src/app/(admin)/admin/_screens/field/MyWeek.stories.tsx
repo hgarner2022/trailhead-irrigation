@@ -4,7 +4,7 @@ import { myWeek } from "./field-model"
 import { FINISHED, STOPS, TODAY } from "./field-fixture"
 import { MyWeekScreen } from "./MyWeekScreen"
 
-// The tech's next seven days, read only (Storybook only): the field view's Schedule tab. PROPOSAL words: none; "No visits yet." is the zero phrase Home's empty group uses too.
+// The tech's next seven days, read only (Storybook only): the field view's Schedule tab. No new words; "No visits yet." is the zero phrase Home's empty group uses too.
 
 const meta = {
   title: "Admin/Tech view/My week",

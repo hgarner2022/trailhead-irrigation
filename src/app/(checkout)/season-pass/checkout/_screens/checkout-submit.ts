@@ -21,15 +21,13 @@ export interface CheckoutSubmission {
   lastName: string
   email: string
   phone: string
-  /** the boxes ticked at the end of the contact step; the server records them on the pending pass */
+  /** the box ticked at the end of the contact step; the server records it, with email offers given, on the pending pass */
   consent: CheckoutConsent
 }
 
-/** The contact step's three boxes: the required terms, and the two optional marketing ones. */
+/** The contact step's one required box: the renewal and card terms with the Season Pass terms (`RenewalConsent`). Email offers come with the purchase (`consentForApi`). */
 export interface CheckoutConsent {
   termsAccepted: boolean
-  marketingEmail: boolean
-  marketingSms: boolean
 }
 
 /** Why the server stopped the checkout, as the screen needs to tell the customer. */
@@ -61,7 +59,7 @@ export function toSubmission(f: CheckoutFields): CheckoutSubmission | null {
     lastName: f.lastName.trim(),
     email: f.email.trim(),
     phone: f.phone.trim(),
-    consent: { termsAccepted: f.termsAccepted, marketingEmail: f.marketingEmail, marketingSms: f.marketingSms },
+    consent: { termsAccepted: f.termsAccepted },
   }
 }
 

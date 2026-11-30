@@ -59,12 +59,12 @@ describe("the card step", () => {
     expect(await screen.findByRole("heading", { name: "Who should we reach?" })).toBeInTheDocument()
     expect(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ })).toBeChecked()
   })
-  it("sends the boxes ticked on the contact step with beginCheckout, and the same ones when the card is saved", async () => {
-    const { onBegin, onFinish } = await openCard({ fields: { marketingSms: true } })
-    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ consent: { termsAccepted: true, marketingEmail: false, marketingSms: true } }), undefined)
+  it("sends the box ticked on the contact step with beginCheckout, and the same when the card is saved", async () => {
+    const { onBegin, onFinish } = await openCard()
+    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ consent: { termsAccepted: true } }), undefined)
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
     await screen.findByRole("heading", { name: "Your season is reserved" })
-    expect(onFinish).toHaveBeenCalledWith("p-1", "cs_1", { termsAccepted: true, marketingEmail: false, marketingSms: true }, "Andrea")
+    expect(onFinish).toHaveBeenCalledWith("p-1", "cs_1", { termsAccepted: true }, "Andrea")
   })
   it("offers Try again after a failed activation and runs it on the same card form", async () => {
     const { onFinish, onBegin } = await openCard({ finish: [failed("unavailable", "We couldn't reach the card form just now."), { ok: true, pass }] })

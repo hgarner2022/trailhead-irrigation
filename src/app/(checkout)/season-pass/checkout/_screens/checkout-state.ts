@@ -9,7 +9,8 @@ import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
 import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
 import { daysComplete, choicesAfterOffer, type DayChoice, type Offers } from "./checkout-days"
-import { MAX_ZONES, MIN_ZONES, TERMS_VERSION, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
+import { consentForApi, givenConsent } from "@/lib/consent/given"
+import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
 export type StepKey = "address" | "zones" | "inspection" | "days" | "contact" | "card" | "done"
 
@@ -66,11 +67,8 @@ export interface CheckoutFields {
   lastName: string
   email: string
   phone: string
-  /** the required box that ends the contact step: the Season Pass terms and the terms of service */
+  /** the one required box that ends the contact step: the renewal and card terms, the Season Pass terms and the terms of service (`RenewalConsent`); tips and offers by email come with the purchase, with no box */
   termsAccepted: boolean
-  /** the optional boxes under it: seasonal tips and offers by email, and by text */
-  marketingEmail: boolean
-  marketingSms: boolean
   cardSaved: boolean
 }
 
@@ -140,8 +138,6 @@ export function initialState(prefill: Partial<CheckoutState> = {}): CheckoutStat
     email: "",
     phone: "",
     termsAccepted: false,
-    marketingEmail: false,
-    marketingSms: false,
     cardSaved: false,
     ...prefill,
     ...(prefill.step !== undefined ? { step: clampStep(prefill.step) } : {}),
@@ -254,17 +250,11 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
   }
 }
 
-/** The consent the purchase records: the terms as accepted now, and the marketing channels whose boxes were ticked. */
-export function toConsent(state: Pick<CheckoutFields, "marketingEmail" | "marketingSms">, at: string): Consent {
-  const marketingChannels: Consent["marketingChannels"] = [...(state.marketingEmail ? ["email" as const] : []), ...(state.marketingSms ? ["sms" as const] : [])]
-  return {
-    termsAcceptedAt: at,
-    termsVersion: TERMS_VERSION,
-    marketingOptIn: marketingChannels.length > 0,
-    marketingChannels,
-    source: "checkout",
-    recordedAt: at,
-  }
+/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the terms and the renewal as accepted now, tips and offers by email given by the purchase, no texts. */
+export function toConsent(at: string): Consent {
+  const given = givenConsent("checkout", at, { pass: true })
+  const api = consentForApi()
+  return { termsAcceptedAt: given.at, termsVersion: given.termsVersion, marketingOptIn: api.marketingOptIn, marketingChannels: api.marketingChannels, source: "checkout", recordedAt: given.at }
 }
 
 const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { scheduledAt: instantOf(d.day, d.start), scheduledOn: d.day, startTime: d.start } : {})
@@ -292,7 +282,7 @@ export function toPass(state: CheckoutState, season: number, at = new Date().toI
     stripeUrl: "https://dashboard.stripe.com/customers/cus_new",
     jobberUrl: "https://secure.getjobber.com/clients/new",
     cardLast4: state.cardSaved ? "4242" : undefined,
-    consent: toConsent(state, at),
+    consent: toConsent(at),
     needsCustomerHome: state.access === "no" || undefined,
     accessNote: state.access === "yes" && state.accessNote.trim() ? state.accessNote.trim() : undefined,
   }

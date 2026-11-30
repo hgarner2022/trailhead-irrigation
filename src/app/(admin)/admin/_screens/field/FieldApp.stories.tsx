@@ -6,7 +6,7 @@ import { FieldApp } from "./FieldApp"
 
 // The tech's field view, clickable (Storybook only; nothing is sent). The bottom bar is the tech's whole navigation: Home (My day, the tech's Home)
 // and Schedule (the next days). Customers, Jobs, Requests, Quotes, Invoices, Reports and Settings are the office's and are not in it; Sign out stays
-// in the account menu. A visit opens from the day and has no bar, only "‹ Today". PROPOSAL: this two-item bar for a person whose role is tech.
+// in the account menu. A visit opens from the day and has no bar, only "‹ Today". This two-item bar for a tech was decided Nov 30 2026.
 
 const meta = {
   title: "Admin/Tech view/Walkthrough",
@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** Walk a stop: On my way, Open visit, Mark done, Charge, then the next visit opens. */
+/** Walk a stop: On my way, Open visit, Mark done, Charge, then the next visit is one press away (Open visit, decided Nov 30 2026). */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {

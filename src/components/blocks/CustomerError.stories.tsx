@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn } from "storybook/test"
 import { CustomerError } from "./CustomerError"
 
-// A customer's page that broke on our side: the compass drawing, "Something went wrong", Try again, Text Ryan and Call Ryan (the title is a PROPOSAL). At 375 and 1280.
+// A customer's page that broke on our side: the compass drawing, "Something went wrong", Try again, Text Ryan and Call Ryan (the title approved Nov 30 2026). At 375 and 1280.
 const meta = {
   title: "Blocks/CustomerError",
   component: CustomerError,

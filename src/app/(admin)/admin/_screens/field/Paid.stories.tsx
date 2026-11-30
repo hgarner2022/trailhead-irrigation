@@ -5,7 +5,8 @@ import { PaidScreen } from "./PaidScreen"
 
 // "Done, paid?" (Storybook only): the visit panel's beat two at field size, from the same plan (`collectPlan`) and in the same words. The amount
 // comes from the lines, the ways to pay are big chips with the card on file first and chosen, and one pinned button says exactly what it does.
-// PROPOSAL words: none; Tap to Pay is left out on purpose (later, with the native app).
+// No new words; Tap to Pay is left out on purpose (later, with the native app). Decided Nov 30 2026: once paid, the next visit stays
+// one press away (Open visit) and never opens by itself.
 
 const done = (id: string) => ({ ...byId(id), done: true })
 

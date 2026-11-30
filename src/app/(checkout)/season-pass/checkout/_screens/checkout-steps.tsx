@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { formatMoney } from "@/lib/admin/metrics"
 import { MAX_ZONES, MIN_ZONES, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { emailSuggestion } from "@/lib/email-check"
-import { ConsentBoxes } from "./checkout-consent"
+import { RenewalConsent } from "./checkout-consent"
 import { contactProblem, type CheckoutFields } from "./checkout-state"
 
 // The body of each checkout step: the one input under the question, and the
@@ -101,7 +101,7 @@ const CONTACT = [
   { key: "phone", label: "Phone", type: "tel", autoComplete: "tel", inputMode: "tel" },
 ] as const
 
-export function ContactStep({ state, set, attempted, terms }: StepProps & { attempted: boolean; terms?: "pass" | "booking" | "none" }) {
+export function ContactStep({ state, set, attempted }: StepProps & { attempted: boolean }) {
   const id = useId()
   const [touched, setTouched] = useState<Set<string>>(() => new Set())
   return (
@@ -150,7 +150,7 @@ export function ContactStep({ state, set, attempted, terms }: StepProps & { atte
         )
       })}
     </div>
-    <ConsentBoxes state={state} set={set} attempted={attempted} terms={terms} />
+    <RenewalConsent accepted={state.termsAccepted} onAccepted={(v) => set("termsAccepted", v)} attempted={attempted} />
     </>
   )
 }

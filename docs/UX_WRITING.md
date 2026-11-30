@@ -117,6 +117,21 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 
 ### What the office may edit
 
+### Approved Nov 30 2026
+
+The owner accepted every proposal from the Nov 30 2026 language audit (`docs/audit/2026-11-30/language-customer.md`). These words are settled; no code comment or story calls them a proposal any more.
+
+| Say | Where |
+|---|---|
+| We sent you… | every web line after a change, worded by the customer's channel, never "We texted you" ("We sent you the new day.", "Canceled. We sent you a note.") |
+| Pick another day | the button, the sheet title and the texts' link line for changing a visit's day |
+| Need another day? | the line in the day emails that leads to the last day to change online or the Trailhead account |
+| Add your first name. | the error under an empty first name, in the booking form and the Season Pass checkout alike ("Add your last name." the same way) |
+| Something went wrong | the title of every customer error screen (`CUSTOMER_ERROR_TITLE`), with Try again, Text Ryan and Call Ryan |
+| This page could not load. | the admin's page error, with Try again |
+| That page is not here. | the admin's not-found page, with Back to Home |
+| Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
+
 Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
 ## Exception: the quote page
