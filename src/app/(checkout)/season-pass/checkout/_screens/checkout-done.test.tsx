@@ -59,8 +59,8 @@ describe("nextLines", () => {
     const withJuly = { ...pass, visits: [pass.visits[0], { kind: "inspection", window: "July", amount: 145 }, pass.visits[1]] } as Pass
     expect(nextLines(withJuly).map((l) => l.lead)).toEqual(["May", "July", "October", "What you pay"])
     const late = { ...pass, visits: [pass.visits[1]] } as Pass
-    expect(nextLines(late).map((l) => l.key)).toEqual(["blowout", "confirm", "charge"])
-    expect(nextLines(late)[2].text).toBe("You pay $0 today. We charge $95 after the fall blowout.")
+    expect(nextLines(late).map((l) => l.key)).toEqual(["blowout", "charge"])
+    expect(nextLines(late)[1].text).toBe("You pay $0 today. We charge $95 after the fall blowout.")
   })
 })
 
@@ -70,7 +70,7 @@ describe("DoneStep", () => {
     const onSaveImage = vi.fn()
     render(<DoneStep pass={dated} email="andrea+pass@example.com" onSaveImage={onSaveImage} onDone={onDone} />)
     const next = screen.getByRole("region", { name: "What happens next" })
-    expect(within(next).getAllByRole("listitem")).toHaveLength(4)
+    expect(within(next).getAllByRole("listitem")).toHaveLength(3)
     expect(within(next).getByText("Tuesday, October 5")).toBeInTheDocument()
     expect(within(next).getAllByRole("link", { name: "Add to Google Calendar" })).toHaveLength(2)
     expect(within(next).getByRole("link", { name: "Add to Apple or Outlook calendar" })).toHaveAttribute("href", "https://site.test/cal/1.ics")

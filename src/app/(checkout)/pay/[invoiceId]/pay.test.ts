@@ -179,7 +179,7 @@ describe("startBillPayment", () => {
     const { stripe, calls } = stubStripe()
     calls.sessionCreate.mockRejectedValueOnce(new Error("Stripe is down"))
     const result = await startBillPayment(db, stripe, { invoiceId: invoice.id, token: signToken("invoice-pay", invoice.id), origin, now })
-    expect(result).toEqual({ ok: false, message: "We couldn't open the card form. Try again, or call Ryan at (970) 692-7270." })
+    expect(result).toEqual({ ok: false, message: "We couldn't open the card form. Try again. Text or call Ryan at (970) 692-7270." })
     expect((await db.select().from(s.invoice).where(eq(s.invoice.id, invoice.id)))[0]!.stripeCheckoutSessionId).toBeNull()
   })
 })

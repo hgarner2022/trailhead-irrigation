@@ -24,7 +24,7 @@ const base: VisitPageModel = {
   textBody: "Hi Ryan",
   textHref: "sms:+19706927270?&body=Hi%20Ryan",
 }
-const slots = { rescheduleSlot: <button>Reschedule</button>, cancelSlot: <button>Cancel visit</button>, calendarSlot: <a href="/cal">Add to calendar</a> }
+const slots = { rescheduleSlot: <button>Pick another day</button>, cancelSlot: <button>Cancel visit</button>, calendarSlot: <a href="/cal">Add to calendar</a> }
 
 describe("VisitPage photos", () => {
   it("puts the photos section after the facts and before the buttons that change the visit, and nothing when none is given", () => {

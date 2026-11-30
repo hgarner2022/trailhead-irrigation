@@ -3,7 +3,7 @@
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
 import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
-import { CALL_LINE, PHONE_DISPLAY } from "@/lib/nav"
+import { CALL_LINE } from "@/lib/nav"
 import type { TimingPreference } from "@/lib/admin/types"
 import { waitingDay } from "./preference-words"
 

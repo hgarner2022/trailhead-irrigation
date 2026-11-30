@@ -13,7 +13,7 @@ const booked: NextVisitProps = {
   href: "/account/visits/v1",
   actions: (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <Button>Reschedule</Button>
+      <Button>Pick another day</Button>
       <Button variant="link" className="h-auto px-0 py-2 text-destructive">
         Cancel visit
       </Button>
