@@ -21,3 +21,4 @@ export const Default: Story = {}
 
 /** The same on a phone: it spans the width minus the gutters and clears the home bar. */
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } }, args: { children: <Demo message="Charged $145 to the Visa ending 4242" /> } }
+export const Laptop: Story = { globals: { viewport: { value: "laptop", isRotated: false } } }

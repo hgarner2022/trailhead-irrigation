@@ -36,15 +36,15 @@ export function VisitRow({ href, dayWords, service, street, who, money, tone = "
   return (
     <li data-slot="visit-row" data-status={pill.status} className="flex items-start gap-4 py-4">
       <Link href={href} className="min-w-0 flex-1 space-y-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <p className={cn("text-base font-semibold", gone ? "text-muted-foreground line-through" : "text-foreground")}>{dayWords}</p>
-        <p className="text-base text-foreground">{[service, who].filter(Boolean).join(" · ")}</p>
-        {street && <p className="text-sm text-muted-foreground">{street}</p>}
-        {money && <p className={cn("text-sm", TONES[tone])}>{money}</p>}
+        <p className={cn("type-body font-semibold", gone ? "text-muted-foreground line-through" : "text-foreground")}>{dayWords}</p>
+        <p className="type-body text-foreground">{[service, who].filter(Boolean).join(" · ")}</p>
+        {street && <p className="type-meta text-muted-foreground">{street}</p>}
+        {money && <p className={cn("type-meta", TONES[tone])}>{money}</p>}
       </Link>
       <div className="flex shrink-0 flex-col items-end gap-2">
         <StatusPill status={pill.status} label={pill.label} />
         {receiptHref && (
-          <Link href={receiptHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary-deep underline underline-offset-2">
+          <Link href={receiptHref} className="inline-flex min-h-11 items-center type-label font-semibold text-primary-deep underline underline-offset-2">
             Receipt
           </Link>
         )}

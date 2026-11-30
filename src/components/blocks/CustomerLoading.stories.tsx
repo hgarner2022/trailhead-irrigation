@@ -18,3 +18,7 @@ export const AccountPassPhone: Story = { ...phone, args: { page: "pass" }, play:
 export const AccountDetailsPhone: Story = { ...phone, args: { page: "details" }, play: busy }
 export const PayPhone: Story = { ...phone, args: { page: "home" }, render: () => <PayLoading />, play: busy }
 export const CheckoutPhone: Story = { ...phone, args: { page: "home" }, render: () => <CheckoutLoading />, play: busy }
+
+const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } }
+export const AccountHomeLaptop: Story = { ...laptop, args: { page: "home" }, play: busy }
+export const PayLaptop: Story = { ...laptop, args: { page: "home" }, render: () => <PayLoading />, play: busy }

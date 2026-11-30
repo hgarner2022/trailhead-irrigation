@@ -25,7 +25,7 @@ export function TodayGroup({ group, count, children, className }: TodayGroupProp
   const id = `today-group-${group}`
   return (
     <section data-slot="today-group" data-group={group} aria-labelledby={id} className={cn("space-y-2", className)}>
-      <h3 id={id} className={cn("text-sm font-medium", group === "past" && count > 0 ? "text-warning" : "text-navy")}>
+      <h3 id={id} className={cn("type-admin-label", group === "past" && count > 0 ? "text-warning" : "text-navy")}>
         {groupHeading(group, count)}
       </h3>
       {count > 0 ? (

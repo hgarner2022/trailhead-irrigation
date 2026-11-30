@@ -4,6 +4,7 @@ import { useId } from "react"
 import { clock12, type StartOption } from "@/lib/booking/day-time"
 import { RecommendedMark } from "@/components/blocks/RecommendedMark"
 import { cn } from "@/lib/utils"
+import { optionClass } from "./option-styles"
 
 // The one start-time chip style (Hannah, Nov 23 2026: the calendar and its times are one pattern, everywhere): a group of radio chips, 44px, the chosen one navy and settling in with one 160 ms scale
 // (`settle`, base.css; off under prefers-reduced-motion). The booking form, Reschedule, the office's Move and New job, the Schedule dialog and Settings' day hours all draw their times with this block, so
@@ -30,20 +31,22 @@ export interface TimeChipsProps {
   recommendedStart?: string | null
 }
 
-const CHIP = "flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+// The chip is the one option (optionClass, option-styles.ts): navy when chosen, the ring from the hidden radio before it (`peer`), no mark of its own; only its layout is here.
+const CHIP = "flex min-h-11 min-w-0 flex-col items-center justify-center px-2 py-2 text-center"
+const chip = (selected: boolean) => cn(optionClass({ selected, focus: "peer" }), CHIP)
 
 export function TimeChips({ options, value, onChange, anyTime = false, legend, hideLegend = false, hint, density = "page", error, className, recommendedStart = null }: TimeChipsProps) {
   const name = useId()
   return (
     <fieldset data-slot="time-chips" className={cn("min-w-0", className)}>
       <legend className={cn("type-option text-navy", hideLegend && "sr-only")}>{legend}</legend>
-      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-1 type-meta text-muted-foreground">{hint}</p>}
       <div className={cn("mt-3 grid grid-cols-3 gap-2", density === "sheet" ? "sm:grid-cols-4" : "sm:grid-cols-4 lg:grid-cols-6")}>
         {anyTime && (
           <label className="relative block">
             <input type="radio" name={name} checked={value === null} aria-invalid={Boolean(error) || undefined} onChange={() => onChange(null)} className="peer sr-only" />
-            <span data-slot="time-chip" className={cn(CHIP, value === null ? "settle border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40")}>
-              <span className="text-base font-semibold">Any time</span>
+            <span data-slot="time-chip" className={chip(value === null)}>
+              <span className="type-body font-semibold">Any time</span>
             </span>
           </label>
         )}
@@ -53,15 +56,15 @@ export function TimeChips({ options, value, onChange, anyTime = false, legend, h
           return (
             <label key={t.start} className="relative block">
               <input type="radio" name={name} checked={checked} aria-invalid={Boolean(error) || undefined} onChange={() => onChange(t.start)} className="peer sr-only" />
-              <span data-slot="time-chip" data-recommended={marked || undefined} className={cn(CHIP, checked ? "settle border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40", marked && "relative")}>
-                <span className="text-base font-semibold tabular-nums">{clock12(t.start)}</span>
+              <span data-slot="time-chip" data-recommended={marked || undefined} className={cn(chip(checked), marked && "relative")}>
+                <span className="type-body font-semibold tabular-nums">{clock12(t.start)}</span>
                 {marked && <RecommendedMark checked={checked} />}
               </span>
             </label>
           )
         })}
       </div>
-      {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+      {error && <p className="mt-3 type-meta text-destructive">{error}</p>}
     </fieldset>
   )
 }

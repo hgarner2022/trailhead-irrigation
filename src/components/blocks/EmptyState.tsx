@@ -76,7 +76,7 @@ export function EmptyState({ title, line, action, icon: Icon, scene, size = "md"
         </span>
       )}
       <Title className="type-admin-card text-navy">{title}</Title>
-      {line && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{line}</p>}
+      {line && <p className="mt-1 max-w-sm type-admin-body text-muted-foreground">{line}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )

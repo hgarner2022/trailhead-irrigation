@@ -75,3 +75,9 @@ export const ScenePage: Story = { args: { scene: "compass", size: "page", titleA
 
 /** PROPOSAL, not on a screen yet: the account has no list of receipts today (a receipt opens from its visit). Here for the day it does. */
 export const SceneReceipts: Story = { args: { scene: "receipt", title: "No receipts yet.", line: "A receipt shows up here once a visit is paid.", action: undefined } }
+
+/** The admin's quiet line inside a section that has its own heading: always "No X yet." (docs/DESIGN.md, "Zero, empty, loading and error states"). */
+export const SectionLine: Story = { args: { size: "sm", title: "No payments yet.", line: undefined, action: undefined, icon: undefined } }
+export const SectionLinePhone: Story = { ...SectionLine, globals: { viewport: { value: "phone", isRotated: false } } }
+export const Laptop: Story = { globals: { viewport: { value: "laptop", isRotated: false } } }
+export const SceneLaptop: Story = { ...Scene, globals: { viewport: { value: "laptop", isRotated: false } } }

@@ -24,7 +24,7 @@ export const channelWords = (c: ContactChannel) => (c === "text" ? "text" : c ==
 export function ContactPreference({ value, onChange, name = "contact-preference", className }: { value: ContactChannel; onChange: (v: ContactChannel) => void; name?: string; className?: string }) {
   return (
     <div data-slot="contact-preference" data-name={name} className={cn("space-y-2", className)}>
-      <p id={`${name}-label`} className="flex items-center gap-1 text-sm font-medium text-foreground">
+      <p id={`${name}-label`} className="flex items-center gap-1 type-label text-foreground">
         How should we reach you?
         <InfoTip label="About how we reach you">{CONTACT_TIP}</InfoTip>
       </p>
@@ -46,7 +46,7 @@ export function ContactPreference({ value, onChange, name = "contact-preference"
               onChange(next.value)
               ;(e.currentTarget.parentElement?.children[CHOICES.indexOf(next)] as HTMLElement | undefined)?.focus()
             }}
-            className={cn(optionClass({ selected: value === c.value }), "flex min-h-11 items-center justify-center px-2 text-center text-sm font-medium whitespace-nowrap")}
+            className={cn(optionClass({ selected: value === c.value }), "flex min-h-11 items-center justify-center px-2 text-center type-label whitespace-nowrap")}
           >
             {c.label}
           </button>

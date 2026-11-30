@@ -27,3 +27,7 @@ export const NotFound: Story = {
     await expect(canvas.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/admin")
   },
 }
+
+export const LoadFailedPhone: Story = { ...LoadFailed, globals: { viewport: { value: "phone", isRotated: false } } }
+export const LoadFailedLaptop: Story = { ...LoadFailed, globals: { viewport: { value: "laptop", isRotated: false } } }
+export const NotFoundPhone: Story = { ...NotFound, globals: { viewport: { value: "phone", isRotated: false } } }
