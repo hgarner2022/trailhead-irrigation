@@ -30,17 +30,17 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
       try {
         const result = await run
         if (result && result.ok === false) {
-          setError(result.message ?? "We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+          setError(result.message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
           return
         }
       } catch {
-        setError("We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+        setError("We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
         return
       } finally {
         setPending(false)
       }
     } else if (run && (run as { ok?: boolean }).ok === false) {
-      setError((run as { message?: string }).message ?? "We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+      setError((run as { message?: string }).message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
       return
     }
     setConfirmed(true)

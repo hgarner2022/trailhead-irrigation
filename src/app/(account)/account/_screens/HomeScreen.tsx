@@ -85,7 +85,7 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                 <PassCard pass={pass} priority className="w-full" />
                 {pass.status === "cancelled" && (
                   <p data-slot="pass-canceled" className="text-base text-foreground">
-                    {`Your ${pass.season} Season Pass is canceled. Nothing more will be charged. `}
+                    {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
                     <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
                       Book Online
                     </a>

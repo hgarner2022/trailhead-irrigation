@@ -95,9 +95,9 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
     setError(null)
     try {
       const result = await onSkip?.(pass.id, chosen)
-      if (result && result.ok === false) return setError(result.message ?? "We couldn't skip that visit. Try again, or text Ryan.")
+      if (result && result.ok === false) return setError(result.message ?? "We couldn't cancel that visit. Try again, or text Ryan.")
     } catch {
-      return setError("We couldn't skip that visit. Try again, or text Ryan.")
+      return setError("We couldn't cancel that visit. Try again, or text Ryan.")
     }
     setDone(chosen)
   }
@@ -113,14 +113,14 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
     <Dialog onOpenChange={reset}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" disabled={choices.length === 0}>
-          Skip a visit
+          Cancel a visit
         </Button>
       </DialogTrigger>
       <DialogContent data-slot="skip-visit-dialog" data-done={done ?? undefined}>
         {done ? (
           <>
             <DialogHeader>
-              <DialogTitle className="type-heading text-navy">{`${NAMES[done]} skipped.`}</DialogTitle>
+              <DialogTitle className="type-heading text-navy">{`${NAMES[done]} canceled.`}</DialogTitle>
               <DialogDescription className="text-base">{`Nothing is charged for it and ${your} other visits stay as they are.`}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -132,10 +132,10 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="type-heading text-navy">Skip which visit?</DialogTitle>
-              <DialogDescription className="text-base">{`The skipped visit comes off the schedule and is not charged. ${voice === "customer" ? "Your" : "The"} pass stays.`}</DialogDescription>
+              <DialogTitle className="type-heading text-navy">Cancel which visit?</DialogTitle>
+              <DialogDescription className="text-base">{`The canceled visit comes off the schedule and is not charged. ${voice === "customer" ? "Your" : "The"} pass stays.`}</DialogDescription>
             </DialogHeader>
-            <div role="radiogroup" aria-label="Visit to skip" className="grid gap-2">
+            <div role="radiogroup" aria-label="Visit to cancel" className="grid gap-2">
               {choices.map((visit) => {
                 const pressed = chosen === visit.kind
                 return (
@@ -158,7 +158,7 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
                 <Button variant="outline">Keep them all</Button>
               </DialogClose>
               <Button onClick={skip} disabled={!chosen}>
-                Skip it
+                Cancel it
               </Button>
             </DialogFooter>
             {error && (

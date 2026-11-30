@@ -42,7 +42,7 @@ const EMAIL_LOCKED = `Above it: the greeting ("Hi Andrea,"). Under it: the day, 
 
 export const EDITABLE_MESSAGES: EditableMessage[] = [
   { key: "date-set", channel: "sms", name: "Day set, text", body: "your {service} is {day} at {time}. {who} will be there.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
-  { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is set for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
+  { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is booked for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-moved", channel: "sms", name: "Day moved, text", body: "your {service} moved to {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-moved", channel: "email", name: "Day moved, email", body: "Your {service} moved to {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-confirm", channel: "sms", name: "Two weeks out, text", body: "your {service} is still {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },

@@ -26,7 +26,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The Season Pass path of the booking form, a setup and not an order: nothing is charged at sign-up. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day and an exact time; every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Set up my Season Pass\") and the set-up card with every visit. No opening day is shown. Nothing is sent.",
+          "The Season Pass path of the booking form, not an order: nothing is charged at sign-up. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day and an exact time; every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Reserve my Season Pass\") and the reserved card with every visit. No opening day is shown. Nothing is sent.",
       },
     },
   },
@@ -179,7 +179,7 @@ const confirmApril = on(at("april", { step: "confirm", picks: picked, prefs: { b
     await expect(canvas.getByText("$145")).toBeInTheDocument()
     await expect(canvas.getByText("$115")).toBeInTheDocument()
     await expect(canvas.getByText(/We schedule your visits every season/)).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Set up my Season Pass" })).toBeEnabled()
+    await expect(canvas.getByRole("button", { name: "Reserve my Season Pass" })).toBeEnabled()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
     await expect(canvas.queryByText(/Next season:|Renews|Auto-renews|Total|Pay now|charged after/i)).toBeNull()
   },
@@ -207,11 +207,11 @@ const confirmOctober = on(at("october", { step: "confirm", picks: { blowout: { d
 export const OctoberConfirmPhone = confirmOctober.phone
 export const OctoberConfirmLaptop = confirmOctober.laptop
 
-/** 6. Set up: the clean wallet card with nothing over the art, and the visits as a list under it, each with its exact day and time or its preference and when it is scheduled. */
+/** 6. Reserved: the clean wallet card with nothing over the art, and the visits as a list under it, each with its exact day and time or its preference and when it is scheduled. */
 const bookedApril = on(at("april", { step: "done", picks: picked, prefs: { blowout: "earlier" }, ...SAVED }), "April, set up", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Your Season Pass 2027 is set up." })).toBeInTheDocument()
-    await expect(canvas.getByRole("article", { name: "Season Pass 2027, set up, Erie · 8 zones" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "Your Season Pass 2027 is reserved." })).toBeInTheDocument()
+    await expect(canvas.getByRole("article", { name: "Season Pass 2027, reserved, Erie · 8 zones" })).toBeInTheDocument()
     await expect(document.querySelector("[data-slot=booked-card-band]")).toBeNull()
     const list = canvas.getByRole("region", { name: "Your visits" })
     await expect(within(list).getByText("Preference: Early season, early October")).toBeInTheDocument()
@@ -232,7 +232,7 @@ const bookedNovember = on(at("november", { step: "done", ...SAVED }), "November,
 export const NovemberBookedPhone = bookedNovember.phone
 export const NovemberBookedLaptop = bookedNovember.laptop
 
-/** The April purchase on a phone, clicked: the pass card with its access answer, a time for the turn-on, Late season for the blowout, contact, the card, review, a Change that returns to review, set up. Seven steps. Hidden twin of the stories above. */
+/** The April purchase on a phone, clicked: the pass card with its access answer, a time for the turn-on, Late season for the blowout, contact, the card, review, a Change that returns to review, reserved. Seven steps. Hidden twin of the stories above. */
 export const WholePassPathPhone: Story = { ...phone, name: "April, whole path, phone", args: { today: TODAY.april } }
 export const WholePassPathPhoneTest: Story = {
   ...phone,
@@ -268,8 +268,8 @@ export const WholePassPathPhoneTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: /^Our recommended/ }))
     await next()
     await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
-    await next("Set up my Season Pass")
-    await expect(await c.findByRole("article", { name: /Season Pass 2027, set up/ })).toBeInTheDocument()
+    await next("Reserve my Season Pass")
+    await expect(await c.findByRole("article", { name: /Season Pass 2027, reserved/ })).toBeInTheDocument()
     await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
   },
 }

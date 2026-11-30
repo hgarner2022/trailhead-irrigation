@@ -101,7 +101,7 @@ export const Days: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findAllByRole("grid")).toHaveLength(2)
     await expect(canvas.getAllByRole("button", { name: /, soonest$/ })).toHaveLength(2)
-    await expect(canvas.getByText("Change it later from your pass page.")).toBeInTheDocument()
+    await expect(canvas.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
   },
 }
 

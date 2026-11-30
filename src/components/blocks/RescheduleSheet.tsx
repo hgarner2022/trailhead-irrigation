@@ -48,7 +48,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
-  // read once: after the move `currentDay` is set, but a visit that had no day is still "set", not "moved"
+  // read once: after the move `currentDay` is set, but a visit that had no day is "booked", not "moved"
   const [moving] = useState(Boolean(currentDay))
   const router = useRouter()
   const title = `${moving ? "Pick a new day" : "Pick a day"}${timed ? " and time" : ""}`
@@ -78,7 +78,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
         {done ? (
           <div className="grid gap-4 p-6">
             <DialogHeader>
-              <DialogTitle className={DIALOG_TITLE}>{moving ? `Moved to ${done}.` : `You're set for ${done}.`}</DialogTitle>
+              <DialogTitle className={DIALOG_TITLE}>{moving ? `Moved to ${done}.` : `You're booked for ${done}.`}</DialogTitle>
               <DialogDescription className="text-base">{timed ? "We texted you the new time." : moving ? "We texted you the new day." : "We texted you the day. We'll text you the time the day before."}</DialogDescription>
             </DialogHeader>
             <DialogFooter>

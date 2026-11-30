@@ -55,6 +55,8 @@ export const PRIMARY_LINKS: NavLink[] = [
 
 export const PHONE_DISPLAY = "(970) 692-7270"
 export const PHONE_TEL = "tel:9706927270"
+/** The one line that sends a customer to Ryan by phone, used wherever a customer is told to call or text. */
+export const CALL_LINE = `Text or call Ryan at ${PHONE_DISPLAY}.`
 
 /**
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and

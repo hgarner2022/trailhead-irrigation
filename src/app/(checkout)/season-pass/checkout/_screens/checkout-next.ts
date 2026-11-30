@@ -1,5 +1,5 @@
 import { googleCalendarUrl } from "@/emails/calendar"
-import { CONFIRM_LINE, RYAN_DOES, filledLine, longDay, moneyLine } from "@/emails/format"
+import { RYAN_DOES, filledLine, longDay, moneyLine } from "@/emails/format"
 import { TIME_LATER } from "@/lib/portal/words"
 import type { Pass } from "@/lib/admin/types"
 
@@ -41,7 +41,6 @@ export function nextLines(pass: Pass, chosen: readonly { kind: string; day: stri
     return { key: v.kind, lead: longDay(v.scheduledOn), text: `${when} ${RYAN_DOES[v.kind]}`, ...(wanted && wanted !== v.scheduledOn ? { note: filledLine(wanted, v.scheduledOn) } : {}), calendar: { google, ...(v.calendarUrl ? { ics: v.calendarUrl } : {}) } }
   })
   if (visits.length > 0) {
-    lines.push({ key: "confirm", lead: "Before each visit", text: CONFIRM_LINE })
     lines.push({ key: "charge", lead: "What you pay", text: moneyLine(visits.map((v) => ({ name: NAME[v.kind], amount: v.amount })), pass.cardLast4) })
   }
   return lines

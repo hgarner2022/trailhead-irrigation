@@ -32,7 +32,7 @@ export function RenewalExtras({ state, set, renewal, attempted }: StepProps & { 
           {`Card ending ${renewal.card.last4} on file, `}
           <a href="/account/pass" target="_blank" rel="noreferrer" className="font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep">
             change it
-            <span className="sr-only"> (opens your pass page in a new tab)</span>
+            <span className="sr-only"> (opens your Trailhead account in a new tab)</span>
           </a>
           .
         </p>

@@ -5,7 +5,7 @@ How Trailhead's words work in the checkout, the pass page, texts, emails and the
 ## The ten rules
 
 1. **A button says what happens, with a verb.** "Save card and reserve", "Email me a link", "Keep my pass". Never "Submit", "OK" or a bare "Continue" where a verb fits. Why: people decide to press on the label alone (Polaris, Material).
-2. **One name per action, everywhere.** If the button says "Skip a visit", the confirmation says "skipped", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked done" in another.
+2. **One name per action, everywhere.** If the button says "Cancel a visit", the confirmation says "canceled", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked done" in another.
 3. **Name the field and the fix in an error.** "We need a ten-digit phone number for the day-of text." Say what is wrong, then what to do; keep what they typed. Why: vague errors cost minutes at checkout (Baymard, NN/g).
 4. **Never blame, never apologise twice.** "We couldn't save that day. Try another, or call Ryan at (970) 692-7270." Why: a calm, specific message keeps the sale (NN/g).
 5. **Short sentences, one idea each, active voice.** Aim for a reading age of about nine. Split on every semicolon. Why: GOV.UK content design; customers read on a phone in a driveway.

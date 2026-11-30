@@ -46,7 +46,7 @@ const MESSAGE: Record<CheckoutProblem, string> = {
   "out-of-area": "We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
   "email-unreachable": "We can't find that email's mail server. Check the spelling.",
   "slow-down": "That was a lot of requests at once. Wait a minute and try again.",
-  "too-many": "We've started a few passes for that email this hour. Try again in an hour, or call Ryan at (970) 692-7270.",
+  "too-many": "We've started a few passes for that email this hour. Try again in an hour. Text or call Ryan at (970) 692-7270.",
   invalid: "One of your answers didn't save. Go back a step and check each one.",
   unavailable: "We couldn't open the card form. We haven't charged you. Try again.",
   expired: "That card form timed out. We haven't charged you. Press Try again for a fresh one.",

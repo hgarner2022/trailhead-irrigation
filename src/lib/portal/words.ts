@@ -3,7 +3,7 @@
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
 import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
-import { PHONE_DISPLAY } from "@/lib/nav"
+import { CALL_LINE, PHONE_DISPLAY } from "@/lib/nav"
 import type { TimingPreference } from "@/lib/admin/types"
 import { waitingDay } from "./preference-words"
 
@@ -49,11 +49,11 @@ export const timelineDay = (day: string, today: string): string => (day.slice(0,
 /** What a visit that is not done costs, on its row and its page: "$145, charged after the visit" (a card is on file) or "$145, paid after the visit". Empty when it is unpriced. */
 export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `$${price}, ${hasCard ? "charged" : "paid"} after the visit` : "")
 
-export const CALL_LINE =`call or text Ryan at ${PHONE_DISPLAY}`
+export { CALL_LINE } from "@/lib/nav"
 /** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. */
-export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. Text or call Ryan at ${PHONE_DISPLAY}.`
+export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. ${CALL_LINE}`
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
-export const CANCEL_REFUSED = `This visit can't be canceled online. Text or call Ryan at ${PHONE_DISPLAY}.`
+export const CANCEL_REFUSED = `This visit can't be canceled online. ${CALL_LINE}`
 /** The one line under Text Ryan and Call Ryan: why a change this close goes through him. */
 export const TEXT_RYAN_WHY = "Ryan plans his route the day before, so changes this close go through him."
 export const DAY_FAILED = "We couldn't save that day."

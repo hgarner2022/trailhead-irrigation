@@ -6,7 +6,7 @@ import { CARD_ART, REST_STYLE, Sheen, useSheen } from "./PassCard"
 
 // The confirmation card at the end of a booking, the second face of the holographic PassCard (Hannah, Nov 19 2026): the same wallet-card artwork, size, wash and live sheen,
 // reading the service, the day with its exact time once ("Tuesday, April 20 at 10:30 am"), the street and who is coming. Never an arrival window. No booking number on it.
-// A Season Pass (Nov 23 2026, Hannah: "you can't even see the card") is the clean wallet card with nothing dark over the art, exactly like the account's PassCard: the name, "Season Pass 2027", "Set up" and
+// A Season Pass (Nov 23 2026, Hannah: "you can't even see the card") is the clean wallet card with nothing dark over the art, exactly like the account's PassCard: the name, "Season Pass 2027", "Reserved" and
 // the town and zones when known. It has no day band; its visits are a plain list under the card (`booking-pass-visits.tsx`). Pure props apart from the sheen, which is the PassCard's own.
 
 export interface BookedVisitLine {
@@ -31,7 +31,7 @@ export interface BookedCardProps {
   where: string
   /** "Ryan" */
   who?: string
-  /** the word under the name: "Booked", or "Set up" for a Season Pass, which is a setup and not an order */
+  /** the word under the name: "Booked", or "Reserved" for a Season Pass, which is a setup and not an order */
   status?: string
   /** false: static sheen, no listeners */
   interactive?: boolean

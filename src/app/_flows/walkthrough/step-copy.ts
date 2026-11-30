@@ -5,7 +5,7 @@ import type { StepKey } from "./routes"
 
 export const STEP_COPY: Record<StepKey, { line: string }> = {
   book: { line: "You are Andrea Dalton, booking a repair online. Answer each question and tap Continue. Pick any day and time." },
-  texts: { line: "You just booked. This is the text you get the moment the day is set. Tap the link in it, or switch to Mail." },
+  texts: { line: "You just booked. This is the text you get the moment the day is booked. Tap the link in it, or switch to Mail." },
   account: { line: "This is your Trailhead account: your next visit, an invoice to pay and your Season Pass. Tap anything." },
   visits: { line: "This is a visit of yours. Tap Reschedule to pick another day and time, then confirm." },
   pay: { line: "Ryan sent you an invoice. It comes by text or email, not in your account. Tap the link, then Pay by card. Stripe's card page asks for your card. Then View the receipt." },

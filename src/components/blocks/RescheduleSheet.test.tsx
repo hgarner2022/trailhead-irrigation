@@ -54,7 +54,7 @@ describe("RescheduleSheet", () => {
     render(<RescheduleSheet {...props} currentDay={null} onPick={onPick} />)
     await userEvent.click(screen.getByRole("button", { name: "Pick a day" }))
     await userEvent.click(screen.getByRole("button", { name: "Book Thursday, Apr 29" }))
-    expect(await screen.findByRole("heading", { name: "You're set for Thursday, April 29." })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "You're booked for Thursday, April 29." })).toBeInTheDocument()
   })
 
   it("says so and offers Text Ryan when no day is open", async () => {

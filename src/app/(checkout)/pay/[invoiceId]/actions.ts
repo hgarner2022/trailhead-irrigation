@@ -17,7 +17,7 @@ export async function startPayment(invoiceId: string, token: string): Promise<{ 
   try {
     result = await startBillPayment(db(), getStripe(), { invoiceId, token, origin: readAppUrl() })
   } catch {
-    result = { ok: false, message: `We couldn't open the card form. Try again, or call Ryan at ${BUSINESS.phone}.` }
+    result = { ok: false, message: `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.` }
   }
   if (result.ok) redirect(result.url)
   return { message: result.message }
