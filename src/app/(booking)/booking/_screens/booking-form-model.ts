@@ -10,6 +10,7 @@ import { CITY_PROBLEM, STREET_PROBLEM, typedProblems, type TypedValues } from "@
 import { pickComplete, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import type { ServiceEntry } from "@/lib/booking/services"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { CONSENT_PROBLEM } from "@/lib/consent/given"
 
 export type FormStep = "address" | "service" | "quote-service" | "details" | "day" | "preference" | "contact" | "card" | "confirm" | "done"
 
@@ -103,7 +104,8 @@ export function canContinue(step: FormStep, a: FormAnswers): boolean {
     case "details":
       return a.service?.kind === "quote" || a.fields.access !== null
     case "contact":
-      return contactOk(a.fields)
+      // a Season Pass renews and charges the card after each visit: the one renewal box must be ticked (`RenewalConsent`); a one-off has no box
+      return contactOk(a.fields) && (a.service?.kind !== "pass" || a.fields.termsAccepted)
     case "address":
       return areaState(a.fields.place) === "ok"
     case "day":
@@ -118,7 +120,7 @@ export function problemsFor(step: FormStep, a: FormAnswers): string[] {
   switch (step) {
     case "contact": {
       const label = { firstName: "First name", lastName: "Last name", email: "Email", phone: "Phone" } as const
-      return CONTACT_FIELDS.filter((k) => contactProblem(k, a.fields[k]) !== null).map((k) => label[k])
+      return [...CONTACT_FIELDS.filter((k) => contactProblem(k, a.fields[k]) !== null).map((k) => label[k]), ...(a.service?.kind === "pass" && !a.fields.termsAccepted ? ["Terms"] : [])]
     }
     case "details":
       return a.service?.kind !== "quote" && a.fields.access === null ? ["Access"] : []
@@ -176,6 +178,7 @@ export function problemList(step: FormStep, a: FormAnswers): Problem[] {
         const message = contactProblem(k, a.fields[k])
         if (message) out.push({ message, field: `[name=${k}]` })
       }
+      if (a.service?.kind === "pass" && !a.fields.termsAccepted) out.push({ message: CONSENT_PROBLEM, field: "[name=termsAccepted]" })
       return out
     }
     default:

@@ -161,6 +161,19 @@ const prefNovember = on(at("november", { step: "preference" }), "November, prefe
 export const NovemberPreferencePhone = prefNovember.phone
 export const NovemberPreferenceLaptop = prefNovember.laptop
 
+/** 3b. Contact for a pass: the renewal terms and the one required, unticked box (the checkout's `RenewalConsent`), no TermsLine, no marketing box (Nov 30 2026). */
+const contactPass = on(at("april", { step: "contact", picks: picked, fields: { ...full, termsAccepted: false } }), "April, contact", {
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("list", { name: "How the Season Pass renews" })).toHaveTextContent("Your pass renews by itself each year, and we email you about it.")
+    await expect(canvas.getAllByRole("checkbox")).toHaveLength(1)
+    await expect(canvas.queryByText(/By continuing, you agree/)).toBeNull()
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
+    await expect(await canvas.findByText("Accept the terms to continue.")).toBeInTheDocument()
+  },
+})
+export const AprilContactPhone = contactPass.phone
+export const AprilContactLaptop = contactPass.laptop
+
 /** 4. The card for a pass: required, because the pass is billed after each visit, so there is no "Not now". */
 const cardPass = on(at("april", { step: "card", picks: picked }), "April, card", {
   play: async ({ canvas }) => {
@@ -259,6 +272,7 @@ export const WholePassPathPhoneTest: Story = {
     await userEvent.type(await c.findByLabelText("Last name"), "Dalton")
     await userEvent.type(await c.findByLabelText("Email"), "andrea@example.org")
     await userEvent.type(await c.findByLabelText("Phone"), "9705550188")
+    await userEvent.click(await c.findByRole("checkbox", { name: /renews each year/ }))
     await next()
     await expect(await c.findByText("Charged after each visit.")).toBeInTheDocument()
     await next("Save card")

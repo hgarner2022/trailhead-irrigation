@@ -9,7 +9,7 @@ import { ServicePicker } from "@/components/blocks/ServicePicker"
 import { fixtureCalendarDays, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { bookingEntries } from "@/lib/booking/pass-entry"
 import { passPlanFor, preferenceVisits } from "@/lib/booking/pass-visits"
-import { TERMS_VERSION } from "@/lib/season-pass"
+import { givenConsent } from "@/lib/consent/given"
 import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-address"
 import { CATALOGUE, bookableOf, quotableOf } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
@@ -137,7 +137,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
   useEffect(() => {
-    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: true, card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: { termsVersion: TERMS_VERSION, at: termsAt ?? new Date().toISOString(), source: "booking", marketingEmail: true, marketingText: false } })
+    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: true, card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: givenConsent("booking", termsAt ?? new Date().toISOString(), { pass: service.kind === "pass" }) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
 
@@ -273,8 +273,8 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
             set={set}
             channel={channel}
             onChannel={setChannel}
-            attempted={attempted}
-            welcome={welcomeName}
+            attempted={attempted} welcome={welcomeName}
+            pass={service?.kind === "pass"}
           />
           {quote && <p data-slot="quote-happens" className="mt-8 text-base text-foreground">{happensWords({ channel, phone: fields.phone, email: fields.email, quote: true, callback: false })}</p>}
         </>
@@ -289,7 +289,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
 
   return (
     <div onKeyDown={onKeyDown}>
-      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} nextLabel={label} legal={step === "contact" && !quote ? <TermsLine /> : undefined} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
+      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} nextLabel={label} legal={step === "contact" && !quote && service?.kind !== "pass" ? <TermsLine /> : undefined} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
         {body}
       </FlowShell>
       <LeaveDialog open={leaving} onOpenChange={setLeaving} />

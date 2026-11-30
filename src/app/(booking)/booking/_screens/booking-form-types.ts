@@ -3,6 +3,7 @@ import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import type { DayTimePick } from "@/lib/booking/day-time"
 import type { ServiceEntry } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
+import type { GivenConsent } from "@/lib/consent/given"
 import type { KnownProperty } from "@/lib/booking/known-address"
 import type { PlaceProvider, PlaceSuggestion } from "@/lib/places"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
@@ -30,8 +31,8 @@ export interface Booked {
   onFile: boolean
   /** the address is on file but the email typed is not the one on file: it still books, as the same property, and the office is told ("Email differs from the one on file") */
   emailDiffers: boolean
-  /** what pressing Continue on the contact step gave, recorded then and appended to the customer's consent history: agreement to the booking terms and the Trailhead terms of service (version and time), tips and offers by email as given, marketing texts never. Source "booking" (shown as "booking form"). */
-  consent: { termsVersion: string; at: string; source: "booking"; marketingEmail: true; marketingText: false }
+  /** what pressing Continue on the contact step gave, recorded then and appended to the customer's consent history, in the one shape the checkout records too (`givenConsent`): agreement to the terms (version and time), the renewal box for a Season Pass (`autoRenewal`), tips and offers by email as given, marketing texts never. Source "booking" (shown as "booking form"). */
+  consent: GivenConsent
 }
 
 /** What a request for a quote holds when "Send to Ryan" is pressed: the person's own words, photos and address (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.3). It becomes a request in the admin, held outside Customers until Ryan accepts it. */
