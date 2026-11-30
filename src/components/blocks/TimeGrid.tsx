@@ -19,7 +19,7 @@ import type { TimeGridProps } from "./time-grid-types"
 // passes seven days; Day passes one (and `showPersonNames`). Drag a block to another day, time or person; drag its bottom edge for its length;
 // drag a chip between the strip and the clock; drop a row from the Unscheduled panel on it (`onDropExternal`). Every drag has a way without
 // dragging: Tab to a block, Space lifts it, the arrows move it 15 minutes or one column, Enter drops, Escape cancels; a click or Enter opens the visit's
-// peek, where Edit visit sets the day, time, person and length. Below `md` the Week is a day strip and one day's column
+// peek, where Edit sets the day, time, person and length. Below `md` the Week is a day strip and one day's column
 // (TimeGridPhone) with no drag. The grid moves nothing itself: it reports `onMove`, `onResize` and `onCreateAt`, and the screen decides.
 
 const StepCtx = createContext<(w: number) => void>(() => {})

@@ -14,7 +14,7 @@ import { personStyle } from "./time-grid-style"
 // not by an avatar. States: selected (a navy ring), hovered (the fill a step stronger and a slight lift), an overlap (a thin red edge and a
 // corner mark; the sentence is its title, is read aloud and is in the peek), waiting on the customer (a small clock), done (a grey fill and
 // a small check), planned (dotted edge). The block is one button for the visit: a click or Enter opens the peek
-// (docs/plans/2026-11-26-scheduler-review-research.md, point 2); there is no menu on it. Length changes by the bottom handle, or in Edit visit. Pure props; the grid
+// (docs/plans/2026-11-26-scheduler-review-research.md, point 2); there is no menu on it. Length changes by the bottom handle, or in Edit. Pure props; the grid
 // owns the drag refs and the position.
 
 export interface TimeBlockProps {

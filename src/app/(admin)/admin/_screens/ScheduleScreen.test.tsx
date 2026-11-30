@@ -342,7 +342,7 @@ describe("ScheduleScreen views and New job from a day", () => {
     const sheet = within(await screen.findByRole("dialog"))
     expect(sheet.getByText(new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }))).toBeInTheDocument()
     await userEvent.selectOptions(sheet.getByLabelText("What are we doing?"), "repair")
-    expect(sheet.getByRole("button", { name: `Day (optional), ${longDay(day)} at any time` })).toBeInTheDocument()
+    expect(sheet.getByRole("button", { name: `Day, ${longDay(day)} at any time` })).toBeInTheDocument()
   })
 
   it("each week column has New job with its own day filled in, and a tech gets none", async () => {
@@ -377,7 +377,7 @@ describe("ScheduleScreen Day view, stops per person", () => {
     expect(ryan.getByRole("heading", { name: /Ryan Garner/ })).toHaveTextContent("4 visits")
     expect(ryan.getAllByRole("listitem").map((li) => li.querySelector('[data-slot="stop-number"]')?.textContent)).toEqual(["Stop 1", "Stop 2", "Stop 3", "Stop 4"])
     expect(ryan.getByText("Percy", { exact: false })).toBeInTheDocument()
-    expect(within(section("person_truck-2")).getByText("No visits.")).toBeInTheDocument()
+    expect(within(section("person_truck-2")).getByText("No visits yet.")).toBeInTheDocument()
     expect(document.querySelector('[data-slot="schedule-day-view"] [data-slot="day-fill"]')?.textContent).toMatch(/^4 visits, .* open\./)
     expect(document.querySelector('[data-slot="day-map"]')).not.toBeNull()
   })

@@ -13,7 +13,7 @@ import { scheduleAllPlan } from "./schedule-all"
 import { orderDay } from "./schedule-order"
 import type { Dialog, Proto } from "./use-schedule-prototype"
 
-// The dialogs the Schedule prototype opens, one at a time: the one Schedule dialog (Edit visit for a visit on the calendar, Schedule for a job with no day, the best times inside), "Move anyway?"
+// The dialogs the Schedule prototype opens, one at a time: the one Schedule dialog (Edit for a visit on the calendar, Schedule for a job with no day, the best times inside), "Move anyway?"
 // listing what a drop or a keyboard move breaks, and the shortcuts list. Send a message (Notify the customer) is `ScheduleOverlays`, which also holds the moved confirmation, so it works from a job page too.
 
 export function ScheduleProtoDialogs({ p }: { p: Proto }) {
@@ -38,7 +38,7 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
           <ScheduleDialog
             key={d.id}
             verb={d.job ? "Schedule" : "Move"}
-            title={d.job || !visit?.day ? "Schedule visit" : "Edit visit"}
+            title={d.job || !visit?.day ? "Schedule visit" : "Edit"}
             lengthField
             first={firstNameOf(meta.customer) ?? meta.customer}
             service={service}

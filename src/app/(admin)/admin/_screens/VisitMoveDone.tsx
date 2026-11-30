@@ -30,7 +30,7 @@ export function NotDoneDialog({ visit, actions, open, onOpenChange }: { visit: V
     return out
   }
   return (
-    <ConfirmDialog slot="visit-not-done" title="Not done" message="It goes back to Unscheduled, and the reason is kept." confirmLabel="Mark not done" open={open} onOpenChange={onOpenChange} onConfirm={submit}>
+    <ConfirmDialog slot="visit-not-done" title="Not done" message="It goes back to Unscheduled, and the reason is kept." confirmLabel="Not done" open={open} onOpenChange={onOpenChange} onConfirm={submit}>
       <FormRow label="Why">
         <SelectField value={reason} onChange={(e) => setReason(e.target.value as NotDoneReason)}>
           {NOT_DONE_REASONS.map((r) => (

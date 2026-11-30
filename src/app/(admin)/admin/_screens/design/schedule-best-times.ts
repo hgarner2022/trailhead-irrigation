@@ -13,7 +13,7 @@ import { placementProblems, type ProtoJob, type ProtoState } from "./schedule-pr
 // dialog, each with the engine's reason line and the minutes of driving it adds, the ones that break a rule, the day's booked stops, one chosen day's own openings, and the words
 // of what a chosen place breaks. Pure.
 
-export interface BestInput { /** Edit visit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null } }
+export interface BestInput { /** Edit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null } }
 
 export function bestTimesFor(i: BestInput): BestTimes {
   const state = { visits: i.state.visits.filter((b) => b.id !== i.excludeId), timeOff: i.state.timeOff, meta: i.state.meta }

@@ -23,6 +23,6 @@ export interface BestTimes {
   initialPickId?: string
   /** the day the visit being moved has now: the dialog opens "Another day" when it is not one of the rows */
   currentDay?: string
-  /** Edit visit opens on the visit's own place, with no row picked, so a change of length alone does not move it ("HH:MM", null for Any time) */
+  /** Edit opens on the visit's own place, with no row picked, so a change of length alone does not move it ("HH:MM", null for Any time) */
   current?: { day: string; start: string | null; personName: string }
 }
