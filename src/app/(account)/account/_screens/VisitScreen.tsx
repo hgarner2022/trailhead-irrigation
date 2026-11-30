@@ -36,7 +36,9 @@ export function VisitScreen({ customer, job, visitId, today, days, calendar, pho
   const visit = job.visits.find((v) => v.id === visitId)
   if (!visit) return null
   const start = times?.[visit.id]
-  const model = withBookedTime(visitPageOf(job, visit, customer, today), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
+  const page = withBookedTime(visitPageOf(job, visit, customer, today), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
+  // while we ask for this visit's timing, the banner above says when it is scheduled; the line under the band would say it a second time (as Home does, Nov 30 2026)
+  const model = ask ? { ...page, dayDetail: null } : page
   const props = { job, visit, today, days, offers, currentStart: start, textHref: model.textHref, onReschedule, onRescheduleTime, onCancel }
   const gone = visit.status === "cancelled" || visit.status === "skipped"
   const photosSlot = photos ? <VisitPhotos visitId={visitId} photos={photos.items} configured={photos.configured} canAdd={!gone} link={photos.link} onAdd={photos.onAdd} onRemove={photos.onRemove} /> : null

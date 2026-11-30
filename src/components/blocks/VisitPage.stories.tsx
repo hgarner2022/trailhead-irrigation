@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect } from "storybook/test"
 import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { AddToCalendarLinks } from "./AddToCalendarLinks"
 import { CancelVisitSheet } from "./CancelVisitSheet"
@@ -62,7 +63,16 @@ export const OneOffNoCardPhone: Story = { ...phone, args: { model: { ...base, la
 /** Work whose days are set with Ryan: cancel online, change the day by text. */
 export const InstallPhone: Story = { ...phone, args: { model: { ...base, label: null, service: "Sprinkler installation", reschedule: "text", included: null, priceLine: "" } } }
 /** No day yet. */
-export const NoDayPhone: Story = { ...phone, args: { model: { ...base, dayLine: "Pick a day.", canCalendar: false, changeLine: null } } }
+/** A visit with no day yet: the model's own words (waitingDay), no Pick another day and no Text Ryan line; Cancel visit stays. */
+export const NoDayPhone: Story = {
+  ...phone,
+  args: { model: { ...base, pill: { status: "needs-a-day", label: "Not scheduled yet" }, dayLine: "Not scheduled yet. We'll text you when Ryan has one.", dayHeading: "Not scheduled yet", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("To pick another day, text Ryan.")).toBeNull()
+    await expect(canvas.queryByRole("link", { name: /Text Ryan/ })).toBeNull()
+    await expect(canvas.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
+  },
+}
 export const PaidPhone: Story = {
   ...phone,
   args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Tuesday, November 3, 2026.", money: { tone: "paid", label: "Paid" }, receipts: [{ id: "pay_1", words: "Paid Nov 3, card $145", href: "/account/receipts/pay_1" }] } },
@@ -74,6 +84,11 @@ export const PaidLaptop: Story = {
 export const InvoiceSentPhone: Story = {
   ...phone,
   args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
+  // the state is said once, in the banner: no Money item with "Invoice sent" under it
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("Invoice sent, due Dec 1")).toBeNull()
+    await expect(canvas.queryByText("Money")).toBeNull()
+  },
 }
 export const PastDueLaptop: Story = {
   ...laptop,

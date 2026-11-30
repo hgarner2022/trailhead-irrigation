@@ -306,7 +306,7 @@ export const visitsPick = defineHandler({
     const offers = await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] }))
     // The person is the one whose slot adds the least drive that day; no time is written in this step (a day is the promise).
     const best = offers.find((o) => o.day === input.day)?.slots[0]
-    if (!best) throw new ApiError("unprocessable", "That day is not one of the days on offer; pick another")
+    if (!best) throw new ApiError("unprocessable", "That day is not one of the days on offer; pick another.")
     const slot = { personId: best.personId, personName: best.personName }
     const moved = visit.status === "scheduled"
     await ctx.db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: input.day, startTime: null, stopOrder: null, awaitingPick: false, exception: null, notDoneReason: null }).where(eq(s.visit.id, visit.id))

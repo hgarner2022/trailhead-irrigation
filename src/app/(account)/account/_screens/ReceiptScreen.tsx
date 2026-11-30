@@ -56,7 +56,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
             )}
           </dl>
           <div>
-            {receipt.lines.length > 0 && <PriceLines lines={receipt.lines.map((l) => ({ name: l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name, value: `$${l.quantity * l.unitPrice}` }))} />}
+            {receipt.lines.length > 0 && <PriceLines lines={receipt.lines.map((l) => ({ name: l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name, value: usd(l.quantity * l.unitPrice) }))} />}
             <PriceTotal label="Amount paid" value={usd(receipt.amount)} />
           </div>
           {receipt.report && <VisitReport report={receipt.report} className="border-t border-border pt-5" />}

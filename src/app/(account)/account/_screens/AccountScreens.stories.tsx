@@ -109,7 +109,12 @@ export const VisitInsideCutoffPhone: Story = { ...phone, ...visit(passJobInsideC
 export const VisitInsideCutoffLaptop: Story = { ...laptop, ...visit(passJobInsideCutoff, "v1", { today: "2027-04-27" }) }
 export const VisitNoDayPhone: Story = { ...phone, ...visit(passJob, "v2", { days: days.v2, cal: false }) }
 /** The Preference request's link opens this page: the blowout has no day yet, and the same quiet banner holds the choice. */
-export const VisitAskingPhone: Story = { ...phone, render: () => <VisitScreen customer={andreaCustomer} job={passJobAsking} visitId="v2" today="2027-09-10" ask={{ kind: "blowout", value: "recommended", onSave: onSavePreference }} {...actions} /> }
+/** The page a Preference request opens: the banner says when the visit is scheduled, once; the band does not repeat it. */
+export const VisitAskingPhone: Story = {
+  ...phone,
+  render: () => <VisitScreen customer={andreaCustomer} job={passJobAsking} visitId="v2" today="2027-09-10" ask={{ kind: "blowout", value: "recommended", onSave: onSavePreference }} {...actions} />,
+  play: async () => expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1),
+}
 export const VisitOneOffPhone: Story = { ...phone, args: { hasPass: false }, ...visit(oneOffJob, "v6", { days: days.v6 }) }
 export const VisitPaidPhone: Story = { ...phone, ...visit(repairJob, "v3", { cal: false }) }
 export const VisitPaidLaptop: Story = { ...laptop, ...visit(repairJob, "v3", { cal: false }) }

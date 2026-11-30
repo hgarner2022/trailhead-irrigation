@@ -32,11 +32,12 @@ export const NoOpenDaysPhone: Story = { ...phone, args: { days: [] }, play: open
 /** The move was refused: the handler's own words stay in the sheet. */
 export const RefusedPhone: Story = {
   ...phone,
-  args: { onPick: fn(async (_day: string): Promise<{ ok: boolean; message?: string }> => ({ ok: false, message: "That day is not one of the days on offer; pick another" })) },
+  args: { onPick: fn(async (_day: string): Promise<{ ok: boolean; message?: string }> => ({ ok: false, message: "That day is not one of the days on offer; pick another." })) },
   play: async (ctx) => {
     await open(ctx)
     await userEvent.click(within(document.body).getByRole("button", { name: /^Move it to/ }))
-    await expect(await within(document.body).findByRole("alert")).toBeInTheDocument()
+    // the handler's own words, as they are: no "Try again" after a refusal that retrying cannot change
+    await expect(await within(document.body).findByRole("alert")).toHaveTextContent(/^That day is not one of the days on offer; pick another\.$/)
   },
 }
 /** Done: the answer stays in the sheet. */

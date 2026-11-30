@@ -235,7 +235,12 @@ const bookedApril = on(at("april", { step: "done", picks: picked, prefs: { blowo
 })
 export const AprilBookedPhone = bookedApril.phone
 export const AprilBookedLaptop = bookedApril.laptop
-const bookedJanuary = on(at("january", { step: "done", prefs: { "turn-on": "earlier", blowout: "later" }, ...SAVED }), "January, set up")
+/** Two visits wait on a preference: the sentence about scheduling is said once, under the list. */
+const bookedJanuary = on(at("january", { step: "done", prefs: { "turn-on": "earlier", blowout: "later" }, ...SAVED }), "January, set up", {
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)
+  },
+})
 export const JanuaryBookedPhone = bookedJanuary.phone
 export const JanuaryBookedLaptop = bookedJanuary.laptop
 const bookedJuly = on(at("july", { step: "done", prefs: { blowout: "recommended" }, ...SAVED }), "July, set up")

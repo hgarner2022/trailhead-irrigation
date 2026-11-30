@@ -139,7 +139,8 @@ describe("the price and the review words", () => {
   it("lists only what the customer gave, each with a Change", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate code 4471" }
     const rows = reviewRows({ service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, go: () => {} })
-    expect(rows.map((r) => r.label)).toEqual(["Service", "Address", "Day", "Contact", "Access", "Note", "Card", "Price"])
+    // in the order the steps asked them (customer journeys audit, Nov 30 2026)
+    expect(rows.map((r) => r.label)).toEqual(["Address", "Service", "Access", "Note", "Day", "Contact", "Card", "Price"])
     expect(rows.find((r) => r.label === "Day")?.value).toEqual(["Tuesday, April 20 at 10:30 am"])
     expect(rows.find((r) => r.label === "Contact")?.value).toEqual(["Andrea Dalton", "(970) 555-0123", "andrea@example.com", "By text"])
     expect(rows.find((r) => r.label === "Price")?.onChange).toBeUndefined()
@@ -160,7 +161,7 @@ describe("the price and the review words", () => {
     const seen: string[] = []
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate" }
     reviewRows({ service: svc("repair"), fields, town: "Erie", pick: undefined, when: "", callback: false, channel: "text", photos: 2, quote: false, go: (s) => seen.push(s) }).forEach((r) => r.onChange?.())
-    expect(seen).toEqual(["service", "address", "contact", "details", "details", "details", "card"])
+    expect(seen).toEqual(["address", "service", "details", "details", "details", "contact", "card"])
   })
   it("lists the service-specific answers as rows and asks to confirm leaving only once something is entered", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }

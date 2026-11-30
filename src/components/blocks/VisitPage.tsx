@@ -61,7 +61,8 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           { label: "When", value: m.dayHeading },
           ...(m.who ? [{ label: "Who", value: m.who }] : []),
           { label: "Where", value: m.where },
-          ...(m.money.label ? [{ label: "Money", value: <StatusPill status={moneyStatus[m.money.tone]} label={m.money.label} /> }] : []),
+          // the invoice banner above already says what is owed and when; the Money item would say it a second time
+          ...(m.money.label && !m.invoice ? [{ label: "Money", value: <StatusPill status={moneyStatus[m.money.tone]} label={m.money.label} /> }] : []),
         ]}
       />
       {m.dayDetail && !m.who && (
@@ -105,8 +106,13 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           {m.reschedule !== "yes" && m.cancel === "yes" && (
             <div className="space-y-3">
               <div>{cancelSlot}</div>
-              <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
-              <TextRyan textHref={m.textHref} why={false} />
+              {/* only a visit whose day is changed by text; a visit with no day yet is never told to pick another day */}
+              {m.reschedule === "text" && (
+                <>
+                  <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
+                  <TextRyan textHref={m.textHref} why={false} />
+                </>
+              )}
             </div>
           )}
           {m.cancel === "text" && <TextRyan textHref={m.textHref} why />}

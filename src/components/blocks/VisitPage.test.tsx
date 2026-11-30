@@ -89,7 +89,8 @@ describe("VisitPage", () => {
   it("an unpaid done visit leads with its invoice and Pay now", () => {
     render(<VisitPage model={{ ...base, pill: { status: "done", label: "Done" }, reschedule: "no", cancel: "no", canCalendar: false, changeLine: null, priceLine: "", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } }} {...slots} />)
     expect(screen.getByRole("link", { name: "Pay now" })).toHaveAttribute("href", "/pay/inv_1?token=abc")
-    expect(screen.getByText("Invoice sent, due Dec 1")).toBeInTheDocument()
+    // said once, in the banner (customer journeys audit, Nov 30 2026): no Money item repeating it
+    expect(screen.queryByText("Invoice sent, due Dec 1")).toBeNull()
   })
 
   it("a canceled visit says Canceled and offers nothing", () => {

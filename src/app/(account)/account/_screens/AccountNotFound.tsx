@@ -23,7 +23,7 @@ export function AccountNotFound() {
             <Button asChild size="lg">
               <Link href="/account/visits">Go to your visits</Link>
             </Button>
-            <TextRyan textHref={textRyanHref("Hi Ryan, a link in my Trailhead account did not open.")} why={false} />
+            <TextRyan textHref={textRyanHref("Hi Ryan, a link in my Trailhead account did not open.")} why={false} quiet />
           </div>
         }
       />

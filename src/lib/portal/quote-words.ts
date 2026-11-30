@@ -25,14 +25,14 @@ export const quoteLink = (number: string) => `trailheadirrigation.com/quote/${nu
 const OF = (f: QuoteFacts) => `${f.service} at ${f.address}`
 
 /** The text that carries the quote's link. One ask, last. */
-export const quoteText = (f: QuoteFacts) => `Trailhead: Your quote for ${OF(f)} is ${f.total}${f.deposit ? `, and a ${f.deposit} deposit is due when you approve` : ""}. Approve or decline here: ${f.link}`
+export const quoteText = (f: QuoteFacts) => `Trailhead: your quote for ${OF(f)} is ${f.total}${f.deposit ? `, and a ${f.deposit} deposit is due when you approve` : ""}. Approve or decline here: ${f.link}`
 
 /** Sent only when Ryan presses Remind. */
-export const quoteReminderText = (f: QuoteFacts) => `Trailhead: A reminder about your quote for ${OF(f)}, ${f.total}. Approve or decline here: ${f.link}`
+export const quoteReminderText = (f: QuoteFacts) => `Trailhead: a reminder about your quote for ${OF(f)}, ${f.total}. Approve or decline here: ${f.link}`
 
-export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }) => `Trailhead: You approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""}`
+export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }) => `Trailhead: you approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""}`
 
-export const quoteDeclinedText = (f: QuoteFacts) => `Trailhead: You declined your quote for ${OF(f)}, ${f.total}.`
+export const quoteDeclinedText = (f: QuoteFacts) => `Trailhead: you declined your quote for ${OF(f)}, ${f.total}.`
 
 /** The email subjects follow the fact-first pattern of the other messages: the kind, then the figure, the service and the street. */
 export const quoteSubject = (f: QuoteFacts) => `Quote: ${f.total} for ${OF(f)}`
@@ -58,7 +58,7 @@ export interface PriceChangeFacts {
   /** "$1,200" */
   was: string
 }
-export const priceChangeText = (f: PriceChangeFacts) => `Trailhead: The total for your ${f.service} at ${f.address} changed from ${f.was} to ${f.total}.`
+export const priceChangeText = (f: PriceChangeFacts) => `Trailhead: the total for your ${f.service} at ${f.address} changed from ${f.was} to ${f.total}.`
 export const priceChangeSubject = (f: PriceChangeFacts) => `New total: ${f.total} for ${f.service} at ${f.address}`
 export const priceChangeLead = (f: PriceChangeFacts) => `The total for your ${f.service} at ${f.address} changed from ${f.was} to ${f.total}.`
 

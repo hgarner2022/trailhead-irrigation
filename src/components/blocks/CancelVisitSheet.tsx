@@ -91,7 +91,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
             <p id="cancel-why-hint" className="-mt-2 type-meta text-muted-foreground">Optional.</p>
             {error && (
               <p role="alert" className="text-sm text-destructive">
-                {`${error} Try again, or text Ryan.`}
+                {error === FAILED ? `${error} Try again, or text Ryan.` : error}
               </p>
             )}
             <DialogFooter>

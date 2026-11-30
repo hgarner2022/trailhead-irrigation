@@ -92,15 +92,16 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
   // The zones, access, note and photos are asked on the Details step of a booking.
   const details: FormStep = "details"
   const rows: (ReviewRow | null)[] = [
-    { label: "Service", value: serviceLine, onChange: () => i.go(service) },
+    // in the order the steps asked them: address, service, its details, the day, contact, card
     { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: () => i.go("address") },
-    when && !i.plan ? { label: "Day", value: when, onChange: () => i.go("day") } : null,
-    ...passRows,
-    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: () => i.go("contact") },
+    { label: "Service", value: serviceLine, onChange: () => i.go(service) },
     i.quote ? null : { label: "Access", value: f.access === "yes" ? "You don't need to be there." : "You'll be there.", onChange: () => i.go(details) },
     ...(i.quote ? [] : extraRows(i.service, i.extras ?? NO_EXTRAS, () => i.go(details))),
     i.photos > 0 ? { label: "Photos", value: `${i.photos} photo${i.photos === 1 ? "" : "s"}`, onChange: () => i.go(details) } : null,
     f.accessNote.trim() ? { label: i.quote ? "Details" : "Note", value: f.accessNote.trim(), onChange: () => i.go(details) } : null,
+    when && !i.plan ? { label: "Day", value: when, onChange: () => i.go("day") } : null,
+    ...passRows,
+    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: () => i.go("contact") },
     i.quote ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: () => i.go("card") },
     priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : null,
   ]

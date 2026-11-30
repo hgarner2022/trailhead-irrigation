@@ -18,7 +18,7 @@ function render(d: InvoiceData, subject: string, title: string, intro: string): 
   const body = table.html + (report?.html ?? "") + button(d.payUrl, `Pay ${dollars(d.total)}`) + links([{ href: d.signInUrl, label: SEE_JOB }])
   const why = `You are getting this about invoice ${d.invoiceNumber} for your ${d.visitName}.`
   const text = plainText([...greetingText(d.firstName), intro, "", ...table.text, "", ...(report ? report.text : []), `Pay here: ${d.payUrl}`, `${SEE_JOB}: ${d.accountUrl}`], SIGN_OFF, why)
-  return { subject, text, html: emailLayout({ origin: d.origin, preheader: `Due ${longDay(d.dueOn)}. Pay online, or see the job in your account.`, title, greet: { firstName: d.firstName }, lead: intro, body, why, signOff: SIGN_OFF }) }
+  return { subject, text, html: emailLayout({ origin: d.origin, preheader: `Due ${longDay(d.dueOn)}. Pay online, or see it in your account.`, title, greet: { firstName: d.firstName }, lead: intro, body, why, signOff: SIGN_OFF }) }
 }
 
 const where = (d: InvoiceData) => (d.address ? ` at ${d.address}` : "")

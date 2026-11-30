@@ -198,6 +198,8 @@ Storybook is the catalog and the approval surface. Hannah approves a screen in S
 
 Every file in `src/components/ui/` and `src/components/blocks/` has a sibling `*.stories.tsx`. Every block has `Default`, `Empty` and `Phone` stories; `Loading` (a skeleton) and `Error` (one line that says what to do) where the block owns async state. A pure presentational block that renders from props the screen already has needs no skeleton; the screen's `loading.tsx` or Suspense boundary covers it. Every screen has `Default`, `NoDataYet`, `Phone` and `Tablet`. Fixtures come from the anonymised Jobber snapshot so every story shows real shaped data.
 
+The review guide is journey-first (Nov 30 2026): Start here opens with the customer's nine journeys, each screen in the order a customer meets it (`src/app/_review/journeys*.ts`), then the admin, the tech view, the messages and the admin's empty states (`review-steps.ts`); Journeys / Customer journeys draws the same journeys as numbered steps with the journeys audit's Fixed and Open notes (`docs/audit/2026-11-30/customer-journeys.md`). A new customer screen joins the journey it belongs to.
+
 `npm run storybook` opens the catalog on port 6006. `npm test` runs the unit project only; the story project needs a browser and runs separately through `npm run test:stories`.
 
 The viewports are 375, 768, 1280 and 1440. The backgrounds are cream, white and navy. `npm run test:stories` renders every story in headless Chromium and fails on an accessibility violation, because `a11y.test` is set to `"error"` in `.storybook/preview.tsx`. An exception is scoped to one story, carries a comment that says why, and comes out when the cause is fixed.

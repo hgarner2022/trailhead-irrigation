@@ -10,7 +10,7 @@ const meta = {
     layout: "fullscreen",
     docs: {
       page: ReviewGuide,
-      description: { component: "The review guide: the admin and the customer side in the order to walk them, a line on what to look at in each, and what changed since the last review." },
+      description: { component: "The review guide: the customer's nine journeys first, then the admin, the tech view, the messages and the empty states, a line on what to look at in each, and what changed since the last review." },
     },
   },
 } satisfies Meta<typeof ReviewGuide>

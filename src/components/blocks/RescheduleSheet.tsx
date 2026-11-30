@@ -123,7 +123,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                   </p>
                   {error && (
                     <p role="alert" className="text-sm text-destructive">
-                      {`${error} Try again, or text Ryan.`}
+                      {error === DAY_FAILED ? `${error} Try again, or text Ryan.` : error}
                     </p>
                   )}
                 </div>

@@ -306,6 +306,9 @@ describe("wording per kind", () => {
     const { subject, text, html } = renderEmail("invoice", invoice)!
     expect(subject).toBe("Your Trailhead invoice for the repair at 412 Ash St: $145")
     expect(html).toContain("Your invoice is ready")
+    // the preheader names no "job": the customer's words are invoice and visit (docs/UX_WRITING.md glossary)
+    expect(html).toContain("Pay online, or see it in your account.")
+    expect(html).not.toContain("see the job")
     expect(text.split("\n").slice(0, 17).join("\n")).toBe([
       "Hi Andrea,",
       "",
