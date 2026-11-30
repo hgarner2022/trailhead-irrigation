@@ -125,7 +125,7 @@ export function DataGrid<T extends RowData>({
   bulkActions = [],
   exportName,
   pageSize = 25,
-  emptyTitle = "Nothing here yet",
+  emptyTitle = "No items yet",
   emptyLine = "Rows appear as data arrives.",
   noMatchTitle = "Nothing matches.",
   loading = false,
