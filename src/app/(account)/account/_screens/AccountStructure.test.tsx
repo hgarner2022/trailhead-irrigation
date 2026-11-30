@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { Pass } from "@/lib/admin/types"
 import { PassEmptyScreen } from "../pass/_screens/PassEmptyScreen"
-import { andrea, dana, passJob, repairJob, TODAY } from "./account-fixtures"
+import { andrea, dana, oneOffJob, passJob, repairJob, TODAY } from "./account-fixtures"
 import { DetailsScreen } from "./DetailsScreen"
 import { HomeScreen } from "./HomeScreen"
 import { VisitScreen } from "./VisitScreen"
@@ -29,7 +29,9 @@ describe("Home", () => {
   })
 
   it("shows a customer with no pass the next visit alone, at full width, with nothing sold", () => {
-    render(<HomeScreen customer={dana} jobs={[repairJob]} today={TODAY} />)
+    render(<HomeScreen customer={dana} jobs={[oneOffJob, repairJob]} today={TODAY} />)
+    expect(screen.getByText("Next visit")).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="home-offers"]')).toBeNull()
     expect(screen.queryByRole("article")).toBeNull()
     expect(document.querySelector('[data-slot="pass-sell"]')).toBeNull()
     expect(screen.queryByRole("link", { name: "Get a Season Pass" })).toBeNull()

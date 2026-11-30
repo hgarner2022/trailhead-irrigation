@@ -2,28 +2,12 @@ import { describe, expect, it } from "vitest"
 import { bookingCatalogue, CATALOGUE } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
 import { firstLine, homeOffers, MAX_OFFERS } from "./home-offers-model"
-import { oneOffJob, passJob, repairJob, visit } from "./account-fixtures"
+import { blowoutDoneJob as blowoutDone, oneOffJob, passJob, passJobAllDone as passAllDone, repairJob } from "./account-fixtures"
 import type { PortalJobType } from "@/api/v1/portal/schemas"
 
 const keys = (today: string, jobs: PortalJobType[], pass?: { status: "active" | "pending" | "cancelled" | "lapsed"; season: number } | null) => {
   const r = homeOffers({ today, catalogue: CATALOGUE, jobs, pass })
   return { offers: r.offers.map((o) => o.key), sellPass: r.sellPass }
-}
-
-// a pass whose two visits are done
-const passAllDone: PortalJobType = {
-  ...passJob,
-  stage: "done",
-  visits: [
-    { ...passJob.visits[0]!, status: "completed", completedOn: "2027-04-28", reschedule: "no", cancel: "no", cancelsBy: null },
-    { ...passJob.visits[1]!, status: "completed", scheduledOn: "2027-10-12", completedOn: "2027-10-12", preference: null, reschedule: "no", cancel: "no" },
-  ],
-}
-// a one-off blowout done this October
-const blowoutDone: PortalJobType = {
-  ...repairJob,
-  id: "job_blowout", name: "Fall blowout", kind: "other",
-  visits: [visit({ id: "v9", jobId: "job_blowout", kind: "blowout", name: "Fall blowout", status: "completed", scheduledOn: "2027-10-08", completedOn: "2027-10-08", price: 95 })],
 }
 
 describe("homeOffers, by season, for a new customer", () => {

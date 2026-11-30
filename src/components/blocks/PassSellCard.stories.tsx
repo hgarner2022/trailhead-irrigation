@@ -19,3 +19,11 @@ export const Default: Story = {
 }
 
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } } }
+
+/** On account Home with nothing booked: the button is an outline, because Book Online is that page's one filled button. */
+export const OutlineButton: Story = {
+  args: { buttonVariant: "outline" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Get a Season Pass" })).toHaveClass("border-border")
+  },
+}

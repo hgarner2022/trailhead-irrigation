@@ -167,7 +167,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
     title: "Part 5: the empty states",
     intro: "What each screen shows when there is nothing to show yet. The customer ones carry a small drawing that plays once and never loops.",
     steps: [
-      { id: "screens-account--home-nothing-phone", label: "Customer Home, nothing booked", look: "The trail drawing, the line Nothing booked right now and one Book Online button." },
+      { id: "screens-account-home-nothing-booked--nothing-on-offer-phone", label: "Customer Home, nothing on offer", look: "The trail drawing, the line Nothing booked right now and one Book Online button; it shows only when every service is off, because Home otherwise advertises (Part 8)." },
       { id: "screens-account--visits-empty-phone", label: "Customer Visits, none at all", look: "The signpost drawing, a line about where visits will appear and one filled Book Online button." },
       { id: "screens-account--visits-nothing-ahead-phone", label: "Customer Visits, only past visits", look: "Coming up is one quiet row with the trail drawing and an outline Book Online button, with the past visits under it." },
       { id: "screens-account--visit-no-photos-phone", label: "A visit with no photos", look: "A small photo drawing beside the line, with Add photo under it." },
@@ -248,6 +248,18 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows and the only buttons are Mark done and On my way; no prices change, nothing is refunded." },
       { id: "admin-records-as-pages-tech--tech-not-theirs", label: "A tech on someone else's job", look: "It reads as not found." },
       { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "No buttons, no Billing, no Consent and no gate code." },
+    ],
+  },
+  {
+    title: "Part 8: the customer account, Home with nothing booked",
+    intro: "Ryan asked that an account Home with nothing coming up advertise his services instead of an empty card. Each card is one link to the service's page, Book Online is the one filled button, and every word is the catalogue's. Storybook stories over the wired screen.",
+    steps: [
+      { id: "screens-account-home-nothing-booked--new-customer-phone", label: "A new customer in April", look: "Spring turn-on and Sprinkler repair as two whole-card links, Book Online under them, then the Season Pass card with an outline button." },
+      { id: "screens-account-home-nothing-booked--new-customer-laptop", label: "The same on a laptop", look: "The two offers side by side over Book Online, and the Season Pass card at the page's width under them." },
+      { id: "screens-account-home-nothing-booked--returning-one-off-phone", label: "A returning one-off customer in October", look: "The fall blowout in its season, then repair, then the Season Pass." },
+      { id: "screens-account-home-nothing-booked--pass-holder-all-done-laptop", label: "A Season Pass holder, both visits done", look: "Repair alone beside the pass card: no blowout, no Season Pass sale and no reserve-next-season card, because the pass renews by itself." },
+      { id: "screens-account-home-nothing-booked--off-season-phone", label: "Off season, January", look: "Repair alone, then the Season Pass." },
+      { id: "screens-account-home-nothing-booked--unpaid-invoice-phone", label: "With an unpaid invoice", look: "The invoice and Pay now come first; the offers follow, and Book Online is still the only filled button." },
     ],
   },
 ]
