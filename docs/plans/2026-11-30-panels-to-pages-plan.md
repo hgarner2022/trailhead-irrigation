@@ -1,6 +1,6 @@
 # Job and Customer: from side panels to full pages (plan, Nov 30 2026)
 
-Status: plan only. Nothing here is built or wired. Branch `panels-to-pages-plan` off `review-prototypes`.
+Status: plan approved with the three recommended decisions (Hannah, Nov 30 2026). Step 1 (the Storybook gaps) is built; see "Step 1 status" at the end. Nothing is wired.
 
 **The decision this carries out (Hannah, Nov 25 2026):** job, customer, invoice, quote and request are full pages with their own address. A visit never gets a page; it stays a non-modal peek. The panel is only a peek from the Schedule or Home. This plan covers the two records that ship today as panels, Job and Customer. Invoice, quote and request have no live screen yet and will be born as pages.
 
@@ -114,3 +114,23 @@ Customer goes first: it has fewer actions, no visit bar and no money writes of i
 1. **What the visit peek holds.** Keep today's full visit panel (Mark done, How is this paid?, photos, notes, messages) as the peek, or slim it to the prototype peek (facts, Edit visit, Mark done, Open job) with the rest on the job page? Recommended: slim, after the scheduler is reconciled, because Ryan's history and money then live in one place.
 2. **Prototype features with no backend yet** (Archive, Merge, Delete customer, Do not service, Quotes on the customer, Collect from the customer page, the job Checklist, customer Photos). Ship the pages with them hidden and add each when its handler exists, or wait for all? Recommended: hidden, so the pages ship this month.
 3. **A job or customer clicked from Home or the Schedule.** Go to its page (one rule everywhere), or open a peek with an Open button (the research allowed "any record" to peek there)? Recommended: go to the page; only a visit peeks.
+
+## Step 1 status (Nov 30 2026, branch `panels-to-pages-step1`)
+
+The decisions are final: (1) the visit peek is slimmed to the Schedule prototype's peek; (2) the unbuilt prototype features are hidden until built; (3) a job or customer clicked from Home or the Schedule goes to its page, only a visit peeks. A tech sees only their own visits (the server rule is merged).
+
+Built, Storybook and pure models only (no route, no shipped panel, `RecordHost` or live screen changed). Every story is in the review guide, Part 7.
+
+| Gap (section 6) | Where | Notes |
+|---|---|---|
+| Unbuilt features hidden | `design/record-page-model.ts` (`UNBUILT_FEATURES`, `withoutUnbuilt`), `design/customer-page-actions.ts` (`customerHeader`), `JobPage` and `CustomerPage` `unbuilt` (default off), `EditDetailsDialog` `dnsField` | `record-pages.test.tsx` proves none is drawn by default and all come back with `unbuilt`. The older prototype stories, `customer.test.tsx` and the walkthrough pass `unbuilt`, so they still show the future |
+| Last visit, Check delivery, Record phone opt-out, Call | `CustomerPage` (`lastVisit` at the top of Jobs as the panel's fact, `onCheckDelivery` on Messages through the shipped `CheckDeliveryButton`, `onOptOut` in `ConsentCard`, Call beside Send a message) | The shipped words: "Last visit", "Check delivery", "Record phone opt-out", "Marketing opt-out recorded.", "Call". Collect payment from the customer is unbuilt, so Call takes its place |
+| Line editing | `design/PageLines.tsx`, `PageLineDialogs.tsx`, `linesRule`, `changeLines`; `JobPage` and `TripsPage` take `included` | The panel's rule and words; the refusals are the API's sentences. The dialogs repeat `JobLinesSection`'s (not exported, and the shipped panel is not touched): fold them into one in step 3 |
+| A visit's actions on the job page | `design/JobPageVisit.tsx`, `visitPagePlan` over the shipped `visitBar` | Edit and Not done open the panel's own `EditDialog` and `NotDoneDialog`. **For Hannah:** the shipped bar puts Mark done first today (Move and Not done beside it, On my way under More); the older job-page fixtures put On my way first and use Skip on a late visit. Step 3 should pick one |
+| A technician's pages | `JobPage` and `CustomerPage` `readOnly`, `techPlan`, `TECH_HIDDEN_FACTS`; stories in Admin / Records as pages, tech | Own visit: Mark done, On my way on the day, Collect payment; gate code shown. Customer page: no actions, Billing, Consent or gate code. Someone else's job is the not-found page |
+| Not found and loading | `design/RecordStates.tsx` (`RecordNotFound`, `RecordPageLoading`) | PROPOSAL: "Back to Jobs" and "Back to Customers" (the title is the admin's "That page is not here.") |
+| A job opened on one visit | `TripsPage` `defaultOpen` now scrolls the open visit into view | The walkthrough already passes `?visit=` as `defaultOpen` |
+| The peek from Home | `design/walkthrough/WalkHome.tsx` | Home's stop opens `VisitPeek` (Edit, Mark done, Open job); Open job and Edit go to the job page. PROPOSAL: Edit from Home goes to the job page, since the Schedule dialog lives on the Schedule |
+| 375 and 1280 with the crumb | Admin / Records as pages and its tech twin | Every page has a phone story; the crumb is `listCrumb` |
+
+**Left for steps 2 to 6:** the adapters from live data (`customerPageOf`, `jobPageOf` over `getAdminData`), the `actions` props wired to the server actions, the routes and redirects, `RecordHost` keeping only the visit, retiring the panels, the per-record loader, and one word for "Record the payment" and "Collect payment". The walkthrough's Needs action rows still open through the shipped `RecordHost` (step 2 changes `attentionRecord`).

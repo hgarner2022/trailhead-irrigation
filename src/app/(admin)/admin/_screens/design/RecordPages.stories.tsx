@@ -38,7 +38,8 @@ const customer = () => <DesignShell current="customers"><CustomerPage customer={
 /** None of the unbuilt features is drawn and the crumb is the parent list. */
 const noUnbuilt = async (root: HTMLElement, crumb: string) => {
   const c = within(root)
-  await expect(await c.findByRole("link", { name: new RegExp(`${crumb}$`) })).toHaveAttribute("href", `/admin/${crumb.toLowerCase()}`)
+  const header = await waitFor(() => root.querySelector<HTMLElement>("[data-slot=record-page-header]")!)
+  await expect(within(header).getByRole("link", { name: new RegExp(`${crumb}$`) })).toHaveAttribute("href", `/admin/${crumb.toLowerCase()}`)
   for (const word of [/Archive/, /^Merge/, /Delete/, /New quote/, /Do not service/]) await expect(c.queryByRole("button", { name: word })).toBeNull()
   await expect(root.querySelector("#checklist-h")).toBeNull()
 }
@@ -116,7 +117,7 @@ export const VisitActionsTest: Story = {
     const notDone = await body.findByRole("dialog", { name: "Not done" })
     await userEvent.click(within(notDone).getByRole("button", { name: "Not done" }))
     await expect(await c.findByRole("button", { name: "Schedule" })).toBeInTheDocument()
-    await userEvent.click(c.getByRole("button", { name: "Edit" }))
+    await userEvent.click(within(canvasElement.querySelector<HTMLElement>("[data-slot=record-page-actions]")!).getByRole("button", { name: "Edit" }))
     await userEvent.click(within(await body.findByRole("dialog", { name: "Edit" })).getByRole("button", { name: "Cancel" }))
   },
 }

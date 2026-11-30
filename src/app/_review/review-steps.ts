@@ -230,6 +230,26 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days read only, each day's visits by street and service; an empty day says No visits yet. on its heading line." },
     ],
   },
+  {
+    title: "Part 7: records as pages",
+    intro: "The job and customer pages as they would replace the side panels: the prototype features with no backend yet are hidden, and what only the panels had is in place. Storybook only; nothing is wired.",
+    steps: [
+      { id: "admin-records-as-pages--job-page-shipped", label: "The job page as it ships", look: "No Checklist and no Delete job; the buttons are the visit panel's own, so today reads Mark done first with Move and Not done beside it." },
+      { id: "admin-records-as-pages--job-page-shipped-phone", label: "The job page on a phone", look: "The crumb back to Jobs on top and the buttons in one bar pinned above the tab bar." },
+      { id: "admin-records-as-pages--customer-page-shipped", label: "The customer page as it ships", look: "Call beside Send a message, Last visit at the top of Jobs, Check delivery on Messages and Record phone opt-out in Consent, with no Archive, Merge, Delete, Do not service, Quotes or Photos." },
+      { id: "admin-records-as-pages--customer-page-shipped-phone", label: "The customer page on a phone", look: "The crumb back to Customers on top and New job, Send a message and Call in the pinned bar." },
+      { id: "admin-records-as-pages--lines-editable", label: "Changing the lines", look: "Add a line in the card's title bar and Edit on each line, with Cancel line inside it; a canceled line stays struck through and the total follows." },
+      { id: "admin-records-as-pages--lines-refused-paid", label: "Lines that cannot change", look: "PROPOSAL: a job paid in full shows its lines with the server's own sentence under them; see the canceled job and the Season Pass beside it." },
+      { id: "admin-records-as-pages--visit-actions", label: "The visit's buttons on the job page", look: "Not done and Edit open the visit panel's own dialogs, and Mark done turns the page to Collect payment." },
+      { id: "admin-records-as-pages--visit-in-focus", label: "A job opened on one visit", look: "The Season Pass with the spring visit open, the one the link named, rather than the next one." },
+      { id: "admin-records-as-pages--job-not-found", label: "A job that is not there", look: "PROPOSAL: the crumb, That page is not here. and Back to Jobs." },
+      { id: "admin-records-as-pages--page-loading", label: "A page loading", look: "Grey shapes in the page's own frame, so nothing jumps when it arrives." },
+      { id: "admin-records-as-pages--home-peek", label: "A visit clicked on Home", look: "It opens the same slim peek as the Schedule over Home, and Open job goes to the job's page." },
+      { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows and the only buttons are Mark done and On my way; no prices change, nothing is refunded." },
+      { id: "admin-records-as-pages-tech--tech-not-theirs", label: "A tech on someone else's job", look: "It reads as not found." },
+      { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "No buttons, no Billing, no Consent and no gate code." },
+    ],
+  },
 ]
 
 export const CHANGED_SINCE_LAST_REVIEW: string[] = [

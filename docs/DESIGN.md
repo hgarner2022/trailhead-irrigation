@@ -420,6 +420,14 @@ See "Field view" below for the screens. The parts: `FieldShell` (`title`, `line`
 - **Confirm.** The verb and its object, repeated from the button that opened it: "Cancel visit", "Refund $145", "Send the invoice", "Collect payment" opens How is this paid?, whose branches confirm "Charge $145", "Record the check", "Record the Venmo payment", "Record the cash".
 - **Toasts, the plan (not built).** Today three: `Toast` (bottom centre, 4 seconds, no action), `UndoToast` (Undo, 10 seconds), `ScheduleToast` (10 seconds with an action, 4 without, paused while hovered or focused). The plan is one `Toast` with an optional action, one position and that one timing rule, with the other two as thin wrappers; it waits for the Schedule session because `ScheduleToast` lives there. A result is a toast, never a message left in a section.
 
+### 11. Records as pages: unbuilt, read-only, not found, loading (Nov 30 2026, Storybook only)
+
+- **Unbuilt is one switch.** A prototype feature with no backend yet (Archive, Merge, Delete, Do not service, Quotes on the customer, Collect payment from the customer, the job's Checklist, the customer's Photos) stays in the code and is drawn only when the page is given `unbuilt`; the default is off, so a page ships without it (`UNBUILT_FEATURES`, `withoutUnbuilt` and `customerHeader` in `_screens/design/record-page-model.ts` and `customer-page-actions.ts`; `record-pages.test.tsx` holds the default). The full-prototype stories and the walkthrough pass `unbuilt`; Admin / Records as pages shows the default.
+- **Lines change only where the server allows it.** "What's included" edits through `PageLines` while `linesRule` says so (the job panel's rule: a manager, an open one-off that owes or is unpriced); otherwise it is the plain list with the server's own refusal under it, never a button that would be refused. A technician gets the list and no words.
+- **A visit's buttons are the visit panel's.** On a one-visit job page the header reads the shipped `visitBar` through `visitPagePlan`, with Send a message for Send a text and no Open job; Edit and Not done open the panel's own dialogs.
+- **A technician reads.** `readOnly` keeps only the `collect` scope's buttons (`techPlan`), no Refund or Remind in Billing, no Edit; on their own visit's job page the gate code shows, on a customer's page it does not (`TECH_HIDDEN_FACTS`). Someone else's job reads as not found.
+- **Not found and loading.** `RecordNotFound` is the page's crumb, the admin's "That page is not here." and Back to the list; `RecordPageLoading` is grey shapes in the page's frame (`_screens/design/RecordStates.tsx`).
+
 ### Component correctness (Nov 30 2026 audit)
 
 What was checked across `src/components/blocks` and `ui`, and what is left:
