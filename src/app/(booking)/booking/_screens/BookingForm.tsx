@@ -115,7 +115,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const heading = (done ? (quote || callback ? "Request sent" : "Booked") : step === "preference" && plan ? preferenceQuestion(preferenceVisits(plan)) : ((quote ? QUOTE_QUESTIONS[step] : undefined) ?? QUESTIONS[step])) as string
   useEffect(() => {
     const before = document.title
-    document.title = done ? `${heading} | Trailhead Lawn & Irrigation` : `${heading} Step ${at + 1} of ${total} | Book online | Trailhead Lawn & Irrigation`
+    document.title = done ? `${heading} | Trailhead Lawn & Irrigation` : `${heading} Step ${at + 1} of ${total} | Book Online | Trailhead Lawn & Irrigation`
     return () => void (document.title = before)
   }, [heading, at, total, done])
   useEffect(() => {

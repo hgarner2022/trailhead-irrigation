@@ -13,7 +13,7 @@ describe("NextVisitCard", () => {
     expect(screen.getByText("Spring turn-on · 412 Briggs Street, Erie")).toBeInTheDocument()
     expect(screen.getByText("Season Pass 2027")).toBeInTheDocument()
     expect(screen.getByText("Someone must be home")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Reschedule" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
   })
 
   it("leaves Someone must be home out when the property does not say so", () => {

@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { TimingChoice } from "./TimingChoice"
 import type { TimingPreference } from "@/lib/admin/types"
 import { preferencePhrase } from "@/lib/admin/format"
+import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 
 // The Change link on a turn-on or blowout row and the dialog it opens: the
 // same three choices as the checkout, the current one pressed, Save, then
@@ -51,7 +52,7 @@ export function PreferenceDialog({ kind, value, onSave, label = "Change", asButt
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{`Got it. You asked for ${preferencePhrase(kind, chosen)} for your ${NAMES[kind]}.`}</DialogTitle>
-              <DialogDescription className="text-base">We&apos;ll set the day in that window and email you the date.</DialogDescription>
+              <DialogDescription className="text-base">{SCHEDULE_NOTE}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>

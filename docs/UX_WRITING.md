@@ -27,13 +27,14 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 | fall blowout | the October visit that clears the lines | winterization (page titles only), shut-down |
 | mid-season inspection, July inspection | the optional add-on | check-up, tune-up as a name |
 | day | the date we come | slot, appointment time |
-| window | the time range inside that day ("8 to 10") | arrival time, ETA |
+| window | the time range inside that day ("8 to 10"); where the product now gives one exact start ("at 8:00 am") that start is what a customer reads, and the glossary row above is for any range that is still told | arrival time, ETA |
 | timing preference, "mid October" | what the customer asked for before a day is set | request, demand |
 | Early season, Our recommended, Late season | the three timing choices a customer sees for a visit we schedule for them (the data's earlier, recommended, later), each with its month under it ("Mid May"); Our recommended is the middle of the window and the default; Hannah, Nov 22 2026 | Mid season (there is no fourth value), Earlier, Later |
 | Season Pass tab, "Become a Season Pass holder" | the plan: the card, each visit's state or timing, how it is paid; for a customer with none, the one quiet page that explains it; never a card on Home or Visits | Season Pass in a Visits list, membership, plan |
 | truck | what the admin schedules | route, unit |
-| reserved | the pass is bought and the season is held | confirmed, approved, firm, locked in |
-| set, moved | a visit has a day; a day changed | scheduled (customer side), rescheduled, proposed |
+| reserved | the pass is bought and the season is held: the checkout, the booking form ("Reserve my Season Pass", "Your Season Pass 2027 is reserved."), the pass card and every email. Hannah's decision, Nov 30 2026 | set up, setup, confirmed, approved, firm, locked in |
+| booked, moved | a visit that has a day is Booked (the pill, the booking confirmation, the day emails: "Your spring turn-on is booked for Tuesday, May 5"); a changed day is moved. Hannah's decision, Nov 30 2026 | set, set for, has a day, scheduled (customer side), rescheduled, proposed |
+| Pick another day | the one name for changing a visit's day: the button, the sheet and the texts; "Change this visit" is the email link that also covers canceling. Hannah's decision, Nov 30 2026 | Reschedule, Pick a new day, Need a different day |
 | Unscheduled | a visit with no day (the pill, the filter, the header line "1 unscheduled"); Hannah's word, Nov 17 2026 | no day yet, needs a day, unplaced |
 | Not done | a visit that was tried and came back without a day; the reason follows the pill ("Not done · could not get in") | failed visit, skipped |
 | Paid | money that arrived, by any method ("Paid this month", "Paid so far", "Paid, Venmo") | charged (a Jobber word) |
@@ -51,7 +52,13 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 | Card failed | the Home row (and the panel's "The card didn't go through. Choose another way.") when a card charge did not go through; the customer was already emailed the card link | Charge failed |
 | Refund | taking a recorded check, Venmo or cash payment back: the button "Refund $145", a refund row, nothing deleted | Reverse, Void payment |
 | Quote sent | a job whose quote went out and has not been accepted | Quoted, proposed |
-| Canceled | US spelling, for a visit, job, pass, line and a message; database values keep `cancelled` | Cancelled |
+| Canceled | US spelling, for a visit, job, pass, line and a message; database values keep `cancelled`. A pass visit the customer drops is canceled too: the button is "Cancel a visit", the answer "Fall blowout canceled.", the pill Canceled. A customer reads "canceled" for an invoice as well; Voided stays the record state. Hannah's decision, Nov 30 2026 | Cancelled, Skip, skipped, voided (customer side) |
+| Preference | what the customer asked for before a day is set ("Preference: Our recommended, mid October"); Hannah, Nov 30 2026 | Preferred, preferences as a status |
+| Book Online | the one name of the booking button and link, everywhere, including the tab title; Hannah's CLAUDE.md rule | Book a visit, book online (lower case in a button or title) |
+| Pick | the verb for choosing a day, a time, an address or a timing | Choose, Select |
+| Call line | one sentence, `CALL_LINE` in `src/lib/nav.ts`: "Text or call Ryan at (970) 692-7270."; every message that sends a customer to Ryan uses it | call or text Ryan, call Ryan at, Contact Ryan |
+| Add your card, Update your card | the two card buttons, on the pass page, Details, the quote page and the emails; "Save card" stays the Stripe form's own button | Add a card, Update card |
+| Sent | what the web says after a change: "We sent you the new day.", "Canceled. We sent you a note." It never says "texted" on a screen, because a customer may be reached by email, or by email while texts are paused | We texted you |
 | Expired | a Season Pass whose season has passed without a renewal | Lapsed |
 | marked done | a visit is finished (admin) | closed, completed (in UI) |
 | "Ryan" | when the person matters: who sets days, who comes | "our team", "a technician" |
@@ -108,9 +115,13 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 
 Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
+## Exception: the quote page
+
+A quote's answers are **Approve** and **Decline** ("Approve and pay $300", "Approved", "You declined", "Approve or decline here:"). Hannah wrote them (her answers 3 to 7 in the quote design), and they are the words of a contract, so the bans on `approve` and `declined` do not apply there. Nowhere else.
+
 ## Words we never use
 
-`proposed`, `approve`, `firm`, `submit`, `error`, `invalid`, `oops`, `please note`, `kindly`, `Yes!`, any exclamation mark, ALL CAPS for emphasis, "unfortunately", "we regret", "failed" (say "didn't go through"), "declined" (say "didn't go through"), "bounced" (say "not delivered"), "closed" for visits. "Please" is allowed only when a step is a real favour; default to the bare verb.
+`proposed`, `approve` (except on the quote page, below), `firm`, `submit`, `error`, `invalid`, `oops`, `please note`, `kindly`, `Yes!`, any exclamation mark, ALL CAPS for emphasis, "unfortunately", "we regret", "failed" (say "didn't go through"), "declined" (say "didn't go through"), "bounced" (say "not delivered"), "closed" for visits. "Please" is allowed only when a step is a real favour; default to the bare verb.
 
 ## Sources
 

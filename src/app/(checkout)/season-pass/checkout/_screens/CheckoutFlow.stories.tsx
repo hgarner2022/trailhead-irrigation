@@ -131,7 +131,7 @@ export const ContactErrors: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByText("We need a last name so Ryan knows who to ask for.")).toBeInTheDocument()
+    await expect(await canvas.findByText("Add your last name.")).toBeInTheDocument()
     await expect(canvas.queryByText(/Check these before you continue/)).toBeNull()
     await expect(canvas.getByLabelText("First name")).toHaveFocus()
   },
@@ -271,7 +271,7 @@ export const PhoneContactErrors: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByText("We need a last name so Ryan knows who to ask for.")).toBeInTheDocument()
+    await expect(await canvas.findByText("Add your last name.")).toBeInTheDocument()
     await expect(canvas.queryByRole("alert")).toBeNull()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeVisible()
   },

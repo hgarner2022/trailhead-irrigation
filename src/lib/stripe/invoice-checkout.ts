@@ -30,7 +30,7 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
   if (!invoice) return { ok: false, message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
   const status = invoiceStatus(invoice, paidDay(now))
   if (status === "paid") return { ok: false, message: "This invoice is already paid." }
-  if (status === "cancelled") return { ok: false, message: "This invoice was voided." }
+  if (status === "cancelled") return { ok: false, message: "This invoice was canceled." }
   const org = invoice.organizationId
   const [lines, payments] = await Promise.all([
     db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, invoice.jobId), eq(s.lineItem.organizationId, org))),

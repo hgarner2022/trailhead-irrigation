@@ -7,7 +7,7 @@ import { NO_DEPOSIT, WITH_DEPOSIT } from "./quote-view"
 
 // The customer's quote page (Hannah, Nov 20 2026), as it appears on a phone (375) and a laptop (1280): Beth Orr's $1,200 quote with a $300 deposit and Greg Olsen's $860 quote with none.
 // Approve with a deposit goes to Stripe's card page (drawn, never a real card field) and counts only when the payment succeeds; with no deposit Approve is one tap and the
-// Approved page offers an optional "Add a card". Decline confirms first. Every state is a story at both widths. The sentence about how a saved card may be used is a marked
+// Approved page offers an optional "Add your card". Decline confirms first. Every state is a story at both widths. The sentence about how a saved card may be used is a marked
 // placeholder: it is Hannah's to write. Nothing is wired, charged or sent.
 
 const meta = {
@@ -111,7 +111,7 @@ export const NoDepositFlowTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: "Approve" }))
     await expect(await c.findByText("Approved")).toBeInTheDocument()
     await expect(c.queryByText("[Wording from Hannah]")).toBeNull()
-    await userEvent.click(c.getByRole("button", { name: "Add a card" }))
+    await userEvent.click(c.getByRole("button", { name: "Add your card" }))
     await userEvent.click(await c.findByRole("button", { name: "Save card" }))
     await expect(await c.findByText("Card added: Visa ending 4242.")).toBeInTheDocument()
   },

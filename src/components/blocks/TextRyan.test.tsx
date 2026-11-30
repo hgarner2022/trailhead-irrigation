@@ -7,7 +7,7 @@ describe("TextRyan", () => {
     render(<TextRyan textHref="sms:+19706927270?&body=Hi%20Ryan" />)
     expect(screen.getByRole("link", { name: "Text Ryan" })).toHaveAttribute("href", "sms:+19706927270?&body=Hi%20Ryan")
     expect(screen.getByRole("link", { name: "Call Ryan" })).toHaveAttribute("href", "tel:9706927270")
-    expect(screen.getByText("Ryan plans his route the day before, so changes this close go through him.")).toBeInTheDocument()
+    expect(screen.getByText("This visit is within 24 hours, so it can't be changed online.")).toBeInTheDocument()
   })
   it("leaves the reason out where the screen already said it", () => {
     render(<TextRyan textHref="sms:+19706927270" why={false} />)

@@ -104,7 +104,7 @@ describe("CheckoutFlow", () => {
     fireEvent.keyDown(box, { key: "Escape" })
     expect(box).toHaveAttribute("aria-expanded", "false")
     fireEvent.keyDown(box, { key: "Enter" })
-    expect(screen.getByText("Pick your address from the list so we have it right.")).toBeInTheDocument()
+    expect(screen.getByText("Pick your address from the list.")).toBeInTheDocument()
     expect(progress()).toHaveAttribute("aria-valuenow", "1")
     await user.clear(box)
     await user.type(box, "Lowell")
@@ -536,7 +536,7 @@ describe("the typed address", () => {
     expect(screen.getByText("We need your street address, with the house number.")).toBeInTheDocument()
     expect(screen.getByText("Add your city.")).toBeInTheDocument()
     expect(screen.getByText("Add your ZIP code.")).toBeInTheDocument()
-    expect(screen.queryByText("Pick your address from the list so we have it right.")).not.toBeInTheDocument()
+    expect(screen.queryByText("Pick your address from the list.")).not.toBeInTheDocument()
     expect(screen.getByLabelText("Street address")).toHaveFocus()
   })
 

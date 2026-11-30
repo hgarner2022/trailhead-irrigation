@@ -5,7 +5,7 @@
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
 import { monthDay } from "@/emails/format"
 import { waitingDay } from "./preference-words"
-import { timelineDay, upcomingMoney, visitDay, visitPill, type MoneyTone, type VisitPill } from "./words"
+import { timelineDay, upcomingMoney, usd, visitDay, visitPill, type MoneyTone, type VisitPill } from "./words"
 
 export interface TimelineRow {
   id: string
@@ -53,7 +53,7 @@ function rowOf(job: PortalJobType, v: PortalVisitType, customer: Pick<PortalCust
   const gone = GONE.includes(v.status)
   const day = gone ? v.canceledOn : visitDay(v)
   const waiting = !gone && !day ? waitingDay(v.kind, v.preference) : null
-  const money = v.money.tone !== "none" ? (v.money.tone === "paid" && v.price > 0 ? `$${v.price} · ${v.money.label}` : v.money.label) : upcoming ? upcomingMoney(v.price, Boolean(customer.card?.last4)) : ""
+  const money = v.money.tone !== "none" ? (v.money.tone === "paid" && v.price > 0 ? `${usd(v.price)} · ${v.money.label}` : v.money.label) : upcoming ? upcomingMoney(v.price, Boolean(customer.card?.last4)) : ""
   return {
     id: v.id,
     jobId: job.id,

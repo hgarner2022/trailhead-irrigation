@@ -6,6 +6,7 @@ import { receiptNumber } from "@/emails/format"
 import { fullDay, METHOD_PHRASE } from "@/lib/portal/words"
 import { PrintButton } from "./PrintButton"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
+import { usd } from "@/lib/portal/words"
 
 // The printable receipt for one payment, built from the payment row: who paid, for what, how and when. It is the receipt for a check, Venmo or cash
 // payment, which has no card receipt; a card payment's page also links the card receipt. "What we did" (the visit's checklist and the photos shared with the customer) sits under the
@@ -56,7 +57,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
           </dl>
           <div>
             {receipt.lines.length > 0 && <PriceLines lines={receipt.lines.map((l) => ({ name: l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name, value: `$${l.quantity * l.unitPrice}` }))} />}
-            <PriceTotal label="Amount paid" value={`$${receipt.amount}`} />
+            <PriceTotal label="Amount paid" value={usd(receipt.amount)} />
           </div>
           {receipt.report && <VisitReport report={receipt.report} className="border-t border-border pt-5" />}
         </CardContent>

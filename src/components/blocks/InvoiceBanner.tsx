@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { dueDay } from "@/lib/portal/words"
 import { Notice } from "./Notice"
+import { usd } from "@/lib/portal/words"
 
 // The invoice an account is waiting to be paid, as one line and one button (docs/plans/2026-11-18-customer-portal-design.md, Home, item 1):
 // "Repair: $115 unpaid, due Dec 1" with Pay now, or, once the due day has passed, "Repair: $115 unpaid, past due since Dec 1". The button is
@@ -35,7 +36,7 @@ export function InvoiceBanner({ jobName, total, dueOn, status, payHref, classNam
         </Button>
       }
     >
-      {late ? `${jobName}: $${total} unpaid, past due since ${dueDay(dueOn)}` : `${jobName}: $${total} unpaid, due ${dueDay(dueOn)}`}
+      {late ? `${jobName}: ${usd(total)} unpaid, past due since ${dueDay(dueOn)}` : `${jobName}: ${usd(total)} unpaid, due ${dueDay(dueOn)}`}
     </Notice>
   )
 }

@@ -72,10 +72,10 @@ function Canceled() {
   const link = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
     <div data-slot="pay-cancelled" className="border-y border-border py-6">
-      <p className="text-base font-medium text-foreground">This invoice was voided.</p>
+      <p className="text-base font-medium text-foreground">This invoice was canceled.</p>
       <p className="mt-1 text-sm text-muted-foreground">
         {"Nothing is due. "}
-        <a href={textRyanHref("Hi Ryan, I have a question about a voided invoice.")} className={link}>
+        <a href={textRyanHref("Hi Ryan, I have a question about a canceled invoice.")} className={link}>
           Text Ryan
         </a>
         {" if you have a question, at "}

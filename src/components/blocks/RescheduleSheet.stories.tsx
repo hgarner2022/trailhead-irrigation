@@ -45,7 +45,7 @@ export const MovedPhone: Story = {
   play: async (ctx) => {
     await open(ctx)
     await userEvent.click(within(document.body).getByRole("button", { name: /^Move it to/ }))
-    await expect(await within(document.body).findByText("We texted you the new day.")).toBeInTheDocument()
+    await expect(await within(document.body).findByText("We sent you the new day.")).toBeInTheDocument()
   },
 }
 
@@ -63,7 +63,7 @@ export const TimedMovedPhone: Story = {
     await open(ctx)
     await userEvent.click(within(document.body).getAllByRole("radio")[1]!)
     await userEvent.click(within(document.body).getByRole("button", { name: /^Move it to/ }))
-    await expect(await within(document.body).findByText("We texted you the new time.")).toBeInTheDocument()
+    await expect(await within(document.body).findByText("We sent you the new time.")).toBeInTheDocument()
   },
 }
 export const TimedNoOpenDaysPhone: Story = { ...phone, args: { ...timed, offers: [] }, play: open }

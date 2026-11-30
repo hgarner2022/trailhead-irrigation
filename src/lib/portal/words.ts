@@ -47,15 +47,18 @@ export function visitDayWords(v: VisitDayFacts, today: string): string | null {
 export const timelineDay = (day: string, today: string): string => (day.slice(0, 4) === today.slice(0, 4) ? shortDay(day) : `${shortDay(day)}, ${day.slice(0, 4)}`)
 
 /** What a visit that is not done costs, on its row and its page: "$145, charged after the visit" (a card is on file) or "$145, paid after the visit". Empty when it is unpriced. */
-export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `$${price}, ${hasCard ? "charged" : "paid"} after the visit` : "")
+/** Whole dollars with a thousands separator: "$1,200". Every money figure a customer reads goes through this. */
+export const usd = (n: number): string => `$${n.toLocaleString("en-US")}`
+
+export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `${usd(price)}, ${hasCard ? "charged" : "paid"} after the visit` : "")
 
 export { CALL_LINE } from "@/lib/nav"
 /** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. */
 export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. ${CALL_LINE}`
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
 export const CANCEL_REFUSED = `This visit can't be canceled online. ${CALL_LINE}`
-/** The one line under Text Ryan and Call Ryan: why a change this close goes through him. */
-export const TEXT_RYAN_WHY = "Ryan plans his route the day before, so changes this close go through him."
+/** The one line under Text Ryan and Call Ryan: why it is not changed online. */
+export const TEXT_RYAN_WHY = "This visit is within 24 hours, so it can't be changed online."
 export const DAY_FAILED = "We couldn't save that day."
 
 /** "10:30 am" from a start "HH:MM": the one exact time a customer reads, never a window or a span. Null before a start time is set. */
@@ -111,7 +114,7 @@ export const METHOD_PHRASE: Record<string, string> = { card_on_file: "card", car
 export function paymentLine(p: { amount: number; method: string; paidOn: string | null }): string {
   const how = METHOD_PHRASE[p.method] ?? p.method
   const on = p.paidOn ? ` ${dueDay(p.paidOn)}` : ""
-  return p.amount < 0 ? `Refunded${on}, ${how} $${-p.amount}` : `Paid${on}, ${how} $${p.amount}`
+  return p.amount < 0 ? `Refunded${on}, ${how} ${usd(-p.amount)}` : `Paid${on}, ${how} ${usd(p.amount)}`
 }
 
 /** The line for a visit that has a day and no time yet: the day-before text states the time. */
@@ -174,7 +177,7 @@ export interface CancelFacts {
 
 /** What the Cancel step says before the tap (design section 4): the consequence in one sentence. */
 export function cancelConsequence(f: CancelFacts): string {
-  if (f.paid > 0) return `Nothing more is charged. The $${f.paid} you already paid stays as it is, and Ryan will contact you about it.`
+  if (f.paid > 0) return `Nothing more is charged. The ${usd(f.paid)} you already paid stays as it is.`
   if (f.pass) return "Nothing is charged. Your Season Pass stays and this visit comes off it."
   return f.otherVisits > 0 ? "Nothing is charged for this visit. Your other visits stay." : "Nothing is charged."
 }
@@ -190,7 +193,7 @@ export function cancelFactsOf(job: { season: number | null; visits: readonly { i
 }
 
 /** What the customer reads once a visit is canceled. */
-export const CANCELED_DONE = "Canceled. We texted you a note."
+export const CANCELED_DONE = "Canceled. We sent you a note."
 export const CANCEL_CHANGED_MIND = "Changed your mind?"
 /** After "Text Ryan": until our own booking is live a canceled visit is added back by text (architecture section 8); once it is, this becomes Book Online. */
 export const ADD_IT_BACK = "to add it back."

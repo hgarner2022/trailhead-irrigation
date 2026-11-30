@@ -167,7 +167,7 @@ describe("startBillPayment", () => {
     expect(await ask(paid.invoice.id)).toEqual({ ok: false, message: "This invoice is already paid." })
     const gone = await sentBill()
     await callApi(ctxFor(db, adminKey, "2027-05-08T20:00:00Z"), invoicesCancel, { id: gone.invoice.id })
-    expect(await ask(gone.invoice.id)).toEqual({ ok: false, message: "This invoice was voided." })
+    expect(await ask(gone.invoice.id)).toEqual({ ok: false, message: "This invoice was canceled." })
     const cash = await sentBill()
     await db.insert(s.charge).values({ organizationId: ORG, jobId: cash.visit.jobId, customerId: "c100", visitId: cash.visit.id, amount: 145, status: "succeeded", method: "cash", paidOn: "2026-11-19" })
     expect(await ask(cash.invoice.id)).toEqual({ ok: false, message: "This invoice is already paid." })

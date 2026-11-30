@@ -132,7 +132,7 @@ describe("addressProblem", () => {
 
 describe("the last name", () => {
   it("is required on the contact step, beside the first name", () => {
-    expect(contactProblem("lastName", "")).toBe("We need a last name so Ryan knows who to ask for.")
+    expect(contactProblem("lastName", "")).toBe("Add your last name.")
     expect(contactProblem("lastName", "  ")).not.toBeNull()
     expect(contactProblem("lastName", "Anderson")).toBeNull()
     expect(canContinue({ ...filled, step: 5, lastName: " " })).toBe(false)

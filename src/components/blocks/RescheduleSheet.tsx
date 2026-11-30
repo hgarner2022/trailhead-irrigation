@@ -13,7 +13,7 @@ import { clock12, dayAtTime, startDay, type DayTimeOffer, type DayTimePick } fro
 // Reschedule (or Pick a day): the open days on the one calendar (`DayCalendar`), the soonest preselected and marked, the visit's own day marked "Your day", one button that names the day,
 // and "None of these? Text Ryan" (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4; "the calendar is everywhere", Nov 23 2026). It never offers a typed day; the server accepts only a day it
 // offered. The sheet scrolls inside: the title and the button stay in view on a phone. The answer
-// stays in the sheet: "Moved to Thursday, April 30. We texted you the new day." `onPick` is the server action; `{ ok: false, message }` keeps the sheet
+// stays in the sheet: "Moved to Thursday, April 30. We sent you the new day." `onPick` is the server action; `{ ok: false, message }` keeps the sheet
 // open with the handler's own words. With no day open it says so and offers Text Ryan.
 
 /** What a server action answers: `ok: false` keeps the sheet open with the message. */
@@ -51,7 +51,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
   // read once: after the move `currentDay` is set, but a visit that had no day is "booked", not "moved"
   const [moving] = useState(Boolean(currentDay))
   const router = useRouter()
-  const title = `${moving ? "Pick a new day" : "Pick a day"}${timed ? " and time" : ""}`
+  const title = `${moving ? "Pick another day" : "Pick a day"}${timed ? " and time" : ""}`
 
   const submit = async () => {
     if (timed ? !(slot.day && slot.start) : !chosen) return
@@ -72,14 +72,14 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
     // Once it said Moved, closing it refreshes the page so the new day shows behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
       <DialogTrigger asChild>
-        <Button className={className}>{moving ? "Reschedule" : "Pick a day"}</Button>
+        <Button className={className}>{moving ? "Pick another day" : "Pick a day"}</Button>
       </DialogTrigger>
       <DialogContent data-slot="reschedule-sheet" data-done={done !== null} className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0">
         {done ? (
           <div className="grid gap-4 p-6">
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>{moving ? `Moved to ${done}.` : `You're booked for ${done}.`}</DialogTitle>
-              <DialogDescription className="text-base">{timed ? "We texted you the new time." : moving ? "We texted you the new day." : "We texted you the day. We'll text you the time the day before."}</DialogDescription>
+              <DialogDescription className="text-base">{timed ? "We sent you the new time." : moving ? "We sent you the new day." : "We sent you the day. We'll text you the time the day before."}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>

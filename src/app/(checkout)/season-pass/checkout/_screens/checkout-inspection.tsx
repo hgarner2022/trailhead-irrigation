@@ -13,7 +13,7 @@ import { Helper, type StepProps } from "./checkout-steps"
 
 const CHOICES = [
   { value: false, name: "No, just the two", detail: "Spring turn-on and fall blowout" },
-  { value: true, name: "Yes, add July", detail: "Mid-season inspection and tune-up" },
+  { value: true, name: "Yes, add July", detail: "Mid-season inspection" },
 ] as const
 
 export function InspectionStep({ state, set }: StepProps) {

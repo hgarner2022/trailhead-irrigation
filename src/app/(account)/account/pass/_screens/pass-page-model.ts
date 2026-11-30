@@ -25,7 +25,7 @@ export interface VisitRow {
   /** the date once there is one, else the customer's preference, else the window (the inspection's July) */
   when: string
   status: RowStatus
-  /** the customer's word for the state: Done, Booked, Preferred, or July while the inspection waits for its day */
+  /** the customer's word for the state: Done, Booked, Preference, or July while the inspection waits for its day */
   label: string
 }
 
@@ -45,7 +45,7 @@ export function visitRow(visit: PassVisit, pass: Pass): VisitRow {
   const status = visitStatus(visit)
   const preference = preferenceWords(visit, pass)
   const when = visit.completedAt ? writtenDate(visit.completedAt) : visit.scheduledAt ? writtenDate(visit.scheduledAt) : (preference ?? visit.window)
-  const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preferred" : visit.window
+  const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preference" : visit.window
   return { kind: visit.kind, name: VISIT_NAMES[visit.kind], when, status, label }
 }
 
@@ -130,7 +130,7 @@ export function cardLine(pass: Pass): string {
 export const chargeLine = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? `You pay after each visit, to your Visa ending ${pass.cardLast4}.` : "No card on file yet. You pay at each visit.")
 
 /** The card button's verb: a pass with a card updates it, a pass with none adds one. Both open Stripe's hosted page. */
-export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? "Update card" : "Add a card")
+export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? "Update your card" : "Add your card")
 
 /** One line under the season line: what is next, or that the season is done. */
 export function seasonCaption(pass: Pass): string {

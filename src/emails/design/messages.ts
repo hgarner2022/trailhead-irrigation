@@ -53,8 +53,8 @@ function visitEmail(d: VisitData, kind: string, title: string, sentence_: string
   const ask: Part = o.late
     ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
     : v.visitUrl
-      ? paragraph(`Need a different day? Last day to change online: ${lastChangeDay(v.day)}.`)
-      : paragraph(`Need a different day? Change it, or anything else, in ${account}.`)
+      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day)}.`)
+      : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
   const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   const out = customerDoc(d, { preheader, title, lead: sentence_, parts: [visitSummary(v), ask, action, calendarLinks(v)], why: WHY_COMING })
   return { subject: o.subject ?? "", ...out }
@@ -191,12 +191,12 @@ export function cardExpiringEmail(d: CardExpiringData): RenderedEmail {
 
 export function cancelledEmail(d: CancelledData): RenderedEmail {
   const pass = d.season ? `${d.season} Season Pass` : "Season Pass"
-  const how = `If you want a visit later, book online or call ${BUSINESS.phone}.`
+  const how = `If you want a visit later, Book Online or call ${BUSINESS.phone}.`
   const out = customerDoc(d, {
-    preheader: "Nothing more will be charged. Book online whenever you want a visit.",
+    preheader: "Nothing more will be charged. Book Online whenever you want a visit.",
     title: "Your Season Pass is canceled",
     lead: `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`,
-    parts: [paragraph(how), button(`${d.origin}/book`, "Book a visit")],
+    parts: [paragraph(how), button(`${d.origin}/book`, "Book Online")],
     why: `You are getting this because your ${pass} was canceled.`,
   })
   return { subject: subjectOf("cancelled", d as never), ...out }

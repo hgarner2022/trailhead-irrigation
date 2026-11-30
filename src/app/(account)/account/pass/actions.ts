@@ -40,7 +40,7 @@ export async function startCardUpdate(passId: string): Promise<void> {
   redirect(url)
 }
 
-/** Earlier, recommended or later for the turn-on or the blowout, until its day is set. */
+/** Early season, Our recommended or Late season for the turn-on or the blowout, until its day is set. */
 export async function changePreference(passId: string, kind: "turn-on" | "blowout", preference: TimingPreference): Promise<void> {
   await callApi(await ctxFromAccount(), passesUpdatePreference, { id: passId, kind, preference })
   drainAfter()

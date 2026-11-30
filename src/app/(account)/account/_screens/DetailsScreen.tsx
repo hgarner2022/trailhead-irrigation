@@ -7,7 +7,7 @@ import { TIMING_KEPT } from "@/lib/portal/preference-words"
 import { ContactForm, PreferencesForm, YardForm, type SaveResult, type TimingPreferences } from "./DetailsForms"
 
 // Details: the name and mobile (editable), the email (shown, with how to change it), Preferences (for a Season Pass holder: the timing they want for the spring turn-on and the fall blowout, kept for
-// every season; Hannah, Nov 22 2026), each service address with the yard facts the customer knows best (editable), and the card on file with Update card. Sign out is in the account menu, once. The email is not editable here: a sign-in link must only ever go to an address on record,
+// every season; Hannah, Nov 22 2026), each service address with the yard facts the customer knows best (editable), and the card on file with Update your card. Sign out is in the account menu, once. The email is not editable here: a sign-in link must only ever go to an address on record,
 // so a change is one text to Ryan. Pure composition; the three actions are server actions the page binds.
 
 export interface DetailsScreenProps {
@@ -102,7 +102,7 @@ export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePrefe
           </p>
           <form action={onUpdateCard}>
             <Button variant="outline" type={onUpdateCard ? "submit" : "button"}>
-              {card ? "Update card" : "Add a card"}
+              {card ? "Update your card" : "Add your card"}
             </Button>
           </form>
         </CardContent>

@@ -366,8 +366,8 @@ describe("wording per kind", () => {
     const { subject, text, html } = get("cancelled")
     expect(subject).toBe("Your 2027 Season Pass is canceled")
     expect(text).toContain("Hi Andrea,\n\nYour 2027 Season Pass is canceled and your remaining visits are off the schedule. We won't charge you again.")
-    expect(text).toContain("If you want a visit later, book online or call (970) 692-7270.")
-    expect(html).toContain(">Book a visit<")
+    expect(text).toContain("If you want a visit later, Book Online or call (970) 692-7270.")
+    expect(html).toContain(">Book Online<")
     expect(html).toContain(`${origin}/book`)
   })
   it("renewal names the season, the town and the two visits, with a way to stop", () => {
