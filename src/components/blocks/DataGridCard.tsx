@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react"
 import type { RowData } from "@tanstack/react-table"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { GridTable } from "./data-grid-table"
+import { DataGridEmpty } from "./DataGridEmpty"
 
 // The grid's phone form (docs/DESIGN.md, Tables): below `md` a screen that declares card slots shows each row as one card instead of a
 // sideways table. The row's name is the title line, `state` is the one line that says where it stands (the status pill), `when` is the
@@ -73,20 +73,8 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
   }
   if (rows.length === 0) {
     return (
-      <div data-slot="data-grid-cards" className="rounded-lg border border-border bg-background py-12 text-center">
-        {empty.hasData ? (
-          <>
-            <p className="font-display text-xl text-navy">{empty.noMatchTitle}</p>
-            <Button size="touch" variant="outline" className="mt-4" onClick={() => table.setColumnFilters([])}>
-              Clear filters
-            </Button>
-          </>
-        ) : (
-          <>
-            <p className="font-display text-xl text-navy">{empty.emptyTitle}</p>
-            <p className="mt-1 px-4 text-sm text-muted-foreground">{empty.emptyLine}</p>
-          </>
-        )}
+      <div data-slot="data-grid-cards" className="rounded-lg border border-border bg-background">
+        <DataGridEmpty hasData={empty.hasData} noMatchTitle={empty.noMatchTitle} emptyTitle={empty.emptyTitle} emptyLine={empty.emptyLine} onClear={() => table.setColumnFilters([])} />
       </div>
     )
   }

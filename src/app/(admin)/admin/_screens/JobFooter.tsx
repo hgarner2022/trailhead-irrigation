@@ -41,7 +41,7 @@ export function JobFooter({ facts, bar: laptopBar, nextVisitId, pass, pending, o
     "open-visit": openVisit && nextVisitId ? { label: "Open visit", onClick: () => openVisit(nextVisitId) } : { label: "Open visit", href: nextVisitId ? `/admin/schedule?visit=${encodeURIComponent(nextVisitId)}` : undefined },
     collect: { label: `Collect $${facts.row.owed.toLocaleString("en-US")}`, onClick: onCollect, disabled: pending },
     "new-visit": { label: "New visit", onClick: onAddVisit },
-    record: { label: "Record the payment", onClick: onCollect, disabled: pending },
+    record: { label: "Collect payment", onClick: onCollect, disabled: pending },
     "change-pass": { label: "Change the pass", onClick: onChangePass },
     "card-link": { label: "Send card link", onClick: onSendCardUpdateLink, disabled: pending },
     resend: { label: "Resend confirmation", onClick: onResendConfirmation, disabled: pending },

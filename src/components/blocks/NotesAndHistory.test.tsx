@@ -44,7 +44,7 @@ describe("NotesAndHistory", () => {
 
   it("says so when there is nothing yet, and still offers the add box", () => {
     render(<NotesAndHistory lines={[]} onAddNote={never} />)
-    expect(screen.getByText("No notes or history yet. Add a note and it shows here.")).toBeInTheDocument()
+    expect(screen.getByText("No notes or history yet.")).toBeInTheDocument()
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
     expect(screen.getByLabelText("Add a note")).toBeInTheDocument()
   })

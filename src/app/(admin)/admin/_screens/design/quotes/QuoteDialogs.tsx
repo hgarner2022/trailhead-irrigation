@@ -122,7 +122,7 @@ export function QuoteReminderDialog({ quote, onClose, onSend }: QuoteReminderDia
           <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
         </div>
         <Preview job={quote} channel={channel} text={`${quoteReminderText(facts)}${add ? ` ${add}` : ""}`} subject={quoteReminderSubject(facts)} lead={`${quoteReminderLead(facts)}${add ? ` ${add}` : ""}`} />
-        <FormRow label="Add a line (optional)" hint={`${line.length} of ${REMINDER_LINE_MAX}`}>
+        <FormRow label="Add a line" hint={`Optional. ${line.length} of ${REMINDER_LINE_MAX}`}>
           <Textarea value={line} maxLength={REMINDER_LINE_MAX} rows={2} onChange={(e) => setLine(e.target.value)} placeholder="A line after the words, if you want one" />
         </FormRow>
       </div>
@@ -224,7 +224,7 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
             </SelectField>
           </FormRow>
           {refLabel && (
-            <FormRow label={`${refLabel} (optional)`}>
+            <FormRow label={refLabel} hint="Optional.">
               <Input value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" placeholder={how === "check" ? "2210" : "@handle"} />
             </FormRow>
           )}
@@ -259,9 +259,9 @@ export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDi
     <ConfirmDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={line ? "Edit the line" : "Add a line"}
+      title={line ? "Edit line" : "Add a line"}
       message={approved ? "The customer approved this job. A change here changes its total, and Notes and history records it." : "A line is what the quote charges for. The customer reads its name, its description and its price."}
-      confirmLabel={line ? "Save the line" : "Add the line"}
+      confirmLabel={line ? "Save" : "Add a line"}
       confirmDisabled={!name.trim() || bad || badCount}
       slot="line-dialog"
       onConfirm={async () => (onSave({ name: name.trim(), description: description.trim(), amount, ...(count > 1 ? { quantity: count } : {}) }), { ok: true })}
@@ -270,7 +270,7 @@ export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDi
         <FormRow label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </FormRow>
-        <FormRow label="Description (optional)">
+        <FormRow label="Description" hint="Optional.">
           <Textarea value={description} rows={2} onChange={(e) => setDescription(e.target.value)} />
         </FormRow>
         <FormRow label={count > 1 ? "Price of one, in dollars" : "Price in dollars"} error={bad ? "Use whole dollars." : ""} hint="Leave it empty while the line has no price.">

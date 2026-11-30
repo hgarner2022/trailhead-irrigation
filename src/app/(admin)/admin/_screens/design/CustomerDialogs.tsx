@@ -83,7 +83,7 @@ export function EditDetailsDialog({ d, dns, onClose, onDone }: { d: CustomerPage
   const [mark, setMark] = useState(Boolean(dns))
   const [reason, setReason] = useState(dns?.reason ?? "")
   return (
-    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Edit details" message={`Save ${d.firstName}'s details. Nobody is notified. Texts and emails already sent keep their old address.`} confirmLabel="Save details" size="md" slot="edit-details" onConfirm={async () => (onDone({ dns: mark ? { reason: reason.trim() || undefined } : undefined }), { ok: true })}>
+    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Edit" message={`Save ${d.firstName}'s details. Nobody is notified. Texts and emails already sent keep their old address.`} confirmLabel="Save" size="md" slot="edit-details" onConfirm={async () => (onDone({ dns: mark ? { reason: reason.trim() || undefined } : undefined }), { ok: true })}>
       <div className="flex flex-col gap-3">
         <FormRow label="Name"><Input defaultValue={d.name} className="min-h-11" /></FormRow>
         <FormRow label="Phone"><Input defaultValue={d.contact.phone.text} inputMode="tel" className="min-h-11" /></FormRow>
@@ -99,7 +99,7 @@ export function EditDetailsDialog({ d, dns, onClose, onDone }: { d: CustomerPage
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>
         </div>
         {mark && (
-          <FormRow label="Reason (optional)" hint="Kept in the history. The customer never sees it, and it blocks nothing.">
+          <FormRow label="Reason" hint="Optional. Kept in the history. The customer never sees it, and it blocks nothing.">
             <Textarea value={reason} rows={2} onChange={(e) => setReason(e.target.value)} />
           </FormRow>
         )}

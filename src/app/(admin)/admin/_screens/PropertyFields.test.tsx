@@ -9,13 +9,13 @@ const yard: Yard = { zones: 8, controller: "Rachio 3", gateCode: "4471", mustBeH
 const actionsWith = (updateProperty: VisitActions["updateProperty"]) => ({ updateProperty }) as VisitActions
 
 describe("PropertyBlock", () => {
-  it("says what is set, and Nothing on file yet when nothing is", () => {
+  it("says what is set, and No property details yet. when nothing is", () => {
     const { unmount } = render(<PropertyBlock propertyId="p1" yard={yard} />)
     expect(screen.getByText("8 zones")).toBeInTheDocument()
     expect(screen.getByText("Gate code 4471")).toBeInTheDocument()
     unmount()
     render(<PropertyBlock propertyId="p1" yard={{ mustBeHome: false }} />)
-    expect(screen.getByText("Nothing on file yet")).toBeInTheDocument()
+    expect(screen.getByText("No property details yet.")).toBeInTheDocument()
   })
 
   it("gives a tech no Edit, no gate code and no phone", () => {

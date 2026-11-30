@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, SettingsChange } from "@/lib/admin/types"
+import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { SettingsScreen } from "./SettingsScreen"
 
@@ -155,4 +156,18 @@ export const MessagesPaused: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent("Texts are paused until the number is registered with the carriers (Twilio error 30034). Every text goes by email instead.")
   },
+}
+
+// Nothing set up yet: no people, no catalogue, no keys, no changes.
+const nothingSet: AdminData = { ...data, settings: EMPTY_SETTINGS, settingsChanges: [], services: [] }
+
+/** A new account: the People entry with nobody in it, each list showing its own empty block. */
+export const Empty: Story = {
+  args: { data: nothingSet },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+export const EmptyServices: Story = {
+  args: { data: nothingSet, defaultTab: "services" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
 }

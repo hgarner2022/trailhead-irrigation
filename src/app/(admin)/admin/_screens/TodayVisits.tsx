@@ -123,7 +123,7 @@ export function TodayVisits({ view, areas, next, className }: TodayVisitsProps) 
           ))}
         </TabsContent>
         <TabsContent value="person" className="space-y-5">
-          {people.length === 0 && <p className="text-sm text-muted-foreground">Nothing here</p>}
+          {people.length === 0 && <EmptyState size="sm" title="No visits yet." />}
           {people.map((person) => (
             <section key={person.personId} data-slot="today-person" aria-labelledby={`today-person-${person.personId}`} className="space-y-2">
               <h3 id={`today-person-${person.personId}`} className="text-sm font-medium text-navy">

@@ -1,4 +1,5 @@
 import { RECORD_ROW, RecordList, RecordRowEnd, RecordRowText } from "@/components/blocks/RecordPanel"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { moneySigned, shortDate } from "@/lib/admin/format"
 import type { AdminPayment } from "@/lib/admin/types"
@@ -31,7 +32,7 @@ export function JobMoneySection({ row, payments, bill, actions }: { row: JobRow;
           ))}
         </RecordList>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">No payments yet.</p>
+        <EmptyState size="sm" className="mt-2" title="No payments yet." />
       )}
       {bill.invoice && (
         <div className="mt-4" data-slot="job-bill">

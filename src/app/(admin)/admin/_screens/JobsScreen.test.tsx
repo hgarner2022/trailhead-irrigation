@@ -126,7 +126,7 @@ describe("the job panel", () => {
     view({ defaultJobId: "job-d", actions, visitActions: visitActions() as VisitActions })
     const p = panel()
     expect(p.queryByRole("button", { name: "Send an invoice" })).toBeNull()
-    expect(p.queryByRole("button", { name: "Record the payment" })).toBeNull()
+    expect(p.queryByRole("button", { name: "Collect payment" })).toBeNull()
     await userEvent.click(p.getByRole("button", { name: "Collect $145" }))
     const dialog = within(screen.getAllByRole("dialog").at(-1)!)
     expect(dialog.getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
@@ -234,7 +234,7 @@ describe("the job panel", () => {
     const price = ask().getByLabelText("Price each")
     await userEvent.clear(price)
     await userEvent.type(price, "250")
-    await userEvent.click(ask().getByRole("button", { name: "Save line" }))
+    await userEvent.click(ask().getByRole("button", { name: "Save" }))
     expect(actions.updateLine).toHaveBeenCalledWith("l-2", { quantity: 2, unitPrice: 250 })
     expect(await ask().findByText("That visit is done and paid, so its line cannot change")).toBeInTheDocument()
   })
@@ -247,7 +247,7 @@ describe("the job panel", () => {
     await userEvent.clear(ask().getByLabelText("Quantity"))
     await userEvent.type(ask().getByLabelText("Quantity"), "3")
     await userEvent.type(ask().getByLabelText("Price each"), "40")
-    await userEvent.click(ask().getByRole("button", { name: "Add line" }))
+    await userEvent.click(ask().getByRole("button", { name: "Add a line" }))
     expect(actions.addLine).toHaveBeenCalledWith({ jobId: "job-install", name: "Valve box", quantity: 3, unitPrice: 40 })
   })
 
@@ -285,7 +285,7 @@ describe("the job panel", () => {
     await userEvent.click(panel().getByRole("button", { name: "New visit" }))
     const dialog = within(screen.getAllByRole("dialog").at(-1)!)
     await userEvent.selectOptions(dialog.getByLabelText("What is the visit for?"), "repair")
-    await userEvent.click(dialog.getByRole("button", { name: "Add visit" }))
+    await userEvent.click(dialog.getByRole("button", { name: "New visit" }))
     expect(actions.addVisit).toHaveBeenCalledWith("job-a", { serviceKey: "repair" })
   })
 
@@ -340,9 +340,9 @@ describe("the job panel", () => {
     const names = footerButtons()
     expect(names[0]).toBe("Open visit")
     expect(footer()).toHaveClass("bg-primary-dark")
-    // Collect is not drawn as a button while a visit is ahead; Record the payment is one menu away
+    // Collect is not drawn as a button while a visit is ahead; Collect payment is one menu away
     expect(names.some((n) => n?.startsWith("Collect"))).toBe(false)
-    await more("Record the payment")
+    await more("Collect payment")
     expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     // the primary opens the next visit's panel, in place of the job's

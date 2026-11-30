@@ -67,7 +67,7 @@ export function ReminderDialog({ who, invoice, onClose, onSend }: ReminderDialog
             Edit the wording in Settings
           </TextLink>
         </div>
-        <FormRow label="Add a line (optional)" hint={`${line.length} of ${REMINDER_LINE_MAX}`}>
+        <FormRow label="Add a line" hint={`Optional. ${line.length} of ${REMINDER_LINE_MAX}`}>
           <Textarea value={line} maxLength={REMINDER_LINE_MAX} rows={2} onChange={(e) => setLine(e.target.value)} placeholder="A line after the words, if you want one" />
         </FormRow>
       </div>

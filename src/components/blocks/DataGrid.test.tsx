@@ -135,7 +135,7 @@ describe("DataGrid search and filters", () => {
 
   it("uses the default empty copy with no rows at all", () => {
     renderPasses({ data: [] })
-    expect(screen.getByText("Nothing here yet")).toBeInTheDocument()
+    expect(screen.getByText("No items yet")).toBeInTheDocument()
     expect(screen.getByText("Rows appear as data arrives.")).toBeInTheDocument()
   })
 })

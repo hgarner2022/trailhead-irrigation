@@ -44,7 +44,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices }: Mor
             <span className="relative">
               <Ellipsis className="size-5" aria-hidden />
               {requests && requests.count > 0 && (
-                <span data-slot="more-count" className="absolute -right-3 -top-2 inline-flex min-w-4 items-center justify-center rounded-full bg-cream px-1 text-[11px] font-semibold leading-4 text-navy tabular-nums">
+                <span data-slot="more-count" className="absolute -right-3 -top-2 inline-flex min-w-4 items-center justify-center rounded-full bg-cream px-1 type-admin-dense font-semibold text-navy tabular-nums">
                   <span className="sr-only">{requests.count} new requests</span>
                   <span aria-hidden>{requests.count}</span>
                 </span>

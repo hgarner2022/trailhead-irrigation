@@ -189,3 +189,21 @@ export const PanelNotesAndHistoryPhone: Story = { args: { data: withStory(passJo
 
 /** No jobs yet, on a phone: the card list's empty state. */
 export const EmptyPhone: Story = { args: { data: { ...jobsData, jobs: [], visits: [], passes: [] } }, globals: phone }
+
+// A job with no visit, no payment and no line: the panel's three quiet lines under Visits, Lines and Money.
+const bareJob: AdminData = {
+  ...jobsData,
+  visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
+  jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
+}
+
+/** The job panel of a job with no visits, no lines and no payments: "No visits yet.", "No lines yet." and "No payments yet." */
+export const PanelNothingYet: Story = {
+  args: { data: bareJob, defaultJobId: quoteJobId },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByText("No visits yet.")).toBeInTheDocument()
+    await expect(body.getByText("No lines yet.")).toBeInTheDocument()
+    await expect(body.getByText("No payments yet.")).toBeInTheDocument()
+  },
+}

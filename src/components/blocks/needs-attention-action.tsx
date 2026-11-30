@@ -15,7 +15,7 @@ import { useUndoToast } from "./UndoToast"
 export const ACTION_LABELS: Record<Attention["kind"], string> = {
   "new-pass": "Open",
   "pending-pass": "Open",
-  owed: "Collect",
+  owed: "Collect payment",
   "charge-not-pressed": "Charge",
   overdue: "Remind",
   "charge-failed": "Send card link",

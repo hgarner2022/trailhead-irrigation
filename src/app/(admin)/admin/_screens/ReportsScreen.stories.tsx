@@ -24,3 +24,11 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = { globals: { viewport: { value: "wide", isRotated: false } } }
 
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } } }
+
+// A new account: no customers, visits, quotes, invoices, passes or charges, so every figure and chart has nothing to draw.
+const noData: AdminData = { ...data, syncedAt: "2026-11-12T19:56:30Z", clients: [], visits: [], jobs: [], quotes: [], invoices: [], passes: [], monthTotals: [], attention: [], settingsChanges: [], messages: [] }
+
+/** Reports with no data at all: the figures read zero and the charts and the upcoming list say so in words. */
+export const NoData: Story = { args: { data: noData }, globals: { viewport: { value: "wide", isRotated: false } } }
+
+export const NoDataPhone: Story = { args: { data: noData }, globals: { viewport: { value: "phone", isRotated: false } } }

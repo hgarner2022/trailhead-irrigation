@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
+import { EmptyState } from "./EmptyState"
 import { cn } from "@/lib/utils"
 
 // One of Today's three groups (owner, 17 Nov 2026): a heading with the count in it, "2 past their window", "3 ahead today",
-// "4 done today", then its rows, or "Nothing here" in muted text when the group is empty. Rows are the children, `TodayVisitRow`s.
+// "4 done today", then its rows, or "No visits yet." as a quiet line when the group is empty. Rows are the children, `TodayVisitRow`s.
 // The words are the only ones this screen uses for a visit's standing (never Past due, Active, Remaining or Completed). Pure render.
 
 export type TodayGroupWords = "past" | "ahead" | "done"
@@ -30,7 +31,7 @@ export function TodayGroup({ group, count, children, className }: TodayGroupProp
       {count > 0 ? (
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">{children}</ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Nothing here</p>
+        <EmptyState size="sm" title="No visits yet." />
       )}
     </section>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -55,7 +56,7 @@ function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; 
     else setProblem(out.message)
   }
   return (
-    <ConfirmDialog slot="edit-line" title={`Edit ${line.name}`} confirmLabel="Save line" open={open} onOpenChange={onOpenChange} onConfirm={save}>
+    <ConfirmDialog slot="edit-line" title={`Edit ${line.name}`} confirmLabel="Save" open={open} onOpenChange={onOpenChange} onConfirm={save}>
       <div className="grid grid-cols-2 gap-3">
         <FormRow label="Quantity">
           <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
@@ -94,7 +95,7 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
     return actions.addLine(input)
   }
   return (
-    <ConfirmDialog slot="add-line" title="Add a line" confirmLabel="Add line" confirmDisabled={!ready} open={open} onOpenChange={onOpenChange} onConfirm={add}>
+    <ConfirmDialog slot="add-line" title="Add a line" confirmLabel="Add a line" confirmDisabled={!ready} open={open} onOpenChange={onOpenChange} onConfirm={add}>
       <FormRow label="What was added">
         <SelectField value={what} onChange={(e) => (setWhat(e.target.value), setPrice(null))}>
           <option value={FREE}>Something else, with its own name</option>
@@ -150,7 +151,7 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
     <section aria-labelledby="job-lines" data-slot="job-lines">
       <SectionHeading id="job-lines">Lines</SectionHeading>
       {lines.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Nothing has been added yet.</p>
+        <EmptyState size="sm" className="mt-2" title="No lines yet." />
       ) : editable ? (
         <RecordList>
           {lines.map((line) => (

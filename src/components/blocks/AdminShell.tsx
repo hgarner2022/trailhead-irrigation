@@ -94,7 +94,7 @@ function SearchButton({ onClick, className, iconOnly = false }: { onClick: () =>
       {!iconOnly && (
         <>
           <span>Search</span>
-          <kbd className="ml-1 hidden rounded border border-border px-1 font-sans text-[11px] leading-5 lg:inline">⌘K</kbd>
+          <kbd className="ml-1 hidden rounded border border-border px-1 type-admin-dense lg:inline">⌘K</kbd>
         </>
       )}
     </Button>

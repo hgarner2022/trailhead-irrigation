@@ -69,12 +69,12 @@ export const PanelPropertyFull: Story = {
   },
 }
 
-/** A property nobody has filled in: "Nothing on file yet", and Edit to start. */
+/** A property nobody has filled in: "No property details yet.", and Edit to start. */
 export const PanelPropertyEmpty: Story = {
   args: { defaultSelectedId: "c100", data: withProperties([{ id: "prop-c100", town: "Erie", address: "12 Briggs St", ...yard }]) },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async () => {
-    await expect(await body.findByText("Nothing on file yet")).toBeInTheDocument()
+    await expect(await body.findByText("No property details yet.")).toBeInTheDocument()
   },
 }
 
@@ -181,3 +181,12 @@ export const PanelSeasonPass: Story = {
 
 /** No customers yet, on a phone. */
 export const EmptyPhone: Story = { args: { data: nothingYet }, globals: { viewport: { value: "phone", isRotated: false } } }
+
+/** No customers yet, on a laptop: the same empty block the phone shows. */
+export const Empty: Story = {
+  args: { data: nothingYet },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("No customers yet")).toBeInTheDocument()
+  },
+}

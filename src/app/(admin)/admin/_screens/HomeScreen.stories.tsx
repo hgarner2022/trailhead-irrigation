@@ -224,3 +224,11 @@ export const NeedsActionRowsPhone: Story = {
   args: { data: { ...busy, attention: inPlaceRows } },
   globals: { viewport: { value: "phone", isRotated: false } },
 }
+
+/** Today with four visits all still ahead: Past its window and Done today each say "No visits yet." as one quiet line. */
+export const TodayGroupsEmpty: Story = {
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("No visits yet.")).length).toBe(2)
+  },
+}

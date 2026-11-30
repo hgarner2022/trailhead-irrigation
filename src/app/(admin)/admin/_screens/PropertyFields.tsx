@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
@@ -145,7 +146,7 @@ export function PropertyBlock({ propertyId, yard, readOnly = false, actions }: {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">Nothing on file yet</p>
+        <EmptyState size="sm" className="mt-2" title="No property details yet." />
       )}
     </section>
   )

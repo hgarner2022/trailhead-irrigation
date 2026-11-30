@@ -37,7 +37,7 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 
 // The customer page (Hannah: "update the customer layout to look like this"), on the page frame of the job page and the rules of
 // docs/plans/2026-11-19-admin-page-layout-research.md and her rules of Nov 19 2026. Header: the name, the badges, and the actions at the top
-// right: New job (primary), Send a message, Collect payment when anything is unpaid, More (Edit details, New quote, Send card link, Merge, and Delete only
+// right: New job (primary), Send a message, Collect payment when anything is unpaid, More (Edit, New quote, Send card link, Merge, and Delete only
 // while nothing has happened). The summary band: Next visit, Unpaid, Season Pass, Card on file; each scrolls to its section on this page (Jobs, Billing, Season Pass, the card row)
 // and none leaves it, since the job, the invoice and the pass are each linked once in their own section (Hannah, Nov 25 2026: "Too many links"); a cell with nothing behind it is plain. Main column: Jobs, Quotes (Nov 22 2026, with New quote), Season Pass, Billing, Messages, Photos, Notes and history. Aside: Contact (with how
 // to reach them: the one `CustomerCard` with no name, since a page never links to itself), Property (the address is text), Consent. A job's name is its row's one link. Every action that reaches the customer or their money confirms in a dialog
@@ -141,7 +141,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const secondary: [FooterAction] | [FooterAction, FooterAction] = unpaid ? [act("Send a message", open("message")), act("Collect payment", open("collect"))] : [act("Send a message", open("message"))]
   // Selling a pass lives here and in New job, never in a card of its own. A pass renews itself, so a holder has no sell or reserve action at all.
   const sell: FooterAction = d.area.kind === "pass" ? { label: "" } : { label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${d.id}&service=season-pass` }
-  const more = [act("Edit details", open("edit")), { label: "New quote", href: `/admin/quotes?new=1&customer=${d.id}` }, ...(sell.label ? [sell] : []), act("Send card link", open("card-link")), act("Merge", open("merge")), ...(archivedAt ? [] : [act("Archive customer", open("archive"))])]
+  const more = [act("Edit", open("edit")), { label: "New quote", href: `/admin/quotes?new=1&customer=${d.id}` }, ...(sell.label ? [sell] : []), act("Send card link", open("card-link")), act("Merge", open("merge")), ...(archivedAt ? [] : [act("Archive customer", open("archive"))])]
   const pay = row ?? (d.billing.payments[0] ? { amount: d.billing.payments[0].amount, how: d.billing.payments[0].how.split(" ")[0]!.toLowerCase() } : undefined)
   const inv = row?.number ? row : d.openInvoice ? { number: d.openInvoice.number, amount: d.openInvoice.amount, due: d.openInvoice.due, pastDue: false } : undefined
   const sentVia = d.contact.channel === "text" ? "texted" : "emailed"

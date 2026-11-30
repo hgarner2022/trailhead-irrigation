@@ -170,7 +170,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
       )}
       {handed && (
         <div className="grid grid-cols-2 gap-3">
-          <FormRow label={picked.value === "check" ? "Check number (optional)" : picked.value === "venmo" ? "Venmo handle (optional)" : "Note (optional)"}>
+          <FormRow label={picked.value === "check" ? "Check number" : picked.value === "venmo" ? "Venmo handle" : "Note"} hint="Optional.">
             <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-11" />
           </FormRow>
           {plan.needsAmount && (
