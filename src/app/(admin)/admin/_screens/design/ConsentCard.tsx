@@ -90,7 +90,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
     const ok = await onOptOut?.()
     setOptingOut(false)
     if (ok === false) return
-    for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out by phone" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, SOURCES[0], "Ryan"))
+    for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out Nov 18, asked by phone, Ryan" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Phone, by the office", "Ryan"))
   }
   const close = () => (setOpen(null), setSource(""), setNote(""))
   const turnOn = (channel: Channel) => {
