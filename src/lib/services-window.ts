@@ -41,6 +41,23 @@ export function inBookableWindow(w: BookableWindow, day: string): boolean {
   return from <= to ? md >= from && md <= to : md >= from || md <= to
 }
 
+/**
+ * The next run of the span that is still open on `today` (YYYY-MM-DD) or opens after it, as whole dates; null for a service bookable all year.
+ * A span that wraps New Year closes the year after it opens. The booking form offers a service's days inside this run and no further.
+ */
+export function nextBookableRun(w: BookableWindow, today: string): { opens: string; closes: string } | null {
+  if (!w.bookableFrom && !w.bookableTo) return null
+  const from = w.bookableFrom ?? "01-01"
+  const to = w.bookableTo ?? "12-31"
+  const wraps = to < from
+  const year = Number(today.slice(0, 4))
+  for (const y of [year - 1, year, year + 1]) {
+    const run = { opens: dated(y, from), closes: dated(y + (wraps ? 1 : 0), to) }
+    if (run.closes >= today) return run
+  }
+  return { opens: dated(year + 1, from), closes: dated(year + 1 + (wraps ? 1 : 0), to) }
+}
+
 /** "MM-DD" from a window's "YYYY-MM-DD"; null when it is not a date. */
 export const monthDayOfDate = (date: string): string | null => (/^\d{4}-\d{2}-\d{2}$/.test(date) && isMonthDay(date.slice(5)) ? date.slice(5) : null)
 

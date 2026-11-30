@@ -10,6 +10,7 @@ import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
+import { serviceCost } from "@/lib/services"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { customerFields, propertyInput } from "../customers/schemas"
@@ -148,6 +149,13 @@ export const visitsCancel = defineHandler({
 
 const NewCustomer = z.object({ ...customerFields, lastName: z.string().min(1).max(80), property: propertyInput, accessNote: z.string().max(500).optional() })
 
+/** A service row's price for a zone count: its per-zone rule, the base when the zones are unknown; undefined for a quoted service. */
+export function servicePriceFor(service: Pick<typeof s.service.$inferSelect, "price" | "includedZones" | "extraZonePrice">, zones: number | null): number | undefined {
+  if (service.price === null) return undefined
+  const rule = { price: service.price, includedZones: service.includedZones ?? undefined, extraZonePrice: service.extraZonePrice ?? undefined }
+  return serviceCost(rule, zones ?? service.includedZones ?? 0)
+}
+
 export const visitsCreate = defineHandler({
   name: "visits.create",
   method: "POST",
@@ -223,9 +231,11 @@ export const visitsCreate = defineHandler({
       personId = (await routePeople(ctx))[0]?.id
       if (!personId) throw new ApiError("unprocessable", "No one is on the schedule to take this visit")
     }
-    // The price is the office's, else the service's fixed price (a repair visit), else none until quoted.
+    // The price is the office's, else the service's price for the property's zones (the per-zone rule: a 10-zone turn-on is $165, not the $145 base;
+    // a property with no zone count yet is priced at the base), else a kind's fixed price (a repair visit), else none until quoted.
     const kind = service ? service.kind : input.kind!
-    const price = input.price ?? (service ? (service.price ?? undefined) : defaultVisitPrice(kind as (typeof OFFICE_KINDS)[number]))
+    const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(eq(s.property.id, propertyId)) : []
+    const price = input.price ?? (service ? servicePriceFor(service, yard?.zones ?? null) : defaultVisitPrice(kind as (typeof OFFICE_KINDS)[number]))
     const [job] = existingJob
       ? [existingJob]
       : await ctx.db

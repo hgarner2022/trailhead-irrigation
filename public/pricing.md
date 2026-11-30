@@ -63,7 +63,7 @@ New irrigation system installations are **custom-quoted** based on:
 
 Typical residential install range: **$3,000–$6,000** for a standard yard.
 
-Contact us for a free consultation and custom quote.
+Contact us for a custom quote. We walk the yard first, then give you the zone layout and the price in writing.
 
 ---
 
@@ -83,7 +83,7 @@ Sprinkler winterization (blowout) costs **$95 for up to 6 zones**, plus $10 for 
 
 ### How do you charge for sprinkler repairs?
 
-We provide a quote based on the scope of work and the materials needed before any work begins.
+A repair visit is **$145**, which covers the diagnosis, and small fixes are taken care of during the visit where possible. Anything bigger is priced before any work begins, at $145 per hour plus parts.
 
 ### How do I get a quote for a new sprinkler installation?
 

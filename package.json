@@ -24,6 +24,7 @@
     "new-city": "node scripts/new-city.mjs",
     "new-service": "node scripts/new-service.mjs",
     "freeze-dates": "node scripts/freeze-dates.mjs",
+    "sync-pricing": "tsx scripts/sync-pricing.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",

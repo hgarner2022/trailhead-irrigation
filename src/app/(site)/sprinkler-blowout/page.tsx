@@ -13,8 +13,10 @@ import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/se
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
-// The page re-renders once a day so the season copy below tracks the calendar.
+// The page re-renders once a day so the season copy below tracks the calendar, and the price follows the service rows Settings edits (`sitePrices`).
 export const revalidate = 86400
 
 /**
@@ -76,7 +78,7 @@ export const metadata: Metadata = {
  * plain, no em dashes, no fear framing in headings.
  */
 
-const WHY = [
+const why = (p: Prices) => [
   {
     title: "The backflow assembly goes first",
     body: "It sits above ground and holds water, so it freezes before anything buried. Clearing and protecting it is part of every blowout.",
@@ -87,14 +89,14 @@ const WHY = [
   },
   {
     title: "A blowout costs far less than a repair",
-    body: "A freeze repair means digging a split line out of saturated clay in spring, which takes longer than the original install did. The blowout is $95.",
+    body: `A freeze repair means digging a split line out of saturated clay in spring, which takes longer than the original install did. The blowout is ${dollars(p.blowout.price)}.`,
   },
 ]
 
-const BLOWOUT_FAQS = [
+const blowoutFaqs = (p: Prices) => [
   {
     question: "How much does a sprinkler blowout cost?",
-    answer: "A sprinkler blowout costs $95 for up to 6 zones, plus $10 for each additional zone.",
+    answer: `A sprinkler blowout costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
   },
   {
     question: "When should I winterize my sprinklers in Northern Colorado?",
@@ -165,7 +167,9 @@ const DEFINITIONS = [
 // text is about blowout, with schema matching what is displayed.
 const BLOWOUT_REVIEWS = pickReviews("Daniel Cooperider", "Jen Wilbers", "Paul Griffin")
 
-export default function SprinklerBlowoutPage() {
+export default async function SprinklerBlowoutPage() {
+  const p = await sitePrices()
+  const BLOWOUT_FAQS = blowoutFaqs(p)
   const season = SEASON_COPY[blowoutPhase(new Date())]
   return (
     <>
@@ -208,12 +212,12 @@ export default function SprinklerBlowoutPage() {
               <CardContent className="p-8 flex flex-col h-full">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
                 <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">$95</span>
-                  <span className="text-muted-foreground">for up to 6 zones</span>
+                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.blowout.price)}</span>
+                  <span className="text-muted-foreground">for up to {p.blowout.includedZones} zones</span>
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["Each additional zone", "$10"],
+                    ["Each additional zone", dollars(p.blowout.extraZonePrice)],
                     ["When", "Late September through October"],
                     ["How late", "Through the end of November"],
                     ["Drip and backflow", "Cleared on every visit"],
@@ -242,13 +246,13 @@ export default function SprinklerBlowoutPage() {
         <div className="container-padding-x mx-auto max-w-7xl">
           <SplitSection image={{ src: "/images/sprinkler-repair.jpg", alt: "Irrigation valve and pipe being repaired" }} imageSide="left">
             <div>
-              <SectionHeader tagline="Why it matters" taglineAsEyebrow title="What the $95 protects" titleId="blowout-risk" align="left" />
+              <SectionHeader tagline="Why it matters" taglineAsEyebrow title={`What the ${dollars(p.blowout.price)} protects`} titleId="blowout-risk" align="left" />
               <p className="text-muted-foreground mt-5 max-w-[60ch]">
                 Colorado&apos;s freeze-thaw cycle is harder on irrigation than a steady cold winter. Temperatures
                 climb above freezing and drop back down repeatedly, so water left in a line takes that stress all
                 season rather than once.
               </p>
-              <StepList steps={WHY} className="mt-8" />
+              <StepList steps={why(p)} className="mt-8" />
             </div>
           </SplitSection>
         </div>

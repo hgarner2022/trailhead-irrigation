@@ -111,6 +111,13 @@ describe("visits.create", () => {
     const own = await create({ customerId: "c100", serviceKey: "blowout", price: 120 })
     expect(own.amount).toBe(120)
   })
+  it("with no price, prices a per-zone service for the property's zones, and at the base when the zones are unknown", async () => {
+    const newCustomer = (zones?: number) => ({ firstName: "Zed", lastName: "Zones", email: `zed${zones ?? "x"}@example.com`, phone: "303-555-0177", property: { address: `${zones ?? 1} Zone St`, town: "Erie", ...(zones ? { zones } : {}) } })
+    const ten = await create({ newCustomer: newCustomer(10), serviceKey: "turn-on-12" })
+    expect(ten.amount).toBe(145 + 2 * 10)
+    expect(await linesOfJob(db, ten.jobId)).toMatchObject([{ unitPrice: 165, serviceKey: "turn-on-12" }])
+    expect((await create({ newCustomer: newCustomer(), serviceKey: "turn-on-12" })).amount).toBe(145)
+  })
   it("refuses an unknown service and a call with neither a service nor a kind", async () => {
     await expect(create({ customerId: "c100", serviceKey: "nope-nope" })).rejects.toThrow(/not offered/)
     await expect(create({ customerId: "c100" })).rejects.toThrow(/what the job is for/)

@@ -14,21 +14,22 @@ describe("the booking catalogue is the backend catalogue", () => {
       const rows = SERVICE_LIST.filter((s) => e.serviceKeys.includes(s.key))
       expect(e.online).toBe(onlineOfRow({ bookable: rows.some((r) => r.bookable), quoteOnly: rows.some((r) => r.quoteOnly) }))
     }
-    expect(SERVICES.map((e) => e.key)).toEqual(["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency"])
-    expect(QUOTE_SERVICES.map((e) => e.key)).toEqual(["install", "big-repair", "lights"])
+    expect(SERVICES.map((e) => e.key)).toEqual(["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install"])
+    expect(QUOTE_SERVICES.map((e) => e.key)).toEqual(["water-efficiency", "install", "big-repair", "lights"])
   })
-  it("has no free consultation, and the water efficiency visit is $145", () => {
+  it("has no free consultation; water efficiency is quoted by default, and $145 when Settings books it", () => {
     expect([...SERVICES, ...QUOTE_SERVICES].some((e) => /consult|free/i.test(`${e.name} ${e.price}`))).toBe(false)
-    const water = SERVICES.find((e) => e.key === "water-efficiency")!
+    expect(QUOTE_SERVICES.find((e) => e.key === "water-efficiency")?.price).toBe("")
+    const water = bookableOf(bookingCatalogue(SERVICE_LIST, { "water-efficiency": "bookable" })).find((e) => e.key === "water-efficiency")!
     expect(water.price).toBe("$145")
     expect(water.amount).toBe(145)
   })
   it("follows Settings: a service turned Off is in neither list, We quote moves it to the request list, Book a day puts it in the booking list", () => {
-    const off = bookingCatalogue({ repair: "off" })
+    const off = bookingCatalogue(SERVICE_LIST, { repair: "off" })
     expect(bookableOf(off).some((e) => e.key === "repair")).toBe(false)
     expect(quotableOf(off).some((e) => e.key === "repair")).toBe(false)
-    expect(quotableOf(bookingCatalogue({ repair: "quote" })).some((e) => e.key === "repair")).toBe(true)
-    expect(bookableOf(bookingCatalogue({ aeration: "bookable" })).some((e) => e.key === "aeration")).toBe(true)
+    expect(quotableOf(bookingCatalogue(SERVICE_LIST, { repair: "quote" })).some((e) => e.key === "repair")).toBe(true)
+    expect(bookableOf(bookingCatalogue(SERVICE_LIST, { aeration: "bookable" })).some((e) => e.key === "aeration")).toBe(true)
   })
   it("prices the turn-on and the blowout by the catalogue's own per-zone rule, the same per-zone price beyond 12", () => {
     const turnOn = SERVICES.find((e) => e.key === "spring-turn-on")!

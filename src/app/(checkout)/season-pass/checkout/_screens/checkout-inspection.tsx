@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
 import { formatMoney } from "@/lib/admin/metrics"
-import { SEASON_PASS_ADD_ON, visitPrice } from "@/lib/season-pass"
+import { addOnOf, visitPrice } from "@/lib/season-pass"
 import { Helper, type StepProps } from "./checkout-steps"
 
 // The add-on step: the pass is the turn-on and the blowout, and the July
@@ -17,7 +17,7 @@ const CHOICES = [
 ] as const
 
 export function InspectionStep({ state, set }: StepProps) {
-  const price = visitPrice(SEASON_PASS_ADD_ON, state.zones)
+  const price = visitPrice(addOnOf(state.passVisits), state.zones)
   return (
     <>
       <div role="group" aria-label="Mid-season inspection" className="grid gap-3 sm:grid-cols-2">

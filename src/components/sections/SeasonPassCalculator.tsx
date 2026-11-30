@@ -8,17 +8,20 @@ import { buttonVariants } from "@/components/ui/button"
 import { CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
+  type SeasonPassVisit,
   MAX_ZONES,
   MIN_ZONES,
-  SEASON_PASS_ADD_ON,
+  SEASON_PASS_VISITS,
+  addOnOf,
   passVisits,
   seasonPassPrice,
   visitPrice,
 } from "@/lib/season-pass"
 
 // The Season Pass card with a zone selector and the July add-on box. Price is
-// the published per-zone price of the chosen visits added up (see
-// src/lib/season-pass.ts).
+// the per-zone price of the chosen visits added up, at the rates the page loaded
+// from the service rows (`loadPassVisits`; the defaults in src/lib/season-pass.ts
+// when it passes none).
 
 const ZONE_OPTIONS = Array.from({ length: MAX_ZONES - MIN_ZONES + 1 }, (_, i) => MIN_ZONES + i)
 
@@ -27,16 +30,20 @@ export function SeasonPassCalculator({
   ctaHref = "/contact",
   ctaLabel = "Reserve my season",
   carryZones = false,
+  visits = SEASON_PASS_VISITS,
 }: {
   className?: string
   ctaHref?: string
   ctaLabel?: string
   /** add the chosen zone count to the link (`?zones=8`), for the checkout, which opens on it */
   carryZones?: boolean
+  /** the pass's visits priced from the service rows; the defaults when left out */
+  visits?: readonly SeasonPassVisit[]
 }) {
   const [zones, setZones] = useState(MIN_ZONES)
   const [inspection, setInspection] = useState(false)
-  const total = seasonPassPrice(zones, inspection)
+  const total = seasonPassPrice(zones, inspection, visits)
+  const addOn = addOnOf(visits)
 
   return (
     <Card className={cn("relative border-2 border-primary rounded-lg flex flex-col shadow-lg", className)}>
@@ -65,7 +72,7 @@ export function SeasonPassCalculator({
       </CardHeader>
       <CardContent className="flex flex-col gap-5 flex-1">
         <ul className="flex flex-col gap-2.5">
-          {passVisits(inspection).map((v) => (
+          {passVisits(inspection, visits).map((v) => (
             <li key={v.key} className="flex items-start gap-2.5 text-sm">
               <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
               <span>
@@ -87,8 +94,8 @@ export function SeasonPassCalculator({
                 className="h-5 w-5 shrink-0 mt-0.5 rounded-lg border border-border accent-primary"
               />
               <span>
-                <span className="font-medium text-foreground">Add the {SEASON_PASS_ADD_ON.name.toLowerCase()}</span>
-                <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(SEASON_PASS_ADD_ON, zones)} in July</span>
+                <span className="font-medium text-foreground">Add the {addOn.name.toLowerCase()}</span>
+                <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)} in July</span>
               </span>
             </label>
           </li>

@@ -8,9 +8,9 @@ import type { PassPlan } from "@/lib/booking/pass-visits"
 import { CARD_FOR_PASS, PASS_LINES } from "@/lib/booking/pass-words"
 import { PROPERTY_MARK } from "@/lib/booking/known-address"
 import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
-import { SEASON_PASS_VISITS, seasonPassPrice, visitPrice } from "@/lib/season-pass"
+import { seasonPassPrice } from "@/lib/season-pass"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
-import { passReviewRows } from "./booking-pass-model"
+import { passReviewRows, passVisitCost } from "./booking-pass-model"
 import { NO_EXTRAS, extraRows, type Extras } from "./booking-extras"
 import type { FormStep } from "./booking-form-model"
 
@@ -28,7 +28,7 @@ export const cardCharged = (pass: boolean) => (pass ? CARD_FOR_PASS : "Charged a
 
 /** The one service price for a zone count: the turn-on, the blowout or the catalogue's own per-zone rule, or a Season Pass's visits added up. Null when the catalogue has none (the visit sets it). */
 export function priceFor(entry: ServiceEntry, zones: number, plan: PassPlan | null = null): number | null {
-  if (entry.kind === "pass") return plan ? plan.visits.reduce((sum, v) => sum + visitPrice(SEASON_PASS_VISITS[v.kind === "turn-on" ? 0 : 2], zones), 0) : seasonPassPrice(zones)
+  if (entry.kind === "pass") return plan ? plan.visits.reduce((sum, v) => sum + passVisitCost(v.kind, zones, entry.passRates), 0) : seasonPassPrice(zones, false, entry.passRates)
   if (typeof entry.amount === "function") return entry.amount(zones)
   return entry.amount ?? null
 }
@@ -87,7 +87,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
   const street = f.place?.line1 ?? f.address
   const serviceLine = [i.service.name, ...(!i.quote && i.service.perZone ? [`${f.zones} zones`] : [])].join(", ")
   const when = i.quote ? null : i.callback ? [i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet."] : i.pick?.day && i.pick.start ? [dayAtTime(i.pick.day, i.pick.start)] : null
-  const passRows: ReviewRow[] = i.plan ? passReviewRows(i.plan, i.picks ?? {}, i.prefs ?? {}, i.go, f.zones) : []
+  const passRows: ReviewRow[] = i.plan ? passReviewRows(i.plan, i.picks ?? {}, i.prefs ?? {}, i.go, f.zones, i.service.passRates) : []
   const service: FormStep = i.quote ? "quote-service" : "service"
   // The zones, access, note and photos are asked on the Details step of a booking.
   const details: FormStep = "details"

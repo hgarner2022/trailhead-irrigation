@@ -33,6 +33,25 @@ export interface ServiceDef {
   extraZonePrice?: number
   slotMinutes: number
   quoteOnly: boolean
+  /** the row's taxable flag; the defaults leave it out (false) */
+  taxable?: boolean
+  /** false once deactivated in Settings; the defaults leave it out (true). `loadCatalogue` drops inactive rows. */
+  active?: boolean
+  /** the span of the year a visit may fall in, "MM-DD" (src/lib/services-window.ts); the defaults leave it out (all year, or the kind's scheduling window) */
+  bookableFrom?: string | null
+  bookableTo?: string | null
+}
+
+/**
+ * How a service is offered online, the ONE reading of the two flags behind Settings > Services' Online select (Book a day, We quote, Off), used by
+ * Settings and the booking form alike. `quoteOnly` wins (a row with both flags on reads We quote everywhere; services.create and services.update now
+ * refuse that state), then a deactivated or not-bookable row is Off.
+ */
+export type OnlineMode = "book" | "quote" | "off"
+export function onlineModeOf(row: { bookable?: boolean; quoteOnly?: boolean; active?: boolean }): OnlineMode {
+  if (row.active === false) return "off"
+  if (row.quoteOnly) return "quote"
+  return row.bookable === false ? "off" : "book"
 }
 
 const [TURN_ON, INSPECTION, BLOWOUT] = SEASON_PASS_VISITS
@@ -102,8 +121,9 @@ const LIST: ServiceDef[] = [
   { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_VISIT_PRICE, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
   // Off for the web form (Hannah, Nov 22 2026: "get rid of the free consultation"); the office can still make one. The audit's $75 assessment was a Jobber test value.
   { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
-  // The water efficiency and drip visit is a normal bookable service at the repair visit's price (Hannah, Nov 22 2026: "Water efficiency is 145").
-  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: true, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: false },
+  // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:
+  // "Water efficiency is 145"). It still shares kind `consult` with the free consultation: its own kind needs a `visit_kind` enum value, which is a migration.
+  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: false, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: true },
   {
     key: "rachio-install-8",
     name: "Rachio smart controller install, up to 8 zones",
@@ -150,9 +170,9 @@ export function serviceCost(service: Pick<ServiceDef, "price" | "includedZones" 
   return service.price + extra
 }
 
-/** The bookable service for a kind and zone count (the band that fits). */
-export function serviceFor(kind: ServiceKind, zones: number): ServiceDef | undefined {
-  return LIST.find(
+/** The bookable service for a kind and zone count (the band that fits), from the list given (the loaded rows), else the defaults. */
+export function serviceFor(kind: ServiceKind, zones: number, list: readonly ServiceDef[] = LIST): ServiceDef | undefined {
+  return list.find(
     (s) => s.kind === kind && s.bookable && (s.minZones === undefined || zones >= s.minZones) && (s.maxZones === undefined || zones <= s.maxZones),
   )
 }

@@ -5,6 +5,7 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import type { Pass } from "@/lib/admin/types"
+import type { SeasonPassVisit } from "@/lib/season-pass"
 import { STEPS, STEP_COUNT, canContinue, toPass, type CheckoutFields, type CheckoutState } from "./checkout-state"
 import type { PlaceProvider } from "@/lib/places"
 import { AddressStep } from "./checkout-address"
@@ -47,6 +48,8 @@ export interface CheckoutFlowProps {
   places?: PlaceProvider
   /** YYYY-MM-DD in Mountain time; which visits are still on sale this season. Defaults to the day the page opens. */
   today?: string
+  /** the pass's visits priced from the service rows (`loadPassVisits`); the defaults when left out */
+  passVisits?: readonly SeasonPassVisit[]
   /** finds the days to offer for each visit; the fixture days until the server is wired */
   onOffer?: (query: OfferQuery) => Promise<Offers>
   /** a renewal: the checkout opens filled in from the last pass (address, zones, add-on, contact) */
@@ -77,8 +80,8 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish }: CheckoutFlowProps) {
-  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish }: CheckoutFlowProps) {
+  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
   const section = useRef<HTMLElement>(null)

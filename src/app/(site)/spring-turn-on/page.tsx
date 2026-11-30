@@ -13,12 +13,19 @@ import { Testimonials } from "@/components/sections/Testimonials"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
+import { aboutLength, dollars, lengthWords, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
-export const metadata: Metadata = {
-  title: "Spring Sprinkler Turn-On in Erie, CO",
-  description:
-    "Spring sprinkler turn-on in Erie, CO: $145 up to 8 zones. We run every zone, adjust heads, check for leaks and program the controller. Late April through May.",
-  alternates: { canonical: `${siteConfig.url}/spring-turn-on` },
+// The price, the zone rule and the visit length are read from the service rows Settings edits (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await sitePrices()
+  return {
+    title: "Spring Sprinkler Turn-On in Erie, CO",
+    description: `Spring sprinkler turn-on in Erie, CO: ${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones. We run every zone, adjust heads, check for leaks and program the controller. Late April through May.`,
+    alternates: { canonical: `${siteConfig.url}/spring-turn-on` },
+  }
 }
 
 /**
@@ -77,11 +84,11 @@ const DEFINITIONS = [
   },
 ]
 
-const TURN_ON_FAQS = [
+const turnOnFaqs = (p: Prices) => [
   {
     question: "How much does a spring sprinkler turn-on cost?",
     answer:
-      "A spring turn-on and system check costs $145 for up to 8 zones, plus $10 for each additional zone. The visit takes about 45 minutes to an hour. Repairs are quoted before any work starts.",
+      `A spring turn-on and system check costs ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} for each additional zone. The visit takes ${aboutLength(p.minutes.turnOn)}. Repairs are quoted before any work starts.`,
   },
   {
     question: "When should I turn on my sprinklers in Colorado?",
@@ -117,7 +124,9 @@ const TURN_ON_FAQS = [
 
 const TURN_ON_REVIEWS = reviewsFor("turn-on", 3)
 
-export default function SpringTurnOnPage() {
+export default async function SpringTurnOnPage() {
+  const p = await sitePrices()
+  const TURN_ON_FAQS = turnOnFaqs(p)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(TURN_ON_FAQS)) }} />
@@ -167,13 +176,13 @@ export default function SpringTurnOnPage() {
               <CardContent className="p-8 flex flex-col h-full">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
                 <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">$145</span>
-                  <span className="text-muted-foreground">for up to 8 zones</span>
+                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.turnOn.price)}</span>
+                  <span className="text-muted-foreground">for up to {p.turnOn.includedZones} zones</span>
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["Each additional zone", "$10"],
-                    ["The visit", "About 45 minutes to an hour"],
+                    ["Each additional zone", dollars(p.turnOn.extraZonePrice)],
+                    ["The visit", lengthWords(p.minutes.turnOn)],
                     ["When", "Late April to early May, once nights stay above freezing for a week"],
                     ["Booking opens", "Early April"],
                   ].map(([k, v]) => (
