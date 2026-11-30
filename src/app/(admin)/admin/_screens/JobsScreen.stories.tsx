@@ -194,7 +194,7 @@ export const EmptyPhone: Story = { args: { data: { ...jobsData, jobs: [], visits
 const bareJob: AdminData = {
   ...jobsData,
   visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
-  jobs: jobsData.jobs.map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
+  jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
 }
 
 /** The job panel of a job with no visits, no lines and no payments: "No visits yet.", "No lines yet." and "No payments yet." */
