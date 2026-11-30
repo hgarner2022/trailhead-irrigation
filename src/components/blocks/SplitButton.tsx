@@ -30,19 +30,19 @@ export interface SplitButtonProps {
 export function SplitButton({ label, onClick, menu = [], menuLabel = "More ways", disabled, className }: SplitButtonProps) {
   if (menu.length === 0) {
     return (
-      <Button type="button" className={cn("min-h-11", className)} disabled={disabled} onClick={onClick}>
+      <Button type="button" size="touch" className={className} disabled={disabled} onClick={onClick}>
         {label}
       </Button>
     )
   }
   return (
     <div data-slot="split-button" className={cn("inline-flex", className)}>
-      <Button type="button" className="min-h-11 rounded-r-none" disabled={disabled} onClick={onClick}>
+      <Button type="button" size="touch" className="rounded-r-none" disabled={disabled} onClick={onClick}>
         {label}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" aria-label={menuLabel} className="min-h-11 rounded-l-none border-l border-white/30 px-3" disabled={disabled}>
+          <Button type="button" size="touch" aria-label={menuLabel} className="rounded-l-none border-l border-white/30 px-3" disabled={disabled}>
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>

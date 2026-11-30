@@ -56,7 +56,7 @@ export function ToastBar({ message, actions, onClose, placement = "top", classNa
       <span className={cn("min-w-0 flex-1 basis-40 py-2", bottom && "order-1 md:whitespace-nowrap")}>{message}</span>
       <span className={cn("flex shrink-0 items-center", bottom ? cn("order-3 justify-end md:order-2 md:w-auto", actions.length > 1 ? "w-full" : "order-2 md:order-2") : "contents")}>
         {actions.map((a) => (
-          <Button key={a.label} type="button" size="sm" variant="ghost" className="min-h-11 text-primary-light hover:bg-white/10 hover:text-primary-light" onClick={() => void a.onClick()}>
+          <Button key={a.label} type="button" size="touch-sm" variant="ghost" className="text-primary-light hover:bg-white/10 hover:text-primary-light" onClick={() => void a.onClick()}>
             {a.label}
           </Button>
         ))}

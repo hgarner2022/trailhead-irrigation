@@ -121,7 +121,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             <p className="font-medium">{`${inside.length} ${inside.length === 1 ? "visit is" : "visits are"} inside this time. ${inside.length === 1 ? "It stays" : "They stay"} where ${inside.length === 1 ? "it is" : "they are"}.`}</p>
             <p>{inside.map((x) => x.label).join(", ")}</p>
             {onMoveThem && (
-              <Button type="button" size="sm" variant="ghost" className="-ml-3 min-h-11 font-semibold text-warning-ink hover:bg-warning/14 hover:text-warning-ink" onClick={onMoveThem}>
+              <Button type="button" size="touch-sm" variant="ghost" className="-ml-3 font-semibold text-warning-ink hover:bg-warning/14 hover:text-warning-ink" onClick={onMoveThem}>
                 Move them
               </Button>
             )}
@@ -133,7 +133,8 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           <Button
             type="button"
             variant="ghost"
-            className="min-h-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:mr-auto"
+            size="touch"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:mr-auto"
             onClick={async () => {
               await onRemove()
               onDone()
@@ -142,10 +143,10 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             Remove
           </Button>
         )}
-        <Button type="button" variant="outline" className="min-h-11" onClick={onDone}>
+        <Button type="button" variant="outline" size="touch" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="button" className="min-h-11" onClick={save}>
+        <Button type="button" size="touch" onClick={save}>
           {mode === "edit" ? "Save" : "Add time off"}
         </Button>
       </DialogFooter>
