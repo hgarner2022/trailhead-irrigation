@@ -1,0 +1,199 @@
+/**
+ * The tech's field view, pure (docs/audit/2026-11-30/field-app.md, sections 4 and 5; Storybook only, nothing wired). One person's visits read as
+ * "stops": the street, the customer, the service, the window and the yard, in that person's route order. The screens ask three questions of it:
+ * where next (`myDay`: the next stop and the numbered rest), is it past its window (`isPastWindow`), and is the day finished. `myWeek` is the
+ * read-only list of the next days. `fieldStopsFor` reads the same `AdminData` Home reads, through Home's own helpers, so a word or a money state
+ * is never derived a second way. Dates are Mountain calendar days (YYYY-MM-DD); times are minutes after midnight, Mountain.
+ */
+import { TIME_ZONE, fullName, longDay } from "@/lib/admin/format"
+import { dayOf } from "@/lib/admin/calendar"
+import { visitJob, type MoneyState } from "@/lib/admin/jobs"
+import { firstNameOf } from "@/lib/admin/people"
+import type { AdminData, ClientCard, Town, Yard } from "@/lib/admin/types"
+import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
+import { dayOfVisit, kindLabel, timeWords, visitLine, visitPrice } from "../visit-panel-model"
+
+export interface FieldStop {
+  id: string
+  /** the street line, "206 Coal Creek Dr": the one thing read at the curb */
+  street: string
+  town: Town
+  /** "Christopher Bishop" */
+  customer: string
+  /** "Christopher", for the receipt line */
+  firstName: string
+  phone?: string
+  /** "Fall blowout", "Repair": the service as every admin line names it */
+  service: string
+  /** "10 am to 12 pm", or "Any time" */
+  window: string
+  /** minutes after midnight the window opens and ends; null for Any time */
+  opens: number | null
+  ends: number | null
+  /** the Schedule's stop order, when it has one */
+  stopOrder?: number
+  /** Mountain calendar day the stop is on */
+  day: string
+  done: boolean
+  money: MoneyState
+  /** "Paid, Venmo", "$95 unpaid", "Invoice sent"; empty before the visit is done */
+  moneyWord: string
+  /** whole dollars, from the visit's own lines */
+  price: number
+  isPass: boolean
+  yard?: Yard
+  /** "What's included": the line's description */
+  included?: string
+  card?: ClientCard
+}
+
+/** A stop with its place in the person's route for the day, 1 first. */
+export type RouteStop = FieldStop & { route: number }
+
+export interface MyDay {
+  day: string
+  /** "Thursday, November 12" */
+  dayWords: string
+  rows: RouteStop[]
+  /** the first stop in route order that is not done; undefined when there is none */
+  next?: RouteStop
+  /** every row but the next, in route order */
+  rest: RouteStop[]
+  /** nothing on the day at all */
+  empty: boolean
+  /** there were stops and every one is done */
+  finished: boolean
+}
+
+export interface WeekDay {
+  day: string
+  dayWords: string
+  rows: RouteStop[]
+}
+
+const LATE = 1e9
+
+/** Route order: the Schedule's stop order, then the minute the window opens (Any time after), then the id so the order is stable. */
+const byRoute = (a: FieldStop, b: FieldStop) => (a.stopOrder ?? LATE) - (b.stopOrder ?? LATE) || (a.opens ?? LATE) - (b.opens ?? LATE) || a.id.localeCompare(b.id)
+
+/** One day's stops numbered 1 to n in route order. */
+export function numberRoute(stops: readonly FieldStop[]): RouteStop[] {
+  return [...stops].sort(byRoute).map((s, i) => ({ ...s, route: i + 1 }))
+}
+
+/** The window has ended and the stop is not done. Any time is never past. */
+export function isPastWindow(stop: Pick<FieldStop, "done" | "ends">, now: number): boolean {
+  return !stop.done && stop.ends !== null && now > stop.ends
+}
+
+/** The next stop: the first in route order that is not done, a stop past its window included (it is still where the tech goes). */
+export function nextStop<T extends FieldStop>(rows: readonly T[]): T | undefined {
+  return rows.find((r) => !r.done)
+}
+
+/** Every stop on the day is done, and there was at least one. */
+export const dayFinished = (rows: readonly Pick<FieldStop, "done">[]) => rows.length > 0 && rows.every((r) => r.done)
+
+/** The tech's day: their stops on `day`, numbered, with the next one lifted out. */
+export function myDay(stops: readonly FieldStop[], day: string): MyDay {
+  const rows = numberRoute(stops.filter((s) => s.day === day))
+  const next = nextStop(rows)
+  return { day, dayWords: longDay(day), rows, ...(next ? { next } : {}), rest: rows.filter((r) => r !== next), empty: rows.length === 0, finished: dayFinished(rows) }
+}
+
+/** The calendar day `n` days after `day`. */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+/** The next `days` days after `day` (tomorrow first), each with its stops numbered; a day with nothing keeps its place, empty. */
+export function myWeek(stops: readonly FieldStop[], day: string, days = 7): WeekDay[] {
+  return Array.from({ length: days }, (_, i) => {
+    const d = addDays(day, i + 1)
+    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done)) }
+  })
+}
+
+export interface AccessFact {
+  label: string
+  value: string
+}
+
+/** The yard as the gate needs it, in the Property block's own labels; only what the yard has. */
+export function accessFacts(yard: Yard | undefined): AccessFact[] {
+  if (!yard) return []
+  const facts: [string, string | undefined][] = [
+    ["Gate code", yard.gateCode],
+    ["Must be home", yard.mustBeHome ? "Yes" : undefined],
+    ["Access note", yard.accessNote],
+    ["Controller", yard.controller],
+    ["Backflow", yard.backflowLocation],
+    ["Zones", yard.zones ? String(yard.zones) : undefined],
+    ["Contact", yard.contactName ? [yard.contactName, yard.contactPhone].filter(Boolean).join(", ") : undefined],
+  ]
+  return facts.filter((f): f is [string, string] => Boolean(f[1])).map(([label, value]) => ({ label, value }))
+}
+
+/** The one access line on the next stop's card: the gate code and the access note, the two things read at the gate. */
+export function accessLine(yard: Yard | undefined): string {
+  if (!yard) return ""
+  return [yard.gateCode ? `Gate code ${yard.gateCode}` : "", yard.mustBeHome ? "Must be home" : "", yard.accessNote ?? ""].filter(Boolean).join(". ")
+}
+
+/** A plain link to the phone's maps app, as the Schedule's peek has it: not an API call. */
+export const directionsUrl = (stop: Pick<FieldStop, "street" | "town">) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${stop.street}, ${stop.town}, CO`)}`
+
+/** The `sms:` address for Text, digits with the US country code, the twin of `telHref`. */
+export function smsHref(phone: string): string {
+  const digits = phone.replace(/\D/g, "")
+  return `sms:+${digits.length === 10 ? `1${digits}` : digits}`
+}
+
+/** "Fall blowout · $95 unpaid": what is being paid for, as the visit panel's beat two says it. */
+export const paySummary = (stop: Pick<FieldStop, "service" | "price">, unpaid: number) => `${stop.service} · ${unpaid > 0 ? `$${unpaid.toLocaleString("en-US")} unpaid` : "Unpaid"}`
+
+/**
+ * One person's stops from the admin's data: every visit of theirs that is not canceled or skipped. `now` is an instant; the money words are read
+ * as of its Mountain day. The street comes from the customer (the property's address is a write-scope field); the yard from the visit.
+ */
+export function fieldStopsFor(data: AdminData, personId: string, now: string): FieldStop[] {
+  const today = dayOf(now, TIME_ZONE)
+  const clients = new Map(data.clients.map((c) => [c.id, c]))
+  return data.visits
+    .filter((v) => v.personId === personId && v.status !== "cancelled" && !v.skipped && Boolean(dayOfVisit(v)))
+    .map((v): FieldStop => {
+      const client = clients.get(v.clientId)
+      const job = visitJob(v, today, TIME_ZONE)
+      const price = visitPrice(data, v)
+      const done = job.work === "done"
+      const customer = client ? fullName(client.firstName, client.lastName) : v.clientName
+      const end = windowEnd(v)
+      return {
+        id: v.id,
+        street: client?.address ?? v.town,
+        town: v.town,
+        customer,
+        firstName: firstNameOf(customer) ?? customer,
+        ...(client?.phone ? { phone: client.phone } : {}),
+        service: kindLabel(v),
+        window: timeWords(v) || "Any time",
+        opens: v.startTime ? Number(v.startTime.slice(0, 2)) * 60 + Number(v.startTime.slice(3, 5)) : null,
+        ends: end,
+        ...(v.stopOrder ? { stopOrder: v.stopOrder } : {}),
+        day: dayOfVisit(v)!,
+        done,
+        money: job.money,
+        moneyWord: done ? moneyWordOf(job.money, job.moneyLabel, price) : "",
+        price,
+        isPass: v.isPass,
+        ...(v.property ? { yard: v.property } : {}),
+        ...(visitLine(data, v)?.description ? { included: visitLine(data, v)!.description } : {}),
+        ...(client?.card ? { card: client.card } : {}),
+      }
+    })
+}
+
+/** Minutes after midnight, Mountain, at the instant `iso` (Home's own clock). */
+export const minutesAt = clockMinutes
