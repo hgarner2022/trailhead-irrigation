@@ -91,6 +91,13 @@ describe("scheduleVisits", () => {
     expect(preferredRange(window)).toEqual({ from: "2027-05-01", to: "2027-05-15" })
   })
 
+  it("schedules an unanswered Preference request as Our recommended (Hannah, Nov 30 2026: we still set a time, and the customer can change it later)", () => {
+    for (const window of defaultWindows(2027)) expect(preferredRange(window, null)).toEqual(preferredRange(window, "recommended"))
+    const recommended = preferredRange(settings.windows[0]!, "recommended")
+    const r = run([v("a", "Erie", { preference: null })])
+    expect(where(r, "a")!.day >= recommended.from && where(r, "a")!.day <= recommended.to).toBe(true)
+  })
+
   it("falls back to the whole window when the preferred third is full", () => {
     const one = person("t1", { capacityByKind: { "turn-on": 1, inspection: 1, blowout: 1, repair: 1, other: 1 } })
     const visits = Array.from({ length: 6 }, (_, i) => v(`e${i}`, "Erie", { preference: "earlier" }))

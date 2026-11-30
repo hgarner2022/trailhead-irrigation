@@ -45,5 +45,8 @@ export const timingQuestion = (kind: TimingKind) => `When would you like your ${
 /** The one sentence that says what happens next, Hannah's: we schedule it about two weeks before and tell the day. */
 export const TIMING_NEXT = SCHEDULE_NOTE
 
+/** What happens when a Preference request goes unanswered, in Hannah's words (Nov 30 2026): the scheduler uses Our recommended, and the customer can change it later. Said only where we ask. */
+export const TIMING_UNANSWERED = "We'll still set a time for you, and you can change it later."
+
 /** The preference kept for every season: where it is changed. */
 export const TIMING_KEPT = "We use your choice every season."

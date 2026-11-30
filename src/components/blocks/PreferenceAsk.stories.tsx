@@ -22,8 +22,10 @@ export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: 
 export const ChooseWhenPlay: Story = {
   tags: ["!dev", "!autodocs"],
   play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByText(/We'll still set a time for you, and you can change it later\./)).toBeInTheDocument()
     await userEvent.click(await canvas.findByRole("button", { name: /Pick when/ }))
-    await expect(await screen.findByRole("dialog", { name: "When would you like your fall blowout?" })).toBeInTheDocument()
+    const dialog = await screen.findByRole("dialog", { name: "When would you like your fall blowout?" })
+    await expect(dialog).toHaveAccessibleDescription(/We'll still set a time for you, and you can change it later\./)
     await userEvent.click(await screen.findByRole("radio", { name: /Late season/ }))
     await userEvent.click(await screen.findByRole("button", { name: "Save" }))
     await expect(await screen.findByRole("dialog", { name: "Saved: Late season, late October." })).toBeInTheDocument()

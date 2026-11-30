@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import type { TimingPreference } from "@/lib/admin/types"
-import { TIMING_NEXT, TIMING_NAME, timingLine, timingQuestion, type TimingKind } from "@/lib/portal/preference-words"
+import { TIMING_NEXT, TIMING_NAME, TIMING_UNANSWERED, timingLine, timingQuestion, type TimingKind } from "@/lib/portal/preference-words"
 import { PreferencePicker } from "./PreferencePicker"
 
 // Two pieces of one thing, the customer's timing for a visit we schedule for them (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"; Hannah, Nov 22 2026:
@@ -12,7 +12,7 @@ import { PreferencePicker } from "./PreferencePicker"
 //
 // `TimingDialog` is the choice itself in a dialog: the question, the three choices (the current one pressed), Save, then the answer in the same dialog so whoever pressed it sees it took.
 // `PreferenceAsk` is the quiet banner shown on Home and on the Season Pass tab while we are asking for a visit (the same moment the "Preference request" text and email go out): one line, the
-// sentence that says what happens next, and one outline button that opens the dialog. When there is nothing to ask the banner is not on the page. `onSave` is where the wiring writes the
+// sentence that says what happens next with the one that says what happens with no answer (Hannah, Nov 30 2026), and one outline button that opens the dialog. When there is nothing to ask the banner is not on the page. `onSave` is where the wiring writes the
 // customer's preference for that kind; the prototype only swaps the words. Client because of the chosen state.
 
 export interface TimingDialogProps {
@@ -23,9 +23,11 @@ export interface TimingDialogProps {
   label?: string
   /** the trigger as an outline button (the banner) instead of a link (a row) */
   asButton?: boolean
+  /** opened from a Preference request (the banner): the question also says what happens with no answer (`TIMING_UNANSWERED`) */
+  asking?: boolean
 }
 
-export function TimingDialog({ kind, value, onSave, label = "Change", asButton = false }: TimingDialogProps) {
+export function TimingDialog({ kind, value, onSave, label = "Change", asButton = false, asking = false }: TimingDialogProps) {
   const [chosen, setChosen] = useState<TimingPreference>(value)
   const [saved, setSaved] = useState(false)
   const save = () => {
@@ -56,7 +58,7 @@ export function TimingDialog({ kind, value, onSave, label = "Change", asButton =
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{timingQuestion(kind)}</DialogTitle>
-              <DialogDescription className="text-base">{TIMING_NEXT}</DialogDescription>
+              <DialogDescription className="text-base">{asking ? `${TIMING_NEXT} ${TIMING_UNANSWERED}` : TIMING_NEXT}</DialogDescription>
             </DialogHeader>
             <PreferencePicker kind={kind} value={chosen} onChange={setChosen} />
             <DialogFooter>
@@ -86,9 +88,9 @@ export function PreferenceAsk({ kind, value, onSave, className }: PreferenceAskP
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-base font-semibold text-foreground">{timingQuestion(kind)}</p>
-          <p className="text-base text-foreground">{TIMING_NEXT}</p>
+          <p className="text-base text-foreground">{`${TIMING_NEXT} ${TIMING_UNANSWERED}`}</p>
         </div>
-        <TimingDialog kind={kind} value={value} onSave={onSave} label="Pick when" asButton />
+        <TimingDialog kind={kind} value={value} onSave={onSave} label="Pick when" asButton asking />
       </div>
     </section>
   )
