@@ -260,7 +260,7 @@ export function WeekGrid({ people, areas, visits, weekStart, today, timeZone, se
                 {person.name}
               </h3>
               {list.length === 0 ? (
-                <p className="py-2 text-sm text-muted-foreground">{worksOn(person, phoneDay) ? "No visits." : "Not a working day."}</p>
+                worksOn(person, phoneDay) ? <EmptyState size="sm" className="py-2" title="No visits yet." /> : <p className="py-2 text-sm text-muted-foreground">Not a working day.</p>
               ) : (
                 <ul className="mt-1.5 space-y-1.5">
                   {list.map((visit) => (

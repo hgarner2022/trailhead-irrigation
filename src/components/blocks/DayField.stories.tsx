@@ -10,7 +10,7 @@ function Harness(props: Partial<DayFieldProps> & { initial?: { day: string; star
   const [held, setHeld] = useState(props.initial ?? { day: "", start: "" })
   return (
     <div className="mx-auto max-w-md container-padding-x py-8">
-      <DayField label="Day (optional)" from="2026-11-18" {...props} value={held.day} start={held.start} onChange={(day, start) => setHeld({ day, start })} />
+      <DayField label="Day" hint="Optional." from="2026-11-18" {...props} value={held.day} start={held.start} onChange={(day, start) => setHeld({ day, start })} />
     </div>
   )
 }
@@ -24,14 +24,14 @@ export const OptionalDayWithTime: Story = {
   args: { timed: true, clearable: true },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("button", { name: "Day (optional), No day yet" })
+    const field = canvas.getByRole("button", { name: "Day, No day yet" })
     await expect(field).toHaveAttribute("aria-expanded", "false")
     await userEvent.click(field)
     await pickDay(canvas, userEvent, "2026-11-24")
     await pickTime(canvas, userEvent, "09:30")
-    await expect(canvas.getByRole("button", { name: "Day (optional), Tuesday, November 24 at 9:30 am" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Day, Tuesday, November 24 at 9:30 am" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "Clear the day" }))
-    await expect(canvas.getByRole("button", { name: "Day (optional), No day yet" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Day, No day yet" })).toBeInTheDocument()
   },
 }
 

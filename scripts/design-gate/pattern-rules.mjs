@@ -51,7 +51,7 @@ export const PATTERN_ALLOW = {
   "blocks/RecordChip.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "blocks/RecordPreview.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "blocks/StatTile.tsx": { "admin-type-roles": "Nov 30 2026: the phone override @max-[220px]:text-3xl on the figure" },
-  "_screens/NewJobService.tsx": { "optional-label": "Nov 30 2026: ScheduleScreen.test.tsx reads the label \"Day (optional)\"; changes with the Schedule session (hint \"Optional.\")", "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
+  "_screens/NewJobService.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
 }
 
 /** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */

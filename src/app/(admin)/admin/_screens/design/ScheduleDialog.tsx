@@ -46,7 +46,7 @@ export interface ScheduleDialogProps {
   minutes?: number
   /** the ranked best times above the calendar; the walkthrough supplies them through context, a screen through this prop. Absent, the dialog is the reviewed one */
   best?: BestTimes
-  /** another title than the reviewed one: the Schedule's "Edit visit" and "Schedule visit" (docs/plans/2026-11-26-scheduler-review-research.md, point 2) */
+  /** another title than the reviewed one: the Schedule's "Edit" and "Schedule visit" (docs/plans/2026-11-26-scheduler-review-research.md, point 2) */
   title?: string
   /** adds a Length field (15 minute steps) above the day, and the open times follow it; absent, the dialog is the reviewed one */
   lengthField?: boolean

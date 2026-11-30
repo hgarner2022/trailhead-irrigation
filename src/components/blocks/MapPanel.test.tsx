@@ -66,6 +66,6 @@ describe("MapPanel", () => {
   })
   it("says so when there is nothing to draw", () => {
     render(<MapPanel open onOpenChange={() => {}} stops={[]} people={PEOPLE} />)
-    expect(screen.getByRole("status")).toHaveTextContent("No visits on this day.")
+    expect(screen.getByRole("status")).toHaveTextContent("No visits yet.")
   })
 })

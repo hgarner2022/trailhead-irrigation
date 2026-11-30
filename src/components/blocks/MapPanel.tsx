@@ -7,6 +7,7 @@ import { DayMap } from "./DayMap"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { PeopleMenu } from "./PeopleMenu"
 import { SidePanel } from "./SidePanel"
+import { EmptyState } from "./EmptyState"
 import type { UnscheduledJob } from "./scheduler-panels-types"
 
 // The map beside the week (docs/plans/2026-11-25-scheduler-design.md, 7.6): the existing DayMap in a docked SidePanel, with the People control to show or hide a person's stops (the pin and
@@ -88,9 +89,9 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
           </ul>
         )}
         {empty && (
-          <p role="status" className="type-admin-body text-muted-foreground">
-            No visits on this day.
-          </p>
+          <div role="status">
+            <EmptyState size="sm" title="No visits yet." />
+          </div>
         )}
       </div>
     </SidePanel>

@@ -264,7 +264,7 @@ describe("VisitsScreen", () => {
     renderScreen(a, { defaultVisitId: "t", data: today })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Not done" }))
     await userEvent.selectOptions(ask().getByLabelText("Why"), "no-water")
-    await userEvent.click(ask().getByRole("button", { name: "Mark not done" }))
+    await userEvent.click(ask().getByRole("button", { name: "Not done" }))
     expect(a.markNotDone).toHaveBeenCalledWith("t", "no-water", undefined)
   })
 

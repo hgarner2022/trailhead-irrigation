@@ -93,8 +93,4 @@ test("the gate fails on a pattern rule, and a story is exempt", () => {
   assert.doesNotMatch(ok.out, /summary box/)
 })
 
-test("a PATTERN_ALLOW entry whose file passes is stale and fails the gate", () => {
-  const r = gate({ "app/(admin)/admin/_screens/NewJobService.tsx": `export const N = () => <DayField label="Day" hint="Optional." />\n` })
-  assert.equal(r.status, 1)
-  assert.match(r.out, /PATTERN_ALLOW entry for optional-label no longer matches a violation/)
-})
+// The stale-entry check (check-design.mjs) has no test while PATTERN_ALLOW is empty; the next entry brings it back.

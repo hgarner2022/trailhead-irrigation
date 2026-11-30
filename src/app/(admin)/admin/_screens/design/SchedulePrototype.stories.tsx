@@ -9,7 +9,7 @@ import { HOUR_PX } from "@/components/blocks/time-grid-model"
 
 // The Schedule prototype (docs/plans/2026-11-25-scheduler-design.md, sections 7 and 9, and the second review, docs/plans/2026-11-26-scheduler-review-research.md) over the walkthrough's calendar:
 // Ryan Garner and Hannah Garner, today Wednesday, Nov 18 2026, every visit read from its job page. The walkthrough's own Schedule is the way in (Admin walkthrough, clickable); these stories
-// keep the states it cannot open directly: Week with both panels, a visit's peek, Edit visit with its Length, Just moved, the People menu with five people, the Week header's card, Day with its
+// keep the states it cannot open directly: Week with both panels, a visit's peek, Edit with its Length, Just moved, the People menu with five people, the Week header's card, Day with its
 // driving lines, Reorder stops, Month, Empty week and the phone twins. A click on a block opens its peek here and in the walkthrough (Open job goes to the job page there). Each story opens in its
 // state by doing what a person would do (a keyboard move, a click); the "toast stays" ones hold "Moved to ..." up (it closes after 10 seconds on its own). Phone stories are the same screen at
 // 375: the day strip and one day's column, panels as sheets, no drag. Nothing is sent and nothing is saved.
@@ -47,10 +47,10 @@ async function openPeek(root: HTMLElement, name: RegExp) {
   await userEvent.click((await within(root).findAllByRole("button", { name }))[0]!)
   return await body().findByRole("complementary", { name: "Ravi Shah" }).catch(async () => await body().findByRole("dialog", { name: "Ravi Shah" }))
 }
-/** The phone has no drag: peek, Edit visit, 15 minutes longer, confirm. */
+/** The phone has no drag: peek, Edit, 15 minutes longer, confirm. */
 async function editLonger(root: HTMLElement) {
   await openPeek(root, /^Willow Dr, Fall blowout/)
-  await userEvent.click(await body().findByRole("button", { name: "Edit visit" }))
+  await userEvent.click(await body().findByRole("button", { name: "Edit" }))
   await userEvent.click(await body().findByRole("button", { name: "15 minutes longer" }))
   await userEvent.click(await body().findByRole("button", { name: "Move and notify the customer" }))
 }
@@ -81,7 +81,7 @@ export const JustMoved: Story = {
     await expect(body().queryByText(/not notified/i)).not.toBeInTheDocument()
   },
 }
-/** On a phone there is no drag: the peek's Edit visit, one step longer, and the toast says "Now 8:00 to 8:45 am" with Undo alone. */
+/** On a phone there is no drag: the peek's Edit, one step longer, and the toast says "Now 8:00 to 8:45 am" with Undo alone. */
 export const JustMovedPhone: Story = {
   ...phone(JustMoved),
   play: async ({ canvasElement }) => {
@@ -101,13 +101,13 @@ export const MessageOpen: Story = {
   },
 }
 
-/** A click on a visit opens its peek: docked at the right on a laptop, the grid stays usable. Edit visit, Mark done (today or earlier) and Open job. */
+/** A click on a visit opens its peek: docked at the right on a laptop, the grid stays usable. Edit, Mark done (today or earlier) and Open job. */
 export const VisitPeekOpen: Story = {
   name: "A visit clicked, peek open",
   play: async ({ canvasElement }) => {
     const peek = await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
     await expect(peek).toBeInTheDocument()
-    await expect(within(peek).getByRole("button", { name: "Edit visit" })).toBeInTheDocument()
+    await expect(within(peek).getByRole("button", { name: "Edit" })).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Open job" })).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Mark done" })).toBeInTheDocument()
     await expect(within(peek).getByText("Length")).toBeInTheDocument()
@@ -273,13 +273,13 @@ export const PeekAnyTimeChip: Story = {
   },
 }
 
-/** Edit visit from the peek: the one reviewed dialog, with a Length field in 15 minute steps. */
+/** Edit from the peek: the one reviewed dialog, with a Length field in 15 minute steps. */
 export const EditVisitWithLength: Story = {
-  name: "Edit visit, with Length",
+  name: "Edit, with Length",
   play: async ({ canvasElement }) => {
     await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
-    await userEvent.click(await body().findByRole("button", { name: "Edit visit" }))
-    const dialog = within(await body().findByRole("dialog", { name: "Edit visit" }))
+    await userEvent.click(await body().findByRole("button", { name: "Edit" }))
+    const dialog = within(await body().findByRole("dialog", { name: "Edit" }))
     await expect(dialog.getByRole("group", { name: "Length" })).toBeInTheDocument()
     await userEvent.click(dialog.getByRole("button", { name: "15 minutes longer" }))
     await expect(dialog.getByText("45 min")).toBeInTheDocument()
@@ -298,12 +298,12 @@ export const PeekSwapsVisit: Story = {
   },
 }
 
-/** Edit visit from a block: the one Schedule dialog with the best times above its calendar. */
+/** Edit from a block: the one Schedule dialog with the best times above its calendar. */
 export const ScheduleDialogFromBlock: Story = {
-  name: "Schedule dialog with best times (Edit visit from a block)",
+  name: "Schedule dialog with best times (Edit from a block)",
   args: { dialog: { kind: "schedule", id: "g-sam", job: false } },
   play: async () => {
-    await expect(await body().findByRole("dialog", { name: "Edit visit" })).toBeInTheDocument()
+    await expect(await body().findByRole("dialog", { name: "Edit" })).toBeInTheDocument()
     await expect(await body().findByRole("radiogroup", { name: "Openings" })).toBeInTheDocument()
   },
 }
@@ -434,7 +434,7 @@ export const AnotherDayRanked: Story = {
   name: "Schedule dialog, another day ranked",
   args: { dialog: { kind: "schedule", id: "g-sam", job: false } },
   play: async () => {
-    await expect(await body().findByRole("dialog", { name: "Edit visit" })).toBeInTheDocument()
+    await expect(await body().findByRole("dialog", { name: "Edit" })).toBeInTheDocument()
     await expect(document.querySelector('[data-slot="day-times"] [role="radiogroup"]')).not.toBeNull()
   },
 }

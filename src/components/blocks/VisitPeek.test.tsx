@@ -33,14 +33,14 @@ describe("VisitPeek", () => {
     for (const word of ["Service", "When", "Length", "Who", "Where", "Job"]) expect(screen.getByText(word)).toBeInTheDocument()
     expect(screen.getByText("Wed, Nov 18, 8:00 to 9:00 am")).toBeInTheDocument()
   })
-  it("offers Edit visit and Open job, and Mark done only for a visit today or earlier that is not done", async () => {
+  it("offers Edit and Open job, and Mark done only for a visit today or earlier that is not done", async () => {
     media(true)
     const onEdit = vi.fn()
     const onOpenJob = vi.fn()
     const onMarkDone = vi.fn()
     const { rerender } = render(<VisitPeek {...base} onEdit={onEdit} onOpenJob={onOpenJob} onMarkDone={onMarkDone} />)
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull()
-    await userEvent.click(screen.getByRole("button", { name: "Edit visit" }))
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }))
     await userEvent.click(screen.getByRole("button", { name: "Open job" }))
     expect(onEdit).toHaveBeenCalledOnce()
     expect(onOpenJob).toHaveBeenCalledOnce()
@@ -51,11 +51,11 @@ describe("VisitPeek", () => {
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull()
     expect(screen.getByText("Done")).toBeInTheDocument()
   })
-  it("has exactly one filled button: Mark done when it shows, else Edit visit", () => {
+  it("has exactly one filled button: Mark done when it shows, else Edit", () => {
     media(true)
     const filled = () => screen.getAllByRole("button").filter((b) => b.className.includes("bg-primary-dark"))
     const { rerender } = render(<VisitPeek {...base} />)
-    expect(filled().map((b) => b.textContent)).toEqual(["Edit visit"])
+    expect(filled().map((b) => b.textContent)).toEqual(["Edit"])
     rerender(<VisitPeek {...base} canMarkDone />)
     expect(filled().map((b) => b.textContent)).toEqual(["Mark done"])
   })

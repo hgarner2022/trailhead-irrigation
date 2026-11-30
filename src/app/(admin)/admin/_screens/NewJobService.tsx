@@ -107,7 +107,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
 
   return (
     <>
-      <DayField label="Day (optional)" value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
+      <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
 
       {best && (
         <FindATime
