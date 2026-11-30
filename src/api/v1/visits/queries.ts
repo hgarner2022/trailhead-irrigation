@@ -10,7 +10,8 @@ import { loadJobCredit } from "@/lib/money/credit"
 import { isPaid } from "@/lib/money/words"
 import { hasScope } from "@/lib/auth/principal"
 import { eventsOfJson, newestNoteText, visitEventsJson } from "../events/queries"
-import { canSeeContact } from "../shared"
+import { canSeeContact, canSeeYard } from "../shared"
+import { assertSees } from "../visible"
 import { yardOut } from "../customers/handlers"
 import type { PaymentOutType } from "../payments/schemas"
 import type { VisitOutType } from "./schemas"
@@ -141,7 +142,7 @@ export function visitOut(ctx: Ctx, row: VisitJoined): VisitOutType {
     jobberRequestUrl: v.jobberJobUrl,
     lat: row.lat,
     lng: row.lng,
-    ...(seeNotes ? { address: row.address } : {}),
+    ...(canSeeYard(ctx, row.yard.id) ? { address: row.address } : {}),
     // events are staff's: a signed-in customer reading their own pass never gets them
     ...(staff ? { events } : {}),
     property: yardOut(ctx, row.yard),
@@ -151,5 +152,7 @@ export function visitOut(ctx: Ctx, row: VisitJoined): VisitOutType {
 export async function loadVisit(ctx: Ctx, id: string): Promise<VisitJoined> {
   const [row] = await visitsQuery(ctx.db).where(and(eq(s.visit.id, id), eq(s.visit.organizationId, ctx.organizationId)))
   if (!row) throw notFound("Visit")
+  // a tech reads and acts on only the visits assigned to them; another answers not found, like a missing one
+  assertSees(ctx, "visit", row.visit.id)
   return (await withJobCredit(ctx.db, ctx.organizationId, [row]))[0]!
 }

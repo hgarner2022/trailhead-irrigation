@@ -9,7 +9,8 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
 import { notFound } from "../../core/errors"
-import { assertOwnsCustomer, canSeeContact, today } from "../shared"
+import { assertOwnsCustomer, canSeeContact, canSeeYard, today } from "../shared"
+import { canSeeRow, inScope } from "../visible"
 import { consentOut, latestConsent } from "../customers/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 
@@ -36,7 +37,7 @@ export const passesQuery = (ctx: Ctx) =>
     .innerJoin(s.property, eq(s.property.id, s.job.propertyId))
 
 /** Only a job with a season is a Season Pass, and only the organization's: every `passesQuery` where starts with this. */
-export const passScope = (ctx: Ctx) => and(isNotNull(s.job.season), eq(s.job.organizationId, ctx.organizationId))
+export const passScope = (ctx: Ctx) => and(isNotNull(s.job.season), eq(s.job.organizationId, ctx.organizationId), inScope(ctx, s.job.id, "job"))
 
 export type PassJoined = Awaited<ReturnType<ReturnType<typeof passesQuery>["limit"]>>[number]
 
@@ -81,7 +82,7 @@ export function passOut(ctx: Ctx, row: PassRow) {
     turnOnPreference: row.facts.turnOnPreference,
     blowoutPreference: row.facts.blowoutPreference,
     needsCustomerHome: row.yard.mustBeHome,
-    ...(canSeeContact(ctx) ? { accessNote: row.yard.accessNote } : {}),
+    ...(canSeeYard(ctx, row.yard.id) ? { accessNote: row.yard.accessNote } : {}),
     // Only a card Stripe holds is a card: a last four with no payment method reads as no card, so Done asks how it was paid.
     cardBrand: row.card.paymentMethodId ? row.card.brand : null,
     cardLast4: row.card.paymentMethodId ? row.card.last4 : null,
@@ -114,8 +115,8 @@ function calendarLink(visit: { id: string; scheduledOn: string | null }): string
 }
 
 export async function passDetail(ctx: Ctx, row: PassRow) {
-  const visits = await withJobCredit(ctx.db, ctx.organizationId, await visitsQuery(ctx.db).where(eq(s.visit.jobId, row.pass.id)).orderBy(sql`case ${s.visit.kind} when 'turn-on' then 1 when 'inspection' then 2 when 'blowout' then 3 else 4 end`, asc(s.visit.createdAt), asc(s.visit.id)))
-  const charges = await ctx.db.select().from(s.charge).where(and(eq(s.charge.organizationId, ctx.organizationId), eq(s.charge.jobId, row.pass.id))).orderBy(desc(s.charge.createdAt))
+  const visits = await withJobCredit(ctx.db, ctx.organizationId, await visitsQuery(ctx.db).where(and(eq(s.visit.jobId, row.pass.id), inScope(ctx, s.visit.id, "visit"))).orderBy(sql`case ${s.visit.kind} when 'turn-on' then 1 when 'inspection' then 2 when 'blowout' then 3 else 4 end`, asc(s.visit.createdAt), asc(s.visit.id)))
+  const charges = (await ctx.db.select().from(s.charge).where(and(eq(s.charge.organizationId, ctx.organizationId), eq(s.charge.jobId, row.pass.id))).orderBy(desc(s.charge.createdAt))).filter((c) => canSeeRow(ctx, c))
   const consent = await latestConsent(ctx.db, row.pass.customerId)
   const contact = canSeeContact(ctx)
   const out = visits.map((v) => ({ ...visitOut(ctx, v), calendarUrl: calendarLink(v.visit) }))

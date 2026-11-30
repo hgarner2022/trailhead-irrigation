@@ -87,8 +87,9 @@ describe("photos.add", () => {
     expect(await add(tech, visitA)).toMatchObject({ addedBy: "staff", canRemove: true })
     const [row] = await db.select().from(s.photo).where(eq(s.photo.addedBy, tech.email))
     expect(row).toBeDefined()
-    await expect(add(tech, visitB)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(add(otherTech, visitA)).rejects.toMatchObject({ code: "forbidden" })
+    // another person's visit is not found to a tech, like every record outside their own visits (src/api/v1/visible.ts)
+    await expect(add(tech, visitB)).rejects.toMatchObject({ code: "not_found" })
+    await expect(add(otherTech, visitA)).rejects.toMatchObject({ code: "not_found" })
   })
 
   it("starts a staff photo shown when the visit is already Done", async () => {
@@ -207,8 +208,8 @@ describe("photos.list and photos.listForJob", () => {
 
   it("gives a tech the photos of a visit they had and refuses another's", async () => {
     expect((await list(tech, visitA)).data).toHaveLength(3)
-    await expect(list(tech, visitB)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(list(otherTech, visitA)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(list(tech, visitB)).rejects.toMatchObject({ code: "not_found" })
+    await expect(list(otherTech, visitA)).rejects.toMatchObject({ code: "not_found" })
   })
 
   it("refuses another customer, a link for another visit, the anonymous visitor and another organization", async () => {
@@ -268,7 +269,7 @@ describe("photos.remove", () => {
     await expect(remove(manager, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(writeKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(readKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(remove(otherTech, a.id)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(remove(otherTech, a.id)).rejects.toMatchObject({ code: "not_found" })
     expect((await remove(owner, a.id)).removed).toBe(true)
     expect((await remove(adminKey, b.id)).removed).toBe(true)
     const mgr = await add(manager, visitA)
@@ -316,7 +317,7 @@ describe("the upload token rule (authorizeUpload)", () => {
     await expect(ask(visitA, owner)).resolves.toBeDefined()
     await expect(ask(visitA, tech)).resolves.toBeDefined()
     await expect(ask(visitA, customerPerson(customerId))).resolves.toBeDefined()
-    await expect(ask(visitA, otherTech)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(ask(visitA, otherTech)).rejects.toMatchObject({ code: "not_found" })
     await expect(ask(visitA, readKey)).rejects.toMatchObject({ code: "forbidden" })
     await expect(ask(visitA, customerPerson(otherCustomerId))).rejects.toMatchObject({ code: "forbidden" })
     await expect(ask(visitA)).rejects.toMatchObject({ code: "unauthorized" })

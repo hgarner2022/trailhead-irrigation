@@ -120,7 +120,15 @@ describe("the admin pages", () => {
     expect(await loadKeys(tech)).toEqual([])
   })
 
-  it("renders for a tech too, who reads the same data and sees no buttons", async () => {
+  it("renders for a tech too, who reads their own visits' data and sees no buttons", async () => {
+    // a tech sees only the visits assigned to them (src/api/v1/visible.ts): one visit is theirs, so the Jobs grid has a row
+    const db = state.db as TestDb
+    const { visit, person, organization } = await import("@/db/schema")
+    const { eq } = await import("drizzle-orm")
+    const [org] = await db.select({ id: organization.id }).from(organization)
+    await db.insert(person).values({ id: "person_tech_page", organizationId: org!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+    const [own] = await db.select({ id: visit.id }).from(visit).limit(1)
+    await db.update(visit).set({ personId: "person_tech_page" }).where(eq(visit.id, own!.id))
     state.principal = tech
     try {
       const jobs = html(await JobsPage(search({})))

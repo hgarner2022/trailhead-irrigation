@@ -7,6 +7,7 @@ import type { Ctx } from "../../core/context"
 import { afterTimeCursor, cursorPage, type Page } from "../../core/pagination"
 import { canSeeContact } from "../shared"
 import type { EventOutType } from "./schemas"
+import { rowInScope } from "../visible"
 
 export type EventRow = typeof s.event.$inferSelect
 
@@ -51,6 +52,9 @@ export async function loadEvents(ctx: Ctx, filter: EventFilter, page: { limit: n
         filter.about ? eq(s.event.about, filter.about) : undefined,
         filter.aboutId ? eq(s.event.aboutId, filter.aboutId) : undefined,
         canSeeContact(ctx) ? undefined : techKinds,
+        // a tech reads the story of their own visits only: an event on their visit, on their visit's job with no visit named, or about
+        // their visit's customer or property with neither named (a note about the customer)
+        rowInScope(ctx, s.event.visitId, s.event.jobId, s.event.customerId),
         afterTimeCursor(s.event.at, s.event.id, page.cursor),
       ),
     )

@@ -16,6 +16,18 @@ import { getLiveAdminData } from "./live"
 import type { AdminData } from "./types"
 import { routePeople } from "./people"
 
+/** A tech's live data, read while the visit is theirs: a tech sees only the visits assigned to them (`src/api/v1/visible.ts`). The visit's person is put back after. */
+async function techDataOn(db: TestDb, visitId: string): Promise<AdminData> {
+  await db.insert(s.person).values({ id: "person_tech_live", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+  const [before] = await db.select({ personId: s.visit.personId }).from(s.visit).where(eq(s.visit.id, visitId))
+  await db.update(s.visit).set({ personId: "person_tech_live" }).where(eq(s.visit.id, visitId))
+  try {
+    return await getLiveAdminData(ctxFor(db, tech))
+  } finally {
+    await db.update(s.visit).set({ personId: before!.personId }).where(eq(s.visit.id, visitId))
+  }
+}
+
 const fixture = snapshot as AdminData
 let db: TestDb
 let data: AdminData
@@ -130,7 +142,7 @@ describe("the story of a customer, a job and a visit", () => {
     // a client read from the Jobber mirror has no customer row to attach a note to, so it has no story and its panel no block
     expect(live.clients.find((c) => !c.app)?.timeline).toBeUndefined()
 
-    const asTech = await getLiveAdminData(ctxFor(db, tech))
+    const asTech = await techDataOn(db, v!.id)
     const techVisit = asTech.visits.find((x) => x.id === v!.id)!
     expect(techVisit.timeline!.map((l) => l.what)).toContain("Gate was open.\nDog inside.")
     expect(techVisit.timeline!.map((l) => l.what)).not.toContain("$145 paid by cash")
@@ -178,7 +190,7 @@ describe("Move's two facts on a visit (step 4)", () => {
     await callApi(at(3), visitsConfirm, { id: "p9-blowout" })
     expect(await read()).not.toHaveProperty("waiting")
     // a tech's read has the same facts (the events they may read include visit.*)
-    expect((await getLiveAdminData(ctxFor(db, tech))).visits.find((x) => x.id === "p9-blowout")).toMatchObject({ timeBooked: true })
+    expect((await techDataOn(db, "p9-blowout")).visits.find((x) => x.id === "p9-blowout")).toMatchObject({ timeBooked: true })
   })
 })
 

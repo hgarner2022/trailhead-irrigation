@@ -5,6 +5,7 @@ import type { Ctx } from "../core/context"
 import { ApiError } from "../core/errors"
 import { hasScope } from "@/lib/auth/principal"
 import type { CapacityKind, Weekday } from "@/lib/admin/types"
+import { canSee, isTech } from "./visible"
 
 export const Id = z.string().min(1).describe("An id.")
 export const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").describe("A Mountain-time calendar day, YYYY-MM-DD.")
@@ -38,6 +39,12 @@ export const capacityKind = (kind: (typeof s.visitKindEnum.enumValues)[number]):
 
 /** Contact details (emails, phones, addresses, access notes) are for people and keys that may write. */
 export const canSeeContact = (ctx: Ctx) => hasScope(ctx.principal, "write")
+
+/**
+ * The yard's street line, gate code, access note and on-site phone: for the write scope, and for a tech on a property of their own visit
+ * (owner decision, Nov 30 2026: the tech at the gate needs them). Never a colleague's property, never the customer's own email or phone.
+ */
+export const canSeeYard = (ctx: Ctx, propertyId: string) => canSeeContact(ctx) || (isTech(ctx) && canSee(ctx, "property", propertyId))
 
 /** Who made a change, for the change rows. */
 export const byPrincipal = (ctx: Ctx) => (ctx.principal.kind === "person" ? ctx.principal.email : `${ctx.principal.kind}:${ctx.principal.id}`)

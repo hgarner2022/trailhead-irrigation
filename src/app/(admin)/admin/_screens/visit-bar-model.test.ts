@@ -34,8 +34,9 @@ describe("visitBar", () => {
     expect(bar).toEqual({ primary: "open-job", secondary: [], more: ["text"] })
   })
 
-  it("gives a tech who collects Mark done, Collect and Undo done only", () => {
-    expect(visitBar(facts("scheduled"), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: [], more: [] })
+  it("gives a tech who collects Mark done, On my way on the day, Collect and Undo done only", () => {
+    expect(visitBar(facts("scheduled"), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: ["on-my-way"], more: [] })
+    expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-20" }), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: [], more: [] })
     const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
     expect(visitBar(facts("done"), plan, "collect", TODAY)).toEqual({ primary: "collect", secondary: [], more: ["undo-done"] })
     expect(visitBar(facts("needs-a-day", { scheduledOn: undefined }), noPlan, "collect", TODAY)).toEqual({ secondary: [], more: [] })

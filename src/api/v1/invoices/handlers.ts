@@ -11,6 +11,7 @@ import { cancelOpenBill } from "./cancel"
 import { invoiceOut, loadInvoice } from "./queries"
 import { InvoiceOut, PayViewOut } from "./schemas"
 import { remindBill, sendBill } from "./send"
+import { assertSees, inScope } from "../visible"
 
 export const invoicesSend = defineHandler({
   name: "invoices.send",
@@ -23,6 +24,7 @@ export const invoicesSend = defineHandler({
   input: z.object({ jobId: Id }),
   output: InvoiceOut,
   async run(ctx, input) {
+    assertSees(ctx, "job", input.jobId)
     return invoiceOut(ctx, await sendBill(ctx, { jobId: input.jobId, requireAllDone: true }))
   },
 })
@@ -52,6 +54,7 @@ export const invoicesList = defineHandler({
           input.jobId ? eq(s.invoice.jobId, input.jobId) : undefined,
           customerId ? eq(s.invoice.customerId, customerId) : undefined,
           own ? isNull(s.invoice.cancelledAt) : undefined,
+          inScope(ctx, s.invoice.jobId, "job"),
           input.status === "overdue" ? and(isNull(s.invoice.paidOn), isNull(s.invoice.cancelledAt), lt(s.invoice.dueOn, day)) : undefined,
         ),
       )

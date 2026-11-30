@@ -177,15 +177,25 @@ describe("what the review found", () => {
 
 describe("a tech collects and changes nothing else", () => {
   const asTech = () => ctxFor(db, tech, "2027-05-07T20:00:00Z")
-  it("may Mark done, undo it, charge the card, record a payment and send an invoice", async () => {
+  // a tech sees and acts on only the visits assigned to them (src/api/v1/visible.ts), so each visit here is given to the tech first
+  const TECH_PERSON = "person_tech_charge"
+  const giveTech = async (id: string) => {
+    const [org] = await db.select({ id: s.organization.id }).from(s.organization)
+    await db.insert(s.person).values({ id: TECH_PERSON, organizationId: org!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+    await db.update(s.visit).set({ personId: TECH_PERSON }).where(eq(s.visit.id, id))
+  }
+  it("may Mark done, undo it, charge the card, record a payment and send an invoice, on a visit of their own", async () => {
     const a = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
+    await giveTech(a.id)
     expect(await callApi(asTech(), visitsMarkClosed, { id: a.id })).toMatchObject({ status: "completed" })
     expect(await callApi(asTech(), visitsMarkClosed, { id: a.id, undo: true })).toMatchObject({ status: "scheduled" })
     await callApi(asTech(), visitsMarkClosed, { id: a.id })
     expect(await callApi(asTech(), paymentsChargeCard, { visitId: a.id })).toMatchObject({ status: "succeeded", method: "card_on_file" })
     const b = await doneRepair()
+    await giveTech(b.id)
     expect(await callApi(asTech(), paymentsRecord, { jobId: b.jobId, visitId: b.id, amount: 145, method: "check" })).toMatchObject({ amount: 145, method: "check", reference: null })
     const c = await doneRepair()
+    await giveTech(c.id)
     expect(await callApi(asTech(), invoicesSend, { jobId: c.jobId })).toMatchObject({ total: 145 })
   })
 

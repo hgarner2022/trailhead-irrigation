@@ -17,6 +17,7 @@ import { customerFacingFirstName, timePhrase } from "@/lib/portal/words"
 import type { Ctx } from "../../core/context"
 import { canSeeContact, today } from "../shared"
 import { selfCustomerId } from "./self"
+import { canSeeRow, inScope } from "../visible"
 import type { PortalJobType } from "./schemas"
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null)
@@ -37,12 +38,13 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
   const jobs = await db
     .select()
     .from(s.job)
-    .where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNotNull(s.job.soldOn), only ? eq(s.job.id, only) : undefined))
+    .where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNotNull(s.job.soldOn), only ? eq(s.job.id, only) : undefined, inScope(ctx, s.job.id, "job")))
     .orderBy(desc(s.job.soldOn), desc(s.job.createdAt), desc(s.job.id))
   if (!jobs.length) return []
   const ids = jobs.map((j) => j.id)
-  const [visits, lineRows, paymentRows, invoiceRows, properties, people, rule, [orgRow]] = await Promise.all([
-    db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt), asc(s.visit.id)),
+  // a tech reads only their own visits of a job and the lines and payments that belong to them (`visible.ts`); anyone else, everything
+  const [visits, allLines, allPayments, invoiceRows, properties, people, rule, [orgRow]] = await Promise.all([
+    db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org), inScope(ctx, s.visit.id, "visit"))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt), asc(s.visit.id)),
     db.select().from(s.lineItem).where(and(inArray(s.lineItem.jobId, ids), eq(s.lineItem.organizationId, org))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id)),
     db.select().from(s.charge).where(and(inArray(s.charge.jobId, ids), eq(s.charge.organizationId, org))).orderBy(asc(s.charge.createdAt), asc(s.charge.id)),
     db.select().from(s.invoice).where(and(inArray(s.invoice.jobId, ids), eq(s.invoice.organizationId, org))).orderBy(asc(s.invoice.sentOn), asc(s.invoice.createdAt), asc(s.invoice.id)),
@@ -51,6 +53,8 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
     loadTaxRule(db, org),
     db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org)),
   ])
+  const lineRows = allLines.filter((l) => canSeeRow(ctx, l))
+  const paymentRows = allPayments.filter((p) => canSeeRow(ctx, p))
   const kinds = await loadJobKinds(db, org, jobs)
   // A window is a message: it is shown only for a visit whose day-before message exists (architecture section 4).
   const told = await windowTold(db, org, visits)
