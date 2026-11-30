@@ -5,8 +5,8 @@ import { FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY } fro
 import { MyDayScreen } from "./MyDayScreen"
 
 // My day, the tech's Home (Storybook only). Tech Two's Thursday, November 12, 2026 at 11:20 am: the 8 am blowout is done and paid by Venmo, the
-// next stop is a Season Pass blowout at 206 Coal Creek Dr with a gate code, and three more follow. PROPOSAL words: "Every visit is done." (the day
-// finished) and the screen reader's "On my way, sent". Every other word is already on an admin or customer screen.
+// next stop is a Season Pass blowout at 206 Coal Creek Dr with a gate code, and three more follow. "Every visit is done." (the day finished)
+// was approved Nov 30 2026; the screen reader says "On my way, sent". Every other word is already on an admin or customer screen.
 
 const meta = {
   title: "Admin/Tech view/My day",
@@ -56,7 +56,7 @@ export const PastWindow: Story = {
   },
 }
 
-/** Every visit done: one line over the list of what was done, each with its money word. PROPOSAL: "Every visit is done." */
+/** Every visit done: one line over the list of what was done, each with its money word: "Every visit is done." (approved Nov 30 2026) */
 export const DayFinished: Story = {
   ...phone,
   args: { day: myDay(FINISHED, TODAY) },

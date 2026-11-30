@@ -7,7 +7,7 @@ import { textRyanHref } from "@/lib/portal/words"
 // and the way to a person, Text Ryan and Call Ryan, the same pair AccountNotFound and PayNotFound end on. Nothing new moves; the drawing is TrailIcon's own and is off under
 // reduced motion. `onRetry` is the boundary's `reset`. Pure props, no server code, so a client error.tsx can render it.
 
-/** PROPOSAL (new words): the title of every customer error screen. */
+/** The title of every customer error screen (approved Nov 30 2026, docs/UX_WRITING.md). */
 export const CUSTOMER_ERROR_TITLE = "Something went wrong"
 /** PROPOSAL (new words): what Text Ryan opens the customer's messages with. */
 export const CUSTOMER_ERROR_TEXT = "Hi Ryan, a page on your website did not load."
