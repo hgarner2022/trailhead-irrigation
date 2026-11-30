@@ -84,6 +84,11 @@ export const PaidLaptop: Story = {
 export const InvoiceSentPhone: Story = {
   ...phone,
   args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
+  // the state is said once, in the banner: no Money item with "Invoice sent" under it
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("Invoice sent, due Dec 1")).toBeNull()
+    await expect(canvas.queryByText("Money")).toBeNull()
+  },
 }
 export const PastDueLaptop: Story = {
   ...laptop,

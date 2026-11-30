@@ -61,7 +61,8 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           { label: "When", value: m.dayHeading },
           ...(m.who ? [{ label: "Who", value: m.who }] : []),
           { label: "Where", value: m.where },
-          ...(m.money.label ? [{ label: "Money", value: <StatusPill status={moneyStatus[m.money.tone]} label={m.money.label} /> }] : []),
+          // the invoice banner above already says what is owed and when; the Money item would say it a second time
+          ...(m.money.label && !m.invoice ? [{ label: "Money", value: <StatusPill status={moneyStatus[m.money.tone]} label={m.money.label} /> }] : []),
         ]}
       />
       {m.dayDetail && !m.who && (
