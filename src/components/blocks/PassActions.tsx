@@ -2,10 +2,13 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { preferenceOf, writtenDate } from "@/lib/admin/format"
 import { cn } from "@/lib/utils"
+import { dayLaterLine } from "@/lib/portal/channel-words"
+import { FormRow } from "./FormRow"
 import { optionClass } from "./option-styles"
 import { PreferenceDialog } from "./PreferenceDialog"
 
@@ -13,7 +16,7 @@ import { PreferenceDialog } from "./PreferenceDialog"
 // the pass page and for Hannah in the Passes panel (the review's rule:
 // whatever the customer can do, the admin can do for them): add the July
 // inspection when the pass has none, change a timing preference while the
-// visit has no day, and, for the office only, skip one visit without cancelling (a customer cancels a
+// visit has no day, and, for the office only, cancel one visit with the one cancel flow's words and an optional reason (a customer cancels a
 // visit with the visit page's one Cancel visit sheet, on the visit's own line; journeys audit finding 20). Each is a small
 // dialog that says the consequence first and then the answer. The prototype
 // only calls the handlers; the wiring plan's passes.addInspection,
@@ -23,7 +26,8 @@ export interface PassActionsProps {
   pass: Pass
   onAddInspection?: (passId: string) => void
   onChangePreference?: (kind: "turn-on" | "blowout", preference: TimingPreference) => void
-  onSkip?: (passId: string, kind: PassVisit["kind"]) => SkipResult | Promise<SkipResult>
+  /** the office cancel of one pass visit, with the optional reason (`passes.skipVisit`) */
+  onSkip?: (passId: string, kind: PassVisit["kind"], reason?: string) => SkipResult | Promise<SkipResult>
   /** which actions to show; all by default ("skip" is the office's only) */
   include?: ("inspection" | "preference" | "skip")[]
   /** the customer's words ("my", "you") or the admin's ("the", "the customer") */
@@ -56,7 +60,7 @@ function AddInspectionDialog({ pass, voice, onAdd }: { pass: Pass; voice: "custo
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">The July inspection is on {who} pass.</DialogTitle>
-              <DialogDescription className="text-base">You pay after the visit, like the others. We email and text your day.</DialogDescription>
+              <DialogDescription className="text-base">You pay after the visit, like the others. {dayLaterLine()}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -83,29 +87,42 @@ function AddInspectionDialog({ pass, voice, onAdd }: { pass: Pass; voice: "custo
   )
 }
 
-/** What the skip action answers: `ok: false` keeps the dialog open with the handler's words (inside 24 hours a customer is told to text or call Ryan). */
+/** What the cancel action answers: `ok: false` keeps the dialog open with the handler's words. */
 export type SkipResult = { ok: boolean; message?: string } | void
 
-/** The office's skip in "Change the pass"; the customer's words for a cancel are the Cancel visit sheet's. */
-function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: (passId: string, kind: PassVisit["kind"]) => SkipResult | Promise<SkipResult> }) {
+/** The words a failed cancel shows, the Cancel visit sheet's. */
+const CANCEL_FAILED = "We couldn't cancel that."
+
+/**
+ * The office's Cancel a visit in "Change the pass", folded into the one cancel flow (journeys audit, Nov 30 2026): the same word Cancel, the same consequence, one optional reason
+ * box, the destructive "Cancel visit", and the server's own rules (`passes.skipVisit`: a pass visit becomes the pass skip, its line canceled; staff are not held to the 24-hour cut-off,
+ * so every visit not done is offered). The customer cancels from the visit's own line with the Cancel visit sheet.
+ */
+function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsProps["onSkip"] }) {
   const choices = pass.visits.filter(canSkip)
   const [chosen, setChosen] = useState<PassVisit["kind"] | null>(null)
+  const [reason, setReason] = useState("")
+  const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<PassVisit["kind"] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const skip = async () => {
     if (!chosen) return
     setError(null)
+    setBusy(true)
     try {
-      const result = await onSkip?.(pass.id, chosen)
-      if (result && result.ok === false) return setError(result.message ?? "We couldn't cancel that visit. Try again, or text Ryan.")
+      const result = await onSkip?.(pass.id, chosen, reason.trim() || undefined)
+      if (result && result.ok === false) return setError(result.message ?? CANCEL_FAILED)
+      setDone(chosen)
     } catch {
-      return setError("We couldn't cancel that visit. Try again, or text Ryan.")
+      setError(CANCEL_FAILED)
+    } finally {
+      setBusy(false)
     }
-    setDone(chosen)
   }
   const reset = (open: boolean) => {
     if (!open) {
       setChosen(null)
+      setReason("")
       setDone(null)
       setError(null)
     }
@@ -154,19 +171,22 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: (passId: strin
                 )
               })}
             </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Keep them all</Button>
-              </DialogClose>
-              <Button onClick={skip} disabled={!chosen}>
-                Cancel it
-              </Button>
-            </DialogFooter>
+            <FormRow label="Reason" hint="Optional.">
+              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} />
+            </FormRow>
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             )}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Keep them all</Button>
+              </DialogClose>
+              <Button onClick={skip} disabled={!chosen || busy} variant="destructive">
+                Cancel visit
+              </Button>
+            </DialogFooter>
           </>
         )}
       </DialogContent>

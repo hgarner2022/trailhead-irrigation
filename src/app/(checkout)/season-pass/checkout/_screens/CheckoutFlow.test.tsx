@@ -201,7 +201,7 @@ describe("CheckoutFlow", () => {
     // a window is a message told the day before: the calendar states the day only, with no start times
     expect(within(turnOn).queryByRole("radio")).toBeNull()
     expect(turnOn).not.toHaveTextContent("8:00 am")
-    expect(screen.getByText("We'll text you the time the day before.")).toBeInTheDocument()
+    expect(screen.getByText("We'll send you the time the day before.")).toBeInTheDocument()
     expect(screen.getByRole("region", { name: "Your July inspection" })).toBeInTheDocument()
     expect(screen.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
     expect(continueButton()).toBeEnabled()
@@ -227,7 +227,7 @@ describe("CheckoutFlow", () => {
   it("asks the server for the days when it is wired, and says Ryan sets a day it has none for", async () => {
     const onOffer = vi.fn().mockResolvedValue({ "turn-on": [], blowout: [{ day: "2027-10-05", personId: "person_truck-1", start: "08:00", window: "8 to 10 am" }] })
     render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={onOffer} />)
-    expect(await screen.findByText(/Ryan sets this one and we text it to you/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ryan sets the day and we send it to you/)).toBeInTheDocument()
     expect(onOffer).toHaveBeenCalledWith({ town: "Erie", zones: 8, inspection: false, season: 2027, today: "2026-11-12" })
     expect(screen.getAllByRole("grid")).toHaveLength(1)
     expect(continueButton()).toBeEnabled()
@@ -235,7 +235,7 @@ describe("CheckoutFlow", () => {
 
   it("moves on with no days when the lookup fails, rather than stopping the purchase", async () => {
     render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={() => Promise.reject(new Error("down"))} />)
-    expect(await screen.findAllByText(/Ryan sets this one/)).toHaveLength(2)
+    expect(await screen.findAllByText(/Ryan sets the day and we send it to you/)).toHaveLength(2)
     expect(continueButton()).toBeEnabled()
   })
 

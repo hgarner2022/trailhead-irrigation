@@ -2,6 +2,7 @@
 
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { pickComplete, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
+import { timeLaterLine } from "@/lib/portal/channel-words"
 
 // The day-and-time step for one visit or several: the same DayCalendar per visit, with a heading over each group when a Season Pass has two ("Your spring turn-on", "Your fall blowout").
 // The booking flow's step 4 and the Season Pass checkout's "your days" step both render this, so the two ask the same question the same way. Pure props, client component.
@@ -27,7 +28,7 @@ export function CalendarGroups({ groups, picks, onPick, note, onNote, error }: {
           <DayCalendar markBest timed={g.timed !== false} headingLevel={g.heading ? 3 : 2} offers={g.offers} value={picks[g.key] ?? { day: null, start: null }} onChange={(next) => onPick(g.key, next)} legend={g.heading ?? "Pick your day"} error={(g.timed === false ? Boolean(picks[g.key]?.day) || g.offers.length === 0 : pickComplete(g.offers, picks[g.key] ?? { day: null, start: null })) ? undefined : error} note={i === groups.length - 1 ? note : undefined} onNote={i === groups.length - 1 ? onNote : undefined} />
         </section>
       ))}
-      {groups.some((g) => g.timed === false) && <p className="text-base text-muted-foreground">{"We'll text you the time the day before."}</p>}
+      {groups.some((g) => g.timed === false) && <p className="text-base text-muted-foreground">{timeLaterLine()}</p>}
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { DAY_FAILED, longDay } from "@/lib/portal/words"
 import { DayCalendar } from "./DayCalendar"
 import { TextRyan } from "./TextRyan"
 import { clock12, dayAtTime, startDay, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
+import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 
 // Reschedule (or Pick a day): the open days on the one calendar (`DayCalendar`), the soonest preselected and marked, the visit's own day marked "Your day", one button that names the day,
 // and "None of these? Text Ryan" (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4; "the calendar is everywhere", Nov 23 2026). It never offers a typed day; the server accepts only a day it
@@ -38,10 +39,12 @@ export interface RescheduleSheetProps {
   currentStart?: string | null
   /** the trigger as an outline, for a screen whose one filled button is something else (Home with an invoice to pay) */
   quiet?: boolean
+  /** how the day messages reach the customer, so "We'll text you the time the day before." names it; unknown says "send" */
+  channel?: ContactChannel | null
   className?: string
 }
 
-export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, currentStart, className, quiet = false }: RescheduleSheetProps) {
+export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, currentStart, className, quiet = false, channel }: RescheduleSheetProps) {
   const timed = offers !== undefined
   // a day-only sheet offers its days as open days with no times to choose among
   const calendar = useMemo<readonly DayTimeOffer[]>(() => offers ?? days.map((day) => ({ day, times: [] })), [offers, days])
@@ -81,7 +84,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
           <div className="grid gap-4 p-6">
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>{moving ? `Moved to ${done}.` : `You're booked for ${done}.`}</DialogTitle>
-              <DialogDescription className="text-base">{timed ? "We sent you the new time." : moving ? "We sent you the new day." : "We sent you the day. We'll text you the time the day before."}</DialogDescription>
+              <DialogDescription className="text-base">{timed ? "We sent you the new time." : moving ? "We sent you the new day." : `We sent you the day. ${timeLaterLine(channel)}`}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>

@@ -36,7 +36,7 @@ const dated = {
 
 describe("nextLines", () => {
   it("gives each visit its day, the window promise and what Ryan does, then the confirmation timeline and the money line with the card", () => {
-    const lines = nextLines(dated)
+    const lines = nextLines(dated, [], "text")
     expect(lines.map((l) => [l.key, l.lead])).toEqual([["turn-on", "Tuesday, May 4"], ["blowout", "Tuesday, October 5"], ["charge", "What you pay"]])
     expect(lines[0]!.text).toBe("Spring turn-on. We'll text you the time the day before. Ryan turns the water on, runs every zone and checks the heads.")
     expect(lines[0]!.calendar?.google).toMatch(/^https:\/\/calendar\.google\.com\//)
@@ -45,8 +45,10 @@ describe("nextLines", () => {
     expect(lines[2]!.text).toBe("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
   })
   it("never says a visit has a day when it has none: Ryan sets it", () => {
-    const lines = nextLines(pass)
+    const lines = nextLines(pass, [], "text")
     expect(lines[0]).toEqual({ key: "turn-on", lead: "May", text: "Spring turn-on. Ryan sets the day and we text it to you." })
+    // by the customer's channel (journeys finding 26)
+    expect(nextLines(pass, [], "email")[0]!.text).toBe("Spring turn-on. Ryan sets the day and we email it to you.")
     expect(lines.some((l) => l.calendar)).toBe(false)
     expect(JSON.stringify(lines)).not.toMatch(/days are set|reserved in July|on our way/)
   })

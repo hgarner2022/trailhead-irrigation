@@ -92,7 +92,12 @@ describe("visitDay and visitDayWords", () => {
 describe("dayParts", () => {
   const base = { status: "scheduled", scheduledOn: "2027-05-05", completedOn: null, canceledOn: null, windowTold: false, window: null, personFirstName: null as string | null, canPick: false }
   it("gives the exact time once there is one, and until then the day with the day-before promise", () => {
-    expect(dayParts(base, "2027-04-20").sentence).toBe("Wednesday, May 5. We'll text you the time the day before.")
+    expect(dayParts(base, "2027-04-20", "text").sentence).toBe("Wednesday, May 5. We'll text you the time the day before.")
+    // by the customer's channel: an email-only customer is never promised a text, and a step that cannot know it says send (journeys finding 26)
+    expect(dayParts(base, "2027-04-20", "email").sentence).toBe("Wednesday, May 5. We'll email you the time the day before.")
+    expect(dayParts(base, "2027-04-20").sentence).toBe("Wednesday, May 5. We'll send you the time the day before.")
+    expect(dayParts(base, "2027-04-20", null).sentence).toBe("Wednesday, May 5. Call Ryan for the time.")
+    expect(dayParts({ ...base, status: "unscheduled", scheduledOn: null, kind: "repair" }, "2027-04-20", "email").detail).toBe("We'll email you when Ryan has one.")
     expect(dayParts({ ...base, windowTold: true, window: "8:00 am", personFirstName: "Ryan" }, "2027-04-20")).toMatchObject({ heading: "Wednesday, May 5 at 8:00 am", detail: "Ryan is coming.", sentence: "Wednesday, May 5 at 8:00 am. Ryan is coming." })
   })
   it("told but with no start time (a visit left at Any time) names the day and who, never promises a time again", () => {

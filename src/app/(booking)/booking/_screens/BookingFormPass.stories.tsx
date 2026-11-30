@@ -6,7 +6,7 @@ import { BookingForm, type BookingFormProps } from "./BookingForm"
 
 // The Season Pass path of the booking form, over fixtures at 375 (Phone) and 1280 (Laptop); nothing is sent. The pass holds the checkout's visits (`passKindsOn`, journeys audit finding 5, owner's decision
 // Nov 30 2026): the turn-on and the blowout still ahead this season, the July inspection when added, all of next season's from November 1; a pass bought mid-season drops the turn-on that is past and adds no
-// next-spring visit. A visit whose window is open now or opens within a month takes a calendar DAY only, as the checkout asks ("We'll text you the time the day before."); every other visit takes Our
+// next-spring visit. A visit whose window is open now or opens within a month takes a calendar DAY only, as the checkout asks ("We'll send you the time the day before.", the contact step not yet reached); every other visit takes Our
 // recommended, Early season or Late season by name and is scheduled about two weeks before. Each visit shows what it costs and the season total follows, as in the checkout. No opening day is shown. One
 // purchase per story: January (two preferences), April (the turn-on's day, the blowout a preference), July (the blowout alone, a preference, and the July add-on), October (the blowout's day alone),
 // November 20 (next season).
@@ -114,7 +114,7 @@ const dayApril = on(at("april", { step: "day" }), "April, day", {
     await expect(canvas.getByText("April 2027")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Thursday, April 15, soonest/ })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.queryAllByRole("radio", { name: /\d:\d\d [ap]m/ })).toHaveLength(0)
-    await expect(canvas.getByText("We'll text you the time the day before.")).toBeInTheDocument()
+    await expect(canvas.getByText("We'll send you the time the day before.")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
   },
 })

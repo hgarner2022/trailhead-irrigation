@@ -8,7 +8,7 @@ export interface PassesActions {
   cancel: (passId: string) => Promise<Outcome>
   addInspection: (passId: string) => Promise<Outcome>
   changePreference: (passId: string, kind: "turn-on" | "blowout", preference: TimingPreference) => Promise<Outcome>
-  skip: (passId: string, kind: "turn-on" | "inspection" | "blowout") => Promise<Outcome>
+  skip: (passId: string, kind: "turn-on" | "inspection" | "blowout", reason?: string) => Promise<Outcome>
   /** `events.note` on the pass's job, from the Notes and history block; a tech may add one */
   addNote: AddNote
 }

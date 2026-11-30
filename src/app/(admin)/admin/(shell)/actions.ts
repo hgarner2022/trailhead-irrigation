@@ -46,7 +46,7 @@ export const addInspection = async (passId: string) => act((ctx) => nothing(call
 export const changePreference = async (passId: string, kind: "turn-on" | "blowout", preference: TimingPreference) =>
   act((ctx) => nothing(callApi(ctx, passesUpdatePreference, { id: passId, kind, preference })))
 
-export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" | "blowout") => act((ctx) => nothing(callApi(ctx, passesSkipVisit, { id: passId, kind })))
+export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" | "blowout", reason?: string) => act((ctx) => nothing(callApi(ctx, passesSkipVisit, { id: passId, kind, ...(reason ? { reason } : {}) })))
 
 /** The Property block's Save: the yard's nine facts, written on the property through `properties.update`. */
 export const updateProperty = async (propertyId: string, changes: YardChanges) => act((ctx) => nothing(callApi(ctx, propertiesUpdate, { id: propertyId, ...changes })))

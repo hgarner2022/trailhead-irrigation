@@ -2,7 +2,9 @@
 // Hannah's answers of Nov 20 2026). They are built only from facts: the service, the street, the total, the deposit, the number and the link. They promise
 // nothing: no call-back time, no "free", no guarantee, no refund terms, no reassurance, no quote expiry. A customer reads "quote", never "job", "line" or
 // "stage". The two sentences Hannah has not written (how a saved card may be used, and what happens to a deposit when work is canceled) are placeholders
-// and say so. Not wired: the live renderers in src/emails and src/sms are not changed. Pure strings.
+// and say so. After an approval the one next step is the existing sentence, worded by the channel the message goes by (`ryanSetsDayLine`; journeys finding 24). Not wired: the live
+// renderers in src/emails and src/sms are not changed. Pure strings.
+import { ryanSetsDayLine } from "./channel-words"
 
 export interface QuoteFacts {
   first: string
@@ -30,7 +32,7 @@ export const quoteText = (f: QuoteFacts) => `Trailhead: your quote for ${OF(f)} 
 /** Sent only when Ryan presses Remind. */
 export const quoteReminderText = (f: QuoteFacts) => `Trailhead: a reminder about your quote for ${OF(f)}, ${f.total}. Approve or decline here: ${f.link}`
 
-export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }) => `Trailhead: you approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""}`
+export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }) => `Trailhead: you approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""} ${ryanSetsDayLine("text")}`
 
 export const quoteDeclinedText = (f: QuoteFacts) => `Trailhead: you declined your quote for ${OF(f)}, ${f.total}.`
 

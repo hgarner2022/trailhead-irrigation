@@ -4,6 +4,7 @@
 // reminder goes only when Ryan presses Remind, and a deposit's receipt always goes out. No promise of a time, no "free", no guarantee, no refund terms and no
 // expiry appear anywhere.
 import { quoteApprovedLead, quoteApprovedSubject, quoteDeclinedLead, quoteDeclinedSubject, quoteLead, quoteReminderLead, quoteReminderSubject, quoteSubject, REQUEST_THANKS, requestReceivedSubject, type QuoteFacts } from "@/lib/portal/quote-words"
+import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 import { BUSINESS, SIGN_OFF, dollars } from "../format"
 import { greetingLine } from "../layout"
 import type { RenderedEmail } from "../types"
@@ -60,7 +61,7 @@ export function quoteApprovedEmail(d: QuoteEmailData): RenderedEmail {
     preheader: `${dollars(d.total)} for ${d.serviceName} at ${d.address}.`,
     title: "Quote approved",
     lead: quoteApprovedLead(f),
-    parts: [summary({ key: { label: "Approved", value: dollars(d.total), ...(d.depositPaid && d.deposit ? { note: `${dollars(d.deposit)} deposit received` } : {}) }, facts: [["Quote", d.number], ["Where", d.address]] }), button(d.quoteUrl, "View your quote")],
+    parts: [summary({ key: { label: "Approved", value: dollars(d.total), ...(d.depositPaid && d.deposit ? { note: `${dollars(d.deposit)} deposit received` } : {}) }, facts: [["Quote", d.number], ["Where", d.address]] }), paragraph(ryanSetsDayLine("email")), button(d.quoteUrl, "View your quote")],
     why: WHY_QUOTE,
   })
   return { subject: quoteApprovedSubject(f), ...out }

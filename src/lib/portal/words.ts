@@ -6,6 +6,7 @@ import { firstNameOf } from "@/lib/admin/people"
 import { CALL_LINE } from "@/lib/nav"
 import type { TimingPreference } from "@/lib/admin/types"
 import { waitingDay } from "./preference-words"
+import { timeLaterLine, type ContactChannel } from "./channel-words"
 
 export { firstNameOf }
 
@@ -117,8 +118,6 @@ export function paymentLine(p: { amount: number; method: string; paidOn: string 
   return p.amount < 0 ? `Refunded${on}, ${how} ${usd(-p.amount)}` : `Paid${on}, ${how} ${usd(p.amount)}`
 }
 
-/** The line for a visit that has a day and no time yet: the day-before text states the time. */
-export const TIME_LATER = "We'll text you the time the day before."
 
 export interface DayLineFacts extends VisitDayFacts {
   canceledOn?: string | null
@@ -133,9 +132,10 @@ export interface DayLineFacts extends VisitDayFacts {
 
 /**
  * A visit's day in two parts (design section 5), for a card with a heading and a line under it and for the one sentence on the visit page. A booked visit with a time is "Wednesday, April 28 at 10:30 am" and who is coming; one with a day and no time yet says the day-before text states it. Done and canceled visits say so
- * with their day; a visit with no day says it is coming. A customer with neither a mobile nor an email can never be texted a window, so the line says to call.
+ * with their day; a visit with no day says it is coming. `channel` is how the day messages reach the customer (`channelOf`), so "We'll text you the time" names it; undefined is not known
+ * ("send"), and null is a customer with neither a mobile nor an email, who can never be told a window, so the line says to call.
  */
-export function dayParts(v: DayLineFacts, today: string, reachable = true): { heading: string; detail: string | null; sentence: string } {
+export function dayParts(v: DayLineFacts, today: string, channel?: ContactChannel | null): { heading: string; detail: string | null; sentence: string } {
   if (v.status === "completed") {
     const heading = `Done ${visitDayWords(v, today) ?? ""}`.trim()
     return { heading, detail: null, sentence: `${heading}.` }
@@ -146,7 +146,7 @@ export function dayParts(v: DayLineFacts, today: string, reachable = true): { he
   }
   const day = visitDayWords(v, today)
   if (!day) {
-    const waiting = waitingDay(v.kind ?? "", v.preference)
+    const waiting = waitingDay(v.kind ?? "", v.preference, channel)
     return { heading: waiting.heading, detail: waiting.detail, sentence: `${waiting.heading}. ${waiting.detail}` }
   }
   if (v.windowTold && !v.window) {
@@ -159,12 +159,12 @@ export function dayParts(v: DayLineFacts, today: string, reachable = true): { he
     const note = v.personFirstName ? `${v.personFirstName} is coming.` : null
     return { heading, detail: note, sentence: note ? `${heading}. ${note}` : `${heading}.` }
   }
-  const note = reachable ? TIME_LATER : "Call Ryan for the time."
+  const note = channel === null ? "Call Ryan for the time." : timeLaterLine(channel)
   return { heading: day, detail: note, sentence: `${day}. ${note}` }
 }
 
 /** The one sentence under a visit's title on its page. */
-export const dayLine = (v: DayLineFacts, today: string, reachable = true): string => dayParts(v, today, reachable).sentence
+export const dayLine = (v: DayLineFacts, today: string, channel?: ContactChannel | null): string => dayParts(v, today, channel).sentence
 
 export interface CancelFacts {
   /** the visit is on a Season Pass */

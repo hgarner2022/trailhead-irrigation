@@ -3,12 +3,12 @@
 // email by their contact preference, and its link opens THAT visit's page (the signed one-visit link every visit text carries), where the same choice as the account's quiet banner is waiting.
 //
 // Facts only. The service and the street (the data), the three choices with their months (`preference-words.ts`, from the data model's earlier, recommended and later), and the one sentence Hannah
-// allowed about scheduling ("We'll schedule it about two weeks before and tell you the day."). No deadline, no response time, no promise beyond it. The reminders that follow are the messages that
+// allowed about scheduling ("We'll schedule it about two weeks before and tell you the day.") with what happens with no answer, also hers (Nov 30 2026: "We'll still set a time for you, and you can change it later."). No deadline, no response time, no promise beyond it. The reminders that follow are the messages that
 // already exist (two weeks out, day before); this message promises none of them.
 import { SIGN_OFF } from "../format"
 import { greetingLine } from "../layout"
 import type { RenderedEmail } from "../types"
-import { TIMING_CHOICES, TIMING_LABEL, TIMING_NAME, TIMING_NEXT, timingMonth, type TimingKind } from "@/lib/portal/preference-words"
+import { TIMING_CHOICES, TIMING_LABEL, TIMING_NAME, TIMING_NEXT, TIMING_UNANSWERED, timingMonth, type TimingKind } from "@/lib/portal/preference-words"
 import { button, compose, paragraph, summary } from "./frame"
 
 export interface PreferenceRequestData {
@@ -27,7 +27,7 @@ export const preferenceRequestLead = (d: Pick<PreferenceRequestData, "kind" | "a
 
 /** The text: the fact and the one sentence about scheduling, then the link. "Reply STOP to opt out." is added by the caller only on a number's first text (`isFirstText`). */
 export const preferenceRequestText = (d: PreferenceRequestData, o: { optOut: boolean }) =>
-  `Trailhead: tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}. ${TIMING_NEXT} Pick when: ${d.chooseUrl}${o.optOut ? " Reply STOP to opt out." : ""}`
+  `Trailhead: tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}. ${TIMING_NEXT} ${TIMING_UNANSWERED} Pick when: ${d.chooseUrl}${o.optOut ? " Reply STOP to opt out." : ""}`
 
 export function preferenceRequestEmail(d: PreferenceRequestData): RenderedEmail {
   const out = compose({
@@ -36,7 +36,7 @@ export function preferenceRequestEmail(d: PreferenceRequestData): RenderedEmail 
     title: `Pick when for your ${TIMING_NAME[d.kind]}`,
     greeting: greetingLine(d.firstName),
     lead: preferenceRequestLead(d),
-    parts: [summary({ facts: TIMING_CHOICES.map((p): [string, string] => [TIMING_LABEL[p], timingMonth(d.kind, p)]) }), paragraph(TIMING_NEXT), button(d.chooseUrl, "Pick when")],
+    parts: [summary({ facts: TIMING_CHOICES.map((p): [string, string] => [TIMING_LABEL[p], timingMonth(d.kind, p)]) }), paragraph(`${TIMING_NEXT} ${TIMING_UNANSWERED}`), button(d.chooseUrl, "Pick when")],
     why: `You are getting this because we are scheduling your ${TIMING_NAME[d.kind]}.`,
     signOff: SIGN_OFF,
     accountUrl: d.accountUrl,

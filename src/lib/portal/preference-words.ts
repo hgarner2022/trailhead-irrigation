@@ -8,6 +8,7 @@
 import type { TimingPreference } from "@/lib/admin/types"
 import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
+import { dayLaterLine, type ContactChannel } from "./channel-words"
 
 export type TimingKind = "turn-on" | "blowout"
 
@@ -32,11 +33,11 @@ export const timingLine = (kind: TimingKind, preference: TimingPreference) => {
 
 /**
  * What a visit with no day reads (Hannah, Nov 22 2026: a visit months away takes only a preference, and we schedule it about two weeks before and tell the customer). A Season Pass visit
- * reads its preference in her words and the one sentence she allowed; any other waiting visit says it is not scheduled and that we will text when it is. Never a prompt to pick a day.
+ * reads its preference in her words and the one sentence she allowed; any other waiting visit says it is not scheduled and that we will tell the customer, by their channel, when it is. Never a prompt to pick a day.
  */
-export function waitingDay(kind: string, preference: TimingPreference | null | undefined): { heading: string; detail: string } {
+export function waitingDay(kind: string, preference: TimingPreference | null | undefined, channel?: ContactChannel | null): { heading: string; detail: string } {
   if (preference && (kind === "turn-on" || kind === "blowout")) return { heading: timingLine(kind, preference), detail: SCHEDULE_NOTE }
-  return { heading: "Not scheduled yet", detail: "We'll text you when Ryan has one." }
+  return { heading: "Not scheduled yet", detail: dayLaterLine(channel) }
 }
 
 /** What is asked, as a heading: "When would you like your fall blowout?" */
@@ -44,6 +45,9 @@ export const timingQuestion = (kind: TimingKind) => `When would you like your ${
 
 /** The one sentence that says what happens next, Hannah's: we schedule it about two weeks before and tell the day. */
 export const TIMING_NEXT = SCHEDULE_NOTE
+
+/** What happens when a Preference request goes unanswered, in Hannah's words (Nov 30 2026): the scheduler uses Our recommended, and the customer can change it later. Said only where we ask. */
+export const TIMING_UNANSWERED = "We'll still set a time for you, and you can change it later."
 
 /** The preference kept for every season: where it is changed. */
 export const TIMING_KEPT = "We use your choice every season."

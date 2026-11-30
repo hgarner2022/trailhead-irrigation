@@ -4,6 +4,7 @@ import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { visitsOnSale } from "@/lib/season-pass"
 import { DAY_HEADINGS, withChoice, type DayKind, type Offers } from "./checkout-days"
 import { RenewalExtras } from "./checkout-renewal"
+import { ryanSetsDayLine, timeLaterLine } from "@/lib/portal/channel-words"
 import type { RenewalPrefill } from "./checkout-submit"
 import type { StepProps } from "./checkout-steps"
 
@@ -29,7 +30,7 @@ export function DaysStep({ state, offers: loaded, set, renewal }: StepProps & { 
           <section key={kind} aria-label={DAY_HEADINGS[kind]} data-slot="days-group" data-kind={kind} className="min-w-0">
             <h2 className="type-heading text-navy">{DAY_HEADINGS[kind]}</h2>
             {list.length === 0 ? (
-              <p className="mt-3 text-base text-muted-foreground">We don&apos;t have an open day to show yet. Ryan sets this one and we text it to you.</p>
+              <p className="mt-3 text-base text-muted-foreground">We don&apos;t have an open day to show yet. {ryanSetsDayLine()}</p>
             ) : (
               <DayCalendar
                 className="mt-4"
@@ -49,7 +50,7 @@ export function DaysStep({ state, offers: loaded, set, renewal }: StepProps & { 
         )
       })}
       <p className="text-base text-muted-foreground">Change it later from your Trailhead account.</p>
-      <p className="text-base text-muted-foreground">{"We'll text you the time the day before."}</p>
+      <p className="text-base text-muted-foreground">{timeLaterLine()}</p>
       {renewal && <RenewalExtras renewal={renewal} />}
     </div>
   )

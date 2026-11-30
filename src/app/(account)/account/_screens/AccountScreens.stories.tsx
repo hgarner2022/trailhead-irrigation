@@ -127,7 +127,10 @@ export const VisitNoDayPhone: Story = { ...phone, ...visit(passJob, "v2", { days
 export const VisitAskingPhone: Story = {
   ...phone,
   render: () => <VisitScreen customer={andreaCustomer} job={passJobAsking} visitId="v2" today="2027-09-10" ask={{ kind: "blowout", value: "recommended", onSave: onSavePreference }} {...actions} />,
-  play: async () => expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1),
+  play: async () => {
+    await expect(screen.getAllByText(/We'll schedule it about two weeks before and tell you the day\./)).toHaveLength(1)
+    await expect(screen.getAllByText(/We'll still set a time for you, and you can change it later\./)).toHaveLength(1)
+  },
 }
 export const VisitOneOffPhone: Story = { ...phone, args: { hasPass: false }, ...visit(oneOffJob, "v6", { days: days.v6 }) }
 export const VisitPaidPhone: Story = { ...phone, ...visit(repairJob, "v3", { cal: false }) }

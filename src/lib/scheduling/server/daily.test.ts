@@ -96,5 +96,17 @@ describe("two weeks before", () => {
     expect(rows[0]!.body).toContain("Last day to change online: ")
     expect(rows[0]!.body).toContain("Reply STOP to opt out.")
   })
+
+  it("skips a visit whose day was sent less than seven days before, and keeps one sent earlier (finding 21)", async () => {
+    await db.delete(s.messageLog)
+    await setDay("p2-turn-on", "2027-05-19")
+    await setDay("p5-turn-on", "2027-05-19")
+    const customerOf = async (id: string) => (await db.select().from(s.visit).where(eq(s.visit.id, id)))[0]!.customerId
+    const told = (visitId: string, customerId: string, at: Date) => ({ organizationId: ORG, customerId, visitId, channel: "sms" as const, kind: "date-set", key: `date-set:${visitId}`, to: "303-555-0000", body: "Trailhead: day set.", status: "sent" as const, createdAt: at })
+    await db.insert(s.messageLog).values([told("p2-turn-on", await customerOf("p2-turn-on"), new Date("2027-05-02T15:00:00Z")), told("p5-turn-on", await customerOf("p5-turn-on"), new Date("2027-04-20T15:00:00Z"))])
+    await daily(db, NOW)
+    const rows = await messages("date-confirm")
+    expect(rows.map((m) => m.visitId).sort()).toEqual(["p1-turn-on", "p5-turn-on"])
+  })
 })
 
