@@ -4,7 +4,8 @@ import { PassEmptyScreen } from "./_screens/PassEmptyScreen"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { requireCustomer } from "@/lib/auth/guard"
 import { loadPassPage } from "@/lib/pass/server/pass-page"
-import { addInspection, cancelPass, changePreference, skipVisit, startCardUpdate } from "./actions"
+import { cancelMyVisit } from "../actions"
+import { addInspection, cancelPass, changePreference, startCardUpdate } from "./actions"
 import { PassPageScreen } from "./_screens/PassPageScreen"
 
 export const metadata: Metadata = { title: "Your Season Pass" }
@@ -27,7 +28,7 @@ export default async function PassPage() {
       onUpdateCard={startCardUpdate.bind(null, pass.id)}
       onChangePreference={changePreference.bind(null, pass.id)}
       onAddInspection={addInspection}
-      onSkip={skipVisit}
+      onCancelVisit={cancelMyVisit}
     />
   )
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
-import { passesAddInspection, passesCancel, passesGet, passesSkipVisit, passesStartCardUpdate, passesUpdatePreference } from "@/api/v1/passes/handlers"
+import { passesAddInspection, passesCancel, passesGet, passesStartCardUpdate, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { visitsPick } from "@/api/v1/visits/handlers"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { drainAfter } from "@/lib/queue/drain-after"
@@ -54,15 +54,3 @@ export async function addInspection(passId: string): Promise<void> {
   revalidatePath(PAGE)
 }
 
-/** Skips one visit that has not happened; it is not charged. */
-export async function skipVisit(passId: string, kind: "turn-on" | "inspection" | "blowout"): Promise<{ ok: true } | { ok: false; message: string }> {
-  try {
-    await callApi(await ctxFromAccount(), passesSkipVisit, { id: passId, kind })
-  } catch (error) {
-    // Inside 24 hours the handler refuses a customer with the words that say to text or call Ryan; the dialog shows them.
-    return { ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : "We couldn't cancel that visit. Try again, or text Ryan." }
-  }
-  drainAfter()
-  revalidatePath(PAGE)
-  return { ok: true }
-}

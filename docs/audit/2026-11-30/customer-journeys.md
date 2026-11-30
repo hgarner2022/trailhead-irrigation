@@ -112,7 +112,7 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 17 | 4, Home past due | The only filled button is Book Online on the empty visit card; Pay now is outline | Med | Pay now filled when past due | Fixed |
 | 18 | 4, canceled pass | The story passes no pass, so the canceled sentence never shows; with it, Book Online would show twice | Med | Pass the canceled pass; drop the link in the sentence | Open, other owner (Home) |
 | 19 | 4, January purchase | Home and the Season Pass tab disagree about the same visit (the fixture has no preference) | Med | Add the preferences to the fixture | Open, other owner (Home) |
-| 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Open, decision |
+| 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Fixed |
 | 21 | 5 and 8, Day set then Two weeks out | Scheduled about two weeks before, the customer can get Day set and Two weeks out within days | Med | Skip Two weeks out after a recent Day set | Open, decision |
 | 22 | 8, Preference request | Details says "We use your choice every season." yet the request is sent each time; nothing says what happens with no answer | Med | Do not ask when a preference is saved, or drop the line | Open, decision |
 | 23 | 6, paid | "View the receipt" goes to the visits list from the thank-you page and to Stripe's receipt from the pay page | Med | One receipt address | Fixed |

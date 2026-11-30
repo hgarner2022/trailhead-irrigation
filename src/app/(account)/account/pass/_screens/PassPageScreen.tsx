@@ -8,6 +8,7 @@ import { preferenceOf } from "@/lib/admin/format"
 import { CancelPassDialog, type ActionResult } from "./CancelPassDialog"
 import { EarlierSeasons } from "./EarlierSeasons"
 import { PassActions } from "@/components/blocks/PassActions"
+import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { PassVisitRows } from "./PassVisitRows"
 import type { BookedTimes } from "@/lib/portal/booked-time"
 import type { TimingKind } from "@/lib/portal/preference-words"
@@ -16,7 +17,7 @@ import { cardAction, chargeLine, earlierSeasons, passHeadline } from "./pass-pag
 // The Season Pass tab: the customer's plan, and only the plan (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). The visits are the Visits tab's, with their money and
 // receipts; this page holds what the plan is. In order: whatever needs the customer now (a card that did not go through, a day to pick; a banner while we are asking for a
 // timing), the pass card at its full size (the brand's one showcase: the artwork and the sheen), "Your season" with the plan's visits as plan lines (state and timing, no money, no receipt), the
-// one line about how it is paid, and the plan's own actions (add the July inspection, skip a visit, cancel). Earlier seasons sit under it. A canceled pass shows the grey card, one
+// one line about how it is paid, and the plan's own actions (add the July inspection, cancel); a visit is canceled from its own line with the visit page's Cancel visit. Earlier seasons sit under it. A canceled pass shows the grey card, one
 // line and the earlier seasons. Pure composition over `pass` and `today`; the route's page.tsx supplies both. Server component; the dialogs carry their own client boundaries.
 
 export interface PassPageScreenProps {
@@ -31,7 +32,8 @@ export interface PassPageScreenProps {
   /** called when the customer saves a timing for the turn-on or the blowout (a preference is kept for every season) */
   onChangePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
   onAddInspection?: (passId: string) => void
-  onSkip?: (passId: string, kind: Pass["visits"][number]["kind"]) => { ok: boolean; message?: string } | void | Promise<{ ok: boolean; message?: string } | void>
+  /** the visit page's cancel (`cancelMyVisit`): each visit the customer may still cancel opens the same Cancel visit sheet; a pass visit becomes the pass skip */
+  onCancelVisit?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
   /** the customer picked one of the offered days for a visit that has no day */
   /** the customer asked to update the card; the wiring sends them to Stripe's hosted page. Rendered as a form action. */
   onUpdateCard?: () => void | Promise<void>
@@ -54,7 +56,7 @@ function Title({ children }: { children: string }) {
   return <h2 className="type-heading text-navy">{children}</h2>
 }
 
-export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChangePreference, onAddInspection, onSkip, onUpdateCard, times, ask }: PassPageScreenProps) {
+export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChangePreference, onAddInspection, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
   const cancelled = pass.status === "cancelled"
   const earlier = earlierSeasons(passes, pass)
   const headline = passHeadline(pass, today)
@@ -97,7 +99,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
               <Title>Your season</Title>
             </CardHeader>
             <CardContent className="space-y-4">
-              <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} />
+              <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} today={today} onCancelVisit={onCancelVisit} />
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4">
                 <p data-slot="charge-line" className="type-meta text-muted-foreground">
                   {chargeLine(pass)}
@@ -108,7 +110,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
                 Your pass renews by itself each year, and we email you about it.
               </p>
               <div data-slot="plan-actions" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <PassActions pass={pass} include={["inspection", "skip"]} onAddInspection={onAddInspection} onSkip={onSkip} />
+                <PassActions pass={pass} include={["inspection"]} onAddInspection={onAddInspection} />
                 <CancelPassDialog onConfirm={onCancel} />
               </div>
             </CardContent>

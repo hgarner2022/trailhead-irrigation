@@ -160,3 +160,24 @@ export const NoCardPlay: Story = {
     await expect(await canvas.findByRole("button", { name: "Add your card" })).toBeInTheDocument()
   },
 }
+
+/** A visit is canceled from its own line with the visit page's one Cancel visit sheet (the consequence, Tell Ryan why, Keep my visit); a done visit has none and there is no "Cancel a visit" of the pass's own. */
+const withIds: Pass = { ...active, visits: active.visits.map((v) => ({ ...v, id: v.id ?? `${active.id}-${v.kind}` })) }
+export const CancelAVisitPhone: Story = { globals: phone, name: "Cancel a visit from its line, phone", args: { pass: withIds, onCancelVisit: fn(async () => ({ ok: true as const })) } }
+export const CancelAVisitTest: Story = {
+  ...CancelAVisitPhone,
+  name: "Cancel a visit from its line (test)",
+  tags: HIDDEN,
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.queryByRole("button", { name: "Cancel a visit" })).toBeNull()
+    // the turn-on is done: only the blowout can be canceled
+    const triggers = canvas.getAllByRole("button", { name: "Cancel visit" })
+    await expect(triggers).toHaveLength(1)
+    await userEvent.click(triggers[0]!)
+    await expect(await screen.findByRole("dialog", { name: "Cancel your fall blowout?" })).toBeInTheDocument()
+    await expect(screen.getByText("Nothing is charged. Your Season Pass stays and this visit comes off it.")).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText("Tell Ryan why"), "Away that week")
+    await userEvent.click(screen.getByRole("button", { name: "Cancel visit" }))
+    await expect(args.onCancelVisit).toHaveBeenCalledWith(`${active.id}-blowout`, "Away that week")
+  },
+}

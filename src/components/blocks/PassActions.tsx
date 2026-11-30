@@ -13,7 +13,8 @@ import { PreferenceDialog } from "./PreferenceDialog"
 // the pass page and for Hannah in the Passes panel (the review's rule:
 // whatever the customer can do, the admin can do for them): add the July
 // inspection when the pass has none, change a timing preference while the
-// visit has no day, and skip one visit without cancelling. Each is a small
+// visit has no day, and, for the office only, skip one visit without cancelling (a customer cancels a
+// visit with the visit page's one Cancel visit sheet, on the visit's own line; journeys audit finding 20). Each is a small
 // dialog that says the consequence first and then the answer. The prototype
 // only calls the handlers; the wiring plan's passes.addInspection,
 // passes.updatePreference and passes.skipVisit do the work.
@@ -23,7 +24,7 @@ export interface PassActionsProps {
   onAddInspection?: (passId: string) => void
   onChangePreference?: (kind: "turn-on" | "blowout", preference: TimingPreference) => void
   onSkip?: (passId: string, kind: PassVisit["kind"]) => SkipResult | Promise<SkipResult>
-  /** which actions to show; all by default */
+  /** which actions to show; all by default ("skip" is the office's only) */
   include?: ("inspection" | "preference" | "skip")[]
   /** the customer's words ("my", "you") or the admin's ("the", "the customer") */
   voice?: "customer" | "admin"
@@ -85,7 +86,8 @@ function AddInspectionDialog({ pass, voice, onAdd }: { pass: Pass; voice: "custo
 /** What the skip action answers: `ok: false` keeps the dialog open with the handler's words (inside 24 hours a customer is told to text or call Ryan). */
 export type SkipResult = { ok: boolean; message?: string } | void
 
-function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer" | "admin"; onSkip?: (passId: string, kind: PassVisit["kind"]) => SkipResult | Promise<SkipResult> }) {
+/** The office's skip in "Change the pass"; the customer's words for a cancel are the Cancel visit sheet's. */
+function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: (passId: string, kind: PassVisit["kind"]) => SkipResult | Promise<SkipResult> }) {
   const choices = pass.visits.filter(canSkip)
   const [chosen, setChosen] = useState<PassVisit["kind"] | null>(null)
   const [done, setDone] = useState<PassVisit["kind"] | null>(null)
@@ -108,7 +110,6 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
       setError(null)
     }
   }
-  const your = voice === "customer" ? "your" : "the"
   return (
     <Dialog onOpenChange={reset}>
       <DialogTrigger asChild>
@@ -121,7 +122,7 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{`${NAMES[done]} canceled.`}</DialogTitle>
-              <DialogDescription className="text-base">{`Nothing is charged for it and ${your} other visits stay as they are.`}</DialogDescription>
+              <DialogDescription className="text-base">Nothing is charged for it and the other visits stay as they are.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -133,7 +134,7 @@ function SkipVisitDialog({ pass, voice, onSkip }: { pass: Pass; voice: "customer
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">Cancel which visit?</DialogTitle>
-              <DialogDescription className="text-base">{`The canceled visit comes off the schedule and is not charged. ${voice === "customer" ? "Your" : "The"} pass stays.`}</DialogDescription>
+              <DialogDescription className="text-base">The canceled visit comes off the schedule and is not charged. The pass stays.</DialogDescription>
             </DialogHeader>
             <div role="radiogroup" aria-label="Visit to cancel" className="grid gap-2">
               {choices.map((visit) => {
@@ -184,7 +185,7 @@ export function PassActions({ pass, onAddInspection, onChangePreference, onSkip,
           const value = preferenceOf(pass, visit.kind)
           return value ? <PreferenceDialog key={visit.kind} kind={visit.kind} value={value} onSave={onChangePreference} asButton label={`Change ${visit.kind === "turn-on" ? "turn-on" : "blowout"}`} /> : null
         })}
-      {include.includes("skip") && <SkipVisitDialog pass={pass} voice={voice} onSkip={onSkip} />}
+      {include.includes("skip") && voice === "admin" && <SkipVisitDialog pass={pass} onSkip={onSkip} />}
     </div>
   )
 }
