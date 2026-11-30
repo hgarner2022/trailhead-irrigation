@@ -105,8 +105,13 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           {m.reschedule !== "yes" && m.cancel === "yes" && (
             <div className="space-y-3">
               <div>{cancelSlot}</div>
-              <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
-              <TextRyan textHref={m.textHref} why={false} />
+              {/* only a visit whose day is changed by text; a visit with no day yet is never told to pick another day */}
+              {m.reschedule === "text" && (
+                <>
+                  <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
+                  <TextRyan textHref={m.textHref} why={false} />
+                </>
+              )}
             </div>
           )}
           {m.cancel === "text" && <TextRyan textHref={m.textHref} why />}
