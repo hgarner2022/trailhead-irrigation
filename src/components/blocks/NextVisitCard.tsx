@@ -37,7 +37,8 @@ function Label() {
   return <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
 }
 
-export function NextVisitCard({ visit, className }: { visit: NextVisitProps | null; className?: string }) {
+/** `quiet`: Book Online as an outline, for a Home whose one filled button is Pay now. */
+export function NextVisitCard({ visit, className, quiet = false }: { visit: NextVisitProps | null; className?: string; quiet?: boolean }) {
   if (!visit) {
     return (
       <Card data-slot="next-visit" data-state="none" className={className}>
@@ -48,7 +49,7 @@ export function NextVisitCard({ visit, className }: { visit: NextVisitProps | nu
             title="Nothing booked right now."
             className="py-4"
             action={
-              <Button asChild>
+              <Button asChild variant={quiet ? "outline" : "default"}>
                 <a href="/book">Book Online</a>
               </Button>
             }

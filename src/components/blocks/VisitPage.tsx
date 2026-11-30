@@ -110,12 +110,12 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
               {m.reschedule === "text" && (
                 <>
                   <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
-                  <TextRyan textHref={m.textHref} why={false} />
+                  <TextRyan textHref={m.textHref} why={false} quiet={Boolean(m.invoice)} />
                 </>
               )}
             </div>
           )}
-          {m.cancel === "text" && <TextRyan textHref={m.textHref} why />}
+          {m.cancel === "text" && <TextRyan textHref={m.textHref} why quiet={Boolean(m.invoice)} />}
           {m.canCalendar && m.cancel !== "text" && <div>{calendarSlot}</div>}
           {m.changeLine && <p className="text-sm text-muted-foreground">{m.changeLine}</p>}
           {inside && m.canCalendar && <div>{calendarSlot}</div>}
@@ -132,7 +132,8 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
             </a>
             {` ${ADD_IT_BACK}`}
           </p>
-          <Button asChild>
+          {/* with an invoice to pay, Pay now is the one filled button */}
+          <Button asChild variant={m.invoice ? "outline" : "default"}>
             <a href="/book">Book Online</a>
           </Button>
         </section>

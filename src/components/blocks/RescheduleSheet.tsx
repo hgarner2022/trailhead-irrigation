@@ -36,10 +36,12 @@ export interface RescheduleSheetProps {
   onPickTime?: (pick: { day: string; start: string }) => SheetResult | Promise<SheetResult>
   /** the start the visit has now, "10:30", so the heading can say what is being moved */
   currentStart?: string | null
+  /** the trigger as an outline, for a screen whose one filled button is something else (Home with an invoice to pay) */
+  quiet?: boolean
   className?: string
 }
 
-export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, currentStart, className }: RescheduleSheetProps) {
+export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, currentStart, className, quiet = false }: RescheduleSheetProps) {
   const timed = offers !== undefined
   // a day-only sheet offers its days as open days with no times to choose among
   const calendar = useMemo<readonly DayTimeOffer[]>(() => offers ?? days.map((day) => ({ day, times: [] })), [offers, days])
@@ -72,7 +74,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
     // Once it said Moved, closing it refreshes the page so the new day shows behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
       <DialogTrigger asChild>
-        <Button className={className}>{moving ? "Pick another day" : "Pick a day"}</Button>
+        <Button className={className} variant={quiet ? "outline" : "default"}>{moving ? "Pick another day" : "Pick a day"}</Button>
       </DialogTrigger>
       <DialogContent data-slot="reschedule-sheet" data-done={done !== null} className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0">
         {done ? (

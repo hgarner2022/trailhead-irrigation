@@ -109,7 +109,7 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 14 | 6, invoice email | The preheader said "see the job in your account" | Med | The proposed email's own "see it in your account" | Fixed |
 | 15 | 7, quote texts | "Trailhead: Your quote..." capitalised after "Trailhead:", unlike every other text | Low | Lowercase | Fixed |
 | 16 | 6, could not open | The story's message differed from the live action's | Low | The live words | Fixed |
-| 17 | 4, Home past due | The only filled button is Book Online on the empty visit card; Pay now is outline | Med | Pay now filled when past due | Open, other owner (Home) |
+| 17 | 4, Home past due | The only filled button is Book Online on the empty visit card; Pay now is outline | Med | Pay now filled when past due | Fixed |
 | 18 | 4, canceled pass | The story passes no pass, so the canceled sentence never shows; with it, Book Online would show twice | Med | Pass the canceled pass; drop the link in the sentence | Open, other owner (Home) |
 | 19 | 4, January purchase | Home and the Season Pass tab disagree about the same visit (the fixture has no preference) | Med | Add the preferences to the fixture | Open, other owner (Home) |
 | 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Open, decision |

@@ -48,6 +48,8 @@ export interface HomeScreenProps extends VisitActions {
 
 export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
+  // An invoice to pay makes Pay now the screen's one filled button: Book Online and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
+  const owing = invoices.length > 0
   const timeline = portalTimeline(customer, jobs, today)
   const next = nextRow(timeline)
   const start = next ? times?.[next.id] : undefined
@@ -74,9 +76,10 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
               )}
               {ask && <PreferenceAsk kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
               {offer?.offers.length ? (
-                <HomeOffers offers={offer.offers} wide={!pass} />
+                <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} />
               ) : (
                 <NextVisitCard
+                  quiet={owing}
                   visit={
                     next && model
                       ? {
@@ -87,7 +90,7 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                           label: next.label,
                           mustBeHome: next.visit.mustBeHome,
                           href: next.href,
-                          actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} />,
+                          actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} quiet={owing} />,
                         }
                       : null
                   }
