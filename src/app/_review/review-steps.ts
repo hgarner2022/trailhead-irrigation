@@ -209,8 +209,8 @@ export const REVIEW_PARTS: ReviewPart[] = [
     title: "Part 6: the tech view",
     intro: "Tech Two's Thursday on a phone: one screen per question (where next, I'm here, done and paid). Storybook only; nothing is wired.",
     steps: [
-      { id: "admin-tech-view-walkthrough--phone", label: "Walk a stop", look: "Press On my way, Send text, Open visit, Mark done and Charge $95; the next visit opens by itself." },
-      { id: "admin-tech-view-walkthrough--tech-navigation", label: "The tech's bottom bar", look: "PROPOSAL: only Home (the tech's day) and Schedule (the next days); everything else is the office's." },
+      { id: "admin-tech-view-walkthrough--phone", label: "Walk a stop", look: "Press On my way, Send text, Open visit, Mark done and Charge $95; the next visit is then one press away, Open visit." },
+      { id: "admin-tech-view-walkthrough--tech-navigation", label: "The tech's bottom bar", look: "Only Home (the tech's day) and Schedule (the next days); everything else is the office's. Decided Nov 30 2026." },
       { id: "admin-tech-view-my-day--next-stop", label: "My day", look: "The next visit first, with the street large, the gate line right above Directions, Call and Text, and one big On my way." },
       { id: "admin-tech-view-my-day--next-stop-laptop", label: "My day on a laptop", look: "The same screen as one calm column in the middle of the page." },
       { id: "admin-tech-view-my-day--on-my-way-sent", label: "After On my way", look: "It is confirmed once in the visit panel's words, then the card reads Active and its button is Open visit." },

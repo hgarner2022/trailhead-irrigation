@@ -7,7 +7,8 @@ import { FieldApp } from "./FieldApp"
 
 // At the visit, "I'm here" (Storybook only): Christopher Bishop's Season Pass blowout at 206 Coal Creek Dr. Directions, Call, Text and On my way are
 // one row at the top, the gate code is the largest thing under it, then what's included, the photos and a note; Mark done is pinned at the bottom
-// with Not done beside it. PROPOSAL words: none on the screen; the screen reader's "On my way, sent".
+// with Not done beside it. No new words; the screen reader's "On my way, sent". Decided Nov 30
+// 2026: after On my way the row keeps its four tiles (the sent tile stays, drawn as sent) and the four words stay at 14px.
 
 const meta = {
   title: "Admin/Tech view/At the visit",
@@ -35,8 +36,16 @@ export const AtTheVisit: Story = {
 /** The same visit at laptop width: a calm column in the middle with the bottom bar the same width. */
 export const AtTheVisitLaptop: Story = { ...laptop }
 
-/** On my way has gone: the tile turns navy and does nothing on a second press. */
-export const OnMyWaySent: Story = { ...phone, args: { onMyWaySent: true } }
+/** On my way has gone: the tile turns navy and does nothing on a second press; the row keeps its four tiles (decided Nov 30 2026). */
+export const OnMyWaySent: Story = {
+  ...phone,
+  args: { onMyWaySent: true },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('[data-slot="field-contact-row"]') as HTMLElement
+    await expect(row.children).toHaveLength(4)
+    await expect(within(row).getByRole("button", { name: "On my way, sent" })).toHaveAttribute("aria-disabled", "true")
+  },
+}
 
 /** A repair with someone who must be home, no gate code and the contact on site. */
 export const MustBeHome: Story = { ...phone, args: { stop: byId("f3"), photos: [] } }

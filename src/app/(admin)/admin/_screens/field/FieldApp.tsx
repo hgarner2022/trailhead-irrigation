@@ -13,7 +13,7 @@ import { PaidScreen } from "./PaidScreen"
 
 // The tech's whole field view, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved). Home is My day; Schedule is the week.
 // From the next stop's card: On my way (confirmed once), then Open visit; at the visit, Mark done opens "How is this paid?", and once it is paid
-// the next visit opens. Not done takes the visit off the day. Every press is a state change here and a console line, the way the other prototypes log.
+// the next visit is one press away (Open visit; it never opens by itself). Not done takes the visit off the day. Every press is a state change here and a console line, the way the other prototypes log.
 
 type Screen = { at: "day" } | { at: "week" } | { at: "visit"; id: string } | { at: "paid"; id: string }
 
