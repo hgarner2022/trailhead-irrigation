@@ -141,6 +141,8 @@ The rules: the display face is always 600 and names things; the body face says t
 | `adaptive` | 44 below `md`, 40 from `md` | A button in a laptop form that must still be hit on a phone (Save, Discard) |
 | `adaptive-sm` | 44 below `md`, 32 from `md` | The small one of the same (Preview, a field's help) |
 | `lg` | 48 | A step in a customer flow (16px text) |
+| `field` | 56, 16px text | Any control in the tech's field view (see "Field view") |
+| `field-primary` | 64, 18px semibold | The field view's one primary, full width and pinned at the bottom |
 
 `variant="destructive"` is the colour of something hard to take back. A customer screen and an admin screen use the same sizes; only the choice of size differs.
 
@@ -361,6 +363,22 @@ Storybook only (`SchedulePrototype`, the walkthrough's Schedule). The older "Sch
 ## Schedule week
 
 The week is Monday to Sunday in seven equal columns after a fixed, narrow Who column and never narrower than 56rem; a narrower window scrolls the week sideways inside its own box. The side panel is an overlay, so the week never reflows when it opens. A stop is one line, "Hannah · Erie · turn-on", with the area's colour bar on its left. The Unscheduled list sits under the week at full width, a heading and one row per visit with Place on the right.
+
+## Field view (the tech's phone, Nov 30 2026; Storybook only)
+
+The tech's own screens, for a person in a truck with gloves, glare and one hand free (`docs/audit/2026-11-30/field-app.md`, sections 4 and 5; stories under Admin / Tech view; code in `src/app/(admin)/admin/_screens/field/`). A tech sees only their own visits, may see the gate code, the access note and the contact phone on them, and may press On my way (owner, Nov 30 2026). Nothing is wired yet.
+
+- **One screen per question.** My day answers "where next?", At the visit "I'm here", Paid? "done, paid?", and the week "what is coming". No tabs, legends, money strips, New job, filters or maps in the field view.
+- **The frame (`FieldShell`).** One column, at most 32rem wide and centred at every width, on cream. The title in the display face (`type-title`), one 18px line under it; at the header's right one quiet place (`status`, `data-slot="field-status"`) is kept for the sync line the offline outbox will bring, and draws nothing today. A drill-in screen has "‹ Today" and no bar.
+- **Targets.** Every control is at least 56px (`Button size="field"`), the primary 64px (`size="field-primary"`), full width, with 16px or more between buttons. Body text is 16px or larger, the street 36px; nothing that must be read at the gate is muted.
+- **Pinned primary.** The screen's one primary sits at the bottom in thumb reach, above the bar when there is one (At the visit: Not done and Mark done side by side; Paid?: the one button with the exact effect, "Charge $95"). On My day the primary is inside the next stop's card: On my way, then Open visit once it has gone.
+- **The contact row (`ContactRow`).** Directions, Call and Text as ONE row of 64px tiles, icon over word, at the top of the stop; At the visit adds On my way as the fourth tile (its word is 14px so four fit 375 with 16px between them). Directions is a plain maps link; Call and Text are `tel:` and `sms:`; a customer with no number has no Call or Text tile. The access line (gate code, must be home, the access note) sits directly above Directions.
+- **On my way** is confirmed once in the visit panel's words ("Texts the customer that you are coming. You can send one per visit per day.") and goes once per visit; after it the stop reads Active.
+- **The access block (`AccessFacts`).** The Property block's labels (Gate code, Must be home, Access note, Controller, Backflow, Zones, Contact), only what the yard has; the gate code is the largest figure (`type-figure`).
+- **The route list (`RouteList`).** One 64px button per stop: the route number in a circle, the street, the service and the window, and at the right the money pill of a done stop (Paid, Unpaid, Invoice sent); Past its window in gold. `readOnly` draws the week.
+- **Paid?** The visit panel's beat two at field size: `collectPlan` decides the ways and their words, shown as chips (`optionClass`, ring for the keyboard only), the card on file first and chosen, check, Venmo and cash on one row, an invoice and Pay later each a whole row; the amount is prefilled from the lines and shown large; the check number and Venmo handle are optional. No Tap to Pay row until it exists.
+- **The bar (`FieldTabBar`).** PROPOSAL: Home (My day, the tech's Home) and Schedule (their next days), nothing else; Sign out stays in the account menu.
+- **Not built on purpose.** The sync queue screen, offline storage, Tap to Pay and the native app (later); the live route and the server rule that limits a tech to their own visits (another agent).
 
 ## Charts
 

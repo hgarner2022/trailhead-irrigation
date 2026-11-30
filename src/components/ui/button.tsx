@@ -35,6 +35,10 @@ const buttonVariants = cva(
         adaptive: "h-11 px-5 py-2 md:h-10",
         /** 44 below `md`, `sm`'s 32 from `md` (Preview, a field's help) */
         "adaptive-sm": "h-11 px-3 text-xs rounded-md md:h-8",
+        /** 56, 16px text: any control in the tech's field view, hit with a glove (docs/DESIGN.md, "Field view") */
+        field: "h-14 px-5 text-base",
+        /** 64, 18px text: the field view's one primary, full width and pinned at the bottom */
+        "field-primary": "h-16 px-6 text-lg font-semibold",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

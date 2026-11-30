@@ -1,0 +1,79 @@
+// The tech view's stories data: Tech Two's Thursday, November 12, 2026 (the person the snapshot has as a tech), built on the snapshot's own
+// customers and streets, read through `fieldStopsFor` exactly as the screens would read live data. Five stops in route order: one done and paid,
+// the next one (a Season Pass with a card on file and a gate code), a repair at Any time, and two blowouts this afternoon. The gate codes,
+// notes and phone numbers are invented for the stories; the 555 numbers ring nowhere.
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
+import type { PhotoItem } from "@/lib/photos/types"
+import { fieldStopsFor, type FieldStop } from "./field-model"
+
+const snap = snapshot as AdminData
+
+export const TECH = { id: "person_truck-2", name: "Tech Two", initials: "TT" }
+/** 11:20 am Mountain on Thursday, November 12, 2026 */
+export const NOW = "2026-11-12T18:20:00Z"
+/** 12:30 pm the same day: the 10 to 12 visit is past its window */
+export const LATE_NOW = "2026-11-12T19:30:00Z"
+export const TODAY = "2026-11-12"
+
+const phoneOf: Record<string, string> = { c1: "(303) 555-0101", c3: "(303) 555-0103", c2: "(303) 555-0102", c5: "(303) 555-0105", c6: "(303) 555-0106", c7: "(303) 555-0107", c8: "(303) 555-0108" }
+const clients: Client[] = snap.clients.map((c) => (phoneOf[c.id] ? { ...c, phone: phoneOf[c.id] } : c)).map((c) => (c.id === "c3" ? { ...c, card: { brand: "visa", last4: "4242" } } : c))
+
+const BLOWOUT = "Blow out every zone with compressed air, drain the backflow and set the controller to off for the winter."
+const REPAIR = "Find and fix the problem. Up to an hour of work is in the visit; more is $145 an hour."
+
+const visit = (id: string, over: Partial<Visit>): Visit => ({
+  id, clientId: "c1", clientName: "Amy", town: "Erie", kind: "blowout", status: "scheduled", isPass: false, jobberUrl: "", jobId: `job-${id}`, price: 95, minutes: 120,
+  scheduledOn: TODAY, personId: TECH.id, personName: TECH.name, payments: [], ...over,
+})
+const venmo = (id: string, amount: number): AdminPayment => ({ id: `pay-${id}`, visitId: id, amount, method: "venmo", status: "succeeded" })
+
+const todayVisits: Visit[] = [
+  visit("f1", { clientId: "c1", clientName: "Amy", startTime: "08:00", minutes: 60, stopOrder: 1, status: "completed", completedOn: TODAY, payments: [venmo("f1", 95)], property: { mustBeHome: false, zones: 6 } }),
+  visit("f2", {
+    clientId: "c3", clientName: "Christopher", startTime: "10:00", stopOrder: 2, isPass: true, passId: "pass-f2",
+    property: { zones: 8, gateCode: "4512", mustBeHome: false, accessNote: "Side gate sticks. Lift the latch and push.", controller: "Garage, left of the door", backflowLocation: "South side, by the hose bib" },
+  }),
+  visit("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, stopOrder: 3, property: { mustBeHome: true, zones: 5, contactName: "Nick Larson", contactPhone: "(303) 555-0102", accessNote: "Ring the bell; the dog is friendly." } }),
+  visit("f4", { clientId: "c5", clientName: "Paul", town: "Lafayette", startTime: "13:00", stopOrder: 4, property: { mustBeHome: false, zones: 7, controller: "Basement, by the water heater" } }),
+  visit("f5", { clientId: "c6", clientName: "Cory", startTime: "15:00", stopOrder: 5, property: { mustBeHome: false, zones: 4, gateCode: "1990" } }),
+]
+
+const laterVisits: Visit[] = [
+  visit("w1", { clientId: "c7", clientName: "Jair", scheduledOn: "2026-11-13", startTime: "09:00", stopOrder: 1 }),
+  visit("w2", { clientId: "c8", clientName: "Paul", scheduledOn: "2026-11-13", kind: "repair", price: 145, stopOrder: 2 }),
+  visit("w3", { clientId: "c5", clientName: "Paul", town: "Lafayette", scheduledOn: "2026-11-16", startTime: "08:00", stopOrder: 1 }),
+  visit("w4", { clientId: "c2", clientName: "Nick", town: "Broomfield", scheduledOn: "2026-11-16", startTime: "10:00", stopOrder: 2 }),
+  visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", price: 145, stopOrder: 1 }),
+]
+
+const lineJob = (v: Visit): SoldJob =>
+  ({ id: v.jobId!, customerId: v.clientId, lines: [{ id: `line-${v.id}`, name: v.kind === "repair" ? "Repair" : "Fall blowout", description: v.kind === "repair" ? REPAIR : BLOWOUT, quantity: 1, unitPrice: v.price ?? 0, taxable: false, visitId: v.id }] }) as unknown as SoldJob
+
+/** The admin data the field screens read: the snapshot with Tech Two's week on it. */
+export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): AdminData {
+  return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
+}
+
+/** Tech Two's stops, as the screens read them. */
+export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => fieldStopsFor(fieldData(visits), TECH.id, now)
+
+export const STOPS = stopsAt()
+/** Every visit today done: two paid, one unpaid, one invoice out. */
+export const FINISHED = stopsAt(
+  todayVisits.map((v, i) => ({ ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { payments: [], billSent: true } : {}) })),
+)
+/** Nothing booked today; the week still has its days. */
+export const NOTHING_TODAY = stopsAt(laterVisits)
+/** The same day at 12:30 pm: Christopher's 10 to 12 is past its window. */
+export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
+
+export const byId = (id: string, stops: FieldStop[] = STOPS): FieldStop => stops.find((s) => s.id === id)!
+
+// A drawn picture in shades of the default ink only (opacity, no colour value), so the fixture holds no raw colour.
+const pic = (n: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill-opacity="${0.15 + (n % 4) * 0.05}"/><circle cx="200" cy="170" r="70" fill-opacity="0.08"/><rect y="290" width="400" height="110" fill-opacity="0.45"/></svg>`)}`
+export const photo = (n: number): PhotoItem => ({
+  id: `field-photo-${n}`, visitId: "f2", jobId: "job-f2", customerId: "c3", url: pic(n), contentType: "image/jpeg", bytes: 1_800_000,
+  addedBy: "tech@trailheadirrigation.com", addedByName: TECH.name, byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-12T18:40:00Z",
+})
+export const addPhoto = async (file: File) => ({ ok: true as const, photo: { ...photo(7), id: `field-photo-${file.name}` } })
