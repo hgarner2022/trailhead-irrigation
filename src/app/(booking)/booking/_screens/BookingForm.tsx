@@ -120,6 +120,8 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   }, [heading, at, total, done])
   useEffect(() => {
     if (step === "confirm") setFromConfirm(false)
+    // Back from Need a quote? lands on the bookable service step: the form is a booking again, so the counter and Continue follow the booking's steps.
+    if (step === "service" && quote) setQuote(false)
     if (first.current) return void (first.current = false)
     window.scrollTo?.(0, 0)
     document.getElementById("flow-heading")?.focus({ preventScroll: true })
