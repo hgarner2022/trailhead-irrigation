@@ -113,18 +113,28 @@ export function seasonPassPrice(zones: number, inspection = false, visits: reado
 
 /** The day each visit's window closes for the season (MM-DD); after November 1 the next season is on sale (wiring plan, decision 15). */
 export const WINDOW_CLOSES = Object.fromEntries(defaultWindows(2000).map((w) => [w.kind, w.closesOn.slice(5, 10)])) as Record<PassVisitKey, string>
-const SEASON_ROLLS = "11-01"
+/** From this day (MM-DD) a pass is sold for next season. */
+export const PASS_SEASON_ROLLS = "11-01"
+
+/** The season a pass bought today is for: this year, next year from November 1. `today` is YYYY-MM-DD in Mountain time. */
+export const passSeasonOn = (today: string): number => +today.slice(0, 4) + (today.slice(5, 10) >= PASS_SEASON_ROLLS ? 1 : 0)
 
 /**
- * The visits a pass bought today still has ahead: all of them from November
- * to May, the blowout alone (with July while July is open) once the turn-on
- * window has closed. `today` is YYYY-MM-DD in Mountain time. (The scheduling
- * flow, 2026-11-12: a pass bought mid-season sells only what is ahead.)
+ * **Which visits a pass bought today has**: the one rule the Season Pass checkout and the booking form's pass path both read (journeys audit finding 5). All of them from November to May, the blowout
+ * alone (with July while July is open) once the turn-on window has closed: a pass bought mid-season holds only what is ahead and never adds next spring's turn-on (the scheduling flow, 2026-11-12).
  */
-export function visitsOnSale(inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): readonly SeasonPassVisit[] {
+export function passKindsOn(today: string, inspection: boolean): PassVisitKey[] {
   const monthDay = today.slice(5, 10)
-  if (monthDay >= SEASON_ROLLS) return passVisits(inspection, visits)
-  return passVisits(inspection, visits).filter((v) => monthDay <= WINDOW_CLOSES[v.key])
+  const keys: PassVisitKey[] = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
+  return monthDay >= PASS_SEASON_ROLLS ? keys : keys.filter((k) => monthDay <= WINDOW_CLOSES[k])
+}
+
+/** Said under the price once the turn-on has passed for this season, in the checkout and the booking form alike. */
+export const TURN_ON_PASSED = "The spring turn-on has passed for this year. Your pass covers the visits still ahead."
+
+/** The visits a pass bought today has (`passKindsOn`), priced. */
+export function visitsOnSale(inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): readonly SeasonPassVisit[] {
+  return passKindsOn(today, inspection).map((k) => visitOf(visits, k))
 }
 
 /** The price of what is on sale today. */

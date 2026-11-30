@@ -1,4 +1,5 @@
 import "server-only"
+import { receiptLink } from "@/lib/portal/receipt-path"
 import { and, eq, isNull } from "drizzle-orm"
 import type Stripe from "stripe"
 import { emitEvent } from "@/api/v1/webhooks/deliver"
@@ -71,7 +72,7 @@ export async function applyInvoicePayment(db: Database, stripe: Stripe, organiza
       organizationId, customerId: customer.id, kind: "receipt", key: `payment-${row.id}`,
       data: {
         ...baseData(origin, customer), amount: row.amount, serviceName: billName(invoice.lines), address: await jobAddress(db, invoice.jobId), paidOn: paidDay(now), invoiceNumber: invoice.number, number: receiptNumber(row.id), ...(await visitWhoDay(db, invoice.lines.find((l) => l.visitId)?.visitId)),
-        lines: invoice.lines.map(emailLine), subtotal: invoice.amount, tax: invoice.tax, total: invoice.total, card: method?.card ? brandWords(method.card.brand, method.card.last4) : null, nextLine: "", receiptUrl,
+        lines: invoice.lines.map(emailLine), subtotal: invoice.amount, tax: invoice.tax, total: invoice.total, card: method?.card ? brandWords(method.card.brand, method.card.last4) : null, nextLine: "", receiptUrl: receiptLink(origin, row.id),
       },
     })
   }

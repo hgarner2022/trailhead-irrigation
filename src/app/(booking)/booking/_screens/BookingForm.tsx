@@ -23,7 +23,7 @@ import { BookingCard } from "./booking-card"
 import { BookingBooked, type BookedPass } from "./booking-booked"
 import { BookingContact, TermsLine } from "./booking-contact"
 import { CalendarGroups } from "./booking-day"
-import { QuoteDetails, ServiceDetails } from "./booking-details"
+import { PassAddOn, QuoteDetails, ServiceDetails } from "./booking-details"
 import { dayGroups, heldPicksOf, heldPrefsOf, type OffersFor } from "./booking-groups"
 import { bookedPassOf, upsellPrices } from "./booking-pass-model"
 import { PreferenceGroups, preferenceQuestion } from "./booking-preference"
@@ -55,8 +55,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const [upsellFrom, setUpsellFrom] = useState<string | null>(initial.upsellFrom ?? null)
   const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today), quotable: quotableOf(catalogue) }), [catalogue, today])
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
-  const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today) : null), [service, today])
-  const steps = stepsFor(service, quote, plan)
+  const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection) : null), [service, today, fields.inspection])
   const [step, setStep] = useState<FormStep>(initial.step ?? "address")
   const [attempted, setAttempted] = useState(initial.attempted ?? false)
   const [presses, setPresses] = useState(initial.attempted ? 1 : 0)
@@ -84,9 +83,10 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor }), [service, plan, today, town, fields.zones, offersFor])
   const heldPicks = heldPicksOf(groups, picks)
   const heldPrefs = heldPrefsOf(plan, heldPicks, prefs)
-  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs }
+  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, dayOnly: Boolean(plan) }
   const valid = canContinue(step, answers)
   const callback = !quote && callbackMode(answers)
+  const steps = stepsFor(service, quote, plan, callback)
   const at = steps.indexOf(step)
   const done = step === "done"
   const total = stepTotal(steps)
@@ -256,7 +256,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       )
       break
     case "details":
-      body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={service.kind === "pass" ? passPlanFor(today) : null} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
+      body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn today={today} fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
       break
     case "day":
       body = <CalendarGroups error={stepError} groups={groups} picks={heldPicks} onPick={(k, p) => setPicks((prev) => ({ ...prev, [k]: p }))} note={when} onNote={setWhen} />

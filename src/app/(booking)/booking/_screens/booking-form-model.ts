@@ -35,10 +35,12 @@ export const QUOTE_QUESTIONS: Partial<Record<FormStep, string>> = { details: "De
  * what belongs to the chosen service: zones, access, a note and photos. A repair is address, service, details, day, contact, card and review (seven). A Season Pass adds a day for a visit that is exact now
  * and a preference for a visit that is not. Every service has something to ask (access at least), so none skips Details.
  */
-export function stepsFor(entry: ServiceEntry | null, quote = false, plan: PassPlan | null = null): FormStep[] {
+export function stepsFor(entry: ServiceEntry | null, quote = false, plan: PassPlan | null = null, callback = false): FormStep[] {
   if (quote || entry?.kind === "quote") return ["address", "quote-service", "details", "contact", "done"]
-  if (entry?.kind === "pass" && plan) return ["address", "service", "details", ...(exactVisits(plan).length ? (["day"] as const) : []), ...(preferenceVisits(plan).length ? (["preference"] as const) : []), "contact", "card", "confirm", "done"]
-  return ["address", "service", "details", "day", "contact", "card", "confirm", "done"]
+  // No open day: a request for a day, which asks for no card (journeys audit finding 6); nothing is charged until a day is set.
+  const card: FormStep[] = callback ? [] : ["card"]
+  if (entry?.kind === "pass" && plan) return ["address", "service", "details", ...(exactVisits(plan).length ? (["day"] as const) : []), ...(preferenceVisits(plan).length ? (["preference"] as const) : []), "contact", ...card, "confirm", "done"]
+  return ["address", "service", "details", "day", "contact", ...card, "confirm", "done"]
 }
 export const stepTotal = (steps: readonly FormStep[]) => steps.length - 1
 
@@ -86,6 +88,8 @@ export interface FormAnswers {
   when: string
   /** a Season Pass: Our recommended, Early season or Late season for each visit that is months away */
   prefs?: Record<string, TimingPreference>
+  /** a Season Pass's days: a day only, no time (as the checkout asks) */
+  dayOnly?: boolean
 }
 
 /** Whether the day step ends in a call or a text from Ryan: no open day at all. */
@@ -107,7 +111,7 @@ export function canContinue(step: FormStep, a: FormAnswers): boolean {
     case "address":
       return areaState(a.fields.place) === "ok"
     case "day":
-      return callbackMode(a) || Object.keys(a.offers).every((key) => pickComplete(a.offers[key] ?? [], a.picks[key] ?? { day: null, start: null }))
+      return callbackMode(a) || Object.keys(a.offers).every((key) => (a.dayOnly ? (a.offers[key] ?? []).length === 0 || Boolean(a.picks[key]?.day) : pickComplete(a.offers[key] ?? [], a.picks[key] ?? { day: null, start: null })))
     default:
       return true
   }

@@ -1,7 +1,10 @@
 import { monthDay } from "@/emails/format"
+import { invoiceReceiptPath, receiptPath } from "@/lib/portal/receipt-path"
 
-/** What the pay page shows of one invoice: the shape `invoices.payView` returns, nothing more (no contact details, no other record's id). */
+/** What the pay page shows of one invoice: the shape `invoices.payView` returns, nothing more (no contact details; the one other id is the payment that settled it, for its receipt page). */
 export interface PayBill {
+  /** the invoice; its receipt page opens through it while the payment is not known yet */
+  id: string
   number: string
   firstName: string
   lines: { name: string; description: string | null; quantity: number; unitPrice: number }[]
@@ -12,6 +15,8 @@ export interface PayBill {
   paidOn: string | null
   status: "sent" | "paid" | "overdue" | "cancelled"
   receiptUrl: string | null
+  /** the payment that settled the invoice, once paid: "View the receipt" opens its printable receipt page */
+  receiptId?: string | null
   /** what the invoice is for, as a phrase after "your" ("repair", "spring turn-on"), and the street address; absent when the invoice covers no visit */
   serviceName?: string | null
   address?: string | null
@@ -42,3 +47,6 @@ export const introWords = (bill: Pick<PayBill, "firstName" | "number" | "service
 
 /** The one-tap button for a customer with a card on file: "Pay $115 with Visa ending 4242". */
 export const payWithLabel = (bill: Pick<PayBill, "total">, card: string) => `Pay ${money(bill.total)} with ${card}`
+
+/** Where "View the receipt" goes once paid: our printable receipt page (the one receipt address, with the card receipt link inside it), through the invoice while the payment is not known yet. */
+export const receiptHref = (bill: Pick<PayBill, "id" | "receiptId">) => (bill.receiptId ? receiptPath(bill.receiptId) : invoiceReceiptPath(bill.id))

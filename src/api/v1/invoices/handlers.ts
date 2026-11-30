@@ -96,7 +96,7 @@ export const invoicesPayView = defineHandler({
     const [payment] = row.paymentId && ctx.principal.kind === "public" ? await ctx.db.select({ receiptUrl: s.charge.receiptUrl }).from(s.charge).where(and(eq(s.charge.id, row.paymentId), eq(s.charge.organizationId, ctx.organizationId))) : []
     return {
       id: row.id, number: row.number, firstName: customer?.firstName ?? "", lines: row.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice })),
-      amount: row.amount, tax: row.tax, total: row.total, dueOn: row.dueOn, paidOn: row.paidOn, status: invoiceStatus(row, today(ctx)), receiptUrl: payment?.receiptUrl ?? null,
+      amount: row.amount, tax: row.tax, total: row.total, dueOn: row.dueOn, paidOn: row.paidOn, status: invoiceStatus(row, today(ctx)), receiptUrl: payment?.receiptUrl ?? null, receiptId: payment ? row.paymentId : null,
     }
   },
 })

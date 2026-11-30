@@ -4,7 +4,7 @@ import { linesForPassVisits } from "@/lib/jobs/lines"
 import { SERVICE_LIST } from "@/lib/services"
 import { initialState, toPass } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import {
-  SEASON_PASS_TABLE, SEASON_PASS_VISITS, addOnOf, passVisits, passVisitsFrom, priceOnSale, seasonPassFrom, seasonPassPrice, seasonPassTable, visitPrice, visitsOnSale,
+  SEASON_PASS_TABLE, SEASON_PASS_VISITS, addOnOf, passKindsOn, passSeasonOn, passVisits, passVisitsFrom, priceOnSale, seasonPassFrom, seasonPassPrice, seasonPassTable, visitPrice, visitsOnSale,
 } from "./season-pass"
 
 const rows = (edit: (r: ServiceRowLike) => ServiceRowLike = (r) => r) => catalogueOf(SERVICE_LIST.map(rowOfDef).map(edit))
@@ -44,5 +44,28 @@ describe("the Season Pass is priced from the service rows", () => {
   it("keeps a default for a kind with no priced row", () => {
     expect(passVisitsFrom([])).toEqual(SEASON_PASS_VISITS)
     expect(passVisitsFrom(rows((r) => (r.kind === "blowout" ? { ...r, price: null } : r))).find((v) => v.key === "blowout")).toEqual(SEASON_PASS_VISITS[2])
+  })
+})
+
+describe("passKindsOn: which visits a pass bought today has (the one rule the checkout and the booking form read)", () => {
+  it.each([
+    ["2027-01-15", false, ["turn-on", "blowout"]],
+    ["2027-05-31", false, ["turn-on", "blowout"]],
+    ["2027-06-01", false, ["blowout"]],
+    ["2027-06-01", true, ["inspection", "blowout"]],
+    ["2027-07-31", true, ["inspection", "blowout"]],
+    ["2027-08-01", true, ["blowout"]],
+    ["2027-10-31", false, ["blowout"]],
+    ["2027-11-01", false, ["turn-on", "blowout"]],
+    ["2027-11-01", true, ["turn-on", "inspection", "blowout"]],
+    ["2027-12-31", false, ["turn-on", "blowout"]],
+  ] as const)("%s, inspection %s", (today, inspection, kinds) => {
+    expect(passKindsOn(today, inspection)).toEqual(kinds)
+    expect(visitsOnSale(inspection, today).map((v) => v.key)).toEqual(kinds)
+  })
+  it("names the season: this year until November 1, next year from then", () => {
+    expect(passSeasonOn("2027-10-31")).toBe(2027)
+    expect(passSeasonOn("2027-11-01")).toBe(2028)
+    expect(passSeasonOn("2028-01-01")).toBe(2028)
   })
 })

@@ -8,6 +8,7 @@ import { REPORT_FIXTURE } from "@/emails/fixtures"
 // The pay page for one invoice: Andrea's repair, $145, sent Nov 17 and due Dec 1. Sent, overdue, paid and canceled are the four
 // states an invoice is read as; the sales tax line and the credit line show on their own stories.
 const sent: PayBill = {
+  id: "inv_1",
   number: "INV-2026-0001",
   firstName: "Andrea",
   lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 145 }],
@@ -53,13 +54,13 @@ export const PastDue: Story = {
   },
 }
 
-/** Paid: no button, "Paid Nov 20, thank you", and the card receipt. */
+/** Paid: no button, "Paid Nov 20, thank you", and the receipt: our printable receipt page, which carries the card receipt link. */
 export const Paid: Story = {
-  args: { bill: { ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.com/receipts/example" } },
+  args: { bill: { ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.com/receipts/example", receiptId: "pay_1" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText("Paid Nov 20, thank you")).toBeInTheDocument()
-    await expect(canvas.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "https://pay.stripe.com/receipts/example")
+    await expect(canvas.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
     await expect(canvas.queryByRole("button")).toBeNull()
   },
 }

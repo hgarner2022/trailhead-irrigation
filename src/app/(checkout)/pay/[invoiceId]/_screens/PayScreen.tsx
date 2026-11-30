@@ -6,7 +6,7 @@ import { BUSINESS } from "@/emails/format"
 import { textRyanHref } from "@/lib/portal/words"
 import { VisitReport } from "@/components/blocks/VisitReport"
 import { PayForm, type PayAction } from "./PayForm"
-import { dueWords, introWords, lineTotal, money, paidWords, payLabel, payWithLabel, type PayBill } from "./pay-model"
+import { dueWords, introWords, lineTotal, money, paidWords, payLabel, payWithLabel, receiptHref, type PayBill } from "./pay-model"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 
 // The pay page: one invoice, as the customer sees it, on a phone first. The Trailhead badge, "Your invoice", the frozen lines, the tax
@@ -57,9 +57,9 @@ function Paid({ bill }: { bill: PayBill }) {
         <Tick className="size-5 text-current" />
         {paidWords(bill)}
       </p>
-      {/* The receipt right here (UX audit row 13): the card receipt once Stripe has one, else the customer's visits, where every receipt is. */}
+      {/* The receipt right here (UX audit row 13): our printable receipt page, the one receipt address, which carries the card receipt link inside it. */}
       <Button asChild variant="outline" size="lg" className="mt-4 w-full">
-        <a href={bill.receiptUrl ?? "/account/visits"}>View the receipt</a>
+        <a href={receiptHref(bill)}>View the receipt</a>
       </Button>
       <Button asChild variant="link" size="lg" className="mt-2 w-full font-semibold text-primary-deep underline underline-offset-2">
         <a href="/account">Open your Trailhead account</a>

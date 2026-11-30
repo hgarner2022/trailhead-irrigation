@@ -7,12 +7,13 @@ import type { Pass } from "@/lib/admin/types"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
 import { andrea, dana, invoicedJob, passJobAllDone, repairJob } from "./account-fixtures"
+import { filledButtons } from "./filled-buttons"
 import { HomeScreen } from "./HomeScreen"
 
 // Account Home when nothing is coming up (Ryan, Nov 30 2026: an empty Home advertises his services; docs/DESIGN.md, Patterns, "Home when nothing is booked"). What is offered is
 // `homeOffers` on the catalogue and the day: the season's visit (the turn-on March to May, the blowout September to November) and repair all year, up to three cards, each whole
 // card a link to its service page; Book Online is the one filled button; the Season Pass sell card follows for someone holding no pass, its button an outline. An unpaid invoice
-// still comes first. Each at 375 and 1280.
+// still comes first, and then Pay now is the one filled button and Book Online an outline. Each at 375 and 1280.
 const pass = snapshot.passes[0] as Pass
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
@@ -38,10 +39,11 @@ const home = (props: ComponentProps<typeof HomeScreen>) => {
   return Home
 }
 
-/** The one filled button on the page is Book Online; every offer is one link. */
-async function oneFilledButton(canvasElement: HTMLElement, names: string[]) {
+/** The one filled button on the page is Book Online, or Pay now while an invoice waits (Book Online is then an outline); every offer is one link. */
+async function oneFilledButton(canvasElement: HTMLElement, names: string[], primary = "Book Online") {
   const canvas = within(canvasElement)
   await expect(canvas.getByRole("link", { name: "Book Online" })).toBeInTheDocument()
+  await expect(filledButtons(canvasElement)).toEqual([primary])
   for (const name of names) await expect(canvas.getByRole("link", { name: new RegExp(`^${name}`) })).toBeInTheDocument()
   await expect(canvas.queryByRole("heading", { name: "Nothing booked right now." })).toBeNull()
 }
@@ -83,7 +85,7 @@ export const UnpaidInvoicePhone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByRole("link", { name: "Pay now" })).toBeInTheDocument()
-    await oneFilledButton(canvasElement, ["Fall blowout"])
+    await oneFilledButton(canvasElement, ["Fall blowout"], "Pay now")
   },
 }
 export const UnpaidInvoiceLaptop: Story = { ...laptop, render: invoice }

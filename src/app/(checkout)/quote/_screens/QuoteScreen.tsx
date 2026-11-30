@@ -7,6 +7,7 @@ import { Tick } from "@/components/blocks/Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BUSINESS } from "@/emails/format"
+import { receiptPath } from "@/lib/portal/receipt-path"
 import { textRyanHref } from "@/lib/portal/words"
 import { approveLabel, money, quoteOf, type QuoteStatus, type QuoteView } from "./quote-view"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
@@ -97,9 +98,11 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard }: Pick<QuoteScreen
           <p data-slot="quote-receipt-line" className="mt-2 text-base text-foreground">
             {`We sent a receipt for your ${money(quote.deposit)} deposit to ${quote.email}.`}
           </p>
-          <Button asChild variant="outline" size="lg" className="mt-4 w-full">
-            <Link href="/account/visits">View the receipt</Link>
-          </Button>
+          {quote.depositPaymentId && (
+            <Button asChild variant="outline" size="lg" className="mt-4 w-full">
+              <Link href={receiptPath(quote.depositPaymentId)}>View the receipt</Link>
+            </Button>
+          )}
         </>
       ) : cardSaved ? (
         <p data-slot="quote-card-saved" className="mt-2 text-base text-foreground">{`Card added: ${cardSaved}.`}</p>

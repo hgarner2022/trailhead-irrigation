@@ -3,6 +3,7 @@
  * state), the card on file line and the season caption. Kept out of the
  * screen so the wording can be unit tested.
  */
+import { withinCutoffOn } from "@/lib/portal/change-day"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { TIME_ZONE, preferenceOf, preferencePhrase, writtenDate } from "@/lib/admin/format"
 import { formatMoney } from "@/lib/admin/metrics"
@@ -48,6 +49,14 @@ export function visitRow(visit: PassVisit, pass: Pass): VisitRow {
   const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preference" : visit.window
   return { kind: visit.kind, name: VISIT_NAMES[visit.kind], when, status, label }
 }
+
+const OPEN: readonly RowStatus[] = ["needs-a-day", "scheduled", "routed"]
+
+/**
+ * Whether the customer may cancel this visit from the Season Pass tab: the visit page's one flow (`CancelVisitSheet`, `visits.cancelSelf`, which makes a pass visit the pass skip), offered on a
+ * visit that has not happened and is not canceled or skipped, until the 24-hour cut-off (`withinCutoffOn`); inside it the visit's own page offers Text Ryan.
+ */
+export const cancelsOnline = (visit: PassVisit, today: string): boolean => Boolean(visit.id) && OPEN.includes(visitStatus(visit)) && !withinCutoffOn(visit.scheduledOn, today)
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 

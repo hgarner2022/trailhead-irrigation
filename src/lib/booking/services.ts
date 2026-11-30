@@ -5,11 +5,11 @@
 // a service Off in Settings is `bookingCatalogue({ repair: "off" })` and the card is gone. A price the catalogue does not have is never invented: it reads "Price set at the visit". Pure.
 import { SERVICE_LIST, onlineModeOf, serviceCost, type ServiceDef } from "@/lib/services"
 import { passVisitsFrom, type SeasonPassVisit } from "@/lib/season-pass"
-import type { PassVisitKind, VisitMode } from "@/lib/booking/pass-visits"
+import type { PlanKind, VisitMode } from "@/lib/booking/pass-visits"
 
 /** One visit on the Season Pass card in the service list: its name, its price and how it gets its day (an exact day and time now, or a preference). */
 export interface PassVisitLine {
-  kind: PassVisitKind
+  kind: PlanKind
   name: string
   /** "From $145" */
   price: string

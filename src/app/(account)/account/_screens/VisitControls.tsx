@@ -31,12 +31,14 @@ export interface VisitControlsProps extends VisitActions {
   /** with slots: the open days with their start times (five at most), and the start the visit has now */
   offers?: readonly DayTimeOffer[]
   currentStart?: string | null
+  /** every button outline: the screen's one filled button is Pay now (docs/DESIGN.md, the one primary) */
+  quiet?: boolean
 }
 
 /** The Reschedule button for a visit, or null when the customer may not move it online. */
-export function RescheduleControl({ job, visit, days = [], textHref, onReschedule, onRescheduleTime, offers, currentStart }: VisitControlsProps) {
+export function RescheduleControl({ job, visit, days = [], textHref, onReschedule, onRescheduleTime, offers, currentStart, quiet }: VisitControlsProps) {
   if (visit.reschedule !== "yes") return null
-  return <RescheduleSheet service={visit.name} address={job.address} currentDay={visit.status === "scheduled" ? visit.scheduledOn : null} days={days} textHref={textHref} onPick={onReschedule?.bind(null, visit.id)} offers={offers} onPickTime={onRescheduleTime?.bind(null, visit.id)} currentStart={currentStart} />
+  return <RescheduleSheet service={visit.name} address={job.address} currentDay={visit.status === "scheduled" ? visit.scheduledOn : null} days={days} textHref={textHref} onPick={onReschedule?.bind(null, visit.id)} offers={offers} onPickTime={onRescheduleTime?.bind(null, visit.id)} currentStart={currentStart} quiet={quiet} />
 }
 
 /** The Cancel visit button for a visit, or null when the customer may not cancel it online. */
@@ -48,8 +50,8 @@ export function CancelControl({ job, visit, today, textHref, onCancel }: VisitCo
 
 /** Reschedule and Cancel visit side by side, or Text Ryan and Call Ryan in their place inside 24 hours; empty for a visit with nothing to do. */
 export function VisitControls(props: VisitControlsProps) {
-  const { visit, textHref } = props
-  if (visit.cancel === "text" || (visit.reschedule === "text" && visit.cancel === "no")) return <TextRyan textHref={textHref} />
+  const { visit, textHref, quiet } = props
+  if (visit.cancel === "text" || (visit.reschedule === "text" && visit.cancel === "no")) return <TextRyan textHref={textHref} quiet={quiet} />
   if (visit.reschedule === "no" && visit.cancel === "no") return null
   return (
     <div data-slot="visit-controls" className="space-y-3">
@@ -60,7 +62,7 @@ export function VisitControls(props: VisitControlsProps) {
       {visit.reschedule === "text" && (
         <div className="space-y-2">
           <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
-          <TextRyan textHref={textHref} why={false} />
+          <TextRyan textHref={textHref} why={false} quiet={quiet} />
         </div>
       )}
     </div>

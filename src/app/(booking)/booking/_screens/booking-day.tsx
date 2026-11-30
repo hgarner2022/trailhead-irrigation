@@ -13,6 +13,8 @@ export interface DayGroup {
   offers: readonly DayTimeOffer[]
   /** the service's length, so the start times fit it */
   minutes: number
+  /** false: a day only, no time (a Season Pass visit, as the checkout asks) */
+  timed?: boolean
 }
 
 /** The booking form's day step: the calendar per visit (the soonest day chosen), with a heading over each when a Season Pass has two. */
@@ -22,9 +24,10 @@ export function CalendarGroups({ groups, picks, onPick, note, onNote, error }: {
       {groups.map((g, i) => (
         <section key={g.key} aria-label={g.heading ?? "Day and time"} data-kind={g.key}>
           {g.heading && <h2 className="mb-4 type-heading text-navy">{g.heading}</h2>}
-          <DayCalendar markBest headingLevel={g.heading ? 3 : 2} offers={g.offers} value={picks[g.key] ?? { day: null, start: null }} onChange={(next) => onPick(g.key, next)} legend={g.heading ?? "Pick your day"} error={pickComplete(g.offers, picks[g.key] ?? { day: null, start: null }) ? undefined : error} note={i === groups.length - 1 ? note : undefined} onNote={i === groups.length - 1 ? onNote : undefined} />
+          <DayCalendar markBest timed={g.timed !== false} headingLevel={g.heading ? 3 : 2} offers={g.offers} value={picks[g.key] ?? { day: null, start: null }} onChange={(next) => onPick(g.key, next)} legend={g.heading ?? "Pick your day"} error={(g.timed === false ? Boolean(picks[g.key]?.day) || g.offers.length === 0 : pickComplete(g.offers, picks[g.key] ?? { day: null, start: null })) ? undefined : error} note={i === groups.length - 1 ? note : undefined} onNote={i === groups.length - 1 ? onNote : undefined} />
         </section>
       ))}
+      {groups.some((g) => g.timed === false) && <p className="text-base text-muted-foreground">{"We'll text you the time the day before."}</p>}
     </div>
   )
 }

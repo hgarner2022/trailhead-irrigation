@@ -3,7 +3,9 @@
 import { useId } from "react"
 import { TimingChoice } from "@/components/blocks/TimingChoice"
 import type { TimingPreference } from "@/lib/admin/types"
-import type { PassVisitPlan } from "@/lib/booking/pass-visits"
+import type { PassVisitKind, PassVisitPlan } from "@/lib/booking/pass-visits"
+
+type PrefVisit = PassVisitPlan & { kind: PassVisitKind }
 import { SCHEDULE_NOTE, SCHEDULE_NOTE_EACH } from "@/lib/booking/pass-words"
 import { visitName } from "./booking-pass-model"
 
@@ -14,7 +16,7 @@ import { visitName } from "./booking-pass-model"
 /** The step's heading: the visit by name, or "Preferences" when there are two. */
 export const preferenceQuestion = (visits: readonly PassVisitPlan[]) => (visits.length === 1 ? visitName(visits[0]!) : "Preferences")
 
-function Group({ visit, value, onChange, single }: { visit: PassVisitPlan; value: TimingPreference; onChange: (p: TimingPreference) => void; single: boolean }) {
+function Group({ visit, value, onChange, single }: { visit: PrefVisit; value: TimingPreference; onChange: (p: TimingPreference) => void; single: boolean }) {
   const id = useId()
   return (
     // A single visit is named by the step's own heading and the choice group's label, so it is a plain block; two visits are each a region named by their own heading.
@@ -29,7 +31,7 @@ function Group({ visit, value, onChange, single }: { visit: PassVisitPlan; value
   )
 }
 
-export function PreferenceGroups({ visits, prefs, onPref }: { visits: readonly PassVisitPlan[]; prefs: Record<string, TimingPreference>; onPref: (kind: string, p: TimingPreference) => void }) {
+export function PreferenceGroups({ visits, prefs, onPref }: { visits: readonly PrefVisit[]; prefs: Record<string, TimingPreference>; onPref: (kind: string, p: TimingPreference) => void }) {
   return (
     <div data-slot="preference-groups" className="space-y-8">
       {visits.map((v) => (

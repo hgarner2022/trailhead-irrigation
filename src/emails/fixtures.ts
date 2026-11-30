@@ -28,7 +28,7 @@ export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "date-moved": { ...base, visit },
   "day-before": { ...base, visit },
   "date-confirm": { ...base, visit },
-  receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" },
+  receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_1" },
   invoice,
   "invoice-reminder": invoice,
   "card-failed": { ...base, amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", address: "480 Briggs St", updateUrl: "https://billing.stripe.com/s/1" },

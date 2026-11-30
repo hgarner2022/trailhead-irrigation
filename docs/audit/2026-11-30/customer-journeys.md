@@ -97,9 +97,9 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 2 | 9, not-found pages | Two filled buttons: the way on and Text Ryan (`PayNotFound`, `AccountNotFound`) | High | Text Ryan and Call Ryan outline (`quiet`), as on the error screen | Fixed |
 | 3 | 5 and 9, Reschedule and Cancel refused | "Try again, or text Ryan." was added after every refusal, so the cutoff refusal named Ryan twice and told the customer to retry something that cannot change; one handler string had no full stop | High | The suffix only after the sheet's own fallback; the full stop added | Fixed |
 | 4 | 5 and 8, visit with no day | The visit page said "To pick another day, text Ryan." with a filled Text Ryan under "We'll schedule it about two weeks before" | High | Shown only for a visit inside the cutoff (`reschedule: "text"`), as Home does | Fixed |
-| 5 | 3, the two ways to buy a pass | Mid-season the checkout drops the turn-on ("the visits still ahead") while the booking form adds next spring's; the checkout shows a season total, the booking form deliberately none; the checkout asks a day only, the booking form an exact time; only the checkout offers the July add-on | High | Route both through one model | Open, decision |
-| 6 | 1, no open day | A request for a day still asks for a card ("Charged after the visit."); the day step says "We'll call you", Review says the phone, Done says the email | Med | Leave out the card step on that path; Review uses Done's channel rule | Open, decision |
-| 7 | 1, booked | Done says "You pay by card, check, Venmo or cash." after a card was saved, against the card step's "Charged after the visit." | Med | Reuse the pass line for a saved card; keep this one for No card | Open |
+| 5 | 3, the two ways to buy a pass | Mid-season the checkout drops the turn-on ("the visits still ahead") while the booking form adds next spring's; the checkout shows a season total, the booking form deliberately none; the checkout asks a day only, the booking form an exact time; only the checkout offers the July add-on | High | Route both through one model | Fixed |
+| 6 | 1, no open day | A request for a day still asks for a card ("Charged after the visit."); the day step says "We'll call you", Review says the phone, Done says the email | Med | Leave out the card step on that path; the day step's sentence on Review and Done | Fixed |
+| 7 | 1, booked | Done says "You pay by card, check, Venmo or cash." after a card was saved, against the card step's "Charged after the visit." | Med | Reuse the pass line for a saved card; keep this one for No card | Fixed |
 | 8 | 1, Review | Rows were not in the order the steps asked them | Low | Address, service, details, day, contact, card | Fixed |
 | 9 | 3, reserved | "We'll schedule it about two weeks before..." printed under each preference visit (twice in January) | Low | Said once under the list, as on the pass page | Fixed |
 | 10 | 8, visit page while asking | The banner and the line under the band said the same sentence | Med | The line is left out while the banner shows, as Home does | Fixed |
@@ -109,14 +109,14 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 14 | 6, invoice email | The preheader said "see the job in your account" | Med | The proposed email's own "see it in your account" | Fixed |
 | 15 | 7, quote texts | "Trailhead: Your quote..." capitalised after "Trailhead:", unlike every other text | Low | Lowercase | Fixed |
 | 16 | 6, could not open | The story's message differed from the live action's | Low | The live words | Fixed |
-| 17 | 4, Home past due | The only filled button is Book Online on the empty visit card; Pay now is outline | Med | Pay now filled when past due | Open, other owner (Home) |
+| 17 | 4, Home past due | The only filled button is Book Online on the empty visit card; Pay now is outline | Med | Pay now filled when past due | Fixed |
 | 18 | 4, canceled pass | The story passes no pass, so the canceled sentence never shows; with it, Book Online would show twice | Med | Pass the canceled pass; drop the link in the sentence | Open, other owner (Home) |
 | 19 | 4, January purchase | Home and the Season Pass tab disagree about the same visit (the fixture has no preference) | Med | Add the preferences to the fixture | Open, other owner (Home) |
-| 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Open, decision |
+| 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Fixed |
 | 21 | 5 and 8, Day set then Two weeks out | Scheduled about two weeks before, the customer can get Day set and Two weeks out within days | Med | Skip Two weeks out after a recent Day set | Open, decision |
 | 22 | 8, Preference request | Details says "We use your choice every season." yet the request is sent each time; nothing says what happens with no answer | Med | Do not ask when a preference is saved, or drop the line | Open, decision |
-| 23 | 6, paid | "View the receipt" goes to the visits list from the thank-you page and to Stripe's receipt from the pay page | Med | One receipt address | Open, decision |
-| 24 | 7, approved | After Approve nothing says what happens next; "View the receipt" for a deposit goes to the visits list | Med | Hannah writes the next step | Open, words |
+| 23 | 6, paid | "View the receipt" goes to the visits list from the thank-you page and to Stripe's receipt from the pay page | Med | One receipt address | Fixed |
+| 24 | 7, approved | After Approve nothing says what happens next ("View the receipt" for a deposit now opens its receipt page, finding 23) | Med | Hannah writes the next step | Open, words |
 | 25 | 6 and 1, receipts | "Your receipt is on its way by email" and "We email your receipt." while receipts go by text or email | Med | PROPOSAL: "We send your receipt." | Open, words |
 | 26 | 5 and 8, text promised to email-only customers | "We'll text you the time the day before." and "We'll text you when Ryan has one." | Low | PROPOSAL: "We'll tell you the time the day before." / "We'll tell you when Ryan has one." | Open, words |
 | 27 | 6, reminder after the due day | The reminder still says "due Dec 1" while the page says Past due | Med | PROPOSAL: "...is still unpaid, past due since {due}." | Open, words |
@@ -142,4 +142,4 @@ Fixes were applied only where no new words and no decision were needed, each as 
 9. Ask a preference only when we do not have one (22), and say what happens with no answer.
 10. Day set and Two weeks out in the same fortnight (21).
 
-Fixed in this branch: findings 1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15 and 16.
+Fixed in this branch: findings 1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15 and 16. Fixed after it (journey-fixes-2, the owner's six decisions): findings 5, 6, 7, 17, 20 and 23.

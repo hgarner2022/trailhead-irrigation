@@ -1,11 +1,12 @@
 import type { ComponentProps } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn, screen } from "storybook/test"
+import { expect, fn, screen, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import type { Pass } from "@/lib/admin/types"
 import { andrea as andreaCustomer, andreaTwoProperties, canceledRepairJob, dana as danaCustomer, invoicedJob, oneOffJob, partPaidJob, passJob, passJobCanceled, passJobCanceledVisit, passJobInsideCutoff, passJobAsking, passJobWindowTold, pastDueJob, repairJob, TODAY } from "./account-fixtures"
 import { DetailsScreen } from "./DetailsScreen"
+import { filledButtons } from "./filled-buttons"
 import { HomeScreen } from "./HomeScreen"
 import { reportFor } from "@/emails/fixtures"
 import { ReceiptScreen } from "./ReceiptScreen"
@@ -68,9 +69,22 @@ export const HomeWindowToldPhone: Story = { ...phone, render: () => <HomeScreen 
 /** Inside 24 hours: Text Ryan and Call Ryan replace Reschedule and Cancel visit. */
 export const HomeInsideCutoffPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={pass} {...actions} /> }
 export const HomeInsideCutoffLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={pass} {...actions} /> }
-export const HomeInvoiceSentPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
+export const HomeInvoiceSentPhone: Story = {
+  ...phone,
+  render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} />,
+  // with a next visit too: Pick another day is an outline, Pay now the one filled button
+  play: async ({ canvasElement }) => expect(filledButtons(canvasElement)).toEqual(["Pay now"]),
+}
 export const HomeInvoiceSentLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
-export const HomePastDueLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[pastDueJob, repairJob]} today={TODAY} {...actions} /> }
+/** Past due: the invoice first, and Pay now the one filled button (Book Online and the visit's buttons are outlines). */
+export const HomePastDueLaptop: Story = {
+  ...laptop,
+  render: () => <HomeScreen customer={andreaCustomer} jobs={[pastDueJob, repairJob]} today={TODAY} {...actions} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("link", { name: "Pay now" })).toBeInTheDocument()
+    await expect(filledButtons(canvasElement)).toEqual(["Pay now"])
+  },
+}
 /** The turn-on was canceled; the blowout is next. */
 export const HomeVisitCanceledPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobCanceledVisit, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
 /** The pass was canceled: its visits read Canceled and nothing is booked. */

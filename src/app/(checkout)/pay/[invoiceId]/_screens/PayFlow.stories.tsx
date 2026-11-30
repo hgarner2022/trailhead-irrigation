@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { reportFor } from "@/emails/fixtures"
-import PaidPage from "../paid/page"
+import { PaidThanks } from "./PaidThanks"
 import { PayFlow } from "./PayFlow"
 import { PayScreen } from "./PayScreen"
 import { StripeCardPage } from "./StripeCardPage"
@@ -13,6 +13,7 @@ import type { PayBill } from "./pay-model"
 // file sees "Pay $115 with Visa ending 4242" as one tap and "Use a different card" for the card page. Every state is a still at 375 and 1280; the hidden twins walk it.
 
 const bill: PayBill = {
+  id: "inv_1",
   number: "INV-2027-0001",
   firstName: "Andrea",
   serviceName: "repair",
@@ -57,11 +58,11 @@ export const ProcessingLaptop: Story = { ...laptop, ...card(true) }
 export const ProcessingPhone: Story = { ...phone, ...card(true) }
 
 /** 4. Our Paid page, where Stripe returns the customer: thank you, the receipt and the account. */
-export const PaidLaptop: Story = { ...laptop, render: () => <PaidPage /> }
-export const PaidPhone: Story = { ...phone, render: () => <PaidPage /> }
+export const PaidLaptop: Story = { ...laptop, render: () => <PaidThanks invoiceId="inv_1" /> }
+export const PaidPhone: Story = { ...phone, render: () => <PaidThanks invoiceId="inv_1" /> }
 
 /** 4b. The pay page opened again once paid: the lines, "What we did", the day it was paid and the receipt. */
-const paid: PayBill = { ...bill, status: "paid", paidOn: "2027-04-29", receiptUrl: "https://pay.stripe.com/receipts/example" }
+const paid: PayBill = { ...bill, status: "paid", paidOn: "2027-04-29", receiptUrl: "https://pay.stripe.com/receipts/example", receiptId: "pay_9" }
 export const PaidInvoicePhone: Story = { ...phone, args: { bill: paid } }
 
 /** The whole path with the card form: invoice, Stripe's card page, Pay, processing, then `onPaid` (the Paid page opens there). */

@@ -36,13 +36,22 @@ export const AddInspection: Story = {
   },
 }
 
+/** The office's skip, in the admin's "Change the pass". */
 export const SkipVisit: Story = {
+  args: { voice: "admin" },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Cancel a visit" }))
     await userEvent.click(await screen.findByRole("radio", { name: /Fall blowout/ }))
     await userEvent.click(await screen.findByRole("button", { name: "Cancel it" }))
     await expect(await screen.findByRole("dialog", { name: "Fall blowout canceled." })).toBeInTheDocument()
     await expect(args.onSkip).toHaveBeenCalledWith(twoVisits.id, "blowout")
+  },
+}
+
+/** The customer has no skip here: a visit is canceled from its own line with the visit page's Cancel visit sheet. */
+export const NoSkipForTheCustomer: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Cancel a visit" })).toBeNull()
   },
 }
 

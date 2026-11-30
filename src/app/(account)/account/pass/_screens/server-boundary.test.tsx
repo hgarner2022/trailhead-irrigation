@@ -4,6 +4,9 @@ import { CancelVisitSheet } from "@/components/blocks/CancelVisitSheet"
 import { RescheduleSheet } from "@/components/blocks/RescheduleSheet"
 import { passJob, TODAY } from "../../_screens/account-fixtures"
 import { CancelControl, RescheduleControl } from "../../_screens/VisitControls"
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { Pass } from "@/lib/admin/types"
+import { PassVisitRows } from "./PassVisitRows"
 
 // A live 500 (Nov 18 2026, Next digest 394504483): "Event handlers cannot be passed to Client Component props" on a client component. PassPageScreen and the visit controls (Reschedule, Cancel visit) are
 // server components, so what they hand a "use client" component must be serializable: a server action (a reference), never an inline arrow. A render in jsdom
@@ -30,5 +33,15 @@ describe("what a server screen hands the day buttons", () => {
     // `.bind` keeps a server reference a reference; an inline arrow is not "bound" and cannot cross to a client component
     expect((reschedule.props as { onPick: { name: string } }).onPick.name).toMatch(/^bound /)
     expect((cancel.props as { onCancel: { name: string } }).onCancel.name).toMatch(/^bound /)
+  })
+})
+
+describe("what the Season Pass tab hands the Cancel visit sheet", () => {
+  it("each visit's own Cancel visit gets the visit page's cancel action bound to that visit", () => {
+    const base = snapshot.passes[0] as Pass
+    const pass: Pass = { ...base, visits: base.visits.map((v) => ({ ...v, id: v.id ?? `${base.id}-${v.kind}` })) }
+    const sheets = elements(PassVisitRows({ pass, today: "2026-11-12", onCancelVisit: serverAction })).filter((e) => e.type === CancelVisitSheet)
+    expect(sheets.length).toBeGreaterThan(0)
+    for (const sheet of sheets) expect((sheet.props as { onCancel: { name: string } }).onCancel.name).toMatch(/^bound /)
   })
 })

@@ -45,7 +45,7 @@ const RECEIPT: ReceiptData = {
   report: reportFor("repair", 4, 2),
 }
 export const RECEIPTS = {
-  card: { ...RECEIPT, card: CARD, receiptUrl: "https://pay.stripe.com/receipts/example" } satisfies ReceiptData,
+  card: { ...RECEIPT, card: CARD, receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_9" } satisfies ReceiptData,
   check: { ...RECEIPT, paidBy: `check #${CHECK_NUMBER}` } satisfies ReceiptData,
   venmo: { ...RECEIPT, paidBy: "Venmo @andrea-d" } satisfies ReceiptData,
   cash: { ...RECEIPT, paidBy: "cash" } satisfies ReceiptData,

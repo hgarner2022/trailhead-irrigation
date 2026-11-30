@@ -97,6 +97,8 @@ export const DepositFlowTest: Story = {
     await userEvent.click(c.getByRole("button", { name: "Approve and pay $300" }))
     await userEvent.click(await c.findByRole("button", { name: "Pay $300" }))
     await expect(await c.findByText("We sent a receipt for your $300 deposit to beth.orr@example.com.")).toBeInTheDocument()
+    // the one receipt address: the deposit's printable receipt page
+    await expect(c.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/receipts/pay_q7_deposit")
   },
 }
 
