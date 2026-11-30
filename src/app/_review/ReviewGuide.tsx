@@ -4,6 +4,7 @@ import { CHANGED_SINCE_LAST_REVIEW, REVIEW_PARTS } from "./review-steps"
 // Storybook window (`target="_top"`), not inside the docs frame.
 
 const href = (id: string) => `/?path=/story/${id}`
+const AUDIT_PAGE = "/?path=/docs/audit-nov-30-2026--docs"
 
 export function ReviewGuide() {
   return (
@@ -11,6 +12,11 @@ export function ReviewGuide() {
       <header>
         <h1 className="font-display text-3xl font-semibold text-navy">Start here</h1>
         <p className="mt-2">Everything to review, in the order to walk it. Each link opens the story; the line after it says what to look at.</p>
+        <p className="mt-2">
+          The audit of Nov 30 is its own page:{" "}
+          <a href={AUDIT_PAGE} target="_top" className="font-semibold text-primary-dark underline underline-offset-2">Audit, Nov 30 2026</a>
+          {". "}Your questions answered, what needs deciding, and every finding by area.
+        </p>
       </header>
       {REVIEW_PARTS.map((part) => (
         <section key={part.title} aria-labelledby={part.title}>
