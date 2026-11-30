@@ -137,7 +137,7 @@ describe("customer page", () => {
     expect(within(dialog).getByRole("radio", { name: /Charge the Visa ending 4242/ })).toBeChecked()
     expect(within(dialog).queryByRole("radio", { name: /Send an invoice/ })).toBeNull()
     fireEvent.click(within(dialog).getByRole("radio", { name: /Check/ }))
-    expect(within(dialog).getByLabelText("Check number (optional)")).toHaveValue("")
+    expect(within(dialog).getByLabelText("Check number")).toHaveValue("")
     expect(within(dialog).getByText(/Andrea gets a receipt by text\./)).toBeInTheDocument()
     expect(within(dialog).getByText(/Invoice INV-2026-0042 is settled and its pay link stops working/)).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Record the check" })).toBeInTheDocument()

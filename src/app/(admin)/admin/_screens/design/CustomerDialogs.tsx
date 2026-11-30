@@ -99,7 +99,7 @@ export function EditDetailsDialog({ d, dns, onClose, onDone }: { d: CustomerPage
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>
         </div>
         {mark && (
-          <FormRow label="Reason (optional)" hint="Kept in the history. The customer never sees it, and it blocks nothing.">
+          <FormRow label="Reason" hint="Optional. Kept in the history. The customer never sees it, and it blocks nothing.">
             <Textarea value={reason} rows={2} onChange={(e) => setReason(e.target.value)} />
           </FormRow>
         )}

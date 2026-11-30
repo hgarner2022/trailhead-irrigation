@@ -122,7 +122,7 @@ export function QuoteReminderDialog({ quote, onClose, onSend }: QuoteReminderDia
           <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
         </div>
         <Preview job={quote} channel={channel} text={`${quoteReminderText(facts)}${add ? ` ${add}` : ""}`} subject={quoteReminderSubject(facts)} lead={`${quoteReminderLead(facts)}${add ? ` ${add}` : ""}`} />
-        <FormRow label="Add a line (optional)" hint={`${line.length} of ${REMINDER_LINE_MAX}`}>
+        <FormRow label="Add a line" hint={`Optional. ${line.length} of ${REMINDER_LINE_MAX}`}>
           <Textarea value={line} maxLength={REMINDER_LINE_MAX} rows={2} onChange={(e) => setLine(e.target.value)} placeholder="A line after the words, if you want one" />
         </FormRow>
       </div>
@@ -224,7 +224,7 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
             </SelectField>
           </FormRow>
           {refLabel && (
-            <FormRow label={`${refLabel} (optional)`}>
+            <FormRow label={refLabel} hint="Optional.">
               <Input value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" placeholder={how === "check" ? "2210" : "@handle"} />
             </FormRow>
           )}
@@ -270,7 +270,7 @@ export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDi
         <FormRow label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </FormRow>
-        <FormRow label="Description (optional)">
+        <FormRow label="Description" hint="Optional.">
           <Textarea value={description} rows={2} onChange={(e) => setDescription(e.target.value)} />
         </FormRow>
         <FormRow label={count > 1 ? "Price of one, in dollars" : "Price in dollars"} error={bad ? "Use whole dollars." : ""} hint="Leave it empty while the line has no price.">

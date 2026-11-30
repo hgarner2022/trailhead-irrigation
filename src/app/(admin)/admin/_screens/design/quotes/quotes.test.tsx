@@ -358,7 +358,7 @@ describe("the quote's own page", () => {
     expect(within(dialog).getByRole("button", { name: "Mark approved and tell Beth" })).toBeDisabled()
     fireEvent.change(within(dialog).getByRole("combobox", { name: "How was the $300 deposit paid?" }), { target: { value: "check" } })
     expect(within(dialog).getByText(/Beth gets a receipt for the \$300 by email/)).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByRole("textbox", { name: "Check number (optional)" }), { target: { value: "2210" } })
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Check number" }), { target: { value: "2210" } })
     fireEvent.click(within(dialog).getByRole("button", { name: "Mark approved and tell Beth" }))
     await screen.findAllByText(/Job created/)
     expect(document.querySelector("[data-slot=job-created]")).toHaveTextContent(/Christmas lights/)
