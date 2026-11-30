@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { LineItemList } from "@/components/blocks/LineItemList"
 import { PassCard } from "@/components/blocks/PassCard"
 import { RecordList } from "@/components/blocks/RecordPanel"
@@ -66,14 +66,20 @@ export interface TripsPageProps {
   onDo?: (label: string, variant?: string) => void
   /** a trip's Schedule or Move dialog was confirmed, by trip id */
   onTripSchedule?: (tripId: string, r: ScheduleResult) => void
-  /** the trip that is open to begin with; the next trip ahead when left out */
+  /** the trip that is open to begin with; the next trip ahead when left out. Given (the address's `?visit=`), the page also scrolls to it once. */
   defaultOpen?: string
+  /** the "What's included" card in place of the read-only one (`PageLines`) */
+  included?: ReactNode
 }
 
-export function TripsPage({ data, customer, onTripDo, tripHandlers, onDo, onTripSchedule, defaultOpen }: TripsPageProps) {
+export function TripsPage({ data, customer, onTripDo, tripHandlers, onDo, onTripSchedule, defaultOpen, included }: TripsPageProps) {
   // one trip open at a time; the next trip ahead is open to begin with
   const [openId, setOpenId] = useState<string | null>(() => defaultOpen ?? (data.trips.find(isOpen) ?? data.trips[0])?.id ?? null)
   const facts = factsOf(data, customer)
+  // a job opened on one of its visits (`/admin/jobs/<id>?visit=<id>`): that visit is open and in view
+  useEffect(() => {
+    if (defaultOpen) document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')?.scrollIntoView?.({ block: "center" })
+  }, [defaultOpen])
   const where = data.columns.find((c) => c.heading === "Where")?.rows ?? []
   return (
     <RecordPage
@@ -115,9 +121,11 @@ export function TripsPage({ data, customer, onTripDo, tripHandlers, onDo, onTrip
           )}
         </SectionCard>
       )}
-      <SectionCard title="What's included" id="included-h" action={data.pass || data.pills.some((p) => p.status === "cancelled") ? undefined : <EditLink />}>
-        <LineItemList lines={data.lines} totals={data.totals} />
-      </SectionCard>
+      {included ?? (
+        <SectionCard title="What's included" id="included-h" action={data.pass || data.pills.some((p) => p.status === "cancelled") ? undefined : <EditLink />}>
+          <LineItemList lines={data.lines} totals={data.totals} />
+        </SectionCard>
+      )}
       <BillingCard data={{ billing: data.billing }} />
       <MessagesCard messages={data.messages} />
     </RecordPage>

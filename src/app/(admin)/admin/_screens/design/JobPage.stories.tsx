@@ -13,7 +13,7 @@ const meta = {
   title: "Admin/Job page, one visit",
   component: JobPage,
   parameters: { layout: "fullscreen", docs: { description: { component: "Every state of a one-visit job on its page: the header with its badges and actions, the summary band, What's included, Billing and Messages. Click through the states; the clickable one is Admin / Walkthrough (clickable)." } } },
-  args: { job: jobPageOf("scheduled") },
+  args: { job: jobPageOf("scheduled"), unbuilt: true },
   render: (args) => (
     <DesignShell current="jobs">
       <JobPage {...args} />
@@ -28,7 +28,7 @@ const HIDDEN = ["!dev", "!autodocs"]
 
 const laptop = { viewport: { value: "laptop", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
-const story = (state: JobState, globals: typeof laptop): Story => ({ args: { job: jobPageOf(state) }, globals, parameters: { docs: { description: { story: STATE_NOTES[state] } } } })
+const story = (state: JobState, globals: typeof laptop): Story => ({ args: { job: jobPageOf(state), unbuilt: true }, globals, parameters: { docs: { description: { story: STATE_NOTES[state] } } } })
 /** A Billing state: at 1280 each table fits the card it sits in and starts and ends on the card's own edges (a phone shows cards, so nothing to measure there). */
 const billingStory = (state: JobState, globals: typeof laptop): Story => ({ ...story(state, globals), ...(globals === laptop ? { play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectTablesFitTheirCards(canvasElement) } : {}) })
 

@@ -78,7 +78,7 @@ export function CollectDialog({ who, amount, card, invoice, onClose, onPaid }: C
 }
 
 
-export function EditDetailsDialog({ d, dns, onClose, onDone }: { d: CustomerPageData; dns?: { reason?: string }; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void }) {
+export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone }: { d: CustomerPageData; dns?: { reason?: string }; /** the Do not service box; off while Do not service has no backend */ dnsField?: boolean; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void }) {
   const [channel, setChannel] = useState(d.contact.channel)
   const [mark, setMark] = useState(Boolean(dns))
   const [reason, setReason] = useState(dns?.reason ?? "")
@@ -94,11 +94,11 @@ export function EditDetailsDialog({ d, dns, onClose, onDone }: { d: CustomerPage
             <option value="email">Email</option>
           </SelectField>
         </FormRow>
-        <div className="flex min-h-11 items-center gap-3 text-sm font-medium">
+        {dnsField && <div className="flex min-h-11 items-center gap-3 text-sm font-medium">
           <input id="dns-box" type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} aria-labelledby="dns-box-l" className="size-5 shrink-0 cursor-pointer accent-primary" />
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>
-        </div>
-        {mark && (
+        </div>}
+        {dnsField && mark && (
           <FormRow label="Reason" hint="Optional. Kept in the history. The customer never sees it, and it blocks nothing.">
             <Textarea value={reason} rows={2} onChange={(e) => setReason(e.target.value)} />
           </FormRow>

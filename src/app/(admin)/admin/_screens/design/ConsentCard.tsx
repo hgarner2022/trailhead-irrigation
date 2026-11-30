@@ -9,6 +9,7 @@ import { SectionCard } from "@/components/blocks/SectionCard"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { useToast } from "@/components/blocks/Toast"
 import { useUndoToast } from "@/components/blocks/UndoToast"
+import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { ConsentData, ConsentEventRow } from "./customer-fixtures"
@@ -57,9 +58,11 @@ export interface ConsentCardProps {
   firstName: string
   /** the dialog or history open on first render (the stories that show one) */
   initial?: "opt-in" | "history" | null
+  /** Record phone opt-out (the shipped panel's More item, `recordMarketingOptOut`): shown while a marketing channel is on; the page says how it went */
+  onOptOut?: () => Promise<boolean>
 }
 
-export function ConsentCard({ consent, firstName, initial = null }: ConsentCardProps) {
+export function ConsentCard({ consent, firstName, initial = null, onOptOut }: ConsentCardProps) {
   const toast = useToast()
   const undoToast = useUndoToast()
   const [state, setState] = useState(consent)
@@ -79,6 +82,15 @@ export function ConsentCard({ consent, firstName, initial = null }: ConsentCardP
     const row = record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Office", "Ryan")
     change(channel, { on: false, note: "Opted out Nov 18, asked by the office, Ryan" }, row)
     undoToast(`Marketing ${channel === "email" ? "email" : "texts"} turned off for ${firstName}`, () => setState((s) => ({ ...s, [channel]: before, history: s.history.filter((h) => h.id !== row.id) })))
+  }
+  const [optingOut, setOptingOut] = useState(false)
+  // the customer said no on the phone: every marketing channel that is on goes off, one consent row each
+  const optOutByPhone = async () => {
+    setOptingOut(true)
+    const ok = await onOptOut?.()
+    setOptingOut(false)
+    if (ok === false) return
+    for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out Nov 18, asked by phone, Ryan" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Phone, by the office", "Ryan"))
   }
   const close = () => (setOpen(null), setSource(""), setNote(""))
   const turnOn = (channel: Channel) => {
@@ -117,6 +129,11 @@ export function ConsentCard({ consent, firstName, initial = null }: ConsentCardP
               {!anyOn && <StatusPill status="cancelled" label="Not in marketing" />}
             </div>
             <ul className="mt-1 flex flex-col">{(["email", "text"] as const).map(row)}</ul>
+            {onOptOut && anyOn && (
+              <Button type="button" variant="outline" size="touch-sm" className="mt-2" disabled={optingOut} onClick={optOutByPhone}>
+                Record phone opt-out
+              </Button>
+            )}
           </section>
           <section>
             <FormRow label="Contact by" hint="The channel for receipts, invoices and visit texts.">

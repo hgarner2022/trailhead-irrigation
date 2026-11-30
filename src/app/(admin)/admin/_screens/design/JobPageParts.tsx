@@ -149,14 +149,14 @@ export function PastVisitsCard({ street, visits, total, customerId }: { street: 
 }
 
 /** The aside: the one `CustomerCard` (the page's only link to the customer), the property's facts, the past visits, then Notes and history, last. */
-export function Aside({ customer, customerId, phone, channel, where, notes, pastVisits, pastTotal }: { customer: string; /** the customer's own page is where the card's name goes: never the Customers list */ customerId: string; phone: { text: string; href: string }; channel?: "text" | "email"; where: readonly RecordFact[]; notes: TimelineLine[]; pastVisits?: PastVisit[]; pastTotal?: number }) {
+export function Aside({ customer, customerId, phone, channel, where, notes, pastVisits, pastTotal, readOnly = false }: { /** a technician: no Edit on the property */ readOnly?: boolean; customer: string; /** the customer's own page is where the card's name goes: never the Customers list */ customerId: string; phone: { text: string; href: string }; channel?: "text" | "email"; where: readonly RecordFact[]; notes: TimelineLine[]; pastVisits?: PastVisit[]; pastTotal?: number }) {
   const [street, town] = split(row(where, "Address"))
   const facts = where.filter(([k]) => k !== "Address")
   return (
     <>
       <CustomerCard customer={{ id: customerId, name: customer }} phone={phone.text} address={[street, town ? `${town}, CO` : ""].filter(Boolean)} channel={channel ?? "text"} />
       {facts.length > 0 && (
-        <SectionCard title="Property" id="property-h" action={<EditLink />}>
+        <SectionCard title="Property" id="property-h" action={readOnly ? undefined : <EditLink />}>
           <RecordFacts divided rows={facts} />
         </SectionCard>
       )}

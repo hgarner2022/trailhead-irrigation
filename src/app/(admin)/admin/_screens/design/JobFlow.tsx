@@ -131,7 +131,7 @@ function Strip({ stage, onReset, embedded }: { stage: Stage; onReset: () => void
 
 type Ask = "schedule" | null
 
-export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV }: { channel?: "text" | "email" | "both"; /** inside a walkthrough: its own strip has the one Start over */ embedded?: boolean; /** the invoice the flow sends: the walkthrough passes the one in its Invoices list */ invoice?: { id: string; number: string } }) {
+export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV, unbuilt = false }: { channel?: "text" | "email" | "both"; /** draw the features with no backend yet (`JobPage` `unbuilt`) */ unbuilt?: boolean; /** inside a walkthrough: its own strip has the one Start over */ embedded?: boolean; /** the invoice the flow sends: the walkthrough passes the one in its Invoices list */ invoice?: { id: string; number: string } }) {
   const via: Via = channel === "both" ? "both" : channel === "email" ? "email" : "sms"
   const pageChannel = channel === "email" ? "email" : "text"
   const [f, dispatch] = useReducer((state: Flow, act: Act) => reduce(state, act, { ch: via, inv: invoice }), START)
@@ -173,6 +173,7 @@ export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV 
       <JobPage
         job={{ ...view, contact: { channel: pageChannel, email: "andrea.dalton@example.com" } }}
         onDo={onDo}
+        unbuilt={unbuilt}
         intercept={["Schedule", "Move"]}
         onMessage={(m) => dispatch({ type: "message", message: say(m.channel === "text" ? "sms" : "email", "note", m.body) })}
         handlers={handlers}

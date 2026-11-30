@@ -22,7 +22,6 @@ import { BILLING_WORDS, GRID_WORDS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTION
 import { allRows, customerRows, customerIdOf, INVOICES, customerPage, invoicePage, jobView, type CustomerListRow } from "./data"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
-import { HomeScreen } from "../../HomeScreen"
 import { NewJob } from "../../NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../../CustomerPicker"
 import { NewJobContext } from "./new-job-context"
@@ -30,14 +29,14 @@ import { ReportsScreen } from "../../ReportsScreen"
 import { WalkSettings } from "./WalkSettings"
 import { makeNewJobActions, WALK_DATA, WALK_TODAY } from "./walk-new-job"
 import { Placeholder } from "./Placeholder"
-import { HomeRequestRows, RequestRoute, RequestsRoute } from "./WalkRequests"
+import { RequestRoute, RequestsRoute } from "./WalkRequests"
 import { ApprovedJobRoute, QuoteRoute, QuotesRoute } from "./WalkQuotes"
 import { ReceiptRoute } from "./receipts"
 import { type Route } from "./routes"
 import { WalkBestTimes, WalkSchedule } from "./WalkSchedule"
 import { bestTimesFor } from "../schedule-best-times"
 import { walkRoutePeople } from "./visits-data"
-import { HOME_NOW, homeData } from "./walk-home"
+import { WalkHome } from "./WalkHome"
 import { WALK_SCHEDULE_WORLD, walkSchedule } from "./walk-schedule"
 import { useWorldState } from "../schedule-world-store"
 import { money } from "@/lib/admin/format"
@@ -141,18 +140,12 @@ export function CustomersList({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
-/** Home over the Schedule's own calendar: today's stops are the Schedule's, and a stop opens the job page as a block of the Schedule does. */
-function WalkHome({ onOpenJob }: { onOpenJob: (id: string, visit?: string) => void }) {
-  const state = useWorldState(walkSchedule())
-  const data = useMemo(() => homeData(state), [state])
-  return <HomeScreen data={data} today={HOME_NOW} needsActionLead={<HomeRequestRows />} onOpenVisit={(id) => onOpenJob(id)} />
-}
 
 function StaticJob({ id }: { id: string }) {
   const toast = useToast()
   const v = jobView(id)
   // Schedule and Move are the one dialog: the calendar and the confirmation speak for it, the page itself stays the catalogue state
-  if (v.kind === "page") return <JobPage job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />
+  if (v.kind === "page") return <JobPage unbuilt job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />
   return null
 }
 
@@ -192,14 +185,14 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "job": {
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
-      if (v.kind === "flow") return <JobFlow embedded invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
+      if (v.kind === "flow") return <JobFlow embedded unbuilt invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
       if (v.kind === "trips") return <JobPagePass data={v.data} customer={v.customer} defaultOpen={route.visit} />
       if (v.kind === "page") return <StaticJob id={route.id!} />
       return <NotFound what="That job" />
     }
     case "customer": {
       const d = customerPage(route.id ?? "")
-      if (d) return <CustomerPage customer={d} />
+      if (d) return <CustomerPage unbuilt customer={d} />
       return <NotFound what="That customer" />
     }
     case "invoice": {
