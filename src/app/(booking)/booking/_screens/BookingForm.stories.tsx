@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, waitFor, within } from "storybook/test"
+import { SERVICE_LIST } from "@/lib/services"
 import { bookingCatalogue, type Online } from "@/lib/booking/services"
 import { typedPlace } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
@@ -280,7 +281,7 @@ const efficiencyOpen = on({ initial: { step: "details", service: "water-efficien
 export const DetailsEfficiencyPhone = efficiencyOpen.phone
 export const DetailsEfficiencyLaptop = efficiencyOpen.laptop
 // The installation is quote-only in the backend; with Settings set to Book a day it is a design visit with no price.
-const INSTALL_BOOKABLE = bookingCatalogue({ install: "bookable" })
+const INSTALL_BOOKABLE = bookingCatalogue(SERVICE_LIST, { install: "bookable" })
 const installOpen = on({ catalogue: INSTALL_BOOKABLE, initial: { step: "details", service: "install", fields: details, extras: { installType: "new", area: "5,000" }, photos } }, "Details, new system design visit (set to Book a day)")
 export const DetailsInstallPhone = installOpen.phone
 export const DetailsInstallLaptop = installOpen.laptop
@@ -298,7 +299,7 @@ function SettingsHarness(props: Args) {
           <option value="off">Off</option>
         </select>
       </label>
-      <BookingForm key={online} {...props} catalogue={bookingCatalogue({ repair: online })} initial={{ step: "service", fields: home }} />
+      <BookingForm key={online} {...props} catalogue={bookingCatalogue(SERVICE_LIST, { repair: online })} initial={{ step: "service", fields: home }} />
     </div>
   )
 }

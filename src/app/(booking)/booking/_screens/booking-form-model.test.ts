@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
+import { SERVICE_LIST } from "@/lib/services"
 import { CATALOGUE, QUOTE_SERVICES, SERVICES, bookableOf, bookingCatalogue, quotableOf } from "@/lib/booking/services"
 import { typedPlace, type PlaceSuggestion } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { initialState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEntries, happensWords, phoneWords, priceFor, priceWords, problemList, problemsFor, reviewRows, stepsFor, stepTotal } from "./booking-form-model"
 
-const svc = (key: string) => [...SERVICES, ...QUOTE_SERVICES, ...bookableOf(bookingCatalogue({ install: "bookable" }))].find((s) => s.key === key)!
+const svc = (key: string) => [...SERVICES, ...QUOTE_SERVICES, ...bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable" }))].find((s) => s.key === key)!
 const base = (over = {}) => ({ service: svc("repair"), fields: initialState(), picks: {}, offers: {}, when: "", ...over })
 const person = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.com", phone: "(970) 555-0123", termsAccepted: true }
 
@@ -78,10 +79,10 @@ describe("the booking form's steps", () => {
 describe("one catalogue, built on the backend rows", () => {
   it("gives every entry the backend service keys behind it, and Settings' Online value turns a service off or to a quote", () => {
     expect(CATALOGUE.find((s) => s.key === "spring-turn-on")!.serviceKeys).toEqual(["turn-on-8", "turn-on-12", "turn-on-16"])
-    const off = bookingCatalogue({ repair: "off" })
+    const off = bookingCatalogue(SERVICE_LIST, { repair: "off" })
     expect(bookableOf(off).some((s) => s.key === "repair")).toBe(false)
     expect([...bookableOf(off), ...quotableOf(off)].some((s) => s.key === "repair")).toBe(false)
-    const quoted = bookingCatalogue({ repair: "quote" })
+    const quoted = bookingCatalogue(SERVICE_LIST, { repair: "quote" })
     expect(bookableOf(quoted).some((s) => s.key === "repair")).toBe(false)
     expect(quotableOf(quoted).find((s) => s.key === "repair")).toMatchObject({ kind: "quote", price: "" })
   })
@@ -95,7 +96,7 @@ describe("one catalogue, built on the backend rows", () => {
     expect(svc("repair").price).toBe("$145")
     // the installation is quote-only in the backend, so it is on the request path; flipped to Book a day it is a design visit with no price
     expect(QUOTE_SERVICES.find((s) => s.key === "install")?.price).toBe("")
-    expect(bookableOf(bookingCatalogue({ install: "bookable" })).find((s) => s.key === "install")?.price).toBe("Price set at the visit")
+    expect(bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable" })).find((s) => s.key === "install")?.price).toBe("Price set at the visit")
   })
 })
 
@@ -117,7 +118,7 @@ describe("the price and the review words", () => {
     expect(svc("spring-turn-on").minutesFor?.(20)).toBe(120)
   })
   it("never invents a price: a service with none says it is set at the visit, and a request says nothing about money", () => {
-    const install = bookableOf(bookingCatalogue({ install: "bookable" })).find((s) => s.key === "install")!
+    const install = bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable" })).find((s) => s.key === "install")!
     expect(priceFor(install, 8)).toBeNull()
     expect(priceWords(install, 8)).toBe("Price set at the visit")
     expect(priceWords(svc("big-repair"), 8)).toBe("")

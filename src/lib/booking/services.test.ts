@@ -24,11 +24,11 @@ describe("the booking catalogue is the backend catalogue", () => {
     expect(water.amount).toBe(145)
   })
   it("follows Settings: a service turned Off is in neither list, We quote moves it to the request list, Book a day puts it in the booking list", () => {
-    const off = bookingCatalogue({ repair: "off" })
+    const off = bookingCatalogue(SERVICE_LIST, { repair: "off" })
     expect(bookableOf(off).some((e) => e.key === "repair")).toBe(false)
     expect(quotableOf(off).some((e) => e.key === "repair")).toBe(false)
-    expect(quotableOf(bookingCatalogue({ repair: "quote" })).some((e) => e.key === "repair")).toBe(true)
-    expect(bookableOf(bookingCatalogue({ aeration: "bookable" })).some((e) => e.key === "aeration")).toBe(true)
+    expect(quotableOf(bookingCatalogue(SERVICE_LIST, { repair: "quote" })).some((e) => e.key === "repair")).toBe(true)
+    expect(bookableOf(bookingCatalogue(SERVICE_LIST, { aeration: "bookable" })).some((e) => e.key === "aeration")).toBe(true)
   })
   it("prices the turn-on and the blowout by the catalogue's own per-zone rule, the same per-zone price beyond 12", () => {
     const turnOn = SERVICES.find((e) => e.key === "spring-turn-on")!

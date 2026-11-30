@@ -58,6 +58,13 @@ describe("services", () => {
     expect(made).toMatchObject({ bookable: false, quoteOnly: true })
     expect(await callApi(ctxFor(db, adminKey), servicesUpdate, { id: made.id, description: "Quoted first." })).toMatchObject({ bookable: false, quoteOnly: true, description: "Quoted first." })
   })
+  it("refuses a service that is both booked online and quoted, and a quoted service needs no second flag", async () => {
+    await expect(callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "both-ways", bookable: true, quoteOnly: true })).rejects.toMatchObject({ code: "unprocessable" })
+    const quoted = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "quote-alone", quoteOnly: true })
+    expect(quoted).toMatchObject({ bookable: false, quoteOnly: true })
+    await expect(callApi(ctxFor(db, adminKey), servicesUpdate, { id: quoted.id, bookable: true })).rejects.toMatchObject({ code: "unprocessable" })
+    expect(await callApi(ctxFor(db, adminKey), servicesUpdate, { id: quoted.id, bookable: true, quoteOnly: false })).toMatchObject({ bookable: true, quoteOnly: false })
+  })
   it("deactivating stops booking and listing as active; the default list keeps the service", async () => {
     const made = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "retired" })
     expect(await callApi(ctxFor(db, adminKey), servicesDeactivate, { id: made.id })).toMatchObject({ active: false, bookable: false })

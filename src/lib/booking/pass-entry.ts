@@ -3,19 +3,21 @@
 // "It says open April 25th. I don't think that's true"), so a single turn-on or blowout is always on the list and its days simply start when its window does (`singleRange`).
 import { nextRun, passPlanFor, type PassVisitKind } from "@/lib/booking/pass-visits"
 import { CATALOGUE, type PassVisitLine, type ServiceEntry } from "@/lib/booking/services"
+import { nextBookableRun } from "@/lib/services-window"
 
 /** The catalogue entry behind each visit of a pass: its name, length and minutes. */
 export const VISIT_SERVICE: Record<PassVisitKind, string> = { "turn-on": "spring-turn-on", blowout: "fall-blowout" }
-const catalogueEntry = (kind: PassVisitKind) => CATALOGUE.find((s) => s.key === VISIT_SERVICE[kind])!
+const catalogueEntry = (kind: PassVisitKind, entries: readonly ServiceEntry[] = CATALOGUE) => entries.find((s) => s.key === VISIT_SERVICE[kind]) ?? CATALOGUE.find((s) => s.key === VISIT_SERVICE[kind])!
 
 /** How long a visit takes, from the catalogue: 60 for the turn-on, 30 for the blowout. */
 export const visitMinutes = (kind: PassVisitKind): number => catalogueEntry(kind).minutes ?? 60
 
 /** The Season Pass card for the date: each kind's next visit, this season's or next. */
-function passEntry(pass: ServiceEntry, today: string): ServiceEntry {
+function passEntry(pass: ServiceEntry, today: string, entries: readonly ServiceEntry[]): ServiceEntry {
   const plan = passPlanFor(today)
+  const entry = (kind: PassVisitKind) => catalogueEntry(kind, entries)
   // a visit that belongs to next season is named with its year ("Spring turn-on 2028"), as everywhere else
-  const lines: PassVisitLine[] = plan.visits.map((v) => ({ kind: v.kind, name: v.nextSeason ? `${catalogueEntry(v.kind).name} ${v.season}` : catalogueEntry(v.kind).name, price: catalogueEntry(v.kind).price, mode: v.mode }))
+  const lines: PassVisitLine[] = plan.visits.map((v) => ({ kind: v.kind, name: v.nextSeason ? `${entry(v.kind).name} ${v.season}` : entry(v.kind).name, price: entry(v.kind).price, mode: v.mode }))
   return {
     ...pass,
     name: `Season Pass ${plan.season}`,
@@ -28,12 +30,15 @@ function passEntry(pass: ServiceEntry, today: string): ServiceEntry {
 
 /** The list the form shows today: the pass read from the plan, and every other entry as it is. */
 export function bookingEntries(entries: readonly ServiceEntry[], today: string): ServiceEntry[] {
-  return entries.map((e) => (e.kind === "pass" ? passEntry(e, today) : e))
+  return entries.map((e) => (e.kind === "pass" ? passEntry(e, today, entries) : e))
 }
 
-/** The days a single visit may be offered: from its window's opening (or tomorrow, if later) to its closing; null for a service with no season, which looks 56 days ahead. */
+/**
+ * The days a single visit may be offered: from its run's opening (or tomorrow, if later) to its closing. The run is the service's own bookable dates from Settings when the row has them, else its
+ * season's window; a service with neither looks 56 days ahead.
+ */
 export function singleRange(entry: ServiceEntry, today: string, tomorrow: string): { from: string; until?: string } {
-  if (!entry.window) return { from: tomorrow }
-  const run = nextRun(entry.window, today)
+  const run = nextBookableRun(entry, today) ?? (entry.window ? nextRun(entry.window, today) : null)
+  if (!run) return { from: tomorrow }
   return { from: run.opens > tomorrow ? run.opens : tomorrow, until: run.closes }
 }

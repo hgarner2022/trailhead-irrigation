@@ -33,6 +33,25 @@ export interface ServiceDef {
   extraZonePrice?: number
   slotMinutes: number
   quoteOnly: boolean
+  /** the row's taxable flag; the defaults leave it out (false) */
+  taxable?: boolean
+  /** false once deactivated in Settings; the defaults leave it out (true). `loadCatalogue` drops inactive rows. */
+  active?: boolean
+  /** the span of the year a visit may fall in, "MM-DD" (src/lib/services-window.ts); the defaults leave it out (all year, or the kind's scheduling window) */
+  bookableFrom?: string | null
+  bookableTo?: string | null
+}
+
+/**
+ * How a service is offered online, the ONE reading of the two flags behind Settings > Services' Online select (Book a day, We quote, Off), used by
+ * Settings and the booking form alike. `quoteOnly` wins (a row with both flags on reads We quote everywhere; services.create and services.update now
+ * refuse that state), then a deactivated or not-bookable row is Off.
+ */
+export type OnlineMode = "book" | "quote" | "off"
+export function onlineModeOf(row: { bookable?: boolean; quoteOnly?: boolean; active?: boolean }): OnlineMode {
+  if (row.active === false) return "off"
+  if (row.quoteOnly) return "quote"
+  return row.bookable === false ? "off" : "book"
 }
 
 const [TURN_ON, INSPECTION, BLOWOUT] = SEASON_PASS_VISITS
@@ -150,9 +169,9 @@ export function serviceCost(service: Pick<ServiceDef, "price" | "includedZones" 
   return service.price + extra
 }
 
-/** The bookable service for a kind and zone count (the band that fits). */
-export function serviceFor(kind: ServiceKind, zones: number): ServiceDef | undefined {
-  return LIST.find(
+/** The bookable service for a kind and zone count (the band that fits), from the list given (the loaded rows), else the defaults. */
+export function serviceFor(kind: ServiceKind, zones: number, list: readonly ServiceDef[] = LIST): ServiceDef | undefined {
+  return list.find(
     (s) => s.kind === kind && s.bookable && (s.minZones === undefined || zones >= s.minZones) && (s.maxZones === undefined || zones <= s.maxZones),
   )
 }

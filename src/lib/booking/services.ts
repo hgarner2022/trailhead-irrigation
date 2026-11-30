@@ -1,9 +1,9 @@
-// The services a customer meets in the booking form: ONE catalogue, built from the backend's `SERVICE_LIST` (src/lib/services.ts, the rows of the `service` table), so a booking entry can only name a
-// service the backend has (docs/plans/2026-11-19-booking-form-design.md, "One catalogue"). Price, length and what a visit includes are read from those rows; this file adds only how a service reads
+// The services a customer meets in the booking form: ONE catalogue, built from the `service` table rows Settings edits (`loadCatalogue`, src/lib/catalogue/load.ts; `SERVICE_LIST` is only the default
+// when no rows are passed), so a booking entry can only name a service the backend has (docs/plans/2026-11-19-booking-form-design.md, "One catalogue"). Price, length and what a visit includes are read from those rows; this file adds only how a service reads
 // on the form (its name, whether it asks for zones, the questions that belong to it). Every entry carries `online`, the same three as Settings > Services' Online select: "bookable" (Book a day) is
-// in the booking list, "quote" (We quote) is on the request path only, "off" appears nowhere. `online` is worked out from the rows (`bookable`, `quoteOnly`) unless Settings says otherwise, so turning
+// in the booking list, "quote" (We quote) is on the request path only, "off" appears nowhere. `online` is worked out from the rows (`onlineModeOf`, the one reading Settings uses too: We quote first) unless an override says otherwise, so turning
 // a service Off in Settings is `bookingCatalogue({ repair: "off" })` and the card is gone. A price the catalogue does not have is never invented: it reads "Price set at the visit". Pure.
-import { SERVICE_LIST, serviceCost, type ServiceDef } from "@/lib/services"
+import { SERVICE_LIST, onlineModeOf, serviceCost, type ServiceDef } from "@/lib/services"
 import type { PassVisitKind, VisitMode } from "@/lib/booking/pass-visits"
 
 /** One visit on the Season Pass card in the service list: its name, its price and how it gets its day (an exact day and time now, or a preference). */
@@ -62,6 +62,9 @@ export interface ServiceEntry {
   passVisits?: PassVisitLine[]
   /** a real photo of the service from public/images for the card; none leaves a quiet icon */
   photo?: string
+  /** the span of the year Settings lets a visit fall in ("MM-DD"), when the row has one; the days offered stay inside it */
+  bookableFrom?: string
+  bookableTo?: string
 }
 
 /** What the booking form says about a backend service: only how it reads, never a price or a length. */
@@ -123,17 +126,19 @@ export function includedWords(description: string): string {
   return (kept.length ? kept : [description]).join(" ")
 }
 
-/** What Settings > Services' Online select holds for a row: Book a day (`bookable`), We quote (`quoteOnly`), or Off. */
-export const onlineOfRow = (row: Pick<ServiceDef, "bookable" | "quoteOnly">): Online => (row.bookable ? "bookable" : row.quoteOnly ? "quote" : "off")
+const ONLINE_OF_MODE = { book: "bookable", quote: "quote", off: "off" } as const satisfies Record<ReturnType<typeof onlineModeOf>, Online>
+/** What Settings > Services' Online select holds for a row, read by `onlineModeOf` (the same function Settings uses): We quote first, then Book a day, else Off. */
+export const onlineOfRow = (row: Pick<ServiceDef, "bookable" | "quoteOnly" | "active">): Online => ONLINE_OF_MODE[onlineModeOf(row)]
 
 /** The row for a zone count: the band that fits, else the last band (a count above the largest band is priced at it). */
 const rowFor = (rows: readonly ServiceDef[], zones: number) => rows.find((r) => (r.minZones === undefined || zones >= r.minZones) && (r.maxZones === undefined || zones <= r.maxZones)) ?? rows[rows.length - 1]!
 
-function entryOf(p: Presentation, overrides: Partial<Record<string, Online>>): ServiceEntry {
-  const rows = p.serviceKeys.map((k) => SERVICE_LIST.find((s) => s.key === k)).filter((r): r is ServiceDef => Boolean(r))
-  if (p.kind !== "pass" && rows.length !== p.serviceKeys.length) throw new Error(`The booking entry ${p.key} names a service the backend does not have`)
+function entryOf(p: Presentation, list: readonly ServiceDef[], overrides: Partial<Record<string, Online>>): ServiceEntry {
+  // An inactive row is not in the list (`catalogueOf` drops it), so a service with no live row is Off: in neither list.
+  const rows = p.serviceKeys.map((k) => list.find((s) => s.key === k)).filter((r): r is ServiceDef => Boolean(r) && r!.active !== false)
   const first = rows[0]
-  const online: Online = overrides[p.key] ?? (p.kind === "pass" ? "bookable" : onlineOfRow({ bookable: rows.some((r) => r.bookable), quoteOnly: rows.some((r) => r.quoteOnly) }))
+  const fromRows: Online = p.kind === "pass" ? "bookable" : rows.length === 0 ? "off" : onlineOfRow({ bookable: rows.some((r) => r.bookable), quoteOnly: rows.some((r) => r.quoteOnly) })
+  const online: Online = overrides[p.key] ?? fromRows
   const priced = first?.price !== undefined
   const amount = !first || !priced ? undefined : p.perZone ? (zones: number) => serviceCost(rowFor(rows, zones), zones)! : first.price
   const lowest = typeof amount === "function" ? amount(1) : amount
@@ -154,15 +159,17 @@ function entryOf(p: Presentation, overrides: Partial<Record<string, Online>>): S
     ...(p.details ? { details: p.details } : {}),
     ...(p.window ? { window: p.window } : {}),
     ...(p.photo ? { photo: p.photo } : {}),
+    ...(first?.bookableFrom ? { bookableFrom: first.bookableFrom } : {}),
+    ...(first?.bookableTo ? { bookableTo: first.bookableTo } : {}),
   }
 }
 
 /**
- * The booking catalogue for what Settings holds: every presentation entry joined to its backend rows, with `online` from the rows or from `overrides` (keyed by the entry's key). Turning a service Off
- * in Settings is an override of "off": the entry is still here, and neither list below contains it.
+ * The booking catalogue for what Settings holds: every presentation entry joined to its rows (`loadCatalogue`'s answer; the defaults when none are passed), with `online` from the rows or from
+ * `overrides` (keyed by the entry's key). A service turned Off in Settings, deactivated, or with no row is still an entry, and neither list below contains it.
  */
-export function bookingCatalogue(overrides: Partial<Record<string, Online>> = {}): ServiceEntry[] {
-  return PRESENTATION.map((p) => entryOf(p, overrides))
+export function bookingCatalogue(rows: readonly ServiceDef[] = SERVICE_LIST, overrides: Partial<Record<string, Online>> = {}): ServiceEntry[] {
+  return PRESENTATION.map((p) => entryOf(p, rows, overrides))
 }
 
 /** The booking list of a catalogue: what is set to "Book a day", in the catalogue's order. */
