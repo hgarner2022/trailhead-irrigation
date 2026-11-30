@@ -121,8 +121,9 @@ const LIST: ServiceDef[] = [
   { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_VISIT_PRICE, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
   // Off for the web form (Hannah, Nov 22 2026: "get rid of the free consultation"); the office can still make one. The audit's $75 assessment was a Jobber test value.
   { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
-  // The water efficiency and drip visit is a normal bookable service at the repair visit's price (Hannah, Nov 22 2026: "Water efficiency is 145").
-  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: true, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: false },
+  // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:
+  // "Water efficiency is 145"). It still shares kind `consult` with the free consultation: its own kind needs a `visit_kind` enum value, which is a migration.
+  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: false, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: true },
   {
     key: "rachio-install-8",
     name: "Rachio smart controller install, up to 8 zones",

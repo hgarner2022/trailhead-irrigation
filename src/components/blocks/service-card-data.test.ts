@@ -82,7 +82,6 @@ suite("a service card reads the catalogue row", () => {
       inspection: "lead and list",
       repair: "paragraph",
       "rachio-install": "paragraph",
-      "water-efficiency": "paragraph",
     })
   })
 })

@@ -7,7 +7,8 @@ import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { initialState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEntries, happensWords, phoneWords, priceFor, priceWords, problemList, problemsFor, reviewRows, stepsFor, stepTotal } from "./booking-form-model"
 
-const svc = (key: string) => [...SERVICES, ...QUOTE_SERVICES, ...bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable" }))].find((s) => s.key === key)!
+// The install and water efficiency are We quote by default; flipped to Book a day they are the entries a booking reads.
+const svc = (key: string) => [...SERVICES, ...bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable", "water-efficiency": "bookable" })), ...QUOTE_SERVICES].find((s) => s.key === key)!
 const base = (over = {}) => ({ service: svc("repair"), fields: initialState(), picks: {}, offers: {}, when: "", ...over })
 const person = { firstName: "Andrea", lastName: "Dalton", email: "andrea@example.com", phone: "(970) 555-0123", termsAccepted: true }
 
@@ -87,8 +88,8 @@ describe("one catalogue, built on the backend rows", () => {
     expect(quotableOf(quoted).find((s) => s.key === "repair")).toMatchObject({ kind: "quote", price: "" })
   })
   it("derives both lists and keeps what is off online, the free consultation among it, out of each", () => {
-    expect(SERVICES.map((s) => s.key)).toEqual(["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency"])
-    expect(QUOTE_SERVICES.map((s) => s.key)).toEqual(["install", "big-repair", "lights"])
+    expect(SERVICES.map((s) => s.key)).toEqual(["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install"])
+    expect(QUOTE_SERVICES.map((s) => s.key)).toEqual(["water-efficiency", "install", "big-repair", "lights"])
     expect([...SERVICES, ...QUOTE_SERVICES].some((s) => s.key === "aeration" || s.key === "consult")).toBe(false)
   })
   it("reads prices from the backend: water efficiency and drip is $145, the repair visit $145", () => {

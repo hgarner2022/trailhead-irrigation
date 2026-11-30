@@ -21,7 +21,8 @@ suite("ServicePicker", () => {
     expect(screen.queryByRole("button", { name: /Free consultation/ })).toBeNull()
     // the installation is We quote in the backend rows, so it is on the request path and not in this list
     expect(screen.queryByRole("button", { name: /New sprinkler system installation/ })).toBeNull()
-    expect(screen.getByRole("button", { name: /^Water efficiency and drip/ })).toBeEnabled()
+    // water efficiency is We quote by default (Nov 30 2026), so it is on the request path too
+    expect(screen.queryByRole("button", { name: /^Water efficiency and drip/ })).toBeNull()
   })
   it("makes the whole card the one control: its icon, name and short one-line meta, with no mark of any kind and no pill or second button", () => {
     const { container } = render(<ServicePicker entries={SERVICES} value={null} onChange={() => {}} />)
