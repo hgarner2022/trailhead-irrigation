@@ -29,7 +29,7 @@ export function PayNotFound() {
                 <Button asChild size="lg" className="w-full">
                   <Link href="/account">Sign in</Link>
                 </Button>
-                <TextRyan textHref={textRyanHref("Hi Ryan, my invoice link did not open.")} why={false} />
+                <TextRyan textHref={textRyanHref("Hi Ryan, my invoice link did not open.")} why={false} quiet />
               </div>
             }
           />
