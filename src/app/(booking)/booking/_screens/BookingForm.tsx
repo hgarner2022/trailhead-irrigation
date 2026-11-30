@@ -28,8 +28,8 @@ import { dayGroups, heldPicksOf, heldPrefsOf, type OffersFor } from "./booking-g
 import { bookedPassOf, upsellPrices } from "./booking-pass-model"
 import { PreferenceGroups, preferenceQuestion } from "./booking-preference"
 import { LeaveDialog } from "./booking-leave"
-import { StepField } from "./booking-problems"
-import { KnownAddress } from "./known-address"
+import { StepField } from "@/components/blocks/StepField"
+import { KnownAddress } from "@/components/blocks/KnownAddress"
 import type { BookingFormProps } from "./booking-form-types"
 import { useKnownProperty } from "./use-known-property"
 import { useStepHistory } from "./use-step-history"
@@ -124,13 +124,12 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     window.scrollTo?.(0, 0)
     document.getElementById("flow-heading")?.focus({ preventScroll: true })
   }, [step])
-  // A Continue that could not pass puts focus on the first field that is wrong, or on the summary when no field can take it.
+  // A Continue that could not pass puts focus on the first field that is wrong (its message is under it; there is no summary box), or on the question when no field can take it.
   useEffect(() => {
     if (presses === 0 || valid) return
-    // The first problem's own field takes focus and scrolls into view; the summary takes it when no field can.
     const surface = document.querySelector("[data-slot=flow-surface]")
     const first = problemList(step, answers)[0]
-    ;((first && surface?.querySelector<HTMLElement>(first.field)) ?? document.getElementById("step-problems"))?.focus()
+    ;((first && surface?.querySelector<HTMLElement>(first.field)) ?? document.getElementById("flow-heading"))?.focus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presses])
   useEffect(() => {
@@ -214,7 +213,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const bookedPass: BookedPass | undefined = service?.kind === "pass" && plan ? { ...bookedPassOf(service.name, plan, heldPicks, heldPrefs), detail: [town, `${fields.zones} zones`].filter(Boolean).join(" · ") } : undefined
   const confirmLabel = quote || callback ? SEND_REQUEST : service?.kind === "pass" ? CONFIRM_PASS : CONFIRM_BOOK
   const label = step === "confirm" ? confirmLabel : step === "contact" && quote ? SEND_REQUEST : step === "card" && (card === "saved" || (offered && !otherCard)) ? "Continue" : (ACTIONS[step] ?? "Continue")
-  // Continue is never off and no hint sits above it (Hannah, Nov 25 2026): a press with something missing names it at the top of the step, focuses its field and outlines it, and the message clears as the choice is made.
+  // Continue is never off and no hint sits above it (Hannah, Nov 25 2026): a press with something missing puts the message under its field, focuses that field and outlines it, and the message clears as the choice is made.
   const deadEnd = step === "address" && areaState(fields.place) === "outside"
   const stepError = problems[0]?.message
   const details = { note: fields.accessNote, onNote: (t: string) => set("accessNote", t), photos, onAddPhotos: addPhotos, onRemovePhoto: (n: string) => setPhotos((prev) => prev.filter((p) => p.name !== n)), prototype }

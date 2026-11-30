@@ -83,7 +83,7 @@ describe("the visit panel's Photos", () => {
       return out
     })
     renderVisit(dataWith(visitsData, []), "office-paid", visitActions(photos))
-    fireEvent.change(panel().getByLabelText("Choose photos"), { target: { files: [new File(["x"], "pic.jpg", { type: "image/jpeg" })] } })
+    fireEvent.change(panel().getByLabelText("Pick photos"), { target: { files: [new File(["x"], "pic.jpg", { type: "image/jpeg" })] } })
     await waitFor(() => expect(photos.add).toHaveBeenCalledWith("office-paid", "photos/office-paid/pic-1.jpg"))
     expect(sent).toHaveBeenCalled()
     await waitFor(() => expect(document.querySelectorAll('[data-slot="photo"]')).toHaveLength(1))

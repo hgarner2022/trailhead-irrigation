@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect } from "storybook/test"
 import { FlowShell } from "./FlowShell"
+import { StepField } from "./StepField"
 
 // The frame of the booking form: the logo (a link to the site), Close at the top right, one card in a 640px column with a real progress bar (Step 3 of 6), the question, the body and Back and Continue as a pair at the card's foot (fixed to the bottom of a phone).
 const meta = {
@@ -44,9 +45,20 @@ export const Phone: Story = {
 /** The last screen: no button bar. */
 export const Done: Story = { args: { done: true, question: "Booked", step: 6 } }
 
-/** Something is wrong with the step: the notice sits at the top of the card under the progress bar. */
-export const WithNotice: Story = {
-  args: { notice: <p role="alert" className="mb-6 rounded-lg border border-destructive/40 p-4 text-destructive">Check these before you continue</p> },
+/** Something is wrong with the step: the message sits under its own field (StepField), never in a box at the top of the card (docs/DESIGN.md, "Errors under the field"). */
+export const ProblemUnderTheField: Story = {
+  args: {
+    question: "Service",
+    children: (
+      <StepField error="Pick a service.">
+        <p className="type-body text-muted-foreground">The service cards go here.</p>
+      </StepField>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Pick a service.")
+    await expect(canvas.queryByText(/before you continue/)).not.toBeInTheDocument()
+  },
 }
 
 /** Close asks first: it is a button when the flow passes `onClose`. */

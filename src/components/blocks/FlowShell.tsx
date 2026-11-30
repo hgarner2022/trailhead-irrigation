@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 // The shell of a one-question-per-screen flow (docs/plans/2026-11-19-booking-form-design.md, "Navigation and close"). A header with the logo, which links back to the site, and a Close at the top
-// right that leaves the form (a link to the site, or a button when the flow wants to ask first). Under it one white card in a 640px column: a real progress bar labelled "Step 3 of 7", an optional
-// notice for what is wrong with the step (the error summary), the question in the display face as the page's one h1 (it takes focus when the step changes), the body, and at the card's foot Back
+// right that leaves the form (a link to the site, or a button when the flow wants to ask first). Under it one white card in a 640px column: a real progress bar labelled "Step 3 of 7", the
+// question in the display face as the page's one h1 (it takes focus when the step changes), the body, and at the card's foot Back
 // and Continue as a pair. On a phone the card runs edge to edge and the pair is fixed to the bottom of the screen, 48px tall. Continue is never off for a missing answer (Hannah, Nov 25 2026); it is disabled only while busy. An optional line (`legal`) sits above the pair.
 // The last screen has no Back and no Continue. Plain surface, no photo. Pure props; the flow owns the answers.
 
@@ -16,8 +16,6 @@ export interface FlowShellProps {
   step: number
   total: number
   children: ReactNode
-  /** what is wrong with the step, drawn at the top of the card under the progress bar */
-  notice?: ReactNode
   onBack?: () => void
   onNext?: () => void
   nextLabel?: string
@@ -37,7 +35,7 @@ export interface FlowShellProps {
 
 const COLUMN = "mx-auto w-full max-w-[640px]"
 
-export function FlowShell({ question, step, total, children, notice, onBack, onNext, nextLabel = "Continue", legal, busy, done, homeHref = "/", onClose, className }: FlowShellProps) {
+export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, done, homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
   const close = (
     <>
@@ -73,7 +71,6 @@ export function FlowShell({ question, step, total, children, notice, onBack, onN
               </div>
             </div>
           )}
-          {notice}
           <h1 id="flow-heading" tabIndex={-1} className={cn("outline-none", done ? "type-caption text-primary-dark" : "type-title text-navy")}>
             {question}
           </h1>

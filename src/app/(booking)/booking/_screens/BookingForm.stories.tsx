@@ -193,7 +193,7 @@ const detailsRepair = on({ initial: { step: "details", service: "repair", fields
     await expect(canvas.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()
     await expect(canvas.getByText("$145")).toBeInTheDocument()
     // the note and the photos are plain sections on the form, in order after access: no fold, no accordion
-    await expect(canvas.getByRole("textbox", { name: "Note for the crew (optional)" })).toBeInTheDocument()
+    await expect(canvas.getByRole("textbox", { name: "Note for the crew" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "Photos" })).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: /Add a note or photos/ })).toBeNull()
     await expect(canvas.queryByRole("button", { name: /Add 2 sample photos/ })).toBeNull()
@@ -205,7 +205,7 @@ export const DetailsRepairLaptop: Story = { ...detailsRepair.laptop, name: "Deta
 /** Access answered, a note and two photos. */
 const detailsFilled = on({ initial: { step: "details", service: "repair", fields: details, photos } }, "Details, note and photos", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Note for the crew (optional)" })).toHaveValue("Gate code 4471, the controller is in the garage.")
+    await expect(canvas.getByRole("textbox", { name: "Note for the crew" })).toHaveValue("Gate code 4471, the controller is in the garage.")
   },
 })
 export const DetailsFilledPhone: Story = { ...detailsFilled.phone, name: "Details, note and photos, phone" }

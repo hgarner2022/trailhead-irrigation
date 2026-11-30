@@ -37,17 +37,17 @@ export function FormRow({ label, children, htmlFor, hint, error, hideLabel, inli
       : children
   return (
     <div data-slot="form-row" className={cn("flex min-w-0 flex-col gap-1", inline && "md:grid md:grid-cols-[112px_minmax(0,1fr)] md:items-start md:gap-x-3", className)}>
-      <label htmlFor={id} className={cn("text-sm font-medium text-foreground", inline && "md:pt-2.5", hideLabel && "sr-only")}>
+      <label htmlFor={id} className={cn("type-label text-foreground", inline && "md:pt-2.5", hideLabel && "sr-only")}>
         {label}
       </label>
       {control}
       {hint && (
-        <p id={hintId} className={cn("text-sm text-muted-foreground", inline && "md:col-start-2")}>
+        <p id={hintId} className={cn("type-meta text-muted-foreground", inline && "md:col-start-2")}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className={cn("text-sm text-destructive", inline && "md:col-start-2")}>
+        <p id={errorId} role="alert" className={cn("type-meta text-destructive", inline && "md:col-start-2")}>
           {error}
         </p>
       )}

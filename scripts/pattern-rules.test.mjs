@@ -1,0 +1,91 @@
+// Tests for the agreed UX pattern rules (scripts/design-gate/pattern-rules.mjs). Most cases run the rules over one text; the last runs the whole gate on a
+// fake src/ tree, as admin-rules.test.mjs does. Run with: npm run test:gate
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { PATTERN_ALLOW, ROLE_ONLY, patternProblems } from "./design-gate/pattern-rules.mjs"
+
+const ADMIN = ["app", "(admin)", "admin", "_screens"]
+const BOOKING = ["app", "(booking)", "booking", "_screens"]
+const BLOCKS = ["components", "blocks"]
+const check = (dirs, name, text) => patternProblems([...dirs, name].join("/"), text, dirs)
+
+test("the summary box fails anywhere in the app", () => {
+  assert.match(check(BOOKING, "Step.tsx", `export const S = () => <p role="alert">Check these before you continue</p>\n`).join(), /summary-box/)
+})
+
+test('"(optional)" in a label fails; the hint "Optional." passes', () => {
+  assert.match(check(ADMIN, "Form.tsx", `export const F = () => <FormRow label="Check number (optional)"><Input /></FormRow>\n`).join(), /optional-label/)
+  assert.match(check(BLOCKS, "Sheet.tsx", `export const F = () => <label><span>Tell Ryan why (optional)</span></label>\n`).join(), /optional-label/)
+  assert.deepEqual(check(ADMIN, "Form.tsx", `export const F = () => <FormRow label="Check number" hint="Optional."><Input /></FormRow>\n`), [])
+})
+
+test('"Nothing here" fails as screen text; a comment that says it passes', () => {
+  assert.match(check(ADMIN, "Day.tsx", `export const D = () => <p>Nothing here</p>\n`).join(), /nothing-here/)
+  assert.deepEqual(check(ADMIN, "Day.tsx", `// Nothing here moves money.\nexport const D = () => <p>No visits yet.</p>\n`), [])
+})
+
+test('"Preferred" fails; "Preference" passes', () => {
+  assert.match(check(BLOCKS, "Card.tsx", `export const C = () => <span>Preferred</span>\n`).join(), /preferred/)
+  assert.deepEqual(check(BLOCKS, "Card.tsx", `export const C = () => <span>Preference</span>\n`), [])
+})
+
+test("the customer's words: Choose and Reschedule fail on a customer screen and in a customer block, never in the admin", () => {
+  assert.match(check(BOOKING, "Day.tsx", `export const D = () => <h2>Choose a day</h2>\n`).join(), /customer-words: .*Choose/)
+  assert.match(check(BLOCKS, "RescheduleSheet.tsx", `export const R = () => <Button>Reschedule</Button>\n`).join(), /customer-words: .*Reschedule/)
+  assert.match(check(BOOKING, "Card.tsx", `export const C = () => <Button>Add a card</Button>\n`).join(), /customer-words/)
+  assert.deepEqual(check(ADMIN, "Pick.tsx", `export const P = () => <option value="">Choose one</option>\n`), [])
+  assert.deepEqual(check(BOOKING, "Day.tsx", `export const D = () => <h2>Pick another day</h2>\n`), [])
+})
+
+test("an arbitrary text size fails in the admin and not in a customer screen", () => {
+  assert.match(check(ADMIN, "Row.tsx", `export const R = () => <span className="text-[11px] text-muted-foreground">x</span>\n`).join(), /admin-text-size: .*text-\[11px\]/)
+  assert.deepEqual(check(BOOKING, "Card.tsx", `export const C = () => <span className="text-[11px]">x</span>\n`), [])
+})
+
+test("a pattern block with a raw text size fails; another block does not", () => {
+  assert.ok(ROLE_ONLY.includes("EmptyState"))
+  assert.match(check(BLOCKS, "EmptyState.tsx", `export const E = () => <p className="text-sm text-muted-foreground">x</p>\n`).join(), /roles-only: .*text-sm/)
+  assert.deepEqual(check(BLOCKS, "EmptyState.tsx", `export const E = () => <p className="type-admin-body text-muted-foreground">x</p>\n`), [])
+  assert.deepEqual(check(BLOCKS, "Chart.tsx", `export const E = () => <p className="text-sm">x</p>\n`), [])
+})
+
+test("every PATTERN_ALLOW entry carries a date and a reason", () => {
+  for (const [file, rules] of Object.entries(PATTERN_ALLOW)) for (const [rule, why] of Object.entries(rules)) assert.match(why, /^[A-Z][a-z]{2} \d{1,2} 20\d\d: .+/, `${file} ${rule}`)
+})
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "check-design.mjs")
+
+function gate(files) {
+  const root = mkdtempSync(join(tmpdir(), "pattern-rules-"))
+  try {
+    for (const [rel, body] of Object.entries(files)) {
+      const file = join(root, "src", rel)
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, body)
+    }
+    const r = spawnSync(process.execPath, [SCRIPT, "--dir", join(root, "src")], { cwd: root, encoding: "utf8" })
+    return { status: r.status, out: r.stdout + r.stderr }
+  } finally {
+    chmodSync(root, 0o700)
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test("the gate fails on a pattern rule, and a story is exempt", () => {
+  const r = gate({ "app/(booking)/booking/_screens/Step.tsx": `export const S = () => <p>Check these before you continue</p>\n` })
+  assert.equal(r.status, 1)
+  assert.match(r.out, /Step\.tsx:1: the summary box/)
+  const ok = gate({ "app/(booking)/booking/_screens/Step.stories.tsx": `export const S = () => <p>Check these before you continue</p>\n` })
+  assert.doesNotMatch(ok.out, /summary box/)
+})
+
+test("a PATTERN_ALLOW entry whose file passes is stale and fails the gate", () => {
+  const r = gate({ "app/(admin)/admin/_screens/NewJobService.tsx": `export const N = () => <DayField label="Day" hint="Optional." />\n` })
+  assert.equal(r.status, 1)
+  assert.match(r.out, /PATTERN_ALLOW entry for optional-label no longer matches a violation/)
+})

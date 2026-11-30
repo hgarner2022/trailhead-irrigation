@@ -6,7 +6,7 @@ import { Tick } from "./Tick"
 
 export function OnFileMark({ className }: { className?: string }) {
   return (
-    <span data-slot="on-file-mark" className={cn("inline-flex items-center gap-1 rounded-full border border-border bg-cream py-0.5 pl-1.5 pr-2.5 text-sm font-semibold text-navy", className)}>
+    <span data-slot="on-file-mark" className={cn("inline-flex items-center gap-1 rounded-full border border-border bg-cream py-0.5 pl-1.5 pr-2.5 type-label font-semibold text-navy", className)}>
       <Tick draw className="size-3.5" />
       On file
     </span>

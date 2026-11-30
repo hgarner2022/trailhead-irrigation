@@ -19,7 +19,7 @@ describe("CancelVisitSheet", () => {
     const onCancel = vi.fn(async () => ({ ok: true as const }))
     render(<CancelVisitSheet {...props} onCancel={onCancel} />)
     await userEvent.click(screen.getByRole("button", { name: "Cancel visit" }))
-    await userEvent.type(screen.getByLabelText("Tell Ryan why (optional)"), "Away that week")
+    await userEvent.type(screen.getByLabelText("Tell Ryan why"), "Away that week")
     // the dialog's own red button is the second "Cancel visit"
     await userEvent.click(screen.getAllByRole("button", { name: "Cancel visit" }).at(-1)!)
     expect(onCancel).toHaveBeenCalledWith("Away that week")

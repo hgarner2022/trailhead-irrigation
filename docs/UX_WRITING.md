@@ -19,6 +19,8 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 
 ## Glossary: what we call things
 
+The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.mjs`: Choose, Reschedule, Preferred, "(optional)", "Nothing here" and the summary box; `admin-rules.mjs`: Owed, Overdue, Bill, Cancelled, Lapsed, Truck). `docs/DESIGN.md` "Patterns" says which component carries each.
+
 | Say | Means | Do not say |
 |---|---|---|
 | pass, Season Pass | the two-visit season (turn-on and blowout) | package, plan, membership, subscription |
@@ -54,6 +56,8 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 | Quote sent | a job whose quote went out and has not been accepted | Quoted, proposed |
 | Canceled | US spelling, for a visit, job, pass, line and a message; database values keep `cancelled`. A pass visit the customer drops is canceled too: the button is "Cancel a visit", the answer "Fall blowout canceled.", the pill Canceled. A customer reads "canceled" for an invoice as well; Voided stays the record state. Hannah's decision, Nov 30 2026 | Cancelled, Skip, skipped, voided (customer side) |
 | Preference | what the customer asked for before a day is set ("Preference: Our recommended, mid October"); Hannah, Nov 30 2026 | Preferred, preferences as a status |
+| Optional. | the hint under a field that may be left empty (`FormRow hint`); a field with no mark is required | (optional) in the label |
+| No X yet. | every zero state: "No visits yet.", "No payments yet." | Nothing here, None, Nothing on file yet |
 | Book Online | the one name of the booking button and link, everywhere, including the tab title; Hannah's CLAUDE.md rule | Book a visit, book online (lower case in a button or title) |
 | Pick | the verb for choosing a day, a time, an address or a timing | Choose, Select |
 | Call line | one sentence, `CALL_LINE` in `src/lib/nav.ts`: "Text or call Ryan at (970) 692-7270."; every message that sends a customer to Ryan uses it | call or text Ryan, call Ryan at, Contact Ryan |

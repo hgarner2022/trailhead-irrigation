@@ -20,3 +20,5 @@ export const BesideALabel: Story = {
     </p>
   ),
 }
+export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } } }
+export const Laptop: Story = { globals: { viewport: { value: "laptop", isRotated: false } } }

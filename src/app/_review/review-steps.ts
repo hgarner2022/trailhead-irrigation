@@ -227,7 +227,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-tech-view-paid--no-card", label: "Paid? with no card", look: "Check, Venmo and Cash in one row, Send an invoice and Pay later each a whole row; the check number is optional." },
       { id: "admin-tech-view-paid--card-failed", label: "The card did not go through", look: "The panel's words, and the card is not offered again." },
       { id: "admin-tech-view-paid--paid", label: "Paid", look: "Paid, card and who got the receipt, then Open visit for the next one." },
-      { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days read only, each day's visits by street and service; an empty day says Nothing here on its heading line." },
+      { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days read only, each day's visits by street and service; an empty day says No visits yet. on its heading line." },
     ],
   },
 ]
