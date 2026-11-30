@@ -6,7 +6,7 @@ import { PassActions } from "./PassActions"
 
 // passes[3] bought the two visits, so Add July inspection shows; its turn-on
 // and blowout have no day, so both Change buttons show; nothing is done, so
-// Skip offers both visits.
+// Cancel a visit offers both visits.
 const passes = snapshot.passes as Pass[]
 const twoVisits = passes[3]
 const withInspection = passes[0]
@@ -36,15 +36,18 @@ export const AddInspection: Story = {
   },
 }
 
-/** The office's skip, in the admin's "Change the pass". */
+/** The office's Cancel a visit, in the admin's "Change the pass": the one cancel flow's words, one optional Reason box, the destructive Cancel visit, every visit not done offered (no 24-hour cut-off for staff). */
 export const SkipVisit: Story = {
   args: { voice: "admin" },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Cancel a visit" }))
+    await expect(await screen.findAllByRole("radio")).toHaveLength(twoVisits.visits.filter((v) => !v.completedAt).length)
     await userEvent.click(await screen.findByRole("radio", { name: /Fall blowout/ }))
-    await userEvent.click(await screen.findByRole("button", { name: "Cancel it" }))
+    await userEvent.type(screen.getByRole("textbox", { name: "Reason" }), "Moving away")
+    await expect(screen.queryByRole("button", { name: /Cancel it|Skip/ })).toBeNull()
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel visit" }))
     await expect(await screen.findByRole("dialog", { name: "Fall blowout canceled." })).toBeInTheDocument()
-    await expect(args.onSkip).toHaveBeenCalledWith(twoVisits.id, "blowout")
+    await expect(args.onSkip).toHaveBeenCalledWith(twoVisits.id, "blowout", "Moving away")
   },
 }
 

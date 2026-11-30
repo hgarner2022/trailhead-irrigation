@@ -406,8 +406,8 @@ export const passesSkipVisit = defineHandler({
   path: "/passes/{id}/skip",
   scope: "write",
   customerSelf: true,
-  summary: "Skip a visit that has not happened. It is not charged and its day, if any, is freed. A customer may skip only until 24 hours before its day; the office may skip any time.",
-  input: z.object({ id: Id, kind: PassVisitKind }),
+  summary: "Cancel (skip) a visit that has not happened. It is not charged and its day, if any, is freed. A customer may skip only until 24 hours before its day; the office may skip any time. The optional reason is kept in the visit's history, as `visits.cancel` and `visits.cancelSelf` keep theirs.",
+  input: z.object({ id: Id, kind: PassVisitKind, reason: z.string().trim().max(300).optional() }),
   output: z.object({ id: Id, visitId: Id, status: z.literal("skipped") }),
   async run(ctx, input) {
     const row = await loadPass(ctx, input.id)
@@ -418,7 +418,7 @@ export const passesSkipVisit = defineHandler({
     assertBeforeCutoff(ctx, visit)
     await ctx.db.update(s.visit).set({ status: "skipped", personId: null, scheduledOn: null, startTime: null, stopOrder: null }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
-    await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit.id, kind: "skipped", detail: { name: visitName(visit.kind), visit: input.kind } })
+    await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit.id, kind: "skipped", detail: { name: visitName(visit.kind), visit: input.kind, ...(input.reason ? { reason: input.reason } : {}) } })
     return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
   },
 })
