@@ -87,8 +87,8 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
             <label className="block space-y-1 type-body text-foreground">
               <span>Tell Ryan why</span>
               <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} aria-describedby="cancel-why-hint" />
-              <span id="cancel-why-hint" className="block type-meta text-muted-foreground">Optional.</span>
             </label>
+            <p id="cancel-why-hint" className="-mt-2 type-meta text-muted-foreground">Optional.</p>
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {`${error} Try again, or text Ryan.`}
