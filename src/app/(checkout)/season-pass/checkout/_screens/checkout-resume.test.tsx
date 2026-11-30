@@ -14,11 +14,11 @@ beforeAll(() => {
 })
 beforeEach(() => sessionStorage.clear())
 
-const fields: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123", termsAccepted: true }
+const fields: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123" }
 const begun: BeginResult = { ok: true, passId: "p-1", sessionId: "cs_2", clientSecret: "secret_2" }
 
 describe("checkout storage", () => {
-  it("keeps the answers and the pass but never the consent box", () => {
+  it("keeps the answers and the pass but never a consent field", () => {
     saveCheckout({ step: 5, passId: "p-1", fields })
     const saved = loadCheckout()
     expect(saved).toMatchObject({ step: 5, passId: "p-1", fields: { firstName: "Andrea", zones: 8 } })
@@ -56,14 +56,13 @@ describe("CheckoutFlow coming back", () => {
     fireEvent.click(screen.getByRole("button", { name: "10 zones" }))
     await waitFor(() => expect(loadCheckout()?.fields.zones).toBe(10))
   })
-  it("brings a customer who was on the card step back to the contact step, terms unticked, and asks the server for nothing until they continue", async () => {
+  it("brings a customer who was on the card step back to the contact step and asks the server for nothing until they continue", async () => {
     saveCheckout({ step: 6, passId: "p-1", fields })
     const onBegin = wired()
     expect(await screen.findByRole("heading", { name: "Who should we reach?" })).toBeInTheDocument()
     expect(screen.getByText(/Welcome back/)).toBeInTheDocument()
-    expect(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ })).not.toBeChecked()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
     expect(onBegin).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ }))
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     await screen.findByRole("heading", { name: /Save a card for after each visit/ })
     expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ email: "andrea@example.com", consent: { termsAccepted: true } }), "p-1")

@@ -11,7 +11,7 @@ import type { StepProps } from "./checkout-steps"
 // preselected and marked. A day is chosen by pressing it; the calendar is a real grid, so the arrow keys, Tab and Enter work, and Enter moves on like every other step. Under it, one line: it
 // can be changed later.
 
-export function DaysStep({ state, offers: loaded, set, renewal, attempted = false }: StepProps & { offers: Offers | null; renewal?: RenewalPrefill; attempted?: boolean }) {
+export function DaysStep({ state, offers: loaded, set, renewal }: StepProps & { offers: Offers | null; renewal?: RenewalPrefill }) {
   const kinds = visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind)
   if (loaded === null)
     return (
@@ -50,7 +50,7 @@ export function DaysStep({ state, offers: loaded, set, renewal, attempted = fals
       })}
       <p className="text-base text-muted-foreground">Change it later from your Trailhead account.</p>
       <p className="text-base text-muted-foreground">{"We'll text you the time the day before."}</p>
-      {renewal && <RenewalExtras state={state} set={set} renewal={renewal} attempted={attempted} />}
+      {renewal && <RenewalExtras renewal={renewal} />}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { ServiceIcon, type ServiceIconName } from "./ServiceIcon"
 
 // One service a customer can book, on an account Home with nothing coming up (docs/DESIGN.md, Patterns, "Home when nothing is booked"). THE WHOLE CARD IS THE LINK, to the
-// service's own page: the drawn icon in its tile (the booking form's ServiceCard tile, drawn once and never again), the service's name, one line of what the visit includes
+// service's own page: the drawn icon in its tile (the booking form's ServiceCard tile, drawn once and never again), the service's name, one line of what the visit includes (at most three lines, clamped)
 // and its price rule, all read from the catalogue by the screen, and a plain arrow at the right that says it goes somewhere. White and raised on a soft shadow; under a pointer
 // it lifts and its edge darkens, and the arrow moves a little; nothing moves under prefers-reduced-motion. No button inside it: the page's one filled Book Online sits under the
 // list. Type by role only. Pure props, server-safe.
@@ -40,7 +40,7 @@ export function OfferCard({ name, line, price, href, icon, index = 0, className 
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="type-option text-balance text-navy">{name}</span>
-        {line && <span className="type-body text-foreground">{line}</span>}
+        {line && <span className="type-body line-clamp-3 text-foreground">{line}</span>}
         {price && (
           <span className="type-label mt-1 inline-flex items-center gap-2 tabular-nums text-navy">
             <Tag aria-hidden className="size-4 shrink-0 text-muted-foreground" />

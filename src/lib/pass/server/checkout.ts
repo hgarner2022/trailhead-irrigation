@@ -38,7 +38,7 @@ export interface CheckoutDeps {
   stripe: () => Stripe
 }
 
-/** The one line for the terms box, said wherever the terms are missing. */
+/** The one line said wherever a submission arrives without the terms agreed (the screen always sends them at Continue). */
 export const TERMS_MESSAGE = "Accept the terms to continue."
 
 const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
@@ -151,7 +151,7 @@ export function passForDone(d: z.infer<typeof PassDetail>, firstName: string): P
 
 /**
  * The card step finished: activate the pass from the finished session (the card is read from Stripe, never from the browser),
- * with the box the customer ticked (email offers come with the purchase, `consentForApi`). The caller drains the queue afterwards.
+ * with the terms agreed at Continue (no marketing, `consentForApi`). The caller drains the queue afterwards.
  */
 export async function finishCheckoutWith(deps: CheckoutDeps, passId: string, sessionId: string, consent: CheckoutConsent, firstName = ""): Promise<FinishResult> {
   try {
@@ -178,8 +178,8 @@ async function sessionExpired(deps: CheckoutDeps, sessionId: string): Promise<bo
 }
 
 /**
- * Record the boxes as ticked on the pending pass (when the contact step passes), so an activation that Stripe's webhook gets to first
- * (the tab closed after the card was saved) records the same consent. Best effort; the finishing request carries the boxes too.
+ * Record the terms as agreed on the pending pass (when the contact step passes), so an activation that Stripe's webhook gets to first
+ * (the tab closed after the card was saved) records the same consent. Best effort; the finishing request carries them too.
  */
 export async function recordConsentWith(deps: CheckoutDeps, passId: string, consent: CheckoutConsent): Promise<void> {
   try {

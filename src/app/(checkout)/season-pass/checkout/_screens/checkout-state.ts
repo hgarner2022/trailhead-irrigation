@@ -67,8 +67,6 @@ export interface CheckoutFields {
   lastName: string
   email: string
   phone: string
-  /** the one required box that ends the contact step: the renewal and card terms, the Season Pass terms and the terms of service (`RenewalConsent`); tips and offers by email come with the purchase, with no box */
-  termsAccepted: boolean
   cardSaved: boolean
 }
 
@@ -137,7 +135,6 @@ export function initialState(prefill: Partial<CheckoutState> = {}): CheckoutStat
     lastName: "",
     email: "",
     phone: "",
-    termsAccepted: false,
     cardSaved: false,
     ...prefill,
     ...(prefill.step !== undefined ? { step: clampStep(prefill.step) } : {}),
@@ -172,9 +169,7 @@ export function stepProblems(state: CheckoutState): string[] {
     case "address":
       return [...(addressProblem(state, true) ? ["Address"] : []), ...(state.place && state.access === null ? ["Access"] : [])]
     case "contact":
-      return [...(["firstName", "lastName", "email", "phone"] as const).filter((f) => contactProblem(f, state[f]) !== null).map((f) => label[f]), ...(state.termsAccepted ? [] : ["Terms"])]
-    case "days":
-      return state.skipCard && !state.termsAccepted ? ["Terms"] : []
+      return (["firstName", "lastName", "email", "phone"] as const).filter((f) => contactProblem(f, state[f]) !== null).map((f) => label[f])
     default:
       return []
   }
@@ -192,10 +187,10 @@ export function canContinue(state: CheckoutState): boolean {
       return true
     // Every visit with days on offer holds one (the first is preselected); with none on offer Ryan sets that day.
     case "days":
-      return daysComplete(state.offers, state.days) && (!state.skipCard || state.termsAccepted)
-    // The terms are accepted here, so Continue on the contact step is the moment of acceptance.
+      return daysComplete(state.offers, state.days)
+    // Continue on the contact step is the moment the terms are agreed (`TermsLine` above it); there is no box to tick.
     case "contact":
-      return state.termsAccepted && (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
+      return (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
     case "card":
       return true
     default:
@@ -250,7 +245,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
   }
 }
 
-/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the terms and the renewal as accepted now, tips and offers by email given by the purchase, no texts. */
+/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the Season Pass terms (which hold the renewal) as agreed at Continue, with their version and time; no marketing, no texts. */
 export function toConsent(at: string): Consent {
   const given = givenConsent("checkout", at, { pass: true })
   const api = consentForApi()

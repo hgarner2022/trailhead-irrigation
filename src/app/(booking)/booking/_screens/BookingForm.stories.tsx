@@ -17,7 +17,7 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
 const home: Partial<CheckoutState> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie" }
-const person: Partial<CheckoutState> = { firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123", termsAccepted: true }
+const person: Partial<CheckoutState> = { firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123" }
 const boulder: Partial<CheckoutState> = { address: FIXTURE_PLACES[9]!.label, place: FIXTURE_PLACES[9]! }
 const typed: Partial<CheckoutState> = { address: "9 Cottonwood Ln", place: typedPlace("9 Cottonwood Ln", "Lafayette", "80026"), town: "Lafayette" }
 const mismatch: Partial<CheckoutState> = { address: "9 Cottonwood Ln", place: typedPlace("9 Cottonwood Ln", "Longmont", "80516"), town: "Erie" }
@@ -452,7 +452,7 @@ const contact = on({ initial: { step: "contact", service: "repair", fields: deta
 })
 export const ContactPhone: Story = { ...contact.phone, name: "Contact, phone" }
 export const ContactLaptop: Story = { ...contact.laptop, name: "Contact, laptop" }
-const contactFilled = on({ initial: { step: "contact", service: "repair", fields: { ...details, ...person, email: "andrea.dalton@gmail.con", phone: "(970) 555-0188", termsAccepted: false }, picks: picked, channel: "both" } }, "Contact filled, a slip in the email")
+const contactFilled = on({ initial: { step: "contact", service: "repair", fields: { ...details, ...person, email: "andrea.dalton@gmail.con", phone: "(970) 555-0188" }, picks: picked, channel: "both" } }, "Contact filled, a slip in the email")
 export const ContactFilledPhone: Story = { ...contactFilled.phone, name: "Contact filled, a slip in the email, phone" }
 /** Continue pressed with nothing filled in: each problem is written as help under its field. */
 const contactMissing = on({ initial: { step: "contact", service: "repair", fields: { ...details, firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.org" }, picks: picked, attempted: true } }, "Contact, missing phone and terms", {
@@ -632,7 +632,7 @@ export const BookedPhone: Story = { ...booked.phone, name: "Booked, phone" }
 export const BookedLaptop: Story = { ...booked.laptop, name: "Booked, laptop" }
 const bookedCall = on({ initial: { step: "done", service: "repair", fields: full, channel: "text" }, offersFor: () => [] }, "Request sent, no open day")
 export const BookedCallPhone: Story = { ...bookedCall.phone, name: "Request sent, no open day, phone" }
-const quoteDone = on({ initial: { step: "done", quote: true, service: "lights", fields: { ...home, ...person, termsAccepted: false }, photos } }, "Request sent")
+const quoteDone = on({ initial: { step: "done", quote: true, service: "lights", fields: { ...home, ...person }, photos } }, "Request sent")
 export const QuotePathDonePhone: Story = { ...quoteDone.phone, name: "Request sent, phone" }
 export const QuotePathDoneLaptop: Story = { ...quoteDone.laptop, name: "Request sent, laptop" }
 
