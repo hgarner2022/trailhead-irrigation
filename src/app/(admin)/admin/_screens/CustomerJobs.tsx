@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { RECORD_ROW, RecordList, RecordRowEnd, RecordRowText } from "@/components/blocks/RecordPanel"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { StatusPills } from "@/components/blocks/StatusPill"
@@ -19,7 +20,7 @@ import { dayLabel, dayOfVisit, kindLabel } from "./visit-panel-model"
 
 export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick<AdminData, "visits" | "passes">; today: string }) {
   const day = dayOf(today, TIME_ZONE)
-  if (rows.length === 0) return <p className="mt-2 text-sm text-muted-foreground">No jobs on record.</p>
+  if (rows.length === 0) return <EmptyState size="sm" className="mt-2" title="No jobs yet." />
   return (
     <RecordList data-slot="customer-jobs-list">
       {rows.map((row) => {
@@ -39,7 +40,7 @@ export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick
               </summary>
               <div className="pb-2 pl-3">
                 {visits.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No visits yet.</p>
+                  <EmptyState size="sm" title="No visits yet." />
                 ) : (
                   <ul className="divide-y divide-border">
                     {visits.map((v) => {

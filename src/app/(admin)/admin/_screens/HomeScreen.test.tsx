@@ -62,10 +62,10 @@ describe("HomeScreen", () => {
     expect(done.getByText("$145 unpaid")).toBeInTheDocument()
   })
 
-  it("says Nothing here in a group with no visit", () => {
+  it("says No visits yet. in a group with no visit", () => {
     render(<HomeScreen data={withDay([dayVisits[1]!])} today={TODAY} />)
-    expect(within(document.querySelector<HTMLElement>('[data-group="past"]')!).getByText("Nothing here")).toBeInTheDocument()
-    expect(within(document.querySelector<HTMLElement>('[data-group="done"]')!).getByText("Nothing here")).toBeInTheDocument()
+    expect(within(document.querySelector<HTMLElement>('[data-group="past"]')!).getByText("No visits yet.")).toBeInTheDocument()
+    expect(within(document.querySelector<HTMLElement>('[data-group="done"]')!).getByText("No visits yet.")).toBeInTheDocument()
   })
 
   it("switches to By person: each person's day under their name in route order, kept for the next visit to the page", async () => {

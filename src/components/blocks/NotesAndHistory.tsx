@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState, useTransition, type FormEvent } from "react"
+import { EmptyState } from "./EmptyState"
 import { FormRow } from "./FormRow"
 import { SectionHeading } from "./SectionHeading"
 import { useUndoToast } from "./UndoToast"
@@ -104,7 +105,7 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
         </p>
       </form>
       {shown.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No notes or history yet. Add a note and it shows here.</p>
+        <EmptyState size="sm" className="mt-3" title="No notes or history yet." line="Add a note and it shows here." />
       ) : (
         <ol className="mt-3 divide-y divide-border">
           {shown.map((line) => (

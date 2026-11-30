@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -150,7 +151,7 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
     <section aria-labelledby="job-lines" data-slot="job-lines">
       <SectionHeading id="job-lines">Lines</SectionHeading>
       {lines.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Nothing has been added yet.</p>
+        <EmptyState size="sm" className="mt-2" title="No lines yet." />
       ) : editable ? (
         <RecordList>
           {lines.map((line) => (

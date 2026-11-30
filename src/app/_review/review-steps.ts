@@ -196,6 +196,13 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-jobs-grid--jobs-grid-no-match", label: "Jobs, a search that finds nothing", look: "The no-match state with Clear filters, kept apart from the empty list." },
       { id: "admin-quotes--list-no-match", label: "Quotes, a search that finds nothing", look: "The same no-match pattern on Quotes." },
       { id: "admin-invoices--list-no-match", label: "Invoices, a search that finds nothing", look: "The same no-match pattern on Invoices." },
+      { id: "screens-customers--empty", label: "Admin Customers, nothing yet", look: "The empty Customers list on a laptop, the same block the phone shows." },
+      { id: "screens-jobs--panel-nothing-yet", label: "A job with no visits, lines or payments", look: "The job panel with No visits yet., No lines yet. and No payments yet. as quiet lines under their headings." },
+      { id: "screens-home--today-groups-empty", label: "Admin Home, a group with no visits", look: "Past its window and Done today each say No visits yet. as one quiet line." },
+      { id: "screens-settings--empty", label: "Settings, a new account", look: "Settings with no people, no catalogue and no changes." },
+      { id: "screens-reports--no-data", label: "Reports, no data", look: "The figures, charts and the upcoming list with nothing to draw." },
+      { id: "blocks-admin-error-pages--load-failed", label: "Admin, a page that could not load", look: "One line and Try again, in place of the browser's default error." },
+      { id: "blocks-admin-error-pages--not-found", label: "Admin, an address that is not a page", look: "One line and Back to Home." },
     ],
   },
 ]

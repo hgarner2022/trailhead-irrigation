@@ -25,5 +25,5 @@ export const Past: Story = { args: { group: "past", count: 2 }, render: (args) =
 /** "1 past its window": one reads in the singular. */
 export const PastOne: Story = { args: { group: "past", count: 1 }, render: (args) => <TodayGroup {...args}>{row("a", "Percy", "8 to 10 am")}</TodayGroup> }
 
-/** A group with nothing in it says "Nothing here" in muted text. */
+/** A group with nothing in it says "No visits yet." in muted text. */
 export const Empty: Story = { args: { group: "done", count: 0 } }

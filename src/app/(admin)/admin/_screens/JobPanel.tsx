@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { RECORD_ROW, RecordList, RecordPanel, RecordRowEnd, RecordRowText, type RecordFact } from "@/components/blocks/RecordPanel"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
@@ -57,7 +58,7 @@ function Visits({ visits, facts, today }: { visits: Visit[]; facts: JobFacts; to
     <section aria-labelledby="job-visits" data-slot="job-visits">
       <SectionHeading id="job-visits">Visits</SectionHeading>
       {visits.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">No visits yet.</p>
+        <EmptyState size="sm" className="mt-2" title="No visits yet." />
       ) : (
         <RecordList>
           {visits.map((v) => {

@@ -13,6 +13,7 @@ import { DataGridCards, type GridCardSlots } from "./DataGridCard"
 import { useMedia } from "./use-media"
 import { SELECT_COLUMN, columnId, gridFeatures, pressName, useScrollCue, withFilterFns, type GridColumnDef } from "./data-grid-table"
 import { TextLink } from "./TextLink"
+import { DataGridEmpty } from "./DataGridEmpty"
 
 // The one table of the app (docs/DESIGN.md, Tables): shadcn's TanStack data
 // table recipe on TanStack Table v9, with filter chips, a Columns menu that
@@ -235,20 +236,8 @@ export function DataGrid<T extends RowData>({
               ))
             ) : rows.length === 0 ? (
               <TableRow className="bg-background hover:bg-background">
-                <TableCell colSpan={visibleCount} className="py-12 text-center whitespace-normal">
-                  {data.length > 0 ? (
-                    <>
-                      <p className="type-admin-card text-navy">{noMatchTitle}</p>
-                      <Button size="touch" variant="outline" className="mt-4" onClick={() => table.setColumnFilters([])}>
-                        Clear filters
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <p className="type-admin-card text-navy">{emptyTitle}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{emptyLine}</p>
-                    </>
-                  )}
+                <TableCell colSpan={visibleCount} className="p-0 whitespace-normal">
+                  <DataGridEmpty hasData={data.length > 0} noMatchTitle={noMatchTitle} emptyTitle={emptyTitle} emptyLine={emptyLine} onClear={() => table.setColumnFilters([])} />
                 </TableCell>
               </TableRow>
             ) : (

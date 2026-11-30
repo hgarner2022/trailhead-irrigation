@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { MonthBars } from "@/components/blocks/Chart"
 import { PageHeader } from "@/components/blocks/PageHeader"
@@ -89,7 +90,7 @@ export function RevenueScreen({ data, today, embedded = false }: RevenueScreenPr
         </CardHeader>
         <CardContent>
           {upcoming.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No charges scheduled yet.</p>
+            <EmptyState size="sm" title="No charges scheduled yet." />
           ) : (
             <ul className="divide-y divide-border">
               {upcoming.map((row) => (

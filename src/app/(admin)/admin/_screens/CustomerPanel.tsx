@@ -1,4 +1,5 @@
 import { RecordList, RecordPanel, type RecordFact } from "@/components/blocks/RecordPanel"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { StatusPill, statusLabel } from "@/components/blocks/StatusPill"
 import { RecordLink } from "./RecordHost"
@@ -74,7 +75,7 @@ function PassSeasons({ passes, today }: { passes: Pass[]; today: string }) {
 
 function ConsentHistory({ client }: { client: Pick<Client, "consent" | "consentHistory"> | undefined }) {
   const entries = client ? consentEntries(client) : []
-  if (entries.length === 0) return <p className="mt-2 text-sm text-muted-foreground">No consent recorded.</p>
+  if (entries.length === 0) return <EmptyState size="sm" className="mt-2" title="No consent yet." />
   return (
     <RecordList data-slot="consent-history">
       {entries.map((e, i) => (

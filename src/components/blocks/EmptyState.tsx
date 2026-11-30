@@ -15,7 +15,8 @@ import { TrailIcon, type TrailIconName } from "./TrailIcon"
 // where it stands: "md" a whole list or card that is empty (the default),
 // "sm" one quiet row inside a section that has its own heading (the drawing at
 // the left), "page" a page that cannot be opened (the page's h1, left aligned).
-// The admin's use (no scene) is unchanged.
+// The admin's use (no scene) is unchanged, with one addition: size="sm" without a scene is the quiet line inside a section that has its own
+// heading ("No visits yet." under Visits): left aligned, one muted line, the phrase is always "No X yet." (docs/DESIGN.md, Empty states).
 
 export interface EmptyStateProps {
   title: string
@@ -44,6 +45,15 @@ export function EmptyState({ title, line, action, icon: Icon, scene, size = "md"
           {line && <p className="type-meta text-muted-foreground">{line}</p>}
           {action && <div className="mt-3">{action}</div>}
         </div>
+      </div>
+    )
+  }
+  if (!scene && size === "sm") {
+    return (
+      <div data-slot="empty-state" data-size="sm" className={cn("py-1", className)}>
+        <Title className="type-admin-body text-muted-foreground">{title}</Title>
+        {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
+        {action && <div className="mt-2">{action}</div>}
       </div>
     )
   }

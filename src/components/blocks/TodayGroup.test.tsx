@@ -10,10 +10,10 @@ describe("TodayGroup", () => {
     expect(groupHeading("done", 4)).toBe("4 done today")
   })
 
-  it("says Nothing here, in muted text, when it has no rows", () => {
+  it("says No visits yet. in muted text when it has no rows", () => {
     render(<TodayGroup group="done" count={0} />)
     expect(screen.getByRole("heading", { name: "0 done today" })).toBeInTheDocument()
-    expect(screen.getByText("Nothing here")).toHaveClass("text-muted-foreground")
+    expect(screen.getByText("No visits yet.")).toHaveClass("text-muted-foreground")
     expect(screen.queryByRole("list")).toBeNull()
   })
 })
