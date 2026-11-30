@@ -115,8 +115,8 @@ Fixes were applied only where no new words and no decision were needed, each as 
 | 20 | 5, pass tab Cancel a visit | A second cancel flow with other words, no reason box, a filled button, and visits inside 24 hours offered | Med | Each row opens that visit's own Cancel sheet | Open, decision |
 | 21 | 5 and 8, Day set then Two weeks out | Scheduled about two weeks before, the customer can get Day set and Two weeks out within days | Med | Skip Two weeks out after a recent Day set | Open, decision |
 | 22 | 8, Preference request | Details says "We use your choice every season." yet the request is sent each time; nothing says what happens with no answer | Med | Do not ask when a preference is saved, or drop the line | Open, decision |
-| 23 | 6, paid | "View the receipt" goes to the visits list from the thank-you page and to Stripe's receipt from the pay page | Med | One receipt address | Open, decision |
-| 24 | 7, approved | After Approve nothing says what happens next; "View the receipt" for a deposit goes to the visits list | Med | Hannah writes the next step | Open, words |
+| 23 | 6, paid | "View the receipt" goes to the visits list from the thank-you page and to Stripe's receipt from the pay page | Med | One receipt address | Fixed |
+| 24 | 7, approved | After Approve nothing says what happens next ("View the receipt" for a deposit now opens its receipt page, finding 23) | Med | Hannah writes the next step | Open, words |
 | 25 | 6 and 1, receipts | "Your receipt is on its way by email" and "We email your receipt." while receipts go by text or email | Med | PROPOSAL: "We send your receipt." | Open, words |
 | 26 | 5 and 8, text promised to email-only customers | "We'll text you the time the day before." and "We'll text you when Ryan has one." | Low | PROPOSAL: "We'll tell you the time the day before." / "We'll tell you when Ryan has one." | Open, words |
 | 27 | 6, reminder after the due day | The reminder still says "due Dec 1" while the page says Past due | Med | PROPOSAL: "...is still unpaid, past due since {due}." | Open, words |

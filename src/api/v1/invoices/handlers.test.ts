@@ -198,6 +198,9 @@ describe("invoices.payView", () => {
     expect((await callApi(as(), invoicesPayView, { id: bill.id })).receiptUrl).toBeNull()
     const visitor = ctxFor(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"], invoiceId: bill.id }, "2027-05-07T20:00:00Z")
     expect((await callApi(visitor, invoicesPayView, { id: bill.id })).receiptUrl).toBe("https://pay.stripe.test/receipt/r1")
+    // the payment whose printable receipt page is the one "View the receipt" opens
+    expect((await callApi(visitor, invoicesPayView, { id: bill.id })).receiptId).toBe(pay!.id)
+    expect((await callApi(as(), invoicesPayView, { id: bill.id })).receiptId).toBeNull()
   })
 })
 

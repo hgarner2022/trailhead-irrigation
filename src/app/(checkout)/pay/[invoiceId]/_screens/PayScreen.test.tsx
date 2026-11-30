@@ -4,6 +4,7 @@ import { PayScreen } from "./PayScreen"
 import { dueWords, paidWords, payLabel, type PayBill } from "./pay-model"
 
 const sent: PayBill = {
+  id: "inv_1",
   number: "INV-2026-0001",
   firstName: "Andrea",
   lines: [{ name: "Repair", description: "One hour on site.", quantity: 1, unitPrice: 145 }],
@@ -73,16 +74,17 @@ describe("PayScreen", () => {
   })
 
   it("shows a paid invoice with the date and the receipt, and no button", () => {
-    render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.test/r/1" }} payAction={ok} />)
+    render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.test/r/1", receiptId: "pay_1" }} payAction={ok} />)
     expect(screen.getByText("Paid Nov 20, thank you")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "https://pay.stripe.test/r/1")
+    // the one receipt address: our printable receipt page, never Stripe's card receipt
+    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
     expect(screen.queryByRole("button")).toBeNull()
     expect(screen.queryByText(/keep the card/)).toBeNull()
   })
 
-  it("a paid invoice always offers the receipt and the account, even before Stripe has a card receipt", () => {
+  it("a paid invoice always offers the receipt and the account, even before the payment is known: the receipt page through the invoice", () => {
     render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: null }} payAction={ok} />)
-    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/visits")
+    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", `/account/receipts/invoice/${sent.id}`)
     expect(screen.getByRole("link", { name: "Open your Trailhead account" })).toHaveAttribute("href", "/account")
   })
 

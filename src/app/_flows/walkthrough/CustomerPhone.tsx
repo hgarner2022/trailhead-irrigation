@@ -17,7 +17,7 @@ import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageSc
 import { CheckoutFlow } from "@/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
 import { reportFor } from "@/emails/fixtures"
-import PaidPage from "@/app/(checkout)/pay/[invoiceId]/paid/page"
+import { PaidThanks } from "@/app/(checkout)/pay/[invoiceId]/_screens/PaidThanks"
 import { accountReducer, initialAccount } from "../account-flow"
 import { ContactPreference, type ContactChannel } from "./ContactPreference"
 import { classifyHref, STEPS, stepOf, type StepKey, type Target, type Where } from "./routes"
@@ -151,7 +151,7 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
   const route = s.route
   const invoice = s.jobs.flatMap((j) => j.invoices).find((i) => route.page === "pay" && i.id === route.invoiceId)
   const shown = route.page === "visit" ? s.jobs.find((j) => j.visits.some((v) => v.id === route.id)) : undefined
-  const bill = { number: invoice?.number ?? "INV-2027-0001", firstName: "Andrea", serviceName: "repair", address: "412 Briggs Street", lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 115 }], tax: 0, total: 115, dueOn: invoice?.dueOn ?? "2027-12-01", paidOn: null, status: "sent" as const, receiptUrl: null, savedCard: payCard === "saved" ? "Visa ending 4242" : null, report: reportFor("repair", 4, 2, "") }
+  const bill = { id: invoice?.id ?? "inv_1", number: invoice?.number ?? "INV-2027-0001", firstName: "Andrea", serviceName: "repair", address: "412 Briggs Street", lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 115 }], tax: 0, total: 115, dueOn: invoice?.dueOn ?? "2027-12-01", paidOn: null, status: "sent" as const, receiptUrl: null, savedCard: payCard === "saved" ? "Visa ending 4242" : null, report: reportFor("repair", 4, 2, "") }
   const withNav = (el: ReactNode, at: string) => (
     <div className="bg-stone">
       <AccountNav firstName="Andrea" current={at} />
@@ -179,7 +179,7 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
       case "pay":
         return <PayFlow key={payCard} bill={bill} email="andrea.dalton@example.com" onPaid={() => dispatch({ type: "pay" })} />
       case "paid":
-        return <PaidPage />
+        return <PaidThanks invoiceId="inv_1" />
       case "receipt":
         return withNav(<ReceiptScreen receipt={receiptOf} />, "/account/visits")
       default:

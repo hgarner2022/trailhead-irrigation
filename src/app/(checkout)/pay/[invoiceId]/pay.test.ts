@@ -72,7 +72,7 @@ describe("the pay page", () => {
     const bill = await billOf(invoice.id)
     expect(bill).toEqual({
       id: invoice.id, number: invoice.number, firstName: "Andrea", lines: [expect.objectContaining({ name: "Repair", quantity: 1, unitPrice: 145 })],
-      amount: 145, tax: 0, total: 145, dueOn: "2099-12-01", paidOn: null, status: "sent", receiptUrl: null,
+      amount: 145, tax: 0, total: 145, dueOn: "2099-12-01", paidOn: null, status: "sent", receiptUrl: null, receiptId: null,
     })
     expect(JSON.stringify(bill)).not.toMatch(/andrea.test@example|phone|customerId|jobId|payUrl|token/i)
   })

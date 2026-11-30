@@ -23,6 +23,8 @@ export interface QuoteView {
   total: number
   /** whole dollars, set only when Ryan asked for one */
   deposit: number | null
+  /** the deposit's payment once paid: "View the receipt" opens its printable receipt page, the one receipt address */
+  depositPaymentId?: string
 }
 
 /** Where a customer's quote stands. "replaced" and "old-link" are the two pages a link that no longer works can open. */
@@ -49,6 +51,7 @@ export const WITH_DEPOSIT: QuoteView = {
   ],
   total: 1200,
   deposit: 300,
+  depositPaymentId: "pay_q7_deposit",
 }
 
 /** Greg Olsen's larger repair: $860 and no deposit. */

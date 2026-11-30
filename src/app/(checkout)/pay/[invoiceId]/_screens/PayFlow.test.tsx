@@ -7,6 +7,7 @@ import { StripeCardPage } from "./StripeCardPage"
 import { introWords, payWithLabel, type PayBill } from "./pay-model"
 
 const bill: PayBill = {
+  id: "inv_1",
   number: "INV-2027-0001",
   firstName: "Andrea",
   serviceName: "repair",
