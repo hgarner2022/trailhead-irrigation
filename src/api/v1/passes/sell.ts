@@ -10,6 +10,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { holdOfficeDays } from "@/lib/pass/server/chosen-days"
 import { makePassRows } from "@/lib/pass/server/rows"
 import { visitsOnSale } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { getStripe } from "@/lib/stripe/client"
 import { ensureStripeCustomer } from "@/lib/stripe/customer"
@@ -36,7 +37,7 @@ export const passesSell = defineHandler({
     if (!input.customerId === !input.newCustomer) throw new ApiError("invalid", "Choose an existing customer or add a new one", [{ path: "customerId", message: "Give a customer or a newCustomer, not both" }])
     const org = ctx.organizationId
     const day = today(ctx)
-    const onSale = visitsOnSale(input.inspection, day)
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
     const season = currentSeason(day)
 

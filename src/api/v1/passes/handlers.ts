@@ -10,7 +10,8 @@ import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
 import { assertBeforeCutoff } from "../portal/cutoff"
 import { currentSeason } from "@/lib/pass/season"
-import { SEASON_PASS_ADD_ON, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { hasScope } from "@/lib/auth/principal"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
@@ -129,7 +130,8 @@ export const passesCreate = defineHandler({
   async run(ctx, input) {
     if (input.renewOf) return renewPass(ctx, input)
     const day = today(ctx)
-    const onSale = visitsOnSale(input.inspection, day)
+    // Priced from the turn-on, inspection and blowout rows Settings edits, so the lines this sale writes are what the checkout showed.
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
     const season = currentSeason(day)
     const org = ctx.organizationId
@@ -385,12 +387,13 @@ export const passesAddInspection = defineHandler({
     const lastDay = hasScope(ctx.principal, "write") ? `${season}-07-31` : addDays(`${season}-07-01`, -1)
     if (day > lastDay) throw new ApiError("unprocessable", "The inspection can no longer be added to this pass")
     const zones = row.yard.zones ?? 0
-    const amount = visitPrice(SEASON_PASS_ADD_ON, zones)
+    const addOn = addOnOf(await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
+    const amount = visitPrice(addOn, zones)
     const [visit] = await ctx.db
       .insert(s.visit)
       .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: WINDOW_LABEL.inspection })
       .returning({ id: s.visit.id })
-    const lines = linesForPassVisits([SEASON_PASS_ADD_ON], zones).map((line) => ({ ...line, visitId: visit!.id }))
+    const lines = linesForPassVisits([addOn], zones).map((line) => ({ ...line, visitId: visit!.id }))
     await insertLines(ctx.db, { organizationId: ctx.organizationId, jobId: row.pass.id, now: ctx.now, untaxed: true }, lines)
     await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit!.id, kind: "inspection-added", detail: { amount } })
     return { id: row.pass.id, inspection: true as const, visitId: visit!.id, amount }

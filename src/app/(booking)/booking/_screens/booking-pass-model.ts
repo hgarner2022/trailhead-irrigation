@@ -8,7 +8,7 @@ import { clock12, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import { exactVisits, passPlanFor, type PassPlan, type PassVisitKind, type PassVisitPlan } from "@/lib/booking/pass-visits"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
-import { SEASON_PASS_VISITS, visitPrice } from "@/lib/season-pass"
+import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/season-pass"
 import { timingLine } from "@/lib/portal/preference-words"
 import { shortDay } from "@/lib/portal/words"
 import type { FormStep } from "./booking-form-model"
@@ -20,11 +20,15 @@ export const visitName = (v: Pick<PassVisitPlan, "kind" | "season" | "nextSeason
 type Picks = Record<string, DayTimePick>
 type Prefs = Record<string, TimingPreference>
 
+type Rates = readonly SeasonPassVisit[]
+/** What a pass visit of a kind costs at a zone count, at the rates given (the pass entry's `passRates`, from the service rows), the defaults when left out. */
+export const passVisitCost = (kind: PassVisitKind, zones: number, rates: Rates = SEASON_PASS_VISITS) => visitPrice(rates.find((r) => r.key === kind) ?? SEASON_PASS_VISITS.find((r) => r.key === kind)!, zones)
+
 /** What a visit costs at the customer's zones: the only place the pass shows a price (a setup is not an order, so there is no total). */
-export const visitCostWords = (kind: PassVisitKind, zones: number) => `${money(visitPrice(SEASON_PASS_VISITS[kind === "turn-on" ? 0 : 2], zones))}`
+export const visitCostWords = (kind: PassVisitKind, zones: number, rates?: Rates) => `${money(passVisitCost(kind, zones, rates))}`
 
 /** The Season Pass offer's two price lines for a zone count: each visit of the pass and what it costs, exactly. */
-export const upsellPrices = (today: string, zones: number) => passPlanFor(today).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones) }))
+export const upsellPrices = (today: string, zones: number, rates?: Rates) => passPlanFor(today).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
 
 /** "Preference: Our recommended, mid May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
 export const choiceStatement = (kind: PassVisitKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
@@ -33,13 +37,13 @@ export const choiceStatement = (kind: PassVisitKind, preference: TimingPreferenc
  * The review step's rows for a pass: the season when it starts next year, and one row per visit with its exact day and time, or its preference, and what it costs (a Change link goes to the step
  * that asked). The preference a visit booked exactly keeps for the seasons after is not said here: it starts as the part of the window of the day picked and is changed in the account.
  */
-export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: (step: FormStep) => void, zones = 8): ReviewRow[] {
+export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: (step: FormStep) => void, zones = 8, rates?: Rates): ReviewRow[] {
   const visits = plan.visits.map((v): ReviewRow => {
     if (v.mode === "exact") {
       const p = picks[v.kind]
-      return { label: visitName(v), value: [p?.day && p.start ? dayAtTime(p.day, p.start) : "No day yet.", visitCostWords(v.kind, zones)], onChange: () => go("day") }
+      return { label: visitName(v), value: [p?.day && p.start ? dayAtTime(p.day, p.start) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
     }
-    return { label: visitName(v), value: [choiceStatement(v.kind, _prefs[v.kind] ?? "recommended"), visitCostWords(v.kind, zones)], onChange: () => go("preference") }
+    return { label: visitName(v), value: [choiceStatement(v.kind, _prefs[v.kind] ?? "recommended"), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
   })
   return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits]
 }

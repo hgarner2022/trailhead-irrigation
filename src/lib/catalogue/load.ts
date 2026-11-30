@@ -4,6 +4,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { catalogueOf, DEFAULT_CATALOGUE } from "./rows"
 import type { ServiceDef } from "@/lib/services"
+import { passVisitsFrom, type SeasonPassVisit } from "@/lib/season-pass"
 
 export interface LoadDeps {
   database?: () => Database
@@ -35,4 +36,9 @@ export async function loadCatalogue(organizationId?: string, deps: LoadDeps = {}
     console.warn("loadCatalogue: the service rows could not be read, using the defaults", error)
     return [...DEFAULT_CATALOGUE]
   }
+}
+
+/** The Season Pass's three visits priced from the same rows (`passVisitsFrom`): what the checkout shows and what every pass sale writes as its lines. */
+export async function loadPassVisits(organizationId?: string, deps: LoadDeps = {}): Promise<readonly SeasonPassVisit[]> {
+  return passVisitsFrom(await loadCatalogue(organizationId, deps))
 }

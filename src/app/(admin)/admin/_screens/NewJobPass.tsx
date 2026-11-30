@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DayField } from "@/components/blocks/DayField"
 import { useUndoToast } from "@/components/blocks/UndoToast"
-import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
+import { MAX_ZONES, MIN_ZONES, SEASON_PASS_VISITS, passVisitsFrom, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 import type { AdminData } from "@/lib/admin/types"
 import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
 import type { NewPassInput, VisitActions } from "./visit-actions-types"
@@ -29,8 +29,8 @@ export function cardOnFileLine(card: { brand?: string; last4: string }): string 
 }
 
 /** "Spring turn-on $145 · Fall blowout $95 · invoiced after each visit", with the July inspection between them when it is ticked. */
-export function priceLine(zones: number, inspection: boolean, today: string): string {
-  return [...visitsOnSale(inspection, today).map((v) => `${NAMES[v.key]} $${visitPrice(v, zones)}`), "invoiced after each visit"].join(" · ")
+export function priceLine(zones: number, inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): string {
+  return [...visitsOnSale(inspection, today, visits).map((v) => `${NAMES[v.key]} $${visitPrice(v, zones)}`), "invoiced after each visit"].join(" · ")
 }
 
 export interface NewPassInitial {
@@ -65,7 +65,9 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone 
   const paysBy: PaysBy = card ? "card-link" : chosenPaysBy
   const [terms, setTerms] = useState(initial.termsAccepted ?? false)
   const { pending, error, run } = useRunner()
-  const onSale = visitsOnSale(inspection, todayDay)
+  // Priced from the service rows Settings edits, the ones passes.sell writes the lines from.
+  const rates = passVisitsFrom((data.services ?? []).filter((s) => s.active !== false))
+  const onSale = visitsOnSale(inspection, todayDay, rates)
   const ready = choiceReady(choice, data.clients, true) && terms
 
   const submit = () => {
@@ -107,7 +109,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone 
           </label>
         </div>
         <p data-slot="pass-prices" className="mt-2 text-sm text-muted-foreground">
-          {priceLine(zones, inspection, todayDay)}
+          {priceLine(zones, inspection, todayDay, rates)}
         </p>
       </fieldset>
 

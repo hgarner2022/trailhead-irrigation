@@ -202,7 +202,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     go("quote-service")
   }
   const addPhotos = (p: PickedPhoto[]) => setPhotos((prev) => [...prev, ...p.filter((x) => !prev.some((y) => y.name === x.name))])
-  const upsell = (key: string) => (SINGLE_PASS.has(key) && lists.bookable.some((e) => e.key === PASS_KEY) ? { on: false, onChange: makePass, prices: upsellPrices(today, fields.zones) } : key === PASS_KEY && upsellFrom ? { on: true, onChange: makePass, prices: upsellPrices(today, fields.zones) } : undefined)
+  const upsell = (key: string) => (SINGLE_PASS.has(key) && lists.bookable.some((e) => e.key === PASS_KEY) ? { on: false, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates) } : key === PASS_KEY && upsellFrom ? { on: true, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates) } : undefined)
   // Enter moves on from a one-line field or a chosen card on any step; never from a button, a box, a textarea or the address list.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const el = e.target as HTMLInputElement

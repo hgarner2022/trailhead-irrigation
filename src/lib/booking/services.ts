@@ -4,6 +4,7 @@
 // in the booking list, "quote" (We quote) is on the request path only, "off" appears nowhere. `online` is worked out from the rows (`onlineModeOf`, the one reading Settings uses too: We quote first) unless an override says otherwise, so turning
 // a service Off in Settings is `bookingCatalogue({ repair: "off" })` and the card is gone. A price the catalogue does not have is never invented: it reads "Price set at the visit". Pure.
 import { SERVICE_LIST, onlineModeOf, serviceCost, type ServiceDef } from "@/lib/services"
+import { passVisitsFrom, type SeasonPassVisit } from "@/lib/season-pass"
 import type { PassVisitKind, VisitMode } from "@/lib/booking/pass-visits"
 
 /** One visit on the Season Pass card in the service list: its name, its price and how it gets its day (an exact day and time now, or a preference). */
@@ -60,6 +61,8 @@ export interface ServiceEntry {
   window?: WindowKind
   /** the Season Pass only: the visits still ahead for the date */
   passVisits?: PassVisitLine[]
+  /** the Season Pass only: its visits priced from the same rows (`passVisitsFrom`), so the form, the checkout and the sale agree */
+  passRates?: readonly SeasonPassVisit[]
   /** a real photo of the service from public/images for the card; none leaves a quiet icon */
   photo?: string
   /** the span of the year Settings lets a visit fall in ("MM-DD"), when the row has one; the days offered stay inside it */
@@ -159,6 +162,7 @@ function entryOf(p: Presentation, list: readonly ServiceDef[], overrides: Partia
     ...(p.details ? { details: p.details } : {}),
     ...(p.window ? { window: p.window } : {}),
     ...(p.photo ? { photo: p.photo } : {}),
+    ...(p.kind === "pass" ? { passRates: passVisitsFrom(list) } : {}),
     ...(first?.bookableFrom ? { bookableFrom: first.bookableFrom } : {}),
     ...(first?.bookableTo ? { bookableTo: first.bookableTo } : {}),
   }

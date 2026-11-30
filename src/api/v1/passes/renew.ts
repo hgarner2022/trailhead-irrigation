@@ -11,6 +11,7 @@ import { currentSeason } from "@/lib/pass/season"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import { makePassRows } from "@/lib/pass/server/rows"
 import { visitsOnSale } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { today } from "../shared"
@@ -41,7 +42,7 @@ export async function renewPass(ctx: Ctx, input: z.infer<typeof passCreateInput>
     .from(s.job)
     .where(and(eq(s.job.organizationId, ctx.organizationId), eq(s.job.customerId, old.customerId), isNotNull(s.job.season), eq(s.job.season, season), isNull(s.job.cancelledAt)))
   if (held) throw new ApiError("unprocessable", `Your ${season} season is already reserved.`)
-  const onSale = visitsOnSale(input.inspection, day)
+  const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
   if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
   if (!(p.kind !== "public" || input.consent)) throw new ApiError("invalid", "Accept the terms to reserve the season")
 

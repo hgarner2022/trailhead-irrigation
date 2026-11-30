@@ -6,6 +6,7 @@ import { loadRenewal } from "@/lib/pass/server/renewal"
 import { readOptionalEnv } from "@/lib/env"
 import { checkoutEnabled } from "@/lib/flags"
 import { MAX_ZONES, MIN_ZONES } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { CheckoutClient } from "./CheckoutClient"
 import { beginCheckout, finishCheckout, offerDays, renewCheckout } from "./actions"
 
@@ -43,10 +44,13 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const renewal = renew ? await loadRenewal(db(), { passId: renew, token, principal: (await auth())?.principal ?? null, today: denverDay(now) }) : null
   // With a publishable key the checkout is wired to the server actions and Stripe's card form; without one it is the prototype.
   const stripeKey = readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY")
+  // The prices are the service rows Settings edits, the same ones passes.create writes the lines from.
+  const passVisits = await loadPassVisits()
   return (
     <CheckoutClient
       season={renewal?.season ?? seasonFor(now)}
       today={denverDay(now)}
+      passVisits={passVisits}
       initialZones={initialZones}
       renewal={renewal ?? undefined}
       {...(stripeKey ? { stripeKey, onBegin: beginCheckout, onFinish: finishCheckout, onOffer: offerDays, onRenew: renewCheckout } : {})}

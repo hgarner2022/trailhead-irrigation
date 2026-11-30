@@ -11,7 +11,7 @@ import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
 import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
 import { daysComplete, choicesAfterOffer, type DayChoice, type Offers } from "./checkout-days"
-import { MAX_ZONES, MIN_ZONES, TERMS_VERSION, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { MAX_ZONES, MIN_ZONES, TERMS_VERSION, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
 export type StepKey = "address" | "zones" | "inspection" | "days" | "contact" | "card" | "done"
 
@@ -55,6 +55,8 @@ export interface CheckoutFields {
   accessNote: string
   /** YYYY-MM-DD in Mountain time; decides which visits are still on sale this season */
   today: string
+  /** the pass's visits priced from the service rows Settings edits (`loadPassVisits`); the defaults when absent. The page's, never kept in storage. */
+  passVisits?: readonly SeasonPassVisit[]
   zones: number
   /** the July inspection, an add-on; off unless the customer adds it */
   inspection: boolean
@@ -272,7 +274,7 @@ const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { sched
 
 /** The pass the last screen shows, built from the answers. Ids and links are placeholders until the wiring phase; `at` is when the terms were accepted. */
 export function toPass(state: CheckoutState, season: number, at = new Date().toISOString()): Pass {
-  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today).map((v) => ({
+  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today, state.passVisits).map((v) => ({
     kind: v.key,
     window: VISIT_WINDOWS[v.key],
     amount: visitPrice(v, state.zones),

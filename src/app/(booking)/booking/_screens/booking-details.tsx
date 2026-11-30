@@ -40,7 +40,7 @@ interface Shared {
 function Price({ service, zones, plan }: { service: ServiceEntry; zones: number; plan: PassPlan | null }) {
   // The price is always the same list (PriceLines): what is being bought at the left, what it costs at the right. A Season Pass is a setup, not an order: what each visit costs at this zone
   // count, with no total. A service with no catalogue price says so in a sentence.
-  if (service.kind === "pass" && plan) return <PriceLines data-slot="booking-price" lines={plan.visits.map((v) => ({ name: visitName(v), value: visitCostWords(v.kind, zones) }))} />
+  if (service.kind === "pass" && plan) return <PriceLines data-slot="booking-price" lines={plan.visits.map((v) => ({ name: visitName(v), value: visitCostWords(v.kind, zones, service.passRates) }))} />
   if (priceFor(service, zones) === null) return <p data-slot="booking-price" className="type-body text-foreground">{PRICE_AT_VISIT}</p>
   return <PriceLines data-slot="booking-price" lines={[{ name: service.name, value: priceWords(service, zones) }]} />
 }
