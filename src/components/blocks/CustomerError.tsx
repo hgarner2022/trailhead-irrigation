@@ -35,7 +35,7 @@ export function CustomerError({ title = CUSTOMER_ERROR_TITLE, line, onRetry, cla
           <Button size="lg" onClick={onRetry}>
             Try again
           </Button>
-          <TextRyan textHref={textRyanHref(CUSTOMER_ERROR_TEXT)} why={false} />
+          <TextRyan textHref={textRyanHref(CUSTOMER_ERROR_TEXT)} why={false} quiet />
         </div>
       }
     />
