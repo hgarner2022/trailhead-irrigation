@@ -4,7 +4,7 @@ import Link from "next/link"
 import { AddToCalendarLinks } from "@/components/blocks/AddToCalendarLinks"
 import { BookedCard, type BookedVisitLine } from "@/components/blocks/BookedCard"
 import { PassVisitsList } from "./booking-pass-visits"
-import { channelWords, type ContactChannel } from "@/components/blocks/ContactPreference"
+import { channelWords, receiptLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { photoCount } from "@/components/blocks/PhotoPicker"
 import { DAYS_FULL, clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
@@ -19,8 +19,8 @@ import { CARD_NONE, phoneWords } from "./booking-form-model"
 const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 const BLOCK_LINK = `${LINK} inline-flex min-h-11 items-center`
 
-/** What happens after a visit paid by the card saved here: the same line the Season Pass uses. */
-const CARD_CHARGED = "Your card is charged and we email your receipt."
+/** What happens after a visit paid by the card saved here: the same line the Season Pass uses, the receipt by the customer's channel. */
+const cardCharged = (c: ContactChannel) => `Your card is charged and we send your receipt by ${channelWords(c)}.`
 
 const dayBefore = (iso: string) => {
   const d = new Date(`${iso}T12:00:00Z`)
@@ -111,7 +111,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
           lines={[
             { key: "now", lead: "Now", text: sent },
             ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow for your ${v.name.toLowerCase()}.` })),
-            { key: "after", lead: "After each visit", text: CARD_CHARGED },
+            { key: "after", lead: "After each visit", text: cardCharged(channel) },
           ]}
         />
         {pass.exact.length > 0 && (
@@ -162,7 +162,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
           { key: "now", lead: "Now", text: now },
           { key: "before", lead: longDay(dayBefore(pick.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow at ${clock12(pick.start)}.` },
           // A saved card is charged after the visit, as the card step said; with no card the customer pays as they like.
-          { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? CARD_CHARGED : "You pay by card, check, Venmo or cash. We email your receipt." },
+          { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? cardCharged(channel) : `You pay by card, check, Venmo or cash. ${receiptLine(channel)}` },
         ]}
       />
       <div className="mt-6">

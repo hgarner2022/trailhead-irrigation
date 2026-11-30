@@ -7,7 +7,8 @@ import { withinCutoffOn } from "@/lib/portal/change-day"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { TIME_ZONE, preferenceOf, preferencePhrase, writtenDate } from "@/lib/admin/format"
 import { formatMoney } from "@/lib/admin/metrics"
-import { TIME_LATER, customerFacingFirstName } from "@/lib/portal/words"
+import { customerFacingFirstName } from "@/lib/portal/words"
+import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { passVisitJob, visitPaidTotal, type JobState } from "@/lib/admin/jobs"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { clock12 } from "@/lib/booking/day-time"
@@ -96,13 +97,13 @@ const upcoming = (pass: Pass) => pass.visits.find((v) => !v.completedAt)
  * a failed card first, then cancelled, then the next
  * visit, then a season that is done (the pass renews by itself and we email the customer about it). Hannah, 2026-11-13: "think through the different states".
  */
-export function passHeadline(pass: Pass, today: string): Headline {
+export function passHeadline(pass: Pass, today: string, channel?: ContactChannel | null): Headline {
   if (pass.status === "cancelled") return { title: "This pass is canceled.", line: "We won't charge you again. Book any visit online whenever you like.", action: "book" }
   if (pass.cardFailedAt) return { title: "Your card didn't go through.", line: "Update it and we'll try again. Your visits stay as they are until then.", action: "update-card" }
   const next = upcoming(pass)
   if (!next) return { title: `Your ${pass.season} season is done.`, line: `We'll email you in January about ${pass.season + 1}.`, action: null }
   const row = visitRow(next, pass)
-  if (next.scheduledAt) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)}.`, line: TIME_LATER, action: "change-day", kind: next.kind }
+  if (next.scheduledAt) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)}.`, line: timeLaterLine(channel), action: "change-day", kind: next.kind }
   // A visit with no day yet is never a prompt to pick one: it reads its preference and that we schedule it (below).
   const done = pass.visits.filter((v) => v.completedAt)
   const last = done[done.length - 1]

@@ -632,7 +632,7 @@ const booked = on({ initial: { step: "done", service: "repair", fields: full, pi
     await expect(canvas.getByRole("article", { name: /booked Monday, April 19 at 10:30 am/ })).toBeInTheDocument()
     await expect(canvas.getByRole("link", { name: "your Trailhead account" })).toBeInTheDocument()
     // a saved card is charged after the visit, as the card step said: no "You pay by card, check, Venmo or cash"
-    await expect(canvas.getByText("Your card is charged and we email your receipt.")).toBeInTheDocument()
+    await expect(canvas.getByText("Your card is charged and we send your receipt by text.")).toBeInTheDocument()
     await expect(canvas.queryByText(/Venmo or cash/)).toBeNull()
   },
 })
@@ -645,8 +645,8 @@ export const BookedNoCardTest: Story = {
   tags: HIDDEN,
   args: { initial: { step: "done", service: "repair", fields: full, picks: picked, channel: "text", card: "skipped" } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText("You pay by card, check, Venmo or cash. We email your receipt.")).toBeInTheDocument()
-    await expect(canvas.queryByText("Your card is charged and we email your receipt.")).toBeNull()
+    await expect(await canvas.findByText("You pay by card, check, Venmo or cash. We send your receipt by text.")).toBeInTheDocument()
+    await expect(canvas.queryByText(/Your card is charged/)).toBeNull()
   },
 }
 const bookedCall = on({ initial: { step: "done", service: "repair", fields: full, channel: "text" }, offersFor: () => [] }, "Request sent, no open day", {
