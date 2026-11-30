@@ -175,6 +175,9 @@ describe("the customer's words", () => {
     expect(quoteSubject(f)).toBe("Quote: $1,200 for Christmas lights at 33 Aspen Ct")
     expect(quoteLead(factsOf(fixtureQuote(GREG), GREG, 860))).toBe("Here is your quote for Larger sprinkler repair at 5 Birch Ln. The total is $860.")
   })
+  it("say what happens next after an approval, by the message's channel (journeys finding 24)", () => {
+    expect(quoteApprovedText(f)).toBe("Trailhead: you approved your quote for Christmas lights at 33 Aspen Ct, $1,200. Ryan sets the day and we text it to you.")
+  })
   it("never say job, line, stage, free, guarantee or a time", () => {
     const all = [quoteText(f), quoteReminderText(f), quoteApprovedText({ ...f, depositPaid: true }), quoteDeclinedText(f), quoteLead(f)].join(" ")
     for (const word of [/\bjob\b/i, /\bline\b/i, /\bstage\b/i, /\bfree\b/i, /guarantee/i, /within/i, /by tomorrow/i, /refund/i, /expire/i]) expect(all).not.toMatch(word)

@@ -7,6 +7,7 @@ import { Tick } from "@/components/blocks/Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BUSINESS } from "@/emails/format"
+import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 import { receiptPath } from "@/lib/portal/receipt-path"
 import { textRyanHref } from "@/lib/portal/words"
 import { approveLabel, money, quoteOf, type QuoteStatus, type QuoteView } from "./quote-view"
@@ -93,6 +94,7 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard }: Pick<QuoteScreen
         <Tick className="size-5 text-current" />
         Approved
       </p>
+      <p data-slot="quote-next" className="mt-2 text-base text-foreground">{ryanSetsDayLine(quote.channel)}</p>
       {depositPaid && quote.deposit ? (
         <>
           <p data-slot="quote-receipt-line" className="mt-2 text-base text-foreground">

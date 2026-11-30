@@ -1,6 +1,7 @@
 // What the customer's quote page holds (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.6 and "Deposits and card on file at approval"; Hannah's answers 3 to 7
 // of Nov 20 2026): one quote behind a signed link, in the customer's words. A quote has a total and its lines, a deposit only when Ryan set one, and two buttons.
 // A customer reads "quote", never "job", "line" or "stage". Pure data and functions, no React.
+import type { ContactChannel } from "@/lib/portal/channel-words"
 
 export interface QuoteLineView {
   name: string
@@ -15,6 +16,8 @@ export interface QuoteView {
   firstName: string
   /** where a receipt goes: the address on file */
   email: string
+  /** how the day messages reach the customer, so the Approved page says how the day comes (`ryanSetsDayLine`); unknown says "send" */
+  channel?: ContactChannel | null
   service: string
   /** the street, "33 Aspen Ct" */
   address: string
@@ -43,6 +46,7 @@ export const WITH_DEPOSIT: QuoteView = {
   number: "Q-2026-0007",
   firstName: "Beth",
   email: "beth.orr@example.com",
+  channel: "text",
   service: "Christmas lights",
   address: "33 Aspen Ct",
   lines: [
@@ -59,6 +63,7 @@ export const NO_DEPOSIT: QuoteView = {
   number: "Q-2026-0008",
   firstName: "Greg",
   email: "greg.olsen@example.com",
+  channel: "email",
   service: "Larger sprinkler repair",
   address: "5 Birch Ln",
   lines: [
