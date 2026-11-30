@@ -17,7 +17,7 @@ describe("one consent pattern for the booking form and the checkout", () => {
     expect(words).toMatch(/renews/)
     expect(words).toMatch(/after each visit/)
     expect(words).toMatch(/Cancel any time/)
-    expect(words).not.toMatch(/[—!]/)
+    expect(words).not.toMatch(/[\u2014!]/)
   })
 
   it("holds the booking form's contact step for a Season Pass until the box is ticked, and never for a one-off", () => {
