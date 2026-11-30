@@ -115,7 +115,12 @@ describe("notes", () => {
     const [row] = await db.select().from(s.event).where(eq(s.event.kind, "note"))
     expect(row).toMatchObject({ about: "visit", aboutId: "p4-turn-on", who: owner.email, detail: { text: "Gate was open, dog inside" } })
   })
-  it("lets a tech add a note, the one action a tech may take", async () => {
+  it("lets a tech add a note, the one action a tech may take, on a customer of their own visit", async () => {
+    // a tech sees only the visits assigned to them and what belongs to those (`src/api/v1/visible.ts`), so one of c100's visits is theirs
+    const [org] = await db.select({ id: s.organization.id }).from(s.organization)
+    await db.insert(s.person).values({ id: "person_tech_note", organizationId: org!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+    const [own] = await db.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.customerId, "c100")).limit(1)
+    await db.update(s.visit).set({ personId: "person_tech_note" }).where(eq(s.visit.id, own!.id))
     state.principal = tech
     const out = await actions.addNote("customer", "c100", "Prefers a call before noon")
     expect(out).toMatchObject({ ok: true, data: { what: "Prefers a call before noon" } })
