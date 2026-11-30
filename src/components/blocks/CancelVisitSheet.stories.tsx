@@ -43,6 +43,7 @@ export const RefusedPhone: Story = {
   play: async (ctx) => {
     await open(ctx)
     await userEvent.click(within(document.body).getAllByRole("button", { name: "Cancel visit" }).at(-1)!)
-    await expect(await within(document.body).findByRole("alert")).toBeInTheDocument()
+    // the cutoff refusal already names Ryan's number: it is not followed by "Try again, or text Ryan."
+    await expect(await within(document.body).findByRole("alert")).toHaveTextContent(/^This visit is within 24 hours, so it can't be changed online\. Text or call Ryan at \(970\) 692-7270\.$/)
   },
 }

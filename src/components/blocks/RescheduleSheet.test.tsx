@@ -43,10 +43,17 @@ describe("RescheduleSheet", () => {
   })
 
   it("shows the handler's own words when the move is refused, and stays open", async () => {
-    render(<RescheduleSheet {...props} onPick={async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another" })} />)
+    render(<RescheduleSheet {...props} onPick={async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." })} />)
     await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
     await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
-    expect(await screen.findByRole("alert")).toHaveTextContent("That day is not one of the days on offer; pick another Try again, or text Ryan.")
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^That day is not one of the days on offer; pick another\.$/)
+  })
+
+  it("adds Try again, or text Ryan only to its own fallback, when the move failed without a reason", async () => {
+    render(<RescheduleSheet {...props} onPick={async () => ({ ok: false as const })} />)
+    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't save that day. Try again, or text Ryan.")
   })
 
   it("says Pick a day for a visit with no day, and books the day", async () => {
