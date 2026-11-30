@@ -373,8 +373,13 @@ export const DayNextMonthTest: Story = {
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
   },
 }
-/** No open day at all: "These days are full. We'll call you to find one.", a box for when would suit, the phone number, and Continue is on. */
-const dayFull = on({ initial: { step: "day", service: "repair", fields: details }, offersFor: () => [] }, "Day, no open day")
+/** No open day at all: "These days are full. We'll call you to find one.", a box for when would suit, the phone number, and Continue is on. The request asks for no card: six steps. */
+const dayFull = on({ initial: { step: "day", service: "repair", fields: details }, offersFor: () => [] }, "Day, no open day", {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("These days are full. We'll call you to find one.")).toBeInTheDocument()
+    await expect(canvas.getByText(/Step 4 of 6/)).toBeInTheDocument()
+  },
+})
 export const DayNoOpenDayPhone: Story = { ...dayFull.phone, name: "Day, no open day, phone" }
 export const DayNoOpenDayLaptop: Story = { ...dayFull.laptop, name: "Day, no open day, laptop" }
 
@@ -644,7 +649,25 @@ export const BookedNoCardTest: Story = {
     await expect(canvas.queryByText("Your card is charged and we email your receipt.")).toBeNull()
   },
 }
-const bookedCall = on({ initial: { step: "done", service: "repair", fields: full, channel: "text" }, offersFor: () => [] }, "Request sent, no open day")
+const bookedCall = on({ initial: { step: "done", service: "repair", fields: full, channel: "text" }, offersFor: () => [] }, "Request sent, no open day", {
+  // the one promise the day step made, said again: no second promise about who gets back to whom
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("These days are full. We'll call you to find one.")).toBeInTheDocument()
+    await expect(canvas.queryByText(/get back to you about a day/)).toBeNull()
+  },
+})
+/** Review for a request with no open day: the same promise, and no Card row (no card was asked). */
+export const ConfirmNoOpenDayTest: Story = {
+  ...phone,
+  name: "Review, no open day (test)",
+  tags: HIDDEN,
+  args: { initial: { step: "confirm", service: "repair", fields: full, channel: "text", when: "Any weekday morning" }, offersFor: () => [] },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("These days are full. We'll call you to find one.")).toBeInTheDocument()
+    await expect(canvas.queryByText("Card")).toBeNull()
+    await expect(canvas.getByRole("button", { name: "Send to Ryan" })).toBeInTheDocument()
+  },
+}
 export const BookedCallPhone: Story = { ...bookedCall.phone, name: "Request sent, no open day, phone" }
 const quoteDone = on({ initial: { step: "done", quote: true, service: "lights", fields: { ...home, ...person }, photos } }, "Request sent")
 export const QuotePathDonePhone: Story = { ...quoteDone.phone, name: "Request sent, phone" }

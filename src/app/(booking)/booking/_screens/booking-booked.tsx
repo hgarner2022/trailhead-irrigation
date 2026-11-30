@@ -6,7 +6,7 @@ import { BookedCard, type BookedVisitLine } from "@/components/blocks/BookedCard
 import { PassVisitsList } from "./booking-pass-visits"
 import { channelWords, type ContactChannel } from "@/components/blocks/ContactPreference"
 import { photoCount } from "@/components/blocks/PhotoPicker"
-import { clock12, type DayTimePick } from "@/lib/booking/day-time"
+import { DAYS_FULL, clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 import { longDay } from "@/lib/portal/words"
@@ -130,7 +130,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         <p className="mt-3 text-base text-foreground">{`${service} at ${where}.`}</p>
         {photoLine}
         <p data-slot="done-contact" className="mt-4 text-base text-foreground">
-          {`We'll use ${dest} to get back to you${quote ? " about your quote" : " about a day"}.`}
+          {quote ? `We'll use ${dest} to get back to you about your quote.` : DAYS_FULL}
         </p>
         {quote && (
           <p data-slot="done-help" className="mt-4 text-base text-muted-foreground">

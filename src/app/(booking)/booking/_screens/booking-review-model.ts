@@ -3,7 +3,7 @@
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
 import type { ReviewRow } from "@/components/blocks/BookingReview"
 import type { TimingPreference } from "@/lib/admin/types"
-import { dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
+import { DAYS_FULL, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import type { PassPlan } from "@/lib/booking/pass-visits"
 import { CARD_FOR_PASS, PASS_LINES } from "@/lib/booking/pass-words"
 import { PROPERTY_MARK } from "@/lib/booking/known-address"
@@ -51,7 +51,8 @@ export function phoneWords(phone: string): string {
 export function happensWords(a: { channel: ContactChannel; phone: string; email: string; quote: boolean; callback: boolean; pass?: boolean }): string {
   const text = phoneWords(a.phone)
   if (a.quote) return "We'll use this to get back to you about your quote."
-  if (a.callback) return `We'll use ${text} to get back to you about a day.`
+  // No open day: the one promise the day step already made, said again on Review and on Done
+  if (a.callback) return DAYS_FULL
   const sent = a.channel === "text" ? `We'll text a confirmation to ${text}.` : a.channel === "email" ? `We'll email a confirmation to ${a.email}.` : "We'll text and email a confirmation."
   return a.pass ? `${PASS_LINES[0]} ${sent}` : sent
 }
@@ -102,7 +103,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
     when && !i.plan ? { label: "Day", value: when, onChange: () => i.go("day") } : null,
     ...passRows,
     { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: () => i.go("contact") },
-    i.quote ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: () => i.go("card") },
+    i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: () => i.go("card") },
     priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : null,
   ]
   return rows.filter((r): r is ReviewRow => r !== null)

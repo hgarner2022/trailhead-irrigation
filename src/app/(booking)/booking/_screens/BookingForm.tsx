@@ -56,7 +56,6 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today), quotable: quotableOf(catalogue) }), [catalogue, today])
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
   const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today) : null), [service, today])
-  const steps = stepsFor(service, quote, plan)
   const [step, setStep] = useState<FormStep>(initial.step ?? "address")
   const [attempted, setAttempted] = useState(initial.attempted ?? false)
   const [presses, setPresses] = useState(initial.attempted ? 1 : 0)
@@ -87,6 +86,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs }
   const valid = canContinue(step, answers)
   const callback = !quote && callbackMode(answers)
+  const steps = stepsFor(service, quote, plan, callback)
   const at = steps.indexOf(step)
   const done = step === "done"
   const total = stepTotal(steps)

@@ -18,6 +18,9 @@ describe("the booking form's steps", () => {
     expect(stepsFor(null, true)).toEqual(["address", "quote-service", "details", "contact", "done"])
     expect(stepTotal(stepsFor(svc("repair")))).toBe(7)
     expect(stepTotal(stepsFor(null, true))).toBe(4)
+    // no open day: a request for a day asks for no card, so the counter is one shorter
+    expect(stepsFor(svc("repair"), false, null, true)).toEqual(["address", "service", "details", "day", "contact", "confirm", "done"])
+    expect(stepTotal(stepsFor(svc("repair"), false, null, true))).toBe(6)
   })
   it("qualifies the area from the address: the ZIP decides, and a city it cannot read is asked for", () => {
     const at = (place: PlaceSuggestion | null) => ({ ...initialState(), place })
@@ -133,7 +136,8 @@ describe("the price and the review words", () => {
     expect(happensWords({ ...a, channel: "email" })).toBe("We'll email a confirmation to andrea@example.com.")
     expect(happensWords({ ...a, channel: "both" })).toBe("We'll text and email a confirmation.")
     expect(happensWords({ ...a, channel: "text", quote: true })).toBe("We'll use this to get back to you about your quote.")
-    expect(happensWords({ ...a, channel: "text", callback: true })).toBe("We'll use (970) 555-0123 to get back to you about a day.")
+    // no open day: the day step's own sentence, the one promise (Review and Done say it too)
+    expect(happensWords({ ...a, channel: "text", callback: true })).toBe("These days are full. We'll call you to find one.")
     expect(happensWords({ ...a, channel: "text", pass: true })).toBe("We schedule your visits every season, so you never have to remember. We'll text a confirmation to (970) 555-0123.")
   })
   it("lists only what the customer gave, each with a Change", () => {
