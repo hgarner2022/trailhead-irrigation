@@ -13,10 +13,10 @@ import { buttonVariants } from "@/components/ui/button"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
-import { aboutLength, dollars, lengthWords, type Prices } from "@/lib/catalogue/prices"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { sitePrices } from "@/lib/catalogue/site"
 
-// The visit price and length are the repair row Settings edits, the hourly rate is REPAIR_HOURLY_RATE (`sitePrices`); revalidated daily.
+// The visit price is the repair row Settings edits; no visit length is published (nobody has said how long a repair takes, Hannah Nov 30 2026), the hourly rate is REPAIR_HOURLY_RATE (`sitePrices`); revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -86,7 +86,7 @@ const repairFaqs = (p: Prices) => [
   {
     question: "How much does sprinkler repair cost?",
     answer:
-      `A repair visit is ${dollars(p.repair.visit)} and takes ${aboutLength(p.minutes.repair)}. That covers the diagnosis, and we take care of small fixes where we can, like a head, a nozzle or an adjustment. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
+      `A repair visit is ${dollars(p.repair.visit)}. That covers the diagnosis, and we take care of small fixes where we can, like a head, a nozzle or an adjustment. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
   },
   {
     question: "What happens on a repair visit?",
@@ -188,7 +188,6 @@ export default async function SprinklerRepairPage() {
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
                     ["Bigger repairs", `${dollars(p.repair.hourly)} an hour plus parts, priced first`],
-                    ["The visit", lengthWords(p.minutes.repair)],
                     ["Brands", "Hunter, Rain Bird, Toro, Orbit and more"],
                     ["When", "Any time the water is on, spring through fall"],
                   ].map(([k, v]) => (
