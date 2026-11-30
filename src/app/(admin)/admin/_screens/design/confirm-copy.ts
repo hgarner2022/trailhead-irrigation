@@ -77,7 +77,8 @@ export function doneToast(way: string, f: ConfirmFacts): string {
  * The effect of each way of paying, said under the chosen option of "How is this paid?" (that dialog's own button is the confirm). A card
  * charge or a recorded payment sends a receipt by the customer's own channel(s); a receipt is not a notification, so there is no
  * "without notifying" on any of them. Recording a payment against an open invoice also settles it and closes its pay link. Sending the
- * invoice is itself the notification.
+ * invoice is itself the notification. The confirm names the way ("Record the check", "Record the Venmo payment", "Record the cash"): the action
+ * that opens this is always "Collect payment" (docs/DESIGN.md "Wording and zero states").
  */
 export function collectConfirm(way: string, f: ConfirmFacts, reference = ""): ConfirmCopy | null {
   const ref = reference.trim()
@@ -87,11 +88,11 @@ export function collectConfirm(way: string, f: ConfirmFacts, reference = ""): Co
     case "card":
       return { title: `Charge ${f.amount}`, message: sentence(`Charge ${f.amount} to the ${f.cardWords ?? "card on file"}`), confirmLabel: `Charge ${f.amount}` }
     case "check":
-      return { title: "Record the payment", message: sentence(`Record a ${f.amount} check${ref ? `, number ${ref}` : ""}`), confirmLabel: "Record the payment" }
+      return { title: "Record the check", message: sentence(`Record a ${f.amount} check${ref ? `, number ${ref}` : ""}`), confirmLabel: "Record the check" }
     case "venmo":
-      return { title: "Record the payment", message: sentence(`Record a ${f.amount} Venmo payment${ref ? ` from ${ref}` : ""}`), confirmLabel: "Record the payment" }
+      return { title: "Record the Venmo payment", message: sentence(`Record a ${f.amount} Venmo payment${ref ? ` from ${ref}` : ""}`), confirmLabel: "Record the Venmo payment" }
     case "cash":
-      return { title: "Record the payment", message: sentence(`Record ${f.amount} in cash`), confirmLabel: "Record the payment" }
+      return { title: "Record the cash", message: sentence(`Record ${f.amount} in cash`), confirmLabel: "Record the cash" }
     case "invoice":
       return { title: "Send the invoice", message: `Send the invoice for ${f.amount} ${via(f)}, due ${f.dueOn}.`, confirmLabel: "Send the invoice", reportOption: { label: "Include the visit report (the checklist and photos)", with: `Send the invoice for ${f.amount} ${via(f)}, due ${f.dueOn}, with the visit report.`, without: `Send the invoice for ${f.amount} ${via(f)}, due ${f.dueOn}.` } }
     default:

@@ -67,7 +67,7 @@ describe("collectPlan", () => {
     const p = collectPlan({ ...base, amount: 0, card })
     expect(p.needsAmount).toBe(true)
     expect(values(p.options)).toEqual(["check", "venmo", "cash"])
-    expect(p.options[0]!.button).toBe("Record the payment")
+    expect(p.options.map((o) => o.button)).toEqual(["Record the check", "Record the Venmo payment", "Record the cash"])
   })
 
   it("holds the invoice back when the job cannot be invoiced yet", () => {

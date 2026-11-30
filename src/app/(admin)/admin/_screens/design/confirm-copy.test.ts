@@ -23,7 +23,8 @@ describe("confirmation words", () => {
     expect(collectConfirm("card", { ...F, channel: "email" })?.message).toBe("Charge $145 to the Visa ending 4242. Andrea gets a receipt by email.")
     expect(collectConfirm("cash", { ...F, channel: "both" })?.message).toBe("Record $145 in cash. Andrea gets a receipt by text and email.")
     for (const way of ["card", "check", "venmo", "cash", "invoice"]) expect(collectConfirm(way, F)?.quiet).toBeUndefined()
-    for (const way of ["check", "venmo", "cash"]) expect(collectConfirm(way, F)?.confirmLabel).toBe("Record the payment")
+    expect(["check", "venmo", "cash"].map((way) => collectConfirm(way, F)?.confirmLabel)).toEqual(["Record the check", "Record the Venmo payment", "Record the cash"])
+    for (const way of ["check", "venmo", "cash"]) expect(collectConfirm(way, F)?.title).toBe(collectConfirm(way, F)?.confirmLabel)
   })
 
   it("adds the office's line after the reminder's words", () => {

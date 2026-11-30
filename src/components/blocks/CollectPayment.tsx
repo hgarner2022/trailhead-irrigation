@@ -39,7 +39,7 @@ export interface CollectPaymentProps {
   buttonLabel?: (picked: PayOption) => string
   /** the exact effect of the chosen way (what happens, to whom, how much), said under that option; the dialog's own button is the confirm, so no second dialog opens (a payment's receipt is not a notification: there is no "without notifying") */
   confirmFor?: (picked: PayOption, reference: string) => AskCopy | null
-  /** a quiet "Not now" beside the button: leaves the job Done and unpaid, writes nothing */
+  /** a quiet "Pay later" beside the button (the plan's own name for leaving it unpaid; "Not now" is a customer word): leaves the job Done and unpaid, writes nothing */
   notNow?: boolean
   /** called once the money has gone through (or the invoice has), so a panel can drop its Cancel and leave the one Close */
   onSettled?: () => void
@@ -188,9 +188,9 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
           <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
             {buttonLabel ? buttonLabel(picked) : picked.button}
           </Button>
-          {notNow && picked.value !== "later" && (
+          {notNow && !plan.options.some((o) => o.value === "later") && (
             <Button size="touch" type="button" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onLater}>
-              Not now
+              Pay later
             </Button>
           )}
         </div>,

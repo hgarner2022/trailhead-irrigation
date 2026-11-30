@@ -69,7 +69,7 @@ const handed = (value: "check" | "venmo" | "cash", amount: number): PayOption =>
   value,
   label: value === "check" ? "Check" : value === "venmo" ? "Venmo" : "Cash",
   line: value === "cash" ? "Emails a receipt" : value === "check" ? "Check number, and emails a receipt" : "Venmo handle, and emails a receipt",
-  button: amount > 0 ? `Record ${money(amount)} paid` : "Record the payment",
+  button: amount > 0 ? `Record ${money(amount)} paid` : value === "check" ? "Record the check" : value === "venmo" ? "Record the Venmo payment" : "Record the cash",
 })
 
 /**
