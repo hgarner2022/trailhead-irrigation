@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 const open = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: /^(Reschedule|Pick a day)$/ }))
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^(Pick another day|Pick a day)$/ }))
 }
 
 export const ClosedPhone: Story = { ...phone }
