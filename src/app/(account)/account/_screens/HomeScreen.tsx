@@ -43,6 +43,8 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
   const timeline = portalTimeline(customer, jobs, today)
   const next = nextRow(timeline)
   const start = next ? times?.[next.id] : undefined
+  // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
+  const asking = Boolean(ask) && next?.visit.kind === ask
   const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
     <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
@@ -65,9 +67,9 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                 visit={
                   next && model
                     ? {
-                        heading: model.dayHeading,
-                        detail: model.dayDetail,
-                        service: next.service,
+                        heading: asking ? next.service : model.dayHeading,
+                        detail: asking ? null : model.dayDetail,
+                        service: asking ? "" : next.service,
                         where: model.where,
                         label: next.label,
                         mustBeHome: next.visit.mustBeHome,
