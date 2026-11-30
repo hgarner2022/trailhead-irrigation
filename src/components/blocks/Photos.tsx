@@ -219,7 +219,7 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
           )}
           {onAdd && (
             <>
-              <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple {...(camera ? { capture: "environment" as const } : {})} onChange={onPick} aria-label="Choose photos" className="sr-only" tabIndex={-1} />
+              <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple {...(camera ? { capture: "environment" as const } : {})} onChange={onPick} aria-label="Pick photos" className="sr-only" tabIndex={-1} />
               <Button size="touch" type="button" variant="outline" className="mt-3" onClick={() => input.current?.click()}>
                 Add photo
               </Button>

@@ -1,0 +1,98 @@
+// The agreed UX patterns that a line of source can prove (docs/DESIGN.md, "Patterns"). Each rule is cheap and had no false positive on the code when it landed; a file that
+// still fails one is named in PATTERN_ALLOW with the date and why, and the list only shrinks (a stale entry fails the gate). Stories and tests are exempt.
+//
+//   summary-box         "Check these before you continue" is never shown: a step's problems sit under their own fields (StepField, FormRow)
+//   optional-label      "(optional)" is never in a label: the field takes the hint "Optional." under it (FormRow hint)
+//   nothing-here        "Nothing here" is not a zero state: a zero state says "No X yet." (EmptyState size="sm", the grid's emptyTitle)
+//   preferred           "Preferred" is never shown: a timing choice is a Preference
+//   customer-words      on the customer's screens: Pick (never Choose), Pick another day (never Reschedule), Add your card, Book Online (docs/UX_WRITING.md glossary)
+//   admin-text-size     no arbitrary text size (text-[11px]) in the admin route group: the admin type roles (type-admin-dense, type-admin-meta)
+//   roles-only          the pattern blocks set type by role only: no text-xs, text-sm, text-base or larger in them
+import { readFileSync } from "node:fs"
+import { screenText, stripComments } from "./admin-rules.mjs"
+
+/** file (path suffix) -> { rule: "date, why it still fails and what removes it" } */
+export const PATTERN_ALLOW = {
+  "_screens/NewJobService.tsx": { "optional-label": "Nov 30 2026: ScheduleScreen.test.tsx reads the label \"Day (optional)\"; changes with the Schedule session (hint \"Optional.\")" },
+}
+
+/** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */
+export const ROLE_ONLY = ["StepField", "KnownAddress", "OnFileMark", "EmptyState", "DataGridEmpty", "AdminErrorState", "CustomerError", "CustomerLoading", "FormRow", "TimeChips", "VisitRow", "ContactPreference", "TodayGroup"]
+
+/** The customer's own blocks (the account, the booking form, the checkout); the shared admin blocks are not in it. */
+export const CUSTOMER_BLOCK = /(^|\/)blocks\/(AccessChoice|AccountMenu|AccountNav|BookedCard|BookingReview|CancelVisitSheet|ChoiceChips|ContactPreference|CustomerError|FlowShell|InvoiceBanner|KnownAddress|NextVisitCard|OnFileMark|PassCard|PassSellCard|PassUpsell|PhotoPicker|PreferenceAsk|PreferenceDialog|PreferencePicker|ReceiptLine|RescheduleSheet|ServiceCard|ServicePicker|StepField|TextRyan|TimingChoice|VisitPage|VisitReport|VisitRow|ZoneChips|ZonePicker)\.tsx$/
+
+const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/
+
+const APP_WORDS = [
+  ["summary-box", /Check these before you continue/, 'the summary box "Check these before you continue" (put each message under its field)'],
+  ["nothing-here", /\bNothing here\b/, '"Nothing here" (a zero state says "No X yet.")'],
+  ["preferred", /\bPreferred\b/, '"Preferred" (say Preference)'],
+]
+
+const CUSTOMER_WORDS = [
+  [/\bChoos(e|ing)\b/, "Choose (say Pick)"],
+  [/\bReschedul/, "Reschedule (say Pick another day)"],
+  [/\bPick a new day\b|\bNeed a different day\b/, "Pick a new day (say Pick another day)"],
+  [/\bAdd a card\b|\bUpdate card\b/, "Add a card (say Add your card, Update your card)"],
+  [/\bBook a visit\b|\b[Bb]ook online\b/, "Book a visit (say Book Online)"],
+  [/\bWe texted you\b/, "We texted you (say We sent you)"],
+]
+
+const RAW_SIZE = /\btext-(xs|sm|base|lg|xl|[2-9]xl)\b/g
+const ARBITRARY_SIZE = /\btext-\[\d+(\.\d+)?(px|rem)\]/g
+const lineOf = (text, index) => text.slice(0, index).split("\n").length
+
+function run(rel, text, dirs) {
+  const found = []
+  const add = (rule, line, what) => found.push({ rule, msg: `${rel}:${line}: ${what}` })
+  const customer = dirs.some((d) => CUSTOMER_GROUP.test(d)) || CUSTOMER_BLOCK.test(rel)
+  for (const { s, line } of screenText(text)) {
+    for (const [rule, re, what] of APP_WORDS) if (re.test(s)) add(rule, line, what)
+    if (customer) for (const [re, what] of CUSTOMER_WORDS) if (re.test(s)) add("customer-words", line, `customer word ${what}`)
+  }
+  const src = stripComments(text)
+  // JSX text with brackets in it is not screen text to the reader above, so "(optional)" is looked for in the whole source, comments left out
+  for (const m of src.matchAll(/\(optional\)/gi)) add("optional-label", lineOf(src, m.index), '"(optional)" in a label (use the hint "Optional.")')
+  if (dirs.includes("(admin)")) for (const m of src.matchAll(ARBITRARY_SIZE)) add("admin-text-size", lineOf(src, m.index), `arbitrary text size ${m[0]} (use a type-admin-* role)`)
+  const name = rel.split("/").pop().replace(/\.tsx?$/, "")
+  if (dirs.includes("blocks") && ROLE_ONLY.includes(name)) for (const m of src.matchAll(RAW_SIZE)) add("roles-only", lineOf(src, m.index), `raw size ${m[0]} in a pattern block (use its type role)`)
+  return found
+}
+
+const used = new Set()
+const seen = new Set()
+
+function allowed(rel, rule) {
+  for (const [suffix, rules] of Object.entries(PATTERN_ALLOW))
+    if (rel.endsWith(suffix) && rules[rule]) {
+      used.add(`${suffix}|${rule}`)
+      return rules[rule]
+    }
+  return undefined
+}
+
+/** Runs the pattern rules on one file in blocks/ or an app route group. */
+export function checkPatternRules(abs, { file, dirs, fixture, name, zone }, { problems, notes }) {
+  if (zone !== "app" || fixture || !/\.tsx?$/.test(name)) return
+  const rel = file.split("\\").join("/")
+  seen.add(rel)
+  const byRule = new Map()
+  for (const f of run(rel, readFileSync(abs, "utf8"), dirs)) byRule.set(f.rule, [...(byRule.get(f.rule) ?? []), f.msg])
+  for (const [rule, msgs] of byRule) {
+    const why = allowed(rel, rule)
+    if (why) notes.push(`${rel}: ${rule} allowed until ${why} (${msgs.length})`)
+    else problems.push(...msgs)
+  }
+}
+
+/** An entry whose file no longer fails its rule is stale and fails the gate until it is deleted. */
+export function checkStalePatternAllow({ problems }) {
+  for (const [suffix, rules] of Object.entries(PATTERN_ALLOW)) {
+    if (![...seen].some((f) => f.endsWith(suffix))) continue
+    for (const rule of Object.keys(rules)) if (!used.has(`${suffix}|${rule}`)) problems.push(`${suffix}: PATTERN_ALLOW entry for ${rule} no longer matches a violation; delete it`)
+  }
+}
+
+/** For the tests: the rules over one text, as if it lived at `rel` under `dirs`. */
+export const patternProblems = (rel, text, dirs) => run(rel, text, dirs).map((f) => `${f.rule}: ${f.msg}`)

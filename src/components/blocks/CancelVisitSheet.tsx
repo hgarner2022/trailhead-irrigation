@@ -84,9 +84,10 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
               <DialogDescription className="text-base">{dayWords}</DialogDescription>
             </DialogHeader>
             <p className="text-base text-foreground">{consequence}</p>
-            <label className="block space-y-1 text-base text-foreground">
-              <span>Tell Ryan why (optional)</span>
-              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} />
+            <label className="block space-y-1 type-body text-foreground">
+              <span>Tell Ryan why</span>
+              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} aria-describedby="cancel-why-hint" />
+              <span id="cancel-why-hint" className="block type-meta text-muted-foreground">Optional.</span>
             </label>
             {error && (
               <p role="alert" className="text-sm text-destructive">

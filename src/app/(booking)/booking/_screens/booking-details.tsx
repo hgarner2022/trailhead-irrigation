@@ -87,7 +87,7 @@ export interface ServiceDetailsProps extends Shared {
 const LABEL = "type-heading text-navy"
 
 /** One quiet section: a short label (with its tooltip when the choice needs explaining) and the control under it. */
-function Section({ id, label, tip, mark, children }: { id: string; label: string; tip?: string; mark?: boolean; children: React.ReactNode }) {
+function Section({ id, label, tip, mark, hint, children }: { id: string; label: string; tip?: string; mark?: boolean; hint?: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id}>
       <h2 id={id} className={cn(LABEL, "mb-3 flex items-center gap-1")}>
@@ -95,17 +95,22 @@ function Section({ id, label, tip, mark, children }: { id: string; label: string
         {tip && <InfoTip label={`About ${label.toLowerCase()}`}>{tip}</InfoTip>}
         {mark && <OnFileMark className="ml-2 font-sans" />}
       </h2>
+      {hint && (
+        <p id={`${id}-hint`} className="-mt-2 mb-3 type-meta text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {children}
     </section>
   )
 }
 
-/** The note and the photos: plain sections on the form, in the order of the questions, never folded away (Hannah, Nov 25 2026: "that should be just on the form"). The note says it is optional in its own label. */
+/** The note and the photos: plain sections on the form, in the order of the questions, never folded away (Hannah, Nov 25 2026: "that should be just on the form"). The note says it is optional in the hint under its label ("Optional.", never "(optional)" in the label). */
 function NoteAndPhotos({ id, service, ...shared }: Shared & { id: string; service: ServiceEntry }) {
   return (
     <>
-      <Section id={`${id}-note`} label="Note for the crew (optional)">
-        <Textarea aria-labelledby={`${id}-note`} value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-20 text-base" />
+      <Section id={`${id}-note`} label="Note for the crew" hint="Optional.">
+        <Textarea aria-labelledby={`${id}-note`} aria-describedby={`${id}-note-hint`} value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-20 text-base" />
       </Section>
       <Section id={`${id}-photos`} label="Photos">
         <PhotoPicker photos={shared.photos} onAdd={shared.onAddPhotos} onRemove={shared.onRemovePhoto} samples={shared.prototype ? SAMPLES : undefined} hint={service.details === "install" ? "Strongly suggested." : undefined} />

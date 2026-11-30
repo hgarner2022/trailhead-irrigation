@@ -11,7 +11,7 @@ const photo = (n: number, over: Partial<PhotoItem> = {}): PhotoItem => ({
   addedBy: "ryan@example.com", addedByName: "Ryan Garner", byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-17T17:00:00Z", ...over,
 })
 const file = (name = "a.jpg", type = "image/jpeg") => new File(["x"], name, { type })
-const choose = (f: File) => fireEvent.change(screen.getByLabelText("Choose photos"), { target: { files: [f] } })
+const choose = (f: File) => fireEvent.change(screen.getByLabelText("Pick photos"), { target: { files: [f] } })
 
 describe("Photos", () => {
   it("shows the empty words and an Add photo button", () => {
@@ -28,10 +28,10 @@ describe("Photos", () => {
 
   it("opens the camera on a phone for staff and not for the customer", () => {
     const { unmount } = render(<Photos photos={[]} onAdd={vi.fn()} />)
-    expect(screen.getByLabelText("Choose photos").getAttribute("capture")).toBe("environment")
+    expect(screen.getByLabelText("Pick photos").getAttribute("capture")).toBe("environment")
     unmount()
     render(<Photos photos={[]} audience="customer" onAdd={vi.fn()} />)
-    expect(screen.getByLabelText("Choose photos").hasAttribute("capture")).toBe(false)
+    expect(screen.getByLabelText("Pick photos").hasAttribute("capture")).toBe(false)
   })
 
   it("shows who took each photo and a Show to customer box only on staff's own photos", () => {

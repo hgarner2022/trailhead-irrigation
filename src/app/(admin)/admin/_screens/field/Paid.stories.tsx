@@ -43,7 +43,7 @@ export const CheckChosen: Story = {
   ...phone,
   args: { stop: done("f3"), next: byId("f4"), initialChoice: "check" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText("Check number (optional)")).toBeInTheDocument()
+    await expect(canvas.getByLabelText("Check number")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Record $145 paid" })).toBeInTheDocument()
   },
 }

@@ -136,7 +136,7 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
           </Button>
         )}
         {handed && picked.value !== "cash" && (
-          <FormRow label={picked.value === "check" ? "Check number (optional)" : "Venmo handle (optional)"}>
+          <FormRow label={picked.value === "check" ? "Check number" : "Venmo handle"} hint="Optional.">
             <Input value={reference} onChange={(e) => setReference(e.target.value)} inputMode={picked.value === "check" ? "numeric" : "text"} className="h-14 text-lg" />
           </FormRow>
         )}
