@@ -511,7 +511,7 @@ export const PriceChangeTest: Story = {
     const price = await body.findByRole("textbox", { name: "Price in dollars" })
     await userEvent.clear(price)
     await userEvent.type(price, "1200")
-    await userEvent.click(await body.findByRole("button", { name: "Save the line" }))
+    await userEvent.click(await body.findByRole("button", { name: "Save" }))
     const dialog = await body.findByRole("dialog", { name: /Tell Beth the new total/ })
     await expect(within(dialog).getByText("$1,500")).toBeInTheDocument()
     await expect(within(dialog).getByText("$1,200")).toBeInTheDocument()

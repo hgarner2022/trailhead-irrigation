@@ -44,7 +44,7 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
       slot="new-visit"
       title="New visit"
       message="Another visit on this job. With a day, the customer is told the date."
-      confirmLabel="Add visit"
+      confirmLabel="New visit"
       confirmDisabled={!service}
       open={open}
       onOpenChange={onOpenChange}

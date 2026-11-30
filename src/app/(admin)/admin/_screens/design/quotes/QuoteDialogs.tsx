@@ -259,9 +259,9 @@ export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDi
     <ConfirmDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={line ? "Edit the line" : "Add a line"}
+      title={line ? "Edit line" : "Add a line"}
       message={approved ? "The customer approved this job. A change here changes its total, and Notes and history records it." : "A line is what the quote charges for. The customer reads its name, its description and its price."}
-      confirmLabel={line ? "Save the line" : "Add the line"}
+      confirmLabel={line ? "Save" : "Add a line"}
       confirmDisabled={!name.trim() || bad || badCount}
       slot="line-dialog"
       onConfirm={async () => (onSave({ name: name.trim(), description: description.trim(), amount, ...(count > 1 ? { quantity: count } : {}) }), { ok: true })}

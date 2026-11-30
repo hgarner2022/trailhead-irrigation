@@ -262,7 +262,7 @@ describe("customer page", () => {
     const dialog = screen.getByRole("dialog")
     fireEvent.click(within(dialog).getByLabelText("Do not service this customer"))
     fireEvent.change(within(dialog).getByLabelText(/Reason/), { target: { value: "Gate stays locked" } })
-    fireEvent.click(within(dialog).getByRole("button", { name: "Save details" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }))
     await waitFor(() => expect(within(document.querySelector("[data-slot=record-page-badges]") as HTMLElement).getByText("Do not service")).toBeInTheDocument())
     expect(screen.getByText("Marked Do not service: Gate stays locked")).toBeInTheDocument()
     expect(screen.getAllByText(/Gate stays locked/).length).toBeGreaterThan(0)

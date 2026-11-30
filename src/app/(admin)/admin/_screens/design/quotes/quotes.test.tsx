@@ -510,7 +510,7 @@ describe("the job made from an approved quote", () => {
     render(<ApprovedJobPage store={approved()} jobId={JOB} now={QUOTES_NOW} />)
     fireEvent.click(screen.getByRole("button", { name: "Edit Roofline lights" }))
     fireEvent.change(screen.getByRole("textbox", { name: "Price in dollars" }), { target: { value: "1200" } })
-    fireEvent.click(screen.getByRole("button", { name: "Save the line" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
     const dialog = await screen.findByRole("dialog", { name: "Tell Beth the new total" })
     expect(within(dialog).getByText(/The total for Christmas lights at 33 Aspen Ct is now \$1,500\. It was \$1,200\. Tell Beth by email at beth\.orr@example\.com\./)).toBeInTheDocument()
     expect(within(dialog).getByRole("radio", { name: "Email" })).toBeChecked()
