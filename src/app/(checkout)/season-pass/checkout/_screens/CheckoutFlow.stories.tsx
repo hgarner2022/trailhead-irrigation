@@ -210,7 +210,7 @@ export const RestoredExpired: Story = {
 }
 
 export const Done: Story = {
-  args: { initialStep: 7, prefill: { ...answers, days: DAYS, termsAccepted: true, marketingEmail: true, marketingSms: true, cardSaved: true }, onSaveImage: savePassImage },
+  args: { initialStep: 7, prefill: { ...answers, days: DAYS, termsAccepted: true, cardSaved: true }, onSaveImage: savePassImage },
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 
@@ -246,7 +246,6 @@ export const WalkthroughTest: Story = {
     await userEvent.type(canvas.getByLabelText("Email"), "andrea@example.com")
     await userEvent.type(canvas.getByLabelText("Phone"), "9705550123")
     await userEvent.click(canvas.getByRole("checkbox", { name: /I accept the Season Pass terms/ }))
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Seasonal tips and offers by email" }))
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
 
     await userEvent.click(await canvas.findByRole("button", { name: "Save card and reserve" }))

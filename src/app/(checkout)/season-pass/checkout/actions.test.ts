@@ -20,7 +20,7 @@ vi.mock("@/lib/pass/server/checkout", () => ({ beginCheckoutWith: m.begin, finis
 
 import { beginCheckout, finishCheckout } from "./actions"
 
-const consent = { termsAccepted: true, marketingEmail: false, marketingSms: false }
+const consent = { termsAccepted: true }
 beforeEach(() => vi.clearAllMocks())
 
 describe("the checkout server actions", () => {

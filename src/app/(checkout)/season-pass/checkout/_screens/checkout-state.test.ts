@@ -22,8 +22,6 @@ const filled: CheckoutState = {
   email: "andrea@example.com",
   phone: "(970) 555-0123",
   termsAccepted: true,
-  marketingEmail: false,
-  marketingSms: false,
   cardSaved: false,
   days: [],
   offers: null,
@@ -45,8 +43,7 @@ describe("step order", () => {
     expect(s.turnOnPreference).toBe("recommended")
     expect(s.blowoutPreference).toBe("recommended")
     expect(s.termsAccepted).toBe(false)
-    expect(s.marketingEmail).toBe(false)
-    expect(s.marketingSms).toBe(false)
+    expect("marketingEmail" in s).toBe(false)
   })
 
   it("takes the initial zones and prefilled fields", () => {
@@ -104,8 +101,6 @@ describe("step order", () => {
     expect(reducer(s, { type: "set", field: "town", value: "Longmont" }).town).toBe("Longmont")
     expect(reducer(s, { type: "set", field: "turnOnPreference", value: "later" }).turnOnPreference).toBe("later")
     expect(reducer(s, { type: "set", field: "termsAccepted", value: true }).termsAccepted).toBe(true)
-    expect(reducer(s, { type: "set", field: "marketingEmail", value: true }).marketingEmail).toBe(true)
-    expect(reducer(s, { type: "set", field: "marketingSms", value: true }).marketingSms).toBe(true)
   })
 
   it("picks a place, reading the town from it, and drops the pick when typing resumes", () => {
@@ -228,36 +223,31 @@ describe("canContinue", () => {
     expect(canContinue({ ...filled, step: 5, phone: "970 555 0123" })).toBe(true)
     expect(canContinue({ ...filled, step: 5 })).toBe(true)
     expect(canContinue({ ...filled, step: 5, termsAccepted: false })).toBe(false)
-    expect(canContinue({ ...filled, step: 5, termsAccepted: false, marketingEmail: true, marketingSms: true })).toBe(false)
   })
 
-  it("card: needs the terms accepted, whatever the marketing boxes say; done: never", () => {
+  it("card: the box was ticked on the contact step; done: never", () => {
     expect(canContinue({ ...filled, step: 6 })).toBe(true)
-    expect(canContinue({ ...filled, step: 6, marketingEmail: true, marketingSms: true })).toBe(true)
     expect(canContinue({ ...filled, step: 6, termsAccepted: false })).toBe(true)
     expect(canContinue({ ...filled, step: 7 })).toBe(false)
   })
 })
 
 describe("toConsent", () => {
-  it("records the terms as accepted now, with each marketing channel only when its box was ticked", () => {
-    expect(toConsent({ marketingEmail: false, marketingSms: false }, "2026-11-12T20:00:00Z")).toEqual({
+  it("records the terms as accepted now and email offers as given by the purchase, never texts (the booking form's pattern)", () => {
+    expect(toConsent("2026-11-12T20:00:00Z")).toEqual({
       termsAcceptedAt: "2026-11-12T20:00:00Z",
       termsVersion: "2026-11",
-      marketingOptIn: false,
-      marketingChannels: [],
+      marketingOptIn: true,
+      marketingChannels: ["email"],
       source: "checkout",
       recordedAt: "2026-11-12T20:00:00Z",
     })
-    expect(toConsent({ marketingEmail: true, marketingSms: true }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["email", "sms"] })
-    expect(toConsent({ marketingEmail: true, marketingSms: false }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["email"] })
-    expect(toConsent({ marketingEmail: false, marketingSms: true }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["sms"] })
   })
 })
 
 describe("toPass", () => {
   it("builds an active pass for 6 zones at the published prices, with the preferences and the consent", () => {
-    const pass = toPass({ ...filled, zones: 6, step: 7, cardSaved: true, marketingEmail: true, marketingSms: true }, 2027, "2026-11-12T20:00:00Z")
+    const pass = toPass({ ...filled, zones: 6, step: 7, cardSaved: true }, 2027, "2026-11-12T20:00:00Z")
     expect(pass.id).toBe("p-new")
     expect(pass.number).toBe("TH-2027-NEW")
     expect(pass.status).toBe("active")
@@ -271,7 +261,7 @@ describe("toPass", () => {
     expect(pass.visits.map((v) => v.window)).toEqual(["May", "October"])
     const withJuly = toPass({ ...filled, zones: 6, inspection: true }, 2027)
     expect(withJuly.visits.map((v) => `${v.kind} ${v.window} ${v.amount}`)).toEqual(["turn-on May 145", "inspection July 145", "blowout October 95"])
-    expect(pass.consent).toEqual(toConsent({ marketingEmail: true, marketingSms: true }, "2026-11-12T20:00:00Z"))
+    expect(pass.consent).toEqual(toConsent("2026-11-12T20:00:00Z"))
     expect(pass.cardLast4).toBe("4242")
     expect(pass.stripeUrl).toMatch(/^https:\/\//)
     expect(pass.jobberUrl).toMatch(/^https:\/\//)
@@ -289,7 +279,7 @@ describe("toPass", () => {
     const before = Date.now()
     const pass = toPass(filled, 2027)
     expect(Date.parse(pass.consent?.termsAcceptedAt ?? "")).toBeGreaterThanOrEqual(before)
-    expect(pass.consent?.marketingOptIn).toBe(false)
+    expect(pass.consent?.marketingChannels).toEqual(["email"])
     expect(pass.cardLast4).toBeUndefined()
   })
 })

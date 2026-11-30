@@ -1,6 +1,6 @@
 "use client"
 
-import { ConsentBoxes } from "./checkout-consent"
+import { RenewalConsent } from "./checkout-consent"
 import type { CheckoutState } from "./checkout-state"
 import type { RenewalPrefill } from "./checkout-submit"
 import type { StepProps } from "./checkout-steps"
@@ -37,7 +37,7 @@ export function RenewalExtras({ state, set, renewal, attempted }: StepProps & { 
           .
         </p>
       )}
-      <ConsentBoxes state={state} set={set} attempted={attempted} />
+      <RenewalConsent accepted={state.termsAccepted} onAccepted={(v) => set("termsAccepted", v)} attempted={attempted} />
     </div>
   )
 }
