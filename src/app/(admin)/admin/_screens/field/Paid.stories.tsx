@@ -1,0 +1,73 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect, fn, userEvent } from "storybook/test"
+import { byId } from "./field-fixture"
+import { PaidScreen } from "./PaidScreen"
+
+// "Done, paid?" (Storybook only): the visit panel's beat two at field size, from the same plan (`collectPlan`) and in the same words. The amount
+// comes from the lines, the ways to pay are big chips with the card on file first and chosen, and one pinned button says exactly what it does.
+// PROPOSAL words: none; Tap to Pay is left out on purpose (later, with the native app).
+
+const done = (id: string) => ({ ...byId(id), done: true })
+
+const meta = {
+  title: "Admin/Tech view/Paid",
+  component: PaidScreen,
+  args: { stop: done("f2"), next: byId("f3"), onPay: fn(async () => ({ ok: true as const })), onLater: fn(), onNext: fn(), onClose: fn() },
+} satisfies Meta<typeof PaidScreen>
+export default meta
+type Story = StoryObj<typeof meta>
+
+const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
+
+/** A Season Pass with a Visa on file: "Charge the card as agreed" is chosen; the cash ways are behind Paid another way. */
+export const CardOnFile: Story = {
+  ...phone,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("$95")).toBeInTheDocument()
+    await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toHaveAttribute("aria-checked", "true")
+    await expect(canvas.getByRole("button", { name: "Charge $95" })).toBeInTheDocument()
+  },
+}
+
+/** A repair for a customer with no card: Check, Venmo and Cash in one row, Send an invoice and Pay later each a whole row. */
+export const NoCard: Story = {
+  ...phone,
+  args: { stop: done("f3"), next: byId("f4") },
+  play: async ({ canvas }) => {
+    for (const name of ["Check", "Venmo", "Cash", "Send an invoice", "Pay later"]) await expect(canvas.getByRole("radio", { name })).toBeInTheDocument()
+  },
+}
+
+/** Check chosen: the check number is optional and the button reads Record $145 paid. */
+export const CheckChosen: Story = {
+  ...phone,
+  args: { stop: done("f3"), next: byId("f4"), initialChoice: "check" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("Check number (optional)")).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Record $145 paid" })).toBeInTheDocument()
+  },
+}
+
+/** The card did not go through: it says so in the panel's words, the card is not offered again and Check is chosen. */
+export const CardFailed: Story = {
+  ...phone,
+  args: { declined: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("The card didn't go through. Pick another way.")
+    await expect(canvas.queryByRole("radio", { name: /Charge/ })).toBeNull()
+  },
+}
+
+/** Paid: "Paid, card" and who got the receipt, then the next visit one press away. */
+export const Paid: Story = {
+  ...phone,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Charge $95" }))
+    await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
+    await expect(canvas.getByText("Receipt emailed to Christopher.")).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Open visit" })).toBeInTheDocument()
+  },
+}
+
+/** Paid by Venmo on the last visit of the day: Close goes back to Today. */
+export const PaidLastVisit: Story = { ...phone, args: { stop: done("f5"), next: undefined, initialSettled: "venmo" } }
