@@ -107,3 +107,20 @@ export const dana: PortalCustomerType = { ...andrea, id: "c2", firstName: "Dana"
 
 /** Andrea with a second property, so rows name their street and Visits offers the street filter. */
 export const andreaTwoProperties: PortalCustomerType = { ...andrea, properties: [...andrea.properties, { ...andrea.properties[0]!, id: "p3", address: "12 Cottonwood Way", gateCode: null, accessNote: null }] }
+
+/** A Season Pass whose two visits are done this season: nothing coming up (Home with nothing booked). */
+export const passJobAllDone: PortalJobType = {
+  ...passJob,
+  stage: "done",
+  visits: [
+    { ...passJob.visits[0]!, status: "completed", completedOn: "2027-04-28", reschedule: "no", cancel: "no", cancelsBy: null },
+    { ...passJob.visits[1]!, status: "completed", scheduledOn: "2027-10-12", completedOn: "2027-10-12", preference: null, reschedule: "no", cancel: "no" },
+  ],
+}
+
+/** A one-off fall blowout done this October. */
+export const blowoutDoneJob: PortalJobType = {
+  ...repairJob,
+  id: "job_blowout", name: "Fall blowout", kind: "other",
+  visits: [visit({ id: "v9", jobId: "job_blowout", kind: "blowout", name: "Fall blowout", status: "completed", scheduledOn: "2027-10-08", completedOn: "2027-10-08", price: 95 })],
+}

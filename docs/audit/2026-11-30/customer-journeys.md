@@ -35,14 +35,14 @@ Fixes were applied only where no new words and no decision were needed, each as 
 
 ### 3. Buys a Season Pass, then the pass page
 1. From a single visit: `customer-booking-form--details-turn-on-phone` (Make it a Season Pass).
-2. The booking form's pass path: `customer-booking-form-season-pass--april-services-phone`, `--april-details-phone`, `--april-preference-phone`, `--july-preference-phone`, `--april-card-phone`, `--april-confirm-phone`, `--april-booked-phone`.
-3. The standalone checkout: `screens-checkout--walkthrough`, and mid-season `screens-checkout--mid-season`.
+2. The booking form's pass path: `customer-booking-form-season-pass--april-services-phone`, `--april-details-phone`, `--april-preference-phone`, `--july-preference-phone`, `--april-contact-phone` (no checkbox: one line, By continuing, you agree to the Season Pass terms and the Trailhead terms of service), `--april-card-phone`, `--april-confirm-phone`, `--april-booked-phone`.
+3. The standalone checkout: `screens-checkout--walkthrough`, its contact step `screens-checkout--contact-terms-line` (the same one line), and mid-season `screens-checkout--mid-season`.
 4. The website page: `customer-walkthrough-clickable--season-pass-page-screen`.
 5. The pass page: `screens-passpage--asking-laptop`, `screens-account-season-pass-purchase--pass-page-april-phone`, and with no pass `screens-passpage--no-pass-phone`.
 
 ### 4. First login and every Home state
 1. `customer-walkthrough-clickable--sign-in-screen`: the sign-in link, sent, unknown email, not sent.
-2. `screens-account--home-nothing-phone`: nothing booked, Book Online.
+2. `screens-account-home-nothing-booked--new-customer-phone` and the five other nothing-booked situations: Home advertises the services in season, Book Online the one filled button; `screens-account-home-nothing-booked--nothing-on-offer-phone` is the empty card, only when every service is off.
 3. `screens-account--home-phone`: the next visit and the pass card.
 4. `screens-account--home-asking-phone`: the quiet timing banner over the visit.
 5. `screens-account--home-invoice-sent-phone`, `screens-account--home-past-due-laptop`: the invoice first.

@@ -1,6 +1,7 @@
 import { InvoiceBanner } from "@/components/blocks/InvoiceBanner"
 import { NextVisitCard } from "@/components/blocks/NextVisitCard"
 import { PassCard } from "@/components/blocks/PassCard"
+import { PassSellCard } from "@/components/blocks/PassSellCard"
 import { PreferenceAsk } from "@/components/blocks/PreferenceAsk"
 import { Grid, GridCol, Stack } from "@/components/ui/grid"
 import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
@@ -11,7 +12,10 @@ import type { TimingKind } from "@/lib/portal/preference-words"
 import { visitPageOf } from "@/lib/portal/visit-page"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
+import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
 import { openInvoices } from "./account-model"
+import { HomeOffers } from "./HomeOffers"
+import { homeOffers } from "./home-offers-model"
 import { VisitControls, type VisitActions } from "./VisitControls"
 
 // Home: what is next, and the card (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). In order: the invoice waiting to be paid on top (Hannah, Nov 20 2026:
@@ -19,6 +23,8 @@ import { VisitControls, type VisitActions } from "./VisitControls"
 // one filled button (Cancel visit a quiet link, or Text Ryan inside 24 hours), and the Season Pass card for someone who holds one. That is all: the visits are the Visits tab's, the plan is the
 // Season Pass tab's, and a customer with no pass sees no pass on Home (the Season Pass tab explains it, once). On a laptop it is a 12-column grid, the visit and invoice seven columns and the card
 // five; one column on a phone. Spacing is the 8-point scale through `Stack` and `Grid`. Pure composition over the data the page loads; the server actions arrive through `VisitActions`.
+// With nothing coming up (Ryan, Nov 30 2026), Home advertises in place of the empty card: what Ryan offers now (`homeOffers`, season-aware, up to three whole-card links) with
+// Book Online as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline. The empty card stays only when nothing is on offer.
 
 export interface HomeScreenProps extends VisitActions {
   customer: PortalCustomerType
@@ -36,13 +42,19 @@ export interface HomeScreenProps extends VisitActions {
   ask?: TimingKind
   /** the customer chose a timing in the banner's dialog */
   onSavePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
+  /** the booking catalogue as Settings holds it (`bookingCatalogue(await loadCatalogue())`); the defaults when absent */
+  catalogue?: readonly ServiceEntry[]
 }
 
-export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onCancel, ask, onSavePreference }: HomeScreenProps) {
+export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   const timeline = portalTimeline(customer, jobs, today)
   const next = nextRow(timeline)
   const start = next ? times?.[next.id] : undefined
+  // nothing coming up: what Ryan offers now, and the pass sell card for someone holding none
+  const offer = next ? null : homeOffers({ today, catalogue, jobs, pass })
+  // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
+  const asking = Boolean(ask) && next?.visit.kind === ask
   const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
     <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
@@ -61,22 +73,26 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                 </section>
               )}
               {ask && <PreferenceAsk kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
-              <NextVisitCard
-                visit={
-                  next && model
-                    ? {
-                        heading: model.dayHeading,
-                        detail: model.dayDetail,
-                        service: next.service,
-                        where: model.where,
-                        label: next.label,
-                        mustBeHome: next.visit.mustBeHome,
-                        href: next.href,
-                        actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} />,
-                      }
-                    : null
-                }
-              />
+              {offer?.offers.length ? (
+                <HomeOffers offers={offer.offers} wide={!pass} />
+              ) : (
+                <NextVisitCard
+                  visit={
+                    next && model
+                      ? {
+                          heading: asking ? next.service : model.dayHeading,
+                          detail: asking ? null : model.dayDetail,
+                          service: asking ? "" : next.service,
+                          where: model.where,
+                          label: next.label,
+                          mustBeHome: next.visit.mustBeHome,
+                          href: next.href,
+                          actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} />,
+                        }
+                      : null
+                  }
+                />
+              )}
             </Stack>
           </GridCol>
           {pass && (
@@ -95,6 +111,7 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
             </GridCol>
           )}
         </Grid>
+        {offer?.sellPass && <PassSellCard buttonVariant="outline" />}
       </Stack>
     </main>
   )

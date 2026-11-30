@@ -93,7 +93,7 @@ const sameCard = on({ initial: { step: "card", service: "repair", fields: { ...k
 export const SameEmailCardPhone: Story = { ...sameCard.phone }
 export const SameEmailCardLaptop: Story = { ...sameCard.laptop }
 /** 1e. Review: the address is marked On file and the card on file is named. */
-const sameReview = on({ initial: { step: "confirm", service: "repair", fields: { ...known, ...yard, email: SAME, firstName: "Andrea", lastName: "Dalton", phone: "(970) 555-0123", termsAccepted: true }, picks: picked, card: "file" } }, "Same email, 5 Review", {
+const sameReview = on({ initial: { step: "confirm", service: "repair", fields: { ...known, ...yard, email: SAME, firstName: "Andrea", lastName: "Dalton", phone: "(970) 555-0123" }, picks: picked, card: "file" } }, "Same email, 5 Review", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("On file")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
@@ -127,7 +127,7 @@ const otherCard = on({ initial: { step: "card", service: "repair", fields: { ...
 export const DifferentEmailCardPhone: Story = { ...otherCard.phone }
 export const DifferentEmailCardLaptop: Story = { ...otherCard.laptop }
 /** 2d. Review: still On file, a new card. The office sees "Email differs from the one on file" (Admin / Requests). */
-const otherReview = on({ initial: { step: "confirm", service: "repair", fields: { ...known, ...yard, email: OTHER, firstName: "Jordan", lastName: "Lee", phone: "(970) 555-0166", termsAccepted: true }, picks: picked, card: "saved" } }, "Different email, 4 Review")
+const otherReview = on({ initial: { step: "confirm", service: "repair", fields: { ...known, ...yard, email: OTHER, firstName: "Jordan", lastName: "Lee", phone: "(970) 555-0166" }, picks: picked, card: "saved" } }, "Different email, 4 Review")
 export const DifferentEmailReviewPhone: Story = { ...otherReview.phone }
 export const DifferentEmailReviewLaptop: Story = { ...otherReview.laptop }
 
@@ -150,7 +150,7 @@ const newDetails = on({ initial: { step: "details", service: "spring-turn-on", f
 export const NewAddressDetailsPhone: Story = { ...newDetails.phone }
 export const NewAddressDetailsLaptop: Story = { ...newDetails.laptop }
 /** 3c. Review: the address reads New. The office sees a new customer and a new property. */
-const newReview = on({ initial: { step: "confirm", service: "repair", fields: { ...fresh, access: "yes", email: SAME, firstName: "Andrea", lastName: "Dalton", phone: "(970) 555-0123", termsAccepted: true }, picks: picked, card: "saved" } }, "New address, 3 Review", {
+const newReview = on({ initial: { step: "confirm", service: "repair", fields: { ...fresh, access: "yes", email: SAME, firstName: "Andrea", lastName: "Dalton", phone: "(970) 555-0123" }, picks: picked, card: "saved" } }, "New address, 3 Review", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("New")).toBeInTheDocument()
     await expect(canvas.queryByText("On file")).toBeNull()

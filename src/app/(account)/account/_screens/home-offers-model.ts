@@ -1,0 +1,94 @@
+// What Home offers a customer with nothing coming up (Ryan, Nov 30 2026: an account Home with nothing booked advertises his services instead of an empty card).
+// Pure, no React. In: today, the booking catalogue (src/lib/booking/services.ts over the Settings rows), the customer's jobs and their newest pass. Out: the offer cards
+// in order (at most three) and whether the Season Pass sell card shows. Every word on a card is the catalogue's own: the service's name, the first sentence of what a
+// visit includes, and its price rule. Nothing is offered while a visit is coming up (Home then shows that visit), or while a visit waits for a day.
+//
+// The season: a service with bookable dates in Settings is in season inside them (`inBookableWindow`); without dates the months are the marketing hero's
+// (`heroSeason` in src/components/sections/Hero.tsx): the spring turn-on March to May, the fall blowout September to November. Repair is offered all year.
+// A Season Pass holder is never offered the turn-on or the blowout (the pass holds both and renews by itself; Hannah, Nov 26 2026: no "Reserve next season" card),
+// and a customer whose turn-on or blowout this year is done is not offered it again. The sell card shows for someone holding no pass who did not cancel this season's.
+import type { PortalJobType } from "@/api/v1/portal/schemas"
+import type { Pass } from "@/lib/admin/types"
+import { includedList, type ServiceEntry } from "@/lib/booking/services"
+import { inBookableWindow } from "@/lib/services-window"
+import { portalTimeline } from "@/lib/portal/timeline"
+import { priceRule } from "@/components/blocks/service-card-model"
+import { iconFor, type ServiceIconName } from "@/components/blocks/ServiceIcon"
+
+export interface HomeOffer {
+  key: string
+  /** "Spring turn-on" */
+  name: string
+  /** the first sentence of what the visit includes: "A visit to find the fault and fix what can be fixed on the spot." */
+  line: string
+  /** "$145 up to 8 zones, then $10 a zone", or "$145" */
+  price: string
+  /** the service's own page: the whole card links to it */
+  href: string
+  icon: ServiceIconName
+}
+
+export interface HomeOffers {
+  offers: HomeOffer[]
+  /** the Season Pass sell card shows */
+  sellPass: boolean
+}
+
+export interface HomeOffersInput {
+  /** ISO day */
+  today: string
+  catalogue: readonly ServiceEntry[]
+  jobs: readonly PortalJobType[]
+  /** the newest pass the customer holds, when Home has it */
+  pass?: Pick<Pass, "status" | "season"> | null
+}
+
+export const MAX_OFFERS = 3
+
+/** The services Home may offer, in the order it offers them: the season's visit first, then repair. Each with the page that explains it and the visit kind it is. */
+const OFFERED: readonly { key: string; href: string; kind?: "turn-on" | "blowout"; months?: readonly number[] }[] = [
+  { key: "spring-turn-on", href: "/spring-turn-on", kind: "turn-on", months: [3, 4, 5] },
+  { key: "fall-blowout", href: "/sprinkler-blowout", kind: "blowout", months: [9, 10, 11] },
+  { key: "repair", href: "/sprinkler-repair" },
+]
+
+/** The first sentence of what a visit includes, up to its colon when it lists parts: "Complete system activation and check." */
+export function firstLine(included?: string): string {
+  const first = includedList(included)[0] ?? ""
+  const colon = first.indexOf(": ")
+  return first ? `${colon < 0 ? first : first.slice(0, colon)}.` : ""
+}
+
+function inSeason(entry: ServiceEntry, months: readonly number[] | undefined, today: string): boolean {
+  if (!months) return true
+  if (entry.bookableFrom || entry.bookableTo) return inBookableWindow(entry, today)
+  return months.includes(Number(today.slice(5, 7)))
+}
+
+const year = (today: string) => Number(today.slice(0, 4))
+
+/** A live pass for this season or a later one, from the jobs or the pass Home was given. */
+export function holdsPass(jobs: readonly PortalJobType[], today: string, pass?: HomeOffersInput["pass"]): boolean {
+  if (pass && (pass.status === "active" || pass.status === "pending") && pass.season >= year(today)) return true
+  return jobs.some((j) => j.kind === "pass" && !j.canceled && (j.season ?? 0) >= year(today))
+}
+
+const canceledPassThisSeason = (jobs: readonly PortalJobType[], today: string) => jobs.some((j) => j.kind === "pass" && j.canceled && (j.season ?? 0) >= year(today))
+
+const doneThisYear = (jobs: readonly PortalJobType[], kind: string, today: string) =>
+  jobs.some((j) => j.visits.some((v) => v.kind === kind && v.status === "completed" && (v.completedOn ?? "").slice(0, 4) === today.slice(0, 4)))
+
+export function homeOffers({ today, catalogue, jobs, pass }: HomeOffersInput): HomeOffers {
+  const upcoming = portalTimeline({ card: null, properties: [] }, jobs, today).upcoming.length > 0
+  if (upcoming) return { offers: [], sellPass: false }
+  const holds = holdsPass(jobs, today, pass)
+  const offers: HomeOffer[] = []
+  for (const o of OFFERED) {
+    const entry = catalogue.find((e) => e.key === o.key)
+    if (!entry || entry.online !== "bookable") continue
+    if (o.kind && (holds || doneThisYear(jobs, o.kind, today))) continue
+    if (!inSeason(entry, o.months, today)) continue
+    offers.push({ key: entry.key, name: entry.name, line: firstLine(entry.included), price: priceRule(entry), href: o.href, icon: iconFor(entry.key) })
+  }
+  return { offers: offers.slice(0, MAX_OFFERS), sellPass: !holds && !canceledPassThisSeason(jobs, today) }
+}

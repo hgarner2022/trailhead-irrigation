@@ -6,10 +6,16 @@ import type { Journey } from "./review-steps"
 export const ACCOUNT_JOURNEYS: Journey[] = [
   {
     title: "4. First login, and every Home state",
-    doing: "Signing in from the link, then Home with nothing booked, a visit ahead, a timing asked, an invoice, a new pass, a canceled pass and inside 24 hours.",
+    doing: "Signing in from the link, then Home with nothing booked (advertising the services in season), a visit ahead, a timing asked, an invoice, a new pass, a canceled pass and inside 24 hours.",
     steps: [
       { id: "customer-walkthrough-clickable--sign-in-screen", label: "Sign in", look: "The live sign-in card in the phone; the four buttons over it draw the form, the link sent, an email we do not have and a link that was not sent." },
-      { id: "screens-account--home-nothing-phone", label: "Customer Home, nothing booked", look: "The trail drawing, the line Nothing booked right now and one Book Online button." },
+      { id: "screens-account-home-nothing-booked--nothing-on-offer-phone", label: "Customer Home, nothing on offer", look: "The trail drawing, the line Nothing booked right now and one Book Online button; it shows only when every service is off, because Home otherwise advertises (the next six screens)." },
+      { id: "screens-account-home-nothing-booked--new-customer-phone", label: "A new customer in April", look: "Spring turn-on and Sprinkler repair as two whole-card links, Book Online under them, then the Season Pass card with an outline button." },
+      { id: "screens-account-home-nothing-booked--new-customer-laptop", label: "The same on a laptop", look: "The two offers side by side over Book Online, and the Season Pass card at the page's width under them." },
+      { id: "screens-account-home-nothing-booked--returning-one-off-phone", label: "A returning one-off customer in October", look: "The fall blowout in its season, then repair, then the Season Pass." },
+      { id: "screens-account-home-nothing-booked--pass-holder-all-done-laptop", label: "A Season Pass holder, both visits done", look: "Repair alone beside the pass card: no blowout, no Season Pass sale and no reserve-next-season card, because the pass renews by itself." },
+      { id: "screens-account-home-nothing-booked--off-season-phone", label: "Off season, January", look: "Repair alone, then the Season Pass." },
+      { id: "screens-account-home-nothing-booked--unpaid-invoice-phone", label: "With an unpaid invoice", look: "The invoice and Pay now come first; the offers follow, and Book Online is still the only filled button." },
       { id: "screens-account--home-asking-phone", label: "Home: what is next", look: "The invoice if one is waiting, a quiet banner while we ask for a timing, the next visit and the Season Pass card; no list of visits, no season line, nothing sold." },
       { id: "screens-account--home-past-due-laptop", label: "Home with an invoice past due", look: "The invoice sits first, above everything else on Home.", note: { state: "Open", text: "Pay now is outline and the only filled button is Book Online on the empty visit card (Home is being rebuilt)." } },
       { id: "screens-account-season-pass-purchase--home-april-phone", label: "Home right after buying a pass", look: "The pass card and the visits the pass just set up." },

@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label"
 import { formatMoney } from "@/lib/admin/metrics"
 import { MAX_ZONES, MIN_ZONES, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { emailSuggestion } from "@/lib/email-check"
-import { RenewalConsent } from "./checkout-consent"
 import { contactProblem, type CheckoutFields } from "./checkout-state"
 
 // The body of each checkout step: the one input under the question, and the
@@ -105,7 +104,6 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
   const id = useId()
   const [touched, setTouched] = useState<Set<string>>(() => new Set())
   return (
-    <>
     <div className="grid gap-5">
       {CONTACT.map((field, i) => {
         const problem = contactProblem(field.key, state[field.key])
@@ -150,7 +148,5 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
         )
       })}
     </div>
-    <RenewalConsent accepted={state.termsAccepted} onAccepted={(v) => set("termsAccepted", v)} attempted={attempted} />
-    </>
   )
 }

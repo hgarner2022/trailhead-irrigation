@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { Pass } from "@/lib/admin/types"
 import { PassEmptyScreen } from "../pass/_screens/PassEmptyScreen"
-import { andrea, dana, passJob, repairJob, TODAY } from "./account-fixtures"
+import { andrea, dana, oneOffJob, passJob, repairJob, TODAY } from "./account-fixtures"
 import { DetailsScreen } from "./DetailsScreen"
 import { HomeScreen } from "./HomeScreen"
 import { VisitScreen } from "./VisitScreen"
@@ -29,10 +29,20 @@ describe("Home", () => {
   })
 
   it("shows a customer with no pass the next visit alone, at full width, with nothing sold", () => {
-    render(<HomeScreen customer={dana} jobs={[repairJob]} today={TODAY} />)
+    render(<HomeScreen customer={dana} jobs={[oneOffJob, repairJob]} today={TODAY} />)
+    expect(screen.getByText("Next visit")).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="home-offers"]')).toBeNull()
     expect(screen.queryByRole("article")).toBeNull()
     expect(document.querySelector('[data-slot="pass-sell"]')).toBeNull()
     expect(screen.queryByRole("link", { name: "Get a Season Pass" })).toBeNull()
+  })
+
+  it("says each thing once while we are asking: the card names the visit, the sentence is not repeated, no default timing is a headline", () => {
+    render(<HomeScreen customer={andrea} jobs={[passJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={vi.fn()} />)
+    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)
+    const card = document.querySelector('[data-slot="next-visit"]')!
+    expect(within(card as HTMLElement).getByRole("heading", { level: 2 })).toHaveTextContent("Fall blowout")
+    expect(within(card as HTMLElement).queryByText(/Our recommended/)).toBeNull()
   })
 
   it("shows the quiet timing banner only while we are asking, and saves what the customer chooses", async () => {

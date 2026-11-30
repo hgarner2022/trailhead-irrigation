@@ -35,8 +35,6 @@ export function failedCheckoutStep(a: CheckoutAnswers): (typeof STEPS)[number]["
     lastName: a.customer.lastName ?? "",
     email: a.customer.email,
     phone: a.customer.phone ?? "",
-    // The terms box is the browser's; the server records the consent itself (`passes.consent`), so only the answers are held to the rule here.
-    termsAccepted: true,
     // The days are the server's to hold, not a rule for the answers: a loaded, possibly empty, set of offers lets the step pass.
     offers: {},
   })

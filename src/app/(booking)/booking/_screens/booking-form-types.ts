@@ -23,7 +23,7 @@ export interface Booked {
   phone: string
   channel: ContactChannel
   photos: number
-  /** the booking is the opt-in for tips and offers by email (Hannah, Nov 25 2026: "we get this by booking"); always true here, and recorded in `consent` */
+  /** a one-off booking is the opt-in for tips and offers by email (Hannah, Nov 25 2026: "we get this by booking"); false for a Season Pass, whose terms line has no marketing (Nov 30 2026); recorded in `consent` */
   marketing: boolean
   /** "Visa ending 4242" or "No card" */
   card: string
@@ -31,7 +31,7 @@ export interface Booked {
   onFile: boolean
   /** the address is on file but the email typed is not the one on file: it still books, as the same property, and the office is told ("Email differs from the one on file") */
   emailDiffers: boolean
-  /** what pressing Continue on the contact step gave, recorded then and appended to the customer's consent history, in the one shape the checkout records too (`givenConsent`): agreement to the terms (version and time), the renewal box for a Season Pass (`autoRenewal`), tips and offers by email as given, marketing texts never. Source "booking" (shown as "booking form"). */
+  /** what pressing Continue on the contact step gave, recorded then and appended to the customer's consent history, in the one shape the checkout records too (`givenConsent`): agreement to the terms (version and time), tips and offers by email given by a one-off booking and never by a Season Pass, marketing texts never. Source "booking" (shown as "booking form"). */
   consent: GivenConsent
 }
 
