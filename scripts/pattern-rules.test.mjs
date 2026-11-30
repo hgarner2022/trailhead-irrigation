@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from "node:f
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { PATTERN_ALLOW, ROLE_ONLY, patternProblems } from "./design-gate/pattern-rules.mjs"
+import { PATTERN_ALLOW, ROLE_ONLY, checkPatternRules, checkStalePatternAllow, patternProblems } from "./design-gate/pattern-rules.mjs"
 
 const ADMIN = ["app", "(admin)", "admin", "_screens"]
 const BOOKING = ["app", "(booking)", "booking", "_screens"]
@@ -93,4 +93,19 @@ test("the gate fails on a pattern rule, and a story is exempt", () => {
   assert.doesNotMatch(ok.out, /summary box/)
 })
 
-// The stale-entry check (check-design.mjs) has no test while PATTERN_ALLOW is empty; the next entry brings it back.
+test("a PATTERN_ALLOW entry whose file no longer fails its rule is stale and fails the gate", () => {
+  const suffix = "components/blocks/StaleProbe.tsx"
+  const dir = mkdtempSync(join(tmpdir(), "pattern-stale-"))
+  PATTERN_ALLOW[suffix] = { "optional-label": "Nov 30 2026: a probe entry for this test" }
+  try {
+    const abs = join(dir, "StaleProbe.tsx")
+    writeFileSync(abs, `export const P = () => <FormRow label="Check number" hint="Optional."><Input /></FormRow>\n`)
+    const ctx = { problems: [], notes: [] }
+    checkPatternRules(abs, { file: suffix, dirs: BLOCKS, fixture: false, name: "StaleProbe.tsx", zone: "app" }, ctx)
+    checkStalePatternAllow(ctx)
+    assert.match(ctx.problems.join(), /StaleProbe\.tsx: PATTERN_ALLOW entry for optional-label no longer matches a violation/)
+  } finally {
+    delete PATTERN_ALLOW[suffix]
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
