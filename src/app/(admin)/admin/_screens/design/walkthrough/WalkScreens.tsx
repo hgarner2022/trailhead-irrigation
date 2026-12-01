@@ -28,6 +28,7 @@ import { makeNewJobActions, WALK_DATA, WALK_TODAY } from "./walk-new-job"
 import { Placeholder } from "./Placeholder"
 import { RequestRoute, RequestsRoute } from "./WalkRequests"
 import { ApprovedJobRoute, QuoteRoute, QuotesRoute } from "./WalkQuotes"
+import type { QuoteRecord } from "../quotes/quote-model"
 import { ReceiptRoute } from "./receipts"
 import { type Route } from "./routes"
 import { WalkBestTimes, WalkSchedule } from "./WalkSchedule"
@@ -154,18 +155,18 @@ export function RouteScreen({ route, ...rest }: RouteScreenProps) {
   return <RouteScreenBody route={route} {...rest} />
 }
 
-export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
+export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
 
-function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, onJobCreated, onOpenSettings }: RouteScreenProps) {
+function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, onJobCreated, onOpenSettings }: RouteScreenProps) {
   switch (route.screen) {
     case "requests":
       return <RequestsRoute filter={route.filter === "new" ? "new" : undefined} onOpen={onOpenRequest} />
     case "request":
       return <RequestRoute id={route.id ?? ""} onJobCreated={onJobCreated} />
     case "quotes":
-      return <QuotesRoute filter={route.filter === "sent" ? "sent" : undefined} onNewQuote={onNewQuote} />
+      return <QuotesRoute filter={route.filter === "sent" ? "sent" : undefined} onNewQuote={onNewQuote} canSee={canSeeQuote} />
     case "quote":
-      return <QuoteRoute id={route.id ?? ""} />
+      return <QuoteRoute id={route.id ?? ""} canSee={canSeeQuote} />
     case "jobs":
       return <WalkJobsGrid rows={rows} onOpen={onOpenJob} onNew={() => onNew()} />
     case "customers":

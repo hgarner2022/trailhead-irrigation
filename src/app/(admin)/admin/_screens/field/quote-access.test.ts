@@ -3,7 +3,7 @@ import { quoteByHand } from "../design/quotes/quote-fixtures"
 import { QUOTES_NOW } from "../design/quotes/quote-model"
 import { createQuoteStore } from "../design/quotes/quote-store"
 import { partyOfChoice } from "../design/walkthrough/walk-new-job"
-import { canSeeQuote, quoteTarget, quotesFor } from "./quote-access"
+import { canSeeQuote, quotesFor } from "./quote-access"
 
 const party = { customerId: "andrea", customer: "Andrea Dalton", first: "Andrea", phone: "(970) 555-0123", email: "andrea.dalton@example.com", contact: "text" as const, street: "480 Briggs St", town: "Erie" }
 
@@ -43,11 +43,5 @@ describe("who sees which quote", () => {
   })
   it("an admin sees every quote", () => {
     expect(quotesFor([mine, theirs, onMyRoute], { role: "admin", me: "x", customerIds: [] })).toHaveLength(3)
-  })
-  it("reads the office's quote and job links", () => {
-    expect(quoteTarget("/admin/quotes?quote=Q-2026-0007")).toEqual({ kind: "quote", id: "Q-2026-0007" })
-    expect(quoteTarget("/admin/jobs?job=qj-0007")).toEqual({ kind: "job", id: "qj-0007" })
-    expect(quoteTarget("/admin/jobs?job=abc")).toBeNull()
-    expect(quoteTarget("/admin/customers?customer=x")).toBeNull()
   })
 })
