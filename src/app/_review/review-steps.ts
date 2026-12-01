@@ -37,6 +37,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
     title: "Part 2: the admin",
     intro: "Start with the walkthrough, then check these in order.",
     steps: [
+      { id: "admin-walkthrough-who-are-you--empty-states", label: "Messages and empty states in the walk", look: "At the top pick Ryan or Tech Two and Desktop or Phone; the steps run from Requests to Payment, then Customers, Messages, Empty states and Settings, and the place is kept between Desktop and Phone." },
       { id: "admin-walkthrough-clickable--laptop", label: "Walk the admin", look: "Click from Jobs through a job, its flow, the customer, Invoices and back; Start over resets it." },
       { id: "admin-walkthrough-clickable--new-job-from-customer", label: "New job from a customer", look: "Her property and last job sit under her name, the zones are filled in, and the job opens as Unscheduled." },
       { id: "admin-job-page-one-visit--scheduled-ahead", label: "The job's states", look: "Step through Unscheduled, Scheduled, Today, On the way, Active, Late and Canceled; each has one primary action." },
@@ -127,6 +128,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
     title: "Part 5: the tech view",
     intro: "Tech Two's Thursday on a phone: one screen per question (where next, I'm here, done and paid). Storybook only; nothing is wired.",
     steps: [
+      { id: "admin-walkthrough-who-are-you--tech-two", label: "Tech Two in the admin walk", look: "Pick Tech Two at the top: My day, At the visit, Paid?, My week and the tech's own job and customer pages, on Desktop or Phone." },
       { id: "admin-tech-view-walkthrough--phone", label: "Walk a stop", look: "Press On my way, Send text, Open visit, Mark done and Charge $95; the next visit is then one press away, Open visit." },
       { id: "admin-tech-view-walkthrough--tech-navigation", label: "The tech's bottom bar", look: "Only Home (the tech's day) and Schedule (the next days); everything else is the office's. Decided Nov 30 2026." },
       { id: "admin-tech-view-my-day--next-stop", label: "My day", look: "The next visit first, with the street large, the gate line right above Directions, Call and Text, and one big On my way." },
