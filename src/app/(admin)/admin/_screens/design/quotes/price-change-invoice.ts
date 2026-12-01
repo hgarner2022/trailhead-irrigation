@@ -23,7 +23,7 @@ export function finalInvoiceOf(job: ApprovedJob, o: { number: string; sentOn: st
     number: o.number,
     status: "sent",
     customer: { id: job.customerId, name: job.customer, contact: { first: job.first, channel: job.contact === "email" ? "email" : "text", phone: job.phone, email: job.email }, phone: { text: job.phone, href: `tel:+1${job.phone.replace(/\D/g, "")}` }, street: job.street, town: `${job.town}, CO` },
-    job: { id: job.jobId, name: job.service, status: "done", statusLabel: "Done", next: "None ahead", total: invoiceMoney(total) },
+    job: { id: job.jobId, name: job.service, status: "done", statusLabel: "Complete", next: "None ahead", total: invoiceMoney(total) },
     amount: invoiceMoney(owed),
     unpaid: invoiceMoney(owed),
     sent: shortDate(o.sentOn),

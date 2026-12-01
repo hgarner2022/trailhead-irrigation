@@ -170,7 +170,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
   // beat two says how many photos staff added on the visit ("2 photos added"), when any
   const staffPhotos = (data.photos ?? []).filter((p) => p.visitId === visit.id && !p.byCustomer).length
   const log = (what: string) => async () => (console.info(what, visit.id), { ok: true as const })
-  const notes = [facts.customerChange, states.dayPassed && visitDay ? `The day passed on ${dayLabel(visitDay)}. Mark it done or move it.` : ""].filter(Boolean)
+  const notes = [facts.customerChange, states.dayPassed && visitDay ? `Late: the day was ${dayLabel(visitDay)}. Mark it done or move it.` : ""].filter(Boolean)
   return (
     <RecordPanel
       open={open}

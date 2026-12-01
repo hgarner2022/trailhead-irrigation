@@ -65,6 +65,8 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | Sent | what the web says after a change: "We sent you the new day.", "Canceled. We sent you a note." It never says "texted" on a screen, because a customer may be reached by email, or by email while texts are paused | We texted you |
 | Expired | a Season Pass whose season has passed without a renewal | Lapsed |
 | marked done | a visit is finished (admin) | closed, completed (in UI) |
+| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Done and Mark done (Hannah, Dec 1 2026). The customer never sees a job status | Done on a job |
+| Late | a job or visit whose day passed and was never marked done (admin badge, Home row "Late jobs", "2 jobs are late", the crew note); Hannah, Dec 1 2026. The customer never sees it: they read Booked | Not closed, not marked done, overdue, day passed |
 | "Ryan" | when the person matters: who sets days, who comes | "our team", "a technician" |
 | "we" | Trailhead as a company: emails, texts, charges | "Trailhead will", "the company" |
 | Trailhead account, "your Trailhead account" | the customer's page for their visits, invoices, card and details (`/account`); the one name in every link, button and sentence, held in code as `ACCOUNT_NAME` | pass page, customer portal, dashboard, login |

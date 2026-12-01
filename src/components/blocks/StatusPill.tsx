@@ -131,7 +131,7 @@ export interface StatusPillsProps {
  * A visit's two pills (owner, 14 Nov): WORK says what happened to the stop (Unscheduled, Scheduled, Done, Not done with its reason after
  * the pill, Canceled) and MONEY says whether it was paid (nothing until the visit is done, then Paid with how, Unpaid, Invoice sent,
  * Failed, all read from the payment rows by src/lib/money/words.ts). A Scheduled visit whose day has passed keeps its state and gains
- * a small "day passed" note.
+ * a small "Late" note.
  */
 export function StatusPills({ job, waiting, className }: StatusPillsProps) {
   return (
@@ -145,7 +145,7 @@ export function StatusPills({ job, waiting, className }: StatusPillsProps) {
       )}
       {job.dayPassed && (
         <span data-slot="day-passed" className="type-admin-meta text-muted-foreground">
-          day passed
+          Late
         </span>
       )}
       {job.moneyLabel && <StatusPill status={job.money} label={job.moneyLabel} data-pill="money" />}

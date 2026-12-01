@@ -74,7 +74,7 @@ describe("JobsScreen", () => {
   it("says each stage in the five words and Money in the words of the payment rows", () => {
     view()
     const all = document.body.textContent ?? ""
-    for (const word of ["Needs a quote", "Open", "Done", "Canceled", "$145 unpaid", "Quote later"]) expect(all).toContain(word)
+    for (const word of ["Needs a quote", "Open", "Complete", "Canceled", "$145 unpaid", "Quote later"]) expect(all).toContain(word)
     for (const word of ["Charged", "Owed", "request"]) expect(all.toLowerCase()).not.toContain(word.toLowerCase())
   })
 

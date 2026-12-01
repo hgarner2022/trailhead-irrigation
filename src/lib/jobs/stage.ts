@@ -1,4 +1,4 @@
-// The stage of a job, read from facts and never typed (Hannah, Nov 17 2026): Needs a quote, Quote sent, Open, Done, Canceled.
+// The stage of a job, read from facts and never typed (Hannah, Nov 17 2026): Needs a quote, Quote sent, Open, Complete, Canceled.
 // Pure, so the Jobs screen, its filter, its header line and the API say the same word. Decision 2 of the step 6 plan: Canceled
 // (`cancelled_at`, every line canceled, or no live visit), Done (every live visit done), then, for a job that is not a Season
 // Pass, Quote sent (a quote sent, none accepted, nothing sold) and Needs a quote (nothing sold and no quote sent, or every line
@@ -13,7 +13,7 @@ export const STAGE_WORDS: Record<JobStage, string> = {
   "needs-a-quote": "Needs a quote",
   quoted: "Quote sent",
   open: "Open",
-  done: "Done",
+  done: "Complete",
   cancelled: "Canceled",
 }
 

@@ -16,12 +16,12 @@
  *                   done and the customer's card failed (money: Failed)
  *   Canceled, Skipped
  *
- * "Not closed" is a flag on a job that has a day that has passed and is not
+ * "Late" is a flag on a job that has a day that has passed and is not
  * marked done. It is shown as a badge beside the state, never as a state.
  *
  * The screens show two pills instead of that one state (owner, 14 Nov: "it needs to be very obvious that money
  * was collected"): WORK (Unscheduled, Scheduled, Done, Not done with its reason, Canceled) and MONEY (nothing
- * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "day passed"
+ * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "Late"
  * note; Routed is a start time in the Time column, not a state. `statesOf` derives both from the same row.
  */
 import type { TaxRule } from "@/lib/jobs/tax"
@@ -43,7 +43,7 @@ export const JOB_WORDS: Record<JobState, string> = {
   skipped: "Skipped",
 }
 
-export const NOT_CLOSED_WORD = "Not closed"
+export const LATE_WORD = "Late"
 
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
 export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
@@ -66,7 +66,7 @@ export interface VisitStates {
   reason?: string
 }
 
-/** How far back "not closed" looks: older days are a cleanup, not a morning prompt. */
+/** How far back "Late" looks: older days are a cleanup, not a morning prompt. */
 export const NOT_CLOSED_LOOKBACK_DAYS = 14
 
 /** The row facts a job's state is read from. Dates are Mountain calendar days (YYYY-MM-DD). */

@@ -152,7 +152,7 @@ export type InvoiceFixture = "sent" | "past-due" | "paid-card" | "paid-check" | 
 export const INVOICE_FIXTURES: readonly InvoiceFixture[] = ["sent", "past-due", "paid-card", "paid-check", "part-refunded", "deposit", "refunded", "canceled"]
 
 export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
-  const base = { id: "i42", number: "INV-2026-0042", customer: BELL, property: PROPERTY, job: { id: "j-i42", name: "Sprinkler repair", status: "done" as PillStatus, statusLabel: "Done", next: "None ahead", total: "$145" }, amount: "$145", unpaid: "$145", sent: "Nov 12", due: "Dec 2", lines: repairLines, totals: owed("$145"), payments: [], reminders: [], messages: [msg("m1", "2026-11-12T21:42:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0042 for your repair, $145, due Dec 2.")], notes: [note("n1", "2026-11-12T21:40:00Z", "Sent invoice INV-2026-0042, $145, due Dec 2")] }
+  const base = { id: "i42", number: "INV-2026-0042", customer: BELL, property: PROPERTY, job: { id: "j-i42", name: "Sprinkler repair", status: "done" as PillStatus, statusLabel: "Complete", next: "None ahead", total: "$145" }, amount: "$145", unpaid: "$145", sent: "Nov 12", due: "Dec 2", lines: repairLines, totals: owed("$145"), payments: [], reminders: [], messages: [msg("m1", "2026-11-12T21:42:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0042 for your repair, $145, due Dec 2.")], notes: [note("n1", "2026-11-12T21:40:00Z", "Sent invoice INV-2026-0042, $145, due Dec 2")] }
   switch (which) {
     case "sent":
       return { ...base, status: "sent", schedule: { next: "Nov 29, 3 days before due" } }
@@ -163,7 +163,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         number: "INV-2026-0038",
         status: "past-due",
         customer: { id: "c-i38", name: "Reese Holloway", contact: { first: "Reese", channel: "email", phone: "(970) 555-0140", email: "reese.holloway@example.com" }, phone: { text: "(970) 555-0140", href: "tel:+19705550140" }, street: "51 Shadow Ln", town: "Firestone, CO" },
-        job: { id: "j-i38", name: "Fall blowout", status: "done", statusLabel: "Done", next: "None ahead", total: "$124" },
+        job: { id: "j-i38", name: "Fall blowout", status: "done", statusLabel: "Complete", next: "None ahead", total: "$124" },
         amount: "$124",
         unpaid: "$124",
         sent: "Nov 3",
@@ -185,7 +185,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         number: "INV-2026-0033",
         status: "paid",
         customer: { id: "c-i33", name: "Dana Cho", contact: { first: "Dana", channel: "text", phone: "(970) 555-0171", email: "dana.cho@example.com" }, phone: { text: "(970) 555-0171", href: "tel:+19705550171" }, street: "18 Cedar Way", town: "Erie, CO" },
-        job: { id: "j-i33", name: "Fall blowout", status: "done", statusLabel: "Done", next: "None ahead", total: "$115" },
+        job: { id: "j-i33", name: "Fall blowout", status: "done", statusLabel: "Complete", next: "None ahead", total: "$115" },
         amount: "$115",
         unpaid: "$0",
         sent: "Nov 2",
@@ -206,7 +206,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         number: "INV-2026-0040",
         status: "paid",
         customer: { id: "c-i40", name: "Priya Shah", contact: { first: "Priya", channel: "text", phone: "(970) 555-0166", email: "priya.shah@example.com" }, phone: { text: "(970) 555-0166", href: "tel:+19705550166" }, street: "330 Elm Dr", town: "Lafayette, CO" },
-        job: { id: "j-i40", name: "Sprinkler repair", status: "done", statusLabel: "Done", next: "None ahead", total: "$145" },
+        job: { id: "j-i40", name: "Sprinkler repair", status: "done", statusLabel: "Complete", next: "None ahead", total: "$145" },
         sent: "Nov 10",
         due: "Nov 24",
         unpaid: "$0",
