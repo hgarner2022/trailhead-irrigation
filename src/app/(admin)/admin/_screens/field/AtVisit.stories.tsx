@@ -21,9 +21,10 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** The visit at the curb: contact row, gate code, what's included, two photos, Add photo, Add a note, and Mark done pinned. */
+/** The visit at the curb, working: the gate code callout, a quiet contact row, what's included, two photos, Add a note, and Mark done pinned. */
 export const AtTheVisit: Story = {
   ...phone,
+  args: { initialPhase: "working" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "206 Coal Creek Dr" })).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
@@ -46,27 +47,27 @@ export const WithChecklist: Story = {
 /** The same visit at laptop width: a calm column in the middle with the bottom bar the same width. */
 export const AtTheVisitLaptop: Story = { ...laptop }
 
-/** On my way has gone: the tile turns navy and does nothing on a second press; the row keeps its four tiles (decided Nov 30 2026). */
+/** Before On my way the bar says On my way; once the text has gone it says Arrived, and Arrived turns it into Mark done. */
 export const OnMyWaySent: Story = {
   ...phone,
   args: { onMyWaySent: true },
-  play: async ({ canvasElement }) => {
-    const row = canvasElement.querySelector('[data-slot="field-contact-row"]') as HTMLElement
-    await expect(row.children).toHaveLength(4)
-    await expect(within(row).getByRole("button", { name: "On my way, sent" })).toHaveAttribute("aria-disabled", "true")
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
+    await userEvent.click(canvas.getByRole("button", { name: "Arrived" }))
+    await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
   },
 }
 
 /** A repair with someone who must be home, no gate code and the contact on site. */
-export const MustBeHome: Story = { ...phone, args: { stop: byId("f3"), photos: [] } }
+export const MustBeHome: Story = { ...phone, args: { stop: byId("f3"), photos: [], initialPhase: "working" } }
 
 /** Add a note: one box the keyboard's microphone can fill, with Save and Cancel at 56px. */
 export const WritingANote: Story = { ...phone, args: { initialNote: true } }
 
-/** Not done: the visit panel's dialog with the four reasons as big chips; Something else opens a box. */
+/** Not done: a bottom sheet with the four reasons as big rows; Something else opens a box. */
 export const NotDone: Story = {
   ...phone,
-  args: { initialNotDone: true },
+  args: { initialNotDone: true, initialPhase: "working" },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     await expect(await body.findByRole("radio", { name: "Could not get in" })).toHaveAttribute("aria-checked", "true")
@@ -82,8 +83,8 @@ export const AlreadyDone: Story = { ...phone, args: { stop: byId("f1"), photos: 
 export const AfterMarkDone: Story = {
   ...phone,
   render: () => <FieldApp stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={{ at: "visit", id: "f2" }} />,
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Mark done" }))
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
     await expect(await canvas.findByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
     await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toHaveAttribute("aria-checked", "true")
   },
