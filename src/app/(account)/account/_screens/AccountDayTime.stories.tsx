@@ -72,7 +72,7 @@ export const VisitRescheduleOpenLaptop: Story = { ...laptop, ...visit(passJob, "
 /** Inside the cut-off: Text Ryan and Call Ryan, and the reason. */
 export const VisitInsideCutoffPhone: Story = { ...phone, ...visit(passJobInsideCutoff, "v1", "2027-04-27") }
 export const VisitInsideCutoffLaptop: Story = { ...laptop, ...visit(passJobInsideCutoff, "v1", "2027-04-27") }
-/** A canceled visit: it says so, offers Text Ryan to add it back and Book Online. */
+/** A canceled visit: it says so, offers Text Ryan to add it back and Book a visit. */
 export const VisitCanceledPhone: Story = { ...phone, ...visit(canceledRepairJob, "v8", TODAY, false) }
 /** A paid visit with its receipt link. */
 export const VisitPaidPhone: Story = { ...phone, ...visit(repairJob, "v3", TODAY, false) }

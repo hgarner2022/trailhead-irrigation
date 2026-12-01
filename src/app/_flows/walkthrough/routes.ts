@@ -3,7 +3,7 @@
 // the prototype goes: one of its screens, an account page the account reducer opens, a labelled placeholder, or nowhere (tel:, mailto:, other sites).
 
 export type Where = "empty" | "again" | "buypass" | "oldlink" | "book" | "texts" | "invoice" | "account" | "receipts" | "pass" | "renew" | "quote" | "sign-in" | "card-updated" | "season-pass-page" | "placeholder"
-export type Target = { where: "invoice" } | { where: "sign-in" } | { where: "card-updated" } | { where: "season-pass-page" } | { where: "book" } | { where: "texts" } | { where: "quote" } | { where: "receipts" } | { where: "account"; href: string } | { where: "pass" } | { where: "renew" } | { where: "placeholder"; title: string; path: string } | { where: "outside" }
+export type Target = { where: "invoice" } | { where: "sign-in" } | { where: "card-updated" } | { where: "season-pass-page" } | { where: "book"; service?: string } | { where: "texts" } | { where: "quote" } | { where: "receipts" } | { where: "account"; href: string } | { where: "pass" } | { where: "renew" } | { where: "placeholder"; title: string; path: string } | { where: "outside" }
 
 const HOSTS = ["www.trailheadirrigation.com", "trailheadirrigation.com"]
 
@@ -27,7 +27,7 @@ export function classifyHref(href: string): Target {
   }
   if (url.origin !== "http://prototype.local" && !HOSTS.includes(url.hostname)) return { where: "outside" }
   const path = url.pathname.replace(/\/$/, "") || "/"
-  if (/^\/(booking|book)(\/|$)/.test(path)) return { where: "book" }
+  if (/^\/(booking|book)(\/|$)/.test(path)) return url.searchParams.get("service") ? { where: "book", service: url.searchParams.get("service")! } : { where: "book" }
   if (path === "/account/pass") return { where: "pass" }
   if (path === "/season-pass/checkout") return { where: "renew" }
   if (/^\/quote\/[^/]+$/.test(path)) return { where: "quote" }

@@ -80,11 +80,14 @@ export interface ReviewInput {
   /** the address is a property Trailhead already has: its mark reads On file, any other New */
   onFile?: boolean
   go: (step: FormStep) => void
+  /** steps the form skipped for a signed-in customer: their rows have no Change link */
+  skipped?: readonly FormStep[]
 }
 
 /** The rows of the review step: only what the customer gave, each with its Change link to the step that asked. */
 export function reviewRows(i: ReviewInput): ReviewRow[] {
   const f = i.fields
+  const ch = (step: FormStep) => (i.skipped?.includes(step) ? undefined : () => i.go(step))
   const street = f.place?.line1 ?? f.address
   const serviceLine = [i.service.name, ...(!i.quote && i.service.perZone ? [`${f.zones} zones`] : [])].join(", ")
   const when = i.quote ? null : i.callback ? [i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet."] : i.pick?.day && i.pick.start ? [dayAtTime(i.pick.day, i.pick.start)] : null
@@ -94,16 +97,16 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
   const details: FormStep = "details"
   const rows: (ReviewRow | null)[] = [
     // in the order the steps asked them: address, service, its details, the day, contact, card
-    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: () => i.go("address") },
+    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: ch("address") },
     { label: "Service", value: serviceLine, onChange: () => i.go(service) },
-    i.quote ? null : { label: "Access", value: f.access === "yes" ? "You don't need to be there." : "You'll be there.", onChange: () => i.go(details) },
+    i.quote ? null : { label: "Access", value: f.access === "yes" ? "You don't need to be there." : "You'll be there.", onChange: ch(details) },
     ...(i.quote ? [] : extraRows(i.service, i.extras ?? NO_EXTRAS, () => i.go(details))),
     i.photos > 0 ? { label: "Photos", value: `${i.photos} photo${i.photos === 1 ? "" : "s"}`, onChange: () => i.go(details) } : null,
     f.accessNote.trim() ? { label: i.quote ? "Details" : "Note", value: f.accessNote.trim(), onChange: () => i.go(details) } : null,
     when && !i.plan ? { label: "Day", value: when, onChange: () => i.go("day") } : null,
     ...passRows,
-    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: () => i.go("contact") },
-    i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: () => i.go("card") },
+    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: ch("contact") },
+    i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: ch("card") },
     priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : i.plan ? { label: "Season total", value: money(priceFor(i.service, f.zones, i.plan) ?? 0) } : null,
   ]
   return rows.filter((r): r is ReviewRow => r !== null)

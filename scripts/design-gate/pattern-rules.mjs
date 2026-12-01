@@ -73,7 +73,8 @@ const CUSTOMER_WORDS = [
   [/\bReschedul/, "Reschedule (say Pick another day)"],
   [/\bPick a new day\b|\bNeed a different day\b/, "Pick a new day (say Pick another day)"],
   [/\bAdd a card\b|\bUpdate card\b/, "Add a card (say Add your card, Update your card)"],
-  [/\bBook a visit\b|\b[Bb]ook online\b/, "Book a visit (say Book Online)"],
+  // the account says Book a visit (Hannah, Dec 1 2026); the public website keeps Book Online
+  [/\b[Bb]ook online\b/, "Book online (say Book a visit in the account)"],
   [/\bWe texted you\b/, "We texted you (say We sent you)"],
 ]
 

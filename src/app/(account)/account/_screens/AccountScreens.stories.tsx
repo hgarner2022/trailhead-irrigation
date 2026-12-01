@@ -76,7 +76,7 @@ export const HomeInvoiceSentPhone: Story = {
   play: async ({ canvasElement }) => expect(filledButtons(canvasElement)).toEqual(["Pay now"]),
 }
 export const HomeInvoiceSentLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
-/** Past due: the invoice first, and Pay now the one filled button (Book Online and the visit's buttons are outlines). */
+/** Past due: the invoice first, and Pay now the one filled button (Book a visit and the visit's buttons are outlines). */
 export const HomePastDueLaptop: Story = {
   ...laptop,
   render: () => <HomeScreen customer={andreaCustomer} jobs={[pastDueJob, repairJob]} today={TODAY} {...actions} />,
@@ -105,7 +105,7 @@ export const VisitsTwoPropertiesLaptop: Story = { ...laptop, render: () => <Visi
 export const VisitsPassCanceledPhone: Story = { ...phone, render: () => <VisitsScreen customer={andreaCustomer} jobs={[passJobCanceled]} today={TODAY} /> }
 export const VisitsEmptyPhone: Story = { ...phone, args: { hasPass: false }, render: () => <VisitsScreen customer={danaCustomer} jobs={[]} today={TODAY} /> }
 export const VisitsEmptyLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <VisitsScreen customer={danaCustomer} jobs={[]} today={TODAY} /> }
-/** Only past visits (the usual off-season account): Coming up is one quiet row with the trail and Book Online, Past under it. */
+/** Only past visits (the usual off-season account): Coming up is one quiet row with the trail and Book a visit, Past under it. */
 export const VisitsNothingAheadPhone: Story = { ...phone, args: { hasPass: false }, render: () => <VisitsScreen customer={andreaCustomer} jobs={[repairJob]} today={TODAY} /> }
 export const VisitsNothingAheadLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <VisitsScreen customer={andreaCustomer} jobs={[repairJob]} today={TODAY} /> }
 /** A visit with no photo on it yet: the Photos section is one quiet row and Add photo. */

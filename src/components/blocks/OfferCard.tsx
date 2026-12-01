@@ -5,7 +5,7 @@ import { ServiceIcon, type ServiceIconName } from "./ServiceIcon"
 // One service a customer can book, on an account Home with nothing coming up (docs/DESIGN.md, Patterns, "Home when nothing is booked"). THE WHOLE CARD IS THE LINK, to the
 // service's own page: the drawn icon in its tile (the booking form's ServiceCard tile, drawn once and never again), the service's name, one line of what the visit includes (at most three lines, clamped)
 // and its price rule, all read from the catalogue by the screen, and a plain arrow at the right that says it goes somewhere. White and raised on a soft shadow; under a pointer
-// it lifts and its edge darkens, and the arrow moves a little; nothing moves under prefers-reduced-motion. No button inside it: the page's one filled Book Online sits under the
+// it lifts and its edge darkens, and the arrow moves a little; nothing moves under prefers-reduced-motion. No button inside it: the page's one filled Book a visit sits under the
 // list. Type by role only. Pure props, server-safe.
 
 export interface OfferCardProps {

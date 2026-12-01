@@ -15,6 +15,7 @@ import { billOf, pass, offers, receiptOf, RENEWAL } from "./walk-data"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
 import { knownAfter } from "./known-after"
 import { defaultSituation } from "./situations"
+import { SIGNED_SITS, signedProps } from "./signed-in-walk"
 import { PaidThanks } from "@/app/(checkout)/pay/[invoiceId]/_screens/PaidThanks"
 import { accountReducer, initialAccount } from "../account-flow"
 import { ContactPreference, type ContactChannel } from "./ContactPreference"
@@ -33,12 +34,12 @@ import { LiveScreen } from "./LiveScreens"
 // The customer side, one clickable walk of one customer's whole life (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 7). The real screens run over fixtures; a link to another of them opens it here. Nothing is sent.
 const START_HREF: Partial<Record<StepKey, string>> = { account: "/account", list: "/account/visits", visits: "/account/visits/v1", details: "/account/details" }
 /** The customer's phone: the real screens at their own width, with no frame of its own. When it sits in the presentation's frame it reports the lit step and obeys Back, Next, a step and Start over by message. */
-export function CustomerPhone({ start = "book" }: { start?: Where }) {
+export function CustomerPhone({ start = "book", situations }: { start?: Where; situations?: Record<string, string> }) {
   const [run, setRun] = useState(0)
-  return <Run key={run} start={start} onStartOver={() => setRun((n) => n + 1)} />
+  return <Run key={run} start={start} situations={situations} onStartOver={() => setRun((n) => n + 1)} />
 }
 
-function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) {
+function Run({ start, situations, onStartOver }: { start: Where; situations?: Record<string, string>; onStartOver: () => void }) {
   const [s, dispatch] = useReducer(accountReducer, undefined, initialAccount)
   const [where, setWhere] = useState<Where>(start)
   const [placeholder, setPlaceholder] = useState<{ title: string; path: string } | null>(null)
@@ -62,7 +63,9 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
   const [notice, setNotice] = useState<string | null>(null)
   const [way, setWay] = useState<Way>("card")
   // Prototype only: a situation per step, chosen outside the phone (`situations.ts`)
-  const [sit, setSit] = useState<Record<string, string>>({})
+  const [sit, setSit] = useState<Record<string, string>>(situations ?? {})
+  // a tap on a service card on Home opens the booking with that service chosen
+  const [bookService, setBookService] = useState<string | null>(null)
   const sitOf = (step: StepKey) => sit[step] ?? defaultSituation(step)
   const payCard = sitOf("pay") === "saved" ? "saved" : "none"
   const fresh = useRef(start === "sign-in" || start === "empty")
@@ -82,6 +85,7 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
         return setWhere(fresh.current && target.href === "/account" ? "empty" : "account")
       case "book":
         setBookRun((n) => n + 1)
+        setBookService(target.service ?? null)
         return setWhere("book")
       case "sign-in":
       case "card-updated":
@@ -145,10 +149,11 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
 
   // the booking form, in the three places the walk uses it: a new address, the same address again, and the Season Pass
   const form = (which: "book" | "again" | "buypass") => {
-    const props = which === "buypass" ? { today: sitOf("buypass") === "july" ? "2027-07-14" : "2027-04-14", initial: { service: "season-pass" } } : bookingProps(sitOf("book"))
+    const signed = which === "book" && SIGNED_SITS.has(sitOf("book"))
+    const props = which === "buypass" ? { today: sitOf("buypass") === "july" ? "2027-07-14" : "2027-04-14", ...signedProps("signed", "season-pass") } : signed ? signedProps(sitOf("book"), bookService) : bookingProps(sitOf("book"))
     return (
       <BookingForm
-        key={`${which}-${bookRun}-${sit.book ?? ""}-${sit.buypass ?? ""}`}
+        key={`${which}-${bookRun}-${bookService ?? ""}-${sit.book ?? ""}-${sit.buypass ?? ""}`}
         {...props}
         known={which === "book" ? () => null : knownAfter(booked)}
         onRequested={(r) => writeSent(sentFrom(r))}
@@ -241,6 +246,7 @@ function Run({ start, onStartOver }: { start: Where; onStartOver: () => void }) 
       case "again":
       case "buypass":
         setNotice(null)
+        setBookService(null)
         setBookRun((n) => n + 1)
         return setWhere(key)
       case "texts":
