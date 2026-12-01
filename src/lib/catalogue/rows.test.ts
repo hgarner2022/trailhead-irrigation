@@ -5,7 +5,8 @@ import { singleRange } from "@/lib/booking/pass-entry"
 import { catalogueOf, rowOfDef, serviceDefOfRow, type ServiceRowLike } from "./rows"
 
 const defaultRows = (): ServiceRowLike[] => SERVICE_LIST.map(rowOfDef)
-const strip = (d: ServiceDef) => ({ ...d, taxable: undefined, active: undefined, bookableFrom: undefined, bookableTo: undefined })
+// `checklist` is design only (docs/DATA_MODEL.md): the service rows have no column for it yet, so the rows never carry it
+const strip = (d: ServiceDef) => ({ ...d, taxable: undefined, active: undefined, bookableFrom: undefined, bookableTo: undefined, checklist: undefined })
 const edited = (key: string, change: Partial<ServiceRowLike>) => defaultRows().map((r) => (r.key === key ? { ...r, ...change } : r))
 const entry = (rows: readonly ServiceDef[], key: string) => bookingCatalogue(rows).find((e) => e.key === key)!
 
