@@ -70,6 +70,8 @@ export interface QuoteRecord extends Party {
   id: string
   /** the request it came from, when it came from one */
   requestId?: string
+  /** who made it by hand (a person's id): a person who sees only their own work sees the quotes they made */
+  createdBy?: string
   /** the customer's own words, from the request: the first note on the quote */
   words?: string
   /** the design visit of an installation booked online: the price is set at the visit and the quote follows it */

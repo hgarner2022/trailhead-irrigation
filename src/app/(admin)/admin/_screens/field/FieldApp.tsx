@@ -1,17 +1,19 @@
 "use client"
 
 import { useState } from "react"
-import { FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
+import { FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { myDay, myWeek, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
-import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, OFFERS, PEOPLE } from "./field-app-fixture"
+import { CUSTOMERS, INBOX, OFFERS, PEOPLE } from "./field-app-fixture"
 import { BookJob } from "./BookJob"
 import { AREAS } from "./field-fixture"
-import { QuoteFlowScreen } from "./QuoteFlowScreen"
+import { FieldNewQuote } from "./FieldQuotes"
+import { canSeeQuote, type QuoteViewer } from "./quote-access"
+import { walkQuotes } from "../design/quotes/quote-store"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldShell } from "./FieldShell"
 import { InboxScreen } from "./InboxScreen"
@@ -31,7 +33,7 @@ import { Button } from "@/components/ui/button"
 
 type Tab = "day" | "schedule" | "customers" | "jobs"
 // one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
-type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
+type Screen = { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -46,11 +48,14 @@ export interface FieldAppProps {
   startSheet?: CreateKind | "menu"
   /** a customer already chosen when a sheet opens (a story) */
   startCustomer?: string
+  /** the customers this person has visits with: their quotes are theirs to see, with the ones they made (a tech sees only their own work) */
+  quoteCustomerIds?: readonly string[]
 }
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [] }: FieldAppProps) {
+  const viewer: QuoteViewer = { role, me: "me", customerIds: quoteCustomerIds }
   const [stops, setStops] = useState(initial)
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [sent, setSent] = useState<string[]>([])
@@ -75,9 +80,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const sheets = (
     <>
       <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
-        <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />
+        <QuickCreate onPick={(k) => setSheet(k)} />
       </FieldSheet>
-      <BookJob open={sheet === "book"} onOpenChange={(o) => !o && closeSheet()} customerId={customerId} role={role} onNewQuote={() => setScreen({ at: "quote" })} onOpenJob={(id) => (closeSheet(), go({ screen: "job", id }))} />
+      <BookJob open={sheet === "book"} onOpenChange={(o) => !o && closeSheet()} customerId={customerId} role={role} onNewQuote={() => (closeSheet(), setSheet("quote"))} onOpenJob={(id) => (closeSheet(), go({ screen: "job", id }))} />
+      <FieldNewQuote store={walkQuotes} viewer={viewer} open={sheet === "quote"} onOpenChange={(o) => !o && setSheet(null)} onCreated={(id) => (setSheet(null), setScreen({ at: "office", route: { screen: "quote", id } }))} />
       <FieldSheet open={sheet === "customer"} onOpenChange={(o) => !o && closeSheet()} title="New customer" primary={{ label: "Add customer", disabled: !fresh.name.trim() || !fresh.mobile.trim() || !fresh.street.trim(), onClick: closeSheet }}>
         <NewCustomerSheet value={fresh} onChange={setFresh} />
       </FieldSheet>
@@ -103,13 +109,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
             ‹ Back
           </Button>
         )}
-        {gated ? <p className="type-admin-body text-foreground">That page is not yours.</p> : <RouteScreen route={route} rows={allRows()} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setScreen({ at: "quote" })} />}
+        {gated ? <p className="type-admin-body text-foreground">That page is not yours.</p> : <RouteScreen route={route} rows={allRows()} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} />}
       </div>
     )
   }
 
   const screenEl = (() => {
-    if (screen.at === "quote") return <QuoteFlowScreen customers={QUOTE_CUSTOMERS} onClose={() => tab("day")} />
     if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {
