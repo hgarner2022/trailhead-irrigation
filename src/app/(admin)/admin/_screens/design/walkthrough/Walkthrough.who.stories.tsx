@@ -53,7 +53,7 @@ export const WhoAreYouTest: Story = {
     await expect(await c.findByRole("heading", { name: "Booking confirmation" })).toBeInTheDocument()
     await userEvent.click(within(c.getByRole("list", { name: "Empty and error screens" })).getByRole("button", { name: /All empty screens/ }))
     await expect(await c.findByRole("heading", { name: "Empty and error states" })).toBeInTheDocument()
-    for (const label of ["Home", "Home, a group with no visits", "Schedule", "Schedule, nothing unscheduled", "Reports", "Settings", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
+    for (const label of ["Home, nothing booked", "Home, a group with no visits", "Schedule, empty week", "Schedule, nothing unscheduled", "Reports, no data", "Settings, a new account", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
       await userEvent.click(within(c.getByRole("group", { name: "Empty screen" })).getByRole("button", { name: label }))
       await waitFor(() => expect(canvasElement.querySelector("[aria-label='Empty screen, not clickable']")?.textContent).toBeTruthy())
     }
