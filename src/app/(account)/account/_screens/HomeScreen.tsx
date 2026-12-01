@@ -16,6 +16,7 @@ import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
 import { openInvoices } from "./account-model"
 import { HomeOffers } from "./HomeOffers"
 import { homeOffers } from "./home-offers-model"
+import { rowOf } from "./VisitsScreen"
 import { VisitControls, type VisitActions } from "./VisitControls"
 
 // Home: what is next, and the card (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). In order: the invoice waiting to be paid on top (Hannah, Nov 20 2026:
@@ -24,7 +25,7 @@ import { VisitControls, type VisitActions } from "./VisitControls"
 // Season Pass tab's, and a customer with no pass sees no pass on Home (the Season Pass tab explains it, once). On a laptop it is a 12-column grid, the visit and invoice seven columns and the card
 // five; one column on a phone. Spacing is the 8-point scale through `Stack` and `Grid`. Pure composition over the data the page loads; the server actions arrive through `VisitActions`.
 // With nothing coming up (Ryan, Nov 30 2026), Home advertises in place of the empty card: what Ryan offers now (`homeOffers`, season-aware, up to three whole-card links) with
-// Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline. The empty card stays only when nothing is on offer.
+// Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline. The empty card stays only when nothing is on offer. From `lg` a row of the latest visits fills the band under the top row (real rows, the Visits tab's; hidden on a phone).
 
 export interface HomeScreenProps extends VisitActions {
   customer: PortalCustomerType
@@ -57,14 +58,16 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
   const offer = next ? null : homeOffers({ today, catalogue, jobs, pass })
   // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
   const asking = Boolean(ask) && next?.visit.kind === ask
+  // wide screens only: the next few visits after the one above, then the latest past ones (the Visits tab holds them all)
+  const latest = [...timeline.upcoming.slice(next ? 1 : 0), ...timeline.past].slice(0, 3)
   const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
     <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
       <h1 className="sr-only">Your Trailhead account</h1>
       <Stack gap="xl">
-        <Grid cols={{ base: 1, lg: 12 }} gap="lg">
-          <GridCol span={{ base: "full", lg: pass ? 7 : "full" }}>
-            <Stack gap="lg">
+        <Stack gap="lg">
+          {(invoices.length > 0 || ask) && (
+            <Stack gap="lg" data-slot="home-top">
               {invoices.length > 0 && (
                 <section aria-label={invoices.length > 1 ? "Invoices" : "Invoice"} data-slot="home-invoices">
                   <Stack gap="sm">
@@ -75,46 +78,62 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                 </section>
               )}
               {ask && <PreferenceAsk kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
-              {offer?.offers.length ? (
-                <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} />
-              ) : (
-                <NextVisitCard
-                  quiet={owing}
-                  visit={
-                    next && model
-                      ? {
-                          heading: asking ? next.service : model.dayHeading,
-                          detail: asking ? null : model.dayDetail,
-                          service: asking ? "" : next.service,
-                          where: model.where,
-                          label: next.label,
-                          mustBeHome: next.visit.mustBeHome,
-                          href: next.href,
-                          actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} quiet={owing} />,
-                        }
-                      : null
-                  }
-                />
-              )}
             </Stack>
-          </GridCol>
-          {pass && (
-            <GridCol span={{ base: "full", lg: 5 }}>
-              <Stack gap="md" data-slot="home-pass">
-                <PassCard pass={pass} priority className="w-full" />
-                {pass.status === "cancelled" && (
-                  <p data-slot="pass-canceled" className="text-base text-foreground">
-                    {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
-                    <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
-                      Book a visit
-                    </a>
-                  </p>
+          )}
+          <Grid cols={{ base: 1, lg: 12 }} gap="lg">
+            <GridCol span={{ base: "full", lg: pass ? 7 : "full" }}>
+              <Stack gap="lg">
+                {offer?.offers.length ? (
+                  <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} />
+                ) : (
+                  <NextVisitCard
+                    quiet={owing}
+                    visit={
+                      next && model
+                        ? {
+                            heading: asking ? next.service : model.dayHeading,
+                            detail: asking ? null : model.dayDetail,
+                            service: asking ? "" : next.service,
+                            where: model.where,
+                            label: next.label,
+                            mustBeHome: next.visit.mustBeHome,
+                            href: next.href,
+                            actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} quiet={owing} />,
+                          }
+                        : null
+                    }
+                  />
                 )}
               </Stack>
             </GridCol>
-          )}
-        </Grid>
+            {pass && (
+              <GridCol span={{ base: "full", lg: 5 }}>
+                <Stack gap="md" data-slot="home-pass">
+                  <PassCard pass={pass} priority className="w-full" />
+                  {pass.status === "cancelled" && (
+                    <p data-slot="pass-canceled" className="text-base text-foreground">
+                      {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
+                      <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
+                        Book a visit
+                      </a>
+                    </p>
+                  )}
+                </Stack>
+              </GridCol>
+            )}
+          </Grid>
+        </Stack>
         {offer?.sellPass && <PassSellCard href="/book?service=season-pass" buttonVariant="outline" />}
+        {latest.length > 0 && (
+          <section aria-labelledby="home-visits-heading" data-slot="home-visits" className="hidden lg:block">
+            <Stack gap="md">
+              <h2 id="home-visits-heading" className="type-heading text-navy">
+                Visits
+              </h2>
+              <ul className="divide-y divide-border rounded-lg border border-border bg-card px-6 shadow-sm">{latest.map((r) => rowOf(r, times))}</ul>
+            </Stack>
+          </section>
+        )}
       </Stack>
     </main>
   )
