@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Checklist, checklistItems } from "@/components/blocks/Checklist"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { FormRow } from "@/components/blocks/FormRow"
 import { Photos } from "@/components/blocks/Photos"
@@ -85,6 +86,7 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
           <p className="text-lg">{stop.included}</p>
         </section>
       )}
+      {stop.checklist && stop.checklist.length > 0 && <Checklist items={checklistItems(stop.checklist, 0, stop.id)} />}
       <Photos photos={photos} onAdd={onAddPhoto} canShow={false} className="[&>button]:h-14 [&>button]:w-full [&>button]:text-base" />
       <section aria-labelledby="field-note" className="flex flex-col gap-3">
         <h2 id="field-note" className="type-admin-card text-navy">

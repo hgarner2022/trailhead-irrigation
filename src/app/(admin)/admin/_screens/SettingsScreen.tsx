@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/blocks/PageHeader"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { SERVICE_LIST } from "@/lib/services"
+import { checklistFor } from "@/lib/checklists"
 import type { Outcome } from "./action-types"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
@@ -68,7 +69,9 @@ const TABS: { value: SettingsTab; label: string }[] = [
 
 export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
-  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS, services: [...(data.services ?? SERVICE_LIST)] })
+  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
+    // the database has no checklist column yet (design, not migrated), so a row with none carries the default template
+    services: (data.services ?? SERVICE_LIST).map((s) => ({ ...s, checklist: s.checklist ?? checklistFor(s) })) })
   const [state, setState] = useState<SettingsState>(fresh)
   // How many log lines were there when the screen last matched the server: the lines after them are the unsaved changes.
   const [baseline, setBaseline] = useState(data.settingsChanges.length)

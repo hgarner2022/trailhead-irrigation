@@ -24,8 +24,12 @@ describe("FindATime", () => {
     expect(rows()[0]).toHaveTextContent("Wed, Dec 2")
     expect(rows()[0]).toHaveTextContent("1:00 to 2:00 pm")
     expect(rows()[0]).toHaveTextContent("+3 min driving")
-    expect(rows()[0]).toHaveTextContent("Next to a Longmont visit")
+    expect(rows()[0]).not.toHaveTextContent("Next to a Longmont visit")
     expect(screen.getAllByText("Recommended").filter((el) => el.tagName === "SPAN" && el.className.includes("rounded-full"))).toHaveLength(1)
+  })
+  it("says nothing about driving on a row that adds none, and never repeats No extra driving", () => {
+    render(<FindATime {...base} openings={OPENINGS.map((o) => ({ ...o, addedMinutes: 0, nextTo: undefined }))} />)
+    expect(screen.queryByText(/min driving|No extra/)).toBeNull()
   })
   it("says what the added minutes are of, and a forced row has none", () => {
     render(<FindATime {...base} oneDay />)

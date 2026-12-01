@@ -13,6 +13,7 @@ import { SettingsScreen } from "../../SettingsScreen"
 import { RecordNotFound, RecordPageLoading } from "../RecordStates"
 import { JobsScreen } from "../../JobsScreen"
 import { JOBS_TODAY, jobsData, quoteJobId } from "../../jobs-fixture"
+import { CustomersScreen } from "../../CustomersScreen"
 import { CustomerPage } from "../CustomerPage"
 import { InvoicesPage } from "../InvoicesPage"
 import { customerPageOf } from "../customer-fixtures"
@@ -21,6 +22,7 @@ import { QUOTES_NOW } from "../quotes/quote-model"
 import { RequestsList } from "../requests/RequestsList"
 import { REQUESTS_NOW } from "../requests/request-model"
 import { Chips } from "./WalkChips"
+import { EMPTY, type EmptyKey } from "./empty-screens"
 
 // What each screen shows with nothing in it (Dec 1 2026): the stories' own screens and fixtures, nothing rebuilt. Three of them are the review's empty-state stories:
 // Schedule's Unscheduled list with every job placed, a job with no visits, lines or payments, and Home's groups with no visits.
@@ -38,29 +40,9 @@ const BARE_JOB: AdminData = {
   jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
 }
 
-const EMPTY = [
-  { value: "home", label: "Home" },
-  { value: "homeGroups", label: "Home, a group with no visits" },
-  { value: "schedule", label: "Schedule" },
-  { value: "scheduleTray", label: "Schedule, nothing unscheduled" },
-  { value: "requests", label: "Requests" },
-  { value: "quotes", label: "Quotes" },
-  { value: "invoices", label: "Invoices" },
-  { value: "jobs", label: "Jobs" },
-  { value: "bareJob", label: "A job with no visits, lines or payments" },
-  { value: "customer", label: "A customer with nothing yet" },
-  { value: "reports", label: "Reports" },
-  { value: "settings", label: "Settings" },
-  { value: "failed", label: "A page that could not load" },
-  { value: "notFound", label: "An address that is not a page" },
-  { value: "noJob", label: "A job that is not there" },
-  { value: "loading", label: "A page loading" },
-] as const
-type EmptyKey = (typeof EMPTY)[number]["value"]
-
 /** Each list with no rows, and a customer page before any job. */
-export function EmptyView() {
-  const [which, setWhich] = useState<EmptyKey>("requests")
+export function EmptyView({ initial = "requests" }: { initial?: EmptyKey }) {
+  const [which, setWhich] = useState<EmptyKey>(initial)
   return (
     <div data-slot="walk-empty" className="space-y-4">
       <PageHeader title="Empty and error states" />
@@ -82,6 +64,7 @@ export function EmptyView() {
         {which === "invoices" && <InvoicesPage rows={[]} />}
         {which === "jobs" && <JobsScreen data={{ ...jobsData, jobs: [], visits: [], passes: [] }} today={JOBS_TODAY} />}
         {which === "bareJob" && <JobsScreen data={BARE_JOB} today={JOBS_TODAY} defaultJobId={quoteJobId} />}
+        {which === "customers" && <CustomersScreen data={{ ...NO_DATA, settings: LIVE.settings }} today={LIVE_TODAY} />}
         {which === "customer" && <CustomerPage customer={customerPageOf("nothing-yet")} unbuilt />}
       </div>
     </div>
