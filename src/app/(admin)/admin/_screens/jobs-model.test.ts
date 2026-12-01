@@ -121,7 +121,7 @@ describe("the Money cell, in the words of money/words.ts", () => {
 describe("filters and the header line", () => {
   it("offers the Money, Stage and Kind words and the seasons present", () => {
     expect(MONEY_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
-    expect(STAGE_OPTIONS.map((o) => o.label)).toEqual(["Needs a quote", "Quote sent", "Open", "Done", "Canceled"])
+    expect(STAGE_OPTIONS.map((o) => o.label)).toEqual(["Needs a quote", "Quote sent", "Open", "Complete", "Canceled"])
     expect(seasonOptions(rows).map((o) => o.value)).toEqual([...new Set(rows.map((r) => String(r.season)))].sort().reverse())
   })
   it("counts the invoices out as the two bill states and offers them as the chip's filter", () => {

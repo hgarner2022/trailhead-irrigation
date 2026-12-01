@@ -93,7 +93,7 @@ describe("a customer built from their records", () => {
     const p = customerPage("other-reese-holloway")!
     expect(p).toMatchObject({ name: "Reese Holloway", status: "active", unpaid: "$124", contact: { channel: "email" } })
     expect(p.jobs).toHaveLength(1)
-    expect(p.jobs[0]).toMatchObject({ id: "g-reese", name: "Fall blowout", statusLabel: "Done", money: { word: "Past due since Nov 17", tone: "past-due" } })
+    expect(p.jobs[0]).toMatchObject({ id: "g-reese", name: "Fall blowout", statusLabel: "Complete", money: { word: "Past due since Nov 17", tone: "past-due" } })
     expect(p.billing).toMatchObject({ line: "Past due since Nov 17", tone: "past-due", total: "$124", paid: "$0", unpaid: "$124" })
     expect(p.billing.invoices).toHaveLength(1)
     expect(p.billing.payments).toHaveLength(0)
@@ -102,7 +102,7 @@ describe("a customer built from their records", () => {
 
   it("Dana: a paid job with its card payment and a quote in Draft that is not a job, so her facts come from the job and her Quotes card from the quote", () => {
     const p = customerPage("other-dana-cho")!
-    expect(p.jobs.map((j) => j.statusLabel)).toEqual(["Done"])
+    expect(p.jobs.map((j) => j.statusLabel)).toEqual(["Complete"])
     expect(p.quotes).toEqual([expect.objectContaining({ id: "Q-2026-0004", statusLabel: "Draft", amount: "$0" })])
     expect(p.billing).toMatchObject({ line: "Paid in full", settled: "paid", paid: "$115", unpaid: "$0" })
     expect(p.billing.payments[0]).toMatchObject({ how: "Card", amount: "$115", invoiceId: "inv-33" })

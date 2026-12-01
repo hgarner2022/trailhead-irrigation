@@ -134,7 +134,7 @@ export const MESSAGES: MessageDef[] = [
     when: "When someone asks to sign in to their Trailhead account with an email address: one link, good once and for 10 minutes.", current: () => liveSignIn({ url: f.SIGN_IN.url, host: f.SIGN_IN.host }), proposed: () => proposed.signInEmail(f.SIGN_IN) },
 
   // ---- To the crew, not the customer
-  { id: "not-closed-crew", name: "Not marked done", journey: "To the crew, not the customer", kind: "not-closed-crew", channels: ["email"], klass: "to the crew", renderer: "src/emails/booking-and-staff.ts", exportName: "NotMarkedDone",
+  { id: "not-closed-crew", name: "Late visits", journey: "To the crew, not the customer", kind: "not-closed-crew", channels: ["email"], klass: "to the crew", renderer: "src/emails/booking-and-staff.ts", exportName: "NotMarkedDone",
     when: "To the owner and admins the morning after a visit's day passed without Mark done: nothing charges until it is.", current: live("not-closed-crew", f.NOT_CLOSED), proposed: () => proposed.notClosedCrewEmail(f.NOT_CLOSED) },
   { id: "admin-alert", name: "Admin alert", journey: "To the crew, not the customer", kind: "admin-alert", channels: ["email"], klass: "to the crew", renderer: "src/emails/booking-and-staff.ts", exportName: "AdminAlert",
     when: "To the owner and admins for a new Season Pass, a declined card, tomorrow's crew summary, or a customer changing a visit.", current: live("admin-alert", f.ADMIN_ALERT), proposed: () => proposed.adminAlertEmail(f.ADMIN_ALERT) },

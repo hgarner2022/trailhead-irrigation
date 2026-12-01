@@ -68,7 +68,7 @@ function customerPageBase(id: string): CustomerPageData | null {
       jobs: d.jobs
         .filter((j) => j.id !== "j2" && j.id !== "j0" && j.id !== "j3")
         .map((j) => (j.id === "j1" ? { ...j, status: "needs-a-day" as const, statusLabel: "Unscheduled", day: undefined, who: undefined, sortDay: "2026-11-18" } : j))
-        .concat([{ id: "j2", name: "Season Pass 2026", open: false, sortDay: "2026-10-12", day: { iso: "2026-10-12", label: "Oct 12, 2026", time: "Any time", stops: 4 }, who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, card" } }]),
+        .concat([{ id: "j2", name: "Season Pass 2026", open: false, sortDay: "2026-10-12", day: { iso: "2026-10-12", label: "Oct 12, 2026", time: "Any time", stops: 4 }, who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }]),
       area: d.area.kind === "pass" ? { ...d.area, renewedFrom: { season: 2026, number: "TH-2026-0021", jobId: "j2" }, earlier: [{ season: 2026, number: "TH-2026-0021", jobId: "j2", state: "Done", renewedAs: { season: 2027, number: "TH-2027-0008", jobId: "p2027" } }] } : d.area,
     })
   }
@@ -178,7 +178,7 @@ export function invoicePage(id: string): InvoicePageData | null {
   const owed = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", "$0"], ["Unpaid", amountWords, "alert"]] as InvoicePageData["totals"]
   const paid = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", amountWords], ["Unpaid", "$0"]] as InvoicePageData["totals"]
   const none = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", "$0"], ["Unpaid", "$0"]] as InvoicePageData["totals"]
-  const jobStatus = r.status === "canceled" ? ({ status: "cancelled", statusLabel: "Canceled" } as const) : ({ status: "done", statusLabel: "Done" } as const)
+  const jobStatus = r.status === "canceled" ? ({ status: "cancelled", statusLabel: "Canceled" } as const) : ({ status: "done", statusLabel: "Complete" } as const)
   return {
     ...base,
     id: r.id,

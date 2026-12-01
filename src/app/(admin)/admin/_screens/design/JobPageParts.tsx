@@ -39,7 +39,7 @@ export const EditLink = ({ label = "Edit" }: { label?: string }) => (
   <TextLink onClick={noop}>{label}</TextLink>
 )
 
-/** The status badges beside the title, large, with a muted note after them ("day passed"). */
+/** The status badges beside the title, large, with a muted note after them ("Late"). */
 export function Badges({ pills, note }: { pills: PillData[]; note?: string }) {
   return (
     <>
@@ -209,7 +209,7 @@ export function factsOfJob(job: JobPageData): ConfirmFacts {
     channel: job.contact?.channel ?? "text",
     email: job.contact?.email ?? "andrea.dalton@example.com",
     firstText: !job.messages.some((m) => m.channel === "sms"),
-    late: job.pillNote === "day passed",
+    late: job.pillNote === "Late",
     service: "repair",
     amount: job.billing.summary.find(([k]) => k === "Total")?.[1] ?? "$145",
     phone: CONTACT.sms,

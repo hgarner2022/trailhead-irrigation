@@ -74,9 +74,9 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         jobs: [
           { id: "p2027", name: "Season Pass 2027", open: true, sortDay: "2027-05-03", day: day("2027-05-03", "May 3, 2027", "Any time", 2), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null, note: "Charged after each visit" },
           { id: "j1", name: "Sprinkler repair", open: true, sortDay: "2026-11-19", day: day("2026-11-19", "Nov 19, 2026", "2:30 pm"), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null },
-          { id: "j3", name: "Sprinkler repair", open: false, sortDay: "2026-11-12", day: day("2026-11-12", "Nov 12, 2026", "9:00 am"), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Invoice sent", note: "due Dec 2" } },
-          { id: "j2", name: "Fall blowout", open: false, sortDay: "2026-10-12", day: day("2026-10-12", "Oct 12, 2026", "Any time", 4), who: "Hannah Garner", status: "done", statusLabel: "Done", money: { word: "Paid, Venmo" } },
-          { id: "j0", name: "Spring turn-on", open: false, sortDay: "2026-04-14", day: day("2026-04-14", "Apr 14, 2026", "Any time", 5), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, card" } },
+          { id: "j3", name: "Sprinkler repair", open: false, sortDay: "2026-11-12", day: day("2026-11-12", "Nov 12, 2026", "9:00 am"), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Invoice sent", note: "due Dec 2" } },
+          { id: "j2", name: "Fall blowout", open: false, sortDay: "2026-10-12", day: day("2026-10-12", "Oct 12, 2026", "Any time", 4), who: "Hannah Garner", status: "done", statusLabel: "Complete", money: { word: "Paid, Venmo" } },
+          { id: "j0", name: "Spring turn-on", open: false, sortDay: "2026-04-14", day: day("2026-04-14", "Apr 14, 2026", "Any time", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
         ],
         billing: {
           line: "$145 unpaid",
@@ -121,7 +121,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         },
         jobs: [
           { id: "p2027", name: "Season Pass 2027", open: true, sortDay: "2027-05-03", day: day("2027-05-03", "May 3, 2027", "Any time", 2), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null, note: "Charged after each visit" },
-          { id: "p2026", name: "Season Pass 2026", open: false, sortDay: "2026-10-14", day: day("2026-10-14", "Oct 14, 2026", "Any time", 4), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, card" } },
+          { id: "p2026", name: "Season Pass 2026", open: false, sortDay: "2026-10-14", day: day("2026-10-14", "Oct 14, 2026", "Any time", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
         ],
         billing: {
           line: "Paid in full",
@@ -158,7 +158,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["35 Cherry Ln", "Longmont, CO"],
         subtitle: "Customer since Jun 2026 · 35 Cherry Ln, Longmont",
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$0", sub: "Nothing unpaid" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "Visa 7713", sub: "Expires 05/28" } },
-        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-06-09", day: day("2026-06-09", "Jun 9, 2026", "1:00 pm", 4), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, card" } }],
+        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-06-09", day: day("2026-06-09", "Jun 9, 2026", "1:00 pm", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }],
         billing: {
           line: "Paid in full",
           settled: "paid",
@@ -182,7 +182,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["14 Willow Way", "Erie, CO"],
         subtitle: "Customer since May 2026 · 14 Willow Way, Erie",
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$0", sub: "Nothing unpaid" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "No card", sub: "Add one when you collect" } },
-        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-06-02", day: day("2026-06-02", "Jun 2, 2026", "10:00 am", 3), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, check" } }],
+        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-06-02", day: day("2026-06-02", "Jun 2, 2026", "10:00 am", 3), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, check" } }],
         billing: { line: "Paid in full", settled: "paid", tone: "plain", total: "$145", paid: "$145", unpaid: "$0", invoices: [], payments: [{ id: "p1", receipt: "R-1004", date: "Jun 2", sortDay: "2026-06-02", jobId: "j1", jobName: "Sprinkler repair", how: "Check 2188", amount: "$145" }] },
         notes: [event("n1", "2026-11-09T16:00:00Z", "Turned marketing email off, asked by phone")],
         consent: { agreed: "Agreed May 6, 2026 on the website, terms v3", email: { on: false, note: "Opted out Nov 9, asked by phone, Ryan" }, text: { on: false }, contactBy: "text", history: [{ id: "k2", on: "Nov 9, 2026", what: "Opted out of marketing email", source: "Phone, by the office", who: "Ryan" }, { id: "k1", on: "Nov 2, 2026", what: "Opted in to marketing email", source: "Website", who: "The customer" }, { id: "k0", on: "May 6, 2026", what: "Agreed to texts and email about visits and billing", source: "Website", who: "The customer" }] },
@@ -196,7 +196,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["203 Maple Ct", "Lafayette, CO"],
         subtitle: "Customer since Aug 2026 · 203 Maple Ct, Lafayette",
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$0", sub: "Nothing unpaid" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "Visa 4242", sub: "Expires 08/28" } },
-        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-11-18", day: day("2026-11-18", "Nov 18, 2026", "9:00 am", 4), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Refunded" } }],
+        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-11-18", day: day("2026-11-18", "Nov 18, 2026", "9:00 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Refunded" } }],
         billing: {
           line: "Refunded",
           settled: "refunded",
@@ -221,7 +221,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["88 Orchard Ln", "Louisville, CO"],
         subtitle: "Customer since Sep 2026 · 88 Orchard Ln, Louisville",
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$0", sub: "Nothing unpaid" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "Visa 4242", sub: "Expires 08/28" } },
-        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-11-18", day: day("2026-11-18", "Nov 18, 2026", "9:00 am", 4), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, $50 refunded" } }],
+        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2026-11-18", day: day("2026-11-18", "Nov 18, 2026", "9:00 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, $50 refunded" } }],
         billing: {
           line: "Paid, $50 refunded",
           settled: "paid",
@@ -251,7 +251,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$145", sub: "Past due since Apr 3, 2025", alert: true, invoiceId: "i1" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "No card", sub: "Add one when you collect" } },
         unpaid: "$145",
         openInvoice: { id: "i1", number: "INV-2026-0003", amount: "$145", jobName: "Spring turn-on", due: "Apr 3, 2025" },
-        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2025-03-20", day: day("2025-03-20", "Mar 20, 2025", "Any time", 5), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Past due since Apr 3", tone: "past-due" } }],
+        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2025-03-20", day: day("2025-03-20", "Mar 20, 2025", "Any time", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Past due since Apr 3", tone: "past-due" } }],
         billing: { line: "Past due since Apr 3, 2025", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0003", jobId: "j1", jobName: "Spring turn-on", amount: "$145", sent: "Mar 20, 2025", due: "Apr 3, 2025", status: "overdue", statusLabel: "Past due", sortDay: "2025-03-20" }], payments: [] },
         notes: [event("n1", "2025-03-20T21:00:00Z", "Sent invoice INV-2026-0003, $145, due Apr 3, 2025")],
       })
@@ -264,7 +264,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["9 Meadow Ln", "Louisville, CO"],
         subtitle: "Customer since Apr 2024 · 9 Meadow Ln, Louisville",
         doNotService: { reason: "Would not let us in the gate twice." },
-        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2024-05-10", day: day("2024-05-10", "May 10, 2024", "10:00 am", 3), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, check" } }],
+        jobs: [{ id: "j1", name: "Sprinkler repair", open: false, sortDay: "2024-05-10", day: day("2024-05-10", "May 10, 2024", "10:00 am", 3), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, check" } }],
         billing: { line: "Paid in full", settled: "paid", tone: "plain", total: "$145", paid: "$145", unpaid: "$0", invoices: [], payments: [{ id: "p1", receipt: "R-0602", date: "May 10, 2024", sortDay: "2024-05-10", jobId: "j1", jobName: "Sprinkler repair", how: "Check 1180", amount: "$145" }] },
         notes: [event("n2", "2026-09-02T16:00:00Z", "Marked Do not service: Would not let us in the gate twice."), event("n1", "2024-05-10T21:00:00Z", "Marked the repair done")],
       })
@@ -277,7 +277,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["70 Ridge Rd", "Lafayette, CO"],
         subtitle: "Customer since Apr 2023 · 70 Ridge Rd, Lafayette",
         statusFacts: { archivedAt: "2026-11-20", jobs: [], visitAhead: false, passInForce: false },
-        jobs: [{ id: "j1", name: "Fall blowout", open: false, sortDay: "2023-10-12", day: day("2023-10-12", "Oct 12, 2023", "Any time", 4), who: RYAN, status: "done", statusLabel: "Done", money: { word: "Paid, card" } }],
+        jobs: [{ id: "j1", name: "Fall blowout", open: false, sortDay: "2023-10-12", day: day("2023-10-12", "Oct 12, 2023", "Any time", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }],
         billing: { line: "Paid in full", settled: "paid", tone: "plain", total: "$95", paid: "$95", unpaid: "$0", invoices: [], payments: [{ id: "p1", receipt: "R-0455", date: "Oct 12, 2023", sortDay: "2023-10-12", jobId: "j1", jobName: "Fall blowout", how: "Card", amount: "$95" }] },
         notes: [event("n2", "2026-11-20T15:00:00Z", "Archived the customer"), event("n1", "2023-10-12T21:00:00Z", "Marked the fall blowout done")],
       })

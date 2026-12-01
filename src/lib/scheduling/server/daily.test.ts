@@ -51,7 +51,7 @@ describe("daily", () => {
     expect(item).toBeDefined()
     const body = (item!.payload as { data: { detail: string } }).data.detail
     expect(body).toMatch(/^Tomorrow: 2 visits, Ryan Garner in .+ \(1\), Tech Two in .+ \(1\)\./)
-    expect(body).toMatch(/2 visits from yesterday not marked done\.$/)
+    expect(body).toMatch(/2 visits from yesterday are late\.$/)
     expect(body).not.toMatch(/approv|propos/i)
     expect((item!.payload as { to: string }).to).toBe("owner@example.com")
   })

@@ -10,7 +10,7 @@ import { AttentionAction, type ActionResult } from "./needs-attention-action"
 import { relativeTime } from "./needs-attention-time"
 
 // The short list on Home of what needs a person: a failed charge, a task that
-// did not finish, a card about to expire, jobs from earlier days nobody has marked done, a pass canceled. One row per item with an icon coloured by how urgent the kind
+// did not finish, a card about to expire, late jobs, a pass canceled. One row per item with an icon coloured by how urgent the kind
 // is, the message, how long it has been waiting, and ONE action (Retry, Send
 // card link, Reply, ...) so the list can be cleared like an inbox (the
 // review, 2026-11-12). A row about a job, a customer or one stop opens that record in the one panel over the screen (the address updated, Back returns); with no
@@ -44,7 +44,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   overdue: { icon: ReceiptText, tone: "bg-warning/10 text-warning", name: "Invoice past due" },
   "pending-pass": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Pass not paid" },
   "card-expiring": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Card expiring" },
-  "not-closed": { icon: CircleDashed, tone: "bg-stone text-muted-foreground", name: "Jobs not marked done" },
+  "not-closed": { icon: CircleDashed, tone: "bg-stone text-muted-foreground", name: "Late jobs" },
   "pass-cancelled": { icon: Ban, tone: "bg-warning/10 text-warning", name: "Pass canceled" },
   "customer-changed": { icon: UserRound, tone: "bg-warning/10 text-warning", name: "Customer change" },
   "text-undelivered": { icon: MessageSquare, tone: "bg-warning/10 text-warning", name: "Text problem" },
@@ -115,7 +115,7 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
 
 export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, className }: NeedsAttentionProps) {
   if (items.length === 0) {
-    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and work nobody marked done show up here." />
+    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and late jobs show up here." />
   }
   const at = now ?? new Date().toISOString()
   return (

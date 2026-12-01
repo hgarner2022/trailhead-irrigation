@@ -59,7 +59,7 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
   cancelled: "Season Pass canceled",
   "visit-cancelled": "Visit canceled",
   renewal: "Renewal",
-  "not-closed-crew": "Not marked done (crew)",
+  "not-closed-crew": "Late visits (crew)",
   "admin-alert": "Admin alert",
   "sign-in": "Sign in link",
 }
