@@ -60,7 +60,7 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
           <>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-foreground" aria-hidden />
-              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12 type-admin-body md:type-admin-body" />
+              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12" />
             </div>
             {query.trim().length > 0 && (
               <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
@@ -101,7 +101,7 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
       )}
       {onNotes && (
         <FieldSection id="book-notes" title="Notes">
-          <Textarea aria-label="Notes" value={notes ?? ""} onChange={(e) => onNotes(e.target.value)} rows={3} className="type-admin-body md:type-admin-body" />
+          <Textarea aria-label="Notes" value={notes ?? ""} onChange={(e) => onNotes(e.target.value)} rows={3} />
         </FieldSection>
       )}
     </div>

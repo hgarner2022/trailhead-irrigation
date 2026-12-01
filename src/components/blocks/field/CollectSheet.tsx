@@ -46,12 +46,12 @@ export function CollectSheet({ amount, options, value, onValue, line, reference,
       <p className="type-admin-body text-foreground">{line}</p>
       {amountReceived && (
         <FormRow label="Amount received">
-          <Input inputMode="numeric" value={amountReceived.value} onChange={(e) => amountReceived.onChange(e.target.value.replace(/\D/g, ""))} placeholder="$" className="h-12 type-admin-body md:type-admin-body" />
+          <Input inputMode="numeric" value={amountReceived.value} onChange={(e) => amountReceived.onChange(e.target.value.replace(/\D/g, ""))} placeholder="$" className="h-12" />
         </FormRow>
       )}
       {reference && (
         <FormRow label={reference.label} hint="Optional.">
-          <Input value={reference.value} onChange={(e) => reference.onChange(e.target.value)} inputMode={reference.numeric ? "numeric" : "text"} className="h-12 type-admin-body md:type-admin-body" />
+          <Input value={reference.value} onChange={(e) => reference.onChange(e.target.value)} inputMode={reference.numeric ? "numeric" : "text"} className="h-12" />
         </FormRow>
       )}
       {reference && onQuiet && (

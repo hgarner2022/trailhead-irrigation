@@ -85,10 +85,10 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
         {adding ? (
           <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
             <FormRow label="Line">
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-12 type-admin-body md:type-admin-body" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-12" />
             </FormRow>
             <FormRow label="Amount">
-              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-12 type-admin-body md:type-admin-body" />
+              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-12" />
             </FormRow>
             <div className="grid grid-cols-2 gap-3">
               <Button size="field" variant="outline" onClick={() => (setAdding(false), setName(""), setAmount(""))}>
