@@ -2,7 +2,7 @@
 // customer on file. Everyone else is refused before any email is sent.
 // Pure; the database lookups live in people.ts.
 
-export type AdminRole = "owner" | "admin" | "manager" | "tech"
+export type AdminRole = "owner" | "admin" | "manager" | "tech" // owner and manager are legacy values read as admin (`normalizeRole`)
 
 export interface AdminEntry {
   email: string

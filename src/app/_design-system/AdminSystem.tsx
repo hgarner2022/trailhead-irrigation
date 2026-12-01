@@ -9,11 +9,12 @@ import { Input } from "@/components/ui/input"
 import { DsGroup, DsItem, DsPage, DsRow } from "./ds-kit"
 import { AdminStates } from "./AdminStates"
 import { AdminOverlays } from "./AdminOverlays"
+import { AdminRoles } from "./AdminRoles"
 
 // Design system / Admin: the office's components, each with its name, one line on when to use it, and the real component. Written in docs/DESIGN.md (the admin type scale,
 // "Patterns (Nov 30 2026)", Tables, Links, The recipe). Nothing on this page restyles anything.
 
-const GROUPS = ["Type", "Buttons", "Links", "Status", "Notices", "Forms and errors", "Zero states", "Errors and not found", "Lists", "Dialogs and panels"] as const
+const GROUPS = ["Type", "Buttons", "Links", "Status", "Notices", "Forms and errors", "Zero states", "Errors and not found", "Lists", "Dialogs and panels", "Roles"] as const
 
 const ROLES = [
   { cls: "type-admin-title", use: "The one h1 of a list page and a record page.", sample: "Jobs" },
@@ -100,6 +101,7 @@ export function AdminSystem() {
 
       <AdminStates />
       <AdminOverlays />
+      <AdminRoles />
     </DsPage>
   )
 }

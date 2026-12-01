@@ -1,4 +1,5 @@
 import "server-only"
+import { normalizeRole } from "@/lib/roles"
 import { ROLE_WORDS, hoursWords } from "@/lib/admin/people"
 import type { Leaf } from "../settings/log"
 import type { PersonRow } from "./handlers"
@@ -19,7 +20,7 @@ export function personLeaves(before: PersonRow, after: PersonRow): Leaf[] {
   add("name", before.name, after.name)
   add("email", text(before.email), text(after.email))
   add("phone", text(before.phone), text(after.phone))
-  add("role", ROLE_WORDS[before.role], ROLE_WORDS[after.role])
+  add("role", ROLE_WORDS[normalizeRole(before.role)], ROLE_WORDS[normalizeRole(after.role)])
   // A truck label is how a person is on the schedule: the log says that, and the label only when it is edited in place.
   if (Boolean(before.truck) !== Boolean(after.truck)) add("takes visits", before.truck ? "Yes" : "No", after.truck ? "Yes" : "No")
   else add("schedule label", text(before.truck), text(after.truck))

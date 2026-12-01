@@ -32,6 +32,6 @@ export const ManyLines: Story = { args: { count: 7, lines: Array.from({ length: 
 export const Problems: Story = { args: { count: 1, problems: ["Give every person a name before saving."] } }
 
 /** The API refused: its words in the destructive colour. */
-export const Refused: Story = { args: { count: 2, message: "Keep at least one owner.", failed: true } }
+export const Refused: Story = { args: { count: 2, message: "Keep at least one admin.", failed: true } }
 
 export const Phone: Story = { globals: PHONE }

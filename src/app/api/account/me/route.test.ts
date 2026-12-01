@@ -28,7 +28,7 @@ describe("GET /api/account/me", () => {
     expect(JSON.stringify(body)).not.toMatch(/andrea|c1|o1/)
   })
   it("counts an admin whose email is also a customer's, and not an admin with no customer record", async () => {
-    const admin = { type: "admin", email: "ryan@example.com", organizationId: "o1", role: "owner" }
+    const admin = { type: "admin", email: "ryan@example.com", organizationId: "o1", role: "admin" }
     authMock.mockResolvedValue({ principal: admin })
     principalMock.mockResolvedValueOnce({ ...admin, type: "customer", customerId: "c9" })
     expect(await (await GET()).json()).toEqual({ signedIn: true })

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { schedulePeopleFor } from "@/lib/roles"
 import { cn } from "@/lib/utils"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -85,9 +86,11 @@ export interface SchedulePickerProps {
   initialCrewText?: boolean
   /** the ranked best times above the calendar, and the day's stops from the calendar's own world; absent, the dialog is the reviewed one */
   best?: BestTimes
+  /** who is signed in: a tech opens only their own schedule, an admin everyone's (`schedulePeopleFor`); default admin */
+  viewerRole?: "admin" | "tech"
 }
 
-export function SchedulePicker({ minutes = 60, firstName, channel = "text", onChange, signedIn = "Ryan Garner", address = "480 Briggs St", service = "Sprinkler repair", initialPeople = [PEOPLE[0]], initialCrewText = false, best }: SchedulePickerProps) {
+export function SchedulePicker({ minutes = 60, firstName, channel = "text", onChange, signedIn = "Ryan Garner", address = "480 Briggs St", service = "Sprinkler repair", initialPeople = [PEOPLE[0]], initialCrewText = false, best, viewerRole = "admin" }: SchedulePickerProps) {
   const first = best ? [...best.rows, ...(best.forced ?? [])].find((r) => r.id === (best.initialPickId ?? (best.current ? undefined : recommendedId(best.rows)))) : undefined
   const own = best?.current && !first ? best.current : undefined
   const [dayIso, setDayIso] = useState(first?.day ?? own?.day ?? "2026-11-24")
@@ -99,7 +102,8 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   const person = people[0]!
   const [at, setAt] = useState<number | "any">(first ? toMinutes(first.start) : own?.start ? toMinutes(own.start) : "any")
   const day = best ? { ...dayOf(dayIso), stops: best.stopsOf(dayIso).map((x) => ({ ...x, person: x.person as Stop["person"] })) } : dayOf(dayIso)
-  const names = best ? best.people : [...PEOPLE]
+  const everyone: string[] = best ? best.people : [...PEOPLE]
+  const names = schedulePeopleFor({ id: signedIn, role: viewerRole }, everyone.map((id) => ({ id, role: "tech" }))).map((x) => x.id)
   const { starts, stops } = slotsOf(day, person, minutes)
   const others = people.filter((p) => p !== signedIn)
   const emit = (d: Day, ps: string[], t: number | "any", extra: Partial<Pick> = {}) =>

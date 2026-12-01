@@ -2,6 +2,7 @@ import "server-only"
 import { and, asc, eq, gte, lte, notInArray } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
@@ -50,7 +51,7 @@ export const scheduleWeek = defineHandler({
   async run(ctx, input) {
     const to = addDays(input.from, 6)
     // Everyone with a truck, in or out of service: a visit still on someone who left stays readable in the grid.
-    const people = (await listPeople(ctx)).filter((p) => p.truck !== null).map((p) => ({ id: p.id, name: p.name, role: p.role, truck: p.truck, workingDays: p.workingDays, active: p.active }))
+    const people = (await listPeople(ctx)).filter((p) => p.truck !== null).map((p) => ({ id: p.id, name: p.name, role: normalizeRole(p.role), truck: p.truck, workingDays: p.workingDays, active: p.active }))
     const visits = await visitsQuery(ctx.db)
       .where(and(eq(s.visit.organizationId, ctx.organizationId), gte(s.visit.scheduledOn, input.from), lte(s.visit.scheduledOn, to), notInArray(s.visit.status, ["cancelled", "skipped"]), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.scheduledOn), asc(s.visit.stopOrder), asc(s.visit.startTime), asc(s.visit.id))

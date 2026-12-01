@@ -13,7 +13,7 @@ export const RYAN = "person_truck-1"
 export const TECH = "person_truck-2"
 const week = ["mon", "tue", "wed", "thu", "fri"] as const
 export const PEOPLE: Person[] = [
-  { id: RYAN, name: "Ryan Garner", initials: "RG", role: "owner", truck: "Truck 1", workingDays: [...week], capacityByKind: { "turn-on": 6, inspection: 6, blowout: 10, repair: 4, other: 4 }, hoursStart: "08:00", hoursEnd: "17:00" },
+  { id: RYAN, name: "Ryan Garner", initials: "RG", role: "admin", truck: "Truck 1", workingDays: [...week], capacityByKind: { "turn-on": 6, inspection: 6, blowout: 10, repair: 4, other: 4 }, hoursStart: "08:00", hoursEnd: "17:00" },
   { id: TECH, name: "Tech Two", initials: "TT", role: "tech", truck: "Truck 2", workingDays: [...week], capacityByKind: { "turn-on": 5, inspection: 5, blowout: 8, repair: 3, other: 3 }, hoursStart: "09:00", hoursEnd: "16:00" },
 ]
 

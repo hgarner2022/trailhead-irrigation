@@ -1,8 +1,9 @@
+import { isAdminRole } from "@/lib/roles"
 import type { Person, PersonRole } from "./types"
 
 /** The role as the screens say it. */
-export const ROLE_WORDS: Record<PersonRole, string> = { owner: "Owner", admin: "Admin", tech: "Tech" }
-export const ROLES: readonly PersonRole[] = ["owner", "admin", "tech"]
+export const ROLE_WORDS: Record<PersonRole, string> = { admin: "Admin", tech: "Tech" }
+export const ROLES: readonly PersonRole[] = ["admin", "tech"]
 
 /**
  * On the schedule: the people with a truck to drive. Visits are assigned to these and to no one else.
@@ -49,8 +50,8 @@ export function initialsOf(name: string): string {
 /** The longest a person's text field may be, the API's own caps; the reducers refuse a longer value and `settingsProblems` checks once more before Save. */
 export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80 } as const
 
-/** The one rule behind "Keep at least one owner.": an owner in the list other than `exceptId`; with no id, any owner at all. */
-export const hasAnotherOwner = (people: readonly Pick<Person, "id" | "role">[], exceptId?: string): boolean => people.some((p) => p.id !== exceptId && p.role === "owner")
+/** The one rule behind "Keep at least one admin.": an admin in the list other than `exceptId`; with no id, any admin at all (a legacy owner counts). */
+export const hasAnotherAdmin = (people: readonly { id: string; role: string }[], exceptId?: string): boolean => people.some((p) => p.id !== exceptId && isAdminRole(p.role))
 
 /** The name a visit shows for who has it: the visit's own, else the person's from the list, else nothing. */
 export function personNameOf(visit: { personId?: string; personName?: string }, people: readonly Pick<Person, "id" | "name">[]): string {

@@ -263,10 +263,9 @@ describe("photos.remove", () => {
     expect(await remove(owner, p.id).catch((e: { code: string }) => e.code)).toBe("not_found")
     expect((await eventsOf(db, { visitId: visitA })).length).toBe(events)
   })
-  it("lets an owner remove anyone's photo, and a key with the admin scope; a manager and a write key only their own", async () => {
+  it("lets an admin (a legacy owner or manager too) remove anyone's photo, and a key with the admin scope; a write key only its own", async () => {
     const a = await add(tech, visitA)
     const b = await add(tech, visitA)
-    await expect(remove(manager, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(writeKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(readKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(otherTech, a.id)).rejects.toMatchObject({ code: "not_found" })
@@ -274,6 +273,8 @@ describe("photos.remove", () => {
     expect((await remove(adminKey, b.id)).removed).toBe(true)
     const mgr = await add(manager, visitA)
     expect((await remove(manager, mgr.id)).removed).toBe(true)
+    const c = await add(tech, visitA)
+    expect((await remove(manager, c.id)).removed).toBe(true)
   })
   it("lets a customer remove their own photo only, and never learns of a staff photo that is not shown to them", async () => {
     const mine = await add(customerPerson(customerId), visitA)

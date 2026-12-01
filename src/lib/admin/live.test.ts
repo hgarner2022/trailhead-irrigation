@@ -87,7 +87,7 @@ describe("getLiveAdminData", () => {
   })
   it("reads people, areas, settings and the change log through the handlers", () => {
     // owners first: the seeded admin (no truck, so not on the schedule), Ryan Garner, then Tech Two
-    expect(data.settings.people.map((p) => [p.name, p.role, p.truck ?? null])).toEqual([["Owner", "owner", null], ["Ryan Garner", "owner", "Truck 1"], ["Tech Two", "tech", "Truck 2"]])
+    expect(data.settings.people.map((p) => [p.name, p.role, p.truck ?? null])).toEqual([["Owner", "admin", null], ["Ryan Garner", "admin", "Truck 1"], ["Tech Two", "tech", "Truck 2"]])
     expect(routePeople(data.settings.people).map((p) => p.id)).toEqual(["person_truck-1", "person_truck-2"])
     expect(data.settings.areas).toHaveLength(fixture.settings.areas.length)
     expect(data.settings.windows).toHaveLength(fixture.settings.windows.length)

@@ -336,7 +336,7 @@ const PEOPLE = [
     id: "person_truck-1",
     name: "Ryan Garner",
     initials: "RG",
-    role: "owner",
+    role: "admin",
     truck: "Truck 1",
     jobberUserId: "jobber-user-1",
     workingDays: ["mon", "tue", "wed", "thu", "fri"],

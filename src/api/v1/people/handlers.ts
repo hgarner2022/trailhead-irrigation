@@ -1,22 +1,25 @@
 import "server-only"
-import { and, asc, eq, ne, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { HHMM, hoursInOrder, hoursOf, initialsOf } from "@/lib/admin/people"
 import { cleanEmail } from "@/lib/format/contact"
+import { isAdminRole, normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Day, Id, idInput } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { personLeaves } from "./log"
 
-// A person who works here: the owner, a manager or a tech. The truck is a label on them, and an email
+// A person who works here: an admin or a tech. The truck is a label on them, and an email
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
 // other handlers and the settings screen's save read and write people through.
 
 export const Weekday = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
 export const Capacity = z.object({ "turn-on": z.number().int().min(0).max(40), inspection: z.number().int().min(0).max(40), blowout: z.number().int().min(0).max(40), repair: z.number().int().min(0).max(40), other: z.number().int().min(0).max(40) })
-export const Role = z.enum(s.personRoleEnum.enumValues)
+// The API takes owner for one season and means admin; it answers admin or tech only (a stored legacy owner reads as admin).
+export const RoleIn = z.enum(["owner", "admin", "tech"]).transform((r) => normalizeRole(r))
+export const Role = z.enum(["admin", "tech"])
 const WEEKDAYS_DEFAULT: z.infer<typeof Weekday>[] = ["mon", "tue", "wed", "thu", "fri"]
 const CAPACITY_DEFAULT: z.infer<typeof Capacity> = { "turn-on": 8, inspection: 8, blowout: 10, repair: 4, other: 2 }
 const Email = z.string().trim().max(254).refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), "Use an email address").transform(cleanEmail)
@@ -48,13 +51,13 @@ const Hours = z.string().regex(HHMM, "Use a time like 09:00")
 const fields = {
   name: Name, initials: Initials.optional(),
   email: Email.optional().describe("Lets the person sign in; unique in the organization, ignoring case."),
-  phone: Phone.optional(), role: Role.default("tech"), truck: Truck.optional(), jobberUserId: JobberUserId.optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
+  phone: Phone.optional(), role: RoleIn.default("tech"), truck: Truck.optional(), jobberUserId: JobberUserId.optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
   workingDays: WorkingDays.default(WEEKDAYS_DEFAULT), capacityByKind: Capacity.default(CAPACITY_DEFAULT),
   seasonStart: Day.optional(), seasonEnd: Day.optional(), hoursStart: Hours.optional(), hoursEnd: Hours.optional(),
 }
 const changes = {
   name: Name.optional(), initials: Initials.optional(),
-  email: Email.nullable().optional(), phone: Phone.nullable().optional(), role: Role.optional(), truck: Truck.nullable().optional(), jobberUserId: JobberUserId.nullable().optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
+  email: Email.nullable().optional(), phone: Phone.nullable().optional(), role: RoleIn.optional(), truck: Truck.nullable().optional(), jobberUserId: JobberUserId.nullable().optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
   workingDays: WorkingDays.optional(), capacityByKind: Capacity.optional(),
   seasonStart: Day.nullable().optional(), seasonEnd: Day.nullable().optional(), hoursStart: Hours.nullable().optional(), hoursEnd: Hours.nullable().optional(),
 }
@@ -63,7 +66,7 @@ export type PersonRow = typeof s.person.$inferSelect
 type Ctx = { db: import("@/db/types").Database; organizationId: string }
 
 export const personOut = (r: PersonRow): PersonOut => ({
-  id: r.id, name: r.name, initials: r.initials, email: r.email, phone: r.phone, role: r.role, truck: r.truck, jobberUserId: r.jobberUserId,
+  id: r.id, name: r.name, initials: r.initials, email: r.email, phone: r.phone, role: normalizeRole(r.role), truck: r.truck, jobberUserId: r.jobberUserId,
   hasCalendarFeed: Boolean(r.calendarFeedUrl), workingDays: r.workingDays, capacityByKind: r.capacityByKind,
   seasonStart: r.seasonStart, seasonEnd: r.seasonEnd, hoursStart: r.hoursStart, hoursEnd: r.hoursEnd, active: r.active, canSignIn: r.email !== null && r.active,
 })
@@ -71,7 +74,7 @@ export const personOut = (r: PersonRow): PersonOut => ({
 export { initialsOf }
 
 /** The words every surface uses for the rule, the screen included (settings-save.ts, settings-people.ts). */
-export const LAST_OWNER = "Keep at least one owner."
+export const LAST_ADMIN = "Keep at least one admin."
 
 const inOrg = (ctx: Ctx) => eq(s.person.organizationId, ctx.organizationId)
 
@@ -85,7 +88,7 @@ export async function loadPerson(ctx: Ctx, id: string): Promise<PersonRow> {
 /** On the schedule: in service and with a truck to drive. Visits are assigned to these people and to no one else. */
 export const isRoutePerson = (p: Pick<PersonRow, "active" | "truck">): boolean => p.active && p.truck !== null
 
-/** The people a visit can be assigned to, owners first then by name; the first is the default assignee for a new visit. */
+/** The people a visit can be assigned to, admins first then by name; the first is the default assignee for a new visit. */
 export async function routePeople(ctx: Ctx): Promise<PersonRow[]> {
   return (await listPeople(ctx, { active: true })).filter(isRoutePerson)
 }
@@ -111,7 +114,7 @@ export async function listPeople(ctx: Ctx, filter: { active?: boolean } = {}): P
     .select()
     .from(s.person)
     .where(and(inOrg(ctx), filter.active === undefined ? undefined : eq(s.person.active, filter.active)))
-    .orderBy(sql`case when ${s.person.role} = 'owner' then 0 else 1 end`, asc(s.person.name))
+    .orderBy(sql`case when ${s.person.role} in ('owner', 'admin') then 0 else 1 end`, asc(s.person.name))
 }
 
 /** Refuses an email another person in the organization already has, in any case. */
@@ -133,16 +136,16 @@ export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof f
   return row!
 }
 
-/** Refuses when `person` is an active owner and no other active owner exists: they can neither leave nor stop being one. */
-async function assertAnotherOwner(ctx: Ctx, person: PersonRow) {
-  if (person.role !== "owner" || !person.active) return
-  const [other] = await ctx.db.select({ id: s.person.id }).from(s.person).where(and(inOrg(ctx), eq(s.person.role, "owner"), eq(s.person.active, true), ne(s.person.id, person.id)))
-  if (!other) throw new ApiError("unprocessable", LAST_OWNER)
+/** Refuses when `person` is an active admin and no other active admin exists: they can neither leave nor stop being one. A stored legacy owner counts as an admin. */
+async function assertAnotherAdmin(ctx: Ctx, person: PersonRow) {
+  if (!isAdminRole(person.role) || !person.active) return
+  const [other] = await ctx.db.select({ id: s.person.id }).from(s.person).where(and(inOrg(ctx), inArray(s.person.role, ["owner", "admin"]), eq(s.person.active, true), ne(s.person.id, person.id)))
+  if (!other) throw new ApiError("unprocessable", LAST_ADMIN)
 }
 
 export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObject<typeof changes>>): Promise<PersonRow> {
   const person = await loadPerson(ctx, id)
-  if (input.role !== undefined && input.role !== "owner") await assertAnotherOwner(ctx, person)
+  if (input.role !== undefined && input.role !== "admin") await assertAnotherAdmin(ctx, person)
   if (input.email) await assertEmailFree(ctx, input.email, id)
   // The hours are checked as they will stand: a null clears one back to its 09:00 or 17:00.
   const now = hoursOf({ hoursStart: input.hoursStart === undefined ? person.hoursStart : input.hoursStart, hoursEnd: input.hoursEnd === undefined ? person.hoursEnd : input.hoursEnd })
@@ -155,13 +158,13 @@ export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObj
 /** Takes the person out of service; their history stays. The last active owner stays in. */
 export async function deactivatePerson(ctx: Ctx, id: string): Promise<PersonRow> {
   const person = await loadPerson(ctx, id)
-  await assertAnotherOwner(ctx, person)
+  await assertAnotherAdmin(ctx, person)
   await ctx.db.update(s.person).set({ active: false }).where(eq(s.person.id, id))
   return loadPerson(ctx, id)
 }
 
 export const peopleList = defineHandler({
-  name: "people.list", method: "GET", path: "/people", scope: "read", summary: "List the people who work here, owners first: role, truck, working days and capacity by visit kind.",
+  name: "people.list", method: "GET", path: "/people", scope: "read", summary: "List the people who work here, admins first: role, truck, working days and capacity by visit kind.",
   input: z.object({ active: z.enum(["true", "false"]).optional() }), output: z.object({ data: z.array(PersonOut) }),
   async run(ctx, input) {
     return { data: (await listPeople(ctx, { active: input.active === undefined ? undefined : input.active === "true" })).map(personOut) }
