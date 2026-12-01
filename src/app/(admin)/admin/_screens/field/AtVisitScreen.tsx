@@ -81,7 +81,7 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
         </FieldSection>
       )}
       {steps.length > 0 && (
-        <FieldSection id="field-steps" title="Checklist">
+        <FieldSection id="field-steps" title={`Checklist · ${steps.filter((x) => x.done).length} of ${steps.length}`}>
           <ChecklistRows label="Checklist" items={steps} onChange={(id, done) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, done } : s)))} />
         </FieldSection>
       )}
