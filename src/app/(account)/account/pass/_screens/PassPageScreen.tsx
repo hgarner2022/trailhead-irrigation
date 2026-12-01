@@ -80,7 +80,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
           {headline.action === "update-card" && <UpdateCardButton onUpdateCard={onUpdateCard} className="mt-4" />}
           {headline.action === "book" && (
             <Button asChild variant="outline" className="mt-4">
-              <a href="/book">Book Online</a>
+              <a href="/book">Book a visit</a>
             </Button>
           )}
         </section>

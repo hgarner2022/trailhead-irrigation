@@ -5,6 +5,7 @@ import type { ServiceEntry } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
 import type { GivenConsent } from "@/lib/consent/given"
 import type { KnownProperty } from "@/lib/booking/known-address"
+import type { SignedIn } from "@/lib/booking/signed-in"
 import type { PlaceProvider, PlaceSuggestion } from "@/lib/places"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import type { CardChoice, Extras, FormStep } from "./booking-form-model"
@@ -73,6 +74,8 @@ export interface BookingFormProps {
   offersFor?: OffersFor
   /** the property Trailhead already holds for a picked address, found by its normalized street and ZIP; the stand-in knows one, the live form asks the server. Nothing personal comes back from it. */
   known?: (place: PlaceSuggestion) => KnownProperty | null
+  /** a signed-in customer (`signedInFrom`): the form starts at Service and never asks for what the account holds; null or absent is the public form */
+  signedIn?: SignedIn | null
   /** Storybook only: prototype helpers (the note that the card form is drawn, "Add 2 sample photos"). Off in the customer screen. */
   prototype?: boolean
   places?: PlaceProvider

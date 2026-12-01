@@ -35,7 +35,12 @@ export const QUOTE_QUESTIONS: Partial<Record<FormStep, string>> = { details: "De
  * what belongs to the chosen service: zones, access, a note and photos. A repair is address, service, details, day, contact, card and review (seven). A Season Pass adds a day for a visit that is exact now
  * and a preference for a visit that is not. Every service has something to ask (access at least), so none skips Details.
  */
-export function stepsFor(entry: ServiceEntry | null, quote = false, plan: PassPlan | null = null, callback = false): FormStep[] {
+export function stepsFor(entry: ServiceEntry | null, quote = false, plan: PassPlan | null = null, callback = false, skip: readonly FormStep[] = []): FormStep[] {
+  const all = stepsOf(entry, quote, plan, callback)
+  // A signed-in customer is never asked what the account holds (lib/booking/signed-in.ts); a request with no contact step is sent from Review.
+  return skip.length ? all.flatMap((s) => (!skip.includes(s) ? [s] : s === "contact" && all.includes("quote-service") ? (["confirm"] as const) : [])) : all
+}
+function stepsOf(entry: ServiceEntry | null, quote: boolean, plan: PassPlan | null, callback: boolean): FormStep[] {
   if (quote || entry?.kind === "quote") return ["address", "quote-service", "details", "contact", "done"]
   // No open day: a request for a day, which asks for no card (journeys audit finding 6); nothing is charged until a day is set.
   const card: FormStep[] = callback ? [] : ["card"]
@@ -188,8 +193,10 @@ export function problemList(step: FormStep, a: FormAnswers): Problem[] {
 }
 
 /** Whether the customer has entered anything yet: leaving then asks first ("Leave without booking?"); before that it just leaves. */
-export function hasEntries(a: { service: ServiceEntry | null; fields: CheckoutFields; when: string; photos: number }): boolean {
+export function hasEntries(a: { service: ServiceEntry | null; fields: CheckoutFields; when: string; photos: number; signedIn?: boolean }): boolean {
   const f = a.fields
+  // A signed-in customer's address and contact came from the account: only what they chose here counts.
+  if (a.signedIn) return a.service !== null || f.accessNote.trim() !== "" || a.when.trim() !== "" || a.photos > 0
   return a.service !== null || f.address.trim() !== "" || f.place !== null || [f.firstName, f.lastName, f.email, f.phone, f.accessNote].some((t) => t.trim() !== "") || a.when.trim() !== "" || a.photos > 0
 }
 

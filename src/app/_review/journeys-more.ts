@@ -32,8 +32,8 @@ export const MORE_JOURNEYS: Journey[] = [
     title: "9. Errors and empty states",
     doing: "What the customer sees when there is nothing yet, when a link is old, when a change is refused and when a page breaks.",
     steps: [
-      { id: "screens-account--visits-empty-phone", label: "Customer Visits, none at all", look: "The signpost drawing, a line about where visits will appear and one filled Book Online button." },
-      { id: "screens-account--visits-nothing-ahead-phone", label: "Customer Visits, only past visits", look: "Coming up is one quiet row with the trail drawing and an outline Book Online button, with the past visits under it." },
+      { id: "screens-account--visits-empty-phone", label: "Customer Visits, none at all", look: "The signpost drawing, a line about where visits will appear and one filled Book a visit button." },
+      { id: "screens-account--visits-nothing-ahead-phone", label: "Customer Visits, only past visits", look: "Coming up is one quiet row with the trail drawing and an outline Book a visit button, with the past visits under it." },
       { id: "screens-account--visit-no-photos-phone", label: "A visit with no photos", look: "A small photo drawing beside the line, with Add photo under it." },
       { id: "blocks-visitpage--no-day-phone", label: "A visit with no day yet", look: "Not scheduled yet, Cancel visit, and nothing that asks the customer to pick a day.", note: { state: "Fixed", text: "It used to say To pick another day, text Ryan with a filled Text Ryan." } },
       { id: "screens-passpage--no-pass-laptop", label: "Season Pass tab, never held one", look: "The pass artwork and one button; this one deliberately has no extra drawing." },

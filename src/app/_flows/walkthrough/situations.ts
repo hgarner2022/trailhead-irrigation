@@ -11,7 +11,7 @@ const s = (key: string, label: string): Situation => ({ key, label })
 
 export const SITUATIONS: Partial<Record<StepKey, { ask: string; options: Situation[] }>> = {
   empty: { ask: "Who opens the account?", options: [s("new", "New, April"), s("returning", "Returning, October"), s("invoice", "Invoice waiting"), s("loading", "Loading"), s("error", "Something went wrong")] },
-  book: { ask: "What does the form meet?", options: [s("usual", "Usual"), s("typed", "Search finds nothing"), s("outside", "Outside our area"), s("off", "Repair turned off"), s("full", "No open day")] },
+  book: { ask: "Who is booking?", options: [s("signed", "Signed in"), s("nocard", "Signed in, no card"), s("usual", "First time"), s("typed", "Search finds nothing"), s("outside", "Outside our area"), s("off", "Repair turned off"), s("full", "No open day")] },
   account: { ask: "What is going on?", options: [s("usual", "A visit is coming"), s("asking", "We ask when"), s("tomorrow", "Visit tomorrow"), s("canceled", "Visit canceled"), s("pass", "Just bought a pass"), s("loading", "Loading")] },
   list: { ask: "How many visits?", options: [s("usual", "Some"), s("none", "None at all"), s("past", "Only past"), s("loading", "Loading")] },
   visits: { ask: "Which visit?", options: [s("usual", "Booked"), s("tomorrow", "Tomorrow"), s("told", "Time told"), s("noday", "No day yet"), s("nophotos", "No photos"), s("invoice", "Invoice out"), s("canceled", "Canceled"), s("asking", "We ask when"), s("refused", "Day refused"), s("noopen", "No open day")] },
