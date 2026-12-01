@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { hasScope } from "@/lib/auth/principal"
 import { whoOf } from "@/lib/events/record"
+import { isAdminRole } from "@/lib/roles"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { selfCustomerId } from "../portal/self"
@@ -10,7 +11,7 @@ import { isTech } from "../visible"
 import type { PhotoOutType } from "./schemas"
 
 // Who may see, add and delete a photo. One place, read by `photos.*`, the upload-token route and the serving route, so they never disagree:
-//   staff with the write scope (an owner, a manager, a write key): every photo of the organization;
+//   staff with the write scope (an admin, a write key): every photo of the organization;
 //   a tech: the visits they have had (the visit's person is them), their own uploads and nothing else; another visit answers not found, as
 //   every other record outside their own visits does (`src/api/v1/visible.ts`, the one rule this check is the database form of);
 //   a read key: reads every photo, adds nothing;
@@ -23,7 +24,7 @@ export type VisitRow = Pick<typeof s.visit.$inferSelect, "id" | "organizationId"
 export { isTech }
 const isOwnerLike = (ctx: Ctx) => {
   const p = ctx.principal
-  if (p.kind === "person") return p.type === "admin" && p.role === "owner"
+  if (p.kind === "person") return p.type === "admin" && isAdminRole(p.role)
   return p.kind === "api-key" && p.scopes.includes("admin")
 }
 
@@ -88,7 +89,7 @@ export async function assertCanAdd(ctx: Ctx, visit: VisitRow): Promise<void> {
 export const customerSees = (photo: Pick<PhotoRow, "addedBy" | "shownToCustomer">, visit: Pick<VisitRow, "status">) =>
   photo.addedBy === "customer" || (photo.shownToCustomer && visit.status === "completed")
 
-/** Whether the caller may delete this photo: the person who added it, an owner (or a key with the admin scope), the customer for their own. */
+/** Whether the caller may delete this photo: the person who added it, an admin (or a key with the admin scope), the customer for their own. */
 export function mayRemove(ctx: Ctx, photo: Pick<PhotoRow, "addedBy" | "customerId">): boolean {
   const p = ctx.principal
   if (p.kind === "person" && p.type === "customer") return photo.addedBy === "customer" && photo.customerId === p.customerId

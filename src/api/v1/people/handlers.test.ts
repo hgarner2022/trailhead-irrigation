@@ -17,8 +17,8 @@ describe("people", () => {
   it("lists owners first, then by name: Ryan with his truck and working days, the seeded admin, the second truck", async () => {
     const out = await callApi(ctxFor(db, readKey), peopleList, {})
     // The test organization has two owners: the seeded sign-in (owner@example.com) and Ryan, merged from Truck 1.
-    expect(out.data.map((p) => [p.name, p.role])).toEqual([["Owner", "owner"], ["Ryan Garner", "owner"], ["Tech Two", "tech"]])
-    expect(out.data[1]).toMatchObject({ name: "Ryan Garner", initials: "RG", truck: "Truck 1", role: "owner", email: null, canSignIn: false, jobberUserId: "jobber-user-1", workingDays: ["mon", "tue", "wed", "thu", "fri"], hasCalendarFeed: false, active: true })
+    expect(out.data.map((p) => [p.name, p.role])).toEqual([["Owner", "admin"], ["Ryan Garner", "admin"], ["Tech Two", "tech"]])
+    expect(out.data[1]).toMatchObject({ name: "Ryan Garner", initials: "RG", truck: "Truck 1", role: "admin", email: null, canSignIn: false, jobberUserId: "jobber-user-1", workingDays: ["mon", "tue", "wed", "thu", "fri"], hasCalendarFeed: false, active: true })
     expect(out.data[0]).toMatchObject({ email: "owner@example.com", canSignIn: true, truck: null })
     expect(out.data[2]!.workingDays).toContain("sat")
   })
@@ -61,7 +61,7 @@ describe("people", () => {
     const ryan = (await callApi(ctxFor(db, readKey), peopleList, {})).data.find((p) => p.name === "Ryan Garner")!
     const fed = await callApi(ctxFor(db, adminKey), peopleUpdate, { id: ryan.id, calendarFeedUrl: "webcal://calendar.example.com/ryan.ics", truck: "Truck 1 (the white one)" })
     // A partial update changes only what it names: the role, days and capacity stay.
-    expect(fed).toMatchObject({ hasCalendarFeed: true, truck: "Truck 1 (the white one)", role: "owner", workingDays: ryan.workingDays, capacityByKind: ryan.capacityByKind })
+    expect(fed).toMatchObject({ hasCalendarFeed: true, truck: "Truck 1 (the white one)", role: "admin", workingDays: ryan.workingDays, capacityByKind: ryan.capacityByKind })
     expect(JSON.stringify(fed)).not.toContain("calendar.example.com")
     expect(await callApi(ctxFor(db, adminKey), peopleUpdate, { id: ryan.id, calendarFeedUrl: null, truck: "Truck 1" })).toMatchObject({ hasCalendarFeed: false, truck: "Truck 1" })
     await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: "missing", name: "x" })).rejects.toMatchObject({ code: "not_found" })
@@ -82,20 +82,20 @@ describe("people", () => {
     expect(plain).toMatchObject({ hoursStart: null, hoursEnd: null })
     await expect(callApi(ctxFor(db, adminKey), peopleCreate, { name: "Night Owl", hoursStart: "18:00" })).rejects.toMatchObject({ code: "unprocessable" })
   })
-  it("lets an owner step down while another owner stays, and refuses to demote the only one", async () => {
-    const [first, second] = (await callApi(ctxFor(db, readKey), peopleList, { active: "true" })).data.filter((p) => p.role === "owner")
-    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: second!.id, role: "admin" })).role).toBe("admin")
-    await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, role: "tech" })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one owner." })
+  it("lets an admin step down while another admin stays, and refuses to demote the only one", async () => {
+    const [first, second] = (await callApi(ctxFor(db, readKey), peopleList, { active: "true" })).data.filter((p) => p.role === "admin")
+    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: second!.id, role: "tech" })).role).toBe("tech")
+    await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, role: "tech" })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one admin." })
     // Naming the role they already have is not a demotion; neither is a change that leaves the role alone.
-    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, role: "owner", phone: "303-555-0100" })).role).toBe("owner")
-    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, name: first!.name })).role).toBe("owner")
-    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: second!.id, role: "owner" })).role).toBe("owner")
+    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, role: "owner", phone: "303-555-0100" })).role).toBe("admin")
+    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: first!.id, name: first!.name })).role).toBe("admin")
+    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: second!.id, role: "owner" })).role).toBe("admin")
   })
-  it("keeps at least one owner", async () => {
-    const owners = (await callApi(ctxFor(db, readKey), peopleList, { active: "true" })).data.filter((p) => p.role === "owner")
+  it("keeps at least one admin", async () => {
+    const owners = (await callApi(ctxFor(db, readKey), peopleList, { active: "true" })).data.filter((p) => p.role === "admin")
     expect(owners).toHaveLength(2)
     expect((await callApi(ctxFor(db, adminKey), peopleDeactivate, { id: owners[0]!.id })).active).toBe(false)
-    await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: owners[1]!.id })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one owner." })
+    await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: owners[1]!.id })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one admin." })
     await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: "missing" })).rejects.toMatchObject({ code: "not_found" })
   })
   it("rejects bad input", async () => {

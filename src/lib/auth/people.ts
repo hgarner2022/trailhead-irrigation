@@ -2,6 +2,7 @@ import "server-only"
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm"
 import type { Database } from "@/db/types"
 import * as s from "@/db/schema"
+import { normalizeRole } from "@/lib/roles"
 import { classify, type Classification } from "./allow"
 
 export interface PersonMatch {
@@ -22,7 +23,7 @@ export async function findPerson(db: Database, email: string): Promise<PersonMat
     .from(s.person)
     .where(and(isNotNull(s.person.email), eq(s.person.active, true), sql`lower(${s.person.email}) = ${lower}`))
     // The unique index is per organization, so this ordering only ever decides between organizations, which is fine while there is one: the owner wins and the answer never changes between calls.
-    .orderBy(sql`case when ${s.person.role} = 'owner' then 0 else 1 end`, asc(s.person.id))
+    .orderBy(sql`case when ${s.person.role} in ('owner', 'admin') then 0 else 1 end`, asc(s.person.id))
     .limit(1)
   const customers = await db
     .select({ email: s.customer.email, id: s.customer.id, organizationId: s.customer.organizationId })
@@ -31,7 +32,7 @@ export async function findPerson(db: Database, email: string): Promise<PersonMat
     .limit(1)
   const classification = classify(
     lower,
-    admins.flatMap((a) => (a.email ? [{ email: a.email, role: a.role }] : [])),
+    admins.flatMap((a) => (a.email ? [{ email: a.email, role: normalizeRole(a.role) }] : [])),
     customers.flatMap((c) => (c.email ? [{ email: c.email, customerId: c.id }] : [])),
   )
   if (!classification) return null

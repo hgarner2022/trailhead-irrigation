@@ -5,9 +5,9 @@ import { ApiError } from "@/api/core/errors"
 import { areasCreate, areasDelete, areasList, areasUpdate } from "@/api/v1/areas/handlers"
 import { settingsGet, settingsUpdate } from "@/api/v1/settings/handlers"
 import { servicesList, servicesUpdate } from "@/api/v1/services/handlers"
-import { LAST_OWNER, peopleCreate, peopleDeactivate, peopleList, peopleUpdate, type PersonOut } from "@/api/v1/people/handlers"
+import { LAST_ADMIN, peopleCreate, peopleDeactivate, peopleList, peopleUpdate, type PersonOut } from "@/api/v1/people/handlers"
 import { emailProblem } from "@/lib/email-check"
-import { TEXT_MAX, hasAnotherOwner, hoursInOrder, hoursOf } from "@/lib/admin/people"
+import { TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf } from "@/lib/admin/people"
 import type { AreaGroup, OrganizationSettings, Person, ServiceItem } from "@/lib/admin/types"
 import { messageProblems } from "../_screens/settings-messages"
 
@@ -22,7 +22,7 @@ const SECTIONS = ["windows", "bufferPercentEarly", "bufferPercentLate", "fallTow
 /** What would stop a save: said before anything is written, so a half-made area or a bad person row never half-saves. The same rules the reducers keep, run once more here. */
 export function settingsProblems(after: OrganizationSettings): string[] {
   const problems: string[] = []
-  if (after.people.length && !hasAnotherOwner(after.people)) problems.push(LAST_OWNER)
+  if (after.people.length && !hasAnotherAdmin(after.people)) problems.push(LAST_ADMIN)
   for (const p of after.people) {
     const who = p.name.trim() || "the new person"
     if (!p.name.trim()) problems.push("Give every person a name before saving.")
@@ -102,12 +102,12 @@ export async function saveSettings(ctx: Ctx, after: OrganizationSettings, servic
   const havePeople = new Map(people.data.map((p) => [p.id, p]))
   const created = after.people.filter((x) => !havePeople.has(x.id))
   const edited = after.people.filter((p) => havePeople.has(p.id) && !same(apiFields(havePeople.get(p.id)!), personFields(p)))
-  const isOwner = (p: Person) => p.role === "owner"
-  const promoted = (p: Person) => isOwner(p) && havePeople.get(p.id)!.role !== "owner"
-  for (const p of created.filter(isOwner)) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  const isAdmin = (p: Person) => p.role === "admin"
+  const promoted = (p: Person) => isAdmin(p) && havePeople.get(p.id)!.role !== "admin"
+  for (const p of created.filter(isAdmin)) await callApi(ctx, peopleCreate, defined(personFields(p)))
   for (const p of edited.filter(promoted)) await updateOnePerson(ctx, p)
   for (const p of edited.filter((x) => !promoted(x))) await updateOnePerson(ctx, p)
-  for (const p of created.filter((x) => !isOwner(x))) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  for (const p of created.filter((x) => !isAdmin(x))) await callApi(ctx, peopleCreate, defined(personFields(p)))
   for (const id of havePeople.keys()) if (!after.people.some((p) => p.id === id)) await callApi(ctx, peopleDeactivate, { id })
 
   // A town can belong to one area at a time, so areas that give towns up are written before the ones that take them.

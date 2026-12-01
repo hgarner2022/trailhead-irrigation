@@ -17,7 +17,7 @@ afterAll(() => db.close())
 
 describe("findPerson and the sign-in rule", () => {
   it("finds an owner, an admin and a customer, and refuses a stranger", async () => {
-    expect((await findPerson(db, OWNER.toUpperCase()))?.classification).toEqual({ kind: "admin", role: "owner" })
+    expect((await findPerson(db, OWNER.toUpperCase()))?.classification).toEqual({ kind: "admin", role: "admin" })
     expect((await findPerson(db, ADMIN))?.classification).toEqual({ kind: "admin", role: "admin" })
     expect((await findPerson(db, CUSTOMER))?.classification).toEqual({ kind: "customer", customerId })
     expect(await findPerson(db, "stranger@example.com")).toBeNull()
@@ -26,7 +26,7 @@ describe("findPerson and the sign-in rule", () => {
   })
   it("builds the principal the JWT carries", async () => {
     expect(await personPrincipal(db, "u1", OWNER)).toEqual({
-      kind: "person", id: "u1", email: OWNER, organizationId: ORG, type: "admin", role: "owner",
+      kind: "person", id: "u1", email: OWNER, organizationId: ORG, type: "admin", role: "admin",
     })
     expect(await personPrincipal(db, "u2", CUSTOMER)).toMatchObject({ type: "customer", customerId })
   })

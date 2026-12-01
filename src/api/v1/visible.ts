@@ -1,6 +1,7 @@
 import "server-only"
 import { and, eq, inArray, sql, type Column, type SQL } from "drizzle-orm"
 import * as s from "@/db/schema"
+import { schedulePeopleFor } from "@/lib/roles"
 import { EMPTY_SCOPE, isTechPrincipal, scopeOfVisits, sees, seesRow, type VisibleKind, type VisibleScope } from "@/lib/auth/visible-visits"
 import type { Ctx } from "../core/context"
 import { notFound } from "../core/errors"
@@ -18,11 +19,16 @@ export const isTech = (ctx: Pick<Ctx, "principal">) => isTechPrincipal(ctx.princ
 export async function loadVisibleScope(ctx: Ctx): Promise<VisibleScope | null> {
   const p = ctx.principal
   if (!isTechPrincipal(p) || p.kind !== "person") return null
-  const rows = await ctx.db
-    .select({ id: s.visit.id, jobId: s.visit.jobId, customerId: s.visit.customerId, propertyId: s.visit.propertyId })
-    .from(s.visit)
-    .innerJoin(s.person, eq(s.person.id, s.visit.personId))
-    .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.person.organizationId, ctx.organizationId), sql`lower(${s.person.email}) = lower(${p.email})`))
+  // Whose schedules this person may open is `schedulePeopleFor` (a tech: themselves; a later tech lead: their team too).
+  const people = await ctx.db.select({ id: s.person.id, role: s.person.role, email: s.person.email }).from(s.person).where(eq(s.person.organizationId, ctx.organizationId))
+  const me = people.find((x) => x.email?.toLowerCase() === p.email.toLowerCase())
+  const mine = me ? schedulePeopleFor(me, people).map((x) => x.id) : []
+  const rows = mine.length
+    ? await ctx.db
+        .select({ id: s.visit.id, jobId: s.visit.jobId, customerId: s.visit.customerId, propertyId: s.visit.propertyId })
+        .from(s.visit)
+        .where(and(eq(s.visit.organizationId, ctx.organizationId), inArray(s.visit.personId, mine)))
+    : []
   const scope = scopeOfVisits(rows)
   loaded.set(p, scope)
   return scope

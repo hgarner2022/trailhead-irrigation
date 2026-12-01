@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm"
 import type { Database } from "@/db/types"
 import * as s from "@/db/schema"
 import { readEnv } from "@/lib/env"
+import { isAdminRole } from "@/lib/roles"
 import type { AdminRole } from "./allow"
 import type { ApiKeyPrincipal, Scope } from "./types"
 
@@ -26,7 +27,7 @@ function randomBase62(length: number): string {
 export interface CreateApiKeyInput {
   name: string
   scopes: readonly string[]
-  /** The creator's role. The `admin` scope is only grantable by an owner. */
+  /** The creator's role. The `admin` scope is only grantable by an admin. */
   byRole?: AdminRole
 }
 
@@ -39,7 +40,7 @@ export async function createApiKey(
 ): Promise<{ id: string; key: string; prefix: string }> {
   const unknown = scopes.find((scope) => !SCOPES.includes(scope as Scope))
   if (unknown) throw new Error(`unknown scope "${unknown}"`)
-  if (scopes.includes("admin") && byRole !== "owner") throw new Error("only an owner can grant the admin scope")
+  if (scopes.includes("admin") && !isAdminRole(byRole)) throw new Error("only an admin can grant the admin scope")
   const key = KEY_PREFIX + randomBase62(32)
   const prefix = key.slice(0, KEY_PREFIX.length + 4)
   const [row] = await db

@@ -21,7 +21,7 @@ export const HANNAH_ID = "person_hannah"
 const WEEK = ["mon", "tue", "wed", "thu", "fri"] as const
 const CAPACITY = { "turn-on": 6, inspection: 6, blowout: 10, repair: 4, other: 4 }
 export const WALK_PEOPLE: Person[] = [
-  { id: RYAN_ID, name: "Ryan Garner", initials: "RG", role: "owner", truck: "Ryan Garner", workingDays: [...WEEK], capacityByKind: CAPACITY, hoursStart: "08:00", hoursEnd: "17:00" },
+  { id: RYAN_ID, name: "Ryan Garner", initials: "RG", role: "admin", truck: "Ryan Garner", workingDays: [...WEEK], capacityByKind: CAPACITY, hoursStart: "08:00", hoursEnd: "17:00" },
   { id: HANNAH_ID, name: "Hannah Garner", initials: "HG", role: "admin", truck: "Hannah Garner", workingDays: [...WEEK], capacityByKind: CAPACITY, hoursStart: "08:00", hoursEnd: "17:00" },
 ]
 /**

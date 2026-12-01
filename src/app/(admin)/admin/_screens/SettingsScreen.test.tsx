@@ -67,14 +67,14 @@ describe("SettingsScreen shell", () => {
 })
 
 describe("SettingsScreen people", () => {
-  it("opens on the People entry, Ryan Garner first as the owner, a row per person with the role in a word", () => {
+  it("opens on the People entry, Ryan Garner first as an admin, a row per person with the role in a word", () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     expect(screen.getByRole("tab", { name: "People" })).toHaveAttribute("aria-selected", "true")
     const ryan = rowOf("Ryan Garner")
     expect(ryan.getByRole("textbox", { name: "Ryan Garner name" })).toHaveValue("Ryan Garner")
     const role = ryan.getByRole("combobox", { name: "Ryan Garner role" })
-    expect(role).toHaveValue("owner")
-    expect(within(role).getByRole("option", { name: "Owner" })).toBeInTheDocument()
+    expect(role).toHaveValue("admin")
+    expect(within(role).getByRole("option", { name: "Admin" })).toBeInTheDocument()
     expect(rowOf("Tech Two").getByRole("combobox", { name: "Tech Two role" })).toHaveValue("tech")
   })
 

@@ -26,5 +26,6 @@ export const Page: Story = {
     const c = within(canvasElement)
     await expect(c.getByRole("heading", { level: 2, name: "Dialogs and panels" })).toBeInTheDocument()
     await expect(c.getByRole("heading", { level: 3, name: "AdminErrorState, not found" })).toBeInTheDocument()
+    await expect(c.getByRole("heading", { level: 2, name: "Roles" })).toBeInTheDocument()
   },
 }

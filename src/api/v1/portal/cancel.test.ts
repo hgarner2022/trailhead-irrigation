@@ -190,7 +190,7 @@ describe("visits.cancelSelf: a one-off visit", () => {
 describe("the owner is texted on every customer cancel or move, beside the Home row and the email", () => {
   it("queues one text to each owner and admin with a mobile number, in Ryan's words, and none to a tech or a person with no number", async () => {
     const people = await db.select().from(s.person)
-    const owner = people.find((p) => p.role === "owner")!
+    const owner = people.find((p) => p.role === "admin")!
     await db.update(s.person).set({ phone: "(970) 555-0199", active: true }).where(eq(s.person.id, owner.id))
     const v = await bookedRepair(dana)
     await callApi(me(dana), visitsCancelSelf, { id: v.id })

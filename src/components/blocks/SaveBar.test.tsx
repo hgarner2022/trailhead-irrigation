@@ -38,8 +38,8 @@ describe("SaveBar", () => {
     const { rerender } = render(<SaveBar count={0} message="Saved just now" onSave={vi.fn()} onDiscard={vi.fn()} />)
     expect(screen.getByRole("status")).toHaveTextContent("Saved just now")
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
-    rerender(<SaveBar count={2} message="Keep at least one owner." failed onSave={vi.fn()} onDiscard={vi.fn()} />)
-    expect(screen.getByRole("status")).toHaveTextContent("2 unsaved changes Keep at least one owner.")
+    rerender(<SaveBar count={2} message="Keep at least one admin." failed onSave={vi.fn()} onDiscard={vi.fn()} />)
+    expect(screen.getByRole("status")).toHaveTextContent("2 unsaved changes Keep at least one admin.")
   })
 
   it("asks before the page is left with changes waiting, and not otherwise", () => {

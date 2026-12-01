@@ -65,7 +65,7 @@ const denverDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: 
 it("settings carry two people with a truck each, three areas, three 2027 windows, the orders, the buffers and the ten messages the office edits", () => {
   const { settings: s } = snapshot as AdminData
   expect(s.people.map((p) => [p.id, p.name, p.initials, p.role, p.truck])).toEqual([
-    ["person_truck-1", "Ryan Garner", "RG", "owner", "Truck 1"],
+    ["person_truck-1", "Ryan Garner", "RG", "admin", "Truck 1"],
     ["person_truck-2", "Tech Two", "TT", "tech", "Truck 2"],
   ])
   expect(s.people[0].workingDays).toEqual(["mon", "tue", "wed", "thu", "fri"])

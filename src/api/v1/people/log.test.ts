@@ -25,9 +25,9 @@ describe("personLeaves", () => {
     expect(personLeaves(row({ hoursEnd: "17:00" }), row())).toEqual([])
   })
   it("says each changed field once, in words", () => {
-    const leaves = personLeaves(row(), row({ role: "owner", truck: "Truck 3", workingDays: ["mon", "tue", "wed"], capacityByKind: { "turn-on": 9, inspection: 8, blowout: 10, repair: 4, other: 2 }, seasonStart: "2027-04-01" }))
+    const leaves = personLeaves(row(), row({ role: "tech", truck: "Truck 3", workingDays: ["mon", "tue", "wed"], capacityByKind: { "turn-on": 9, inspection: 8, blowout: 10, repair: 4, other: 2 }, seasonStart: "2027-04-01" }))
     expect(leaves).toEqual([
-      { field: "Hannahn.garner role", from: "Admin", to: "Owner" },
+      { field: "Hannahn.garner role", from: "Admin", to: "Tech" },
       { field: "Hannahn.garner takes visits", from: "No", to: "Yes" },
       { field: "Hannahn.garner working days", from: "Mon, Tue", to: "Mon, Tue, Wed" },
       { field: "Hannahn.garner most turn-ons per day", from: "8", to: "9" },

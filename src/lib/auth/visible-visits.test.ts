@@ -9,6 +9,7 @@ describe("what a tech sees", () => {
     expect(isTechPrincipal({ ...person, role: "tech" })).toBe(true)
     expect(isTechPrincipal({ ...person, role: "admin" })).toBe(false)
     expect(isTechPrincipal({ ...person, role: "owner" })).toBe(false)
+    expect(isTechPrincipal({ ...person, role: "manager" })).toBe(false)
     expect(isTechPrincipal({ kind: "api-key", id: "k", organizationId: "o", scopes: ["read"] })).toBe(false)
   })
   it("sees their visit and its job, customer and property, nothing else; a null scope sees everything", () => {

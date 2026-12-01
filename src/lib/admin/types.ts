@@ -383,8 +383,8 @@ export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
 /** The visit kinds a person's capacity is counted in; install rides under "other". */
 export type CapacityKind = "turn-on" | "inspection" | "blowout" | "repair" | "other"
 
-/** What a person is here: the owner, a manager (admin) or a tech. */
-export type PersonRole = "owner" | "admin" | "tech"
+/** What a person is here: an admin or a tech (`docs/ROLES.md`). A legacy stored "owner" is read as admin by `normalizeRole`. */
+export type PersonRole = "admin" | "tech"
 
 /**
  * A person who works here: a row on the schedule when they have a truck to drive, with the days they work and how

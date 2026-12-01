@@ -136,7 +136,7 @@ async function seedPeople(db: Database, org: string, people: Person[], admins: r
     heldEmails.add(email.toLowerCase())
     const who = nameFromEmail(email)
     if (ryan && (/^ryan/i.test(who.name) || /^ryan/i.test(email))) merged.push({ id: ryan.id, email })
-    else rows.push({ organizationId: org, email, role: i === 0 ? "owner" : "admin", ...who })
+    else rows.push({ organizationId: org, email, role: "admin", ...who })
   })
   for (const m of merged) await db.update(s.person).set({ email: m.email }).where(and(eq(s.person.id, m.id), isNull(s.person.email)))
   if (rows.length) await db.insert(s.person).values(rows).onConflictDoNothing()

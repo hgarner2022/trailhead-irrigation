@@ -27,7 +27,7 @@ export async function apiDb(): Promise<TestDb> {
   return db
 }
 
-export const owner: PersonPrincipal = { kind: "person", id: "u-owner", email: OWNER_EMAIL, organizationId: ORG, type: "admin", role: "owner" }
+export const owner: PersonPrincipal = { kind: "person", id: "u-owner", email: OWNER_EMAIL, organizationId: ORG, type: "admin", role: "admin" }
 export const tech: PersonPrincipal = { ...owner, id: "u-tech", email: "tech@example.com", role: "tech" }
 export const customerPerson = (customerId: string, email = "andrea@example.com"): PersonPrincipal => ({
   kind: "person", id: `u-${customerId}`, email, organizationId: ORG, type: "customer", customerId,

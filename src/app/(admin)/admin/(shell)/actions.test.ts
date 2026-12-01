@@ -227,13 +227,13 @@ describe("settings", () => {
     expect(bad).toMatchObject({ ok: false, message: "Third Tech's day ends after it starts." })
     expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === third.id ? { ...p, hoursStart: undefined, hoursEnd: undefined } : p)) })).ok).toBe(true)
   })
-  it("takes a removed person out of service and leaves them out of the data, and keeps the last owner", async () => {
+  it("takes a removed person out of service and leaves them out of the data, and keeps the last admin", async () => {
     const now = await settingsOf()
     const gone = now.people.find((p) => p.name === "Third Tech")!
     expect((await actions.saveSettings({ ...now, people: now.people.filter((p) => p.id !== gone.id) })).ok).toBe(true)
     expect((await settingsOf()).people.map((p) => p.id)).not.toContain(gone.id)
-    const noOwner = await actions.saveSettings({ ...now, people: now.people.map((p) => ({ ...p, role: "tech" as const })) })
-    expect(noOwner).toMatchObject({ ok: false, message: "Keep at least one owner." })
+    const noAdmin = await actions.saveSettings({ ...now, people: now.people.map((p) => ({ ...p, role: "tech" as const })) })
+    expect(noAdmin).toMatchObject({ ok: false, message: "Keep at least one admin." })
   })
   it("a rename alone is one people.update carrying the new initials, and no create", async () => {
     const now = await settingsOf()
@@ -270,34 +270,34 @@ describe("settings", () => {
     expect(after.find((p) => p.id === b!.id)!.name).toBe(b!.name)
     expect(after.find((p) => p.id === a!.id)!.name).toBe(a!.name)
   })
-  it("promotes B to owner and demotes A in one save, in that order", async () => {
+  it("promotes B to admin and demotes A in one save, in that order", async () => {
     const now = await settingsOf()
-    const owners = now.people.filter((p) => p.role === "owner")
-    expect(owners.length).toBeGreaterThanOrEqual(2)
-    const [a, b] = owners
-    // First one owner only: B steps down while A stays.
-    expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === b!.id ? { ...p, role: "admin" as const } : p)) })).ok).toBe(true)
+    const admins = now.people.filter((p) => p.role === "admin")
+    expect(admins.length).toBeGreaterThanOrEqual(2)
+    const [a, b] = admins
+    // First one admin only: B steps down while A stays.
+    expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === b!.id ? { ...p, role: "tech" as const } : p)) })).ok).toBe(true)
     vi.mocked(callApi).mockClear()
-    const swapped = await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === a!.id ? { ...p, role: "tech" as const } : p.id === b!.id ? { ...p, role: "owner" as const } : p)) })
+    const swapped = await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === a!.id ? { ...p, role: "tech" as const } : p.id === b!.id ? { ...p, role: "admin" as const } : p)) })
     expect(swapped).toEqual({ ok: true, data: undefined })
     const updates = vi.mocked(callApi).mock.calls.filter(([, h]) => (h as { name: string }).name === "people.update").map(([, , input]) => (input as { id: string }).id)
     expect(updates).toEqual([b!.id, a!.id])
-    expect((await settingsOf()).people.filter((p) => p.role === "owner").map((p) => p.id)).toEqual([b!.id])
+    expect((await settingsOf()).people.filter((p) => p.role === "admin").map((p) => p.id)).toEqual([b!.id])
     expect((await actions.saveSettings(now)).ok).toBe(true)
   })
-  it("a brand-new owner and every old owner's demotion in one save: the new owner is created first", async () => {
+  it("a brand-new admin and every old admin's demotion in one save: the new admin is created first", async () => {
     const now = await settingsOf()
-    const owners = now.people.filter((p) => p.role === "owner").map((p) => p.id)
-    expect(owners.length).toBeGreaterThanOrEqual(1)
-    const fresh = { id: "person-fresh", name: "Fresh Owner", initials: "FO", role: "owner" as const, workingDays: ["mon" as const], capacityByKind: now.people[0]!.capacityByKind }
+    const admins = now.people.filter((p) => p.role === "admin").map((p) => p.id)
+    expect(admins.length).toBeGreaterThanOrEqual(1)
+    const fresh = { id: "person-fresh", name: "Fresh Admin", initials: "FO", role: "admin" as const, workingDays: ["mon" as const], capacityByKind: now.people[0]!.capacityByKind }
     vi.mocked(callApi).mockClear()
-    const out = await actions.saveSettings({ ...now, people: [...now.people.map((p) => (p.role === "owner" ? { ...p, role: "tech" as const } : p)), fresh] })
+    const out = await actions.saveSettings({ ...now, people: [...now.people.map((p) => (p.role === "admin" ? { ...p, role: "tech" as const } : p)), fresh] })
     expect(out).toEqual({ ok: true, data: undefined })
-    expect(calls("people.")).toEqual(["people.list", "people.create", ...owners.map(() => "people.update")])
+    expect(calls("people.")).toEqual(["people.list", "people.create", ...admins.map(() => "people.update")])
     const after = await settingsOf()
-    expect(after.people.filter((p) => p.role === "owner").map((p) => p.name)).toEqual(["Fresh Owner"])
+    expect(after.people.filter((p) => p.role === "admin").map((p) => p.name)).toEqual(["Fresh Admin"])
     expect((await actions.saveSettings(now)).ok).toBe(true)
-    expect((await settingsOf()).people.filter((p) => p.role === "owner").map((p) => p.id)).toEqual(owners)
+    expect((await settingsOf()).people.filter((p) => p.role === "admin").map((p) => p.id)).toEqual(admins)
   })
   it("writes nothing when a person's email is not shaped like one", async () => {
     const now = await settingsOf()

@@ -74,8 +74,8 @@ describe("seed", () => {
   it("seeds the snapshot's people and one person per admin email, a ryan admin merged into Ryan Garner", async () => {
     const rows = await db.select().from(s.person).orderBy(s.person.name)
     expect(rows.map((p) => ({ id: p.id.startsWith("person_truck") ? p.id : "generated", name: p.name, initials: p.initials, email: p.email, role: p.role, truck: p.truck, jobberUserId: p.jobberUserId }))).toEqual([
-      { id: "generated", name: "Hannah", initials: "HA", email: "hannah@example.com", role: "owner", truck: null, jobberUserId: null },
-      { id: "person_truck-1", name: "Ryan Garner", initials: "RG", email: "ryan@example.com", role: "owner", truck: "Truck 1", jobberUserId: "jobber-user-1" },
+      { id: "generated", name: "Hannah", initials: "HA", email: "hannah@example.com", role: "admin", truck: null, jobberUserId: null },
+      { id: "person_truck-1", name: "Ryan Garner", initials: "RG", email: "ryan@example.com", role: "admin", truck: "Truck 1", jobberUserId: "jobber-user-1" },
       { id: "person_truck-2", name: "Tech Two", initials: "TT", email: null, role: "tech", truck: "Truck 2", jobberUserId: "jobber-user-2" },
     ])
     const ryan = rows.find((p) => p.name === "Ryan Garner")!

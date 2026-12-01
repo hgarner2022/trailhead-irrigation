@@ -1,7 +1,8 @@
 // What a technician sees: the visits assigned to them (the visit's person is them, matched by email) and what belongs to those visits,
-// their jobs, customers and properties. Everyone else (an owner, an admin, a manager, any API key, the system) is not narrowed here:
+// their jobs, customers and properties. Whose visits count is `schedulePeopleFor` (`src/lib/roles.ts`), never a role check here. Everyone else (an admin, any API key, the system) is not narrowed here:
 // a null scope means "every record the caller's scopes already allow". Pure; the one loader is `src/api/v1/visible.ts`.
 
+import { normalizeRole } from "@/lib/roles"
 import type { Principal } from "./types"
 
 export interface VisibleScope {
@@ -14,7 +15,7 @@ export interface VisibleScope {
 export type VisibleKind = "visit" | "job" | "customer" | "property"
 
 /** A signed-in person whose role is tech. Only they are narrowed to their own visits. */
-export const isTechPrincipal = (p: Principal): boolean => p.kind === "person" && p.type === "admin" && p.role === "tech"
+export const isTechPrincipal = (p: Principal): boolean => p.kind === "person" && p.type === "admin" && normalizeRole(p.role) === "tech"
 
 /** The scope a tech's own visits make: the visits, and the jobs, customers and properties they belong to. */
 export function scopeOfVisits(visits: readonly { id: string; jobId: string; customerId: string; propertyId: string }[]): VisibleScope {

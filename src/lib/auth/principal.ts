@@ -4,7 +4,7 @@ import * as s from "@/db/schema"
 import { checkApiKey, KEY_PREFIX } from "./api-key"
 import type { PersonPrincipal, Principal, Scope } from "./types"
 
-/** What a person's role may do: an owner or manager everything, a tech `read` and `collect` (Mark done and taking the money). Customers have no scopes; they act on their own records. */
+/** What a person's role may do: an admin everything (a legacy owner or manager reads as admin), a tech `read` and `collect` (Mark done and taking the money). Customers have no scopes; they act on their own records. */
 const ROLE_SCOPES: Record<string, readonly Scope[]> = {
   owner: ["read", "write", "admin", "collect"],
   admin: ["read", "write", "admin", "collect"],
