@@ -19,7 +19,7 @@ export function ReviewGuide() {
         <p className="mt-2">Click through it. Each opens full screen.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a href={full("customer-walkthrough-clickable--walkthrough")} target="_top" className="rounded-lg bg-primary-dark px-5 py-3 font-semibold text-white">Open the customer prototype</a>
-          <a href={full("admin-walkthrough-clickable--walkthrough")} target="_top" className="rounded-lg bg-primary-dark px-5 py-3 font-semibold text-white">Open the admin prototype</a>
+          <a href={full("admin-walkthrough-clickable--laptop")} target="_top" className="rounded-lg bg-primary-dark px-5 py-3 font-semibold text-white">Open the admin prototype</a>
         </div>
         <p className="mt-4 text-muted-foreground">Below: every screen, in order, if you want to look at one.</p>
         <p className="mt-2">
