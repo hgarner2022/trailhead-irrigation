@@ -21,6 +21,19 @@ const route = (canvasElement: HTMLElement) => canvasElement.querySelector("[data
 export const TechTwo: Story = { name: "Tech Two, in the field", globals: laptop, args: { startWho: "tech" } }
 export const MessagesStep: Story = { name: "Messages", globals: laptop, args: { startStep: "messages" } }
 export const EmptyStates: Story = { name: "Empty states", globals: laptop, args: { startStep: "empty" } }
+export const JobSituationsTest: Story = {
+  name: "Job situations (test)",
+  globals: laptop,
+  tags: HIDDEN,
+  args: { startStack: [{ screen: "jobs" }, { screen: "job", id: "marcus-repair" }] },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await userEvent.click(await c.findByRole("button", { name: "Refunded" }))
+    await expect(await c.findAllByText(/refund/i)).not.toHaveLength(0)
+    await userEvent.click(c.getByRole("button", { name: "Canceled" }))
+    await expect(c.getByRole("button", { name: "Canceled" })).toHaveAttribute("aria-pressed", "true")
+  },
+}
 export const WhoAreYouTest: Story = {
   name: "Who are you (test)",
   globals: laptop,
@@ -40,10 +53,14 @@ export const WhoAreYouTest: Story = {
     await expect(await c.findByRole("heading", { name: "Booking confirmation" })).toBeInTheDocument()
     await userEvent.click(steps.getByRole("button", { name: /Empty states/ }))
     await expect(await c.findByRole("heading", { name: "Empty and error states" })).toBeInTheDocument()
-    for (const label of ["Home", "Schedule", "Reports", "Settings", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
+    for (const label of ["Home", "Home, a group with no visits", "Schedule", "Schedule, nothing unscheduled", "Reports", "Settings", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
       await userEvent.click(c.getByRole("button", { name: label }))
       await waitFor(() => expect(canvasElement.querySelector("[aria-label='Empty screen, not clickable']")?.textContent).toBeTruthy())
     }
+    // the job panel with nothing in it opens over the screen; it is closed before the rail is used
+    await userEvent.click(c.getByRole("button", { name: "A job with no visits, lines or payments" }))
+    await expect(await within(document.body).findByText("No lines yet.")).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
     await userEvent.click((await c.findAllByRole("link", { name: /^Jobs/ }))[0]!)
     await waitFor(() => expect(c.queryByLabelText("Empty screen, not clickable")).toBeNull())
     // the tech: On my way on My day, then the visit, the week and the tech's own pages
