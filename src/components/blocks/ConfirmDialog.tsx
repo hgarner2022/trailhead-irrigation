@@ -37,7 +37,7 @@ export interface ConfirmDialogProps {
   /** what the catalog logs when there is no action */
   log?: string
   actions?: "confirm" | "none"
-  size?: "sm" | "md"
+  size?: "sm" | "md" | "lg"
   /** data-slot of the dialog, for the screens' own tests */
   slot?: string
 }
@@ -59,7 +59,7 @@ export function ConfirmDialog({ title, message, blocked, children, confirmLabel,
   const text = blocked ?? message
   return (
     <Dialog open={open} onOpenChange={(next) => (setProblem(""), onOpenChange(next))}>
-      <DialogContent showCloseButton={false} data-slot={slot ?? "confirm-dialog"} className={cn("flex max-h-[92svh] flex-col overflow-hidden", size === "md" ? "sm:max-w-md" : "sm:max-w-[400px]")}>
+      <DialogContent showCloseButton={false} data-slot={slot ?? "confirm-dialog"} className={cn("flex max-h-[92svh] flex-col overflow-hidden", size === "lg" ? "sm:max-w-xl" : size === "md" ? "sm:max-w-md" : "sm:max-w-[400px]")}>
         <DialogHeader>
           <DialogTitle className="type-heading! text-navy">{title}</DialogTitle>
           {text ? <DialogDescription>{text}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}

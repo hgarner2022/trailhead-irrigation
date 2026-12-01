@@ -66,9 +66,10 @@ export function ScheduleDialog({ verb, first, channel = "text", address, service
   return (
     <ConfirmDialog
       open
-      size="md"
+      size="lg"
       onOpenChange={(o) => !o && onClose()}
       title={title ?? (verb === "Schedule" ? "Schedule the job" : "Move the visit")}
+      message={[service, first, address, hoursWords(length)].filter(Boolean).join(", ")}
       slot="flow-schedule"
       onConfirm={async (variant) => (onConfirm({ ...pick, notify: variant !== "quiet", ...(lengthField ? { minutes: length } : {}) }), { ok: true })}
       renderConfirm={({ confirm, pending }) => (
