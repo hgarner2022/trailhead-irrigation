@@ -8,6 +8,7 @@ import { CHANGED_SINCE_LAST_REVIEW, REVIEW_PARTS } from "./review-steps"
 
 const href = (id: string) => `/?path=/story/${id}`
 const AUDIT_PAGE = "/?path=/docs/audit-nov-30-2026--docs"
+const full = (id: string) => `/iframe.html?id=${id}&viewMode=story`
 const JOURNEYS_PAGE = "/?path=/docs/journeys-customer-journeys--docs"
 
 export function ReviewGuide() {
@@ -15,7 +16,12 @@ export function ReviewGuide() {
     <div className="mx-auto max-w-3xl space-y-8 px-6 py-8 text-base leading-7 text-foreground">
       <header>
         <h1 className="font-display text-3xl font-semibold text-navy">Start here</h1>
-        <p className="mt-2">Everything to review, in the order to walk it. Each link opens the story; the line after it says what to look at.</p>
+        <p className="mt-2">Click through it. Each opens full screen.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a href={full("customer-walkthrough-clickable--walkthrough")} target="_top" className="rounded-lg bg-primary-dark px-5 py-3 font-semibold text-white">Open the customer prototype</a>
+          <a href={full("admin-walkthrough-clickable--walkthrough")} target="_top" className="rounded-lg bg-primary-dark px-5 py-3 font-semibold text-white">Open the admin prototype</a>
+        </div>
+        <p className="mt-4 text-muted-foreground">Below: every screen, in order, if you want to look at one.</p>
         <p className="mt-2">
           The audit of Nov 30 is its own page:{" "}
           <a href={AUDIT_PAGE} target="_top" className="font-semibold text-primary-dark underline underline-offset-2">Audit, Nov 30 2026</a>
