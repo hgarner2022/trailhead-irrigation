@@ -22,3 +22,6 @@ export const ryanSetsDayLine = (c?: ContactChannel | null) => `Ryan sets the day
 
 /** Where a receipt goes: "We send your receipt by email." by the customer's channel. */
 export const receiptLine = (c: ContactChannel) => `We send your receipt by ${channelWords(c)}.`
+
+/** What was sent, past tense, for a confirmation to staff: "Texted Amy." / "Emailed Amy." / "Texted and emailed Amy."; empty when nothing went. */
+export const sentLine = (c: ContactChannel | null, firstName: string) => (c ? `${c === "text" ? "Texted" : c === "email" ? "Emailed" : "Texted and emailed"} ${firstName}.` : "")
