@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { DayField } from "@/components/blocks/DayField"
 import { FindATime } from "@/components/blocks/FindATime"
@@ -31,10 +32,10 @@ export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" 
 }
 
 /** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, no day yet." without one (nothing is sent). */
-export function bookedLine(day: string, firstName?: string): string {
+export function bookedLine(day: string, firstName?: string, channel: ContactChannel | null = "text"): string {
   if (!day) return "Booked, no day yet. Nothing was sent."
   const d = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
-  return `Booked ${d}.${firstName ? ` Texted ${firstName}.` : ""}`
+  return `Booked ${d}.${firstName && channel ? ` ${sentLine(channel, firstName)}` : ""}`
 }
 
 interface Props {
@@ -119,7 +120,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       (made) => {
         onDone(made)
         const who = choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName
-        toast(bookedLine(day, who), () => actions.cancel(made.id), onOpenJob ? [{ label: "Open job", onClick: () => onOpenJob(made.jobId) }] : undefined)
+        toast(bookedLine(day, who, channelOf(choice.isNew ? choice.person : (data.clients.find((c) => c.id === choice.chosen) ?? {}))), () => actions.cancel(made.id), onOpenJob ? [{ label: "Open job", onClick: () => onOpenJob(made.jobId) }] : undefined)
       },
     )
   }

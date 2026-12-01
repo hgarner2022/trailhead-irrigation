@@ -49,6 +49,9 @@ describe("Book a job in the field", () => {
     expect(screen.getByText(/No day yet, nothing is sent/)).toBeInTheDocument()
     expect(bookedLine("", "Andrea")).toBe("Booked, no day yet. Nothing was sent.")
     expect(bookedLine("2026-12-08", "Amy")).toBe("Booked Tue, Dec 8. Texted Amy.")
+    expect(bookedLine("2026-12-08", "Amy", "email")).toBe("Booked Tue, Dec 8. Emailed Amy.")
+    expect(bookedLine("2026-12-08", "Amy", "both")).toBe("Booked Tue, Dec 8. Texted and emailed Amy.")
+    expect(bookedLine("2026-12-08", "Amy", null)).toBe("Booked Tue, Dec 8.")
   })
 
   it("Who starts as the signed-in person", async () => {
