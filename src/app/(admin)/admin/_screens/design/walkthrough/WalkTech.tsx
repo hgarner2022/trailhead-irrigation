@@ -18,8 +18,8 @@ const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
 const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" } } as const
 
 export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?: Who; onOffice?: () => void }) {
-  if (step === "job") return <Frame wide><JobPageVisit start="today" readOnly /></Frame>
-  if (step === "customer") return <Frame wide><CustomerPage customer={{ ...customerPageOf("pass-holder"), lastVisit: "Oct 14" }} readOnly /></Frame>
+  if (step === "job") return <Frame wide><JobPageVisit start="today" /></Frame>
+  if (step === "customer") return <Frame wide><CustomerPage customer={{ ...customerPageOf("pass-holder"), lastVisit: "Oct 14" }} tech /></Frame>
   if (step === "notTheirs") return <Frame wide><RecordNotFound section="jobs" /></Frame>
   // Ryan in the field: his own visits, the same screens as a tech's, and one press back to the office (outside the field screens, which keep their own frame)
   const mine = who === "ryanField"

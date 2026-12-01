@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { customerHeader } from "./customer-page-actions"
 import { NO_DELETE, type FooterPlan } from "./job-fixtures"
-import { LINE_REFUSALS, changeLines, lineTotalsOf, linesRule, linesTotal, techPlan, visitPagePlan, withoutUnbuilt, type PageLine } from "./record-page-model"
+import { LINE_REFUSALS, changeLines, lineTotalsOf, linesRule, linesTotal, visitPagePlan, withoutUnbuilt, type PageLine } from "./record-page-model"
 
 const labels = (p: FooterPlan) => [p.primary, ...(p.secondary ?? []), ...(p.more ?? []), p.destructive].filter(Boolean).map((a) => a!.label)
 
@@ -52,10 +52,11 @@ describe("the visit's buttons on the job page", () => {
   it("never offers Open job on the job's own page", () => {
     expect(labels(visitPagePlan({ work: "done", day: today, today, access: "all" }))).not.toContain("")
   })
-  it("gives a technician Mark done and On my way on the day, and nothing that edits, refunds or cancels", () => {
-    const tech = visitPagePlan({ work: "scheduled", day: today, today, access: "collect" })
-    expect(labels(tech)).toEqual(["Mark done", "On my way"])
-    expect(labels(techPlan({ primary: { label: "Move" }, secondary: [{ label: "Mark done" }, { label: "Send a message" }], more: [{ label: "Refund $145" }, { label: "Collect payment" }], destructive: { label: "Cancel job" } }))).toEqual(["Mark done", "Collect payment"])
+  it("gives a tech the same buttons as an admin: access all, not collect", () => {
+    const tech = visitPagePlan({ work: "scheduled", day: today, today, access: "all" })
+    expect(labels(tech)).toContain("Mark done")
+    expect(labels(tech)).toContain("Cancel job")
+    expect(linesRule({ isPass: false, canceled: false, total: 145, owed: 145 })).toEqual({ editable: true })
   })
 })
 

@@ -6,17 +6,18 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 |---|---|---|
 | Schedule and My week | Every person's schedule | Their own visits, day and week only |
 | Book jobs, send quotes, add customers | Yes | Yes |
-| Collect payment, send invoices | Yes | Yes |
+| Collect payment, send invoices, refund | Yes | Yes |
+| Cancel a visit or a job, change a price or a line | Yes | Yes |
 | Notes, photos, checklists | Yes | Yes |
 | Gate code and access notes | Every property | Their own visits |
-| Refund a payment, cancel a job, change a price | Yes | No for now (your call) |
-| Reports | Yes | No for now (your call) |
-| Settings, People, API keys | Yes | No |
+| Reports and revenue | Yes | No |
+| Settings, People and roles, API keys | Yes | No |
 
-## Open decisions (Hannah's call)
+A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"). The only differences: a tech sees only their own schedule (`schedulePeopleFor`), and Settings, People and roles, API keys and Reports/revenue are admin-only.
 
-- May a tech refund a payment, cancel a job or change a price? Until she decides, today's behaviour stays: no.
-- Does a tech see Reports? Until she decides: no.
+## Open question for the real build
+
+Should a tech see ALL customers and jobs, or only those tied to their own visits? Default in the prototype and the API today: only those tied to their own visits, plus search to find a customer when adding a new job.
 
 ## How the code reads a role
 
@@ -31,7 +32,6 @@ The prototype writes no migration (pushed branches share the production database
 
 1. Migrate `person.role`: `update person set role = 'admin' where role = 'owner'`, then drop `owner` from the `person_role` enum (`src/db/schema.ts`). Until then the live row's `owner` is read as admin everywhere.
 2. Remove the `owner` and `manager` values from `AdminRole` (`src/lib/auth/allow.ts`) and `ROLE_SCOPES` (`src/lib/auth/principal.ts`), and the API's `owner` input.
-3. Give a tech the write actions they now have (book jobs, send quotes, add customers, notes, photos, checklists) without Refund, cancel job or price edits: today a tech holds only `read` and `collect`, so those need a finer scope than `write`.
-4. Gate code only on a tech's own visits is already true (`gateYard`); checklists wait on their own feature.
-5. `queueStaffMessage` and `queueStaffText` select `role in ('owner', 'admin')`; after migration 1, `role = 'admin'`.
-6. Seed (`src/db/seed.ts`) now inserts admins; `scripts/anonymise-snapshot.mjs` writes `admin`.
+3. Give a tech the `write` scope, limited to their own visits and customers (`src/api/v1/visible.ts` already narrows a tech's reads; extend it to writes), and keep Reports, Settings, People and API keys behind `admin`. Today a tech holds only `read` and `collect`, and the live admin pages pass `readOnly` for a tech (`src/app/(admin)/admin/(shell)/*/page.tsx`); those become `readOnly={false}` for a tech except Settings and Reports.
+4. `queueStaffMessage` and `queueStaffText` select `role in ('owner', 'admin')`; after step 1, `role = 'admin'`.
+5. Checklists wait on their own feature.

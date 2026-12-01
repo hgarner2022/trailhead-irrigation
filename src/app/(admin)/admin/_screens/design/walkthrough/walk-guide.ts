@@ -28,7 +28,7 @@ export interface TechStep {
 export const WHO: { key: Who; label: string; line: string }[] = [
   { key: "ryan", label: "Ryan, the office", line: "You are Ryan. You run the office from the admin." },
   { key: "ryanField", label: "Ryan, in the field", line: "You are Ryan on your truck. Your own visits only, the same field view as a tech's; the office is one press away." },
-  { key: "tech", label: "Tech Two, in the field", line: "You are Tech Two, in the field. You see only your own visits." },
+  { key: "tech", label: "Tech Two, in the field", line: "You are Tech Two, in the field. You see only your own schedule and can do everything an admin can except Settings, People, API keys and Reports." },
 ]
 
 export const OFFICE_STEPS: OfficeStep[] = [
@@ -51,9 +51,9 @@ export const TECH_STEPS: TechStep[] = [
   { key: "day", label: "My day", line: "Your next visit. Press On my way." },
   { key: "visit", label: "At the visit", line: "The gate code, what is included, then Mark done." },
   { key: "paid", label: "Paid?", line: "How was it paid? Card first." },
-  { key: "week", label: "My week", line: "The next seven days, read only." },
-  { key: "job", label: "Your job page", line: "Your own visit: the gate code, Mark done, no refunds." },
-  { key: "customer", label: "A customer's page", line: "No prices to change and no gate code." },
+  { key: "week", label: "My week", line: "The next seven days, your own visits." },
+  { key: "job", label: "Your job page", line: "Your own visit: the gate code, Mark done, and every action an admin has." },
+  { key: "customer", label: "A customer's page", line: "Every action, and no gate code." },
   { key: "pastWindow", label: "Past its window", line: "A visit that is late." },
   { key: "nothingToday", label: "Nothing booked today", line: "Your day with no visits.", group: EMPTY_GROUP },
   { key: "allDone", label: "Every visit done", line: "Your day when the last visit is done." },
@@ -61,7 +61,7 @@ export const TECH_STEPS: TechStep[] = [
   { key: "notTheirs", label: "Not your visit", line: "Someone else's job reads as not found." },
 ]
 
-/** Ryan in the field sees the field screens only, never a tech's "not your visit" or read-only pages: he owns them all. */
+/** Ryan in the field sees the field screens only, never a tech's "not your visit": he owns them all. */
 export const RYAN_FIELD_STEPS: TechStep[] = TECH_STEPS.filter((s) => ["day", "visit", "paid", "week"].includes(s.key))
 
 /** The steps that go with who you are. */

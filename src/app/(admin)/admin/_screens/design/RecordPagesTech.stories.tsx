@@ -1,16 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import type { ReactNode } from "react"
-import { expect, within } from "storybook/test"
+import { expect, userEvent, within } from "storybook/test"
 import { DesignShell } from "./DesignShell"
 import { CustomerPage } from "./CustomerPage"
 import { customerPageOf } from "./customer-fixtures"
 import { JobPageVisit } from "./JobPageVisit"
 import { RecordNotFound } from "./RecordStates"
 
-// A technician's job and customer pages (docs/plans/2026-11-30-panels-to-pages-plan.md, section 6, item 1). A tech sees only their own visits: on the
-// job page of one, the gate code and the access note, and only the `collect` scope's buttons (Mark done, On my way on the day, Collect
-// payment); no refund, reminder, edit, cancel or line change. A job that is not one of theirs is the not-found page. On a customer's page: no header
-// actions, no Billing, no Edit, and the yard without its gate code, access note or contact phone. Pure screens over fixtures.
+// A technician's job and customer pages (docs/plans/2026-11-30-panels-to-pages-plan.md, section 6, item 1). A tech sees only their own visits (Hannah, Dec 1 2026:
+// a tech does every action an admin does): on the job page of one, the gate code and the access note and every button an admin has. A job that is
+// not one of theirs is the not-found page. On a customer's page every action stays and the yard has no gate code, access note or contact phone. Pure screens over fixtures.
 
 const meta = {
   title: "Admin/Records as pages, tech",
@@ -27,22 +26,26 @@ const techJob = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   const c = within(canvasElement)
   await expect(c.getByText("4417")).toBeInTheDocument()
   await expect(c.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
-  for (const name of ["Send a message", "Edit", "Cancel job", "More", "Add a line"]) await expect(c.queryByRole("button", { name })).toBeNull()
+  // a tech does every action an admin does: Edit, More and Cancel job stay (Hannah, Dec 1 2026)
+  await expect(c.getAllByRole("button", { name: "Edit" }).length).toBeGreaterThan(0)
+  await userEvent.click(c.getAllByRole("button", { name: "More" })[0]!)
+  await expect(within(canvasElement.ownerDocument.body).getByRole("menuitem", { name: "Cancel job" })).toBeInTheDocument()
+  await userEvent.keyboard("{Escape}")
 }
 
-/** Their own visit today: Mark done and On my way; the gate code shows; the lines are a plain list. */
-export const TechJobToday: Story = { name: "Job page, own visit today", globals: laptop, render: () => jobs(<JobPageVisit start="today" readOnly />), play: techJob }
-export const TechJobTodayPhone: Story = { name: "Job page, own visit today, phone", globals: phone, render: () => jobs(<JobPageVisit start="today" readOnly />), play: techJob }
+/** Their own visit today: Mark done and On my way, and every action an admin has; the gate code shows. */
+export const TechJobToday: Story = { name: "Job page, own visit today", globals: laptop, render: () => jobs(<JobPageVisit start="today" />), play: techJob }
+export const TechJobTodayPhone: Story = { name: "Job page, own visit today, phone", globals: phone, render: () => jobs(<JobPageVisit start="today" />), play: techJob }
 
-/** Done and unpaid: Collect payment is the one button; Billing has no Refund or Remind. */
+/** Done and unpaid: Collect payment is the one button, and Billing keeps Remind (and Refund once there is a payment), as for an admin. */
 export const TechJobDone: Story = {
   name: "Job page, own visit done",
   globals: laptop,
-  render: () => jobs(<JobPageVisit start="done-unpaid" readOnly />),
+  render: () => jobs(<JobPageVisit start="done-unpaid" />),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(c.getByRole("button", { name: "Collect payment" })).toBeInTheDocument()
-    await expect(c.queryByRole("button", { name: /Refund|Remind/ })).toBeNull()
+    await expect(c.getAllByRole("button", { name: "More" }).length).toBeGreaterThan(0)
   },
 }
 
@@ -51,11 +54,11 @@ export const TechNotTheirs: Story = { name: "Job page, someone else's visit", gl
 
 const customer = () => (
   <DesignShell current="customers">
-    <CustomerPage customer={{ ...customerPageOf("pass-holder"), lastVisit: "Oct 14" }} readOnly />
+    <CustomerPage customer={{ ...customerPageOf("pass-holder"), lastVisit: "Oct 14" }} tech />
   </DesignShell>
 )
 
-/** A customer's page: the facts, jobs, Season Pass, Messages and Notes; no actions, Billing, Consent or gate code. */
+/** A customer's page: every action an admin has (New job, Billing, Check delivery); only the gate code stays hidden. */
 export const TechCustomer: Story = {
   name: "Customer page",
   globals: laptop,
@@ -63,9 +66,8 @@ export const TechCustomer: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(c.queryByText("4417")).toBeNull()
-    await expect(c.queryByRole("heading", { name: "Billing" })).toBeNull()
-    await expect(c.queryByRole("button", { name: "New job" })).toBeNull()
-    await expect(c.queryByRole("button", { name: "Check delivery" })).toBeNull()
+    await expect(c.getByRole("heading", { name: "Billing" })).toBeInTheDocument()
+    await expect(c.getByRole("button", { name: "Check delivery" })).toBeInTheDocument()
   },
 }
 export const TechCustomerPhone: Story = { name: "Customer page, phone", globals: phone, render: customer }
