@@ -90,6 +90,12 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, jo
   )
 }
 
+/** The field app opens a record in its own screens, not in the admin's panel: it hands every `RecordLink` under it this one `open` (a row of Needs action opens the visit, the job or the customer in place). */
+export function RecordOpenProvider({ open, children }: { open: (key: RecordKey, id: string) => void; children: ReactNode }) {
+  const host = useMemo<OpenRecord>(() => ({ record: undefined, from: undefined, open, close: () => undefined }), [open])
+  return <HostContext.Provider value={host}>{children}</HostContext.Provider>
+}
+
 const classes = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" ")
 
 /** A link to a record that opens it in the panel where there is one, and goes to the record's own page (new tab, no host) where there is not. */

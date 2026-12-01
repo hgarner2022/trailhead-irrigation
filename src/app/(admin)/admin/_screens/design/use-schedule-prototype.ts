@@ -54,6 +54,8 @@ export interface ProtoInitial {
   hidden?: string[]
   /** what a visit is worth and what was paid, for the List; the walkthrough reads its Jobs rows */
   moneyOf?: MoneyOf
+  /** the field app's admin: the signed-in person, so People opens with Me and Everyone */
+  me?: string
   /** toast seconds: 0 keeps it up (the stories); the prototype closes it after 10, or 4 with no action */
   toastSeconds?: number
 }
@@ -158,7 +160,7 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   const orderable = useMemo(() => (view === "day" ? shown.filter((p) => state.visits.some((b) => b.day === day && b.personId === p.id && b.start === null && !b.done) && orderDay({ people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, p, day).moves.length > 0) : []), [view, shown, state.visits, day])
 
   return {
-    shown, hidden, togglePerson, orderable, mapPick, setMapPick,
+    shown, hidden, togglePerson, setHidden, me: init.me, orderable, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf ?? walkMoney, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings,

@@ -20,7 +20,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "Both", name: "Quick create", id: "admin-tech-view-app--quick-create", question: "Start something" },
   { door: "Both", name: "Book a job", id: "admin-tech-view-app--book-a-job", question: "Book it for them" },
   { door: "Both", name: "Send a quote", id: "admin-tech-view-app--send-a-quote", question: "Quote them" },
-  { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-my-week--next-days", question: "What is coming?" },
+  { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-schedule-search-offline--tech-schedule", question: "What is coming?" },
   { door: "Both", name: "Schedule, Ryan with the people picker", id: "admin-tech-view-app--ryan-schedule", question: "What is Tech Two doing?" },
   { door: "Everything", name: "Customers", id: "admin-tech-view-app--customers", question: "Find a customer" },
   { door: "Everything", name: "More", id: "admin-tech-view-app--more", question: "Where is the rest?" },
@@ -30,7 +30,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
 ]
 
 const READY: [string, string, string][] = [
-  ["FieldHeader, ActionBar, FieldChip, StopRow, ChecklistRow, ChoiceRows, GateCodeCallout, FieldStates, QuickCreate, InboxList, PermissionAsk", "View, Text, Pressable styled from src/lib/field/tokens.ts", "1:1, no native module"],
+  ["FieldHeader, ActionBar, FieldChip, StopRow, ChecklistRow, ChoiceRows, GateCodeCallout, FieldStates, QuickCreate, OutboxBanner, PermissionAsk", "View, Text, Pressable styled from src/lib/field/tokens.ts", "1:1, no native module"],
   ["AppTabBar, Nav header, search", "Expo Router native tabs and Stack (headerLargeTitle, headerSearchBarOptions)", "Expo Router; real UIKit chrome"],
   ["FieldSheet, PhoneList Filter", "Expo UI BottomSheet with detents (or @gorhom/bottom-sheet)", "Expo UI SwiftUI module"],
   ["Directions, Call, Text", "Linking.openURL with the same maps, tel: and sms: links", "No module"],

@@ -1,4 +1,4 @@
-import type { ChoiceRow, InboxItem } from "@/components/blocks/field"
+import type { ChoiceRow } from "@/components/blocks/field"
 import type { Person } from "@/lib/admin/types"
 // What the app walk needs beyond Tech Two's day (Storybook only): customers to find, the catalogue as the Book and Quote sheets list it (the prices are the website's), open days, the inbox and Ryan's people. The 555 numbers ring nowhere.
 import type { QuoteCustomer } from "./quote-flow-model"
@@ -40,12 +40,5 @@ export const OFFERS: DayTimeOffer[] = [
   { day: "2026-11-13", times: times("09:00", "10:30", "13:00") },
   { day: "2026-11-16", times: times("08:00", "11:00", "14:00") },
   { day: "2026-11-17", times: times("09:30", "13:30") },
-]
-
-export const INBOX: InboxItem[] = [
-  { id: "i1", kind: "reply", title: "Nick Larson replied", line: "Can you come after 3?", time: "10:52 am", unread: true },
-  { id: "i2", kind: "paid", title: "Paid, card", line: "Christopher Bishop, $95", time: "9:40 am", unread: true },
-  { id: "i3", kind: "moved", title: "A visit moved to you", line: "Paul Ortiz, Friday at 9 am", time: "Yesterday" },
-  { id: "i4", kind: "quote", title: "Quote approved", line: "Cory Hale, $240", time: "Yesterday" },
 ]
 

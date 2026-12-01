@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
-import { ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, OfflineBanner, OutboxBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -95,7 +95,7 @@ export function FieldComponents() {
       </DsGroup>
       <DsGroup title="Chrome and feedback">
         <Spec name="Nav header (large title)" use="The screen's title, its line, and the bell and plus at the right." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
-          <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
+          <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons />} /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
         <Spec name="Tab bar" use="The office phone's own bar (one shell, no field bar): My day in Home's place, Schedule, Customers, Jobs and the office More sheet with its counts." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same five places.">
@@ -111,9 +111,9 @@ export function FieldComponents() {
           <State label="Error" wide><FieldError title="Couldn't load your day." line="Your changes are safe on this phone." onRetry={() => undefined} /></State>
           <State label="Loading" wide><FieldLoading /></State>
         </Spec>
-        <Spec name="Permission ask + Inbox row" use="A permission in context with its one sentence; the inbox row for a push." never="Asking at launch; a badge with no list behind it." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; FlatList for the inbox.">
+        <Spec name="Permission ask + Outbox banner" use="A permission in context with its one sentence; what waits on the phone with no signal." never="Asking at launch; dropping a waiting write without a press." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; NetInfo and a persisted queue for the outbox.">
           <State label="Permission" wide><PermissionAsk kind="location" title="Use your location for Directions?" line="Only while the app is open." /></State>
-          <State label="Inbox" wide><InboxList items={[{ id: "1", kind: "reply", title: "Nick Larson replied", line: "Can you come after 3?", time: "10:52 am", unread: true }, { id: "2", kind: "paid", title: "Paid, card", line: "Christopher Bishop, $95", time: "9:40 am" }]} /></State>
+          <State label="Outbox" wide><OutboxBanner online={false} waiting={[{ key: "a", label: "Mark done, 206 Coal Creek Dr" }]} refused={[]} /></State>
         </Spec>
         <Spec name="Stepper, Signature / approval" use="Not built: a quote is approved on the customer's own phone from the text link (decision 1); a line has no quantity." never="A signature pad before the legal wording is decided." rn="Stepper: Expo UI Stepper; signature: react-native-signature-canvas if ever needed." built={false} />
         <Spec name="Camera capture" use="The Add photo tile opens the system camera; permission is asked on the first press." never="A custom camera screen." rn="expo-image-picker launchCameraAsync; expo-camera only if we need more.">
