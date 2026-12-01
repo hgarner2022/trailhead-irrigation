@@ -26,8 +26,8 @@ export interface MyDayScreenProps {
   onOpen?: (id: string) => void
   onMyWay?: (id: string) => Promise<Answer>
   onCreate?: () => void
-  onInbox?: () => void
-  unread?: boolean
+  /** Needs action: the office Home's list of what needs a person, about this person's own visits (it is the inbox) */
+  needs?: ReactNode
   notice?: ReactNode
   /** the admin's areas, for the town colour bar on each row */
   areas?: AreaGroup[]
@@ -35,7 +35,7 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, needs, notice, areas = [], offline }: MyDayScreenProps) {
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
   const [problem, setProblem] = useState("")
@@ -62,7 +62,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, on
         <FieldHeader
           title="Today"
           line={day.dayWords}
-          door={<HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
+          door={<HeaderButtons onCreate={onCreate} />}
         >
           <DayBar done={doneCount} total={day.rows.length} />
         </FieldHeader>
@@ -89,6 +89,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, on
           ))}
         </div>
       )}
+      {needs}
       <FieldSheet open={asking} onOpenChange={setAsking} title="On my way" description="Texts the customer that you are coming. You can send one per visit per day." primary={{ label: "Send text", onClick: send }}>
         {next && <p data-slot="on-my-way-text" className="rounded-lg border border-border bg-stone p-3 type-admin-body text-foreground">{onMyWayText("Ryan", next.street)}</p>}
         {problem && (

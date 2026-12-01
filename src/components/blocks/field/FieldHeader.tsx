@@ -62,15 +62,10 @@ export function HeaderButton({ label, children, onClick, unread }: { label: stri
   )
 }
 
-/** The buttons at the right of a root screen: "+" (quick create) and, only when a screen offers one, a bell. Create is here, not in the tab bar: a tab is a place, never an action. */
-export function HeaderButtons({ onInbox, unread, onCreate }: { onInbox?: () => void; unread?: boolean; onCreate?: () => void }) {
+/** The buttons at the right of a root screen: "+" (quick create). Create is here, not in the tab bar: a tab is a place, never an action. Search is the shell's own magnifier (the office's Cmd+K) and there is no bell: what needs a person is Home's Needs action list, the one list the Inbox would have been (Hannah, Dec 1 2026). */
+export function HeaderButtons({ onCreate }: { onCreate?: () => void }) {
   return (
     <div className="flex gap-2">
-      {onInbox && (
-        <HeaderButton label="Inbox" onClick={onInbox} unread={unread}>
-          <span aria-hidden className="size-5 rounded-full border-2 border-current" />
-        </HeaderButton>
-      )}
       <HeaderButton label="Create" onClick={onCreate}>
         <Plus className="size-5" aria-hidden />
       </HeaderButton>

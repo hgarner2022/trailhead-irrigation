@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
+import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
 import { NO_PICK } from "@/lib/booking/day-time"
 
 const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
@@ -53,7 +53,7 @@ describe("field blocks, the sheets", () => {
     rerender(<QuoteSheet {...base} sent />)
     expect(screen.getByText("Sent")).toBeInTheDocument()
   })
-  it("QuickCreate, PermissionAsk, NewCustomerSheet, InboxList", async () => {
+  it("QuickCreate, PermissionAsk, NewCustomerSheet", async () => {
     const pick = vi.fn()
     const later = vi.fn()
     render(
@@ -61,7 +61,6 @@ describe("field blocks, the sheets", () => {
         <QuickCreate onPick={pick} />
         <PermissionAsk kind="notifications" title="Tell you when a customer texts back?" line="One sentence." onLater={later} />
         <NewCustomerSheet value={{ name: "", mobile: "", street: "" }} onChange={() => undefined} />
-        <InboxList items={[{ id: "1", kind: "reply", title: "Nick replied", line: "After 3?", time: "10:52 am", unread: true }]} />
       </>,
     )
     await userEvent.click(screen.getByRole("button", { name: "Send a quote" }))
@@ -69,7 +68,6 @@ describe("field blocks, the sheets", () => {
     await userEvent.click(screen.getByRole("button", { name: "Not now" }))
     expect(later).toHaveBeenCalled()
     expect(screen.getByLabelText("Mobile")).toHaveAttribute("inputmode", "tel")
-    expect(screen.getByLabelText("Unread")).toBeInTheDocument()
   })
   it("AppSignIn: email, then the code; Send link needs an address; UpdateRequired has one button", async () => {
     const send = vi.fn()

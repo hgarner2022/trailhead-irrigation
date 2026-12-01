@@ -5,7 +5,7 @@ import { NOW, STOPS, TODAY, addPhoto, photo } from "./field-fixture"
 import { FieldApp } from "./FieldApp"
 
 // The app's other doors and sheets (Storybook only; nothing is sent): quick create, Book a job, Send a quote, Ryan's Schedule with the people picker (Hannah, Dec 1 2026: the only difference between a tech and Ryan is which schedule they
-// see), Customers, More, the Jobs phone list and the Inbox. The walkthrough story in Admin / Tech view / Walkthrough walks a visit; these open each surface directly.
+// see), Customers, More, and the Jobs phone list. The walkthrough story in Admin / Tech view / Walkthrough walks a visit; these open each surface directly.
 
 const meta = {
   title: "Admin/Tech view/App",
@@ -50,28 +50,20 @@ export const SendAQuote: Story = {
   },
 }
 
-/** Ryan's Schedule: ONE People button (the admin's PeopleMenu: Me and Everyone shortcuts, a checkbox list); Everyone shows Tech Two's days. A tech's Schedule has no control. */
+/** Ryan's Schedule is the office phone Schedule: ONE People button (Me and Everyone shortcuts, a checkbox list); Me shows only his visits. A tech's Schedule has no control (see Schedule, search, offline). */
 export const RyanSchedule: Story = {
   ...phone,
   args: { role: "admin", start: { at: "tab", tab: "schedule" } },
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: /People/ }))
+    await userEvent.click(await canvas.findByRole("button", { name: /People/ }))
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await body.findByRole("button", { name: "Everyone" }))
+    await userEvent.click(await body.findByRole("button", { name: "Me" }))
     await userEvent.click(body.getByRole("button", { name: "Done" }))
-    await expect(await canvas.findByText("418 Aspen Ct")).toBeInTheDocument()
-  },
-}
-export const TechSchedule: Story = {
-  ...phone,
-  args: { start: { at: "tab", tab: "schedule" } },
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /People/ })).toBeNull()
+    await expect(await canvas.findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
   },
 }
 
 export const Customers: Story = { ...phone, args: { start: { at: "tab", tab: "customers" } } }
-export const Inbox: Story = { ...phone, args: { start: { at: "inbox" } } }
 
 /** The first example of the Everything door tuned for a phone: one search box, one Filter button, short cards with one pill and one line. */
 export const JobsPhoneList: Story = {

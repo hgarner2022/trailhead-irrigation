@@ -1,22 +1,28 @@
 "use client"
 
-import { useState } from "react"
-import { BookJobSheet, FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
+import { useMemo, useState } from "react"
+import { CloudOff } from "lucide-react"
+import { BookJobSheet, FieldEmpty, FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, OutboxBanner, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { NO_PICK, type DayTimePick } from "@/lib/booking/day-time"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
-import { myDay, myWeek, type FieldStop } from "./field-model"
+import { myDay, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
-import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
+import { CUSTOMERS, QUOTE_CUSTOMERS, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
 import { AREAS } from "./field-fixture"
 import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldShell } from "./FieldShell"
-import { InboxScreen } from "./InboxScreen"
+import { FieldNeeds } from "./FieldNeeds"
+import { FieldSchedule } from "./FieldSchedule"
 import { MyDayScreen } from "./MyDayScreen"
-import { MyWeekScreen } from "./MyWeekScreen"
+import { fieldStore, fieldWorld, jobOfStop, stopIdOf } from "./field-schedule-world"
+import { needsOf } from "./field-needs"
+import { NEW_CUSTOMER_ID, searchField } from "./field-search"
+import { useFieldWrites } from "./use-field-writes"
+import { refusedOf, waitingOf, type OutboxEntry } from "./field-outbox"
 import { PaidScreen } from "./PaidScreen"
 import type { AdminSection } from "@/components/blocks/AdminShell"
 import { DesignShell } from "../design/DesignShell"
@@ -38,7 +44,7 @@ import { Button } from "@/components/ui/button"
 
 type Tab = "day" | "schedule" | "customers" | "jobs"
 // one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
-type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "customer"; id: string } | { at: "job"; id: string } | { at: "office"; section: AdminSection } | { at: "inbox" }
+type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "customer"; id: string } | { at: "job"; id: string } | { at: "office"; section: AdminSection }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -53,17 +59,20 @@ export interface FieldAppProps {
   startSheet?: CreateKind | "menu"
   /** a customer already chosen when a sheet opens (a story) */
   startCustomer?: string
+  /** no signal (a story holds it; the app reads the phone's own) */
+  offline?: boolean
+  /** how a waiting write is sent when there is signal; each answers the API's words on a refusal (a story) */
+  sendWaiting?: (entry: OutboxEntry) => Promise<{ ok: true } | { ok: false; message?: string; gone?: boolean }>
 }
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer, offline, sendWaiting }: FieldAppProps) {
   const [stops, setStops] = useState(initial)
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
-  const [hiddenIds, setHidden] = useState<string[]>(role === "admin" ? ["person_truck-2"] : [])
   const [query, setQuery] = useState("")
   const [stage, setStage] = useState<string[]>([])
   const [custQuery, setCustQuery] = useState("")
@@ -74,7 +83,11 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [bookNotes, setBookNotes] = useState("")
   const [pick, setPick] = useState<DayTimePick>(NO_PICK)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
-  // a visit the walk opens directly is already underway: its bar says Mark done
+  // the office phone Schedule over this person's own visits; an admin's also holds the team
+  const world = useMemo(() => fieldWorld({ stops: initial, me: role === "admin" ? PEOPLE[0]! : PEOPLE[1]!, ...(role === "admin" ? { team: [{ person: PEOPLE[1]!, stops: initial }] } : {}), today: day, nowMinutes: now }), [initial, role, day, now])
+  const store = useMemo(() => fieldStore(world), [world])
+  const writes = useFieldWrites({ offline, run: sendWaiting ?? (async (e) => (console.info("sent", e.kind, e.visitId, e.key), { ok: true as const })) })
+  // a visit opens directly is already underway: its bar says Mark done
   const direct = start.at === "visit" ? start.id : undefined
   const today = myDay(stops, day)
   const find = (id: string) => stops.find((s) => s.id === id)!
@@ -85,14 +98,16 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const results = CUSTOMERS.filter((c) => `${c.name} ${c.line}`.toLowerCase().includes(custQuery.trim().toLowerCase()))
   const base = PRICE[service] ?? 0
   const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""))
-  const whoDays = hiddenIds.includes("person_truck-2") ? myWeek([], day) : myWeek(stops, day)
+  const openRecord = (kind: string, id: string) => (kind === "visit" ? open(id) : kind === "job" ? setScreen({ at: "job", id }) : setScreen({ at: "customer", id }))
+  // the instant the Needs action times are measured from: today at the phone's minutes, Mountain (UTC minus 7)
+  const nowIso = `${day}T${String(Math.floor(now / 60) + 7).padStart(2, "0")}:${String(now % 60).padStart(2, "0")}:00Z`
   const nav = { onCreate: () => setSheet("menu") }
   const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
     <>
       <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
-        <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />
+        {!writes.online ? <FieldEmpty icon={CloudOff} title="No signal." /> : <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />}
       </FieldSheet>
       <FieldSheet
         open={sheet === "book"}
@@ -110,7 +125,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
 
   const screenEl = (() => {
     if (screen.at === "quote") return <QuoteFlowScreen customers={QUOTE_CUSTOMERS} onClose={() => tab("day")} />
-    if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "customer")
       return (
         <Frame back="Customers" onBack={() => tab("customers")}>
@@ -134,14 +148,14 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onMyWaySent={sent.includes(stop.id)}
           initialPhase={stop.id === direct ? "working" : undefined}
           onBack={() => tab("day")}
-          onMyWay={async () => (console.info("on my way", stop.id), setSent((s) => [...s, stop.id]), { ok: true as const })}
-          onMarkDone={() => (console.info("mark done", stop.id), update(stop.id, { done: true }), setScreen({ at: "paid", id: stop.id }))}
+          onMyWay={async () => { const no = writes.needSignal(); return no ? { ok: false as const, message: no } : (console.info("on my way", stop.id), setSent((s) => [...s, stop.id]), { ok: true as const }) }}
+          onMarkDone={() => (console.info("mark done", stop.id), writes.markDone(stop.id), update(stop.id, { done: true }), store.dispatch({ type: "mark-done", id: stop.id }), setScreen({ at: "paid", id: stop.id }))}
           onNotDone={async (reason, note) => (console.info("not done", stop.id, reason, note ?? ""), { ok: true as const })}
           onMoveNotDone={async (pick, notify) => (console.info("move after not done", stop.id, pick, notify ? "text" : "quiet"), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"), { ok: true as const })}
-          onLaterNotDone={() => (console.info("not done, later", stop.id), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"))}
+          onLaterNotDone={() => (console.info("not done, later", stop.id), store.dispatch({ type: "add-unscheduled", job: jobOfStop(stop, day) }), store.dispatch({ type: "dismiss-toast" }), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"))}
           offers={OFFERS}
-          onAddPhoto={addPhoto}
-          onNote={ok}
+          onAddPhoto={(file) => writes.photo(stop.id, file, addPhoto)}
+          onNote={(text) => writes.note(stop.id, text)}
         />
       )
     }
@@ -154,6 +168,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           stop={stop}
           next={next}
           onPay={async (choice, reference) => {
+            const no = writes.needSignal()
+            if (no) return { ok: false as const, message: no }
             console.info("paid", stop.id, choice, reference ?? "")
             const words = settledWords(choice, stop.firstName)
             update(stop.id, { money: choice === "invoice" ? "bill-sent" : "paid", moneyWord: words?.title ?? "" })
@@ -167,7 +183,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       )
     }
     if (screen.at !== "tab") return null
-    if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} onOpen={open} {...nav} {...(role === "admin" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
+    if (screen.tab === "schedule") return <FieldSchedule world={world} store={store} me={role === "admin" ? world.people[0]!.id : undefined} onOpenVisit={open} onCreate={nav.onCreate} day={day} toastSeconds={0} />
     if (screen.tab === "customers") {
       const rows = CUSTOMERS.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())).map((c) => ({ id: c.id, title: c.name, line: c.line.split(" · ")[1] }))
       return (
@@ -184,13 +200,23 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         </FieldShell>
       )
     }
-    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
+    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} needs={<FieldNeeds items={needsOf(stops, now, day)} now={nowIso} onOpen={openRecord} />} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
   })()
 
+  const label = (e: OutboxEntry) => `${e.kind === "mark-done" ? "Mark done" : e.kind === "note" ? "Note" : "Photo"}, ${stops.find((x) => x.id === e.visitId)?.street ?? ""}`
+  const waiting = waitingOf(writes.state).map((e) => ({ key: e.key, label: label(e) }))
+  const refused = refusedOf(writes.state).map((e) => ({ key: e.key, label: label(e), refusal: e.refusal }))
   const current: AdminSection = screen.at === "office" ? screen.section : screen.at === "tab" ? ({ day: "home", schedule: "schedule", customers: "customers", jobs: "jobs" } as const)[screen.tab] : screen.at === "customer" ? "customers" : screen.at === "job" ? "jobs" : "home"
   const onNavigate = (id: AdminSection) => (id === "home" ? tab("day") : id === "schedule" || id === "customers" || id === "jobs" ? tab(id === "schedule" ? "schedule" : id === "customers" ? "customers" : "jobs") : setScreen({ at: "office", section: id }))
   return (
-    <DesignShell current={current} mine onNavigate={onNavigate}>
+    <DesignShell
+      current={current}
+      mine
+      onNavigate={onNavigate}
+      onSearch={async (q) => searchField({ customers: CUSTOMERS, jobs: JOBS, stops }, q)}
+      onOpenHit={(hit) => (hit.id === NEW_CUSTOMER_ID ? setSheet("customer") : hit.kind === "visit" ? open(stopIdOf(hit.id)) : hit.kind === "job" ? setScreen({ at: "job", id: hit.id }) : setScreen({ at: "customer", id: hit.id }))}
+    >
+      <OutboxBanner online={writes.online} waiting={waiting} refused={refused} onRetry={writes.retry} onRemove={writes.remove} className="-mx-4 mb-3" />
       {screenEl}
       {sheets}
     </DesignShell>

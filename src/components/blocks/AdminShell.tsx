@@ -58,6 +58,8 @@ export interface AdminShellProps {
   onSignOut?: () => void | Promise<void>
   /** Cmd or Ctrl+K and the Search button: finds customers, jobs and days by name, street, phone or pass number; the search is off without it (the catalog) */
   onSearch?: (query: string) => Promise<SearchHit[]>
+  /** the field app opens a hit in its own screens; without it a hit opens in the record host or on its page */
+  onOpenHit?: (hit: SearchHit) => void
   /** the account menu's optional rows; a row with no address is not drawn */
   profileHref?: string
   helpHref?: string
@@ -168,7 +170,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, onOpenHit, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -191,12 +193,13 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
   // A screen that holds records opens the hit in its panel, in place; Reports and Settings have no panel, so they go to the record's own page.
   const openHit = useCallback(
     (hit: SearchHit) => {
+      if (onOpenHit) return onOpenHit(hit)
       // "See all N" goes to the full list; a record opens in place
       if (hit.seeAll || hit.kind === "request" || hit.kind === "quote" || hit.kind === "invoice") router.push(hit.href)
       else if (document.querySelector("[data-record-host]")) openRecordInAddress({ key: hit.kind, id: hit.id }, { fresh: true })
       else router.push(hit.href)
     },
-    [router],
+    [router, onOpenHit],
   )
   const belowLg = useMedia("(max-width: 1023px)")
   // Until the trigger is used the rail follows the width: icons under 1024px, the default above. A toggle is kept across resizes.

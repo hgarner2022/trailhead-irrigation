@@ -30,6 +30,9 @@ export interface DesignShellProps {
   mine?: boolean
   onNavigate?: (id: AdminSection) => void
   defaultSearchOpen?: boolean
+  /** the field app: its own search (the tech's customers, jobs and days) and where a hit opens */
+  onSearch?: (query: string) => Promise<SearchHit[]>
+  onOpenHit?: (hit: SearchHit) => void
   defaultSearchQuery?: string
 }
 
@@ -38,7 +41,7 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, defaultSearchOpen, defaultSearchQuery, onSearch, onOpenHit }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
@@ -48,7 +51,8 @@ export function DesignShell({ current, children, requests = REQUEST_FIXTURES, qu
       invoices={{ count: pastDueCount(invoices) }}
       mine={mine}
       onNavigate={onNavigate}
-      onSearch={searchDesign({ requests, quotes, invoices })}
+      onSearch={onSearch ?? searchDesign({ requests, quotes, invoices })}
+      onOpenHit={onOpenHit}
       defaultSearchOpen={defaultSearchOpen}
       defaultSearchQuery={defaultSearchQuery}
     >

@@ -74,7 +74,7 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
         </div>
         <p data-slot="schedule-range" aria-live="polite" className="type-admin-card mr-2 min-w-0 truncate pl-2 text-navy max-md:hidden">{view === "day" ? rangeWords(view, day) : range}</p>
         <SegmentedControl label="Schedule view" dense compact options={VIEWS} value={view} onChange={(v) => p.setView(v as View)} className="max-md:min-w-0 max-md:flex-1" />
-        <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} compact quiet />
+        <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} me={p.me} onSet={p.me ? p.setHidden : undefined} compact quiet />
         <div className="flex items-center gap-x-1 gap-y-2 md:ml-auto md:gap-x-2">
           {p.orderable.length === 1 && (
             <Button type="button" variant="ghost" size="adaptive" aria-label="Reorder stops" className="max-md:min-w-11 max-md:px-2 md:px-3" onClick={() => p.setDialog({ kind: "order", personId: p.orderable[0]!.id })}>
