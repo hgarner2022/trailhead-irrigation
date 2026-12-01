@@ -48,9 +48,10 @@ interface Props {
   actions?: VisitActions
   initial?: NewPassInitial
   onDone: () => void
+  field?: boolean
 }
 
-export function NewJobPass({ data, today, choice, actions, initial = {}, onDone }: Props) {
+export function NewJobPass({ data, today, choice, actions, initial = {}, onDone, field }: Props) {
   const toast = useUndoToast()
   const todayDay = today.slice(0, 10)
   // The zones start at what the chosen customer's property says it has; whatever the office picks wins over that.
@@ -148,13 +149,15 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone 
       </label>
 
       <div>
-        <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={submit}>
-          Sell pass
-        </Button>
-        <p role="alert" className={`${FORM_STATUS} mt-2 text-destructive`}>
+        <p role="alert" className={`${FORM_STATUS} text-destructive`}>
           {error}
         </p>
-        <p className="mt-2 text-sm text-muted-foreground">The pass is active at once. The customer gets the confirmation with the pass card, the days and, with a card, the link to add it. It needs an email.</p>
+        <p className="text-sm text-muted-foreground">The pass is active at once. The customer gets the confirmation with the pass card, the days and, with a card, the link to add it. It needs an email.</p>
+      </div>
+      <div className="sticky bottom-0 -mx-4 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        <Button type="button" size={field ? "field" : undefined} className="min-h-11" disabled={pending || !ready} onClick={submit}>
+          Sell pass
+        </Button>
       </div>
     </>
   )

@@ -20,9 +20,11 @@ interface Toast {
   id: number
   message: string
   undo?: () => Promise<unknown> | void
+  /** more buttons before Undo ("Open job" after a booking) */
+  extra?: readonly ToastAction[]
 }
 
-type Show = (message: string, undo?: Toast["undo"]) => void
+type Show = (message: string, undo?: Toast["undo"], extra?: readonly ToastAction[]) => void
 const UndoContext = createContext<Show | null>(null)
 
 export function useUndoToast(): Show {
@@ -75,9 +77,9 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
   const next = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const show = useCallback<Show>(
-    (message, undo) => {
+    (message, undo, extra) => {
       clearTimeout(timer.current)
-      setToast({ id: ++next.current, message, undo })
+      setToast({ id: ++next.current, message, undo, extra })
       timer.current = setTimeout(() => setToast(null), seconds * 1000)
     },
     [seconds],
@@ -91,8 +93,9 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
         createPortal(
           <ToastBar
             message={toast.message}
-            actions={
-              toast.undo
+            actions={[
+              ...(toast.extra ?? []),
+              ...(toast.undo
                 ? [
                     {
                       label: "Undo",
@@ -103,8 +106,8 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
                       },
                     },
                   ]
-                : []
-            }
+                : []),
+            ]}
           />,
           document.body,
         )}
