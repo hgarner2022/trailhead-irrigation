@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { ActionBar, AppTabBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PersonPicker, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
+import { ActionBar, AppTabBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
 import { Sun } from "lucide-react"
 
 const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103", textHref: "sms:+13035550103" }
@@ -81,13 +81,6 @@ describe("field blocks, the core", () => {
     expect(screen.getByText("Paid, Venmo")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "100 Briggs St" }))
     expect(open).toHaveBeenCalledOnce()
-  })
-  it("PersonPicker: Me, each person, All; one is chosen", async () => {
-    const on = vi.fn()
-    render(<PersonPicker people={[{ id: "p2", name: "Tech Two" }]} value="me" onChange={on} />)
-    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Me", "Tech Two", "All"])
-    await userEvent.click(screen.getByRole("radio", { name: "Tech Two" }))
-    expect(on).toHaveBeenCalledWith("p2")
   })
   it("PhotoStrip: Add photo comes first, an error is announced", () => {
     render(<PhotoStrip photos={[{ id: "1", url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", alt: "Visit photo" }]} error="Upload failed. Try again." />)

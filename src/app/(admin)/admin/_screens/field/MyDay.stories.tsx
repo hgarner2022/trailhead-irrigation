@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { minutesAt, myDay } from "./field-model"
-import { FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY } from "./field-fixture"
+import { AREAS, FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY } from "./field-fixture"
 import { MyDayScreen } from "./MyDayScreen"
 
 // My day, the tech's Home (Storybook only). Tech Two's Thursday, November 12, 2026 at 11:20 am: the 8 am blowout is done and paid by Venmo, the
@@ -11,7 +11,7 @@ import { MyDayScreen } from "./MyDayScreen"
 const meta = {
   title: "Admin/Tech view/My day",
   component: MyDayScreen,
-  args: { day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })), onTab: fn() },
+  args: { areas: AREAS, day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })), onTab: fn() },
 } satisfies Meta<typeof MyDayScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -29,9 +29,9 @@ export const NextStop: Story = {
     await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
     await expect(canvas.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", expect.stringContaining("google.com/maps"))
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
-    // the admin's Today groups: one done, four ahead (the next visit is in the card and in its group)
+    // the admin's Today groups: one done, three ahead (the next visit is the card, not in the list)
     await expect(canvas.getByRole("heading", { name: "1 done today" })).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: "4 ahead today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "3 ahead today" })).toBeInTheDocument()
   },
 }
 

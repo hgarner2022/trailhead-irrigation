@@ -12,3 +12,13 @@ const base = { query: "", onQuery: fn(), results: [{ id: "c1", name: "Amy Reyes"
 export const FindCustomer: Story = { args: { ...base, query: "am" }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: /Amy Reyes/ })); await expect(args.onCustomer).toHaveBeenCalledWith("c1") } }
 export const Chosen: Story = { args: { ...base, customer: base.results[0] } }
 export const NoMatch: Story = { args: { ...base, query: "zz", results: [] }, play: async ({ canvas }) => { await expect(canvas.getByText("No customer found.")).toBeInTheDocument() } }
+
+/** The office's New job also asks the zones (the price follows them), who takes it and a note. */
+export const OfficeFields: Story = {
+  args: { ...base, customer: base.results[0], zones: "8", onZones: fn(), who: { value: "me", options: [{ id: "me", name: "Ryan Garner" }, { id: "p2", name: "Tech Two" }], onChange: fn() }, notes: "", onNotes: fn() },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Zones" })).toBeInTheDocument()
+    await expect(canvas.getByRole("radio", { name: "Tech Two" })).toBeInTheDocument()
+    await expect(canvas.getByRole("textbox", { name: "Notes" })).toBeInTheDocument()
+  },
+}

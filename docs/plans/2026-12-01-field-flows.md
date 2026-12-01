@@ -40,3 +40,54 @@ Rule used: shown = a flow Hannah asked for by name (book jobs, send quotes, coll
 
 ## What still needs Hannah's yes
 The bell and Inbox, Search, the three app-state screens (sign in, permission, offline, update required), the Customers and More tabs as the field's tab bar, and every NEW word listed in the PR.
+
+## Audit: Send a quote (the field quote is the office quote)
+
+Source: `src/app/(admin)/admin/_screens/design/quotes/` (`quote-model.ts`, `quote-deposit.ts`, `NewQuoteSheet.tsx`, `QuoteEditor.tsx`, `QuoteDialogs.tsx`), `docs/plans/2026-11-20-requests-and-quotes-research.md`, the customer page `src/app/(checkout)/quote/`, `src/lib/jobs/tax.ts`. The field flow is `QuoteFlowScreen` (four screens) over `quote-flow-model.ts`, which builds the office's own shapes.
+
+| Office quote has | Field has | Gap closed |
+|---|---|---|
+| Customer and property (search, or a new one: name, street, town, phone, email, access) | Step 1 Customer: search, "On file" mark, New customer (name, mobile, street, town, email) | Yes (access note not asked; the office asks it only for a new customer) |
+| What is this for? (the booking catalogue, ending in Something else) with the catalogue price | Step 2: the price book is the catalogue, priced by the zone count (`serviceCost`) | Yes |
+| Lines: name, description, quantity, price of one, edit, remove; Leave empty while the line has no price | Add a line sheet (Name, Description, Quantity, Price of one), Edit line, Remove this line | Yes |
+| Total; tax per line when Billing collects it | Total, with Subtotal and Sales tax rows only when `collectsSalesTax` is on | Yes |
+| Deposit: None, Dollars or Percent, frozen as dollars, never above the total, in words when wrong | Step 3 Deposit, the same `depositOf` | Yes |
+| "A line after the words, if you want one" | Step 3 | Yes |
+| Send by Text, Email or Both; "No email on file", "No mobile number on file" | Step 4: the same three, greyed with the same reasons | Yes |
+| What the customer sees: the quote page (Your quote, lines, total, "Deposit due when you approve") | Step 4 draws the same blocks (`PriceLines`, `PriceTotal`) and words | Yes |
+| Draft, then Sent (then Approved, Declined, Replaced, Archived) | Save keeps a Draft from any step; after Send the screen says Sent and where it went; the other states are read on the quote | Sent shown; Approved and the rest are the office's pages |
+| Send without notifying, reminders, Revise, Archive, Approve for the customer | Not in the field (office door) | Hidden; needs Hannah's yes |
+| NOT in the office yet (flag) | A discount, optional or recommended lines, a valid-until day, a message to the customer beyond the one line, photos or attachments, internal notes on the quote, a "how requested" field | Not built here either; the field must not invent them |
+
+## Audit: Book a job
+
+Source: `NewJob.tsx`, `NewJobService.tsx`, `NewJobPass.tsx`.
+
+| Office has | Field has | Gap closed |
+|---|---|---|
+| Customer (search or new), property | Find a customer, New customer (name, mobile, street, town, email) | Yes |
+| What are we doing? (Season Pass or a service) | Service rows with prices (Season Pass is sold at the office) | Season Pass not in the field (needs Hannah's yes) |
+| Zones | Zones box | Yes |
+| Day (optional) and time, the soonest open day preselected | DayCalendar with Any time, "No day yet" | Yes |
+| Who | Who rows when more than one person | Yes |
+| Notes | Notes | Yes |
+| Access line for a new customer | Not asked | Gap, flagged |
+| Photos | Not in the office's New job either | n/a |
+| Texts the customer the day (date-set words) | "Book and text Amy" is the pinned primary | Yes |
+
+## Audit: Collect
+
+Source: `blocks/CollectPayment.tsx`, `lib/money/collect.ts`.
+
+| Office has | Field has | Gap closed |
+|---|---|---|
+| Amount due from the lines | The amount, large | Yes |
+| Card on file first and chosen ("Charge the card as agreed", "Charges $95 to the Visa ending 4242 and emails a receipt") | Same | Yes |
+| Check, Venmo, Cash with a reference (Check number, Venmo handle) | Same | Yes |
+| Amount received (a visit with no price yet) | Added: the box shows and the primary waits for it | Yes |
+| Record without notifying (no receipt) | Added under a handed payment | Yes |
+| Send an invoice, Pay later (no card) | In the flat list | Yes |
+| Paid another way | The flat list is always open | Yes |
+| Tax and discount lines | Tax is in the lines' total; the office has no discount | n/a |
+| Tip | The office has none and no teardown app showed one | Not built; Hannah decides |
+| Partial payment | Only through "Amount received" on an unpriced visit, as the office | Same as the office |

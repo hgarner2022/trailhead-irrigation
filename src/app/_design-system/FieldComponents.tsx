@@ -2,7 +2,9 @@
 
 import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
-import { AppTabBar, ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PersonPicker, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { PeopleMenu } from "@/components/blocks/PeopleMenu"
+import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
+import { AppTabBar, ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -54,8 +56,8 @@ export function FieldComponents() {
           <State label="Open" wide><ChecklistRow label="Walk the zones" checked={box} onChange={setBox} /></State>
           <State label="Done" wide><ChecklistRow label="Find the leak" checked onChange={() => undefined} /></State>
         </Spec>
-        <Spec name="Avatar / PersonPicker" use="Whose schedule: Me, each person, All, for an admin only." never="Shown to a tech; more than a row (it scrolls)." rn="ScrollView horizontal of Pressable chips; the avatar is a View with initials.">
-          <State label="Picker" wide><PersonPicker people={[{ id: "p2", name: "Tech Two" }, { id: "p3", name: "Jordan Alvarez" }]} value={who} onChange={setWho} /></State>
+        <Spec name="Avatar / PeopleMenu" use="Whose schedule: the admin's one People button (a summary, a bottom sheet with Me and Everyone, a checkbox list, search from 8 people, Done), for an admin only." never="A row of pills (it does not scale); shown to a tech." rn="A Pressable opening a native sheet with a list; the avatar is a View with initials.">
+          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} /></State>
           <State label="Avatar"><HeaderButton label="Ryan Garner">RG</HeaderButton></State>
         </Spec>
       </DsGroup>

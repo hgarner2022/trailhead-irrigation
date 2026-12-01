@@ -1,14 +1,26 @@
+import type { BookCustomer, ChoiceRow, InboxItem } from "@/components/blocks/field"
+import type { Person } from "@/lib/admin/types"
 // What the app walk needs beyond Tech Two's day (Storybook only): customers to find, the catalogue as the Book and Quote sheets list it (the prices are the website's), open days, the inbox and Ryan's people. The 555 numbers ring nowhere.
-import type { BookCustomer, ChoiceRow, InboxItem, PickerPerson } from "@/components/blocks/field"
+import type { QuoteCustomer } from "./quote-flow-model"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import type { PhoneListRow } from "@/components/blocks/PhoneList"
 
-export const PEOPLE: PickerPerson[] = [{ id: "person_truck-2", name: "Tech Two" }]
+const person = (id: string, name: string): Person => ({ id, name, initials: name.split(" ").map((w) => w[0]).join(""), role: "tech", workingDays: [], capacityByKind: { "turn-on": 6, inspection: 6, blowout: 6, repair: 4 } } as unknown as Person)
+/** Ryan first (the signed-in person), then the team; `makePeople(n)` makes a team of n for the stories that prove the menu scales */
+export const PEOPLE: Person[] = [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two")]
+export const makePeople = (n: number): Person[] => [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two"), ...Array.from({ length: Math.max(0, n - 2) }, (_, i) => person(`p${i + 3}`, `Person Number ${i + 3}`))].slice(0, n)
 
 export const CUSTOMERS: BookCustomer[] = [
   { id: "c1", name: "Amy Reyes", line: "(303) 555-0101 · 3 Coal Creek Dr, Erie" },
   { id: "c2", name: "Nick Larson", line: "(303) 555-0102 · 880 Main St, Broomfield" },
   { id: "c5", name: "Paul Ortiz", line: "(303) 555-0105 · 12 Pine Ct, Lafayette" },
+]
+
+/** The customers the field quote can pick, with the property each has on file (the office's New quote picks a customer and what it is for) */
+export const QUOTE_CUSTOMERS: QuoteCustomer[] = [
+  { id: "c1", name: "Amy Reyes", first: "Amy", phone: "(303) 555-0101", email: "amy@example.com", street: "3 Coal Creek Dr", town: "Erie", onFile: true },
+  { id: "c2", name: "Nick Larson", first: "Nick", phone: "(303) 555-0102", street: "880 Main St", town: "Broomfield", onFile: true },
+  { id: "c5", name: "Paul Ortiz", first: "Paul", email: "paul@example.com", street: "12 Pine Ct", town: "Lafayette", onFile: true },
 ]
 
 export const SERVICES: ChoiceRow[] = [

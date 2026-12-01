@@ -25,6 +25,9 @@ export interface PeopleMenuProps {
   /** the ids that are hidden */
   hidden: readonly string[]
   onToggle: (personId: string) => void
+  /** the field app's phone Schedule: with `me`, the list opens with two shortcuts, Me (only this person) and Everyone; `onSet` takes the whole hidden list */
+  me?: string
+  onSet?: (hidden: string[]) => void
   /** on a phone, the icon and the number showing, 44 px, for a toolbar row that must fit (the summary stays in the name read aloud) */
   compact?: boolean
   /** in a toolbar: no box around the button until it is pointed at (the Schedule's one row of controls) */
@@ -32,12 +35,22 @@ export interface PeopleMenuProps {
   className?: string
 }
 
-function List({ people, hidden, onToggle }: Pick<PeopleMenuProps, "people" | "hidden" | "onToggle">) {
+function List({ people, hidden, onToggle, me, onSet }: Pick<PeopleMenuProps, "people" | "hidden" | "onToggle" | "me" | "onSet">) {
   const [query, setQuery] = useState("")
   const shownCount = people.filter((p) => !hidden.includes(p.id)).length
   const rows = matchPeople(people, query)
   return (
     <div className="flex min-h-0 flex-col gap-2">
+      {me && onSet && (
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" size="touch" onClick={() => onSet(people.filter((p) => p.id !== me).map((p) => p.id))}>
+            Me
+          </Button>
+          <Button type="button" variant="outline" size="touch" onClick={() => onSet([])}>
+            Everyone
+          </Button>
+        </div>
+      )}
       {people.length >= SEARCH_FROM && <Input type="search" aria-label="Find a person" placeholder="Find a person" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-11" />}
       <div role="group" aria-label="People shown" data-slot="people-list" className="max-h-[22rem] overflow-y-auto">
         {rows.map((p) => {
@@ -57,7 +70,7 @@ function List({ people, hidden, onToggle }: Pick<PeopleMenuProps, "people" | "hi
   )
 }
 
-export function PeopleMenu({ people, hidden, onToggle, compact, quiet, className }: PeopleMenuProps) {
+export function PeopleMenu({ people, hidden, onToggle, me, onSet, compact, quiet, className }: PeopleMenuProps) {
   const [open, setOpen] = useState(false)
   const phone = useMedia("(max-width: 767px)")
   if (people.length < 2) return null
@@ -82,7 +95,7 @@ export function PeopleMenu({ people, hidden, onToggle, compact, quiet, className
             <SheetHeader className="p-0">
               <SheetTitle className="type-heading text-navy">People</SheetTitle>
             </SheetHeader>
-            <List people={people} hidden={hidden} onToggle={onToggle} />
+            <List people={people} hidden={hidden} onToggle={onToggle} me={me} onSet={onSet} />
             <SheetFooter className="p-0">
               <Button type="button" size="touch" onClick={() => setOpen(false)}>Done</Button>
             </SheetFooter>
@@ -94,7 +107,7 @@ export function PeopleMenu({ people, hidden, onToggle, compact, quiet, className
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align="start" aria-label="People" className="w-64 p-1.5">
-        <List people={people} hidden={hidden} onToggle={onToggle} />
+        <List people={people} hidden={hidden} onToggle={onToggle} me={me} onSet={onSet} />
       </PopoverContent>
     </Popover>
   )

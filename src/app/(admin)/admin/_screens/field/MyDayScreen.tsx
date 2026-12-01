@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
 import { ActionBar, AppTabBar, FieldEmpty, DayBar, FieldHeader, FieldSheet, HeaderButtons, NextStopCard, OfflineBanner, type AppTab } from "@/components/blocks/field"
+import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { Notice } from "@/components/blocks/Notice"
@@ -29,11 +30,13 @@ export interface MyDayScreenProps {
   onInbox?: () => void
   unread?: boolean
   notice?: ReactNode
+  /** the admin's areas, for the town colour bar on each row */
+  areas?: AreaGroup[]
   /** no signal: the banner, and how many writes wait */
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCreate, onInbox, unread, notice, offline }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
   const [problem, setProblem] = useState("")
@@ -46,7 +49,8 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
     if (out.ok && next) (setGone((ids) => [...ids, next.id]), setAsking(false))
     else if (!out.ok) setProblem(out.message)
   }
-  const rows = day.rows
+  // the hero is the current stop: the list is the other stops, the remaining ones in route order and the done ones under them
+  const rows = day.rows.filter((r) => r.id !== next?.id)
   const groups = [
     { key: "past" as const, rows: rows.filter((r) => isPastWindow(r, now)) },
     { key: "ahead" as const, rows: rows.filter((r) => !r.done && !isPastWindow(r, now)) },
@@ -58,7 +62,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
       header={
         <FieldHeader
           title="Today"
-          line={day.rows.length ? `${day.dayWords}. ${count}, ${doneCount} done.` : day.dayWords}
+          line={day.dayWords}
           door={<HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
           <DayBar done={doneCount} total={day.rows.length} />
@@ -81,7 +85,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
           {groups.filter((g) => g.rows.length > 0).map((g) => (
             <TodayGroup key={g.key} group={g.key} count={g.rows.length}>
               {g.rows.map((r) => (
-                <TodayVisitRow key={r.id} {...todayRowOf(r)} hidePerson onOpen={(id) => onOpen?.(id)} />
+                <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} hidePerson onOpen={(id) => onOpen?.(id)} />
               ))}
             </TodayGroup>
           ))}

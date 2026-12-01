@@ -28,9 +28,9 @@ export function GateCodeCallout({ code, note, className }: GateCodeCalloutProps)
     }
   }
   return (
-    <div data-slot="field-gate" className={cn("flex flex-col gap-2", className)}>
+    <div data-slot="field-gate" className={cn("overflow-hidden rounded-lg border border-border bg-stone", className)}>
       {code && (
-        <button type="button" onClick={copy} aria-label={`Gate code ${code}, ${copied ? "Copied" : "Copy"}`} className={cn("flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-stone px-3 text-left hover:bg-stone/70", FIELD_FOCUS)}>
+        <button type="button" onClick={copy} aria-label={`Gate code ${code}, ${copied ? "Copied" : "Copy"}`} className={cn("flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 text-left hover:bg-navy/5", FIELD_FOCUS)}>
           <KeyRound className="size-4 shrink-0 text-navy" aria-hidden />
           <span className="type-admin-meta text-muted-foreground">Gate code</span>
           <span className="flex-1 type-admin-card tracking-wider text-navy">{code}</span>
@@ -40,7 +40,7 @@ export function GateCodeCallout({ code, note, className }: GateCodeCalloutProps)
           </span>
         </button>
       )}
-      {note && <p className="type-admin-body text-foreground">{note}</p>}
+      {note && <p className={cn("px-3 py-2 type-admin-body text-foreground", code && "border-t border-border")}>{note}</p>}
     </div>
   )
 }

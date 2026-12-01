@@ -20,7 +20,7 @@ type Answer = { ok: true } | { ok: false; message: string }
 export interface PaidScreenProps {
   stop: FieldStop
   declined?: boolean
-  onPay?: (choice: PayChoice, reference?: string) => Promise<Answer>
+  onPay?: (choice: PayChoice, reference?: string, opts?: { amount?: number; notify?: boolean }) => Promise<Answer>
   onLater?: () => void
   next?: Pick<FieldStop, "street" | "service">
   onNext?: () => void
@@ -31,7 +31,7 @@ export interface PaidScreenProps {
 
 export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNext, onClose, initialSettled, initialChoice }: PaidScreenProps) {
   const plan = fieldPlan(stop, declined)
-  const [more, setMore] = useState(false)
+  const [more, setMore] = useState(true)
   const shown = [...plan.options, ...(more ? plan.anotherWay : [])]
   const [choice, setChoice] = useState<PayChoice>(initialChoice ?? plan.initial)
   const [reference, setReference] = useState("")
@@ -43,11 +43,12 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
   const done = settled ? settledWords(settled, stop.firstName) : null
   const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} status={<FieldChip tone="info">Done</FieldChip>} />
 
-  const press = () => {
+  const [amount, setAmount] = useState("")
+  const press = (notify = true) => {
     setProblem("")
     if (picked.value === "later") return onLater?.()
     start(async () => {
-      const out = onPay ? await onPay(picked.value, reference.trim() || undefined) : ({ ok: true } as const)
+      const out = onPay ? await onPay(picked.value, reference.trim() || undefined, { ...(plan.needsAmount && amount ? { amount: Number(amount) } : {}), ...(notify ? {} : { notify: false }) }) : ({ ok: true } as const)
       if (out.ok) setSettled(picked.value)
       else setProblem(out.message)
     })
@@ -77,7 +78,7 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
     ...shown.map((o) => ({ value: o.value, label: o.label, wide: isWide(o.value), disabled: Boolean(o.disabled) })),
   ]
   return (
-    <FieldShell header={header} bar={<ActionBar primary={{ label: picked.button, onClick: press, disabled: pending }} />}>
+    <FieldShell header={header} bar={<ActionBar primary={{ label: picked.button, onClick: () => press(), disabled: pending || (handed && plan.needsAmount && !Number(amount)) }} />}>
       <div className="flex flex-col gap-2">
         <SectionHeading level={2} size="card">How is this paid?</SectionHeading>
       </div>
@@ -88,6 +89,8 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
         onValue={(v) => setChoice(v as PayChoice)}
         line={picked.line}
         problem={problem || undefined}
+        amountReceived={handed && plan.needsAmount ? { value: amount, onChange: setAmount } : undefined}
+        onQuiet={handed ? () => press(false) : undefined}
         reference={handed ? { label: picked.value === "check" ? "Check number" : "Venmo handle", value: reference, onChange: setReference, numeric: picked.value === "check" } : undefined}
       />
       {plan.anotherWay.length > 0 && !more && (

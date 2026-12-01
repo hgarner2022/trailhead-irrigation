@@ -41,28 +41,24 @@ export const BookAJob: Story = {
   },
 }
 
-/** Send a quote: the service's price is the quote, an odd part is one more line, "Send by text" is the footer. */
+/** Send a quote starts the field quote flow: Customer is step 1 of 4 (see Quote flow). */
 export const SendAQuote: Story = {
   ...phone,
-  args: { startSheet: "quote", startCustomer: "c1" },
-  play: async ({ canvasElement }) => {
-    const b = body(canvasElement)
-    await userEvent.click(await b.findByRole("button", { name: "Add a line" }))
-    await userEvent.type(b.getByLabelText("Line"), "Valve")
-    await userEvent.type(b.getByLabelText("Amount"), "35")
-    await userEvent.click(b.getByRole("button", { name: "Add line" }))
-    await expect(b.getByText("$180")).toBeInTheDocument()
-    await userEvent.click(b.getByRole("button", { name: "Send by text" }))
-    await expect(await b.findByText("Sent")).toBeInTheDocument()
+  args: { start: { at: "quote" } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Customer" })).toBeInTheDocument()
   },
 }
 
-/** Ryan's Schedule: Me, Tech Two and All in a row of chips; Tech Two's days show. A tech's Schedule has no picker. */
+/** Ryan's Schedule: ONE People button (the admin's PeopleMenu: Me and Everyone shortcuts, a checkbox list); Everyone shows Tech Two's days. A tech's Schedule has no control. */
 export const RyanSchedule: Story = {
   ...phone,
   args: { role: "owner", start: { at: "tab", tab: "schedule" } },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole("radio", { name: "Tech Two" }))
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /People/ }))
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Everyone" }))
+    await userEvent.click(body.getByRole("button", { name: "Done" }))
     await expect(await canvas.findByText("418 Aspen Ct")).toBeInTheDocument()
   },
 }
@@ -70,7 +66,7 @@ export const TechSchedule: Story = {
   ...phone,
   args: { start: { at: "tab", tab: "schedule" } },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("radiogroup", { name: "Whose schedule" })).toBeNull()
+    await expect(canvas.queryByRole("button", { name: /People/ })).toBeNull()
   },
 }
 

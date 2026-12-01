@@ -49,6 +49,16 @@ export const CheckChosen: Story = {
   },
 }
 
+/** A visit with no price yet: the office asks "Amount received" before it records a check, Venmo or cash, and a handed payment can be "Record without notifying" (no receipt). */
+export const NoPriceYet: Story = {
+  ...phone,
+  args: { stop: { ...done("f3"), price: 0 }, next: byId("f4"), initialChoice: "check" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("Amount received")).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Record without notifying" })).toBeInTheDocument()
+  },
+}
+
 /** The card did not go through: it says so in the panel's words, the card is not offered again and Check is chosen. */
 export const CardFailed: Story = {
   ...phone,

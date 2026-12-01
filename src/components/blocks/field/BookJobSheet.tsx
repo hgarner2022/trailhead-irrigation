@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { OFFICE_STARTS, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { ChoiceRows, type ChoiceRow } from "./ChoiceRows"
 import { FieldSection } from "./FieldSection"
@@ -33,9 +34,15 @@ export interface BookJobSheetProps {
   onDay: (next: DayTimePick) => void
   /** "Add a new customer" is the office's New job; the field sheet only finds one */
   onNewCustomer?: () => void
+  /** the office's New job also asks the zones (the price follows them), who takes it and a note */
+  zones?: string
+  onZones?: (zones: string) => void
+  who?: { value: string; options: { id: string; name: string }[]; onChange: (id: string) => void }
+  notes?: string
+  onNotes?: (notes: string) => void
 }
 
-export function BookJobSheet({ query, onQuery, results, customer, onCustomer, onClearCustomer, services, service, onService, offers, day, onDay, onNewCustomer }: BookJobSheetProps) {
+export function BookJobSheet({ query, onQuery, results, customer, onCustomer, onClearCustomer, services, service, onService, offers, day, onDay, onNewCustomer, zones, onZones, who, notes, onNotes }: BookJobSheetProps) {
   return (
     <div data-slot="field-book" className="flex flex-col gap-6">
       <FieldSection id="book-customer" title="Customer">
@@ -79,9 +86,24 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
       <FieldSection id="book-service" title="Service">
         <ChoiceRows legend="Service" options={services} value={service} onChange={onService} />
       </FieldSection>
+      {onZones && (
+        <FieldSection id="book-zones" title="Zones">
+          <Input inputMode="numeric" aria-label="Zones" value={zones ?? ""} onChange={(e) => onZones(e.target.value.replace(/\D/g, ""))} className="h-12 w-28" />
+        </FieldSection>
+      )}
       <FieldSection id="book-day" title="Day">
         <DayCalendar offers={offers} value={day} onChange={onDay} legend="Day" density="sheet" headingLevel={3} free={{ from: offers[0]?.day ?? "2026-11-13", timesFor: () => OFFICE_STARTS }} anyTime />
       </FieldSection>
+      {who && who.options.length > 1 && (
+        <FieldSection id="book-who" title="Who">
+          <ChoiceRows legend="Who" options={who.options.map((o) => ({ value: o.id, label: o.name }))} value={who.value} onChange={who.onChange} />
+        </FieldSection>
+      )}
+      {onNotes && (
+        <FieldSection id="book-notes" title="Notes">
+          <Textarea aria-label="Notes" value={notes ?? ""} onChange={(e) => onNotes(e.target.value)} rows={3} className="type-admin-body md:type-admin-body" />
+        </FieldSection>
+      )}
     </div>
   )
 }

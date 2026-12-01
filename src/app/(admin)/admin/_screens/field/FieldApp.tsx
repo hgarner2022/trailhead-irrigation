@@ -9,7 +9,9 @@ import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { myDay, myWeek, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
-import { CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
+import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
+import { AREAS } from "./field-fixture"
+import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldShell } from "./FieldShell"
 import { InboxScreen } from "./InboxScreen"
@@ -22,7 +24,7 @@ import { PaidScreen } from "./PaidScreen"
 // each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
 // an owner has the people picker on the Schedule. Every press is a state change here and a console line.
 
-type Screen = { at: "tab"; tab: AppTab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "inbox" } | { at: "jobs" }
+type Screen = { at: "quote" } | { at: "tab"; tab: AppTab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "inbox" } | { at: "jobs" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -47,16 +49,16 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
-  const [who, setWho] = useState("me")
+  const [hiddenIds, setHidden] = useState<string[]>(role === "owner" ? ["person_truck-2"] : [])
   const [query, setQuery] = useState("")
   const [stage, setStage] = useState<string[]>([])
   const [custQuery, setCustQuery] = useState("")
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
   const [service, setService] = useState("turn-on")
+  const [zones, setZones] = useState("8")
+  const [bookWho, setBookWho] = useState("me")
+  const [bookNotes, setBookNotes] = useState("")
   const [pick, setPick] = useState<DayTimePick>(NO_PICK)
-  const [lines, setLines] = useState<QuoteLine[]>([])
-  const [channel, setChannel] = useState<"text" | "email">("text")
-  const [quoteSent, setQuoteSent] = useState(false)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   // a visit the walk opens directly is already underway: its bar says Mark done
   const direct = start.at === "visit" ? start.id : undefined
@@ -68,16 +70,15 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const customer = CUSTOMERS.find((c) => c.id === customerId)
   const results = CUSTOMERS.filter((c) => `${c.name} ${c.line}`.toLowerCase().includes(custQuery.trim().toLowerCase()))
   const base = PRICE[service] ?? 0
-  const total = base + lines.reduce((n, l) => n + Number(l.amount.replace(/\D/g, "")), 0)
-  const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""), setLines([]), setQuoteSent(false))
-  const whoDays = who === "me" && role === "owner" ? myWeek([], day) : myWeek(stops, day)
+  const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""))
+  const whoDays = hiddenIds.includes("person_truck-2") ? myWeek([], day) : myWeek(stops, day)
   const nav = { onTab: tab, onCreate: () => setSheet("menu") }
   const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
     <>
       <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
-        <QuickCreate onPick={(k) => setSheet(k)} />
+        <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />
       </FieldSheet>
       <FieldSheet
         open={sheet === "book"}
@@ -85,32 +86,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         title="Book a job"
         primary={{ label: customer ? `Book and text ${find1(customer.name)}` : "Book and text", disabled: !customer || !pick.day, onClick: () => (console.info("book", customerId, service, pick), closeSheet()) }}
       >
-        <BookJobSheet query={custQuery} onQuery={setCustQuery} results={results} customer={customer} onCustomer={setCustomerId} onClearCustomer={() => setCustomerId(undefined)} services={SERVICES} service={service} onService={setService} offers={OFFERS} day={pick} onDay={setPick} onNewCustomer={() => setSheet("customer")} />
-      </FieldSheet>
-      <FieldSheet
-        open={sheet === "quote"}
-        onOpenChange={(o) => !o && closeSheet()}
-        title="Send a quote"
-        primary={quoteSent ? { label: "Open quote", onClick: closeSheet } : { label: channel === "text" ? "Send by text" : "Send by email", disabled: !customer, onClick: () => (console.info("quote", customerId, service, lines), setQuoteSent(true)) }}
-      >
-        {customer ? (
-          <QuoteSheet
-            customer={customer}
-            services={SERVICES}
-            service={service}
-            onService={setService}
-            lines={[{ id: "base", name: SERVICES.find((s) => s.value === service)!.label, amount: money(base) }, ...lines]}
-            onAddLine={(name, amount) => setLines((l) => [...l, { id: `l${l.length}`, name, amount: money(amount) }])}
-            onRemoveLine={(id) => id !== "base" && setLines((l) => l.filter((x) => x.id !== id))}
-            total={money(total)}
-            channel={channel}
-            channels={{ text: "(303) 555-0101", email: "amy@example.com" }}
-            onChannel={setChannel}
-            sent={quoteSent}
-          />
-        ) : (
-          <BookJobSheet query={custQuery} onQuery={setCustQuery} results={results} onCustomer={setCustomerId} onClearCustomer={() => undefined} services={[]} service="" onService={() => undefined} offers={[]} day={NO_PICK} onDay={() => undefined} />
-        )}
+        <BookJobSheet query={custQuery} onQuery={setCustQuery} results={results} customer={customer} onCustomer={setCustomerId} onClearCustomer={() => setCustomerId(undefined)} services={SERVICES} service={service} onService={setService} offers={OFFERS} day={pick} onDay={setPick} onNewCustomer={() => setSheet("customer")} zones={zones} onZones={setZones} who={{ value: bookWho, options: PEOPLE.map((p) => ({ id: p.id, name: p.name })), onChange: setBookWho }} notes={bookNotes} onNotes={setBookNotes} />
       </FieldSheet>
       <FieldSheet open={sheet === "customer"} onOpenChange={(o) => !o && closeSheet()} title="New customer" primary={{ label: "Add customer", disabled: !fresh.name.trim() || !fresh.mobile.trim() || !fresh.street.trim(), onClick: closeSheet }}>
         <NewCustomerSheet value={fresh} onChange={setFresh} />
@@ -119,6 +95,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   )
 
   const screenEl = (() => {
+    if (screen.at === "quote") return <QuoteFlowScreen customers={QUOTE_CUSTOMERS} onClose={() => tab("day")} />
     if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("more")} />
     if (screen.at === "jobs") {
       const rows = JOBS.filter((j) => (stage.length === 0 || stage.includes(j.filters.stage!)) && `${j.title} ${j.line}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -170,7 +147,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         />
       )
     }
-    if (screen.tab === "schedule") return <MyWeekScreen days={whoDays} {...nav} {...(role === "owner" ? { people: PEOPLE, who, onWho: setWho } : {})} />
+    if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} {...nav} {...(role === "owner" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
     if (screen.tab === "customers") {
       const rows = CUSTOMERS.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())).map((c) => ({ id: c.id, title: c.name, line: c.line.split(" · ")[1] }))
       return (
@@ -183,7 +160,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       const person = role === "owner" ? { name: "Ryan Garner", email: "ryan@trailheadirrigation.com", role } : { name: "Tech Two", email: "tech@trailheadirrigation.com", role }
       return <MoreScreen person={person} unread onOpen={(r) => (r === "inbox" ? setScreen({ at: "inbox" }) : r === "jobs" ? setScreen({ at: "jobs" }) : undefined)} {...nav} />
     }
-    return <MyDayScreen day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
+    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
   })()
 
   return (

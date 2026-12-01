@@ -35,11 +35,15 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
-            {line && <p className="mt-1 type-admin-meta text-muted-foreground">{line}</p>}
+            {(line || status) && (
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
+                {status}
+              </div>
+            )}
           </div>
           {door && <div className="shrink-0">{door}</div>}
         </div>
-        {status && <div className="mt-1">{status}</div>}
         {children}
       </div>
     </header>
