@@ -97,7 +97,7 @@ export const ADMIN_COVERS: Record<string, string> = {
   "admin-tech-view-paid--card-on-file": "tech:paid",
   "admin-tech-view-paid--no-card": "tech:paid",
   "admin-tech-view-paid--paid": "tech:paid",
-  "admin-tech-view-my-week--next-days": "tech:week",
+  "admin-tech-view-schedule-search-offline--tech-schedule": "tech:week",
   // empty and error
   "admin-requests--list-empty": empty("requests"),
   "admin-quotes--list-empty": empty("quotes"),

@@ -65,14 +65,39 @@ export const RyanSchedule: Story = {
 
 export const Customers: Story = { ...phone, args: { start: { at: "tab", tab: "customers" } } }
 
-/** The first example of the Everything door tuned for a phone: one search box, one Filter button, short cards with one pill and one line. */
+/** Jobs is the office's own Jobs list inside the one shell; a row opens THAT job's page, with a way Back (not a fixed fixture). */
 export const JobsPhoneList: Story = {
   ...phone,
   args: { start: { at: "tab", tab: "jobs" } },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.queryByRole("button", { name: /Columns|Export/ })).toBeNull()
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }))
-    await userEvent.click(await body(canvasElement).findByRole("checkbox", { name: "Done" }))
-    await userEvent.click(body(canvasElement).getByRole("button", { name: "Done" }))
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Jobs" })).toBeInTheDocument()
+    await userEvent.click((await canvas.findAllByText("Sprinkler repair"))[0]!)
+    await expect(await canvas.findByRole("button", { name: "‹ Back" })).toBeInTheDocument()
   },
 }
+
+/** A Customers row opens THAT customer's own page (the walkthrough's world, by id), not a fixed one. */
+export const OpenCustomer: Story = {
+  ...phone,
+  args: { start: { at: "tab", tab: "customers" } },
+  play: async ({ canvas }) => {
+    await userEvent.click((await canvas.findAllByText("Marcus Bell"))[0]!)
+    await expect(await canvas.findByRole("button", { name: "‹ Back" })).toBeInTheDocument()
+    await expect((await canvas.findAllByText(/Marcus Bell/)).length).toBeGreaterThan(0)
+  },
+}
+
+/** More > Quotes and a quote row open that quote's own page. */
+export const OpenQuote: Story = {
+  ...phone,
+  args: { start: { at: "office", route: { screen: "quotes" } } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Quotes" })).toBeInTheDocument()
+    await userEvent.click((await canvas.findAllByText(/Q-2026-/))[0]!)
+    await expect(await canvas.findByRole("button", { name: "‹ Back" })).toBeInTheDocument()
+  },
+}
+
+/** An admin has the office's real Reports; a tech is told it is not theirs. */
+export const ReportsForAnAdmin: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "reports" } } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Reports" })).toBeInTheDocument() }
+export const ReportsHiddenFromATech: Story = { ...phone, args: { start: { at: "office", route: { screen: "reports" } } }, play: async ({ canvas }) => expect(await canvas.findByText("That page is not yours.")).toBeInTheDocument() }

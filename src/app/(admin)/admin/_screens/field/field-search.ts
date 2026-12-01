@@ -3,13 +3,13 @@
 // Pure and synchronous underneath; the box asks for a promise. Words are the office's: the groups Customers, Jobs and Days.
 import { shortDay } from "@/lib/admin/format"
 import type { SearchHit } from "@/lib/admin/search-hit"
-import type { PhoneListRow } from "@/components/blocks/PhoneList"
 import type { FieldStop } from "./field-model"
 
 export interface SearchCustomer { id: string; name: string; line: string }
 export interface FieldSearchData {
   customers: readonly SearchCustomer[]
-  jobs: readonly Pick<PhoneListRow, "id" | "title" | "line">[]
+  /** `title` is the customer, `line` the service, `extra` more words to match (the property) */
+  jobs: readonly { id: string; title: string; line: string; extra?: string }[]
   /** the person's own visits: found by the street, the customer or the day */
   stops: readonly FieldStop[]
 }
@@ -31,7 +31,7 @@ export function matches(text: string, query: string): boolean {
 export function searchField(data: FieldSearchData, query: string): SearchHit[] {
   const q = query.trim()
   const customers = data.customers.filter((c) => matches(`${c.name} ${c.line}`, q)).slice(0, MAX).map((c): SearchHit => ({ kind: "customer", id: c.id, title: c.name, detail: c.line.split(" · ").slice(1).join(" · ") || c.line, href: "", contact: c.line.split(" · ")[0] }))
-  const jobs = data.jobs.filter((j) => matches(`${j.title} ${j.line ?? ""}`, q)).slice(0, MAX).map((j): SearchHit => ({ kind: "job", id: j.id, title: j.line ?? j.title, detail: j.title, href: "" }))
+  const jobs = data.jobs.filter((j) => matches(`${j.title} ${j.line} ${j.extra ?? ""}`, q)).slice(0, MAX).map((j): SearchHit => ({ kind: "job", id: j.id, title: j.line, detail: j.title, href: "" }))
   const days = data.stops.filter((s) => matches(`${s.street} ${s.customer} ${s.town} ${s.service} ${s.phone ?? ""}`, q)).slice(0, MAX).map((s): SearchHit => ({ kind: "visit", id: s.id, title: s.street, detail: `${shortDay(s.day)} · ${s.customer} · ${s.service}`, href: "" }))
   return [...customers, ...jobs, ...days, { kind: "customer", id: NEW_CUSTOMER_ID, title: "New customer", detail: "Add customer", href: "" }]
 }

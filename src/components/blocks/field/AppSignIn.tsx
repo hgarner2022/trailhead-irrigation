@@ -66,7 +66,7 @@ export function AppSignIn({ step = "email", email: initial = "", onSend, onCode,
               </Notice>
             )}
             <FormRow label="Work email">
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="h-12 type-admin-body md:type-admin-body" />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="h-12" />
             </FormRow>
             <Button size="field-primary" className="w-full" disabled={!email.includes("@")} onClick={() => onSend?.(email)}>
               Send link

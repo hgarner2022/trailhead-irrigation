@@ -20,7 +20,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "Both", name: "Quick create", id: "admin-tech-view-app--quick-create", question: "Start something" },
   { door: "Both", name: "Book a job", id: "admin-tech-view-app--book-a-job", question: "Book it for them" },
   { door: "Both", name: "Send a quote", id: "admin-tech-view-app--send-a-quote", question: "Quote them" },
-  { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-my-week--next-days", question: "What is coming?" },
+  { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-schedule-search-offline--tech-schedule", question: "What is coming?" },
   { door: "Both", name: "Schedule, Ryan with the people picker", id: "admin-tech-view-app--ryan-schedule", question: "What is Tech Two doing?" },
   { door: "Everything", name: "Customers", id: "admin-tech-view-app--customers", question: "Find a customer" },
   { door: "Everything", name: "More", id: "admin-tech-view-app--more", question: "Where is the rest?" },

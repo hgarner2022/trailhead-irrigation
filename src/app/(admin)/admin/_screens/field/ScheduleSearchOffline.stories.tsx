@@ -74,8 +74,8 @@ export const SearchOpen: Story = {
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Search" }))
     const b = body(canvasElement)
-    await userEvent.type(await b.findByPlaceholderText(/Search by name/), "nick")
-    await expect((await b.findAllByText("Nick Larson")).length).toBeGreaterThan(0)
+    await userEvent.type(await b.findByPlaceholderText(/Search by name/), "andrea")
+    await expect((await b.findAllByText("Andrea Dalton")).length).toBeGreaterThan(0)
     await waitFor(() => expect(b.getByText("New customer")).toBeInTheDocument())
   },
 }

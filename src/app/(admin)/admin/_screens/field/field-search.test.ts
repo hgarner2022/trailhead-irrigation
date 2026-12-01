@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { matches, NEW_CUSTOMER_ID, searchField } from "./field-search"
 import { STOPS } from "./field-fixture"
-import { CUSTOMERS, JOBS } from "./field-app-fixture"
+import { CUSTOMERS } from "./field-app-fixture"
 
+const JOBS = [{ id: "j2", title: "Nick Larson", line: "Repair", extra: "880 Main St, Broomfield" }, { id: "j3", title: "Amy Reyes", line: "Fall blowout" }]
 const data = { customers: CUSTOMERS, jobs: JOBS, stops: STOPS }
 
 describe("field search", () => {
