@@ -13,7 +13,7 @@ import { openRequests, stateOf, type RequestData } from "./request-model"
 
 const OTHER: Attention[] = [
   { kind: "overdue", message: "Invoice INV-2026-0035 to Marcus Bell is past due, $145", since: "2026-11-12T19:00:00Z", jobId: "marcus-repair", customerId: "marcus" },
-  { kind: "not-closed", message: "2 jobs from earlier days are not marked done", since: "2026-11-16T22:00:00Z" },
+  { kind: "not-closed", message: "2 jobs are late", since: "2026-11-16T22:00:00Z" },
 ]
 
 export interface RequestsHomeProps {

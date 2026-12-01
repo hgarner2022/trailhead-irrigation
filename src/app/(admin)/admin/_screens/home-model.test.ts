@@ -193,7 +193,7 @@ describe("tileModels without quotes", () => {
 describe("jobTiles", () => {
   it("counts the four things from the same derivations the screens use", () => {
     const [needsDay, chargeFailed, notClosed, pending] = jobTiles(data, TODAY)
-    expect([needsDay.label, chargeFailed.label, notClosed.label, pending.label]).toEqual(["Unscheduled jobs", "Charges that didn't go through", "Jobs not marked done", "Passes not yet paid"])
+    expect([needsDay.label, chargeFailed.label, notClosed.label, pending.label]).toEqual(["Unscheduled jobs", "Charges that didn't go through", "Late jobs", "Passes not yet paid"])
     // Jobs of active passes with no day; the pending pass's jobs are not among them.
     const active = data.passes.filter((p) => p.status === "active")
     expect(needsDay.value).toBe(String(active.flatMap((p) => p.visits).filter((v) => !v.scheduledAt && !v.completedAt).length))
@@ -246,8 +246,8 @@ describe("notClosedCount", () => {
   it("makes an attention row waiting since the oldest, or none", () => {
     expect(notClosedAttention([], now, TIME_ZONE)).toBeNull()
     const row = notClosedAttention([visit("b", "2026-11-11T23:00:00Z"), visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)
-    expect(row).toEqual({ kind: "not-closed", message: "2 jobs from the last two weeks are not marked done yet.", since: "2026-11-09T17:00:00Z" })
-    expect(notClosedAttention([visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)?.message).toBe("1 job from the last two weeks is not marked done yet.")
+    expect(row).toEqual({ kind: "not-closed", message: "2 jobs are late.", since: "2026-11-09T17:00:00Z" })
+    expect(notClosedAttention([visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)?.message).toBe("1 job is late.")
   })
 })
 

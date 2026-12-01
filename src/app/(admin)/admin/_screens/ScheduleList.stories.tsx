@@ -172,7 +172,7 @@ export const PanelBillSentTech: Story = {
 /** Paid by check: the Money pill says how, and the thread shows the receipt. */
 export const PanelPaid: Story = { args: { defaultVisitId: "office-paid" }, globals: wide }
 
-/** The day passed: still Scheduled, with a small note. */
+/** The day passed: still Scheduled, with a small "Late" note. */
 export const PanelDayPassed: Story = { args: { defaultVisitId: "office-day-passed" }, globals: wide }
 
 /** A visit on a Season Pass: the job block shows the pass number, "$290 unpaid" or "1 of 2 paid, $145 unpaid" and the other visits. */

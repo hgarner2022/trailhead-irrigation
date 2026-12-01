@@ -383,7 +383,7 @@ describe("wording per kind", () => {
     expect(html).toContain("Reply to stop these emails.")
   })
   it("the crew note counts the visits and the office alert opens the admin", () => {
-    expect(get("not-closed-crew").subject).toBe("2 visits still need to be marked done")
+    expect(get("not-closed-crew").subject).toBe("2 visits are late")
     expect(get("not-closed-crew").text).toContain("Ben, Lafayette: fall blowout on Monday, October 4")
     expect(get("admin-alert").html).toContain(`${origin}/admin/passes`)
   })

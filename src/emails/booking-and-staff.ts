@@ -22,13 +22,13 @@ const OFFICE_WHY = "A note for the Trailhead office."
 /** The crew's morning note about visits nobody marked done; goes to the office, not a customer. */
 export function notClosedCrewEmail(d: NotClosedCrewData): RenderedEmail {
   const n = d.visits.length
-  const subject = n === 1 ? "1 visit still needs to be marked done" : `${n} visits still need to be marked done`
+  const subject = n === 1 ? "1 visit is late" : `${n} visits are late`
   const lines = d.visits.map((v) => `${v.customer}, ${v.town}: ${v.name} on ${longDay(v.day)}`)
-  const intro = n === 1 ? "One visit had its day and was not marked done. Nothing charges until it is." : `${n} visits had their day and were not marked done. Nothing charges until they are.`
+  const intro = n === 1 ? "One visit is late. It had its day and was not marked done. Nothing charges until it is." : `${n} visits are late. They had their day and were not marked done. Nothing charges until they are.`
   const html = emailLayout({
     origin: d.origin,
     preheader: n === 1 ? "Open Home to mark it done." : "Open Home to mark them done.",
-    title: "Not marked done",
+    title: "Late",
     lead: intro,
     body: facts(d.visits.map((v) => [v.name, `${v.customer}, ${v.town}, ${longDay(v.day)}`])) + button(`${d.origin}/admin`, "Open Home"),
     why: CREW_WHY,

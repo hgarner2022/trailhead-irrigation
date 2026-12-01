@@ -23,7 +23,7 @@ export interface DailyResult {
   summaries: number
 }
 
-/** Visits whose day has passed with no completion become `not-closed`, which Home shows as "not closed yet". Nothing charges on its own. Returns how many. */
+/** Visits whose day has passed with no completion become `not-closed`, which Home shows as "Late". Nothing charges on its own. Returns how many. */
 export async function notClosedCheck(db: Database, organizationId: string, today: string): Promise<number> {
   const rows = await db
     .update(s.visit)

@@ -283,8 +283,8 @@ export function notClosedCrewEmail(d: NotClosedCrewData): RenderedEmail {
   const out = compose({
     origin: d.origin,
     preheader: n === 1 ? "Open Home to mark it done." : "Open Home to mark them done.",
-    title: "Not marked done",
-    lead: n === 1 ? "One visit had its day and was not marked done. Nothing charges until it is." : `${n} visits had their day and were not marked done. Nothing charges until they are.`,
+    title: "Late",
+    lead: n === 1 ? "One visit is late. It had its day and was not marked done. Nothing charges until it is." : `${n} visits are late. They had their day and were not marked done. Nothing charges until they are.`,
     parts: [summary({ facts: d.visits.map((v) => [v.name, `${v.customer}, ${v.town}, ${longDay(v.day)}`] as [string, string]) }), button(`${d.origin}/admin`, "Open Home")],
     why: "A note for the Trailhead crew.",
   })

@@ -49,7 +49,7 @@ type Act =
 const START: Flow = { stage: "unscheduled", day: "", time: "Any time", extra: [] }
 const FIXTURE: Record<Stage, JobState> = { unscheduled: "unscheduled", scheduled: "scheduled", today: "today", active: "on-the-way", done: "done-unpaid", paid: "done-paid", invoice: "invoice-sent", canceled: "canceled" }
 const TODAY = "Today, Wed Nov 18"
-const STEPS: [string, Stage[]][] = [["Schedule", ["unscheduled"]], ["Scheduled", ["scheduled"]], ["Today", ["today"]], ["Active", ["active"]], ["Done", ["done"]], ["Billed", ["paid", "invoice"]]]
+const STEPS: [string, Stage[]][] = [["Schedule", ["unscheduled"]], ["Scheduled", ["scheduled"]], ["Today", ["today"]], ["Active", ["active"]], ["Complete", ["done"]], ["Billed", ["paid", "invoice"]]]
 
 type Ctx = { ch: Via; inv: { id: string; number: string } }
 function reduce(f: Flow, a: Act, c: Ctx): Flow {
