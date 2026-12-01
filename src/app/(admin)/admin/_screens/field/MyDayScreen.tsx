@@ -2,18 +2,19 @@
 
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
-import { ActionBar, FieldEmpty, DayBar, FieldHeader, FieldSheet, HeaderButtons, NextStopCard, OfflineBanner } from "@/components/blocks/field"
+import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { Notice } from "@/components/blocks/Notice"
 import { isPastWindow, type MyDay } from "./field-model"
-import { cardOf, onMyWayText, todayRowOf } from "./field-view"
+import { cardOf, todayRowOf } from "./field-view"
+import { FieldOnMyWay } from "./FieldOnMyWay"
 import { FieldShell } from "./FieldShell"
 
 // My day, the tech's first tab (docs/plans/2026-12-01-field-app-design.md, section 3; Storybook only): "Today" over the date and the count, ONE card for where next (street, the way in, Directions, Call, Text) and the rest as compact
 // rows. The screen's one action is the sticky bar: On my way, then Open visit once the text has gone. No money strip, no legend, no filters. Nothing booked and every visit done are the field's own empty states.
-// On my way is confirmed once in the visit panel's words and goes once per visit. `notice` is the one line a finished payment leaves.
+// On my way is confirmed once in the office's words (`FieldOnMyWay`: the person who is coming, the exact text, "Start without notifying") and goes once per visit. `notice` is the one line a finished payment leaves.
 
 type Answer = { ok: true } | { ok: false; message: string }
 
@@ -24,7 +25,10 @@ export interface MyDayScreenProps {
   /** the visits On my way has gone for */
   sent?: string[]
   onOpen?: (id: string) => void
-  onMyWay?: (id: string) => Promise<Answer>
+  /** `notify` false is "Start without notifying" */
+  onMyWay?: (id: string, notify?: boolean) => Promise<Answer>
+  /** the signed-in person's first name: who is coming, in the text */
+  who?: string
   onCreate?: () => void
   onInbox?: () => void
   unread?: boolean
@@ -35,18 +39,17 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
-  const [problem, setProblem] = useState("")
   const next = day.next
   const nextSent = Boolean(next && gone.includes(next.id))
   const count = `${day.rows.length} ${day.rows.length === 1 ? "visit" : "visits"}`
   const doneCount = day.rows.filter((r) => r.done).length
-  const send = async () => {
-    const out = next && onMyWay ? await onMyWay(next.id) : ({ ok: true } as const)
+  const send = async (notify: boolean) => {
+    const out = next && onMyWay ? await onMyWay(next.id, notify) : ({ ok: true } as const)
     if (out.ok && next) (setGone((ids) => [...ids, next.id]), setAsking(false))
-    else if (!out.ok) setProblem(out.message)
+    return out
   }
   // the hero is the current stop: the list is the other stops, the remaining ones in route order and the done ones under them
   const rows = day.rows.filter((r) => r.id !== next?.id)
@@ -89,14 +92,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, on
           ))}
         </div>
       )}
-      <FieldSheet open={asking} onOpenChange={setAsking} title="On my way" description="Texts the customer that you are coming. You can send one per visit per day." primary={{ label: "Send text", onClick: send }}>
-        {next && <p data-slot="on-my-way-text" className="rounded-lg border border-border bg-stone p-3 type-admin-body text-foreground">{onMyWayText("Ryan", next.street)}</p>}
-        {problem && (
-          <Notice tone="error" role="alert" className="type-admin-body">
-            {problem}
-          </Notice>
-        )}
-      </FieldSheet>
+      {next && <FieldOnMyWay open={asking} onOpenChange={setAsking} facts={{ first: next.firstName, who, service: next.service.toLowerCase(), amount: "", phone: next.phone ?? "", address: next.street, dueOn: "" }} onConfirm={send} />}
     </FieldShell>
   )
 }

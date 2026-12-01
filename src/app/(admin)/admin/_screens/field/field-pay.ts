@@ -28,6 +28,3 @@ export function settledWords(choice: PayChoice, firstName: string): { title: str
   const method = METHOD[choice]
   return method ? { title: paidWords(method), line: receiptLine(firstName) } : null
 }
-
-/** The chips that are long sentences take a whole row; check, Venmo and cash share one. */
-export const isWide = (choice: PayChoice) => !["check", "venmo", "cash"].includes(choice)
