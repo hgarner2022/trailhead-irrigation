@@ -6,6 +6,7 @@ const empty = (k: string) => `office:empty-${k}`
 export const ADMIN_COVERS: Record<string, string> = {
   "admin-walkthrough-who-are-you--empty-states": "office:empty",
   "admin-walkthrough-who-are-you--tech-two": "tech:day",
+  "admin-walkthrough-who-are-you--ryan-field": "tech:day",
   "admin-walkthrough-clickable--laptop": "office:customers",
   "admin-walkthrough-clickable--new-job-from-customer": "office:customers",
   "admin-walkthrough-clickable--every-customer-opens": "office:customers",

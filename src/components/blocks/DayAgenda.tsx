@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
-import { Check, Clock3 } from "lucide-react"
+import { Check, TriangleAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { blockLabel } from "./TimeBlock"
 import { clockWords, timeOffLabel, type GridBlock, type TimeOff } from "./time-grid-model"
@@ -53,7 +53,7 @@ export function agendaItems(blocks: readonly GridBlock[], timeOff: readonly Time
 export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, now, conflicts, selectedId, onSelect, onTimeOffClick, className }: DayAgendaProps) {
   const nowAt = now && now.day === day ? now.minutes : null
   return (
-    <div data-slot="day-agenda" className={cn("flex min-w-0 flex-col gap-5", className)}>
+    <div data-slot="day-agenda" className={cn("flex min-w-0 flex-col gap-5 pb-24 md:pb-0", className)}>
       {people.map((p) => {
         const items = agendaItems(blocks, timeOff, p.id, day)
         const s = personStyle(p.colour)
@@ -98,7 +98,6 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
                       ) : (
                         <li data-slot="agenda-row" data-id={it.block.id} data-conflict={conflict ? "true" : undefined} className={cn("relative", line, it.block.done && "bg-stone/60 text-navy-light", selectedId === it.block.id && "bg-navy/5 ring-2 ring-inset ring-navy")}>
                           <span aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-[3px]", it.block.done ? "bg-muted/50" : s.dot)} />
-                          {conflict && <span aria-hidden data-slot="overlap-mark" className="pointer-events-none absolute right-0 top-0 size-2.5 rounded-bl-sm bg-destructive" />}
                           <button type="button" data-slot="time-block-button" aria-label={`${it.number ? `Stop ${it.number}, ` : ""}${blockLabel(it.block, conflict, p.name)}`} aria-pressed={selectedId === it.block.id || undefined} onClick={() => onSelect?.(it.block.id)} className="flex min-h-14 w-full items-start gap-3 py-2.5 pl-4 pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                             <span aria-hidden className="type-admin-body w-[4.75rem] shrink-0 tabular-nums text-navy-light">
                               {it.number ? <span className="mr-1.5 text-muted-foreground">{it.number}</span> : null}
@@ -107,9 +106,10 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
                             <span aria-hidden className="min-w-0 flex-1">
                               <span className="type-admin-body block break-words font-semibold text-navy">{it.block.title}</span>
                               <span className="type-admin-meta block break-words text-muted-foreground">{`${it.block.service}, ${it.block.town}`}</span>
+                              {conflict && <span data-slot="overlap-note" className="type-admin-meta mt-0.5 flex items-start gap-1 text-destructive"><TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />{conflict}</span>}
+                              {it.block.waiting && <span className="type-admin-meta mt-0.5 block text-warning-ink">Waiting on customer</span>}
                             </span>
                             {it.block.done && <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-positive-deep" />}
-                            {it.block.waiting && <Clock3 aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-ink" />}
                           </button>
                         </li>
                       )}

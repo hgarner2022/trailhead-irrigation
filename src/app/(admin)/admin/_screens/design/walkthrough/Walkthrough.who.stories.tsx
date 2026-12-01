@@ -19,6 +19,23 @@ const route = (canvasElement: HTMLElement) => canvasElement.querySelector("[data
 
 // Who are you? (Dec 1 2026): the guide at the top switches between Ryan and Tech Two and lists the steps, so the whole admin is one place.
 export const TechTwo: Story = { name: "Tech Two, in the field", globals: laptop, args: { startWho: "tech" } }
+// Ryan owns the office and runs a truck: on a phone his bar leads with My day and My week, which open his own visits in the field view (the Schedule and Jobs still show everyone).
+export const RyanField: Story = { name: "Ryan, in the field", globals: laptop, args: { startWho: "ryanField" } }
+export const RyanFieldTest: Story = {
+  name: "Ryan in the field (test)",
+  globals: laptop,
+  tags: HIDDEN,
+  args: { startWho: "ryanField" },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await userEvent.click(await c.findByRole("button", { name: "On my way" }))
+    const steps = within(c.getByRole("list", { name: "Steps" }))
+    await userEvent.click(steps.getByRole("button", { name: /At the visit/ }))
+    await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await userEvent.click(c.getByRole("button", { name: "Open the office" }))
+    await expect(await c.findByRole("heading", { level: 1, name: "Jobs" })).toBeInTheDocument()
+  },
+}
 export const MessagesStep: Story = { name: "Messages", globals: laptop, args: { startStep: "messages" } }
 export const EmptyStates: Story = { name: "Empty states", globals: laptop, args: { startStep: "empty" } }
 export const JobSituationsTest: Story = {
