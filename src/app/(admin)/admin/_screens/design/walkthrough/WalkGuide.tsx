@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import type { Device } from "./walk-persist"
-import { WHO, guideLine, stepsFor, type Who } from "./walk-guide"
+import { WHO, groupsOf, guideLine, stepsFor, type Who } from "./walk-guide"
 
 // The guide at the top of the admin walkthrough: who you are, the steps in the order the work happens and one sentence for the step you are on. It sits above
 // the screen in both the office view and the tech's, so nothing needs a loose story.
@@ -21,16 +21,21 @@ export function WalkGuide({ who, step, onWho, onStep, device, onDevice }: { who:
         </div>
         {device && onDevice && <DeviceSwitch device={device} onDevice={onDevice} />}
       </div>
-      <ol aria-label="Steps" className="flex flex-wrap gap-1.5">
-        {stepsFor(who).map((s, i) => (
-          <li key={s.key}>
-            <button type="button" aria-current={step === s.key ? "step" : undefined} onClick={() => onStep(s.key)} className={cn("min-h-9 rounded-lg border px-2.5 text-sm", step === s.key ? "border-primary-dark bg-primary-dark text-white" : "border-border bg-background text-foreground hover:bg-stone")}>
-              <span className={cn("mr-1 tabular-nums", step !== s.key && "text-muted-foreground")}>{i + 1}</span>
-              {s.label}
-            </button>
-          </li>
-        ))}
-      </ol>
+      {groupsOf(stepsFor(who)).map((g) => (
+        <div key={g.title ?? "main"}>
+          {g.title && <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</h2>}
+          <ol aria-label={g.title ?? "Steps"} className="flex flex-wrap gap-1.5">
+            {g.steps.map((s, i) => (
+              <li key={s.key}>
+                <button type="button" aria-current={step === s.key ? "step" : undefined} onClick={() => onStep(s.key)} className={cn("min-h-9 rounded-lg border px-2.5 text-sm", step === s.key ? "border-primary-dark bg-primary-dark text-white" : "border-border bg-background text-foreground hover:bg-stone")}>
+                  {!g.title && <span className={cn("mr-1 tabular-nums", step !== s.key && "text-muted-foreground")}>{i + 1}</span>}
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
       <p aria-live="polite" className="text-sm text-foreground">{guideLine(who, step)}</p>
     </section>
   )

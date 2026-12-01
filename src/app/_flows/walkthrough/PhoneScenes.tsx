@@ -5,10 +5,10 @@ import { CustomerError } from "@/components/blocks/CustomerError"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
 import { typedPlace } from "@/lib/places"
-import { FIXTURE_PLACES } from "@/lib/places/fixture"
+import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { PayNotFound } from "@/app/(checkout)/pay/_screens/PayNotFound"
 import { AccountNotFound } from "@/app/(account)/account/_screens/AccountNotFound"
-import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAsking, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAllDone, passJobCanceled, pastDueJob, passJobAsking, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import { aprilPass, aprilTimes } from "@/app/(account)/account/_screens/pass-purchase-fixtures"
 import { DetailsScreen } from "@/app/(account)/account/_screens/DetailsScreen"
 import { HomeScreen } from "@/app/(account)/account/_screens/HomeScreen"
@@ -39,6 +39,10 @@ const loading = (page: "home" | "visits" | "pass" | "details", at: string) => <N
 export function emptyHome(sit: string): ReactNode {
   if (sit === "loading") return loading("home", "/account")
   if (sit === "error") return <Nav at="/account"><main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main></Nav>
+  // the stories' own: a pass holder with every visit done, nothing in season, and every service off
+  if (sit === "alldone") return <Nav at="/account"><HomeScreen customer={andrea} jobs={[passJobAllDone]} today="2027-11-20" pass={pass} {...actions} /></Nav>
+  if (sit === "offseason") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[repairJob]} today="2028-01-12" pass={null} {...actions} /></Nav>
+  if (sit === "nothingonoffer") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[]} today="2027-04-02" pass={null} catalogue={bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off", "fall-blowout": "off" })} {...actions} /></Nav>
   const jobs: PortalJobType[] = sit === "returning" ? [repairJob] : sit === "invoice" ? [invoicedJob] : []
   const today = sit === "returning" ? "2027-10-06" : sit === "invoice" ? TODAY : "2027-04-02"
   return <Nav at="/account"><HomeScreen customer={sit === "invoice" ? andrea : newCustomer} jobs={jobs} today={today} pass={null} {...actions} /></Nav>
@@ -50,6 +54,9 @@ export function homeScene(sit: string): ReactNode {
   if (sit === "tomorrow") return home([passJobInsideCutoff, repairJob], "2027-04-27")
   if (sit === "canceled") return home([passJobCanceledVisit, repairJob], TODAY)
   if (sit === "pass") return home([passJob, repairJob], TODAY, { pass: aprilPass, times: aprilTimes })
+  if (sit === "invoice") return home([passJob, invoicedJob, repairJob], TODAY)
+  if (sit === "pastdue") return home([pastDueJob, repairJob], TODAY)
+  if (sit === "passcanceled") return home([passJobCanceled, repairJob], TODAY, { pass: null })
   return sit === "loading" ? loading("home", "/account") : null
 }
 
@@ -59,6 +66,10 @@ export function listScene(sit: string): ReactNode {
   if (sit === "past") return <Nav at="/account/visits"><VisitsScreen customer={andrea} jobs={[repairJob]} today={TODAY} /></Nav>
   return null
 }
+
+// a photo on the visit page: a flat drawing, never a real picture
+const pic = (hue: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="hsl(${hue} 35% 62%)"/><rect y="290" width="400" height="110" fill="hsl(${hue} 30% 40%)"/></svg>`)}`
+const shot = (n: number, mine: boolean) => ({ id: `photo_${n}`, visitId: "v1", jobId: "j1", customerId: "c1", url: pic(90 + n * 50), contentType: "image/jpeg", bytes: 1_500_000, addedBy: mine ? "customer" : "staff", addedByName: null, byCustomer: mine, shownToCustomer: true, canRemove: mine, createdAt: "2027-04-28T17:00:00Z" })
 
 /** A visit page in one situation: the job and visit it is, the day it is read on, and what else it holds. */
 const VISITS: Record<string, { job: PortalJobType; id: string; today: string; extra?: Partial<Parameters<typeof VisitScreen>[0]> }> = {
@@ -70,6 +81,8 @@ const VISITS: Record<string, { job: PortalJobType; id: string; today: string; ex
   canceled: { job: canceledRepairJob, id: "v8", today: TODAY },
   asking: { job: passJobAsking, id: "v2", today: "2027-09-10", extra: { ask: { kind: "blowout", value: "recommended" } } },
   refused: { job: passJob, id: "v1", today: TODAY, extra: { onRescheduleTime: async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." }) } },
+  paid: { job: repairJob, id: "v3", today: TODAY },
+  photos: { job: passJob, id: "v1", today: TODAY, extra: { photos: { items: [shot(1, true), shot(2, false), shot(3, true)], configured: true, onAdd: ok, onRemove: ok } as unknown as NonNullable<Parameters<typeof VisitScreen>[0]["photos"]> } },
   noopen: { job: passJob, id: "v1", today: TODAY, extra: { offers: [] } },
 }
 export function visitScene(sit: string): ReactNode {
@@ -104,7 +117,9 @@ export const payOld = <PayNotFound />
 export function bookingProps(sit: string, today?: string): Partial<BookingFormProps> {
   if (sit === "typed") return { today, initial: { fields: { address: "9 Cottonwood Ln", place: typedPlace("9 Cottonwood Ln", "Lafayette", "80026"), town: "Lafayette" } } }
   if (sit === "outside") return { today, initial: { fields: { address: FIXTURE_PLACES[9]!.label, place: FIXTURE_PLACES[9]! } } }
-  if (sit === "off") return { today, catalogue: bookingCatalogue(SERVICE_LIST, { repair: "off" }) }
-  if (sit === "full") return { today, offersFor: () => [] }
+  // these two open on the step that shows them, with the earlier answers filled in (the stories' own)
+  const home = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie" as const }
+  if (sit === "off") return { today, catalogue: bookingCatalogue(SERVICE_LIST, { repair: "off" }), initial: { step: "service", fields: home } }
+  if (sit === "full") return { today, offersFor: () => [], initial: { step: "day", service: "repair", fields: { ...home, access: "yes", accessNote: "Gate code 4471, the controller is in the garage." } } }
   return { today }
 }

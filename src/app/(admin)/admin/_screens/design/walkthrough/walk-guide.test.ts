@@ -27,7 +27,7 @@ describe("the admin walkthrough guide", () => {
   })
 
   it("the tech has the field screens and the tech's record pages", () => {
-    expect(TECH_STEPS.map((s) => s.key)).toEqual(["day", "visit", "paid", "week", "job", "customer", "notTheirs"])
+    expect(TECH_STEPS.map((s) => s.key)).toEqual(["day", "visit", "paid", "week", "job", "customer", "pastWindow", "nothingToday", "allDone", "nothingAhead", "notTheirs"])
   })
 
   it("the sentence follows who you are and the chosen step", () => {

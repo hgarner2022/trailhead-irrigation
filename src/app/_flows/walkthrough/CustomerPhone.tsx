@@ -27,6 +27,8 @@ import { MarketingSwitches } from "./MarketingSwitches"
 import { MARKETING_MAIL, readChoice, writeChoice } from "./marketing-choice"
 import { clearSent, sentFrom, writeSent } from "./request-bridge"
 import { QuoteWalk } from "./QuoteWalk"
+import { QuoteScreen } from "@/app/(checkout)/quote/_screens/QuoteScreen"
+import { NO_DEPOSIT } from "@/app/(checkout)/quote/_screens/quote-view"
 import { BookingForm, type Booked } from "@/app/(booking)/booking/_screens/BookingForm"
 import type { Way } from "./receipt-data"
 import { ReceiptsStep } from "./ReceiptsStep"
@@ -197,7 +199,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       body = oldLink(sitOf("oldlink"))
       break
     case "quote":
-      body = <QuoteWalk onOpenLink={open} />
+      body = sitOf("quote") === "usual" ? <QuoteWalk onOpenLink={open} /> : <QuoteScreen quote={NO_DEPOSIT} status={sitOf("quote") === "replaced" ? "replaced" : "old-link"} />
       break
     case "invoice":
       // the Pay an invoice step opens on the message that carries the pay link: a text, an email, or both, never the account
@@ -291,7 +293,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   }, [stepKey, sit])
   useEffect(() => {
     const onMessage = (e: globalThis.MessageEvent) => {
-      const m = e.data as { walk?: string; cmd?: string; step?: StepKey; card?: "none" | "saved"; key?: string } | null
+      const m = e.data as { walk?: string; cmd?: string; step?: StepKey; card?: "none" | "saved"; key?: string; fresh?: boolean } | null
       if (m?.walk !== "cmd") return
       if (m.cmd === "reset") onStartOver()
       else if (m.cmd === "payCard" && m.card) setSit((x) => ({ ...x, pay: m.card! }))
@@ -301,7 +303,11 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
         if (m.step === "pay") open("/pay/inv_1")
         else if (m.step !== current) jump(m.step)
       }
-      else if (m.cmd === "go" && m.step) jump(m.step)
+      else if (m.cmd === "go" && m.step) {
+        // a step pressed in the list opens its usual screen, not the last Prototype only choice (a zero state)
+        if (m.fresh) setSit((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== m.step)))
+        jump(m.step)
+      }
       else if (m.cmd === "next" && STEPS[at + 1]) jump(STEPS[at + 1]!.key)
       else if (m.cmd === "back" && at > 0) jump(STEPS[at - 1]!.key)
     }
