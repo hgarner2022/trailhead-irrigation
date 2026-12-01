@@ -298,13 +298,15 @@ export const PeekSwapsVisit: Story = {
   },
 }
 
-/** Edit from a block: the one Schedule dialog with the best times above its calendar. */
+/** Edit from a block: the one Schedule dialog. This visit's own day is not among the suggestions, so it opens on the calendar with that day's times (and "Back to suggestions"). */
 export const ScheduleDialogFromBlock: Story = {
   name: "Schedule dialog with best times (Edit from a block)",
   args: { dialog: { kind: "schedule", id: "g-sam", job: false } },
   play: async () => {
     await expect(await body().findByRole("dialog", { name: "Edit" })).toBeInTheDocument()
-    await expect(await body().findByRole("radiogroup", { name: "Openings" })).toBeInTheDocument()
+    await expect(await body().findByRole("radiogroup", { name: "Openings that day" })).toBeInTheDocument()
+    await expect(document.querySelector('[data-slot="another-day"]')).not.toBeNull()
+    await expect(await body().findByText("Back to suggestions")).toBeInTheDocument()
   },
 }
 export const ScheduleDialogFromBlockPhone: Story = phone(ScheduleDialogFromBlock)

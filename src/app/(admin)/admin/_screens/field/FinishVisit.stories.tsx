@@ -87,7 +87,8 @@ export const MoveTheVisit: Story = {
   args: { initial: byId("f2") },
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
-    await userEvent.click(await ui.findByRole("button", { name: "Move" }))
+    await userEvent.click(await ui.findByRole("button", { name: "More" }))
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Move" }))
     await expect(await ui.findByRole("button", { name: /Move and text the customer|Set the day/ })).toBeInTheDocument()
   },
 }
