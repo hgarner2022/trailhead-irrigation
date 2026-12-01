@@ -45,6 +45,8 @@ export interface FindATimeProps {
   bare?: boolean
   /** one day's openings: the rows that break a rule are listed greyed with their words, and the sort is left out */
   oneDay?: boolean
+  /** inside the Schedule dialog: "Another day" under the list, which swaps the list for the calendar */
+  onAnotherDay?: () => void
   className?: string
 }
 
@@ -54,11 +56,17 @@ const SORTS = [
   { value: "least-driving", label: "Least driving" },
 ] as const
 
-/** A row is one option of the admin (`optionClass`: navy when chosen, no mark): the day, time and person at the left, what it adds to the driving at the right, in tabular numerals. */
-const ROW = "type-admin-body grid min-h-14 w-full grid-cols-1 items-center gap-x-4 gap-y-0.5 px-3.5 py-2.5 text-left sm:grid-cols-[minmax(0,1fr)_auto]"
+/** A row is one option of the admin (`optionClass`: navy when chosen, no mark), the same four parts every time: the day (bold), the time, the person, then at the right the one thing that differs (Recommended, "+12 min driving" or the nearby visit). A phone stacks the day and the note over the time and person. */
+const ROW = "type-admin-body grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-left sm:grid-cols-[6.5rem_8.5rem_minmax(0,1fr)_auto]"
+
+/** The one note a row may carry: the driving it adds, else the visit it is next to; a row that adds nothing says nothing. */
+function noteOf(row: Opening): string | undefined {
+  return row.addedMinutes > 0 ? `+${row.addedMinutes} min driving` : row.nextTo
+}
 
 function Row({ row, picked, recommended, forced, index, focusable, onPick, onKey, setRef }: { row: Opening; picked: boolean; recommended: boolean; forced: boolean; index: number; focusable: boolean; onPick: () => void; onKey: (e: KeyboardEvent<HTMLButtonElement>, i: number) => void; setRef: (el: HTMLButtonElement | null) => void }) {
   const quiet = picked ? "text-white/85" : "text-muted-foreground"
+  const note = forced ? undefined : noteOf(row)
   return (
     <button
       ref={setRef}
@@ -73,25 +81,21 @@ function Row({ row, picked, recommended, forced, index, focusable, onPick, onKey
       onKeyDown={(e) => onKey(e, index)}
       className={cn(optionClass({ selected: picked, settle: false }), ROW, forced && !picked && "bg-stone text-muted-foreground")}
     >
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-semibold">{shortDay(row.day)}</span>
-          <span className="tabular-nums">{timeRange(row.start, row.end)}</span>
-          <span className={forced ? "" : quiet}>{row.personName}</span>
-        </span>
-        {(recommended || row.conflict || row.nextTo) && (
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            {recommended && <span className={cn("type-admin-dense rounded-full px-2 py-0.5 font-semibold", picked ? "bg-white/15 text-white" : "bg-primary/10 text-primary-deep")}>Recommended</span>}
-            {row.conflict ? <span>{row.conflict}</span> : row.nextTo ? <span className={quiet}>{row.nextTo}</span> : null}
-          </span>
-        )}
+      <span className="flex flex-col items-start gap-1">
+        <span className="font-semibold">{shortDay(row.day)}</span>
+        {recommended && <span className={cn("type-admin-dense rounded-full px-2 py-0.5 font-semibold", picked ? "bg-white/15 text-white" : "bg-primary/10 text-primary-deep")}>Recommended</span>}
       </span>
-      {!forced && <span className="shrink-0 tabular-nums sm:text-right">{row.addedMinutes > 0 ? `+${row.addedMinutes} min driving` : "No extra driving"}</span>}
+      <span className="col-span-2 row-start-2 flex min-w-0 flex-wrap gap-x-3 sm:row-start-1 sm:contents">
+        <span className="tabular-nums">{timeRange(row.start, row.end)}</span>
+        <span className={cn("min-w-0 ", forced ? "" : quiet)}>{row.personName}</span>
+      </span>
+      {note && <span className={cn("type-admin-meta col-start-2 row-start-1 text-right tabular-nums sm:col-start-4", quiet)}>{note}</span>}
+      {row.conflict && <span className="col-span-2 row-start-3 sm:col-span-4 sm:row-start-2">{row.conflict}</span>}
     </button>
   )
 }
 
-export function FindATime({ state, openings = [], forced = [], sort, onSort, selectedId, onPick, estimated, forcedTicked = false, onForcedTicked, noneBefore, onFind, bare = false, oneDay = false, className }: FindATimeProps) {
+export function FindATime({ state, openings = [], forced = [], sort, onSort, selectedId, onPick, estimated, forcedTicked = false, onForcedTicked, noneBefore, onFind, bare = false, oneDay = false, onAnotherDay, className }: FindATimeProps) {
   const [showAll, setShowAll] = useState(false)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const ranked = sortOpenings(openings, sort)
@@ -117,8 +121,8 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
           </Button>
         )}
         {state === "results" && !oneDay && (
-          <div className="max-w-full overflow-x-auto">
-            <SegmentedControl label="Sort" options={SORTS} value={sort} onChange={(v) => onSort(v as OpeningSort)} />
+          <div className="max-w-full overflow-x-auto max-md:w-full">
+            <SegmentedControl label="Sort" dense className="max-md:flex max-md:w-full" options={SORTS} value={sort} onChange={(v) => onSort(v as OpeningSort)} />
           </div>
         )}
         {state === "results" && estimated && <p className="type-admin-meta text-muted-foreground">Drive times are estimates.</p>}
@@ -148,7 +152,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
                 row={row}
                 index={i}
                 picked={row.id === selectedId}
-                recommended={row.id === star}
+                recommended={!oneDay && row.id === star}
                 forced={Boolean(row.conflict)}
                 focusable={i === tabIndex}
                 onPick={() => onPick(row)}
@@ -169,10 +173,19 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
               </span>
             </div>
           )}
-          {forced.length > 0 && !oneDay && (
-            <TextLink weight="medium" className="type-admin-body self-start" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
-              {showAll ? "Show fewer times" : `Show all times (${forced.length} more)`}
-            </TextLink>
+          {((forced.length > 0 && !oneDay) || onAnotherDay) && (
+            <div className="flex flex-wrap gap-x-5">
+              {forced.length > 0 && !oneDay && (
+                <TextLink weight="medium" className="type-admin-body" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+                  {showAll ? "Show fewer times" : `Show all times (${forced.length} more)`}
+                </TextLink>
+              )}
+              {onAnotherDay && (
+                <TextLink weight="medium" className="type-admin-body" onClick={onAnotherDay}>
+                  Another day
+                </TextLink>
+              )}
+            </div>
           )}
         </>
       )}

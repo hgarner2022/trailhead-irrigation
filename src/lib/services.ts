@@ -1,6 +1,7 @@
 import type { VisitKind } from "@/lib/admin/types"
 import { EXTRA_ZONE_PRICE, SEASON_PASS_VISITS, visitPrice } from "@/lib/season-pass"
 import { RACHIO_PRICING } from "@/lib/rachio-data"
+import { checklistFor } from "@/lib/checklists"
 
 /**
  * The services Trailhead sells, as data. Prices come from the site's own
@@ -40,6 +41,8 @@ export interface ServiceDef {
   /** the span of the year a visit may fall in, "MM-DD" (src/lib/services-window.ts); the defaults leave it out (all year, or the kind's scheduling window) */
   bookableFrom?: string | null
   bookableTo?: string | null
+  /** the visit's checklist template, item labels in order (src/lib/checklists.ts); copied to each visit when it is made. Empty or absent: no template */
+  checklist?: readonly string[]
 }
 
 /**
@@ -100,7 +103,7 @@ function seasonal(visit: typeof TURN_ON | typeof INSPECTION, slot: (band: (typeo
   }))
 }
 
-const LIST: ServiceDef[] = [
+const RAW: ServiceDef[] = [
   ...seasonal(TURN_ON, (b) => b.slotMinutes),
   // The inspection is 90 minutes at every size (audit median).
   ...seasonal(INSPECTION, () => 90),
@@ -156,6 +159,8 @@ const LIST: ServiceDef[] = [
   { key: "aeration", name: "Core aeration", description: DESCRIPTION.aeration, kind: "aeration", bookable: false, slotMinutes: 60, quoteOnly: false },
   { key: "lights", name: "Christmas lights", description: DESCRIPTION.lights, kind: "lights", bookable: false, slotMinutes: 120, quoteOnly: true },
 ]
+
+const LIST: ServiceDef[] = RAW.map((s) => ({ ...s, checklist: checklistFor(s) }))
 
 export const SERVICES = Object.fromEntries(LIST.map((s) => [s.key, s])) as Record<string, ServiceDef> & {
   blowout: ServiceDef

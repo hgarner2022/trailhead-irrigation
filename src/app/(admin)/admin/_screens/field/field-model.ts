@@ -6,6 +6,7 @@
  * is never derived a second way. Dates are Mountain calendar days (YYYY-MM-DD); times are minutes after midnight, Mountain.
  */
 import { TIME_ZONE, fullName, longDay } from "@/lib/admin/format"
+import { checklistFor } from "@/lib/checklists"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitJob, type MoneyState } from "@/lib/admin/jobs"
 import { firstNameOf } from "@/lib/admin/people"
@@ -44,6 +45,8 @@ export interface FieldStop {
   yard?: Yard
   /** "What's included": the line's description */
   included?: string
+  /** the service's checklist template, copied to this visit (src/lib/checklists.ts); absent when the service has none */
+  checklist?: readonly string[]
   card?: ClientCard
 }
 
@@ -151,6 +154,9 @@ export function smsHref(phone: string): string {
   return `sms:+${digits.length === 10 ? `1${digits}` : digits}`
 }
 
+/** The service checklist for a visit's kind: the catalogue row's template when the data carries one (Settings edits it), else the default. */
+const checklistOfVisit = (data: AdminData, kind: string): readonly string[] => data.services?.find((s) => s.kind === kind && s.checklist?.length)?.checklist ?? checklistFor({ key: "", kind })
+
 /**
  * One person's stops from the admin's data: every visit of theirs that is not canceled or skipped. `now` is an instant; the money words are read
  * as of its Mountain day. The street comes from the customer (the property's address is a write-scope field); the yard from the visit.
@@ -187,6 +193,7 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
         isPass: v.isPass,
         ...(v.property ? { yard: v.property } : {}),
         ...(visitLine(data, v)?.description ? { included: visitLine(data, v)!.description } : {}),
+        ...(checklistOfVisit(data, v.kind).length ? { checklist: checklistOfVisit(data, v.kind) } : {}),
         ...(client?.card ? { card: client.card } : {}),
       }
     })

@@ -4,6 +4,7 @@ import { useId, useState } from "react"
 import { Camera, StickyNote } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { CHECKLISTS } from "@/lib/checklists"
 import { cn } from "@/lib/utils"
 import { SectionCard } from "./SectionCard"
 import { SectionHeading } from "./SectionHeading"
@@ -91,7 +92,11 @@ export function Checklist({ items: initial, onChange, bare, className }: Checkli
   )
 }
 
-export const REPAIR_STEPS = ["Walk the zones", "Find the leak", "Fix what we can", "Set the controller", "Walk the customer through it"] as const
+/** A service's template as a visit's items, the first `done` ticked: what a visit copies when it is made. */
+export const checklistItems = (labels: readonly string[], done = 0, prefix = "step"): ChecklistItem[] => labels.map((label, i) => ({ id: `${prefix}-${i}`, label, done: i < done }))
+
+/** The repair's template (the fixtures' default). */
+export const REPAIR_STEPS = CHECKLISTS.repair!
 
 /** The repair's checklist with the first `done` steps ticked: the fixture for the stories. */
-export const repairChecklist = (done: number): ChecklistItem[] => REPAIR_STEPS.map((label, i) => ({ id: `step-${i}`, label, done: i < done }))
+export const repairChecklist = (done: number): ChecklistItem[] => checklistItems(REPAIR_STEPS, done)

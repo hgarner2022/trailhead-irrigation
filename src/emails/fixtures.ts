@@ -1,5 +1,6 @@
 // Made-up data for every email, so a story (and the audit render) can show each one through the same renderer the sender uses.
 // Nothing here is real: the names, numbers and links are invented, and nothing is ever sent from it.
+import { CHECKLISTS } from "@/lib/checklists"
 import type { VisitFacts } from "./format"
 import type { EmailKind } from "./render"
 
@@ -65,15 +66,15 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
 }
 
 /**
- * The visit report each service carries: the job's checklist template for that service (the labels on the job page: `REPAIR_STEPS` in components/blocks/Checklist.tsx
- * and `TRIP_STEPS` in the admin trip fixtures; src/emails/visit-report.test.ts holds them equal), the first `done` items ticked, and the photos Ryan shared with
+ * The visit report each service carries: the service's checklist template (src/lib/checklists.ts: the labels on the job page, `REPAIR_STEPS` in components/blocks/Checklist.tsx
+ * and `TRIP_STEPS` in the admin trip fixtures read the same; src/emails/visit-report.test.ts holds them equal), the first `done` items ticked, and the photos Ryan shared with
  * the customer (`shown_to_customer` on a visit that is done). No notes and no captions: the data has none to show.
  */
 export const REPORT_STEPS: Record<"repair" | "spring turn-on" | "fall blowout" | "July inspection", readonly string[]> = {
-  repair: ["Walk the zones", "Find the leak", "Fix what we can", "Set the controller", "Walk the customer through it"],
-  "spring turn-on": ["Pressure test", "Run every zone", "Set the controller", "Note broken heads"],
-  "fall blowout": ["Shut the water", "Blow out each zone", "Drain the backflow", "Set the controller to off"],
-  "July inspection": ["Run every zone", "Adjust heads", "Check the controller schedule"],
+  repair: CHECKLISTS.repair!,
+  "spring turn-on": CHECKLISTS["turn-on"]!,
+  "fall blowout": CHECKLISTS.blowout!,
+  "July inspection": CHECKLISTS.inspection!,
 }
 export const REPORT_PHOTOS = ["/images/sprinkler-head.jpg", "/images/sprinkler-repair.jpg"]
 /** `origin` is the site's for an email (a photo's address must be absolute there) and empty for a page (`""`, a path on the same site). */

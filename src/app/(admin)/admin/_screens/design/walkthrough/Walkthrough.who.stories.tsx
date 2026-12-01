@@ -19,6 +19,23 @@ const route = (canvasElement: HTMLElement) => canvasElement.querySelector("[data
 
 // Who are you? (Dec 1 2026): the guide at the top switches between Ryan and Tech Two and lists the steps, so the whole admin is one place.
 export const TechTwo: Story = { name: "Tech Two, in the field", globals: laptop, args: { startWho: "tech" } }
+// Ryan owns the office and runs a truck: on a phone his bar leads with My day and My week, which open his own visits in the field view (the Schedule and Jobs still show everyone).
+export const RyanField: Story = { name: "Ryan, in the field", globals: laptop, args: { startWho: "ryanField" } }
+export const RyanFieldTest: Story = {
+  name: "Ryan in the field (test)",
+  globals: laptop,
+  tags: HIDDEN,
+  args: { startWho: "ryanField" },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await userEvent.click(await c.findByRole("button", { name: "On my way" }))
+    const steps = within(c.getByRole("list", { name: "Steps" }))
+    await userEvent.click(steps.getByRole("button", { name: /At the visit/ }))
+    await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await userEvent.click(c.getByRole("button", { name: "Open the office" }))
+    await expect(await c.findByRole("heading", { level: 1, name: "Jobs" })).toBeInTheDocument()
+  },
+}
 export const MessagesStep: Story = { name: "Messages", globals: laptop, args: { startStep: "messages" } }
 export const EmptyStates: Story = { name: "Empty states", globals: laptop, args: { startStep: "empty" } }
 export const JobSituationsTest: Story = {
@@ -51,14 +68,14 @@ export const WhoAreYouTest: Story = {
     // messages and the empty states replace the screen and the rail brings it back
     await userEvent.click(steps.getByRole("button", { name: /Messages/ }))
     await expect(await c.findByRole("heading", { name: "Booking confirmation" })).toBeInTheDocument()
-    await userEvent.click(steps.getByRole("button", { name: /Empty states/ }))
+    await userEvent.click(within(c.getByRole("list", { name: "Empty and error screens" })).getByRole("button", { name: /All empty screens/ }))
     await expect(await c.findByRole("heading", { name: "Empty and error states" })).toBeInTheDocument()
-    for (const label of ["Home", "Home, a group with no visits", "Schedule", "Schedule, nothing unscheduled", "Reports", "Settings", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
-      await userEvent.click(c.getByRole("button", { name: label }))
+    for (const label of ["Home, nothing booked", "Home, a group with no visits", "Schedule, empty week", "Schedule, nothing unscheduled", "Reports, no data", "Settings, a new account", "A page that could not load", "An address that is not a page", "A job that is not there"]) {
+      await userEvent.click(within(c.getByRole("group", { name: "Empty screen" })).getByRole("button", { name: label }))
       await waitFor(() => expect(canvasElement.querySelector("[aria-label='Empty screen, not clickable']")?.textContent).toBeTruthy())
     }
     // the job panel with nothing in it opens over the screen; it is closed before the rail is used
-    await userEvent.click(c.getByRole("button", { name: "A job with no visits, lines or payments" }))
+    await userEvent.click(within(c.getByRole("group", { name: "Empty screen" })).getByRole("button", { name: "A job with no visits, lines or payments" }))
     await expect(await within(document.body).findByText("No lines yet.")).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     await userEvent.click((await c.findAllByRole("link", { name: /^Jobs/ }))[0]!)
@@ -73,7 +90,7 @@ export const WhoAreYouTest: Story = {
     await expect(await c.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
     await userEvent.click(tech.getByRole("button", { name: /Your job page/ }))
     await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
-    await userEvent.click(tech.getByRole("button", { name: /Not your visit/ }))
+    await userEvent.click(c.getByRole("button", { name: /Not your visit/ }))
     await expect(await c.findByText(/That page is not here/)).toBeInTheDocument()
     // and back to Ryan
     await userEvent.click(c.getByRole("button", { name: /Ryan, the office/ }))

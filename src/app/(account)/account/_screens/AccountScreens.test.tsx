@@ -286,9 +286,9 @@ describe("ReceiptScreen", () => {
     render(<ReceiptScreen receipt={{ ...paid, report: reportFor("repair", 4, 2, "") }} />)
     const heading = screen.getByRole("heading", { name: "What we did" })
     expect(heading.compareDocumentPosition(screen.getByText("Amount paid")) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
-    expect(screen.getByText("Walk the zones")).toBeInTheDocument()
+    expect(screen.getByText("Run every zone")).toBeInTheDocument()
     expect(screen.queryByText("Not done")).toBeNull()
-    expect(screen.queryByText("Walk the customer through it")).toBeNull()
+    expect(screen.queryByText("Show you what we did")).toBeNull()
     expect(screen.getAllByRole("img", { name: /from the visit/ })).toHaveLength(2)
   })
 

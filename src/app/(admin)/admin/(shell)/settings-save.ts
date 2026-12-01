@@ -67,7 +67,8 @@ const SERVICE_FIELDS = ["name", "description", "price", "includedZones", "extraZ
 const CLEARABLE = new Set<string>(["description", "bookableFrom", "bookableTo"])
 
 /**
- * The catalogue's edits, one services.update per changed service with only the fields that changed. The rows to
+ * The catalogue's edits, one services.update per changed service with only the fields that changed. A service's `checklist` is not among them: the template is design, not
+ * migrated (docs/DATA_MODEL.md), so Settings keeps it in typed state and Save does not send it until the column exists. The rows to
  * compare with are the API's own, found by id (a row the API does not hold is ignored). A field the screen can
  * leave empty (a description, a price) is only sent when the screen holds a value for it: the API cannot clear a
  * price, and a cleared description goes as null.

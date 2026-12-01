@@ -59,6 +59,9 @@ export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): A
 export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => fieldStopsFor(fieldData(visits), TECH.id, now)
 
 export const STOPS = stopsAt()
+export const RYAN = { id: "person_truck-1", name: "Ryan Garner" }
+/** Ryan's own day on his truck (the owner who also takes visits): the same Thursday and the same stops, as his. */
+export const RYAN_STOPS = fieldStopsFor(fieldData([...todayVisits, ...laterVisits].map((v) => ({ ...v, personId: RYAN.id, personName: RYAN.name }))), RYAN.id, NOW)
 /** Every visit today done: two paid, one unpaid, one invoice out. */
 export const FINISHED = stopsAt(
   todayVisits.map((v, i) => ({ ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { payments: [], billSent: true } : {}) })),
