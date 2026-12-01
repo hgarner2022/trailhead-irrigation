@@ -20,8 +20,8 @@ export function TextBubble({ body }: { body: string }) {
   )
 }
 
-export function EmailFrame({ way, reference, height = 560 }: { way: Way; reference?: string; height?: number }) {
-  const e = receiptEmailOf(way, reference)
+export function EmailFrame({ way, reference, height = 560, photos }: { way: Way; reference?: string; height?: number; photos?: number }) {
+  const e = receiptEmailOf(way, reference, photos)
   return (
     <div data-slot="receipt-email" className="overflow-hidden rounded-lg border border-border bg-card">
       <p className="border-b border-border px-4 py-2 text-sm font-semibold text-navy">{e.subject}</p>
@@ -65,7 +65,7 @@ export function RefundPage() {
 }
 
 /** The receipt page inside another page: its own <main> becomes a plain div, so the prototype never holds one landmark inside another. */
-export function ReceiptPage({ way, reference }: { way: Way; reference?: string }) {
+export function ReceiptPage({ way, reference, photos }: { way: Way; reference?: string; photos?: number }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     box.current?.querySelectorAll("main").forEach((m) => {
@@ -76,12 +76,12 @@ export function ReceiptPage({ way, reference }: { way: Way; reference?: string }
       m.replaceWith(plain)
     })
   }, [way])
-  return <div ref={box}>{way === "refund" ? <RefundPage /> : <ReceiptScreen receipt={receiptOf(way, reference)} />}</div>
+  return <div ref={box}>{way === "refund" ? <RefundPage /> : <ReceiptScreen receipt={receiptOf(way, reference, photos)} />}</div>
 }
 
 const H = "mb-2 text-xs font-semibold uppercase tracking-wide text-primary-dark"
 /** The three things a customer gets for one payment, in a column: the text, the email, the page. */
-export function ReceiptSet({ way, reference }: { way: Way; reference?: string }) {
+export function ReceiptSet({ way, reference, photos }: { way: Way; reference?: string; photos?: number }) {
   return (
     <div data-slot="receipt-set" className="mx-auto max-w-2xl space-y-8 px-4 py-6">
       <section>
@@ -90,12 +90,12 @@ export function ReceiptSet({ way, reference }: { way: Way; reference?: string })
       </section>
       <section>
         <h2 className={H}>The email</h2>
-        <EmailFrame way={way} reference={reference} />
+        <EmailFrame way={way} reference={reference} photos={photos} />
       </section>
       <section>
         <h2 className={H}>The receipt page</h2>
         <div className="rounded-lg border border-border bg-cream">
-          <ReceiptPage way={way} reference={reference} />
+          <ReceiptPage way={way} reference={reference} photos={photos} />
         </div>
       </section>
     </div>

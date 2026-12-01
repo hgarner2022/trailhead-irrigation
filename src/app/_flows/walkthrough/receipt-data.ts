@@ -31,7 +31,7 @@ const clean = (ref?: string) => (ref ?? "").replace(/^#/, "").trim()
 export const paidBy = (way: Way, ref?: string) => (way === "card" || way === "refund" ? CARD : way === "check" ? (clean(ref) ? `check #${clean(ref)}` : "check") : way === "venmo" ? (ref ? `Venmo ${ref}` : "Venmo") : "cash")
 
 /** The receipt page's data: what the account's ReceiptScreen draws. A card reads "Card, Visa ending 4242" with its card receipt link. */
-export function receiptOf(way: Exclude<Way, "refund">, ref?: string): ReceiptOutType {
+export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2): ReceiptOutType {
   return {
     id: PAYMENT_ID,
     business: { name: BUSINESS.name, phone: BUSINESS.phone },
@@ -45,7 +45,7 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string): ReceiptOut
     paidOn: PAID_ON,
     receiptUrl: way === "card" ? CARD_RECEIPT : null,
     // "What we did": the repair's checklist (four of five done) and the two photos Ryan shared, the same on the page and in the email
-    report: reportFor("repair", 4, 2, ""),
+    report: reportFor("repair", 4, photos, ""),
   }
 }
 
@@ -53,7 +53,7 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string): ReceiptOut
 export const receiptText = (way: Way) => (way === "refund" ? `Trailhead: $145 refunded to your ${CARD}. It can take 5 to 10 days to show on your statement.` : `Trailhead: receipt for $145, your ${SERVICE} at 480 Briggs St.`)
 
 /** The receipt email as HTML, from the real renderer (a refund from the same frame). */
-export function receiptEmailOf(way: Way, ref?: string): { subject: string; html: string } {
+export function receiptEmailOf(way: Way, ref?: string, photos = 2): { subject: string; html: string } {
   if (way === "refund") {
     const lead = `We refunded $145 to your ${CARD} for your ${SERVICE} at ${STREET}.`
     return {
@@ -61,7 +61,7 @@ export function receiptEmailOf(way: Way, ref?: string): { subject: string; html:
       html: emailLayout({ origin: ORIGIN, preheader: "Refunded $145 to your card.", title: "Refunded", greet: { firstName: "Andrea" }, lead, body: paragraph("It can take 5 to 10 days to show on your statement. You do not need to do anything."), why: "You are getting this because Ryan refunded a payment.", signOff: SIGN_OFF }),
     }
   }
-  const e = receiptEmail({ ...BASE, amount: 145, serviceName: SERVICE, address: STREET, paidOn: PAID_ON, total: 145, number: receiptNumber(PAYMENT_ID), card: way === "card" ? CARD : null, paidBy: way === "card" ? null : paidBy(way, ref), nextLine: "", receiptUrl: way === "card" ? CARD_RECEIPT : null, report: reportFor("repair", 4, 2) })
+  const e = receiptEmail({ ...BASE, amount: 145, serviceName: SERVICE, address: STREET, paidOn: PAID_ON, total: 145, number: receiptNumber(PAYMENT_ID), card: way === "card" ? CARD : null, paidBy: way === "card" ? null : paidBy(way, ref), nextLine: "", receiptUrl: way === "card" ? CARD_RECEIPT : null, report: reportFor("repair", 4, photos) })
   return { subject: e.subject, html: e.html }
 }
 

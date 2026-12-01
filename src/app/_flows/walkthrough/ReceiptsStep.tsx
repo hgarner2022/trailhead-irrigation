@@ -3,7 +3,7 @@ import { WAYS, type Way } from "./receipt-data"
 import { ReceiptSet } from "./ReceiptViews"
 
 /** The receipt step: the text, the email and the page for one payment, and the chips that switch how it was paid. */
-export function ReceiptsStep({ way, onWay }: { way: Way; onWay: (w: Way) => void }) {
+export function ReceiptsStep({ way, onWay, photos }: { way: Way; onWay: (w: Way) => void; photos?: number }) {
   const choice = WAYS.find((w) => w.way === way)!
   return (
     <div className="mx-auto max-w-2xl px-4 pt-6">
@@ -14,7 +14,7 @@ export function ReceiptsStep({ way, onWay }: { way: Way; onWay: (w: Way) => void
           <Button key={w.way} type="button" size="sm" variant={w.way === way ? "default" : "outline"} aria-pressed={w.way === way} onClick={() => onWay(w.way)}>{w.label}</Button>
         ))}
       </div>
-      <ReceiptSet key={way} way={way} reference={choice.ref} />
+      <ReceiptSet key={`${way}-${photos}`} way={way} reference={choice.ref} photos={photos} />
     </div>
   )
 }
