@@ -4,7 +4,7 @@ import type { Route } from "./routes"
 // ONE plain sentence and where it goes. Pure data: the screen is WalkGuide.tsx. A step opens a route of the walkthrough, a screen that is not a route (Messages, the
 // empty states) or, for the tech, a screen of the field view.
 
-export type Who = "ryan" | "tech"
+export type Who = "ryan" | "ryanField" | "tech"
 export type ExtraKey = "messages" | "empty"
 export type TechKey = "day" | "visit" | "paid" | "week" | "job" | "customer" | "notTheirs"
 
@@ -23,6 +23,7 @@ export interface TechStep {
 
 export const WHO: { key: Who; label: string; line: string }[] = [
   { key: "ryan", label: "Ryan, the office", line: "You are Ryan. You run the office from the admin." },
+  { key: "ryanField", label: "Ryan, in the field", line: "You are Ryan on your truck. Your own visits only, the same field view as a tech's; the office is one press away." },
   { key: "tech", label: "Tech Two, in the field", line: "You are Tech Two, in the field. You see only your own visits." },
 ]
 
@@ -51,8 +52,11 @@ export const TECH_STEPS: TechStep[] = [
   { key: "notTheirs", label: "Not your visit", line: "Someone else's job reads as not found." },
 ]
 
+/** Ryan in the field sees the field screens only, never a tech's "not your visit" or read-only pages: he owns them all. */
+export const RYAN_FIELD_STEPS: TechStep[] = TECH_STEPS.filter((s) => ["day", "visit", "paid", "week"].includes(s.key))
+
 /** The steps that go with who you are. */
-export const stepsFor = (who: Who): { key: string; label: string; line: string }[] => (who === "ryan" ? OFFICE_STEPS : TECH_STEPS)
+export const stepsFor = (who: Who): { key: string; label: string; line: string }[] => (who === "ryan" ? OFFICE_STEPS : who === "ryanField" ? RYAN_FIELD_STEPS : TECH_STEPS)
 
 /** The sentence under the steps: the step's own, or who you are before one is chosen. */
 export function guideLine(who: Who, key: string | null): string {

@@ -26,7 +26,7 @@ export function loadPlace(storage: Pick<Storage, "getItem"> | undefined = safe()
   try {
     const raw = storage?.getItem(KEY)
     const p = raw ? (JSON.parse(raw) as WalkPlace) : null
-    return p && Array.isArray(p.stack) && p.stack.length > 0 && (p.who === "ryan" || p.who === "tech") ? p : null
+    return p && Array.isArray(p.stack) && p.stack.length > 0 && (p.who === "ryan" || p.who === "ryanField" || p.who === "tech") ? p : null
   } catch {
     return null
   }

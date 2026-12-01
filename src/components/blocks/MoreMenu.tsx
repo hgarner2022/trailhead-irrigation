@@ -19,13 +19,15 @@ export interface MoreMenuProps {
   requests?: { count: number }
   quotes?: { count: number }
   invoices?: { count: number }
+  /** the bar leads with My day and My week, so Home and Jobs are here */
+  mine?: boolean
 }
 
 const COUNT_WORD: Partial<Record<AdminSection, string>> = { requests: "new", quotes: "waiting", invoices: "past due" }
 
-export function MoreMenu({ current, className, requests, quotes, invoices }: MoreMenuProps) {
+export function MoreMenu({ current, className, requests, quotes, invoices, mine }: MoreMenuProps) {
   const [open, setOpen] = useState(false)
-  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices) })
+  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices) }, mine)
   const counts: Partial<Record<AdminSection, number>> = { requests: requests?.count, quotes: quotes?.count, invoices: invoices?.count }
   const active = items.some((i) => i.id === current)
   return (

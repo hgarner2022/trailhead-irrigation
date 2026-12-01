@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { AdminShell, type AdminSection } from "@/components/blocks/AdminShell"
 import { ToastProvider, useToast } from "@/components/blocks/Toast"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { INVOICES, allRows, nameOfRoute, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
 import { pastDueCount } from "../invoice-search"
 import { NewJobSheet, RouteScreen } from "./WalkScreens"
@@ -27,6 +28,7 @@ import { EmptyView } from "./WalkEmpty"
 import { TechView } from "./WalkTech"
 import { WalkPhone } from "./WalkPhone"
 import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
+import { FIELD_DAY, FIELD_WEEK } from "@/components/blocks/admin-nav"
 import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from "./walk-guide"
 
 // The one clickable admin prototype (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2): the real AdminShell around a screen chosen by
@@ -55,17 +57,17 @@ function ToastBridge({ toastRef, laterRef }: { toastRef: { current: (m: string) 
 /** "Prototype · Jobs › Andrea Dalton › INV-2026-0042" with Start over: the same quiet strip the flow uses. */
 function Strip({ stack, onJump, onStartOver }: { stack: Route[]; onJump: (index: number) => void; onStartOver: () => void }) {
   return (
-    <nav aria-label="Prototype" data-slot="walkthrough-strip" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border bg-card px-4 py-2 text-sm shadow-sm">
-      <span className="font-semibold text-navy">Prototype</span>
-      <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-muted-foreground">
+    <nav aria-label="Prototype" data-slot="walkthrough-strip" className="mb-4 flex items-center gap-x-2 gap-y-1 rounded-lg md:flex-wrap border border-border bg-card px-4 py-2 text-sm shadow-sm">
+      <span className="font-semibold text-navy max-md:sr-only">Prototype</span>
+      <ol className="flex min-w-0 flex-1 items-center gap-x-1.5 text-muted-foreground max-md:overflow-hidden md:flex-wrap">
         {stack.map((route, i) => {
           const last = i === stack.length - 1
           const name = routeTitle(route, nameOfRoute)
           return (
-            <li key={`${i}-${name}`} className="flex items-center gap-1.5">
-              <span aria-hidden>{i === 0 ? "·" : "›"}</span>
+            <li key={`${i}-${name}`} className={cn("flex items-center gap-1.5", last ? "min-w-0 max-md:flex-1" : "max-md:hidden")}>
+              <span aria-hidden className="max-md:hidden">{i === 0 ? "·" : "›"}</span>
               {last ? (
-                <span aria-current="page" className="font-medium text-foreground">{name}</span>
+                <span aria-current="page" className="truncate font-medium text-foreground">{name}</span>
               ) : (
                 <TextLink onClick={() => onJump(i)} className="md:min-h-8">
                   {name}
@@ -163,6 +165,8 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
       const href = a.getAttribute("href") ?? ""
       if (href.startsWith("#")) return
       stop()
+      // the phone bar's My day and My week (a person who takes visits): the field view with their own visits
+      if (href === FIELD_DAY || href === FIELD_WEEK) return (setWho("ryanField"), setStep(href === FIELD_WEEK ? "week" : "day"), setExtra(null))
       const route = parseHref(href)
       if (route) go(route)
       else if (/^\/account\/receipts\//.test(href)) openReceipt(paidFrom(a.closest("tr, li")?.textContent ?? ""))
@@ -233,7 +237,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   const onWho = (w: Who) => (setWho(w), setStep(null), setExtra(null))
   const onStep = (key: string) => {
     setStep(key)
-    if (who === "tech") return
+    if (who !== "ryan") return
     const to = OFFICE_STEPS.find((s) => s.key === key)!.to
     setSheet(null)
     setQuoteSheet(null)
@@ -246,12 +250,12 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
 
   if (device === "phone" && !embedded) return <WalkPhone who={who} step={step} onWho={onWho} onStep={onStep} onDevice={onDevice} />
 
-  if (who === "tech") {
+  if (who !== "ryan") {
     return (
       <ToastProvider>
         <div data-slot="walkthrough" data-route="tech" className="mx-auto max-w-6xl px-4 py-4">
           {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
-          <TechView step={(TECH_STEPS.find((s) => s.key === step)?.key ?? "day") as TechKey} />
+          <TechView who={who} step={(TECH_STEPS.find((s) => s.key === step)?.key ?? "day") as TechKey} onOffice={() => onWho("ryan")} />
         </div>
       </ToastProvider>
     )
@@ -259,7 +263,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
 
   return (
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
-      <AdminShell key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
+      <AdminShell mine key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
         <ToastBridge toastRef={toastRef} laterRef={laterToast} />
         {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
         <Strip stack={stack} onJump={jump} onStartOver={startOver} />

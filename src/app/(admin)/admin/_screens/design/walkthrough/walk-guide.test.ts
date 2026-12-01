@@ -32,7 +32,9 @@ describe("the admin walkthrough guide", () => {
 
   it("the sentence follows who you are and the chosen step", () => {
     expect(guideLine("ryan", null)).toBe(WHO[0]!.line)
-    expect(guideLine("tech", null)).toBe(WHO[1]!.line)
+    expect(guideLine("tech", null)).toBe(WHO.find((w) => w.key === "tech")!.line)
+    expect(guideLine("ryanField", null)).toBe(WHO.find((w) => w.key === "ryanField")!.line)
+    expect(stepsFor("ryanField").map((s) => s.key)).toEqual(["day", "visit", "paid", "week"])
     expect(guideLine("ryan", "empty")).toBe(OFFICE_STEPS.find((s) => s.key === "empty")!.line)
     expect(stepsFor("tech")).toBe(TECH_STEPS)
   })

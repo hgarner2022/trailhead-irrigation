@@ -1,13 +1,14 @@
 "use client"
 
 import { FieldApp } from "../../field/FieldApp"
-import { NOW, STOPS, TODAY, addPhoto, photo } from "../../field/field-fixture"
+import { NOW, RYAN_STOPS, STOPS, TODAY, addPhoto, photo } from "../../field/field-fixture"
 import { minutesAt } from "../../field/field-model"
 import { CustomerPage } from "../CustomerPage"
 import { JobPageVisit } from "../JobPageVisit"
 import { RecordNotFound } from "../RecordStates"
 import { customerPageOf } from "../customer-fixtures"
-import type { TechKey } from "./walk-guide"
+import { Button } from "@/components/ui/button"
+import type { TechKey, Who } from "./walk-guide"
 
 // Tech Two's side of the admin walkthrough (Dec 1 2026): the field view on a phone, clickable, and the two record pages a tech may open. A step of the guide
 // starts the field view on that screen; the field view is clickable from there. Reuses the field app and the tech's record pages as they are.
@@ -16,13 +17,24 @@ import type { TechKey } from "./walk-guide"
 const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
 const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" } } as const
 
-export function TechView({ step }: { step: TechKey }) {
+export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?: Who; onOffice?: () => void }) {
   if (step === "job") return <Frame wide><JobPageVisit start="today" readOnly /></Frame>
   if (step === "customer") return <Frame wide><CustomerPage customer={{ ...customerPageOf("pass-holder"), lastVisit: "Oct 14" }} readOnly /></Frame>
   if (step === "notTheirs") return <Frame wide><RecordNotFound section="jobs" /></Frame>
+  // Ryan in the field: his own visits, the same screens as a tech's, and one press back to the office (outside the field screens, which keep their own frame)
+  const mine = who === "ryanField"
+  const stops = mine ? RYAN_STOPS : STOPS
+  const open = (stops.find((s) => !s.done) ?? stops[0]!).id
+  const start = { ...START, visit: { at: "visit", id: open }, paid: { at: "paid", id: open } } as const
   return (
     <Frame>
-      <FieldApp key={step} stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={START[step]} />
+      {mine && (
+        <div data-slot="walk-office-bar" className="mx-auto mb-2 flex w-full max-w-lg items-center justify-between gap-2 px-4">
+          <span className="text-sm text-muted-foreground">Ryan, your own visits</span>
+          <Button type="button" size="touch" variant="outline" onClick={onOffice}>Open the office</Button>
+        </div>
+      )}
+      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={start[step as "day" | "visit" | "paid" | "week"]} />
     </Frame>
   )
 }
