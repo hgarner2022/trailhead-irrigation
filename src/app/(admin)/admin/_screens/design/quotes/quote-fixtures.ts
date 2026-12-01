@@ -240,7 +240,7 @@ export function quoteFromRequest(o: { id: string; requestId: string; customerId:
 }
 
 /** A quote made by hand, with no request (New quote): the line is the service, priced from the catalogue when it has a price. */
-export function quoteByHand(o: { id: string; customerId: string; customer: string; first: string; phone: string; email: string; contact: Channel; service: string; street: string; town: string; at: string; price?: number }): QuoteRecord {
+export function quoteByHand(o: { id: string; customerId: string; customer: string; first: string; phone: string; email: string; contact: Channel; service: string; street: string; town: string; at: string; price?: number; by?: string }): QuoteRecord {
   return base({
     id: o.id,
     customerId: o.customerId,
@@ -254,6 +254,7 @@ export function quoteByHand(o: { id: string; customerId: string; customer: strin
     town: o.town,
     lines: [{ id: "l1", name: o.service || "Job", amount: o.price ?? 0 }],
     createdOn: o.at,
+    ...(o.by ? { createdBy: o.by } : {}),
     history: [{ at: o.at, actor: "Ryan", what: "Quote created by the office" }],
   })
 }

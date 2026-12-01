@@ -313,3 +313,8 @@ The principle is **reuse, do not rebuild**: the office already has a phone layou
 11. **Words and sizes** (section 4 and F3 to F6, F9 to F14): one word list (Complete, Late, Send a message), remove the legends, fix input size, real fixtures from the data, update the design doc, flows doc, `button.tsx` comments, `ROLES.md` after the decisions.
 
 Steps 1 to 3 are the structural ones and make the rest mostly wiring. Steps 4 to 7 are the blockers on the list above. Nothing here needs a new screen design except the open questions in step 0 and the field's visit screen.
+
+
+## Quote (step 6) status, Dec 1 2026
+
+The field's `QuoteSheet`, the four-step `QuoteFlowScreen` and its model are deleted. "+" > Send a quote opens the office's `NewQuoteSheet`, then the office's `QuotePage` (editor, Send a quote dialog with preview, deposit and Both, Remind, Revise, Mark approved by hand, Archive, Change service, the job from an approval) in the field shell (`field/FieldQuotes.tsx`, stories `Admin/Tech view/Quote in the field`). More > Quotes is the office's `QuotesList`, its rows and every quote link (customer page, crumb, "Open job") open the page. A tech sees the quotes of their own customers plus the ones they made (`field/quote-access.ts`; `QuoteRecord.createdBy`). Rows Q1 to Q10, Q12, Q13 closed. Q11 (price change after approval) is the office's `ApprovedJobPage`, reached by Open job. The office quote has no discount, optional lines, valid-until, Expired state or message field, so the field has none; they are office decisions, not field gaps.

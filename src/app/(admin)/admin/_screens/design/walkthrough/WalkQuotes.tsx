@@ -8,7 +8,7 @@ import { ApprovedJobPage } from "../quotes/ApprovedJobPage"
 import { NewQuoteSheet } from "../quotes/NewQuoteSheet"
 import { QuotePage } from "../quotes/QuotePage"
 import { QuotesList } from "../quotes/QuotesList"
-import { QUOTES_NOW, VIA_WORDS } from "../quotes/quote-model"
+import { QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "../quotes/quote-model"
 import { useQuoteWorld, walkQuotes } from "../quotes/quote-store"
 import type { ServicePick } from "../requests/request-catalogue"
 import { REQUESTS_NOW } from "../requests/request-model"
@@ -23,8 +23,9 @@ import { partyOfChoice, WALK_DATA } from "./walk-new-job"
 // and the cursor is in the first empty price box: Ryan prices the line there, then presses Send a quote. The request's photos come along to the quote.
 
 /** The Quotes list over the walkthrough's one quote store: a quote made anywhere is a row here at once, and Remind uses the quote's own dialog. */
-export function QuotesRoute({ filter, onNewQuote }: { filter?: "sent"; onNewQuote: () => void }) {
-  const { quotes } = useQuoteWorld()
+export function QuotesRoute({ filter, onNewQuote, canSee }: { filter?: "sent"; onNewQuote: () => void; canSee?: (q: QuoteRecord) => boolean }) {
+  const world = useQuoteWorld()
+  const quotes = canSee ? Object.fromEntries(Object.entries(world.quotes).filter(([, q]) => canSee(q))) : world.quotes
   const toast = useToast()
   return (
     <QuotesList
@@ -48,11 +49,12 @@ const NotInWorld = ({ what, back }: { what: string; back: { name: string; href: 
 )
 
 /** A quote's page. Archiving it archives the request it came from, with the same reason: the request store is told here. */
-export function QuoteRoute({ id }: { id: string }) {
+export function QuoteRoute({ id, canSee }: { id: string; canSee?: (q: QuoteRecord) => boolean }) {
   const { quotes } = useQuoteWorld()
   const requests = useRequests()
   const [step] = useState(() => takeLanding(id))
   const quote = quotes[id]
+  if (quote && canSee && !canSee(quote)) return <p className="type-admin-body text-foreground">That quote is not on your list.</p>
   if (!quote) return <NotInWorld what="That quote" back={{ name: "Quotes", href: "/admin/quotes", kind: "quote" }} />
   const photos = requests.find((r) => r.becameQuote?.quoteId === id)?.photos
   // arriving from a request or from New quote, the cursor starts in the first price box that is empty; nothing opens by itself
