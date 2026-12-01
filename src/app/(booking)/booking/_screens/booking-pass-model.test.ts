@@ -20,6 +20,9 @@ describe("the steps of a Season Pass bought on a date", () => {
     expect(steps("2027-01-12")).toEqual(prefOnly)
     expect(steps("2027-11-20")).toEqual(prefOnly)
     expect(steps("2027-07-14")).toEqual(prefOnly)
+    // the turn-on takes a day from 30 days before its window opens (Apr 15) through the day it closes, in March, April and May
+    for (const d of ["2027-03-16", "2027-04-14", "2027-05-20"]) expect(steps(d)).toContain("day")
+    expect(steps("2027-03-15")).not.toContain("day")
     expect(steps("2027-09-14")).toEqual<FormStep[]>(["address", "service", "details", "day", ...tail])
     expect(steps("2027-10-12")).toEqual<FormStep[]>(["address", "service", "details", "day", ...tail])
   })
