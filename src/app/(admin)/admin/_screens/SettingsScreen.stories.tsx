@@ -44,6 +44,19 @@ export const Services: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
+/** Settings › Services with each service's Checklist: rename, move, remove or add items; a service with none (Larger sprinkler repair) says "No checklist yet." with one Add item. */
+export const ServicesChecklist: Story = {
+  args: { defaultTab: "services" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const first = (await canvas.findAllByRole("textbox", { name: "Sprinkler repair visit checklist item 1" }))[0]!
+    await expect(first).toHaveValue("Run every zone")
+    await userEvent.type(canvas.getByRole("textbox", { name: "New Sprinkler repair visit checklist item" }), "Check the rain sensor{Enter}")
+    await expect(await canvas.findByRole("textbox", { name: "Sprinkler repair visit checklist item 6" })).toHaveValue("Check the rain sensor")
+    await expect(canvas.getAllByText("No checklist yet.").length).toBeGreaterThan(0)
+  },
+}
+
 /** On a phone the Services table scrolls inside its card, the description box keeping its width. */
 export const ServicesPhone: Story = {
   args: { defaultTab: "services" },

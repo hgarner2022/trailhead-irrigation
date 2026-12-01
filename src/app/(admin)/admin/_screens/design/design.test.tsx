@@ -258,7 +258,7 @@ describe("job page, more than one trip", () => {
     expect(rows[0]).toHaveAttribute("data-open", "true")
     expect(rows[1]).toHaveAttribute("data-open", "false")
     const body = rows[0]!.querySelector("[data-slot=trip-body]") as HTMLElement
-    for (const step of ["Pressure test", "Run every zone", "Set the controller", "Note broken heads"]) expect(within(body).getByText(step)).toBeInTheDocument()
+    for (const step of ["Inspect the backflow preventer", "Pressurize the system slowly", "Run every zone and walk the yard", "Program the controller"]) expect(within(body).getByText(step)).toBeInTheDocument()
     expect(within(body).getByText("From Andrea")).toBeInTheDocument()
     expect(within(body).getByText("Ours")).toBeInTheDocument()
     expect(within(body).getByText("Notes and history")).toBeInTheDocument()
@@ -269,7 +269,7 @@ describe("job page, more than one trip", () => {
     fireEvent.click(within(rows[1]!).getByRole("button", { name: /Fall blowout/ }))
     expect(rows[0]).toHaveAttribute("data-open", "false")
     expect(rows[1]).toHaveAttribute("data-open", "true")
-    expect(within(rows[1]!).getByText("Drain the backflow")).toBeInTheDocument()
+    expect(within(rows[1]!).getByText("Ready the backflow for winter")).toBeInTheDocument()
   })
 
   it("says Charged after this visit before and Paid, card after, with one Payments row per charged trip", () => {
