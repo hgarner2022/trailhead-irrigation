@@ -27,10 +27,10 @@ describe("NextVisitCard", () => {
     expect(container.textContent).not.toMatch(/between|window|arrives/i)
   })
 
-  it("says Nothing booked right now with Book Online when there is no visit", () => {
+  it("says Nothing booked right now with Book a visit when there is no visit", () => {
     render(<NextVisitCard visit={null} />)
     expect(screen.getByRole("heading", { name: "Nothing booked right now." })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Book Online" })).toHaveAttribute("href", "/book")
+    expect(screen.getByRole("link", { name: "Book a visit" })).toHaveAttribute("href", "/book")
   })
 
   it("spaces its groups on the scale: 8 inside a group, 16 between groups", () => {

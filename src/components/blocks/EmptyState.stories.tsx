@@ -51,7 +51,7 @@ export const Phone: Story = {
 // The customer's zero states (the account, the pay page): a Trailhead drawing in place of the icon, type by role. One story per place it stands.
 const book = (
   <Button asChild>
-    <a href="/book">Book Online</a>
+    <a href="/book">Book a visit</a>
   </Button>
 )
 const onCard = (node: ReactNode) => (

@@ -7,7 +7,7 @@ import { usd } from "@/lib/portal/words"
 // The invoice an account is waiting to be paid, as one line and one button (docs/plans/2026-11-18-customer-portal-design.md, Home, item 1):
 // "Repair: $115 unpaid, due Dec 1" with Pay now, or, once the due day has passed, "Repair: $115 unpaid, past due since Dec 1". The button is
 // a link to the pay page, which is signed for this invoice and needs no sign-in. Pay now is the screen's one filled button (docs/DESIGN.md, the one primary): a screen that shows
-// the banner draws its other buttons (Book Online, Pick another day) as outlines. Pure props, server-safe.
+// the banner draws its other buttons (Book a visit, Pick another day) as outlines. Pure props, server-safe.
 
 export interface InvoiceBannerProps {
   jobName: string

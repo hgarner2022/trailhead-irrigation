@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 export interface PassSellCardProps {
   /** where "Get a Season Pass" goes */
   href?: string
-  /** "outline" where the screen already has its one filled button (account Home with nothing booked, where Book Online is it) */
+  /** "outline" where the screen already has its one filled button (account Home with nothing booked, where Book a visit is it) */
   buttonVariant?: "default" | "outline"
   className?: string
 }

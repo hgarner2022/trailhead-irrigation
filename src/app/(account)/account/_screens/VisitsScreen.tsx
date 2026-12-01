@@ -38,7 +38,7 @@ function Section({ id, title, rows, empty, times }: { id: string; title: string;
           title={empty}
           action={
             <Button asChild variant="outline" className="min-h-11">
-              <a href="/book">Book Online</a>
+              <a href="/book">Book a visit</a>
             </Button>
           }
         />
@@ -81,7 +81,7 @@ export function VisitsScreen({ customer, jobs, today, street, times }: VisitsScr
           line="When we book your work, every visit shows up here with its day."
           action={
             <Button asChild>
-              <a href="/book">Book Online</a>
+              <a href="/book">Book a visit</a>
             </Button>
           }
         />

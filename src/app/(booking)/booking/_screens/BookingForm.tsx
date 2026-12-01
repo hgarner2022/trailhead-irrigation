@@ -11,6 +11,7 @@ import { bookingEntries } from "@/lib/booking/pass-entry"
 import { passPlanFor, preferenceVisits } from "@/lib/booking/pass-visits"
 import { givenConsent } from "@/lib/consent/given"
 import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-address"
+import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
 import { CATALOGUE, bookableOf, quotableOf } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
@@ -47,8 +48,8 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, places = fixturePlaces, prototype = false, onBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
-  const [fields, dispatch] = useCheckoutState({ today, ...initial.fields })
+export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, places = fixturePlaces, prototype = false, onBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
+  const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? null)
   // The customer turned a single turn-on or blowout into the pass: the single's key, so turning it off goes back.
@@ -56,7 +57,9 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today), quotable: quotableOf(catalogue) }), [catalogue, today])
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
   const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection) : null), [service, today, fields.inspection])
-  const [step, setStep] = useState<FormStep>(initial.step ?? "address")
+  // A signed-in customer starts at Service (after it when the service is chosen), never asked what the account holds (lib/booking/signed-in.ts); with no property on file the form opens on the address.
+  const skips = skippedSteps(Boolean(signedIn), service, quote, Boolean(signedIn?.property.card))
+  const [step, setStep] = useState<FormStep>(initial.step ?? (signedIn ? stepsFor(service, quote, plan, false, skips)[service ? 1 : 0]! : "address"))
   const [attempted, setAttempted] = useState(initial.attempted ?? false)
   const [presses, setPresses] = useState(initial.attempted ? 1 : 0)
   const [picks, setPicks] = useState<Record<string, DayTimePick>>(initial.picks ?? {})
@@ -64,9 +67,9 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const [prefs, setPrefs] = useState<Record<string, TimingPreference>>(initial.prefs ?? {})
   const [channel, setChannel] = useState<ContactChannel>(initial.channel ?? "both")
   const [photos, setPhotos] = useState<PickedPhoto[]>(initial.photos ?? [])
-  const [extras, setExtras] = useState<Extras>({ ...NO_EXTRAS, ...initial.extras })
+  const [extras, setExtras] = useState<Extras>({ ...NO_EXTRAS, ...(signedIn?.property.controller ? { brand: signedIn.property.controller } : {}), ...initial.extras })
   const [leaving, setLeaving] = useState(initial.leaving ?? false)
-  const [card, setCard] = useState<CardChoice>(initial.card ?? null)
+  const [card, setCard] = useState<CardChoice>(initial.card ?? (signedIn?.property.card ? "file" : null))
   // Agreement to the terms is pressing Continue on the contact step: the time and the version are recorded then, source "booking" (Hannah, Nov 23 2026).
   const [termsAt, setTermsAt] = useState<string | null>(initial.termsAt ?? null)
   // The customer pressed Change on the review step: Continue takes them straight back to it.
@@ -76,7 +79,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
   const town = townOf(fields)
   // A repeat customer is recognised by the address alone (Hannah, Nov 23 2026): nothing personal is shown, the yard's zone count and controller prefill, and the card on file is offered on the card step to the email on file only.
-  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v) })
+  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v) })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
 
@@ -86,14 +89,16 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, dayOnly: Boolean(plan) }
   const valid = canContinue(step, answers)
   const callback = !quote && callbackMode(answers)
-  const steps = stepsFor(service, quote, plan, callback)
+  const steps = stepsFor(service, quote, plan, callback, skips)
   const at = steps.indexOf(step)
   const done = step === "done"
+  // Pressing Continue on the contact step agrees to the terms; a signed-in customer agreed already, except to a Season Pass's, said above Reserve.
+  const termsHere = (step === "contact" && !quote) || (step === "confirm" && Boolean(signedIn) && service?.kind === "pass")
   const total = stepTotal(steps)
   const pick = heldPicks.visit
   const street = fields.place?.line1 ?? fields.address
   const problems = attempted && !valid ? problemList(step, answers) : []
-  const dirty = hasEntries({ service, fields, when, photos: photos.length })
+  const dirty = hasEntries({ service, fields, when, photos: photos.length, signedIn: Boolean(signedIn) })
   // One browser-history entry per step: the phone's Back button goes to the previous step and never out of the form.
   const history = useStepHistory(step, setStep, done)
   const go = (to: FormStep) => {
@@ -106,7 +111,6 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     setFromConfirm(to !== "address" && to !== "service" && to !== "quote-service")
     go(to)
   }
-
   useEffect(() => {
     onStep?.({ step, steps, quote, service, address: street, town, firstName: fields.firstName, email: fields.email, pick })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -139,16 +143,15 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
   useEffect(() => {
-    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: service.kind !== "pass", card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: givenConsent("booking", termsAt ?? new Date().toISOString(), { pass: service.kind === "pass" }) })
+    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: service.kind !== "pass" && !signedIn, card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: givenConsent("booking", termsAt ?? new Date().toISOString(), { pass: service.kind === "pass" || Boolean(signedIn) }) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
-
   const next = () => {
     if (!valid) {
       setAttempted(true)
       return setPresses((n) => n + 1)
     }
-    if (step === "contact" && !quote) setTermsAt(new Date().toISOString())
+    if (termsHere) setTermsAt(new Date().toISOString())
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.
     if (step === "address")
       prefillOnce((p, access) => {
@@ -211,7 +214,6 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     e.preventDefault()
     next()
   }
-
   const bookedPass: BookedPass | undefined = service?.kind === "pass" && plan ? { ...bookedPassOf(service.name, plan, heldPicks, heldPrefs), detail: [town, `${fields.zones} zones`].filter(Boolean).join(" · ") } : undefined
   const confirmLabel = quote || callback ? SEND_REQUEST : service?.kind === "pass" ? CONFIRM_PASS : CONFIRM_BOOK
   const label = step === "confirm" ? confirmLabel : step === "contact" && quote ? SEND_REQUEST : step === "card" && (card === "saved" || (offered && !otherCard)) ? "Continue" : (ACTIONS[step] ?? "Continue")
@@ -219,7 +221,6 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const deadEnd = step === "address" && areaState(fields.place) === "outside"
   const stepError = problems[0]?.message
   const details = { note: fields.accessNote, onNote: (t: string) => set("accessNote", t), photos, onAddPhotos: addPhotos, onRemovePhoto: (n: string) => setPhotos((prev) => prev.filter((p) => p.name !== n)), prototype }
-
   let body: React.ReactNode
   switch (step) {
     case "service":
@@ -282,7 +283,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       )
       break
     case "confirm":
-      body = service && <BookingReview rows={reviewRows({ service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, onFile: Boolean(property), go: change })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} />
+      body = service && <BookingReview rows={reviewRows({ service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, onFile: Boolean(property), skipped: skips, go: change })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} />
       break
     default:
       body = <BookingBooked service={service?.name ?? "Visit"} where={[street, town].filter(Boolean).join(", ")} channel={channel} phone={fields.phone} email={fields.email} pick={quote || callback ? undefined : pick} photos={photos.length} callback={callback} quote={quote} onOpenAccount={onOpenAccount} pass={bookedPass} card={cardWords(cardNow, offered)} />
@@ -290,7 +291,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
 
   return (
     <div onKeyDown={onKeyDown}>
-      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} nextLabel={label} legal={step === "contact" && !quote ? <TermsLine terms={service?.kind === "pass" ? "season-pass" : "booking"} /> : undefined} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
+      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} nextLabel={label} legal={termsHere ? <TermsLine terms={service?.kind === "pass" ? "season-pass" : "booking"} /> : undefined} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
         {body}
       </FlowShell>
       <LeaveDialog open={leaving} onOpenChange={setLeaving} />

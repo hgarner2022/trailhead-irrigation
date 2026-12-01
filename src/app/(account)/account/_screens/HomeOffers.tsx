@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils"
 import type { HomeOffer } from "./home-offers-model"
 
 // Home's offers when nothing is booked (docs/DESIGN.md, Patterns, "Home when nothing is booked"): the nav's word "Services" as the heading, up to three OfferCards (each whole card
-// a link to the service's page) and under them the screen's one filled button, Book Online. One column on a phone and beside the pass card; two across when the list has the
-// page's width. With an invoice to pay above them, Pay now is the one filled button and Book Online an outline (`quiet`). Pure composition, server-safe.
+// a link into the booking with that service already chosen: the customer is signed in, so the form asks only for a day and a time, Hannah, Dec 1 2026) and under them the screen's one filled button, Book a visit. One column on a phone and beside the pass card; two across when the list has the
+// page's width. With an invoice to pay above them, Pay now is the one filled button and Book a visit an outline (`quiet`). Pure composition, server-safe.
 
 export function HomeOffers({ offers, wide, quiet = false }: { offers: readonly HomeOffer[]; wide: boolean; quiet?: boolean }) {
   return (
@@ -18,13 +18,13 @@ export function HomeOffers({ offers, wide, quiet = false }: { offers: readonly H
         <ul className={cn("grid gap-3", wide && offers.length > 1 && "md:grid-cols-2", wide && offers.length > 2 && "lg:grid-cols-3")}>
           {offers.map((o, i) => (
             <li key={o.key}>
-              <OfferCard name={o.name} line={o.line} price={o.price} href={o.href} icon={o.icon} index={i} />
+              <OfferCard name={o.name} line={o.line} price={o.price} href={`/book?service=${o.key}`} icon={o.icon} index={i} />
             </li>
           ))}
         </ul>
         <div>
           <Button asChild size="touch" variant={quiet ? "outline" : "default"}>
-            <a href="/book">Book Online</a>
+            <a href="/book">Book a visit</a>
           </Button>
         </div>
       </Stack>

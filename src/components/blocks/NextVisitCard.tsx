@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 // The first thing on an account's Home: what is coming (docs/plans/2026-11-19-customer-side-polish-research.md, section 1a). The day with its exact time is the one headline
 // ("Wednesday, April 28 at 10:30 am"), read once; under it who is coming, then the service and the street, and "Someone must be home" when the property says so. The two
 // actions (Reschedule as the one filled button and Cancel visit as a quiet link, or Text Ryan and Call Ryan inside 24 hours) are a slot the screen fills. With no visit the card
-// is the shared EmptyState: the trail drawing, "Nothing booked right now." and Book Online. Spacing is the 8-point scale: 8 inside a group, 16 between groups. Pure props, server-safe.
+// is the shared EmptyState: the trail drawing, "Nothing booked right now." and Book a visit. Spacing is the 8-point scale: 8 inside a group, 16 between groups. Pure props, server-safe.
 
 export interface NextVisitProps {
   /** "Wednesday, April 28 at 10:30 am"; "Wednesday, April 28" while the time is not set; "Pick a day" or "Day coming soon" */
@@ -37,7 +37,7 @@ function Label() {
   return <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
 }
 
-/** `quiet`: Book Online as an outline, for a Home whose one filled button is Pay now. */
+/** `quiet`: Book a visit as an outline, for a Home whose one filled button is Pay now. */
 export function NextVisitCard({ visit, className, quiet = false }: { visit: NextVisitProps | null; className?: string; quiet?: boolean }) {
   if (!visit) {
     return (
@@ -50,7 +50,7 @@ export function NextVisitCard({ visit, className, quiet = false }: { visit: Next
             className="py-4"
             action={
               <Button asChild variant={quiet ? "outline" : "default"}>
-                <a href="/book">Book Online</a>
+                <a href="/book">Book a visit</a>
               </Button>
             }
           />

@@ -90,7 +90,7 @@ export const LiveScreensPath: StoryObj<typeof CustomerPhone> = {
 export const PhoneSteps: StoryObj<typeof CustomerPhone> = {
   name: "Phone steps",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
@@ -141,7 +141,7 @@ export const WalkPath: StoryObj<typeof CustomerPhone> = {
 export const BookingPath: StoryObj<typeof CustomerPhone> = {
   name: "Booking path",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const next = async (name: string | RegExp = "Continue") => userEvent.click(await c.findByRole("button", { name }))
@@ -185,7 +185,7 @@ export const BookingPath: StoryObj<typeof CustomerPhone> = {
 export const PayPath: StoryObj<typeof CustomerPhone> = {
   name: "Pay path",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
@@ -211,7 +211,7 @@ export const PayPath: StoryObj<typeof CustomerPhone> = {
 export const PaySavedCardPath: StoryObj<typeof CustomerPhone> = {
   name: "Pay path, saved card",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
@@ -229,7 +229,7 @@ export const PaySavedCardPath: StoryObj<typeof CustomerPhone> = {
 export const RequestPath: StoryObj<typeof CustomerPhone> = {
   name: "Request path",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const next = async (name: string | RegExp = "Continue") => userEvent.click(await c.findByRole("button", { name }))
@@ -258,7 +258,7 @@ export const RequestPath: StoryObj<typeof CustomerPhone> = {
 export const QuotePath: StoryObj<typeof CustomerPhone> = {
   name: "Quote path",
   tags: ["!dev", "!autodocs"],
-  render: () => <CustomerPhone />,
+  render: () => <CustomerPhone situations={{ book: "usual" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()

@@ -12,7 +12,7 @@ import type { SheetResult } from "./RescheduleSheet"
 // Cancel visit: one confirm step that states the consequence before the tap (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4), an optional line
 // for Ryan only, one red button and "Keep my visit" as the way back. After it: "Canceled. We sent you a note. Changed your mind? Text Ryan to add it back." `onCancel` is the
 // server action (`visits.cancelSelf`); `{ ok: false, message }` keeps the sheet open with the handler's own words. Until our own booking is live the done step
-// says "Text Ryan to add it back" (architecture section 8, question 1), with Text Ryan opening the customer's messages; once it is, it says Book Online.
+// says "Text Ryan to add it back" (architecture section 8, question 1), with Text Ryan opening the customer's messages; once it is, it says Book a visit.
 
 export interface CancelVisitSheetProps {
   /** "Spring turn-on" */

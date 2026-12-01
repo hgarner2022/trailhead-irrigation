@@ -62,10 +62,10 @@ describe("HomeScreen", () => {
     expect(screen.queryByRole("heading", { name: /Season Pass 2027/ })).toBeNull()
     expect(screen.queryByRole("heading", { name: "Nothing booked right now." })).toBeNull()
     expect(screen.getByRole("heading", { name: "Services" })).toBeInTheDocument()
-    // each offer is one whole-card link to its service page; Book Online is the one filled button
-    expect(screen.getByRole("link", { name: /^Spring turn-on/ })).toHaveAttribute("href", "/spring-turn-on")
-    expect(screen.getByRole("link", { name: /^Sprinkler repair/ })).toHaveAttribute("href", "/sprinkler-repair")
-    expect(screen.getAllByRole("link", { name: "Book Online" })).toHaveLength(1)
+    // each offer is one whole-card link into the booking with it chosen; Book a visit is the one filled button
+    expect(screen.getByRole("link", { name: /^Spring turn-on/ })).toHaveAttribute("href", "/book?service=spring-turn-on")
+    expect(screen.getByRole("link", { name: /^Sprinkler repair/ })).toHaveAttribute("href", "/book?service=repair")
+    expect(screen.getAllByRole("link", { name: "Book a visit" })).toHaveLength(1)
     // the visits that are done stay the Visits tab's; the Season Pass is sold under the offers with an outline button
     expect(screen.queryByText("Repair")).toBeNull()
     expect(screen.getByRole("heading", { name: "Become a Season Pass holder" })).toBeInTheDocument()
@@ -142,10 +142,10 @@ describe("VisitsScreen", () => {
     expect(screen.getByRole("link", { name: "12 Cottonwood Way" })).toHaveAttribute("aria-current", "page")
   })
 
-  it("says No visits yet with Book Online when there is nothing", () => {
+  it("says No visits yet with Book a visit when there is nothing", () => {
     render(<VisitsScreen customer={dana} jobs={[]} today={TODAY} />)
     expect(screen.getByText("No visits yet.")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Book Online" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Book a visit" })).toBeInTheDocument()
   })
 
   it("reads a done visit by its done-on day and a visit in another year with the year", () => {
