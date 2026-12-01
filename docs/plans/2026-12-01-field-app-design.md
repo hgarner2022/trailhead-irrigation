@@ -26,7 +26,7 @@ Date: Dec 1 2026. Status: design, Storybook only, nothing wired. Basis: `docs/pl
 
 **First launch.** No tour. Land on My day when there are visits today, else Schedule. Permissions are asked in context, each with one sentence and "Not now": notifications after the first visit is assigned, location on the first Directions or On my way, the camera on the first Add photo, Tap to Pay education only when it exists. Story: App states / Permission.
 
-**Tabs (the same four for a tech and for Ryan).** My day, Schedule, Customers, More. My day is the field door; the rest is Everything. More holds Inbox, Search, Jobs, Quotes, Invoices and, for an owner, Reports and Settings (an open decision for a tech, research 5). The door switch of the first draft is gone: the doors are the first tab and the rest, one tap apart.
+**Tabs (the same four for a tech and for Ryan).** My day, Schedule, Customers, More. My day is the field door; the rest is Everything. More holds Inbox, Search, Jobs, Quotes, Invoices and, for an admin, Reports and Settings (admin only; decided Dec 1 2026, `docs/ROLES.md`). The door switch of the first draft is gone: the doors are the first tab and the rest, one tap apart.
 
 **Header.** A large title, the bell (inbox, with an unread dot) and "+" at the right of every root screen. "+" opens a bottom sheet with Book a job, Send a quote and New customer. A visit and a payment have no tab bar, only their sticky bar, and a back to where they came from.
 

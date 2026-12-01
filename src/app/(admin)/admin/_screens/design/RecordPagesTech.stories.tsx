@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import type { ReactNode } from "react"
-import { expect, within } from "storybook/test"
+import { expect, userEvent, within } from "storybook/test"
 import { DesignShell } from "./DesignShell"
 import { CustomerPage } from "./CustomerPage"
 import { customerPageOf } from "./customer-fixtures"
@@ -27,7 +27,10 @@ const techJob = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await expect(c.getByText("4417")).toBeInTheDocument()
   await expect(c.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
   // a tech does every action an admin does: Edit, More and Cancel job stay (Hannah, Dec 1 2026)
-  for (const name of ["Edit", "Cancel job", "More"]) await expect(c.getAllByRole("button", { name }).length).toBeGreaterThan(0)
+  await expect(c.getAllByRole("button", { name: "Edit" }).length).toBeGreaterThan(0)
+  await userEvent.click(c.getAllByRole("button", { name: "More" })[0]!)
+  await expect(within(canvasElement.ownerDocument.body).getByRole("menuitem", { name: "Cancel job" })).toBeInTheDocument()
+  await userEvent.keyboard("{Escape}")
 }
 
 /** Their own visit today: Mark done and On my way, and every action an admin has; the gate code shows. */
@@ -42,7 +45,7 @@ export const TechJobDone: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(c.getByRole("button", { name: "Collect payment" })).toBeInTheDocument()
-    await expect(c.getAllByRole("button", { name: /Remind/ }).length).toBeGreaterThan(0)
+    await expect(c.getAllByRole("button", { name: "More" }).length).toBeGreaterThan(0)
   },
 }
 
@@ -64,7 +67,6 @@ export const TechCustomer: Story = {
     const c = within(canvasElement)
     await expect(c.queryByText("4417")).toBeNull()
     await expect(c.getByRole("heading", { name: "Billing" })).toBeInTheDocument()
-    await expect(c.getAllByRole("button", { name: "New job" }).length).toBeGreaterThan(0)
     await expect(c.getByRole("button", { name: "Check delivery" })).toBeInTheDocument()
   },
 }

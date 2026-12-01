@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { FIELD_FOCUS } from "./field-kit"
 
 // The app's tab bar (docs/plans/2026-12-01-field-app-design.md, section 1): the same four for a tech and for Ryan, as Apple's tab bar is for places and never for actions (HIG; the app-design-system research, 1.1): My day (the field
-// door, task first), Schedule (the week; Ryan's has the person picker), Customers, and More (Jobs, Quotes, Invoices, Inbox, Search, and for an owner Reports and Settings). Create is a "+" at the right of the header on
+// door, task first), Schedule (the week; Ryan's has the person picker), Customers, and More (Jobs, Quotes, Invoices, Inbox, Search, and for an admin Reports and Settings). Create is a "+" at the right of the header on
 // every root screen (HeaderButtons), not a tab. 56 high, labels always shown, safe-area padding at the bottom. The app hides the bar inside a visit, where the ActionBar is.
 
 export type AppTab = "day" | "schedule" | "customers" | "more"

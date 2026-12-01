@@ -54,7 +54,7 @@ export function FieldComponents() {
           <State label="Open" wide><ChecklistRow label="Walk the zones" checked={box} onChange={setBox} /></State>
           <State label="Done" wide><ChecklistRow label="Find the leak" checked onChange={() => undefined} /></State>
         </Spec>
-        <Spec name="Avatar / PersonPicker" use="Whose schedule: Me, each person, All, for an owner or admin only." never="Shown to a tech; more than a row (it scrolls)." rn="ScrollView horizontal of Pressable chips; the avatar is a View with initials.">
+        <Spec name="Avatar / PersonPicker" use="Whose schedule: Me, each person, All, for an admin only." never="Shown to a tech; more than a row (it scrolls)." rn="ScrollView horizontal of Pressable chips; the avatar is a View with initials.">
           <State label="Picker" wide><PersonPicker people={[{ id: "p2", name: "Tech Two" }, { id: "p3", name: "Jordan Alvarez" }]} value={who} onChange={setWho} /></State>
           <State label="Avatar"><HeaderButton label="Ryan Garner">RG</HeaderButton></State>
         </Spec>
