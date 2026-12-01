@@ -1,6 +1,7 @@
 import { receiptEmail } from "@/emails/account-messages"
 import { invoiceEmail } from "@/emails/invoice"
 import type { InvoiceData, VisitData } from "@/emails/types"
+import { preferenceRequestEmail, preferenceRequestText, preferenceRequestSubject, type PreferenceRequestData } from "@/emails/design/preference-request"
 import { clock12 } from "@/lib/booking/day-time"
 import { dateConfirmText, dateSetText, dayBeforeText, invoiceText, onTheWayText } from "@/sms/texts"
 import { longDay } from "@/lib/portal/words"
@@ -47,6 +48,15 @@ function inChannel(kind: Kind, body: string, f: TextFacts, channel: ContactChann
   return out
 }
 
+/** The Preference request: we ask when a pass visit with no day should be (a prototype message, src/emails/design/preference-request.ts). */
+function preferenceMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
+  const d: PreferenceRequestData = { ...base, firstName: f.firstName, kind: "turn-on", address: f.street, chooseUrl: `${ORIGIN}/account/visits/v2?t=abc` }
+  const out: FlowText[] = []
+  if (channel !== "email") out.push({ id: "preference-text", channel: "text", body: preferenceRequestText(d, LATER) })
+  if (channel !== "text") out.push({ id: "preference-email", channel: "email", subject: preferenceRequestSubject(d), body: preferenceRequestEmail(d).text })
+  return out
+}
+
 /** The date-set message alone: what the booking sends the moment it is made. It is the first text this number ever gets, so it ends with the opt-out line (`isFirstText`). */
 export function bookingMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
   return inChannel("date-set", dateSetText({ ...base, firstName: f.firstName, visit: visitOf(f) }, { optOut: true }), f, channel)
@@ -77,6 +87,7 @@ export function allMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
   return [
     // "Reply STOP to opt out." ends the first text this number gets and no later one (`isFirstText` in src/lib/messaging/saved.ts): the thread below is one number's texts in order.
     ...inChannel("date-set", dateSetText(data, { optOut: true }), f, channel),
+    ...preferenceMessages(f, channel),
     ...inChannel("date-confirm", dateConfirmText(data, LATER), f, channel),
     ...inChannel("day-before", dayBeforeText(data, LATER), f, channel),
     ...inChannel("on-the-way", onTheWayText(data, LATER), f, channel === "email" ? "text" : channel),

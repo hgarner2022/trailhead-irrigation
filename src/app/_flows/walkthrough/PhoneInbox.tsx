@@ -18,7 +18,7 @@ export function shortLink(url: string): string {
   return "trailheadirrigation.com/a/9x3k"
 }
 
-const TIMES = ["9:41 am", "9:41 am", "Yesterday, 4:00 pm", "Today, 8:12 am", "Today, 11:30 am", "Today, 11:31 am"]
+const TIMES = ["9:41 am", "9:41 am", "9:41 am", "Yesterday, 4:00 pm", "Today, 8:12 am", "Today, 11:30 am", "Today, 11:31 am"]
 
 function Words({ body, onLink }: { body: string; onLink: (url: string) => void }) {
   return (
