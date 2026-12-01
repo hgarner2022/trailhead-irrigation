@@ -1,24 +1,13 @@
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SeasonPassCalculator } from "@/components/sections/SeasonPassCalculator"
 import type { SeasonPassVisit } from "@/lib/season-pass"
-import { CalendarCheck, Snowflake, CreditCard } from "lucide-react"
+import { CalendarCheck, CreditCard, Wrench } from "lucide-react"
+import { PASS_CHARGED_AFTER, PASS_REPAIR_PRIORITY, PASS_WE_SCHEDULE } from "@/lib/season-pass-benefits"
 
 const POINTS = [
-  {
-    icon: Snowflake,
-    title: "Your October blowout is in the book before the rush",
-    body: "Blowouts bunch up in the weeks before the first freeze. Pass customers pick their date first.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "We keep the calendar",
-    body: "Turn-on in spring, a blowout in October, and a July check if you add it. Ryan books the dates, so you never have to remember to call.",
-  },
-  {
-    icon: CreditCard,
-    title: "Nothing up front",
-    body: "Your card is charged after each visit, at the same price as booking it on its own. One card on file instead of separate invoices.",
-  },
+  { icon: CreditCard, title: PASS_CHARGED_AFTER },
+  { icon: CalendarCheck, title: PASS_WE_SCHEDULE },
+  { icon: Wrench, title: PASS_REPAIR_PRIORITY },
 ]
 
 // The card is the only action in this section; it leads to the Season Pass
@@ -44,8 +33,7 @@ export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisi
                     <p.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-navy">{p.title}</h3>
-                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{p.body}</p>
+                    <p className="text-lg font-semibold leading-snug text-navy">{p.title}</p>
                   </div>
                 </li>
               ))}

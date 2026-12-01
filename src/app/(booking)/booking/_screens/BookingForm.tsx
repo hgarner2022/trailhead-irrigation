@@ -34,7 +34,7 @@ import { KnownAddress } from "@/components/blocks/KnownAddress"
 import type { BookingFormProps } from "./booking-form-types"
 import { useKnownProperty } from "./use-known-property"
 import { useStepHistory } from "./use-step-history"
-import { ACTIONS, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, PICK_ADDRESS_PROBLEM, QUESTIONS, QUOTE_QUESTIONS, SEND_REQUEST, areaState, callbackMode, canContinue, cardWords, hasEntries, happensWords, problemList, reviewRows, stepTotal, stepsFor, townOf, type CardChoice, type Extras, type FormStep } from "./booking-form-model"
+import { ACTIONS, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, QUOTE_QUESTIONS, SEND_REQUEST, areaState, callbackMode, canContinue, cardWords, hasEntries, happensWords, problemList, reviewRows, stepTotal, stepsFor, townOf, type CardChoice, type Extras, type FormStep } from "./booking-form-model"
 
 // The customer's booking form (docs/plans/2026-11-19-booking-form-design.md), one question per screen on the FlowShell, every heading a plain name: Address, Service, Day, Contact, Card, Review. The address is the
 // type-ahead (the ZIP decides the area; a repeat customer is recognised by it alone, with no sign-in and nothing personal shown), then the service: one card per service that opens in place and holds what is
@@ -238,11 +238,6 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       body = (
         <>
           <AddressStep state={fields} attempted={attempted} places={places} showAccess={false} onTypedChange={setAddressTyped} onTypedValues={setTyped} onType={(text) => dispatch({ type: "typeAddress", text })} onPick={(place) => dispatch({ type: "pickPlace", place })} set={set} />
-          {stepError === PICK_ADDRESS_PROBLEM && (
-            <p data-slot="address-problem" className="mt-3 text-sm text-destructive">
-              {stepError}
-            </p>
-          )}
           {property && <KnownAddress />}
           {deadEnd && (
             <p data-slot="address-help" className="mt-4 text-base text-muted-foreground">

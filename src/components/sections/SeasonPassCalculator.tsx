@@ -1,5 +1,6 @@
 "use client"
 
+import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { useState } from "react"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -99,10 +100,12 @@ export function SeasonPassCalculator({
               </span>
             </label>
           </li>
-          <li className="flex items-start gap-2.5 text-sm">
-            <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="text-foreground">One card on file, charged after each visit. Nothing up front.</span>
-          </li>
+          {PASS_BENEFITS.map((line) => (
+            <li key={line} className="flex items-start gap-2.5 text-sm">
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="text-foreground">{line}</span>
+            </li>
+          ))}
         </ul>
         <Link href={carryZones ? `${ctaHref}?zones=${zones}` : ctaHref} className={cn(buttonVariants({ size: "lg" }), "mt-auto w-full")}>
           {ctaLabel}

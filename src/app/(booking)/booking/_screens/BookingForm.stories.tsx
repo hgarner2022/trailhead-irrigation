@@ -391,7 +391,7 @@ const noHint = async (canvas: ReturnType<typeof within>) => {
 const addressNothing = on({ initial: { step: "address", attempted: true } }, "Address, nothing picked", {
   play: async ({ canvas }) => {
     await noHint(canvas)
-    await expect((await canvas.findAllByText("Pick your address from the list.")).length).toBeGreaterThan(0)
+    await expect(await canvas.findByText("Pick your address from the list.")).toBeInTheDocument()
   },
 })
 export const AddressNothingPhone: Story = { ...addressNothing.phone, name: "Address, Continue pressed with nothing, phone" }
