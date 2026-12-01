@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { Checklist, repairChecklist } from "./Checklist"
+import { CHECKLISTS } from "@/lib/checklists"
+import { Checklist, checklistItems, repairChecklist } from "./Checklist"
 
 const meta = {
   title: "Blocks/Checklist",
@@ -20,6 +21,12 @@ export const HalfDone: Story = { args: { items: repairChecklist(2).map((i, n) =>
 
 /** Every step done: "Checklist · 5 of 5". */
 export const AllDone: Story = { args: { items: repairChecklist(5) } }
+
+/** A spring turn-on visit: the turn-on service's template, not the repair's. */
+export const TurnOn: Story = { args: { items: checklistItems(CHECKLISTS["turn-on"]!, 2, "turn-on") } }
+
+/** A fall blowout visit: the blowout service's template. */
+export const Blowout: Story = { args: { items: checklistItems(CHECKLISTS.blowout!, 0, "blowout") } }
 
 /** A service with no checklist says where to set one up. */
 export const Empty: Story = { args: { items: [] } }

@@ -6,6 +6,8 @@ import { SettingsList } from "@/components/blocks/SettingsList"
 import { windowWords } from "@/lib/services-window"
 import { ONLINE_WORDS, hasZoneRule, onlineOf, priceIsFixed, setServiceField, type Online, type ServiceField, type SettingsState } from "../settings-model"
 import { bandWords, groupServices, renameGroup, setGroupField, type ServiceGroup } from "../settings-services"
+import { ChecklistEditor } from "./ChecklistEditor"
+import { checklistOf, setChecklist } from "../settings-checklist"
 import { CommitInput, CommitTextarea, TAP_TARGET, type Apply } from "./fields"
 import { MonthDayField } from "./MonthDayField"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -47,6 +49,9 @@ function ServiceFacts({ group, set, apply }: { group: ServiceGroup; set: (field:
       </FormRow>
       <FormRow label="What's included" inline className="lg:col-span-2" hint="What the visit includes, with no price in it">
         <CommitTextarea label={`${name} what's included`} value={first.description ?? ""} onCommit={(v) => set("description", v)} />
+      </FormRow>
+      <FormRow label="Checklist" inline className="lg:col-span-2" hint="What the crew ticks off on each visit. Each visit gets its own copy, so changing it leaves past visits as they were">
+        <ChecklistEditor name={name} items={checklistOf(group)} onChange={(items) => apply((s, a) => setChecklist(s, group, items, a))} />
       </FormRow>
       {priceIsFixed(first) && (
         <FormRow label="Price" inline hint={zones ? "For the included zones" : undefined}>

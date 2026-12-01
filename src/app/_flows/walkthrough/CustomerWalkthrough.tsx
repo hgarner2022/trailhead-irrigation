@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { GROUPS, STEPS, type StepKey } from "./routes"
 import { defaultSituation, SITUATIONS } from "./situations"
 import { STEP_COPY } from "./step-copy"
+import { ZERO_STATES } from "./zero-states"
 
 // The customer side as a presentation (Hannah, Nov 19 2026), not a phone-width page: at laptop width, a Steps column on the left and a phone (or, switched, a
 // browser window 1280 wide) in the middle. One customer's whole life is one list of steps under short headings. The phone is a real 375 by 812 device frame holding the real screens in an iframe of their own, so every width rule inside it is the
@@ -65,7 +66,8 @@ export function CustomerWalkthrough() {
             ))}
           </div>
         </div>
-        <div className="mt-4 flex flex-col gap-1">
+        <a href="#zero-states" className="mt-2 inline-flex min-h-10 items-center px-3 text-base font-medium text-primary-dark underline underline-offset-2">Zero states, empty and error screens ↓</a>
+        <div className="mt-2 flex flex-col gap-1">
           {GROUPS.map((g) => (
             <section key={g} aria-label={g}>
               <h2 className="mt-3 mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g}</h2>
@@ -75,7 +77,7 @@ export function CustomerWalkthrough() {
                   const i = STEPS.indexOf(s)
                   return (
                     <li key={s.key}>
-                      <button type="button" aria-current={on ? "step" : undefined} onClick={() => tell("go", { step: s.key })} className={cn("flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-base", on ? "bg-navy font-semibold text-white" : "text-foreground hover:bg-card")}>
+                      <button type="button" aria-current={on ? "step" : undefined} onClick={() => tell("go", { step: s.key, fresh: true })} className={cn("flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-base", on ? "bg-navy font-semibold text-white" : "text-foreground hover:bg-card")}>
                         <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold", on ? "bg-primary text-white" : "bg-card text-navy")}>{i + 1}</span>
                         {s.label}
                       </button>
@@ -107,6 +109,24 @@ export function CustomerWalkthrough() {
             </section>
           ))}
         </div>
+        <section id="zero-states" aria-label="Zero states" data-slot="zero-states" className="mt-6 scroll-mt-4">
+          <h2 className="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Zero states</h2>
+          {ZERO_STATES.map((g) => (
+            <div key={g.title} role="group" aria-label={g.title}>
+              <h3 className="mt-2 px-3 text-sm font-semibold text-navy">{g.title}</h3>
+              <ul className="flex flex-col gap-0.5">
+                {g.states.map((z) => {
+                  const on = step === z.step && (sit[z.step] ?? defaultSituation(z.step)) === z.sit
+                  return (
+                    <li key={`${z.step}-${z.sit}`}>
+                      <button type="button" aria-pressed={on} onClick={() => tell("situation", { step: z.step, key: z.sit })} className={cn("min-h-10 w-full rounded-lg px-3 text-left text-base", on ? "bg-navy font-semibold text-white" : "text-foreground hover:bg-card")}>{z.label}</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
         <button type="button" onClick={() => (setStep("signin"), setSit({}), setRun((n) => n + 1))} className="mt-4 min-h-11 rounded-lg px-3 text-base font-medium text-primary-dark underline underline-offset-2">Start over</button>
       </nav>
       <div style={{ width: w * scale, height: h * scale }} className="sticky top-4 shrink-0">

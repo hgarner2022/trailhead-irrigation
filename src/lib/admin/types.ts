@@ -581,6 +581,8 @@ export interface ServiceItem {
   /** the span of the year a visit's day may fall in, "MM-DD" each, repeating yearly; both empty is all year (`src/lib/services-window.ts`) */
   bookableFrom?: string | null
   bookableTo?: string | null
+  /** the visit's checklist template (design, not migrated: Settings keeps it in typed state only); each visit copies it when made */
+  checklist?: readonly string[]
 }
 
 export interface AdminData {

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import type { AdminSection } from "./AdminShell"
-import { TAB_ITEMS } from "./admin-nav"
+import { FIELD_TAB_ITEMS, TAB_ITEMS } from "./admin-nav"
 import { MoreMenu } from "./MoreMenu"
 
 // The phone's bottom bar (docs/plans/2026-11-18-admin-holistic-design.md, section 4): Home, Schedule, Customers, Jobs and More, five tabs with their
@@ -18,6 +18,8 @@ export interface AdminTabBarProps {
   quotes?: { count: number }
   /** a screen that has Invoices: More holds it after Quotes */
   invoices?: { count: number }
+  /** a person who takes visits: the bar leads with My day and My week */
+  mine?: boolean
 }
 
 const TAB = "flex w-full flex-col items-center gap-0.5 pb-1.5 pt-1.5 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
@@ -31,15 +33,15 @@ function Tab({ active, children, icon }: { active: boolean; children: React.Reac
   )
 }
 
-export function AdminTabBar({ current, requests, quotes, invoices }: AdminTabBarProps) {
+export function AdminTabBar({ current, requests, quotes, invoices, mine }: AdminTabBarProps) {
   const tone = (active: boolean) => (active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/80")
   return (
     <nav aria-label="Main" data-slot="admin-tabbar" className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden">
       <ul className="grid grid-cols-5">
-        {TAB_ITEMS.map(({ id, label, href, icon: Icon }) => {
-          const active = id === current
+        {(mine ? FIELD_TAB_ITEMS : TAB_ITEMS).map(({ id, label, href, icon: Icon }) => {
+          const active = !mine || id !== "home" ? id === current : false
           return (
-            <li key={id}>
+            <li key={label}>
               <Link href={href} aria-current={active ? "page" : undefined} className={cn(TAB, tone(active))}>
                 <Tab active={active} icon={<Icon className="size-5" aria-hidden />}>
                   {label}
@@ -49,7 +51,7 @@ export function AdminTabBar({ current, requests, quotes, invoices }: AdminTabBar
           )
         })}
         <li>
-          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} />
+          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} />
         </li>
       </ul>
     </nav>

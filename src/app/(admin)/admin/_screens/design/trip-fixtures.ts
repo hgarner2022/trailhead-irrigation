@@ -1,6 +1,7 @@
 import type { FooterAction } from "@/components/blocks/RecordFooter"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
-import type { ChecklistItem } from "@/components/blocks/Checklist"
+import { checklistItems, type ChecklistItem } from "@/components/blocks/Checklist"
+import { CHECKLISTS } from "@/lib/checklists"
 import type { PaymentRowData } from "@/components/blocks/BillingTables"
 import type { LineItem, LineTotal } from "@/components/blocks/LineItemList"
 import type { Message, Pass } from "@/lib/admin/types"
@@ -84,17 +85,13 @@ const msg = (id: string, at: string, channel: "email" | "sms", kind: Message["ki
 const event = (id: string, at: string, what: string): TimelineLine => ({ id, at, actor: "Ryan", what, kind: "event" })
 
 /** The checklist template of each service of a pass (Settings › Services builds these). */
-export const TRIP_STEPS: Record<string, readonly string[]> = {
-  "spring turn-on": ["Pressure test", "Run every zone", "Set the controller", "Note broken heads"],
-  "fall blowout": ["Shut the water", "Blow out each zone", "Drain the backflow", "Set the controller to off"],
-  "July inspection": ["Run every zone", "Adjust heads", "Check the controller schedule"],
-}
+export const TRIP_STEPS: Record<string, readonly string[]> = { "spring turn-on": CHECKLISTS["turn-on"]!, "fall blowout": CHECKLISTS.blowout!, "July inspection": CHECKLISTS.inspection! }
 
 interface Svc { title: string; service: string; day: string; iso: string; price: number }
 export const SPRING: Svc = { title: "Spring turn-on", service: "spring turn-on", day: "Mon, May 3", iso: "2027-05-03T16:15:00Z", price: 145 }
 export const FALL: Svc = { title: "Fall blowout", service: "fall blowout", day: "Tue, Oct 12", iso: "2027-10-12T17:05:00Z", price: 115 }
 
-const checklistOf = (service: string, done: number): ChecklistItem[] => (TRIP_STEPS[service] ?? []).map((label, i) => ({ id: `${service}-${i}`, label, done: i < done }))
+const checklistOf = (service: string, done: number): ChecklistItem[] => checklistItems(TRIP_STEPS[service] ?? [], done, service)
 const TIME: Record<TripState, string> = { scheduled: "Any time", today: "9:00 am", active: "Active since 9:12 am", done: "Done at 9:15 am", charged: "Done at 9:15 am", canceled: "Canceled" }
 const PILLS: Record<TripState, PillData[]> = {
   scheduled: [{ status: "scheduled" }],

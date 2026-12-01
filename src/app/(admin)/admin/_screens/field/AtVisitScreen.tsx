@@ -5,7 +5,7 @@ import { Notice } from "@/components/blocks/Notice"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { FormRow } from "@/components/blocks/FormRow"
-import { repairChecklist } from "@/components/blocks/Checklist"
+import { checklistItems } from "@/components/blocks/Checklist"
 import { NOT_DONE_LABEL, NOT_DONE_REASONS, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
@@ -51,7 +51,7 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
   const [writing, setWriting] = useState(initialNote)
   const [note, setNote] = useState("")
   const [notes, setNotes] = useState<string[]>([])
-  const [steps, setSteps] = useState(() => repairChecklist(0))
+  const [steps, setSteps] = useState(() => checklistItems(stop.checklist ?? [], 0, stop.id))
   const [added, setAdded] = useState(photos.map((p) => ({ id: p.id, url: p.url, alt: "Visit photo" })))
   const [error, setError] = useState("")
   const card = cardOf(stop)
@@ -80,7 +80,7 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
           <p className="type-field-body">{stop.included}</p>
         </FieldSection>
       )}
-      {stop.service === "Repair" && (
+      {steps.length > 0 && (
         <FieldSection id="field-steps" title="Checklist">
           <ChecklistRows label="Checklist" items={steps} onChange={(id, done) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, done } : s)))} />
         </FieldSection>

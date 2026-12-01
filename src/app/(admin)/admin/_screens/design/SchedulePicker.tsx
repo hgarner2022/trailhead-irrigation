@@ -6,6 +6,7 @@ import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { FormRow } from "@/components/blocks/FormRow"
 import { TimeChips } from "@/components/blocks/TimeChips"
 import { Input } from "@/components/ui/input"
+import { TextLink } from "@/components/blocks/TextLink"
 import { FindATime } from "@/components/blocks/FindATime"
 import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import type { Opening } from "@/components/blocks/scheduler-panels-types"
@@ -94,6 +95,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   const [sort, setSort] = useState<OpeningSort>("recommended")
   const [pickedId, setPickedId] = useState<string | null>(first?.id ?? null)
   const [people, setPeople] = useState<string[]>(best && first ? [first.personName] : own ? [own.personName] : initialPeople)
+  const [another, setAnother] = useState(Boolean(best && (best.rows.length === 0 || (best.currentDay && !best.rows.some((r) => r.day === best.currentDay)))))
   const [crew, setCrew] = useState(initialCrewText)
   const [instructions, setInstructions] = useState("")
   const person = people[0]!
@@ -132,19 +134,27 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   }, [rowKey])
   return (
     <div data-slot="schedule-picker" className="flex flex-col gap-4 text-sm">
-      {best && (
-        <FindATime bare state={best.rows.length ? "results" : "none"} openings={best.rows} forced={best.forced} sort={sort} onSort={setSort} selectedId={pickedId} onPick={pickRow} estimated />
+      {best && !another && (
+        <FindATime bare state={best.rows.length ? "results" : "none"} openings={best.rows} forced={best.forced} sort={sort} onSort={setSort} selectedId={pickedId} onPick={pickRow} estimated onAnotherDay={() => setAnother(true)} />
       )}
+      {best && another && best.rows.length === 0 && <FindATime bare state="none" sort={sort} onSort={setSort} onPick={pickRow} />}
 
-      <AnotherDay best={best} open={Boolean(best && (best.rows.length === 0 || (best.currentDay && !best.rows.some((r) => r.day === best.currentDay))))}>
-      <DayCalendar offers={(best ? [...new Set(best.rows.map((r) => r.day))] : DAYS.map((d) => d.iso)).map((iso) => ({ day: iso, times: [] }))} timed={false} free={{ from: best?.today ?? TODAY_ISO }} density="sheet" headingLevel={3} legend="Day" value={{ day: dayIso, start: null }} onChange={(next) => next.day && pickDay(next.day)} />
+      {(!best || another) && (
+        <div data-slot="another-day" className="flex flex-col gap-4">
+          {best && best.rows.length > 0 && (
+            <TextLink weight="medium" className="type-admin-body self-start" onClick={() => setAnother(false)}>
+              Back to suggestions
+            </TextLink>
+          )}
+          <DayCalendar offers={(best ? [...new Set(best.rows.map((r) => r.day))] : DAYS.map((d) => d.iso)).map((iso) => ({ day: iso, times: [] }))} timed={false} free={{ from: best?.today ?? TODAY_ISO }} density="sheet" headingLevel={3} legend="Day" value={{ day: dayIso, start: null }} onChange={(next) => next.day && pickDay(next.day)} />
 
-      {best?.dayRows ? (
-        <DayTimes best={best} day={dayIso} pickedId={pickedId} at={at} onPick={pickRow} onAny={() => (setPickedId(null), setAt("any"), emit(day, people, "any"))} />
-      ) : (
-        <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={starts} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
+          {best?.dayRows ? (
+            <DayTimes best={best} day={dayIso} pickedId={pickedId} at={at} onPick={pickRow} onAny={() => (setPickedId(null), setAt("any"), emit(day, people, "any"))} />
+          ) : (
+            <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={starts} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
+          )}
+        </div>
       )}
-      </AnotherDay>
       {best?.problems && (() => {
         const problems = best.problems({ day: dayIso, person: people[0]!, start: at === "any" ? null : at })
         return problems.length ? <ul data-slot="place-problems" className="list-disc space-y-1 pl-5 text-foreground">{problems.map((x) => <li key={x}>{x}</li>)}</ul> : null
@@ -169,17 +179,6 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
 
       <p data-slot="schedule-sentence" className="text-muted-foreground">{notices({ first: firstName, channel, others: crew ? others : [] })}</p>
     </div>
-  )
-}
-
-/** With best times shown, the dialog's own calendar, Who and start time sit behind one quiet "Another day"; without them they are drawn as reviewed. */
-function AnotherDay({ best, open, children }: { best?: BestTimes; open: boolean; children: React.ReactNode }) {
-  if (!best) return <>{children}</>
-  return (
-    <details data-slot="another-day" open={open} className="group rounded-lg border border-border">
-      <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium text-foreground">Another day</summary>
-      <div className="flex flex-col gap-4 px-3 pb-3">{children}</div>
-    </details>
   )
 }
 

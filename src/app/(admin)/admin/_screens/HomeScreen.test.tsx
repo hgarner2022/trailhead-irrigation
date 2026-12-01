@@ -108,7 +108,7 @@ describe("HomeScreen", () => {
   })
 
   it("gives every Needs action row its button and Dismiss, and Dismiss hides the row at once with Undo", async () => {
-    const item: Attention = { kind: "not-closed", key: "v1", visitId: "v1", message: "Dana's repair on Nov 9 is not marked done", since: "2026-11-09T15:00:00Z" }
+    const item: Attention = { kind: "not-closed", key: "v1", visitId: "v1", message: "Dana's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
     const onDismiss = vi.fn().mockResolvedValue({ ok: true })
     const onAction = vi.fn().mockResolvedValue({ ok: true, message: "Marked done." })
     render(
@@ -140,7 +140,7 @@ describe("HomeScreen", () => {
 
     it("a row about one stop opens that stop's panel over Home, with the address updated, and goes nowhere", async () => {
       const visit = data.visits.find((v) => v.startAt)!
-      const item: Attention = { kind: "not-closed", key: visit.id, visitId: visit.id, message: "Dana's repair on Nov 9 is not marked done", since: "2026-11-09T15:00:00Z" }
+      const item: Attention = { kind: "not-closed", key: visit.id, visitId: visit.id, message: "Dana's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
       render(<HomeScreen data={row(item)} today={TODAY} visitActions={{} as never} />)
       await userEvent.click(screen.getByRole("link", { name: /Dana's repair/ }))
       expect(await screen.findByRole("dialog")).toBeInTheDocument()

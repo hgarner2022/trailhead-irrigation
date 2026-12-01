@@ -29,7 +29,7 @@ export const visitColumns: GridColumnDef<VisitRow>[] = [
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
         <StatusPill status={row.original.work} label={row.original.workLabel} data-pill="work" />
         {row.original.reason && <span className="type-admin-meta text-muted-foreground">{`· ${row.original.reason}`}</span>}
-        {row.original.dayPassed && <span className="type-admin-meta text-muted-foreground">day passed</span>}
+        {row.original.dayPassed && <span className="type-admin-meta text-muted-foreground">Late</span>}
       </span>
     ),
     meta: { csv: (r) => [(r as VisitRow).workLabel, (r as VisitRow).reason].filter(Boolean).join(" · ") },

@@ -13,7 +13,7 @@ import { jobView, type Situation } from "./jobs-data"
 // (the one-visit page's sixteen states, the Season Pass in four, the repair with a return visit). "As the list has it" is the page the row opens.
 
 const WORDS: Record<JobState, string> = {
-  unscheduled: "Unscheduled", scheduled: "Scheduled", today: "Today", "on-the-way": "On the way", active: "Active", late: "Late", "done-unpaid": "Done, unpaid", "done-paid": "Done, paid", "paid-check": "Paid, check",
+  unscheduled: "Unscheduled", scheduled: "Scheduled", today: "Today", "on-the-way": "On the way", active: "Active", late: "Late", "done-unpaid": "Complete, unpaid", "done-paid": "Complete, paid", "paid-check": "Paid, check",
   "paid-card": "Paid, card", "paid-deposit": "Paid, deposit", refunded: "Refunded", "part-refunded": "Part refunded", "invoice-sent": "Invoice sent", "past-due": "Past due", canceled: "Canceled",
 }
 const PASS_WORDS: Record<PassState, string> = { ahead: "Both ahead", "one-done": "One done", "both-done": "Both done", canceled: "Pass canceled" }

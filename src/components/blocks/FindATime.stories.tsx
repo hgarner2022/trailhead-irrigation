@@ -35,7 +35,7 @@ export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const first = canvas.getAllByRole("radio").filter((r) => r.getAttribute("data-slot") === "opening")[0]!
     await expect(first).toHaveTextContent("Recommended")
-    await expect(first).toHaveTextContent("Next to a Longmont visit")
+    await expect(first).toHaveTextContent("+3 min driving")
     await userEvent.click(canvas.getByRole("radio", { name: "Soonest" }))
     await expect(canvas.getAllByRole("radio").filter((r) => r.getAttribute("data-slot") === "opening")[0]).toHaveTextContent("Mon, Nov 30")
   },

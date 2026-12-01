@@ -122,3 +122,11 @@ describe("the gate and the links", () => {
     expect(smsHref("(303) 555-0102")).toBe("sms:+13035550102")
   })
 })
+
+describe("a stop's checklist", () => {
+  it("is the service's template: a blowout's differs from a repair's", () => {
+    expect(byId("f2").checklist?.[0]).toBe("Hook up the compressor")
+    expect(byId("f3").checklist?.[0]).toBe("Run every zone")
+    expect(byId("f2").checklist).not.toEqual(byId("f3").checklist)
+  })
+})
