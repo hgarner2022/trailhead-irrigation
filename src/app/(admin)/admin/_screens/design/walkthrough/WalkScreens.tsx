@@ -155,9 +155,9 @@ export function RouteScreen({ route, ...rest }: RouteScreenProps) {
   return <RouteScreenBody route={route} {...rest} />
 }
 
-export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
+export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the prototype's job-state chips: the field app shows the job as it is */ jobStates?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
 
-function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, onJobCreated, onOpenSettings }: RouteScreenProps) {
+function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, jobStates = true, onJobCreated, onOpenSettings }: RouteScreenProps) {
   switch (route.screen) {
     case "requests":
       return <RequestsRoute filter={route.filter === "new" ? "new" : undefined} onOpen={onOpenRequest} />
@@ -177,8 +177,8 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
       if (v.kind === "flow") return <JobFlow embedded unbuilt invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
-      if (v.kind === "trips") return <JobSituations id={route.id!} kind="trips" defaultOpen={route.visit} />
-      if (v.kind === "page") return <JobSituations id={route.id!} kind="page" />
+      if (v.kind === "trips") return <JobSituations id={route.id!} kind="trips" defaultOpen={route.visit} picker={jobStates} />
+      if (v.kind === "page") return <JobSituations id={route.id!} kind="page" picker={jobStates} />
       return <NotFound what="That job" />
     }
     case "customer": {

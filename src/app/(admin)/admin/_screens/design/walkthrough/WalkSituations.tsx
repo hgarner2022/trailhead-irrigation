@@ -22,7 +22,7 @@ const OWN = "own"
 const pick = (v: string): Situation => (v === OWN ? {} : v === "back" ? { back: true } : (PASS_STATES as readonly string[]).includes(v) ? { pass: v as PassState } : { state: v as JobState })
 
 /** The page of one job that is not Andrea's repair, with the chips that change its state. */
-export function JobSituations({ id, kind, defaultOpen }: { id: string; kind: "page" | "trips"; defaultOpen?: string }) {
+export function JobSituations({ id, kind, defaultOpen, picker = true }: { id: string; kind: "page" | "trips"; defaultOpen?: string; picker?: boolean }) {
   const toast = useToast()
   const [value, setValue] = useState(OWN)
   const v = jobView(id, pick(value))
@@ -33,7 +33,7 @@ export function JobSituations({ id, kind, defaultOpen }: { id: string; kind: "pa
   ]
   return (
     <div data-slot="walk-situations" className="space-y-4">
-      {!id.startsWith("dale") && <div className="space-y-2 rounded-lg border border-dashed border-border bg-stone px-4 py-3">
+      {picker && !id.startsWith("dale") && <div className="space-y-2 rounded-lg border border-dashed border-border bg-stone px-4 py-3">
         <p className="text-sm text-muted-foreground">Prototype only: this job in each state.</p>
         <Chips label="Job state" value={value} onChange={setValue} options={options} />
       </div>}

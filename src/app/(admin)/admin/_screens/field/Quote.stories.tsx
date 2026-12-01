@@ -80,7 +80,9 @@ export const ApproveByHand: Story = {
   ...phone,
   ...seeded(send),
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Mark approved" }))
+    // on a phone the outlines fold into the More icon button
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await body(canvasElement).findByRole("menuitem", { name: "Mark approved" }))
     await expect(await body(canvasElement).findByRole("dialog")).toBeInTheDocument()
   },
 }
