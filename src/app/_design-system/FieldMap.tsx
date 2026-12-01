@@ -12,7 +12,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "My day", name: "On my way sent, Open visit", id: "admin-tech-view-my-day--on-my-way-sent", question: "Did they get told?" },
   { door: "My day", name: "Past its window", id: "admin-tech-view-my-day--past-window", question: "Am I late?" },
   { door: "My day", name: "Nothing booked / every visit done", id: "admin-tech-view-my-day--nothing-today", question: "What now?" },
-  { door: "My day", name: "Visit, before / Arrived / working", id: "admin-tech-view-at-the-visit--at-the-visit", question: "I'm here" },
+  { door: "My day", name: "Visit, before / working", id: "admin-tech-view-at-the-visit--at-the-visit", question: "I'm here" },
   { door: "My day", name: "Not done, reasons sheet", id: "admin-tech-view-at-the-visit--not-done", question: "Something went wrong" },
   { door: "My day", name: "Collect", id: "admin-tech-view-paid--card-on-file", question: "Paid?" },
   { door: "My day", name: "Collect, declined", id: "admin-tech-view-paid--card-failed", question: "It did not go through" },
@@ -51,7 +51,7 @@ export function FieldMap() {
       <DsGroup title="Screen map" line="Every screen, the question it answers, and its story. My day answers three questions in a row: where next, I'm here, paid. Everything answers: find it. Both doors read the same records.">
         <DsItem name="Flow" use="Open the app: signed in lands on My day when there are visits today, else Schedule. A visit has no tab bar, only its sticky bar.">
           <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="The visit flow">
-            {["My day", "On my way", "Open visit", "Arrived", "Mark done", "Collect", "Paid", "Next visit"].map((s, i) => (
+            {["My day", "On my way", "Open visit", "Mark done", "Collect", "Paid", "Next visit"].map((s, i) => (
               <li key={s} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>→</span>}
                 <span className="rounded-full bg-navy/10 px-3 py-1 text-navy">{s}</span>

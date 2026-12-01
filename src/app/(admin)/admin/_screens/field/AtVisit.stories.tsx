@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { minutesAt } from "./field-model"
+import { pickDay } from "@/components/blocks/day-calendar-kit"
+import { OFFERS } from "./field-app-fixture"
 import { NOW, STOPS, TODAY, addPhoto, byId, photo } from "./field-fixture"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldApp } from "./FieldApp"
@@ -24,7 +26,7 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 /** The visit at the curb, working: the gate code callout, a quiet contact row, what's included, two photos, Add a note, and Mark done pinned. */
 export const AtTheVisit: Story = {
   ...phone,
-  args: { initialPhase: "working" },
+  args: { initialPhase: "working", notDone: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "206 Coal Creek Dr" })).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
@@ -47,13 +49,12 @@ export const WithChecklist: Story = {
 /** The same visit at laptop width: a calm column in the middle with the bottom bar the same width. */
 export const AtTheVisitLaptop: Story = { ...laptop }
 
-/** Before On my way the bar says On my way; once the text has gone it says Arrived, and Arrived turns it into Mark done. */
+/** Before On my way the bar says On my way; once the text has gone it says Mark done. */
 export const OnMyWaySent: Story = {
   ...phone,
   args: { onMyWaySent: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
-    await userEvent.click(canvas.getByRole("button", { name: "Arrived" }))
     await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
   },
 }
@@ -64,18 +65,52 @@ export const MustBeHome: Story = { ...phone, args: { stop: byId("f3"), photos: [
 /** Add a note: one box the keyboard's microphone can fill, with Save and Cancel at 56px. */
 export const WritingANote: Story = { ...phone, args: { initialNote: true } }
 
-/** Not done: a bottom sheet with the four reasons as big rows; Something else opens a box. */
+/** Not done (approved Dec 1 2026): "Why", the four reasons, none chosen, and "Pick a new day" off until one is. */
 export const NotDone: Story = {
   ...phone,
-  args: { initialNotDone: true, initialPhase: "working" },
+  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await expect(await body.findByRole("radio", { name: "Could not get in" })).toHaveAttribute("aria-checked", "true")
+    await expect(await body.findByRole("radio", { name: "Could not get in" })).toHaveAttribute("aria-checked", "false")
+    await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
     await userEvent.click(body.getByRole("radio", { name: "Something else" }))
     await expect(body.getByLabelText("What happened")).toBeInTheDocument()
+    await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
   },
 }
 
+/** Not done, then Pick a new day, then Move and text the customer: the reason is written, the day moves and the date text goes. */
+export const NotDonePickDayTest: Story = {
+  ...phone,
+  tags: ["!dev", "!autodocs"],
+  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS, onNotDone: fn(async () => ({ ok: true as const })), onMoveNotDone: fn(async () => ({ ok: true as const })) },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("radio", { name: "No water on" }))
+    await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
+    await expect(args.onNotDone).toHaveBeenCalledWith("no-water", undefined)
+    await pickDay(body, userEvent, "2026-11-13")
+    await userEvent.click(await body.findByRole("button", { name: "Move and text the customer" }))
+    await expect(args.onMoveNotDone).toHaveBeenCalledWith(expect.objectContaining({ day: "2026-11-13" }), true)
+  },
+}
+
+/** Not done, then Later: the reason is written and the visit waits on Unscheduled, first, with the reason. */
+export const NotDoneLaterTest: Story = {
+  ...phone,
+  tags: ["!dev", "!autodocs"],
+  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS, onNotDone: fn(async () => ({ ok: true as const })), onLaterNotDone: fn() },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("radio", { name: "Could not get in" }))
+    await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
+    await userEvent.click(await body.findByRole("button", { name: "Later" }))
+    await expect(args.onNotDone).toHaveBeenCalledWith("could-not-get-in", undefined)
+    await expect(args.onLaterNotDone).toHaveBeenCalled()
+  },
+}
+
+/** A Season Pass visit (this one is) is not done the same way; the model returns it to the pass's visit list with the reason (tested in `not-done-flow.test.ts`). */
 /** A visit already done and paid, opened from the list: the money word under the title and no buttons at the bottom. */
 export const AlreadyDone: Story = { ...phone, args: { stop: byId("f1"), photos: [] } }
 

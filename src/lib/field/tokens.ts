@@ -36,7 +36,7 @@ export const FIELD_PAIRS: readonly ColourPair[] = [
   { fg: "navy", bg: "background", min: 7, use: "Titles, stops, row names on a card" },
   { fg: "navy", bg: "cream", min: 7, use: "Titles on the screen" },
   { fg: "background", bg: "navy", min: 7, use: "The primary button, a chosen row" },
-  { fg: "background", bg: "primary-dark", min: 4.5, use: "Web CTAs only (AA); not the field's primary" },
+  { fg: "background", bg: "primary-dark", min: 4.5, use: "The field's one primary (AA, 18 px semibold on a 64 px button), web CTAs" },
   { fg: "muted-foreground", bg: "background", min: 4.5, use: "Never for what is read at the gate" },
   { fg: "positive-deep", bg: "background", min: 4.5, use: "Paid chip ink (over its tint it is lower, see the chip test)" },
   { fg: "warning-ink", bg: "background", min: 4.5, use: "Past its window, Unpaid" },
@@ -53,19 +53,19 @@ export function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05)
 }
 
-/** The type roles: the web class, the CSS variable, the size in points (the same number as px), the weight and the iOS text style it scales with Dynamic Type. */
+/** The type roles are the ADMIN's (one system, three surfaces, Dec 1 2026): the field app sets type by `type-admin-*` and nothing else. The list is what the Design system page shows, with the iOS text style each scales with. */
 export const FIELD_TYPE = [
-  { role: "title", cls: "type-field-title", css: "--type-field-title", size: 28, weight: 600, face: "display", ios: "Title 1 (28)", use: "A screen's title" },
-  { role: "stop", cls: "type-field-stop", css: "--type-field-stop", size: 24, weight: 600, face: "display", ios: "Title 2 (22) scaled up", use: "A street on a card, a day in the week" },
-  { role: "body", cls: "type-field-body", css: "--type-field-body", size: 17, weight: 400, face: "body", ios: "Body (17)", use: "Sentences, a facts value" },
-  { role: "label", cls: "type-field-label", css: "--type-field-body", size: 17, weight: 600, face: "body", ios: "Body semibold", use: "Buttons, row names" },
-  { role: "meta", cls: "type-field-meta", css: "--type-field-meta", size: 16, weight: 400, face: "body", ios: "Callout (16)", use: "A quiet second line" },
-  { role: "caption", cls: "type-field-caption", css: "--type-field-caption", size: 14, weight: 600, face: "body", ios: "Footnote (13) scaled up", use: "An overline; never a sentence" },
-  { role: "figure", cls: "type-field-figure", css: "--type-field-figure", size: 40, weight: 600, face: "display", ios: "Custom, scaled with Title 1", use: "An amount, a gate code" },
+  { role: "title", cls: "type-admin-title", css: "--type-admin-title", size: 28, weight: 600, face: "display", ios: "Title 1 (28)", use: "A screen's title" },
+  { role: "card", cls: "type-admin-card", css: "--type-admin-card", size: 20, weight: 600, face: "display", ios: "Title 3 (20)", use: "A card's title, a street on the next-visit card" },
+  { role: "body", cls: "type-admin-body", css: "--type-admin-body", size: 14, weight: 400, face: "body", ios: "Subheadline (15), scaled", use: "Sentences, a facts value" },
+  { role: "label", cls: "type-admin-label", css: "--type-admin-body", size: 14, weight: 500, face: "body", ios: "Subheadline medium", use: "Row names" },
+  { role: "meta", cls: "type-admin-meta", css: "--type-admin-meta", size: 13, weight: 400, face: "body", ios: "Footnote (13)", use: "A quiet second line" },
+  { role: "caption", cls: "type-admin-caption", css: "--type-admin-caption", size: 12, weight: 600, face: "body", ios: "Caption 1 (12)", use: "An overline; never a sentence" },
+  { role: "figure", cls: "type-admin-figure", css: "--type-admin-figure", size: 36, weight: 600, face: "display", ios: "Custom, scaled with Title 1", use: "An amount" },
 ] as const
 
-/** Sizes in points; the web's `--field-*` variables are these over 16 in rem. */
-export const FIELD_SIZES = { minTarget: 48, control: 56, primary: 64, row: 72, gap: 16, radius: 8 } as const
+/** The only size the field adds: a hit area of 48 points (the admin's `touch` is 44), made with padding, never with larger type. The radius is the admin's. */
+export const FIELD_SIZES = { minTarget: 48, radius: 8 } as const
 
 export const FIELD_MOTION = [
   { name: "settle", ms: 160, curve: "ease-out", use: "A chosen row or chip settling in (the web's `.settle`)", reduced: "none" },

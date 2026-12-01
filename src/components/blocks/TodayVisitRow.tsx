@@ -27,11 +27,13 @@ export interface TodayVisitRowProps {
   moneyWord: string
   /** the visit's place in its person's day, shown before the window when the list is by person */
   route?: number
+  /** the field app's day is one person's: no initials circle */
+  hidePerson?: boolean
   onOpen: (id: string) => void
   className?: string
 }
 
-export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, onOpen, className }: TodayVisitRowProps) {
+export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, hidePerson, onOpen, className }: TodayVisitRowProps) {
   const done = work === "done"
   return (
     <li data-slot="today-visit-row" data-work={work} className={cn("border-l-4 bg-card", areaBorder(areaIndex), className)}>
@@ -54,10 +56,10 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
           </span>
           <span className="block truncate type-admin-meta text-muted-foreground">{service}</span>
         </span>
-        <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone type-admin-dense font-semibold text-navy">
+        {!hidePerson && <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone type-admin-dense font-semibold text-navy">
           <span aria-hidden>{initials || "?"}</span>
           <span className="sr-only">{personName}</span>
-        </span>
+        </span>}
         <span className="ml-auto flex flex-wrap items-center justify-end gap-1 sm:min-w-44">
           <StatusPill status={work} label={workLabel} data-pill="work" />
           {moneyWord && <StatusPill status={money} label={moneyWord} data-pill="money" />}

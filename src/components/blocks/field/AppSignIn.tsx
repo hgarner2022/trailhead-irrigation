@@ -7,7 +7,7 @@ import { Notice } from "@/components/blocks/Notice"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { FIELD_COLUMN, FIELD_PRIMARY } from "./field-kit"
+import { FIELD_COLUMN } from "./field-kit"
 
 // Sign in to the app: no password (the plan, section 4). Step one is the work email and one button; step two says where the link went and also takes the six-digit code from the same email, because a link
 // opened on another device does not sign this phone in. The badge, the title in the display face, nothing else: no marketing, no tour. `denied` is the admin sign-in's own sentence.
@@ -36,13 +36,13 @@ export function AppSignIn({ step = "email", email: initial = "", onSend, onCode,
         {sent ? (
           <>
             <div className="flex flex-col gap-2" role="status">
-              <h1 className="type-field-title text-navy">Check your email</h1>
-              <p className="type-field-body">We sent a link to {email || "your email"}. Tap it on this phone, or enter the code from the email.</p>
+              <h1 className="type-admin-title text-navy">Check your email</h1>
+              <p className="type-admin-body">We sent a link to {email || "your email"}. Tap it on this phone, or enter the code from the email.</p>
             </div>
             <FormRow label="Code">
-              <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" className="h-14 tracking-widest type-field-figure md:type-field-figure" />
+              <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" className="h-14 tracking-widest type-admin-figure md:type-admin-figure" />
             </FormRow>
-            <Button size="field-primary" className={`w-full ${FIELD_PRIMARY}`} disabled={code.length !== 6} onClick={() => onCode?.(code)}>
+            <Button size="field-primary" className="w-full" disabled={code.length !== 6} onClick={() => onCode?.(code)}>
               Sign in
             </Button>
             <div className="grid grid-cols-2 gap-3">
@@ -57,18 +57,18 @@ export function AppSignIn({ step = "email", email: initial = "", onSend, onCode,
         ) : (
           <>
             <div className="flex flex-col gap-2">
-              <h1 className="type-field-title text-navy">Sign in</h1>
-              <p className="type-field-body">Enter your work email and we&apos;ll send you a link.</p>
+              <h1 className="type-admin-title text-navy">Sign in</h1>
+              <p className="type-admin-body">Enter your work email and we&apos;ll send you a link.</p>
             </div>
             {error && (
-              <Notice tone="error" role="alert" className="type-field-body">
+              <Notice tone="error" role="alert" className="type-admin-body">
                 {error}
               </Notice>
             )}
             <FormRow label="Work email">
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="h-14 type-field-body md:type-field-body" />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="h-12 type-admin-body md:type-admin-body" />
             </FormRow>
-            <Button size="field-primary" className={`w-full ${FIELD_PRIMARY}`} disabled={!email.includes("@")} onClick={() => onSend?.(email)}>
+            <Button size="field-primary" className="w-full" disabled={!email.includes("@")} onClick={() => onSend?.(email)}>
               Send link
             </Button>
           </>

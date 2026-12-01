@@ -24,7 +24,7 @@ export function PersonPicker({ people, value, onChange, className }: PersonPicke
   return (
     <div role="radiogroup" aria-label="Whose schedule" data-slot="person-picker" className={cn("-mx-4 flex gap-2 overflow-x-auto px-4 py-1", className)}>
       {items.map((p) => (
-        <button key={p.id} type="button" role="radio" aria-checked={value === p.id} onClick={() => onChange(p.id)} className={cn("min-h-12 shrink-0 cursor-pointer rounded-full border px-5 type-field-label", FIELD_FOCUS, value === p.id ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:bg-stone")}>
+        <button key={p.id} type="button" role="radio" aria-checked={value === p.id} onClick={() => onChange(p.id)} className={cn("min-h-12 shrink-0 cursor-pointer rounded-full border px-5 type-admin-label", FIELD_FOCUS, value === p.id ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:bg-stone")}>
           {p.name}
         </button>
       ))}

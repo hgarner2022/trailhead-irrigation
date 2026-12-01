@@ -14,7 +14,7 @@ import { Spec, State } from "./FieldSpec"
 // browser applies (a ring and a dimmer fill), because a still page cannot press.
 
 const PHOTO = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Crect width='88' height='88' fill-opacity='.2'/%3E%3C/svg%3E"
-const PAY = [{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }, { value: "invoice", label: "Send an invoice", wide: true }, { value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", wide: true, disabled: true }]
+const PAY = [{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }, { value: "invoice", label: "Send an invoice", wide: true }, ]
 
 export function FieldComponents() {
   const [pay, setPay] = useState("card")
@@ -24,7 +24,7 @@ export function FieldComponents() {
   return (
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
-        <Spec name="Button" use="Field size 56; the sticky bar's is 64 and navy. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
+        <Spec name="Button" use="The admin's button at 48 (size field); the pinned bar's primary is the admin's filled orange. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
           <State label="Primary"><Button size="field">Add line</Button></State>
           <State label="Pressed"><Button size="field" className="brightness-90">Add line</Button></State>
           <State label="Focused"><Button size="field" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
@@ -34,7 +34,7 @@ export function FieldComponents() {
           <State label="Quiet"><Button size="field" variant="ghost">Cancel</Button></State>
           <State label="Loading"><Button size="field" disabled aria-busy>Sending</Button></State>
         </Spec>
-        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Arrived, Mark done, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
+        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark done, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
           <State label="One primary" wide><ActionBar primary={{ label: "On my way" }} /></State>
           <State label="With secondary" wide><ActionBar primary={{ label: "Mark done" }} secondary={{ label: "Not done" }} /></State>
           <State label="Disabled, with a note" wide><ActionBar primary={{ label: "Charge $95", disabled: true }} note="No signal. A tap needs signal." /></State>
@@ -65,16 +65,15 @@ export function FieldComponents() {
           <State label="Note only" wide><GateCodeCallout note="Ring the bell; the dog is friendly." /></State>
         </Spec>
         <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Collect, Not done, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
-          <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-field-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
+          <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-admin-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
           <State label="Collect (body)" wide><div className="rounded-t-xl border border-border bg-background p-4"><CollectSheet amount="$95" options={PAY} value={pay} onValue={setPay} line="Charges the Visa ending 4242 for $95." /></div></State>
         </Spec>
         <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not done, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
           <State label="Default" wide><ChoiceRows legend="Service" value="a" onChange={() => undefined} options={[{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }]} /></State>
-          <State label="Disabled (future)" wide><ChoiceRows legend="Tap" value="x" onChange={() => undefined} options={[{ value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", disabled: true }]} /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Entry, photos and search">
-        <Spec name="TextField / MoneyField" use="Name, mobile, street, an amount for a line; the right keyboard each time. 56 high, 17 pt so iOS never zooms." never="A date or time typed; an amount that is the visit's price (it is never typed in the field)." rn="TextInput with inputMode and autoComplete; money as inputMode decimal with a $ prefix View.">
+        <Spec name="TextField / MoneyField" use="Name, mobile, street, an amount for a line; the right keyboard each time. 48 high, 16 pt so iOS never zooms." never="A date or time typed; an amount that is the visit's price (it is never typed in the field)." rn="TextInput with inputMode and autoComplete; money as inputMode decimal with a $ prefix View.">
           <State label="Default" wide><Input className="h-14" aria-label="Name" placeholder="Name" /></State>
           <State label="Amount" wide><Input className="h-14" aria-label="Amount" inputMode="decimal" defaultValue="35" /></State>
           <State label="Error" wide><Input className="h-14" aria-label="Mobile" aria-invalid defaultValue="303" /><p role="alert" className="mt-1 text-sm font-semibold text-destructive">Enter a mobile number.</p></State>
@@ -103,8 +102,8 @@ export function FieldComponents() {
         </Spec>
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
           <State label="Offline" wide><OfflineBanner waiting={2} /></State>
-          <State label="Success" wide><Notice tone="success" role="status" className="type-field-body">Paid, card. Receipt emailed to Christopher.</Notice></State>
-          <State label="Error" wide><Notice tone="error" role="alert" className="type-field-body">The card didn't go through. Pick another way.</Notice></State>
+          <State label="Success" wide><Notice tone="success" role="status" className="type-admin-body">Paid, card. Receipt emailed to Christopher.</Notice></State>
+          <State label="Error" wide><Notice tone="error" role="alert" className="type-admin-body">The card didn't go through. Pick another way.</Notice></State>
         </Spec>
         <Spec name="Empty, error, loading" use="Nothing booked; a failed load with Try again; skeleton rows while loading." never="A spinner with no frame; a blank screen." rn="View with SF Symbol; Reanimated pulse for the skeleton.">
           <State label="Empty" wide><FieldEmpty icon={Sun} title="Nothing booked today." /></State>

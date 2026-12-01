@@ -263,8 +263,10 @@ describe("VisitsScreen", () => {
     const today: AdminData = { ...data, visits: [visit({ id: "t", scheduledOn: "2026-11-12", startAt: "2026-11-12T15:00:00Z" })], jobs: [] }
     renderScreen(a, { defaultVisitId: "t", data: today })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Not done" }))
+    // nothing is chosen: Pick a new day is off until a reason is
+    expect(ask().getByRole("button", { name: "Pick a new day" })).toBeDisabled()
     await userEvent.selectOptions(ask().getByLabelText("Why"), "no-water")
-    await userEvent.click(ask().getByRole("button", { name: "Not done" }))
+    await userEvent.click(ask().getByRole("button", { name: "Pick a new day" }))
     expect(a.markNotDone).toHaveBeenCalledWith("t", "no-water", undefined)
   })
 

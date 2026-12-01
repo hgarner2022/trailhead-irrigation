@@ -40,10 +40,10 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
     <div data-slot="field-book" className="flex flex-col gap-6">
       <FieldSection id="book-customer" title="Customer">
         {customer ? (
-          <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2">
+          <div className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2">
             <div className="min-w-0">
-              <p className="type-field-label text-navy">{customer.name}</p>
-              <p className="type-field-meta text-foreground [overflow-wrap:anywhere]">{customer.line}</p>
+              <p className="type-admin-label text-navy">{customer.name}</p>
+              <p className="type-admin-meta text-foreground [overflow-wrap:anywhere]">{customer.line}</p>
             </div>
             <button type="button" onClick={onClearCustomer} aria-label="Change customer" className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-lg text-navy hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
               <X className="size-6" aria-hidden />
@@ -53,23 +53,23 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
           <>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-foreground" aria-hidden />
-              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12 type-field-body md:type-field-body" />
+              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12 type-admin-body md:type-admin-body" />
             </div>
             {query.trim().length > 0 && (
               <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
                 {results.map((c) => (
                   <li key={c.id}>
-                    <button type="button" onClick={() => onCustomer(c.id)} className="field-row flex w-full cursor-pointer flex-col justify-center px-4 py-2 text-left hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                      <span className="type-field-label text-navy">{c.name}</span>
-                      <span className="type-field-meta text-foreground">{c.line}</span>
+                    <button type="button" onClick={() => onCustomer(c.id)} className="min-h-12 flex w-full cursor-pointer flex-col justify-center px-4 py-2 text-left hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                      <span className="type-admin-label text-navy">{c.name}</span>
+                      <span className="type-admin-meta text-foreground">{c.line}</span>
                     </button>
                   </li>
                 ))}
-                {results.length === 0 && <li className="px-4 py-4 type-field-body">No customer found.</li>}
+                {results.length === 0 && <li className="px-4 py-4 type-admin-body">No customer found.</li>}
               </ul>
             )}
             {onNewCustomer && (
-              <button type="button" onClick={onNewCustomer} className="min-h-14 cursor-pointer rounded-lg border border-border px-4 type-field-label text-navy hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" onClick={onNewCustomer} className="min-h-12 cursor-pointer rounded-lg border border-border px-4 type-admin-label text-navy hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
                 New customer
               </button>
             )}

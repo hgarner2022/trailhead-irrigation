@@ -52,7 +52,7 @@ export function FieldTokens() {
           </table>
         </DsItem>
       </DsGroup>
-      <DsGroup title="Type" line="Regular and semibold only. The display face names things; the body face says things. Each role is one iOS text style, so Dynamic Type scales it (the app tests at the accessibility sizes).">
+      <DsGroup title="Type" line="One system, three surfaces: these are the admin's type roles, not a second scale. The display face names things; the body face says things. Each role is one iOS text style, so Dynamic Type scales it.">
         <DsItem name="Roles" use="Type by role, never by size. Nothing under 14.">
           <ul className="flex flex-col gap-4">
             {FIELD_TYPE.map((t) => (
@@ -66,7 +66,7 @@ export function FieldTokens() {
         </DsItem>
       </DsGroup>
       <DsGroup title="Size, shape, motion, haptics, icons">
-        <DsItem name="Sizes and radius" use="Every control is at least 48 pt (tested in the page's play function); the field uses 56 for controls, 64 for the one primary, 72 for a row.">
+        <DsItem name="Sizes and radius" use="Every control is at least 48 pt (tested in the page's play function); that is the only size the field adds to the admin (the admin's `touch` is 44); type, radius and colour are the admin's own, one system across the office, the customer's screens and the field.">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
             {Object.entries(FIELD_SIZES).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-border py-1">

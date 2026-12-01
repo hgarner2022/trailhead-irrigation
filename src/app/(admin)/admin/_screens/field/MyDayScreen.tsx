@@ -2,10 +2,12 @@
 
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
-import { ActionBar, AppTabBar, FieldEmpty, FieldHeader, FieldSheet, FieldStopList, FieldStopRow, HeaderButtons, NextStopCard, OfflineBanner, type AppTab } from "@/components/blocks/field"
+import { ActionBar, AppTabBar, FieldEmpty, DayBar, FieldHeader, FieldSheet, HeaderButtons, NextStopCard, OfflineBanner, type AppTab } from "@/components/blocks/field"
+import { TodayGroup } from "@/components/blocks/TodayGroup"
+import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { Notice } from "@/components/blocks/Notice"
 import { isPastWindow, type MyDay } from "./field-model"
-import { cardOf, rowState, timeOf } from "./field-view"
+import { cardOf, onMyWayText, todayRowOf } from "./field-view"
 import { FieldShell } from "./FieldShell"
 
 // My day, the tech's first tab (docs/plans/2026-12-01-field-app-design.md, section 3; Storybook only): "Today" over the date and the count, ONE card for where next (street, the way in, Directions, Call, Text) and the rest as compact
@@ -38,27 +40,35 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
   const next = day.next
   const nextSent = Boolean(next && gone.includes(next.id))
   const count = `${day.rows.length} ${day.rows.length === 1 ? "visit" : "visits"}`
+  const doneCount = day.rows.filter((r) => r.done).length
   const send = async () => {
     const out = next && onMyWay ? await onMyWay(next.id) : ({ ok: true } as const)
     if (out.ok && next) (setGone((ids) => [...ids, next.id]), setAsking(false))
     else if (!out.ok) setProblem(out.message)
   }
-  const rows = day.rest
+  const rows = day.rows
+  const groups = [
+    { key: "past" as const, rows: rows.filter((r) => isPastWindow(r, now)) },
+    { key: "ahead" as const, rows: rows.filter((r) => !r.done && !isPastWindow(r, now)) },
+    { key: "done" as const, rows: rows.filter((r) => r.done) },
+  ]
   return (
     <FieldShell
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
       header={
         <FieldHeader
           title="Today"
-          line={day.rows.length ? `${day.dayWords} · ${count}` : day.dayWords}
-          door={<HeaderButtons onInbox={onInbox} unread={unread} onCreate={onCreate} />}
-        />
+          line={day.rows.length ? `${day.dayWords}. ${count}, ${doneCount} done.` : day.dayWords}
+          door={<HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
+        >
+          <DayBar done={doneCount} total={day.rows.length} />
+        </FieldHeader>
       }
       bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => setAsking(true) }} />}
       tabs={<AppTabBar current="day" onTab={onTab} unread={unread} />}
     >
       {notice && (
-        <Notice tone="success" role="status" className="type-field-body">
+        <Notice tone="success" role="status" className="type-admin-body">
           {notice}
         </Notice>
       )}
@@ -66,20 +76,21 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
       {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
       {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen?.(next.id)} />}
       {rows.length > 0 && (
-        <section aria-labelledby="field-today" className="flex flex-col gap-3">
-          <h2 id="field-today" className="type-field-caption text-foreground">
-            {day.finished ? "Done today" : "Today's visits"}
-          </h2>
-          <FieldStopList label={day.finished ? "Done today" : "Today's visits"}>
-            {rows.map((r) => (
-              <FieldStopRow key={r.id} time={timeOf(r)} street={r.street} line={`${r.customer} · ${r.service}`} done={r.done} state={rowState(r, isPastWindow(r, now))} onOpen={() => onOpen?.(r.id)} name={`${r.street}, ${r.service}, ${r.window}${r.done ? `, ${r.moneyWord || "Done"}` : ""}`} />
-            ))}
-          </FieldStopList>
-        </section>
+        <div className="flex flex-col gap-5">
+          <h2 className="sr-only">Today&apos;s visits</h2>
+          {groups.filter((g) => g.rows.length > 0).map((g) => (
+            <TodayGroup key={g.key} group={g.key} count={g.rows.length}>
+              {g.rows.map((r) => (
+                <TodayVisitRow key={r.id} {...todayRowOf(r)} hidePerson onOpen={(id) => onOpen?.(id)} />
+              ))}
+            </TodayGroup>
+          ))}
+        </div>
       )}
       <FieldSheet open={asking} onOpenChange={setAsking} title="On my way" description="Texts the customer that you are coming. You can send one per visit per day." primary={{ label: "Send text", onClick: send }}>
+        {next && <p data-slot="on-my-way-text" className="rounded-lg border border-border bg-stone p-3 type-admin-body text-foreground">{onMyWayText("Ryan", next.street)}</p>}
         {problem && (
-          <Notice tone="error" role="alert" className="type-field-body">
+          <Notice tone="error" role="alert" className="type-admin-body">
             {problem}
           </Notice>
         )}

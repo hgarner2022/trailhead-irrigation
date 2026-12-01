@@ -145,9 +145,9 @@ Screens in words (inference): Jobber's Collect Payment is a list of method rows 
 
 | Door | Screen | Question | Primary (the sticky bar) |
 |---|---|---|---|
-| My day | My day (day, count, next stop, the rest) | Where next? | On my way, then Arrived |
+| My day | My day (day, count, next stop, the rest) | Where next? | On my way, then Mark done |
 | My day | Visit (street, callout, contact row, checklist, photos, notes) | I'm here | Mark done |
-| My day | On my way sent, Working | What state am I in? | Arrived / Mark done |
+| My day | On my way sent, Working | What state am I in? | Mark done |
 | My day | Collect (sheet) then Paid | Paid? | Charge $95 / Record / Send invoice; then Open visit |
 | My day | Problem sheet (not home, can't finish, needs a quote or repair) | Something is wrong | Send to the office |
 | My day | My week | What is coming? | none |
@@ -165,7 +165,7 @@ Hannah's rule (Dec 1 2026): **the only difference between a tech and Ryan is whi
 |---|---|---|---|---|
 | See the schedule | Own visits only | Own visits only | Own, or any person's through the picker | Own, any person's, or All |
 | Gate code, access, call, text, directions | Yes, own visits | Yes, own visits | Yes | Yes |
-| On my way, Arrived, Mark done, Not done, notes, photos, checklists | Yes | Yes | Yes | Yes |
+| On my way, Mark done, Not done, notes, photos, checklists | Yes | Yes | Yes | Yes |
 | Collect payment (card on file, check, Venmo, cash, invoice) | Yes | Yes | Yes | Yes |
 | Book a job, add a customer | Yes | Yes | Yes | Yes |
 | Send a quote, see its state | Yes | Yes | Yes | Yes |

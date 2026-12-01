@@ -47,3 +47,25 @@ export function yardFacts(stop: Pick<FieldStop, "yard">): { label: string; value
 }
 
 export { accessLine }
+
+/** One of Today's rows as the admin's `TodayVisitRow` takes it (the field's day is one person's, so no initials). */
+export function todayRowOf(stop: FieldStop & { route: number }) {
+  return {
+    id: stop.id,
+    window: stop.window,
+    firstName: stop.firstName,
+    town: stop.town,
+    service: stop.service,
+    personName: "",
+    initials: "",
+    areaIndex: -1,
+    work: stop.done ? ("done" as const) : ("scheduled" as const),
+    workLabel: stop.done ? "Done" : "Scheduled",
+    money: stop.money,
+    moneyWord: stop.moneyWord,
+    route: stop.route,
+  }
+}
+
+/** The exact text On my way sends, in the words the job flow already shows (`design/JobFlow.tsx`): shown in the sheet before it goes (the teardown's pattern 7). */
+export const onMyWayText = (who: string, street: string) => `Trailhead: ${who} is on the way to ${street}.`

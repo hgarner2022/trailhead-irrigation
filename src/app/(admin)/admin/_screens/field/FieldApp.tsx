@@ -19,7 +19,7 @@ import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
 
 // The tech's whole app, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved). Four tabs (My day, Schedule, Customers, More) and "+" in the header for quick create (Book a job, Send a quote, New customer),
-// each a bottom sheet. From My day: On my way (confirmed once), Arrived, Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
+// each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
 // an owner has the people picker on the Schedule. Every press is a state change here and a console line.
 
 type Screen = { at: "tab"; tab: AppTab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "inbox" } | { at: "jobs" }
@@ -71,7 +71,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const total = base + lines.reduce((n, l) => n + Number(l.amount.replace(/\D/g, "")), 0)
   const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""), setLines([]), setQuoteSent(false))
   const whoDays = who === "me" && role === "owner" ? myWeek([], day) : myWeek(stops, day)
-  const nav = { onTab: tab, onCreate: () => setSheet("menu"), onInbox: () => setScreen({ at: "inbox" }) }
+  const nav = { onTab: tab, onCreate: () => setSheet("menu") }
   const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
@@ -140,7 +140,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onBack={() => tab("day")}
           onMyWay={async () => (console.info("on my way", stop.id), setSent((s) => [...s, stop.id]), { ok: true as const })}
           onMarkDone={() => (console.info("mark done", stop.id), update(stop.id, { done: true }), setScreen({ at: "paid", id: stop.id }))}
-          onNotDone={async (reason) => (console.info("not done", stop.id, reason), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"), { ok: true as const })}
+          onNotDone={async (reason, note) => (console.info("not done", stop.id, reason, note ?? ""), { ok: true as const })}
+          onMoveNotDone={async (pick, notify) => (console.info("move after not done", stop.id, pick, notify ? "text" : "quiet"), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"), { ok: true as const })}
+          onLaterNotDone={() => (console.info("not done, later", stop.id), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"))}
+          offers={OFFERS}
           onAddPhoto={addPhoto}
           onNote={ok}
         />
@@ -171,7 +174,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.tab === "customers") {
       const rows = CUSTOMERS.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())).map((c) => ({ id: c.id, title: c.name, line: c.line.split(" · ")[1] }))
       return (
-        <FieldShell header={<FieldHeader title="Customers" door={<HeaderButtons onInbox={nav.onInbox} onCreate={nav.onCreate} />} />} tabs={<AppTabBar current="customers" onTab={tab} />}>
+        <FieldShell header={<FieldHeader title="Customers" door={<HeaderButtons onCreate={nav.onCreate} />} />} tabs={<AppTabBar current="customers" onTab={tab} />}>
           <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search customers" emptyTitle="No customers match." />
         </FieldShell>
       )
@@ -180,7 +183,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       const person = role === "owner" ? { name: "Ryan Garner", email: "ryan@trailheadirrigation.com", role } : { name: "Tech Two", email: "tech@trailheadirrigation.com", role }
       return <MoreScreen person={person} unread onOpen={(r) => (r === "inbox" ? setScreen({ at: "inbox" }) : r === "jobs" ? setScreen({ at: "jobs" }) : undefined)} {...nav} />
     }
-    return <MyDayScreen day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} unread {...nav} />
+    return <MyDayScreen day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
   })()
 
   return (

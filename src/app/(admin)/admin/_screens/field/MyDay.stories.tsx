@@ -29,7 +29,9 @@ export const NextStop: Story = {
     await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
     await expect(canvas.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", expect.stringContaining("google.com/maps"))
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
-    await expect(within(canvas.getByRole("list", { name: "Today's visits" })).getAllByRole("listitem")).toHaveLength(4)
+    // the admin's Today groups: one done, four ahead (the next visit is in the card and in its group)
+    await expect(canvas.getByRole("heading", { name: "1 done today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "4 ahead today" })).toBeInTheDocument()
   },
 }
 
@@ -63,7 +65,7 @@ export const DayFinished: Story = {
   args: { day: myDay(FINISHED, TODAY) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Every visit is done.")).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: "Done today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: /done today/ })).toBeInTheDocument()
   },
 }
 

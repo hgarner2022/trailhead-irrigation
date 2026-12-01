@@ -6,7 +6,6 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { FIELD_PRIMARY } from "./field-kit"
 import { ChoiceRows, type ChoiceRow } from "./ChoiceRows"
 import { FieldSection } from "./FieldSection"
 
@@ -48,8 +47,8 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
     return (
       <div data-slot="field-quote-sent" className="flex flex-col gap-3">
         <StatusPill status="quote-sent" size="lg" className="self-start" />
-        <p className="type-field-stop text-navy">{customer.name}</p>
-        <p className="type-field-figure text-navy">{total}</p>
+        <p className="type-admin-card text-navy">{customer.name}</p>
+        <p className="type-admin-figure text-navy">{total}</p>
       </div>
     )
   const ways: ChoiceRow[] = [
@@ -59,8 +58,8 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
   return (
     <div data-slot="field-quote" className="flex flex-col gap-6">
       <div>
-        <p className="type-field-label text-navy">{customer.name}</p>
-        <p className="type-field-meta text-foreground">{customer.line}</p>
+        <p className="type-admin-label text-navy">{customer.name}</p>
+        <p className="type-admin-meta text-foreground">{customer.line}</p>
       </div>
       <FieldSection id="quote-service" title="Service">
         <ChoiceRows legend="Service" options={services} value={service} onChange={onService} />
@@ -68,34 +67,34 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
       <FieldSection id="quote-lines" title="Lines">
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {lines.map((l) => (
-            <li key={l.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-              <span className="type-field-body">{l.name}</span>
+            <li key={l.id} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
+              <span className="type-admin-body">{l.name}</span>
               <span className="flex items-center gap-2">
-                <span className="type-field-label tabular-nums">{l.amount}</span>
+                <span className="type-admin-label tabular-nums">{l.amount}</span>
                 <button type="button" aria-label={`Remove ${l.name}`} onClick={() => onRemoveLine(l.id)} className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-lg hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
                   <X className="size-5" aria-hidden />
                 </button>
               </span>
             </li>
           ))}
-          <li className="flex min-h-14 items-center justify-between gap-3 bg-stone px-4 py-2">
-            <span className="type-field-label">Total</span>
-            <span className="type-field-label tabular-nums">{total}</span>
+          <li className="flex min-h-12 items-center justify-between gap-3 bg-stone px-4 py-2">
+            <span className="type-admin-label">Total</span>
+            <span className="type-admin-label tabular-nums">{total}</span>
           </li>
         </ul>
         {adding ? (
           <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
             <FormRow label="Line">
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-14 type-field-body md:type-field-body" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-12 type-admin-body md:type-admin-body" />
             </FormRow>
             <FormRow label="Amount">
-              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-14 type-field-body md:type-field-body" />
+              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-12 type-admin-body md:type-admin-body" />
             </FormRow>
             <div className="grid grid-cols-2 gap-3">
               <Button size="field" variant="outline" onClick={() => (setAdding(false), setName(""), setAmount(""))}>
                 Cancel
               </Button>
-              <Button size="field" className={FIELD_PRIMARY} disabled={!ready} onClick={() => (onAddLine(name.trim(), value), setAdding(false), setName(""), setAmount(""))}>
+              <Button size="field" disabled={!ready} onClick={() => (onAddLine(name.trim(), value), setAdding(false), setName(""), setAmount(""))}>
                 Add line
               </Button>
             </div>
@@ -108,9 +107,9 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
         )}
       </FieldSection>
       {deposit && (
-        <button type="button" role="switch" aria-checked={deposit.on} onClick={() => deposit.onToggle(!deposit.on)} className="field-row flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="type-field-label">Deposit {deposit.amount}</span>
-          <span aria-hidden className={deposit.on ? "type-field-label text-positive-deep" : "type-field-label text-foreground"}>
+        <button type="button" role="switch" aria-checked={deposit.on} onClick={() => deposit.onToggle(!deposit.on)} className="min-h-12 flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="type-admin-label">Deposit {deposit.amount}</span>
+          <span aria-hidden className={deposit.on ? "type-admin-label text-positive-deep" : "type-admin-label text-foreground"}>
             {deposit.on ? "On" : "Off"}
           </span>
         </button>

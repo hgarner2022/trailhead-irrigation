@@ -2,11 +2,9 @@
 
 import { CalendarDays, Ellipsis, Sun, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { FIELD_FOCUS } from "./field-kit"
 
-// The app's tab bar (docs/plans/2026-12-01-field-app-design.md, section 1): the same four for a tech and for Ryan, as Apple's tab bar is for places and never for actions (HIG; the app-design-system research, 1.1): My day (the field
-// door, task first), Schedule (the week; Ryan's has the person picker), Customers, and More (Jobs, Quotes, Invoices, Inbox, Search, and for an admin Reports and Settings). Create is a "+" at the right of the header on
-// every root screen (HeaderButtons), not a tab. 56 high, labels always shown, safe-area padding at the bottom. The app hides the bar inside a visit, where the ActionBar is.
+// The app's tab bar is the admin phone's own (`AdminTabBar`: the sidebar colours, the lit tab as a rounded pill, labels always shown, safe-area padding), with buttons instead of links because the app keeps its place in state.
+// The same four for a tech and for Ryan, places only: My day, Schedule, Customers, More; create is the header's "+". The app hides the bar inside a visit, where the ActionBar is.
 
 export type AppTab = "day" | "schedule" | "customers" | "more"
 
@@ -20,30 +18,30 @@ const TABS = [
 export interface AppTabBarProps {
   current: AppTab
   onTab?: (tab: AppTab) => void
-  /** a dot on More when the inbox has something unread */
+  /** kept so a screen can pass it; the field shows no unread dot until the inbox is approved */
   unread?: boolean
   /** the landmark's name; "Main" unless two bars share a page */
   label?: string
   className?: string
 }
 
-export function AppTabBar({ current, onTab, unread, label = "Main", className }: AppTabBarProps) {
-  const tab = ({ id, label, icon: Icon }: { id: AppTab; label: string; icon: typeof Sun }) => {
-    const active = id === current
-    return (
-      <li key={id} className="flex-1">
-        <button type="button" aria-current={active ? "page" : undefined} onClick={() => onTab?.(id)} className={cn("relative flex min-h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg type-field-caption normal-case tracking-normal", FIELD_FOCUS, active ? "text-navy" : "text-foreground")}>
-          <Icon className={cn("size-6", active && "stroke-[2.5]")} aria-hidden />
-          {label}
-          {id === "more" && unread && <span aria-label="Unread" className="absolute top-1.5 right-[28%] size-2.5 rounded-full bg-primary" />}
-        </button>
-      </li>
-    )
-  }
+export function AppTabBar({ current, onTab, label = "Main", className }: AppTabBarProps) {
   return (
-    <nav aria-label={label} data-slot="app-tabbar" className={cn("border-t border-border bg-background pb-[env(safe-area-inset-bottom)]", className)}>
-      <ul className="mx-auto flex w-full max-w-lg items-center px-2">
-        {TABS.map(tab)}
+    <nav aria-label={label} data-slot="app-tabbar" className={cn("border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground", className)}>
+      <ul className="mx-auto grid w-full max-w-lg grid-cols-4">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const active = id === current
+          return (
+            <li key={id}>
+              <button type="button" aria-current={active ? "page" : undefined} onClick={() => onTab?.(id)} className={cn("flex min-h-12 w-full cursor-pointer flex-col items-center gap-0.5 pt-1.5 pb-1.5 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring", active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/80")}>
+                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", active && "bg-sidebar-primary")}>
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                {label}
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

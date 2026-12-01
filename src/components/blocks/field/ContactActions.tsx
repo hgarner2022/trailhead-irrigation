@@ -1,9 +1,9 @@
 import { MessageSquare, Navigation, Phone } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { FIELD_FOCUS } from "./field-kit"
 
-// Directions, Call and Text as a quiet row of three (the research, section 3: Jobber puts them as icons at the top of a visit; Housecall Pro opens the map from On my way). Plain links in the phone's own apps, 56 px,
-// an icon over its word at 16. No fill: the row is never mistaken for the screen's one primary. A number the customer has not given leaves Call and Text out.
+// Directions, Call and Text as three of the admin's outline buttons side by side (48 high, the icon beside its word): plain links in the phone's own apps. Never filled, so it is not mistaken for the screen's one primary.
+// A number the customer has not given leaves Call and Text out.
 
 export interface ContactActionsProps {
   directionsHref: string
@@ -14,27 +14,22 @@ export interface ContactActionsProps {
   className?: string
 }
 
-const LINK = cn("flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-border bg-background type-field-meta font-semibold text-navy hover:bg-stone", FIELD_FOCUS)
-
 export function ContactActions({ directionsHref, callHref, textHref, street, firstName, className }: ContactActionsProps) {
+  const items = [
+    { href: directionsHref, label: "Directions", name: `Directions to ${street}`, icon: Navigation, blank: true },
+    ...(callHref ? [{ href: callHref, label: "Call", name: `Call ${firstName}`, icon: Phone, blank: false }] : []),
+    ...(textHref ? [{ href: textHref, label: "Text", name: `Text ${firstName}`, icon: MessageSquare, blank: false }] : []),
+  ]
   return (
-    <div data-slot="field-contact" className={cn("flex gap-3", className)}>
-      <a href={directionsHref} target="_blank" rel="noreferrer" aria-label={`Directions to ${street}`} className={LINK}>
-        <Navigation className="size-6" aria-hidden />
-        Directions
-      </a>
-      {callHref && (
-        <a href={callHref} aria-label={`Call ${firstName}`} className={LINK}>
-          <Phone className="size-6" aria-hidden />
-          Call
-        </a>
-      )}
-      {textHref && (
-        <a href={textHref} aria-label={`Text ${firstName}`} className={LINK}>
-          <MessageSquare className="size-6" aria-hidden />
-          Text
-        </a>
-      )}
+    <div data-slot="field-contact" className={cn("grid gap-2", items.length === 3 ? "grid-cols-3" : items.length === 2 ? "grid-cols-2" : "grid-cols-1", className)}>
+      {items.map(({ href, label, name, icon: Icon, blank }) => (
+        <Button key={label} asChild variant="outline" size="field" className="px-2">
+          <a href={href} aria-label={name} {...(blank ? { target: "_blank", rel: "noreferrer" } : {})}>
+            <Icon className="size-4" aria-hidden />
+            {label}
+          </a>
+        </Button>
+      ))}
     </div>
   )
 }

@@ -148,7 +148,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
       </p>
       <MarkDoneDialog visit={visit} today={today} visitDay={visitDay} {...shown("done")} onDone={onMarkedDone} actions={actions} />
       <MoveDialog key={`move-${visit.id}-${visit.scheduledOn ?? ""}`} visit={visit} today={today} actions={actions} {...shown("move")} />
-      <NotDoneDialog visit={visit} actions={actions} {...shown("not-done")} />
+      <NotDoneDialog visit={visit} actions={actions} onPickDay={() => setOpen("move")} {...shown("not-done")} />
       <EditDialog key={`edit-${visit.id}`} visit={visit} people={people} actions={actions} {...shown("edit")} />
       <TextDialog client={client} visitId={visit.id} actions={actions} {...shown("text")} />
       <OnMyWay visit={visit} actions={actions} {...shown("on-my-way")} />

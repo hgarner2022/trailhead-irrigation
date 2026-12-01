@@ -38,10 +38,10 @@ export function MyWeekScreen({ days, people, who = "me", onWho, onTab, onCreate,
       {days.map((d) => (
         <section key={d.day} aria-labelledby={`field-week-${d.day}`} className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 id={`field-week-${d.day}`} className="type-field-stop text-navy">
+            <h2 id={`field-week-${d.day}`} className="type-admin-card text-navy">
               {d.dayWords}
             </h2>
-            {d.rows.length === 0 && <p className="type-field-body text-foreground">No visits yet.</p>}
+            {d.rows.length === 0 && <p className="type-admin-body text-foreground">No visits yet.</p>}
           </div>
           {d.rows.length > 0 && (
             <FieldStopList label={d.dayWords}>

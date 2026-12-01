@@ -28,7 +28,7 @@ export function PhotoStrip({ photos, onAdd, uploading, error, className }: Photo
     <div data-slot="field-photos" className={cn("flex flex-col gap-2", className)}>
       <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
         <li className="shrink-0">
-          <button type="button" onClick={() => input.current?.click()} disabled={uploading} className={cn("flex size-22 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-navy type-field-meta font-semibold text-navy hover:bg-stone disabled:opacity-60", FIELD_FOCUS)}>
+          <button type="button" onClick={() => input.current?.click()} disabled={uploading} className={cn("flex size-22 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-navy type-admin-meta font-semibold text-navy hover:bg-stone disabled:opacity-60", FIELD_FOCUS)}>
             <Camera className="size-6" aria-hidden />
             {uploading ? "Uploading" : "Add photo"}
           </button>
@@ -42,7 +42,7 @@ export function PhotoStrip({ photos, onAdd, uploading, error, className }: Photo
         ))}
       </ul>
       {error && (
-        <p role="alert" className="type-field-meta font-semibold text-destructive">
+        <p role="alert" className="type-admin-meta font-semibold text-destructive">
           {error}
         </p>
       )}

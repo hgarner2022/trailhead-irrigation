@@ -147,8 +147,8 @@ The rules: the display face is always 600 and names things; the body face says t
 | `adaptive-sm` | 44 below `md`, 32 from `md` | The small one of the same (Preview, a field's help) |
 | `lg` | 48 | A step in a customer flow (16px text) |
 | `xl` | 56 | Marketing only (`rounded-xl`) |
-| `field` | 56, 16px text | Any control in the field app (see "Field app") |
-| `field-primary` | 64, 18px semibold | The field view's one primary, full width and pinned at the bottom |
+| `field` | 48, the admin's text | Any control in the field app: the admin's own size with a larger hit area (see "Field app") |
+| `field-primary` | 48, the admin's text | The field app's one primary, the admin's filled orange button, full width and pinned at the bottom |
 
 `variant="destructive"` is the colour of something hard to take back. A customer screen and an admin screen use the same sizes; only the choice of size differs. A `sm` or `default` button with `min-h-11` added is a `touch-sm` or `touch` button: name the size (no block does this any more; the screens that still do are listed under Patterns, "Component correctness").
 
@@ -400,7 +400,7 @@ Sizes in the admin are roles (`type-admin-dense` for a count, `type-admin-meta` 
 
 ### 6. The field view
 
-See "Field app" below. The blocks live in `src/components/blocks/field/`; the screens in `src/app/(admin)/admin/_screens/field/`. Controls are 56, the one primary 64, rows 72, body 17. **Don't** use `touch` or `sm` in the field app, put a second primary on a screen, or show a legend, filter row or map.
+See "Field app" below. The blocks live in `src/components/blocks/field/`; the screens in `src/app/(admin)/admin/_screens/field/`. One system, three surfaces: the field app uses the admin's type roles, colours, radii and buttons; only the hit area is larger (48). **Don't** put a second primary on a screen or draw a second look.
 
 ### 7. Rows a customer reads
 
@@ -496,25 +496,26 @@ The week is Monday to Sunday in seven equal columns after a fixed, narrow Who co
 
 ## Field app (the Trailhead iPhone app, Dec 1 2026; Storybook only)
 
-The team's phone app, one app with two doors: **My day** (the field, task first, one hand, in the sun) and **Everything** (the office tuned for a phone). A tech sees only their own schedule and can do every other action; an owner also has the people picker (Hannah, Dec 1 2026). Research and decisions: `docs/plans/2026-12-01-field-app-research.md`, `docs/plans/2026-12-01-field-app-design.md`. The Design system page "Field app" shows the tokens, every component with its states, the screen map and the React Native equivalents. Code: blocks in `src/components/blocks/field/` (pure props, a story and a test each), screens in `src/app/(admin)/admin/_screens/field/`, tokens in `src/lib/field/tokens.ts` (one source for the Expo app; `tokens.test.ts` fails when it drifts from `tokens.css` and `base.css`).
+**One system, three surfaces (Hannah, Dec 1 2026).** The office admin, the customer screens and the field app are ONE design system. The field app is the admin on a phone with a larger hit area; it has no type scale, palette, radius or button of its own. The earlier `type-field-*` roles, the `--field-*` sizes, the 64-point navy primary and the field-only header band are gone (the gate fails any `type-field-*`).
 
-| Role / size | Class and variable | Face, size, weight | Used for |
-|---|---|---|---|
-| Title | `type-field-title` | Display, 28, 600 | A screen's title |
-| Stop | `type-field-stop` | Display, 24, 600 | A street on a card, a day in the week |
-| Body | `type-field-body` | Body, 17, 400 | Sentences, a value (iOS Body) |
-| Label | `type-field-label` | Body, 17, 600 | Buttons, row names |
-| Meta | `type-field-meta` | Body, 16, 400 | A quiet second line |
-| Caption | `type-field-caption` | Body, 14, 600, uppercase | An overline; never a sentence |
-| Figure | `type-field-figure` | Display, 40, 600, tabular | An amount, a gate code |
-| Control / primary / row / gap | `--field-target` 56, `--field-primary` 64, `--field-row` 72, `--field-gap` 16 | pt | Every control, the one primary, a row, the space between controls; 48 is the tested minimum |
+The team's phone app, one app with two doors: **My day** (the field, task first, one hand, in the sun) and the office door (More). A tech sees only their own schedule and can do every other action; an admin also has the people picker (`docs/ROLES.md`). Research and decisions: `docs/plans/2026-12-01-field-jtbd.md` (the jobs, moment by moment, citing the ten patterns of `docs/plans/2026-12-01-field-teardown.md`), `docs/plans/2026-12-01-field-flows.md` (every flow, what already exists, what is hidden), `docs/plans/2026-12-01-field-app-design.md`. The Design system page "Field app" shows the one system, the components and the screen map. Code: blocks in `src/components/blocks/field/` (pure props, a story and a test each), screens in `src/app/(admin)/admin/_screens/field/`, `src/lib/field/tokens.ts` re-states the admin's colour pairs and type roles for the Expo app (`tokens.test.ts` fails when it drifts).
 
-- **One primary, pinned.** `ActionBar` is the only primary of a screen, at the bottom, navy (white on navy is 11:1), 64 high, verb and object ("On my way", "Open visit", "Arrived", "Mark done", "Charge $95"); at most one quiet secondary beside it. `FieldShell` pins it with the `AppTabBar` under it; a visit has no tabs.
-- **Four tabs, create in the header.** My day, Schedule, Customers, More; the bell and "+" at the right of every root screen (`HeaderButtons`); a tab is a place, never an action.
-- **Contrast.** 7:1 for anything read outdoors (foreground, navy, white on navy); the status chips hold 4.5 over their tints and carry a dot and a word, never colour alone; the muted grey is never used for what is read at the gate. Regular and semibold only. Tested in `tokens.test.ts`.
-- **Blocks.** `FieldHeader`, `NextStopCard` (no button of its own), `FieldStopRow` and `FieldStopList`, `FieldSection` and `FactList`, `GateCodeCallout` (one calm block with Copy, never a grey box of stacked labels), `ContactActions` (quiet Directions, Call, Text), `ChecklistRow`, `PhotoStrip`, `ChoiceRows` (every one-of-many), `CollectSheet`, `ProblemSheet`, `BookJobSheet`, `QuoteSheet`, `NewCustomerSheet`, `QuickCreate`, `FieldSheet` (the bottom sheet), `PersonPicker`, `InboxList`, `PermissionAsk`, `AppSignIn`, `UpdateRequired`, `FieldChip`, and the states `FieldEmpty`, `FieldError`, `FieldLoading`, `OfflineBanner`. The Everything door's phone list is `PhoneList` (one search box, one Filter sheet, short cards).
-- **Design gate.** `type-field-*` belongs to the field screens and `blocks/field` only (`field-roles`); inside them no raw `text-sm` or `text-[17px]` and no hex colour (`field-tier`). `npm run test:gate` covers both.
-- **Not built on purpose.** The outbox and sync, Tap to Pay (a dashed "Coming soon" row), a stepper, a signature, the widget and Live Activity, dark mode, the Expo app, the live route.
+| What the field takes from the admin | Where |
+|---|---|
+| Type: `type-admin-title` (a screen's title and the street on the next-visit card), `type-admin-card`, `-section`, `-body`, `-label`, `-meta`, `-dense` | `base.css` |
+| Buttons: the filled orange default for the one primary, outline for the rest, `size="field"` / `"field-primary"` are 48 high | `ui/button.tsx` |
+| Pills: `StatusPill` (`FieldChip` is a name for it), `SectionHeading`, `Notice`, `EmptyState`, the Today list (`TodayGroup`, `TodayVisitRow` with `hidePerson`) | `blocks/` |
+| Page: the cream background, the admin's card recipe (white, hairline border, `rounded-lg`, 16 padding), the admin phone's tab bar colours | `AdminShell`, `AdminTabBar` |
+
+- **The only field-specific things:** the 48-point hit area (padding, never bigger type), the pinned `ActionBar` over the tab bar, bottom sheets (`FieldSheet`: grabber, a short title, one line of consequence in meta, radio rows, ONE primary whose words are never the title's, a quiet Cancel, a light veil), the safe-area padding, `NextStopCard` and `GateCodeCallout`.
+- **One primary, pinned.** `ActionBar` holds the screen's one primary at the bottom, in the admin's orange, saying exactly what it does ("On my way", "Mark done", "Charge $95"); at most one outline secondary beside it. The order through a visit is the job flow's own: Scheduled, Today (On my way), Active (On my way sent), Mark done, Collect, Paid (`design/JobFlow.tsx`). There is no Arrived.
+- **Four tabs, create in the header.** My day, Schedule, Customers, More, drawn as the admin phone's bar; "+" at the right of the header opens the sheet (Book a job, Send a quote, New customer). A tab is a place, never an action.
+- **My day** (teardown patterns 1, 2, 3, 5): the page title, one line ("Thursday, November 12. 5 visits, 1 done.") over a thin progress bar, the next-visit card (window, street, customer and service, the way in, Directions, Call and Text as three equal outline buttons), then the admin's Today groups ("4 ahead today") as `TodayVisitRow`s, the pinned bar and the tab bar.
+- **Sheets** (pattern 6): On my way shows the exact text before it goes (pattern 7; the words are the job flow's); Collect is the likely method as the pinned primary and a flat list (pattern 8); Not done is "Why", reasons as one-line rows with none chosen, then "Pick a new day" (the Move dialog's calendar, `Move and text the customer` or `Move without texting`) or "Later" (`src/lib/admin/not-done-flow.ts`, the same model as the office's `NotDoneDialog`; the visit stays on its job as Not done with its reason, Unscheduled first, a Season Pass visit back in the pass's visit list).
+- **Contrast.** The admin's own pairs (`FIELD_PAIRS`); the filled orange is white on `primary-dark`, 5:1. Pills carry a dot and a word, never colour alone.
+- **Design gate.** `field-roles` fails any `type-field-*` anywhere; `field-tier` fails a raw `text-sm`, `text-[17px]` or hex colour in `blocks/field` and the field screens (use a `type-admin-*` role). `npm run test:gate` covers both.
+- **Hidden until Hannah says yes** (`docs/plans/2026-12-01-field-flows.md`): the inbox bell and Inbox row, Search, sign in, permission asks, the offline banner, update required, Tap to Pay, Problem sheet, Arrived (removed).
+- **Not built on purpose.** The outbox and sync, Tap to Pay, a stepper, a signature, the widget and Live Activity, dark mode, the Expo app, the live route.
 
 ## Charts
 
