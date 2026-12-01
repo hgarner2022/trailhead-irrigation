@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
 import { AdminShell, type AdminSection } from "@/components/blocks/AdminShell"
-import { useToast } from "@/components/blocks/Toast"
+import { ToastProvider, useToast } from "@/components/blocks/Toast"
 import { Button } from "@/components/ui/button"
 import { INVOICES, allRows, nameOfRoute, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
 import { pastDueCount } from "../invoice-search"
@@ -21,6 +21,12 @@ import { requestStore, useRequests } from "../requests/request-store"
 import { waitingCount } from "../quotes/quote-list-model"
 import { useQuoteWorld, walkQuotes } from "../quotes/quote-store"
 import { TextLink } from "@/components/blocks/TextLink"
+import { WalkGuide } from "./WalkGuide"
+import { EmptyView, MessagesView } from "./WalkExtras"
+import { TechView } from "./WalkTech"
+import { WalkPhone } from "./WalkPhone"
+import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
+import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from "./walk-guide"
 
 // The one clickable admin prototype (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2): the real AdminShell around a screen chosen by
 // an in-memory route stack, no Next router and no address changes (Storybook owns the URL). Navigation is by intercepting the links the pages
@@ -77,14 +83,22 @@ const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox],
 const KIND_ORDER = ["quote", "invoice", "job", "customer"]
 
 /** `start` is the first screen; `startStack` is a whole way in (so Back has somewhere to go); `startSearch` opens Cmd+K and `startSheet` the New job sheet, so a story can show either with no script. */
-export function Walkthrough({ start = START, startStack, startSearch = false, startSheet }: { start?: Route; startStack?: Route[]; startSearch?: boolean; startSheet?: { customer?: string } }) {
+export function Walkthrough({ start = START, startStack, startSearch = false, startSheet, startWho = "ryan", startStep = null }: { start?: Route; startStack?: Route[]; startSearch?: boolean; startSheet?: { customer?: string }; startWho?: Who; startStep?: string | null }) {
   // A clean start every time it opens: the requests Ryan answered, the quotes sent and the jobs made in an earlier story are forgotten, so a story opens as it was drawn
   useState(() => (requestStore.reset(), walkQuotes.reset(), resetExtras(), resetWalkSchedule(), null))
-  const [stack, setStack] = useState<Route[]>(startStack ?? [start])
+  // the phone view is this same walk in an iframe, 375 wide: it picks up the place the desktop view saved
+  const [embedded] = useState(() => typeof window !== "undefined" && isEmbedded(window.location.search))
+  const [resumed] = useState(() => (embedded ? loadPlace() : null))
+  const [device, setDevice] = useState<Device>("desktop")
+  const [stack, setStack] = useState<Route[]>(() => resumed?.stack ?? startStack ?? [start])
   const [epoch, setEpoch] = useState(0)
   const [sheet, setSheet] = useState<{ customer?: string; day?: string; key: number } | null>(startSheet ? { customer: startSheet.customer, key: 1 } : null)
   const [quoteSheet, setQuoteSheet] = useState<{ customer?: string; choice?: CustomerChoice; pick?: ServicePick; key: number } | null>(null)
   const [made, setMade] = useState(0)
+  // The guide (Dec 1 2026): who you are, the step you are on, and a screen that is not a route (Messages, the empty states); the tech's view is its own screen
+  const [who, setWho] = useState<Who>(resumed?.who ?? startWho)
+  const [step, setStep] = useState<string | null>(resumed ? resumed.step : startStep)
+  const [extra, setExtra] = useState<ExtraKey | null>(() => { if (resumed) return resumed.extra; const to = OFFICE_STEPS.find((o) => o.key === startStep)?.to; return startWho === "ryan" && to && "extra" in to ? to.extra : null })
   const [message, setMessage] = useState<{ channel: "text" | "email"; paid: Paid } | null>(null)
   const receiptToast = useReceiptToast()
   // Requests: the fixtures, what Ryan did to them and what the customer walkthrough sent; the rail's badge counts the New ones
@@ -102,6 +116,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   const top = stack[stack.length - 1]!
 
   const go = useCallback((parsed: Route) => {
+    setExtra(null)
     if (parsed.newQuote) {
       // New quote opens its sheet over the page it was asked from (a customer's page, the Quotes list); from anywhere else it opens on the Quotes list
       const who = parsed.id ? resolveRoute({ screen: "customer", id: parsed.id }).id : undefined
@@ -195,16 +210,60 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
     walkQuotes.reset()
     setMade((n) => n + 1)
     setStack([START])
+    setExtra(null)
+    setStep(null)
     setEpoch((n) => n + 1)
   }
-  const jump = (index: number) => setStack((s) => s.slice(0, index + 1))
+  useEffect(() => savePlace({ who, step, stack, extra }), [who, step, stack, extra])
+  const onDevice = (d: Device) => {
+    if (d === "desktop") {
+      // the phone may have moved: take its place back
+      const p = loadPlace()
+      if (p) {
+        setWho(p.who)
+        setStep(p.step)
+        setStack(p.stack)
+        setExtra(p.extra)
+      }
+    }
+    setDevice(d)
+  }
+  const jump = (index: number) => (setExtra(null), setStack((s) => s.slice(0, index + 1)))
+  const onWho = (w: Who) => (setWho(w), setStep(null), setExtra(null))
+  const onStep = (key: string) => {
+    setStep(key)
+    if (who === "tech") return
+    const to = OFFICE_STEPS.find((s) => s.key === key)!.to
+    setSheet(null)
+    setQuoteSheet(null)
+    if ("extra" in to) setExtra(to.extra)
+    else {
+      setExtra(null)
+      setStack((s) => navigate(s, to.route))
+    }
+  }
+
+  if (device === "phone" && !embedded) return <WalkPhone who={who} step={step} onWho={onWho} onStep={onStep} onDevice={onDevice} />
+
+  if (who === "tech") {
+    return (
+      <ToastProvider>
+        <div data-slot="walkthrough" data-route="tech" className="mx-auto max-w-6xl px-4 py-4">
+          {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
+          <TechView step={(TECH_STEPS.find((s) => s.key === step)?.key ?? "day") as TechKey} />
+        </div>
+      </ToastProvider>
+    )
+  }
 
   return (
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
       <AdminShell key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
         <ToastBridge toastRef={toastRef} later={laterToast} />
+        {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
         <Strip stack={stack} onJump={jump} onStartOver={startOver} />
-        <div key={`${epoch}-${top.screen}-${top.id ?? ""}`}>
+        {extra && <div key={extra}>{extra === "messages" ? <MessagesView phone={embedded} /> : <EmptyView />}</div>}
+        <div key={`${epoch}-${top.screen}-${top.id ?? ""}`} hidden={Boolean(extra)}>
           <RouteScreen route={top} rows={rows} onBack={() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s))} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenSettings={() => go({ screen: "settings" })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={(day) => (go({ screen: "jobs", newJob: true }), day && setSheet((s) => (s ? { ...s, day } : s)))} onNewQuote={() => go({ screen: "quotes", newQuote: true })} onJobCreated={(id, message, mode) => ((laterToast.current = message), go({ screen: mode === "quote" ? "quote" : "job", id }))} />
         </div>
         <NewJobSheet sheet={sheet} onClose={() => setSheet(null)} onMade={() => setMade((n) => n + 1)} onCreated={(id) => go({ screen: "job", id })} onActiveAgain={onActiveAgain} onNewQuote={({ customer, serviceName }) => (setSheet(null), setQuoteSheet({ choice: customer, pick: pickOf(serviceName), key: Date.now() }))} />
