@@ -9,7 +9,7 @@ export const MORE_JOURNEYS: Journey[] = [
     doing: "From the quote's text or email to Approve, with or without a deposit, or Decline.",
     steps: [
       { id: "messages-requests-and-quotes--quote", label: "The five customer messages", look: "Request received, Your quote, Quote reminder, Quote approved and Quote declined, all prototypes in the proposed layout.", note: { state: "Fixed", text: "The quote texts start lowercase after Trailhead:, as every other text." } },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The customer's quote", look: "The last step: open the link in the text, Approve with and without a deposit, or Decline." },
+      { id: "customer-walkthrough-clickable--walkthrough", label: "The customer's quote", look: "Step 14, A quote: open the link in the text, Approve with and without a deposit, or Decline." },
       { id: "customer-quote--open-deposit", label: "The quote page", look: "The deposit line shows only when one is set; Approve and Decline sit beside Text Ryan and Call Ryan." },
       { id: "customer-quote--card-page", label: "Stripe's card page", look: "A drawn placeholder with Stripe's own unticked save box; no card field is real." },
       { id: "customer-quote--approved-deposit", label: "Approved with a deposit", look: "Approved, the receipt line for the deposit, and View the receipt.", note: { state: "Fixed", text: "View the receipt for a deposit went to the visits list; it opens the deposit's receipt page." } },
@@ -24,7 +24,7 @@ export const MORE_JOURNEYS: Journey[] = [
       { id: "messages-season-pass--preference-request", label: "The Preference request", look: "A prototype: the text and the email ask when you would like the visit, with the three choices and one sentence about scheduling, and a link to that visit's page.", note: { state: "Fixed", text: "Nothing said what happens with no answer; the text, the email, the banner and its dialog now say it once, in Hannah's words: We'll still set a time for you, and you can change it later. The scheduler uses Our recommended." } },
       { id: "screens-account--visit-asking-phone", label: "The page a Preference request opens", look: "The same quiet banner sits above a visit that has no day yet; Pick when opens the three choices.", note: { state: "Fixed", text: "The sentence about scheduling is said once, in the banner; When still shows the default as if chosen (Open)." } },
       { id: "screens-account--details-preferences-phone", label: "Details, Preferences", look: "For each visit, Early season, Our recommended (selected) or Late season with its month, and one Save; kept for every season." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The texts and emails", look: "Step 2 of the walkthrough shows every text and email in the order a customer meets them; only the first text ends with Reply STOP to opt out." },
+      { id: "customer-walkthrough-clickable--walkthrough", label: "The texts and emails", look: "Step 5 of the walkthrough shows every text and email in the order a customer meets them; only the first text ends with Reply STOP to opt out." },
       { id: "messages-overview--table", label: "Every message in one table", look: "Every message in the order of the customer's journey, with when each is sent, text or email, transactional or marketing, and a link to each." },
     ],
   },

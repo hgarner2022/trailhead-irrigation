@@ -1,0 +1,32 @@
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { Pass } from "@/lib/admin/types"
+import { fixtureCalendarDays } from "@/lib/booking/day-time"
+import { serviceFor } from "@/lib/services"
+import { TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { reportFor } from "@/emails/fixtures"
+
+// The fixtures the customer phone shows: the pass, the open days, the receipt and the renewal.
+
+// the July inspection is an add-on the customer chooses, so the walkthrough's pass has the usual two visits
+export const pass = (snapshot.passes[0] as Pass) && ({ ...(snapshot.passes[0] as Pass), visits: (snapshot.passes[0] as Pass).visits.filter((v) => v.kind !== "inspection").map((v) => ({ ...v, description: serviceFor(v.kind, (snapshot.passes[0] as Pass).zones)?.description })) } as Pass)
+export const offers = { v1: fixtureCalendarDays(60, "2027-04-15", "2027-05-14") }
+export const receiptOf = {
+  id: "pay_9",
+  business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" },
+  customerName: "Andrea Lopez",
+  address: "412 Briggs Street",
+  jobName: "Repair",
+  lines: [{ name: "Repair", quantity: 1, unitPrice: 115 }],
+  amount: 115,
+  method: "card_now" as const,
+  reference: null,
+  paidOn: TODAY,
+  receiptUrl: "https://pay.stripe.com/receipts/example",
+  // what the receipt says was done: the repair's checklist from the job page and the photos Ryan shared (Hannah, Nov 21 2026)
+  report: reportFor("repair", 4, 2, ""),
+}
+export const RENEWAL = { passId: "p-last", season: 2028, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123", place: { id: "property-1", label: "123 Trailhead Way, Erie, CO", line1: "123 Trailhead Way", town: "Erie", state: "CO", zip: "80516" }, zones: 8, inspection: false, needsCustomerHome: false, accessNote: "", card: { last4: "4242", expires: "2029-08" } }
+
+
+/** The invoice the pay page shows: the repair, $115, with the card on file only when the prototype says there is one. */
+export const billOf = (invoice: { id: string; number: string; dueOn: string } | undefined, payCard: "none" | "saved") => ({ id: invoice?.id ?? "inv_1", number: invoice?.number ?? "INV-2027-0001", firstName: "Andrea", serviceName: "repair", address: "412 Briggs Street", lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 115 }], tax: 0, total: 115, dueOn: invoice?.dueOn ?? "2027-12-01", paidOn: null as string | null, status: "sent" as "sent" | "paid", receiptUrl: null, savedCard: payCard === "saved" ? "Visa ending 4242" : null, report: reportFor("repair", 4, 2, "") })

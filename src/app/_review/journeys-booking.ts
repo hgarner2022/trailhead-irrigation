@@ -61,7 +61,7 @@ export const BOOKING_JOURNEYS: Journey[] = [
       { id: "screens-passpage--asking-laptop", label: "The account's Season Pass tab", look: "The pass card, then one line per visit." },
       { id: "screens-account-season-pass-purchase--pass-page-april-phone", label: "After buying in April", look: "The turn-on has a day. The blowout shows the time of season picked." },
       { id: "screens-passpage--no-pass-phone", label: "A customer with no pass", look: "One page that offers the pass." },
-      { id: "customer-walkthrough-clickable--walkthrough", label: "The pass, Details and the email switch", look: "Steps 7 and 8: the Season Pass page and Details, where one switch, Tips and offers by email, is on because the booking gave it and turns off to withdraw it (recorded in Consent). There are no marketing texts." },
+      { id: "customer-walkthrough-clickable--walkthrough", label: "The pass, Details and the email switch", look: "Steps 12 and 13: the Season Pass page and Details, where one switch, Tips and offers by email, is on because the booking gave it and turns off to withdraw it (recorded in Consent). There are no marketing texts." },
     ],
   },
 ]
