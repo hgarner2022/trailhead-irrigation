@@ -1,15 +1,15 @@
 "use client"
 
 import { useState } from "react"
-import { BookJobSheet, FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
+import { FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
 import { PhoneList } from "@/components/blocks/PhoneList"
-import { NO_PICK, type DayTimePick } from "@/lib/booking/day-time"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { myDay, myWeek, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
-import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
+import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE } from "./field-app-fixture"
+import { BookJob } from "./BookJob"
 import { AREAS } from "./field-fixture"
 import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
@@ -66,13 +66,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [hiddenIds, setHidden] = useState<string[]>(role === "admin" ? ["person_truck-2"] : [])
   const [query, setQuery] = useState("")
   const [stage, setStage] = useState<string[]>([])
-  const [custQuery, setCustQuery] = useState("")
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
-  const [service, setService] = useState("turn-on")
-  const [zones, setZones] = useState("8")
-  const [bookWho, setBookWho] = useState("me")
-  const [bookNotes, setBookNotes] = useState("")
-  const [pick, setPick] = useState<DayTimePick>(NO_PICK)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   // a visit the walk opens directly is already underway: its bar says Mark done
   const direct = start.at === "visit" ? start.id : undefined
@@ -81,27 +75,16 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   const tab = (t: Tab) => setScreen({ at: "tab", tab: t })
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
-  const customer = CUSTOMERS.find((c) => c.id === customerId)
-  const results = CUSTOMERS.filter((c) => `${c.name} ${c.line}`.toLowerCase().includes(custQuery.trim().toLowerCase()))
-  const base = PRICE[service] ?? 0
-  const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""))
+  const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   const whoDays = hiddenIds.includes("person_truck-2") ? myWeek([], day) : myWeek(stops, day)
   const nav = { onCreate: () => setSheet("menu") }
-  const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
     <>
       <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
         <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />
       </FieldSheet>
-      <FieldSheet
-        open={sheet === "book"}
-        onOpenChange={(o) => !o && closeSheet()}
-        title="Book a job"
-        primary={{ label: customer ? `Book and text ${find1(customer.name)}` : "Book and text", disabled: !customer || !pick.day, onClick: () => (console.info("book", customerId, service, pick), closeSheet()) }}
-      >
-        <BookJobSheet query={custQuery} onQuery={setCustQuery} results={results} customer={customer} onCustomer={setCustomerId} onClearCustomer={() => setCustomerId(undefined)} services={SERVICES} service={service} onService={setService} offers={OFFERS} day={pick} onDay={setPick} onNewCustomer={() => setSheet("customer")} zones={zones} onZones={setZones} who={{ value: bookWho, options: PEOPLE.map((p) => ({ id: p.id, name: p.name })), onChange: setBookWho }} notes={bookNotes} onNotes={setBookNotes} />
-      </FieldSheet>
+      <BookJob open={sheet === "book"} onOpenChange={(o) => !o && closeSheet()} customerId={customerId} role={role} onNewQuote={() => setScreen({ at: "quote" })} onOpenJob={(id) => (closeSheet(), setScreen({ at: "job", id }))} />
       <FieldSheet open={sheet === "customer"} onOpenChange={(o) => !o && closeSheet()} title="New customer" primary={{ label: "Add customer", disabled: !fresh.name.trim() || !fresh.mobile.trim() || !fresh.street.trim(), onClick: closeSheet }}>
         <NewCustomerSheet value={fresh} onChange={setFresh} />
       </FieldSheet>

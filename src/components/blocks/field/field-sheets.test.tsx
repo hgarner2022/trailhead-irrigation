@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
+import { AppSignIn, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
 import { NO_PICK } from "@/lib/booking/day-time"
 
 const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
@@ -33,13 +33,6 @@ describe("field blocks, the sheets", () => {
     expect(screen.queryByLabelText("What happened")).toBeNull()
     await userEvent.click(screen.getByRole("radio", { name: "Something else" }))
     expect(screen.getByLabelText("What happened")).toBeInTheDocument()
-  })
-  it("BookJobSheet: find a customer in one box, then pick; a hit is one tap", async () => {
-    const pick = vi.fn()
-    render(<BookJobSheet query="am" onQuery={() => undefined} results={[{ id: "c1", name: "Amy Reyes", line: "(303) 555-0101" }]} onCustomer={pick} onClearCustomer={() => undefined} services={services} service="turn-on" onService={() => undefined} offers={[{ day: "2026-11-13", times: [{ start: "09:00" }] }]} day={NO_PICK} onDay={() => undefined} />)
-    await userEvent.click(screen.getByRole("button", { name: /Amy Reyes/ }))
-    expect(pick).toHaveBeenCalledWith("c1")
-    expect(screen.getByRole("radio", { name: /Spring turn-on/ })).toHaveAttribute("aria-checked", "true")
   })
   it("QuoteSheet: the service price is a line, an odd part is one more, a sent quote shows its pill", async () => {
     const add = vi.fn()

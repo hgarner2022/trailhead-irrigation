@@ -28,16 +28,15 @@ export const QuickCreate: Story = {
   },
 }
 
-/** Book a job: find the customer in one box, pick the service (its price is in the row), the day and time, then "Book and text". */
+/** Book a job: the office's New job at phone size (the real catalogue, zones, the day and time or no day, Season Pass, quote first), pinned Add job. */
 export const BookAJob: Story = {
   ...phone,
-  args: { startSheet: "book", startCustomer: "c1" },
+  args: { startSheet: "book", startCustomer: "andrea" },
   play: async ({ canvasElement }) => {
     const b = body(canvasElement)
     await expect(await b.findByRole("heading", { name: "Book a job" })).toBeInTheDocument()
-    await expect(b.getByRole("button", { name: "Book and text Amy" })).toBeDisabled()
-    await userEvent.click(b.getByRole("radio", { name: /Fall blowout/ }))
-    await expect(b.getByRole("radio", { name: /Fall blowout/ })).toHaveAttribute("aria-checked", "true")
+    await userEvent.selectOptions(await b.findByLabelText("What are we doing?"), "blowout")
+    await expect(await b.findByRole("button", { name: "Add job" })).toBeEnabled()
   },
 }
 
