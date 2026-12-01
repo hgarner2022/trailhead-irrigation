@@ -38,6 +38,8 @@ import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from 
 const USER = { initials: "HG", name: "Hannah" }
 const SECTION_OF: Record<Route["screen"], AdminSection> = { home: "home", schedule: "schedule", requests: "requests", request: "requests", jobs: "jobs", job: "jobs", quotes: "quotes", quote: "quotes", customers: "customers", customer: "customers", invoices: "invoices", invoice: "invoices", receipt: "jobs", reports: "reports", settings: "settings" }
 const START: Route = { screen: "jobs" }
+/** The empty screen a step of the "Empty and error screens" group opens (the chips on it switch to another). */
+const emptyOf = (step: string | null) => { const to = OFFICE_STEPS.find((o) => o.key === step)?.to; return to && "which" in to ? to.which : undefined }
 
 // The shell is keyed by route, so a toast raised while a record is being left would go with the old shell: `later` holds one until the new shell mounts.
 function ToastBridge({ toastRef, laterRef }: { toastRef: { current: (m: string) => void }; laterRef: { current: string | null } }) {
@@ -263,7 +265,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
         <ToastBridge toastRef={toastRef} laterRef={laterToast} />
         {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
         <Strip stack={stack} onJump={jump} onStartOver={startOver} />
-        {extra && <div key={extra}>{extra === "messages" ? <MessagesView phone={embedded} /> : <EmptyView />}</div>}
+        {extra && <div key={`${extra}-${step}`}>{extra === "messages" ? <MessagesView phone={embedded} /> : <EmptyView initial={emptyOf(step)} />}</div>}
         <div key={`${epoch}-${top.screen}-${top.id ?? ""}`} hidden={Boolean(extra)}>
           <RouteScreen route={top} rows={rows} onBack={() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s))} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenSettings={() => go({ screen: "settings" })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={(day) => (go({ screen: "jobs", newJob: true }), day && setSheet((s) => (s ? { ...s, day } : s)))} onNewQuote={() => go({ screen: "quotes", newQuote: true })} onJobCreated={(id, message, mode) => ((laterToast.current = message), go({ screen: mode === "quote" ? "quote" : "job", id }))} />
         </div>
