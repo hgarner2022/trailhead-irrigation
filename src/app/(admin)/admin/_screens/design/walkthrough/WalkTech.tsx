@@ -1,7 +1,7 @@
 "use client"
 
 import { FieldApp } from "../../field/FieldApp"
-import { NOW, RYAN_STOPS, STOPS, TODAY, addPhoto, photo } from "../../field/field-fixture"
+import { FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, RYAN_STOPS, STOPS, TODAY, addPhoto, photo } from "../../field/field-fixture"
 import { minutesAt } from "../../field/field-model"
 import { CustomerPage } from "../CustomerPage"
 import { JobPageVisit } from "../JobPageVisit"
@@ -23,9 +23,9 @@ export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?
   if (step === "notTheirs") return <Frame wide><RecordNotFound section="jobs" /></Frame>
   // Ryan in the field: his own visits, the same screens as a tech's, and one press back to the office (outside the field screens, which keep their own frame)
   const mine = who === "ryanField"
-  const stops = mine ? RYAN_STOPS : STOPS
+  const stops = mine ? RYAN_STOPS : step === "pastWindow" ? PAST_WINDOW : step === "nothingToday" ? NOTHING_TODAY : step === "allDone" || step === "nothingAhead" ? FINISHED : STOPS
   const open = (stops.find((s) => !s.done) ?? stops[0]!).id
-  const start = { ...START, visit: { at: "visit", id: open }, paid: { at: "paid", id: open } } as const
+  const begin = { ...START, visit: { at: "visit", id: open }, paid: { at: "paid", id: open } } as const
   return (
     <Frame>
       {mine && (
@@ -34,7 +34,7 @@ export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?
           <Button type="button" size="touch" variant="outline" onClick={onOffice}>Open the office</Button>
         </div>
       )}
-      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={start[step as "day" | "visit" | "paid" | "week"]} />
+      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
     </Frame>
   )
 }

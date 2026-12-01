@@ -3,7 +3,7 @@ import { invoiceEmail } from "@/emails/invoice"
 import type { InvoiceData, VisitData } from "@/emails/types"
 import { preferenceRequestEmail, preferenceRequestText, preferenceRequestSubject, type PreferenceRequestData } from "@/emails/design/preference-request"
 import { clock12 } from "@/lib/booking/day-time"
-import { dateConfirmText, dateSetText, dayBeforeText, invoiceText, onTheWayText } from "@/sms/texts"
+import { dateConfirmText, dateMovedText, dateSetText, dayBeforeText, invoiceText, onTheWayText, visitCancelledText } from "@/sms/texts"
 import { longDay } from "@/lib/portal/words"
 import type { FlowText } from "../FlowFrame"
 import type { ContactChannel } from "./ContactPreference"
@@ -31,9 +31,11 @@ const visitOf = (f: TextFacts): VisitData["visit"] => ({
   icsUrl: `${ORIGIN}/api/visits/v1/calendar.ics?token=t`, visitUrl: `${ORIGIN}/account/visits/v1?t=abc`,
 })
 
-type Kind = "date-set" | "date-confirm" | "day-before" | "on-the-way" | "invoice"
+type Kind = "date-set" | "date-moved" | "canceled" | "date-confirm" | "day-before" | "on-the-way" | "invoice"
 const SUBJECT: Record<Kind, (f: TextFacts) => string> = {
   "date-set": (f) => `Your ${f.service} is booked, ${longDay(f.day)} at ${clock12(f.start)}`,
+  "date-moved": (f) => `Your ${f.service} moved to ${longDay(f.day)}`,
+  canceled: (f) => `Your ${f.service} is canceled`,
   "date-confirm": (f) => `Two weeks until your ${f.service}`,
   "day-before": (f) => `Ryan is coming tomorrow at ${clock12(f.start)}`,
   "on-the-way": () => "Ryan is on the way",
@@ -87,11 +89,13 @@ export function allMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
   return [
     // "Reply STOP to opt out." ends the first text this number gets and no later one (`isFirstText` in src/lib/messaging/saved.ts): the thread below is one number's texts in order.
     ...inChannel("date-set", dateSetText(data, { optOut: true }), f, channel),
+    ...inChannel("date-moved", dateMovedText(data, LATER), f, channel),
     ...preferenceMessages(f, channel),
     ...inChannel("date-confirm", dateConfirmText(data, LATER), f, channel),
     ...inChannel("day-before", dayBeforeText(data, LATER), f, channel),
     ...inChannel("on-the-way", onTheWayText(data, LATER), f, channel === "email" ? "text" : channel),
     ...inChannel("invoice", invoiceText(invoice, LATER), f, channel),
+    ...inChannel("canceled", visitCancelledText({ ...base, firstName: f.firstName, serviceName: f.service, address: f.street, day: f.day, paid: 0, visitUrl: visitOf(f).visitUrl }, LATER), f, channel),
     { id: "receipt-email", channel: "email", subject: receipt.subject, body: lines.slice(0, 3).join(" ") },
   ]
 }
