@@ -30,6 +30,7 @@ const preview: Preview = {
           "Start here",
           "Journeys",
           "Audit",
+          "Design system",
           "Customer",
           ["Walkthrough (clickable)", "Booking form", "Booking form, Season Pass", "A customer we know", "Quote"],
           "Admin",
