@@ -15,9 +15,9 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 
 A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"). The only differences: a tech sees only their own schedule (`schedulePeopleFor`), and Settings, People and roles, API keys and Reports/revenue are admin-only.
 
-## Open question for the real build
+## Decided (Dec 1 2026)
 
-Should a tech see ALL customers and jobs, or only those tied to their own visits? Default in the prototype and the API today: only those tied to their own visits, plus search to find a customer when adding a new job.
+A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer. The field app and the office phone are one shell: the same bar with My day in Home's place for a person who takes visits, the same pages. The only differences are the schedule and the admin-only Settings, People, API keys and Reports. In code `visitBar` already gives a tech an admin's bar; the API's `write` scope for a tech, limited to their own visits and customers, is still to do (`src/api/v1/visible.ts` must limit writes first).
 
 ## How the code reads a role
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { ActionBar, AppTabBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
+import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
 import { Sun } from "lucide-react"
 
 const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103", textHref: "sms:+13035550103" }
@@ -21,15 +21,6 @@ describe("field blocks, the core", () => {
     render(<ActionBar primary={{ label: "Charge $95", onClick: go, disabled: true }} />)
     await userEvent.click(screen.getByRole("button", { name: "Charge $95" }))
     expect(go).not.toHaveBeenCalled()
-  })
-  it("AppTabBar: four tabs, the current one is marked, a press says which", async () => {
-    const onTab = vi.fn()
-    render(<AppTabBar current="day" onTab={onTab} unread />)
-    expect(screen.getAllByRole("button")).toHaveLength(4)
-    expect(screen.getByRole("button", { name: /My day/ })).toHaveAttribute("aria-current", "page")
-    await userEvent.click(screen.getByRole("button", { name: /Customers/ }))
-    expect(onTab).toHaveBeenCalledWith("customers")
-    expect(screen.queryByLabelText("Unread")).toBeNull()
   })
   it("ChoiceRows: a radio group, the chosen one checked, a disabled one inert", async () => {
     const pick = vi.fn()
@@ -67,7 +58,7 @@ describe("field blocks, the core", () => {
   it("NextStopCard: street, customer, gate code, a window that has passed says so, and no button of its own but the street", () => {
     render(<NextStopCard stop={stop} pastWindow />)
     expect(screen.getByText("206 Coal Creek Dr")).toBeInTheDocument()
-    expect(screen.getByText("Past its window")).toBeInTheDocument()
+    expect(screen.getByText("Late")).toBeInTheDocument()
     expect(screen.getByText("4512")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "On my way" })).toBeNull()
   })

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AppTabBar, BookJobSheet, FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type AppTab, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
+import { BookJobSheet, FieldHeader, FieldSheet, HeaderButtons, NewCustomerSheet, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { NO_PICK, type DayTimePick } from "@/lib/booking/day-time"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -15,16 +15,30 @@ import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldShell } from "./FieldShell"
 import { InboxScreen } from "./InboxScreen"
-import { MoreScreen } from "./MoreScreen"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
+import type { AdminSection } from "@/components/blocks/AdminShell"
+import { DesignShell } from "../design/DesignShell"
+import { CustomerPage } from "../design/CustomerPage"
+import { customerPageOf } from "../design/customer-fixtures"
+import { JobPageVisit } from "../design/JobPageVisit"
+import { InvoicesPage } from "../design/InvoicesPage"
+import { INVOICE_ROWS } from "../design/invoice-fixtures"
+import { QuotesList } from "../design/quotes/QuotesList"
+import { ALL_QUOTE_FIXTURES } from "../design/quotes/quote-fixtures"
+import { QUOTES_NOW } from "../design/quotes/quote-model"
+import { RequestsList } from "../design/requests/RequestsList"
+import { REQUEST_FIXTURES, REQUESTS_NOW } from "../design/requests/request-model"
+import { Button } from "@/components/ui/button"
 
 // The tech's whole app, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved). Four tabs (My day, Schedule, Customers, More) and "+" in the header for quick create (Book a job, Send a quote, New customer),
 // each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
-// an owner has the people picker on the Schedule. Every press is a state change here and a console line.
+// an admin has the People menu on the Schedule. Every press is a state change here and a console line.
 
-type Screen = { at: "quote" } | { at: "tab"; tab: AppTab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "inbox" } | { at: "jobs" }
+type Tab = "day" | "schedule" | "customers" | "jobs"
+// one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
+type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "customer"; id: string } | { at: "job"; id: string } | { at: "office"; section: AdminSection } | { at: "inbox" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -32,7 +46,7 @@ export interface FieldAppProps {
   now: number
   photos?: PhotoItem[]
   addPhoto?: (file: File) => Promise<AddPhotoResult>
-  role?: "tech" | "owner"
+  role?: "tech" | "admin"
   /** where the walk starts; `day` and `week` are the walkthrough's older names for the two first tabs */
   start?: Screen | { at: "day" } | { at: "week" }
   /** open a sheet at the start (a story) */
@@ -49,7 +63,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
-  const [hiddenIds, setHidden] = useState<string[]>(role === "owner" ? ["person_truck-2"] : [])
+  const [hiddenIds, setHidden] = useState<string[]>(role === "admin" ? ["person_truck-2"] : [])
   const [query, setQuery] = useState("")
   const [stage, setStage] = useState<string[]>([])
   const [custQuery, setCustQuery] = useState("")
@@ -65,14 +79,14 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const today = myDay(stops, day)
   const find = (id: string) => stops.find((s) => s.id === id)!
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
-  const tab = (t: AppTab) => setScreen({ at: "tab", tab: t })
+  const tab = (t: Tab) => setScreen({ at: "tab", tab: t })
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
   const customer = CUSTOMERS.find((c) => c.id === customerId)
   const results = CUSTOMERS.filter((c) => `${c.name} ${c.line}`.toLowerCase().includes(custQuery.trim().toLowerCase()))
   const base = PRICE[service] ?? 0
   const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""))
   const whoDays = hiddenIds.includes("person_truck-2") ? myWeek([], day) : myWeek(stops, day)
-  const nav = { onTab: tab, onCreate: () => setSheet("menu") }
+  const nav = { onCreate: () => setSheet("menu") }
   const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
@@ -96,15 +110,20 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
 
   const screenEl = (() => {
     if (screen.at === "quote") return <QuoteFlowScreen customers={QUOTE_CUSTOMERS} onClose={() => tab("day")} />
-    if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("more")} />
-    if (screen.at === "jobs") {
-      const rows = JOBS.filter((j) => (stage.length === 0 || stage.includes(j.filters.stage!)) && `${j.title} ${j.line}`.toLowerCase().includes(query.trim().toLowerCase()))
+    if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
+    if (screen.at === "customer")
       return (
-        <FieldShell header={<FieldHeader title="Jobs" back={{ label: "More", onBack: () => tab("more") }} />}>
-          <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search jobs" filters={JOB_FILTERS.map((f) => ({ ...f, value: stage }))} onFilter={(_, v) => setStage(v)} emptyTitle="No jobs match." />
-        </FieldShell>
+        <Frame back="Customers" onBack={() => tab("customers")}>
+          <CustomerPage customer={customerPageOf("pass-holder")} tech={role === "tech"} />
+        </Frame>
       )
-    }
+    if (screen.at === "job")
+      return (
+        <Frame back="Jobs" onBack={() => tab("jobs")}>
+          <JobPageVisit start="today" />
+        </Frame>
+      )
+    if (screen.at === "office") return <Office section={screen.section} />
     if (screen.at === "visit") {
       const stop = find(screen.id)
       return (
@@ -147,26 +166,53 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         />
       )
     }
-    if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} {...nav} {...(role === "owner" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
+    if (screen.at !== "tab") return null
+    if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} onOpen={open} {...nav} {...(role === "admin" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
     if (screen.tab === "customers") {
       const rows = CUSTOMERS.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())).map((c) => ({ id: c.id, title: c.name, line: c.line.split(" · ")[1] }))
       return (
-        <FieldShell header={<FieldHeader title="Customers" door={<HeaderButtons onCreate={nav.onCreate} />} />} tabs={<AppTabBar current="customers" onTab={tab} />}>
-          <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search customers" emptyTitle="No customers match." />
+        <FieldShell header={<FieldHeader title="Customers" door={<HeaderButtons onCreate={nav.onCreate} />} />}>
+          <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search customers" emptyTitle="No customers match." onOpen={(id) => setScreen({ at: "customer", id })} />
         </FieldShell>
       )
     }
-    if (screen.tab === "more") {
-      const person = role === "owner" ? { name: "Ryan Garner", email: "ryan@trailheadirrigation.com", role } : { name: "Tech Two", email: "tech@trailheadirrigation.com", role }
-      return <MoreScreen person={person} unread onOpen={(r) => (r === "inbox" ? setScreen({ at: "inbox" }) : r === "jobs" ? setScreen({ at: "jobs" }) : undefined)} {...nav} />
+    if (screen.tab === "jobs") {
+      const rows = JOBS.filter((j) => (stage.length === 0 || stage.includes(j.filters.stage!)) && `${j.title} ${j.line}`.toLowerCase().includes(query.trim().toLowerCase()))
+      return (
+        <FieldShell header={<FieldHeader title="Jobs" door={<HeaderButtons onCreate={nav.onCreate} />} />}>
+          <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search jobs" filters={JOB_FILTERS.map((f) => ({ ...f, value: stage }))} onFilter={(_, v) => setStage(v)} emptyTitle="No jobs match." onOpen={(id) => setScreen({ at: "job", id })} />
+        </FieldShell>
+      )
     }
     return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
   })()
 
+  const current: AdminSection = screen.at === "office" ? screen.section : screen.at === "tab" ? ({ day: "home", schedule: "schedule", customers: "customers", jobs: "jobs" } as const)[screen.tab] : screen.at === "customer" ? "customers" : screen.at === "job" ? "jobs" : "home"
+  const onNavigate = (id: AdminSection) => (id === "home" ? tab("day") : id === "schedule" || id === "customers" || id === "jobs" ? tab(id === "schedule" ? "schedule" : id === "customers" ? "customers" : "jobs") : setScreen({ at: "office", section: id }))
   return (
-    <>
+    <DesignShell current={current} mine onNavigate={onNavigate}>
       {screenEl}
       {sheets}
-    </>
+    </DesignShell>
   )
+}
+
+/** A record the office already has a page for, opened inside the field's one shell with a way back to its list. */
+function Frame({ back, onBack, children }: { back: string; onBack: () => void; children: React.ReactNode }) {
+  return (
+    <div data-slot="field-record">
+      <Button variant="ghost" size="touch" className="-ml-3 mb-2 text-navy" onClick={onBack}>
+        ‹ {back}
+      </Button>
+      {children}
+    </div>
+  )
+}
+
+/** The office's lists that More opens: the same pages, in the same shell. */
+function Office({ section }: { section: AdminSection }) {
+  if (section === "quotes") return <QuotesList quotes={ALL_QUOTE_FIXTURES} now={QUOTES_NOW} onNewQuote={() => undefined} onRemind={() => undefined} />
+  if (section === "invoices") return <InvoicesPage rows={INVOICE_ROWS} />
+  if (section === "requests") return <RequestsList requests={REQUEST_FIXTURES} now={REQUESTS_NOW} onOpen={() => undefined} />
+  return <p className="type-admin-body text-foreground">Open the office.</p>
 }

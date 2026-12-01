@@ -19,15 +19,15 @@ export interface MoreMenuProps {
   requests?: { count: number }
   quotes?: { count: number }
   invoices?: { count: number }
-  /** the bar leads with My day and My week, so Home and Jobs are here */
-  mine?: boolean
+  /** a prototype that keeps its place in state takes the press instead of the link */
+  onNavigate?: (id: AdminSection) => void
 }
 
 const COUNT_WORD: Partial<Record<AdminSection, string>> = { requests: "new", quotes: "waiting", invoices: "past due" }
 
-export function MoreMenu({ current, className, requests, quotes, invoices, mine }: MoreMenuProps) {
+export function MoreMenu({ current, className, requests, quotes, invoices, onNavigate }: MoreMenuProps) {
   const [open, setOpen] = useState(false)
-  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices) }, mine)
+  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices) })
   const counts: Partial<Record<AdminSection, number>> = { requests: requests?.count, quotes: quotes?.count, invoices: invoices?.count }
   const active = items.some((i) => i.id === current)
   return (
@@ -70,7 +70,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, mine 
                     <Link
                       href={href}
                       aria-current={here ? "page" : undefined}
-                      onClick={() => setOpen(false)}
+                      onClick={(e) => (setOpen(false), onNavigate && (e.preventDefault(), onNavigate(id)))}
                       className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring", here && "bg-stone font-semibold text-navy")}
                     >
                       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />

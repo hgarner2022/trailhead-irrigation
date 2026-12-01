@@ -34,12 +34,11 @@ describe("visitBar", () => {
     expect(bar).toEqual({ primary: "open-job", secondary: [], more: ["text"] })
   })
 
-  it("gives a tech who collects Mark done, On my way on the day, Collect and Undo done only", () => {
-    expect(visitBar(facts("scheduled"), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: ["on-my-way"], more: [] })
-    expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-20" }), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: [], more: [] })
-    const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
-    expect(visitBar(facts("done"), plan, "collect", TODAY)).toEqual({ primary: "collect", secondary: [], more: ["undo-done"] })
-    expect(visitBar(facts("needs-a-day", { scheduledOn: undefined }), noPlan, "collect", TODAY)).toEqual({ secondary: [], more: [] })
+  it("gives a tech the same bar as an admin (Dec 1 2026: a tech does every action an admin does)", () => {
+    for (const f of [facts("scheduled"), facts("scheduled", { scheduledOn: "2026-11-20" }), facts("done"), facts("needs-a-day", { scheduledOn: undefined })]) {
+      const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
+      expect(visitBar(f, plan, "collect", TODAY)).toEqual(visitBar(f, plan, "all", TODAY))
+    }
   })
 
   it("draws nothing for a canceled visit or a reader", () => {

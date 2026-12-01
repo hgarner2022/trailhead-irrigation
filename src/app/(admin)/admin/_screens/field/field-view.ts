@@ -30,10 +30,10 @@ export function cardOf(stop: FieldStop): StopCardData {
 
 const TONE: Record<string, FieldTone> = { paid: "good", owed: "warn", overdue: "bad", failed: "bad", "bill-sent": "info" }
 
-/** The one state a row carries: a done stop's money word, or Past its window. */
+/** The one state a row carries: a done stop's money word, or Late. */
 export function rowState(stop: Pick<FieldStop, "done" | "money" | "moneyWord">, past: boolean): { tone: FieldTone; label: string } | undefined {
-  if (stop.done) return { tone: TONE[stop.money] ?? "quiet", label: stop.moneyWord || "Done" }
-  return past ? { tone: "warn", label: "Past its window" } : undefined
+  if (stop.done) return { tone: TONE[stop.money] ?? "quiet", label: stop.moneyWord || "Complete" }
+  return past ? { tone: "warn", label: "Late" } : undefined
 }
 
 /** Controller, backflow and zones: what the yard has beyond the way in (the gate code and the access note are the callout's). */
@@ -63,7 +63,7 @@ export function todayRowOf(stop: FieldStop & { route: number }, areas: AreaGroup
     initials: "",
     areaIndex: areaIndexOf(stop.town, areas),
     work: stop.done ? ("done" as const) : ("scheduled" as const),
-    workLabel: stop.done ? "Done" : "Scheduled",
+    workLabel: stop.done ? "Complete" : "Scheduled",
     money: stop.money,
     moneyWord: stop.moneyWord,
     route: stop.route,

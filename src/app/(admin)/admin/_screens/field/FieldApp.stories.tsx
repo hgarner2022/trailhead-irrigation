@@ -33,15 +33,16 @@ export const Phone: Story = {
   },
 }
 
-/** The bar: four tabs (My day, Schedule, Customers, More); "+" is in the header, not the bar. */
+/** One shell: the office phone's own bar (My day, Schedule, Customers, Jobs and the More sheet); "+" is in the header, not the bar. */
 export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("button")).toHaveLength(4)
-    await userEvent.click(within(bar).getByRole("button", { name: "Schedule" }))
+    await expect(within(bar).getAllByRole("link")).toHaveLength(4)
+    await expect(within(bar).getByRole("button", { name: /More/ })).toBeInTheDocument()
+    await userEvent.click(within(bar).getByRole("link", { name: "Schedule" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
-    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "My day" }))
+    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "My day" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
   },
 }

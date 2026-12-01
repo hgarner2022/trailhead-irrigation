@@ -32,7 +32,7 @@ export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen,
           <span className={cn("flex items-center gap-1.5 type-admin-label", pastWindow ? "text-warning-ink" : "text-navy")}>
             <Clock className="size-4" aria-hidden />
             {stop.window}
-            {pastWindow && <span className="font-semibold">Past its window</span>}
+            {pastWindow && <span className="font-semibold">Late</span>}
           </span>
         )}
       </div>

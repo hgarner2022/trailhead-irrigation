@@ -53,7 +53,7 @@ export const SendAQuote: Story = {
 /** Ryan's Schedule: ONE People button (the admin's PeopleMenu: Me and Everyone shortcuts, a checkbox list); Everyone shows Tech Two's days. A tech's Schedule has no control. */
 export const RyanSchedule: Story = {
   ...phone,
-  args: { role: "owner", start: { at: "tab", tab: "schedule" } },
+  args: { role: "admin", start: { at: "tab", tab: "schedule" } },
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: /People/ }))
     const body = within(canvasElement.ownerDocument.body)
@@ -71,21 +71,12 @@ export const TechSchedule: Story = {
 }
 
 export const Customers: Story = { ...phone, args: { start: { at: "tab", tab: "customers" } } }
-export const More: Story = { ...phone, args: { role: "owner", start: { at: "tab", tab: "more" } } }
-export const MoreForATech: Story = {
-  ...phone,
-  args: { start: { at: "tab", tab: "more" } },
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: "Settings" })).toBeNull()
-    await expect(canvas.getByRole("button", { name: "Jobs" })).toBeInTheDocument()
-  },
-}
 export const Inbox: Story = { ...phone, args: { start: { at: "inbox" } } }
 
 /** The first example of the Everything door tuned for a phone: one search box, one Filter button, short cards with one pill and one line. */
 export const JobsPhoneList: Story = {
   ...phone,
-  args: { start: { at: "jobs" } },
+  args: { start: { at: "tab", tab: "jobs" } },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("button", { name: /Columns|Export/ })).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Filter" }))

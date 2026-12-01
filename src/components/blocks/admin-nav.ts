@@ -1,4 +1,4 @@
-import { Briefcase, CalendarCheck, CalendarRange, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
+import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import type { AdminSection } from "./AdminShell"
 
 // The admin's navigation, once, in ONE order (Hannah, Nov 25 2026): Home, Schedule, Customers, Requests, Quotes, Jobs, Invoices, Reports,
@@ -51,24 +51,15 @@ const TAB_IDS: readonly AdminSection[] = ["home", "schedule", "customers", "jobs
 export const TAB_ITEMS: readonly NavItem[] = NAV.filter((n) => TAB_IDS.includes(n.id))
 
 /**
- * A person who takes visits (Ryan runs a truck as well as the office; any admin or tech with a schedule label) gets the field view of their OWN day on a phone:
- * the bar becomes My day, My week, Schedule, Customers, More. Owners and admins still see everyone on Schedule and Jobs; My day is only their own visits.
- * The two addresses are the field view's; a screen with no field view does not draw the bar.
+ * A person who takes visits (Ryan runs a truck as well as the office; any admin or tech with a schedule label) gets the SAME bar with My day in Home's place
+ * (Dec 1 2026, one shell: the field app has no tab bar of its own). My day is their own visits; Schedule and Jobs still follow the role's visibility.
  */
 export const FIELD_DAY = "/admin/field"
-export const FIELD_WEEK = "/admin/field?tab=week"
-const FIELD_TAB_IDS: readonly AdminSection[] = ["schedule", "customers"]
-export const FIELD_TAB_ITEMS: readonly NavItem[] = [
-  { id: "home", label: "My day", href: FIELD_DAY, icon: CalendarCheck },
-  { id: "home", label: "My week", href: FIELD_WEEK, icon: CalendarRange },
-  ...NAV.filter((n) => n.id === "schedule" || n.id === "customers"),
-]
+export const mineItems = (): readonly NavItem[] => TAB_ITEMS.map((n) => (n.id === "home" ? { ...n, label: "My day", href: FIELD_DAY, icon: CalendarCheck } : n))
 
 /** The phone's More sheet: everything of the rail that is not a tab, in the rail's order. */
-export function moreItems(has: NavHas = {}, mine = false): readonly NavItem[] {
-  // a person with My day and My week in the bar keeps Home and Jobs one tap further, in More
-  const ids = mine ? FIELD_TAB_IDS : TAB_IDS
-  return railItems(has).filter((n) => !ids.includes(n.id))
+export function moreItems(has: NavHas = {}): readonly NavItem[] {
+  return railItems(has).filter((n) => !TAB_IDS.includes(n.id))
 }
 
 /**

@@ -26,6 +26,9 @@ export interface DesignShellProps {
   quotes?: readonly QuoteRecord[]
   invoices?: readonly InvoiceListRow[]
   /** the search box starts open, with this in it (a story that shows what a search finds) */
+  /** the bar leads with My day (a person who takes visits) and a prototype may keep its place in state */
+  mine?: boolean
+  onNavigate?: (id: AdminSection) => void
   defaultSearchOpen?: boolean
   defaultSearchQuery?: string
 }
@@ -35,7 +38,7 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
@@ -43,6 +46,8 @@ export function DesignShell({ current, children, requests = REQUEST_FIXTURES, qu
       requests={{ count: newCount(requests) }}
       quotes={{ count: waitingCount(quotes) }}
       invoices={{ count: pastDueCount(invoices) }}
+      mine={mine}
+      onNavigate={onNavigate}
       onSearch={searchDesign({ requests, quotes, invoices })}
       defaultSearchOpen={defaultSearchOpen}
       defaultSearchQuery={defaultSearchQuery}

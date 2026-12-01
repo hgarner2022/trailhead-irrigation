@@ -11,7 +11,7 @@ import { MyDayScreen } from "./MyDayScreen"
 const meta = {
   title: "Admin/Tech view/My day",
   component: MyDayScreen,
-  args: { areas: AREAS, day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })), onTab: fn() },
+  args: { areas: AREAS, day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })) },
 } satisfies Meta<typeof MyDayScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -50,12 +50,12 @@ export const OnMyWaySent: Story = {
   },
 }
 
-/** 12:30 pm: the 10 to 12 visit is still the next one and says Past its window in gold. */
+/** 12:30 pm: the 10 to 12 visit is still the next one and says Late in gold. */
 export const PastWindow: Story = {
   ...phone,
   args: { day: myDay(PAST_WINDOW, TODAY), now: minutesAt(LATE_NOW) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Past its window")).toBeInTheDocument()
+    await expect(canvas.getByText("Late")).toBeInTheDocument()
   },
 }
 
@@ -69,13 +69,12 @@ export const DayFinished: Story = {
   },
 }
 
-/** Nothing booked today: the admin's own words, and the bar to the week. */
+/** Nothing booked today: the admin's own words. */
 export const NothingToday: Story = {
   ...phone,
   args: { day: myDay(NOTHING_TODAY, TODAY) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Nothing booked today.")).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Schedule" })).toBeInTheDocument()
   },
 }
 

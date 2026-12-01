@@ -41,7 +41,7 @@ export function PaidScreen({ stop, declined = false, onPay, onLater, next, onNex
   const picked = shown.find((o) => o.value === choice) ?? shown[0]!
   const handed = picked.value === "check" || picked.value === "venmo"
   const done = settled ? settledWords(settled, stop.firstName) : null
-  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} status={<FieldChip tone="info">Done</FieldChip>} />
+  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} status={<FieldChip tone="good">Complete</FieldChip>} />
 
   const [amount, setAmount] = useState("")
   const press = (notify = true) => {

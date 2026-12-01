@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
-import { AppTabBar, ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -57,7 +57,7 @@ export function FieldComponents() {
           <State label="Done" wide><ChecklistRow label="Find the leak" checked onChange={() => undefined} /></State>
         </Spec>
         <Spec name="Avatar / PeopleMenu" use="Whose schedule: the admin's one People button (a summary, a bottom sheet with Me and Everyone, a checkbox list, search from 8 people, Done), for an admin only." never="A row of pills (it does not scale); shown to a tech." rn="A Pressable opening a native sheet with a list; the avatar is a View with initials.">
-          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} /></State>
+          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} className="min-h-12" /></State>
           <State label="Avatar"><HeaderButton label="Ryan Garner">RG</HeaderButton></State>
         </Spec>
       </DsGroup>
@@ -98,9 +98,8 @@ export function FieldComponents() {
           <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
-        <Spec name="Tab bar" use="Four places: My day, Schedule, Customers, More. Labels always shown." never="An action as a tab (Create is in the header); more than five." rn="Expo Router native tabs (UITabBarController); SF Symbols.">
-          <State label="My day, unread" wide><AppTabBar current="day" unread label="Main, My day" /></State>
-          <State label="More" wide><AppTabBar current="more" label="Main, More" /></State>
+        <Spec name="Tab bar" use="The office phone's own bar (one shell, no field bar): My day in Home's place, Schedule, Customers, Jobs and the office More sheet with its counts." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same five places.">
+          <State label="Office bar" wide><p className="type-admin-body text-foreground">Drawn by AdminTabBar with `mine`; see Admin / Tech view / App.</p></State>
         </Spec>
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
           <State label="Offline" wide><OfflineBanner waiting={2} /></State>

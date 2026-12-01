@@ -11,7 +11,7 @@ import { MyWeekScreen } from "./MyWeekScreen"
 const meta = {
   title: "Admin/Tech view/My week",
   component: MyWeekScreen,
-  args: { days: myWeek(STOPS, TODAY), onTab: fn() },
+  args: { days: myWeek(STOPS, TODAY) },
 } satisfies Meta<typeof MyWeekScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -34,7 +34,7 @@ export const NothingAhead: Story = { ...phone, args: { days: myWeek(FINISHED, TO
 
 function Team({ n }: { n: number }) {
   const [hidden, setHidden] = useState<string[]>([])
-  return <MyWeekScreen days={myWeek(STOPS, TODAY)} people={makePeople(n)} hidden={hidden} me="me" onToggle={(id) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]))} onSet={setHidden} onTab={() => undefined} />
+  return <MyWeekScreen days={myWeek(STOPS, TODAY)} people={makePeople(n)} hidden={hidden} me="me" onToggle={(id) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]))} onSet={setHidden} />
 }
 
 /** Ryan's Schedule: ONE People button (the admin's), never a row of pills. 1 person (no control), 3, 8 (search appears) and 25 prove it scales; a tech is given no people at all. */

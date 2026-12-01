@@ -69,8 +69,10 @@ export interface AdminShellProps {
   quotes?: { count: number }
   /** a screen that has Invoices: the rail gets the item, after Jobs, with this count of invoices past due (none shown at 0), and a phone's More holds it after Quotes */
   invoices?: { count: number }
-  /** the signed-in person takes visits (a schedule label): a phone's bar is My day, My week, Schedule, Customers, More */
+  /** the signed-in person takes visits (a schedule label): a phone's bar is the same with My day in Home's place */
   mine?: boolean
+  /** a prototype that keeps its place in state (the field app in Storybook) takes the bar's presses instead of the links */
+  onNavigate?: (id: AdminSection) => void
   /** the search box starts open (a story that shows Cmd+K without a script) */
   defaultSearchOpen?: boolean
   /** what the open box starts with, so a story shows the results of a search without a script */
@@ -166,7 +168,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -226,7 +228,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
           </AdminBarContext.Provider>
         </div>
       </SidebarInset>
-      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} />}
+      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} />}
       {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={openHit} defaultQuery={defaultSearchQuery} />}
     </SidebarProvider>
   )

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
 import { ChevronLeft, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { FIELD_COLUMN, FIELD_FOCUS } from "./field-kit"
+import { FIELD_FOCUS } from "./field-kit"
+import { useFieldColumn } from "./field-column"
 
 // The top of every field screen is the admin's page header on a phone: the title in `type-admin-title` (navy, Barlow Condensed), one quiet line of context under it, the page's controls at the right (the same outline icon
 // button the admin uses), and on a drill-in screen "‹ Today" above the title, as the admin's side panels have it. Only the hit area is larger (48), and the safe area is padded at the top.
@@ -23,9 +24,10 @@ export interface FieldHeaderProps {
 
 export function FieldHeader({ title, line, back, door, status, level = 1, children, className }: FieldHeaderProps) {
   const H = level === 1 ? "h1" : "h2"
+  const { column } = useFieldColumn()
   return (
-    <header data-slot="field-header" className={cn("pt-[env(safe-area-inset-top)]", className)}>
-      <div className={cn(FIELD_COLUMN, "flex flex-col gap-1 pt-3")}>
+    <header data-slot="field-header" className={className}>
+      <div className={cn(column, "flex flex-col gap-1 pt-1")}>
         {back && (
           <button type="button" onClick={back.onBack} className={cn("-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy hover:bg-stone", FIELD_FOCUS)}>
             <ChevronLeft className="size-5" aria-hidden />

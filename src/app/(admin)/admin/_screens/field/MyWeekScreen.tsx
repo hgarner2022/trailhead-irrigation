@@ -1,6 +1,6 @@
 "use client"
 
-import { AppTabBar, FieldHeader, HeaderButtons, type AppTab } from "@/components/blocks/field"
+import { FieldHeader, HeaderButtons } from "@/components/blocks/field"
 import type { WeekDay } from "./field-model"
 import { todayRowOf } from "./field-view"
 import type { AreaGroup } from "@/lib/admin/types"
@@ -23,13 +23,14 @@ export interface MyWeekScreenProps {
   me?: string
   onToggle?: (id: string) => void
   onSet?: (hidden: string[]) => void
-  onTab?: (tab: AppTab) => void
   onCreate?: () => void
   onInbox?: () => void
   areas?: AreaGroup[]
+  /** a row opens its visit (the gate code and the access note for tomorrow) */
+  onOpen?: (id: string) => void
 }
 
-export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onTab, onCreate, onInbox, areas = [] }: MyWeekScreenProps) {
+export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen }: MyWeekScreenProps) {
   return (
     <FieldShell
       header={
@@ -38,10 +39,9 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
             title="Schedule"
             door={<HeaderButtons onInbox={onInbox} unread={false} onCreate={onCreate} />}
           />
-          {people && people.length > 1 && <div className="mx-auto w-full max-w-lg px-4 pt-3"><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="w-full justify-start" /></div>}
+          {people && people.length > 1 && <div className="mx-auto w-full max-w-lg px-4 pt-3"><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
         </>
       }
-      tabs={<AppTabBar current="schedule" onTab={onTab} />}
     >
       <h2 className="sr-only">Schedule</h2>
       {days.every((d) => d.rows.length === 0) && <p className="type-admin-body text-foreground">No visits yet.</p>}
@@ -50,7 +50,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
         .map((d) => (
           <TodayGroup key={d.day} heading={d.dayWords} group="ahead" count={d.rows.length}>
             {d.rows.map((r) => (
-              <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} route={undefined} hidePerson onOpen={() => undefined} />
+              <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} route={undefined} hidePerson onOpen={(id) => onOpen?.(id)} />
             ))}
           </TodayGroup>
         ))}

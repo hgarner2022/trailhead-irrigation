@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
-import { ActionBar, AppTabBar, FieldEmpty, DayBar, FieldHeader, FieldSheet, HeaderButtons, NextStopCard, OfflineBanner, type AppTab } from "@/components/blocks/field"
+import { ActionBar, FieldEmpty, DayBar, FieldHeader, FieldSheet, HeaderButtons, NextStopCard, OfflineBanner } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
@@ -25,7 +25,6 @@ export interface MyDayScreenProps {
   sent?: string[]
   onOpen?: (id: string) => void
   onMyWay?: (id: string) => Promise<Answer>
-  onTab?: (tab: AppTab) => void
   onCreate?: () => void
   onInbox?: () => void
   unread?: boolean
@@ -36,7 +35,7 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
   const [problem, setProblem] = useState("")
@@ -69,7 +68,6 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, onTab, onCre
         </FieldHeader>
       }
       bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => setAsking(true) }} />}
-      tabs={<AppTabBar current="day" onTab={onTab} unread={unread} />}
     >
       {notice && (
         <Notice tone="success" role="status" className="type-admin-body">

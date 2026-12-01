@@ -91,3 +91,17 @@ Source: `blocks/CollectPayment.tsx`, `lib/money/collect.ts`.
 | Tax and discount lines | Tax is in the lines' total; the office has no discount | n/a |
 | Tip | The office has none and no teardown app showed one | Not built; Hannah decides |
 | Partial payment | Only through "Amount received" on an unpriced visit, as the office | Same as the office |
+
+## Step 0 decisions (Dec 1 2026; Hannah said "fix it", so these are the defaults the build follows)
+
+| Question | Decision |
+|---|---|
+| (a) What a tech sees | Only customers and jobs tied to their own visits, plus search to find or add a customer. The schedule is their own. |
+| (b) Quote approval in person | Both, exactly as the office quote has them: the customer's link on their own phone, and "approve by hand". |
+| (c) Primary colour and body size | The brand orange primary (`primary-dark`) and the admin phone's body size (one system); the field adds only 48 pt hit areas. |
+| (d) Hidden flows | Search comes back (the office has Cmd+K; the shell's magnifier). Needs action comes back on Home; the Inbox IS that list (no bell). The Problem sheet stays hidden (Not done covers it). |
+| (e) Offline | Reads come from the cache; only notes, photos and Mark done queue. Book, Quote and a card Collect need signal and say so in the existing words. |
+
+## What steps 1 to 3 and 11 built (Dec 1 2026)
+
+One shell: the field app runs inside the office's phone shell (`DesignShell` over `AdminShell`) with the office bar (`AdminTabBar` with `mine`: My day in Home's place, Schedule, Customers, Jobs, More as the office More sheet with its counts). `FIELD_TAB_ITEMS`, "My week", the field's own tab bar (`AppTabBar`) and the field More screen are deleted. A tech's visit bar is an admin's (`visitBar`); the API scope (`write` for a tech, limited to their own visits and customers) is NOT changed: that is the one code change left in step 2, and it needs `src/api/v1/visible.ts` to limit writes before a tech is given `write`. Dead ends open the office's pages inside the shell: a Customers row opens the customer page, a Jobs row the job page, a Week row the visit, More opens Quotes, Invoices and Requests. Words: Complete (not Done), Late (not Past its window) on the visit and the pills; "Admin", not owner.
