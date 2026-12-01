@@ -109,3 +109,9 @@ One shell: the field app runs inside the office's phone shell (`DesignShell` ove
 ## Step 3 and 11 finished (Dec 1 2026, evening)
 
 Every dead end opens the office's REAL page by id, from the walkthrough's world (the same rows, customers, quotes, requests and invoices): Customers and Jobs are the office's own phone lists (`RouteScreen`), a row opens THAT record with a way Back, More opens Requests, Quotes, Invoices, Reports and Settings (an admin gets the real screens; a tech is told "That page is not yours." because the shared More sheet cannot hide them without changing the shell). The field's own short Customers and Jobs lists and fixtures are gone. Inputs are the shared 16 px `Input`. `button.tsx` comments say 48. The pinned bar is fixed above the shell's bar. Still open and not mine: the tech `write` scope in the API; the office Jobs grid's row of filter menus (one Filter sheet is the office grid's change).
+
+## Real build
+
+Backend gaps found while moving Book a job onto the office's New job (the field and the office share them):
+- **Pass visit timing preference.** `passes.sell` takes only a day per visit. The pass timing rule (`2026-12-01-pass-timing-rule.md`) wants an exact day and time for a visit inside `exactWithinDays` and a timing preference (Our recommended, Early season, Late season) otherwise; `passes.sell` needs a preference field per visit.
+- **`notify` on `visits.create`.** Booking with a day always texts or emails the customer. A "tell the customer or not" choice needs a `notify` flag (default true), as `visits.move` already has.
