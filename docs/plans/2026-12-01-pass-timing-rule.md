@@ -20,7 +20,7 @@ Windows are the scheduler's own (`defaultWindows`): turn-on Apr 15 to May 31, in
 | Sep 17 to Nov 15 | closed, not held | exact day (window opens Oct 1) | preference asked |
 | Nov 16 to Dec 31 | the pass is next year's: preference | next year's: preference | (this is it) |
 
-The July inspection add-on, same rule, this year only: bought Jan to Jun 16 it is a preference (window opens Jul 1); Jun 17 to Jul 31 an exact day; from Aug 1 it is not offered with the pass (see the open question).
+The July inspection add-on, same rule, this year only: bought Jan to Jun 16 it is a preference (window opens Jul 1); Jun 17 to Jul 31 an exact day; from Aug 1 it is not offered with the pass (see open question 2).
 
 ## Same rule from the account
 
@@ -33,6 +33,6 @@ The July inspection add-on, same rule, this year only: bought Jan to Jun 16 it i
 ## Open questions for Hannah
 
 1. **Does the blowout window hard-close Nov 15?** The prototype closes it then, so a Nov 16 buyer starts at next season.
-2. **Is the July inspection part of the January renewal by default,** or only when the customer adds it? Until decided, an add-on bought after July is not offered with the pass.
+2. **Settled (Hannah, Dec 1 2026): the July inspection renews only if the customer chose it** in the first place; a pass without it renews without it. Still open: can a customer add NEXT July's inspection after this July has closed? Until decided, an add-on bought after July is not offered with the pass.
 3. **Words needed:** one sentence saying next spring's turn-on is scheduled with the renewal. The form shows only its name ("Spring turn-on 2028") and the existing scheduling line until Hannah gives it.
 4. **The real checkout** still runs the old rule (`passKindsOn`); switching it is real-site work. The inspection preference also needs a stored field.
