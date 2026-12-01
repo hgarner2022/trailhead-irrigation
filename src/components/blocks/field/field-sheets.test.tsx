@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
+import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, UpdateRequired } from "."
 import { NO_PICK } from "@/lib/booking/day-time"
 
 const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
@@ -40,18 +40,6 @@ describe("field blocks, the sheets", () => {
     await userEvent.click(screen.getByRole("button", { name: /Amy Reyes/ }))
     expect(pick).toHaveBeenCalledWith("c1")
     expect(screen.getByRole("radio", { name: /Spring turn-on/ })).toHaveAttribute("aria-checked", "true")
-  })
-  it("QuoteSheet: the service price is a line, an odd part is one more, a sent quote shows its pill", async () => {
-    const add = vi.fn()
-    const base = { customer: { name: "Amy Reyes", line: "(303) 555-0101" }, services, service: "turn-on", onService: () => undefined, lines: [{ id: "base", name: "Spring turn-on", amount: "$145" }], onAddLine: add, onRemoveLine: () => undefined, total: "$145", channel: "text" as const, channels: { text: "(303) 555-0101" }, onChannel: () => undefined }
-    const { rerender } = render(<QuoteSheet {...base} />)
-    await userEvent.click(screen.getByRole("button", { name: "Add a line" }))
-    await userEvent.type(screen.getByLabelText("Line"), "Valve")
-    await userEvent.type(screen.getByLabelText("Amount"), "35")
-    await userEvent.click(screen.getByRole("button", { name: "Add line" }))
-    expect(add).toHaveBeenCalledWith("Valve", 35)
-    rerender(<QuoteSheet {...base} sent />)
-    expect(screen.getByText("Sent")).toBeInTheDocument()
   })
   it("QuickCreate, PermissionAsk, NewCustomerSheet, InboxList", async () => {
     const pick = vi.fn()

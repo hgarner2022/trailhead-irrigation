@@ -41,12 +41,13 @@ export const BookAJob: Story = {
   },
 }
 
-/** Send a quote starts the field quote flow: Customer is step 1 of 4 (see Quote flow). */
+/** "+" > Send a quote opens the office's New quote sheet (see Quote in the field). */
 export const SendAQuote: Story = {
   ...phone,
-  args: { start: { at: "quote" } },
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Customer" })).toBeInTheDocument()
+  args: { startSheet: "quote" },
+  play: async ({ canvasElement }) => {
+    const b = body(canvasElement)
+    await expect(await b.findByRole("heading", { name: "New quote" })).toBeInTheDocument()
   },
 }
 
