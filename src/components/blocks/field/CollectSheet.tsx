@@ -41,7 +41,7 @@ export function CollectSheet({ amount, options, value, onValue, line, reference,
       <p className="type-field-body text-foreground">{line}</p>
       {reference && (
         <FormRow label={reference.label} hint="Optional.">
-          <Input value={reference.value} onChange={(e) => reference.onChange(e.target.value)} inputMode={reference.numeric ? "numeric" : "text"} className="h-14 type-field-body" />
+          <Input value={reference.value} onChange={(e) => reference.onChange(e.target.value)} inputMode={reference.numeric ? "numeric" : "text"} className="h-14 type-field-body md:type-field-body" />
         </FormRow>
       )}
     </div>

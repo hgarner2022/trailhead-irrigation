@@ -14,10 +14,12 @@ export interface FieldHeaderProps {
   door?: ReactNode
   /** a chip or short state beside the line */
   status?: ReactNode
+  /** 1 on a screen; 2 where a page shows several headers as examples */
+  level?: 1 | 2
   className?: string
 }
 
-export function FieldHeader({ title, line, back, door, status, className }: FieldHeaderProps) {
+export function FieldHeader({ title, line, back, door, status, level = 1, className }: FieldHeaderProps) {
   return (
     <header data-slot="field-header" className={cn(FIELD_COLUMN, "flex flex-col gap-3 pt-4", className)}>
       {(back || door) && (
@@ -35,7 +37,7 @@ export function FieldHeader({ title, line, back, door, status, className }: Fiel
       )}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="type-field-title text-navy [overflow-wrap:anywhere]">{title}</h1>
+          {level === 1 ? <h1 className="type-field-title text-navy [overflow-wrap:anywhere]">{title}</h1> : <h2 className="type-field-title text-navy [overflow-wrap:anywhere]">{title}</h2>}
           {line && <p className="mt-1 type-field-body text-foreground">{line}</p>}
         </div>
         {status && <div className="shrink-0 pt-1">{status}</div>}

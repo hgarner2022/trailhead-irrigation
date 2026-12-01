@@ -94,12 +94,12 @@ export function FieldComponents() {
       </DsGroup>
       <DsGroup title="Chrome and feedback">
         <Spec name="Nav header (large title)" use="The screen's title, its line, and the bell and plus at the right." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
-          <State label="Root" wide><FieldHeader title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
-          <State label="Drill-in" wide><FieldHeader title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
+          <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
+          <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
         <Spec name="Tab bar" use="Four places: My day, Schedule, Customers, More. Labels always shown." never="An action as a tab (Create is in the header); more than five." rn="Expo Router native tabs (UITabBarController); SF Symbols.">
-          <State label="My day, unread" wide><AppTabBar current="day" unread /></State>
-          <State label="More" wide><AppTabBar current="more" /></State>
+          <State label="My day, unread" wide><AppTabBar current="day" unread label="Main, My day" /></State>
+          <State label="More" wide><AppTabBar current="more" label="Main, More" /></State>
         </Spec>
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
           <State label="Offline" wide><OfflineBanner waiting={2} /></State>

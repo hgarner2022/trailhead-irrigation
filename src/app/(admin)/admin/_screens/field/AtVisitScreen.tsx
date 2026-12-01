@@ -9,7 +9,7 @@ import { repairChecklist } from "@/components/blocks/Checklist"
 import { NOT_DONE_LABEL, NOT_DONE_REASONS, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
-import { ActionBar, ChecklistRows, ContactActions, FieldChip, FieldHeader, FieldSection, FieldSheet, FactList, GateCodeCallout, PhotoStrip, ProblemSheet } from "@/components/blocks/field"
+import { FIELD_PRIMARY, ActionBar, ChecklistRows, ContactActions, FieldChip, FieldHeader, FieldSection, FieldSheet, FactList, GateCodeCallout, PhotoStrip, ProblemSheet } from "@/components/blocks/field"
 import { cardOf, rowState, yardFacts } from "./field-view"
 import type { FieldStop } from "./field-model"
 import { FieldShell } from "./FieldShell"
@@ -107,13 +107,13 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
         {writing ? (
           <>
             <FormRow label="Note">
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="type-field-body" />
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="type-field-body md:type-field-body" />
             </FormRow>
             <div className="grid grid-cols-2 gap-3">
               <Button size="field" variant="outline" onClick={() => (setWriting(false), setNote(""))}>
                 Cancel
               </Button>
-              <Button size="field" disabled={!note.trim()} onClick={saveNote}>
+              <Button size="field" className={FIELD_PRIMARY} disabled={!note.trim()} onClick={saveNote}>
                 Save
               </Button>
             </div>

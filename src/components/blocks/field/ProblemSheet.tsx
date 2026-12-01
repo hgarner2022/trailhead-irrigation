@@ -27,7 +27,7 @@ export function ProblemSheet({ reasons, value, onValue, note, onNote, noteFor = 
       <ChoiceRows legend="Why" options={reasons} value={value} onChange={(v) => (setTouched(true), onValue(v))} />
       {value === noteFor && (
         <FormRow label="What happened" error={touched && !note.trim() ? "Say what happened." : undefined}>
-          <Textarea value={note} onChange={(e) => onNote(e.target.value)} rows={3} className="type-field-body" />
+          <Textarea value={note} onChange={(e) => onNote(e.target.value)} rows={3} className="type-field-body md:type-field-body" />
         </FormRow>
       )}
     </div>

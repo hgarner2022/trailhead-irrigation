@@ -16,13 +16,13 @@ export function NewCustomerSheet({ value, onChange }: { value: NewCustomerValue;
   return (
     <div data-slot="field-new-customer" className="flex flex-col gap-4">
       <FormRow label="Name">
-        <Input value={value.name} onChange={set("name")} autoComplete="name" className="h-14 type-field-body" />
+        <Input value={value.name} onChange={set("name")} autoComplete="name" className="h-14 type-field-body md:type-field-body" />
       </FormRow>
       <FormRow label="Mobile">
-        <Input value={value.mobile} onChange={set("mobile")} inputMode="tel" autoComplete="tel" className="h-14 type-field-body" />
+        <Input value={value.mobile} onChange={set("mobile")} inputMode="tel" autoComplete="tel" className="h-14 type-field-body md:type-field-body" />
       </FormRow>
       <FormRow label="Street">
-        <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-14 type-field-body" />
+        <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-14 type-field-body md:type-field-body" />
       </FormRow>
     </div>
   )

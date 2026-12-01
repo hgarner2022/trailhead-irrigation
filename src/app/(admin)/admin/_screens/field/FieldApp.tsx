@@ -58,6 +58,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [channel, setChannel] = useState<"text" | "email">("text")
   const [quoteSent, setQuoteSent] = useState(false)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
+  // a visit the walk opens directly is already underway: its bar says Mark done
+  const direct = start.at === "visit" ? start.id : undefined
   const today = myDay(stops, day)
   const find = (id: string) => stops.find((s) => s.id === id)!
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
@@ -134,6 +136,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           stop={stop}
           photos={photos.filter((p) => p.visitId === stop.id)}
           onMyWaySent={sent.includes(stop.id)}
+          initialPhase={stop.id === direct ? "working" : undefined}
           onBack={() => tab("day")}
           onMyWay={async () => (console.info("on my way", stop.id), setSent((s) => [...s, stop.id]), { ok: true as const })}
           onMarkDone={() => (console.info("mark done", stop.id), update(stop.id, { done: true }), setScreen({ at: "paid", id: stop.id }))}

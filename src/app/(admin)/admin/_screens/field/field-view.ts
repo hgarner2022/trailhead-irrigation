@@ -3,8 +3,11 @@ import type { StopCardData, FieldTone } from "@/components/blocks/field"
 import { accessLine, directionsUrl, smsHref, type FieldStop } from "./field-model"
 import { telHref } from "@/components/blocks/CustomerCard"
 
-/** "10 am to 12 pm" gives "10 am"; Any time stays. */
-export const timeOf = (stop: Pick<FieldStop, "window">) => stop.window.split(" to ")[0]!
+/** "10 am to 12 pm" gives "10 am"; "9 to 11 am" gives "9 am" (the suffix is shared); Any time stays. */
+export function timeOf(stop: Pick<FieldStop, "window">): string {
+  const m = stop.window.match(/^(\d{1,2}(?::\d{2})?)(\s[ap]m)? to \d{1,2}(?::\d{2})?(\s[ap]m)$/)
+  return m ? `${m[1]}${m[2] ?? m[3]}` : stop.window.split(" to ")[0]!
+}
 
 export function cardOf(stop: FieldStop): StopCardData {
   return {

@@ -35,7 +35,7 @@ export const INBOX: InboxItem[] = [
 export const JOBS: (PhoneListRow & { filters: Record<string, string> })[] = [
   { id: "j1", title: "Christopher Bishop", line: "Season Pass 2027", status: "scheduled", when: "Thu, Nov 12", money: "$95 unpaid", filters: { stage: "open" } },
   { id: "j2", title: "Nick Larson", line: "Repair", status: "needs-a-day", money: "$145 unpaid", filters: { stage: "open" } },
-  { id: "j3", title: "Amy Reyes", line: "Fall blowout", status: "paid", money: "Paid", filters: { stage: "done" } },
+  { id: "j3", title: "Amy Reyes", line: "Fall blowout", status: "paid", filters: { stage: "done" } },
   { id: "j4", title: "Paul Ortiz", line: "Fall blowout", status: "scheduled", when: "Mon, Nov 16", filters: { stage: "open" } },
 ]
 export const JOB_FILTERS = [{ id: "stage", label: "Status", options: [{ value: "open", label: "Open" }, { value: "done", label: "Done" }] }]

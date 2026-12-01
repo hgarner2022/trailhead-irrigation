@@ -31,3 +31,6 @@ export interface StopCardData {
   callHref?: string
   textHref?: string
 }
+
+/** The field's filled button: navy, white on it is 11:1 (the brand orange is 5:1 and stays on the web). Added to a `Button` beside its size. */
+export const FIELD_PRIMARY = "bg-navy text-white hover:bg-navy-light"

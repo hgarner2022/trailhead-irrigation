@@ -22,10 +22,12 @@ export interface AppTabBarProps {
   onTab?: (tab: AppTab) => void
   /** a dot on More when the inbox has something unread */
   unread?: boolean
+  /** the landmark's name; "Main" unless two bars share a page */
+  label?: string
   className?: string
 }
 
-export function AppTabBar({ current, onTab, unread, className }: AppTabBarProps) {
+export function AppTabBar({ current, onTab, unread, label = "Main", className }: AppTabBarProps) {
   const tab = ({ id, label, icon: Icon }: { id: AppTab; label: string; icon: typeof Sun }) => {
     const active = id === current
     return (
@@ -39,7 +41,7 @@ export function AppTabBar({ current, onTab, unread, className }: AppTabBarProps)
     )
   }
   return (
-    <nav aria-label="Main" data-slot="app-tabbar" className={cn("border-t border-border bg-background pb-[env(safe-area-inset-bottom)]", className)}>
+    <nav aria-label={label} data-slot="app-tabbar" className={cn("border-t border-border bg-background pb-[env(safe-area-inset-bottom)]", className)}>
       <ul className="mx-auto flex w-full max-w-lg items-center px-2">
         {TABS.map(tab)}
       </ul>

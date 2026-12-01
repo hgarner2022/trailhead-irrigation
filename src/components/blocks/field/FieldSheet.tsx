@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import type { BarAction } from "./ActionBar"
+import { FIELD_PRIMARY } from "./field-kit"
 
 // The field's bottom sheet (docs/DESIGN.md, "Field app"): every choice that is not the screen's one action opens here (Collect, Not done, Book a job, Send a quote). A title, a body that scrolls, and a pinned footer
 // with the one primary (64) and an optional quiet Close. Radix handles the focus, the Escape key and the overlay.
@@ -28,7 +29,7 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, ch
         <div className="flex-1 overflow-y-auto px-4 pb-4">{children}</div>
         {primary && (
           <SheetFooter className="border-t border-border bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
-            <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
+            <Button size="field-primary" className={`w-full ${FIELD_PRIMARY}`} onClick={primary.onClick} disabled={primary.disabled}>
               {primary.label}
             </Button>
           </SheetFooter>

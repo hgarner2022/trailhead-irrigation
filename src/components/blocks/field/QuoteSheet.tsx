@@ -6,6 +6,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { FIELD_PRIMARY } from "./field-kit"
 import { ChoiceRows, type ChoiceRow } from "./ChoiceRows"
 import { FieldSection } from "./FieldSection"
 
@@ -85,16 +86,16 @@ export function QuoteSheet({ customer, services, service, onService, lines, onAd
         {adding ? (
           <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
             <FormRow label="Line">
-              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-14 type-field-body" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} className="h-14 type-field-body md:type-field-body" />
             </FormRow>
             <FormRow label="Amount">
-              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-14 type-field-body" />
+              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="h-14 type-field-body md:type-field-body" />
             </FormRow>
             <div className="grid grid-cols-2 gap-3">
               <Button size="field" variant="outline" onClick={() => (setAdding(false), setName(""), setAmount(""))}>
                 Cancel
               </Button>
-              <Button size="field" disabled={!ready} onClick={() => (onAddLine(name.trim(), value), setAdding(false), setName(""), setAmount(""))}>
+              <Button size="field" className={FIELD_PRIMARY} disabled={!ready} onClick={() => (onAddLine(name.trim(), value), setAdding(false), setName(""), setAmount(""))}>
                 Add line
               </Button>
             </div>

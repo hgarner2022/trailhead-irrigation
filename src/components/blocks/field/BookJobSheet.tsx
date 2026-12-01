@@ -53,7 +53,7 @@ export function BookJobSheet({ query, onQuery, results, customer, onCustomer, on
           <>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-foreground" aria-hidden />
-              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12 type-field-body" />
+              <Input type="search" aria-label="Find a customer" placeholder="Name, phone or street" value={query} onChange={(e) => onQuery(e.target.value)} className="h-14 pl-12 type-field-body md:type-field-body" />
             </div>
             {query.trim().length > 0 && (
               <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">

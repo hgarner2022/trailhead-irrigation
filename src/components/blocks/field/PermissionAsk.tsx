@@ -1,6 +1,7 @@
 import { Bell, Camera, CreditCard, MapPin, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { FIELD_PRIMARY } from "./field-kit"
 
 // A permission, asked in context (HIG: ask when the person is about to use the thing, with one sentence of why; never at launch). Notifications on the first visit assigned, location on the first On my way
 // or Directions, the camera on the first Add photo, Tap to Pay only when it is built. The system's own prompt follows "Allow"; "Not now" asks nothing and the feature works without (Directions opens the maps
@@ -34,7 +35,7 @@ export function PermissionAsk({ kind, title, line, onAllow, onLater, className }
         <Button size="field" variant="outline" onClick={onLater}>
           Not now
         </Button>
-        <Button size="field" onClick={onAllow}>
+        <Button size="field" className={FIELD_PRIMARY} onClick={onAllow}>
           Allow
         </Button>
       </div>
