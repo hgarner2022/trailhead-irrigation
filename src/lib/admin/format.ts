@@ -26,21 +26,21 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * week of May, the second week of October) is said once, in the timing
  * step's helper text.
  */
-export function preferenceLabel(kind: "turn-on" | "blowout", preference: TimingPreference): string {
-  return `${PREFERENCE_WORDS[preference]} ${kind === "turn-on" ? "May" : "October"}`
+export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference): string {
+  return `${PREFERENCE_WORDS[preference]} ${kind === "turn-on" ? "May" : kind === "inspection" ? "July" : "October"}`
 }
 
 const PREFERENCE_WORDS: Record<TimingPreference, string> = { earlier: "Early", recommended: "Mid", later: "Late" }
 
 /** A preference inside a sentence: "early May", "mid October". */
-export function preferencePhrase(kind: "turn-on" | "blowout", preference: TimingPreference): string {
+export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference): string {
   const label = preferenceLabel(kind, preference)
   return `${label.charAt(0).toLowerCase()}${label.slice(1)}`
 }
 
-/** The pass's preference for a visit kind; null for the inspection, which asks none. */
-export function preferenceOf(pass: Pick<Pass, "turnOnPreference" | "blowoutPreference">, kind: PassVisit["kind"]): TimingPreference | null {
-  return kind === "turn-on" ? pass.turnOnPreference : kind === "blowout" ? pass.blowoutPreference : null
+/** The pass's preference for a visit kind; null for an inspection added with a day. */
+export function preferenceOf(pass: Pick<Pass, "turnOnPreference" | "blowoutPreference"> & { inspectionPreference?: TimingPreference }, kind: PassVisit["kind"]): TimingPreference | null {
+  return kind === "turn-on" ? pass.turnOnPreference : kind === "blowout" ? pass.blowoutPreference : (pass.inspectionPreference ?? null)
 }
 
 /**

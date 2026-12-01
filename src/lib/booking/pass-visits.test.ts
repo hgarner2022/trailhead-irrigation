@@ -1,91 +1,80 @@
 import { describe, expect, it } from "vitest"
 import { defaultWindows } from "@/lib/settings/defaults"
-import { passSeasonOn, visitsOnSale } from "@/lib/season-pass"
 import { EXACT_WITHIN_DAYS, PASS_WINDOWS, SEASON_ROLLS, WINDOWS, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
 
-// What a pass bought on a day holds, month by month and on the edge days: the checkout's rule (`passKindsOn`, journeys audit finding 5, owner's decision Nov 30 2026). The turn-on and the blowout
-// still ahead this season; once the turn-on window has closed (June on) the blowout alone, with no next-spring turn-on; from November 1 both of next season's. Each visit's mode: a day now (its
-// window opens within 30 days or is open), else a preference. The windows are the scheduler's settings (turn-on April 15 to May 31, inspection July 1 to 31, blowout October 1 to November 15).
-type Kind = "turn-on" | "blowout" | "inspection"
-type Row = [string, string, Kind[], Kind[], number, boolean]
+// What a pass bought on a day holds, month by month and on the edge days (docs/plans/2026-12-01-pass-timing-rule.md): the next two of the turn-on and the blowout whose window has not closed, so a July
+// buyer holds this year's blowout AND next spring's turn-on; each takes a day when its window is open now or opens within 14 days, else a preference. The windows are the scheduler's settings
+// (turn-on April 15 to May 31, inspection July 1 to 31, blowout October 1 to November 15).
+type Row = [string, string, string[], string[], number, boolean]
 const MONTH_TABLE: Row[] = [
-  // [today, label, exact, preference, season, startsNextSeason]
-  ["2027-01-15", "January", [], ["turn-on", "blowout"], 2027, false],
-  ["2027-02-15", "February", [], ["turn-on", "blowout"], 2027, false],
-  ["2027-03-15", "March", [], ["turn-on", "blowout"], 2027, false],
-  ["2027-04-14", "April", ["turn-on"], ["blowout"], 2027, false],
-  ["2027-05-14", "May", ["turn-on"], ["blowout"], 2027, false],
-  ["2027-06-14", "June, the turn-on has passed", [], ["blowout"], 2027, false],
-  ["2027-07-14", "July", [], ["blowout"], 2027, false],
-  ["2027-08-14", "August", [], ["blowout"], 2027, false],
-  ["2027-09-14", "September", ["blowout"], [], 2027, false],
-  ["2027-10-14", "October", ["blowout"], [], 2027, false],
-  ["2027-10-31", "October 31", ["blowout"], [], 2027, false],
-  ["2027-11-01", "November 1, next season on sale", [], ["turn-on", "blowout"], 2028, true],
-  ["2027-11-20", "November", [], ["turn-on", "blowout"], 2028, true],
-  ["2027-12-14", "December", [], ["turn-on", "blowout"], 2028, true],
+  // [today, label, exact, preference, season, startsNextSeason]; each visit is kind:year
+  ["2027-01-15", "January", [], ["turn-on:2027", "blowout:2027"], 2027, false],
+  ["2027-03-15", "March", [], ["turn-on:2027", "blowout:2027"], 2027, false],
+  ["2027-04-14", "April", ["turn-on:2027"], ["blowout:2027"], 2027, false],
+  ["2027-05-14", "May", ["turn-on:2027"], ["blowout:2027"], 2027, false],
+  ["2027-06-14", "June, the turn-on has passed", [], ["blowout:2027", "turn-on:2028"], 2027, false],
+  ["2027-07-14", "July", [], ["blowout:2027", "turn-on:2028"], 2027, false],
+  ["2027-09-14", "September", [], ["blowout:2027", "turn-on:2028"], 2027, false],
+  ["2027-10-14", "October", ["blowout:2027"], ["turn-on:2028"], 2027, false],
+  ["2027-11-15", "November 15, the last day of the blowout", ["blowout:2027"], ["turn-on:2028"], 2027, false],
+  ["2027-11-16", "November 16, the blowout has closed", [], ["turn-on:2028", "blowout:2028"], 2028, true],
+  ["2027-12-14", "December", [], ["turn-on:2028", "blowout:2028"], 2028, true],
 ]
 
 describe("passPlanFor, month by month", () => {
+  const ids = (vs: { kind: string; season: number }[]) => vs.map((v) => `${v.kind}:${v.season}`)
   it.each(MONTH_TABLE)("%s (%s)", (today, _label, exact, preference, season, next) => {
     const plan = passPlanFor(today)
-    expect(exactVisits(plan).map((v) => v.kind)).toEqual(exact)
-    expect(preferenceVisits(plan).map((v) => v.kind)).toEqual(preference)
+    expect(ids(exactVisits(plan))).toEqual(exact)
+    expect(ids(preferenceVisits(plan))).toEqual(preference)
     expect(plan.season).toBe(season)
     expect(plan.startsNextSeason).toBe(next)
   })
-  it("never adds next spring's turn-on mid-season: a July pass is this season's blowout alone", () => {
+  it("gives a July buyer this year's blowout and next spring's turn-on, the second named by its year", () => {
     const july = passPlanFor("2027-07-14")
-    expect(july.visits.map((v) => `${v.kind}:${v.season}:${v.opens}`)).toEqual(["blowout:2027:2027-10-01"])
-    expect(july.visits.map((v) => v.nextSeason)).toEqual([false])
+    expect(july.visits.map((v) => `${v.kind}:${v.season}:${v.opens}:${v.nextSeason}`)).toEqual(["blowout:2027:2027-10-01:false", "turn-on:2028:2028-04-15:true"])
+  })
+  it("always holds two visits without the add-on, in date order", () => {
+    for (const [today] of MONTH_TABLE) {
+      const v = passPlanFor(today).visits
+      expect(v).toHaveLength(2)
+      expect(v[0]!.opens < v[1]!.opens).toBe(true)
+    }
   })
 })
 
-describe("the same visits as the checkout, for every date", () => {
-  const days = MONTH_TABLE.map((r) => r[0]).concat(["2027-05-31", "2027-06-01", "2027-07-31", "2027-08-01", "2027-11-15", "2027-11-16", "2028-01-01"])
-  it.each(days.flatMap((d) => [[d, false], [d, true]] as [string, boolean][]))("%s, inspection %s", (today, inspection) => {
-    expect(passPlanFor(today, inspection).visits.map((v) => v.kind)).toEqual(visitsOnSale(inspection, today).map((v) => v.key))
-    expect(passPlanFor(today, inspection).season).toBe(passSeasonOn(today))
+describe("the July add-on, the same rule", () => {
+  const modes = (today: string) => passPlanFor(today, true).visits.map((v) => `${v.kind}:${v.season}:${v.mode}`)
+  it("is a day while July is open or opens within 14 days, else a preference", () => {
+    expect(modes("2027-06-16")).toContain("inspection:2027:preference")
+    expect(modes("2027-06-17")).toContain("inspection:2027:exact")
+    expect(modes("2027-07-14")).toEqual(["inspection:2027:exact", "blowout:2027:preference", "turn-on:2028:preference"])
+    expect(modes("2027-07-31")).toContain("inspection:2027:exact")
   })
-})
-
-describe("the July add-on", () => {
-  it("is a day now in June and July while its window is ahead, and never a preference to choose", () => {
-    const june = passPlanFor("2027-06-14", true)
-    expect(june.visits.map((v) => `${v.kind}:${v.mode}`)).toEqual(["inspection:exact", "blowout:preference"])
-    expect(preferenceVisits(june).map((v) => v.kind)).toEqual(["blowout"])
+  it("is a preference in January, and next July's once this July has passed", () => {
+    expect(modes("2027-01-15")).toEqual(["turn-on:2027:preference", "inspection:2027:preference", "blowout:2027:preference"])
+    expect(modes("2027-08-01")).toEqual(["blowout:2027:preference", "turn-on:2028:preference", "inspection:2028:preference"])
   })
-  it("waits for Ryan when it is months away, and is gone once July has passed", () => {
-    expect(passPlanFor("2027-01-15", true).visits.map((v) => `${v.kind}:${v.mode}`)).toEqual(["turn-on:preference", "inspection:preference", "blowout:preference"])
-    expect(preferenceVisits(passPlanFor("2027-01-15", true)).map((v) => v.kind)).toEqual(["turn-on", "blowout"])
-    expect(passPlanFor("2027-08-01", true).visits.map((v) => v.kind)).toEqual(["blowout"])
+  it("is a visit that can take a preference", () => {
+    expect(preferenceVisits(passPlanFor("2027-01-15", true)).map((v) => v.kind)).toEqual(["turn-on", "inspection", "blowout"])
   })
 })
 
 describe("passPlanFor, the edge days", () => {
   const kinds = (today: string) => passPlanFor(today).visits.map((v) => `${v.kind}:${v.mode}`)
-  it("turns the turn-on from a preference to a day 30 days before it opens, so from March 16 on it is a day", () => {
-    expect(EXACT_WITHIN_DAYS).toBe(30)
-    expect(kinds("2027-03-15")).toEqual(["turn-on:preference", "blowout:preference"])
-    expect(kinds("2027-03-16")).toEqual(["turn-on:exact", "blowout:preference"])
-    expect(kinds("2027-04-30")[0]).toBe("turn-on:exact")
+  it("turns a visit from a preference to a day 14 days before its window opens", () => {
+    expect(EXACT_WITHIN_DAYS).toBe(14)
+    expect(kinds("2027-03-31")).toEqual(["turn-on:preference", "blowout:preference"])
+    expect(kinds("2027-04-01")).toEqual(["turn-on:exact", "blowout:preference"])
+    expect(kinds("2027-09-16")[0]).toBe("blowout:preference")
+    expect(kinds("2027-09-17")[0]).toBe("blowout:exact")
   })
   it("keeps the turn-on through the last day of its window and drops it the day after", () => {
     expect(kinds("2027-05-31")).toEqual(["turn-on:exact", "blowout:preference"])
-    expect(kinds("2027-06-01")).toEqual(["blowout:preference"])
+    expect(kinds("2027-06-01")).toEqual(["blowout:preference", "turn-on:preference"])
   })
-  it("turns the blowout to a day 30 days before October 1", () => {
-    expect(kinds("2027-08-31")).toEqual(["blowout:preference"])
-    expect(kinds("2027-09-01")).toEqual(["blowout:exact"])
-    expect(kinds("2027-10-31")).toEqual(["blowout:exact"])
-  })
-  it("sells next season from November 1, as the checkout does", () => {
+  it("rolls to next season when the blowout window has closed, and is this season again from January 1", () => {
     expect(SEASON_ROLLS).toBe("11-01")
-    const next = passPlanFor("2027-11-01")
-    expect(next.visits.map((v) => `${v.kind}:${v.season}:${v.mode}`)).toEqual(["turn-on:2028:preference", "blowout:2028:preference"])
-    expect(next.startsNextSeason).toBe(true)
-  })
-  it("is next season through December 31 and this season again from January 1", () => {
     expect(passPlanFor("2027-12-31").season).toBe(2028)
     expect(passPlanFor("2027-12-31").startsNextSeason).toBe(true)
     expect(passPlanFor("2028-01-01").season).toBe(2028)
@@ -93,8 +82,8 @@ describe("passPlanFor, the edge days", () => {
     expect(kinds("2028-01-01")).toEqual(["turn-on:preference", "blowout:preference"])
   })
   it("reads a leap year's windows the same way", () => {
-    expect(passPlanFor("2028-03-16").visits[0]).toMatchObject({ kind: "turn-on", mode: "exact", opens: "2028-04-15" })
-    expect(passPlanFor("2028-03-15").visits[0]!.mode).toBe("preference")
+    expect(passPlanFor("2028-04-01").visits[0]).toMatchObject({ kind: "turn-on", mode: "exact", opens: "2028-04-15" })
+    expect(passPlanFor("2028-03-31").visits[0]!.mode).toBe("preference")
   })
 })
 

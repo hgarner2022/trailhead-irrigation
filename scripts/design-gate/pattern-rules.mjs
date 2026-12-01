@@ -31,6 +31,7 @@ export const PATTERN_ALLOW = {
   "blocks/AddToCalendarLinks.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
   "blocks/AddressSearch.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
   "blocks/DayCalendar.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
+  "blocks/AddInspectionDialog.tsx": { "admin-type-roles": "Dec 15 2026: shared with the customer's screens (their type-* roles), moved out of PassActions with it" },
   "blocks/PassActions.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
   "blocks/Photos.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
   "blocks/SeasonLine.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },

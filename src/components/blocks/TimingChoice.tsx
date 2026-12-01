@@ -18,7 +18,7 @@ export const PLAIN_NAMES: Record<TimingPreference, string> = TIMING_LABEL
 export const PLAIN_ORDER: readonly TimingPreference[] = ["recommended", "earlier", "later"]
 
 export interface TimingChoiceProps {
-  kind: "turn-on" | "blowout"
+  kind: "turn-on" | "blowout" | "inspection"
   /** the heading element that names the group, already on screen; or `label` when there is none to point at */
   labelledBy?: string
   label?: string

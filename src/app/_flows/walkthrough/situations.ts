@@ -16,7 +16,7 @@ export const SITUATIONS: Partial<Record<StepKey, { ask: string; options: Situati
   list: { ask: "How many visits?", options: [s("usual", "Some"), s("none", "None at all"), s("past", "Only past"), s("loading", "Loading")] },
   visits: { ask: "Which visit?", options: [s("usual", "Booked"), s("tomorrow", "Tomorrow"), s("told", "Time told"), s("noday", "No day yet"), s("nophotos", "No photos"), s("invoice", "Invoice out"), s("canceled", "Canceled"), s("asking", "We ask when"), s("refused", "Day refused"), s("noopen", "No open day")] },
   pay: { ask: "What does the pay link meet?", options: [s("none", "No card on file"), s("saved", "Card on file"), s("paid", "Already paid"), s("old", "Old link"), s("loading", "Loading")] },
-  buypass: { ask: "When is it bought?", options: [s("april", "April"), s("july", "July"), s("website", "Website, mid-season"), s("loading", "Loading")] },
+  buypass: { ask: "When is it bought?", options: [s("april", "April"), s("january", "January"), s("july", "July"), s("october", "October"), s("december", "December"), s("website", "From the website, August"), s("loading", "Loading")] },
   receipts: { ask: "What did the visit leave?", options: [s("usual", "With photos"), s("nophotos", "No photos")] },
   pass: { ask: "What does the pass page show?", options: [s("usual", "A pass"), s("april", "Just bought"), s("none", "Never held one"), s("loading", "Loading")] },
   details: { ask: "Who is it?", options: [s("usual", "No pass"), s("prefs", "Season Pass holder"), s("loading", "Loading")] },

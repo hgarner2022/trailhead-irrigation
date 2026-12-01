@@ -4,6 +4,8 @@
 
 These are the rules for every screen in `/admin`, the Season Pass checkout and the customer pass page. They are written for humans and for agents, so that a screen built in March looks like one built in November. The marketing site keeps its own rules in `CLAUDE.md`; this document only covers the app surfaces. A new block needs a story in Storybook and an entry here before it is used on a screen.
 
+Season Pass timing (Dec 1 2026): the booking form's pass path is the pass's one way in (`docs/plans/2026-12-01-pass-timing-rule.md`); the standalone checkout is legacy.
+
 Status (Nov 30 2026): the admin, the Season Pass checkout, the pay page and the customer account are wired; the booking form, the record pages (`_screens/design/`), the Schedule calendar and the field view are Storybook prototypes. Approval status per screen is in the Approvals section; the agreed UX patterns and their components are in "Patterns".
 
 ## Aesthetic direction

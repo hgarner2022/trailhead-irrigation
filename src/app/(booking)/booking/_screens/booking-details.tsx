@@ -15,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { PassPlan } from "@/lib/booking/pass-visits"
 import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
-import { TURN_ON_PASSED, passKindsOn } from "@/lib/season-pass"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import { InspectionStep } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-inspection"
 import { visitCostWords, visitName } from "./booking-pass-model"
@@ -42,13 +41,12 @@ interface Shared {
 
 function Price({ service, zones, plan }: { service: ServiceEntry; zones: number; plan: PassPlan | null }) {
   // The price is always the same list (PriceLines): what is being bought at the left, what it costs at the right. A Season Pass lists the visits it holds today and their season total, as the
-  // checkout does (the same visits, `passKindsOn`), and says so once the turn-on has passed. A service with no catalogue price says so in a sentence.
+  // pass timing rule does (docs/plans/2026-12-01-pass-timing-rule.md). A service with no catalogue price says so in a sentence.
   if (service.kind === "pass" && plan)
     return (
       <div data-slot="booking-price">
         <PriceLines lines={plan.visits.map((v) => ({ name: visitName(v), value: visitCostWords(v.kind, zones, service.passRates) }))} />
         <PriceTotal label="Season total" value={money(priceFor(service, zones, plan) ?? 0)} />
-        {!plan.startsNextSeason && !plan.visits.some((v) => v.kind === "turn-on") && <p data-slot="pass-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>}
       </div>
     )
   if (priceFor(service, zones) === null) return <p data-slot="booking-price" className="type-body text-foreground">{PRICE_AT_VISIT}</p>
@@ -159,9 +157,8 @@ export function ServiceDetails({ service, plan = null, zones, onZones, access, o
   )
 }
 
-/** The July add-on on the pass's Details, the checkout's own choice (`InspectionStep`), offered while July is still ahead (`passKindsOn`). */
-export function PassAddOn({ today, fields, set }: { today: string; fields: CheckoutFields; set: <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => void }) {
-  if (!passKindsOn(today, true).includes("inspection")) return null
+/** The July add-on on the pass's Details, the checkout's own choice (`InspectionStep`), offered year-round: its day or preference follows the same two-week rule. */
+export function PassAddOn({ fields, set }: { fields: CheckoutFields; set: <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => void }) {
   return (
     <section aria-labelledby="pass-add-on" data-slot="pass-add-on">
       <h2 id="pass-add-on" className={cn(LABEL, "mb-4")}>

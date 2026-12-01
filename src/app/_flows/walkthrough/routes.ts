@@ -3,7 +3,7 @@
 // the prototype goes: one of its screens, an account page the account reducer opens, a labelled placeholder, or nowhere (tel:, mailto:, other sites).
 
 export type Where = "empty" | "again" | "buypass" | "oldlink" | "book" | "texts" | "invoice" | "account" | "receipts" | "pass" | "renew" | "quote" | "sign-in" | "card-updated" | "season-pass-page" | "placeholder"
-export type Target = { where: "invoice" } | { where: "sign-in" } | { where: "card-updated" } | { where: "season-pass-page" } | { where: "book"; service?: string } | { where: "texts" } | { where: "quote" } | { where: "receipts" } | { where: "account"; href: string } | { where: "pass" } | { where: "renew" } | { where: "placeholder"; title: string; path: string } | { where: "outside" }
+export type Target = { where: "invoice" } | { where: "sign-in" } | { where: "card-updated" } | { where: "season-pass-page" } | { where: "book"; service?: string } | { where: "texts" } | { where: "quote" } | { where: "receipts" } | { where: "account"; href: string } | { where: "pass" } | { where: "renew" } | { where: "buypass"; zones?: number } | { where: "placeholder"; title: string; path: string } | { where: "outside" }
 
 const HOSTS = ["www.trailheadirrigation.com", "trailheadirrigation.com"]
 
@@ -29,7 +29,11 @@ export function classifyHref(href: string): Target {
   const path = url.pathname.replace(/\/$/, "") || "/"
   if (/^\/(booking|book)(\/|$)/.test(path)) return url.searchParams.get("service") ? { where: "book", service: url.searchParams.get("service")! } : { where: "book" }
   if (path === "/account/pass") return { where: "pass" }
-  if (path === "/season-pass/checkout") return { where: "renew" }
+  // the website's Season Pass entry (the page's button, the calculator, the renewal email) lands in the booking form's pass path, never a form of its own; `?zones=` is the calculator's count
+  if (path === "/season-pass/checkout") {
+    const zones = Number(url.searchParams.get("zones"))
+    return url.searchParams.get("renew") ? { where: "renew" } : Number.isInteger(zones) && zones > 0 ? { where: "buypass", zones } : { where: "buypass" }
+  }
   if (/^\/quote\/[^/]+$/.test(path)) return { where: "quote" }
   const live = LIVE.find(([re]) => re.test(path))
   if (live) return live[1]

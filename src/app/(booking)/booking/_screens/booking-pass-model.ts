@@ -6,11 +6,11 @@ import type { ReviewRow } from "@/components/blocks/BookingReview"
 import type { BookedVisitLine } from "@/components/blocks/BookedCard"
 import type { TimingPreference } from "@/lib/admin/types"
 import type { DayTimePick } from "@/lib/booking/day-time"
-import { exactVisits, passPlanFor, type PassPlan, type PassVisitKind, type PassVisitPlan, type PlanKind } from "@/lib/booking/pass-visits"
+import { exactVisits, passPlanFor, type PassPlan, type PassVisitPlan, type PlanKind } from "@/lib/booking/pass-visits"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
 import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/season-pass"
-import { timingLine, waitingDay } from "@/lib/portal/preference-words"
+import { timingLine } from "@/lib/portal/preference-words"
 import { longDay, shortDay } from "@/lib/portal/words"
 import type { FormStep } from "./booking-form-model"
 
@@ -32,10 +32,10 @@ export const visitCostWords = (kind: PlanKind, zones: number, rates?: Rates) => 
 export const upsellPrices = (today: string, zones: number, rates?: Rates) => passPlanFor(today).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
 
 /** "Preference: Our recommended, mid May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
-export const choiceStatement = (kind: PassVisitKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
+export const choiceStatement = (kind: PlanKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
 
 /** What a visit with no day yet reads: its preference, or for the July inspection (which takes none) "Not scheduled yet" (`waitingDay`, the account's words). */
-const waitingWords = (kind: PlanKind, prefs: Prefs) => (kind === "inspection" ? waitingDay(kind, null).heading : choiceStatement(kind, prefs[kind] ?? "recommended"))
+const waitingWords = (kind: PlanKind, prefs: Prefs) => choiceStatement(kind, prefs[kind] ?? "recommended")
 
 /**
  * The review step's rows for a pass: the season when it starts next year, and one row per visit with its exact day and time, or its preference, and what it costs (a Change link goes to the step
@@ -47,7 +47,7 @@ export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: 
       const p = picks[v.kind]
       return { label: visitName(v), value: [p?.day ? longDay(p.day) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
     }
-    return { label: visitName(v), value: [waitingWords(v.kind, _prefs), visitCostWords(v.kind, zones, rates)], ...(v.kind === "inspection" ? {} : { onChange: () => go("preference") }) }
+    return { label: visitName(v), value: [waitingWords(v.kind, _prefs), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
   })
   return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits]
 }
@@ -57,7 +57,7 @@ export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: 
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
     if (v.mode === "exact") return { name: visitName(v), when: p?.day ? shortDay(p.day) : "No day yet" }
-    return { name: visitName(v), when: waitingWords(v.kind, prefs), note: v.kind === "inspection" ? waitingDay(v.kind, null).detail : SCHEDULE_NOTE }
+    return { name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }
   })
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]

@@ -73,6 +73,8 @@ export function LiveScreen({ which, onBack, onNotice }: { which: LiveWhich; onBa
         <CardUpdatedPage />
       </div>
     )
+  // The page's button reads the checkout flag; the prototype shows it on, so it goes to the website's entry (/season-pass/checkout?zones=N), which the walk lands in the booking form's pass path.
+  if (typeof process !== "undefined" && process.env) process.env.SEASON_PASS_CHECKOUT = "on"
   return (
     <div className="bg-white">
       <Strip label="The Season Pass page of the website" note="The site's header and footer are not shown" onBack={onBack} />
