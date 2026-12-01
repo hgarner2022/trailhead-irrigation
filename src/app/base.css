@@ -119,6 +119,34 @@ h1, h2, h3 {
 :is(h1, h2, h3):is(.type-admin-section, .type-admin-body, .type-admin-label, .type-admin-meta, .type-admin-dense, .type-admin-caption) { font-family: var(--font-sans); letter-spacing: normal; line-height: 1.4; }
 :is(h1, h2, h3).type-admin-caption { letter-spacing: 0.06em; line-height: 1.3; }
 
+/* FIELD TYPE, the tech's phone (docs/DESIGN.md, "Field app"): read outdoors, in glare, at arm's length, so nothing is under 14 and body is 17.
+   Allowed only under the field screens and blocks/field (the design gate's field-roles rule). Same two faces: display names, body says.
+   28 title, 24 stop (a street), 17 body and label, 16 meta, 14 caption, 40 figure (an amount, a gate code). */
+:root {
+  --type-field-title: 1.75rem;
+  --type-field-stop: 1.5rem;
+  --type-field-body: 1.0625rem;
+  --type-field-meta: 1rem;
+  --type-field-caption: 0.875rem;
+  --type-field-figure: 2.5rem;
+  --field-target: 3.5rem;   /* 56: every control */
+  --field-primary: 4rem;    /* 64: the one action in the bar */
+  --field-row: 4.5rem;      /* 72: a stop, a checklist item, a choice */
+  --field-gap: 1rem;        /* 16 between two controls */
+}
+@utility type-field-title { font-family: var(--font-display); font-size: var(--type-field-title); font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
+@utility type-field-stop { font-family: var(--font-display); font-size: var(--type-field-stop); font-weight: 600; line-height: 1.15; letter-spacing: 0.01em; }
+@utility type-field-body { font-family: var(--font-sans); font-size: var(--type-field-body); font-weight: 400; line-height: 1.45; }
+@utility type-field-label { font-family: var(--font-sans); font-size: var(--type-field-body); font-weight: 600; line-height: 1.3; }
+@utility type-field-meta { font-family: var(--font-sans); font-size: var(--type-field-meta); font-weight: 400; line-height: 1.4; }
+@utility type-field-caption { font-family: var(--font-sans); font-size: var(--type-field-caption); font-weight: 600; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; }
+@utility type-field-figure { font-family: var(--font-display); font-size: var(--type-field-figure); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@utility field-target { min-height: var(--field-target); }
+@utility field-primary { min-height: var(--field-primary); }
+@utility field-row { min-height: var(--field-row); }
+:is(h1, h2, h3):is(.type-field-body, .type-field-label, .type-field-meta, .type-field-caption) { font-family: var(--font-sans); letter-spacing: normal; line-height: 1.4; }
+:is(h1, h2, h3).type-field-caption { letter-spacing: 0.06em; line-height: 1.3; }
+
 /* MOTION, one set for every customer screen (and nothing else defines a duration or an easing): a press answers in
    --motion-press, a state settles in --motion-fast, something opens in --motion-base, an icon draws in --motion-draw,
    all on one easing. Everything plays once, in answer to a press or on first appearance; nothing loops; and under

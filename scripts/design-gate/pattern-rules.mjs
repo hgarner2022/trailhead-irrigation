@@ -8,6 +8,8 @@
 //   customer-words      on the customer's screens: Pick (never Choose), Pick another day (never Reschedule), Add your card, Book Online (docs/UX_WRITING.md glossary)
 //   admin-text-size     no arbitrary text size (text-[11px]) in the admin route group: the admin type roles (type-admin-dense, type-admin-meta)
 //   admin-type-roles    the shipped admin screens and the admin blocks set type by role: no text-xs, text-sm, text-base or larger (the debt is named in PATTERN_ALLOW and only shrinks)
+//   field-roles         type-field-* and the field-target sizes belong to the field screens only (_screens/field, blocks/field); nowhere else may use them
+//   field-tier          the field screens and blocks/field set type by the field roles only (no text-sm, text-[17px] or hex colour in them): one source, tokens.ts and base.css
 //   roles-only          the pattern blocks set type by role only: no text-xs, text-sm, text-base or larger in them
 import { readFileSync } from "node:fs"
 import { screenText, stripComments } from "./admin-rules.mjs"
@@ -82,7 +84,7 @@ const CUSTOMER_WORDS = [
 const RAW_SIZE = /\btext-(xs|sm|base|lg|xl|[2-9]xl)\b/g
 const ARBITRARY_SIZE = /\btext-\[\d+(\.\d+)?(px|rem)\]/g
 /** The shipped admin screens and the admin blocks; the prototype pages (design/, walkthrough/), the field view and the customer's blocks are not in it. */
-const adminTypeScope = (rel, dirs) => (dirs.includes("(admin)") && !/\/(design|walkthrough|field)\//.test(rel)) || (dirs.includes("blocks") && !CUSTOMER_BLOCK.test(rel))
+const adminTypeScope = (rel, dirs) => (dirs.includes("(admin)") && !/\/(design|walkthrough|field)\//.test(rel)) || (dirs.includes("blocks") && !CUSTOMER_BLOCK.test(rel) && !/\/blocks\/field\//.test(rel))
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
 
 function run(rel, text, dirs) {
@@ -98,6 +100,12 @@ function run(rel, text, dirs) {
   for (const m of src.matchAll(/\(optional\)/gi)) add("optional-label", lineOf(src, m.index), '"(optional)" in a label (use the hint "Optional.")')
   if (dirs.includes("(admin)")) for (const m of src.matchAll(ARBITRARY_SIZE)) add("admin-text-size", lineOf(src, m.index), `arbitrary text size ${m[0]} (use a type-admin-* role)`)
   if (adminTypeScope(rel, dirs)) for (const m of src.matchAll(RAW_SIZE)) add("admin-type-roles", lineOf(src, m.index), `raw size ${m[0]} in the admin (use a type-admin-* role)`)
+  if (!/\/(field)\//.test(rel) && !/\/_design-system\//.test(rel)) for (const m of src.matchAll(/\btype-field-[a-z]+\b/g)) add("field-roles", lineOf(src, m.index), `${m[0]} outside the field screens (use the admin or customer role)`)
+  if (/\/(blocks\/field|_screens\/field)\//.test(rel)) {
+    for (const m of src.matchAll(RAW_SIZE)) add("field-tier", lineOf(src, m.index), `raw size ${m[0]} in the field tier (use a type-field-* role)`)
+    for (const m of src.matchAll(ARBITRARY_SIZE)) add("field-tier", lineOf(src, m.index), `arbitrary size ${m[0]} in the field tier (use a type-field-* role)`)
+    for (const m of src.matchAll(/["'`]#[0-9a-fA-F]{3,8}["'`]/g)) add("field-tier", lineOf(src, m.index), `hex colour ${m[0]} in the field tier (use a token class)`)
+  }
   const name = rel.split("/").pop().replace(/\.tsx?$/, "")
   if (dirs.includes("blocks") && ROLE_ONLY.includes(name)) for (const m of src.matchAll(RAW_SIZE)) add("roles-only", lineOf(src, m.index), `raw size ${m[0]} in a pattern block (use its type role)`)
   return found

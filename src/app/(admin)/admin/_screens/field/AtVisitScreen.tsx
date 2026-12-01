@@ -1,27 +1,25 @@
 "use client"
 
 import { useState } from "react"
-import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
-import { FormRow } from "@/components/blocks/FormRow"
-import { Photos } from "@/components/blocks/Photos"
-import { StatusPill } from "@/components/blocks/StatusPill"
+import { Notice } from "@/components/blocks/Notice"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import type { NotDoneReason } from "@/lib/admin/visit-defaults"
+import { FormRow } from "@/components/blocks/FormRow"
+import { repairChecklist } from "@/components/blocks/Checklist"
+import { NOT_DONE_LABEL, NOT_DONE_REASONS, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
-import { AccessFacts } from "./AccessFacts"
-import { ContactRow } from "./ContactRow"
+import { ActionBar, ChecklistRows, ContactActions, FieldChip, FieldHeader, FieldSection, FieldSheet, FactList, GateCodeCallout, PhotoStrip, ProblemSheet } from "@/components/blocks/field"
+import { cardOf, rowState, yardFacts } from "./field-view"
 import type { FieldStop } from "./field-model"
 import { FieldShell } from "./FieldShell"
-import { NotDoneDialog } from "./NotDoneDialog"
 
-// "I'm here": one visit, for the tech at the curb (docs/audit/2026-11-30/field-app.md, sketch 2; Storybook only). The street is the title and the
-// customer and service the line under it. Directions, Call, Text and On my way are one row at the top, the yard's access facts right under it, then
-// what's included, the photos (Add photo opens the camera and is a full-width 56px button) and a note. The pinned bottom is Mark done, the one
-// primary, with Not done beside it. A visit already done has no buttons at the bottom.
+// "I'm here": one visit for the person at the curb (research, jobs 1 to 5; Storybook only). The street is the title, the customer and the service the line under it; then the way in as one calm callout, Directions, Call and Text as a
+// quiet row, what is included, the checklist (a repair's own steps), the photos as a strip, the yard's other facts and notes. The one action is the sticky bar and it walks the visit: On my way, Arrived, Mark done. Not done opens the
+// reasons in a sheet. A visit already done has no bar, only its state.
 
 type Answer = { ok: true } | { ok: false; message: string }
+type Phase = "before" | "sent" | "working"
 
 export interface AtVisitScreenProps {
   stop: FieldStop
@@ -33,22 +31,35 @@ export interface AtVisitScreenProps {
   onNotDone?: (reason: NotDoneReason, note?: string) => Promise<Answer>
   onAddPhoto?: (file: File) => Promise<AddPhotoResult>
   onNote?: (text: string) => Promise<Answer>
-  /** open with the Not done dialog showing (a story) */
+  /** start in this phase (a story) */
+  initialPhase?: Phase
+  /** open with the Not done sheet showing (a story) */
   initialNotDone?: boolean
   /** open with the note box showing (a story) */
   initialNote?: boolean
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
+const REASONS = NOT_DONE_REASONS.map((value) => ({ value, label: NOT_DONE_LABEL[value] }))
 
-export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, onMyWay = ok, onMarkDone, onNotDone = ok, onAddPhoto, onNote = ok, initialNotDone = false, initialNote = false }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, onMyWay = ok, onMarkDone, onNotDone = ok, onAddPhoto, onNote = ok, initialPhase, initialNotDone = false, initialNote = false }: AtVisitScreenProps) {
+  const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [asking, setAsking] = useState(false)
-  const [sent, setSent] = useState(onMyWaySent)
   const [notDone, setNotDone] = useState(initialNotDone)
+  const [reason, setReason] = useState<string>("could-not-get-in")
+  const [why, setWhy] = useState("")
   const [writing, setWriting] = useState(initialNote)
   const [note, setNote] = useState("")
   const [notes, setNotes] = useState<string[]>([])
-  const save = async () => {
+  const [steps, setSteps] = useState(() => repairChecklist(0))
+  const [added, setAdded] = useState(photos.map((p) => ({ id: p.id, url: p.url, alt: "Visit photo" })))
+  const [error, setError] = useState("")
+  const card = cardOf(stop)
+  const way = [stop.yard?.mustBeHome ? "Must be home." : "", stop.yard?.accessNote ?? ""].filter(Boolean).join(" ")
+  const facts = yardFacts(stop)
+  const state = stop.done ? rowState(stop, false) : undefined
+  const bar = stop.done ? undefined : phase === "before" ? { label: "On my way", onClick: () => setAsking(true) } : phase === "sent" ? { label: "Arrived", onClick: () => setPhase("working") } : { label: "Mark done", onClick: onMarkDone }
+  const saveNote = async () => {
     const text = note.trim()
     if (!text) return
     const out = await onNote(text)
@@ -57,54 +68,52 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
     setNote("")
     setWriting(false)
   }
-  const footer = stop.done ? undefined : (
-    <div className="grid grid-cols-[1fr_2fr] gap-4">
-      <Button size="field-primary" variant="outline" className="w-full font-medium" onClick={() => setNotDone(true)}>
-        Not done
-      </Button>
-      <Button size="field-primary" className="w-full" onClick={onMarkDone}>
-        Mark done
-      </Button>
-    </div>
-  )
   return (
     <FieldShell
-      title={stop.street}
-      line={`${stop.customer} · ${stop.service}`}
-      back={onBack ? { label: "Today", onBack } : undefined}
-      badge={stop.done ? <StatusPill status={stop.money === "not-yet" ? "done" : stop.money} size="lg" /> : <span className="text-lg font-semibold text-navy">{stop.window}</span>}
-      footer={footer}
+      header={<FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onBack ? { label: "Today", onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase === "working" ? "Active" : stop.window}</FieldChip>} />}
+      bar={bar && <ActionBar primary={bar} secondary={{ label: "Not done", onClick: () => setNotDone(true) }} />}
     >
-      <ContactRow stop={stop} onMyWay={stop.done ? undefined : () => setAsking(true)} onMyWaySent={sent} />
-      <AccessFacts stop={stop} />
+      <GateCodeCallout code={card.gateCode} note={way} />
+      <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} textHref={card.textHref} street={card.street} firstName={card.firstName} />
       {stop.included && (
-        <section aria-labelledby="field-included" className="flex flex-col gap-2">
-          <h2 id="field-included" className="type-admin-card text-navy">
-            What&apos;s included
-          </h2>
-          <p className="text-lg">{stop.included}</p>
-        </section>
+        <FieldSection id="field-included" title="What's included">
+          <p className="type-field-body">{stop.included}</p>
+        </FieldSection>
       )}
-      <Photos photos={photos} onAdd={onAddPhoto} canShow={false} className="[&>button]:h-14 [&>button]:w-full [&>button]:text-base" />
-      <section aria-labelledby="field-note" className="flex flex-col gap-3">
-        <h2 id="field-note" className="type-admin-card text-navy">
-          Notes
-        </h2>
+      {stop.service === "Repair" && (
+        <FieldSection id="field-steps" title="Checklist">
+          <ChecklistRows label="Checklist" items={steps} onChange={(id, done) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, done } : s)))} />
+        </FieldSection>
+      )}
+      <FieldSection id="field-photos" title="Photos">
+        <PhotoStrip
+          photos={added}
+          error={error}
+          onAdd={async (file) => {
+            const out = onAddPhoto ? await onAddPhoto(file) : undefined
+            if (out && !out.ok) return setError(out.message ?? "Upload failed. Try again.")
+            setError("")
+            setAdded((a) => [...a, { id: out?.ok ? out.photo.id : file.name, url: out?.ok ? out.photo.url : URL.createObjectURL(file), alt: "Visit photo" }])
+          }}
+        />
+      </FieldSection>
+      <FactList facts={facts} />
+      <FieldSection id="field-note" title="Notes">
         {notes.map((n, i) => (
-          <p key={i} className="rounded-lg border border-border bg-card px-4 py-3 text-lg">
+          <p key={i} className="rounded-lg border border-border bg-card px-4 py-3 type-field-body">
             {n}
           </p>
         ))}
         {writing ? (
           <>
             <FormRow label="Note">
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="text-lg" />
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="type-field-body" />
             </FormRow>
-            <div className="grid grid-cols-2 gap-4">
-              <Button size="field" variant="outline" className="w-full" onClick={() => (setWriting(false), setNote(""))}>
+            <div className="grid grid-cols-2 gap-3">
+              <Button size="field" variant="outline" onClick={() => (setWriting(false), setNote(""))}>
                 Cancel
               </Button>
-              <Button size="field" variant="secondary" className="w-full" disabled={!note.trim()} onClick={save}>
+              <Button size="field" disabled={!note.trim()} onClick={saveNote}>
                 Save
               </Button>
             </div>
@@ -114,21 +123,27 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
             Add a note
           </Button>
         )}
-      </section>
-      <ConfirmDialog
-        slot="field-on-my-way"
-        title="On my way"
-        message="Texts the customer that you are coming. You can send one per visit per day."
-        confirmLabel="Send text"
-        open={asking}
-        onOpenChange={setAsking}
-        onConfirm={async () => {
-          const out = await onMyWay()
-          if (out.ok) setSent(true)
-          return out
+      </FieldSection>
+      <FieldSheet open={asking} onOpenChange={setAsking} title="On my way" description="Texts the customer that you are coming. You can send one per visit per day." primary={{ label: "Send text", onClick: async () => ((await onMyWay()).ok && (setPhase("sent"), setAsking(false))) }}>
+        <span className="sr-only">Confirm</span>
+      </FieldSheet>
+      <FieldSheet
+        open={notDone}
+        onOpenChange={setNotDone}
+        title="Not done"
+        description="It goes back to Unscheduled, and the reason is kept."
+        primary={{
+          label: "Not done",
+          disabled: reason === "other" && !why.trim(),
+          onClick: async () => {
+            const out = await onNotDone(reason as NotDoneReason, why.trim() || undefined)
+            if (out.ok) setNotDone(false)
+          },
         }}
-      />
-      <NotDoneDialog open={notDone} onOpenChange={setNotDone} onConfirm={onNotDone} />
+      >
+        <ProblemSheet reasons={REASONS} value={reason} onValue={setReason} note={why} onNote={setWhy} />
+      </FieldSheet>
+      {stop.done && !state && <Notice tone="success">Done</Notice>}
     </FieldShell>
   )
 }
