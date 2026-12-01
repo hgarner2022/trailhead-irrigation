@@ -39,3 +39,68 @@ export const BookAVisit: Story = {
     await expect(c.queryByRole("combobox", { name: "Street address" })).toBeNull()
   },
 }
+
+// Every Book button of the account opens the same short path (Hannah, Dec 1 2026): never the address step, whatever the situation the walk was left in.
+const SCREENS: [string, string, string][] = [
+  ["Your visits, none at all", "list", "none"],
+  ["Your visits, only past", "list", "past"],
+  ["A visit, canceled", "visits", "canceled"],
+  ["Nothing booked, returning", "empty", "returning"],
+]
+const bookFrom = (step: string, key: string): Story["play"] => async ({ canvasElement }) => {
+  const c = within(canvasElement)
+  window.postMessage({ walk: "cmd", cmd: "situation", step, key }, "*")
+  await userEvent.click(await c.findByRole("link", { name: /^Book a visit$/ }))
+  await waitFor(() => expect(where(canvasElement)).toBe("book"))
+  await expect(await c.findByRole("heading", { name: /^(Service|Day)$/ })).toBeInTheDocument()
+  await expect(c.queryByRole("combobox", { name: "Street address" })).toBeNull()
+  await expect(c.queryByRole("heading", { name: "Address" })).toBeNull()
+}
+export const BookFromAnyAccountScreen: Story = {
+  name: "Book from every account screen",
+  globals: phone,
+  render: () => <CustomerPhone start="account" />,
+  play: async (ctx) => {
+    for (const [, step, key] of SCREENS) {
+      window.postMessage({ walk: "cmd", cmd: "go", step }, "*")
+      try {
+        await bookFrom(step, key)!(ctx)
+      } catch (e) {
+        throw new Error(`${step}/${key}: ${(e as Error).message.slice(0, 120)}`)
+      }
+    }
+  },
+}
+
+/** Hannah's path inside the walk, step 3, "First time", the Season Pass: a day that is not the preselected one sticks, a time is picked with it, and Review shows both. */
+export const PassDayInTheWalk: Story = {
+  name: "First time, Season Pass: pick another day and a time",
+  globals: phone,
+  tags: ["!dev", "!autodocs"],
+  render: () => <CustomerPhone start="book" situations={{ book: "usual" }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    const next = async (name: string | RegExp = "Continue") => userEvent.click(await c.findByRole("button", { name }))
+    await userEvent.type(await c.findByRole("combobox", { name: "Street address" }), "480 Br")
+    await userEvent.click((await c.findAllByRole("option"))[0]!)
+    await next()
+    await userEvent.click(await c.findByRole("button", { name: /^Season Pass 2027/ }))
+    await next()
+    await userEvent.click((await c.findAllByRole("radio", { name: /^Yes/ }))[0]!)
+    await next()
+    await expect(await c.findByRole("heading", { name: "Spring turn-on" })).toBeInTheDocument()
+    await userEvent.click(await c.findByRole("button", { name: /Thursday, April 22/ }))
+    await expect(await c.findByRole("button", { name: /Thursday, April 22/ })).toHaveAttribute("aria-pressed", "true")
+    await expect(c.getByRole("button", { name: /Thursday, April 15/ })).toHaveAttribute("aria-pressed", "false")
+    await userEvent.click((await c.findAllByRole("radio", { name: /\d:\d\d [ap]m/ }))[2]!)
+    await next()
+    await next()
+    await userEvent.type(await c.findByLabelText("First name"), "Andrea")
+    await userEvent.type(await c.findByLabelText("Last name"), "Dalton")
+    await userEvent.type(await c.findByLabelText("Email"), "andrea@example.org")
+    await userEvent.type(await c.findByLabelText("Phone"), "9705550188")
+    await next()
+    await next("Save card")
+    await expect(await c.findByText(/Thursday, April 22 at \d+:\d\d [ap]m/)).toBeInTheDocument()
+  },
+}

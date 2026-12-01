@@ -4,20 +4,20 @@ import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import type { Pass, TimingPreference } from "@/lib/admin/types"
-import { fixtureCalendarDays, startDay, type DayTimePick } from "@/lib/booking/day-time"
+import { dayAtTime, fixtureCalendarDays, startDay, type DayTimePick } from "@/lib/booking/day-time"
 import { nextVisitPlan } from "@/lib/booking/pass-visits"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
-import { dayLaterLine, timeLaterLine } from "@/lib/portal/channel-words"
+import { dayLaterLine } from "@/lib/portal/channel-words"
 import { timingLine } from "@/lib/portal/preference-words"
 import { longDay } from "@/lib/portal/words"
 import { DayCalendar } from "./DayCalendar"
 import { TimingChoice } from "./TimingChoice"
 
 // "Add July inspection" on the pass page, the same two-week rule as the booking form (docs/plans/2026-12-01-pass-timing-rule.md): when July is open or opens within 14 days the customer
-// picks a day on the calendar (a day only, the time comes the day before); otherwise they give a timing preference and we schedule it about two weeks before. With no `today` (the office's
+// picks a day and a time on the calendar; otherwise they give a timing preference and we schedule it about two weeks before. With no `today` (the office's
 // panel) it adds the visit with no choice, as before. The handler is told which: `{ day }` or `{ preference }`.
 
-export type InspectionChoice = { day: string } | { preference: TimingPreference }
+export type InspectionChoice = { day: string; start?: string } | { preference: TimingPreference }
 
 export interface AddInspectionDialogProps {
   pass: Pass
@@ -38,8 +38,9 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
     return fixtureCalendarDays(60, plan.opens > tomorrow ? plan.opens : tomorrow, plan.closes)
   }, [plan, today])
   const day = pick?.day ?? startDay(offers)
+  const start = pick?.start ?? null
   const add = () => {
-    const choice: InspectionChoice | undefined = !plan ? undefined : plan.mode === "exact" ? (day ? { day } : undefined) : { preference }
+    const choice: InspectionChoice | undefined = !plan ? undefined : plan.mode === "exact" ? (day ? { day, ...(start ? { start } : {}) } : undefined) : { preference }
     setDone(choice ?? "plain")
     if (choice) onAdd?.(pass.id, choice)
     else onAdd?.(pass.id)
@@ -51,7 +52,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
     setPreference("recommended")
   }
   const who = voice === "customer" ? "your" : "the"
-  const told = done === "plain" || !done ? dayLaterLine() : "day" in done ? timeLaterLine() : SCHEDULE_NOTE
+  const told = done === "plain" || !done ? dayLaterLine() : "day" in done ? "" : SCHEDULE_NOTE
   return (
     <Dialog onOpenChange={reset}>
       <DialogTrigger asChild>
@@ -66,7 +67,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
               <DialogTitle className="type-heading text-navy">The July inspection is on {who} pass.</DialogTitle>
               {typeof done === "object" && (
                 <p data-slot="inspection-when" className="type-body text-foreground">
-                  {"day" in done ? longDay(done.day) : `Preference: ${timingLine("inspection", done.preference)}`}
+                  {"day" in done ? (done.start ? dayAtTime(done.day, done.start) : longDay(done.day)) : `Preference: ${timingLine("inspection", done.preference)}`}
                 </p>
               )}
               <DialogDescription className="text-base">You pay after the visit, like the others. {told}</DialogDescription>
@@ -85,8 +86,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
             </DialogHeader>
             {plan?.mode === "exact" && offers.length > 0 && (
               <div data-slot="inspection-day">
-                <DayCalendar timed={false} density="sheet" headingLevel={3} markBest offers={offers} value={pick ?? { day, start: null }} onChange={setPick} legend="Pick your day" />
-                <p className="mt-3 text-base text-muted-foreground">{timeLaterLine()}</p>
+                <DayCalendar density="sheet" headingLevel={3} markBest offers={offers} value={pick ?? { day, start: null }} onChange={setPick} legend="Pick your day" />
               </div>
             )}
             {plan?.mode === "preference" && (
@@ -99,7 +99,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
               <DialogClose asChild>
                 <Button variant="outline">Not now</Button>
               </DialogClose>
-              <Button onClick={add}>Add it</Button>
+              <Button onClick={add} disabled={plan?.mode === "exact" && offers.length > 0 && !start}>Add it</Button>
             </DialogFooter>
           </>
         )}

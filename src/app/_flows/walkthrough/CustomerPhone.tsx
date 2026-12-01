@@ -63,6 +63,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
     if (source !== "booking form") setNotice(`Tips and offers by email ${on ? "on" : "off"}`)
   }
   const [bookRun, setBookRun] = useState(0)
+  // A booking link opened from any screen of the account is the signed-in short path; only the Book a visit step's own "Who is booking?" toggle (and the logged-out start) shows the first-time form
+  const [bookSigned, setBookSigned] = useState(false)
   const [liveRun, setLiveRun] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
   const [way, setWay] = useState<Way>("card")
@@ -93,6 +95,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
         return setWhere(fresh.current && target.href === "/account" ? "empty" : "account")
       case "book":
         setBookRun((n) => n + 1)
+        setBookSigned(true)
         setBookService(target.service ?? null)
         return setWhere("book")
       case "buypass":
@@ -161,12 +164,12 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
 
   // the booking form, in the three places the walk uses it: a new address, the same address again, and the Season Pass
   const form = (which: "book" | "again" | "buypass") => {
-    const signed = which === "book" && SIGNED_SITS.has(sitOf("book"))
+    const signed = which === "book" && (bookSigned || SIGNED_SITS.has(sitOf("book")))
     const passEntry = viaWebsite ?? (sitOf("buypass") === "website" ? { zones: 8 } : undefined)
-    const props = which === "buypass" ? { today: BUY_DATES[sitOf("buypass")] ?? BUY_DATES.april, ...signedProps("signed", "season-pass"), passEntry } : signed ? signedProps(sitOf("book"), bookService) : bookingProps(sitOf("book"))
+    const props = which === "buypass" ? { today: BUY_DATES[sitOf("buypass")] ?? BUY_DATES.april, ...signedProps("signed", "season-pass"), passEntry } : signed ? signedProps(SIGNED_SITS.has(sitOf("book")) ? sitOf("book") : "signed", bookService) : bookingProps(sitOf("book"))
     return (
       <BookingForm
-        key={`${which}-${bookRun}-${bookService ?? ""}-${sit.book ?? ""}-${sit.buypass ?? ""}-${viaWebsite ? "site" : ""}`}
+        key={`${which}-${bookRun}-${bookSigned ? "in" : ""}-${bookService ?? ""}-${sit.book ?? ""}-${sit.buypass ?? ""}-${viaWebsite ? "site" : ""}`}
         {...props}
         known={which === "book" ? () => null : knownAfter(booked)}
         onRequested={(r) => writeSent(sentFrom(r))}
@@ -261,6 +264,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       case "buypass":
         setNotice(null)
         setBookService(null)
+        setBookSigned(false)
         setViaWebsite(null)
         setBookRun((n) => n + 1)
         return setWhere(key)

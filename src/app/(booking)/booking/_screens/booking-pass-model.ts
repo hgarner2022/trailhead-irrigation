@@ -5,7 +5,7 @@
 import type { ReviewRow } from "@/components/blocks/BookingReview"
 import type { BookedVisitLine } from "@/components/blocks/BookedCard"
 import type { TimingPreference } from "@/lib/admin/types"
-import type { DayTimePick } from "@/lib/booking/day-time"
+import { clock12, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import { exactVisits, passPlanFor, type PassPlan, type PassVisitPlan, type PlanKind } from "@/lib/booking/pass-visits"
 import { RENEWAL_NOTE, SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
@@ -45,7 +45,7 @@ export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: 
   const visits = plan.visits.map((v): ReviewRow => {
     if (v.mode === "exact") {
       const p = picks[v.kind]
-      return { label: visitName(v), value: [p?.day ? longDay(p.day) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
+      return { label: visitName(v), value: [p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
     }
     return { label: visitName(v), value: [waitingWords(v.kind, _prefs), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
   })
@@ -57,7 +57,7 @@ export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: 
 export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string }[] } {
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
-    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? shortDay(p.day) : "No day yet" }
+    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? `${shortDay(p.day)}${p.start ? `, ${clock12(p.start)}` : ""}` : "No day yet" }
     return { name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }
   })
   const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs), note: RENEWAL_NOTE }))
