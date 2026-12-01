@@ -86,7 +86,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor }), [service, plan, today, town, fields.zones, offersFor])
   const heldPicks = heldPicksOf(groups, picks)
   const heldPrefs = heldPrefsOf(plan, heldPicks, prefs)
-  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, dayOnly: Boolean(plan) }
+  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs }
   const valid = canContinue(step, answers)
   const callback = !quote && callbackMode(answers)
   const steps = stepsFor(service, quote, plan, callback, skips)

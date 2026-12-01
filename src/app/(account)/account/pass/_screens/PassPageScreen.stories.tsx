@@ -119,7 +119,7 @@ export const AddInspectionLater: Story = {
     await expect(args.onAddInspection).toHaveBeenCalledWith(args.pass.id, { preference: "later" })
   },
 }
-/** "Add July inspection" on June 20: July opens in 11 days, so the dialog asks a day on the calendar (a day only) and the time comes the day before. */
+/** "Add July inspection" on June 20: July opens in 11 days, so the dialog asks a day and a time on the calendar. */
 export const AddInspectionNow: Story = {
   name: "Add July inspection, within two weeks",
   args: { today: "2027-06-20" },
@@ -128,11 +128,13 @@ export const AddInspectionNow: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))
     const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
     await expect(within(dialog).getByText("July 2027")).toBeInTheDocument()
-    await expect(within(dialog).getByText("We'll send you the time the day before.")).toBeInTheDocument()
+    await expect(within(dialog).queryByText("We'll send you the time the day before.")).toBeNull()
     await expect(within(dialog).queryByRole("button", { name: /Early season/ })).toBeNull()
+    await expect(within(dialog).getByRole("button", { name: "Add it" })).toBeDisabled()
+    await userEvent.click((await within(dialog).findAllByRole("radio", { name: /\d:\d\d [ap]m/ }))[0]!)
     await userEvent.click(within(dialog).getByRole("button", { name: "Add it" }))
-    await expect(await screen.findByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday), July \d+/)).toBeInTheDocument()
-    await expect(args.onAddInspection).toHaveBeenCalledWith(args.pass.id, { day: expect.stringMatching(/^2027-07-/) })
+    await expect(await screen.findByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday), July \d+ at \d+:\d\d [ap]m/)).toBeInTheDocument()
+    await expect(args.onAddInspection).toHaveBeenCalledWith(args.pass.id, { day: expect.stringMatching(/^2027-07-/), start: expect.stringMatching(/^\d\d:\d\d$/) })
   },
 }
 

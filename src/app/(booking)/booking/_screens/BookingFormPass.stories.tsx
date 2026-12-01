@@ -118,16 +118,17 @@ const servicesDecember = on(at("december", { step: "service" }), "December, serv
 export const DecemberServicesPhone = servicesDecember.phone
 export const DecemberServicesLaptop = servicesDecember.laptop
 
-/** 2. April, the turn-on now: a calendar DAY for the visit that is open, no time, as the checkout asks (the blowout is not asked a day). Today is April 14 and the window opens April 15, so the calendar opens on April with that day the soonest, chosen. */
+/** 2. April, the turn-on now: a calendar DAY and a time for the visit that is open (the blowout is not asked a day). Today is April 14 and the window opens April 15, so the calendar opens on April with that day the soonest, chosen. */
 const dayApril = on(at("april", { step: "day" }), "April, day", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Spring turn-on" })).toBeInTheDocument()
     await expect(canvas.queryByRole("heading", { name: "Fall blowout" })).toBeNull()
     await expect(canvas.getByText("April 2027")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Thursday, April 15, soonest/ })).toHaveAttribute("aria-pressed", "true")
-    await expect(canvas.queryAllByRole("radio", { name: /\d:\d\d [ap]m/ })).toHaveLength(0)
-    await expect(canvas.getByText("We'll send you the time the day before.")).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
+    // the calendar is up, so a time is picked with the day: chips under the grid, none chosen until pressed
+    await expect((await canvas.findAllByRole("radio", { name: /\d:\d\d [ap]m/ })).length).toBeGreaterThan(0)
+    await expect(canvas.queryByText("We'll send you the time the day before.")).toBeNull()
+    await expect(canvas.queryAllByRole("radio", { checked: true })).toHaveLength(0)
   },
 })
 export const AprilDayPhone = dayApril.phone
@@ -220,8 +221,7 @@ export const AprilCardLaptop = cardPass.laptop
 const confirmApril = on(at("april", { step: "confirm", picks: picked, prefs: { blowout: "earlier" }, ...SAVED }), "April, review", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Preference: Early season, early October")).toBeInTheDocument()
-    await expect(canvas.getByText("Tuesday, May 4")).toBeInTheDocument()
-    await expect(canvas.queryByText(/10:30 am/)).toBeNull()
+    await expect(canvas.getByText("Tuesday, May 4 at 10:30 am")).toBeInTheDocument()
     await expect(canvas.getByText("$145")).toBeInTheDocument()
     await expect(canvas.getByText("$115")).toBeInTheDocument()
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
@@ -248,7 +248,7 @@ export const DecemberConfirmLaptop = confirmDecember.laptop
 /** October: the blowout's day and next spring's turn-on as a preference, with the season total. */
 const confirmOctober = on(at("october", { step: "confirm", picks: { blowout: { day: "2027-10-14", start: "09:00" } }, ...SAVED }), "October, review", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Thursday, October 14")).toBeInTheDocument()
+    await expect(canvas.getByText("Thursday, October 14 at 9:00 am")).toBeInTheDocument()
     await expect(canvas.getByText("Spring turn-on 2028")).toBeInTheDocument()
     await expect(canvas.getByText("Preference: Our recommended, mid May")).toBeInTheDocument()
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
@@ -265,7 +265,7 @@ const bookedApril = on(at("april", { step: "done", picks: picked, prefs: { blowo
     await expect(document.querySelector("[data-slot=booked-card-band]")).toBeNull()
     const list = canvas.getByRole("region", { name: "Your visits" })
     await expect(within(list).getByText("Preference: Early season, early October")).toBeInTheDocument()
-    await expect(within(list).getByText("Tue, May 4")).toBeInTheDocument()
+    await expect(within(list).getByText("Tue, May 4, 10:30 am")).toBeInTheDocument()
     await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
   },
@@ -325,6 +325,10 @@ export const WholePassPathPhoneTest: Story = {
     await userEvent.click((await c.findAllByRole("radio", { name: /^Yes/ }))[0]!)
     await next()
     await expect(await c.findByRole("heading", { name: "Spring turn-on" })).toBeInTheDocument()
+    // a day that is not the preselected one sticks, and a time is picked with it
+    await userEvent.click(await c.findByRole("button", { name: /Thursday, April 22/ }))
+    await expect(await c.findByRole("button", { name: /Thursday, April 22/ })).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click((await c.findAllByRole("radio", { name: /\d:\d\d [ap]m/ }))[1]!)
     await next()
     await expect(await c.findByRole("heading", { level: 1, name: "Fall blowout" })).toBeInTheDocument()
     await userEvent.click(await c.findByRole("button", { name: /^Late season/ }))

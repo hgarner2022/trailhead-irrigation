@@ -76,9 +76,9 @@ describe("the pass in the service list for a date", () => {
 describe("what the review step and the booked card say", () => {
   const plan = passPlanFor("2027-04-14")
   const picks = { "turn-on": { day: "2027-05-04", start: "10:30" } }
-  it("gives each visit its day (a day only, as the checkout asks) or its preference by name, and what it costs", () => {
+  it("gives each visit its day (day and time) or its preference by name, and what it costs", () => {
     const rows = passReviewRows(plan, picks, { "turn-on": "earlier", blowout: "later" }, noop, 8)
-    expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4", "$145"])
+    expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4 at 10:30 am", "$145"])
     expect(rows.find((r) => r.label === "Fall blowout")?.value).toEqual(["Preference: Late season, late October", "$115"])
     expect(rows.some((r) => /Renews|Total/.test(r.label))).toBe(false)
   })
@@ -102,7 +102,7 @@ describe("what the review step and the booked card say", () => {
   it("puts every visit on the card, and only the visits with a day in the reminders", () => {
     const booked = bookedPassOf("Season Pass 2027", plan, picks, { blowout: "later" })
     expect(booked.lines).toEqual([
-      { name: "Spring turn-on", when: "Tue, May 4" },
+      { name: "Spring turn-on", when: "Tue, May 4, 10:30 am" },
       { name: "Fall blowout", when: "Preference: Late season, late October", note: "We'll schedule it about two weeks before and tell you the day." },
     ])
     expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04" }])
