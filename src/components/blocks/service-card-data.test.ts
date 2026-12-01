@@ -1,6 +1,6 @@
 import { afterEach, describe as suite, expect, it, vi } from "vitest"
 import { bookingEntries } from "@/lib/booking/pass-entry"
-import { PASS_SCHEDULES } from "@/lib/booking/pass-words"
+import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { SERVICES, includedWords, lengthWords, money, shortLength, type ServiceEntry } from "@/lib/booking/services"
 import { SERVICE_LIST, serviceCost, type ServiceDef } from "@/lib/services"
 import { describe, metaLine, panelOf, priceRule } from "./service-card-model"
@@ -65,7 +65,7 @@ suite("a service card reads the catalogue row", () => {
     const pass = ENTRIES.find((e) => e.kind === "pass")!
     const panel = panelOf(pass)
     const from = (key: string) => `From ${money(serviceCost(SERVICE_LIST.find((s) => s.key === key)!, 1)!)}`
-    expect(panel.lead).toBe(PASS_SCHEDULES)
+    expect(panel.benefits).toEqual(PASS_BENEFITS)
     expect(panel.items).toEqual([
       // each visit carries the form's name of that service's own card
       { text: ENTRIES.find((e) => e.key === "spring-turn-on")!.name, price: from("turn-on-8") },

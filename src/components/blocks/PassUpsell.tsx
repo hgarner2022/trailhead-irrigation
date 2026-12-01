@@ -2,19 +2,18 @@
 
 import { useId } from "react"
 import { Button } from "@/components/ui/button"
-import { PASS_SCHEDULES } from "@/lib/booking/pass-words"
+import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { cn } from "@/lib/utils"
 import { PriceLines } from "@/components/blocks/PriceLines"
 import { Tick } from "@/components/blocks/Tick"
 
 // The Season Pass offer on the Details step of a single spring turn-on or fall blowout (Hannah, Nov 25 2026: customers do not know what it is, "you should sell them a bit"): its own quiet card after the
-// details, not a switch. A heading, three short lines that only say what Hannah has approved (CLAUDE.md's Season Pass description: we schedule every season so you never have to remember; the same price per visit
-// as booking each alone, said once as reassurance; the schedule is kept and repair visits get priority), the two visits with what each costs at their zones, and one outline button, "Add Season Pass". Added, the
+// details, not a switch. A heading, the three shared benefit lines (`src/lib/season-pass-benefits.ts`), the two visits with what each costs at their zones, and one outline button, "Add Season Pass". Added, the
 // card is the selected state, a thin navy tick draws in once beside the words (Tick: no badge), and it reads "Season Pass added." with "Remove"; the booking goes down the pass path. No urgency, no numbers that are not the catalogue's. Controlled; pure
 // props, client component.
 
 export const UPSELL_TITLE = "Make it a Season Pass"
-export const UPSELL_LINES = [PASS_SCHEDULES, "Each visit costs the same as booking it alone.", "Your place in the schedule is kept, and repair visits get priority."] as const
+export const UPSELL_LINES = PASS_BENEFITS
 export const UPSELL_ADD = "Add Season Pass"
 export const UPSELL_ADDED = "Season Pass added."
 export const UPSELL_REMOVE = "Remove"

@@ -1,6 +1,6 @@
 // What a service card on the booking form says, read from the catalogue and never retyped (src/lib/booking/services.ts over the backend rows). Pure, no React.
-import { PASS_SCHEDULES } from "@/lib/booking/pass-words"
 import { includedList, money, shortLength, type ServiceEntry } from "@/lib/booking/services"
+import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { SERVICE_LIST } from "@/lib/services"
 
 const upperFirst = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
@@ -27,8 +27,8 @@ export function metaLine(entry: ServiceEntry): string {
 }
 
 /** What the open card holds: the lead line, the list (a pass lists its visits with what each costs from), and the length and price rule of a single visit. */
-export function panelOf(entry: ServiceEntry): { lead: string; items: { text: string; price?: string }[]; facts: { length?: string; rule?: string } } {
-  if (entry.kind === "pass") return { lead: PASS_SCHEDULES, items: (entry.passVisits ?? []).map((v) => ({ text: v.name, price: v.price })), facts: {} }
+export function panelOf(entry: ServiceEntry): { lead: string; benefits?: readonly string[]; items: { text: string; price?: string }[]; facts: { length?: string; rule?: string } } {
+  if (entry.kind === "pass") return { lead: "", benefits: PASS_BENEFITS, items: (entry.passVisits ?? []).map((v) => ({ text: v.name, price: v.price })), facts: {} }
   const { lead, items } = describe(entry.included)
   return { lead, items: items.map((text) => ({ text })), facts: { length: entry.length, rule: priceRule(entry) || undefined } }
 }

@@ -17,12 +17,13 @@ beforeAll(() => {
 })
 
 describe("Home", () => {
-  it("shows the next visit and the pass card, and no visit list, no season line, no sell card", () => {
+  it("shows the next visit and the pass card, the latest visits for a wide screen, no season line, no sell card", () => {
     render(<HomeScreen customer={andrea} jobs={[passJob, repairJob]} today={TODAY} pass={pass} />)
     expect(screen.getByRole("article", { name: /Season Pass 2027/ })).toBeInTheDocument()
     expect(screen.getByText("Next visit")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Recent visits" })).toBeNull()
-    expect(screen.queryByRole("link", { name: "Receipt" })).toBeNull()
+    // the latest visits sit in a block that is hidden below lg (a phone's Home is unchanged)
+    expect(document.querySelector('[data-slot="home-visits"]')).toHaveClass("hidden", "lg:block")
     expect(document.querySelector('[data-slot="season-line"]')).toBeNull()
     expect(screen.queryByText("Become a Season Pass holder")).toBeNull()
     expect(screen.queryByText(/Season Pass$/)).toBeNull()

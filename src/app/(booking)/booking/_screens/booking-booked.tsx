@@ -13,11 +13,10 @@ import { longDay } from "@/lib/portal/words"
 import { CARD_NONE, phoneWords } from "./booking-form-model"
 
 // The last screen: no Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
-// Add to calendar, the way into your Trailhead account and "Back to the website". A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
+// Add to calendar, the way into your Trailhead account. A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
 // request." and the contact the customer gave, never a time we do not know; a request for a quote adds Ryan's number as plain help. The words follow how the customer asked to be reached. Pure props.
 
 const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
-const BLOCK_LINK = `${LINK} inline-flex min-h-11 items-center`
 
 /** What happens after a visit paid by the card saved here: the same line the Season Pass uses, the receipt by the customer's channel. */
 const cardCharged = (c: ContactChannel) => `Your card is charged and we send your receipt by ${channelWords(c)}.`
@@ -86,9 +85,6 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         </Link>
         .
       </p>
-      <Link href="/" className={BLOCK_LINK}>
-        Back to the website
-      </Link>
     </div>
   )
   const cardLine = card && (
@@ -142,11 +138,6 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
             .
           </p>
         )}
-        <div className="mt-6">
-          <Link href="/" className={BLOCK_LINK}>
-            Back to the website
-          </Link>
-        </div>
       </div>
     )
   }

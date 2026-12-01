@@ -2,7 +2,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Stack } from "@/components/ui/grid"
-import { PASS_SCHEDULES } from "@/lib/booking/pass-words"
+import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { EXTRA_ZONE_PRICE, SEASON_PASS_CORE, SEASON_PASS_FROM, MIN_ZONES } from "@/lib/season-pass"
 import { cn } from "@/lib/utils"
 
@@ -28,8 +28,11 @@ export function PassSellCard({ href = "/season-pass", buttonVariant = "default",
         <Stack gap="md">
           <h2 className="type-heading text-navy">Become a Season Pass holder</h2>
           <Stack gap="sm">
-            <p className="text-base text-foreground">{`Your spring turn-on and fall blowout. ${PASS_SCHEDULES}`}</p>
-            <p className="text-base text-foreground">Repair visits go to Season Pass customers first.</p>
+            {PASS_BENEFITS.map((line) => (
+              <p key={line} className="text-base text-foreground">
+                {line}
+              </p>
+            ))}
             <p className="text-base text-muted-foreground">{`From $${SEASON_PASS_FROM} for ${MIN_ZONES} zones, $${perExtraZone} more for each extra zone.`}</p>
           </Stack>
           <div>

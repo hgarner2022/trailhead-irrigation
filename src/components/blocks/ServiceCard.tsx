@@ -39,7 +39,7 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
   const kbd = useKeyboardFocus()
   const pass = entry.kind === "pass"
   const meta = metaLine(entry)
-  const { lead, items, facts } = panelOf(entry)
+  const { lead, benefits, items, facts } = panelOf(entry)
 
   // The chosen card opens; once it HAS opened (the panel's own transition has ended, so the card is its full height) it comes into view, clear of the Continue bar.
   // A timer alone measures a half-open card on a slow phone. Nothing moves on the first render.
@@ -112,6 +112,15 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
               <p {...line(0)} className="text-base leading-relaxed text-foreground">
                 {lead}
               </p>
+            )}
+            {benefits && (
+              <div {...line(0)} className="space-y-2">
+                {benefits.map((b) => (
+                  <p key={b} className="text-base leading-relaxed text-foreground">
+                    {b}
+                  </p>
+                ))}
+              </div>
             )}
             {items.length > 0 &&
               (pass ? (
