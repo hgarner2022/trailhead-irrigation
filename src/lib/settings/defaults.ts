@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { AreaGroup, BillingSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -16,6 +16,9 @@ export const DEFAULT_FALL_TOWN_ORDER: Town[] = ["Firestone", "Erie", "Longmont",
 export const DEFAULT_SPRING_TOWN_ORDER: Town[] = [...DEFAULT_FALL_TOWN_ORDER].reverse()
 
 /**
+ * SEED DATA ONLY (Dec 1 2026, Hannah: season dates are backend data, never hard-coded). This populates an empty database and the Storybook fixtures; the Season Pass, the booking form and the
+ * scheduler read the dates through `seasonTiming` (src/lib/settings/season-windows.ts), from each service's bookable dates and the saved settings, and fall back to these only when neither has them.
+ * A test (season-literals.test.ts) fails when a season date is written anywhere else in src.
  * The windows for one season: turn-on April 15 to May 31 (Hannah, Nov 23 2026, confirmed twice), inspection July 1 to 31, blowout October 1 to November 15.
  * This is the one place the turn-on's dates are written in code: the booking form, the Season Pass price rules and the seed read it, and a test holds the admin
  * snapshot to it. The blowout's last day (Oct 31 in the snapshot, Nov 15 here) is an open question for Hannah and is left as it was.
@@ -27,11 +30,10 @@ export const defaultWindows = (season: number): OrganizationSettings["windows"] 
 ]
 
 /**
- * The part of a window we recommend, month and day, for the kinds that have one (Hannah, Nov 23 2026: the turn-on's "Our recommended" is early to mid May, so
- * the days before it are "Early season" and the days after it "Late season"). A kind with none splits its window in thirds. Read through `timingRanges`
- * (src/lib/scheduling/timing.ts), by the scheduler and the booking form alike.
+ * SEED DEFAULTS for Settings › Services › Season Pass timing, used when the saved settings have none: the turn-on's "Our recommended" is early to mid May (Hannah, Nov 23 2026), so the days before
+ * it are "Early season" and the days after it "Late season"; a visit whose window opens within 14 days is booked as an exact day (Dec 1 2026). Read through `seasonTiming`, never directly.
  */
-export const RECOMMENDED_SPAN: Partial<Record<"turn-on" | "inspection" | "blowout", { from: string; to: string }>> = { "turn-on": { from: "05-01", to: "05-15" } }
+export const DEFAULT_SEASON_PASS: SeasonPassSettings = { exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15" }
 
 /** Erie anchors a day and the second town rotates (Answers 1). */
 export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
@@ -53,6 +55,7 @@ export const defaultSettings = (season: number): Omit<OrganizationSettings, "peo
   springTownOrder: DEFAULT_SPRING_TOWN_ORDER,
   messages: [],
   billing: DEFAULT_BILLING,
+  seasonPass: DEFAULT_SEASON_PASS,
 })
 
 /** The text-reminder hour in Mountain time (Answers); the day-before text goes out in the daily run, which sets the real hour. */

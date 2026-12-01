@@ -10,6 +10,7 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { dayLaterLine } from "@/lib/portal/channel-words"
 import { timingLine } from "@/lib/portal/preference-words"
 import { longDay } from "@/lib/portal/words"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { DayCalendar } from "./DayCalendar"
 import { TimingChoice } from "./TimingChoice"
 
@@ -24,14 +25,16 @@ export interface AddInspectionDialogProps {
   voice: "customer" | "admin"
   /** the Mountain day: with it the dialog asks a day or a preference; without it, nothing is asked */
   today?: string
+  /** the season dates and timing numbers (`seasonTiming`): the real build passes the saved ones; absent reads the defaults */
+  timing?: SeasonTiming
   onAdd?: (passId: string, choice?: InspectionChoice) => void
 }
 
-export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspectionDialogProps) {
+export function AddInspectionDialog({ pass, voice, today, timing, onAdd }: AddInspectionDialogProps) {
   const [done, setDone] = useState<InspectionChoice | "plain" | null>(null)
   const [pick, setPick] = useState<DayTimePick | null>(null)
   const [preference, setPreference] = useState<TimingPreference>("recommended")
-  const plan = today ? nextVisitPlan("inspection", today) : null
+  const plan = today ? nextVisitPlan("inspection", today, timing) : null
   const offers = useMemo(() => {
     if (!plan || !today || plan.mode !== "exact") return []
     const tomorrow = new Date(new Date(`${today}T12:00:00Z`).getTime() + 86_400_000).toISOString().slice(0, 10)
@@ -67,7 +70,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
               <DialogTitle className="type-heading text-navy">The July inspection is on {who} pass.</DialogTitle>
               {typeof done === "object" && (
                 <p data-slot="inspection-when" className="type-body text-foreground">
-                  {"day" in done ? (done.start ? dayAtTime(done.day, done.start) : longDay(done.day)) : `Preference: ${timingLine("inspection", done.preference)}`}
+                  {"day" in done ? (done.start ? dayAtTime(done.day, done.start) : longDay(done.day)) : `Preference: ${timingLine("inspection", done.preference, timing)}`}
                 </p>
               )}
               <DialogDescription className="text-base">You pay after the visit, like the others. {told}</DialogDescription>
@@ -91,7 +94,7 @@ export function AddInspectionDialog({ pass, voice, today, onAdd }: AddInspection
             )}
             {plan?.mode === "preference" && (
               <div data-slot="inspection-preference">
-                <TimingChoice kind="inspection" label="July inspection, preference" value={preference} onChange={setPreference} plain />
+                <TimingChoice kind="inspection" label="July inspection, preference" value={preference} onChange={setPreference} plain timing={timing} />
                 <p className="mt-3 text-base text-foreground">{SCHEDULE_NOTE}</p>
               </div>
             )}

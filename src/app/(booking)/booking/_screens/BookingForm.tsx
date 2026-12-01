@@ -9,6 +9,7 @@ import { ServicePicker } from "@/components/blocks/ServicePicker"
 import { fixtureCalendarDays, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { bookingEntries } from "@/lib/booking/pass-entry"
 import { askedPreferences, passPlanFor } from "@/lib/booking/pass-visits"
+import { seasonTiming } from "@/lib/settings/season-windows"
 import { givenConsent } from "@/lib/consent/given"
 import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-address"
 import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
@@ -48,15 +49,17 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
   // The customer turned a single turn-on or blowout into the pass: the single's key, so turning it off goes back.
   const [upsellFrom, setUpsellFrom] = useState<string | null>(initial.upsellFrom ?? null)
-  const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today), quotable: quotableOf(catalogue) }), [catalogue, today])
+  // The season dates are the catalogue's own bookable dates, the timing numbers Settings' (src/lib/settings/season-windows.ts): one reader for the whole form.
+  const timing = useMemo(() => seasonTiming({ services: catalogue, seasonPass }), [catalogue, seasonPass])
+  const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today, timing), quotable: quotableOf(catalogue) }), [catalogue, today, timing])
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
-  const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection) : null), [service, today, fields.inspection])
+  const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection, timing) : null), [service, today, fields.inspection, timing])
   // A signed-in customer starts at Service (after it when the service is chosen), never asked what the account holds (lib/booking/signed-in.ts); with no property on file the form opens on the address.
   // From the website's Season Pass button the pass is chosen already, so the Service step is never asked (`passEntry`).
   const skips: readonly FormStep[] = [...skippedSteps(Boolean(signedIn), service, quote, Boolean(signedIn?.property.card)), ...(passEntry ? (["service"] as const) : [])]
@@ -83,9 +86,9 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
   const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v) })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
-  const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor }), [service, plan, today, town, fields.zones, offersFor])
+  const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
   const heldPicks = heldPicksOf(groups, picks)
-  const heldPrefs = heldPrefsOf(plan, heldPicks, prefs)
+  const heldPrefs = heldPrefsOf(plan, heldPicks, prefs, timing)
   const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs }
   const valid = canContinue(step, answers)
   const callback = !quote && callbackMode(answers)
@@ -206,7 +209,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     go("quote-service")
   }
   const addPhotos = (p: PickedPhoto[]) => setPhotos((prev) => [...prev, ...p.filter((x) => !prev.some((y) => y.name === x.name))])
-  const upsell = (key: string) => (SINGLE_PASS.has(key) && lists.bookable.some((e) => e.key === PASS_KEY) ? { on: false, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates) } : key === PASS_KEY && upsellFrom ? { on: true, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates) } : undefined)
+  const upsell = (key: string) => (SINGLE_PASS.has(key) && lists.bookable.some((e) => e.key === PASS_KEY) ? { on: false, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates, timing) } : key === PASS_KEY && upsellFrom ? { on: true, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates, timing) } : undefined)
   // Enter moves on from a one-line field or a chosen card on any step; never from a button, a box, a textarea or the address list.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const el = e.target as HTMLInputElement
@@ -214,7 +217,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     e.preventDefault()
     next()
   }
-  const bookedPass: BookedPass | undefined = service?.kind === "pass" && plan ? { ...bookedPassOf(service.name, plan, heldPicks, heldPrefs), detail: [town, `${fields.zones} zones`].filter(Boolean).join(" · ") } : undefined
+  const bookedPass: BookedPass | undefined = service?.kind === "pass" && plan ? { ...bookedPassOf(service.name, plan, heldPicks, heldPrefs, timing), detail: [town, `${fields.zones} zones`].filter(Boolean).join(" · ") } : undefined
   const confirmLabel = quote || callback ? SEND_REQUEST : service?.kind === "pass" ? CONFIRM_PASS : CONFIRM_BOOK
   const label = step === "confirm" ? confirmLabel : step === "contact" && quote ? SEND_REQUEST : step === "card" && (card === "saved" || (offered && !otherCard)) ? "Continue" : (ACTIONS[step] ?? "Continue")
   // Continue is never off and no hint sits above it (Hannah, Nov 25 2026): a press with something missing puts the message under its field, focuses that field and outlines it, and the message clears as the choice is made.
@@ -258,7 +261,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       body = <CalendarGroups error={stepError} groups={groups} picks={heldPicks} onPick={(k, p) => setPicks((prev) => ({ ...prev, [k]: p }))} note={when} onNote={setWhen} />
       break
     case "preference":
-      body = plan && <PreferenceGroups visits={askedPreferences(plan)} prefs={heldPrefs} onPref={(k, p) => setPrefs((prev) => ({ ...prev, [k]: p }))} />
+      body = plan && <PreferenceGroups timing={timing} visits={askedPreferences(plan)} prefs={heldPrefs} onPref={(k, p) => setPrefs((prev) => ({ ...prev, [k]: p }))} />
       break
     case "card":
       body = <BookingCard saved={card === "saved"} pass={service?.kind === "pass"} onSkip={skipCard} onFile={offered ?? undefined} other={otherCard} onOther={setOtherCard} prototype={prototype} />
@@ -278,7 +281,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       )
       break
     case "confirm":
-      body = service && <BookingReview rows={reviewRows({ service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, onFile: Boolean(property), skipped: skips, go: change })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} />
+      body = service && <BookingReview rows={reviewRows({ timing, service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, onFile: Boolean(property), skipped: skips, go: change })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} />
       break
     default:
       body = <BookingBooked service={service?.name ?? "Visit"} where={[street, town].filter(Boolean).join(", ")} channel={channel} phone={fields.phone} email={fields.email} pick={quote || callback ? undefined : pick} photos={photos.length} callback={callback} quote={quote} onOpenAccount={onOpenAccount} pass={bookedPass} card={cardWords(cardNow, offered)} />

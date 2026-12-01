@@ -3,6 +3,7 @@
 import { useId } from "react"
 import { TimingChoice } from "@/components/blocks/TimingChoice"
 import type { TimingPreference } from "@/lib/admin/types"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PassVisitPlan } from "@/lib/booking/pass-visits"
 
 type PrefVisit = PassVisitPlan
@@ -16,7 +17,7 @@ import { visitName } from "./booking-pass-model"
 /** The step's heading: the visit by name, or "Preferences" when there are two. */
 export const preferenceQuestion = (visits: readonly PassVisitPlan[]) => (visits.length === 1 ? visitName(visits[0]!) : "Preferences")
 
-function Group({ visit, value, onChange, single }: { visit: PrefVisit; value: TimingPreference; onChange: (p: TimingPreference) => void; single: boolean }) {
+function Group({ visit, value, onChange, single, timing }: { visit: PrefVisit; value: TimingPreference; onChange: (p: TimingPreference) => void; single: boolean; timing?: SeasonTiming }) {
   const id = useId()
   return (
     // A single visit is named by the step's own heading and the choice group's label, so it is a plain block; two visits are each a region named by their own heading.
@@ -26,16 +27,16 @@ function Group({ visit, value, onChange, single }: { visit: PrefVisit; value: Ti
           {visitName(visit)}
         </h2>
       )}
-      <TimingChoice kind={visit.kind} label={`${visitName(visit)}, preference`} value={value} onChange={onChange} plain />
+      <TimingChoice kind={visit.kind} label={`${visitName(visit)}, preference`} value={value} onChange={onChange} plain timing={timing} />
     </div>
   )
 }
 
-export function PreferenceGroups({ visits, prefs, onPref }: { visits: readonly PrefVisit[]; prefs: Record<string, TimingPreference>; onPref: (kind: string, p: TimingPreference) => void }) {
+export function PreferenceGroups({ visits, prefs, onPref, timing }: { visits: readonly PrefVisit[]; prefs: Record<string, TimingPreference>; onPref: (kind: string, p: TimingPreference) => void; timing?: SeasonTiming }) {
   return (
     <div data-slot="preference-groups" className="space-y-8">
       {visits.map((v) => (
-        <Group key={v.kind} visit={v} value={prefs[v.kind] ?? "recommended"} onChange={(p) => onPref(v.kind, p)} single={visits.length === 1} />
+        <Group key={v.kind} visit={v} value={prefs[v.kind] ?? "recommended"} onChange={(p) => onPref(v.kind, p)} single={visits.length === 1} timing={timing} />
       ))}
       <p data-slot="preference-note" className="text-base text-foreground">
         {visits.length === 1 ? SCHEDULE_NOTE : SCHEDULE_NOTE_EACH}

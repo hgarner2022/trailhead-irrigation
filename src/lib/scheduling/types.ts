@@ -24,6 +24,8 @@ export interface SchedSettings {
   windows: SeasonWindow[]
   bufferPercentEarly: number
   bufferPercentLate: number
+  /** Season Pass timing; absent reads the defaults (`seasonTiming`) */
+  seasonPass?: import("@/lib/admin/types").SeasonPassSettings
 }
 
 export type { BusyBlock, CapacityKind, SeasonWindow, Town, Weekday }

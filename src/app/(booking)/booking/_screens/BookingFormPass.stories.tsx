@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, within } from "storybook/test"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { SERVICE_LIST } from "@/lib/services"
+import { bookingCatalogue } from "@/lib/booking/services"
 import { BookingForm, type BookingFormProps } from "./BookingForm"
 
 // The Season Pass path of the booking form, over fixtures at 375 (Phone) and 1280 (Laptop); nothing is sent. The pass holds this year's visits whose window has not closed
@@ -288,6 +290,31 @@ export const DecemberBookedPhone = bookedDecember.phone
 export const DecemberBookedLaptop = bookedDecember.laptop
 
 /** From the website, clicked: address, then straight to Details (no Service step), then the August visits' preferences. */
+/**
+ * A saved value changes the pass (Hannah, Dec 1 2026: season dates are backend data). The blowout service's bookable dates end Nov 30 instead of Nov 15 in Settings › Services, so a buyer on Nov 20 still
+ * gets THIS fall's blowout, as a day, instead of next season's two preferences. The form reads the dates from the catalogue's own rows (`seasonTiming`); nothing in its code names them.
+ */
+const LATE_BLOWOUT = bookingCatalogue(SERVICE_LIST.map((row) => (row.key === "blowout" ? { ...row, bookableFrom: "10-01", bookableTo: "11-30" } : row)))
+const lateBlowout = on({ catalogue: LATE_BLOWOUT, today: "2027-11-20", initial: { service: "season-pass", step: "day", fields: full } }, "Blowout window to Nov 30, day", {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Fall blowout" })).toBeInTheDocument()
+    await expect(canvas.queryByRole("heading", { name: /Spring turn-on/ })).toBeNull()
+    await expect(canvas.getByText("November 2027")).toBeInTheDocument()
+  },
+})
+export const LateBlowoutDayPhone = lateBlowout.phone
+export const LateBlowoutDayLaptop = lateBlowout.laptop
+
+/** The pass's "pick a day" distance is a setting too: with 21 days (Settings › Services › Season Pass timing) a buyer on Mar 25, 21 days before the turn-on opens, picks the turn-on's day now; at 14 it would be a preference. */
+const days21 = on({ seasonPass: { exactWithinDays: 21 }, today: "2027-03-25", initial: { service: "season-pass", step: "day", fields: full } }, "Pick a day within 21 days, day", {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Spring turn-on" })).toBeInTheDocument()
+    await expect(canvas.queryByRole("heading", { name: "Fall blowout" })).toBeNull()
+  },
+})
+export const Within21DaysDayPhone = days21.phone
+export const Within21DaysDayLaptop = days21.laptop
+
 export const FromWebsitePathTest: Story = {
   ...phone,
   name: "From the website, whole path (test)",

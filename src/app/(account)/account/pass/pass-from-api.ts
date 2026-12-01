@@ -1,14 +1,12 @@
 import type { z } from "zod";
 import type { PassDetail } from "@/api/v1/passes/schemas";
+import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows";
 import { instantOf } from "@/lib/admin/shape";
 import type { Pass, PassVisit } from "@/lib/admin/types";
 
 const ORDER = ["turn-on", "inspection", "blowout"];
-const WINDOWS: Record<string, string> = {
-  "turn-on": "May",
-  inspection: "July",
-  blowout: "October",
-};
+/** The month a visit's window names, read from the season dates (`seasonTiming`), never typed. */
+const windowWord = (kind: string) => timingMonthName(kind as SeasonKind);
 
 type OwnLine = {
   visitId: string | null;
@@ -42,7 +40,7 @@ export function passFromApi(d: z.infer<typeof PassDetail>): Pass {
       const description = own[0]?.description;
       return {
         kind: v.kind as PassVisit["kind"],
-        window: v.window ?? WINDOWS[v.kind]!,
+        window: v.window ?? windowWord(v.kind),
         amount: own.length
           ? own.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
           : v.amount,

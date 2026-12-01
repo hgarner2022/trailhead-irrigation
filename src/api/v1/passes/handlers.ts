@@ -19,7 +19,8 @@ import { holdChosenDays } from "@/lib/pass/server/chosen-days"
 import { emailDomainReachable, failedCheckoutStep, MAX_PENDING_PER_HOUR, newestPendingPass, pendingPassesLastHour } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
-import { insertPassVisits, makePassRows, WINDOW_LABEL } from "@/lib/pass/server/rows"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import { insertPassVisits, makePassRows, windowLabel } from "@/lib/pass/server/rows"
 import { loadPassRecord, type PassRecord } from "@/lib/pass/server/record"
 import { CONSENT_SNAPSHOT, consentSnapshot } from "@/lib/pass/server/consent-snapshot"
 import { outOfAreaMessage } from "@/lib/places"
@@ -384,14 +385,17 @@ export const passesAddInspection = defineHandler({
     if (row.facts.inspection) throw new ApiError("conflict", "This pass already has the inspection")
     const day = today(ctx)
     const season = row.job.season ?? 0
-    const lastDay = hasScope(ctx.principal, "write") ? `${season}-07-31` : addDays(`${season}-07-01`, -1)
+    // the inspection's own dates, from Settings › Services (never typed here)
+    const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+    const span = timing.windows.inspection
+    const lastDay = hasScope(ctx.principal, "write") ? `${season}-${span.closes}` : addDays(`${season}-${span.opens}`, -1)
     if (day > lastDay) throw new ApiError("unprocessable", "The inspection can no longer be added to this pass")
     const zones = row.yard.zones ?? 0
     const addOn = addOnOf(await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     const amount = visitPrice(addOn, zones)
     const [visit] = await ctx.db
       .insert(s.visit)
-      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: WINDOW_LABEL.inspection })
+      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing) })
       .returning({ id: s.visit.id })
     const lines = linesForPassVisits([addOn], zones).map((line) => ({ ...line, visitId: visit!.id }))
     await insertLines(ctx.db, { organizationId: ctx.organizationId, jobId: row.pass.id, now: ctx.now, untaxed: true }, lines)
