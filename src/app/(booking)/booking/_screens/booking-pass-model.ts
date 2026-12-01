@@ -7,7 +7,7 @@ import type { BookedVisitLine } from "@/components/blocks/BookedCard"
 import type { TimingPreference } from "@/lib/admin/types"
 import type { DayTimePick } from "@/lib/booking/day-time"
 import { exactVisits, passPlanFor, type PassPlan, type PassVisitPlan, type PlanKind } from "@/lib/booking/pass-visits"
-import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
+import { RENEWAL_NOTE, SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
 import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/season-pass"
 import { timingLine } from "@/lib/portal/preference-words"
@@ -60,7 +60,7 @@ export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: 
     if (v.mode === "exact") return { name: visitName(v), when: p?.day ? shortDay(p.day) : "No day yet" }
     return { name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }
   })
-  const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }))
+  const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs), note: RENEWAL_NOTE }))
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]
     return p?.day ? [{ name: visitName(v), day: p.day }] : []
