@@ -39,3 +39,13 @@ export function ActionBar({ primary, secondary, note, className }: ActionBarProp
     </div>
   )
 }
+
+/** The pinned bar around the office's own footer (`RecordFooter`): the same buttons as the visit panel, at the phone's 48 and in thumb reach. */
+export function PinnedBar({ children, className }: { children: ReactNode; className?: string }) {
+  const { bar } = useFieldColumn()
+  return (
+    <div data-slot="field-action-bar" className={cn("border-t border-border bg-background py-3 [&_[data-slot=record-footer-slot]>div]:w-full [&_a]:min-h-12 [&_button]:min-h-12", className)}>
+      <div className={bar}>{children}</div>
+    </div>
+  )
+}

@@ -3,7 +3,7 @@ import { expect, fn, userEvent, within } from "storybook/test"
 import { minutesAt } from "./field-model"
 import { pickDay } from "@/components/blocks/day-calendar-kit"
 import { OFFERS } from "./field-app-fixture"
-import { NOW, STOPS, TODAY, addPhoto, byId, photo } from "./field-fixture"
+import { HISTORY, NOW, STOPS, TODAY, addPhoto, byId, photo } from "./field-fixture"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldApp } from "./FieldApp"
 
@@ -62,8 +62,15 @@ export const OnMyWaySent: Story = {
 /** A repair with someone who must be home, no gate code and the contact on site. */
 export const MustBeHome: Story = { ...phone, args: { stop: byId("f3"), photos: [], initialPhase: "working" } }
 
-/** Add a note: one box the keyboard's microphone can fill, with Save and Cancel at 56px. */
-export const WritingANote: Story = { ...phone, args: { initialNote: true } }
+/** Notes and history is the office's block: the visit's story (Ryan's note on the repair, the day text), and one box to add a note. */
+export const WritingANote: Story = {
+  ...phone,
+  args: { stop: byId("f3"), photos: [], initialPhase: "working", history: HISTORY.f3 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Dog in the yard, ring the bell first.")).toBeInTheDocument()
+    await expect(canvas.getByLabelText("Add a note")).toBeInTheDocument()
+  },
+}
 
 /** Not done (approved Dec 1 2026): "Why", the four reasons, none chosen, and "Pick a new day" off until one is. */
 export const NotDone: Story = {
@@ -120,7 +127,9 @@ export const AfterMarkDone: Story = {
   render: () => <FieldApp stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={{ at: "visit", id: "f2" }} />,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
+    const ui = within(canvasElement.ownerDocument.body)
+    await userEvent.click((await ui.findAllByRole("button", { name: "Mark done" })).at(-1)!)
     await expect(await canvas.findByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
-    await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toHaveAttribute("aria-checked", "true")
+    await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toBeChecked()
   },
 }

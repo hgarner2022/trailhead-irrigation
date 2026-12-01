@@ -10,9 +10,10 @@ import { money } from "@/lib/admin/format"
 import { myDay, myWeek, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
 import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, JOBS, JOB_FILTERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
-import { AREAS } from "./field-fixture"
+import { AREAS, HISTORY } from "./field-fixture"
 import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
+import { fieldActions } from "./field-actions"
 import { FieldShell } from "./FieldShell"
 import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
@@ -38,7 +39,7 @@ import { Button } from "@/components/ui/button"
 
 type Tab = "day" | "schedule" | "customers" | "jobs"
 // one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
-type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "customer"; id: string } | { at: "job"; id: string } | { at: "office"; section: AdminSection } | { at: "inbox" }
+type Screen = { at: "quote" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "customer"; id: string; from?: string } | { at: "job"; id: string; from?: string } | { at: "office"; section: AdminSection } | { at: "inbox" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -47,6 +48,8 @@ export interface FieldAppProps {
   photos?: PhotoItem[]
   addPhoto?: (file: File) => Promise<AddPhotoResult>
   role?: "tech" | "admin"
+  /** the signed-in person's first name: who is coming, in On my way's text ("Tech" for Tech Two, "Ryan" for the admin) */
+  who?: string
   /** where the walk starts; `day` and `week` are the walkthrough's older names for the two first tabs */
   start?: Screen | { at: "day" } | { at: "week" }
   /** open a sheet at the start (a story) */
@@ -57,7 +60,7 @@ export interface FieldAppProps {
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who = role === "admin" ? "Ryan" : "Tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
   const [stops, setStops] = useState(initial)
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [sent, setSent] = useState<string[]>([])
@@ -113,13 +116,13 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "customer")
       return (
-        <Frame back="Customers" onBack={() => tab("customers")}>
+        <Frame back={screen.from ? "Visit" : "Customers"} onBack={() => (screen.from ? open(screen.from) : tab("customers"))}>
           <CustomerPage customer={customerPageOf("pass-holder")} tech={role === "tech"} />
         </Frame>
       )
     if (screen.at === "job")
       return (
-        <Frame back="Jobs" onBack={() => tab("jobs")}>
+        <Frame back={screen.from ? "Visit" : "Jobs"} onBack={() => (screen.from ? open(screen.from) : tab("jobs"))}>
           <JobPageVisit start="today" />
         </Frame>
       )
@@ -130,12 +133,21 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         <AtVisitScreen
           key={stop.id}
           stop={stop}
+          who={who}
+          today={day}
+          people={PEOPLE}
+          history={HISTORY[stop.id]}
           photos={photos.filter((p) => p.visitId === stop.id)}
           onMyWaySent={sent.includes(stop.id)}
           initialPhase={stop.id === direct ? "working" : undefined}
           onBack={() => tab("day")}
-          onMyWay={async () => (console.info("on my way", stop.id), setSent((s) => [...s, stop.id]), { ok: true as const })}
-          onMarkDone={() => (console.info("mark done", stop.id), update(stop.id, { done: true }), setScreen({ at: "paid", id: stop.id }))}
+          actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")) })}
+          onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet"), setSent((s) => [...s, stop.id]), { ok: true as const })}
+          onMarkDone={() => setScreen({ at: "paid", id: stop.id })}
+          onCollect={() => setScreen({ at: "paid", id: stop.id })}
+          onPrice={(price) => update(stop.id, { price })}
+          onOpenCustomer={() => setScreen({ at: "customer", id: stop.id, from: stop.id })}
+          onOpenJob={() => setScreen({ at: "job", id: stop.id, from: stop.id })}
           onNotDone={async (reason, note) => (console.info("not done", stop.id, reason, note ?? ""), { ok: true as const })}
           onMoveNotDone={async (pick, notify) => (console.info("move after not done", stop.id, pick, notify ? "text" : "quiet"), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"), { ok: true as const })}
           onLaterNotDone={() => (console.info("not done, later", stop.id), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"))}
@@ -153,10 +165,11 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           key={stop.id}
           stop={stop}
           next={next}
-          onPay={async (choice, reference) => {
-            console.info("paid", stop.id, choice, reference ?? "")
+          onPay={async (choice, reference, opts) => {
+            console.info("paid", stop.id, choice, reference ?? "", opts ?? {})
             const words = settledWords(choice, stop.firstName)
-            update(stop.id, { money: choice === "invoice" ? "bill-sent" : "paid", moneyWord: words?.title ?? "" })
+            const partial = opts?.amount !== undefined && opts.amount < stop.price
+            update(stop.id, partial ? { money: "owed", moneyWord: `${money(stop.price - opts!.amount!)} unpaid` } : { money: choice === "invoice" ? "bill-sent" : "paid", moneyWord: words?.title ?? "" })
             setNotice(words ? `${words.title}. ${words.line}` : "")
             return { ok: true as const }
           }}
@@ -184,7 +197,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         </FieldShell>
       )
     }
-    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
+    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id, notify) => (console.info("on my way", id, notify === false ? "quiet" : "text"), setSent((s) => [...s, id]), { ok: true as const })} {...nav} />
   })()
 
   const current: AdminSection = screen.at === "office" ? screen.section : screen.at === "tab" ? ({ day: "home", schedule: "schedule", customers: "customers", jobs: "jobs" } as const)[screen.tab] : screen.at === "customer" ? "customers" : screen.at === "job" ? "jobs" : "home"

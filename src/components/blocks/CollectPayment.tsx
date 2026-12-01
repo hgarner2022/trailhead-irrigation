@@ -41,6 +41,8 @@ export interface CollectPaymentProps {
   confirmFor?: (picked: PayOption, reference: string) => AskCopy | null
   /** a quiet "Pay later" beside the button (the plan's own name for leaving it unpaid; "Not now" is a customer word): leaves the job Done and unpaid, writes nothing */
   notNow?: boolean
+  /** a check, Venmo or cash may be less than what is unpaid (a partial payment, `recordOfficePayment` allows it): the amount box shows with the full amount as its placeholder; left empty it records it all */
+  partial?: boolean
   /** called once the money has gone through (or the invoice has), so a panel can drop its Cancel and leave the one Close */
   onSettled?: () => void
   /** the money has gone through: the page changes state and says so in a toast, so the block shows no result card of its own and no Close (the way paid and its words are passed) */
@@ -80,7 +82,7 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
   const [more, setMore] = useState(false)
@@ -130,7 +132,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
       else if (picked.value === "invoice") settle(await onInvoice({ report, ...(quiet ? { notify: false } : {}) }), { title: "Invoice sent", line: `A pay link went to ${firstName}.` })
       else if (handed) {
         const method = picked.value as "check" | "venmo" | "cash"
-        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...(plan.needsAmount && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName) })
+        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...((plan.needsAmount || partial) && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName) })
       }
     })
   }
@@ -173,9 +175,9 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
           <FormRow label={picked.value === "check" ? "Check number" : picked.value === "venmo" ? "Venmo handle" : "Note"} hint="Optional.">
             <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-11" />
           </FormRow>
-          {plan.needsAmount && (
+          {(plan.needsAmount || partial) && (
             <FormRow label="Amount received">
-              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder="$" className="min-h-11" />
+              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={plan.needsAmount ? "$" : String(plan.amount)} className="min-h-11" />
             </FormRow>
           )}
         </div>

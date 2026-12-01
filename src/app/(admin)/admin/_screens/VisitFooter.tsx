@@ -92,10 +92,14 @@ export interface VisitFooterProps {
   onCollect: () => void
   onMarkedDone: () => void
   onLeaveCollect: () => void
+  /** a host that draws one of these actions its own way (the phone's On my way, Send a message, Not done, Open job): its handler replaces the dialog the button opens */
+  intercept?: Partial<Record<BarId, () => void>>
+  /** the destructive action goes last in More, in red, instead of a ghost button (the phone's bar, where room is short) */
+  destructiveInMenu?: boolean
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
   const shown = (which: NonNullable<typeof open>) => ({ open: open === which, onOpenChange: (o: boolean) => setOpen(o ? which : null) })
@@ -129,7 +133,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
     "undo-done": { label: LABELS["undo-done"], onClick: undo, disabled: pending },
     refund: { label: refund ? `Refund ${money(refund.left)}` : LABELS.refund, onClick: () => setOpen("refund") },
   }
-  const pick = (id: BarId) => act[id]
+  const pick = (id: BarId): FooterAction => (intercept[id] ? { ...act[id], href: undefined, onClick: intercept[id] } : act[id])
   const secondary = bar.secondary.map(pick)
   return (
     <>
@@ -141,6 +145,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
           secondary={secondary.length === 0 ? undefined : secondary.length === 1 ? [secondary[0]!] : [secondary[0]!, secondary[1]!]}
           more={bar.more.map(pick)}
           destructive={bar.destructive ? pick(bar.destructive) : undefined}
+          destructiveInMenu={destructiveInMenu}
         />
       )}
       <p role="alert" className={`${FORM_STATUS} w-full text-destructive`}>

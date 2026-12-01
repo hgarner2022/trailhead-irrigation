@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { byId } from "./field-fixture"
-import { fieldPlan, isWide, settledWords } from "./field-pay"
+import { fieldPlan, settledWords } from "./field-pay"
 
 describe("Paid? in the field", () => {
   it("offers a Season Pass with a card the card as agreed, the cash ways held back", () => {
@@ -25,10 +25,5 @@ describe("Paid? in the field", () => {
     expect(settledWords("card", "Amy")?.title).toBe("Paid, card")
     expect(settledWords("invoice", "Amy")).toEqual({ title: "Invoice sent", line: "A pay link went to Amy." })
     expect(settledWords("later", "Amy")).toBeNull()
-  })
-
-  it("gives the long choices a whole row", () => {
-    expect(isWide("card")).toBe(true)
-    expect(isWide("check")).toBe(false)
   })
 })

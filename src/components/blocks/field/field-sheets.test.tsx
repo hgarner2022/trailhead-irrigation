@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { AppSignIn, BookJobSheet, CollectSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
+import { AppSignIn, BookJobSheet, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
 import { NO_PICK } from "@/lib/booking/day-time"
 
 const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
@@ -14,15 +14,6 @@ describe("field blocks, the sheets", () => {
     expect(screen.getByRole("dialog", { name: "On my way" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Send text" }))
     expect(go).toHaveBeenCalledOnce()
-  })
-  it("CollectSheet: the amount large, the card first, an optional reference, a failure announced", async () => {
-    const pick = vi.fn()
-    render(<CollectSheet amount="$145" value="check" onValue={pick} line="Check number, and emails a receipt" problem="The card didn't go through. Pick another way." reference={{ label: "Check number", value: "", onChange: () => undefined }} options={[{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "cash", label: "Cash" }, { value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", wide: true, disabled: true }]} />)
-    expect(screen.getByLabelText("Amount $145")).toBeInTheDocument()
-    expect(screen.getByRole("alert")).toHaveTextContent("The card didn't go through.")
-    expect(screen.getByLabelText("Check number")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("radio", { name: "Cash" }))
-    expect(pick).toHaveBeenCalledWith("cash")
   })
   it("ProblemSheet: a note is asked for only on Something else", async () => {
     function Host() {

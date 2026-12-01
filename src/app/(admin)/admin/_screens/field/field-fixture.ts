@@ -5,6 +5,7 @@
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
+import type { TimelineLine } from "@/lib/events/timeline"
 import { fieldStopsFor, type FieldStop } from "./field-model"
 
 const snap = snapshot as AdminData
@@ -83,3 +84,12 @@ export const photo = (n: number): PhotoItem => ({
   addedBy: "tech@trailheadirrigation.com", addedByName: TECH.name, byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-12T18:40:00Z",
 })
 export const addPhoto = async (file: File) => ({ ok: true as const, photo: { ...photo(7), id: `field-photo-${file.name}` } })
+
+/** What happened on each visit before it was opened, newest first: Ryan's note on the repair and the day text on the pass visit (the story the office's Notes and history block draws). */
+export const HISTORY: Record<string, TimelineLine[]> = {
+  f3: [
+    { id: "h-f3-2", at: "2026-11-10T16:05:00Z", actor: "Ryan", what: "Dog in the yard, ring the bell first.", kind: "event", note: "Dog in the yard, ring the bell first." },
+    { id: "h-f3-1", at: "2026-11-09T15:00:00Z", actor: "Trailhead", what: "Visit scheduled for Thu, Nov 12", kind: "event" },
+  ],
+  f2: [{ id: "h-f2-1", at: "2026-10-29T15:00:00Z", actor: "Trailhead", what: "Text sent: day set", kind: "message" }],
+}
