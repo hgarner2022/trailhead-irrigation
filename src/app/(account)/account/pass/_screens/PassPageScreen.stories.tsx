@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn, screen } from "storybook/test"
+import { expect, fn, screen, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import type { Pass } from "@/lib/admin/types"
@@ -53,7 +53,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { pass: active, today: "2026-11-12", onCancel: fn(), onChangePreference: fn() },
+  args: { pass: active, today: "2026-11-12", onCancel: fn(), onChangePreference: fn(), onAddInspection: fn() },
 } satisfies Meta<typeof PassPageScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -100,6 +100,41 @@ export const NoCard: Story = { args: { pass: { ...fresh, cardLast4: undefined, c
 /** A customer with no pass: the tab is the one quiet explanation, "Become a Season Pass holder", with one button. */
 export const NoPassPhone: StoryObj = { globals: phone, render: () => <PassEmptyScreen /> }
 export const NoPassLaptop: StoryObj = { globals: wide, render: () => <PassEmptyScreen /> }
+
+/** "Add July inspection" in April: July is months away, so the dialog asks a timing preference (Our recommended pressed), and we schedule it about two weeks before. */
+export const AddInspectionLater: Story = {
+  name: "Add July inspection, months away",
+  args: { today: "2027-04-14" },
+  globals: wide,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))
+    const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
+    await expect(within(dialog).getByRole("button", { name: /^Our recommended/ })).toHaveAttribute("aria-pressed", "true")
+    await expect(within(dialog).getByRole("button", { name: /Mid July$/ })).toBeInTheDocument()
+    await expect(within(dialog).getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
+    await expect(within(dialog).queryByText(/Pick your day/)).toBeNull()
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Late season/ }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add it" }))
+    await expect(await screen.findByText("Preference: Late season, late July")).toBeInTheDocument()
+    await expect(args.onAddInspection).toHaveBeenCalledWith(args.pass.id, { preference: "later" })
+  },
+}
+/** "Add July inspection" on June 20: July opens in 11 days, so the dialog asks a day on the calendar (a day only) and the time comes the day before. */
+export const AddInspectionNow: Story = {
+  name: "Add July inspection, within two weeks",
+  args: { today: "2027-06-20" },
+  globals: wide,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))
+    const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
+    await expect(within(dialog).getByText("July 2027")).toBeInTheDocument()
+    await expect(within(dialog).getByText("We'll send you the time the day before.")).toBeInTheDocument()
+    await expect(within(dialog).queryByRole("button", { name: /Early season/ })).toBeNull()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add it" }))
+    await expect(await screen.findByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday), July \d+/)).toBeInTheDocument()
+    await expect(args.onAddInspection).toHaveBeenCalledWith(args.pass.id, { day: expect.stringMatching(/^2027-07-/) })
+  },
+}
 
 // ---- hidden twins: the plays ----
 

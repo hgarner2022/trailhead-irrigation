@@ -11,6 +11,8 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { dayLaterLine, type ContactChannel } from "./channel-words"
 
 export type TimingKind = "turn-on" | "blowout"
+/** The visits a timing preference can be given for: the two, and the July inspection the customer adds. */
+export type PreferenceKind = TimingKind | "inspection"
 
 /** The visits a customer states a timing for, in the order of the season. */
 export const TIMING_KINDS: readonly TimingKind[] = ["turn-on", "blowout"]
@@ -23,10 +25,10 @@ export const TIMING_CHOICES: readonly TimingPreference[] = TIMING_PREFERENCES
 export const TIMING_LABEL: Record<TimingPreference, string> = { earlier: "Early season", recommended: "Our recommended", later: "Late season" }
 
 /** "Mid May": the customer's words for the part of the window a choice names (Hannah, Nov 23 2026: these are the settled words, not computed from the window). */
-export const timingMonth = (kind: TimingKind, preference: TimingPreference) => preferenceLabel(kind, preference)
+export const timingMonth = (kind: PreferenceKind, preference: TimingPreference) => preferenceLabel(kind, preference)
 
 /** "Our recommended, mid May": a saved choice in one line. */
-export const timingLine = (kind: TimingKind, preference: TimingPreference) => {
+export const timingLine = (kind: PreferenceKind, preference: TimingPreference) => {
   const month = timingMonth(kind, preference)
   return `${TIMING_LABEL[preference]}, ${month.charAt(0).toLowerCase()}${month.slice(1)}`
 }
@@ -36,7 +38,7 @@ export const timingLine = (kind: TimingKind, preference: TimingPreference) => {
  * reads its preference in her words and the one sentence she allowed; any other waiting visit says it is not scheduled and that we will tell the customer, by their channel, when it is. Never a prompt to pick a day.
  */
 export function waitingDay(kind: string, preference: TimingPreference | null | undefined, channel?: ContactChannel | null): { heading: string; detail: string } {
-  if (preference && (kind === "turn-on" || kind === "blowout")) return { heading: timingLine(kind, preference), detail: SCHEDULE_NOTE }
+  if (preference && (kind === "turn-on" || kind === "blowout" || kind === "inspection")) return { heading: timingLine(kind, preference), detail: SCHEDULE_NOTE }
   return { heading: "Not scheduled yet", detail: dayLaterLine(channel) }
 }
 

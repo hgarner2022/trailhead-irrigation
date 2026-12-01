@@ -349,6 +349,8 @@ export interface Pass {
   zones: number
   turnOnPreference: TimingPreference
   blowoutPreference: TimingPreference
+  /** the July inspection's timing, when it was added with a preference (the add-on rule: a day only within 14 days of July) */
+  inspectionPreference?: TimingPreference
   status: PassStatus
   visits: PassVisit[]
   stripeUrl: string

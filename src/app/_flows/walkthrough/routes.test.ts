@@ -17,6 +17,8 @@ describe("classifyHref", () => {
     expect(classifyHref("/book")).toEqual({ where: "book" })
     expect(classifyHref("/account/pass")).toEqual({ where: "pass" })
     expect(classifyHref("/season-pass/checkout?renew=p1")).toEqual({ where: "renew" })
+    expect(classifyHref("/season-pass/checkout?zones=10")).toEqual({ where: "buypass", zones: 10 })
+    expect(classifyHref("/season-pass/checkout")).toEqual({ where: "buypass" })
     // the three screens that were stand-ins render as the live screens now; only Contact and an unknown account page are still labelled placeholders
     expect(classifyHref("/account/sign-in")).toEqual({ where: "sign-in" })
     expect(classifyHref("/account/sign-in/sent?email=a@b.co")).toEqual({ where: "sign-in" })

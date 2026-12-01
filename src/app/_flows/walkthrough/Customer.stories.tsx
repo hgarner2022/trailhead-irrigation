@@ -277,3 +277,17 @@ export const QuotePath: StoryObj<typeof CustomerPhone> = {
     await expect(await c.findByText("You declined this quote.")).toBeInTheDocument()
   },
 }
+
+/** Buy a Season Pass "From the website": the walk runs the booking form's pass path (no old checkout, no Service step), signed in as Andrea, so it opens on Details with the calculator's zones (not in the sidebar). */
+export const FromTheWebsite: StoryObj<typeof CustomerPhone> = {
+  name: "From the website (test)",
+  tags: ["!dev", "!autodocs"],
+  globals: phone,
+  render: () => <CustomerPhone start="buypass" situations={{ buypass: "website" }} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await expect(await c.findByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()
+    await expect(c.queryByRole("heading", { level: 1, name: "Service" })).toBeNull()
+    await expect(c.getByText("Season total")).toBeInTheDocument()
+  },
+}

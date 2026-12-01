@@ -28,7 +28,8 @@ function Step() {
   )
 }
 
-const meta = { title: "Screens/Checkout day and time", component: Step, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Step>
+// Legacy (Dec 1 2026): hidden from the sidebar; the booking form's pass path replaced this checkout.
+const meta = { title: "Screens/Checkout day and time", tags: ["!dev", "!autodocs"], component: Step, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Step>
 export default meta
 type Story = StoryObj<typeof meta>
 

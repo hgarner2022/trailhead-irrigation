@@ -76,6 +76,8 @@ export interface BookingFormProps {
   known?: (place: PlaceSuggestion) => KnownProperty | null
   /** a signed-in customer (`signedInFrom`): the form starts at Service and never asks for what the account holds; null or absent is the public form */
   signedIn?: SignedIn | null
+  /** the customer came from the website's Season Pass button (the calculator, the page or a renewal link): the pass is chosen already, so the Service step is skipped, and the zones are the calculator's (`?zones=`) when given */
+  passEntry?: { zones?: number }
   /** Storybook only: prototype helpers (the note that the card form is drawn, "Add 2 sample photos"). Off in the customer screen. */
   prototype?: boolean
   places?: PlaceProvider

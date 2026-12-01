@@ -3,9 +3,9 @@
 import { useId } from "react"
 import { TimingChoice } from "@/components/blocks/TimingChoice"
 import type { TimingPreference } from "@/lib/admin/types"
-import type { PassVisitKind, PassVisitPlan } from "@/lib/booking/pass-visits"
+import type { PassVisitPlan } from "@/lib/booking/pass-visits"
 
-type PrefVisit = PassVisitPlan & { kind: PassVisitKind }
+type PrefVisit = PassVisitPlan
 import { SCHEDULE_NOTE, SCHEDULE_NOTE_EACH } from "@/lib/booking/pass-words"
 import { visitName } from "./booking-pass-model"
 

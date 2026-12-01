@@ -9,9 +9,10 @@ import { ReceiptScreen } from "@/app/(account)/account/_screens/ReceiptScreen"
 import { VisitScreen } from "@/app/(account)/account/_screens/VisitScreen"
 import { VisitsScreen } from "@/app/(account)/account/_screens/VisitsScreen"
 import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageScreen"
-import { CheckoutFlow } from "@/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow"
+import { withInspection } from "@/app/(account)/account/pass/_screens/pass-page-model"
+import type { TimingPreference } from "@/lib/admin/types"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
-import { billOf, MID_SEASON, pass, offers, receiptOf, RENEWAL } from "./walk-data"
+import { billOf, pass, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
 import { knownAfter } from "./known-after"
 import { defaultSituation } from "./situations"
@@ -31,6 +32,9 @@ import type { Way } from "./receipt-data"
 import { ReceiptsStep } from "./ReceiptsStep"
 import { Plain } from "./Plain"
 import { LiveScreen } from "./LiveScreens"
+
+/** The day each "When is it bought?" choice is set on (nothing is sent). */
+const BUY_DATES: Record<string, string> = { april: "2027-04-14", january: "2027-01-12", july: "2027-07-14", october: "2027-10-12", december: "2027-12-14", website: "2027-08-10" }
 // The customer side, one clickable walk of one customer's whole life (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 7). The real screens run over fixtures; a link to another of them opens it here. Nothing is sent.
 const START_HREF: Partial<Record<StepKey, string>> = { account: "/account", list: "/account/visits", visits: "/account/visits/v1", details: "/account/details" }
 /** The customer's phone: the real screens at their own width, with no frame of its own. When it sits in the presentation's frame it reports the lit step and obeys Back, Next, a step and Start over by message. */
@@ -66,6 +70,10 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   const [sit, setSit] = useState<Record<string, string>>(situations ?? {})
   // a tap on a service card on Home opens the booking with that service chosen
   const [bookService, setBookService] = useState<string | null>(null)
+  // the website's Season Pass button (the page, the calculator, a link): the booking form's pass path with the pass chosen and the calculator's zones, never a form of its own
+  // the July inspection added on the pass page: its day or its timing, shown on the page
+  const [inspection, setInspection] = useState<{ day: string } | { preference: TimingPreference } | null>(null)
+  const [viaWebsite, setViaWebsite] = useState<{ zones?: number } | null>(null)
   const sitOf = (step: StepKey) => sit[step] ?? defaultSituation(step)
   const payCard = sitOf("pay") === "saved" ? "saved" : "none"
   const fresh = useRef(start === "sign-in" || start === "empty")
@@ -87,6 +95,10 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
         setBookRun((n) => n + 1)
         setBookService(target.service ?? null)
         return setWhere("book")
+      case "buypass":
+        setBookRun((n) => n + 1)
+        setViaWebsite({ zones: target.zones })
+        return setWhere("buypass")
       case "sign-in":
       case "card-updated":
       case "season-pass-page":
@@ -150,10 +162,11 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   // the booking form, in the three places the walk uses it: a new address, the same address again, and the Season Pass
   const form = (which: "book" | "again" | "buypass") => {
     const signed = which === "book" && SIGNED_SITS.has(sitOf("book"))
-    const props = which === "buypass" ? { today: sitOf("buypass") === "july" ? "2027-07-14" : "2027-04-14", ...signedProps("signed", "season-pass") } : signed ? signedProps(sitOf("book"), bookService) : bookingProps(sitOf("book"))
+    const passEntry = viaWebsite ?? (sitOf("buypass") === "website" ? { zones: 8 } : undefined)
+    const props = which === "buypass" ? { today: BUY_DATES[sitOf("buypass")] ?? BUY_DATES.april, ...signedProps("signed", "season-pass"), passEntry } : signed ? signedProps(sitOf("book"), bookService) : bookingProps(sitOf("book"))
     return (
       <BookingForm
-        key={`${which}-${bookRun}-${bookService ?? ""}-${sit.book ?? ""}-${sit.buypass ?? ""}`}
+        key={`${which}-${bookRun}-${bookService ?? ""}-${sit.book ?? ""}-${sit.buypass ?? ""}-${viaWebsite ? "site" : ""}`}
         {...props}
         known={which === "book" ? () => null : knownAfter(booked)}
         onRequested={(r) => writeSent(sentFrom(r))}
@@ -172,7 +185,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
     case "book":
     case "again":
     case "buypass":
-      body = where === "buypass" && sitOf("buypass") === "loading" ? checkoutLoading : where === "buypass" && sitOf("buypass") === "website" ? <CheckoutFlow key={bookRun} season={2027} initialStep={2} prefill={MID_SEASON} today="2027-08-10" onDone={() => open("/account/pass")} /> : form(where)
+      body = where === "buypass" && sitOf("buypass") === "loading" ? checkoutLoading : form(where)
       break
     case "empty":
       body = emptyHome(sitOf("empty"))
@@ -199,9 +212,9 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
           {withNav(
             <>
               <PassPageScreen
-                pass={pass}
+                pass={withInspection(pass, inspection ?? undefined)}
                 today="2027-04-14"
-                onAddInspection={() => setNotice("The July inspection is added to your pass. It is charged after the visit.")}
+                onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The July inspection is added to your pass. It is charged after the visit."))}
                 onCancelVisit={async () => ({ ok: true as const })}
                 onCancel={async () => ({ ok: true as const })}
                 onChangePreference={() => setNotice("Saved. We will use that timing.")}
@@ -213,7 +226,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       )
       break
     case "renew":
-      body = <CheckoutFlow season={2028} today="2027-11-05" renewal={RENEWAL} onDone={() => open("/account/pass")} />
+      // the renewal email's link: the same pass path, the customer's own details filled in and the pass chosen, with the visits of the season that starts
+      body = <BookingForm key={`renew-${bookRun}`} today="2027-11-16" passEntry={{ zones: RENEWAL.zones }} initial={{ fields: renewalFields }} onOpenAccount={() => open("/account/pass")} />
       break
     case "sign-in":
     case "card-updated":
@@ -247,6 +261,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       case "buypass":
         setNotice(null)
         setBookService(null)
+        setViaWebsite(null)
         setBookRun((n) => n + 1)
         return setWhere(key)
       case "texts":

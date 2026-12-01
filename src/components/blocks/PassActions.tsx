@@ -7,9 +7,9 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { preferenceOf, writtenDate } from "@/lib/admin/format"
 import { cn } from "@/lib/utils"
-import { dayLaterLine } from "@/lib/portal/channel-words"
 import { FormRow } from "./FormRow"
 import { optionClass } from "./option-styles"
+import { AddInspectionDialog, type InspectionChoice } from "./AddInspectionDialog"
 import { PreferenceDialog } from "./PreferenceDialog"
 
 // The things that can be done to a live pass, the same for the customer on
@@ -24,7 +24,9 @@ import { PreferenceDialog } from "./PreferenceDialog"
 
 export interface PassActionsProps {
   pass: Pass
-  onAddInspection?: (passId: string) => void
+  onAddInspection?: (passId: string, choice?: InspectionChoice) => void
+  /** the Mountain day: with it, adding the July inspection asks a day or a preference by the two-week rule; without it, nothing is asked */
+  today?: string
   onChangePreference?: (kind: "turn-on" | "blowout", preference: TimingPreference) => void
   /** the office cancel of one pass visit, with the optional reason (`passes.skipVisit`) */
   onSkip?: (passId: string, kind: PassVisit["kind"], reason?: string) => SkipResult | Promise<SkipResult>
@@ -40,52 +42,6 @@ const NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", 
 export const hasInspection = (pass: Pass) => pass.visits.some((v) => v.kind === "inspection")
 export const canSkip = (visit: PassVisit) => !visit.completedAt
 export const canChange = (visit: PassVisit): visit is PassVisit & { kind: "turn-on" | "blowout" } => visit.kind !== "inspection" && !visit.scheduledAt && !visit.completedAt
-
-function AddInspectionDialog({ pass, voice, onAdd }: { pass: Pass; voice: "customer" | "admin"; onAdd?: (passId: string) => void }) {
-  const [done, setDone] = useState(false)
-  const add = () => {
-    setDone(true)
-    onAdd?.(pass.id)
-  }
-  const who = voice === "customer" ? "your" : "the"
-  return (
-    <Dialog onOpenChange={(open) => !open && setDone(false)}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          Add July inspection
-        </Button>
-      </DialogTrigger>
-      <DialogContent data-slot="add-inspection-dialog" data-done={done}>
-        {done ? (
-          <>
-            <DialogHeader>
-              <DialogTitle className="type-heading text-navy">The July inspection is on {who} pass.</DialogTitle>
-              <DialogDescription className="text-base">You pay after the visit, like the others. {dayLaterLine()}</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Done</Button>
-              </DialogClose>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="type-heading text-navy">Add the mid-season inspection?</DialogTitle>
-              <DialogDescription className="text-base">In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, at the per-zone rate.</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Not now</Button>
-              </DialogClose>
-              <Button onClick={add}>Add it</Button>
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
-}
 
 /** What the cancel action answers: `ok: false` keeps the dialog open with the handler's words. */
 export type SkipResult = { ok: boolean; message?: string } | void
@@ -194,12 +150,12 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
   )
 }
 
-export function PassActions({ pass, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
+export function PassActions({ pass, today, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
   if (pass.status !== "active") return null
   const changeable = pass.visits.filter(canChange)
   return (
     <div data-slot="pass-actions" className={cn("flex flex-wrap gap-2", className)}>
-      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} onAdd={onAddInspection} />}
+      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} onAdd={onAddInspection} />}
       {include.includes("preference") &&
         changeable.map((visit) => {
           const value = preferenceOf(pass, visit.kind)

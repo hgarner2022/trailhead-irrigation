@@ -8,6 +8,7 @@ import { preferenceOf } from "@/lib/admin/format"
 import { CancelPassDialog, type ActionResult } from "./CancelPassDialog"
 import { EarlierSeasons } from "./EarlierSeasons"
 import { PassActions } from "@/components/blocks/PassActions"
+import type { InspectionChoice } from "@/components/blocks/AddInspectionDialog"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { PassVisitRows } from "./PassVisitRows"
 import type { BookedTimes } from "@/lib/portal/booked-time"
@@ -31,7 +32,8 @@ export interface PassPageScreenProps {
   onCancel?: () => ActionResult | Promise<ActionResult>
   /** called when the customer saves a timing for the turn-on or the blowout (a preference is kept for every season) */
   onChangePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
-  onAddInspection?: (passId: string) => void
+  /** the customer added the July inspection, with the day they picked or the timing they gave (the two-week rule) */
+  onAddInspection?: (passId: string, choice?: InspectionChoice) => void
   /** the visit page's cancel (`cancelMyVisit`): each visit the customer may still cancel opens the same Cancel visit sheet; a pass visit becomes the pass skip */
   onCancelVisit?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
   /** the customer picked one of the offered days for a visit that has no day */
@@ -110,7 +112,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
                 Your pass renews by itself each year, and we email you about it.
               </p>
               <div data-slot="plan-actions" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <PassActions pass={pass} include={["inspection"]} onAddInspection={onAddInspection} />
+                <PassActions pass={pass} today={today} include={["inspection"]} onAddInspection={onAddInspection} />
                 <CancelPassDialog onConfirm={onCancel} />
               </div>
             </CardContent>

@@ -32,6 +32,8 @@ const answers: Partial<CheckoutFields> = {
 
 const meta = {
   title: "Screens/Checkout",
+  // Legacy (Dec 1 2026): the website's Season Pass entry lands in the booking form's pass path, so these are kept for their tests and hidden from the sidebar.
+  tags: ["!dev", "!autodocs"],
   component: CheckoutFlow,
   parameters: { layout: "fullscreen" },
   args: { season: 2027 },

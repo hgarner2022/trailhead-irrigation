@@ -11,11 +11,12 @@ import { customerFacingFirstName } from "@/lib/portal/words"
 import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { passVisitJob, visitPaidTotal, type JobState } from "@/lib/admin/jobs"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
+import { addOnOf, visitPrice } from "@/lib/season-pass"
 import { clock12 } from "@/lib/booking/day-time"
-import { timingLine } from "@/lib/portal/preference-words"
+import { timingLine, type PreferenceKind } from "@/lib/portal/preference-words"
 
 /** "Preference: Our recommended, mid October": a saved timing in the one phrasing the Season Pass tab uses. */
-export const prefStatement = (kind: "turn-on" | "blowout", preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
+export const prefStatement = (kind: PreferenceKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
 
 export const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 
@@ -37,10 +38,10 @@ export const visitStatus = (visit: PassVisit): RowStatus => passVisitJob({}, vis
 const FINISHED: readonly RowStatus[] = ["done", "charged", "charge-failed"]
 const HAS_DAY: readonly RowStatus[] = ["scheduled", "routed"]
 
-/** The pass's preference for a visit in the customer's words; the inspection has none. */
+/** The pass's preference for a visit in the customer's words; the inspection has one only when it was added with a preference. */
 function preferenceWords(visit: PassVisit, pass: Pass): string | null {
   const preference = preferenceOf(pass, visit.kind)
-  return preference && visit.kind !== "inspection" ? prefStatement(visit.kind, preference) : null
+  return preference ? prefStatement(visit.kind, preference) : null
 }
 
 export function visitRow(visit: PassVisit, pass: Pass): VisitRow {
@@ -108,10 +109,10 @@ export function passHeadline(pass: Pass, today: string, channel?: ContactChannel
   const done = pass.visits.filter((v) => v.completedAt)
   const last = done[done.length - 1]
   const lastWords = last ? `${VISIT_NAMES[last.kind]} done ${writtenDate(last.completedAt!)}. ` : ""
-  const when = next.kind === "inspection" ? "in July" : preferencePhrase(next.kind, preferenceOf(pass, next.kind) ?? "recommended")
+  const when = next.kind === "inspection" && !preferenceOf(pass, "inspection") ? "in July" : preferencePhrase(next.kind, preferenceOf(pass, next.kind) ?? "recommended")
   // A visit with a preference and no day says the preference and when it is scheduled (Hannah, Nov 20 2026); the July inspection, an add-on, keeps its own line.
   const tell = SCHEDULE_NOTE
-  const asked = next.kind === "inspection" ? `${row.name} ${when}. ${tell}` : `${prefStatement(next.kind, preferenceOf(pass, next.kind) ?? "recommended")}. ${tell}`
+  const asked = next.kind === "inspection" && !preferenceOf(pass, "inspection") ? `${row.name} ${when}. ${tell}` : `${prefStatement(next.kind, preferenceOf(pass, next.kind) ?? "recommended")}. ${tell}`
   return { title: last ? `${lastWords}Next up: ${row.name.toLowerCase()}, ${when}.` : `Your ${pass.season} season is reserved.`, line: last ? tell : asked, action: null, kind: next.kind }
 }
 
@@ -151,4 +152,16 @@ export function seasonCaption(pass: Pass): string {
   if (next.kind === "blowout") return `${prefStatement("blowout", pass.blowoutPreference)}. ${SCHEDULE_NOTE}`
   if (next.kind === "turn-on") return `${prefStatement("turn-on", pass.turnOnPreference)}. ${SCHEDULE_NOTE}`
   return `Next up: ${row.name.toLowerCase()} in ${row.when}.`
+}
+
+/**
+ * The pass with the July inspection added, as the Season Pass tab shows it: a day picked reads as a scheduled visit (a day only, the time comes the day before), a preference as the
+ * customer's timing line. The visit goes in date order. Used by the prototype, where nothing is saved; the live page reads the saved visit.
+ */
+export function withInspection(pass: Pass, choice: { day: string } | { preference: TimingPreference } | undefined, zones = pass.zones): Pass {
+  if (pass.visits.some((v) => v.kind === "inspection")) return pass
+  const visit: PassVisit = { kind: "inspection", window: "July", amount: visitPrice(addOnOf(), zones), ...(choice && "day" in choice ? { scheduledAt: `${choice.day}T08:00:00`, scheduledOn: choice.day } : {}) }
+  const at = pass.visits.findIndex((v) => v.kind === "blowout")
+  const visits = at < 0 ? [...pass.visits, visit] : [...pass.visits.slice(0, at), visit, ...pass.visits.slice(at)]
+  return { ...pass, visits, ...(choice && "preference" in choice ? { inspectionPreference: choice.preference } : {}) }
 }

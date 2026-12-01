@@ -28,6 +28,8 @@ export const receiptOf = {
   report: reportFor("repair", 4, 2, ""),
 }
 export const RENEWAL = { passId: "p-last", season: 2028, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123", place: { id: "property-1", label: "123 Trailhead Way, Erie, CO", line1: "123 Trailhead Way", town: "Erie", state: "CO", zip: "80516" }, zones: 8, inspection: false, needsCustomerHome: false, accessNote: "", card: { last4: "4242", expires: "2029-08" } }
+/** The renewal link's answers for the booking form: who and where the pass already is. */
+export const renewalFields: Partial<CheckoutFields> = { firstName: RENEWAL.firstName, lastName: RENEWAL.lastName, email: RENEWAL.email, phone: RENEWAL.phone, address: RENEWAL.place.label, place: RENEWAL.place, town: "Erie" }
 
 
 /** The invoice the pay page shows: the repair, $115, with the card on file only when the prototype says there is one. */
