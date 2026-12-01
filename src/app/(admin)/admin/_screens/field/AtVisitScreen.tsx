@@ -112,7 +112,7 @@ export function AtVisitScreen({ stop, photos = [], onMyWaySent = false, onBack, 
         {writing ? (
           <>
             <FormRow label="Note">
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} className="type-admin-body md:type-admin-body" />
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} />
             </FormRow>
             <div className="grid grid-cols-2 gap-3">
               <Button size="field" variant="outline" onClick={() => (setWriting(false), setNote(""))}>
