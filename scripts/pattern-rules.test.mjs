@@ -109,3 +109,14 @@ test("a PATTERN_ALLOW entry whose file no longer fails its rule is stale and fai
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("the field tier: a raw size, an arbitrary size or a hex colour fails in blocks/field and the field screens; the roles pass; the field roles fail anywhere else", () => {
+  const FIELD_BLOCKS = ["components", "blocks", "field"]
+  const FIELD_SCREENS = ["app", "(admin)", "admin", "_screens", "field"]
+  assert.match(check(FIELD_BLOCKS, "Row.tsx", `export const R = () => <p className="text-lg">x</p>\n`).join(), /field-tier: .*text-lg/)
+  assert.match(check(FIELD_SCREENS, "Day.tsx", `export const R = () => <p className="text-[17px]">x</p>\n`).join(), /field-tier: .*text-\[17px\]/)
+  assert.match(check(FIELD_BLOCKS, "Row.tsx", `export const R = () => <p style={{ color: "#B45309" }}>x</p>\n`).join(), /field-tier: .*hex colour/)
+  assert.deepEqual(check(FIELD_BLOCKS, "Row.tsx", `export const R = () => <p className="type-field-body text-navy">x</p>\n`), [])
+  assert.match(check(ADMIN, "Row.tsx", `export const R = () => <p className="type-field-body">x</p>\n`).join(), /field-roles: .*type-field-body/)
+  assert.match(check(BLOCKS, "Chart.tsx", `export const R = () => <p className="type-field-body">x</p>\n`).join(), /field-roles/)
+})

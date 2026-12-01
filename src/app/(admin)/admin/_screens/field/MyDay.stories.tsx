@@ -19,13 +19,14 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** The next stop first: street large, customer and service, the window, the gate line right above Directions, Call and Text, and On my way. */
+/** The next stop first: street large, customer and service, the window, the gate code as one calm callout, Directions, Call and Text as a quiet row, and On my way in the sticky bar. */
 export const NextStop: Story = {
   ...phone,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
-    await expect(canvas.getByText("Gate code 4512. Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
+    await expect(canvas.getByText("4512")).toBeInTheDocument()
+    await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
     await expect(canvas.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", expect.stringContaining("google.com/maps"))
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
     await expect(within(canvas.getByRole("list", { name: "Today's visits" })).getAllByRole("listitem")).toHaveLength(4)
