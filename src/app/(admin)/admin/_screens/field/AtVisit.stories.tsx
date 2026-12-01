@@ -26,12 +26,15 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const AtTheVisit: Story = {
   ...phone,
   args: { initialPhase: "working", notDone: true },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "206 Coal Creek Dr" })).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Add photo" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Not done" })).toBeInTheDocument()
+    // below sm the footer is one row: Mark done and More; Not done is the first item in More
+    await userEvent.click(canvas.getByRole("button", { name: "More" }))
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Not done" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
   },
 }
 
@@ -80,7 +83,8 @@ export const NotDone: Story = {
   args: { initialPhase: "working", actions: notDoneActions },
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
     await expect(await body.findByRole("button", { name: "Pick a new day" })).toBeDisabled()
     await userEvent.selectOptions(body.getByRole("combobox", { name: "Why" }), "Something else")
     await expect(body.getByLabelText("What happened")).toBeInTheDocument()
@@ -94,7 +98,8 @@ export const NotDonePickDayTest: Story = {
   args: { initialPhase: "working", actions: notDoneActions },
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
     await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "No water on")
     await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
     await expect(markNotDone).toHaveBeenCalledWith("f2", "no-water", undefined)
@@ -110,7 +115,8 @@ export const NotDoneLaterTest: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     markNotDone.mockClear()
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
     await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "Could not get in")
     await userEvent.click(body.getByRole("button", { name: "More ways" }))
     await userEvent.click(await body.findByRole("menuitem", { name: "Later" }))

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { MoreHorizontal } from "lucide-react"
-import { useContext } from "react"
+import { useContext, useSyncExternalStore } from "react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
@@ -60,9 +60,23 @@ function Act({ action, variant, className }: { action: FooterAction; variant: "d
   )
 }
 
+const WIDE = "(min-width: 640px)"
+const canMatch = () => typeof window !== "undefined" && typeof window.matchMedia === "function"
+const subscribeWide = (cb: () => void) => {
+  if (!canMatch()) return () => undefined
+  const q = window.matchMedia(WIDE)
+  q.addEventListener("change", cb)
+  return () => q.removeEventListener("change", cb)
+}
+/** sm and up: the menu opens from the button's left edge as it always did; on a phone it opens from the right, beside the icon. */
+const useWide = () => useSyncExternalStore(subscribeWide, () => !canMatch() || window.matchMedia(WIDE).matches, () => true)
+
 export function RecordFooter({ primary, secondary, more = [], destructive, destructiveInMenu, slot, className }: RecordFooterProps) {
   const holder = useContext(FooterSlotContext)
   const inMenu = Boolean(destructiveInMenu && destructive)
+  const wide = useWide()
+  // from sm up the More button exists only when the menu holds something there (the outlines and the ghost destructive are buttons)
+  const deskMenu = more.length > 0 || inMenu
   return (
     <div data-slot="record-footer" className={cn("flex w-full items-center gap-2 sm:flex-wrap", className)}>
       {primary && <Act action={primary} variant="default" className="min-w-0 flex-1 sm:flex-none sm:w-auto" />}
@@ -71,12 +85,12 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
       {(more.length > 0 || inMenu || (secondary?.length ?? 0) > 0 || Boolean(destructive)) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="touch" type="button" variant="outline" aria-label="More" className="shrink-0 px-3 sm:px-4">
+            <Button size="touch" type="button" variant="outline" aria-label="More" className={cn("shrink-0 px-3 sm:px-4", !deskMenu && "sm:hidden")}>
               <MoreHorizontal aria-hidden className="size-5 sm:hidden" />
               <span className="hidden sm:inline">More</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align={wide ? "start" : "end"}>
             {secondary?.slice(0, 2).map((a) => (
               <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className="min-h-11 sm:hidden">
                 {a.href && !a.disabled ? <Link href={a.href}>{a.label}</Link> : a.label}
