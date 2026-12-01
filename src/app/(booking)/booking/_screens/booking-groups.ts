@@ -36,7 +36,7 @@ export const heldPicksOf = (groups: readonly DayGroup[], picks: Record<string, D
 /** The preference is kept per visit kind for every season: asked for a visit with no day, and for a kind booked exactly it starts as the part of the window of the day picked. */
 export function heldPrefsOf(plan: PassPlan | null, heldPicks: Record<string, DayTimePick>, prefs: Record<string, TimingPreference>): Record<string, TimingPreference> {
   return Object.fromEntries(
-    (plan?.visits ?? []).map((v) => {
+    [...(plan?.visits ?? []), ...(plan?.renewal ?? [])].map((v) => {
       const day = heldPicks[v.kind]?.day
       return [v.kind, v.mode === "exact" ? (day ? preferenceOfDay(v, day) : "recommended") : (prefs[v.kind] ?? "recommended")]
     }),

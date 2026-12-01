@@ -3,7 +3,7 @@
 // no separate details step), then a calendar day and an exact start time, then contact, a card and a review. A request for a quote is the address, what we quote, "Details" and contact, with no day.
 // The words of the price and the review live in booking-review-model.ts. Nothing here knows about the server.
 import type { TimingPreference } from "@/lib/admin/types"
-import { exactVisits, preferenceVisits, type PassPlan } from "@/lib/booking/pass-visits"
+import { askedPreferences, exactVisits, type PassPlan } from "@/lib/booking/pass-visits"
 import { emailProblem } from "@/lib/email-check"
 import { SERVICE_ZIPS, outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
 import { CITY_PROBLEM, STREET_PROBLEM, typedProblems, type TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
@@ -44,7 +44,7 @@ function stepsOf(entry: ServiceEntry | null, quote: boolean, plan: PassPlan | nu
   if (quote || entry?.kind === "quote") return ["address", "quote-service", "details", "contact", "done"]
   // No open day: a request for a day, which asks for no card (journeys audit finding 6); nothing is charged until a day is set.
   const card: FormStep[] = callback ? [] : ["card"]
-  if (entry?.kind === "pass" && plan) return ["address", "service", "details", ...(exactVisits(plan).length ? (["day"] as const) : []), ...(preferenceVisits(plan).length ? (["preference"] as const) : []), "contact", ...card, "confirm", "done"]
+  if (entry?.kind === "pass" && plan) return ["address", "service", "details", ...(exactVisits(plan).length ? (["day"] as const) : []), ...(askedPreferences(plan).length ? (["preference"] as const) : []), "contact", ...card, "confirm", "done"]
   return ["address", "service", "details", "day", "contact", ...card, "confirm", "done"]
 }
 export const stepTotal = (steps: readonly FormStep[]) => steps.length - 1

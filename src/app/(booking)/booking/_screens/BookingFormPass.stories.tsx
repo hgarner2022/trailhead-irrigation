@@ -4,11 +4,11 @@ import { FIXTURE_HOME } from "@/lib/places/fixture"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import { BookingForm, type BookingFormProps } from "./BookingForm"
 
-// The Season Pass path of the booking form, over fixtures at 375 (Phone) and 1280 (Laptop); nothing is sent. The pass holds the next two visits whose window has not closed, in any month
-// (docs/plans/2026-12-01-pass-timing-rule.md): a July buyer holds this year's blowout and next spring's turn-on. A visit whose window is open now or opens within 14 days takes a calendar DAY only ("We'll
+// The Season Pass path of the booking form, over fixtures at 375 (Phone) and 1280 (Laptop); nothing is sent. The pass holds this year's visits whose window has not closed
+// (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so a July buyer's pass holds this year's blowout only and next spring's turn-on is asked as a preference for the January renewal. A visit whose window is open now or opens within 14 days takes a calendar DAY only ("We'll
 // send you the time the day before."); every other visit takes Our recommended, Early season or Late season by name and is scheduled about two weeks before. The July inspection, when added, follows the
 // same rule. Each visit shows what it costs and the season total follows. No opening day is shown. One purchase per story: January (two preferences), April (the turn-on's day, the blowout a preference),
-// July (the blowout and next spring's turn-on, both preferences), October (the blowout's day, next spring's turn-on a preference), December (next season's two, both preferences).
+// July (the blowout a preference, next spring's turn-on asked for the renewal), October (the blowout's day, next spring's turn-on a preference), December (next season's two, both preferences).
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
@@ -50,7 +50,8 @@ const fromWebsite = on({ today: "2027-08-10", passEntry: { zones: 10 }, initial:
     await expect(canvas.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "10 zones" })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
-    await expect(canvas.getByText("Spring turn-on 2028", { selector: "[data-slot=booking-price] *" })).toBeInTheDocument()
+    await expect(canvas.getByText("Fall blowout", { selector: "[data-slot=booking-price] *" })).toBeInTheDocument()
+    await expect(canvas.queryByText("Spring turn-on 2028", { selector: "[data-slot=booking-price] *" })).toBeNull()
   },
 })
 export const FromWebsiteDetailsPhone = fromWebsite.phone
@@ -87,20 +88,21 @@ export const AprilDetailsLaptop = detailsApril.laptop
 const servicesJanuary = on(at("january", { step: "service" }), "January, service")
 export const JanuaryServicesPhone = servicesJanuary.phone
 export const JanuaryServicesLaptop = servicesJanuary.laptop
-/** July: the turn-on's window has closed, so the pass holds this year's blowout and next spring's turn-on (named by its year), both months away. */
+/** July: the turn-on's window has closed, so the pass holds this year's blowout only; next spring's turn-on is not in it. */
 const servicesJuly = on(at("july", { step: "service" }), "July, service", {
   play: async ({ canvas }) => {
     const card = canvas.getByRole("region", { name: /Season Pass 2027/ })
     await expect(within(card).getByText("Fall blowout")).toBeInTheDocument()
-    await expect(within(card).getByText("Spring turn-on 2028")).toBeInTheDocument()
+    await expect(within(card).queryByText("Spring turn-on 2028")).toBeNull()
   },
 })
 export const JulyServicesPhone = servicesJuly.phone
 export const JulyServicesLaptop = servicesJuly.laptop
-/** July's Details: the blowout and next spring's turn-on with their prices and the total, and the July add-on, which adds the inspection to the visits and the total. */
+/** July's Details: this year's blowout with its price and the total, and the July add-on, which adds the inspection to the visits and the total. */
 const detailsJuly = on(at("july", { step: "details" }), "July, details and the July add-on", {
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("Spring turn-on 2028", { selector: "[data-slot=booking-price] *" })).toBeInTheDocument()
+    await expect(canvas.getByText("Fall blowout", { selector: "[data-slot=booking-price] *" })).toBeInTheDocument()
+    await expect(canvas.queryByText("Spring turn-on 2028", { selector: "[data-slot=booking-price] *" })).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: /^Yes, add July/ }))
     await expect(await canvas.findByText("Mid-season inspection", { selector: "[data-slot=booking-price] *" })).toBeInTheDocument()
   },
@@ -177,7 +179,7 @@ const prefJanuary = on(at("january", { step: "preference" }), "January, preferen
 })
 export const JanuaryPreferencePhone = prefJanuary.phone
 export const JanuaryPreferenceLaptop = prefJanuary.laptop
-/** July asks both visits: this year's blowout and next spring's turn-on. */
+/** July asks this year's blowout and, for the January renewal, next spring's turn-on: one section each. */
 const prefJuly = on(at("july", { step: "preference" }), "July, preference", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Preferences" })).toBeInTheDocument()

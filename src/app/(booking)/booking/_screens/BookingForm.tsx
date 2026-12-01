@@ -8,7 +8,7 @@ import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { ServicePicker } from "@/components/blocks/ServicePicker"
 import { fixtureCalendarDays, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { bookingEntries } from "@/lib/booking/pass-entry"
-import { passPlanFor, preferenceVisits } from "@/lib/booking/pass-visits"
+import { askedPreferences, passPlanFor } from "@/lib/booking/pass-visits"
 import { givenConsent } from "@/lib/consent/given"
 import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-address"
 import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
@@ -116,7 +116,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, serviceKey, quote])
   // Every step change moves focus to the heading and names the page for a screen reader; nothing moves on the first render.
-  const heading = (done ? (quote || callback ? "Request sent" : "Booked") : step === "preference" && plan ? preferenceQuestion(preferenceVisits(plan)) : ((quote ? QUOTE_QUESTIONS[step] : undefined) ?? QUESTIONS[step])) as string
+  const heading = (done ? (quote || callback ? "Request sent" : "Booked") : step === "preference" && plan ? preferenceQuestion(askedPreferences(plan)) : ((quote ? QUOTE_QUESTIONS[step] : undefined) ?? QUESTIONS[step])) as string
   useEffect(() => {
     const before = document.title
     document.title = done ? `${heading} | Trailhead Lawn & Irrigation` : `${heading} Step ${at + 1} of ${total} | Book Online | Trailhead Lawn & Irrigation`
@@ -258,7 +258,7 @@ export function BookingForm({ catalogue = CATALOGUE, today = "2027-04-14", initi
       body = <CalendarGroups error={stepError} groups={groups} picks={heldPicks} onPick={(k, p) => setPicks((prev) => ({ ...prev, [k]: p }))} note={when} onNote={setWhen} />
       break
     case "preference":
-      body = plan && <PreferenceGroups visits={preferenceVisits(plan)} prefs={heldPrefs} onPref={(k, p) => setPrefs((prev) => ({ ...prev, [k]: p }))} />
+      body = plan && <PreferenceGroups visits={askedPreferences(plan)} prefs={heldPrefs} onPref={(k, p) => setPrefs((prev) => ({ ...prev, [k]: p }))} />
       break
     case "card":
       body = <BookingCard saved={card === "saved"} pass={service?.kind === "pass"} onSkip={skipCard} onFile={offered ?? undefined} other={otherCard} onOther={setOtherCard} prototype={prototype} />
