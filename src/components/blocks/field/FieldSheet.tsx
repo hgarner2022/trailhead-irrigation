@@ -16,12 +16,14 @@ export interface FieldSheetProps {
   /** the one-line consequence, shown once under the title */
   description?: string
   primary?: BarAction
+  /** a plain row under the primary for the other way ("Start without notifying") */
+  secondary?: BarAction
   /** the quiet button under the primary; "Cancel" unless a screen says otherwise, `false` for none */
   cancel?: string | false
   children: ReactNode
 }
 
-export function FieldSheet({ open, onOpenChange, title, description, primary, cancel = "Cancel", children }: FieldSheetProps) {
+export function FieldSheet({ open, onOpenChange, title, description, primary, secondary, cancel = "Cancel", children }: FieldSheetProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -41,6 +43,11 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, ca
               {primary && (
                 <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
                   {primary.label}
+                </Button>
+              )}
+              {secondary && (
+                <Button size="field" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
+                  {secondary.label}
                 </Button>
               )}
               {cancel && (

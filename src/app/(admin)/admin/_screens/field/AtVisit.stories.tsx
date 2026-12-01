@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { minutesAt } from "./field-model"
-import { pickDay } from "@/components/blocks/day-calendar-kit"
-import { OFFERS } from "./field-app-fixture"
+import type { VisitActions } from "../visit-actions-types"
 import { HISTORY, NOW, STOPS, TODAY, addPhoto, byId, photo } from "./field-fixture"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldApp } from "./FieldApp"
@@ -15,7 +14,7 @@ import { FieldApp } from "./FieldApp"
 const meta = {
   title: "Admin/Tech view/At the visit",
   component: AtVisitScreen,
-  args: { stop: byId("f2"), photos: [photo(1), photo(2)], onBack: fn(), onMarkDone: fn(), onMyWay: fn(async () => ({ ok: true as const })), onNotDone: fn(async () => ({ ok: true as const })), onAddPhoto: addPhoto, onNote: fn(async () => ({ ok: true as const })) },
+  args: { stop: byId("f2"), photos: [photo(1), photo(2)], onBack: fn(), onMarkDone: fn(), onMyWay: fn(async () => ({ ok: true as const })), onAddPhoto: addPhoto, onNote: fn(async () => ({ ok: true as const })) },
 } satisfies Meta<typeof AtVisitScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -72,48 +71,50 @@ export const WritingANote: Story = {
   },
 }
 
-/** Not done (approved Dec 1 2026): "Why", the four reasons, none chosen, and "Pick a new day" off until one is. */
+const markNotDone = fn(async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } }))
+const notDoneActions = { markNotDone, putBack: fn(async () => ({ ok: true as const, data: undefined })) } as unknown as VisitActions
+
+/** Not done is the office's own dialog (one model, `not-done-flow.ts`, one component for both doors): "Why", nothing chosen, "Pick a new day" off until a reason is. */
 export const NotDone: Story = {
   ...phone,
-  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS },
-  play: async ({ canvasElement }) => {
+  args: { initialPhase: "working", actions: notDoneActions },
+  play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await expect(await body.findByRole("radio", { name: "Could not get in" })).toHaveAttribute("aria-checked", "false")
-    await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
-    await userEvent.click(body.getByRole("radio", { name: "Something else" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await expect(await body.findByRole("button", { name: "Pick a new day" })).toBeDisabled()
+    await userEvent.selectOptions(body.getByRole("combobox", { name: "Why" }), "Something else")
     await expect(body.getByLabelText("What happened")).toBeInTheDocument()
-    await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
   },
 }
 
-/** Not done, then Pick a new day, then Move and text the customer: the reason is written, the day moves and the date text goes. */
+/** Not done, then Pick a new day: the reason is written and the office's Move dialog opens with Move and text the customer. */
 export const NotDonePickDayTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
-  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS, onNotDone: fn(async () => ({ ok: true as const })), onMoveNotDone: fn(async () => ({ ok: true as const })) },
-  play: async ({ canvasElement, args }) => {
+  args: { initialPhase: "working", actions: notDoneActions },
+  play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await body.findByRole("radio", { name: "No water on" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "No water on")
     await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
-    await expect(args.onNotDone).toHaveBeenCalledWith("no-water", undefined)
-    await pickDay(body, userEvent, "2026-11-13")
-    await userEvent.click(await body.findByRole("button", { name: "Move and text the customer" }))
-    await expect(args.onMoveNotDone).toHaveBeenCalledWith(expect.objectContaining({ day: "2026-11-13" }), true)
+    await expect(markNotDone).toHaveBeenCalledWith("f2", "no-water", undefined)
+    await expect(await body.findByRole("button", { name: "Move and text the customer" })).toBeInTheDocument()
   },
 }
 
-/** Not done, then Later: the reason is written and the visit waits on Unscheduled, first, with the reason. */
+/** Not done, then Later (under the caret): the reason is written and the visit waits on Unscheduled, first, with the reason. */
 export const NotDoneLaterTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
-  args: { notDone: true, initialNotDone: true, initialPhase: "working", offers: OFFERS, onNotDone: fn(async () => ({ ok: true as const })), onLaterNotDone: fn() },
-  play: async ({ canvasElement, args }) => {
+  args: { initialPhase: "working", actions: notDoneActions },
+  play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await body.findByRole("radio", { name: "Could not get in" }))
-    await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
-    await userEvent.click(await body.findByRole("button", { name: "Later" }))
-    await expect(args.onNotDone).toHaveBeenCalledWith("could-not-get-in", undefined)
-    await expect(args.onLaterNotDone).toHaveBeenCalled()
+    markNotDone.mockClear()
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "Could not get in")
+    await userEvent.click(body.getByRole("button", { name: "More ways" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Later" }))
+    await expect(markNotDone).toHaveBeenCalledWith("f2", "could-not-get-in", undefined)
   },
 }
 

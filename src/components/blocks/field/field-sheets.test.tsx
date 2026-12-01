@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { AppSignIn, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, ProblemSheet, QuickCreate, QuoteSheet, UpdateRequired } from "."
+import { AppSignIn, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, QuickCreate, QuoteSheet, UpdateRequired } from "."
 
 const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
 
@@ -13,16 +13,6 @@ describe("field blocks, the sheets", () => {
     expect(screen.getByRole("dialog", { name: "On my way" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Send text" }))
     expect(go).toHaveBeenCalledOnce()
-  })
-  it("ProblemSheet: a note is asked for only on Something else", async () => {
-    function Host() {
-      const [v, setV] = useState("could-not-get-in")
-      return <ProblemSheet reasons={[{ value: "could-not-get-in", label: "Could not get in" }, { value: "other", label: "Something else" }]} value={v} onValue={setV} note="" onNote={() => undefined} />
-    }
-    render(<Host />)
-    expect(screen.queryByLabelText("What happened")).toBeNull()
-    await userEvent.click(screen.getByRole("radio", { name: "Something else" }))
-    expect(screen.getByLabelText("What happened")).toBeInTheDocument()
   })
   it("QuoteSheet: the service price is a line, an odd part is one more, a sent quote shows its pill", async () => {
     const add = vi.fn()

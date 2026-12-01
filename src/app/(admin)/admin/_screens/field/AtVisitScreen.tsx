@@ -8,14 +8,12 @@ import { RecordFacts } from "@/components/blocks/RecordPanel"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { MessageTable } from "@/components/blocks/MessageTable"
 import { NotesAndHistory, type NoteOutcome } from "@/components/blocks/NotesAndHistory"
-import type { NotDoneReason } from "@/lib/admin/visit-defaults"
-import type { DayTimeOffer, DayTimePick } from "@/lib/booking/day-time"
 import type { Person } from "@/lib/admin/types"
 import type { TimelineLine } from "@/lib/events/timeline"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { formatPhone } from "@/lib/format/contact"
-import { ChecklistRows, ContactActions, FieldChip, FieldHeader, FieldSection, FactList, GateCodeCallout, NotDoneSheet, PhotoStrip, PinnedBar } from "@/components/blocks/field"
+import { ChecklistRows, ContactActions, FieldChip, FieldHeader, FieldSection, FactList, GateCodeCallout, PhotoStrip, PinnedBar } from "@/components/blocks/field"
 import { MessageDialog } from "../design/MessageDialog"
 import { PageLines } from "../design/PageLines"
 import { changeLines, linesRule, linesTotal, type LineChange, type PageLine } from "../design/record-page-model"
@@ -58,34 +56,25 @@ export interface AtVisitScreenProps {
   onMarkDone?: () => void
   /** Collect on a visit done and unpaid */
   onCollect?: () => void
-  onNotDone?: (reason: NotDoneReason, note?: string) => Promise<Answer>
-  /** the next step after a reason: the day chosen, texted or not */
-  onMoveNotDone?: (pick: DayTimePick, notify: boolean) => Promise<Answer>
-  /** "Later": the visit waits on Unscheduled with its reason */
-  onLaterNotDone?: () => void
-  offers?: readonly DayTimeOffer[]
   onAddPhoto?: (file: File) => Promise<AddPhotoResult>
   onNote?: (text: string) => Promise<Answer>
   /** the lines changed the price */
   onPrice?: (price: number) => void
   onOpenCustomer?: () => void
   onOpenJob?: () => void
-  /** the Not done flow (Hannah approved it for the field, Dec 1 2026); false hides it */
+  /** the Not done flow is the office's own dialog (`NotDoneDialog`, one model in `not-done-flow.ts`); false hides it */
   notDone?: boolean
   /** start in this phase (a story) */
   initialPhase?: Phase
-  /** open with the Not done sheet showing (a story) */
-  initialNotDone?: boolean
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onNotDone = ok, onMoveNotDone = ok, onLaterNotDone, offers = [], onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, initialNotDone = false }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [asking, setAsking] = useState(false)
   const [messaging, setMessaging] = useState(false)
   const [property, setProperty] = useState(false)
-  const [notDone, setNotDone] = useState(initialNotDone)
   const [mine, setMine] = useState<TimelineLine[]>([])
   const [steps, setSteps] = useState(() => checklistItems(stop.checklist ?? [], 0, stop.id))
   const [added, setAdded] = useState(photos.map((p) => ({ id: p.id, url: p.url, alt: "Visit photo" })))
@@ -134,7 +123,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
               onCollect={() => onCollect?.()}
               onMarkedDone={() => onMarkDone?.()}
               onLeaveCollect={() => undefined}
-              intercept={{ "on-my-way": () => setAsking(true), "not-done": () => setNotDone(true), text: () => setMessaging(true), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
+              intercept={{ "on-my-way": () => setAsking(true), text: () => setMessaging(true), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
             />
           </PinnedBar>
         )
@@ -181,7 +170,6 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
       <FieldOnMyWay open={asking} onOpenChange={setAsking} facts={confirm} onConfirm={async (notify) => ((await onMyWay(notify)).ok && (setPhase("sent"), setAsking(false)), { ok: true as const })} />
       {messaging && <MessageDialog facts={confirm} onClose={() => setMessaging(false)} onSend={(m) => void actions?.sendText(facts.visit.clientId, stop.id, m.body)} />}
       {property && <EditPropertyDialog propertyId={`property-${facts.visit.clientId}`} yard={stop.yard ?? { mustBeHome: false }} actions={actions} onClose={() => setProperty(false)} />}
-      <NotDoneSheet open={notDone} onOpenChange={setNotDone} offers={offers} isPass={stop.isPass} onRecord={onNotDone} onMove={onMoveNotDone} onLater={() => onLaterNotDone?.()} />
       {stop.done && !state && <Notice tone="success">Done</Notice>}
     </FieldShell>
   )

@@ -12,7 +12,7 @@ import type { FieldStop } from "./field-model"
 // Finishing a visit with the office's own pieces (Dec 1 2026, parity matrix V4 to V9, V16, V19, V21, C1, C2, T1): the footer is `visitBar` through `VisitFooter` (Undo done, Move, Not done, Edit, Cancel visit, Refund), the lines are
 // the office's `PageLines`, the message is the office's `MessageDialog`, Edit property is the customer panel's fields. The actions answer in memory the way the API would, in the API's own words.
 
-function Harness({ initial, started = true }: { initial: FieldStop; started?: boolean }) {
+function Harness({ initial, started = true, who = "Ryan" }: { initial: FieldStop; started?: boolean; /** the signed-in person's first name */ who?: string }) {
   const [stop, setStop] = useState(initial)
   const [gone, setGone] = useState(false)
   if (gone) return <p className="p-4">The visit left today.</p>
@@ -22,7 +22,7 @@ function Harness({ initial, started = true }: { initial: FieldStop; started?: bo
         <AtVisitScreen
           stop={stop}
           people={PEOPLE}
-          who="Tech"
+          who={who}
           history={HISTORY[stop.id]}
           initialPhase={started ? "working" : "before"}
           actions={fieldActions({ stop, update: (over) => setStop((s) => ({ ...s, ...over })), drop: () => setGone(true) })}
@@ -122,15 +122,16 @@ export const EditProperty: Story = {
   },
 }
 
-/** On my way names the signed-in person in the exact text, and offers Start without notifying under the caret. */
+/** On my way names the signed-in person in the exact text, and offers Start without notifying as a plain row, with Cancel still showing. */
 export const OnMyWayNamesYou: Story = {
   ...phone,
   args: { initial: byId("f2"), started: false },
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "On my way" }))
-    await expect(await ui.findByText("Trailhead: Tech is on the way to 206 Coal Creek Dr.")).toBeInTheDocument()
-    await userEvent.click(ui.getByRole("button", { name: "More ways" }))
-    await expect(await ui.findByRole("menuitem", { name: "Start without notifying" })).toBeInTheDocument()
+    await expect(await ui.findByText("Trailhead: Ryan is on the way to 206 Coal Creek Dr.")).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Send and start" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Start without notifying" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Cancel" })).toBeInTheDocument()
   },
 }

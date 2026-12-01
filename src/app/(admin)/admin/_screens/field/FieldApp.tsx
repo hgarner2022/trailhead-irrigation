@@ -6,6 +6,7 @@ import { PhoneList } from "@/components/blocks/PhoneList"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
+import { firstNameOf } from "@/lib/admin/people"
 import { myDay, myWeek, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
 import { CUSTOMERS, QUOTE_CUSTOMERS, INBOX, OFFERS, PEOPLE } from "./field-app-fixture"
@@ -53,8 +54,10 @@ export interface FieldAppProps {
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who = role === "admin" ? "Ryan" : "Tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer }: FieldAppProps) {
   const [stops, setStops] = useState(initial)
+  // the signed-in person: the first name of the person the visits are assigned to (the data's own), Ryan for the admin walk
+  const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
@@ -137,10 +140,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onPrice={(price) => update(stop.id, { price })}
           onOpenCustomer={() => go({ screen: "customer", id: customerIdOf(stop.customer) })}
           onOpenJob={() => go(jobRowOf(stop.customer) ? { screen: "job", id: jobRowOf(stop.customer)!.id } : { screen: "jobs" })}
-          onNotDone={async (reason, note) => (console.info("not done", stop.id, reason, note ?? ""), { ok: true as const })}
-          onMoveNotDone={async (pick, notify) => (console.info("move after not done", stop.id, pick, notify ? "text" : "quiet"), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"), { ok: true as const })}
-          onLaterNotDone={() => (console.info("not done, later", stop.id), setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day"))}
-          offers={OFFERS}
           onAddPhoto={addPhoto}
           onNote={ok}
         />

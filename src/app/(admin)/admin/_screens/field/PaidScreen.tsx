@@ -8,6 +8,7 @@ import { FooterSlotContext } from "@/components/blocks/record-slot"
 import { FieldChip, FieldHeader, PinnedBar } from "@/components/blocks/field"
 import { money } from "@/lib/admin/format"
 import { collectConfirm, type ConfirmFacts } from "../design/confirm-copy"
+import { channelOf } from "@/lib/portal/channel-words"
 import type { PayChoice } from "@/lib/money/collect"
 import type { FieldStop } from "./field-model"
 import { fieldPlan } from "./field-pay"
@@ -38,7 +39,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
-  const confirm: ConfirmFacts = facts ?? { first: stop.firstName, service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
+  const confirm: ConfirmFacts = facts ?? { first: stop.firstName, channel: channelOf({ phone: stop.phone }) ?? "email", service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const fact = { ...confirm, amount: money(plan.amount), ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} status={<FieldChip tone="good">Complete</FieldChip>} />
   const finish = () => (next ? onNext?.() : onClose?.())
@@ -53,9 +54,16 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
         }
       >
         <SectionHeading level={2} size="card">How is this paid?</SectionHeading>
+        <section aria-label="What is unpaid" className="flex flex-col gap-1 rounded-lg border border-border bg-card p-4">
+          <p className="type-admin-figure text-navy">{plan.amount > 0 ? money(plan.amount) : "No price yet"}</p>
+          <p className="type-admin-body text-muted-foreground">{stop.service} · unpaid</p>
+          {stop.included && <p className="mt-2 border-t border-border pt-2 type-admin-body">{stop.included}</p>}
+        </section>
         <CollectPayment
+          look="list"
           plan={plan}
-          summary={`${stop.service} · ${money(plan.amount)} unpaid`}
+          summary=""
+
           firstName={stop.firstName}
           partial
           notNow

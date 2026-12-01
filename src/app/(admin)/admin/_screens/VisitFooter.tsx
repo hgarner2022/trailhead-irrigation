@@ -102,7 +102,8 @@ export interface VisitFooterProps {
 export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
-  const shown = (which: NonNullable<typeof open>) => ({ open: open === which, onOpenChange: (o: boolean) => setOpen(o ? which : null) })
+  const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not done's Pick a new day opens Move, then the confirm closes Not done, and that must not close Move
+    onOpenChange: (o: boolean) => setOpen((cur) => (o ? which : cur === which ? null : cur)) })
   const { pending, error, run } = useRunner()
   const toast = useUndoToast()
   const host = useOpenRecord()

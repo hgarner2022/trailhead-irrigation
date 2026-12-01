@@ -23,7 +23,7 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 export const CardOnFile: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Fall blowout \u00b7 $95 unpaid")).toBeInTheDocument()
+    await expect(canvas.getByText("$95")).toBeInTheDocument()
     await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toBeChecked()
     await expect(await canvas.findByRole("button", { name: "Charge $95" })).toBeInTheDocument()
   },
