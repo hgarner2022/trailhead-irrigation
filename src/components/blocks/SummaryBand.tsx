@@ -38,7 +38,7 @@ export function SummaryBand({ items, className }: { items: readonly SummaryItem[
   )
 }
 
-const CELL = "relative flex min-w-0 flex-col items-start gap-2 bg-card px-4 py-4 sm:flex-row sm:gap-3 sm:px-5"
+const CELL = "relative flex min-w-0 flex-col items-start gap-0.5 bg-card px-3 py-2.5 sm:flex-row sm:gap-3 sm:px-5 sm:py-4"
 /** the last cell of an odd band, on a phone, takes the whole row */
 const WIDE = "col-span-2 lg:col-span-1"
 const TARGET = "group text-left transition-colors hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -48,16 +48,16 @@ function Cell({ item, wide }: { item: SummaryItem; wide?: boolean }) {
   const body = (
     <>
       {Icon && (
-        <span data-slot="summary-icon" aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-cream text-primary-dark">
+        <span data-slot="summary-icon" aria-hidden className="hidden size-9 shrink-0 sm:flex items-center justify-center rounded-full border border-border bg-cream text-primary-dark">
           <Icon className="size-[18px]" />
         </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="type-admin-meta text-muted-foreground">{item.label}</p>
-        <p className={cn("type-admin-card sm:type-heading mt-1 break-words", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
-        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : "text-muted-foreground")}>{item.sub}</p>}
+        <p className={cn("type-admin-card sm:type-heading mt-0 break-words sm:mt-1", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
+        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : "hidden text-muted-foreground sm:block")}>{item.sub}</p>}
       </div>
-      {(href || onClick) && <ChevronRight aria-hidden className="absolute right-3 top-4 size-4 shrink-0 text-muted-foreground opacity-40 sm:static sm:mt-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
+      {(href || onClick) && <ChevronRight aria-hidden className="absolute right-2 top-2.5 size-4 shrink-0 text-muted-foreground opacity-40 sm:static sm:mt-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
     </>
   )
   if (href) {

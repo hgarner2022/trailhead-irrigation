@@ -109,3 +109,8 @@ export const OpenQuote: Story = {
 /** An admin has the office's real Reports; a tech is told it is not theirs. */
 export const ReportsForAnAdmin: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "reports" } } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Reports" })).toBeInTheDocument() }
 export const ReportsHiddenFromATech: Story = { ...phone, args: { start: { at: "office", route: { screen: "reports" } } }, play: async ({ canvas }) => expect(await canvas.findByText("That page is not yours.")).toBeInTheDocument() }
+
+/** The office's record pages on a phone: the footer is one row (the primary and a More icon), the facts band is compact, and there is ONE back link (the page's own crumb to its list). */
+export const OpenJob: Story = { ...phone, args: { start: { at: "office", route: { screen: "job", id: "g-ana" } } }, play: async ({ canvas }) => expect(await canvas.findByRole("link", { name: /Jobs/ })).toBeInTheDocument() }
+export const OpenRequest: Story = { ...phone, args: { start: { at: "office", route: { screen: "request", id: "rq-rosa" } } }, play: async ({ canvas }) => expect(await canvas.findByRole("link", { name: /Requests/ })).toBeInTheDocument() }
+export const OpenInvoice: Story = { ...phone, args: { start: { at: "office", route: { screen: "invoice", id: "inv-42" } } }, play: async ({ canvas }) => expect(await canvas.findByRole("link", { name: /Invoices/ })).toBeInTheDocument() }
