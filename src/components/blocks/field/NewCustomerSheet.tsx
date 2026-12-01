@@ -22,13 +22,13 @@ export function NewCustomerSheet({ value, onChange }: { value: NewCustomerValue;
   return (
     <div data-slot="field-new-customer" className="flex flex-col gap-4">
       <FormRow label="Name">
-        <Input value={value.name} onChange={set("name")} autoComplete="name" className="h-12 type-admin-body md:type-admin-body" />
+        <Input value={value.name} onChange={set("name")} autoComplete="name" className="h-12" />
       </FormRow>
       <FormRow label="Mobile">
-        <Input value={value.mobile} onChange={set("mobile")} inputMode="tel" autoComplete="tel" className="h-12 type-admin-body md:type-admin-body" />
+        <Input value={value.mobile} onChange={set("mobile")} inputMode="tel" autoComplete="tel" className="h-12" />
       </FormRow>
       <FormRow label="Street">
-        <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-12 type-admin-body md:type-admin-body" />
+        <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-12" />
       </FormRow>
       <FormRow label="Town">
         <SelectField value={value.town ?? "Erie"} onChange={(e) => onChange({ ...value, town: e.target.value })}>
@@ -40,7 +40,7 @@ export function NewCustomerSheet({ value, onChange }: { value: NewCustomerValue;
         </SelectField>
       </FormRow>
       <FormRow label="Email" hint="Optional.">
-        <Input value={value.email ?? ""} onChange={set("email")} inputMode="email" autoComplete="email" className="h-12 type-admin-body md:type-admin-body" />
+        <Input value={value.email ?? ""} onChange={set("email")} inputMode="email" autoComplete="email" className="h-12" />
       </FormRow>
     </div>
   )

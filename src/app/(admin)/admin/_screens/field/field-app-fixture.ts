@@ -1,14 +1,19 @@
-import type { BookCustomer, ChoiceRow, InboxItem } from "@/components/blocks/field"
+import type { ChoiceRow, InboxItem } from "@/components/blocks/field"
 import type { Person } from "@/lib/admin/types"
 // What the app walk needs beyond Tech Two's day (Storybook only): customers to find, the catalogue as the Book and Quote sheets list it (the prices are the website's), open days, the inbox and Ryan's people. The 555 numbers ring nowhere.
 import type { QuoteCustomer } from "./quote-flow-model"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
-import type { PhoneListRow } from "@/components/blocks/PhoneList"
 
 const person = (id: string, name: string): Person => ({ id, name, initials: name.split(" ").map((w) => w[0]).join(""), role: "tech", workingDays: [], capacityByKind: { "turn-on": 6, inspection: 6, blowout: 6, repair: 4 } } as unknown as Person)
 /** Ryan first (the signed-in person), then the team; `makePeople(n)` makes a team of n for the stories that prove the menu scales */
 export const PEOPLE: Person[] = [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two")]
 export const makePeople = (n: number): Person[] => [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two"), ...Array.from({ length: Math.max(0, n - 2) }, (_, i) => person(`p${i + 3}`, `Person Number ${i + 3}`))].slice(0, n)
+
+export interface BookCustomer {
+  id: string
+  name: string
+  line: string
+}
 
 export const CUSTOMERS: BookCustomer[] = [
   { id: "c1", name: "Amy Reyes", line: "(303) 555-0101 · 3 Coal Creek Dr, Erie" },
@@ -44,10 +49,3 @@ export const INBOX: InboxItem[] = [
   { id: "i4", kind: "quote", title: "Quote approved", line: "Cory Hale, $240", time: "Yesterday" },
 ]
 
-export const JOBS: (PhoneListRow & { filters: Record<string, string> })[] = [
-  { id: "j1", title: "Christopher Bishop", line: "Season Pass 2027", status: "scheduled", when: "Thu, Nov 12", money: "$95 unpaid", filters: { stage: "open" } },
-  { id: "j2", title: "Nick Larson", line: "Repair", status: "needs-a-day", money: "$145 unpaid", filters: { stage: "open" } },
-  { id: "j3", title: "Amy Reyes", line: "Fall blowout", status: "paid", filters: { stage: "done" } },
-  { id: "j4", title: "Paul Ortiz", line: "Fall blowout", status: "scheduled", when: "Mon, Nov 16", filters: { stage: "open" } },
-]
-export const JOB_FILTERS = [{ id: "stage", label: "Status", options: [{ value: "open", label: "Open" }, { value: "done", label: "Done" }] }]

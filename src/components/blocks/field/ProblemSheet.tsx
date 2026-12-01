@@ -25,7 +25,7 @@ export function ProblemSheet({ reasons, value, onValue, note, onNote, noteFor = 
       {line && <p className="type-admin-body text-foreground">{line}</p>}
       <ChoiceRows legend="Why" options={reasons} value={value} onChange={(v) => (setTouched(true), onValue(v))} />
       {value === noteFor && (
-        <Input aria-label="What happened" placeholder="What happened" value={note} onChange={(e) => onNote(e.target.value)} aria-invalid={touched && !note.trim() ? true : undefined} className="h-12 type-admin-body md:type-admin-body" />
+        <Input aria-label="What happened" placeholder="What happened" value={note} onChange={(e) => onNote(e.target.value)} aria-invalid={touched && !note.trim() ? true : undefined} className="h-12" />
       )}
     </div>
   )
