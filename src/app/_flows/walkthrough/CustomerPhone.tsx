@@ -11,7 +11,7 @@ import { VisitsScreen } from "@/app/(account)/account/_screens/VisitsScreen"
 import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageScreen"
 import { CheckoutFlow } from "@/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
-import { billOf, pass, offers, receiptOf, RENEWAL } from "./walk-data"
+import { billOf, MID_SEASON, pass, offers, receiptOf, RENEWAL } from "./walk-data"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
 import { knownAfter } from "./known-after"
 import { defaultSituation } from "./situations"
@@ -172,7 +172,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
     case "book":
     case "again":
     case "buypass":
-      body = where === "buypass" && sitOf("buypass") === "loading" ? checkoutLoading : form(where)
+      body = where === "buypass" && sitOf("buypass") === "loading" ? checkoutLoading : where === "buypass" && sitOf("buypass") === "website" ? <CheckoutFlow key={bookRun} season={2027} initialStep={2} prefill={MID_SEASON} today="2027-08-10" onDone={() => open("/account/pass")} /> : form(where)
       break
     case "empty":
       body = emptyHome(sitOf("empty"))
@@ -191,7 +191,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       body = <PhoneInbox texts={[...allMessages(facts, pref), ...(marketing.email ? [MARKETING_MAIL] : [])]} onLink={open} onUnsubscribe={() => choose("email", false, "unsubscribe link")} />
       break
     case "receipts":
-      body = <ReceiptsStep way={way} onWay={setWay} />
+      body = <ReceiptsStep way={way} onWay={setWay} photos={sitOf("receipts") === "nophotos" ? 0 : 2} />
       break
     case "pass":
       body = passScene(sitOf("pass")) ?? (
@@ -278,7 +278,9 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       else if (m.cmd === "payCard" && m.card) setSit((x) => ({ ...x, pay: m.card! }))
       else if (m.cmd === "situation" && m.step && m.key) {
         setSit((x) => ({ ...x, [m.step!]: m.key! }))
-        if (m.step !== current) jump(m.step)
+        // a pay situation opens the pay page itself, so the customer need not tap the link in the message first
+        if (m.step === "pay") open("/pay/inv_1")
+        else if (m.step !== current) jump(m.step)
       }
       else if (m.cmd === "go" && m.step) jump(m.step)
       else if (m.cmd === "next" && STEPS[at + 1]) jump(STEPS[at + 1]!.key)

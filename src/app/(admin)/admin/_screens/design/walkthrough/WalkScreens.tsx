@@ -11,13 +11,10 @@ import { StatusPill } from "@/components/blocks/StatusPill"
 import { DoNotServiceTag } from "@/components/blocks/DoNotServiceTag"
 import { CUSTOMER_STATUS_WORDS, type CustomerStatus } from "@/lib/customers/status"
 import { STATUS_PILL } from "../customer-fixtures"
-import { useToast } from "@/components/blocks/Toast"
 import { CustomerPage } from "../CustomerPage"
 import { InvoicePage } from "../InvoicePanel"
 import { InvoicesPage } from "../InvoicesPage"
 import { JobFlow } from "../JobFlow"
-import { JobPage } from "../JobPage"
-import { JobPagePass } from "../JobPageTrips"
 import { BILLING_WORDS, GRID_WORDS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTIONS, jobGridCard, jobGridColumns, type BillingState, type GridJob, type GridStatus } from "../JobsGridDesign"
 import { allRows, customerRows, customerIdOf, INVOICES, customerPage, invoicePage, jobView, type CustomerListRow } from "./data"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
@@ -37,6 +34,7 @@ import { WalkBestTimes, WalkSchedule } from "./WalkSchedule"
 import { bestTimesFor } from "../schedule-best-times"
 import { walkRoutePeople } from "./visits-data"
 import { WalkHome } from "./WalkHome"
+import { JobSituations } from "./WalkSituations"
 import { WALK_SCHEDULE_WORLD, walkSchedule } from "./walk-schedule"
 import { useWorldState } from "../schedule-world-store"
 import { money } from "@/lib/admin/format"
@@ -141,14 +139,6 @@ export function CustomersList({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 
-function StaticJob({ id }: { id: string }) {
-  const toast = useToast()
-  const v = jobView(id)
-  // Schedule and Move are the one dialog: the calendar and the confirmation speak for it, the page itself stays the catalogue state
-  if (v.kind === "page") return <JobPage unbuilt job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />
-  return null
-}
-
 const NotFound = ({ what }: { what: string }) => (
   <Placeholder title="Not in this prototype" line={`${what} is not in the prototype's world. Jobs has every record that opens.`}>
     <TextLink href="/admin/jobs">Back to Jobs</TextLink>
@@ -186,8 +176,8 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
       if (v.kind === "flow") return <JobFlow embedded unbuilt invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
-      if (v.kind === "trips") return <JobPagePass data={v.data} customer={v.customer} defaultOpen={route.visit} />
-      if (v.kind === "page") return <StaticJob id={route.id!} />
+      if (v.kind === "trips") return <JobSituations id={route.id!} kind="trips" defaultOpen={route.visit} />
+      if (v.kind === "page") return <JobSituations id={route.id!} kind="page" />
       return <NotFound what="That job" />
     }
     case "customer": {
