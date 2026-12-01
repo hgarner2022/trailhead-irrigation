@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { optionClass, optionDetailClass } from "./option-styles"
 import type { TimingPreference } from "@/lib/admin/types"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
 import { TIMING_LABEL } from "@/lib/portal/preference-words"
 
@@ -29,9 +30,11 @@ export interface TimingChoiceProps {
   /** the pressed button takes the step's focus (the checkout shell reads `data-autofocus`) */
   autofocus?: boolean
   className?: string
+  /** the season dates the month words come from (`seasonTiming`); absent reads the defaults */
+  timing?: SeasonTiming
 }
 
-export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, autofocus, className }: TimingChoiceProps) {
+export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, autofocus, className, timing }: TimingChoiceProps) {
   return (
     <div className={className}>
       <div role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} className="grid gap-3 sm:grid-cols-3">
@@ -50,7 +53,7 @@ export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, 
               className={cn(optionClass({ selected: pressed }), "flex min-h-20 flex-col items-start justify-center px-4 py-3 text-left")}
             >
               <span className="type-option">{PLAIN_NAMES[preference]}</span>
-              <span className={cn("mt-1.5 text-sm", optionDetailClass(pressed))}>{preferenceLabel(kind, preference)}</span>
+              <span className={cn("mt-1.5 text-sm", optionDetailClass(pressed))}>{preferenceLabel(kind, preference, timing)}</span>
             </button>
           )
         })}

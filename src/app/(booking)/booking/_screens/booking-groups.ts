@@ -4,6 +4,7 @@ import type { TimingPreference } from "@/lib/admin/types"
 import type { DayTimeOffer, DayTimePick } from "@/lib/booking/day-time"
 import { singleRange, visitMinutes } from "@/lib/booking/pass-entry"
 import { exactVisits, preferenceOfDay, type PassPlan } from "@/lib/booking/pass-visits"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { ServiceEntry } from "@/lib/booking/services"
 import { visitName } from "./booking-pass-model"
 import type { DayGroup } from "./booking-day"
@@ -14,15 +15,15 @@ export type OffersFor = (key: string, minutes: number, town: string | null, from
 export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 
 /** A pass asks a day and a time only for a visit that is open now or within a month, with its own length, from tomorrow or the day its window opens, to the day it closes; any other service is one group. */
-export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; zones: number; offersFor: OffersFor }): DayGroup[] {
-  const { service, plan, today, town, zones, offersFor } = a
+export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; zones: number; offersFor: OffersFor; timing?: SeasonTiming }): DayGroup[] {
+  const { service, plan, today, town, zones, offersFor, timing } = a
   if (!service || service.kind === "quote") return []
   const tomorrow = addDay(today, 1)
   if (plan)
     // a pass visit that is booked exactly takes a day AND a time like a single visit: where a calendar is shown a time is picked with it (Hannah, Dec 1 2026)
     return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes) }))
   const minutes = service.minutesFor?.(zones) ?? service.minutes ?? 60
-  const { from, until } = singleRange(service, today, tomorrow)
+  const { from, until } = singleRange(service, today, tomorrow, timing)
   return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until) }]
 }
 
@@ -34,11 +35,11 @@ export const heldPicksOf = (groups: readonly DayGroup[], picks: Record<string, D
   Object.fromEntries(groups.map((g) => [g.key, picks[g.key] ?? { day: soonestDay(g.offers), start: null }]))
 
 /** The preference is kept per visit kind for every season: asked for a visit with no day, and for a kind booked exactly it starts as the part of the window of the day picked. */
-export function heldPrefsOf(plan: PassPlan | null, heldPicks: Record<string, DayTimePick>, prefs: Record<string, TimingPreference>): Record<string, TimingPreference> {
+export function heldPrefsOf(plan: PassPlan | null, heldPicks: Record<string, DayTimePick>, prefs: Record<string, TimingPreference>, timing?: SeasonTiming): Record<string, TimingPreference> {
   return Object.fromEntries(
     [...(plan?.visits ?? []), ...(plan?.renewal ?? [])].map((v) => {
       const day = heldPicks[v.kind]?.day
-      return [v.kind, v.mode === "exact" ? (day ? preferenceOfDay(v, day) : "recommended") : (prefs[v.kind] ?? "recommended")]
+      return [v.kind, v.mode === "exact" ? (day ? preferenceOfDay(v, day, timing) : "recommended") : (prefs[v.kind] ?? "recommended")]
     }),
   )
 }

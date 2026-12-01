@@ -512,6 +512,15 @@ export interface OrganizationSettings {
   springTownOrder: Town[]
   messages: MessageTemplate[]
   billing: BillingSettings
+  /** Season Pass timing (Settings › Services); absent in a row that never saved it, which reads the defaults (`seasonTiming`) */
+  seasonPass?: SeasonPassSettings
+}
+
+/** How the Season Pass books a visit: a visit whose window opens within this many days takes an exact day, and the turn-on's "Our recommended" part of its window ("MM-DD", repeating every year). */
+export interface SeasonPassSettings {
+  exactWithinDays: number
+  recommendedFrom: string
+  recommendedTo: string
 }
 
 /** One edit to the settings: who, when, which field, and the value before and after, as words. */

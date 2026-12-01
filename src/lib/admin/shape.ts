@@ -17,6 +17,7 @@ import { allocateJobPayments, jobMoney as moneyOfJob, jobOwed } from "@/lib/mone
 import { NOT_CLOSED_LOOKBACK_DAYS, visitJob, visitPaid, visitPaidTotal } from "./jobs"
 import { timeBooked, waitingVisitIds } from "./move-rules"
 import { newestNote, storiesOf, type StoryEvent } from "./story"
+import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows"
 import { groupUndelivered, NUMBER_CODES, type UndeliveredAttention } from "./undelivered"
 import type {
   AdminInvoice, AdminPayment, SoldJob, AdminData, Attention, BusyBlock, Client, Consent, Invoice, Message, MessageKind, MonthTotal, Pass, PassVisit, Quote, SettingsChange,
@@ -174,7 +175,7 @@ const consentOf = (c: ConsentRow): Consent => ({
 })
 
 /** The month a pass visit's window names, as in `PassVisit.window`. */
-const WINDOWS: Record<string, string> = { "turn-on": "May", inspection: "July", blowout: "October" }
+const windowWord = (kind: string) => timingMonthName(kind as SeasonKind)
 
 export function shapeAdminData(i: ShapeInput): AdminData {
   // The one sales tax rule every total in this shaping carries (Settings › Billing); off while nothing is collected.
@@ -313,7 +314,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       .filter((v) => order.includes(v.kind))
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
       .map((v) => ({
-        kind: v.kind as PassVisit["kind"], window: v.window ?? WINDOWS[v.kind]!, amount: v.amount, id: v.id,
+        kind: v.kind as PassVisit["kind"], window: v.window ?? windowWord(v.kind), amount: v.amount, id: v.id,
         ...(v.scheduledOn ? { scheduledAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
         ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.durationMinutes ? { windowMinutes: v.durationMinutes } : {}),
         ...(failed.has(v.id) ? { chargeFailed: true } : {}),

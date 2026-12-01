@@ -10,6 +10,7 @@ import { PROPERTY_MARK } from "@/lib/booking/known-address"
 import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
 import { seasonPassPrice } from "@/lib/season-pass"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { passReviewRows, passVisitCost } from "./booking-pass-model"
 import { NO_EXTRAS, extraRows, type Extras } from "./booking-extras"
 import type { FormStep } from "./booking-form-model"
@@ -60,6 +61,8 @@ export function happensWords(a: { channel: ContactChannel; phone: string; email:
 export const channelLine = (c: ContactChannel) => (c === "text" ? "By text" : c === "email" ? "By email" : "By text and email")
 
 export interface ReviewInput {
+  /** the season dates and timing numbers the preference words read (`seasonTiming`) */
+  timing?: SeasonTiming
   service: ServiceEntry
   fields: CheckoutFields
   town: string | null
@@ -91,7 +94,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
   const street = f.place?.line1 ?? f.address
   const serviceLine = [i.service.name, ...(!i.quote && i.service.perZone ? [`${f.zones} zones`] : [])].join(", ")
   const when = i.quote ? null : i.callback ? [i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet."] : i.pick?.day && i.pick.start ? [dayAtTime(i.pick.day, i.pick.start)] : null
-  const passRows: ReviewRow[] = i.plan ? passReviewRows(i.plan, i.picks ?? {}, i.prefs ?? {}, i.go, f.zones, i.service.passRates) : []
+  const passRows: ReviewRow[] = i.plan ? passReviewRows(i.plan, i.picks ?? {}, i.prefs ?? {}, i.go, f.zones, i.service.passRates, i.timing) : []
   const service: FormStep = i.quote ? "quote-service" : "service"
   // The zones, access, note and photos are asked on the Details step of a booking.
   const details: FormStep = "details"

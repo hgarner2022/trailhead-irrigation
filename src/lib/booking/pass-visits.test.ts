@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { defaultWindows } from "@/lib/settings/defaults"
-import { EXACT_WITHIN_DAYS, PASS_WINDOWS, SEASON_ROLLS, WINDOWS, askedPreferences, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
+import { DEFAULT_TIMING, seasonTiming } from "@/lib/settings/season-windows"
+import { preferenceLabel } from "@/lib/admin/format"
+import { SEASON_ROLLS, askedPreferences, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
 
 // What a pass bought on a day holds, month by month and on the edge days (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so it holds this year's turn-on and blowout whose
 // window has not closed; next spring's turn-on is not held, only its timing is asked (`renewal`) and carried into the January renewal. Each held visit takes a day when its window is open now or
@@ -67,7 +68,7 @@ describe("the July add-on, the same rule", () => {
 describe("passPlanFor, the edge days", () => {
   const kinds = (today: string) => passPlanFor(today).visits.map((v) => `${v.kind}:${v.mode}`)
   it("turns a visit from a preference to a day 14 days before its window opens", () => {
-    expect(EXACT_WITHIN_DAYS).toBe(14)
+    expect(DEFAULT_TIMING.exactWithinDays).toBe(14)
     expect(kinds("2027-03-31")).toEqual(["turn-on:preference", "blowout:preference"])
     expect(kinds("2027-04-01")).toEqual(["turn-on:exact", "blowout:preference"])
     expect(kinds("2027-09-16")[0]).toBe("blowout:preference")
@@ -93,11 +94,9 @@ describe("passPlanFor, the edge days", () => {
 })
 
 describe("the windows", () => {
-  it("are the scheduler's settings, read in one place (not the booking fixture's old April 25)", () => {
-    const settings = Object.fromEntries(defaultWindows(2027).map((w) => [w.kind, { opens: w.opensOn.slice(5), closes: w.closesOn.slice(5) }]))
-    expect(WINDOWS).toEqual(settings)
-    expect(PASS_WINDOWS["turn-on"]).toEqual({ opens: "04-15", closes: "05-31" })
-    expect(PASS_WINDOWS.blowout).toEqual({ opens: "10-01", closes: "11-15" })
+  it("are read in one place, `seasonTiming` (not the booking fixture's old April 25); the seed is only its last fallback", () => {
+    expect(DEFAULT_TIMING.windows["turn-on"]).toEqual({ opens: "04-15", closes: "05-31" })
+    expect(DEFAULT_TIMING.windows.blowout).toEqual({ opens: "10-01", closes: "11-15" })
   })
   it("give a single visit its next run: this year's while it is not closed, else next year's", () => {
     expect(nextRun("turn-on", "2027-01-12")).toEqual({ opens: "2027-04-15", closes: "2027-05-31" })
@@ -113,8 +112,7 @@ describe("the windows", () => {
 })
 
 describe("the turn-on's preferences (Hannah, Nov 23 2026: our recommended is early to mid May)", () => {
-  const turnOn = { kind: "turn-on" as const, ...PASS_WINDOWS["turn-on"] }
-  const window = { kind: "turn-on" as const, opens: `2027-${PASS_WINDOWS["turn-on"].opens}`, closes: `2027-${PASS_WINDOWS["turn-on"].closes}` }
+  const window = { kind: "turn-on" as const, opens: `2027-${DEFAULT_TIMING.windows["turn-on"].opens}`, closes: `2027-${DEFAULT_TIMING.windows["turn-on"].closes}` }
   it("name May 1 to May 15 as recommended, the days before it as early and the days after it as late", () => {
     const t = preferenceDates(window)
     expect(rangeWords(t.earlier)).toBe("Apr 15 to Apr 30")
@@ -130,7 +128,7 @@ describe("the turn-on's preferences (Hannah, Nov 23 2026: our recommended is ear
     expect(preferenceOfDay(window, "2027-05-31")).toBe("later")
   })
   it("split a window with no days before the span in thirds, as before", () => {
-    expect(rangeWords(preferenceDates({ ...turnOn, opens: "2027-05-01", closes: "2027-05-31" }).recommended)).toBe("May 11 to May 20")
+    expect(rangeWords(preferenceDates({ kind: "turn-on", opens: "2027-05-01", closes: "2027-05-31" }).recommended)).toBe("May 11 to May 20")
   })
 })
 
@@ -163,5 +161,38 @@ describe("the preference a kind booked exactly starts with", () => {
     expect(preferenceOfDay(blowout, "2027-10-31")).toBe("later")
     expect(preferenceOfDay(blowout, "2027-11-15")).toBe("later")
     expect(preferenceOfDay({ opens: "2027-05-01", closes: "2027-05-31" }, "2027-05-04")).toBe("earlier")
+  })
+})
+
+describe("a saved value changes the pass (Hannah, Dec 1 2026: season dates are backend data)", () => {
+  const blowoutTo1130 = seasonTiming({ services: [{ kind: "blowout", bookableFrom: "10-01", bookableTo: "11-30" }] })
+  it("keeps this fall's blowout for a buyer on Nov 20 when the service's window ends Nov 30", () => {
+    expect(passPlanFor("2027-11-20").startsNextSeason).toBe(true)
+    const plan = passPlanFor("2027-11-20", false, blowoutTo1130)
+    expect(plan.startsNextSeason).toBe(false)
+    expect(plan.season).toBe(2027)
+    expect(plan.visits.map((v) => [v.kind, v.mode, v.closes])).toEqual([["blowout", "exact", "2027-11-30"]])
+  })
+  it("reads the settings' older windows when a service has no dates, and the service's dates first", () => {
+    const fromWindows = seasonTiming({ windows: [{ kind: "blowout", opensOn: "2026-10-05", closesOn: "2026-11-20" }] })
+    expect(fromWindows.windows.blowout).toEqual({ opens: "10-05", closes: "11-20" })
+    expect(seasonTiming({ services: [{ kind: "blowout", bookableFrom: "10-01", bookableTo: "11-30" }], windows: [{ kind: "blowout", opensOn: "2026-10-05", closesOn: "2026-11-20" }] }).windows.blowout.closes).toBe("11-30")
+  })
+  it("turns a visit to an exact day N days before its window opens, N from the settings", () => {
+    const kinds = (today: string, n: number) => passPlanFor(today, false, seasonTiming({ seasonPass: { exactWithinDays: n } })).visits.map((v) => `${v.kind}:${v.mode}`)
+    expect(kinds("2027-03-31", 14)[0]).toBe("turn-on:preference")
+    expect(kinds("2027-03-31", 21)[0]).toBe("turn-on:exact")
+    expect(kinds("2027-03-24", 21)[0]).toBe("turn-on:preference")
+  })
+  it("reads the recommended span and the month words from the dates", () => {
+    const timing = seasonTiming({ seasonPass: { recommendedFrom: "05-10", recommendedTo: "05-20" } })
+    const t = preferenceDates({ kind: "turn-on", opens: "2027-04-15", closes: "2027-05-31" }, timing)
+    expect(rangeWords(t.recommended)).toBe("May 10 to May 20")
+    expect(preferenceLabel("turn-on", "recommended", timing)).toBe("Mid May")
+    expect(preferenceLabel("blowout", "earlier", seasonTiming({ services: [{ kind: "blowout", bookableFrom: "11-01", bookableTo: "12-15" }] }))).toBe("Early November")
+  })
+  it("ignores a saved value that is not real (the seed fills it in)", () => {
+    expect(seasonTiming({ seasonPass: { exactWithinDays: 0, recommendedFrom: "13-45" } }).exactWithinDays).toBe(14)
+    expect(seasonTiming({ seasonPass: { recommendedFrom: "13-45" } }).recommended["turn-on"]!.from).toBe("05-01")
   })
 })

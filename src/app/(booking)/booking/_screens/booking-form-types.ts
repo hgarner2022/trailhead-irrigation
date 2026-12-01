@@ -1,3 +1,4 @@
+import type { SeasonPassSettings } from "@/lib/admin/types"
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import type { DayTimePick } from "@/lib/booking/day-time"
@@ -68,6 +69,8 @@ export interface BookingFormProps {
   /** the booking catalogue Settings holds: every service with its Online value (Book a day, We quote, Off); the form derives both of its lists from it. The backend's rows by default. */
   catalogue?: readonly ServiceEntry[]
   today?: string
+  /** Settings › Services › Season Pass timing (`settings.seasonPass`): the pass's exact-day rule and the turn-on's recommended span; absent reads the defaults. The season windows come from the catalogue's own bookable dates. */
+  seasonPass?: Partial<SeasonPassSettings> | null
   /** open on a step with earlier answers filled in; stories use it */
   initial?: { step?: FormStep; service?: string; quote?: boolean; fields?: Partial<CheckoutState>; picks?: Record<string, DayTimePick>; prefs?: Record<string, TimingPreference>; upsellFrom?: string; other?: boolean; termsAt?: string; when?: string; channel?: ContactChannel; photos?: PickedPhoto[]; extras?: Partial<Extras>; card?: CardChoice; attempted?: boolean; leaving?: boolean }
   /** the open days for a visit, from `from` (the first day it may be offered: tomorrow, or the day its window opens) to `until` (the day its window closes); the fixture days by default, `[]` for a full calendar */

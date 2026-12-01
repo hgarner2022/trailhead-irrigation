@@ -8,6 +8,7 @@
 import { addDays, areaIdOf, areaOrder, blockedMinutes, capacityAfterBlocks, capacityFor, isInWindow, weekdayOf } from "./calendar"
 import { capacityKindOf } from "./slots"
 import { timingRanges } from "./timing"
+import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
 import { TIME_ZONE, defaultMinutes, seasonOfKind, type BusyBlock, type Placement, type Preference, type SchedArea, type SchedSettings, type SchedPerson, type SchedVisit, type Taken, type Unplaced } from "./types"
 
 export interface ScheduleInput {
@@ -34,10 +35,10 @@ const RANK: Record<Preference, number> = { earlier: 0, recommended: 1, later: 2 
 const rank = (p?: Preference | null) => RANK[p ?? "recommended"]
 
 /** The part of a window a preference names: the recommended span where the kind has one (the turn-on's is early to mid May), else a third (the checkout's words: Early, Mid or Late). */
-export function preferredRange(window: { opensOn: string; closesOn: string; kind?: string }, preference?: Preference | null): { from: string; to: string } {
+export function preferredRange(window: { opensOn: string; closesOn: string; kind?: string }, preference?: Preference | null, timing?: SeasonTiming): { from: string; to: string } {
   const opens = window.opensOn.slice(0, 10)
   const closes = window.closesOn.slice(0, 10)
-  const around = timingRanges(window.kind, opens, closes)
+  const around = timingRanges(window.kind, opens, closes, timing)
   if (around) return around[preference ?? "recommended"]
   const length = Math.round((Date.parse(closes) - Date.parse(opens)) / 86_400_000) + 1
   const third = Math.max(1, Math.ceil(length / 3))
@@ -64,7 +65,7 @@ export function scheduleVisits(input: ScheduleInput): ScheduleResult {
     if (window.closesOn.slice(0, 10) < from) continue
     if (visit.needsCustomerHome) { waiting.push(visit.id); continue }
     if (opens > horizon) { deferred.push(visit.id); continue }
-    const range = preferredRange(window, visit.preference)
+    const range = preferredRange(window, visit.preference, seasonTiming({ windows: settings.windows, seasonPass: settings.seasonPass }))
     // A customer's preferred third that the lead time cannot reach yet is the next run's, not a reason to place them early.
     if (range.from > horizon) { deferred.push(visit.id); continue }
     candidates.push({ visit, window, horizon, minutes: visit.durationMinutes ?? defaultMinutes(visit.kind), range, done: false })
