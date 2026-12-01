@@ -119,9 +119,9 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-records-as-pages--job-not-found", label: "A job that is not there", look: "PROPOSAL: the crumb, That page is not here. and Back to Jobs." },
       { id: "admin-records-as-pages--page-loading", label: "A page loading", look: "Grey shapes in the page's own frame, so nothing jumps when it arrives." },
       { id: "admin-records-as-pages--home-peek", label: "A visit clicked on Home", look: "It opens the same slim peek as the Schedule over Home, and Open job goes to the job's page." },
-      { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows and the only buttons are Mark done and On my way; no prices change, nothing is refunded." },
+      { id: "admin-records-as-pages-tech--tech-job-today-phone", label: "A tech on their own visit", look: "The gate code shows, Mark done and On my way lead, and every other action an admin has is there too (Edit, Cancel job, Refund, lines)." },
       { id: "admin-records-as-pages-tech--tech-not-theirs", label: "A tech on someone else's job", look: "It reads as not found." },
-      { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "No buttons, no Billing, no Consent and no gate code." },
+      { id: "admin-records-as-pages-tech--tech-customer", label: "A tech on a customer's page", look: "Every action an admin has, and no gate code." },
     ],
   },
   {
@@ -147,7 +147,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-tech-view-paid--no-card", label: "Paid? with no card", look: "Check, Venmo and Cash in one row, Send an invoice and Pay later each a whole row; the check number is optional." },
       { id: "admin-tech-view-paid--card-failed", label: "The card did not go through", look: "The panel's words, and the card is not offered again." },
       { id: "admin-tech-view-paid--paid", label: "Paid", look: "Paid, card and who got the receipt, then Open visit for the next one." },
-      { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days read only, each day's visits by street and service; an empty day says No visits yet. on its heading line." },
+      { id: "admin-tech-view-my-week--next-days", label: "My week", look: "The next seven days, each day's visits by street and service; an empty day says No visits yet. on its heading line." },
     ],
   },
   {

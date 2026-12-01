@@ -125,13 +125,15 @@ export interface CustomerPageProps {
   unbuilt?: boolean
   /** a technician: no header actions, no Billing, no Edit, the yard without its gate code, access note and contact phone */
   readOnly?: boolean
+  /** a technician: every action stays, the gate code, access note and contact phone do not show (`gateYard`) */
+  tech?: boolean
   /** the Messages card's Check delivery (`messages.refreshDelivery`); without it the button only logs */
   onCheckDelivery?: () => Promise<CheckDeliveryResult>
   /** Record phone opt-out in the Consent card (`recordMarketingOptOut`) */
   onOptOut?: () => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
-export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, onCheckDelivery, onOptOut }: CustomerPageProps) {
+export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, tech = false, onCheckDelivery, onOptOut }: CustomerPageProps) {
   const [dialog, setDialog] = useState<CustomerDialog>(initialDialog)
   // the payment or invoice row a refund or a reminder was opened from
   const [row, setRow] = useState<{ number?: string; amount: string; how?: string; due?: string; pastDue?: boolean } | null>(null)
@@ -150,7 +152,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
   const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
-  const property = readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
+  const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
     const out = await onOptOut!()
     toast(out.ok ? "Marketing opt-out recorded." : out.message)

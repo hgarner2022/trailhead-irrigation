@@ -16,7 +16,7 @@ import { ReminderDialog } from "./ReminderDialog"
 import { Notice } from "@/components/blocks/Notice"
 import { jobHeading } from "@/lib/admin/record-title"
 import { listCrumb } from "@/components/blocks/admin-nav"
-import { techPlan, withoutUnbuilt } from "./record-page-model"
+import { withoutUnbuilt } from "./record-page-model"
 
 // The job page for a one-trip job (docs/plans/2026-11-19-job-object-design.md) on the page frame of
 // docs/plans/2026-11-19-admin-page-layout-research.md: the header (customer, status badges beside it, the actions at the top right), the
@@ -33,7 +33,7 @@ export interface JobPageProps {
   handlers?: CollectHandlers
   /** draw the features with no backend yet (the Checklist, Delete job); off, they are hidden until built (decision 2 of the panels-to-pages plan) */
   unbuilt?: boolean
-  /** a technician on their own visit: only Mark done, On my way, Not done and Collect payment (whichever the visit offers); no refund, reminder or edit; the gate code shows */
+  /** someone with no write scope (never a tech; a tech does every action, Dec 1 2026). Was: a technician on their own visit: only Mark done, On my way, Not done and Collect payment (whichever the visit offers); no refund, reminder or edit; the gate code shows */
   readOnly?: boolean
   /** the "What's included" card in place of the read-only one (the page's live line editing, `PageLines`) */
   included?: ReactNode
@@ -43,7 +43,7 @@ export function JobPage({ job, onDo, onMessage, intercept = [], handlers, unbuil
   const [dialog, setDialog] = useState<"remind" | "refund" | null>(null)
   const canceled = job.pills[0].status === "cancelled"
   const facts = factsOfJob(job)
-  const plan = readOnly ? techPlan(job.footer) : withoutUnbuilt(job.footer, unbuilt)
+  const plan = withoutUnbuilt(job.footer, unbuilt)
   const refund = footerConfirms(facts)["Refund $145"]!
   const route = (label: string, variant?: string) => (label === "Send a payment reminder" ? setDialog("remind") : onDo?.(label, variant))
   return (

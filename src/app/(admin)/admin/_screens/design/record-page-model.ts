@@ -36,7 +36,7 @@ export const LINE_REFUSALS = {
 } as const
 
 export interface LinesFacts {
-  /** a technician, or anyone without the write scope */
+  /** anyone without the write scope (a tech has it: Hannah, Dec 1 2026, a tech does every action an admin does) */
   readOnly?: boolean
   isPass: boolean
   canceled: boolean
@@ -45,7 +45,7 @@ export interface LinesFacts {
   owed: number
 }
 
-/** Whether a job's lines may change: the shipped panel's rule (`canEditLines` and a manager), with the refusal to show when they may not. A tech gets no words, only the list. */
+/** Whether a job's lines may change: the shipped panel's rule (`canEditLines` and a manager), with the refusal to show when they may not. Someone without the write scope gets no words, only the list. */
 export function linesRule(f: LinesFacts): { editable: boolean; why?: string } {
   if (f.readOnly) return { editable: false }
   if (f.canceled) return { editable: false, why: LINE_REFUSALS.canceled }
@@ -105,7 +105,7 @@ export interface VisitPageInput {
   /** YYYY-MM-DD, absent when it has no day */
   day?: string
   today: string
-  /** a manager (`all`) or a technician on their own visit (`collect`) */
+  /** an admin or a tech (`all`), or a key that may only collect (`collect`) */
   access: "all" | "collect"
   /** it is done and something is unpaid */
   collect?: boolean
@@ -131,15 +131,5 @@ export function visitPagePlan(i: VisitPageInput): FooterPlan {
 
 // ── A technician ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** What a technician keeps on their own visit (the `collect` scope): On my way, Mark done, Not done and Collect payment. Never a refund, a reminder, an edit or a cancel. */
-export const TECH_LABELS: readonly string[] = ["On my way", "Mark done", "Not done", "Collect payment"]
-
-/** A footer cut down to a technician's buttons; the first one kept leads. */
-export function techPlan(plan: FooterPlan): FooterPlan {
-  const all = [plan.primary, ...(plan.secondary ?? []), ...(plan.more ?? [])].filter((a): a is FooterAction => Boolean(a && TECH_LABELS.includes(a.label)))
-  const [primary, ...rest] = all
-  return { primary, secondary: rest.length ? (rest.slice(0, 2) as FooterPlan["secondary"]) : undefined }
-}
-
-/** The yard facts a technician reads on a customer's page: never the gate code, the access note or the contact phone (`gateYard`); on their OWN visit's job page the gate code shows. */
+/** The yard facts a technician reads on a customer's page (the only thing a tech sees less of, besides the schedule): never the gate code, the access note or the contact phone (`gateYard`); on their OWN visit's job page the gate code shows. */
 export const TECH_HIDDEN_FACTS: readonly string[] = ["Gate code", "Access note", "Contact phone"]
