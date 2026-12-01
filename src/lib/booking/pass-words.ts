@@ -12,6 +12,9 @@ export const SCHEDULE_NOTE = "We'll schedule it about two weeks before and tell 
 export const preferenceStatement = (kind: PassVisitKind, preference: TimingPreference) => `Preference: ${preferenceLabel(kind, preference)}`
 
 /** The same sentence for a step that holds two visits. */
+/** Hannah, Dec 1 2026: the renewal keeps whatever the customer chose, for the next year. */
+export const RENEWAL_NOTE = "Your pass renews each year and keeps what you chose."
+
 export const SCHEDULE_NOTE_EACH = "We'll schedule each about two weeks before and tell you the day."
 
 /**
