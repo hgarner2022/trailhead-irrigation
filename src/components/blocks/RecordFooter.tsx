@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { MoreHorizontal } from "lucide-react"
 import { useContext } from "react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -9,7 +10,7 @@ import { FooterSlotContext } from "./record-slot"
 
 // The footer of a record panel (docs/DESIGN.md, "The recipe"): left to right one filled primary, up to two outlines, a More menu and one
 // destructive ghost at the far right. A button either acts at once (with ten seconds of Undo, which the caller's action raises) or
-// opens one dialog; nothing in the footer grows a form. On a phone the primary has its own row. The buttons use px-4 (the destructive ghost px-2, its hover
+// opens one dialog; nothing in the footer grows a form. On a phone (below sm) the footer is ONE row: the primary takes the width and More is an icon-sized button beside it; the outlines and the ghost destructive fold into More, so the bar is one button tall. The buttons use px-4 (the destructive ghost px-2, its hover
 // fill is the only edge) so a state with four buttons and a destructive one still fits one row at the panel's default 480px width. Pure props: the caller says which
 // buttons the record's state allows (`footerPlan`, `visitFooterPlan`) and what each does.
 
@@ -63,18 +64,24 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
   const holder = useContext(FooterSlotContext)
   const inMenu = Boolean(destructiveInMenu && destructive)
   return (
-    <div data-slot="record-footer" className={cn("flex w-full flex-wrap items-center gap-2", className)}>
-      {primary && <Act action={primary} variant="default" className="w-full sm:w-auto" />}
+    <div data-slot="record-footer" className={cn("flex w-full items-center gap-2 sm:flex-wrap", className)}>
+      {primary && <Act action={primary} variant="default" className="min-w-0 flex-1 sm:flex-none sm:w-auto" />}
       {slot && <span ref={holder?.setElement} data-slot="record-footer-slot" className="contents" />}
-      {secondary?.slice(0, 2).map((a) => <Act key={a.label} action={a} variant="outline" />)}
-      {(more.length > 0 || inMenu) && (
+      {secondary?.slice(0, 2).map((a) => <Act key={a.label} action={a} variant="outline" className="hidden sm:inline-flex" />)}
+      {(more.length > 0 || inMenu || (secondary?.length ?? 0) > 0 || Boolean(destructive)) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="touch" type="button" variant="outline" className="px-4">
-              More
+            <Button size="touch" type="button" variant="outline" aria-label="More" className="shrink-0 px-3 sm:px-4">
+              <MoreHorizontal aria-hidden className="size-5 sm:hidden" />
+              <span className="hidden sm:inline">More</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent align="end">
+            {secondary?.slice(0, 2).map((a) => (
+              <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className="min-h-11 sm:hidden">
+                {a.href && !a.disabled ? <Link href={a.href}>{a.label}</Link> : a.label}
+              </DropdownMenuItem>
+            ))}
             {more.map((a) =>
               a.href && !a.disabled ? (
                 <DropdownMenuItem key={a.label} asChild className="min-h-11">
@@ -93,15 +100,15 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
                 </DropdownMenuItem>
               ),
             )}
-            {inMenu && destructive && (
-              <DropdownMenuItem disabled={destructive.disabled} onSelect={destructive.onClick} className="min-h-11 text-destructive focus:text-destructive">
+            {destructive && (
+              <DropdownMenuItem disabled={destructive.disabled} onSelect={destructive.onClick} className={cn("min-h-11 text-destructive focus:text-destructive", !inMenu && "sm:hidden")}>
                 {destructive.label}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      {destructive && !inMenu && <Act action={destructive} variant="ghost" className="ml-auto px-2 text-destructive hover:text-destructive" />}
+      {destructive && !inMenu && <Act action={destructive} variant="ghost" className="ml-auto hidden px-2 text-destructive hover:text-destructive sm:inline-flex" />}
     </div>
   )
 }
