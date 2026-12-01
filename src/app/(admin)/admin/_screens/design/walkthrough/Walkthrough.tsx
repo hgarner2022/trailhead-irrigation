@@ -22,7 +22,8 @@ import { waitingCount } from "../quotes/quote-list-model"
 import { useQuoteWorld, walkQuotes } from "../quotes/quote-store"
 import { TextLink } from "@/components/blocks/TextLink"
 import { WalkGuide } from "./WalkGuide"
-import { EmptyView, MessagesView } from "./WalkExtras"
+import { MessagesView } from "./WalkExtras"
+import { EmptyView } from "./WalkEmpty"
 import { TechView } from "./WalkTech"
 import { WalkPhone } from "./WalkPhone"
 import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
@@ -39,15 +40,15 @@ const SECTION_OF: Record<Route["screen"], AdminSection> = { home: "home", schedu
 const START: Route = { screen: "jobs" }
 
 // The shell is keyed by route, so a toast raised while a record is being left would go with the old shell: `later` holds one until the new shell mounts.
-function ToastBridge({ toastRef, later }: { toastRef: { current: (m: string) => void }; later: { current: string | null } }) {
+function ToastBridge({ toastRef, laterRef }: { toastRef: { current: (m: string) => void }; laterRef: { current: string | null } }) {
   const toast = useToast()
   useEffect(() => {
     toastRef.current = toast
-    if (later.current) {
-      toast(later.current)
-      later.current = null
+    if (laterRef.current) {
+      toast(laterRef.current)
+      laterRef.current = null
     }
-  }, [toast, toastRef, later])
+  }, [toast, toastRef, laterRef])
   return null
 }
 
@@ -259,7 +260,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   return (
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
       <AdminShell key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
-        <ToastBridge toastRef={toastRef} later={laterToast} />
+        <ToastBridge toastRef={toastRef} laterRef={laterToast} />
         {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
         <Strip stack={stack} onJump={jump} onStartOver={startOver} />
         {extra && <div key={extra}>{extra === "messages" ? <MessagesView phone={embedded} /> : <EmptyView />}</div>}

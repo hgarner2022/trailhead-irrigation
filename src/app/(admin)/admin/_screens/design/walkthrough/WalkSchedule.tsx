@@ -7,13 +7,8 @@ import { BestTimesContext, type BestTimesContextValue } from "../best-times-cont
 import { useWorldState } from "../schedule-world-store"
 import { personIdOf } from "../use-schedule-prototype"
 import { startFromWords } from "./visits-data"
-import { pointNear } from "../schedule-prototype-data"
-import { datesOf } from "./walk-settings"
-import { heldFromRow } from "./visits-data"
-import { rowOf } from "./jobs-data"
 import { walkMoney } from "./walk-home"
 
-const pointOf = (state: { meta: Record<string, { lat: number; lng: number }> }, id: string) => (state.meta[id] ? { lat: state.meta[id]!.lat, lng: state.meta[id]!.lng } : null)
 import { WALK_SCHEDULE_WORLD, rememberView, rememberedView, syncWalkSchedule, walkSchedule } from "./walk-schedule"
 
 // The walkthrough's Schedule step (docs/plans/2026-11-25-scheduler-reconciliation.md, Part C step 2): the Schedule prototype over the walkthrough's calendar, which is read from the job

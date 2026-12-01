@@ -1,6 +1,6 @@
 import type { GridJob, GridStatus, BillingState } from "../JobsGridDesign"
 import { type JobPageData, type JobState, jobPageOf } from "../job-fixtures"
-import { passPageOf, type MultiTripData } from "../trip-fixtures"
+import { passPageOf, returnTripOf, type MultiTripData, type PassState } from "../trip-fixtures"
 import type { PageCustomer } from "../JobPageTrips"
 import { jobGridRow } from "../quotes/quote-grid"
 import { walkQuotes } from "../quotes/quote-store"
@@ -105,7 +105,9 @@ export const resetExtras = () => (EXTRA.length = 0, BROUGHT_BACK.clear(), clearW
 export const rowOf = (id: string) => allRows().find((r) => r.id === id)
 export const customerOfJob = (id: string) => customerIdOf(rowOf(id)?.name ?? "")
 
-export type JobView = { kind: "flow" } | { kind: "quote-job" } | { kind: "page"; data: JobPageData } | { kind: "trips"; data: MultiTripData; customer?: PageCustomer } | { kind: "none" }
+/** The situation a prototype-only chip asks a job page to show: a state of the one-visit page, or of the pass page, or the repair with a return visit. */
+export type Situation = { state?: JobState; pass?: PassState; back?: boolean }
+export type JobView = { kind: "flow" } | { kind: "quote-job" } | { kind: "page"; data: JobPageData } | { kind: "trips"; data: MultiTripData; customer?: PageCustomer; back?: boolean } | { kind: "none" }
 
 const STATE_OF = (r: GridJob): JobState => {
   if (r.stage === "done") return r.billingState === "paid" ? "done-paid" : r.billingState === "overdue" ? "past-due" : r.billingState === "bill-sent" ? "invoice-sent" : "done-unpaid"
@@ -178,11 +180,13 @@ function withWeek(id: string, data: JobPageData): JobPageData {
 }
 
 /** The page of one job: the flow for Andrea's repair, the trips page for her passes, the fixture state for the rest, re-skinned to the row. */
-export function jobView(id: string): JobView {
+export function jobView(id: string, sit: Situation = {}): JobView {
   const row = rowOf(id)
   if (!row) return { kind: "none" }
   if (id === "andrea-repair") return { kind: "flow" }
   if (id.startsWith("qj-")) return { kind: "quote-job" }
+  if (sit.back) return { kind: "trips", data: returnTripOf(), back: true }
+  if (sit.pass && id.startsWith("pass-20")) return { kind: "trips", data: { ...passPageOf(sit.pass), service: passService(id === "pass-2027" ? "TH-2027-0008" : "TH-2026-0021") } }
   if (id === "pass-2027") return { kind: "trips", data: passPageOf("ahead", { kind: "from", number: "TH-2026-0021" }) }
   if (id === "pass-2026") {
     const d = passPageOf("both-done", { kind: "as", number: "TH-2027-0008" })
@@ -190,7 +194,7 @@ export function jobView(id: string): JobView {
   }
   if (id.startsWith("dale-pass")) return { kind: "trips", data: dalePass(id === "dale-pass-2027"), customer: { id: "dale", name: "Dale Whitaker", phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } }
   const c = contactOf(row.name)
-  const data = withWeek(id, jobPageOf(STATE_OF(row)))
+  const data = withWeek(id, jobPageOf(sit.state ?? STATE_OF(row)))
   const [street, town] = row.property.split(", ")
   const where: JobPageData["where"] = data.where.map((f) => (f[0] === "Address" ? ["Address", `${street}, ${town}`] : f))
   const isAndrea = row.name === "Andrea Dalton"
