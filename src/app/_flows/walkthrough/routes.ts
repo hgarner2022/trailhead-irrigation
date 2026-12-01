@@ -2,7 +2,7 @@
 // screens draw (`/account`, `/account/visits/<id>`, `/pay/<id>`, `/booking`, `/season-pass/checkout`, and the absolute ones the texts carry) into where
 // the prototype goes: one of its screens, an account page the account reducer opens, a labelled placeholder, or nowhere (tel:, mailto:, other sites).
 
-export type Where = "book" | "texts" | "invoice" | "account" | "receipts" | "pass" | "renew" | "quote" | "sign-in" | "card-updated" | "season-pass-page" | "placeholder"
+export type Where = "empty" | "again" | "buypass" | "oldlink" | "book" | "texts" | "invoice" | "account" | "receipts" | "pass" | "renew" | "quote" | "sign-in" | "card-updated" | "season-pass-page" | "placeholder"
 export type Target = { where: "invoice" } | { where: "sign-in" } | { where: "card-updated" } | { where: "season-pass-page" } | { where: "book" } | { where: "texts" } | { where: "quote" } | { where: "receipts" } | { where: "account"; href: string } | { where: "pass" } | { where: "renew" } | { where: "placeholder"; title: string; path: string } | { where: "outside" }
 
 const HOSTS = ["www.trailheadirrigation.com", "trailheadirrigation.com"]
@@ -40,30 +40,37 @@ export function classifyHref(href: string): Target {
   return { where: "outside" }
 }
 
+// One customer's whole life in one line, in the order it happens, under short headings (Hannah, Dec 1 2026).
+export const GROUPS = ["Start", "Book", "Account", "Pay", "Season Pass", "More"] as const
 export const STEPS = [
-  { key: "book", label: "Book online" },
-  { key: "texts", label: "The texts and emails" },
-  { key: "account", label: "Your account" },
-  { key: "visits", label: "A visit" },
-  { key: "pay", label: "Pay an invoice" },
-  { key: "receipts", label: "Your receipt" },
-  { key: "pass", label: "Season Pass" },
-  { key: "details", label: "Details" },
-  { key: "quote", label: "A quote" },
+  { key: "signin", label: "Sign in", group: "Start" },
+  { key: "empty", label: "Nothing booked", group: "Start" },
+  { key: "book", label: "Book a visit", group: "Book" },
+  { key: "again", label: "Book again", group: "Book" },
+  { key: "texts", label: "The texts and emails", group: "Book" },
+  { key: "account", label: "Home", group: "Account" },
+  { key: "list", label: "Your visits", group: "Account" },
+  { key: "visits", label: "A visit", group: "Account" },
+  { key: "pay", label: "Pay an invoice", group: "Pay" },
+  { key: "receipts", label: "Your receipt", group: "Pay" },
+  { key: "buypass", label: "Buy a Season Pass", group: "Season Pass" },
+  { key: "pass", label: "Your Season Pass", group: "Season Pass" },
+  { key: "details", label: "Details", group: "More" },
+  { key: "quote", label: "A quote", group: "More" },
+  { key: "oldlink", label: "An old link", group: "More" },
 ] as const
 export type StepKey = (typeof STEPS)[number]["key"]
 
-/** Which of the eight steps a screen belongs to, for the strip. A placeholder is none. */
+/** Which step a screen belongs to, for the strip. A placeholder is none. */
 export function stepOf(where: Where, accountPage?: string): StepKey | null {
-  if (where === "book") return "book"
-  if (where === "texts") return "texts"
+  if (where === "book" || where === "again" || where === "buypass" || where === "empty" || where === "oldlink" || where === "texts" || where === "quote" || where === "receipts") return where
   if (where === "invoice") return "pay"
-  if (where === "quote") return "quote"
-  if (where === "receipts") return "receipts"
   if (where === "pass" || where === "renew") return "pass"
-  if (where === "placeholder" || where === "sign-in" || where === "card-updated" || where === "season-pass-page") return null
+  if (where === "sign-in") return "signin"
+  if (where === "placeholder" || where === "card-updated" || where === "season-pass-page") return null
   if (accountPage === "details") return "details"
-  if (accountPage === "visits" || accountPage === "visit") return "visits"
+  if (accountPage === "visits") return "list"
+  if (accountPage === "visit") return "visits"
   if (accountPage === "pay" || accountPage === "paid" || accountPage === "receipt") return "pay"
   return "account"
 }

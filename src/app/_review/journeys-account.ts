@@ -34,7 +34,7 @@ export const ACCOUNT_JOURNEYS: Journey[] = [
     title: "6. Pays an invoice",
     doing: "From the invoice text or email to the pay page, Stripe's card page, Paid and the receipt.",
     steps: [
-      { id: "customer-walkthrough-clickable--walkthrough", label: "Paying", look: "Step 5: opens on the invoice text (or email) with its one pay link, then the pay page with what we did, Stripe's card page drawn, the processing moment and Paid. The Prototype only box under the step text switches to a card on file for a one-tap pay. Step 6 is the receipt." },
+      { id: "customer-walkthrough-clickable--walkthrough", label: "Paying", look: "Step 9, Pay an invoice: opens on the invoice text (or email) with its one pay link, then the pay page with what we did, Stripe's card page drawn, the processing moment and Paid. The Prototype only box under the step text switches to a card on file for a one-tap pay. Step 10 is the receipt." },
       { id: "screens-pay-how-an-invoice-is-paid--stripe-card-phone", label: "Stripe's card page", look: "Card number, expiry and CVC drawn in Stripe's look, the unticked box Save my payment method for future use, and the Pay button; nothing is entered or charged." },
       { id: "screens-pay-how-an-invoice-is-paid--saved-card-phone", label: "Paying with the card on file", look: "Pay with Visa ending 4242 is one tap, and Use a different card opens the card page." },
       { id: "screens-pay-how-an-invoice-is-paid--paid-phone", label: "Paid", look: "Thank you, your payment went through, with the receipt and the way into the account.", note: { state: "Fixed", text: "The line said by email though receipts also go by text; it says Your receipt is on its way, and it is in your Trailhead account." } },

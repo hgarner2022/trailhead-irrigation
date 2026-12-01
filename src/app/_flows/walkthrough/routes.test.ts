@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { classifyHref, stepOf } from "./routes"
+import { classifyHref, GROUPS, STEPS, stepOf } from "./routes"
+import { defaultSituation, SITUATIONS } from "./situations"
 
 describe("classifyHref", () => {
   it("opens the account's own pages", () => {
@@ -37,6 +38,7 @@ describe("stepOf", () => {
     expect(stepOf("book")).toBe("book")
     expect(stepOf("account", "home")).toBe("account")
     expect(stepOf("account", "visit")).toBe("visits")
+    expect(stepOf("account", "visits")).toBe("list")
     expect(stepOf("account", "receipt")).toBe("pay")
     expect(stepOf("account", "details")).toBe("details")
     expect(stepOf("invoice")).toBe("pay")
@@ -44,6 +46,26 @@ describe("stepOf", () => {
     expect(stepOf("receipts")).toBe("receipts")
     expect(stepOf("quote")).toBe("quote")
     expect(stepOf("placeholder")).toBeNull()
-    for (const w of ["sign-in", "card-updated", "season-pass-page"] as const) expect(stepOf(w)).toBeNull()
+    expect(stepOf("sign-in")).toBe("signin")
+    for (const w of ["empty", "again", "buypass", "oldlink"] as const) expect(stepOf(w)).toBe(w)
+    for (const w of ["card-updated", "season-pass-page"] as const) expect(stepOf(w)).toBeNull()
+  })
+})
+
+describe("the one walk", () => {
+  it("is one customer's life in order, under short headings", () => {
+    expect(STEPS.map((s) => s.key)).toEqual(["signin", "empty", "book", "again", "texts", "account", "list", "visits", "pay", "receipts", "buypass", "pass", "details", "quote", "oldlink"])
+    expect(GROUPS).toEqual(["Start", "Book", "Account", "Pay", "Season Pass", "More"])
+    // every step sits in a heading, and the headings keep the steps together in order
+    expect(STEPS.every((s) => GROUPS.includes(s.group))).toBe(true)
+    expect(STEPS.map((s) => GROUPS.indexOf(s.group))).toEqual([...STEPS.map((s) => GROUPS.indexOf(s.group))].sort((a, b) => a - b))
+  })
+  it("offers situations only for steps that exist, the usual one first", () => {
+    const keys = STEPS.map((s) => s.key) as string[]
+    for (const [step, set] of Object.entries(SITUATIONS)) {
+      expect(keys).toContain(step)
+      expect(set!.options.length).toBeGreaterThan(1)
+      expect(defaultSituation(step as (typeof STEPS)[number]["key"])).toBe(set!.options[0]!.key)
+    }
   })
 })

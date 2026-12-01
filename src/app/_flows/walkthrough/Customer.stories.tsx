@@ -40,6 +40,13 @@ export const PhoneScreens: StoryObj<typeof CustomerPhone> = {
   render: () => <CustomerPhone />,
 }
 
+/** The phone as the Walkthrough loads it: it starts on Sign in, the first step of the one walk (not in the sidebar). */
+export const PhoneWalk: StoryObj<typeof CustomerPhone> = {
+  name: "Phone walk",
+  tags: ["!dev", "!autodocs"],
+  render: () => <CustomerPhone start="sign-in" />,
+}
+
 // The three screens that were labelled stand-ins are the live screens now (docs/plans/2026-11-20-handoff.md, gap 3): a link in a text or an email that
 // goes to Sign in, the card-saved page or the Season Pass page opens them here. Each opens still, in the phone, with a strip over it and the way back.
 const phone = { viewport: { value: "phone", isRotated: false } }
@@ -73,12 +80,13 @@ export const LiveScreensPath: StoryObj<typeof CustomerPhone> = {
     await expect(await c.findByRole("heading", { name: "Sign in to your account" })).toBeInTheDocument()
     await userEvent.click(c.getByRole("button", { name: "Email not on file" }))
     await expect(await c.findByText("We don't have that email. Call Ryan at (970) 692-7270.")).toBeInTheDocument()
+    // nothing is booked yet, so the way back is the empty Home
     await userEvent.click(c.getByRole("button", { name: /Your account/ }))
-    await waitFor(() => expect(where(canvasElement)).toBe("account"))
+    await waitFor(() => expect(where(canvasElement)).toBe("empty"))
   },
 }
 
-/** The phone walked through its eight steps with Next and Back, and the receipt's chips (not in the sidebar). */
+/** The phone walked through every step after the first booking with Next and Back, and the receipt's chips (not in the sidebar). */
 export const PhoneSteps: StoryObj<typeof CustomerPhone> = {
   name: "Phone steps",
   tags: ["!dev", "!autodocs"],
@@ -86,7 +94,7 @@ export const PhoneSteps: StoryObj<typeof CustomerPhone> = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
-    const order = [["texts", "texts"], ["account", "home"], ["visits", "visit"], ["pay", "invoice"], ["receipts", null], ["pass", null], ["details", "details"]] as const
+    const order = [["again", "again"], ["texts", "texts"], ["account", "home"], ["list", "visits"], ["visits", "visit"], ["pay", "invoice"], ["receipts", null], ["buypass", "buypass"], ["pass", null], ["details", "details"], ["quote", null], ["oldlink", "oldlink"]] as const
     for (const [lit, shown] of order) {
       tell("next")
       await waitFor(() => expect(step(canvasElement)).toBe(lit))
@@ -97,7 +105,35 @@ export const PhoneSteps: StoryObj<typeof CustomerPhone> = {
       }
     }
     tell("back")
-    await waitFor(() => expect(step(canvasElement)).toBe("pass"))
+    await waitFor(() => expect(step(canvasElement)).toBe("quote"))
+  },
+}
+
+/** The one walk from its first step: Sign in, the empty Home, a situation switched from outside the phone, an old link, and booking again where the address says On file (not in the sidebar). */
+export const WalkPath: StoryObj<typeof CustomerPhone> = {
+  name: "Walk path",
+  tags: ["!dev", "!autodocs"],
+  render: () => <CustomerPhone start="sign-in" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await expect(await c.findByRole("heading", { name: "Sign in to your account" })).toBeInTheDocument()
+    // before anything is booked, the way back to the account is the empty Home, which offers what Ryan does
+    window.postMessage({ walk: "cmd", cmd: "go", step: "empty" }, "*")
+    await expect(await c.findByText("Services")).toBeInTheDocument()
+    await expect(step(canvasElement)).toBe("empty")
+    // a situation chosen outside the phone changes the screen and keeps the step
+    window.postMessage({ walk: "cmd", cmd: "situation", step: "empty", key: "error" }, "*")
+    await expect(await c.findByText("Something went wrong")).toBeInTheDocument()
+    window.postMessage({ walk: "cmd", cmd: "situation", step: "empty", key: "loading" }, "*")
+    await waitFor(() => expect(c.queryByText("Something went wrong")).toBeNull())
+    // an old link ends on the page that says so, with the way on
+    window.postMessage({ walk: "cmd", cmd: "go", step: "oldlink" }, "*")
+    await expect(await c.findByText("We can't open that")).toBeInTheDocument()
+    // booking again: the street is one we hold, so the address is marked On file
+    window.postMessage({ walk: "cmd", cmd: "go", step: "again" }, "*")
+    await userEvent.type(await c.findByRole("combobox", { name: "Street address" }), "480 Br")
+    await userEvent.click(await c.findByRole("option", { name: /480 Briggs/ }))
+    await expect(await c.findByText("On file")).toBeInTheDocument()
   },
 }
 
