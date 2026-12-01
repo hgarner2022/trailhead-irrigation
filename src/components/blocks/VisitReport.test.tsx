@@ -7,8 +7,8 @@ describe("VisitReport", () => {
   it("says What we did and lists only the checked items: an open one is never drawn, not even as Not done", () => {
     render(<VisitReport report={reportFor("repair", 4, 2, "")} />)
     expect(screen.getByRole("heading", { name: "What we did" })).toBeInTheDocument()
-    expect(screen.getAllByRole("listitem").filter((li) => !li.querySelector("img")).map((li) => li.textContent)).toEqual(["Walk the zones", "Find the leak", "Fix what we can", "Set the controller"])
-    expect(screen.queryByText(/Walk the customer through it/)).toBeNull()
+    expect(screen.getAllByRole("listitem").filter((li) => !li.querySelector("img")).map((li) => li.textContent)).toEqual(["Run every zone", "Find the problem", "Fix small problems where we can", "Price anything bigger first"])
+    expect(screen.queryByText(/Show you what we did/)).toBeNull()
     expect(screen.queryByText("Not done")).toBeNull()
   })
 
@@ -31,7 +31,7 @@ describe("VisitReport", () => {
 
   it("uses nothing but the heading and the checked items: no sentence of ours", () => {
     const { container } = render(<VisitReport report={reportFor("fall blowout", 3, 0, "")} />)
-    expect(container.textContent).toBe("What we didShut the waterBlow out each zoneDrain the backflow")
+    expect(container.textContent).toBe("What we didHook up the compressorBlow out every zoneReady the backflow for winter")
   })
 
   it("shows only the photos when no item is checked, and renders nothing when there is nothing checked and no photo", () => {
