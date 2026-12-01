@@ -10,7 +10,7 @@ import { checklistFor } from "@/lib/checklists"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitJob, type MoneyState } from "@/lib/admin/jobs"
 import { firstNameOf } from "@/lib/admin/people"
-import type { AdminData, ClientCard, Town, Yard } from "@/lib/admin/types"
+import type { AdminData, ClientCard, Town, Visit, Yard } from "@/lib/admin/types"
 import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
 import { dayOfVisit, kindLabel, timeWords, visitLine, visitPrice } from "../visit-panel-model"
 
@@ -48,6 +48,8 @@ export interface FieldStop {
   /** the service's checklist template, copied to this visit (src/lib/checklists.ts); absent when the service has none */
   checklist?: readonly string[]
   card?: ClientCard
+  /** the visit behind the stop, so the office's own dialogs and plans read what the office reads */
+  visit?: Visit
 }
 
 /** A stop with its place in the person's route for the day, 1 first. */
@@ -195,6 +197,7 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
         ...(visitLine(data, v)?.description ? { included: visitLine(data, v)!.description } : {}),
         ...(checklistOfVisit(data, v.kind).length ? { checklist: checklistOfVisit(data, v.kind) } : {}),
         ...(client?.card ? { card: client.card } : {}),
+        visit: v,
       }
     })
 }

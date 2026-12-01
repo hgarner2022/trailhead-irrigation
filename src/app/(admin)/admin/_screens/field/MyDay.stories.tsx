@@ -38,13 +38,13 @@ export const NextStop: Story = {
 /** The same day at laptop width: one calm column in the middle, nothing else on the page. */
 export const NextStopLaptop: Story = { ...laptop }
 
-/** On my way is confirmed once in the visit panel's words; after Send text the card reads Active and its primary is Open visit. */
+/** On my way is confirmed once in the office's words (who is coming, the exact text, Start without notifying); after Send and start the card reads Active and its primary is Open visit. */
 export const OnMyWaySent: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
     const dialog = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await dialog.findByRole("button", { name: "Send text" }))
+    await userEvent.click(await dialog.findByRole("button", { name: "Send and start" }))
     await expect(await canvas.findByRole("button", { name: "Open visit" })).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
   },

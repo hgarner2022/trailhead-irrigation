@@ -22,6 +22,8 @@ export interface ConfirmCopy {
 
 export interface ConfirmFacts {
   first: string
+  /** the first name of the person who is coming (the signed-in person), said in On my way; "Ryan" when left out */
+  who?: string
   /** how the customer wants to hear from us: a text by default */
   channel?: "text" | "email" | "both"
   email?: string
@@ -146,7 +148,7 @@ export const mergeCopy = (name: string, other: string): ConfirmCopy => ({ title:
 export function footerConfirms(f: ConfirmFacts): Record<string, ConfirmCopy> {
   return {
     Move: { title: "Move the visit", message: `Move the ${f.service} to Wed, Nov 25 at 9:00 am and text ${f.first} the new day.`, confirmLabel: "Move the visit" },
-    "On my way": { title: "On my way", message: `Notify ${f.first} that Ryan is on the way to ${f.address}, by text, and mark the job Active.`, confirmLabel: "Send and start", quiet: "Start without notifying" },
+    "On my way": { title: "On my way", message: `Notify ${f.first} that ${f.who ?? "Ryan"} is on the way to ${f.address}, by text, and mark the job Active.`, confirmLabel: "Send and start", quiet: "Start without notifying" },
     "Mark done": f.late
       ? { title: "Mark done", message: `When was the ${f.service} at ${f.address} done? Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done", doneOn: { today: "2026-11-18" } }
       : { title: "Mark done", message: `Mark the ${f.service} done at ${f.address}? Done now, 10:05 am. Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done" },

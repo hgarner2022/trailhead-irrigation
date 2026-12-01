@@ -18,17 +18,19 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** Walk a stop: On my way, Open visit, Mark done, Charge, then the next visit is one press away (Open visit, decided Nov 30 2026). */
+/** Walk a stop: On my way, Open visit, Mark done (the office's dialog), Charge, then the next visit is one press away (Close opens it, decided Nov 30 2026). */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Send text" }))
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Send and start" }))
     await userEvent.click(await canvas.findByRole("button", { name: "Open visit" }))
     await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
+    const ui = within(canvasElement.ownerDocument.body)
+    await userEvent.click((await ui.findAllByRole("button", { name: "Mark done" })).at(-1)!)
     await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
     await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Open visit" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()
   },
 }

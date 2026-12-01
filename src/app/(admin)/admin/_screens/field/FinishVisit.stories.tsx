@@ -1,0 +1,137 @@
+import { useState } from "react"
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect, userEvent, within } from "storybook/test"
+import { ToastProvider } from "@/components/blocks/Toast"
+import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { AtVisitScreen } from "./AtVisitScreen"
+import { fieldActions } from "./field-actions"
+import { PEOPLE } from "./field-app-fixture"
+import { HISTORY, byId } from "./field-fixture"
+import type { FieldStop } from "./field-model"
+
+// Finishing a visit with the office's own pieces (Dec 1 2026, parity matrix V4 to V9, V16, V19, V21, C1, C2, T1): the footer is `visitBar` through `VisitFooter` (Undo done, Move, Not done, Edit, Cancel visit, Refund), the lines are
+// the office's `PageLines`, the message is the office's `MessageDialog`, Edit property is the customer panel's fields. The actions answer in memory the way the API would, in the API's own words.
+
+function Harness({ initial, started = true, who = "Ryan" }: { initial: FieldStop; started?: boolean; /** the signed-in person's first name */ who?: string }) {
+  const [stop, setStop] = useState(initial)
+  const [gone, setGone] = useState(false)
+  if (gone) return <p className="p-4">The visit left today.</p>
+  return (
+    <UndoToastProvider>
+      <ToastProvider>
+        <AtVisitScreen
+          stop={stop}
+          people={PEOPLE}
+          who={who}
+          history={HISTORY[stop.id]}
+          initialPhase={started ? "working" : "before"}
+          actions={fieldActions({ stop, update: (over) => setStop((s) => ({ ...s, ...over })), drop: () => setGone(true) })}
+          onPrice={(price) => setStop((s) => ({ ...s, price }))}
+        />
+      </ToastProvider>
+    </UndoToastProvider>
+  )
+}
+
+const meta = { title: "Admin/Tech view/Finish a visit", component: Harness } satisfies Meta<typeof Harness>
+export default meta
+type Story = StoryObj<typeof meta>
+const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
+const body = (el: HTMLElement) => within(el.ownerDocument.body)
+const doneUnpaid = (id: string): FieldStop => ({ ...byId(id), done: true, money: "owed", moneyWord: `$${byId(id).price} unpaid` })
+const donePaid = (id: string): FieldStop => ({ ...byId(id), done: true, money: "paid", moneyWord: "Paid, Venmo" })
+
+/** Done and unpaid: Collect leads, and Undo done is under More while no payment row exists; it puts the visit back to Mark done with ten seconds of Undo. */
+export const UndoDone: Story = {
+  ...phone,
+  args: { initial: doneUnpaid("f2") },
+  play: async ({ canvasElement }) => {
+    const ui = body(canvasElement)
+    await expect(await ui.findByRole("button", { name: "Collect $95" })).toBeInTheDocument()
+    await userEvent.click(ui.getByRole("button", { name: "More" }))
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Undo done" }))
+    await expect(await ui.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+  },
+}
+
+/** Done and paid: Undo done is gone (a payment row exists), Refund is a row under More and the visit reads unpaid again; nothing is deleted. */
+export const RefundRow: Story = {
+  ...phone,
+  args: { initial: donePaid("f2") },
+  play: async ({ canvasElement }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await ui.findByRole("button", { name: "More" }))
+    await expect(ui.queryByRole("menuitem", { name: "Undo done" })).toBeNull()
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Refund $95" }))
+    await userEvent.click(await ui.findByRole("button", { name: "Refund $95" }))
+    await expect(await ui.findByRole("button", { name: "Collect $95" })).toBeInTheDocument()
+  },
+}
+
+/** Cancel visit asks first; a job holding a payment is refused in the API's words and nothing changes. */
+export const CancelRefused: Story = {
+  ...phone,
+  args: { initial: { ...byId("f2"), money: "paid", moneyWord: "Paid, Venmo" } },
+  play: async ({ canvasElement }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await ui.findByRole("button", { name: "More" }))
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Cancel visit" }))
+    await userEvent.click(await ui.findByRole("button", { name: "Cancel visit" }))
+    await expect(await ui.findByText("This job has a payment. Refund it first.")).toBeInTheDocument()
+  },
+}
+
+/** Move is the office's one dialog with its split button: Move and text the customer, or Move without texting. */
+export const MoveTheVisit: Story = {
+  ...phone,
+  args: { initial: byId("f2") },
+  play: async ({ canvasElement }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await ui.findByRole("button", { name: "Move" }))
+    await expect(await ui.findByRole("button", { name: /Move and text the customer|Set the day/ })).toBeInTheDocument()
+  },
+}
+
+/** A repair by the hour: the price is changed on the spot with the office's line editor, and the total follows. */
+export const EditThePrice: Story = {
+  ...phone,
+  args: { initial: byId("f3") },
+  play: async ({ canvasElement, canvas }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Edit Repair" }))
+    const price = await ui.findByLabelText(/Price each/)
+    await userEvent.clear(price)
+    await userEvent.type(price, "217")
+    await userEvent.click(ui.getByRole("button", { name: "Save" }))
+    await expect((await canvas.findAllByText("$217")).length).toBeGreaterThan(0)
+  },
+}
+
+/** Edit property from the visit: a new gate code found at the gate is saved and the callout shows it. */
+export const EditProperty: Story = {
+  ...phone,
+  args: { initial: byId("f2") },
+  play: async ({ canvasElement, canvas }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Edit property" }))
+    const code = await ui.findByLabelText("Gate code")
+    await userEvent.clear(code)
+    await userEvent.type(code, "9021")
+    await userEvent.click(ui.getByRole("button", { name: "Save" }))
+    await expect(await canvas.findByText("9021")).toBeInTheDocument()
+  },
+}
+
+/** On my way names the signed-in person in the exact text, and offers Start without notifying as a plain row, with Cancel still showing. */
+export const OnMyWayNamesYou: Story = {
+  ...phone,
+  args: { initial: byId("f2"), started: false },
+  play: async ({ canvasElement }) => {
+    const ui = body(canvasElement)
+    await userEvent.click(await ui.findByRole("button", { name: "On my way" }))
+    await expect(await ui.findByText("Trailhead: Ryan is on the way to 206 Coal Creek Dr.")).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Send and start" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Start without notifying" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Cancel" })).toBeInTheDocument()
+  },
+}
