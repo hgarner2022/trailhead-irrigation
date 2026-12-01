@@ -10,6 +10,9 @@ import { ChecklistEditor } from "./ChecklistEditor"
 import { checklistOf, setChecklist } from "../settings-checklist"
 import { CommitInput, CommitTextarea, TAP_TARGET, type Apply } from "./fields"
 import { MonthDayField } from "./MonthDayField"
+import { setSeasonPass } from "../settings-season"
+import { DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
+import { seasonPassOf } from "@/lib/settings/season-windows"
 import { SelectField } from "@/components/blocks/SelectField"
 
 // The catalogue is rows of a SettingsList, one per service: what it is called, what the visit includes (the text the New job sheet and
@@ -107,6 +110,27 @@ function ServiceFacts({ group, set, apply }: { group: ServiceGroup; set: (field:
   )
 }
 
+/** How the Season Pass books a visit, read by the booking form, Add inspection and the scheduler (`seasonTiming`); the season's dates are each service's own bookable dates above. */
+function SeasonPassTiming({ state, apply }: { state: SettingsState; apply: Apply }) {
+  const v = seasonPassOf(state.settings.seasonPass ?? DEFAULT_SEASON_PASS)
+  return (
+    <>
+      <FormRow label="Pick a day within" inline htmlFor="season-pass-days" hint="A visit whose window is open now or opens within this many days takes an exact day. Any other takes a timing preference.">
+        <div className="flex items-center gap-2">
+          <CommitInput id="season-pass-days" type="number" min={1} max={60} label="Pick a day when a visit is within this many days" className="w-28" value={v.exactWithinDays} onCommit={(n) => apply((s, a) => setSeasonPass(s, "exactWithinDays", Number(n), a))} />
+          <span className="type-admin-body text-muted-foreground">days</span>
+        </div>
+      </FormRow>
+      <FormRow label="Our recommended from" inline htmlFor="season-pass-from" hint="The turn-on's recommended days. The days before are Early season, the days after Late season.">
+        <MonthDayField id="season-pass-from" label="Turn-on recommended from" value={v.recommendedFrom} onCommit={(d) => apply((s, a) => setSeasonPass(s, "recommendedFrom", d, a))} />
+      </FormRow>
+      <FormRow label="Our recommended to" inline htmlFor="season-pass-to">
+        <MonthDayField id="season-pass-to" label="Turn-on recommended to" value={v.recommendedTo} onCommit={(d) => apply((s, a) => setSeasonPass(s, "recommendedTo", d, a))} />
+      </FormRow>
+    </>
+  )
+}
+
 export function Services({ state, apply }: { state: SettingsState; apply: Apply }) {
   const groups = groupServices(state.services)
   return (
@@ -115,12 +139,14 @@ export function Services({ state, apply }: { state: SettingsState; apply: Apply 
       changes={state.changes}
       description="What each visit includes, costs and holds on the schedule. A service with zone bands is one row; an edit changes every band."
       empty={{ title: "No services yet", line: "Services come from the catalogue the site sells; none have been loaded." }}
-      rows={groups.map((group) => ({
+      rows={[...groups.map((group) => ({
         id: group.id,
         title: group.name,
         subtitle: `${priceWords(group)}. ${windowWords(group.rows[0]!)}${(group.rows[0]!.active ?? true) ? "" : ". Not active"}`,
         children: <ServiceFacts group={group} apply={apply} set={(field, value) => apply((s, a) => setGroupField(s, group, field, value, a))} />,
-      }))}
+      })),
+        { id: "season-pass-timing", title: "Season Pass timing", subtitle: "When a pass visit takes a day and when a preference", children: <SeasonPassTiming state={state} apply={apply} /> },
+      ]}
     />
   )
 }

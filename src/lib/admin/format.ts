@@ -9,6 +9,7 @@
  */
 
 import type { Pass, PassVisit, TimingPreference, Visit } from "./types"
+import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 
 /** Where the reader is: every clock and calendar word in the app is in Mountain time. */
 export const TIME_ZONE = "America/Denver"
@@ -26,15 +27,15 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * week of May, the second week of October) is said once, in the timing
  * step's helper text.
  */
-export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference): string {
-  return `${PREFERENCE_WORDS[preference]} ${kind === "turn-on" ? "May" : kind === "inspection" ? "July" : "October"}`
+export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
+  return `${PREFERENCE_WORDS[preference]} ${timingMonthName(kind, timing)}`
 }
 
 const PREFERENCE_WORDS: Record<TimingPreference, string> = { earlier: "Early", recommended: "Mid", later: "Late" }
 
 /** A preference inside a sentence: "early May", "mid October". */
-export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference): string {
-  const label = preferenceLabel(kind, preference)
+export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
+  const label = preferenceLabel(kind, preference, timing)
   return `${label.charAt(0).toLowerCase()}${label.slice(1)}`
 }
 

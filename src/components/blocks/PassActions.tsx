@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -27,6 +28,8 @@ export interface PassActionsProps {
   onAddInspection?: (passId: string, choice?: InspectionChoice) => void
   /** the Mountain day: with it, adding the July inspection asks a day or a preference by the two-week rule; without it, nothing is asked */
   today?: string
+  /** the season dates and timing numbers (`seasonTiming`) for Add inspection; absent reads the defaults */
+  timing?: SeasonTiming
   onChangePreference?: (kind: "turn-on" | "blowout", preference: TimingPreference) => void
   /** the office cancel of one pass visit, with the optional reason (`passes.skipVisit`) */
   onSkip?: (passId: string, kind: PassVisit["kind"], reason?: string) => SkipResult | Promise<SkipResult>
@@ -150,12 +153,12 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
   )
 }
 
-export function PassActions({ pass, today, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
+export function PassActions({ pass, today, timing, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
   if (pass.status !== "active") return null
   const changeable = pass.visits.filter(canChange)
   return (
     <div data-slot="pass-actions" className={cn("flex flex-wrap gap-2", className)}>
-      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} onAdd={onAddInspection} />}
+      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} timing={timing} onAdd={onAddInspection} />}
       {include.includes("preference") &&
         changeable.map((visit) => {
           const value = preferenceOf(pass, visit.kind)

@@ -11,6 +11,7 @@ import { RENEWAL_NOTE, SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
 import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/season-pass"
 import { timingLine } from "@/lib/portal/preference-words"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { longDay, shortDay } from "@/lib/portal/words"
 import type { FormStep } from "./booking-form-model"
 
@@ -29,38 +30,38 @@ export const passVisitCost = (kind: PlanKind, zones: number, rates: Rates = SEAS
 export const visitCostWords = (kind: PlanKind, zones: number, rates?: Rates) => `${money(passVisitCost(kind, zones, rates))}`
 
 /** The Season Pass offer's two price lines for a zone count: each visit of the pass and what it costs, exactly. */
-export const upsellPrices = (today: string, zones: number, rates?: Rates) => passPlanFor(today).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
+export const upsellPrices = (today: string, zones: number, rates?: Rates, timing?: SeasonTiming) => passPlanFor(today, false, timing).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
 
 /** "Preference: Our recommended, mid May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
-export const choiceStatement = (kind: PlanKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
+export const choiceStatement = (kind: PlanKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
 
 /** What a visit with no day yet reads: its preference, or for the July inspection (which takes none) "Not scheduled yet" (`waitingDay`, the account's words). */
-const waitingWords = (kind: PlanKind, prefs: Prefs) => choiceStatement(kind, prefs[kind] ?? "recommended")
+const waitingWords = (kind: PlanKind, prefs: Prefs, timing?: SeasonTiming) => choiceStatement(kind, prefs[kind] ?? "recommended", timing)
 
 /**
  * The review step's rows for a pass: the season when it starts next year, and one row per visit with its exact day and time, or its preference, and what it costs (a Change link goes to the step
  * that asked). The preference a visit booked exactly keeps for the seasons after is not said here: it starts as the part of the window of the day picked and is changed in the account.
  */
-export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: (step: FormStep) => void, zones = 8, rates?: Rates): ReviewRow[] {
+export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: (step: FormStep) => void, zones = 8, rates?: Rates, timing?: SeasonTiming): ReviewRow[] {
   const visits = plan.visits.map((v): ReviewRow => {
     if (v.mode === "exact") {
       const p = picks[v.kind]
       return { label: visitName(v), value: [p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
     }
-    return { label: visitName(v), value: [waitingWords(v.kind, _prefs), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
+    return { label: visitName(v), value: [waitingWords(v.kind, _prefs, timing), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
   })
-  const renewal = plan.renewal.map((v): ReviewRow => ({ label: visitName(v), value: [waitingWords(v.kind, _prefs)], onChange: () => go("preference") }))
+  const renewal = plan.renewal.map((v): ReviewRow => ({ label: visitName(v), value: [waitingWords(v.kind, _prefs, timing)], onChange: () => go("preference") }))
   return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits, ...renewal]
 }
 
 /** The booked card's lines and the visits with an exact day, from what the customer chose. */
-export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string }[] } {
+export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string }[] } {
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
     if (v.mode === "exact") return { name: visitName(v), when: p?.day ? `${shortDay(p.day)}${p.start ? `, ${clock12(p.start)}` : ""}` : "No day yet" }
-    return { name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }
+    return { name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: SCHEDULE_NOTE }
   })
-  const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs), note: RENEWAL_NOTE }))
+  const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: RENEWAL_NOTE }))
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]
     return p?.day ? [{ name: visitName(v), day: p.day }] : []

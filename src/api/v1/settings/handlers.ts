@@ -7,6 +7,8 @@ import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { messagesWith, templateProblem } from "@/emails/editable"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
+import { monthDayWords } from "@/lib/services-window"
+import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
 
@@ -18,6 +20,18 @@ const Billing = z.object({
   collectsSalesTax: z.boolean().describe("Whether an invoice adds Colorado sales tax to its taxable lines."),
   salesTaxPercent: z.number().min(0).max(20).describe("Percent; used only while collectsSalesTax is on."),
 })
+
+const MonthDay = z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+const SeasonPass = z
+  .object({
+    exactWithinDays: z.number().int().min(1).max(60).describe("A visit whose window is open now or opens within this many days takes an exact day; any other takes a timing preference."),
+    recommendedFrom: MonthDay.describe("The turn-on's Our recommended starts this month and day (MM-DD), every year."),
+    recommendedTo: MonthDay.describe("The turn-on's Our recommended ends this month and day (MM-DD)."),
+  })
+  .superRefine((v, ctx) => {
+    const problem = seasonPassProblem(v)
+    if (problem) ctx.addIssue({ code: "custom", message: problem })
+  })
 
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
 export const SECTIONS = {
@@ -34,6 +48,7 @@ export const SECTIONS = {
     })
   }),
   billing: Billing,
+  seasonPass: SeasonPass,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -45,6 +60,7 @@ export const SettingsOut = z.object({
   springTownOrder: z.array(Town),
   messages: z.array(Template),
   billing: Billing,
+  seasonPass: SeasonPass,
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -62,7 +78,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -107,6 +123,15 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
     if (a.salesTaxPercent !== b.salesTaxPercent) leaves.push({ field: "billing.salesTaxPercent", from: `${a.salesTaxPercent} percent`, to: `${b.salesTaxPercent} percent` })
     return leaves
   }
+  if (section === "seasonPass") {
+    const a = before as z.infer<typeof SeasonPass>
+    const b = after as z.infer<typeof SeasonPass>
+    const leaves: Leaf[] = []
+    if (a.exactWithinDays !== b.exactWithinDays) leaves.push({ field: "seasonPass.exactWithinDays", from: `${a.exactWithinDays} days`, to: `${b.exactWithinDays} days` })
+    if (a.recommendedFrom !== b.recommendedFrom) leaves.push({ field: "seasonPass.recommendedFrom", from: monthDayWords(a.recommendedFrom), to: monthDayWords(b.recommendedFrom) })
+    if (a.recommendedTo !== b.recommendedTo) leaves.push({ field: "seasonPass.recommendedTo", from: monthDayWords(a.recommendedTo), to: monthDayWords(b.recommendedTo) })
+    return leaves
+  }
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
 }
@@ -130,7 +155,7 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     const leaves = changedLeaves(input.section, before, parsed.data)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
     const settings = { ...org.settings, [input.section]: parsed.data }

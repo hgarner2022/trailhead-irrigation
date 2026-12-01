@@ -11,7 +11,7 @@
 // below are only the defaults (they seed the rows through SERVICE_LIST, and
 // stand in where no rows are loaded: stories, tests, a build with no database).
 
-import { defaultWindows } from "@/lib/settings/defaults"
+import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 
 /** The default price for each zone past the ones a visit includes. */
 export const EXTRA_ZONE_PRICE = 10
@@ -111,8 +111,6 @@ export function seasonPassPrice(zones: number, inspection = false, visits: reado
   return passVisits(inspection, visits).reduce((sum, v) => sum + visitPrice(v, zones), 0)
 }
 
-/** The day each visit's window closes for the season (MM-DD); after November 1 the next season is on sale (wiring plan, decision 15). */
-export const WINDOW_CLOSES = Object.fromEntries(defaultWindows(2000).map((w) => [w.kind, w.closesOn.slice(5, 10)])) as Record<PassVisitKey, string>
 /** From this day (MM-DD) a pass is sold for next season. */
 export const PASS_SEASON_ROLLS = "11-01"
 
@@ -123,23 +121,23 @@ export const passSeasonOn = (today: string): number => +today.slice(0, 4) + (tod
  * **Which visits a pass bought today has**: the one rule the Season Pass checkout and the booking form's pass path both read (journeys audit finding 5). All of them from November to May, the blowout
  * alone (with July while July is open) once the turn-on window has closed: a pass bought mid-season holds only what is ahead and never adds next spring's turn-on (the scheduling flow, 2026-11-12).
  */
-export function passKindsOn(today: string, inspection: boolean): PassVisitKey[] {
+export function passKindsOn(today: string, inspection: boolean, timing: SeasonTiming = DEFAULT_TIMING): PassVisitKey[] {
   const monthDay = today.slice(5, 10)
   const keys: PassVisitKey[] = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
-  return monthDay >= PASS_SEASON_ROLLS ? keys : keys.filter((k) => monthDay <= WINDOW_CLOSES[k])
+  return monthDay >= PASS_SEASON_ROLLS ? keys : keys.filter((k) => monthDay <= timing.windows[k].closes)
 }
 
 /** Said under the price once the turn-on has passed for this season, in the checkout and the booking form alike. */
 export const TURN_ON_PASSED = "The spring turn-on has passed for this year. Your pass covers the visits still ahead."
 
 /** The visits a pass bought today has (`passKindsOn`), priced. */
-export function visitsOnSale(inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): readonly SeasonPassVisit[] {
-  return passKindsOn(today, inspection).map((k) => visitOf(visits, k))
+export function visitsOnSale(inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS, timing?: SeasonTiming): readonly SeasonPassVisit[] {
+  return passKindsOn(today, inspection, timing).map((k) => visitOf(visits, k))
 }
 
 /** The price of what is on sale today. */
-export function priceOnSale(zones: number, inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): number {
-  return visitsOnSale(inspection, today, visits).reduce((sum, v) => sum + visitPrice(v, zones), 0)
+export function priceOnSale(zones: number, inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS, timing?: SeasonTiming): number {
+  return visitsOnSale(inspection, today, visits, timing).reduce((sum, v) => sum + visitPrice(v, zones), 0)
 }
 
 /** Rows for the static price table (also what AI answers can quote): the pass, and the pass with the July inspection. */

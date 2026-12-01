@@ -8,6 +8,7 @@
 import type { TimingPreference } from "@/lib/admin/types"
 import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { dayLaterLine, type ContactChannel } from "./channel-words"
 
 export type TimingKind = "turn-on" | "blowout"
@@ -24,12 +25,12 @@ export const TIMING_TITLE: Record<TimingKind, string> = { "turn-on": "Spring tur
 export const TIMING_CHOICES: readonly TimingPreference[] = TIMING_PREFERENCES
 export const TIMING_LABEL: Record<TimingPreference, string> = { earlier: "Early season", recommended: "Our recommended", later: "Late season" }
 
-/** "Mid May": the customer's words for the part of the window a choice names (Hannah, Nov 23 2026: these are the settled words, not computed from the window). */
-export const timingMonth = (kind: PreferenceKind, preference: TimingPreference) => preferenceLabel(kind, preference)
+/** "Mid May": the customer's words for the part of the window a choice names (Hannah's words, Early, Mid or Late; the month is read from the season dates, never typed). */
+export const timingMonth = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => preferenceLabel(kind, preference, timing)
 
 /** "Our recommended, mid May": a saved choice in one line. */
-export const timingLine = (kind: PreferenceKind, preference: TimingPreference) => {
-  const month = timingMonth(kind, preference)
+export const timingLine = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => {
+  const month = timingMonth(kind, preference, timing)
   return `${TIMING_LABEL[preference]}, ${month.charAt(0).toLowerCase()}${month.slice(1)}`
 }
 
@@ -37,8 +38,8 @@ export const timingLine = (kind: PreferenceKind, preference: TimingPreference) =
  * What a visit with no day reads (Hannah, Nov 22 2026: a visit months away takes only a preference, and we schedule it about two weeks before and tell the customer). A Season Pass visit
  * reads its preference in her words and the one sentence she allowed; any other waiting visit says it is not scheduled and that we will tell the customer, by their channel, when it is. Never a prompt to pick a day.
  */
-export function waitingDay(kind: string, preference: TimingPreference | null | undefined, channel?: ContactChannel | null): { heading: string; detail: string } {
-  if (preference && (kind === "turn-on" || kind === "blowout" || kind === "inspection")) return { heading: timingLine(kind, preference), detail: SCHEDULE_NOTE }
+export function waitingDay(kind: string, preference: TimingPreference | null | undefined, channel?: ContactChannel | null, timing?: SeasonTiming): { heading: string; detail: string } {
+  if (preference && (kind === "turn-on" || kind === "blowout" || kind === "inspection")) return { heading: timingLine(kind, preference, timing), detail: SCHEDULE_NOTE }
   return { heading: "Not scheduled yet", detail: dayLaterLine(channel) }
 }
 

@@ -5,12 +5,14 @@ import type { Database } from "@/db/types"
 import { mountainDay } from "@/api/v1/shared"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
+import { timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
 import { nextPassNumber } from "@/lib/pass/number"
 import type { SeasonPassVisit } from "@/lib/season-pass"
 import { createPassJob } from "./job"
 import { passRecordOf, type PassRecord } from "./record"
 
-export const WINDOW_LABEL = { "turn-on": "May", inspection: "July", blowout: "October" } as const
+/** The month a pass visit's window names ("May"), read from the season dates, never typed. */
+export const windowLabel = (kind: SeasonKind, timing?: SeasonTiming) => timingMonthName(kind, timing)
 
 export interface PassRowsInput {
   organizationId: string
@@ -82,7 +84,7 @@ export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale
         customerId: pass.customerId,
         propertyId: pass.propertyId,
         kind: v.key,
-        window: WINDOW_LABEL[v.key],
+        window: windowLabel(v.key),
         status: "unscheduled" as const,
         preference: v.key === "turn-on" ? pass.turnOnPreference : v.key === "blowout" ? pass.blowoutPreference : undefined,
         // needsCustomerHome is a note for Ryan; no visit waits for the customer to pick.
