@@ -1,7 +1,7 @@
 // Which visits a Season Pass bought today holds, and how each one gets its day (docs/plans/2026-11-20-season-pass-booking-research.md, and Hannah's decisions of Nov 20, 21 and 22 2026), pure.
 //
-// **Which visits** and **how each is booked** are the rule in docs/plans/2026-12-01-pass-timing-rule.md: the next two of the turn-on and the blowout whose window has not closed (year-round, so a July buyer also
-// holds next spring's turn-on), and the July inspection when added. A visit whose window is open now or opens within two weeks (`EXACT_WITHIN_DAYS`) takes a day now ("exact", a day only: the time is told the day before);
+// **Which visits** and **how each is booked** are the rule in docs/plans/2026-12-01-pass-timing-rule.md: the next two of the turn-on and the blowout whose window has not closed (the calendar year: a July buyer's pass holds this year's blowout, and next spring's turn-on is asked as a
+// preference for the January renewal), and the July inspection when added. A visit whose window is open now or opens within two weeks (`EXACT_WITHIN_DAYS`) takes a day now ("exact", a day only: the time is told the day before);
 // every other visit takes only a preference ("preference") and is scheduled about two weeks before. The preference is kept per visit kind for every season, so a renewal schedules the
 // visit without asking again; for a kind booked exactly it defaults to the part of the window of the day picked (`preferenceOfDay`). **The windows are the scheduler's own settings**
 // (`defaultWindows` in src/lib/settings/defaults.ts: turn-on April 15 to May 31, inspection July 1 to 31, blowout October 1 to November 15), read here and nowhere else in the booking form. Hannah, Nov 22 2026: the
@@ -50,8 +50,10 @@ export interface PassPlan {
   season: number
   /** each kind's next visit, soonest first; every one has a day to come */
   visits: PassVisitPlan[]
-  /** nothing is left this season, so every visit is next season's */
+  /** nothing is left this year, so the pass is next year's and every visit is next season's */
   startsNextSeason: boolean
+  /** next spring's turn-on when this year's has closed: not part of this pass, only its timing preference is asked now and kept for the January renewal (always a preference) */
+  renewal: PassVisitPlan[]
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -88,21 +90,23 @@ function planVisit(kind: PlanKind, season: number, today: string): PassVisitPlan
 }
 
 /**
- * The visits a pass bought today holds (docs/plans/2026-12-01-pass-timing-rule.md), in season order: the next two of the turn-on and the blowout whose window has not closed (so a July buyer holds this
- * year's blowout and next spring's turn-on, a December buyer both of next season), and, when the customer adds it, the next July inspection not yet closed. Each has its mode: a day when its window is
- * open now or opens within `EXACT_WITHIN_DAYS`, else a preference. `today` is YYYY-MM-DD in Mountain time.
+ * The visits a pass bought today holds (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so it holds the turn-on, the inspection (when added) and the blowout of THIS year
+ * whose window has not closed. Once the blowout window has closed (after Nov 15) nothing is left, so the pass is next year's and holds both of next season. A buyer whose turn-on has passed also gives
+ * next spring's turn-on timing (`renewal`): not held by this pass, carried into the January renewal. Each held visit has its mode: a day when its window is open now or opens within
+ * `EXACT_WITHIN_DAYS`, else a preference. `today` is YYYY-MM-DD in Mountain time.
  */
 export function passPlanFor(today: string, inspection = false): PassPlan {
   const year = +today.slice(0, 4)
-  const core: PassVisitPlan[] = []
-  for (let y = year; core.length < 2; y++)
-    for (const kind of PASS_KINDS) {
-      const v = planVisit(kind, y, today)
-      if (v.closes >= today && core.length < 2) core.push(v)
-    }
-  const extra = inspection ? [planVisit("inspection", +nextRun("inspection", today).opens.slice(0, 4), today)] : []
+  const open = (y: number) => PASS_KINDS.map((kind) => planVisit(kind, y, today)).filter((v) => v.closes >= today)
+  const left = open(year)
+  const startsNextSeason = left.length === 0
+  const season = startsNextSeason ? year + 1 : year
+  const core = startsNextSeason ? open(season) : left
+  const extraFor = (y: number) => (planVisit("inspection", y, today).closes >= today ? [planVisit("inspection", y, today)] : [])
+  const extra = inspection ? extraFor(season) : []
   const visits = [...core, ...extra].sort((a, b) => (a.opens < b.opens ? -1 : 1))
-  return { season: visits[0]!.season, visits, startsNextSeason: visits[0]!.season > year }
+  const renewal = !startsNextSeason && !core.some((v) => v.kind === "turn-on") ? [{ ...planVisit("turn-on", season + 1, today), mode: "preference" as const }] : []
+  return { season, visits, startsNextSeason, renewal }
 }
 
 /** The next run of one kind's window not yet closed, and how it is booked for a buyer today: the July inspection the account adds follows the same two-week rule as the booking form. */
@@ -111,6 +115,8 @@ export const nextVisitPlan = (kind: PlanKind, today: string): PassVisitPlan => p
 /** The visits that take a day now, and those that take a preference (the turn-on, the blowout and the July inspection when added). */
 export const exactVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "exact")
 export const preferenceVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "preference")
+/** Every visit whose timing is asked: the held visits that take a preference, then next spring's turn-on carried to the renewal. */
+export const askedPreferences = (plan: PassPlan) => [...preferenceVisits(plan), ...plan.renewal]
 
 /**
  * The days of a visit's window each preference names; the form shows the names only. A kind with a recommended span (the turn-on's is early to mid May) has it as "recommended",

@@ -56,8 +56,8 @@ describe("the pass in the service list for a date", () => {
       ["Fall blowout", "From $95"],
     ])
     expect(april.length).toBe("Spring turn-on and fall blowout")
-    // a July pass holds this season's blowout and next spring's turn-on, named by its year
-    expect(entry("2027-07-14").passVisits?.map((v) => [v.name, v.mode])).toEqual([["Fall blowout", "preference"], ["Spring turn-on 2028", "preference"]])
+    // a July pass holds this year's blowout only: next spring's turn-on comes with the renewal
+    expect(entry("2027-07-14").passVisits?.map((v) => [v.name, v.mode])).toEqual([["Fall blowout", "preference"]])
     expect(entry("2027-07-14").price).toBe("")
     expect(entry("2027-11-20").name).toBe("Season Pass 2028")
     expect(JSON.stringify(bookingEntries(bookableOf(CATALOGUE), "2027-04-14"))).not.toMatch(/Opens|opens/)
@@ -87,7 +87,7 @@ describe("what the review step and the booked card say", () => {
     const july = passReviewRows(passPlanFor("2027-07-14"), {}, {}, noop)
     expect(july.map((r) => r.label)).toEqual(["Fall blowout", "Spring turn-on 2028"])
     expect(july[0]!.value).toContain("Preference: Our recommended, mid October")
-    expect(july[1]!.value).toContain("Preference: Our recommended, mid May")
+    expect(july[1]!.value).toEqual(["Preference: Our recommended, mid May"])
     // the July add-on months away is a preference too, with a Change link
     const january = passReviewRows(passPlanFor("2027-01-12", true), {}, {}, noop)
     expect(january.find((r) => r.label === "Mid-season inspection")?.value).toContain("Preference: Our recommended, mid July")
@@ -111,8 +111,8 @@ describe("what the review step and the booked card say", () => {
     const fields = { zones: 8, access: "yes", accessNote: "", firstName: "A", lastName: "D", email: "a@b.co", phone: "9705550123", place: null, address: "", town: "Erie" } as never
     const rows = reviewRows({ service: pass, fields, town: "Erie", pick: undefined, plan: passPlanFor("2027-07-14"), picks: {}, prefs: {}, when: "", callback: false, channel: "text", photos: 0, quote: false, go: noop })
     expect(rows.some((r) => r.label === "Price")).toBe(false)
-    // July: the blowout and next spring's turn-on at 8 zones
-    expect(rows.find((r) => r.label === "Season total")?.value).toBe(`$${115 + 145}`)
+    // July: this year's blowout only at 8 zones; next spring's turn-on is not in the pass
+    expect(rows.find((r) => r.label === "Season total")?.value).toBe("$115")
     expect(rows.some((r) => r.label === "Day")).toBe(false)
     expect(rows.map((r) => r.label)).toContain("Fall blowout")
   })

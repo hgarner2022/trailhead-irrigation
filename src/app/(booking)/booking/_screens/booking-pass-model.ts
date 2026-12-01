@@ -49,7 +49,8 @@ export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: 
     }
     return { label: visitName(v), value: [waitingWords(v.kind, _prefs), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
   })
-  return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits]
+  const renewal = plan.renewal.map((v): ReviewRow => ({ label: visitName(v), value: [waitingWords(v.kind, _prefs)], onChange: () => go("preference") }))
+  return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits, ...renewal]
 }
 
 /** The booked card's lines and the visits with an exact day, from what the customer chose. */
@@ -59,9 +60,10 @@ export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: 
     if (v.mode === "exact") return { name: visitName(v), when: p?.day ? shortDay(p.day) : "No day yet" }
     return { name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }
   })
+  const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs), note: SCHEDULE_NOTE }))
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]
     return p?.day ? [{ name: visitName(v), day: p.day }] : []
   })
-  return { name, lines, exact }
+  return { name, lines: [...lines, ...carried], exact }
 }
