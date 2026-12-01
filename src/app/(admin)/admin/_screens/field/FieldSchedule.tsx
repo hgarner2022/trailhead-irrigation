@@ -1,6 +1,6 @@
 "use client"
 
-import { FieldHeader, HeaderButtons } from "@/components/blocks/field"
+import { FieldHeader } from "@/components/blocks/field"
 import type { ProtoWorld } from "../design/schedule-prototype-model"
 import type { WorldStore } from "../design/schedule-world-store"
 import { SchedulePrototype } from "../design/SchedulePrototype"
@@ -27,7 +27,7 @@ export interface FieldScheduleProps {
 
 export function FieldSchedule({ world, store, me, onOpenVisit, onCreate, view = "day", day, toastSeconds }: FieldScheduleProps) {
   return (
-    <FieldShell header={<FieldHeader title="Schedule" level={2} door={<HeaderButtons onCreate={onCreate} />} />}>
+    <FieldShell header={<FieldHeader title="Schedule" level={2} />}>
       <SchedulePrototype
         world={world}
         store={store}

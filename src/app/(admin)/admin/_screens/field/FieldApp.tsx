@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { CloudOff } from "lucide-react"
-import { FieldEmpty, FieldSheet, NewCustomerSheet, OutboxBanner, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
+import { FieldEmpty, FieldSheet, HeaderButtons, NewCustomerSheet, OutboxBanner, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
@@ -114,12 +114,18 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           if (a && to) (e.preventDefault(), e.stopPropagation(), go(to))
         }}
       >
+        {["customers", "jobs", "quotes", "requests", "invoices"].includes(route.screen) && (
+          // the lists have no create button of their own on a phone: the field's "+" is the one create control, as on My day
+          <div className="mb-2 flex justify-end">
+            <HeaderButtons onCreate={nav.onCreate} />
+          </div>
+        )}
         {!["customers", "jobs", "quotes", "requests", "invoices", "reports", "settings"].includes(route.screen) && (
           <Button variant="ghost" size="touch" className="-ml-3 mb-2 text-navy" onClick={() => setScreen({ at: "office", route: ({ job: { screen: "jobs" }, customer: { screen: "customers" }, quote: { screen: "quotes" }, request: { screen: "requests" }, invoice: { screen: "invoices" } } as Record<string, Route>)[route.screen] ?? { screen: "jobs" } })}>
             ‹ Back
           </Button>
         )}
-        {gated ? <p className="type-admin-body text-foreground">That page is not yours.</p> : <RouteScreen route={route} rows={allRows()} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setScreen({ at: "quote" })} />}
+        {gated ? <p className="type-admin-body text-foreground">That page is not yours.</p> : <RouteScreen route={route} rows={allRows()} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("menu")} onNewQuote={() => setScreen({ at: "quote" })} />}
       </div>
     )
   }

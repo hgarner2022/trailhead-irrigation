@@ -29,10 +29,10 @@ export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen,
         {state !== "next" ? (
           <StatusPill status="job-active" label={state === "sent" ? "On my way sent" : "Active"} />
         ) : (
-          <span className={cn("flex items-center gap-1.5 type-admin-label", pastWindow ? "text-warning-ink" : "text-navy")}>
+          <span className="flex items-center gap-1.5 type-admin-label text-navy">
             <Clock className="size-4" aria-hidden />
             {stop.window}
-            {pastWindow && <span className="font-semibold">Late</span>}
+            {pastWindow && <span className="type-admin-meta text-muted-foreground">Late</span>}
           </span>
         )}
       </div>
