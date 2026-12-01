@@ -38,7 +38,7 @@ const loading = (page: "home" | "visits" | "pass" | "details", at: string) => <N
 
 export function emptyHome(sit: string): ReactNode {
   if (sit === "loading") return loading("home", "/account")
-  if (sit === "error") return <Nav at="/account"><CustomerError onRetry={() => {}} /></Nav>
+  if (sit === "error") return <Nav at="/account"><main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main></Nav>
   const jobs: PortalJobType[] = sit === "returning" ? [repairJob] : sit === "invoice" ? [invoicedJob] : []
   const today = sit === "returning" ? "2027-10-06" : sit === "invoice" ? TODAY : "2027-04-02"
   return <Nav at="/account"><HomeScreen customer={sit === "invoice" ? andrea : newCustomer} jobs={jobs} today={today} pass={null} {...actions} /></Nav>
@@ -92,7 +92,7 @@ export function detailsScene(sit: string): ReactNode {
 
 export function oldLink(sit: string): ReactNode {
   if (sit === "invoice") return <PayNotFound />
-  if (sit === "error") return <CustomerError onRetry={() => {}} />
+  if (sit === "error") return <main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main>
   return <Nav at="/account/visits"><AccountNotFound /></Nav>
 }
 
