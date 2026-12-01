@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react"
 import { CloudOff } from "lucide-react"
-import { BookJobSheet, FieldEmpty, FieldSheet, NewCustomerSheet, OutboxBanner, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
-import { NO_PICK, type DayTimePick } from "@/lib/booking/day-time"
+import { FieldEmpty, FieldSheet, NewCustomerSheet, OutboxBanner, QuickCreate, QuoteSheet, type CreateKind, type NewCustomerValue, type QuoteLine } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { myDay, type FieldStop } from "./field-model"
 import { settledWords } from "./field-pay"
-import { CUSTOMERS, QUOTE_CUSTOMERS, OFFERS, PEOPLE, PRICE, SERVICES } from "./field-app-fixture"
+import { CUSTOMERS, QUOTE_CUSTOMERS, OFFERS, PEOPLE } from "./field-app-fixture"
+import { BookJob } from "./BookJob"
 import { AREAS } from "./field-fixture"
 import { QuoteFlowScreen } from "./QuoteFlowScreen"
 import { AtVisitScreen } from "./AtVisitScreen"
@@ -56,21 +56,13 @@ export interface FieldAppProps {
   sendWaiting?: (entry: OutboxEntry) => Promise<{ ok: true } | { ok: false; message?: string; gone?: boolean }>
 }
 
-const ok = async () => ({ ok: true as const })
-
 export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", start = { at: "tab", tab: "day" }, startSheet, startCustomer, offline, sendWaiting }: FieldAppProps) {
   const [stops, setStops] = useState(initial)
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
-  const [custQuery, setCustQuery] = useState("")
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
-  const [service, setService] = useState("turn-on")
-  const [zones, setZones] = useState("8")
-  const [bookWho, setBookWho] = useState("me")
-  const [bookNotes, setBookNotes] = useState("")
-  const [pick, setPick] = useState<DayTimePick>(NO_PICK)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   // the office phone Schedule over this person's own visits; an admin's also holds the team
   const world = useMemo(() => fieldWorld({ stops: initial, me: role === "admin" ? PEOPLE[0]! : PEOPLE[1]!, ...(role === "admin" ? { team: [{ person: PEOPLE[1]!, stops: initial }] } : {}), today: day, nowMinutes: now }), [initial, role, day, now])
@@ -83,10 +75,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   const tab = (t: Tab) => setScreen({ at: "tab", tab: t })
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
-  const customer = CUSTOMERS.find((c) => c.id === customerId)
-  const results = CUSTOMERS.filter((c) => `${c.name} ${c.line}`.toLowerCase().includes(custQuery.trim().toLowerCase()))
-  const base = PRICE[service] ?? 0
-  const closeSheet = () => (setSheet(null), setPick(NO_PICK), setCustomerId(undefined), setCustQuery(""))
+  const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   // Needs action rows open their record in place: a visit in the field, a job or a customer on the office's own page
   const openRecord = (kind: string, id: string) => (kind === "visit" ? open(id) : kind === "job" ? setScreen({ at: "office", route: { screen: "job", id } }) : setScreen({ at: "office", route: { screen: "customer", id } }))
   // the instant the Needs action times are measured from: today at the phone's minutes, Mountain (UTC minus 7)
@@ -98,21 +87,13 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     return { customers, jobs: rows.map((r) => ({ id: r.id, title: r.name, line: r.service, extra: r.property })) }
   }, [])
   const nav = { onCreate: () => setSheet("menu") }
-  const find1 = (name: string) => name.split(" ")[0]
 
   const sheets = (
     <>
       <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
         {!writes.online ? <FieldEmpty icon={CloudOff} title="No signal." /> : <QuickCreate onPick={(k) => (k === "quote" ? (setSheet(null), setScreen({ at: "quote" })) : setSheet(k))} />}
       </FieldSheet>
-      <FieldSheet
-        open={sheet === "book"}
-        onOpenChange={(o) => !o && closeSheet()}
-        title="Book a job"
-        primary={{ label: customer ? `Book and text ${find1(customer.name)}` : "Book and text", disabled: !customer || !pick.day, onClick: () => (console.info("book", customerId, service, pick), closeSheet()) }}
-      >
-        <BookJobSheet query={custQuery} onQuery={setCustQuery} results={results} customer={customer} onCustomer={setCustomerId} onClearCustomer={() => setCustomerId(undefined)} services={SERVICES} service={service} onService={setService} offers={OFFERS} day={pick} onDay={setPick} onNewCustomer={() => setSheet("customer")} zones={zones} onZones={setZones} who={{ value: bookWho, options: PEOPLE.map((p) => ({ id: p.id, name: p.name })), onChange: setBookWho }} notes={bookNotes} onNotes={setBookNotes} />
-      </FieldSheet>
+      <BookJob open={sheet === "book"} onOpenChange={(o) => !o && closeSheet()} customerId={customerId} role={role} onNewQuote={() => setScreen({ at: "quote" })} onOpenJob={(id) => (closeSheet(), go({ screen: "job", id }))} />
       <FieldSheet open={sheet === "customer"} onOpenChange={(o) => !o && closeSheet()} title="New customer" primary={{ label: "Add customer", disabled: !fresh.name.trim() || !fresh.mobile.trim() || !fresh.street.trim(), onClick: closeSheet }}>
         <NewCustomerSheet value={fresh} onChange={setFresh} />
       </FieldSheet>

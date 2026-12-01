@@ -1,4 +1,4 @@
-import type { BookCustomer, ChoiceRow } from "@/components/blocks/field"
+import type { ChoiceRow } from "@/components/blocks/field"
 import type { Person } from "@/lib/admin/types"
 // What the app walk needs beyond Tech Two's day (Storybook only): customers to find, the catalogue as the Book and Quote sheets list it (the prices are the website's), open days, the inbox and Ryan's people. The 555 numbers ring nowhere.
 import type { QuoteCustomer } from "./quote-flow-model"
@@ -8,6 +8,12 @@ const person = (id: string, name: string): Person => ({ id, name, initials: name
 /** Ryan first (the signed-in person), then the team; `makePeople(n)` makes a team of n for the stories that prove the menu scales */
 export const PEOPLE: Person[] = [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two")]
 export const makePeople = (n: number): Person[] => [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two"), ...Array.from({ length: Math.max(0, n - 2) }, (_, i) => person(`p${i + 3}`, `Person Number ${i + 3}`))].slice(0, n)
+
+export interface BookCustomer {
+  id: string
+  name: string
+  line: string
+}
 
 export const CUSTOMERS: BookCustomer[] = [
   { id: "c1", name: "Amy Reyes", line: "(303) 555-0101 · 3 Coal Creek Dr, Erie" },

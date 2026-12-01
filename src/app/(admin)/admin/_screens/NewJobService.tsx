@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
+import { useUndoToast } from "@/components/blocks/UndoToast"
 import { DayField } from "@/components/blocks/DayField"
 import { FindATime } from "@/components/blocks/FindATime"
 import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
@@ -29,6 +31,13 @@ export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" 
   return `$${s.price}`
 }
 
+/** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, no day yet." without one (nothing is sent). */
+export function bookedLine(day: string, firstName?: string, channel: ContactChannel | null = "text"): string {
+  if (!day) return "Booked, no day yet. Nothing was sent."
+  const d = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
+  return `Booked ${d}.${firstName && channel ? ` ${sentLine(channel, firstName)}` : ""}`
+}
+
 interface Props {
   data: AdminData
   today: string
@@ -48,17 +57,24 @@ interface Props {
   /** New quote: the host opens the New quote sheet with this customer and this service */
   onNewQuote?: () => void
   onDone: (made: { id: string; jobId: string }) => void
+  /** the person the job is given to until the form says otherwise (the field app: the signed-in tech) */
+  defaultPersonId?: string
+  /** the field app: 48-point buttons and "Open job" in the confirmation */
+  field?: boolean
+  /** "Open job" in the confirmation; without it the confirmation has Undo alone */
+  onOpenJob?: (jobId: string) => void
   /** the ranked best times for this customer's town and the service's minutes, listed under the day (no title: its sort control and its rows); picking a row fills the Day, the time and Who. Absent, nothing is listed */
   bestTimes?: (town: Town, minutes: number, kind?: string) => BestTimes | null
 }
 
-export function NewJobService({ data, today, choice, group, service, zones, onZones, actions, initialDay, quotes, onNewQuote, onDone, bestTimes }: Props) {
+export function NewJobService({ data, today, choice, group, service, zones, onZones, actions, initialDay, quotes, onNewQuote, onDone, bestTimes, defaultPersonId = "", field, onOpenJob }: Props) {
+  const toast = useUndoToast()
   const todayDay = today.slice(0, 10)
   // No day until one is chosen: a job taken by phone can be given its day later, and a day filled in by default booked today by accident.
   const [day, setDay] = useState(initialDay ?? "")
   const [time, setTime] = useState("")
   const [minutes, setMinutes] = useState<string | null>(null)
-  const [personId, setPersonId] = useState("")
+  const [personId, setPersonId] = useState(defaultPersonId)
   const [price, setPrice] = useState<string | null>(null)
   const [notes, setNotes] = useState("")
   const { pending, error, run } = useRunner()
@@ -101,7 +117,11 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
     if (!actions) return console.info("new job", input)
     run(
       () => actions.createVisit(input),
-      (made) => onDone(made),
+      (made) => {
+        onDone(made)
+        const who = choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName
+        toast(bookedLine(day, who, channelOf(choice.isNew ? choice.person : (data.clients.find((c) => c.id === choice.chosen) ?? {}))), () => actions.cancel(made.id), onOpenJob ? [{ label: "Open job", onClick: () => onOpenJob(made.jobId) }] : undefined)
+      },
     )
   }
 
@@ -169,28 +189,28 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       </details>
 
       <div>
-        <div data-slot="new-job-actions" className="flex flex-wrap gap-2">
-          {!quoteFirst && (
-            <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
-              Add job
-            </Button>
-          )}
-          {quotes && (
-            <Button type="button" variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
-              New quote
-            </Button>
-          )}
-        </div>
-        <p role="alert" className={`${FORM_STATUS} mt-2 text-destructive`}>
+        <p role="alert" className={`${FORM_STATUS} text-destructive`}>
           {error}
         </p>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {quoteFirst
             ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
             : day
               ? "With a day, the customer is told the date by text, or by email with no mobile number."
               : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
         </p>
+      </div>
+      <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        {!quoteFirst && (
+          <Button type="button" size={field ? "field" : undefined} className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
+            Add job
+          </Button>
+        )}
+        {quotes && (
+          <Button type="button" size={field ? "field" : undefined} variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+            New quote
+          </Button>
+        )}
       </div>
     </>
   )
