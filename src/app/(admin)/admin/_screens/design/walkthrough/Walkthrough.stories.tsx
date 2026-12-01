@@ -452,6 +452,8 @@ export const ScheduleVisitToJobPageTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: "More" }))
     await userEvent.click(await body.findByRole("menuitem", { name: "Move" }))
     const dialog = await body.findByRole("dialog", { name: "Move the visit" })
+    // a visit on a day the suggestions do not include opens on the calendar; go back to the suggestions
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Back to suggestions" }))
     const list = await within(dialog).findByRole("radiogroup", { name: "Openings" })
     await userEvent.click((await within(list).findAllByRole("radio"))[0]!)
     await userEvent.click(await within(dialog).findByRole("button", { name: /Move and notify the customer/ }))
@@ -481,6 +483,8 @@ export const ScheduleMoveShowsEverywhereTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: "More" }))
     await userEvent.click(await body.findByRole("menuitem", { name: "Move" }))
     const dialog = await body.findByRole("dialog", { name: "Move the visit" })
+    // a visit on a day the suggestions do not include opens on the calendar; go back to the suggestions
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Back to suggestions" }))
     const list = await within(dialog).findByRole("radiogroup", { name: "Openings" })
     await userEvent.click((await within(list).findAllByRole("radio"))[0]!)
     await userEvent.click(await within(dialog).findByRole("button", { name: /Move and notify the customer/ }))

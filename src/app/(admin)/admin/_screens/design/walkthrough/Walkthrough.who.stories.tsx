@@ -29,7 +29,9 @@ export const RyanFieldTest: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await userEvent.click(await c.findByRole("button", { name: "On my way" }))
-    const steps = within(c.getByRole("list", { name: "Steps" }))
+    // On my way asks first (Send text); the dialog hides the guide until it is answered
+    await userEvent.click(await within(document.body).findByRole("button", { name: "Send text" }))
+    const steps = within(await c.findByRole("list", { name: "Steps" }))
     await userEvent.click(steps.getByRole("button", { name: /At the visit/ }))
     await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
     await userEvent.click(c.getByRole("button", { name: "Open the office" }))
