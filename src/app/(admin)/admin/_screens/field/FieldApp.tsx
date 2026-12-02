@@ -27,17 +27,14 @@ import type { MessagePerson } from "./messages-model"
 import { ALL_MESSAGES, MESSAGE_CLIENTS } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
 import { FIELD_WITHOUT, fieldTabs } from "@/components/blocks/admin-nav"
-import { PeopleMenu } from "@/components/blocks/PeopleMenu"
-import { DayStrip, stripLabel, TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
-import { addDays, isPastWindow } from "./field-model"
+import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
+import { isPastWindow } from "./field-model"
+import { NeedsCard, ScheduleControls } from "./FieldAppParts"
 import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
-import { NeedsAttention } from "@/components/blocks/NeedsAttention"
-import { groupHeading } from "@/components/blocks/TodayGroup"
-import { SectionCard } from "@/components/blocks/SectionCard"
-import { PUSH_NOW, PUSH_SAMPLES } from "./push-fixture"
+import { PUSH_SAMPLES } from "./push-fixture"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
@@ -160,25 +157,15 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
   const needRows = PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))
   const needs = (
-    <div
-      data-slot="field-needs"
-      onClickCapture={(e) => {
-        const a = (e.target as HTMLElement).closest("a[href]")
-        if (!a) return
-        const href = a.getAttribute("href") ?? ""
+    <NeedsCard
+      rows={needRows}
+      onOpen={(href) => {
         const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
         const to = parseHref(href)
-        e.preventDefault()
-        e.stopPropagation()
         if (visit && find(visit)) open(visit)
         else if (to) go(to)
       }}
-    >
-      <SectionCard title="Needs action" id="field-needs-h">
-        {/* with nothing waiting the block says the admin's own "Nothing needs you." */}
-        <NeedsAttention items={needRows} now={PUSH_NOW} readOnly />
-      </SectionCard>
-    </div>
+    />
   )
 
   // an admin's day in money: the office's Today strip's own function and labels, over this day's visits at their lines' price
@@ -189,17 +176,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const owner = PEOPLE.find((x) => x.id === stopsOwner)
   const mineToday = today.rows
   const late = mineToday.filter((r) => isPastWindow(r, now)).length
-  const controls = (
-    <div className="mt-2 flex flex-col gap-2">
-      <DayStrip value={picked} onChange={setPicked} items={[{ value: STRIP_TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
-      {role === "admin" && <PeopleMenu people={PEOPLE} hidden={hiddenIds} me="me" onToggle={(id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]))} onSet={setHidden} className="min-h-12 w-full justify-start" />}
-      {role === "admin" && picked === STRIP_TODAY && owner && !hiddenIds.includes(stopsOwner) && mineToday.length > 0 && (
-        <p data-slot="field-person-line" className="type-admin-meta text-muted-foreground">
-          <span className="font-semibold text-foreground">{owner.name}:</span> {mineToday.filter((r) => r.done).length} of {mineToday.length} done{late > 0 ? `, ${groupHeading("past", late)}` : ""}
-        </p>
-      )}
-    </div>
-  )
+  const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} line={role === "admin" && picked === STRIP_TODAY && owner && !hiddenIds.includes(stopsOwner) && mineToday.length > 0 ? { name: owner.name, done: mineToday.filter((r) => r.done).length, total: mineToday.length, late } : undefined} />
 
   const screenEl = (() => {
     if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Schedule" />

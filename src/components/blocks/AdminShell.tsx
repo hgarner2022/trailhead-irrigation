@@ -249,7 +249,8 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
                   <Plus className="size-5" aria-hidden />
                 </Button>
               )}
-              {onSearch ? <SearchButton onClick={() => setSearching(true)} iconOnly={phone} /> : null}
+              {/* ONE search: when the phone's bar has a Search place, the top bar draws no second button */}
+              {onSearch && !(phone && tabs?.some((t) => t.id === "search")) ? <SearchButton onClick={() => setSearching(true)} iconOnly={phone} /> : null}
             </>
           }
           account={phone && !accountInMore ? <AdminAccountMenu user={user} compact profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} /> : undefined}

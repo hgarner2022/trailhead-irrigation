@@ -162,14 +162,20 @@ Rule: **no invented events.** A push is sent only for something the office alrea
 - The badge count is the person's open Needs action rows.
 
 
-## The app's shape (Hannah, Dec 2 2026)
+## The app's shape (decided Dec 2 2026, after `docs/plans/2026-12-02-field-jtbd-research.md`)
 
-- **Reports and Settings live on the desktop.** "Reports and Settings and all that can live in the desktop version." The phone app has neither, for anyone, admin included; the desktop admin keeps them (admin only). A direct link in the app reads as the office's not-found page.
-- **Four places in the bar: My day, Schedule, Messages, More.** "I don't think Customers needs to be a nav." A customer is one tap away on every screen through the search in the top bar, and is reached from a visit, from a message thread, or from More > Customers. Jobs is in More; a tech reaches a job through its visit. The bar is ONE config (`FIELD_TABS` in `src/components/blocks/admin-nav.ts`) and no screen assumes its length or order, because it is a DRAFT: the jobs-to-be-done pass may merge My day and Schedule, and that is one edit there.
-- **More** holds, in the rail's one order, Customers, Requests, Quotes, Jobs, Invoices; then Notifications (the person's own); then who is signed in and Sign out. (The rail's order is kept rather than a new one, because the product has ONE nav order.)
-- **My day, an admin:** one line under the date with the office's Today money strip's own figures and words (Today, Done, Ahead, Unpaid; `todayMoney`), for the person's own day. A tech sees only "N of M done". Both see one quiet **Needs action** row with its count when something waits; it goes to the list under the day; nothing is drawn at zero. No time clock (decided: never).
+- **ONE Schedule, and it opens on today.** "My day" and "Schedule" are one place. On today it is the next visit as the top card, the rest in route order, done ones under them with their money word, and the pinned On my way. A **day strip** under the title goes to any of the next days or to **Week** (the days ahead in one list, Unscheduled first); **Today** in the strip snaps back. Built: `field/DayStrip.tsx`, the today view is `MyDayScreen`, another day is `MyWeekScreen` for that day.
+- **Inbox** is the second place, with a count on the bar: **Needs action** (the office's own block: what changed on my day, what needs an answer; a tech reads the rows about their own visits, an admin all) over the **message threads**. A row opens the thing itself.
+- **A tech has two places, Schedule and Inbox, and nothing else** in the bar: no More, no Search, no "+". Their account button is at the top right. **An admin has Schedule, Inbox, Search and More**, and "+" in the top bar on every screen. The bar is ONE config, `fieldTabs(role)` in `src/components/blocks/admin-nav.ts`; no screen assumes its length or order.
+- **An admin's Schedule** has the people switch (Me, each person, Everyone: the office's `PeopleMenu`) and one line per person on today ("Aaron Lee: 1 of 5 done, 1 past its window"), then one line of the day's money in the office's Today strip's words (Today, Done, Ahead, Unpaid). A tech sees only "N of M done".
+- **Needs action count:** one quiet row on the Schedule's today ("Needs action 4") that opens the Inbox; nothing at zero.
+- **More (an admin's)** holds, in the rail's one order, Customers, Requests, Quotes, Jobs, Invoices; then Notifications; then who is signed in and Sign out.
+- **Reports and Settings live on the desktop.** They are in the app for nobody, admin included.
+- No time clock (decided: never).
 
-## Messages (the third tab)
+**What the decided bar leaves open (not built, said plainly):** a tech has no More, so from the bar a tech cannot reach the Customers or Jobs lists, the notification settings, or the "+" (Book a job, Send a quote, New customer) and the search; they reach a customer from a visit or a thread. `docs/ROLES.md` still says a tech books jobs, sends quotes and adds customers: the research's "a tech has two places" and that table disagree, and Hannah decides which gives. The code for a tech's scoped search and lists is built and tested (`field-search.ts`) and is one prop away. The research also wants the tech's name at the top right to open "his hours and Sign out": the office's account menu is there, hours are not built.
+
+## Messages (the Inbox's threads)
 
 | Piece | What it is | The office's part it reuses |
 |---|---|---|

@@ -2,6 +2,17 @@
 
 Every screen and state at 375 by 812 (Playwright, Storybook on its own port), looked at, fixed, shot again. The final images are in `final/` (one `.jpg` per line below; `768-*.jpg` are My day, the Visit and the Schedule at 768). The bar each screen was held to: would it pass as a polished native iPhone app (a shared left edge, one card radius and padding, label and value on one baseline, 48 pt targets, no orphaned text, no stray border or focus ring, nothing clipped), and is it the office's own component, word and state.
 
+## Read this first: the navigation changed after the first pass (Dec 2 2026)
+
+The per-screen table below was written for the first pass. Later the same day the navigation was decided (`docs/plans/2026-12-02-field-jtbd-research.md`) and built, and every image in `final/` was shot again with it:
+
+- **ONE Schedule that opens on today** (the old My day is its today view), with a day strip (Today, the next six days, Week) under the title: `00-my-day-in-app-admin`, `00a-my-day-in-app-tech`, `90a-schedule-day-strip`, `90b-schedule-other-day`, `60-schedule-tech`, `61-schedule-admin`.
+- **Inbox** (Needs action over the message threads, a count on the bar): `00b-inbox-from-needs-count`, `56a-inbox-admin`, `56f-inbox-tech`; the lists and threads alone are `56-*` and `57-*` (conversations, empty, loading, error, offline; thread, first text with the opt-out line, texts paused, offline).
+- **The bar:** a tech has Schedule and Inbox (`90-bar-tech`); an admin has Schedule, Inbox, Search and More with "+" at the top (`91-more-admin`, `92a-search-place-admin`). Reports and Settings are in the app for nobody.
+- An admin's Schedule has the people switch, one line per person and the day's money in one line; anyone with rows waiting has the Needs action count row.
+
+Verdicts for the new screens: **pass** for the bar, the day strip (48px chips on the shared edge, the chosen one navy), the Inbox (one card, then the office's list) and the thread (quiet rows for the app's messages, navy bubbles for a person's, each with its kind, channel, day and delivery words, one pinned Send a message). **Notes:** (1) the day strip scrolls sideways and its last chips are off screen at 375 with no fade to say so; (2) standing alone (the `56-` and `57-` stories) a thread's back link says "Messages", inside the app "Inbox"; (3) a tech has no More, Search or "+" by the decided bar, so a tech cannot reach the notification settings or book a job from the bar (flows doc, "What the decided bar leaves open"); (4) the admin's Needs action count (9) is the fixture's every row; (5) the screens were looked at as contact sheets after the navigation change, not one by one as in the first pass.
+
 ## What changed in this pass (the fixes, once)
 
 | Found | Fix |
@@ -103,14 +114,13 @@ Verdict: **pass** (would sit beside a native app), **pass, note** (passes; one t
 | `72-customer-page-admin` | pass. The record's own footer keeps "New job" (the office's record action), beside the top bar's "+". |
 | `80-jobs-admin`, `81-job-page`, `82-jobs-tech-filter` | pass. No prototype strip. A tech's job row opens the visit. |
 | `83-invoice`, `84-request`, `85-quote-page`, `88-invoices-list`, `89-requests-list` | pass. One edge, one Filter. |
-| `86-reports-admin` | pass (the office's Reports). |
-| `87-reports-tech` | pass. "That page is not yours." in a card. |
+| (removed) | Reports and Settings are not in the app; `86-` and `87-` are gone. |
 
 ### More, search, states, push
 | Image | Verdict |
 |---|---|
-| `90-more-tech` | pass. Requests, Quotes, Invoices, Notifications. |
-| `91-more-admin` | pass. Adds Reports and Settings. |
+| `90-bar-tech` | pass. Two places, the account button at the top right. |
+| `91-more-admin` | pass. Customers, Requests, Quotes, Jobs, Invoices, Notifications, then Hannah and Sign out. |
 | `92-search-tech`, `93-search-tech-none`, `94-search-admin` | pass. A tech finds their own; New customer is always the last row. |
 | `95-offline` | pass. "No signal. 2 waiting to send." |
 | `96-error`, `97-loading` | pass, note. The error's two sentences are NEW words (listed). |
