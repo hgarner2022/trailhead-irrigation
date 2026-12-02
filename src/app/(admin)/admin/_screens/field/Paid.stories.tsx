@@ -106,13 +106,13 @@ export const PaidLastVisit: Story = {
   },
 }
 
-/** No signal: the banner says so and the card's Charge button is off up front ("No signal." under the choices); a check, Venmo or cash can still be recorded. Pay later is offered only with no card, last in the list (the office's rule). */
+/** No signal: the banner says so and the card's Charge button is off up front ("Needs signal." under the choices); a check, Venmo or cash can still be recorded. Pay later is offered only with no card, last in the list (the office's rule). */
 export const Offline: Story = {
   ...phone,
   args: { offline: { waiting: 0 } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("button", { name: "Charge $95" })).toBeDisabled()
-    await expect(canvas.getByRole("alert")).toHaveTextContent("No signal.")
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Needs signal.")
     await expect(canvas.queryByRole("button", { name: "Pay later" })).toBeNull()
     await userEvent.click(canvas.getByRole("radio", { name: "Check" }))
     await expect(await canvas.findByRole("button", { name: "Record $95 paid" })).toBeEnabled()

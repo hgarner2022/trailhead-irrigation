@@ -13,7 +13,7 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { formatPhone } from "@/lib/format/contact"
-import { ChecklistRows, ContactActions, FieldChip, FieldHeader, GateCodeCallout, PhotoStrip, PinnedBar } from "@/components/blocks/field"
+import { ChecklistRows, ContactActions, FieldChip, FieldHeader, GateCodeCallout, OfflineBanner, PhotoStrip, PinnedBar } from "@/components/blocks/field"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { MessageDialog } from "../design/MessageDialog"
 import { PageLines } from "../design/PageLines"
@@ -75,6 +75,8 @@ export interface AtVisitScreenProps {
   initialPhase?: Phase
   /** Undo on the On my way line was pressed: the text is stopped */
   onMyWayUndo?: () => void
+  /** no signal: the banner, and On my way waits to send (the chip says so; it never says sent before it is) */
+  offline?: { waiting: number }
   /** Ryan: Move or reassign offers a person row first (Me, then each person) */
   canReassign?: boolean
   /** Text opens the customer's one thread (the Inbox's) instead of a dialog of its own */
@@ -85,7 +87,7 @@ export interface AtVisitScreenProps {
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread, canReassign }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread, canReassign, offline }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [notDoneOpen, setNotDoneOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
@@ -123,7 +125,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
     const out = await onMyWay(notify)
     if (!out.ok) return setError(out.message)
     setPhase("sent")
-    toast(notify ? `Texted ${stop.firstName}: ${who} is on the way. ` : "Started, no text sent. ", async () => (setPhase("before"), onMyWayUndo?.()))
+    toast(!notify ? "Started, no text sent. " : offline ? `Will text ${stop.firstName} when there is signal. ` : `Texted ${stop.firstName}: ${who} is on the way. `, async () => (setPhase("before"), onMyWayUndo?.()))
   }
   const extraMore = [...(phase === "before" && !stop.done ? [{ label: "Start without notifying", onClick: () => void sendNow(false) }] : []), ...(onOpenCustomer ? [{ label: "Open customer", onClick: onOpenCustomer }] : [])]
   const addNote = async (text: string): Promise<NoteOutcome> => {
@@ -135,7 +137,8 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   }
   return (
     <FieldShell
-      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy}'s stop · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "On my way sent" : stop.window}</FieldChip>} />}
+      banner={offline && <OfflineBanner waiting={offline.waiting} />}
+      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy}'s stop · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? (offline && !stop.done ? "On my way, waiting to send" : "On my way sent") : stop.window}</FieldChip>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>

@@ -365,3 +365,18 @@ export const SearchPeopleFirst: Story = {
     await expect(rows.findIndex((t) => t?.startsWith("206 Coal Creek Dr") && t.includes("Today"))).toBeGreaterThan(1)
   },
 }
+
+/** No signal: On my way says it is waiting to send, never sent. The line at the bottom says "Will text Christopher when there is signal", the chip reads "On my way, waiting to send", and the banner count goes up by one. */
+export const OfflineOnMyWay: Story = {
+  ...phone,
+  args: { offline: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 2 waiting to send.")
+    await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
+    await expect(await body(canvasElement).findByText(/Will text Christopher when there is signal/)).toBeInTheDocument()
+    await expect(body(canvasElement).queryByText(/Texted Christopher/)).toBeNull()
+    await expect(await canvas.findByText("On my way, waiting to send")).toBeInTheDocument()
+    await expect(canvas.queryByText("On my way sent")).toBeNull()
+    await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 3 waiting to send.")
+  },
+}

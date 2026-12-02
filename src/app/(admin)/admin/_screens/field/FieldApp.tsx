@@ -19,6 +19,7 @@ import { settledWords } from "./field-pay"
 import { INBOX, NOT_DONE_ROW, PEOPLE } from "./field-app-fixture"
 import { BookJob } from "./BookJob"
 import { FieldMove } from "./FieldMove"
+import { CustomerStrip } from "./CustomerStrip"
 import { visitOfStop } from "./field-facts"
 import { AREAS, HISTORY } from "./field-fixture"
 import { FieldNewQuote } from "./FieldQuotes"
@@ -79,13 +80,15 @@ export interface FieldAppProps {
   startCustomer?: string
   /** the customers this person has visits with: their quotes are theirs to see, with the ones they made (a tech sees only their own work) */
   quoteCustomerIds?: readonly string[]
+  /** no signal (a story): On my way waits to send, the banner counts what waits, nothing says sent or paid before it is */
+  offline?: boolean
   /** the search box starts open with this in it (a story) */
   startSearch?: string
 }
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false }: FieldAppProps) {
   useFieldType()
   const [stops, setStops] = useState(initial)
   // the customers and jobs behind this person's stops are in the office's world (one set of records); a tech's lists and search hold only those
@@ -95,6 +98,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
   const [viewing, setViewing] = useState(false)
+  const [queued, setQueued] = useState<string[]>([])
+  const wait = offline ? { waiting: 2 + queued.length } : undefined
   const [placing, setPlacing] = useState<string | null>(null)
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
@@ -159,6 +164,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           if (a && to) (e.preventDefault(), e.stopPropagation(), go(to))
         }}
       >
+        {route.screen === "customer" && route.id && !gated && !notMine(route) && <CustomerStrip customerId={route.id} onText={() => { const p = people.find((x) => x.customerId === route.id); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
         {/* a record's page has its own crumb to its list: one way back, never two */}
         {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
       </div>
@@ -236,8 +242,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
           onOpenThread={() => stop.visit?.clientId && setScreen({ at: "thread", id: stop.visit.clientId, from: stop.id })}
-          onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet"), setSent((s) => [...s, stop.id]), { ok: true as const })}
-          onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)))}
+          onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet", offline ? "queued" : "sent"), setSent((s) => [...s, stop.id]), offline && notify && setQueued((q) => [...q, stop.id]), { ok: true as const })}
+          onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)), setQueued((q) => q.filter((x) => x !== stop.id)))}
+          offline={wait}
           canReassign={role === "admin"}
           ownedBy={role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
           onMarkDone={() => setScreen({ at: "paid", id: stop.id })}
@@ -266,6 +273,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
             setNotice(words ? `${words.title}. ${words.line}` : "")
             return { ok: true as const }
           }}
+          offline={wait}
           onLater={() => (update(stop.id, { money: "owed", moneyWord: "Unpaid" }), tab("day"))}
           onNext={() => next && open(next.id)}
           onClose={() => tab("day")}
@@ -276,7 +284,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.at !== "tab") return null
     if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
-    return <MyDayScreen title={viewing && owner ? `${owner.name.split(" ")[0]}'s day` : "Today"} controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)))} />
+    return <MyDayScreen title={viewing && owner ? `${owner.name.split(" ")[0]}'s day` : "Today"} controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row

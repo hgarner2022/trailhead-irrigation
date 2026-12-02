@@ -198,7 +198,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         </div>
       )}
       <p role="alert" className="type-admin-body text-destructive empty:hidden">
-        {noSignal ? "No signal." : problem}
+        {noSignal ? "Needs signal." : problem}
       </p>
       {place(
         <div className={cn("flex flex-wrap items-center gap-2", !slot && "w-full")}>
