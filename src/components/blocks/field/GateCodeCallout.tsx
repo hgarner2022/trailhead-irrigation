@@ -30,7 +30,7 @@ export function GateCodeCallout({ code, note, className }: GateCodeCalloutProps)
   return (
     <div data-slot="field-gate" className={cn("flex flex-col gap-1", className)}>
       {code && (
-        <button type="button" onClick={copy} aria-label={`Gate code ${code}, ${copied ? "Copied" : "Copy"}`} className={cn("-mx-1 flex min-h-11 w-[calc(100%+0.5rem)] cursor-pointer items-center gap-2 rounded-lg px-1 text-left hover:bg-stone", FIELD_FOCUS)}>
+        <button type="button" onClick={copy} aria-label={`Gate code ${code}, ${copied ? "Copied" : "Copy"}`} className={cn("-mx-1 flex min-h-12 w-[calc(100%+0.5rem)] cursor-pointer items-center gap-2 rounded-lg px-1 text-left hover:bg-stone", FIELD_FOCUS)}>
           <KeyRound className="size-4 shrink-0 text-navy" aria-hidden />
           <span className="type-admin-meta text-muted-foreground">Gate code</span>
           <span className="flex-1 type-admin-label tracking-wider text-navy">{code}</span>

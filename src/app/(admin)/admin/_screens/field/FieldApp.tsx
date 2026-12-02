@@ -35,7 +35,7 @@ import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { ScheduleControls } from "./FieldAppParts"
 import { stopLine } from "./field-view"
-import { FieldHome } from "./FieldHome"
+import { FieldHomeTab } from "./FieldHomeTab"
 import { needSections } from "./needs-sections"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
@@ -49,10 +49,7 @@ import { RouteScreen } from "../design/walkthrough/WalkScreens"
 import { parseHref, type Route } from "../design/walkthrough/routes"
 import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 
-// The team's whole phone app, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved): Schedule (it opens on today) and Inbox for everyone, Search and More for Ryan, "+" in the header for both. On my way texts at once
-// with Undo, Mark done acts at once, then "How is this paid?" and Next: four presses a stop. `role` is Hannah's rule of Dec 1 2026. Every press is a state change here and a console line.
-// The bar is ONE config (`fieldTabs(role)` in admin-nav.ts; decided Dec 2 2026): Schedule and Inbox for a tech; Schedule, Inbox, Search and More for an admin. "day" is the ONE Schedule (it opens on today;
-// its day strip goes to any day), "schedule" is the same place opened on the days ahead (a story's start), "messages" is the Inbox. Nothing below assumes how many places there are or their order.
+// The team's whole phone app on sample data (Storybook only; nothing is sent or saved). Tabs come from one spec (`fieldTabSpec`): Ryan Home, Schedule, Jobs, Needs action, More; a tech Schedule, Needs action. See docs/plans/2026-12-02-field-app-holistic-design.md.
 type Tab = "home" | "day" | "schedule" | "messages"
 const FRAME_TAB: Record<Tab, FieldTabId> = { home: "home", day: "schedule", schedule: "schedule", messages: "needs" }
 type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route }
@@ -254,33 +251,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       )
     }
     if (screen.at !== "tab") return null
-    if (screen.tab === "home") {
-      const everyone = [...mineStops, ...teamStops]
-      const mineToday = myDay(mineStops, day)
-      const teamToday = myDay(teamStops, day)
-      const all = [...mineToday.rows, ...teamToday.rows]
-      const team = teamStops.length ? [{ id: "person_truck-2", name: teamName, done: teamToday.rows.filter((r) => r.done).length, total: teamToday.rows.length, late: teamToday.rows.filter((r) => isPastWindow(r, now)).length }] : []
-      return (
-        <FieldHome
-          day={mineToday}
-          now={now}
-          money={dayMoneyOf(everyone, day)}
-          team={team}
-          needRows={needRows}
-          counts={{ late: all.filter((r) => isPastWindow(r, now)).length, ahead: all.filter((r) => !r.done && !isPastWindow(r, now)).length, done: all.filter((r) => r.done).length }}
-          sent={sent}
-          who={who}
-          onOpen={open}
-          onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })}
-          onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))}
-          onPerson={(id) => (setHidden(["me", "person_truck-2"].filter((x) => x !== (id === "person_truck-2" ? "person_truck-2" : "me")).concat(PEOPLE.map((p) => p.id).filter((x) => x !== id && x !== "me" && x !== "person_truck-2"))), tab("day"))}
-          onEveryone={() => (setHidden([]), tab("day"))}
-          onNeeds={() => tab("messages")}
-          onOpenNeed={onOpenNeed}
-          onSchedule={() => tab("day")}
-        />
-      )
-    }
+    if (screen.tab === "home") return <FieldHomeTab mine={mineStops} team={teamStops} teamName={teamName} day={day} now={now} needRows={needRows} sent={sent} who={who} onOpen={open} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))} onPerson={(id) => (setHidden(PEOPLE.map((p) => p.id).filter((x) => x !== id)), tab("day"))} onEveryone={() => (setHidden([]), tab("day"))} onNeeds={() => tab("messages")} onOpenNeed={onOpenNeed} onSchedule={() => tab("day")} />
     if (screen.tab === "messages") return <MessagesScreen needRows={needRows} onOpenNeed={onOpenNeed} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
     return <MyDayScreen title="Schedule" controls={controls} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />

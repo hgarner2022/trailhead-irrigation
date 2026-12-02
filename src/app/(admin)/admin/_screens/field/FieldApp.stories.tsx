@@ -43,11 +43,11 @@ export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("link")).toHaveLength(2)
-    await userEvent.click(within(bar).getByRole("link", { name: /Inbox/ }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Inbox" })).toBeInTheDocument()
-    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Schedule" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today, 1 of 5 done/ })).toBeInTheDocument()
+    await expect(within(bar).getAllByRole("button")).toHaveLength(2)
+    await userEvent.click(within(bar).getByRole("button", { name: /Needs action/ }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Needs action" })).toBeInTheDocument()
+    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Schedule" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
     await expect(canvas.getByText("Next visit")).toBeInTheDocument()
   },
 }

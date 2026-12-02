@@ -31,10 +31,10 @@ export const AtTheVisit: Story = {
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Add photo" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
-    // the footer is Mark done and a quiet Not done beside it, and More (Move or reassign, Edit, Done on another day)
+    // the footer is Mark done and a quiet Not done beside it, and More (Move, Edit, Done on another day)
     await expect(canvas.getByRole("button", { name: "Not done" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "More" }))
-    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Move or reassign" })).toBeInTheDocument()
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Move" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
   },
 }
@@ -73,8 +73,8 @@ export const WritingANote: Story = {
   ...phone,
   args: { stop: byId("f3"), photos: [], initialPhase: "working", history: HISTORY.f3 },
   play: async ({ canvas }) => {
-    // the note is on the first screen as "Last visit" and again in the folded Note and history
-    await expect(canvas.getAllByText("Dog in the yard, ring the bell first.")).toHaveLength(2)
+    // the note is the visit's own story in Notes and history (the Last visit has no typed note)
+    await expect(canvas.getAllByText("Dog in the yard, ring the bell first.")).toHaveLength(1)
     await expect(canvas.getByLabelText("Add a note")).toBeInTheDocument()
   },
 }

@@ -160,7 +160,6 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
               immediateDone
               phoneSecondary
               extraMore={extraMore}
-              labels={{ move: "Move or reassign" }}
               intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), move: () => setMoveOpen(true), place: () => setMoveOpen(true), text: () => (onOpenThread ? onOpenThread() : setMessaging(true)), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
             />
           </PinnedBar>
