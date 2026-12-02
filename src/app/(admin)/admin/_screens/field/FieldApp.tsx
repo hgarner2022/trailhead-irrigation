@@ -25,6 +25,10 @@ import { fieldActions } from "./field-actions"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
+import { NeedsAttention } from "@/components/blocks/NeedsAttention"
+import { SectionCard } from "@/components/blocks/SectionCard"
+import { PUSH_NOW, PUSH_SAMPLES } from "./push-fixture"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
@@ -130,13 +134,36 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         }}
       >
         {/* a record's page has its own crumb to its list: one way back, never two */}
-        {gated ? <p className="type-admin-body text-foreground">That page is not yours.</p> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
+        {gated ? <EmptyState title="That page is not yours." className="rounded-lg border border-border bg-card" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
       </div>
     )
   }
 
+  // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
+  const needRows = PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))
+  const needs = needRows.length > 0 && (
+    <div
+      data-slot="field-needs"
+      onClickCapture={(e) => {
+        const a = (e.target as HTMLElement).closest("a[href]")
+        if (!a) return
+        const href = a.getAttribute("href") ?? ""
+        const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
+        const to = parseHref(href)
+        e.preventDefault()
+        e.stopPropagation()
+        if (visit && find(visit)) open(visit)
+        else if (to) go(to)
+      }}
+    >
+      <SectionCard title="Needs action" id="field-needs-h">
+        <NeedsAttention items={needRows} now={PUSH_NOW} readOnly />
+      </SectionCard>
+    </div>
+  )
+
   const screenEl = (() => {
-    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} />
+    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Today" />
     if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {
@@ -193,7 +220,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} unscheduled={waiting} onOpen={open} {...(role === "admin" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
     if (screen.tab === "customers") return office({ screen: "customers" })
     if (screen.tab === "jobs") return office({ screen: "jobs" })
-    return <MyDayScreen areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
+    return <MyDayScreen needs={needs} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row

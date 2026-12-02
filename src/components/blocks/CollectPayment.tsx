@@ -154,7 +154,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         <p role="status" className="font-display text-2xl text-navy">{result.title}</p>
         <p className="type-admin-body">{result.line}</p>
         {place(
-          <Button type="button" size="touch" className={cn(!slot && "self-start")} onClick={onClose}>
+          <Button type="button" size="touch" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>
             Close
           </Button>,
         )}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useAdminBar } from "./admin-bar"
 import { useEffect, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { FooterSlotContext } from "./record-slot"
@@ -41,6 +42,8 @@ export interface RecordPageProps {
 
 export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, aside, asideLabel = "About this job", actions, children, className }: RecordPageProps) {
   const [element, setElement] = useState<HTMLElement | null>(null)
+  // inside the admin shell on a phone the shell's own 16px gutter is the page's: a second one would set the record 32px in, off the edge every list and screen shares
+  const inPhoneShell = useAdminBar()?.mode === "inline"
   // the browser tab names this record while its page is open, and goes back to what it said when the page is left
   useEffect(() => {
     if (!tab) return
@@ -52,7 +55,7 @@ export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, 
   }, [tab])
   return (
     <FooterSlotContext.Provider value={{ element, setElement }}>
-      <article data-slot="record-page" data-tab={tab} aria-labelledby="record-page-title" className={cn("mx-auto grid w-full max-w-6xl grid-cols-1 gap-x-6 gap-y-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto]", className)}>
+      <article data-slot="record-page" data-tab={tab} aria-labelledby="record-page-title" className={cn("mx-auto grid w-full max-w-6xl grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]", inPhoneShell ? "px-0 py-0" : "px-4 py-4 sm:px-6", className)}>
         <header data-slot="record-page-header" className="flex min-w-0 flex-col gap-1 lg:col-start-1 lg:row-start-1">
           {crumb && (
             <TextLink href={crumb.href} className="-ml-1 flex w-fit gap-0 px-1 type-admin-body">

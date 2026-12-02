@@ -54,13 +54,15 @@ export interface NotificationSettingsProps {
   off: PushId[]
   onToggle: (id: PushId, on: boolean) => void
   onBack?: () => void
+  /** where Back goes, in that screen's own name */
+  backLabel?: string
 }
 
 /** One person's notification settings, under More: every kind of push they can be sent, on or off, named as the alert is named in the office. */
-export function NotificationSettingsScreen({ role, off, onToggle, onBack }: NotificationSettingsProps) {
+export function NotificationSettingsScreen({ role, off, onToggle, onBack, backLabel = "More" }: NotificationSettingsProps) {
   const items = pushesFor(role).map((p) => ({ id: p.id, label: p.title, done: !off.includes(p.id) }))
   return (
-    <FieldShell header={<FieldHeader title="Notifications" back={onBack ? { label: "More", onBack } : undefined} />}>
+    <FieldShell header={<FieldHeader title="Notifications" back={onBack ? { label: backLabel, onBack } : undefined} />}>
       <ChecklistRows label="Notifications" items={items} onChange={(id, on) => onToggle(id as PushId, on)} />
     </FieldShell>
   )

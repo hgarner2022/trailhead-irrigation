@@ -66,7 +66,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
             More
           </button>
         </SheetTrigger>
-        <SheetContent side="bottom" data-slot="more-sheet" className="gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" data-slot="more-sheet" onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} tabIndex={-1} className="gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <SheetHeader className="px-4 pb-2 pt-4">
             <SheetTitle className="type-admin-card text-navy">More</SheetTitle>
             <SheetDescription className="sr-only">The rest of the admin&apos;s screens.</SheetDescription>

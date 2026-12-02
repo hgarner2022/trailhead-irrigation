@@ -19,7 +19,7 @@ describe("field blocks, the sheets", () => {
     render(
       <>
         <QuickCreate onPick={pick} />
-        <PermissionAsk kind="notifications" title="Tell you when a customer texts back?" line="One sentence." onLater={later} />
+        <PermissionAsk kind="notifications" title="Tell you when a visit is assigned to you?" line="One sentence." onLater={later} />
         <NewCustomerSheet value={{ name: "", mobile: "", street: "" }} onChange={() => undefined} />
         <InboxList items={[{ id: "1", kind: "reply", title: "Nick replied", line: "After 3?", time: "10:52 am", unread: true }]} />
       </>,

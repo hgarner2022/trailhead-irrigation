@@ -169,6 +169,20 @@ export const MoreForAnAdmin: Story = {
   },
 }
 
+/** Needs action on My day (the office's block): a tech reads the rows about their own visits, and a row opens that visit in place. */
+export const NeedsActionOnMyDay: Story = {
+  ...phone,
+  play: async ({ canvas }) => {
+    const card = within(await canvas.findByRole("region", { name: "Needs action" }))
+    await expect(card.getByText("Nick's repair on Nov 11 is late")).toBeInTheDocument()
+    await expect(card.queryByText(/Marcus Bell/)).toBeNull()
+    await userEvent.click(card.getByText("Nick's repair on Nov 11 is late"))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()
+  },
+}
+/** An admin reads every row. */
+export const NeedsActionForAnAdmin: Story = { ...phone, args: { role: "admin" }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("region", { name: "Needs action" })).findByText(/The card for Marcus Bell/)).toBeInTheDocument() }
+
 /** Not done, then Later: the visit leaves My day and waits first on the Schedule's Unscheduled list with its reason. */
 export const NotDoneLater: Story = {
   ...phone,

@@ -19,6 +19,8 @@ A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"
 
 A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer. The field app and the office phone are one shell: the same bar with My day in Home's place for a person who takes visits, the same pages. The only differences are the schedule and the admin-only Settings, People, API keys and Reports. In code `visitBar` already gives a tech an admin's bar; the API's `write` scope for a tech, limited to their own visits and customers, is still to do (`src/api/v1/visible.ts` must limit writes first).
 
+**In the field app (Dec 2 2026, prototype):** a tech's Customers, Jobs and Invoices lists, their quotes and their search hold only the customers and jobs tied to their own visits (`field/field-search.ts`, `field/quote-access.ts`); search ends with New customer. Reports and Settings are not in a tech's rail or More sheet (`ADMIN_ONLY` in `admin-nav.ts`, `AdminShell` `tech`); a direct link answers "That page is not yours." A tech's push notifications are the ones about their own visits (`field/push-model.ts`).
+
 ## How the code reads a role
 
 - `src/lib/roles.ts`: `normalizeRole()` reads the stored value (a legacy `owner` or `manager` is an admin), `isAdminRole()`, and `schedulePeopleFor(viewer, allPeople)`, the people whose schedules the viewer may open (tech: themselves; admin: everyone). The tech's visible visits (`src/api/v1/visible.ts`), the Schedule pickers and the walkthrough personas ask it; nothing checks a role to narrow a schedule.

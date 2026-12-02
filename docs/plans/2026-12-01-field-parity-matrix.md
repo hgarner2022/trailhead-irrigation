@@ -1,6 +1,6 @@
 # Field app and office: the parity matrix
 
-Date: Dec 1 2026. Status: audit only, no code changed. Why: Hannah found the field app's "Send a quote" was a toy next to the office's quote and asked "what else is missed?" Her rule: ONE app, same data, same words, same states. The only differences between roles are that a tech sees only their own schedule, and Settings, People and roles, API keys and Reports are admin-only (`docs/ROLES.md`). Everything else both can do, on a phone, fast, one-handed.
+Date: Dec 1 2026. Status (Dec 2 2026, the final pass, PR `field-final` into `field-design-2`): every row of section 3 has a Status column. **88 closed, 19 open** of 107; the open ones are listed in section 7 with the new words that need Hannah's yes. The audit below is as written on Dec 1 (no code had changed then). Why: Hannah found the field app's "Send a quote" was a toy next to the office's quote and asked "what else is missed?" Her rule: ONE app, same data, same words, same states. The only differences between roles are that a tech sees only their own schedule, and Settings, People and roles, API keys and Reports are admin-only (`docs/ROLES.md`). Everything else both can do, on a phone, fast, one-handed.
 
 What I read and looked at:
 
@@ -62,167 +62,167 @@ Office screen ids are Storybook ids (title or story) or file names. Field ids: *
 
 ### 3.1 My day, the visit, finishing it
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| V1 | Today list with the groups Past its window, Ahead, Done and money words | Home Today (`TodayVisits`, `today-model.ts`) | MD (Next stop, Past window, Day finished) | F | Same groups and words. Money strip (Today, Done, Ahead, Unpaid) not drawn: N. |
-| V2 | Next stop lifted out with the way in, Directions, Call, Text | Home map + By person | MD `NextStopCard` | F | Keep. |
-| V3 | Open one visit: title, tiles (When, Who, Where, Total), status pills | Job page one visit (`admin-records-as-pages--job-page-shipped-phone`) | AV: street as title, customer and service under it, one chip | I | Title is the street; office titles a job by service ("Sprinkler repair, for Andrea Dalton"). Decide one title. No Total tile, no Who, no job link. Show Total and Unpaid on the visit. |
-| V4 | Undo done (only until a payment row exists) | Job page More > Undo done | MISSING | B | Mark done is one press and leaves for Paid with no way back. Add Undo done in More on the done/paid-pending state, plus a 10 s Undo toast. |
-| V5 | Cancel a visit or a job (with Undo, texts the customer, refuses a job holding a payment) | `CancelVisitDialog`, `jobs.cancel`, Confirmations | MISSING | I | ROLES: tech may. One destructive row in More, same `ConfirmDialog` words. |
-| V6 | Edit visit (day, time, minutes, who, price, notes) | Job page Edit dialog | MISSING | I | Same dialog at phone size. |
-| V7 | Move (day, half-hour time, optional line, Move and text / Move without texting, 24-hour warning, Waiting on customer) | `MoveDialog` (`design/ScheduleDialog`) | Only after Not done (NotDoneSheet "Pick a new day") | I | Move from any scheduled visit, not only after Not done. Reuse the same dialog. |
-| V8 | Refund (a negative payment row; card via Stripe) | Job page More > Refund | MISSING | I | Under More on a paid visit. |
-| V9 | Customer confirmed (clears Waiting on customer) / Waiting on customer pill | Job page More, Schedule block | MISSING | N | Add the pill and the More item once Move exists. |
-| V10 | Not done (reason: Could not get in, No water on, Customer asked to wait, Something else; then Pick a new day or Later; Later puts it first on Unscheduled; pass visit back to the pass list) | `NotDoneDialog`, `not-done-flow.ts` | AV Not done, `NotDoneSheet` (PR 245 only) | F | Matches. Not merged to `review-prototypes` yet. "Something else" requires a note in both. |
-| V11 | Mark done on a LATE visit asks which day it was done | Confirmations ("Done on" calendar) | MISSING (My day only shows today) | N | Needed only when a past-day visit can be opened (S1). |
-| V12 | On my way: asks first, exact text shown, once per visit per day, only on the visit's day; "Start without texting" for a customer with no mobile | Job page; `VisitOnMyWay` | MD + AV sheet | I | Matches except: text hardcodes "Ryan" (N4); no "Start without texting"; no "only today" rule shown. |
-| V13 | Active state (On my way sent, "Active since 9:12 am") | Job page band, `job-active` pill | AV chip "Active" | F | OK. |
-| V14 | Skip (pass visit, late) | Job fixtures "late" footer | MISSING | N | With V11. |
-| V15 | What's included (the service description) | Job page | AV "What's included" | F | OK. |
-| V16 | Lines, Total, Paid, Unpaid under the lines | Job page "What's included" with totals (`lineTotalsOf`) | MISSING on the visit; money only on the done row | I | Show the lines and the total on the visit (read), see G3 for editing. |
-| V17 | Checklist (service template copied to the visit; tick items) | Job page `Checklist`, Settings > Services editor | AV Checklist (ticks local, count in title) | F | Same template (`checklists.ts`). Not shown: who ticked it, a done checklist on the customer's receipt (office has none yet). Persisting ticks is real-build. |
-| V18 | Photos: add, see, remove, "Show to customer", errors (Uploading, Upload failed, over 10 MB) | `Photos` block, job page, `photo-actions` | AV `PhotoStrip` (add, uploading, failed) | I | Missing: Remove (own photo), "Show to customer" per photo (a manager's today; ROLES says tech does all), photos across the whole job. |
-| V19 | Notes and history on the visit (everything that happened, notes by others, the customer's words, messages) | `NotesAndHistory` | AV: add a note only | I | Show the visit's history under Notes (read, same block). Without it a tech does not see Ryan's note "dog in yard". |
-| V20 | Property facts on the visit: zones, controller, backflow, contact, must be home, access note, gate code | Job page "At the property" | AV callout + facts | F | Matches. Tech sees the gate code on own visits only: matches `gateYard`. |
-| V21 | Edit property (new gate code, controller, zones, access note) | Customers panel Property block, `properties.update` | MISSING | I | A tech learns the code changed at the gate. Edit property sheet (same fields) from the visit. |
-| V22 | Directions, Call | Customer page Call; Job page | AV `ContactActions` | F | OK. |
-| V23 | Open the job / the customer from a visit | Job page crumb, customer link | MISSING (`back` only) | I | Link to job and customer (the office's one-link-per-record rule). |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| V1 | Today list with the groups Past its window, Ahead, Done and money words | Home Today (`TodayVisits`, `today-model.ts`) | MD (Next stop, Past window, Day finished) | F | Same groups and words. Money strip (Today, Done, Ahead, Unpaid) not drawn: N. | closed |
+| V2 | Next stop lifted out with the way in, Directions, Call, Text | Home map + By person | MD `NextStopCard` | F | Keep. | closed |
+| V3 | Open one visit: title, tiles (When, Who, Where, Total), status pills | Job page one visit (`admin-records-as-pages--job-page-shipped-phone`) | AV: street as title, customer and service under it, one chip | I | Title is the street; office titles a job by service ("Sprinkler repair, for Andrea Dalton"). Decide one title. No Total tile, no Who, no job link. Show Total and Unpaid on the visit. | closed: the street is the title, the customer (a link) and the service under it, the lines and total in What's included |
+| V4 | Undo done (only until a payment row exists) | Job page More > Undo done | MISSING | B | Mark done is one press and leaves for Paid with no way back. Add Undo done in More on the done/paid-pending state, plus a 10 s Undo toast. | closed |
+| V5 | Cancel a visit or a job (with Undo, texts the customer, refuses a job holding a payment) | `CancelVisitDialog`, `jobs.cancel`, Confirmations | MISSING | I | ROLES: tech may. One destructive row in More, same `ConfirmDialog` words. | closed |
+| V6 | Edit visit (day, time, minutes, who, price, notes) | Job page Edit dialog | MISSING | I | Same dialog at phone size. | closed |
+| V7 | Move (day, half-hour time, optional line, Move and text / Move without texting, 24-hour warning, Waiting on customer) | `MoveDialog` (`design/ScheduleDialog`) | Only after Not done (NotDoneSheet "Pick a new day") | I | Move from any scheduled visit, not only after Not done. Reuse the same dialog. | closed |
+| V8 | Refund (a negative payment row; card via Stripe) | Job page More > Refund | MISSING | I | Under More on a paid visit. | closed |
+| V9 | Customer confirmed (clears Waiting on customer) / Waiting on customer pill | Job page More, Schedule block | MISSING | N | Add the pill and the More item once Move exists. | open: the Waiting on customer pill is not drawn on the field visit (Customer confirmed is in More) |
+| V10 | Not done (reason: Could not get in, No water on, Customer asked to wait, Something else; then Pick a new day or Later; Later puts it first on Unscheduled; pass visit back to the pass list) | `NotDoneDialog`, `not-done-flow.ts` | AV Not done, `NotDoneSheet` (PR 245 only) | F | Matches. Not merged to `review-prototypes` yet. "Something else" requires a note in both. | closed |
+| V11 | Mark done on a LATE visit asks which day it was done | Confirmations ("Done on" calendar) | MISSING (My day only shows today) | N | Needed only when a past-day visit can be opened (S1). | closed |
+| V12 | On my way: asks first, exact text shown, once per visit per day, only on the visit's day; "Start without texting" for a customer with no mobile | Job page; `VisitOnMyWay` | MD + AV sheet | I | Matches except: text hardcodes "Ryan" (N4); no "Start without texting"; no "only today" rule shown. | closed |
+| V13 | Active state (On my way sent, "Active since 9:12 am") | Job page band, `job-active` pill | AV chip "Active" | F | OK. | closed |
+| V14 | Skip (pass visit, late) | Job fixtures "late" footer | MISSING | N | With V11. | open: Skip for a late Season Pass visit is on the office's pass page only |
+| V15 | What's included (the service description) | Job page | AV "What's included" | F | OK. | closed |
+| V16 | Lines, Total, Paid, Unpaid under the lines | Job page "What's included" with totals (`lineTotalsOf`) | MISSING on the visit; money only on the done row | I | Show the lines and the total on the visit (read), see G3 for editing. | closed |
+| V17 | Checklist (service template copied to the visit; tick items) | Job page `Checklist`, Settings > Services editor | AV Checklist (ticks local, count in title) | F | Same template (`checklists.ts`). Not shown: who ticked it, a done checklist on the customer's receipt (office has none yet). Persisting ticks is real-build. | closed |
+| V18 | Photos: add, see, remove, "Show to customer", errors (Uploading, Upload failed, over 10 MB) | `Photos` block, job page, `photo-actions` | AV `PhotoStrip` (add, uploading, failed) | I | Missing: Remove (own photo), "Show to customer" per photo (a manager's today; ROLES says tech does all), photos across the whole job. | open: Remove and "Show to customer" per photo are not on the field visit |
+| V19 | Notes and history on the visit (everything that happened, notes by others, the customer's words, messages) | `NotesAndHistory` | AV: add a note only | I | Show the visit's history under Notes (read, same block). Without it a tech does not see Ryan's note "dog in yard". | closed |
+| V20 | Property facts on the visit: zones, controller, backflow, contact, must be home, access note, gate code | Job page "At the property" | AV callout + facts | F | Matches. Tech sees the gate code on own visits only: matches `gateYard`. | closed |
+| V21 | Edit property (new gate code, controller, zones, access note) | Customers panel Property block, `properties.update` | MISSING | I | A tech learns the code changed at the gate. Edit property sheet (same fields) from the visit. | closed |
+| V22 | Directions, Call | Customer page Call; Job page | AV `ContactActions` | F | OK. | closed |
+| V23 | Open the job / the customer from a visit | Job page crumb, customer link | MISSING (`back` only) | I | Link to job and customer (the office's one-link-per-record rule). | closed: the customer's name in the header opens their page; the visit is its job's page, so nothing links to itself |
 
 ### 3.2 Money
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| C1 | Type the amount when the visit has no price (`needsAmount`), a repair by the hour | `collectPlan.needsAmount`; Edit price | PD: "The amount is never typed here" | B | Amount box (and line add) when the visit has no price; ROLES allows price changes. |
-| C2 | Change a price on the spot (Edit line, `lines.update`), with the refusals (canceled, Season Pass, paid in full) | Job page lines + `LINE_REFUSALS` | MISSING | B | Same line editor, same refusal sentences. |
-| C3 | Card on file chosen and pinned: Charge $95, Season Pass reads "Charge the card as agreed" | `collectPlan` | PD card on file, same plan | F | Uses `collectPlan` directly: same words and order. |
-| C4 | Check, Venmo, Cash with check number or Venmo handle, "Emails a receipt" | `collectPlan`, `payments.record` | PD check-chosen | F | Same. |
-| C5 | Send an invoice (greyed with INVOICE_AHEAD while other visits are ahead; due in N days) | `collectPlan` | PD (invoice row) | F | Same plan. |
-| C6 | Pay later (only when no card) | `collectPlan` | PD no-card | F | Same. |
-| C7 | Declined card: shows, not offered again | `collectPlan declined` | PD card-failed | F | Same. |
-| C8 | Partial payment (an amount below what is unpaid) | `recordOfficePayment` (above-unpaid refused, below allowed) | MISSING | I | Amount box on Record check/Venmo/cash. |
-| C9 | Sales tax (per line, rounded, only when `collectsSalesTax`) | `jobTotal`, invoice | Not shown; amount is `stop.price` | N | The amount must be the job total with tax; field model carries `price` only. Fix in the model, nothing on screen. |
-| C10 | Receipt link and receipt number; the customer's receipt page | `/account/receipts/[paymentId]`, `receiptNumber` | "Receipt emailed to Amy." only | N | Optional "View receipt". |
-| C11 | Settled state words (Paid, Venmo; Invoice sent) | `paidWords` | PD paid | F | Same words. |
-| C12 | Tap to Pay | Nowhere | Hidden | N | Plan `2026-11-30-field-app-tap-to-pay-plan.md`; not a parity gap (office has none). |
-| C13 | Collect from a customer/invoice (not tied to the visit just done): Collect, Record payment, Remind, Cancel invoice | Job page, Invoices page | MISSING | I | Needed to collect an old Unpaid job: Home's "Done, unpaid" row and Invoices list (I rows). |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| C1 | Type the amount when the visit has no price (`needsAmount`), a repair by the hour | `collectPlan.needsAmount`; Edit price | PD: "The amount is never typed here" | B | Amount box (and line add) when the visit has no price; ROLES allows price changes. | closed |
+| C2 | Change a price on the spot (Edit line, `lines.update`), with the refusals (canceled, Season Pass, paid in full) | Job page lines + `LINE_REFUSALS` | MISSING | B | Same line editor, same refusal sentences. | closed |
+| C3 | Card on file chosen and pinned: Charge $95, Season Pass reads "Charge the card as agreed" | `collectPlan` | PD card on file, same plan | F | Uses `collectPlan` directly: same words and order. | closed |
+| C4 | Check, Venmo, Cash with check number or Venmo handle, "Emails a receipt" | `collectPlan`, `payments.record` | PD check-chosen | F | Same. | closed |
+| C5 | Send an invoice (greyed with INVOICE_AHEAD while other visits are ahead; due in N days) | `collectPlan` | PD (invoice row) | F | Same plan. | closed |
+| C6 | Pay later (only when no card) | `collectPlan` | PD no-card | F | Same. | closed |
+| C7 | Declined card: shows, not offered again | `collectPlan declined` | PD card-failed | F | Same. | closed |
+| C8 | Partial payment (an amount below what is unpaid) | `recordOfficePayment` (above-unpaid refused, below allowed) | MISSING | I | Amount box on Record check/Venmo/cash. | closed |
+| C9 | Sales tax (per line, rounded, only when `collectsSalesTax`) | `jobTotal`, invoice | Not shown; amount is `stop.price` | N | The amount must be the job total with tax; field model carries `price` only. Fix in the model, nothing on screen. | open: real build (the field's amount is the lines' total; tax per line arrives with the API) |
+| C10 | Receipt link and receipt number; the customer's receipt page | `/account/receipts/[paymentId]`, `receiptNumber` | "Receipt emailed to Amy." only | N | Optional "View receipt". | open: no "View receipt" after a payment |
+| C11 | Settled state words (Paid, Venmo; Invoice sent) | `paidWords` | PD paid | F | Same words. | closed |
+| C12 | Tap to Pay | Nowhere | Hidden | N | Plan `2026-11-30-field-app-tap-to-pay-plan.md`; not a parity gap (office has none). | open on purpose: Tap to Pay is not built anywhere |
+| C13 | Collect from a customer/invoice (not tied to the visit just done): Collect, Record payment, Remind, Cancel invoice | Job page, Invoices page | MISSING | I | Needed to collect an old Unpaid job: Home's "Done, unpaid" row and Invoices list (I rows). | closed |
 
 ### 3.3 Send a quote
 
 The office quote is its own record (Hannah, Nov 22: a job exists only after approval). Sources: `quote-model.ts`, `QuoteDialogs.tsx`, `NewQuoteSheet.tsx`, Admin/Quotes stories.
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| Q1 | New quote: customer (search or new) and "What is this for?" (the service picker with Something else); service becomes the first line at the catalogue price | `NewQuoteSheet`, Admin/Quotes `new-quote-phone` | `QuoteSheet` (BL), FA `send-a-quote`: three services | B | Use the same picker and catalogue (incl. Larger sprinkler repair, installs, Something else). |
-| Q2 | Lines with name, description, quantity (shown only when more than 1), unit price; edit, cancel, restore a line; price in the card | `QuoteEditor.tsx` (`Add a line`, `Edit`, `Cancel`) | Name + amount only; remove only | B | Description, quantity, edit. |
-| Q3 | Unpriced line "Quote later": send is blocked ("Add a price to a line to send.") | `sendBlock`, `canSend` | No such state; a $0 quote can be sent only because there is always a base price | I | The block message and the unpriced state. |
-| Q4 | Deposit: none by default; dollars or percent; frozen as dollars on send; never above the total; "How did they pay" (card/check/cash/Venmo) when approved by hand | `quote-deposit.ts`, `depositOf` | `QuoteSheet` deposit switch: On/Off, fixed amount; only when `deposit` prop is given | B | Typed deposit (dollars or percent) with its problem sentences. |
-| Q5 | Send by Text, Email or Both from the contact preference, with the exact words the customer reads (`quoteText`, subject, lead), "Send without telling Amy" under the caret | `SendQuoteDialog` | Text or Email chips; no preview; no Both; no quiet send; primary says "Send by text" | B | The same dialog and preview; same button words ("Send the quote"). |
-| Q6 | After send: state Sent, frozen lines ("The lines are locked until you revise"), number shown, page `/quote/<number>` | Quote page, `after-send-phone` | `sent` state: "Quote sent" pill, name, total; button "Open quote" goes nowhere | B | Show the number and open the real quote page. |
-| Q7 | Quote page: Created, For, Where, Contact, Deposit, Decision, Revisions, history, customer's words and photos from the request | Quote page (`QuoteParts`) | MISSING | I | Open the office's phone page. |
-| Q8 | States Draft, Sent, Approved, Declined, Replaced, Archived and the Quotes list with tabs (Draft, Sent) and search by number | `QuotesList`, `quote-list-model.ts`, Cmd+K | MISSING (More > Quotes does nothing) | B | Quotes list under More (the office's `list-phone`). |
-| Q9 | Send a quote reminder (text/email/both, one line, preview), Revise (new quote replaces), Archive (reason: No answer, Not a fit, Duplicate), Change service | `QuoteDialogs`, `ChangeServiceDialog` | MISSING | I | Footer actions of the quote page. |
-| Q10 | Approve by hand ("How did they say yes?", deposit paid how) so a verbal yes at the door makes the job | `Mark this quote approved` dialog | MISSING; design-doc decision 4 (in person: phone link or signature) unanswered | B | Decide Q: customer opens the link on their own phone, or approve by hand. The office already has the by-hand path; the field needs it plus a way to show the quote on the tech's phone ("Show to customer"). |
-| Q11 | Price change after approval: edit line on the job, tell the customer (text/email), final invoice after change; refund deposit | `PriceChangeDialog`, `price-change*.ts` | MISSING | I | Job page (G rows). |
-| Q12 | Design-visit install quote; quote made from a request carries "From a request" and the customer's words | `quote-fixtures`, Admin/Quotes `install-after-design-visit` | MISSING | I | With Q7 and R3. |
-| Q13 | Drafts survive: the quote is Draft in the list until sent | Quote store | `closeSheet` discards lines | I | A started quote is a Draft record, not sheet state. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| Q1 | New quote: customer (search or new) and "What is this for?" (the service picker with Something else); service becomes the first line at the catalogue price | `NewQuoteSheet`, Admin/Quotes `new-quote-phone` | `QuoteSheet` (BL), FA `send-a-quote`: three services | B | Use the same picker and catalogue (incl. Larger sprinkler repair, installs, Something else). | closed |
+| Q2 | Lines with name, description, quantity (shown only when more than 1), unit price; edit, cancel, restore a line; price in the card | `QuoteEditor.tsx` (`Add a line`, `Edit`, `Cancel`) | Name + amount only; remove only | B | Description, quantity, edit. | closed |
+| Q3 | Unpriced line "Quote later": send is blocked ("Add a price to a line to send.") | `sendBlock`, `canSend` | No such state; a $0 quote can be sent only because there is always a base price | I | The block message and the unpriced state. | closed |
+| Q4 | Deposit: none by default; dollars or percent; frozen as dollars on send; never above the total; "How did they pay" (card/check/cash/Venmo) when approved by hand | `quote-deposit.ts`, `depositOf` | `QuoteSheet` deposit switch: On/Off, fixed amount; only when `deposit` prop is given | B | Typed deposit (dollars or percent) with its problem sentences. | closed |
+| Q5 | Send by Text, Email or Both from the contact preference, with the exact words the customer reads (`quoteText`, subject, lead), "Send without telling Amy" under the caret | `SendQuoteDialog` | Text or Email chips; no preview; no Both; no quiet send; primary says "Send by text" | B | The same dialog and preview; same button words ("Send the quote"). | closed |
+| Q6 | After send: state Sent, frozen lines ("The lines are locked until you revise"), number shown, page `/quote/<number>` | Quote page, `after-send-phone` | `sent` state: "Quote sent" pill, name, total; button "Open quote" goes nowhere | B | Show the number and open the real quote page. | closed |
+| Q7 | Quote page: Created, For, Where, Contact, Deposit, Decision, Revisions, history, customer's words and photos from the request | Quote page (`QuoteParts`) | MISSING | I | Open the office's phone page. | closed |
+| Q8 | States Draft, Sent, Approved, Declined, Replaced, Archived and the Quotes list with tabs (Draft, Sent) and search by number | `QuotesList`, `quote-list-model.ts`, Cmd+K | MISSING (More > Quotes does nothing) | B | Quotes list under More (the office's `list-phone`). | closed |
+| Q9 | Send a quote reminder (text/email/both, one line, preview), Revise (new quote replaces), Archive (reason: No answer, Not a fit, Duplicate), Change service | `QuoteDialogs`, `ChangeServiceDialog` | MISSING | I | Footer actions of the quote page. | closed |
+| Q10 | Approve by hand ("How did they say yes?", deposit paid how) so a verbal yes at the door makes the job | `Mark this quote approved` dialog | MISSING; design-doc decision 4 (in person: phone link or signature) unanswered | B | Decide Q: customer opens the link on their own phone, or approve by hand. The office already has the by-hand path; the field needs it plus a way to show the quote on the tech's phone ("Show to customer"). | closed |
+| Q11 | Price change after approval: edit line on the job, tell the customer (text/email), final invoice after change; refund deposit | `PriceChangeDialog`, `price-change*.ts` | MISSING | I | Job page (G rows). | closed |
+| Q12 | Design-visit install quote; quote made from a request carries "From a request" and the customer's words | `quote-fixtures`, Admin/Quotes `install-after-design-visit` | MISSING | I | With Q7 and R3. | closed |
+| Q13 | Drafts survive: the quote is Draft in the list until sent | Quote store | `closeSheet` discards lines | I | A started quote is a Draft record, not sheet state. | closed |
 
 ### 3.4 Book a job
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| J1 | Choose "What are we doing?": Season Pass first, then each active service in the office's order, one entry per service, description and price rule under the select | `NewJob.tsx`, `new-job-model.ts` | `BookJobSheet`: three hardcoded rows (Spring turn-on, Fall blowout, Repair) | B | Real catalogue (`SERVICES` is a fixture). Missing: Mid-season inspection, installs, Larger repair, water efficiency, Season Pass. |
-| J2 | Season Pass: zones, which visits, days, "how they pay" (card now / at each visit), card step, consent | `NewJobPass.tsx`, `passes.sell` | MISSING | I | Needed by Ryan in the field? Office does it by phone/at the door: I. |
-| J3 | Zones (picks the band and the price); price line "$95 up to 6 zones, then $10 a zone" | `NewJobService` zones box | MISSING | B | The price in the row ($145) is the base; a 12-zone yard is priced wrong. |
-| J4 | Day optional ("No day yet, nothing is sent. The job waits on Unscheduled."); with a day the customer is texted | `DayField hint="Optional."` | Day required: FA primary disabled until `pick.day`; the sheet comment says "No day yet is a plain choice" | I | Allow no day (contradiction inside the field's own docs). |
-| J5 | Time of day, Find a time (best times by town and minutes, sort), Who, Minutes, Price, Notes under "More details" | `NewJobService` | Calendar with OFFICE_STARTS only | I | Who and Minutes and Price and Notes under More details (same disclosure). |
-| J6 | Priced vs quote-first: a service with no price leads with New quote, "The job is made when the quote is approved" | `quoteFirst` | MISSING | B | Same branch (this is how Larger repair and installs are sold). |
-| J7 | New customer inside the sheet: first, last, street, town (six towns), phone, email (required for the confirmation), access note, "Did you mean gmail.com?" email check | `CustomerPicker.tsx` | `NewCustomerSheet`: name, mobile, street | B | Full fields; town decides the area, email gets the confirmation. |
-| J8 | Existing customer find: name, street or phone; no-result copy "No one found. Add them as a new customer." | `CustomerPicker` | `BookJobSheet` search: "No customer found." | N | Same words. |
-| J9 | After booking: the job panel opens (new job's page), the date text goes out, the Texting strip (60 s Undo) | `onCreated`, `useTextingQueue` | `closeSheet`; nothing shown | I | Confirmation state: "Booked Tue, Dec 8. Texted Amy." with Open job and Undo. |
-| J10 | Photos and notes on a request for a job | New job notes | MISSING | N | With J5. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| J1 | Choose "What are we doing?": Season Pass first, then each active service in the office's order, one entry per service, description and price rule under the select | `NewJob.tsx`, `new-job-model.ts` | `BookJobSheet`: three hardcoded rows (Spring turn-on, Fall blowout, Repair) | B | Real catalogue (`SERVICES` is a fixture). Missing: Mid-season inspection, installs, Larger repair, water efficiency, Season Pass. | closed |
+| J2 | Season Pass: zones, which visits, days, "how they pay" (card now / at each visit), card step, consent | `NewJobPass.tsx`, `passes.sell` | MISSING | I | Needed by Ryan in the field? Office does it by phone/at the door: I. | closed |
+| J3 | Zones (picks the band and the price); price line "$95 up to 6 zones, then $10 a zone" | `NewJobService` zones box | MISSING | B | The price in the row ($145) is the base; a 12-zone yard is priced wrong. | closed |
+| J4 | Day optional ("No day yet, nothing is sent. The job waits on Unscheduled."); with a day the customer is texted | `DayField hint="Optional."` | Day required: FA primary disabled until `pick.day`; the sheet comment says "No day yet is a plain choice" | I | Allow no day (contradiction inside the field's own docs). | closed |
+| J5 | Time of day, Find a time (best times by town and minutes, sort), Who, Minutes, Price, Notes under "More details" | `NewJobService` | Calendar with OFFICE_STARTS only | I | Who and Minutes and Price and Notes under More details (same disclosure). | closed |
+| J6 | Priced vs quote-first: a service with no price leads with New quote, "The job is made when the quote is approved" | `quoteFirst` | MISSING | B | Same branch (this is how Larger repair and installs are sold). | closed |
+| J7 | New customer inside the sheet: first, last, street, town (six towns), phone, email (required for the confirmation), access note, "Did you mean gmail.com?" email check | `CustomerPicker.tsx` | `NewCustomerSheet`: name, mobile, street | B | Full fields; town decides the area, email gets the confirmation. | closed |
+| J8 | Existing customer find: name, street or phone; no-result copy "No one found. Add them as a new customer." | `CustomerPicker` | `BookJobSheet` search: "No customer found." | N | Same words. | closed |
+| J9 | After booking: the job panel opens (new job's page), the date text goes out, the Texting strip (60 s Undo) | `onCreated`, `useTextingQueue` | `closeSheet`; nothing shown | I | Confirmation state: "Booked Tue, Dec 8. Texted Amy." with Open job and Undo. | closed |
+| J10 | Photos and notes on a request for a job | New job notes | MISSING | N | With J5. | closed |
 
 ### 3.5 Requests and Quotes lists, Invoices
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| R1 | Requests list (New / Seen / Archived), count on More, source Booking form or Contact form | Admin/Requests `list-phone`, `home-rows` | MISSING | B | Under More with the count and the Home row. |
-| R2 | A request: customer's words, photos, address; matches to a customer (by email, phone, address; "Email differs") | `RequestPage`, `request-model.ts` | MISSING | I | Open the page. |
-| R3 | Convert to a quote or a job ("What is this for?"), Archive with reason (Spam, Question answered, Not a fit, Duplicate) | `RequestDialogs`, `ServicePicker` | MISSING | I | Same dialogs. |
-| R4 | Needs-a-quote: a job request with no price | Jobs grid "Needs a quote" | MISSING | I | Same list. |
-| I1 | Invoices list (Sent, Past due, Paid), page, Remind (once a day), Cancel, Send payment reminder | Admin/Invoices | MISSING (More > Invoices inert) | I | Open the office's phone page. |
-| I2 | Home rows "Done, unpaid" and "Invoice past due" with Remind | `NeedsAttention` | MISSING | I | See N1. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| R1 | Requests list (New / Seen / Archived), count on More, source Booking form or Contact form | Admin/Requests `list-phone`, `home-rows` | MISSING | B | Under More with the count and the Home row. | closed |
+| R2 | A request: customer's words, photos, address; matches to a customer (by email, phone, address; "Email differs") | `RequestPage`, `request-model.ts` | MISSING | I | Open the page. | closed |
+| R3 | Convert to a quote or a job ("What is this for?"), Archive with reason (Spam, Question answered, Not a fit, Duplicate) | `RequestDialogs`, `ServicePicker` | MISSING | I | Same dialogs. | closed |
+| R4 | Needs-a-quote: a job request with no price | Jobs grid "Needs a quote" | MISSING | I | Same list. | closed |
+| I1 | Invoices list (Sent, Past due, Paid), page, Remind (once a day), Cancel, Send payment reminder | Admin/Invoices | MISSING (More > Invoices inert) | I | Open the office's phone page. | closed |
+| I2 | Home rows "Done, unpaid" and "Invoice past due" with Remind | `NeedsAttention` | MISSING | I | See N1. | closed: the Done, unpaid and Invoice past due rows are in Needs action on My day |
 
 ### 3.6 Customers
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| K1 | Customers list with search (name, street, phone) and status | Customers list (`customer-card`) | FA `customers`: `PhoneList` search by name only; line is street | I | Search street and phone; Status. |
-| K2 | Customer page: four tiles (Next visit, Unpaid, Season Pass, Card on file), Jobs, Property, Billing, Messages, Notes and history, Consent, Photos | `CustomerPage`, `customer-page-shipped-phone` | Rows are inert (no `onOpen`) | B | Open the office's phone page for a tech: `RecordPagesTech` already has a tech customer page (`tech-customer-phone`) that hides gate code, access note and contact phone for visits that are not theirs. |
-| K3 | Edit details: name, phone, email, contact by, "Do not service this customer" (blocks nothing, shows a red tag) | `EditDetailsDialog` | MISSING | I | Same dialog. Do not service is itself flagged "unbuilt" in the office (`UNBUILT_FEATURES`: archive, merge, delete, do-not-service, quotes, checklist, customer-photos, customer-collect): nothing to match until the office builds it. |
-| K4 | Add customer standalone ("+" > New customer) | Customers header New customer / New job | `NewCustomerSheet` | I | See J7 for the fields. |
-| K5 | Archive / merge / delete customer | Unbuilt | n/a | N | Admin only on a phone; not needed. |
-| K6 | Customer's Messages and Consent history | Customer page | MISSING | I | Read-only blocks of the page. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| K1 | Customers list with search (name, street, phone) and status | Customers list (`customer-card`) | FA `customers`: `PhoneList` search by name only; line is street | I | Search street and phone; Status. | closed: the office list with ONE Filter sheet; a tech's holds their own customers |
+| K2 | Customer page: four tiles (Next visit, Unpaid, Season Pass, Card on file), Jobs, Property, Billing, Messages, Notes and history, Consent, Photos | `CustomerPage`, `customer-page-shipped-phone` | Rows are inert (no `onOpen`) | B | Open the office's phone page for a tech: `RecordPagesTech` already has a tech customer page (`tech-customer-phone`) that hides gate code, access note and contact phone for visits that are not theirs. | closed |
+| K3 | Edit details: name, phone, email, contact by, "Do not service this customer" (blocks nothing, shows a red tag) | `EditDetailsDialog` | MISSING | I | Same dialog. Do not service is itself flagged "unbuilt" in the office (`UNBUILT_FEATURES`: archive, merge, delete, do-not-service, quotes, checklist, customer-photos, customer-collect): nothing to match until the office builds it. | closed |
+| K4 | Add customer standalone ("+" > New customer) | Customers header New customer / New job | `NewCustomerSheet` | I | See J7 for the fields. | closed |
+| K5 | Archive / merge / delete customer | Unbuilt | n/a | N | Admin only on a phone; not needed. | open on purpose: the office has not built archive, merge or delete |
+| K6 | Customer's Messages and Consent history | Customer page | MISSING | I | Read-only blocks of the page. | closed |
 
 ### 3.7 Jobs
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| G1 | Jobs list with search, filters (Status, Money, Job, Season), cards below md, status and money pills | `JobsScreen`, `jobs-grid-phone` | FA `jobs-phone-list`: `PhoneList`, Status filter only (Open/Done), rows inert | I | Same card list; open the job. |
-| G2 | Job page: tiles (When, Who, Where, Total), Lines, Visits, Money, Notes, Photos, Messages, footer | Job page | MISSING | B | Open the office's phone page. |
-| G3 | Lines: Add a line, edit, cancel, with `LINE_REFUSALS` | `PageLines.tsx` | MISSING | B | Same (this is C2). |
-| G4 | Job states and words: Unscheduled, Scheduled, Today, Active, Done (pill "Complete" + a money pill), Canceled, "Late" note, "Not done, <reason>" | `StatusPill`, `jobs.ts` | Chip shows the WINDOW ("10 am to 12 pm") in the Today style; "Active"; "Done"; "Past its window" | I | Words differ: office pill is **Complete**, field says **Done**; office says **Late**, Today group and field say **Past its window**; a time window is not a status in the office. One word list (`words.ts`). |
-| G5 | Season Pass job: PassSeason block, change the pass, add inspection, skip, cancel pass | Job page pass | `isPass` flag only (charge as agreed) | I | Open the pass page from the visit. |
-| G6 | Add a visit to a job; visits list | Job page | MISSING | I | With G2. |
-| G7 | Cancel job, Delete job (unbuilt) | Job page | MISSING | I | V5. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| G1 | Jobs list with search, filters (Status, Money, Job, Season), cards below md, status and money pills | `JobsScreen`, `jobs-grid-phone` | FA `jobs-phone-list`: `PhoneList`, Status filter only (Open/Done), rows inert | I | Same card list; open the job. | closed: the office list with ONE Filter sheet; a tech's holds their own jobs |
+| G2 | Job page: tiles (When, Who, Where, Total), Lines, Visits, Money, Notes, Photos, Messages, footer | Job page | MISSING | B | Open the office's phone page. | closed |
+| G3 | Lines: Add a line, edit, cancel, with `LINE_REFUSALS` | `PageLines.tsx` | MISSING | B | Same (this is C2). | closed |
+| G4 | Job states and words: Unscheduled, Scheduled, Today, Active, Done (pill "Complete" + a money pill), Canceled, "Late" note, "Not done, <reason>" | `StatusPill`, `jobs.ts` | Chip shows the WINDOW ("10 am to 12 pm") in the Today style; "Active"; "Done"; "Past its window" | I | Words differ: office pill is **Complete**, field says **Done**; office says **Late**, Today group and field say **Past its window**; a time window is not a status in the office. One word list (`words.ts`). | closed |
+| G5 | Season Pass job: PassSeason block, change the pass, add inspection, skip, cancel pass | Job page pass | `isPass` flag only (charge as agreed) | I | Open the pass page from the visit. | open: the visit names its Season Pass but does not link to the pass page (the customer's page does) |
+| G6 | Add a visit to a job; visits list | Job page | MISSING | I | With G2. | closed |
+| G7 | Cancel job, Delete job (unbuilt) | Job page | MISSING | I | V5. | closed |
 
 ### 3.8 Schedule
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| S1 | Week and Day views; rows open the visit | Schedule | MW: read-only rows (`readOnly`); "No visits yet." | B | A row opens the visit (a tech needs tomorrow's gate code and access note). |
-| S2 | Month and List views, filters (money, work), search | Schedule (List = old Visits grid) | MISSING | N | Month optional on a phone; List with filters I. |
-| S3 | People picker (Me, each person, All) | Schedule `PeopleMenu`, checkbox list | `PersonPicker` Ryan only; fixture lists only Tech Two (`PEOPLE`) | I | Admin only; real people from Settings > People, one picker component. |
-| S4 | Unscheduled list (Not done first, Schedule, Place, Schedule all with preview) | Schedule Unscheduled, `ScheduleAllDialog` | MISSING | B | A visit sent "Later" is parked there; nobody can place it from the phone. |
-| S5 | Reorder stops (Order the day), the route map | `OrderDayDialog`, Map | MISSING | I | A tech reorders their own day. |
-| S6 | Move by drag | Schedule | n/a on a phone | N | Use the Move dialog (V7). |
-| S7 | Block time / time off, Rain out, Push back N minutes | Not built in the office either (`docs/DESIGN.md`); time off is Settings > People | n/a | N | Wait for the office. |
-| S8 | Pick a new day (the Move calendar with the soonest open day marked, times as chips) | `DayCalendar` | NotDoneSheet and BookJobSheet use the same `DayCalendar` | F | Same component. |
-| S9 | A visit moved to the tech, a day changed (a push) | Schedule | Inbox (hidden) | I | See N-rows. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| S1 | Week and Day views; rows open the visit | Schedule | MW: read-only rows (`readOnly`); "No visits yet." | B | A row opens the visit (a tech needs tomorrow's gate code and access note). | closed |
+| S2 | Month and List views, filters (money, work), search | Schedule (List = old Visits grid) | MISSING | N | Month optional on a phone; List with filters I. | open: the field's Schedule is one list of days; Month and the List's filters are on the office door |
+| S3 | People picker (Me, each person, All) | Schedule `PeopleMenu`, checkbox list | `PersonPicker` Ryan only; fixture lists only Tech Two (`PEOPLE`) | I | Admin only; real people from Settings > People, one picker component. | closed |
+| S4 | Unscheduled list (Not done first, Schedule, Place, Schedule all with preview) | Schedule Unscheduled, `ScheduleAllDialog` | MISSING | B | A visit sent "Later" is parked there; nobody can place it from the phone. | closed: a Not done visit sent Later waits under Unscheduled with its reason; its row opens the visit, where Move gives it a day |
+| S5 | Reorder stops (Order the day), the route map | `OrderDayDialog`, Map | MISSING | I | A tech reorders their own day. | open: Reorder stops and the route map are not in the field |
+| S6 | Move by drag | Schedule | n/a on a phone | N | Use the Move dialog (V7). | closed |
+| S7 | Block time / time off, Rain out, Push back N minutes | Not built in the office either (`docs/DESIGN.md`); time off is Settings > People | n/a | N | Wait for the office. | open on purpose: the office has not built Block time or Rain out |
+| S8 | Pick a new day (the Move calendar with the soonest open day marked, times as chips) | `DayCalendar` | NotDoneSheet and BookJobSheet use the same `DayCalendar` | F | Same component. | closed |
+| S9 | A visit moved to the tech, a day changed (a push) | Schedule | Inbox (hidden) | I | See N-rows. | closed in the prototype: Crew assigned is a push (see Push notifications) |
 
 ### 3.9 Messaging
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| T1 | Send a message: channel chip (Text to (970)…, Email to …), "Trailhead:" opener fixed, 160 count, "What Amy will see" preview | `MessageDialog` | Text button = `sms:` link out of the app | B | Same dialog in the field; logged, delivery status, opt-out line on a first text. |
-| T2 | Templates and the saved words (day set, moved, two weeks, day before, on my way, invoice reminder) are edited in Settings and read at send time | Settings > Messages, `src/emails/editable.ts` | On my way text hardcoded in `field-view.ts` (`onMyWayText`) | I | Read `{who}` and the saved words; today the prototype says "Trailhead: Ryan is on the way to 206 Coal Creek Dr." for Tech Two too (N4). |
-| T3 | Messages block and delivery ("Delivered" / "Not delivered, 30007 filtered by the carrier") | Customer and Job page | MISSING | I | Read-only block on the customer page (K6). |
-| T4 | Texts paused banner, number blocked | Settings, Send a text | MISSING | N | Server-driven; show the same one-line notice in the Send a message dialog. |
-| T5 | Customer replies (two-way texting) | Inbound handling, later | Inbox "replied" item (hidden) | I | Real build. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| T1 | Send a message: channel chip (Text to (970)…, Email to …), "Trailhead:" opener fixed, 160 count, "What Amy will see" preview | `MessageDialog` | Text button = `sms:` link out of the app | B | Same dialog in the field; logged, delivery status, opt-out line on a first text. | closed |
+| T2 | Templates and the saved words (day set, moved, two weeks, day before, on my way, invoice reminder) are edited in Settings and read at send time | Settings > Messages, `src/emails/editable.ts` | On my way text hardcoded in `field-view.ts` (`onMyWayText`) | I | Read `{who}` and the saved words; today the prototype says "Trailhead: Ryan is on the way to 206 Coal Creek Dr." for Tech Two too (N4). | open: real build (the saved words are read at send time by the API; the preview names the signed-in person) |
+| T3 | Messages block and delivery ("Delivered" / "Not delivered, 30007 filtered by the carrier") | Customer and Job page | MISSING | I | Read-only block on the customer page (K6). | closed |
+| T4 | Texts paused banner, number blocked | Settings, Send a text | MISSING | N | Server-driven; show the same one-line notice in the Send a message dialog. | open: the Texts paused line is not shown in the field's Send a message |
+| T5 | Customer replies (two-way texting) | Inbound handling, later | Inbox "replied" item (hidden) | I | Real build. | open on purpose: two-way texting is not built anywhere |
 
 ### 3.10 Search, notifications, offline, sign-in
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| N1 | Needs action rows: texts not delivered, customer changed a visit, card expiring, "Done, unpaid", "Invoice past due", new Season Pass, paused texts | `NeedsAttention`, `admin_alert` | MISSING (Inbox hidden) | I | Home needs a Needs action card; the Inbox in the field design is a second list of the same facts: pick one. |
-| N2 | Cmd+K search: customers, jobs, invoices, quotes, requests, days | `CommandSearch`, `record-search.ts` | Hidden ("Inbox and Search hidden until Hannah says yes"); only the Book sheet's customer search | I | Search field at the top of Customers/Jobs and a Search entry in More (design doc section 1). |
-| N3 | Push notifications (assigned, moved, replied, approved, paid, failed, late) | Not in the office (alerts only) | Design doc section 2; Inbox hidden | I | Not a parity gap, a new feature: needs Hannah's yes. |
-| N4 | On my way text names the person | `VisitFacts.who` (the person on the visit) | `MyDayScreen` / `AtVisitScreen` pass the literal "Ryan" | I | Pass the signed-in person's first name. |
-| O1 | Offline: writes queue (done, note, photo, cash payment, invoice); a card tap is never queued; "No signal. 2 waiting to send." | Nowhere (the office has no offline) | AS `offline` banner only; Book, Quote, Collect have no queued state | B | Decide which actions queue; a quote, a booking and "charge the card" must refuse offline with words; the rest queue. |
-| O2 | Loading, error ("Your changes are safe on this phone."), empty states | `RecordStates` (page loading, not found) | AS loading, failed, empty-day | I | Reuse `RecordStates` words; one set. |
-| O3 | Sign in with email and link or code; signed-in person shown; Sign out | `/admin` sign-in | AS sign-in (hidden); More first row shows person | I | Same sentences as the admin sign-in. |
-| O4 | Update required | Nowhere | AS update | N | A native-app concern. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| N1 | Needs action rows: texts not delivered, customer changed a visit, card expiring, "Done, unpaid", "Invoice past due", new Season Pass, paused texts | `NeedsAttention`, `admin_alert` | MISSING (Inbox hidden) | I | Home needs a Needs action card; the Inbox in the field design is a second list of the same facts: pick one. | closed: Needs action is on My day (the office's block; a tech reads the rows about their own visits) |
+| N2 | Cmd+K search: customers, jobs, invoices, quotes, requests, days | `CommandSearch`, `record-search.ts` | Hidden ("Inbox and Search hidden until Hannah says yes"); only the Book sheet's customer search | I | Search field at the top of Customers/Jobs and a Search entry in More (design doc section 1). | closed: the magnifier is on every screen; a tech finds their own customers and jobs, plus New customer |
+| N3 | Push notifications (assigned, moved, replied, approved, paid, failed, late) | Not in the office (alerts only) | Design doc section 2; Inbox hidden | I | Not a parity gap, a new feature: needs Hannah's yes. | closed in the prototype (Push notifications, no invented events); real sending is on the real-build list |
+| N4 | On my way text names the person | `VisitFacts.who` (the person on the visit) | `MyDayScreen` / `AtVisitScreen` pass the literal "Ryan" | I | Pass the signed-in person's first name. | closed |
+| O1 | Offline: writes queue (done, note, photo, cash payment, invoice); a card tap is never queued; "No signal. 2 waiting to send." | Nowhere (the office has no offline) | AS `offline` banner only; Book, Quote, Collect have no queued state | B | Decide which actions queue; a quote, a booking and "charge the card" must refuse offline with words; the rest queue. | open: real build (the banner, and Charge off with no signal, are drawn; the outbox is not built) |
+| O2 | Loading, error ("Your changes are safe on this phone."), empty states | `RecordStates` (page loading, not found) | AS loading, failed, empty-day | I | Reuse `RecordStates` words; one set. | open: the field's load error keeps its own sentences (NEW words 5 and 6 below) until Hannah approves them or they move to RecordStates' words |
+| O3 | Sign in with email and link or code; signed-in person shown; Sign out | `/admin` sign-in | AS sign-in (hidden); More first row shows person | I | Same sentences as the admin sign-in. | open: sign in is hidden from the walk until Hannah approves its sentences |
+| O4 | Update required | Nowhere | AS update | N | A native-app concern. | open on purpose: a native-app concern |
 
 ### 3.11 Roles, Settings, Reports, navigation
 
-| # | Capability | Office | Field | Sev | What is needed |
-|---|---|---|---|---|---|
-| M1 | More: Jobs, Quotes, Invoices (everyone); Reports, Settings (admin) | Rail + phone More sheet (`MoreMenu`, counts) | FA `more` and `more-for-a-tech`: rows exist, only Jobs works (list) | B | Wire every row to the office page; admin Settings and Reports open the office's own (Settings already drills in on a phone). |
-| M2 | Reports (revenue, month figures) and Settings (People, Services, Billing, Messages, API keys) for an admin, hidden from a tech | `ReportsScreen`, `SettingsScreen` | Rows drawn for owner, inert | I | Open the office screens; no rebuild. |
-| M3 | Phone tab bar | Home, Schedule, Customers, Jobs, More (`TAB_ITEMS`) | My day, Schedule, Customers, More | I | Three tab bars exist (section 5, F1). |
-| M4 | Role rules | `docs/ROLES.md`; `schedulePeopleFor` | Ryan (`role="owner"`) vs tech; the prototype still says "owner" | I | "owner" is retired (Admin, Tech); rename `role` in `FieldApp`. |
-| X1 | A tech does every action an admin does | `visitBar(access "collect")` limits a tech; API `read`+`collect`; pages `readOnly` for a tech | AV gives a tech Not done and Book/Quote | B | Make the office code match ROLES: `visitBar` for a tech = same as admin; give a tech `write` scoped to their own visits and customers (ROLES "Real build" step 3). Resolve the open question (a tech sees all customers or only their own) before building the Customers tab. |
-| X2 | A tech sees only their own schedule | `schedulePeopleFor` | MW with no picker for a tech | F | Matches. |
-| X3 | Gate code and access note: every property for an admin, own visits for a tech | `gateYard`, `TECH_HIDDEN_FACTS` | AV shows them on the visit | F | Matches. |
+| # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
+|---|---|---|---|---|---|---|
+| M1 | More: Jobs, Quotes, Invoices (everyone); Reports, Settings (admin) | Rail + phone More sheet (`MoreMenu`, counts) | FA `more` and `more-for-a-tech`: rows exist, only Jobs works (list) | B | Wire every row to the office page; admin Settings and Reports open the office's own (Settings already drills in on a phone). | closed: every row opens the office page; a tech's More has no Reports or Settings |
+| M2 | Reports (revenue, month figures) and Settings (People, Services, Billing, Messages, API keys) for an admin, hidden from a tech | `ReportsScreen`, `SettingsScreen` | Rows drawn for owner, inert | I | Open the office screens; no rebuild. | closed |
+| M3 | Phone tab bar | Home, Schedule, Customers, Jobs, More (`TAB_ITEMS`) | My day, Schedule, Customers, More | I | Three tab bars exist (section 5, F1). | closed |
+| M4 | Role rules | `docs/ROLES.md`; `schedulePeopleFor` | Ryan (`role="owner"`) vs tech; the prototype still says "owner" | I | "owner" is retired (Admin, Tech); rename `role` in `FieldApp`. | closed |
+| X1 | A tech does every action an admin does | `visitBar(access "collect")` limits a tech; API `read`+`collect`; pages `readOnly` for a tech | AV gives a tech Not done and Book/Quote | B | Make the office code match ROLES: `visitBar` for a tech = same as admin; give a tech `write` scoped to their own visits and customers (ROLES "Real build" step 3). Resolve the open question (a tech sees all customers or only their own) before building the Customers tab. | open: real build (the prototype's bar and pages give a tech every action; the API's `write` scope for a tech limited to their own visits and customers is not built) |
+| X2 | A tech sees only their own schedule | `schedulePeopleFor` | MW with no picker for a tech | F | Matches. | closed |
+| X3 | Gate code and access note: every property for an admin, own visits for a tech | `gateYard`, `TECH_HIDDEN_FACTS` | AV shows them on the visit | F | Matches. | closed |
 
 ### 3.12 Counts
 
@@ -318,3 +318,51 @@ Steps 1 to 3 are the structural ones and make the rest mostly wiring. Steps 4 to
 ## Quote (step 6) status, Dec 1 2026
 
 The field's `QuoteSheet`, the four-step `QuoteFlowScreen` and its model are deleted. "+" > Send a quote opens the office's `NewQuoteSheet`, then the office's `QuotePage` (editor, Send a quote dialog with preview, deposit and Both, Remind, Revise, Mark approved by hand, Archive, Change service, the job from an approval) in the field shell (`field/FieldQuotes.tsx`, stories `Admin/Tech view/Quote in the field`). More > Quotes is the office's `QuotesList`, its rows and every quote link (customer page, crumb, "Open job") open the page. A tech sees the quotes of their own customers plus the ones they made (`field/quote-access.ts`; `QuoteRecord.createdBy`). Rows Q1 to Q10, Q12, Q13 closed. Q11 (price change after approval) is the office's `ApprovedJobPage`, reached by Open job. The office quote has no discount, optional lines, valid-until, Expired state or message field, so the field has none; they are office decisions, not field gaps.
+
+
+## 7. Final status (Dec 2 2026)
+
+**88 of 107 rows closed, 19 open.** Closed means the field app (Storybook prototype) does what the office does, with the office's own component, words and states; "real build" items are closed in the prototype and wait on the API.
+
+### Open rows
+
+| Row | Why it is open |
+|---|---|
+| V9 | open: the Waiting on customer pill is not drawn on the field visit (Customer confirmed is in More) |
+| V14 | open: Skip for a late Season Pass visit is on the office's pass page only |
+| V18 | open: Remove and "Show to customer" per photo are not on the field visit |
+| C9 | open: real build (the field's amount is the lines' total; tax per line arrives with the API) |
+| C10 | open: no "View receipt" after a payment |
+| C12 | open on purpose: Tap to Pay is not built anywhere |
+| K5 | open on purpose: the office has not built archive, merge or delete |
+| G5 | open: the visit names its Season Pass but does not link to the pass page (the customer's page does) |
+| S2 | open: the field's Schedule is one list of days; Month and the List's filters are on the office door |
+| S5 | open: Reorder stops and the route map are not in the field |
+| S7 | open on purpose: the office has not built Block time or Rain out |
+| T2 | open: real build (the saved words are read at send time by the API; the preview names the signed-in person) |
+| T4 | open: the Texts paused line is not shown in the field's Send a message |
+| T5 | open on purpose: two-way texting is not built anywhere |
+| O1 | open: real build (the banner, and Charge off with no signal, are drawn; the outbox is not built) |
+| O2 | open: the field's load error keeps its own sentences (NEW words 5 and 6 below) until Hannah approves them or they move to RecordStates' words |
+| O3 | open: sign in is hidden from the walk until Hannah approves its sentences |
+| O4 | open on purpose: a native-app concern |
+| X1 | open: real build (the prototype's bar and pages give a tech every action; the API's `write` scope for a tech limited to their own visits and customers is not built) |
+
+### NEW words that need Hannah's yes (the one list)
+
+Everything else on a field screen is a word the office already uses.
+
+| # | Where | Words | Why they are new |
+|---|---|---|---|
+| 1 | The "+" in the top bar (its name for a screen reader) and its sheet's title | "Create" | The office has "New job", "New quote" and "New customer" as three buttons; the phone has one "+" for all three and it needs a name |
+| 2 | The "+" sheet's rows | "Book a job", "Send a quote" | Hannah's own names for the two flows (the office buttons say "New job", "New quote"); "New customer" is the office's |
+| 3 | More, for one person's push settings, and that screen's title | "Notifications" | No office screen has it; the office's Settings are admin-only and this is each person's own |
+| 4 | The ask before the system's notification prompt (My day, the first visit assigned) | "Tell you when a visit is assigned to you?" and "You can change this in More." with "Allow" and "Not now" | No office sentence exists; it replaces the earlier "Tell you when a customer texts back?", which named a push that does not exist |
+| 5 | No signal | "No signal." and "No signal. 2 waiting to send." | The office has no offline state; used on the banner and under Collect's choices when the card cannot be charged |
+| 6 | A load that failed | "Couldn't load your day." and "Your changes are safe on this phone." with "Try again" | The office's error words are for a page; the phone's are for a day |
+| 7 | My day with every visit done | "Every visit is done." | The office's Today says "Nothing here" per group |
+| 8 | A direct link to an admin-only page, as a tech | "That page is not yours." | The office never shows an admin page to a tech, so it has no sentence |
+| 9 | Not done's dialog (shared with the office since Dec 1) | "It stays on its job as Not done, and the reason is kept." and "Later" | Flagged NEW on Dec 1 in `not-done-flow.ts`; listed here so there is one list |
+| 10 | The lock-screen story only (not an app screen) | "Badge only" (the name of the muted bell on a silent push) | A label for the prototype's picture of a silent push |
+
+Push titles and bodies are NOT new: each is an existing alert's name and sentence (`docs/plans/2026-12-01-field-flows.md`, "Push notifications").

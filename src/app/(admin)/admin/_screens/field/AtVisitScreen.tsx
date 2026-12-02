@@ -87,7 +87,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   const plan = visitFooter(facts, "all")
   const whole = fieldBar(visitBar(facts, plan, "all", day), phase !== "before" || stop.done, notDoneOn)
   // the visit is its job's page in the field (a one-visit job): nothing links to the page it is on, so Open job is offered only when a host has another page for it
-  const bar = onOpenJob ? whole : { ...whole, more: whole.more.filter((id) => id !== "open-job"), secondary: whole.secondary.filter((id) => id !== "open-job") }
+  const bar = onOpenJob ? whole : { ...whole, primary: whole.primary === "open-job" ? undefined : whole.primary, more: whole.more.filter((id) => id !== "open-job"), secondary: whole.secondary.filter((id) => id !== "open-job") }
   const card = cardOf(stop)
   const way = [stop.yard?.mustBeHome ? "Must be home." : "", stop.yard?.accessNote ?? ""].filter(Boolean).join(" ")
   const state = stop.done ? rowState(stop, false) : undefined

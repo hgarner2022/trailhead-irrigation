@@ -9,6 +9,7 @@ import type { Person } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { FieldShell } from "./FieldShell"
+import { cn } from "@/lib/utils"
 
 // The Schedule tab (research, job 8; Storybook only): the next days, each its written date over its visits in route order, read only; a day with nothing says "No visits yet." and keeps its place. For an owner or an admin the
 // header carries the people picker (Me, each person, All): Hannah's rule of Dec 1 2026, the only difference between a tech and Ryan is which schedule they see. A tech is given no `people`, so no picker is drawn.
@@ -33,7 +34,7 @@ export interface MyWeekScreenProps {
 }
 
 export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [] }: MyWeekScreenProps) {
-  const { inShell } = useFieldColumn()
+  const { inShell, column } = useFieldColumn()
   return (
     <FieldShell
       header={
@@ -42,7 +43,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
             title="Schedule"
             door={inShell ? undefined : <HeaderButtons onInbox={onInbox} unread={false} onCreate={onCreate} />}
           />
-          {people && people.length > 1 && <div className="mx-auto w-full max-w-lg px-4 pt-3"><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
+          {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
         </>
       }
     >

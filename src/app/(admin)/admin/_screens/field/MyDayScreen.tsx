@@ -40,11 +40,13 @@ export interface MyDayScreenProps {
   areas?: AreaGroup[]
   /** the first visit was just assigned and notifications have not been asked: the one ask, in context (never at launch) */
   askNotifications?: { onAllow?: () => void; onLater?: () => void }
+  /** Needs action, the office's own list (what a push maps to): under the day's visits */
+  needs?: ReactNode
   /** no signal: the banner, and how many writes wait */
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
@@ -99,6 +101,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
           ))}
         </div>
       )}
+      {needs}
       {next && <FieldOnMyWay open={asking} onOpenChange={setAsking} facts={{ first: next.firstName, who, service: next.service.toLowerCase(), amount: "", phone: next.phone ?? "", address: next.street, dueOn: "" }} onConfirm={send} />}
     </FieldShell>
   )

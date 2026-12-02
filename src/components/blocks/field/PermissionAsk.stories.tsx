@@ -8,5 +8,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Location: Story = { args: { kind: "location", title: "Use your location for Directions?", line: "Only while the app is open.", onAllow: fn(), onLater: fn() }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: "Allow" })); await expect(args.onAllow).toHaveBeenCalled() } }
-export const Notifications: Story = { args: { kind: "notifications", title: "Tell you when a customer texts back?", line: "You can change this in More." } }
+export const Notifications: Story = { args: { kind: "notifications", title: "Tell you when a visit is assigned to you?", line: "You can change this in More." } }
 export const Camera: Story = { args: { kind: "camera", title: "Use the camera for photos?", line: "Only when you press Add photo." } }
