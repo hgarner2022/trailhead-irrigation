@@ -24,7 +24,7 @@ export const QuickCreate: Story = {
   args: { startSheet: "menu" },
   play: async ({ canvasElement }) => {
     const b = body(canvasElement)
-    for (const name of ["Book a job", "Send a quote", "New customer"]) await expect(await b.findByRole("button", { name })).toBeInTheDocument()
+    for (const name of ["New job", "New quote", "New customer"]) await expect(await b.findByRole("button", { name })).toBeInTheDocument()
   },
 }
 

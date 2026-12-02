@@ -25,7 +25,12 @@ import { fieldActions } from "./field-actions"
 import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
 import { ALL_MESSAGES } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
-import { FIELD_WITHOUT, fieldTabs } from "@/components/blocks/admin-nav"
+import { FileText, Inbox, Receipt, Users } from "lucide-react"
+import { newCount, REQUEST_FIXTURES } from "../design/requests/request-model"
+import { waitingCount } from "../design/quotes/quote-list-model"
+import { ALL_QUOTE_FIXTURES } from "../design/quotes/quote-fixtures"
+import { pastDueCount } from "../design/invoice-search"
+import { INVOICE_ROWS } from "../design/invoice-fixtures"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { NeedsCard, ScheduleControls } from "./FieldAppParts"
@@ -37,8 +42,7 @@ import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
-import type { AdminSection } from "@/components/blocks/AdminShell"
-import { DesignShell } from "../design/DesignShell"
+import { FieldAppFrame, type FieldTabId } from "@/components/blocks/field"
 import { RouteScreen } from "../design/walkthrough/WalkScreens"
 import { parseHref, type Route } from "../design/walkthrough/routes"
 import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
@@ -47,9 +51,8 @@ import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 // with Undo, Mark done acts at once, then "How is this paid?" and Next: four presses a stop. `role` is Hannah's rule of Dec 1 2026. Every press is a state change here and a console line.
 // The bar is ONE config (`fieldTabs(role)` in admin-nav.ts; decided Dec 2 2026): Schedule and Inbox for a tech; Schedule, Inbox, Search and More for an admin. "day" is the ONE Schedule (it opens on today;
 // its day strip goes to any day), "schedule" is the same place opened on the days ahead (a story's start), "messages" is the Inbox. Nothing below assumes how many places there are or their order.
-type Tab = "day" | "schedule" | "messages"
-const TAB_OF: Partial<Record<AdminSection, Tab>> = { schedule: "day", messages: "messages" }
-const SECTION_OF: Record<Tab, AdminSection> = { day: "schedule", schedule: "schedule", messages: "messages" }
+type Tab = "home" | "day" | "schedule" | "messages"
+const FRAME_TAB: Record<Tab, FieldTabId> = { home: "home", day: "schedule", schedule: "schedule", messages: "needs" }
 type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route }
 
 export interface FieldAppProps {
@@ -79,7 +82,7 @@ export interface FieldAppProps {
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false, team }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = role === "admin" ? { at: "tab", tab: "home" } : { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false, team }: FieldAppProps) {
   useFieldType()
   // Ryan's team: the other people's days (an admin on his own stops reads Aaron's through the team line; nobody else means no line)
   const teamStart = team ?? (role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? TEAM_STOPS : [])
@@ -113,7 +116,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   // the Schedule's day: today, one of the next days, or Week (every day ahead in one list)
   const [picked, setPicked] = useState<string>(start.at === "week" || (start.at === "tab" && (start as { tab: Tab }).tab === "schedule") ? WEEK : STRIP_TODAY)
-  const tab = (t: Tab) => (t !== "messages" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
+  const tab = (t: Tab) => (t !== "messages" && t !== "home" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
   const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   // the People menu chooses whose visits the Schedule shows; the walk's stops are one person's (the tech's, or Ryan's own)
@@ -267,32 +270,25 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     const to = parseHref(hit.href)
     if (to) go(to)
   }
-  const current: AdminSection = screen.at === "office" ? (({ job: "jobs", customer: "customers", quote: "quotes", request: "requests", invoice: "invoices" } as Record<string, AdminSection>)[screen.route.screen] ?? (screen.route.screen as AdminSection)) : screen.at === "tab" ? SECTION_OF[screen.tab] : screen.at === "thread" ? "messages" : "home"
-  const onNavigate = (id: AdminSection) => (TAB_OF[id] ? tab(TAB_OF[id]!) : setScreen({ at: "office", route: { screen: id as Route["screen"] } }))
+  const OFFICE_LISTS = ["customers", "quotes", "invoices", "requests"]
+  const frameTab: FieldTabId = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? "more" : screen.at === "office" ? (screen.route.screen === "jobs" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? "more" : "schedule") : "schedule"
+  const onTab = (id: FieldTabId) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "needs" ? tab("messages") : id === "jobs" ? setScreen({ at: "office", route: { screen: "jobs" } }) : undefined)
+  const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
+  const list = (id: Route["screen"], label: string, icon: typeof Users, count?: number) => ({ id, label, icon, count, onSelect: () => setScreen({ at: "office", route: { screen: id } as Route }) })
   return (
-    <DesignShell
-      current={current}
-      defaultSearchOpen={startSearch !== undefined}
-      defaultSearchQuery={startSearch}
-      mine
+    <FieldAppFrame
+      role={role}
+      tab={frameTab}
+      onTab={onTab}
+      needs={needRows.length}
+      onCreate={() => setSheet("menu")}
       user={{ name: who, initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
-      tabs={fieldTabs(role)}
-      tabCounts={{ messages: needRows.length }}
-      without={FIELD_WITHOUT}
-      // "+" is in the header for BOTH roles (Hannah, Dec 1 2026). A tech has two places (Schedule, Inbox) and the header magnifier, limited to his own customers; their name at the top right is the account menu. Ryan adds Search and More (with who is signed in and Sign out) as places
-      noMore={role === "tech"}
-            accountInMore={role === "admin"}
-      onNavigate={onNavigate}
-      create={{ label: "Create", onClick: () => setSheet("menu") }}
-      onSearch={onSearch}
-      searchOrder={["customer", "visit", "job", "request", "quote", "invoice"]}
-      onOpenHit={openHit}
-      searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }}
-      moreExtras={[{ id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }]}
+      search={{ onSearch, onOpen: openHit, action: { label: "New customer", onSelect: () => setSheet("customer") }, order: ["customer", "visit", "job", "request", "quote", "invoice"], defaultOpen: startSearch !== undefined, defaultQuery: startSearch }}
+      more={role === "admin" ? { rows: [list("customers", "Customers", Users), list("quotes", "Quotes", FileText, waitingCount(ALL_QUOTE_FIXTURES)), list("invoices", "Invoices", Receipt, pastDueCount(INVOICE_ROWS)), list("requests", "Requests", Inbox, newCount(REQUEST_FIXTURES)), notifications] } : undefined}
+      accountExtras={role === "tech" ? [notifications] : undefined}
     >
       {screenEl}
       {sheets}
-    </DesignShell>
+    </FieldAppFrame>
   )
 }
-

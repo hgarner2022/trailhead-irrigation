@@ -3,7 +3,9 @@
 import type { ReactNode } from "react"
 import { useKeyboardFocus } from "../keyboard-focus"
 import { ChevronLeft, Plus } from "lucide-react"
+import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
+import { useAdminBar } from "../admin-bar"
 import { FIELD_FOCUS } from "./field-kit"
 import { useFieldColumn } from "./field-column"
 
@@ -30,8 +32,20 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
   const { column } = useFieldColumn()
   // the ring shows only while the keyboard is steering: a screen that opens with the focus on its way back (a script's focus, a sheet closing) never draws a box round it
   const kbd = useKeyboardFocus()
+  // a root screen's title and its one summary line live in the app's header (the frame's title slot), as the office's PageHeader does; a drill-in keeps them under its crumb
+  const bar = useAdminBar()
+  const slot = bar?.mode === "bar" && !back ? bar.title : null
+  const head = (
+    <>
+      <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
+      {line && <p className="type-admin-meta truncate text-muted-foreground">{line}</p>}
+    </>
+  )
+  if (bar?.mode === "bar" && !back && !slot) return null
+  // inside the app frame the frame header is the one banner of the page
+  const Root = bar ? "div" : "header"
   return (
-    <header data-slot="field-header" className={className}>
+    <Root data-slot="field-header" className={className}>
       <div className={cn(column, "flex flex-col gap-1 pt-1")}>
         {back && (
           <div className="flex items-center justify-between gap-3">
@@ -42,12 +56,13 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
           {status}
           </div>
         )}
-        <div className="flex items-start justify-between gap-3">
+        {slot && createPortal(head, slot)}
+        <div className={cn("flex items-start justify-between gap-3", slot && !door && !status && !children && "hidden")}>
           <div className="min-w-0">
-            <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
-            {(line || (status && !back)) && (
+            {!slot && <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>}
+            {((line && !slot) || (status && !back)) && (
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
+                {line && !slot && <p className="type-admin-meta text-muted-foreground">{line}</p>}
                 {!back && status}
               </div>
             )}
@@ -56,7 +71,7 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
         </div>
         {children}
       </div>
-    </header>
+    </Root>
   )
 }
 

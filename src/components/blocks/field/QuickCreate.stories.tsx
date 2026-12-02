@@ -7,4 +7,4 @@ const meta = { title: "Admin/Tech view/Blocks/QuickCreate", component: QuickCrea
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Three: Story = { args: { onPick: fn() }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: "Book a job" })); await expect(args.onPick).toHaveBeenCalledWith("book") } }
+export const Three: Story = { args: { onPick: fn() }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: "New job" })); await expect(args.onPick).toHaveBeenCalledWith("book") } }
