@@ -35,6 +35,7 @@ import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { NeedsCard, ScheduleControls } from "./FieldAppParts"
 import { stopLine } from "./field-view"
+import { FieldHome } from "./FieldHome"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
@@ -259,6 +260,33 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       )
     }
     if (screen.at !== "tab") return null
+    if (screen.tab === "home") {
+      const everyone = [...mineStops, ...teamStops]
+      const mineToday = myDay(mineStops, day)
+      const teamToday = myDay(teamStops, day)
+      const all = [...mineToday.rows, ...teamToday.rows]
+      const team = teamStops.length ? [{ id: "person_truck-2", name: teamName, done: teamToday.rows.filter((r) => r.done).length, total: teamToday.rows.length, late: teamToday.rows.filter((r) => isPastWindow(r, now)).length }] : []
+      return (
+        <FieldHome
+          day={mineToday}
+          now={now}
+          money={dayMoneyOf(everyone, day)}
+          team={team}
+          needRows={needRows}
+          counts={{ late: all.filter((r) => isPastWindow(r, now)).length, ahead: all.filter((r) => !r.done && !isPastWindow(r, now)).length, done: all.filter((r) => r.done).length }}
+          sent={sent}
+          who={who}
+          onOpen={open}
+          onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })}
+          onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))}
+          onPerson={() => (setViewing(true), tab("day"))}
+          onEveryone={() => tab("day")}
+          onNeeds={() => tab("messages")}
+          onOpenNeed={(href) => { const visit = new URL(href, "http://prototype.local").searchParams.get("visit"); const to = parseHref(href); if (visit && find(visit)) open(visit); else if (to) go(to) }}
+          onSchedule={() => tab("day")}
+        />
+      )
+    }
     if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
     return <MyDayScreen title={viewing ? `${teamName.split(" ")[0]}'s day` : "Today"} controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
