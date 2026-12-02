@@ -212,7 +212,9 @@ export const Messages: Story = {
     await expect(canvas.getByRole("region", { name: "Needs action" })).toBeInTheDocument()
     await expect(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: /Inbox/ })).toHaveTextContent("4 waiting")
     // the conversation whose last text was not delivered is first
-    const rows = within(canvasElement.querySelector('[data-slot="phone-list"]') as HTMLElement).getAllByRole("button")
+    await expect(canvas.getByRole("heading", { name: "Waiting on you" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "Earlier" })).toBeInTheDocument()
+    const rows = within(canvasElement.querySelector('[data-slot="inbox-waiting-conversations"]') as HTMLElement).getAllByRole("button")
     await expect(rows[0]!).toHaveTextContent("Paul Anderson")
     await expect(rows[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await expect(canvas.queryByText(/Reyes/)).toBeNull()
@@ -234,7 +236,7 @@ export const MessageThread: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Trailhead: Aaron is on the way to 100 Briggs St.")).toBeInTheDocument()
     await expect(canvas.getByText(/On the way · text · Nov 12 · Delivered/)).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Open visit" }))
+    await userEvent.click(canvas.getByRole("button", { name: /100 Briggs St/ }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "100 Briggs St" })).toBeInTheDocument()
   },
 }

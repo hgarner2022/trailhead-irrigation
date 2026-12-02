@@ -74,13 +74,15 @@ export interface AtVisitScreenProps {
   initialPhase?: Phase
   /** Undo on the On my way line was pressed: the text is stopped */
   onMyWayUndo?: () => void
+  /** Text opens the customer's one thread (the Inbox's) instead of a dialog of its own */
+  onOpenThread?: () => void
   /** whose stop this is when it is not the signed-in person's ("Aaron"): said under the title */
   ownedBy?: string
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [notDoneOpen, setNotDoneOpen] = useState(false)
   const toast = useUndoToast()
@@ -152,14 +154,14 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
               phoneSecondary
               extraMore={extraMore}
               labels={{ move: "Move or reassign" }}
-              intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), text: () => setMessaging(true), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
+              intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), text: () => (onOpenThread ? onOpenThread() : setMessaging(true)), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
             />
           </PinnedBar>
         )
       }
     >
       <GateCodeCallout code={card.gateCode} note={way} />
-      <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} textHref={card.textHref} onText={() => setMessaging(true)} street={card.street} firstName={card.firstName} />
+      <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} textHref={card.textHref} onText={() => (onOpenThread ? onOpenThread() : setMessaging(true))} street={card.street} firstName={card.firstName} />
       <StopYard stop={stop} last={stop.lastVisit} action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>} />
       {steps.length > 0 && (
         <SectionCard title={`Checklist · ${steps.filter((x) => x.done).length} of ${steps.length}`} id="field-steps" flush>

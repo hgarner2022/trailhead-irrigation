@@ -1,5 +1,5 @@
 import type { ChoiceRow, InboxItem } from "@/components/blocks/field"
-import type { Person } from "@/lib/admin/types"
+import type { Attention, Person } from "@/lib/admin/types"
 // What the app walk needs beyond Tech Two's day (Storybook only): customers to find, the catalogue as the Book and Quote sheets list it (the prices are the website's), open days, the inbox and Ryan's people. The 555 numbers ring nowhere.
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 
@@ -41,3 +41,6 @@ export const INBOX: InboxItem[] = [
   { id: "i4", kind: "quote", title: "Quote approved", line: "Cory Hale, $240", time: "Yesterday" },
 ]
 
+
+/** What lands in Ryan's Inbox when a tech marks a stop Not done: the person, the stop and the reason (NEW words, flagged for Hannah; the row is the office's "unplaced" kind). */
+export const NOT_DONE_ROW: Attention = { kind: "unplaced", key: "not-done-sample", visitId: "f4", since: "2026-11-12T18:05:00Z", message: "Aaron could not finish 312 Cherry Ave: Could not get in." }

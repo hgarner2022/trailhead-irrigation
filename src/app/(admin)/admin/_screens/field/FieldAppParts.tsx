@@ -12,10 +12,12 @@ import { PUSH_NOW } from "./push-fixture"
 // Two pieces of the field app's screens (Storybook only), kept out of FieldApp so it stays one readable file.
 
 /** Needs action in the Inbox: the office's own block and rows in a card ("Nothing needs you." at zero). A row is a link to its record; the app takes the press and opens the record in place. */
-export function NeedsCard({ rows, onOpen }: { rows: Attention[]; onOpen: (href: string) => void }) {
+export function NeedsCard({ rows, onOpen, title }: { rows: Attention[]; onOpen: (href: string) => void; /** the card's own title; none under an Inbox group heading */ title?: string }) {
   return (
     <div
       data-slot="field-needs"
+      role="region"
+      aria-label="Needs action"
       onClickCapture={(e) => {
         const a = (e.target as HTMLElement).closest("a[href]")
         if (!a) return
@@ -24,7 +26,7 @@ export function NeedsCard({ rows, onOpen }: { rows: Attention[]; onOpen: (href: 
         onOpen(a.getAttribute("href") ?? "")
       }}
     >
-      <SectionCard title="Needs action" id="field-needs-h">
+      <SectionCard title={title} id="field-needs-h">
         <NeedsAttention items={rows} now={PUSH_NOW} readOnly />
       </SectionCard>
     </div>

@@ -61,9 +61,16 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
 }
 
 /** A 48 px outline icon button, the admin's own (a name for a screen reader, an optional unread dot). */
-export function HeaderButton({ label, children, onClick, unread }: { label: string; children: ReactNode; onClick?: () => void; unread?: boolean }) {
+export function HeaderButton({ label, children, onClick, unread, href }: { label: string; children: ReactNode; onClick?: () => void; unread?: boolean; /** a link (Call in a thread's header is a tel: address) */ href?: string }) {
+  const cls = cn("relative flex size-12 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-navy shadow-xs hover:bg-stone", FIELD_FOCUS)
+  if (href)
+    return (
+      <a href={href} aria-label={label} className={cls}>
+        {children}
+      </a>
+    )
   return (
-    <button type="button" aria-label={label} onClick={onClick} className={cn("relative flex size-12 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-navy shadow-xs hover:bg-stone", FIELD_FOCUS)}>
+    <button type="button" aria-label={label} onClick={onClick} className={cls}>
       {children}
       {unread && <span aria-label="Unread" className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-primary" />}
     </button>

@@ -13,9 +13,10 @@ import { jobIdOfStop, joinWorld } from "./field-world"
 import { RecordNotFound } from "../design/RecordStates"
 import { customerRows, INVOICES } from "../design/walkthrough/data"
 import { searchDesign } from "../design/DesignShell"
+import type { Attention } from "@/lib/admin/types"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
-import { INBOX, PEOPLE } from "./field-app-fixture"
+import { INBOX, NOT_DONE_ROW, PEOPLE } from "./field-app-fixture"
 import { BookJob } from "./BookJob"
 import { AREAS, HISTORY } from "./field-fixture"
 import { FieldNewQuote } from "./FieldQuotes"
@@ -31,6 +32,7 @@ import { FIELD_WITHOUT, fieldTabs } from "@/components/blocks/admin-nav"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { NeedsCard, ScheduleControls } from "./FieldAppParts"
+import { stopLine } from "./field-view"
 import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
@@ -56,7 +58,7 @@ import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 type Tab = "day" | "schedule" | "messages"
 const TAB_OF: Partial<Record<AdminSection, Tab>> = { schedule: "day", messages: "messages" }
 const SECTION_OF: Record<Tab, AdminSection> = { day: "schedule", schedule: "schedule", messages: "messages" }
-type Screen = { at: "notifications" } | { at: "thread"; id: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
+type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -157,9 +159,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   }
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
-  const needRows = PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))
+  // a tech's Not done lands in Ryan's Inbox with its reason and the stop (decided Dec 2 2026); a stop marked Not done in this walk adds its own row
+  const notDoneRows: Attention[] = role === "admin" ? [NOT_DONE_ROW, ...stops.filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: `${day}T19:00:00Z`, message: `${firstNameOf(s.visit?.personName) ?? "Aaron"} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))] : []
+  const needRows = [...notDoneRows, ...PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))]
   const needs = (
     <NeedsCard
+      title={undefined}
       rows={needRows}
       onOpen={(href) => {
         const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
@@ -194,8 +199,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           key={person.clientId}
           person={person}
           messages={messages}
-          onBack={() => tab("messages")}
-          backLabel="Inbox"
+          onBack={() => (screen.from && find(screen.from) ? open(screen.from) : tab("messages"))}
+          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Inbox"}
+          visitLine={about?.visitId ? stopLine(find(about.visitId)!, day) : undefined}
           onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
           onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
           onSend={(m) => (console.info("send message", person.clientId, m.channel), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: person.clientId, channel: m.channel === "text" ? "sms" : "email", kind: "note", body: m.body, at: `${day}T19:00:00Z`, status: "sent" }]))}
@@ -222,6 +228,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           backLabel="Schedule"
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
+          onOpenThread={() => stop.visit?.clientId && setScreen({ at: "thread", id: stop.visit.clientId, from: stop.id })}
           onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet"), setSent((s) => [...s, stop.id]), { ok: true as const })}
           onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)))}
           ownedBy={role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
