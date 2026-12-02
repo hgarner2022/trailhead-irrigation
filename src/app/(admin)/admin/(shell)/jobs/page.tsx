@@ -13,11 +13,11 @@ export const metadata: Metadata = { title: "Jobs" }
 export const dynamic = "force-dynamic"
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ job?: string; visit?: string; money?: string; status?: string; kind?: string }> }) {
-  const principal = await requireAdmin()
+  await requireAdmin()
   const { job, visit, money, status, kind } = await searchParams
   const data = await getAdminData("live")
   const today = new Date().toISOString()
   const services = serviceOptions(data.services, jobRows(data, today))
   const defaultFilters = [...filterFrom("money", money, MONEY_OPTIONS), ...filterFrom("stage", status, STAGE_OPTIONS), ...filterFrom("kind", kind, services)]
-  return <JobsScreen data={data} today={today} defaultJobId={job} defaultVisitId={visit} defaultFilters={defaultFilters} readOnly={principal.role === "tech"} actions={jobActions} visitActions={visitActions} customerActions={{ recordMarketingOptOut }} />
+  return <JobsScreen data={data} today={today} defaultJobId={job} defaultVisitId={visit} defaultFilters={defaultFilters} actions={jobActions} visitActions={visitActions} customerActions={{ recordMarketingOptOut }} />
 }

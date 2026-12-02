@@ -15,7 +15,7 @@ import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
 import { hasScope } from "@/lib/auth/principal"
-import { assertSees, inScope, isTech } from "../visible"
+import { assertSees, inScope } from "../visible"
 
 export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
 
@@ -28,7 +28,8 @@ const MessageOut = z.object({
 })
 
 export const messagesList = defineHandler({
-  name: "messages.list", method: "GET", path: "/messages", scope: "read",
+  name: "messages.list",
+  tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "GET", path: "/messages", scope: "read",
   summary: "The messages the app sent, newest first. Every message is outbound; filter by customer or visit.",
   input: z.object({ customerId: Id.optional(), visitId: Id.optional(), ...pageInput }), output: page(MessageOut),
   async run(ctx, input) {
@@ -56,25 +57,29 @@ export const messagesList = defineHandler({
 const RefreshedOut = z.object({ id: Id, status: z.string().describe("Twilio's status for the text now: queued, sending, sent, delivered, undelivered or failed."), errorCode: z.string().nullable() })
 
 export const messagesRefreshDelivery = defineHandler({
-  name: "messages.refreshDelivery", method: "POST", path: "/messages/refresh-delivery", scope: "write",
+  name: "messages.refreshDelivery",
+  tech: "filtered", method: "POST", path: "/messages/refresh-delivery", scope: "write",
   summary: "Ask Twilio what became of the newest texts that have no final delivery report (none yet, or only queued, sending or sent) and store the answers, the same way a delivery report from Twilio is stored. A text that came back undelivered or failed raises its Home row. Answers each text checked.",
   input: z.object({ limit: z.number().int().min(1).max(200).default(50).describe("How many of the newest texts to check.") }),
   output: z.array(RefreshedOut),
   async run(ctx, input) {
-    return refreshDelivery(ctx.db, { organizationId: ctx.organizationId, limit: input.limit, now: ctx.now })
+    // a tech checks, and is told about, only the texts of their own visits; the office checks the organization's
+    return refreshDelivery(ctx.db, { organizationId: ctx.organizationId, limit: input.limit, now: ctx.now, only: inScope(ctx, s.messageLog.visitId, "visit") })
   },
 })
 
 export const messagesSend = defineHandler({
-  name: "messages.send", method: "POST", path: "/messages", scope: "collect", status: 201,
+  name: "messages.send",
+  tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "POST", path: "/messages", scope: "collect", status: 201,
   summary: "Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
   input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
-    // Every message needs the write scope, except On my way, which a tech may send for their own visit (owner decision, Nov 30 2026).
-    const techOnTheWay = isTech(ctx) && input.kind === "on-the-way"
-    if (!hasScope(ctx.principal, "write") && !techOnTheWay) throw new ApiError("forbidden", "This call needs the write scope")
-    if (techOnTheWay) assertSees(ctx, "visit", input.visitId)
+    // Every message needs the write scope (a key made only to collect sends none). A tech holds it, and sends only to a customer and about a
+    // visit they see: `callApi` has checked both ids, and they are asked again here.
+    if (!hasScope(ctx.principal, "write")) throw new ApiError("forbidden", "This call needs the write scope")
+    assertSees(ctx, "customer", input.customerId)
+    if (input.visitId) assertSees(ctx, "visit", input.visitId)
     const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId), eq(s.customer.organizationId, ctx.organizationId)))
     if (!customer) throw new ApiError("not_found", "Customer not found")
     const origin = readAppUrl()

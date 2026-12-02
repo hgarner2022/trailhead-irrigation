@@ -26,10 +26,27 @@ describe("ctxFromSession", () => {
   it("refuses when nobody is signed in", async () => {
     await expect(ctxFromSession(deps(null))).rejects.toMatchObject({ code: "unauthorized" })
   })
-  it("carries the person's scopes: a tech reads but cannot cancel", async () => {
+  it("carries the person as they are: a tech reads their own and a pass that is not theirs is not found", async () => {
+    await db.insert(s.person).values({ id: "person_tech_ctx", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech" })
     const ctx = await ctxFromSession(deps(tech))
-    await expect(callApi(ctx, passesList, {})).resolves.toBeDefined()
-    await expect(callApi(ctx, passesCancel, { id: "p5" })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(ctx, passesList, {})).resolves.toMatchObject({ data: [] })
+    await expect(callApi(ctx, passesCancel, { id: "p5" })).rejects.toMatchObject({ code: "not_found" })
+  })
+  it("reads the role fresh: a session that says admin is a tech once the person is one, and an admin again when promoted back", async () => {
+    const stale = { ...owner, id: "u-stale", email: tech.email, role: "admin" as const }
+    expect((await ctxFromSession(deps(stale))).principal).toMatchObject({ role: "tech" })
+    await expect(callApi(await ctxFromSession(deps(stale)), passesCancel, { id: "p5" })).rejects.toMatchObject({ code: "not_found" })
+    await db.update(s.person).set({ role: "admin" }).where(eq(s.person.id, "person_tech_ctx"))
+    expect((await ctxFromSession(deps(tech))).principal).toMatchObject({ role: "admin" })
+    await db.update(s.person).set({ role: "tech" }).where(eq(s.person.id, "person_tech_ctx"))
+  })
+  it("refuses a person taken out of service, and one whose address is no longer a person's, whatever the session says", async () => {
+    await db.update(s.person).set({ active: false }).where(eq(s.person.id, "person_tech_ctx"))
+    await expect(ctxFromSession(deps(tech))).rejects.toMatchObject({ code: "unauthorized" })
+    await expect(ctxFromSession(deps({ ...owner, email: tech.email }))).rejects.toMatchObject({ code: "unauthorized" })
+    await db.update(s.person).set({ active: true }).where(eq(s.person.id, "person_tech_ctx"))
+    await expect(ctxFromSession(deps({ ...owner, email: "gone@example.com" }))).rejects.toMatchObject({ code: "unauthorized" })
+    await expect(ctxFromSession(deps(tech))).resolves.toBeDefined()
   })
   it("logs each call under the person", async () => {
     await callApi(await ctxFromSession(deps(owner)), passesList, {})

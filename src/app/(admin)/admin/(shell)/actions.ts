@@ -24,7 +24,7 @@ import { requireAdmin } from "@/lib/auth/guard"
 import { jobUrl } from "@/lib/admin/links"
 import { retryQueueTasks } from "@/lib/admin/queue-retry"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
-import { act, nothing, type ActionOutcome } from "./act"
+import { act, adminOnly, nothing, type ActionOutcome } from "./act"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
 import { chargeCard } from "./visit-actions"
 import { toApiScopes } from "./key-scopes"
@@ -122,8 +122,7 @@ export const recordMarketingOptOut = async (customerId: string, note = "Opted ou
   act((ctx) => nothing(callApi(ctx, consentsRecord, { id: customerId, marketingOptIn: false, marketingChannels: [], source: "admin", note })))
 
 /**
- * The Notes and history block's Add note: `events.note` as the signed-in person. A tech may add one (the only action here that is
- * not a manager's), and the answer is the note as a line of the story, so the block shows it before the page has refreshed.
+ * The Notes and history block's Add note: `events.note` as the signed-in person. A tech may add one on a record they see, and the answer is the note as a line of the story, so the block shows it before the page has refreshed.
  */
 export const addNote = async (about: "customer" | "property" | "job" | "visit", aboutId: string, text: string): Promise<ActionOutcome<TimelineLine>> =>
   act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId, text })], [])[0]!, "tech")
@@ -136,7 +135,7 @@ export const addNote = async (about: "customer" | "property" | "job" | "visit", 
  * panel on Visits, a pass to its job on Jobs.
  */
 export async function attentionAction(item: Attention): Promise<ActionOutcome | { ok: true; data: undefined; message: string }> {
-  await requireAdmin("manager")
+  await requireAdmin()
   // A card that failed on a one-off job has no pass to send the link for: the row opens the visit, where the other ways to pay are.
   if ((item.kind === "charge-failed" || item.kind === "card-expiring" || item.kind === "no-card") && item.passId) {
     const sent = await act((ctx) => callApi(ctx, passesSendCardUpdateLink, { id: item.passId }))
@@ -144,7 +143,11 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
   }
   if (item.kind === "jobs-failed" && item.queueIds?.length) {
     const ids = item.queueIds
-    const retried = await act(async (ctx) => retryQueueTasks(ctx.db, ctx.organizationId, ids))
+    // the queue has no handler, so the API is not there to refuse a tech: the action does
+    const retried = await act(async (ctx) => {
+      adminOnly(ctx)
+      return retryQueueTasks(ctx.db, ctx.organizationId, ids)
+    })
     return retried.ok ? { ok: true, data: undefined, message: retried.data === 1 ? "Retrying that task." : `Retrying ${retried.data} tasks.` } : retried
   }
   if (item.kind === "not-closed" && item.visitId) {

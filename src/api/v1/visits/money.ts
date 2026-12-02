@@ -16,6 +16,7 @@ import { VisitOut } from "./schemas"
 
 export const visitsMarkClosed = defineHandler({
   name: "visits.markClosed",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/close",
   scope: "collect",

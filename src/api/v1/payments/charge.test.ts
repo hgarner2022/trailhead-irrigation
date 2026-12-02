@@ -175,7 +175,7 @@ describe("what the review found", () => {
   })
 })
 
-describe("a tech collects and changes nothing else", () => {
+describe("a tech collects, and refunds, cancels and edits, on their own visits only", () => {
   const asTech = () => ctxFor(db, tech, "2027-05-07T20:00:00Z")
   // a tech sees and acts on only the visits assigned to them (src/api/v1/visible.ts), so each visit here is given to the tech first
   const TECH_PERSON = "person_tech_charge"
@@ -199,13 +199,25 @@ describe("a tech collects and changes nothing else", () => {
     expect(await callApi(asTech(), invoicesSend, { jobId: c.jobId })).toMatchObject({ total: 145 })
   })
 
-  it("may not refund, cancel, edit a visit or change a price", async () => {
+  it("may not refund, cancel, edit or reprice a visit that is someone else's: it answers not found, like a missing one", async () => {
     const v = await doneRepair()
     const paid = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "cash" })
-    await expect(callApi(asTech(), paymentsRefund, { paymentId: paid.id })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(asTech(), paymentsRefund, { paymentId: paid.id })).rejects.toMatchObject({ code: "not_found" })
     const open = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
-    await expect(callApi(asTech(), visitsCancel, { id: open.id })).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30 })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(asTech(), visitsCancel, { id: open.id })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30 })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(asTech(), visitsUpdate, { id: open.id, price: 1 })).rejects.toMatchObject({ code: "not_found" })
+  })
+
+  it("may refund, edit, reprice and cancel on a visit of their own (Hannah, Dec 1 2026)", async () => {
+    const v = await doneRepair()
+    await giveTech(v.id)
+    const paid = await callApi(asTech(), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "cash" })
+    expect(await callApi(asTech(), paymentsRefund, { paymentId: paid.id })).toMatchObject({ amount: -145, refundsPaymentId: paid.id })
+    const open = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
+    await giveTech(open.id)
+    expect(await callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30, price: 160 })).toMatchObject({ durationMinutes: 30, amount: 160 })
+    expect(await callApi(asTech(), visitsCancel, { id: open.id })).toMatchObject({ status: "cancelled" })
   })
 })
 

@@ -137,7 +137,8 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 }
 
 export const settingsGet = defineHandler({
-  name: "settings.get", method: "GET", path: "/settings", scope: "read",
+  name: "settings.get",
+  tech: "open", method: "GET", path: "/settings", scope: "read",
   summary: "The scheduling windows, buffers, town orders and message templates. People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
@@ -146,7 +147,8 @@ export const settingsGet = defineHandler({
 })
 
 export const settingsUpdate = defineHandler({
-  name: "settings.update", method: "PATCH", path: "/settings", scope: "admin",
+  name: "settings.update",
+  tech: "deny", method: "PATCH", path: "/settings", scope: "admin",
   summary: "Change one section of the settings. The change is written to the change log with who made it.",
   input: z.object({ section: z.enum(Object.keys(SECTIONS) as [Section, ...Section[]]), value: z.unknown().describe("The new value; its shape depends on the section (see settings.get).") }),
   output: SettingsOut,
@@ -168,7 +170,8 @@ export const settingsUpdate = defineHandler({
 const ChangeOut = z.object({ id: Id, at: Iso, who: z.string(), field: z.string(), from: z.string(), to: z.string() })
 
 export const settingsChangesList = defineHandler({
-  name: "settings.changes.list", method: "GET", path: "/settings/changes", scope: "read",
+  name: "settings.changes.list",
+  tech: "deny", method: "GET", path: "/settings/changes", scope: "read",
   summary: "The settings change log, newest first: who changed which field, from what to what.",
   input: z.object(pageInput), output: page(ChangeOut),
   async run(ctx, input) {

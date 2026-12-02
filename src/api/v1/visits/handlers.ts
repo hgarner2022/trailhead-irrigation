@@ -29,7 +29,7 @@ import { isRoutePerson, personByAnyId, resolvePersonId } from "../people/handler
 import { recordChange } from "../passes/queries"
 import { loadVisit, visitOut, visitsQuery, withJobCredit } from "./queries"
 import { VisitOut, who } from "./schemas"
-import { inScope } from "../visible"
+import { canSeePerson, inScope, ownOffers } from "../visible"
 
 const FINAL = ["completed", "cancelled", "skipped"] as const
 
@@ -44,7 +44,8 @@ export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: s
   const id = input.personId ?? input.truckId
   if (!id) throw new ApiError("invalid", "Say who takes the visit", [{ path: "personId", message: "Give a person" }])
   const person = await personByAnyId(ctx, id)
-  if (!person) throw notFound("Person")
+  // a tech puts a visit only on a day they may open, their own (`callApi` has already checked the id; this is the second lock)
+  if (!person || !canSeePerson(ctx, person.id)) throw notFound("Person")
   if (person.id === current) return person
   if (!isRoutePerson(person)) throw new ApiError("unprocessable", `${person.name} is not in service`)
   if (!person.workingDays.includes(weekdayOf(day))) throw new ApiError("unprocessable", `${person.name} does not work on ${weekdayOf(day)}days`)
@@ -53,6 +54,7 @@ export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: s
 
 export const visitsList = defineHandler({
   name: "visits.list",
+  tech: { refs: (i) => [["person", i.personId ?? i.truckId], ["pass", i.passId]] },
   method: "GET",
   path: "/visits",
   scope: "read",
@@ -96,6 +98,7 @@ export const visitsList = defineHandler({
 
 export const visitsGet = defineHandler({
   name: "visits.get",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "GET",
   path: "/visits/{id}",
   scope: "read",
@@ -171,6 +174,7 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
 
 export const visitsMove = defineHandler({
   name: "visits.move",
+  tech: { refs: (i) => [["visit", i.id], ["person", i.personId ?? i.truckId]] },
   method: "POST",
   path: "/visits/{id}/move",
   scope: "write",
@@ -188,6 +192,7 @@ export const visitsMove = defineHandler({
 
 export const visitsConfirm = defineHandler({
   name: "visits.confirm",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/confirm",
   scope: "write",
@@ -204,6 +209,7 @@ export const visitsConfirm = defineHandler({
 
 export const visitsStretch = defineHandler({
   name: "visits.stretch",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/stretch",
   scope: "write",
@@ -222,6 +228,7 @@ export const visitsStretch = defineHandler({
 
 export const visitsRequestMove = defineHandler({
   name: "visits.requestMove",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/request-move",
   scope: "write",
@@ -242,6 +249,7 @@ export const visitsRequestMove = defineHandler({
 
 export const visitsLinkRequest = defineHandler({
   name: "visits.linkRequest",
+  tech: "deny",
   method: "POST",
   path: "/visits/{id}/jobber-request",
   scope: "write",
@@ -276,6 +284,7 @@ async function loadPickable(ctx: Ctx, id: string) {
 
 export const visitsAreaDays = defineHandler({
   name: "visits.areaDays",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "GET",
   path: "/visits/{id}/area-days",
   scope: "read",
@@ -286,13 +295,14 @@ export const visitsAreaDays = defineHandler({
   output: z.object({ days: z.array(Day), offers: z.array(OfferOut) }),
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] }))
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
     return { days: offers.map((o) => o.day), offers }
   },
 })
 
 export const visitsPick = defineHandler({
   name: "visits.pick",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/pick",
   scope: "write",
@@ -303,7 +313,8 @@ export const visitsPick = defineHandler({
   output: VisitOut,
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] }))
+    // a tech picks only among their own open starts, so the visit stays theirs
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
     // The person is the one whose slot adds the least drive that day; no time is written in this step (a day is the promise).
     const best = offers.find((o) => o.day === input.day)?.slots[0]
     if (!best) throw new ApiError("unprocessable", "That day is not one of the days on offer; pick another.")
