@@ -41,29 +41,47 @@ export interface CollectPaymentProps {
   confirmFor?: (picked: PayOption, reference: string) => AskCopy | null
   /** a quiet "Pay later" beside the button (the plan's own name for leaving it unpaid; "Not now" is a customer word): leaves the job Done and unpaid, writes nothing */
   notNow?: boolean
+  /** a check, Venmo or cash may be less than what is unpaid (a partial payment, `recordOfficePayment` allows it): the amount box shows with the full amount as its placeholder; left empty it records it all */
+  partial?: boolean
+  /** no signal (the field): a card charge needs signal, so its button is off up front and the line under the choices says why; a check, Venmo, cash or Pay later still go */
+  offline?: boolean
+  /** "list" is the phone's flat rows (every way shown, the chosen one tinted and saying its effect once, 48 high); "panel" is the office's */
+  look?: "panel" | "list"
   /** called once the money has gone through (or the invoice has), so a panel can drop its Cancel and leave the one Close */
   onSettled?: () => void
   /** the money has gone through: the page changes state and says so in a toast, so the block shows no result card of its own and no Close (the way paid and its words are passed) */
   onDone?: (done: { way: PayChoice; title: string; line: string }) => void
+  /** how the receipt goes: the customer's own channel (a phone gets a text); email when left out */
+  receiptChannel?: "email" | "text"
+  /** the words on the one button once it has gone through ("Next: 153 Weld County Rd 5" on the phone); "Close" when left out */
+  closeLabel?: string
+  /** the amount that was paid ("$95"): the result reads "$95 paid" with the way under it ("Card. Receipt texted to Christopher.") */
+  paidAmount?: string
   className?: string
 }
 
 // a way to pay is an option: navy when chosen, the same look as every choice in a form (`optionClass`); the radio inside keeps the group's keyboard behaviour and its ring shows on the box, only while the keyboard is steering (a click leaves no orange ring round the navy fill)
 const RADIO = "flex min-h-14 items-start gap-3 px-3 py-2 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed"
 
-function Choice({ option, checked, disabled, onPick, effect }: { option: PayOption; checked: boolean; disabled: boolean; onPick: () => void; effect?: ReactNode }) {
+// the phone's list look: a light row, the chosen one tinted with a primary border; the chosen row says what pressing the button does ONCE (the effect, in the customer's own channel), the others say nothing under their name
+const LIST_ROW = "flex min-h-12 items-start gap-3 rounded-lg border px-3 py-3 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+
+function Choice({ option, checked, disabled, onPick, effect, list }: { option: PayOption; checked: boolean; disabled: boolean; onPick: () => void; effect?: ReactNode; list?: boolean }) {
   const title = useId()
   const line = useId()
+  const detail = list ? (checked && effect ? null : checked || option.disabled ? option.line : null) : option.line
   return (
-    <div className={cn(optionClass({ selected: checked, focus: "hasKbd" }), RADIO)} onClick={() => !disabled && onPick()}>
-      <input type="radio" name="pay-choice" value={option.value} checked={checked} disabled={disabled} onChange={onPick} aria-labelledby={title} aria-describedby={line} className={cn("mt-0.5 size-4 shrink-0 outline-none", checked ? "accent-white" : "accent-primary")} />
+    <div className={list ? cn(LIST_ROW, checked ? "border-primary bg-primary/10" : "border-border bg-card") : cn(optionClass({ selected: checked, focus: "hasKbd" }), RADIO)} onClick={() => !disabled && onPick()}>
+      <input type="radio" name="pay-choice" value={option.value} checked={checked} disabled={disabled} onChange={onPick} aria-labelledby={title} aria-describedby={line} className={cn("mt-0.5 size-4 shrink-0 outline-none", checked && !list ? "accent-white" : "accent-primary")} />
       <span className="flex min-w-0 flex-col">
         <span id={title} className="font-medium">
           {option.label}
         </span>
-        <span id={line} className={optionDetailClass(checked)}>
-          {option.line}
-        </span>
+        {detail && (
+          <span id={line} className={list ? "text-muted-foreground" : optionDetailClass(checked)}>
+            {detail}
+          </span>
+        )}
         {effect}
       </span>
     </div>
@@ -80,10 +98,10 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", paidAmount, className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
-  const [more, setMore] = useState(false)
+  const [more, setMore] = useState(look === "list")
   const [reference, setReference] = useState("")
   const [amount, setAmount] = useState("")
   const [problem, setProblem] = useState(plan.declined ? "The card didn't go through. Pick another way." : "")
@@ -95,8 +113,10 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const busy = pending || plan.charging
   // While the card is being charged the panel says so, from the press or from a charge already going through.
   const charging = plan.charging || (pending && picked.value === "card")
+  const noSignal = offline && picked.value === "card"
   const handed = picked.value === "check" || picked.value === "venmo" || picked.value === "cash"
-  const settle = (answer: Answer, done: { title: string; line: string }) => {
+  const settle = (answer: Answer, doneWords: { title: string; line: string }) => {
+    const done = paidAmount && doneWords.title.startsWith("Paid, ") ? { title: `${paidAmount} paid`, line: `${doneWords.title.slice(6).replace(/^./, (c) => c.toUpperCase())}. ${doneWords.line}` } : doneWords
     if (answer.ok) {
       if (onDone) onDone({ way: picked.value, ...done })
       else setResult(done)
@@ -126,11 +146,11 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const run = () => {
     start(async () => {
       const quiet = false
-      if (picked.value === "card") settle(await onCharge(quiet ? { notify: false } : undefined), { title: paidWords("card_on_file"), line: receiptLine(firstName) })
+      if (picked.value === "card") settle(await onCharge(quiet ? { notify: false } : undefined), { title: paidWords("card_on_file"), line: receiptLine(firstName, receiptChannel) })
       else if (picked.value === "invoice") settle(await onInvoice({ report, ...(quiet ? { notify: false } : {}) }), { title: "Invoice sent", line: `A pay link went to ${firstName}.` })
       else if (handed) {
         const method = picked.value as "check" | "venmo" | "cash"
-        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...(plan.needsAmount && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName) })
+        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...((plan.needsAmount || partial) && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName, receiptChannel) })
       }
     })
   }
@@ -141,8 +161,8 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         <p role="status" className="font-display text-2xl text-navy">{result.title}</p>
         <p className="type-admin-body">{result.line}</p>
         {place(
-          <Button type="button" size="touch" className={cn(!slot && "self-start")} onClick={onClose}>
-            Close
+          <Button type="button" size="touch" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>
+            {closeLabel}
           </Button>,
         )}
       </div>
@@ -150,7 +170,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   }
   return (
     <div data-slot="collect-payment" className={cn("flex flex-col gap-3", className)}>
-      <p className="type-admin-body text-muted-foreground">{summary}</p>
+      {summary && <p className="type-admin-body text-muted-foreground">{summary}</p>}
       {charging && plan.cardWords && (
         <p role="status" className="type-admin-label">
           {chargingWords(plan.amount, plan.cardWords)}
@@ -160,10 +180,10 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         {/* The panel's or dialog's own heading says it once, so the legend is for a screen reader only. */}
         <legend className="sr-only">How is this paid?</legend>
         {shown.map((o) => (
-          <Choice key={o.value} option={o} checked={picked.value === o.value} disabled={busy || Boolean(o.disabled)} onPick={() => setChoice(o.value)} effect={picked.value === o.value ? effectFor : undefined} />
+          <Choice key={o.value} option={o} checked={picked.value === o.value} disabled={busy || Boolean(o.disabled)} onPick={() => setChoice(o.value)} effect={picked.value === o.value ? effectFor : undefined} list={look === "list"} />
         ))}
       </fieldset>
-      {plan.anotherWay.length > 0 && !more && (
+      {plan.anotherWay.length > 0 && !more && look !== "list" && (
         <Button size="touch" type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => (setMore(true), setChoice("check"))}>
           Paid another way
         </Button>
@@ -173,23 +193,23 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
           <FormRow label={picked.value === "check" ? "Check number" : picked.value === "venmo" ? "Venmo handle" : "Note"} hint="Optional.">
             <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-11" />
           </FormRow>
-          {plan.needsAmount && (
+          {(plan.needsAmount || partial) && (
             <FormRow label="Amount received">
-              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder="$" className="min-h-11" />
+              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={plan.needsAmount ? "$" : String(plan.amount)} className="min-h-11" />
             </FormRow>
           )}
         </div>
       )}
       <p role="alert" className="type-admin-body text-destructive empty:hidden">
-        {problem}
+        {noSignal ? "Needs signal." : problem}
       </p>
       {place(
         <div className={cn("flex flex-wrap items-center gap-2", !slot && "w-full")}>
-          <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
+          <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || noSignal || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
             {buttonLabel ? buttonLabel(picked) : picked.button}
           </Button>
           {notNow && !plan.options.some((o) => o.value === "later") && (
-            <Button size="touch" type="button" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={onLater}>
+            <Button size="touch" type="button" variant={look === "list" ? "outline" : "ghost"} className={look === "list" ? "w-full" : "text-muted-foreground"} disabled={busy} onClick={onLater}>
               Pay later
             </Button>
           )}

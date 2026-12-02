@@ -1,12 +1,12 @@
 import { Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { StatusPill } from "@/components/blocks/StatusPill"
 import { ContactActions } from "./ContactActions"
-import { FieldChip } from "./FieldChip"
 import { GateCodeCallout } from "./GateCodeCallout"
 import type { StopCardData } from "./field-kit"
 
-// "Where next?" (docs/DESIGN.md, "Field app"): one card, no button of its own (the action is the sticky bar). The window and its state on the first line, the street in the stop size, the customer and the service in
-// body, the way in (GateCodeCallout) and the quiet Directions, Call, Text. A window that has passed says so in gold and in words.
+// "Where next?" (docs/DESIGN.md, "Field app"): the one card the field adds to the admin's Today, in the admin's card recipe (white, hairline border, 8 px radius, 16 padding). The window and its state first, the street in the page-title
+// role, the customer and the service, the way in and Directions, Call and Text. It has no button of its own: the action is the pinned bar. A window that has passed says so in gold and in words.
 
 export type NextState = "next" | "sent" | "working"
 
@@ -18,27 +18,34 @@ export interface NextStopCardProps {
   className?: string
 }
 
-const STATE: Record<NextState, string | null> = { next: null, sent: "On my way sent", working: "Active" }
-
 export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, className }: NextStopCardProps) {
   const note = [stop.mustBeHome ? "Must be home." : "", stop.accessNote ?? ""].filter(Boolean).join(" ")
   return (
-    <section aria-labelledby="field-next" data-slot="field-next-stop" className={cn("flex flex-col gap-4 rounded-lg border border-border bg-card p-4", className)}>
+    <section aria-labelledby="field-next" data-slot="field-next-stop" className={cn("flex flex-col gap-3 rounded-lg border border-navy/20 bg-card p-4 shadow-md", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="field-next" className="type-field-caption text-foreground">
-          {state === "working" ? "Working now" : "Next visit"}
+        <h2 id="field-next" className="type-admin-meta text-muted-foreground">
+          Next visit
         </h2>
-        {STATE[state] && <FieldChip tone="info">{STATE[state]}</FieldChip>}
+        {state !== "next" ? (
+          <StatusPill status="job-active" label={state === "sent" ? "On my way sent" : "Active"} />
+        ) : (
+          <span className={cn("flex items-center gap-1.5 type-admin-label", pastWindow ? "text-warning-ink" : "text-navy")}>
+            <Clock className="size-4" aria-hidden />
+            {stop.window}
+            {pastWindow && <span className="font-semibold">Late</span>}
+          </span>
+        )}
       </div>
       <button type="button" onClick={onOpen} className="-m-1 flex cursor-pointer flex-col gap-1 rounded-lg p-1 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-        <span className={cn("flex items-center gap-2 type-field-label", pastWindow ? "text-warning-ink" : "text-navy")}>
-          <Clock className="size-5" aria-hidden />
-          {stop.window}
-          {pastWindow && <span className="type-field-meta font-semibold">Past its window</span>}
-        </span>
-        <span className="type-field-stop text-navy [overflow-wrap:anywhere]">{stop.street}</span>
-        <span className="type-field-body text-foreground">
-          {stop.customer} · {stop.service}
+        {state !== "next" && (
+          <span className="flex items-center gap-1.5 type-admin-label text-navy">
+            <Clock className="size-4" aria-hidden />
+            {stop.window}
+          </span>
+        )}
+        <span className="type-admin-title text-navy [overflow-wrap:anywhere]">{stop.street}</span>
+        <span className="type-admin-body text-foreground">
+          {stop.customer} · {stop.service} · {stop.town}
         </span>
       </button>
       <GateCodeCallout code={stop.gateCode} note={note} />

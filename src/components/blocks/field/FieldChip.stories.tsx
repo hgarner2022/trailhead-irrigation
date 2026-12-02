@@ -9,6 +9,6 @@ type Story = StoryObj<typeof meta>
 
 export const Quiet: Story = { args: { children: "Done" } }
 export const Good: Story = { args: { tone: "good", children: "Paid, Venmo" } }
-export const Warn: Story = { args: { tone: "warn", children: "Past its window" }, play: async ({ canvas }) => { await expect(canvas.getByText("Past its window")).toBeInTheDocument() } }
+export const Warn: Story = { args: { tone: "warn", children: "Late" }, play: async ({ canvas }) => { await expect(canvas.getByText("Late")).toBeInTheDocument() } }
 export const Bad: Story = { args: { tone: "bad", children: "Failed" } }
 export const Info: Story = { args: { tone: "info", children: "Active" } }

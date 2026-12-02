@@ -46,7 +46,10 @@ export const AnotherDayOpen: Story = {
     const button = Array.from(document.body.querySelectorAll("button")).find((b) => b.textContent === "Another day")!
     await userEvent.click(button)
     await expect(document.body.querySelector('[data-slot="another-day"]')).not.toBeNull()
-    await expect(document.body.querySelector('[data-slot="opening"]')).toBeNull()
+    // The suggestions list is gone (no Recommended row); only that one day's own times remain, under the calendar.
+    await expect(document.body.querySelector('[data-slot="opening"][data-recommended]')).toBeNull()
+    await expect(document.body.querySelector('[data-slot="day-times"]')).not.toBeNull()
+    await expect(Array.from(document.body.querySelectorAll("button")).some((b) => b.textContent === "Back to suggestions")).toBe(true)
   },
 }
 export const AnotherDayOpenPhone: Story = { ...AnotherDayOpen, globals: PHONE }

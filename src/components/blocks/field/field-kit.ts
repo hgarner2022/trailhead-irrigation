@@ -1,4 +1,4 @@
-// The field tier's shared pieces (docs/DESIGN.md, "Field app"): the one column, the focus ring and the tone of a chip. Only blocks/field and the field screens import it.
+// The field tier's shared pieces (docs/DESIGN.md, "Field app"): the one column, the focus ring and the tone of a chip. One system, three surfaces: nothing here is a second look. Only blocks/field and the field screens import it.
 export const FIELD_COLUMN = "mx-auto w-full max-w-lg px-4"
 export const FIELD_FOCUS = "outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
@@ -31,6 +31,3 @@ export interface StopCardData {
   callHref?: string
   textHref?: string
 }
-
-/** The field's filled button: navy, white on it is 11:1 (the brand orange is 5:1 and stays on the web). Added to a `Button` beside its size. */
-export const FIELD_PRIMARY = "bg-navy text-white hover:bg-navy-light"

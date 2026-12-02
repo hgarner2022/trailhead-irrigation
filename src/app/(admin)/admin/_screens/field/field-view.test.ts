@@ -7,9 +7,9 @@ describe("field view words", () => {
     expect(timeOf({ window: "9 to 11 am" })).toBe("9 am")
     expect(timeOf({ window: "Any time" })).toBe("Any time")
   })
-  it("a row carries one state: the money word of a done stop, or Past its window", () => {
+  it("a row carries one state: the money word of a done stop, or Late", () => {
     expect(rowState({ done: true, money: "paid", moneyWord: "Paid, Venmo" }, false)).toEqual({ tone: "good", label: "Paid, Venmo" })
-    expect(rowState({ done: false, money: "not-yet", moneyWord: "" }, true)).toEqual({ tone: "warn", label: "Past its window" })
+    expect(rowState({ done: false, money: "not-yet", moneyWord: "" }, true)).toEqual({ tone: "warn", label: "Late" })
     expect(rowState({ done: false, money: "not-yet", moneyWord: "" }, false)).toBeUndefined()
   })
 })

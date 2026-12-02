@@ -23,11 +23,8 @@ export function fieldPlan(stop: Pick<FieldStop, "price" | "card" | "isPass">, de
 const METHOD: Partial<Record<PayChoice, string>> = { card: "card_on_file", check: "check", venmo: "venmo", cash: "cash" }
 
 /** What the screen says once the choice has gone through: "Paid, Venmo" and "Receipt emailed to Amy.", or "Invoice sent" and who got the link. Pay later says nothing. */
-export function settledWords(choice: PayChoice, firstName: string): { title: string; line: string } | null {
+export function settledWords(choice: PayChoice, firstName: string, channel: "email" | "text" = "email"): { title: string; line: string } | null {
   if (choice === "invoice") return { title: "Invoice sent", line: `A pay link went to ${firstName}.` }
   const method = METHOD[choice]
-  return method ? { title: paidWords(method), line: receiptLine(firstName) } : null
+  return method ? { title: paidWords(method), line: receiptLine(firstName, channel) } : null
 }
-
-/** The chips that are long sentences take a whole row; check, Venmo and cash share one. */
-export const isWide = (choice: PayChoice) => !["check", "venmo", "cash"].includes(choice)

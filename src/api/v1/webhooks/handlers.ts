@@ -20,7 +20,8 @@ async function load(ctx: Ctx, id: string) {
 const out = (r: typeof s.webhookEndpoint.$inferSelect) => ({ id: r.id, url: r.url, events: r.events as (typeof EVENTS)[number][], active: r.active, createdAt: r.createdAt.toISOString() })
 
 export const webhooksList = defineHandler({
-  name: "webhooks.list", method: "GET", path: "/webhooks", scope: "admin", summary: "List webhook endpoints. The signing secret is shown once, when the endpoint is created.",
+  name: "webhooks.list",
+  tech: "deny", method: "GET", path: "/webhooks", scope: "admin", summary: "List webhook endpoints. The signing secret is shown once, when the endpoint is created.",
   input: z.object({}), output: z.object({ data: z.array(EndpointOut) }),
   async run(ctx) {
     const rows = await ctx.db.select().from(s.webhookEndpoint).where(eq(s.webhookEndpoint.organizationId, ctx.organizationId)).orderBy(desc(s.webhookEndpoint.createdAt))
@@ -29,7 +30,8 @@ export const webhooksList = defineHandler({
 })
 
 export const webhooksCreate = defineHandler({
-  name: "webhooks.create", method: "POST", path: "/webhooks", scope: "admin", status: 201, returnsSecret: true,
+  name: "webhooks.create",
+  tech: "deny", method: "POST", path: "/webhooks", scope: "admin", status: 201, returnsSecret: true,
   summary: "Subscribe an HTTPS URL to events. Each delivery is signed: `X-Trailhead-Signature` is the base64 HMAC-SHA256 of the body with the returned secret.",
   input: z.object({ url: z.url().refine((u) => u.startsWith("https://"), "Use an https:// URL"), events: z.array(Event).min(1) }),
   output: EndpointOut.extend({ secret: z.string().describe("Shown once; store it now.") }),
@@ -41,7 +43,8 @@ export const webhooksCreate = defineHandler({
 })
 
 export const webhooksDelete = defineHandler({
-  name: "webhooks.delete", method: "DELETE", path: "/webhooks/{id}", scope: "admin", summary: "Stop an endpoint receiving events. Its past deliveries are kept.",
+  name: "webhooks.delete",
+  tech: "deny", method: "DELETE", path: "/webhooks/{id}", scope: "admin", summary: "Stop an endpoint receiving events. Its past deliveries are kept.",
   input: idInput, output: okOutput,
   async run(ctx, input) {
     await load(ctx, input.id)
@@ -51,7 +54,8 @@ export const webhooksDelete = defineHandler({
 })
 
 export const webhooksTest = defineHandler({
-  name: "webhooks.test", method: "POST", path: "/webhooks/{id}/test", scope: "admin",
+  name: "webhooks.test",
+  tech: "deny", method: "POST", path: "/webhooks/{id}/test", scope: "admin",
   summary: "Send a signed `webhook.test` event to the endpoint now and report how it answered.",
   input: idInput, output: z.object({ delivered: z.boolean(), status: z.number().int().optional(), error: z.string().optional() }),
   async run(ctx, input) {

@@ -2,7 +2,9 @@
 
 import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
-import { AppTabBar, ActionBar, ChecklistRow, ChoiceRows, CollectSheet, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PersonPicker, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { PeopleMenu } from "@/components/blocks/PeopleMenu"
+import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
+import { ActionBar, ChecklistRow, ChoiceRows, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -14,17 +16,16 @@ import { Spec, State } from "./FieldSpec"
 // browser applies (a ring and a dimmer fill), because a still page cannot press.
 
 const PHOTO = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Crect width='88' height='88' fill-opacity='.2'/%3E%3C/svg%3E"
-const PAY = [{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }, { value: "invoice", label: "Send an invoice", wide: true }, { value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", wide: true, disabled: true }]
 
 export function FieldComponents() {
-  const [pay, setPay] = useState("card")
   const [who, setWho] = useState("me")
   const [box, setBox] = useState(false)
   const [q, setQ] = useState("")
+  const [pay, setPay] = useState("check")
   return (
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
-        <Spec name="Button" use="Field size 56; the sticky bar's is 64 and navy. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
+        <Spec name="Button" use="The admin's button at 48 (size field); the pinned bar's primary is the admin's filled orange. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
           <State label="Primary"><Button size="field">Add line</Button></State>
           <State label="Pressed"><Button size="field" className="brightness-90">Add line</Button></State>
           <State label="Focused"><Button size="field" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
@@ -34,7 +35,7 @@ export function FieldComponents() {
           <State label="Quiet"><Button size="field" variant="ghost">Cancel</Button></State>
           <State label="Loading"><Button size="field" disabled aria-busy>Sending</Button></State>
         </Spec>
-        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Arrived, Mark done, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
+        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark done, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
           <State label="One primary" wide><ActionBar primary={{ label: "On my way" }} /></State>
           <State label="With secondary" wide><ActionBar primary={{ label: "Mark done" }} secondary={{ label: "Not done" }} /></State>
           <State label="Disabled, with a note" wide><ActionBar primary={{ label: "Charge $95", disabled: true }} note="No signal. A tap needs signal." /></State>
@@ -54,8 +55,8 @@ export function FieldComponents() {
           <State label="Open" wide><ChecklistRow label="Walk the zones" checked={box} onChange={setBox} /></State>
           <State label="Done" wide><ChecklistRow label="Find the leak" checked onChange={() => undefined} /></State>
         </Spec>
-        <Spec name="Avatar / PersonPicker" use="Whose schedule: Me, each person, All, for an admin only." never="Shown to a tech; more than a row (it scrolls)." rn="ScrollView horizontal of Pressable chips; the avatar is a View with initials.">
-          <State label="Picker" wide><PersonPicker people={[{ id: "p2", name: "Tech Two" }, { id: "p3", name: "Jordan Alvarez" }]} value={who} onChange={setWho} /></State>
+        <Spec name="Avatar / PeopleMenu" use="Whose schedule: the admin's one People button (a summary, a bottom sheet with Me and Everyone, a checkbox list, search from 8 people, Done), for an admin only." never="A row of pills (it does not scale); shown to a tech." rn="A Pressable opening a native sheet with a list; the avatar is a View with initials.">
+          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} className="min-h-12" /></State>
           <State label="Avatar"><HeaderButton label="Ryan Garner">RG</HeaderButton></State>
         </Spec>
       </DsGroup>
@@ -64,17 +65,16 @@ export function FieldComponents() {
           <State label="Gate code" wide><GateCodeCallout code="4512" note="Must be home. Side gate sticks." /></State>
           <State label="Note only" wide><GateCodeCallout note="Ring the bell; the dog is friendly." /></State>
         </Spec>
-        <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Collect, Not done, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
-          <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-field-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
-          <State label="Collect (body)" wide><div className="rounded-t-xl border border-border bg-background p-4"><CollectSheet amount="$95" options={PAY} value={pay} onValue={setPay} line="Charges the Visa ending 4242 for $95." /></div></State>
+        <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Not done, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
+          <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-admin-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
         </Spec>
         <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not done, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
           <State label="Default" wide><ChoiceRows legend="Service" value="a" onChange={() => undefined} options={[{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }]} /></State>
-          <State label="Disabled (future)" wide><ChoiceRows legend="Tap" value="x" onChange={() => undefined} options={[{ value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", disabled: true }]} /></State>
+          <State label="Chosen" wide><ChoiceRows legend="How is this paid?" value={pay} onChange={setPay} options={[{ value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }]} /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Entry, photos and search">
-        <Spec name="TextField / MoneyField" use="Name, mobile, street, an amount for a line; the right keyboard each time. 56 high, 17 pt so iOS never zooms." never="A date or time typed; an amount that is the visit's price (it is never typed in the field)." rn="TextInput with inputMode and autoComplete; money as inputMode decimal with a $ prefix View.">
+        <Spec name="TextField / MoneyField" use="Name, mobile, street, an amount for a line; the right keyboard each time. 48 high, 16 pt so iOS never zooms." never="A date or time typed; an amount that is the visit's price (it is never typed in the field)." rn="TextInput with inputMode and autoComplete; money as inputMode decimal with a $ prefix View.">
           <State label="Default" wide><Input className="h-14" aria-label="Name" placeholder="Name" /></State>
           <State label="Amount" wide><Input className="h-14" aria-label="Amount" inputMode="decimal" defaultValue="35" /></State>
           <State label="Error" wide><Input className="h-14" aria-label="Mobile" aria-invalid defaultValue="303" /><p role="alert" className="mt-1 text-sm font-semibold text-destructive">Enter a mobile number.</p></State>
@@ -87,31 +87,30 @@ export function FieldComponents() {
           <State label="Uploading" wide><PhotoStrip photos={[]} uploading /></State>
           <State label="Error" wide><PhotoStrip photos={[]} error="Upload failed. Try again." /></State>
         </Spec>
-        <Spec name="Search + filter (PhoneList)" use="One search box, one Filter button holding every filter, a short card list." never="Filters, Columns or Export stacked on the screen." rn="headerSearchBarOptions on the Expo Router screen; Filter is a bottom sheet; FlatList of cards.">
+        <Spec name="Search + filter (PhoneList)" use="One search box, one Filter button holding every filter, a short card list. Every office grid is this on a phone (DataGridToolbar phone): Jobs, Customers, Invoices, Requests, the Schedule's List." never="Filters, Columns or Export stacked on the screen." rn="headerSearchBarOptions on the Expo Router screen; Filter is a bottom sheet; FlatList of cards.">
           <State label="Default" wide><PhoneList rows={[{ id: "1", title: "Nick Larson", line: "Repair", status: "needs-a-day", money: "$145 unpaid" }]} query={q} onQuery={setQ} placeholder="Search jobs" filters={[{ id: "s", label: "Status", options: [{ value: "o", label: "Open" }], value: [] }]} emptyTitle="No jobs match." /></State>
           <State label="Empty" wide><PhoneList rows={[]} query="zzz" onQuery={() => undefined} placeholder="Search jobs" emptyTitle="No jobs match." /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Chrome and feedback">
-        <Spec name="Nav header (large title)" use="The screen's title, its line, and the bell and plus at the right." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
+        <Spec name="Nav header (large title)" use="The screen's title and its line. Inside the shell the ONE create (+) and the ONE search are the top bar's, on every screen; the plus here is drawn only when a screen stands alone." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
           <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
-        <Spec name="Tab bar" use="Four places: My day, Schedule, Customers, More. Labels always shown." never="An action as a tab (Create is in the header); more than five." rn="Expo Router native tabs (UITabBarController); SF Symbols.">
-          <State label="My day, unread" wide><AppTabBar current="day" unread label="Main, My day" /></State>
-          <State label="More" wide><AppTabBar current="more" label="Main, More" /></State>
+        <Spec name="Tab bar" use="The office phone's own bar (one shell, no field bar): My day in Home's place, Schedule, Customers, Jobs and the office More sheet with its counts." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same five places.">
+          <State label="Office bar" wide><p className="type-admin-body text-foreground">Drawn by AdminTabBar with `mine`; see Admin / Tech view / App.</p></State>
         </Spec>
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
           <State label="Offline" wide><OfflineBanner waiting={2} /></State>
-          <State label="Success" wide><Notice tone="success" role="status" className="type-field-body">Paid, card. Receipt emailed to Christopher.</Notice></State>
-          <State label="Error" wide><Notice tone="error" role="alert" className="type-field-body">The card didn't go through. Pick another way.</Notice></State>
+          <State label="Success" wide><Notice tone="success" role="status" className="type-admin-body">Paid, card. Receipt emailed to Christopher.</Notice></State>
+          <State label="Error" wide><Notice tone="error" role="alert" className="type-admin-body">The card didn't go through. Pick another way.</Notice></State>
         </Spec>
         <Spec name="Empty, error, loading" use="Nothing booked; a failed load with Try again; skeleton rows while loading." never="A spinner with no frame; a blank screen." rn="View with SF Symbol; Reanimated pulse for the skeleton.">
           <State label="Empty" wide><FieldEmpty icon={Sun} title="Nothing booked today." /></State>
           <State label="Error" wide><FieldError title="Couldn't load your day." line="Your changes are safe on this phone." onRetry={() => undefined} /></State>
           <State label="Loading" wide><FieldLoading /></State>
         </Spec>
-        <Spec name="Permission ask + Inbox row" use="A permission in context with its one sentence; the inbox row for a push." never="Asking at launch; a badge with no list behind it." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; FlatList for the inbox.">
+        <Spec name="Permission ask + Inbox row" use="A permission in context with its one sentence (notifications: on My day when the first visit is assigned); a push is an alert the office already has, see Admin / Tech view / Push notifications." never="Asking at launch; a badge with no list behind it." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; FlatList for the inbox.">
           <State label="Permission" wide><PermissionAsk kind="location" title="Use your location for Directions?" line="Only while the app is open." /></State>
           <State label="Inbox" wide><InboxList items={[{ id: "1", kind: "reply", title: "Nick Larson replied", line: "Can you come after 3?", time: "10:52 am", unread: true }, { id: "2", kind: "paid", title: "Paid, card", line: "Christopher Bishop, $95", time: "9:40 am" }]} /></State>
         </Spec>

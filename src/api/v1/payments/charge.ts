@@ -21,6 +21,7 @@ export const DECLINED = "The card didn't go through. Pick another way."
 
 export const paymentsChargeCard = defineHandler({
   name: "payments.chargeCard",
+  tech: { refs: (i) => [["visit", i.visitId]] },
   method: "POST",
   path: "/payments/charge-card",
   scope: "collect",

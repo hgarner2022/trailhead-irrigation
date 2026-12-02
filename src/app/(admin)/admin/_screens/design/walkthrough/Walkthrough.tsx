@@ -28,7 +28,7 @@ import { EmptyView } from "./WalkEmpty"
 import { TechView } from "./WalkTech"
 import { WalkPhone } from "./WalkPhone"
 import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
-import { FIELD_DAY, FIELD_WEEK } from "@/components/blocks/admin-nav"
+import { FIELD_DAY } from "@/components/blocks/admin-nav"
 import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from "./walk-guide"
 
 // The one clickable admin prototype (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2): the real AdminShell around a screen chosen by
@@ -167,8 +167,8 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
       const href = a.getAttribute("href") ?? ""
       if (href.startsWith("#")) return
       stop()
-      // the phone bar's My day and My week (a person who takes visits): the field view with their own visits
-      if (href === FIELD_DAY || href === FIELD_WEEK) return (setWho("ryanField"), setStep(href === FIELD_WEEK ? "week" : "day"), setExtra(null))
+      // the phone bar's My day (a person who takes visits): the field view with their own visits
+      if (href === FIELD_DAY) return (setWho("ryanField"), setStep("day"), setExtra(null))
       const route = parseHref(href)
       if (route) go(route)
       else if (/^\/account\/receipts\//.test(href)) openReceipt(paidFrom(a.closest("tr, li")?.textContent ?? ""))

@@ -1,5 +1,7 @@
 # The phone app, two doors: research (field redesign)
 
+> **Read with the decisions made after it (Dec 2 2026 review).** The pattern tables and sources below stand. Three of the recommendations do not: (1) section 2.1's four-step Book sheet and (2) section 2.2's "flat price, no discount or message on the phone" were replaced by **parity with the office** (the office's New job and quote flow at phone size, every field reachable); (3) section 2.3's "amount not editable on the phone" was replaced by the office's Collect (typed amount, partial payment). Section 4's sizes (56/64, body 18) and the navy primary were replaced by **one design system** (the admin's roles, orange primary, 48 pt hit areas). "Arrived", the Problem sheet and the Tap to Pay "Coming soon" row are gone. The competitor screens here come from help pages; the screenshots are in `docs/plans/2026-12-01-field-teardown.md`. Current truth: `2026-12-01-field-parity-matrix.md`, `2026-12-01-field-flows.md`, `docs/ROLES.md`.
+
 Date: Dec 1 2026. Status: research and design basis. Nothing is wired. Hannah's verdict on the first field screens: "this is soooo bad ... go research then do this right. This isn't even in our design system." Her second instruction: the research must be heavy on how competitors do **booking a job, sending a quote and collecting payment**, because a tech must be able to do all three from a phone now.
 
 "Inference" marks my judgment where no source says it. I could not open the competitors' apps, so the "screens in words" below are built from their help pages and listed as such; tap counts are from the source where it gives the steps and are my count of the steps described otherwise (marked inference). Where a help page returned nothing (Workiz, Housecall Pro estimates) I say so and do not fill the gap.
@@ -145,9 +147,9 @@ Screens in words (inference): Jobber's Collect Payment is a list of method rows 
 
 | Door | Screen | Question | Primary (the sticky bar) |
 |---|---|---|---|
-| My day | My day (day, count, next stop, the rest) | Where next? | On my way, then Arrived |
+| My day | My day (day, count, next stop, the rest) | Where next? | On my way, then Mark done |
 | My day | Visit (street, callout, contact row, checklist, photos, notes) | I'm here | Mark done |
-| My day | On my way sent, Working | What state am I in? | Arrived / Mark done |
+| My day | On my way sent, Working | What state am I in? | Mark done |
 | My day | Collect (sheet) then Paid | Paid? | Charge $95 / Record / Send invoice; then Open visit |
 | My day | Problem sheet (not home, can't finish, needs a quote or repair) | Something is wrong | Send to the office |
 | My day | My week | What is coming? | none |
@@ -165,7 +167,7 @@ Hannah's rule (Dec 1 2026): **the only difference between a tech and Ryan is whi
 |---|---|---|---|---|
 | See the schedule | Own visits only | Own visits only | Own, or any person's through the picker | Own, any person's, or All |
 | Gate code, access, call, text, directions | Yes, own visits | Yes, own visits | Yes | Yes |
-| On my way, Arrived, Mark done, Not done, notes, photos, checklists | Yes | Yes | Yes | Yes |
+| On my way, Mark done, Not done, notes, photos, checklists | Yes | Yes | Yes | Yes |
 | Collect payment (card on file, check, Venmo, cash, invoice) | Yes | Yes | Yes | Yes |
 | Book a job, add a customer | Yes | Yes | Yes | Yes |
 | Send a quote, see its state | Yes | Yes | Yes | Yes |

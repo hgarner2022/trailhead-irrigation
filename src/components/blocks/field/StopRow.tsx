@@ -22,10 +22,10 @@ export interface FieldStopRowProps {
 function Body({ time, street, line, done, state }: FieldStopRowProps) {
   return (
     <>
-      <span className="flex w-14 shrink-0 items-center type-field-label text-navy tabular-nums">{done ? <Check className="size-6 text-positive-deep" aria-label="Done" /> : time}</span>
+      <span className="flex w-14 shrink-0 items-center type-admin-label text-navy tabular-nums">{done ? <Check className="size-6 text-positive-deep" aria-label="Done" /> : time}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="type-field-label text-navy [overflow-wrap:anywhere]">{street}</span>
-        <span className="type-field-meta text-foreground">{line}</span>
+        <span className="type-admin-label text-navy [overflow-wrap:anywhere]">{street}</span>
+        <span className="type-admin-meta text-foreground">{line}</span>
         {state && <FieldChip tone={state.tone} className="mt-1 self-start">{state.label}</FieldChip>}
       </span>
     </>
@@ -34,7 +34,7 @@ function Body({ time, street, line, done, state }: FieldStopRowProps) {
 
 export function FieldStopRow(props: FieldStopRowProps) {
   const { onOpen, readOnly, name } = props
-  const cls = "field-row flex w-full items-center gap-3 px-4 py-3 text-left"
+  const cls = "min-h-12 flex w-full items-center gap-3 px-4 py-3 text-left"
   if (readOnly) return <div className={cls}><Body {...props} /></div>
   return (
     <button type="button" aria-label={name} onClick={onOpen} className={cn(cls, "cursor-pointer hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>

@@ -10,8 +10,8 @@ export function FieldEmpty({ icon: Icon, title, line, action, className }: { ico
   return (
     <div data-slot="field-empty" className={cn("flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-6 py-10 text-center", className)}>
       <Icon className="size-10 text-navy" aria-hidden />
-      <p className="type-field-stop text-navy">{title}</p>
-      {line && <p className="type-field-body text-foreground">{line}</p>}
+      <p className="type-admin-card text-navy">{title}</p>
+      {line && <p className="type-admin-body text-foreground">{line}</p>}
       {action}
     </div>
   )
@@ -21,8 +21,8 @@ export function FieldError({ title, line, onRetry, retryLabel = "Try again", cla
   return (
     <div role="alert" data-slot="field-error" className={cn("flex flex-col items-center gap-3 rounded-lg border border-destructive/40 bg-card px-6 py-10 text-center", className)}>
       <TriangleAlert className="size-10 text-destructive" aria-hidden />
-      <p className="type-field-stop text-navy">{title}</p>
-      {line && <p className="type-field-body text-foreground">{line}</p>}
+      <p className="type-admin-card text-navy">{title}</p>
+      {line && <p className="type-admin-body text-foreground">{line}</p>}
       {onRetry && (
         <Button size="field" variant="outline" onClick={onRetry}>
           {retryLabel}
@@ -34,7 +34,7 @@ export function FieldError({ title, line, onRetry, retryLabel = "Try again", cla
 
 export function OfflineBanner({ waiting = 0, className }: { waiting?: number; className?: string }) {
   return (
-    <div role="status" data-slot="field-offline" className={cn("flex min-h-12 items-center gap-3 bg-warning/14 px-4 py-2 type-field-meta font-semibold text-warning-ink", className)}>
+    <div role="status" data-slot="field-offline" className={cn("flex min-h-12 items-center gap-3 bg-warning/14 px-4 py-2 type-admin-meta font-semibold text-warning-ink", className)}>
       <CloudOff className="size-5 shrink-0" aria-hidden />
       <span>No signal{waiting > 0 ? `. ${waiting} waiting to send.` : "."}</span>
     </div>
@@ -45,8 +45,23 @@ export function FieldLoading({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" aria-busy aria-label={label} data-slot="field-loading" className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="field-row animate-pulse rounded-lg border border-border bg-stone" />
+        <div key={i} className="min-h-12 animate-pulse rounded-lg border border-border bg-stone" />
       ))}
+    </div>
+  )
+}
+
+/** The day's progress as one row under the date: a thin bar, navy on stone, and "1 of 5 done" at its right, on the title's left edge. */
+export function DayBar({ done, total, className }: { done: number; total: number; className?: string }) {
+  if (total === 0) return null
+  return (
+    <div data-slot="field-day-bar" className={cn("mt-3 flex items-center gap-3", className)}>
+      <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone">
+        <div className="h-full rounded-full bg-navy" style={{ width: `${(done / total) * 100}%` }} />
+      </div>
+      <p className="shrink-0 type-admin-meta text-muted-foreground tabular-nums">
+        {done} of {total} done
+      </p>
     </div>
   )
 }

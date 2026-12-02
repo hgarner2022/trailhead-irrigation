@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { minutesAt, myDay } from "./field-model"
-import { FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY } from "./field-fixture"
+import { AREAS, FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY } from "./field-fixture"
 import { MyDayScreen } from "./MyDayScreen"
 
 // My day, the tech's Home (Storybook only). Tech Two's Thursday, November 12, 2026 at 11:20 am: the 8 am blowout is done and paid by Venmo, the
@@ -11,7 +11,7 @@ import { MyDayScreen } from "./MyDayScreen"
 const meta = {
   title: "Admin/Tech view/My day",
   component: MyDayScreen,
-  args: { day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })), onTab: fn() },
+  args: { areas: AREAS, day: myDay(STOPS, TODAY), now: minutesAt(NOW), onOpen: fn(), onMyWay: fn(async () => ({ ok: true as const })) },
 } satisfies Meta<typeof MyDayScreen>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -23,37 +23,37 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const NextStop: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
     await expect(canvas.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", expect.stringContaining("google.com/maps"))
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
-    await expect(within(canvas.getByRole("list", { name: "Today's visits" })).getAllByRole("listitem")).toHaveLength(4)
+    // the admin's Today groups: one done, three ahead (the next visit is the card, not in the list)
+    await expect(canvas.getByRole("heading", { name: "1 done today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "3 ahead today" })).toBeInTheDocument()
   },
 }
 
 /** The same day at laptop width: one calm column in the middle, nothing else on the page. */
 export const NextStopLaptop: Story = { ...laptop }
 
-/** On my way is confirmed once in the visit panel's words; after Send text the card reads Active and its primary is Open visit. */
+/** On my way has no confirm sheet (decided Dec 2 2026): one press texts at once and the card reads On my way sent with its primary Open visit; the Undo line is the app's. */
 export const OnMyWaySent: Story = {
   ...phone,
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    const dialog = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await dialog.findByRole("button", { name: "Send text" }))
     await expect(await canvas.findByRole("button", { name: "Open visit" })).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
   },
 }
 
-/** 12:30 pm: the 10 to 12 visit is still the next one and says Past its window in gold. */
+/** 12:30 pm: the 10 to 12 visit is still the next one and says Late in gold. */
 export const PastWindow: Story = {
   ...phone,
   args: { day: myDay(PAST_WINDOW, TODAY), now: minutesAt(LATE_NOW) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Past its window")).toBeInTheDocument()
+    await expect(canvas.getByText("Late")).toBeInTheDocument()
   },
 }
 
@@ -63,17 +63,16 @@ export const DayFinished: Story = {
   args: { day: myDay(FINISHED, TODAY) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Every visit is done.")).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: "Done today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: /done today/ })).toBeInTheDocument()
   },
 }
 
-/** Nothing booked today: the admin's own words, and the bar to the week. */
+/** Nothing booked today: the admin's own words. */
 export const NothingToday: Story = {
   ...phone,
   args: { day: myDay(NOTHING_TODAY, TODAY) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Nothing booked today.")).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Schedule" })).toBeInTheDocument()
   },
 }
 

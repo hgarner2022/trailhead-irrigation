@@ -7,6 +7,6 @@ const meta = { title: "Admin/Tech view/Blocks/ChoiceRows", component: ChoiceRows
 export default meta
 type Story = StoryObj<typeof meta>
 
-const options = [{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }, { value: "tap", label: "Tap to Pay on iPhone", detail: "Coming soon", wide: true, disabled: true }]
-export const Payment: Story = { args: { legend: "How is this paid?", options, value: "card", onChange: fn(), grid: true }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("radio", { name: "Cash" })); await expect(args.onChange).toHaveBeenCalledWith("cash"); await userEvent.click(canvas.getByRole("radio", { name: /Tap to Pay/ })); await expect(args.onChange).toHaveBeenCalledTimes(1) } }
+const options = [{ value: "card", label: "Charge the card as agreed", wide: true }, { value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }, { value: "off", label: "Not available", disabled: true }, ]
+export const Payment: Story = { args: { legend: "How is this paid?", options, value: "card", onChange: fn(), grid: true }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("radio", { name: "Cash" })); await expect(args.onChange).toHaveBeenCalledWith("cash"); await userEvent.click(canvas.getByRole("radio", { name: /Not available/ })); await expect(args.onChange).toHaveBeenCalledTimes(1) } }
 export const Services: Story = { args: { legend: "Service", options: [{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }], value: "a", onChange: fn() } }

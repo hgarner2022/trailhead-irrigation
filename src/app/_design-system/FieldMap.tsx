@@ -12,7 +12,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "My day", name: "On my way sent, Open visit", id: "admin-tech-view-my-day--on-my-way-sent", question: "Did they get told?" },
   { door: "My day", name: "Past its window", id: "admin-tech-view-my-day--past-window", question: "Am I late?" },
   { door: "My day", name: "Nothing booked / every visit done", id: "admin-tech-view-my-day--nothing-today", question: "What now?" },
-  { door: "My day", name: "Visit, before / Arrived / working", id: "admin-tech-view-at-the-visit--at-the-visit", question: "I'm here" },
+  { door: "My day", name: "Visit, before / working", id: "admin-tech-view-at-the-visit--at-the-visit", question: "I'm here" },
   { door: "My day", name: "Not done, reasons sheet", id: "admin-tech-view-at-the-visit--not-done", question: "Something went wrong" },
   { door: "My day", name: "Collect", id: "admin-tech-view-paid--card-on-file", question: "Paid?" },
   { door: "My day", name: "Collect, declined", id: "admin-tech-view-paid--card-failed", question: "It did not go through" },
@@ -21,11 +21,26 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "Both", name: "Book a job", id: "admin-tech-view-app--book-a-job", question: "Book it for them" },
   { door: "Both", name: "Send a quote", id: "admin-tech-view-app--send-a-quote", question: "Quote them" },
   { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-my-week--next-days", question: "What is coming?" },
-  { door: "Both", name: "Schedule, Ryan with the people picker", id: "admin-tech-view-app--ryan-schedule", question: "What is Tech Two doing?" },
-  { door: "Everything", name: "Customers", id: "admin-tech-view-app--customers", question: "Find a customer" },
-  { door: "Everything", name: "More", id: "admin-tech-view-app--more", question: "Where is the rest?" },
-  { door: "Everything", name: "Jobs (phone list)", id: "admin-tech-view-app--jobs-phone-list", question: "Find a job" },
-  { door: "Everything", name: "Inbox", id: "admin-tech-view-app--inbox", question: "What needs me?" },
+  { door: "Both", name: "Schedule, Ryan with the people picker", id: "admin-tech-view-app--ryan-schedule", question: "What is everyone doing?" },
+  { door: "Both", name: "Not done, then Later: Unscheduled with its reason", id: "admin-tech-view-app--not-done-later", question: "Where did it go?" },
+  { door: "Both", name: "Search, a tech (own customers and jobs, New customer)", id: "admin-tech-view-app--search-finds-mine", question: "Find or add someone" },
+  { door: "Both", name: "Search, an admin (everyone)", id: "admin-tech-view-app--search-for-an-admin", question: "Find anyone" },
+  { door: "Everything", name: "Customers, a tech's own", id: "admin-tech-view-app--customers", question: "Find a customer" },
+  { door: "Everything", name: "Customers, an admin", id: "admin-tech-view-app--customers-for-an-admin", question: "Find a customer" },
+  { door: "Everything", name: "Jobs (one Filter sheet)", id: "admin-tech-view-app--jobs-phone-list", question: "Find a job" },
+  { door: "Both", name: "The bar, a tech: Schedule and Inbox", id: "admin-tech-view-app--bar-for-a-tech", question: "Where am I?" },
+  { door: "Both", name: "ONE Schedule: today, the day strip, Week", id: "admin-tech-view-app--one-schedule", question: "What is today, what is next?" },
+  { door: "Both", name: "Inbox: Waiting on you, then Earlier", id: "admin-tech-view-app--messages", question: "What needs an answer?" },
+  { door: "Both", name: "A message thread, Send a message", id: "admin-tech-view-app--message-thread", question: "What were they told?" },
+  { door: "Everything", name: "More, an admin (no Reports or Settings in the app)", id: "admin-tech-view-app--more-for-an-admin", question: "Where is the rest?" },
+  { door: "Everything", name: "Notifications, the lock screen and Needs action", id: "admin-tech-view-push-notifications--lock-screen-admin", question: "What needs me?" },
+  { door: "Everything", name: "Notifications, one person's settings", id: "admin-tech-view-push-notifications--under-more", question: "What do I get told?" },
+  { door: "My day", name: "Notifications, the ask on the first visit", id: "admin-tech-view-push-notifications--ask-on-first-visit", question: "May we tell you?" },
+  { door: "My day", name: "On my way with no signal, waiting to send", id: "admin-tech-view-app--offline-on-my-way", question: "Did they get told?" },
+  { door: "Both", name: "Move or reassign, the person first", id: "admin-tech-view-app--reassign-for-an-admin", question: "Who has it, and when?" },
+  { door: "Both", name: "Place from Unscheduled", id: "admin-tech-view-app--place-from-unscheduled", question: "Where does it go?" },
+  { door: "Both", name: "Search: the person, Call, their stop, then documents", id: "admin-tech-view-app--search-people-first", question: "Find them and call" },
+  { door: "My day", name: "Collect, no signal", id: "admin-tech-view-paid--offline", question: "Can I charge?" },
   { door: "States", name: "Offline, queue, error, loading, update required", id: "admin-tech-view-app-states--offline", question: "What if it breaks?" },
 ]
 
@@ -49,9 +64,9 @@ export function FieldMap() {
   return (
     <>
       <DsGroup title="Screen map" line="Every screen, the question it answers, and its story. My day answers three questions in a row: where next, I'm here, paid. Everything answers: find it. Both doors read the same records.">
-        <DsItem name="Flow" use="Open the app: signed in lands on My day when there are visits today, else Schedule. A visit has no tab bar, only its sticky bar.">
+        <DsItem name="Flow" use="Four presses a stop (Dec 2 2026): On my way texts at once and opens the stop (Undo is the line at the bottom, 'Start without notifying' is under More), Mark done acts at once ('Done on another day' is under More), Charge $95, then Next: the next street. Check or cash is five. Not done is four: Not done, a reason, Move and text, with Later the quiet way.">
           <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="The visit flow">
-            {["My day", "On my way", "Open visit", "Arrived", "Mark done", "Collect", "Paid", "Next visit"].map((s, i) => (
+            {["Schedule, today", "On my way", "Mark done", "Charge", "Next"].map((s, i) => (
               <li key={s} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>→</span>}
                 <span className="rounded-full bg-navy/10 px-3 py-1 text-navy">{s}</span>

@@ -1,5 +1,20 @@
 # The Trailhead app: design
 
+> **Superseded in part (Dec 2 2026, reviewed against Hannah's decisions).** This doc was written before the one-system and parity decisions. Where it disagrees with the list below, the list wins; the current truth is `docs/plans/2026-12-01-field-parity-matrix.md`, `docs/plans/2026-12-01-field-flows.md`, `docs/ROLES.md` and `docs/DESIGN.md` ("Field app").
+>
+> | This doc says | Decided since |
+> |---|---|
+> | Primary button navy, 64 pt; body 17; its own field type scale | **One design system with the office admin**: brand orange primary, the admin's type roles and components; the field only adds 48 pt hit areas and a pinned bar (Hannah, Dec 1) |
+> | Tabs My day, Schedule, Customers, More; a bell and an Inbox | The office phone bar with My day in Home's place (My day, Schedule, Customers, Jobs, More); **no bell**: the Inbox is the office's Needs action list on My day |
+> | Book a job and Send a quote as short field sheets | **Parity**: the office's own New job and quote flow at phone size; the short versions are deleted |
+> | "The amount is never typed in the field" | The office's Collect, with a typed amount for an unpriced visit and partial payment |
+> | Arrived, Problem sheet, Tap to Pay "Coming soon" row | Removed or hidden: none was discussed. The flow is the job flow's own (Today, On my way, Active, Mark done, Collect, Paid); Not done is reason, then Pick a new day or Later |
+> | Reports and Settings "as the admin rules" | Two roles, admin and tech; a tech does every action on their own records; Settings, People, API keys and Reports are admin-only |
+> | Decisions 1 to 6 open | 2 and 5 are settled (above). 1 (header "+"), 3 (a visit is a pushed screen), 4 (quote approval both ways, as the office), 6 (dark mode after v1) stand as built unless Hannah says otherwise |
+>
+> Still true and still needed before the Expo build: sections 1 (sign-in, permissions in context), 3 (states), 4 (native-feel rules, Expo pieces), 5, 6 and the interviews with Ryan and a tech.
+
+
 Date: Dec 1 2026. Status: design, Storybook only, nothing wired. Basis: `docs/plans/2026-12-01-field-app-research.md` (the three field jobs, two doors, roles) and the second research doc `docs/plans/2026-12-01-app-design-system-research.md` (PR 236; many Apple, Material and Stripe claims there are tagged [recalled] and the 7:1 rule is an inference, so each is held as a decision, not a fact). Hannah's brief: a native iOS app for the Trailhead team only (admin and tech), privately distributed (TestFlight, then a Custom App through Apple Business Manager); customers stay on the web. Where the design says "see Design system / Field app", that page shows the component with its states.
 
 ## 0. Where the two research docs agree and where I chose

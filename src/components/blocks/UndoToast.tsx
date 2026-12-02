@@ -20,10 +20,18 @@ interface Toast {
   id: number
   message: string
   undo?: () => Promise<unknown> | void
+  /** more buttons before Undo ("Open job" after a booking) */
+  extra?: readonly ToastAction[]
 }
 
-type Show = (message: string, undo?: Toast["undo"]) => void
+type Show = (message: string, undo?: Toast["undo"], extra?: readonly ToastAction[]) => void
 const UndoContext = createContext<Show | null>(null)
+const DismissContext = createContext<(() => void) | null>(null)
+
+/** Takes the toast down (Undo done is refused once a payment row exists, so its toast goes when the payment does). A no-op outside the provider. */
+export function useDismissToast(): () => void {
+  return useContext(DismissContext) ?? (() => undefined)
+}
 
 export function useUndoToast(): Show {
   return useContext(UndoContext) ?? (() => undefined)
@@ -75,24 +83,36 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
   const next = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const show = useCallback<Show>(
-    (message, undo) => {
+    (message, undo, extra) => {
       clearTimeout(timer.current)
-      setToast({ id: ++next.current, message, undo })
+      setToast({ id: ++next.current, message, undo, extra })
       timer.current = setTimeout(() => setToast(null), seconds * 1000)
     },
     [seconds],
   )
   useEffect(() => () => clearTimeout(timer.current), [])
+  // the phone app reserves the toast's height while it shows (base.css `data-toast-on`), so content scrolls clear of it
+  useEffect(() => {
+    const root = document.documentElement
+    if (toast) root.dataset.toastOn = "1"
+    else delete root.dataset.toastOn
+    return () => void delete root.dataset.toastOn
+  }, [toast])
   const value = useMemo(() => show, [show])
+  const dismiss = useCallback(() => (clearTimeout(timer.current), setToast(null)), [])
   return (
     <UndoContext.Provider value={value}>
+      <DismissContext.Provider value={dismiss}>
       {children}
       {toast &&
         createPortal(
           <ToastBar
+            // while the phone app is mounted (`data-field-type`) the toast sits at the bottom above the pinned bar, never over a title
+            placement={document.documentElement.dataset.fieldType ? "bottom" : "top"}
             message={toast.message}
-            actions={
-              toast.undo
+            actions={[
+              ...(toast.extra ?? []),
+              ...(toast.undo
                 ? [
                     {
                       label: "Undo",
@@ -103,11 +123,12 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
                       },
                     },
                   ]
-                : []
-            }
+                : []),
+            ]}
           />,
           document.body,
         )}
+      </DismissContext.Provider>
     </UndoContext.Provider>
   )
 }

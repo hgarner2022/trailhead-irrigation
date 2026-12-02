@@ -3,13 +3,19 @@
 // the next one (a Season Pass with a card on file and a gate code), a repair at Any time, and two blowouts this afternoon. The gate codes,
 // notes and phone numbers are invented for the stories; the 555 numbers ring nowhere.
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { Message } from "@/lib/admin/types"
 import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
+import type { TimelineLine } from "@/lib/events/timeline"
 import { fieldStopsFor, type FieldStop } from "./field-model"
 
 const snap = snapshot as AdminData
 
-export const TECH = { id: "person_truck-2", name: "Tech Two", initials: "TT" }
+/** the admin's areas, for the town colour bar on each row of My day */
+export const AREAS = snap.settings.areas
+
+// the snapshot's second person is the placeholder "Tech Two"; the field stories give them a real name, so a preview reads "Aaron is on the way", never "Tech is on the way"
+export const TECH = { id: "person_truck-2", name: "Aaron Lee", initials: "AL" }
 /** 11:20 am Mountain on Thursday, November 12, 2026 */
 export const NOW = "2026-11-12T18:20:00Z"
 /** 12:30 pm the same day: the 10 to 12 visit is past its window */
@@ -55,13 +61,22 @@ export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): A
   return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
 }
 
+/** The visit before each stop at its property (fixture words; the real build reads the property's newest done visit and its newest note). */
+const LAST: Record<string, FieldStop["lastVisit"]> = {
+  f2: { day: "2026-04-28", service: "Spring turn-on", who: "Aaron", note: "Zone 3 head replaced. Controller set to May start." },
+  f3: { day: "2026-06-09", service: "Repair", who: "Ryan", note: "Dog in the yard, ring the bell first." },
+  f4: { day: "2026-05-05", service: "Spring turn-on", who: "Aaron" },
+  f5: { day: "2026-05-06", service: "Spring turn-on", who: "Aaron", note: "Gate code changed to 1990." },
+}
+const withLast = (stops: FieldStop[]): FieldStop[] => stops.map((s) => (LAST[s.id] ? { ...s, lastVisit: LAST[s.id] } : s))
+
 /** Tech Two's stops, as the screens read them. */
-export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => fieldStopsFor(fieldData(visits), TECH.id, now)
+export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))
 
 export const STOPS = stopsAt()
 export const RYAN = { id: "person_truck-1", name: "Ryan Garner" }
 /** Ryan's own day on his truck (the owner who also takes visits): the same Thursday and the same stops, as his. */
-export const RYAN_STOPS = fieldStopsFor(fieldData([...todayVisits, ...laterVisits].map((v) => ({ ...v, personId: RYAN.id, personName: RYAN.name }))), RYAN.id, NOW)
+export const RYAN_STOPS = withLast(fieldStopsFor(fieldData([...todayVisits, ...laterVisits].map((v) => ({ ...v, personId: RYAN.id, personName: RYAN.name }))), RYAN.id, NOW))
 /** Every visit today done: two paid, one unpaid, one invoice out. */
 export const FINISHED = stopsAt(
   todayVisits.map((v, i) => ({ ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { payments: [], billSent: true } : {}) })),
@@ -70,6 +85,21 @@ export const FINISHED = stopsAt(
 export const NOTHING_TODAY = stopsAt(laterVisits)
 /** The same day at 12:30 pm: Christopher's 10 to 12 is past its window. */
 export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
+
+/** Aaron's day as Ryan reads it when his own stops are the app's: the same Thursday on the second truck, the first stop still open and past its window (it is 11:20 and the 8 to 9 visit is not done), so his line says Late and his day opens on it. Ids start `t-`. */
+export const TEAM_STOPS: FieldStop[] = withLast(
+  fieldStopsFor(
+    fieldData(
+      todayVisits.map((v) => {
+        const id = `t-${v.id}`
+        const base = { ...v, id, jobId: `job-${id}`, payments: [] as AdminPayment[] }
+        return v.id === "f1" ? { ...base, status: "scheduled" as const, completedOn: undefined } : base
+      }),
+    ),
+    TECH.id,
+    NOW,
+  ),
+)
 
 export const byId = (id: string, stops: FieldStop[] = STOPS): FieldStop => stops.find((s) => s.id === id)!
 
@@ -80,3 +110,29 @@ export const photo = (n: number): PhotoItem => ({
   addedBy: "tech@trailheadirrigation.com", addedByName: TECH.name, byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-12T18:40:00Z",
 })
 export const addPhoto = async (file: File) => ({ ok: true as const, photo: { ...photo(7), id: `field-photo-${file.name}` } })
+
+/** What happened on each visit before it was opened, newest first: Ryan's note on the repair and the day text on the pass visit (the story the office's Notes and history block draws). */
+export const HISTORY: Record<string, TimelineLine[]> = {
+  f3: [
+    { id: "h-f3-2", at: "2026-11-10T16:05:00Z", actor: "Ryan", what: "Dog in the yard, ring the bell first.", kind: "event", note: "Dog in the yard, ring the bell first." },
+    { id: "h-f3-1", at: "2026-11-09T15:00:00Z", actor: "Trailhead", what: "Visit scheduled for Thu, Nov 12", kind: "event" },
+  ],
+  f2: [{ id: "h-f2-1", at: "2026-10-29T15:00:00Z", actor: "Trailhead", what: "Text sent: day set", kind: "message" }],
+}
+
+/** What the stops' customers were sent, in the office's own kinds and words (the day-set text, the day-before reminder, On my way, a text from the office, a receipt); Paul's day-set text was filtered by the carrier. */
+const msg = (id: string, clientId: string, at: string, kind: Message["kind"], body: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind, body, at, status: "sent", deliveryStatus: "delivered", ...over })
+export const MESSAGES: Message[] = [
+  msg("fm1", "c3", "2026-10-29T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f2" }),
+  msg("fm2", "c3", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Aaron is coming tomorrow, Thu Nov 12, between 10 and 12 for your fall blowout.", { visitId: "f2" }),
+  msg("fm3", "c1", "2026-10-28T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f1" }),
+  msg("fm4", "c1", "2026-11-12T14:52:00Z", "on-the-way", "Trailhead: Aaron is on the way to 100 Briggs St.", { visitId: "f1" }),
+  msg("fm5", "c1", "2026-11-12T16:05:00Z", "receipt", "Receipt: $95 for your fall blowout at 100 Briggs St", { channel: "email", status: "delivered", deliveryStatus: undefined, visitId: "f1" }),
+  msg("fm6", "c2", "2026-11-09T17:00:00Z", "date-set", "Your repair is set for Thursday, November 12", { visitId: "f3" }),
+  msg("fm7", "c2", "2026-11-10T18:30:00Z", "note", "Trailhead: Please leave the side gate unlocked on Thursday.", { visitId: "f3" }),
+  msg("fm8", "c5", "2026-11-05T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f4", deliveryStatus: "undelivered", deliveryError: "30007" }),
+]
+/** Everything the office has sent anyone: the field's, then the snapshot's (an admin reads all of it). */
+export const ALL_MESSAGES: Message[] = [...MESSAGES, ...snap.messages]
+/** Everyone a message went to, as the Messages tab reads them. */
+export const MESSAGE_CLIENTS: Client[] = clients

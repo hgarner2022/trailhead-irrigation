@@ -8,25 +8,27 @@ import { cn } from "@/lib/utils"
 
 export type TodayGroupWords = "past" | "ahead" | "done"
 
-/** "1 past its window" / "2 past their window", "3 ahead today", "4 done today". */
+/** "1 late" / "2 late", "3 ahead today", "4 done today" (Hannah, Dec 2 2026: Late everywhere). */
 export function groupHeading(group: TodayGroupWords, count: number): string {
-  if (group === "past") return count === 1 ? "1 past its window" : `${count} past their window`
+  if (group === "past") return `${count} late`
   return `${count} ${group === "ahead" ? "ahead today" : "done today"}`
 }
 
 export interface TodayGroupProps {
   group: TodayGroupWords
   count: number
+  /** the field's week list: a day's own heading in place of the count words */
+  heading?: string
   children?: ReactNode
   className?: string
 }
 
-export function TodayGroup({ group, count, children, className }: TodayGroupProps) {
-  const id = `today-group-${group}`
+export function TodayGroup({ group, count, heading, children, className }: TodayGroupProps) {
+  const id = heading ? `today-group-${heading.replace(/\W+/g, "-")}` : `today-group-${group}`
   return (
     <section data-slot="today-group" data-group={group} aria-labelledby={id} className={cn("space-y-2", className)}>
       <h3 id={id} className={cn("type-admin-label", group === "past" && count > 0 ? "text-warning" : "text-navy")}>
-        {groupHeading(group, count)}
+        {heading ?? groupHeading(group, count)}
       </h3>
       {count > 0 ? (
         <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">{children}</ul>

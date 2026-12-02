@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import type { RowData } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ChevronDown, Download, Search, SlidersHorizontal, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { downloadCsv, rowsToCsv } from "./data-grid-csv"
+import { PhoneFilterButton, PhoneFilterSheet } from "./PhoneList"
 import { SELECT_COLUMN, headerText, type GridTable } from "./data-grid-table"
 
 // The row of controls above a DataGrid (search, filter chips, the Columns menu,
@@ -37,6 +39,8 @@ interface ToolbarProps<T extends RowData> {
   filters: GridFilter[]
   exportName?: string
   disabled?: boolean
+  /** a phone (the grid is drawn as cards): ONE search box and ONE Filter button that opens a sheet with every filter; no Columns and no Export (Hannah, Dec 1 2026: the row of menus took half the screen) */
+  phone?: boolean
 }
 
 // Radix closes the menu after a select; these menus stay open so several
@@ -198,10 +202,33 @@ function ExportButton<T extends RowData>({ table, exportName, disabled }: Pick<T
   )
 }
 
-export function DataGridToolbar<T extends RowData>({ table, nameId, search, filters, exportName, disabled }: ToolbarProps<T>) {
+/** The phone's toolbar: the search box at the row's width and the one Filter button (`PhoneList`'s own button and sheet). */
+function PhoneToolbar<T extends RowData>({ table, search, filters, disabled }: Pick<ToolbarProps<T>, "table" | "search" | "filters" | "disabled">) {
+  const [open, setOpen] = useState(false)
+  const column = search ? table.getColumn(search.column) : undefined
+  const valueOf = (id: string) => (table.getColumn(id)?.getFilterValue() as string[] | undefined) ?? []
+  const shown = filters.map((f) => ({ id: f.column, label: f.label, options: f.options, value: valueOf(f.column) }))
+  const active = shown.reduce((n, f) => n + f.value.length, 0)
+  if (!column && filters.length === 0) return null
+  return (
+    <div data-slot="data-grid-toolbar" data-phone className="flex gap-2">
+      {search && column && (
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-12 pl-9" />
+        </div>
+      )}
+      {filters.length > 0 && <PhoneFilterButton active={active} disabled={disabled} onClick={() => setOpen(true)} />}
+      <PhoneFilterSheet open={open} onOpenChange={setOpen} filters={shown} onFilter={(id, value) => table.getColumn(id)?.setFilterValue(value.length ? value : undefined)} />
+    </div>
+  )
+}
+
+export function DataGridToolbar<T extends RowData>({ table, nameId, search, filters, exportName, disabled, phone }: ToolbarProps<T>) {
   const chipIds = filters.map((f) => f.column)
   const anyActive = table.state.columnFilters.some((f) => chipIds.includes(f.id))
   const clear = () => table.setColumnFilters((current) => current.filter((f) => !chipIds.includes(f.id)))
+  if (phone) return <PhoneToolbar table={table} search={search} filters={filters} disabled={disabled} />
   return (
     <div data-slot="data-grid-toolbar" className="flex flex-wrap items-center gap-2">
       <SearchBox table={table} search={search} disabled={disabled} />

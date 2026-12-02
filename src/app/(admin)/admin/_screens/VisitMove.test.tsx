@@ -211,6 +211,6 @@ describe("Waiting on customer", () => {
     const plan = { canUndo: false } as never
     expect(visitBar(facts(true), plan, "all", "2026-11-12").more).toContain("confirmed")
     expect(visitBar(facts(false), plan, "all", "2026-11-12").more).not.toContain("confirmed")
-    expect(visitBar(facts(true), plan, "collect", "2026-11-12").more).not.toContain("confirmed")
+    expect(visitBar(facts(true), plan, "collect", "2026-11-12").more).toContain("confirmed")
   })
 })

@@ -10,9 +10,17 @@ import { checklistFor } from "@/lib/checklists"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitJob, type MoneyState } from "@/lib/admin/jobs"
 import { firstNameOf } from "@/lib/admin/people"
-import type { AdminData, ClientCard, Town, Yard } from "@/lib/admin/types"
+import type { AdminData, ClientCard, Town, Visit, Yard } from "@/lib/admin/types"
 import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
 import { dayOfVisit, kindLabel, timeWords, visitLine, visitPrice } from "../visit-panel-model"
+
+/** The visit before this one at the property: the date, the service, who did it and the newest note on it (shown on the stop as "Last visit"). */
+export interface LastVisit {
+  day: string
+  service: string
+  who: string
+  note?: string
+}
 
 export interface FieldStop {
   id: string
@@ -42,12 +50,18 @@ export interface FieldStop {
   /** whole dollars, from the visit's own lines */
   price: number
   isPass: boolean
+  /** marked Not done and not yet given a new day: the Unscheduled list's tag ("Not done, Could not get in"); it is on no day */
+  notDone?: string
   yard?: Yard
   /** "What's included": the line's description */
   included?: string
   /** the service's checklist template, copied to this visit (src/lib/checklists.ts); absent when the service has none */
   checklist?: readonly string[]
   card?: ClientCard
+  /** the visit before this one at the property, when there was one */
+  lastVisit?: LastVisit
+  /** the visit behind the stop, so the office's own dialogs and plans read what the office reads */
+  visit?: Visit
 }
 
 /** A stop with its place in the person's route for the day, 1 first. */
@@ -99,7 +113,7 @@ export const dayFinished = (rows: readonly Pick<FieldStop, "done">[]) => rows.le
 
 /** The tech's day: their stops on `day`, numbered, with the next one lifted out. */
 export function myDay(stops: readonly FieldStop[], day: string): MyDay {
-  const rows = numberRoute(stops.filter((s) => s.day === day))
+  const rows = numberRoute(stops.filter((s) => s.day === day && !s.notDone))
   const next = nextStop(rows)
   return { day, dayWords: longDay(day), rows, ...(next ? { next } : {}), rest: rows.filter((r) => r !== next), empty: rows.length === 0, finished: dayFinished(rows) }
 }
@@ -115,9 +129,12 @@ export function addDays(day: string, n: number): string {
 export function myWeek(stops: readonly FieldStop[], day: string, days = 7): WeekDay[] {
   return Array.from({ length: days }, (_, i) => {
     const d = addDays(day, i + 1)
-    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done)) }
+    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done && !s.notDone)) }
   })
 }
+
+/** The visits waiting for a day: marked Not done and sent "Later" (the office's Unscheduled list, where a Not done visit is first, with its reason). */
+export const unscheduledStops = (stops: readonly FieldStop[]): FieldStop[] => stops.filter((s) => Boolean(s.notDone) && !s.done)
 
 export interface AccessFact {
   label: string
@@ -195,6 +212,7 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
         ...(visitLine(data, v)?.description ? { included: visitLine(data, v)!.description } : {}),
         ...(checklistOfVisit(data, v.kind).length ? { checklist: checklistOfVisit(data, v.kind) } : {}),
         ...(client?.card ? { card: client.card } : {}),
+        visit: v,
       }
     })
 }

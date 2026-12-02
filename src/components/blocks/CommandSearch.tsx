@@ -1,6 +1,7 @@
 "use client"
 
-import { Briefcase, CalendarDays, FileText, Inbox, Receipt, Users } from "lucide-react"
+import { Fragment } from "react"
+import { Briefcase, CalendarDays, FileText, Inbox, Phone, Receipt, UserPlus, Users } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -19,6 +20,10 @@ export interface CommandSearchProps {
   onOpen: (hit: SearchHit) => void
   /** what the box starts with (a story that shows a search's results) */
   defaultQuery?: string
+  /** one action under the results, always there (the field's "New customer"): choosing it closes the box */
+  action?: { label: string; onSelect: () => void }
+  /** the order of the groups (the field app: customers, then their stops, then the documents); the rail's order when left out */
+  order?: readonly SearchHit["kind"][]
   /** the pause after the last key before asking, in milliseconds */
   delay?: number
 }
@@ -36,7 +41,7 @@ const GROUPS: { kind: RecordKey | "request" | "quote" | "invoice"; heading: stri
   { kind: "visit", heading: "Days", icon: CalendarDays },
 ]
 
-export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 150, defaultQuery }: CommandSearchProps) {
+export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 150, defaultQuery, action, order }: CommandSearchProps) {
   const pick = (hit: SearchHit) => {
     onOpenChange(false)
     onOpen(hit)
@@ -48,14 +53,14 @@ export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 15
           <DialogTitle>Search</DialogTitle>
           <DialogDescription>Find a customer, a job or a day by name, street, phone or number.</DialogDescription>
         </DialogHeader>
-        <SearchBox onSearch={onSearch} onPick={pick} delay={delay} defaultQuery={defaultQuery} />
+        <SearchBox order={order} onSearch={onSearch} onPick={pick} delay={delay} defaultQuery={defaultQuery} action={action ? { label: action.label, onSelect: () => (onOpenChange(false), action.onSelect()) } : undefined} />
       </DialogContent>
     </Dialog>
   )
 }
 
 /** The box and its list. It is mounted only while the dialog is open, so every opening starts empty. */
-function SearchBox({ onSearch, onPick, delay, defaultQuery }: { onSearch: CommandSearchProps["onSearch"]; onPick: (hit: SearchHit) => void; delay: number; defaultQuery?: string }) {
+function SearchBox({ onSearch, onPick, delay, defaultQuery, action, order }: { order?: CommandSearchProps["order"]; onSearch: CommandSearchProps["onSearch"]; onPick: (hit: SearchHit) => void; delay: number; defaultQuery?: string; action?: CommandSearchProps["action"] }) {
   const [query, setQuery] = useState(defaultQuery ?? "")
   const [found, setFound] = useState<{ text: string; hits: SearchHit[] }>({ text: "", hits: [] })
   const latest = useRef(0)
@@ -84,29 +89,46 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery }: { onSearch: Comman
             {!ready ? "Type a name, a street, a phone number or a pass number." : waiting ? "Searching…" : "Nothing found. Check the spelling or try the street."}
           </CommandItem>
         )}
-        {GROUPS.map(({ kind, heading, icon: Icon }) => {
+        {(order ? [...GROUPS].sort((a, b) => (order.indexOf(a.kind) + 1 || 99) - (order.indexOf(b.kind) + 1 || 99)) : GROUPS).map(({ kind, heading, icon: Icon }) => {
           const rows = hits.filter((h) => h.kind === kind)
           return rows.length === 0 ? null : (
             <CommandGroup key={kind} heading={heading}>
               {rows.map((hit) => (
-                <CommandItem key={`${kind}-${hit.id}`} value={`${kind}-${hit.id}`} onSelect={() => onPick(hit)} className="min-h-11">
-                  {hit.seeAll ? (
-                    <span data-slot="search-see-all" className="min-w-0 truncate type-admin-label text-primary-dark">{hit.title}</span>
-                  ) : (
-                    <>
-                      <Icon className="text-muted-foreground" aria-hidden />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-foreground">{hit.title}</span>
-                        {hit.detail && <span className="block truncate type-admin-meta text-muted-foreground">{hit.detail}</span>}
-                        {hit.contact && <span className="block truncate type-admin-meta text-muted-foreground">{hit.contact}</span>}
-                      </span>
-                    </>
+                <Fragment key={`${kind}-${hit.id}`}>
+                  <CommandItem value={`${kind}-${hit.id}`} onSelect={() => onPick(hit)} className="min-h-11">
+                    {hit.seeAll ? (
+                      <span data-slot="search-see-all" className="min-w-0 truncate type-admin-label text-primary-dark">{hit.title}</span>
+                    ) : (
+                      <>
+                        <Icon className="text-muted-foreground" aria-hidden />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-foreground">{hit.title}</span>
+                          {hit.detail && <span className="block truncate type-admin-meta text-muted-foreground">{hit.detail}</span>}
+                          {hit.contact && <span className="block truncate type-admin-meta text-muted-foreground">{hit.contact}</span>}
+                        </span>
+                      </>
+                    )}
+                  </CommandItem>
+                  {/* the phone's Call is the row under the person (an option inside an option is not valid), one press: the phone's own dialer */}
+                  {hit.callHref && (
+                    <CommandItem value={`${kind}-${hit.id}-call`} onSelect={() => window.location.assign(hit.callHref!)} className="min-h-11 pl-9">
+                      <Phone className="text-navy" aria-hidden />
+                      <span className="font-medium text-navy">{`Call ${hit.title.split(" ")[0]}`}</span>
+                    </CommandItem>
                   )}
-                </CommandItem>
+                </Fragment>
               ))}
             </CommandGroup>
           )
         })}
+        {action && (
+          <CommandGroup>
+            <CommandItem value="search-action" onSelect={action.onSelect} className="min-h-12">
+              <UserPlus className="text-muted-foreground" aria-hidden />
+              <span className="font-medium text-foreground">{action.label}</span>
+            </CommandItem>
+          </CommandGroup>
+        )}
       </CommandList>
     </Command>
   )

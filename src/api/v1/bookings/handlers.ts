@@ -13,6 +13,7 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 
 export const bookingsCreate = defineHandler({
   name: "bookings.create",
+  tech: "deny",
   method: "POST",
   path: "/bookings",
   scope: "write",
@@ -39,6 +40,7 @@ export const bookingsCreate = defineHandler({
 
 export const bookingsCancel = defineHandler({
   name: "bookings.cancel",
+  tech: "deny",
   method: "POST",
   path: "/bookings/{id}/cancel",
   scope: "write",

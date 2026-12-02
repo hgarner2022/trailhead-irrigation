@@ -29,9 +29,9 @@ export function SectionHeading({ children, id, level = 3, size = level === 2 ? "
   )
   if (!action) return heading
   return (
-    <div data-slot="section-heading-row" className="flex items-baseline justify-between gap-3">
+    <div data-slot="section-heading-row" className="flex items-center justify-between gap-3">
       {heading}
-      <span className="shrink-0 type-admin-body">{action}</span>
+      <span className="-my-2.5 flex shrink-0 items-center type-admin-body">{action}</span>
     </div>
   )
 }

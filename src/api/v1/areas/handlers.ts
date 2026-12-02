@@ -25,7 +25,8 @@ async function assertTownsFree(ctx: Ctx, towns: readonly string[], exceptId?: st
 }
 
 export const areasList = defineHandler({
-  name: "areas.list", method: "GET", path: "/areas", scope: "read", summary: "List the area groups: the towns a truck works on one day.",
+  name: "areas.list",
+  tech: "open", method: "GET", path: "/areas", scope: "read", summary: "List the area groups: the towns a truck works on one day.",
   input: z.object({}), output: z.object({ data: z.array(AreaOut) }),
   async run(ctx) {
     return { data: (await ctx.db.select().from(s.area).where(eq(s.area.organizationId, ctx.organizationId)).orderBy(asc(s.area.name))).map(out) }
@@ -33,7 +34,8 @@ export const areasList = defineHandler({
 })
 
 export const areasCreate = defineHandler({
-  name: "areas.create", method: "POST", path: "/areas", scope: "admin", status: 201, summary: "Add an area group.",
+  name: "areas.create",
+  tech: "deny", method: "POST", path: "/areas", scope: "admin", status: 201, summary: "Add an area group.",
   input: z.object(fields), output: AreaOut,
   async run(ctx, input) {
     await assertTownsFree(ctx, input.towns)
@@ -43,7 +45,8 @@ export const areasCreate = defineHandler({
 })
 
 export const areasUpdate = defineHandler({
-  name: "areas.update", method: "PATCH", path: "/areas/{id}", scope: "admin", summary: "Change an area group's name, towns or season order.",
+  name: "areas.update",
+  tech: "deny", method: "PATCH", path: "/areas/{id}", scope: "admin", summary: "Change an area group's name, towns or season order.",
   input: z.object(fields).partial().extend({ id: idInput.shape.id }), output: AreaOut,
   async run(ctx, { id, ...changes }) {
     await load(ctx, id)
@@ -55,7 +58,8 @@ export const areasUpdate = defineHandler({
 })
 
 export const areasDelete = defineHandler({
-  name: "areas.delete", method: "DELETE", path: "/areas/{id}", scope: "admin", summary: "Remove an area group. Areas hold no history, so this deletes the row.",
+  name: "areas.delete",
+  tech: "deny", method: "DELETE", path: "/areas/{id}", scope: "admin", summary: "Remove an area group. Areas hold no history, so this deletes the row.",
   input: idInput, output: okOutput,
   async run(ctx, input) {
     await load(ctx, input.id)

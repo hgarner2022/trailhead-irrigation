@@ -25,14 +25,14 @@ export function InboxList({ items, onOpen, className }: { items: InboxItem[]; on
         const Icon = ICON[i.kind] ?? Bell
         return (
           <li key={i.id}>
-            <button type="button" onClick={() => onOpen?.(i.id)} className={cn("field-row flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
+            <button type="button" onClick={() => onOpen?.(i.id)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
               <Icon className="size-6 shrink-0 text-navy" aria-hidden />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className={cn("type-field-label text-navy", !i.unread && "font-normal")}>{i.title}</span>
-                <span className="type-field-meta text-foreground [overflow-wrap:anywhere]">{i.line}</span>
+                <span className={cn("type-admin-label text-navy", !i.unread && "font-normal")}>{i.title}</span>
+                <span className="type-admin-meta text-foreground [overflow-wrap:anywhere]">{i.line}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className="type-field-meta">{i.time}</span>
+                <span className="type-admin-meta">{i.time}</span>
                 {i.unread && <span aria-label="Unread" className="size-3 rounded-full bg-primary" />}
               </span>
             </button>

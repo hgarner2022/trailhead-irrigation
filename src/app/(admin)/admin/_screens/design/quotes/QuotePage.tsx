@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
 import { Photos } from "@/components/blocks/Photos"
 import { recordHref } from "@/components/blocks/record-preview-model"
+import { money } from "@/lib/admin/format"
 import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFooter"
 import { RecordPage } from "@/components/blocks/RecordPage"
 import { SectionCard } from "@/components/blocks/SectionCard"
@@ -19,7 +20,7 @@ import { ChangeServiceDialog } from "./ChangeServiceDialog"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, canChangeService, canSend, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "./quote-model"
+import { canArchive, canChangeService, canSend, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
 import { quoteHeading } from "@/lib/admin/record-title"
@@ -62,6 +63,8 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
   const quote = world.quotes[quoteId]
   const job = quote?.jobId ? world.jobs[quote.jobId] : undefined
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
+  // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
+  const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
   if (!quote) return null
   const q = quote
   const pill = QUOTE_PILL[q.state]
@@ -73,9 +76,9 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
   const archive = canArchive(q) ? act("Archive", () => setDialog("archive")) : undefined
   const link = (label: string, href: string): FooterAction => ({ label, href })
 
-  const actions =
+  const draftBar =
     q.state === "draft" ? (
-      <RecordFooter primary={{ ...act("Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
+      <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
     ) : q.state === "sent" ? (
       <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
@@ -85,6 +88,19 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     ) : archive ? (
       <RecordFooter destructive={archive} destructiveInMenu />
     ) : undefined
+
+  // on the phone the total is always just above the pinned Send ("Total $145" over "Send to Andrea, $145")
+  const actions = q.state === "draft" && draftBar && phone ? (
+    <div className="flex w-full flex-col gap-2">
+      <p data-slot="quote-total" className="flex items-baseline justify-between type-admin-label text-navy">
+        <span>Total</span>
+        <span className="tabular-nums">{money(quoteTotal(q))}</span>
+      </p>
+      {draftBar}
+    </div>
+  ) : (
+    draftBar
+  )
 
   const notice = noticeOf(q)
   return (
@@ -216,4 +232,12 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
       )}
     </>
   )
+}
+
+/** The phone app (`data-field-type`) names the customer and the amount on the pinned Send ("Send to Andrea, $145"); the office keeps "Send a quote". */
+const phoneNow = () => typeof document !== "undefined" && Boolean(document.documentElement.dataset.fieldType) && window.matchMedia("(max-width: 767px)").matches
+const watchPhone = (cb: () => void) => {
+  const watch = new MutationObserver(cb)
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-field-type"] })
+  return () => watch.disconnect()
 }

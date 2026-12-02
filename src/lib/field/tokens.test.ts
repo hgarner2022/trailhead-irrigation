@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { FIELD_COLOURS, FIELD_PAIRS, FIELD_SIZES, FIELD_TYPE, contrast } from "./tokens"
+import { FIELD_COLOURS, FIELD_PAIRS, FIELD_TYPE, contrast } from "./tokens"
 
 // The field tokens may not drift from the web's CSS, and every colour pair must keep its contrast (docs/DESIGN.md, "Field app").
 const css = (file: string) => readFileSync(join(process.cwd(), "src/app", file), "utf8")
@@ -21,13 +21,6 @@ describe("field tokens", () => {
       expect(Number(m?.[1]) * 16, t.role).toBe(t.size)
     }
   })
-  it("every size equals base.css", () => {
-    const rem = (v: string) => Number(base.match(new RegExp(`${v}:\\s*([0-9.]+)rem`))?.[1]) * 16
-    expect(rem("--field-target")).toBe(FIELD_SIZES.control)
-    expect(rem("--field-primary")).toBe(FIELD_SIZES.primary)
-    expect(rem("--field-row")).toBe(FIELD_SIZES.row)
-    expect(rem("--field-gap")).toBe(FIELD_SIZES.gap)
-  })
   it("every pair keeps its contrast", () => {
     for (const p of FIELD_PAIRS) expect(contrast(FIELD_COLOURS[p.fg], FIELD_COLOURS[p.bg]), `${p.fg} on ${p.bg}`).toBeGreaterThanOrEqual(p.min)
   })
@@ -39,7 +32,8 @@ describe("field tokens", () => {
     expect(contrast(c.destructive, mix(c.destructive, "#FFFFFF", 0.1))).toBeGreaterThanOrEqual(4.5)
     expect(contrast(c.navy, mix(c.navy, "#FFFFFF", 0.1))).toBeGreaterThanOrEqual(7)
   })
-  it("never sets a body or label smaller than 14 points", () => {
-    for (const t of FIELD_TYPE) expect(t.size).toBeGreaterThanOrEqual(14)
+  it("the field's type is the admin's: every role is a type-admin class, and body and label are never under 14", () => {
+    for (const t of FIELD_TYPE) expect(t.cls).toMatch(/^type-admin-/)
+    for (const t of FIELD_TYPE.filter((x) => x.role === "body" || x.role === "label")) expect(t.size).toBeGreaterThanOrEqual(14)
   })
 })

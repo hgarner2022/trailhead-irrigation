@@ -18,32 +18,37 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** Walk a stop: On my way, Open visit, Arrived, Mark done, Charge, then the next visit is one press away (Open visit, decided Nov 30 2026). */
+/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark done (no dialog), Charge $95, then Next. The play counts them. */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Send text" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Open visit" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Arrived" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
-    await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Open visit" }))
+    let presses = 0
+    const press = async (name: string | RegExp) => (presses++, userEvent.click(await canvas.findByRole("button", { name })))
+    await press("On my way")
+    await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher: Aaron is on the way/)).toBeInTheDocument()
+    await press("Mark done")
+    await press("Charge $95")
+    await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
+    await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
+    // once a payment exists Undo done is refused, so the toast that offered it is gone
+    await expect(within(canvasElement.ownerDocument.body).queryByRole("button", { name: "Undo" })).toBeNull()
+    await press("Next: 153 Weld County Rd 5")
     await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()
+    await expect(presses).toBe(4)
   },
 }
 
-/** The bar: four tabs (My day, Schedule, Customers, More); "+" is in the header, not the bar. */
+/** One shell, the decided bar (`fieldTabs`): a tech has Schedule (it opens on today) and Inbox; "Today" in the day strip snaps back from any day. */
 export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("button")).toHaveLength(4)
-    await userEvent.click(within(bar).getByRole("button", { name: "Schedule" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
-    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "My day" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
+    await expect(within(bar).getAllByRole("link")).toHaveLength(2)
+    await userEvent.click(within(bar).getByRole("link", { name: /Inbox/ }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Inbox" })).toBeInTheDocument()
+    await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Schedule" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today, 1 of 5 done/ })).toBeInTheDocument()
+    await expect(canvas.getByText("Next visit")).toBeInTheDocument()
   },
 }
 

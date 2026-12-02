@@ -10,6 +10,9 @@ vi.mock("next/navigation", () => ({ redirect: (to: string) => redirectMock(to) }
 const accountPrincipalMock = vi.fn(async (_db: unknown, p: unknown) => p)
 vi.mock("./account-principal", () => ({ accountPrincipal: (db: unknown, p: unknown) => accountPrincipalMock(db, p) }))
 vi.mock("@/db", () => ({ db: () => ({}) }))
+// who the person is today: the same principal unless a test says they were demoted (a role) or taken out of service (null)
+const currentMock = vi.fn(async (_db: unknown, p: unknown): Promise<unknown> => p)
+vi.mock("./current", () => ({ currentPrincipal: (db: unknown, p: unknown) => currentMock(db, p) }))
 
 import { requireAdmin, requireCustomer, roleAtLeast } from "./guard"
 
@@ -38,6 +41,26 @@ describe("requireAdmin", () => {
     await expect(requireAdmin("owner")).rejects.toThrow("redirect:/admin/sign-in")
     authMock.mockResolvedValue(person("admin", "owner"))
     expect((await requireAdmin("owner")).role).toBe("owner")
+  })
+})
+
+describe("requireAdmin reads the person as they are today", () => {
+  it("sends a person taken out of service to sign in, whatever their session says", async () => {
+    authMock.mockResolvedValue(person("admin", "admin"))
+    currentMock.mockResolvedValueOnce(null)
+    await expect(requireAdmin()).rejects.toThrow("redirect:/admin/sign-in")
+  })
+  it("takes the role from today: an admin made a tech no longer passes an admin-only page", async () => {
+    authMock.mockResolvedValue(person("admin", "admin"))
+    currentMock.mockResolvedValueOnce({ ...person("admin", "tech").principal })
+    await expect(requireAdmin("admin")).rejects.toThrow("redirect:/admin/sign-in")
+    currentMock.mockResolvedValueOnce({ ...person("admin", "tech").principal })
+    expect((await requireAdmin()).role).toBe("tech")
+  })
+  it("sends a former staff member with no customer record away from the account too", async () => {
+    authMock.mockResolvedValue(person("admin", "admin"))
+    currentMock.mockResolvedValueOnce(null)
+    await expect(requireCustomer()).rejects.toThrow("redirect:/account/sign-in")
   })
 })
 

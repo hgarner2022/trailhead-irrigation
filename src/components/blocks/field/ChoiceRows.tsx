@@ -1,12 +1,13 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { optionClass, optionGroup } from "@/components/blocks/option-styles"
+import { Check } from "lucide-react"
 import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
 import { cn } from "@/lib/utils"
 
-// The field's one way to choose (a payment method, a service, a reason, a channel): big radio rows, 72 high, `wide` ones a whole row and the rest sharing a row of three. The chosen row is navy (the shared
-// `optionClass`, so the ring shows only for the keyboard). A row may carry a `detail` (a price, "Visa ending 4242"). `disabled` draws a dashed row that does nothing, for a way that is not built yet.
+// The field's one way to choose (a payment method, a service, a reason, a channel): radio rows, ONE line each, 56 high, a check on the right for the chosen one. The chosen row is a soft navy tint with a navy edge and the check,
+// never a navy slab that reads as a button (Hannah, Dec 1 2026). `grid` shares a row among the short options (check, Venmo, cash) as tiles with the same states. A row may carry a `detail` at the right (a price, "Visa ending 4242").
+// `disabled` is a quiet row that does nothing. Nothing is chosen until `value` names a row.
 
 export interface ChoiceRow {
   value: string
@@ -26,29 +27,38 @@ export interface ChoiceRowsProps {
   className?: string
 }
 
+const BASE = "relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border bg-background px-4 text-left outline-hidden transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 group-data-[kbd]/choices:focus-visible:ring-2 group-data-[kbd]/choices:focus-visible:ring-ring group-data-[kbd]/choices:focus-visible:ring-offset-2"
+
 export function ChoiceRows({ legend, options, value, onChange, grid = false, className }: ChoiceRowsProps) {
   const kbd = useKeyboardFocus()
   return (
-    <div role="radiogroup" aria-label={legend} data-slot="field-choices" data-kbd={kbd.shown || undefined} {...kbd.handlers} className={cn("grid gap-3", grid ? "grid-cols-3" : "grid-cols-1", optionGroup, className)}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          disabled={o.disabled}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            optionClass({ selected: value === o.value, focus: "selfKbd" }),
-            "field-row flex flex-col items-center justify-center gap-0.5 px-3 py-2 text-center disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-80",
-            grid && (o.wide ? "col-span-3" : "col-span-1"),
-            !grid && "items-start text-left",
-          )}
-        >
-          <span className="type-field-label">{o.label}</span>
-          {o.detail && <span className="type-field-meta">{o.detail}</span>}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={legend} data-slot="field-choices" data-kbd={kbd.shown || undefined} {...kbd.handlers} className={cn("group/choices grid gap-2", grid ? "grid-cols-3" : "grid-cols-1", className)}>
+      {options.map((o) => {
+        const on = value === o.value
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={o.disabled}
+            onClick={() => onChange(o.value)}
+            className={cn(BASE, on ? "border-navy bg-navy/[0.07]" : "border-border hover:bg-stone", grid && (o.wide ? "col-span-3" : "col-span-1 justify-center text-center"))}
+          >
+            <span className="flex min-w-0 flex-1 items-baseline gap-2 type-admin-label text-navy">
+              <span className={cn(grid && !o.wide && "flex-1")}>{o.label}</span>
+              {o.detail && <span className="ml-auto type-admin-meta font-normal text-foreground">{o.detail}</span>}
+            </span>
+            {!grid || o.wide ? (
+              <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", on ? "bg-navy text-white" : "border-2 border-border")}>
+                {on && <Check className="size-4" />}
+              </span>
+            ) : (
+              on && <Check aria-hidden className="size-5 shrink-0 text-navy" />
+            )}
+          </button>
+        )
+      })}
     </div>
   )
 }

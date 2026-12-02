@@ -27,11 +27,16 @@ export interface TodayVisitRowProps {
   moneyWord: string
   /** the visit's place in its person's day, shown before the window when the list is by person */
   route?: number
+  /** the field app's day is one person's: no initials circle */
+  hidePerson?: boolean
+  /** the field's row: the street first, then the customer, service and town; a pill only when the state is not the expected one (`pills` says which) */
+  street?: string
+  pills?: { work?: boolean }
   onOpen: (id: string) => void
   className?: string
 }
 
-export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, onOpen, className }: TodayVisitRowProps) {
+export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, hidePerson, street, pills, onOpen, className }: TodayVisitRowProps) {
   const done = work === "done"
   return (
     <li data-slot="today-visit-row" data-work={work} className={cn("border-l-4 bg-card", areaBorder(areaIndex), className)}>
@@ -46,7 +51,15 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
             {route}
           </span>
         )}
-        <span className="w-24 shrink-0 type-admin-body tabular-nums text-muted-foreground">{window}</span>
+        {window && <span className={cn("shrink-0 type-admin-body tabular-nums text-muted-foreground", street ? "w-[4.75rem] whitespace-nowrap" : "w-24")}>{window}</span>}
+        {street ? (
+          <span className="min-w-0 flex-1 basis-40">
+            <span className={cn("block truncate type-admin-label text-navy", done && "line-through decoration-muted-foreground/60")}>{street}</span>
+            <span className="block truncate type-admin-meta text-muted-foreground">
+              {firstName} · {service} · {town}
+            </span>
+          </span>
+        ) : (
         <span className="min-w-0 flex-1 basis-40 type-admin-body">
           <span className={cn("block truncate text-foreground", done && "line-through decoration-muted-foreground/60")}>
             {firstName}
@@ -54,12 +67,13 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
           </span>
           <span className="block truncate type-admin-meta text-muted-foreground">{service}</span>
         </span>
-        <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone type-admin-dense font-semibold text-navy">
+        )}
+        {!hidePerson && <span data-slot="person-initials" title={personName} className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-stone type-admin-dense font-semibold text-navy">
           <span aria-hidden>{initials || "?"}</span>
           <span className="sr-only">{personName}</span>
-        </span>
-        <span className="ml-auto flex flex-wrap items-center justify-end gap-1 sm:min-w-44">
-          <StatusPill status={work} label={workLabel} data-pill="work" />
+        </span>}
+        <span className={cn("ml-auto flex flex-wrap items-center justify-end gap-1 empty:hidden", !street && "sm:min-w-44")}>
+          {pills?.work !== false && <StatusPill status={work} label={workLabel} data-pill="work" />}
           {moneyWord && <StatusPill status={money} label={moneyWord} data-pill="money" />}
         </span>
       </button>

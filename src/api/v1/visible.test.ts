@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { and, eq, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
@@ -33,7 +33,9 @@ const TODAY = "2027-04-20"
 const as = (p: Parameters<typeof ctxFor>[1]) => ctxFor(db, p, NOW)
 
 beforeAll(async () => {
+  vi.stubEnv("APP_URL", "https://site.test")
   db = await apiDb()
+  await db.insert(s.person).values({ id: "person_office_vis", organizationId: (await db.select().from(s.organization))[0]!.id, name: "Olive Office", initials: "OO", email: "office@example.com", role: "admin" })
   await db.insert(s.person).values({ id: "person_tech_vis", organizationId: (await db.select().from(s.organization))[0]!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" })
   const [a] = await db.select().from(s.visit).limit(1)
   // another customer's visit, on another job, held by nobody the tech is
@@ -70,8 +72,8 @@ describe("a tech's own visit", () => {
     const customer = await callApi(as(tech), customersGet, { id: mine.customerId })
     expect(customer.properties.map((p) => p.id)).toEqual([mine.propertyId])
     expect(customer.properties[0]).toMatchObject({ gateCode: "4471" })
-    // the customer's own email and phone stay the office's
-    expect(customer).not.toHaveProperty("email")
+    // a tech works their own customers as the office does (Hannah, Dec 1 2026), so the customer's email and phone come with them
+    expect(customer).toHaveProperty("email")
     expect(customer.jobs.flatMap((j) => j.visits.map((x) => x.id))).toEqual([mine.id])
     const seen = customer.jobs.flatMap((j) => j.payments)
     expect(seen.map((p) => p.id)).toContain(myPay)
@@ -85,7 +87,7 @@ describe("a tech's own visit", () => {
     expect(day.stops.map((x) => x.visitId)).toEqual([mine.id])
     const customers = await callApi(as(tech), customersList, { limit: 100 })
     expect(customers.data.map((c) => c.id)).toEqual([mine.customerId])
-    expect((await callApi(as(tech), paymentsList, { customerId: theirs.customerId })).data).toEqual([])
+    await expect(callApi(as(tech), paymentsList, { customerId: theirs.customerId })).rejects.toMatchObject({ code: "not_found" })
     const ownPays = (await callApi(as(tech), paymentsList, { jobId: mine.jobId })).data
     expect(ownPays.map((p) => p.id)).toContain(myPay)
     expect(ownPays.map((p) => p.id)).not.toContain(theirPay)
@@ -107,12 +109,12 @@ describe("another person's records answer not found to a tech", () => {
     await expect(callApi(as(tech), customersGet, { id: theirs.customerId })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), consentsList, { id: theirs.customerId })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), invoicesGet, { id: invoiceId })).rejects.toMatchObject(notFound)
-    expect((await callApi(as(tech), invoicesList, { customerId: theirs.customerId })).data).toEqual([])
+    await expect(callApi(as(tech), invoicesList, { customerId: theirs.customerId })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), photosList, { id: theirs.id })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), photosListForJob, { id: theirs.jobId })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), eventsNote, { about: "visit", aboutId: theirs.id, text: "hi" })).rejects.toMatchObject(notFound)
-    expect((await callApi(as(tech), eventsList, { customerId: theirs.customerId, limit: 100 })).data).toEqual([])
-    expect((await callApi(as(tech), messagesList, { customerId: theirs.customerId, limit: 100 })).data).toEqual([])
+    await expect(callApi(as(tech), eventsList, { customerId: theirs.customerId, limit: 100 })).rejects.toMatchObject(notFound)
+    await expect(callApi(as(tech), messagesList, { customerId: theirs.customerId, limit: 100 })).rejects.toMatchObject(notFound)
     await expect(callApi(as(tech), paymentsRecord, { jobId: theirs.jobId, visitId: theirs.id, amount: 5, method: "cash" })).rejects.toMatchObject(notFound)
   })
 
@@ -123,9 +125,13 @@ describe("another person's records answer not found to a tech", () => {
     if (theirJob!.season !== null) await expect(callApi(as(tech), passesGet, { id: theirs.jobId })).rejects.toMatchObject(notFound)
   })
 
-  it("On my way is a tech's for their own visit only, and no other message", async () => {
+  it("a tech texts their own customer about their own visit, and nobody else's", async () => {
     await expect(callApi(as(tech), messagesSend, { customerId: theirs.customerId, kind: "on-the-way", visitId: theirs.id })).rejects.toMatchObject(notFound)
-    await expect(callApi(as(tech), messagesSend, { customerId: mine.customerId, kind: "note", text: "Hello" })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(as(tech), messagesSend, { customerId: theirs.customerId, kind: "note", text: "Hello" })).rejects.toMatchObject(notFound)
+    await expect(callApi(as(tech), messagesSend, { customerId: mine.customerId, kind: "on-the-way", visitId: theirs.id })).rejects.toMatchObject(notFound)
+    // a free text to their own customer passes the gate (Hannah, Dec 1 2026); it may still be refused for the customer's own reasons (no mobile)
+    const note = await callApi(as(tech), messagesSend, { customerId: mine.customerId, kind: "note", text: "Hello" }).catch((e: { code: string }) => e)
+    expect(["forbidden", "not_found"]).not.toContain((note as { code?: string }).code)
     // their own visit passes the gate (it may still be refused for the customer's own reasons, never as forbidden or not found)
     const own = await callApi(as(tech), messagesSend, { customerId: mine.customerId, kind: "on-the-way", visitId: mine.id }).catch((e: { code: string }) => e)
     expect(["forbidden", "not_found"]).not.toContain((own as { code?: string }).code)

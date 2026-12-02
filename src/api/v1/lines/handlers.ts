@@ -11,6 +11,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Id, iso } from "../shared"
 import { recordEvent, whoOf } from "@/lib/events/record"
+import { assertSees, canSeeRow } from "../visible"
 
 export const LineOut = z.object({
   id: Id, jobId: Id, visitId: Id.nullable(), name: z.string(), description: z.string().nullable(), quantity: z.number().int(),
@@ -32,6 +33,8 @@ async function jobTotalOf(ctx: Ctx, jobId: string): Promise<number> {
 async function openJob(ctx: Ctx, jobId: string) {
   const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, jobId), eq(s.job.organizationId, ctx.organizationId)))
   if (!job) throw notFound("Job")
+  // a tech acts only on what they see; another record answers not found, like a missing one (`callApi` has already checked, this is the second lock)
+  assertSees(ctx, "job", job.id)
   if (job.cancelledAt) throw new ApiError("unprocessable", "This job is canceled, so its lines cannot change")
   if (job.season !== null || job.passNumber) throw new ApiError("unprocessable", "A Season Pass changes through its own buttons: add an inspection, skip a visit or cancel the pass")
   const [lines, payments] = await Promise.all([
@@ -56,7 +59,8 @@ async function assertVisitOpen(ctx: Ctx, line: typeof s.lineItem.$inferSelect, p
 
 async function loadLine(ctx: Ctx, id: string) {
   const [line] = await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.id, id), eq(s.lineItem.organizationId, ctx.organizationId)))
-  if (!line) throw notFound("Line")
+  // a line on a colleague's visit of the same job is not a tech's to change
+  if (!line || !canSeeRow(ctx, line)) throw notFound("Line")
   return line
 }
 
@@ -68,6 +72,7 @@ const lineEvent = (ctx: Ctx, job: typeof s.job.$inferSelect, kind: "job.line-add
 
 export const linesAdd = defineHandler({
   name: "lines.add",
+  tech: { refs: (i) => [["job", i.jobId]] },
   method: "POST",
   path: "/lines",
   scope: "write",
@@ -103,6 +108,7 @@ export const linesAdd = defineHandler({
 
 export const linesUpdate = defineHandler({
   name: "lines.update",
+  tech: { refs: (i) => [["line", i.id]] },
   method: "PATCH",
   path: "/lines/{id}",
   scope: "write",
@@ -122,6 +128,7 @@ export const linesUpdate = defineHandler({
 
 export const linesCancel = defineHandler({
   name: "lines.cancel",
+  tech: { refs: (i) => [["line", i.id]] },
   method: "DELETE",
   path: "/lines/{id}",
   scope: "write",

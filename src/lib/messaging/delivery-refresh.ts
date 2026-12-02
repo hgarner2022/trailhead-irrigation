@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, gt, isNotNull, isNull, notInArray, or } from "drizzle-orm"
+import { and, desc, eq, gt, isNotNull, isNull, notInArray, or, type SQL } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { recordDeliveryReport } from "./delivery-report"
@@ -22,7 +22,7 @@ const LOOK_BACK_MS = 3 * 24 * 3_600_000
  */
 export async function refreshDelivery(
   db: Database,
-  opts: { organizationId: string; limit?: number; now?: Date; fetchStatus?: TextStatusFetcher },
+  opts: { organizationId: string; limit?: number; now?: Date; fetchStatus?: TextStatusFetcher; /** narrows which texts are checked (a tech: the texts of their own visits) */ only?: SQL },
 ): Promise<RefreshedText[]> {
   if (!opts.fetchStatus && !readTwilioEnv()) return []
   const fetchStatus = opts.fetchStatus ?? fetchTextStatus
@@ -38,6 +38,7 @@ export async function refreshDelivery(
         isNotNull(s.messageLog.providerId),
         gt(s.messageLog.createdAt, since),
         or(isNull(s.messageLog.deliveryStatus), notInArray(s.messageLog.deliveryStatus, ["delivered", "undelivered", "failed"])),
+        opts.only,
       ),
     )
     .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))

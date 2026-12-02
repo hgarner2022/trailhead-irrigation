@@ -15,7 +15,7 @@ import type { TechKey, Who } from "./walk-guide"
 
 // the first visit still to do, so At the visit has Mark done and Paid? has an amount
 const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
-const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" } } as const
+const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" }, talk: { at: "tab", tab: "messages" } } as const
 
 export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?: Who; onOffice?: () => void }) {
   if (step === "job") return <Frame wide><JobPageVisit start="today" /></Frame>
@@ -28,13 +28,15 @@ export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?
   const begin = { ...START, visit: { at: "visit", id: open }, paid: { at: "paid", id: open } } as const
   return (
     <Frame>
+      <div data-slot="walk-field" className="flex min-h-dvh flex-col [&_[data-slot=field-shell]]:min-h-[calc(100dvh-3.5rem)] [&_[data-slot=field-shell]]:flex-1">
       {mine && (
-        <div data-slot="walk-office-bar" className="mx-auto mb-2 flex w-full max-w-lg items-center justify-between gap-2 px-4">
-          <span className="text-sm text-muted-foreground">Ryan, your own visits</span>
-          <Button type="button" size="touch" variant="outline" onClick={onOffice}>Open the office</Button>
+        <div data-slot="walk-office-bar" className="flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
+          <span className="type-admin-meta text-muted-foreground">Ryan, your own visits</span>
+          <Button type="button" size="touch-sm" variant="outline" onClick={onOffice}>Open the office</Button>
         </div>
       )}
-      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
+      <FieldApp key={`${who}-${step}`} role={mine ? "admin" : "tech"} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
+      </div>
     </Frame>
   )
 }
