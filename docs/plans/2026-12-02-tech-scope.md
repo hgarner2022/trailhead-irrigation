@@ -13,6 +13,15 @@ on the records they see. Settings, People and roles, API keys, Reports and other
   job's visits while nobody else has them; a customer whose `customer.edited` event with `created` names them, with that customer's properties;
 - the people whose schedules they may open (`schedulePeopleFor`: themselves).
 
+"Made themselves" ends when the work is handed on: a job stays theirs while it has no visit, or a visit that is theirs or nobody's, and
+a customer the same way. Once every visit belongs to someone else it is no longer theirs. Events from before their person row existed
+never count.
+
+**Who the caller is, today** (`currentPrincipal`, `src/lib/auth/current.ts`). The session token is made at sign-in, so every request
+re-reads the person (active, role) once: in `callApi` (cached per context, which is per request), `ctxFromSession`, `ctxFromAccount`,
+`requireAdmin`, `requireCustomer` and `getLiveAdminData`. A person out of service is `unauthorized` everywhere; an admin made a tech is
+a tech on the next call.
+
 A payment, a line, an event and a message follow the visit they are on; one that names no visit follows its job (`seesRow`). So a row on a
 colleague's visit of the same job stays out. No migration: "made by me" is read from `event.who`, which every create already writes.
 
@@ -47,7 +56,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 
 ## Every handler
 
-99 handlers in `src/api/v1/index.ts`: 34 denied, 5 open, 6 filtered, 54 checked record by record. "Sweep" is
+99 handlers in `src/api/v1/index.ts`: 34 denied, 3 open, 8 filtered, 54 checked record by record. "Sweep" is
 `the sweep: every handler, as a tech, against a colleague's records` in `src/api/v1/tech-scope.test.ts`; the other names are tests in the same file.
 
 | Handler | Method, scope | Tech allowed? | How visibility is checked | Test |
@@ -79,31 +88,31 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `invoices.payView` | GET `read` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.remind` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.send` | POST `collect` | Yes, own records | `jobId` as a job: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
-| `jobs.cancel` | POST `write` | Yes, own records | Job checked. Cancels every open visit of the job, a colleague's on the same job too. | `books a job for a customer they see`; sweep |
-| `jobs.create` | POST `write` | Yes, own records | `customerId` and `propertyId` checked; an email on file with a customer they do not see is a `conflict` and opens nothing; `admitCreated`, then `job.sold` / `job.requested` names the tech. | `books a job for a customer they see`; sweep |
+| `jobs.cancel` | POST `write` | Yes, own records | Job checked. Refused (`not_found`) while a colleague holds a visit it would cancel (`assertNoColleagueVisit`). | `books a job for a customer they see`; sweep |
+| `jobs.create` | POST `write` | Yes, own records | `customerId` and `propertyId` checked. The yard defaults only to one they see (`ownProperties`); a customer whose yards they do not see is `not_found`. An email on file with a customer they do not see makes a NEW customer, the same answer as a new address. `admitCreated`, then `job.sold` / `job.requested` names the tech. | `books a job for a customer they see`; sweep |
 | `jobs.get` | GET `read` | Yes, own records | `id` as a job: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `jobs.list` | GET `read` | Yes, own records | `customerId` as a customer: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `lines.add` | POST `write` | Yes, own records | `jobId` as a job: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `lines.cancel` | DELETE `write` | Yes, own records | `id` as a line: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `lines.update` | PATCH `write` | Yes, own records | `id` as a line: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `messages.list` | GET `read` | Yes, own records | Filter ids checked; rows through `inScope` on the visit. | `reads their pass and changes it`; sweep |
-| `messages.refreshDelivery` | POST `write` | Yes, own rows | Asks Twilio about the newest texts; the answer is cut to the texts of the tech's own visits. | `reads their pass and changes it`; sweep |
+| `messages.refreshDelivery` | POST `write` | Yes, own rows | Asks Twilio only about the texts of the tech's own visits (`only: inScope`), and answers only those. | `reads their pass and changes it`; sweep |
 | `messages.send` | POST `collect` | Yes, own records | `customerId` as a customer, `visitId` as a visit: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
 | `mirror.upsert` | POST `write` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `organization.get` | GET `read` | No | Refused: the Jobber connection and sync state. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.activate` | POST `write` | No | Refused: the public checkout's call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.addInspection` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
-| `passes.cancel` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
+| `passes.cancel` | POST `write` | Yes, own records | Pass resolved to its job. Refused (`not_found`) while a colleague holds a visit it would cancel. | `reads their pass and changes it`; sweep |
 | `passes.consent` | POST `write` | No | Refused: the public checkout's call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.create` | POST `write` | No | Refused: the public checkout's call; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.get` | GET `read` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
 | `passes.list` | GET `read` | Yes, own rows | `passScope` (`inScope` on the job). | `reads their pass and changes it`; sweep |
 | `passes.resendConfirmation` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
-| `passes.sell` | POST `write` | Yes, own records | `customerId` and `propertyId` checked; `admitCreated`, then `job.sold` names the tech. The scheduler may give the visits to anyone. | `reads their pass and changes it`; sweep |
+| `passes.sell` | POST `write` | Yes, own records | `customerId` and `propertyId` checked; the yard (whose zone count the sale writes) is only one they see; `admitCreated`, then `job.sold` names the tech. | `reads their pass and changes it`; sweep |
 | `passes.sendCardUpdateLink` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
-| `passes.skipVisit` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
+| `passes.skipVisit` | POST `write` | Yes, own records | Pass resolved to its job; the visit skipped must be theirs or nobody's. | `reads their pass and changes it`; sweep |
 | `passes.startCardUpdate` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
-| `passes.updatePreference` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
+| `passes.updatePreference` | POST `write` | Yes, own records | Pass resolved to its job; the visit re-timed must be theirs or nobody's. | `reads their pass and changes it`; sweep |
 | `payments.chargeCard` | POST `collect` | Yes, own records | `visitId` as a visit: checked by `callApi` before the handler runs. | `takes the money and gives it back`; sweep |
 | `payments.list` | GET `read` | Yes, own records | Filter ids checked; rows through `rowInScope` (a payment on a colleague's visit of the same job stays out). | `takes the money and gives it back`; sweep |
 | `payments.receipt` | GET `read` | Yes, own records | `id` as a payment: checked by `callApi` before the handler runs. | `takes the money and gives it back`; sweep |
@@ -121,9 +130,9 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `schedule.day` | GET `read` | Yes, own records | `inScope` on the visit; a person filter must be themselves. | `edits, moves, confirms and notes their visit`; sweep |
-| `schedule.offerDays` | GET `read` | Yes | Open days for a visit that does not exist yet, the same answer the public checkout gets. | sweep (answer holds nothing of a colleague's) |
+| `schedule.offerDays` | GET `read` | Yes, own rows | Offered days, cut to the tech's own starts (`ownOffers`); a day with none of theirs is not offered. | sweep (answer holds nothing of a colleague's) |
 | `schedule.run` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
-| `schedule.slots` | GET `read` | Yes | Open days and start times, the same answer the public checkout gets. | sweep (answer holds nothing of a colleague's) |
+| `schedule.slots` | GET `read` | Yes, own rows | Open days and starts, cut to the tech's own (`canSeePerson`): no colleague is named. | sweep (answer holds nothing of a colleague's) |
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
@@ -132,18 +141,18 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `settings.changes.list` | GET `read` | No | Refused: the change log names who changed what. | `keeps the admin-only calls closed to a tech`; sweep |
 | `settings.get` | GET `read` | Yes | Read only. The screens price, tax and place from it (windows, billing, templates); it holds no key or secret. Writing is denied. | sweep (answer holds nothing of a colleague's) |
 | `settings.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
-| `visits.areaDays` | GET `read` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
+| `visits.areaDays` | GET `read` | Yes, own records | Visit checked; the offers are cut to the tech's own starts (`ownOffers`). | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.cancel` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.cancelSelf` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `visits.confirm` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
-| `visits.create` | POST `write` | Yes, own records | `jobId`, `customerId`, `propertyId` and the person checked; no person named lands on their own day; `admitCreated`, then `job.sold` names the tech. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
+| `visits.create` | POST `write` | Yes, own records | `jobId`, `customerId`, `propertyId` and the person checked; the yard defaults only to one they see; no person named lands on their own day; `admitCreated`, then `job.sold` names the tech. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.get` | GET `read` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.linkRequest` | POST `write` | No | Refused: the Jobber routine's call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `visits.list` | GET `read` | Yes, own records | `inScope` on the visit; a person or pass filter must be their own. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.markClosed` | POST `collect` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.markNotDone` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.move` | POST `write` | Yes, own records | Visit checked; the person must be themselves (`canSeePerson` again in `assignee`). | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
-| `visits.pick` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
+| `visits.pick` | POST `write` | Yes, own records | Visit checked; the day must be one of the tech's own offered starts, so the visit stays theirs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.requestMove` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.stretch` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.update` | PATCH `write` | Yes, own records | Visit checked; a new person must be themselves. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
@@ -171,18 +180,38 @@ Home). The crons and queue handlers run as the system principal behind the cron 
 Updated for the new rule: `visible.test.ts`, `events/handlers.test.ts`, `payments/charge.test.ts`, `lib/auth/principal.test.ts`, and the admin
 `actions`, `page` and `photo-actions` tests.
 
+## Security review, Dec 2 2026: findings and fixes
+
+| | Finding | Fix |
+|---|---|---|
+| H1 | A role change or deactivation never reached a live session (the principal is set at sign-in), and the scope matched a person with no `active` filter. | `currentPrincipal` re-reads the person on every request (see above); `loadVisibleScope` matches an active person only. Tests: `a session is only as good as the person is today`, `api-ctx.test.ts`, `guard.test.ts`. |
+| H2 | Booking on a customer they see fell back to that customer's newest property or an address match, and `admitCreated` then put it in scope; `passes.sell` overwrote its zones. | `ownProperties`: a tech's call defaults and matches only among yards they see; none in scope is `not_found`; a typed address is a new yard. Test: `a customer with two properties`. |
+| M1 | `jobs.cancel`, `passes.cancel`, `passes.skipVisit` and `passes.updatePreference` reached a colleague's visit of the same job. | `assertNoColleagueVisit`: refused with `not_found` while a colleague holds an affected visit; the office is not held to it. Test: `two techs on one job`. |
+| M2 | "Made by me" never expired and is keyed on the email string. | It ends when every visit is someone else's, and an event from before the person row existed never counts. Tests: `what a tech made stops being theirs`. **Real build:** `event` stores no person id; add `event.person_id` (or `created_by_person_id` on `job` and `customer`) and key on it. |
+| M3 | A tech can type any price on their own visit and then charge the card on file. | NOT changed here (see Open 2). |
+| L1 | `jobs.create` answered `conflict` only for an email on file with a hidden customer. | No such answer: the tech gets a new customer row, exactly as for a new address. The office merges duplicates. |
+| L2 | `schedule.slots` and `schedule.offerDays` named every person and their open starts. | A tech gets only their own starts (`ownOffers`), in `visits.areaDays` and `visits.pick` too. |
+| L3 | `messages.refreshDelivery` checked the organization's texts for a tech. | It asks Twilio only about the texts of the tech's own visits. |
+| L4 | Missing tests. | Added: two techs on one job, the second property, deactivated and demoted sessions, and `the central check is what refuses` (fails when `assertTechRefs` is stubbed out; the sweep fails too). |
+
 ## Open, for Hannah
 
 1. **Find a customer.** `docs/ROLES.md` says a tech can "search to find or add a customer". Adding works. Finding a customer the tech has
-   never served is NOT opened: `customers.list` searches only their own, and `jobs.create` answers "A customer with that email is already
-   on file. Ask the office to book this one." Opening it would hand any tech any customer's address and gate code by booking a job on them.
-   Decide what a search hit shows (name and town only?) and whether a tech may book on it.
-2. **Not done and Cancel take the visit off the tech.** Both clear the person, so the visit leaves their view (it goes to the office's
+   never served is NOT opened: `customers.list` searches only their own, and booking on an email already on file with someone they do not
+   see makes a duplicate customer (so the answer never says the address is known). Decide what a search hit shows (name and town only?),
+   whether a tech may book on it, and who merges duplicates.
+2. **No ceiling on a price a tech types and then charges.** A tech may reprice their own visit (`visits.update`, `lines.*`) and press
+   Charge on the card on file. Suggested, not built: a Home row for the office when a tech's charge is above the service's catalogue price
+   by more than a set amount, or when a price was changed and charged within the hour; and a hard ceiling per charge in Settings › Billing.
+3. **Not done and Cancel take the visit off the tech.** Both clear the person, so the visit leaves their view (it goes to the office's
    Unscheduled list) unless they made the job.
-3. **Cancel job cancels a colleague's visit** when both have a visit on the same job.
-4. **Booking for a customer they see can reach another of that customer's properties** (the job's default property, or an address match).
+4. **A job or pass shared with a colleague is the office's to cancel**, and so is skipping or re-timing the colleague's visit of it.
 5. **Messages with no visit** (an invoice text, a note sent from the customer) are not in a tech's Messages list, as before.
 6. **The nav still shows Settings and Reports** to a tech; the pages send them Home. Hiding the items is an `AdminShell` change, left
    alone here because the field prototype is being edited in the same files.
 7. **Show to customer** is drawn for a tech and refused by the API ("This is for an admin"), since `photos.update` stays the office's.
 8. **Quotes** have no API yet (`jobs.create` with `needsQuote` is the only one). When they get handlers, each needs a `tech` policy or a tech is refused.
+9. **A record's history names who held it.** A visit a tech sees again after a colleague had it carries the move in its story (the
+   colleague by name and person id, never by email).
+10. **A session lives until it expires.** A person out of service is refused on every request, but the token itself is not revoked;
+    nothing can be done with it.

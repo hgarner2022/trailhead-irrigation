@@ -145,7 +145,8 @@ describe("the story of a customer, a job and a visit", () => {
     const asTech = await techDataOn(db, v!.id)
     const techVisit = asTech.visits.find((x) => x.id === v!.id)!
     expect(techVisit.timeline!.map((l) => l.what)).toContain("Gate was open.\nDog inside.")
-    expect(techVisit.timeline!.map((l) => l.what)).not.toContain("$145 paid by cash")
+    // a tech takes and refunds the money on their own visits (Hannah, Dec 1 2026), so their own visit's story carries it
+    expect(techVisit.timeline!.map((l) => l.what)).toContain("$145 paid by cash")
   })
 })
 

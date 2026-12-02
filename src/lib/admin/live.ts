@@ -1,6 +1,6 @@
 import "server-only"
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm"
-import { callApi } from "@/api/core/call"
+import { callApi, currentCtx } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import type { Handler } from "@/api/core/handler"
 import { areasList } from "@/api/v1/areas/handlers"
@@ -67,7 +67,9 @@ const serviceItem = (r: { id: string; taxable: boolean; active: boolean; bookabl
  * plus direct reads of the Jobber mirror and the append-only consent table,
  * which have no handler. Needs a principal with the read scope.
  */
-export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
+export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
+  // the caller as they are today (a demoted admin is narrowed like any tech, a person out of service is refused), for the direct reads below too
+  const ctx = await currentCtx(given)
   const org = ctx.organizationId
   // A tech sees only their own visits and what belongs to them (`src/api/v1/visible.ts`): the list handlers narrow themselves, and the direct
   // reads below are narrowed with the same scope. Null for everyone else, who read the whole organization as before.

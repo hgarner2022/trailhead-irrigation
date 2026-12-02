@@ -30,19 +30,22 @@ import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesCancel, linesUpdate } from "./lines/handlers"
 import { messagesList, messagesSend } from "./messages/handlers"
-import { passesGet, passesList, passesUpdatePreference } from "./passes/handlers"
+import { passesCancel, passesGet, passesList, passesSkipVisit, passesUpdatePreference } from "./passes/handlers"
+import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { peopleList, peopleUpdate } from "./people/handlers"
 import { photosAdd, photosList, photosRemove, photosUpdate } from "./photos/handlers"
 import { jobsGet } from "./portal/jobs"
 import { paymentsReceipt } from "./portal/receipt"
 import { propertiesUpdate } from "./properties/handlers"
-import { scheduleDay, scheduleWeek } from "./schedule/handlers"
+import { scheduleDay, scheduleOfferDays, scheduleSlots, scheduleWeek } from "./schedule/handlers"
 import { settingsChangesList, settingsGet, settingsUpdate } from "./settings/handlers"
 import { visitsConfirm, visitsGet, visitsList, visitsMove, visitsStretch } from "./visits/handlers"
 import { visitsMarkClosed } from "./visits/money"
 import { visitsCancel, visitsCreate, visitsMarkNotDone, visitsUpdate } from "./visits/office"
 import { getLiveAdminData } from "@/lib/admin/live"
+import { refreshDelivery } from "@/lib/messaging/delivery-refresh"
+import { inScope, loadVisibleScope } from "./visible"
 
 // The decided rule (Hannah, Dec 1 2026; docs/ROLES.md, docs/plans/2026-12-02-tech-scope.md): a tech does every action an admin does, but only
 // on the records they see: their own visits, those visits' jobs, customers and properties, and what they made themselves. Another person's
@@ -75,6 +78,8 @@ beforeAll(async () => {
   await db.insert(s.person).values([
     { id: ME, organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
     { id: THEM, organizationId: ORG, name: "Uma Tech", initials: "UT", email: tech2.email, role: "tech", truck: "Truck 8" },
+    // every signed-in person is re-read from `person` on each call: the legacy owner's stored role is still `owner`
+    { id: "person_legacy", organizationId: ORG, name: "Ryan Legacy", initials: "RL", email: legacyOwner.email, role: "owner" },
   ])
   // two spring turn-ons of two customers (April 20 is inside the turn-on window, so each can be placed on it)
   const [a] = await db.select().from(s.visit).where(eq(s.visit.kind, "turn-on")).orderBy(asc(s.visit.id)).limit(1)
@@ -139,10 +144,10 @@ async function fingerprint() {
 }
 
 /** The words and ids that are the colleague's: none may appear in anything a tech is answered. */
-const markers = (name: string) => [
+const markers = () => [
   f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.line, f.photo, SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email,
-  // who is free on a day is what the public checkout is told too (`schedule.slots`, `schedule.offerDays`): only there may a colleague be named
-  ...(name === "schedule.slots" || name === "schedule.offerDays" ? [] : [THEM, "Uma Tech"]),
+  // a colleague is never named, not even as someone free on a day (`schedule.slots`, `schedule.offerDays` answer a tech with their own starts)
+  THEM, "Uma Tech",
 ]
 
 describe("the gate", () => {
@@ -159,6 +164,21 @@ describe("the gate", () => {
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
+  })
+
+  it("the central check is what refuses: a handler that does no checking of its own still answers not found for a colleague's record", async () => {
+    const { defineHandler } = await import("../core/handler")
+    const { z } = await import("zod")
+    // a handler that hands back whatever visit it is asked for, with no check in it at all
+    const raw = (tech: "filtered" | { refs: (i: { id: string }) => [["visit", string]] }) =>
+      defineHandler({ name: "test.raw", tech, method: "GET", path: "/raw/{id}", scope: "read", summary: "No check of its own", input: z.object({ id: z.string() }), output: z.object({ customerId: z.string() }), async run(ctx, input) { const [v] = await ctx.db.select().from(s.visit).where(eq(s.visit.id, input.id)); return { customerId: v!.customerId } } })
+    const checked = raw({ refs: (i) => [["visit", i.id]] })
+    // with the record named in its policy, `callApi` refuses before the handler runs (this fails if `assertTechRefs` is stubbed out or skipped)
+    await expect(call(tech, checked, { id: f.visit })).rejects.toMatchObject(notFound)
+    expect(await call(tech, checked, { id: mine.id })).toEqual({ customerId: mine.customerId })
+    expect(await call(owner, checked, { id: f.visit })).toEqual({ customerId: f.customer })
+    // the same handler without the policy naming the record leaks: the policy is the lock, which is why every handler must declare one
+    expect(await call(tech, raw("filtered"), { id: f.visit })).toEqual({ customerId: f.customer })
   })
 
   it("a handler with no policy is closed to a tech and open to an admin as before", async () => {
@@ -302,24 +322,219 @@ describe("what a tech makes is theirs to see", () => {
     await expect(call(tech, jobsCancel, { id: officeJob.id })).rejects.toMatchObject(notFound)
   })
 
-  it("an email already on file with a customer they do not see opens nothing", async () => {
-    const before = (await db.select().from(s.job)).length
-    await expect(call(tech, jobsCreate, { customer: { firstName: "Guess", email: SECRET.email }, serviceKey })).rejects.toMatchObject({ code: "conflict" })
-    await expect(call(tech, jobsCreate, { customer: { firstName: "Guess", email: SECRET.email.toUpperCase() }, serviceKey })).rejects.toMatchObject({ code: "conflict" })
-    expect((await db.select().from(s.job)).length).toBe(before)
+  it("an email already on file with a customer they do not see opens nothing and tells nothing: the answer is the same as for a new address", async () => {
+    const hidden = await call(tech, jobsCreate, { customer: { firstName: "Guess", email: SECRET.email.toUpperCase() }, serviceKey })
+    const fresh = await call(tech, jobsCreate, { customer: { firstName: "Guess", email: "never-seen@example.com" }, serviceKey })
+    // the same shape either way, and a NEW customer row each time: never the colleague's
+    expect(Object.keys(hidden).sort()).toEqual(Object.keys(fresh).sort())
+    expect(hidden.customerId).not.toBe(f.customer)
+    expect(hidden.propertyId).not.toBe(f.property)
+    const [dup] = await db.select().from(s.customer).where(eq(s.customer.id, hidden.customerId))
+    expect(dup).toMatchObject({ firstName: "Guess", lastName: null })
     await expect(call(tech, customersGet, { id: f.customer })).rejects.toMatchObject(notFound)
-    // the office still finds the customer by email, as before
-    expect((await call(owner, jobsCreate, { customer: { firstName: "Guess", email: SECRET.email }, serviceKey })).customerId).toBe(f.customer)
-    await db.delete(s.event).where(and(eq(s.event.customerId, f.customer), eq(s.event.who, owner.email)))
-    const extra = await db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.customerId, f.customer), ne(s.job.id, f.job)))
-    for (const j of extra.filter((x) => x.id !== theirs.jobId)) {
-      const stale = await db.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.jobId, j.id))
-      if (stale.length === 0) {
-        await db.delete(s.lineItem).where(eq(s.lineItem.jobId, j.id))
-        await db.delete(s.event).where(eq(s.event.jobId, j.id))
-        await db.delete(s.job).where(eq(s.job.id, j.id))
-      }
+    // an email of a customer they DO see finds that customer, as it does for the office
+    expect((await call(tech, jobsCreate, { customer: { firstName: "Mine", email: "MINE@example.com" }, serviceKey })).customerId).toBe(mine.customerId)
+    // tidy: the duplicate carries the colleague's customer's email, which the later tests search every answer for
+    for (const made of [hidden]) {
+      await db.delete(s.lineItem).where(eq(s.lineItem.jobId, made.id))
+      await db.delete(s.event).where(eq(s.event.customerId, made.customerId))
+      await db.delete(s.job).where(eq(s.job.id, made.id))
+      await db.delete(s.property).where(eq(s.property.id, made.propertyId))
+      await db.delete(s.customer).where(eq(s.customer.id, made.customerId))
     }
+  })
+})
+
+describe("a customer with two properties: booking for them never opens the other yard", () => {
+  let other: typeof s.property.$inferSelect
+  beforeAll(async () => {
+    // the newest property of the tech's own customer, where the tech has no visit
+    ;[other] = await db.insert(s.property).values({ organizationId: ORG, customerId: mine.customerId, address: "88 Second Home Rd", town: "Erie", zones: 4, gateCode: "P2-GATE", accessNote: "Other yard" }).returning() as [typeof s.property.$inferSelect]
+  })
+  const unchanged = async () => expect((await db.select().from(s.property).where(eq(s.property.id, other.id)))[0]).toMatchObject({ zones: 4, gateCode: "P2-GATE", accessNote: "Other yard" })
+
+  it("defaults to the yard they see, never the customer's newest; naming the other yard, by id or by address, does not reach it", async () => {
+    expect((await call(owner, customersGet, { id: mine.customerId })).properties.map((p: { id: string }) => p.id)).toContain(other.id)
+    expect((await call(tech, jobsCreate, { customerId: mine.customerId, serviceKey })).propertyId).toBe(mine.propertyId)
+    await expect(call(tech, jobsCreate, { customerId: mine.customerId, propertyId: other.id, serviceKey })).rejects.toMatchObject(notFound)
+    // the same address typed in is a new yard for the tech, not the one on file
+    const typed = await call(tech, jobsCreate, { customerId: mine.customerId, property: { address: "88 Second Home Rd", town: "Erie" }, serviceKey })
+    expect([mine.propertyId, other.id]).not.toContain(typed.propertyId)
+    const visit = await call(tech, visitsCreate, { customerId: mine.customerId, kind: "repair", price: 95 })
+    expect((await db.select().from(s.visit).where(eq(s.visit.id, visit.id)))[0]!.propertyId).toBe(mine.propertyId)
+    await expect(call(tech, visitsCreate, { customerId: mine.customerId, propertyId: other.id, kind: "repair" })).rejects.toMatchObject(notFound)
+    // a pass sold for the other yard is refused before its zone count is overwritten
+    await expect(call(tech, passesSell, { customerId: mine.customerId, propertyId: other.id, zones: 12, paysBy: "at-visit", termsAccepted: true })).rejects.toMatchObject(notFound)
+    await call(tech, passesSell, { customerId: mine.customerId, zones: 6, paysBy: "at-visit", termsAccepted: true }).catch(() => undefined)
+    await unchanged()
+    const seen = JSON.stringify([await call(tech, customersGet, { id: mine.customerId }), await getLiveAdminData(as(tech))])
+    for (const hiddenWord of [other.id, "P2-GATE", "Other yard"]) expect(seen, hiddenWord).not.toContain(hiddenWord)
+  })
+})
+
+describe("two techs on one job: a change to the whole job never reaches the colleague's visit", () => {
+  it("a one-off job with a visit each: neither tech cancels it, the office does", async () => {
+    const first = await call(owner, visitsCreate, { customerId: mine.customerId, kind: "repair", price: 145, scheduledOn: "2027-04-26", personId: ME })
+    const second = await call(owner, visitsCreate, { jobId: first.jobId, kind: "other", price: 60, scheduledOn: "2027-04-27", personId: THEM })
+    // each sees the job through their own visit, and only their own visit of it
+    expect((await call(tech, visitsGet, { id: first.id })).id).toBe(first.id)
+    await expect(call(tech, visitsGet, { id: second.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, visitsCancel, { id: second.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, jobsCancel, { id: first.jobId })).rejects.toMatchObject(notFound)
+    await expect(call(tech2, jobsCancel, { id: first.jobId })).rejects.toMatchObject(notFound)
+    expect((await db.select().from(s.visit).where(eq(s.visit.id, second.id)))[0]).toMatchObject({ status: "scheduled", personId: THEM })
+    // their own visit is still theirs to cancel, and once the colleague's is nobody's the job is theirs to cancel too
+    await db.update(s.visit).set({ personId: null, status: "unscheduled", scheduledOn: null }).where(eq(s.visit.id, second.id))
+    expect((await call(tech, jobsCancel, { id: first.jobId })).visitsCancelled).toBe(2)
+    // the office was never held to it
+    const again = await call(owner, visitsCreate, { customerId: mine.customerId, kind: "repair", price: 145, scheduledOn: "2027-04-28", personId: THEM })
+    expect((await call(owner, jobsCancel, { id: again.jobId })).id).toBe(again.jobId)
+  })
+
+  it("a pass whose blowout a colleague holds: the tech re-times, skips and cancels only what is theirs", async () => {
+    const [blowout] = await db.select().from(s.visit).where(and(eq(s.visit.jobId, mine.jobId), eq(s.visit.kind, "blowout")))
+    if (!blowout) return
+    await db.update(s.visit).set({ personId: THEM, status: "scheduled", scheduledOn: "2027-10-12" }).where(eq(s.visit.id, blowout.id))
+    try {
+      await expect(call(tech, passesUpdatePreference, { id: mine.jobId, kind: "blowout", preference: "earlier" })).rejects.toMatchObject(notFound)
+      await expect(call(tech, passesSkipVisit, { id: mine.jobId, kind: "blowout" })).rejects.toMatchObject(notFound)
+      await expect(call(tech, passesCancel, { id: mine.jobId })).rejects.toMatchObject(notFound)
+      expect((await db.select().from(s.visit).where(eq(s.visit.id, blowout.id)))[0]).toMatchObject({ status: "scheduled", personId: THEM, scheduledOn: "2027-10-12" })
+      expect((await db.select().from(s.job).where(eq(s.job.id, mine.jobId)))[0]!.cancelledAt).toBeNull()
+      // their own turn-on is theirs to re-time, and the office re-times the colleague's
+      expect((await call(tech, passesUpdatePreference, { id: mine.jobId, kind: "turn-on", preference: "later" })).preference).toBe("later")
+      expect((await call(owner, passesUpdatePreference, { id: mine.jobId, kind: "blowout", preference: "earlier" })).preference).toBe("earlier")
+    } finally {
+      await db.update(s.visit).set({ personId: null, status: blowout.status, scheduledOn: blowout.scheduledOn }).where(eq(s.visit.id, blowout.id))
+    }
+  })
+})
+
+describe("what a tech made stops being theirs when the work is handed on", () => {
+  it("a job they booked is theirs until every visit of it is someone else's", async () => {
+    const v = await call(tech, visitsCreate, { newCustomer: { firstName: "Hana", lastName: "Handover", phone: "+13035550166", property: { address: "3 Relay Rd", town: "Erie" } }, kind: "repair", price: 145, scheduledOn: "2027-04-29" })
+    expect((await call(tech, jobsGet, { id: v.jobId })).id).toBe(v.jobId)
+    // the office gives the visit to the other tech: the job, its customer and its yard go with it
+    expect((await call(owner, visitsMove, { id: v.id, personId: THEM, scheduledOn: "2027-04-29", notify: false })).personId).toBe(THEM)
+    await expect(call(tech, visitsGet, { id: v.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, jobsGet, { id: v.jobId })).rejects.toMatchObject(notFound)
+    await expect(call(tech, customersGet, { id: v.customerId })).rejects.toMatchObject(notFound)
+    await expect(call(tech, linesAdd, { jobId: v.jobId, name: "Still mine?", unitPrice: 1 })).rejects.toMatchObject(notFound)
+    expect((await call(tech2, jobsGet, { id: v.jobId })).id).toBe(v.jobId)
+    // handed back to nobody, it is the maker's again
+    await call(owner, visitsUpdate, { id: v.id, unscheduled: true })
+    expect((await call(tech, jobsGet, { id: v.jobId })).id).toBe(v.jobId)
+    // (and given to the colleague again, so the later sweep's tech holds no record whose history names them)
+    await call(owner, visitsMove, { id: v.id, personId: THEM, scheduledOn: "2027-04-29", notify: false })
+  })
+
+  it("a customer they added is theirs until every visit that customer has is someone else's", async () => {
+    const c = await call(tech, customersCreate, { firstName: "Cal", lastName: "Created", email: "cal@example.com", property: { address: "5 Added Ave", town: "Erie" } })
+    expect((await call(tech, customersGet, { id: c.id })).id).toBe(c.id)
+    await call(owner, visitsCreate, { customerId: c.id, kind: "repair", price: 145, scheduledOn: "2027-04-30", personId: THEM })
+    await expect(call(tech, customersGet, { id: c.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, propertiesUpdate, { id: c.properties[0].id, gateCode: "1" })).rejects.toMatchObject(notFound)
+    expect((await call(tech2, customersGet, { id: c.id })).id).toBe(c.id)
+  })
+
+  it("an event from before the person row existed is never theirs: an address handed to a new person brings nothing with it", async () => {
+    const job = await call(tech, jobsCreate, { customerId: mine.customerId, serviceKey })
+    expect((await call(tech, jobsGet, { id: job.id })).id).toBe(job.id)
+    // the same email on a person row made after the event (the fixed test clock is 2027, so the row is dated after it)
+    await db.update(s.person).set({ createdAt: new Date("2028-01-01T00:00:00Z") }).where(eq(s.person.id, ME))
+    try {
+      await expect(call(tech, jobsGet, { id: job.id })).rejects.toMatchObject(notFound)
+    } finally {
+      await db.update(s.person).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(s.person.id, ME))
+    }
+    expect((await call(tech, jobsGet, { id: job.id })).id).toBe(job.id)
+  })
+})
+
+describe("a session is only as good as the person is today", () => {
+  const stale = { ...owner, id: "u-stale", email: "demoted@example.com", role: "admin" as const }
+  beforeAll(async () => {
+    await db.insert(s.person).values({ id: "person_demoted", organizationId: ORG, name: "Dee Demoted", initials: "DD", email: stale.email, role: "tech" })
+  })
+
+  it("an admin made a tech is a tech on the next call: admin-only is refused and a colleague's record is not found", async () => {
+    await expect(call(stale, settingsUpdate, { section: "billing", value: {} })).rejects.toMatchObject(forbidden)
+    await expect(call(stale, peopleUpdate, { id: "person_demoted", role: "admin" })).rejects.toMatchObject(forbidden)
+    await expect(call(stale, visitsGet, { id: f.visit })).rejects.toMatchObject(notFound)
+    await expect(call(stale, customersUpdate, { id: f.customer, firstName: "x" })).rejects.toMatchObject(notFound)
+    expect((await call(stale, peopleList, {})).data.map((p: { id: string }) => p.id)).toEqual(["person_demoted"])
+    expect((await call(stale, visitsList, { limit: 100 })).data).toEqual([])
+    const data = JSON.stringify(await getLiveAdminData(as(stale)))
+    for (const m of [f.visit, f.customer, SECRET.gate, mine.id]) expect(data, m).not.toContain(m)
+  })
+
+  it("a tech made an admin is an admin on the next call, with a session that still says tech", async () => {
+    await db.update(s.person).set({ role: "admin" }).where(eq(s.person.id, ME))
+    try {
+      expect((await call(tech, visitsGet, { id: f.visit })).id).toBe(f.visit)
+      expect((await call(tech, peopleList, {})).data.length).toBeGreaterThan(2)
+    } finally {
+      await db.update(s.person).set({ role: "tech" }).where(eq(s.person.id, ME))
+    }
+    await expect(call(tech, visitsGet, { id: f.visit })).rejects.toMatchObject(notFound)
+  })
+
+  it("a person taken out of service is refused everywhere, their own records included, and so is an address no person holds", async () => {
+    const out = { code: "unauthorized", status: 401 }
+    await db.update(s.person).set({ active: false }).where(eq(s.person.id, ME))
+    try {
+      await expect(call(tech, visitsGet, { id: mine.id })).rejects.toMatchObject(out)
+      await expect(call(tech, visitsMarkClosed, { id: mine.id })).rejects.toMatchObject(out)
+      await expect(call(tech, customersList, { limit: 10 })).rejects.toMatchObject(out)
+      await expect(call(tech, customersCreate, { firstName: "After", lastName: "Hours" })).rejects.toMatchObject(out)
+      await expect(call(tech, settingsGet, {})).rejects.toMatchObject(out)
+      await expect(getLiveAdminData(as(tech))).rejects.toMatchObject(out)
+      expect((await db.select().from(s.visit).where(eq(s.visit.id, mine.id)))[0]!.status).toBe("scheduled")
+    } finally {
+      await db.update(s.person).set({ active: true }).where(eq(s.person.id, ME))
+    }
+    await expect(call({ ...owner, id: "u-ghost", email: "ghost@example.com" }, visitsList, { limit: 1 })).rejects.toMatchObject(out)
+    await db.update(s.person).set({ active: false }).where(eq(s.person.id, "person_legacy"))
+    await expect(call(legacyOwner, settingsGet, {})).rejects.toMatchObject(out)
+    await db.update(s.person).set({ active: true }).where(eq(s.person.id, "person_legacy"))
+    expect((await call(tech, visitsGet, { id: mine.id })).id).toBe(mine.id)
+  })
+})
+
+describe("the smaller doors", () => {
+  it("a tech is offered only their own open starts, and no colleague is named", async () => {
+    const [bookable] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.active, true), eq(s.service.bookable, true), eq(s.service.quoteOnly, false))).limit(1)
+    const input = { service: bookable!.key, town: "Erie", from: "2027-05-03", days: 14 }
+    const office = await call(owner, scheduleSlots, input).catch(() => null)
+    const own = await call(tech, scheduleSlots, input).catch(() => null)
+    if (office && own) {
+      expect(new Set(office.data.map((d: { personId: string }) => d.personId)).size).toBeGreaterThan(1)
+      expect([...new Set(own.data.map((d: { personId: string }) => d.personId))]).toEqual(own.data.length ? [ME] : [])
+    }
+    const days = await call(tech, scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 6 })
+    for (const o of days.offers) expect(o.slots.every((x: { personId: string }) => x.personId === ME)).toBe(true)
+    expect(days.days.every((d: { personId: string }) => d.personId === ME)).toBe(true)
+    expect(JSON.stringify(days)).not.toContain("Uma Tech")
+  })
+
+  it("Check delivery asks Twilio only about the texts of the tech's own visits", async () => {
+    await db.insert(s.messageLog).values([
+      { organizationId: ORG, customerId: mine.customerId, visitId: mine.id, channel: "sms", kind: "note", key: "refresh-mine", to: "+13035550111", body: "mine", status: "sent", providerId: "SM-mine", createdAt: new Date(NOW) },
+      { organizationId: ORG, customerId: theirs.customerId, visitId: theirs.id, channel: "sms", kind: "note", key: "refresh-theirs", to: SECRET.phone, body: "theirs", status: "sent", providerId: "SM-theirs", createdAt: new Date(NOW) },
+    ])
+    const asked: string[] = []
+    const fetchStatus = async (sid: string) => { asked.push(sid); return { status: "delivered", errorCode: null } }
+    const ctx = as(tech)
+    await loadVisibleScope(ctx)
+    const out = await refreshDelivery(db, { organizationId: ORG, now: new Date(NOW), fetchStatus, only: inScope(ctx, s.messageLog.visitId, "visit") })
+    expect(asked).toEqual(["SM-mine"])
+    expect(out).toHaveLength(1)
+    expect((await db.select().from(s.messageLog).where(eq(s.messageLog.providerId, "SM-theirs")))[0]!.deliveryStatus).toBeNull()
+    // the office's check is the whole organization's, as before
+    asked.length = 0
+    await refreshDelivery(db, { organizationId: ORG, now: new Date(NOW), fetchStatus, only: inScope(as(owner), s.messageLog.visitId, "visit") })
+    expect(asked).toEqual(["SM-theirs"])
+    await db.delete(s.messageLog).where(inArray(s.messageLog.key, ["refresh-mine", "refresh-theirs"]))
   })
 })
 
@@ -348,7 +563,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "invoices.send": [one({ jobId: f.job })],
   "invoices.list": [one({ jobId: f.job }), one({ customerId: f.customer }), one({ status: "sent" }), one({ status: "overdue" })],
   "invoices.get": [one({ id: f.invoice })], "invoices.payView": [one({ id: f.invoice })], "invoices.remind": [one({ id: f.invoice })], "invoices.cancel": [one({ id: f.invoice })],
-  "jobs.create": [one({ customerId: f.customer, serviceKey }), one({ customerId: mine.customerId, propertyId: f.property, serviceKey }), one({ customer: { firstName: "Guess", email: SECRET.email }, serviceKey }, "conflict")],
+  "jobs.create": [one({ customerId: f.customer, serviceKey }), one({ customerId: mine.customerId, propertyId: f.property, serviceKey })],
   "jobs.cancel": [one({ id: f.job })], "jobs.list": [one({ customerId: f.customer })], "jobs.get": [one({ id: f.job })],
   "visits.cancelSelf": [one({ id: f.visit })],
   "lines.add": [one({ jobId: f.job, name: "Hack", unitPrice: 1 })], "lines.update": [one({ id: f.line, unitPrice: 1 })], "lines.cancel": [one({ id: f.line })],
@@ -411,13 +626,13 @@ describe("the sweep: every handler, as a tech, against a colleague's records", (
           if (h.tech === "deny") { if (code !== "forbidden") leaks.push(`${label}: expected forbidden, got ${code}`) }
           else if (typeof h.tech === "object") { if (code !== (attempt.code ?? "not_found")) leaks.push(`${label}: expected ${attempt.code ?? "not_found"}, got ${code} (${result.error.message})`) }
           const said = JSON.stringify({ message: result.error.message, issues: result.error.issues })
-          for (const m of markers(h.name)) if (said.includes(m)) leaks.push(`${label}: the refusal names ${m}`)
+          for (const m of markers()) if (said.includes(m)) leaks.push(`${label}: the refusal names ${m}`)
         } else {
           // an answer is allowed only where no single record was named (a list, a create, reference data), and it holds nothing of theirs
           if (h.tech === "deny") leaks.push(`${label}: an admin-only call answered`)
           if (typeof h.tech === "object" && Object.values(attempt.input).some((v) => typeof v === "string" && Object.values(f).includes(v)) && !["invoices.list"].includes(h.name)) leaks.push(`${label}: answered for a colleague's id`)
           const said = JSON.stringify(result.value)
-          for (const m of markers(h.name)) if (said.includes(m)) leaks.push(`${label}: the answer holds ${m}`)
+          for (const m of markers()) if (said.includes(m)) leaks.push(`${label}: the answer holds ${m}`)
         }
         if ((await fingerprint()) !== before) leaks.push(`${label}: changed a record that is not the tech's`)
       }

@@ -29,7 +29,7 @@ import { isRoutePerson, personByAnyId, resolvePersonId } from "../people/handler
 import { recordChange } from "../passes/queries"
 import { loadVisit, visitOut, visitsQuery, withJobCredit } from "./queries"
 import { VisitOut, who } from "./schemas"
-import { canSeePerson, inScope } from "../visible"
+import { canSeePerson, inScope, ownOffers } from "../visible"
 
 const FINAL = ["completed", "cancelled", "skipped"] as const
 
@@ -295,7 +295,7 @@ export const visitsAreaDays = defineHandler({
   output: z.object({ days: z.array(Day), offers: z.array(OfferOut) }),
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] }))
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
     return { days: offers.map((o) => o.day), offers }
   },
 })
@@ -313,7 +313,8 @@ export const visitsPick = defineHandler({
   output: VisitOut,
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] }))
+    // a tech picks only among their own open starts, so the visit stays theirs
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
     // The person is the one whose slot adds the least drive that day; no time is written in this step (a day is the promise).
     const best = offers.find((o) => o.day === input.day)?.slots[0]
     if (!best) throw new ApiError("unprocessable", "That day is not one of the days on offer; pick another.")

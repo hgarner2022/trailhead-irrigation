@@ -13,6 +13,7 @@ import { currentSeason } from "@/lib/pass/season"
 import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { hasScope } from "@/lib/auth/principal"
+import { assertNoColleagueVisit } from "../visible"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
 import { holdChosenDays } from "@/lib/pass/server/chosen-days"
@@ -283,6 +284,8 @@ export const passesCancel = defineHandler({
     if (!hasScope(p, "write") && p.kind === "person" && row.email && p.email.toLowerCase() !== row.email.toLowerCase())
       throw new ApiError("forbidden", "That pass belongs to another customer")
     if (row.facts.status === "cancelled") return { id: row.pass.id, status: "cancelled" as const, cancelledVisits: 0 }
+    // a tech cancels a pass only when no colleague holds one of the visits it would cancel; otherwise it is the office's (`visible.ts`)
+    assertNoColleagueVisit(ctx, await ctx.db.select({ personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), notInArray(s.visit.status, ["completed", "cancelled"]))), "Pass")
     // The pass is canceled when its job says so: `cancelled_at` is the whole fact.
     await ctx.db.update(s.job).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(eq(s.job.id, row.pass.id))
     const cancelled = await ctx.db
@@ -366,6 +369,8 @@ export const passesUpdatePreference = defineHandler({
     if (!OPEN.includes(row.facts.status as (typeof OPEN)[number])) throw new ApiError("unprocessable", "This pass is no longer open")
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to re-time
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (!hasScope(ctx.principal, "write")) {
       const [org] = await ctx.db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ctx.organizationId))
       const saved = org?.settings.windows.find((w) => w.kind === input.kind)
@@ -429,6 +434,8 @@ export const passesSkipVisit = defineHandler({
     const row = await loadPass(ctx, input.id)
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to skip
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (visit.status === "skipped") return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
     if (!(["unscheduled", "scheduled"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
     assertBeforeCutoff(ctx, visit)

@@ -15,7 +15,7 @@ import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
 import { hasScope } from "@/lib/auth/principal"
-import { assertSees, inScope, isTech } from "../visible"
+import { assertSees, inScope } from "../visible"
 
 export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
 
@@ -63,11 +63,8 @@ export const messagesRefreshDelivery = defineHandler({
   input: z.object({ limit: z.number().int().min(1).max(200).default(50).describe("How many of the newest texts to check.") }),
   output: z.array(RefreshedOut),
   async run(ctx, input) {
-    const checked = await refreshDelivery(ctx.db, { organizationId: ctx.organizationId, limit: input.limit, now: ctx.now })
-    if (!isTech(ctx) || checked.length === 0) return checked
-    // a tech is told only about the texts of their own visits (the check itself asks Twilio for the truth and tells no one anything)
-    const mine = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.organizationId, ctx.organizationId), inArray(s.messageLog.id, checked.map((c) => c.id)), inScope(ctx, s.messageLog.visitId, "visit")))
-    return checked.filter((c) => mine.some((m) => m.id === c.id))
+    // a tech checks, and is told about, only the texts of their own visits; the office checks the organization's
+    return refreshDelivery(ctx.db, { organizationId: ctx.organizationId, limit: input.limit, now: ctx.now, only: inScope(ctx, s.messageLog.visitId, "visit") })
   },
 })
 

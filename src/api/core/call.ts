@@ -2,6 +2,7 @@ import "server-only"
 import { and, eq, gt, sql } from "drizzle-orm"
 import type { z } from "zod"
 import * as s from "@/db/schema"
+import { currentPrincipal } from "@/lib/auth/current"
 import { hasScope, logApiCall } from "@/lib/auth/principal"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import type { Ctx } from "./context"
@@ -53,6 +54,25 @@ async function checkRate(ctx: Ctx, input: unknown) {
   if ((row?.n ?? 0) >= RATE_LIMIT_PER_MINUTE) throw new ApiError("rate_limited", `More than ${RATE_LIMIT_PER_MINUTE} requests a minute`)
 }
 
+const current = new WeakMap<Ctx, Promise<Ctx | null>>()
+
+/**
+ * The context with the caller as the database has them now (`currentPrincipal`): read once per context, which is once per request (a
+ * page that makes twenty calls with one context asks once). A person who no longer works here is `unauthorized`.
+ */
+export async function currentCtx(ctx: Ctx): Promise<Ctx> {
+  let fresh = current.get(ctx)
+  if (!fresh) {
+    fresh = currentPrincipal(ctx.db, ctx.principal).then((p) => (p === null ? null : p === ctx.principal ? ctx : { ...ctx, principal: p }))
+    current.set(ctx, fresh)
+  }
+  const out = await fresh
+  if (!out) throw new ApiError("unauthorized", "Sign in to continue")
+  // the refreshed context is its own answer, so a nested call does not ask again
+  if (out !== ctx && !current.has(out)) current.set(out, Promise.resolve(out))
+  return out
+}
+
 /**
  * The one way a handler runs, in process or over HTTPS: scope, input schema,
  * rate limit, idempotency on writes, the handler, the output schema (so a
@@ -60,13 +80,16 @@ async function checkRate(ctx: Ctx, input: unknown) {
  * row saying who made the call.
  */
 export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
-  ctx: Ctx,
+  given: Ctx,
   handler: Handler<I, O>,
   input: unknown,
 ): Promise<z.infer<O>> {
   const started = Date.now()
   let status = 200
+  let ctx = given
   try {
+    // Who the caller is TODAY, not at sign-in: a person taken out of service is refused, a changed role applies at once (`currentCtx`).
+    ctx = await currentCtx(given)
     if (!allowed(ctx, handler)) throw new ApiError("forbidden", isTech(ctx) ? "This is for an admin" : `This call needs the ${handler.scope} scope`)
     const parsed = handler.input.safeParse(input ?? {})
     if (!parsed.success)

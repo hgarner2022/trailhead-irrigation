@@ -21,7 +21,7 @@ import { cleanContact } from "../customers/handlers"
 import { today } from "../shared"
 import { finishPurchase } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
-import { admitCreated, canSee } from "../visible"
+import { admitCreated, canSee, isTech, ownProperties } from "../visible"
 import { PassDetail, passSellInput } from "./schemas"
 
 export const passesSell = defineHandler({
@@ -59,8 +59,11 @@ export const passesSell = defineHandler({
         if (!input.email) throw new ApiError("invalid", "This customer has no email on file. Add one: the confirmation and the pass card go by email", [{ path: "email", message: "An email is needed" }])
         ;[customer] = (await ctx.db.update(s.customer).set({ ...cleanContact({ email: input.email }), updatedAt: ctx.now }).where(eq(s.customer.id, known.id)).returning()) as [typeof s.customer.$inferSelect]
       }
-      const props = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org)))
+      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org)))
+      // a tech sells only for a yard they already see: never the customer's other properties, whose zone count this call would overwrite
+      const props = ownProperties(ctx, everyProp)
       const found = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]
+      if (!found && everyProp.length && isTech(ctx)) throw notFound("Property")
       if (!found) throw new ApiError("unprocessable", "This customer has no address on file; add one first")
       property = found
       // The zone count just sold is what the yard has; the access note stays as the office last wrote it.

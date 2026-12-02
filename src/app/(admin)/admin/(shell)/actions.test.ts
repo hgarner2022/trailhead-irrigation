@@ -38,6 +38,10 @@ vi.mock("@/lib/auth/guard", () => ({
     return p
   },
 }))
+// These tests are about what each action does, and several demote the signed-in admin on purpose (the Settings saves). Who a session is
+// today is read fresh on every request in the real app (`currentPrincipal`: tested in src/api/v1/tech-scope.test.ts, api-ctx.test.ts and
+// guard.test.ts); here the session is taken at its word, so a save that demotes the person making it does not end the test's own sign-in.
+vi.mock("@/lib/auth/current", () => ({ currentPrincipal: async (_db: unknown, p: unknown) => p }))
 vi.mock("@/lib/admin/api-ctx", async () => {
   const { ctxFor } = await import("@/api/test-helpers")
   return { ctxFromSession: async () => ctxFor(state.db as never, state.principal as never) }

@@ -55,10 +55,13 @@ beforeAll(async () => {
   await db.insert(s.person).values([
     { id: "person_tech_t", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
     { id: "person_tech_u", organizationId: ORG, name: "Uma Tech", initials: "UT", email: otherTech.email, role: "tech", truck: "Truck 8" },
+    // every signed-in person is re-read from `person` on each call (`currentPrincipal`), so the test's office admin has a row
+    { id: "person_manager", organizationId: ORG, name: "Mona Manager", initials: "MM", email: manager.email, role: "admin" },
   ])
   await db.update(s.visit).set({ personId: "person_tech_t", status: "scheduled" }).where(eq(s.visit.id, visitA))
   await db.update(s.visit).set({ personId: "person_tech_u" }).where(eq(s.visit.id, visitB))
   await db.insert(s.organization).values({ id: OTHER, name: "Other", termsVersion: "1", settings: { windows: [], bufferPercentEarly: 0, bufferPercentLate: 0, fallTownOrder: [], springTownOrder: [], messages: [] } })
+  await db.insert(s.person).values({ id: "person_other_org", organizationId: OTHER, name: "Other Owner", initials: "OO", email: owner.email, role: "admin" })
 })
 afterAll(() => db.close())
 beforeEach(() => {

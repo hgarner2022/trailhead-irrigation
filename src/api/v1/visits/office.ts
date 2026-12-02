@@ -23,7 +23,7 @@ import { eventsOfJson, newestNoteText } from "../events/queries"
 import { loadVisit, visitOut } from "./queries"
 import { VisitOut } from "./schemas"
 import { assignee, PersonIdAlias, placeVisit } from "./handlers"
-import { admitCreated, canSee, isTech, ownPersonId } from "../visible"
+import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
 
 const OPEN_STATES = ["unscheduled", "scheduled"] as const
 
@@ -225,8 +225,11 @@ export const visitsCreate = defineHandler({
     } else {
       const [c] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, customerId), eq(s.customer.organizationId, org)))
       if (!c || !canSee(ctx, "customer", c.id)) throw notFound("Customer")
-      const props = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+      // a tech books only at a yard they already see: never the customer's other properties
+      const props = ownProperties(ctx, everyProp)
       const prop = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]
+      if (!prop && everyProp.length && isTech(ctx)) throw notFound("Property")
       if (!prop) throw new ApiError("unprocessable", "This customer has no address on file; add one first")
       propertyId = prop.id
     }

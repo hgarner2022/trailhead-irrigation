@@ -35,6 +35,7 @@ const as = (p: Parameters<typeof ctxFor>[1]) => ctxFor(db, p, NOW)
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   db = await apiDb()
+  await db.insert(s.person).values({ id: "person_office_vis", organizationId: (await db.select().from(s.organization))[0]!.id, name: "Olive Office", initials: "OO", email: "office@example.com", role: "admin" })
   await db.insert(s.person).values({ id: "person_tech_vis", organizationId: (await db.select().from(s.organization))[0]!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" })
   const [a] = await db.select().from(s.visit).limit(1)
   // another customer's visit, on another job, held by nobody the tech is

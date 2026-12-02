@@ -13,7 +13,7 @@ import { cleanContact, cleanYard } from "../customers/handlers"
 import { customerFields, propertyInput } from "../customers/schemas"
 import { emitEvent } from "../webhooks/deliver"
 import { Day, Id, Iso, today } from "../shared"
-import { admitCreated, canSee } from "../visible"
+import { admitCreated, canSee, ownProperties } from "../visible"
 
 /** The street line of the property a job gets when nothing says where the work is (the website form's address is optional). The notes carry the real words. */
 export const PLACEHOLDER_ADDRESS = "Address needed"
@@ -65,19 +65,22 @@ export const jobsCreate = defineHandler({
     } else {
       const email = cleanContact(input.customer!).email!
       const [found] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email.toLowerCase()}`)).orderBy(s.customer.createdAt).limit(1)
-      // A tech books for a customer they see, or adds a new one. An email already on file with a customer they do not see is the office's
-      // to book: the call says so and opens nothing (the job would otherwise put that customer, their address and gate code in the tech's hands).
-      if (found && !canSee(ctx, "customer", found.id)) throw new ApiError("conflict", "A customer with that email is already on file. Ask the office to book this one.")
-      if (found) customerId = found.id
+      // A tech books for a customer they see, or adds a new one. An email already on file with a customer they do not see opens nothing and
+      // says nothing: the tech gets a new customer row, exactly as if the email were new (as `visits.create` makes one), so the answer
+      // never tells whether the address is on file. The office merges the two.
+      if (found && canSee(ctx, "customer", found.id)) customerId = found.id
       else {
         const fields = input.customer!
         const [made] = await ctx.db.insert(s.customer).values({ organizationId: org, ...fields, ...cleanContact(fields), leadSource: needsQuote ? "website" : "office" }).returning()
         customerId = made!.id
+        admitCreated(ctx, { customerId })
         await recordEvent(ctx.db, { organizationId: org, about: "customer", aboutId: customerId, customerId, kind: "customer.edited", detail: { created: true, changed: changedFields({}, { firstName: made!.firstName, lastName: made!.lastName, email: made!.email, phone: made!.phone, leadSource: made!.leadSource }) }, who: whoOf(ctx), at: ctx.now })
       }
     }
 
-    const properties = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org))).orderBy(desc(s.property.createdAt), desc(s.property.id))
+    const everyProperty = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org))).orderBy(desc(s.property.createdAt), desc(s.property.id))
+    // a tech books only at a yard they already see (or a new address): never the customer's other properties
+    const properties = ownProperties(ctx, everyProperty)
     let propertyId: string
     if (input.propertyId) {
       const own = properties.find((p) => p.id === input.propertyId)
@@ -94,6 +97,9 @@ export const jobsCreate = defineHandler({
       }
     } else if (properties[0]) {
       propertyId = properties[0].id
+    } else if (everyProperty.length) {
+      // the customer has a yard, but not one this tech sees: it is not theirs to book at
+      throw notFound("Property")
     } else {
       // No address anywhere: a placeholder the office replaces when they call back.
       const [made] = await ctx.db.insert(s.property).values({ organizationId: org, customerId, address: PLACEHOLDER_ADDRESS, town: PLACEHOLDER_TOWN }).returning({ id: s.property.id })

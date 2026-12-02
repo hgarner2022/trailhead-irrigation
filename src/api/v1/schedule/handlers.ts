@@ -16,7 +16,7 @@ import { listPeople, resolvePersonId, Role, routePeople } from "../people/handle
 import { PersonIdAlias } from "../visits/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 import { VisitOut } from "../visits/schemas"
-import { inScope, canSeePerson } from "../visible"
+import { inScope, canSeePerson, ownOffers } from "../visible"
 
 export const scheduleRun = defineHandler({
   name: "schedule.run",
@@ -123,7 +123,7 @@ const slotPerson = { personId: Id, personName: z.string() }
 
 export const scheduleSlots = defineHandler({
   name: "schedule.slots",
-  tech: "open",
+  tech: "filtered",
   method: "GET",
   path: "/schedule/slots",
   scope: "read",
@@ -148,7 +148,8 @@ export const scheduleSlots = defineHandler({
     const data: { day: string; personId: string; personName: string; remaining: number; slotMinutes: number; starts: string[] }[] = []
     for (const o of open) {
       if (o.day < first || o.day > last) continue
-      const persons = [...new Set(o.slots.map((x) => x.personId))]
+      // a tech reads only their own open starts (who else is free is their schedule)
+      const persons = [...new Set(o.slots.map((x) => x.personId))].filter((id) => canSeePerson(ctx, id))
       for (const personId of persons) {
         const starts = o.slots.filter((x) => x.personId === personId).map((x) => x.start).sort()
         data.push({ day: o.day, personId, personName: names.get(personId) ?? "", remaining: starts.length, slotMinutes: service.slotMinutes, starts })
@@ -162,7 +163,7 @@ const PassKind = z.enum(["turn-on", "inspection", "blowout"])
 
 export const scheduleOfferDays = defineHandler({
   name: "schedule.offerDays",
-  tech: "open",
+  tech: "filtered",
   method: "GET",
   path: "/schedule/offer-days",
   scope: "read",
@@ -175,7 +176,7 @@ export const scheduleOfferDays = defineHandler({
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
-    const offers = await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED }))
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED })))
     return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: timeText(o.slots[0]!.start) })), offers }
   },
 })
