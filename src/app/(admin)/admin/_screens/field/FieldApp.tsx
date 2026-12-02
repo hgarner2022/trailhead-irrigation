@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { useFieldType } from "./use-field-type"
 import { type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -14,23 +14,22 @@ import { RecordNotFound } from "../design/RecordStates"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
 import { INBOX, PEOPLE } from "./field-app-fixture"
-import { needRowsFor, searchField } from "./field-app-lists"
+import { dayMoneyOf, messagePeople, needRowsFor, searchField } from "./field-app-lists"
 import { FieldSheets } from "./FieldSheets"
 import { CustomerStrip } from "./CustomerStrip"
-import { AREAS, HISTORY } from "./field-fixture"
+import { useOfficeFold } from "./OfficeFold"
+import { AREAS, HISTORY, TEAM_STOPS } from "./field-fixture"
 import { canSeeQuote } from "./quote-access"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { fieldActions } from "./field-actions"
 import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
-import type { MessagePerson } from "./messages-model"
-import { ALL_MESSAGES, MESSAGE_CLIENTS } from "./field-fixture"
+import { ALL_MESSAGES } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
 import { FIELD_WITHOUT, fieldTabs } from "@/components/blocks/admin-nav"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { NeedsCard, ScheduleControls } from "./FieldAppParts"
 import { stopLine } from "./field-view"
-import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
@@ -73,21 +72,26 @@ export interface FieldAppProps {
   quoteCustomerIds?: readonly string[]
   /** no signal (a story): On my way waits to send, the banner counts what waits, nothing says sent or paid before it is */
   offline?: boolean
+  /** the other people's days Ryan reads through the team line (ids start `t-`); Aaron's day when Ryan's own stops are the app's */
+  team?: FieldStop[]
   /** the search box starts open with this in it (a story) */
   startSearch?: string
 }
 
 const ok = async () => ({ ok: true as const })
 
-export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false }: FieldAppProps) {
+export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false, team }: FieldAppProps) {
   useFieldType()
-  const [stops, setStops] = useState(initial)
+  // Ryan's team: the other people's days (an admin on his own stops reads Aaron's through the team line; nobody else means no line)
+  const teamStart = team ?? (role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? TEAM_STOPS : [])
+  const [teamIds] = useState(() => new Set(teamStart.map((t) => t.id)))
+  const [stops, setStops] = useState<FieldStop[]>(() => [...initial, ...teamStart])
   // the customers and jobs behind this person's stops are in the office's world (one set of records); a tech's lists and search hold only those
   const [mineIds] = useState(() => joinWorld(initial, day))
   const viewer: FieldViewer = useMemo(() => ({ role, me: "me", customerIds: [...mineIds, ...quoteCustomerIds] }), [role, mineIds, quoteCustomerIds])
-  // the signed-in person: the first name of the person the visits are assigned to (the data's own), Ryan for the admin walk
   const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
+  const recordRef = useRef<HTMLDivElement>(null)
   const [viewing, setViewing] = useState(false)
   const [queued, setQueued] = useState<string[]>([])
   const wait = offline ? { waiting: 2 + queued.length } : undefined
@@ -98,12 +102,14 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [hiddenIds, setHidden] = useState<string[]>([])
   const [pushOff, setPushOff] = useState<PushId[]>([])
   const [messages, setMessages] = useState<Message[]>(ALL_MESSAGES)
-  const people = useMemo<MessagePerson[]>(() => MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } }), [])
+  const [people] = useState(messagePeople)
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
-  // a visit the walk opens directly is already underway: its bar says Mark done
   const direct = start.at === "visit" ? start.id : undefined
-  const today = myDay(stops, day)
+  const mineStops = stops.filter((s) => !teamIds.has(s.id))
+  const teamStops = stops.filter((s) => teamIds.has(s.id))
+  const teamName = teamStops[0]?.visit?.personName ?? "Aaron Lee"
+  const today = myDay(viewing ? teamStops : mineStops, day)
   const find = (id: string) => stops.find((s) => s.id === id)
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   // the Schedule's day: today, one of the next days, or Week (every day ahead in one list)
@@ -113,8 +119,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   // the People menu chooses whose visits the Schedule shows; the walk's stops are one person's (the tech's, or Ryan's own)
   const stopsOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "me" : "person_truck-2"
-  const whoDays = role === "admin" && hiddenIds.includes(stopsOwner) ? myWeek([], day) : myWeek(stops, day)
-  const waiting = role === "admin" && hiddenIds.includes(stopsOwner) ? [] : unscheduledStops(stops)
+  const whoDays = role === "admin" && hiddenIds.includes(stopsOwner) ? myWeek([], day) : myWeek(mineStops, day)
+  const waiting = role === "admin" && hiddenIds.includes(stopsOwner) ? [] : unscheduledStops(mineStops)
 
   const go = (r: Route): void => {
     // a job that is one of this person's visits opens the visit itself
@@ -126,13 +132,13 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   // a record that is not this person's reads as the office's not-found page, never its facts
   const notMine = (route: Route) => role === "tech" && ((route.screen === "customer" && !canSeeCustomer(route.id ?? "", viewer)) || (route.screen === "job" && !jobRows().some((r) => r.id === route.id)))
   const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
-
-  // every record the office has a page for opens its REAL page, by id, from the walkthrough's world (the same rows, customers, quotes, requests and invoices): a stack so Back returns to the list
+  useOfficeFold(recordRef, screen.at === "office")
   const office = (route: Route) => {
     // Reports and Settings are the desktop admin's (Hannah, Dec 2 2026): not in the app for anyone; a direct link says so
     const gated = route.screen === "reports" || route.screen === "settings"
     return (
       <div
+        ref={recordRef}
         data-slot="field-record"
         onClickCapture={(e) => {
           // the office's own links (a job title, a customer name) move inside the field's shell, as the walkthrough does
@@ -141,7 +147,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           if (a && to) (e.preventDefault(), e.stopPropagation(), go(to))
         }}
       >
-        {route.screen === "customer" && route.id && !gated && !notMine(route) && <CustomerStrip customerId={route.id} onText={() => { const p = people.find((x) => x.customerId === route.id); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
+        {route.screen === "customer" && route.id && !gated && !notMine(route) && <CustomerStrip customerId={route.id} within={recordRef} onText={() => { const p = people.find((x) => x.customerId === route.id); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
         {/* a record's page has its own crumb to its list: one way back, never two */}
         {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
       </div>
@@ -149,8 +155,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   }
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
-  // a tech's Not done lands in Ryan's Inbox with its reason and the stop (decided Dec 2 2026)
-  const needRows = needRowsFor(role, stops, day)
+  const needRows = needRowsFor(role, mineStops, day)
   const needs = (
     <NeedsCard
       title={undefined}
@@ -163,17 +168,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       }}
     />
   )
+  const dayMoney = dayMoneyOf(mineStops, day)
 
-  // an admin's day in money: the office's Today strip's own function and labels, over this day's visits at their lines' price
-  const figures = todayMoney(stops.flatMap((s) => (s.visit && !s.notDone ? [{ ...s.visit, ...(s.done ? { status: "completed" as const, completedOn: s.visit.completedOn ?? day } : {}), ...(s.done && s.money === "paid" && !(s.visit.payments ?? []).length ? { payments: [{ id: `pay-${s.id}`, visitId: s.id, amount: s.price, method: "cash", status: "succeeded" as const }] } : {}) }] : [])), (v) => stops.find((s) => s.id === v.id)?.price ?? 0, `${day}T19:00:00Z`)
-  const dayMoney = [{ label: "Today", value: money(figures.today) }, { label: "Done", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
-
-  // under the Schedule's title: the day strip, and for an admin the people switch (Me, each person, Everyone) with one line per person ("Aaron Lee: 1 of 5 done, 1 past its window")
   const owner = PEOPLE.find((x) => x.id === stopsOwner)
-  const mineToday = today.rows
-  const late = mineToday.filter((r) => isPastWindow(r, now)).length
-  const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} onLine={() => setViewing((v) => !v)} lineOpen={viewing} line={role === "admin" && picked === STRIP_TODAY && owner && !hiddenIds.includes(stopsOwner) && mineToday.length > 0 ? { name: owner.name, done: mineToday.filter((r) => r.done).length, total: mineToday.length, late } : undefined} />
-
+  const teamDay = myDay(teamStops, day)
+  const teamLine = teamStops.length > 0 && picked === STRIP_TODAY ? { name: teamName, done: teamDay.rows.filter((r) => r.done).length, total: teamDay.rows.length, late: teamDay.rows.filter((r) => isPastWindow(r, now)).length } : undefined
+  const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} onLine={() => setViewing((v) => !v)} lineOpen={viewing} line={teamLine} />
   // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
   const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id } : screen
   const screenEl = (() => {
@@ -222,7 +222,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)), setQueued((q) => q.filter((x) => x !== stop.id)))}
           offline={wait}
           canReassign={role === "admin"}
-          ownedBy={role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
+          ownedBy={teamIds.has(stop.id) ? teamName.split(" ")[0] : role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
           onMarkDone={() => setScreen({ at: "paid", id: stop.id })}
           onCollect={() => setScreen({ at: "paid", id: stop.id })}
           onPrice={(price) => update(stop.id, { price })}
@@ -260,10 +260,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.at !== "tab") return null
     if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
-    return <MyDayScreen title={viewing && owner ? `${owner.name.split(" ")[0]}'s day` : "Today"} controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
+    return <MyDayScreen title={viewing ? `${teamName.split(" ")[0]}'s day` : "Today"} controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
   })()
 
-  // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row
   const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
   const openHit = (hit: SearchHit) => {
     if (hit.kind === "visit" && find(hit.id)) return open(hit.id)
@@ -278,6 +277,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       defaultSearchOpen={startSearch !== undefined}
       defaultSearchQuery={startSearch}
       mine
+      user={{ name: who, initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
       tabs={fieldTabs(role)}
       tabCounts={{ messages: needRows.length }}
       without={FIELD_WITHOUT}

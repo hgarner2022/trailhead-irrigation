@@ -88,8 +88,8 @@ export const Paid: Story = {
   ...phone,
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
-    await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
-    await expect(canvas.getByText("Receipt texted to Christopher.")).toBeInTheDocument()
+    await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
+    await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
     await expect(canvas.getByRole("region", { name: "Next visit" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /^Next: / })).toBeInTheDocument()
   },
@@ -102,7 +102,7 @@ export const PaidLastVisit: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Venmo" }))
     await userEvent.click(await canvas.findByRole("button", { name: "Record $95 paid" }))
-    await expect(await canvas.findByText("Paid, Venmo")).toBeInTheDocument()
+    await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
   },
 }
 

@@ -60,7 +60,13 @@ export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden
       {line && (
         <button type="button" data-slot="field-person-line" aria-pressed={lineOpen} onClick={onLine} className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-left type-admin-meta text-muted-foreground outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
           <span>
-            <span className="font-semibold text-foreground">{line.name}:</span> {line.done} of {line.total} done{line.late > 0 ? `, ${groupHeading("past", line.late)}` : ""}
+            {lineOpen ? (
+              <span className="font-semibold text-foreground">Back to my day</span>
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">{line.name}:</span> {line.done} of {line.total} done{line.late > 0 ? `, ${groupHeading("past", line.late)}` : ""}
+              </>
+            )}
           </span>
           <ChevronRight className="size-4 shrink-0" aria-hidden />
         </button>

@@ -86,6 +86,21 @@ export const NOTHING_TODAY = stopsAt(laterVisits)
 /** The same day at 12:30 pm: Christopher's 10 to 12 is past its window. */
 export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
 
+/** Aaron's day as Ryan reads it when his own stops are the app's: the same Thursday on the second truck, the first stop still open and past its window (it is 11:20 and the 8 to 9 visit is not done), so his line says Late and his day opens on it. Ids start `t-`. */
+export const TEAM_STOPS: FieldStop[] = withLast(
+  fieldStopsFor(
+    fieldData(
+      todayVisits.map((v) => {
+        const id = `t-${v.id}`
+        const base = { ...v, id, jobId: `job-${id}`, payments: [] as AdminPayment[] }
+        return v.id === "f1" ? { ...base, status: "scheduled" as const, completedOn: undefined } : base
+      }),
+    ),
+    TECH.id,
+    NOW,
+  ),
+)
+
 export const byId = (id: string, stops: FieldStop[] = STOPS): FieldStop => stops.find((s) => s.id === id)!
 
 // A drawn picture in shades of the default ink only (opacity, no colour value), so the fixture holds no raw colour.

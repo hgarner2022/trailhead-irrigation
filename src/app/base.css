@@ -115,6 +115,30 @@ h1, h2, h3 {
   /* the undo line rises above the pinned action bar (3.7 rem tab bar + about 5 rem bar) */
   :root[data-field-type] [data-slot="undo-toast"][data-placement="bottom"] {
     bottom: calc(9.25rem + env(safe-area-inset-bottom));
+    flex-wrap: nowrap;
+    padding-block: 0.125rem;
+  }
+  /* ONE line tall (Dec 2 2026): the words truncate, Undo stays at the right; the page reserves the toast's height while it shows, so it never covers a heading or a row */
+  :root[data-field-type] [data-slot="undo-toast"][data-placement="bottom"] > span:first-child {
+    flex-basis: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-block: 0.5rem;
+  }
+  :root[data-field-type][data-toast-on] [data-slot="field-shell"] > div[aria-hidden] {
+    height: 9.5rem;
+  }
+  /* no small targets pressed together: every button is 44 at least, a split button is two buttons with 8 px between */
+  :root[data-field-type] [data-slot="button"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  :root[data-field-type] [data-slot="split-button"] {
+    gap: 0.5rem;
+  }
+  :root[data-field-type] [data-slot="split-button"] > [data-slot="button"] {
+    border-radius: var(--radius-lg);
   }
 }
 @utility type-admin-title { font-family: var(--font-display); font-size: var(--type-admin-title); font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
