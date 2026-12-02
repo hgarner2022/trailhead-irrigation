@@ -55,6 +55,8 @@ export interface CollectPaymentProps {
   receiptChannel?: "email" | "text"
   /** the words on the one button once it has gone through ("Next: 153 Weld County Rd 5" on the phone); "Close" when left out */
   closeLabel?: string
+  /** the amount that was paid ("$95"): the result reads "$95 paid" with the way under it ("Card. Receipt texted to Christopher.") */
+  paidAmount?: string
   className?: string
 }
 
@@ -96,7 +98,7 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", paidAmount, className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
   const [more, setMore] = useState(look === "list")
@@ -113,7 +115,8 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const charging = plan.charging || (pending && picked.value === "card")
   const noSignal = offline && picked.value === "card"
   const handed = picked.value === "check" || picked.value === "venmo" || picked.value === "cash"
-  const settle = (answer: Answer, done: { title: string; line: string }) => {
+  const settle = (answer: Answer, doneWords: { title: string; line: string }) => {
+    const done = paidAmount && doneWords.title.startsWith("Paid, ") ? { title: `${paidAmount} paid`, line: `${doneWords.title.slice(6).replace(/^./, (c) => c.toUpperCase())}. ${doneWords.line}` } : doneWords
     if (answer.ok) {
       if (onDone) onDone({ way: picked.value, ...done })
       else setResult(done)

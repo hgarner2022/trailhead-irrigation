@@ -85,6 +85,13 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
     [seconds],
   )
   useEffect(() => () => clearTimeout(timer.current), [])
+  // the phone app reserves the toast's height while it shows (base.css `data-toast-on`), so content scrolls clear of it
+  useEffect(() => {
+    const root = document.documentElement
+    if (toast) root.dataset.toastOn = "1"
+    else delete root.dataset.toastOn
+    return () => void delete root.dataset.toastOn
+  }, [toast])
   const value = useMemo(() => show, [show])
   return (
     <UndoContext.Provider value={value}>

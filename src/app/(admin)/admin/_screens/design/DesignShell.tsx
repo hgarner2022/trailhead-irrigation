@@ -47,6 +47,8 @@ export interface DesignShellProps {
   defaultSearchOpen?: boolean
   defaultSearchQuery?: string
   searchOrder?: AdminShellProps["searchOrder"]
+  /** the signed-in person (the avatar's initials and name); Hannah when left out */
+  user?: { initials: string; name: string }
 }
 
 /** Cmd+K over the design fixtures: requests still waiting, then quotes and invoices by number, customer or street. */
@@ -54,11 +56,11 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, noSearch, defaultSearchOpen, defaultSearchQuery, searchOrder }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, noSearch, defaultSearchOpen, defaultSearchQuery, searchOrder, user }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
-      user={SHELL_USER}
+      user={user ?? SHELL_USER}
       requests={{ count: newCount(requests) }}
       quotes={{ count: waitingCount(quotes) }}
       invoices={{ count: pastDueCount(invoices) }}

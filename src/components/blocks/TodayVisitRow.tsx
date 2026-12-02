@@ -51,7 +51,7 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
             {route}
           </span>
         )}
-        {window && <span className={cn("shrink-0 type-admin-body tabular-nums text-muted-foreground", street ? "w-14" : "w-24")}>{window}</span>}
+        {window && <span className={cn("shrink-0 type-admin-body tabular-nums text-muted-foreground", street ? "w-[4.75rem] whitespace-nowrap" : "w-24")}>{window}</span>}
         {street ? (
           <span className="min-w-0 flex-1 basis-40">
             <span className={cn("block truncate type-admin-label text-navy", done && "line-through decoration-muted-foreground/60")}>{street}</span>
