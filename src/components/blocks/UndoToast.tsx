@@ -92,6 +92,8 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
       {toast &&
         createPortal(
           <ToastBar
+            // while the phone app is mounted (`data-field-type`) the toast sits at the bottom above the pinned bar, never over a title
+            placement={document.documentElement.dataset.fieldType ? "bottom" : "top"}
             message={toast.message}
             actions={[
               ...(toast.extra ?? []),

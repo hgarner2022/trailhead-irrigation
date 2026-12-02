@@ -180,7 +180,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const late = mineToday.filter((r) => isPastWindow(r, now)).length
   const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} line={role === "admin" && picked === STRIP_TODAY && owner && !hiddenIds.includes(stopsOwner) && mineToday.length > 0 ? { name: owner.name, done: mineToday.filter((r) => r.done).length, total: mineToday.length, late } : undefined} />
 
+  // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
+  const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id } : screen
   const screenEl = (() => {
+    const screen = shown
     if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Schedule" />
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
@@ -220,6 +223,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
           onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet"), setSent((s) => [...s, stop.id]), { ok: true as const })}
+          onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)))}
+          ownedBy={role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
           onMarkDone={() => setScreen({ at: "paid", id: stop.id })}
           onCollect={() => setScreen({ at: "paid", id: stop.id })}
           onPrice={(price) => update(stop.id, { price })}
@@ -240,7 +245,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           next={next}
           onPay={async (choice, reference, opts) => {
             console.info("paid", stop.id, choice, reference ?? "", opts ?? {})
-            const words = settledWords(choice, stop.firstName)
+            const words = settledWords(choice, stop.firstName, stop.phone ? "text" : "email")
             const partial = opts?.amount !== undefined && opts.amount < stop.price
             update(stop.id, partial ? { money: "owed", moneyWord: `${money(stop.price - opts!.amount!)} unpaid` } : { money: choice === "invoice" ? "bill-sent" : "paid", moneyWord: words?.title ?? "" })
             setNotice(words ? `${words.title}. ${words.line}` : "")
@@ -256,7 +261,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.at !== "tab") return null
     if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
-    return <MyDayScreen title="Schedule" controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
+    return <MyDayScreen controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)))} />
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row

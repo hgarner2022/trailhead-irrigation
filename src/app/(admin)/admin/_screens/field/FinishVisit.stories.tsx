@@ -88,7 +88,7 @@ export const MoveTheVisit: Story = {
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
-    await userEvent.click(await ui.findByRole("menuitem", { name: "Move" }))
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Move or reassign" }))
     await expect(await ui.findByRole("button", { name: /Move and text the customer|Set the day/ })).toBeInTheDocument()
   },
 }
@@ -123,16 +123,18 @@ export const EditProperty: Story = {
   },
 }
 
-/** On my way names the signed-in person in the exact text, and offers Start without notifying as a plain row, with Cancel still showing. */
+/** On my way has no sheet: one press texts at once, with the line at the bottom ("Texted Christopher: Ryan is on the way. Undo"), and "Start without notifying" is under More. */
 export const OnMyWayNamesYou: Story = {
   ...phone,
   args: { initial: byId("f2"), started: false },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas, canvasElement }) => {
     const ui = body(canvasElement)
-    await userEvent.click(await ui.findByRole("button", { name: "On my way" }))
-    await expect(await ui.findByText("Trailhead: Ryan is on the way to 206 Coal Creek Dr.")).toBeInTheDocument()
-    await expect(ui.getByRole("button", { name: "Send and start" })).toBeInTheDocument()
-    await expect(ui.getByRole("button", { name: "Start without notifying" })).toBeInTheDocument()
-    await expect(ui.getByRole("button", { name: "Cancel" })).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await expect(await ui.findByRole("menuitem", { name: "Start without notifying" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(await canvas.findByRole("button", { name: "On my way" }))
+    await expect(await ui.findByText(/Texted Christopher: Ryan is on the way/)).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Undo" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
   },
 }

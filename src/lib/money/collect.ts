@@ -105,7 +105,7 @@ export function paidWords(method: string): string {
 }
 
 /** The receipt line under "Paid": "Receipt emailed to Andrea." */
-export const receiptLine = (firstName: string) => `Receipt emailed to ${firstName}.`
+export const receiptLine = (firstName: string, channel: "email" | "text" = "email") => `Receipt ${channel === "text" ? "texted" : "emailed"} to ${firstName}.`
 
 /** What the panel says while a card charge is going through. */
 export const chargingWords = (amount: number, cardWords: string) => `Charging ${money(amount)} to the ${cardWords}`

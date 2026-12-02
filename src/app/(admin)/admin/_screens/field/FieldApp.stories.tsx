@@ -18,20 +18,21 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** Walk a stop: On my way, Open visit, Mark done (the office's dialog), Charge, then the next visit is one press away (Close opens it, decided Nov 30 2026). */
+/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark done (no dialog), Charge $95, then Next. The play counts them. */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Send and start" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Open visit" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
-    const ui = within(canvasElement.ownerDocument.body)
-    await userEvent.click((await ui.findAllByRole("button", { name: "Mark done" })).at(-1)!)
-    await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
+    let presses = 0
+    const press = async (name: string | RegExp) => (presses++, userEvent.click(await canvas.findByRole("button", { name })))
+    await press("On my way")
+    await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher: Aaron is on the way/)).toBeInTheDocument()
+    await press("Mark done")
+    await press("Charge $95")
     await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }))
+    await expect(canvas.getByText("Receipt texted to Christopher.")).toBeInTheDocument()
+    await press("Next: 153 Weld County Rd 5")
     await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()
+    await expect(presses).toBe(4)
   },
 }
 
@@ -44,7 +45,7 @@ export const TechNavigation: Story = {
     await userEvent.click(within(bar).getByRole("link", { name: /Inbox/ }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Inbox" })).toBeInTheDocument()
     await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Schedule" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today, 1 of 5 done/ })).toBeInTheDocument()
     await expect(canvas.getByText("Next visit")).toBeInTheDocument()
   },
 }

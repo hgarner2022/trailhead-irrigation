@@ -188,7 +188,7 @@ export const OneSchedule: Story = {
   ...phone,
   args: { role: "admin" },
   play: async ({ canvas, canvasElement }) => {
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("Next visit")).toBeInTheDocument()
     await expect(canvasElement.querySelector('[data-slot="field-person-line"]')).toHaveTextContent("1 of 5 done")
     const strip = () => within(canvas.getByRole("group", { name: "Day" }))
@@ -257,7 +257,6 @@ export const MyDayForAnAdmin: Story = {
   args: { role: "admin" },
   play: async ({ canvas, canvasElement }) => {
     const line = canvasElement.querySelector('[data-slot="field-day-money"]')!
-    await expect(line).toHaveTextContent("Today $525")
     await expect(line).toHaveTextContent("Done $95")
     await expect(line).toHaveTextContent("Ahead $430")
     await expect(line).toHaveTextContent("Unpaid $0")
@@ -267,7 +266,7 @@ export const MyDayForAnAdmin: Story = {
 export const MyDayForATech: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
-    await expect(await canvas.findByText("1 of 5 done")).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Today, 1 of 5 done" })).toBeInTheDocument()
     await expect(canvasElement.querySelector('[data-slot="field-day-money"]')).toBeNull()
     await expect(canvas.getByRole("button", { name: /Needs action/ })).toHaveTextContent("4")
   },
@@ -281,12 +280,10 @@ export const NotDoneLater: Story = {
   args: { start: { at: "visit", id: "f2" } },
   play: async ({ canvas, canvasElement }) => {
     const b = body(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
-    await userEvent.click(await b.findByRole("menuitem", { name: "Not done" }))
-    await userEvent.selectOptions(await b.findByRole("combobox", { name: "Why" }), "Could not get in")
-    await userEvent.click(b.getByRole("button", { name: "More ways" }))
-    await userEvent.click(await b.findByRole("menuitem", { name: "Later" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
+    await userEvent.click(await b.findByRole("button", { name: "Later" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.queryByText("206 Coal Creek Dr")).toBeNull()
     await userEvent.click(within(canvas.getByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
     await expect(await canvas.findByRole("heading", { name: "Unscheduled" })).toBeInTheDocument()

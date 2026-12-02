@@ -51,6 +51,10 @@ export interface CollectPaymentProps {
   onSettled?: () => void
   /** the money has gone through: the page changes state and says so in a toast, so the block shows no result card of its own and no Close (the way paid and its words are passed) */
   onDone?: (done: { way: PayChoice; title: string; line: string }) => void
+  /** how the receipt goes: the customer's own channel (a phone gets a text); email when left out */
+  receiptChannel?: "email" | "text"
+  /** the words on the one button once it has gone through ("Next: 153 Weld County Rd 5" on the phone); "Close" when left out */
+  closeLabel?: string
   className?: string
 }
 
@@ -92,7 +96,7 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
   const [more, setMore] = useState(look === "list")
@@ -139,11 +143,11 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const run = () => {
     start(async () => {
       const quiet = false
-      if (picked.value === "card") settle(await onCharge(quiet ? { notify: false } : undefined), { title: paidWords("card_on_file"), line: receiptLine(firstName) })
+      if (picked.value === "card") settle(await onCharge(quiet ? { notify: false } : undefined), { title: paidWords("card_on_file"), line: receiptLine(firstName, receiptChannel) })
       else if (picked.value === "invoice") settle(await onInvoice({ report, ...(quiet ? { notify: false } : {}) }), { title: "Invoice sent", line: `A pay link went to ${firstName}.` })
       else if (handed) {
         const method = picked.value as "check" | "venmo" | "cash"
-        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...((plan.needsAmount || partial) && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName) })
+        settle(await onRecord({ method, ...(reference.trim() ? { reference: reference.trim() } : {}), ...((plan.needsAmount || partial) && amount ? { amount: Number(amount) } : {}), ...(quiet ? { notify: false } : {}) }), { title: paidWords(method), line: receiptLine(firstName, receiptChannel) })
       }
     })
   }
@@ -155,7 +159,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         <p className="type-admin-body">{result.line}</p>
         {place(
           <Button type="button" size="touch" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>
-            Close
+            {closeLabel}
           </Button>,
         )}
       </div>

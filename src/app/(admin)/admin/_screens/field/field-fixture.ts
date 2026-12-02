@@ -61,13 +61,22 @@ export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): A
   return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
 }
 
+/** The visit before each stop at its property (fixture words; the real build reads the property's newest done visit and its newest note). */
+const LAST: Record<string, FieldStop["lastVisit"]> = {
+  f2: { day: "2026-04-28", service: "Spring turn-on", who: "Aaron", note: "Zone 3 head replaced. Controller set to May start." },
+  f3: { day: "2026-06-09", service: "Repair", who: "Ryan", note: "Dog in the yard, ring the bell first." },
+  f4: { day: "2026-05-05", service: "Spring turn-on", who: "Aaron" },
+  f5: { day: "2026-05-06", service: "Spring turn-on", who: "Aaron", note: "Gate code changed to 1990." },
+}
+const withLast = (stops: FieldStop[]): FieldStop[] => stops.map((s) => (LAST[s.id] ? { ...s, lastVisit: LAST[s.id] } : s))
+
 /** Tech Two's stops, as the screens read them. */
-export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => fieldStopsFor(fieldData(visits), TECH.id, now)
+export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))
 
 export const STOPS = stopsAt()
 export const RYAN = { id: "person_truck-1", name: "Ryan Garner" }
 /** Ryan's own day on his truck (the owner who also takes visits): the same Thursday and the same stops, as his. */
-export const RYAN_STOPS = fieldStopsFor(fieldData([...todayVisits, ...laterVisits].map((v) => ({ ...v, personId: RYAN.id, personName: RYAN.name }))), RYAN.id, NOW)
+export const RYAN_STOPS = withLast(fieldStopsFor(fieldData([...todayVisits, ...laterVisits].map((v) => ({ ...v, personId: RYAN.id, personName: RYAN.name }))), RYAN.id, NOW))
 /** Every visit today done: two paid, one unpaid, one invoice out. */
 export const FINISHED = stopsAt(
   todayVisits.map((v, i) => ({ ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { payments: [], billSent: true } : {}) })),

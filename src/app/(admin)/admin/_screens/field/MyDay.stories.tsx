@@ -23,7 +23,7 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const NextStop: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
@@ -38,13 +38,11 @@ export const NextStop: Story = {
 /** The same day at laptop width: one calm column in the middle, nothing else on the page. */
 export const NextStopLaptop: Story = { ...laptop }
 
-/** On my way is confirmed once in the office's words (who is coming, the exact text, Start without notifying); after Send and start the card reads Active and its primary is Open visit. */
+/** On my way has no confirm sheet (decided Dec 2 2026): one press texts at once and the card reads On my way sent with its primary Open visit; the Undo line is the app's. */
 export const OnMyWaySent: Story = {
   ...phone,
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    const dialog = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await dialog.findByRole("button", { name: "Send and start" }))
     await expect(await canvas.findByRole("button", { name: "Open visit" })).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
   },

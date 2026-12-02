@@ -89,9 +89,9 @@ export const Paid: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
     await expect(await canvas.findByText("Paid, card")).toBeInTheDocument()
-    await expect(canvas.getByText("Receipt emailed to Christopher.")).toBeInTheDocument()
-    await expect(canvas.getByText("Next visit")).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Close" })).toBeInTheDocument()
+    await expect(canvas.getByText("Receipt texted to Christopher.")).toBeInTheDocument()
+    await expect(canvas.getByRole("region", { name: "Next visit" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /^Next: / })).toBeInTheDocument()
   },
 }
 
