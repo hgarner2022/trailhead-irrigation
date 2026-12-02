@@ -2,29 +2,23 @@
 
 import { useCallback, useMemo, useState } from "react"
 import { useFieldType } from "./use-field-type"
-import { FieldSheet, NewCustomerSheet, QuickCreate, type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
+import { type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { myDay, myWeek, unscheduledStops, type FieldStop } from "./field-model"
-import { canSeeCustomer, fieldHits, ownRows, type FieldViewer } from "./field-search"
+import { canSeeCustomer, ownRows, type FieldViewer } from "./field-search"
 import { jobIdOfStop, joinWorld } from "./field-world"
 import { RecordNotFound } from "../design/RecordStates"
-import { customerRows, INVOICES } from "../design/walkthrough/data"
-import { searchDesign } from "../design/DesignShell"
-import type { Attention } from "@/lib/admin/types"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
-import { INBOX, NOT_DONE_ROW, PEOPLE } from "./field-app-fixture"
-import { BookJob } from "./BookJob"
-import { FieldMove } from "./FieldMove"
+import { INBOX, PEOPLE } from "./field-app-fixture"
+import { needRowsFor, searchField } from "./field-app-lists"
+import { FieldSheets } from "./FieldSheets"
 import { CustomerStrip } from "./CustomerStrip"
-import { visitOfStop } from "./field-facts"
 import { AREAS, HISTORY } from "./field-fixture"
-import { FieldNewQuote } from "./FieldQuotes"
 import { canSeeQuote } from "./quote-access"
-import { walkQuotes } from "../design/quotes/quote-store"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { fieldActions } from "./field-actions"
 import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
@@ -40,7 +34,6 @@ import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
-import { PUSH_SAMPLES } from "./push-fixture"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
@@ -50,12 +43,10 @@ import type { AdminSection } from "@/components/blocks/AdminShell"
 import { DesignShell } from "../design/DesignShell"
 import { RouteScreen } from "../design/walkthrough/WalkScreens"
 import { parseHref, type Route } from "../design/walkthrough/routes"
-import { allRows, contactOf, customerIdOf } from "../design/walkthrough/jobs-data"
+import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 
-// The tech's whole app, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved). Four tabs (My day, Schedule, Customers, More) and "+" in the header for quick create (Book a job, Send a quote, New customer),
-// each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
-// an admin has the People menu on the Schedule. Every press is a state change here and a console line.
-
+// The team's whole phone app, clickable, on fixtures (Storybook only; nothing is sent and nothing is saved): Schedule (it opens on today) and Inbox for everyone, Search and More for Ryan, "+" in the header for both. On my way texts at once
+// with Undo, Mark done acts at once, then "How is this paid?" and Next: four presses a stop. `role` is Hannah's rule of Dec 1 2026. Every press is a state change here and a console line.
 // The bar is ONE config (`fieldTabs(role)` in admin-nav.ts; decided Dec 2 2026): Schedule and Inbox for a tech; Schedule, Inbox, Search and More for an admin. "day" is the ONE Schedule (it opens on today;
 // its day strip goes to any day), "schedule" is the same place opened on the days ahead (a story's start), "messages" is the Inbox. Nothing below assumes how many places there are or their order.
 type Tab = "day" | "schedule" | "messages"
@@ -134,21 +125,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const jobRows = () => ownRows(allRows(), (r) => customerIdOf(r.name), viewer)
   // a record that is not this person's reads as the office's not-found page, never its facts
   const notMine = (route: Route) => role === "tech" && ((route.screen === "customer" && !canSeeCustomer(route.id ?? "", viewer)) || (route.screen === "job" && !jobRows().some((r) => r.id === route.id)))
-  const sheets = (
-    <>
-      <FieldSheet open={sheet === "menu"} onOpenChange={(o) => !o && setSheet(null)} title="Create">
-        <QuickCreate onPick={(k) => setSheet(k)} />
-      </FieldSheet>
-      <BookJob open={sheet === "book"} onOpenChange={(o) => !o && closeSheet()} customerId={customerId} role={role} onNewQuote={() => (closeSheet(), setSheet("quote"))} onOpenJob={(id) => (closeSheet(), go({ screen: "job", id }))} />
-      <FieldNewQuote store={walkQuotes} viewer={viewer} open={sheet === "quote"} onOpenChange={(o) => !o && setSheet(null)} onCreated={(id) => (setSheet(null), setScreen({ at: "office", route: { screen: "quote", id } }))} />
-      {placing && find(placing) && (
-        <FieldMove key={placing} placing visit={visitOfStop(find(placing)!)} today={day} people={role === "admin" ? PEOPLE : undefined} open onOpenChange={(o) => !o && setPlacing(null)} onMoved={(d) => (update(placing, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} />
-      )}
-      <FieldSheet open={sheet === "customer"} onOpenChange={(o) => !o && closeSheet()} title="New customer" primary={{ label: "Add customer", disabled: !fresh.name.trim() || !fresh.mobile.trim() || !fresh.street.trim(), onClick: closeSheet }}>
-        <NewCustomerSheet value={fresh} onChange={setFresh} />
-      </FieldSheet>
-    </>
-  )
+  const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
 
   // every record the office has a page for opens its REAL page, by id, from the walkthrough's world (the same rows, customers, quotes, requests and invoices): a stack so Back returns to the list
   const office = (route: Route) => {
@@ -172,9 +149,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   }
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
-  // a tech's Not done lands in Ryan's Inbox with its reason and the stop (decided Dec 2 2026); a stop marked Not done in this walk adds its own row
-  const notDoneRows: Attention[] = role === "admin" ? [NOT_DONE_ROW, ...stops.filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: `${day}T19:00:00Z`, message: `${firstNameOf(s.visit?.personName) ?? "Aaron"} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))] : []
-  const needRows = [...notDoneRows, ...PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))]
+  // a tech's Not done lands in Ryan's Inbox with its reason and the stop (decided Dec 2 2026)
+  const needRows = needRowsFor(role, stops, day)
   const needs = (
     <NeedsCard
       title={undefined}
@@ -288,18 +264,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row
-  const onSearch = useCallback(
-    async (q: string): Promise<SearchHit[]> => {
-      const customers = customerRows().map((c) => ({ id: c.id, name: c.name, street: c.street, phone: contactOf(c.name).text }))
-      const jobs = allRows().map((r) => ({ id: r.id, name: r.name, customerId: customerIdOf(r.name), title: r.title, property: r.property }))
-      const found = fieldHits({ customers, jobs }, viewer, q)
-      // a person's open stop is the second thing a search offers (people first, their stop, then the documents)
-      const stopsOf = new Set(found.filter((h) => h.kind === "customer").map((h) => h.id))
-      const mine = stops.filter((s) => !s.done && stopsOf.has(customerIdOf(s.customer))).map((s): SearchHit => ({ kind: "visit", id: s.id, title: s.street, detail: stopLine(s, day).replace(`, ${s.street}`, ""), href: `/admin/schedule?visit=${s.id}` }))
-      return [...found.filter((h) => h.kind === "customer"), ...mine, ...found.filter((h) => h.kind !== "customer"), ...(viewer.role === "admin" ? await searchDesign({ invoices: INVOICES })(q) : [])]
-    },
-    [viewer, stops, day],
-  )
+  const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
   const openHit = (hit: SearchHit) => {
     if (hit.kind === "visit" && find(hit.id)) return open(hit.id)
     const to = parseHref(hit.href)
