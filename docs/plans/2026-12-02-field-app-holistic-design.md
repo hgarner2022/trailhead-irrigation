@@ -668,3 +668,9 @@ Not found as a string in the admin code, though docs speak of them: "Push back",
 
 **What this means for the screens above.** Until the "needs schema" rows are decided, the phone prototype may DRAW the checklist, Active, requests and quotes only where the office prototype already draws them and from the office prototype's own data, each marked in its story as "not in the database yet"; it may not add any of its own (the current field fixtures do: a checklist per service, "Nick Larson replied", a last-visit note typed by hand).
 
+
+---
+
+## 14. Real-build fixes found while building the prototype
+
+- The live admin layout does not pass `tech` to the shell, so a tech who opens the office web admin sees Reports and Settings in the rail and is bounced to /admin. Fix in the real build (docs/ROLES.md); live behaviour is not changed by the prototype.
