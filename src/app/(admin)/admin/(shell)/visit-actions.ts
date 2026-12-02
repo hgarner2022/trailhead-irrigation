@@ -19,7 +19,7 @@ import type { MoveOptions, NewPassInput, SoldPass } from "@/app/(admin)/admin/_s
 import { act, nothing, type ActionOutcome } from "./act"
 
 // The server actions of the visit panel, the customer panel and New visit. Each one runs a handler through
-// `callApi` as the signed-in manager (see act.ts). A routine action answers with what the screen needs to offer
+// `callApi` as the signed-in person, an admin or a tech (see act.ts: the API decides what a tech's press may do). A routine action answers with what the screen needs to offer
 // Undo: where the visit was before.
 
 export interface Where {
@@ -65,7 +65,7 @@ export type PaidBy = { method: "check" | "venmo" | "cash"; reference?: string; a
 export const markDone = async (visitId: string, opts: { completedOn?: string } = {}): Promise<ActionOutcome> =>
   act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: visitId, ...opts })), "tech")
 
-/** The Charge button: `payments.chargeCard` as the signed-in manager. A declined card is a refusal in the panel's words (the row is written and the customer is emailed first), so the screen offers the other ways. */
+/** The Charge button: `payments.chargeCard` as the signed-in person. A declined card is a refusal in the panel's words (the row is written and the customer is emailed first), so the screen offers the other ways. */
 export const chargeCard = async (visitId: string): Promise<ActionOutcome> =>
   act(async (ctx) => {
     const row = await callApi(ctx, paymentsChargeCard, { visitId })

@@ -12,6 +12,7 @@ import { cancelOpenBill } from "../invoices/cancel"
 import { openInvoiceOf } from "../invoices/queries"
 import { recordChange } from "../passes/queries"
 import { Id, iso } from "../shared"
+import { assertNoColleagueVisit, assertSees } from "../visible"
 
 const JobCancelled = z.object({
   id: Id,
@@ -57,6 +58,7 @@ export async function cancelJobRows(ctx: Ctx, job: typeof s.job.$inferSelect, re
 
 export const jobsCancel = defineHandler({
   name: "jobs.cancel",
+  tech: { refs: (i) => [["job", i.id]] },
   method: "POST",
   path: "/jobs/{id}/cancel",
   scope: "write",
@@ -68,8 +70,12 @@ export const jobsCancel = defineHandler({
     const org = ctx.organizationId
     const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, input.id), eq(s.job.organizationId, org)))
     if (!job) throw notFound("Job")
+    // a tech acts only on what they see; another record answers not found, like a missing one (`callApi` has already checked, this is the second lock)
+    assertSees(ctx, "job", job.id)
     if (job.cancelledAt) throw new ApiError("unprocessable", "This job is already canceled")
     if (job.season !== null || job.passNumber) throw new ApiError("unprocessable", "A Season Pass is canceled with Cancel pass")
+    // a tech cancels a job only when no colleague holds one of the visits it would cancel; otherwise it is the office's
+    assertNoColleagueVisit(ctx, await ctx.db.select({ personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.jobId, job.id), eq(s.visit.organizationId, org), notInArray(s.visit.status, ["completed", "cancelled", "skipped"]))))
     if ((await heldMoney(ctx.db, org, job.id)) > 0) throw new ApiError("conflict", "This job has a payment. Refund it first.")
 
     const { visits, lines } = await cancelJobRows(ctx, job, input.reason)

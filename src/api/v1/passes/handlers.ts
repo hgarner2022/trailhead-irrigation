@@ -13,6 +13,7 @@ import { currentSeason } from "@/lib/pass/season"
 import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { hasScope } from "@/lib/auth/principal"
+import { assertNoColleagueVisit } from "../visible"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
 import { holdChosenDays } from "@/lib/pass/server/chosen-days"
@@ -71,6 +72,7 @@ function ownCustomerId(ctx: Ctx): string {
 
 export const passesList = defineHandler({
   name: "passes.list",
+  tech: "filtered",
   method: "GET",
   path: "/passes",
   scope: "read",
@@ -106,6 +108,7 @@ export const passesList = defineHandler({
 
 export const passesGet = defineHandler({
   name: "passes.get",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "GET",
   path: "/passes/{id}",
   scope: "read",
@@ -120,6 +123,7 @@ export const passesGet = defineHandler({
 
 export const passesCreate = defineHandler({
   name: "passes.create",
+  tech: "deny",
   method: "POST",
   path: "/passes",
   scope: "write",
@@ -227,6 +231,7 @@ export const passesCreate = defineHandler({
 
 export const passesActivate = defineHandler({
   name: "passes.activate",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/activate",
   scope: "write",
@@ -246,6 +251,7 @@ export const passesActivate = defineHandler({
 
 export const passesConsent = defineHandler({
   name: "passes.consent",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/consent",
   scope: "write",
@@ -263,6 +269,7 @@ export const passesConsent = defineHandler({
 
 export const passesCancel = defineHandler({
   name: "passes.cancel",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/cancel",
   scope: "write",
@@ -277,6 +284,8 @@ export const passesCancel = defineHandler({
     if (!hasScope(p, "write") && p.kind === "person" && row.email && p.email.toLowerCase() !== row.email.toLowerCase())
       throw new ApiError("forbidden", "That pass belongs to another customer")
     if (row.facts.status === "cancelled") return { id: row.pass.id, status: "cancelled" as const, cancelledVisits: 0 }
+    // a tech cancels a pass only when no colleague holds one of the visits it would cancel; otherwise it is the office's (`visible.ts`)
+    assertNoColleagueVisit(ctx, await ctx.db.select({ personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), notInArray(s.visit.status, ["completed", "cancelled"]))), "Pass")
     // The pass is canceled when its job says so: `cancelled_at` is the whole fact.
     await ctx.db.update(s.job).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(eq(s.job.id, row.pass.id))
     const cancelled = await ctx.db
@@ -295,6 +304,7 @@ export const passesCancel = defineHandler({
 
 export const passesResendConfirmation = defineHandler({
   name: "passes.resendConfirmation",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/resend-confirmation",
   scope: "write",
@@ -311,6 +321,7 @@ export const passesResendConfirmation = defineHandler({
 
 export const passesSendCardUpdateLink = defineHandler({
   name: "passes.sendCardUpdateLink",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/send-card-update-link",
   scope: "write",
@@ -326,6 +337,7 @@ export const passesSendCardUpdateLink = defineHandler({
 
 export const passesStartCardUpdate = defineHandler({
   name: "passes.startCardUpdate",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/card-update",
   scope: "write",
@@ -344,6 +356,7 @@ export const passesStartCardUpdate = defineHandler({
 
 export const passesUpdatePreference = defineHandler({
   name: "passes.updatePreference",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/preference",
   scope: "write",
@@ -356,6 +369,8 @@ export const passesUpdatePreference = defineHandler({
     if (!OPEN.includes(row.facts.status as (typeof OPEN)[number])) throw new ApiError("unprocessable", "This pass is no longer open")
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to re-time
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (!hasScope(ctx.principal, "write")) {
       const [org] = await ctx.db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ctx.organizationId))
       const saved = org?.settings.windows.find((w) => w.kind === input.kind)
@@ -372,6 +387,7 @@ export const passesUpdatePreference = defineHandler({
 
 export const passesAddInspection = defineHandler({
   name: "passes.addInspection",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/inspection",
   scope: "write",
@@ -406,6 +422,7 @@ export const passesAddInspection = defineHandler({
 
 export const passesSkipVisit = defineHandler({
   name: "passes.skipVisit",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/skip",
   scope: "write",
@@ -417,6 +434,8 @@ export const passesSkipVisit = defineHandler({
     const row = await loadPass(ctx, input.id)
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to skip
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (visit.status === "skipped") return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
     if (!(["unscheduled", "scheduled"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
     assertBeforeCutoff(ctx, visit)

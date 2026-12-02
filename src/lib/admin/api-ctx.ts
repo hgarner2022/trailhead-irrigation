@@ -5,6 +5,7 @@ import type { Database } from "@/db/types"
 import { makeCtx, systemPrincipal, type Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { accountPrincipal } from "@/lib/auth/account-principal"
+import { currentPrincipal } from "@/lib/auth/current"
 import type { PersonPrincipal } from "@/lib/auth/types"
 
 export interface CtxDeps {
@@ -35,7 +36,11 @@ async function session(): Promise<PersonPrincipal | null> {
 export async function ctxFromSession(deps: CtxDeps = {}): Promise<Ctx> {
   const principal = await (deps.getSession ?? session)()
   if (!principal) throw new ApiError("unauthorized", "Sign in to continue")
-  return makeCtx(await db(deps), principal, { now: deps.now?.() })
+  const database = await db(deps)
+  // the person as they are today: out of service is refused, a changed role applies at once (`currentPrincipal`)
+  const fresh = await currentPrincipal(database, principal)
+  if (!fresh) throw new ApiError("unauthorized", "Sign in to continue")
+  return makeCtx(database, fresh, { now: deps.now?.() })
 }
 
 /**
@@ -47,7 +52,11 @@ export async function ctxFromAccount(deps: CtxDeps = {}): Promise<Ctx> {
   const principal = await (deps.getSession ?? session)()
   if (!principal) throw new ApiError("unauthorized", "Sign in to continue")
   const database = await db(deps)
-  return makeCtx(database, await accountPrincipal(database, principal), { now: deps.now?.() })
+  // a person taken out of service is no longer staff here; they keep the account only if their email is also a customer's
+  const fresh = await currentPrincipal(database, principal)
+  const acting = await accountPrincipal(database, fresh ?? principal)
+  if (!fresh && acting.type === "admin") throw new ApiError("unauthorized", "Sign in to continue")
+  return makeCtx(database, acting, { now: deps.now?.() })
 }
 
 /** The context for queue handlers and crons: a system principal with every scope, logged as `system`. */

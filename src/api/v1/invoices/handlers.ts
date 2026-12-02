@@ -15,6 +15,7 @@ import { assertSees, inScope } from "../visible"
 
 export const invoicesSend = defineHandler({
   name: "invoices.send",
+  tech: { refs: (i) => [["job", i.jobId]] },
   method: "POST",
   path: "/invoices",
   scope: "collect",
@@ -31,6 +32,7 @@ export const invoicesSend = defineHandler({
 
 export const invoicesList = defineHandler({
   name: "invoices.list",
+  tech: { refs: (i) => [["job", i.jobId], ["customer", i.customerId]] },
   method: "GET",
   path: "/invoices",
   scope: "read",
@@ -65,6 +67,7 @@ export const invoicesList = defineHandler({
 
 export const invoicesGet = defineHandler({
   name: "invoices.get",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "GET",
   path: "/invoices/{id}",
   scope: "read",
@@ -82,6 +85,7 @@ export const invoicesGet = defineHandler({
 
 export const invoicesPayView = defineHandler({
   name: "invoices.payView",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "GET",
   path: "/invoices/{id}/pay-view",
   scope: "read",
@@ -103,6 +107,7 @@ export const invoicesPayView = defineHandler({
 
 export const invoicesRemind = defineHandler({
   name: "invoices.remind",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "POST",
   path: "/invoices/{id}/remind",
   scope: "write",
@@ -116,6 +121,7 @@ export const invoicesRemind = defineHandler({
 
 export const invoicesCancel = defineHandler({
   name: "invoices.cancel",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "POST",
   path: "/invoices/{id}/cancel",
   scope: "admin",

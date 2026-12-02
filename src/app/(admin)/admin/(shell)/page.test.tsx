@@ -120,7 +120,7 @@ describe("the admin pages", () => {
     expect(await loadKeys(tech)).toEqual([])
   })
 
-  it("renders for a tech too, who reads their own visits' data and sees no buttons", async () => {
+  it("renders for a tech too, who reads their own visits' data with the office's buttons, and is sent Home from Settings and Reports", async () => {
     // a tech sees only the visits assigned to them (src/api/v1/visible.ts): one visit is theirs, so the Jobs grid has a row
     const db = state.db as TestDb
     const { visit, person, organization } = await import("@/db/schema")
@@ -133,12 +133,14 @@ describe("the admin pages", () => {
     try {
       const jobs = html(await JobsPage(search({})))
       expect(jobs).toContain('data-slot="jobs-screen"')
-      expect(jobs).not.toContain("New job")
-      const settings = html(await SettingsPage())
-      expect(settings).toContain("You can read the settings. A manager changes them.")
-      expect(settings).not.toContain(">Save<")
-      expect(html(await HomePage(search({})))).not.toContain('data-slot="attention-action"')
-      expect(html(await SchedulePage(search({})))).not.toContain("Schedule 1 visit")
+      // a tech books, edits and collects like the office (Hannah, Dec 1 2026); what each press may do is the API's check
+      expect(jobs).toContain("New job")
+      expect(html(await HomePage(search({})))).toContain('data-slot="home-screen"')
+      expect(html(await SchedulePage(search({})))).toContain('data-slot="schedule-screen"')
+      expect(html(await CustomersPage(search({})))).toContain('data-slot="customers-screen"')
+      // Settings and Reports are admin-only
+      await expect(SettingsPage()).rejects.toThrow("NEXT_REDIRECT")
+      await expect(ReportsPage()).rejects.toThrow("NEXT_REDIRECT")
     } finally {
       state.principal = owner
     }

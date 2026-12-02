@@ -37,14 +37,18 @@ export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T1
 export const capacityKind = (kind: (typeof s.visitKindEnum.enumValues)[number]): CapacityKind =>
   kind === "turn-on" || kind === "inspection" || kind === "blowout" || kind === "repair" ? kind : "other"
 
-/** Contact details (emails, phones, addresses, access notes) are for people and keys that may write. */
+/**
+ * Contact details (emails, phones, addresses, access notes) are for people and keys that may write. A tech may write, and so reads them
+ * too, but only ever on a record inside their scope: every handler narrows a tech's rows first (`visible.ts`), and `callApi` refuses a
+ * record outside it before the handler runs.
+ */
 export const canSeeContact = (ctx: Ctx) => hasScope(ctx.principal, "write")
 
 /**
  * The yard's street line, gate code, access note and on-site phone: for the write scope, and for a tech on a property of their own visit
  * (owner decision, Nov 30 2026: the tech at the gate needs them). Never a colleague's property, never the customer's own email or phone.
  */
-export const canSeeYard = (ctx: Ctx, propertyId: string) => canSeeContact(ctx) || (isTech(ctx) && canSee(ctx, "property", propertyId))
+export const canSeeYard = (ctx: Ctx, propertyId: string) => (isTech(ctx) ? canSee(ctx, "property", propertyId) : canSeeContact(ctx))
 
 /** Who made a change, for the change rows. */
 export const byPrincipal = (ctx: Ctx) => (ctx.principal.kind === "person" ? ctx.principal.email : `${ctx.principal.kind}:${ctx.principal.id}`)

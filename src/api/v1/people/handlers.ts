@@ -10,6 +10,7 @@ import { defineHandler } from "../../core/handler"
 import { Day, Id, idInput } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { personLeaves } from "./log"
+import { canSeePerson } from "../visible"
 
 // A person who works here: an admin or a tech. The truck is a label on them, and an email
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
@@ -164,15 +165,19 @@ export async function deactivatePerson(ctx: Ctx, id: string): Promise<PersonRow>
 }
 
 export const peopleList = defineHandler({
-  name: "people.list", method: "GET", path: "/people", scope: "read", summary: "List the people who work here, admins first: role, truck, working days and capacity by visit kind.",
+  name: "people.list",
+  tech: "filtered", method: "GET", path: "/people", scope: "read", summary: "List the people who work here, admins first: role, truck, working days and capacity by visit kind.",
   input: z.object({ active: z.enum(["true", "false"]).optional() }), output: z.object({ data: z.array(PersonOut) }),
   async run(ctx, input) {
-    return { data: (await listPeople(ctx, { active: input.active === undefined ? undefined : input.active === "true" })).map(personOut) }
+    const rows = await listPeople(ctx, { active: input.active === undefined ? undefined : input.active === "true" })
+    // People and roles are the office's: a tech reads only the people whose schedules they may open (`schedulePeopleFor`: themselves)
+    return { data: rows.filter((r) => canSeePerson(ctx, r.id)).map(personOut) }
   },
 })
 
 export const peopleCreate = defineHandler({
-  name: "people.create", method: "POST", path: "/people", scope: "admin", status: 201, summary: "Add a person. An email lets them sign in; a truck label puts them on the schedule under it.",
+  name: "people.create",
+  tech: "deny", method: "POST", path: "/people", scope: "admin", status: 201, summary: "Add a person. An email lets them sign in; a truck label puts them on the schedule under it.",
   input: z.object(fields), output: PersonOut,
   async run(ctx, input) {
     const row = await createPerson(ctx, input)
@@ -182,7 +187,8 @@ export const peopleCreate = defineHandler({
 })
 
 export const peopleUpdate = defineHandler({
-  name: "people.update", method: "PATCH", path: "/people/{id}", scope: "admin", summary: "Change a person's name, contact, role, truck, Jobber user, working days, hours, most per day by kind or season.",
+  name: "people.update",
+  tech: "deny", method: "PATCH", path: "/people/{id}", scope: "admin", summary: "Change a person's name, contact, role, truck, Jobber user, working days, hours, most per day by kind or season.",
   input: z.object(changes).extend({ id: idInput.shape.id }), output: PersonOut,
   async run(ctx, { id, ...input }) {
     const before = await loadPerson(ctx, id)
@@ -193,7 +199,8 @@ export const peopleUpdate = defineHandler({
 })
 
 export const peopleDeactivate = defineHandler({
-  name: "people.deactivate", method: "DELETE", path: "/people/{id}", scope: "admin", summary: "Take a person out of service. Their history stays; the scheduler stops using them and they can no longer sign in.",
+  name: "people.deactivate",
+  tech: "deny", method: "DELETE", path: "/people/{id}", scope: "admin", summary: "Take a person out of service. Their history stays; the scheduler stops using them and they can no longer sign in.",
   input: idInput, output: PersonOut,
   async run(ctx, input) {
     const row = await deactivatePerson(ctx, input.id)

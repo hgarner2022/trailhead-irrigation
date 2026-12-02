@@ -26,6 +26,7 @@ const FINAL = ["cancelled", "skipped"] as const
 
 export const visitsCancelSelf = defineHandler({
   name: "visits.cancelSelf",
+  tech: "deny",
   method: "POST",
   path: "/visits/{id}/cancel-self",
   scope: "write",

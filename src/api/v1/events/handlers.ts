@@ -14,7 +14,8 @@ import { EventOut, NOTE_TEXT_MAX } from "./schemas"
 import { canSee } from "../visible"
 
 export const eventsList = defineHandler({
-  name: "events.list", method: "GET", path: "/events", scope: "read",
+  name: "events.list",
+  tech: { refs: (i) => [["customer", i.customerId], ["job", i.jobId], ["visit", i.visitId], ...(i.about ? [[i.about, i.aboutId] as const] : [])] }, method: "GET", path: "/events", scope: "read",
   summary: "The story of a customer, a job, a visit or any one record: what happened and every note, newest first. Give a customerId, a jobId, a visitId, or about and aboutId. A caller without the write scope reads only notes, the sale, the pass and the visit, with money, gate and contact fields left out.",
   input: z.object({
     customerId: Id.optional(),
@@ -36,7 +37,8 @@ export const eventsList = defineHandler({
 const NOTE_ABOUT = ["customer", "property", "job", "visit"] as const
 
 export const eventsNote = defineHandler({
-  name: "events.note", method: "POST", path: "/events/note", scope: "read", status: 201,
+  name: "events.note",
+  tech: { refs: (i) => [[i.about, i.aboutId]] }, method: "POST", path: "/events/note", scope: "read", status: 201,
   summary: "Add a note to a customer, a property, a job or a visit. A note is an event of kind note and shows in the story; it is never sent to the customer. A tech may add one; a read-only key may not. The text of the newest note about a visit or a job is what that record's `notes` reads (there is no notes column); a note on a property is not that (the property's notes are a standing fact, edited with the property).",
   input: z.object({
     about: z.enum(NOTE_ABOUT),

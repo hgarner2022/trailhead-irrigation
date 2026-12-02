@@ -7,7 +7,8 @@ import { defineHandler } from "../../core/handler"
 import { Id, Iso } from "../shared"
 
 export const organizationGet = defineHandler({
-  name: "organization.get", method: "GET", path: "/organization", scope: "read",
+  name: "organization.get",
+  tech: "deny", method: "GET", path: "/organization", scope: "read",
   summary: "The organization: its name, terms version, a settings summary and whether the Jobber mirror is connected and when it last synced.",
   input: z.object({}),
   output: z.object({
