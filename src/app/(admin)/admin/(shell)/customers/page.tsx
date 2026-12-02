@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Customers" }
 export const dynamic = "force-dynamic"
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ customer?: string; job?: string; visit?: string }> }) {
-  const principal = await requireAdmin()
+  await requireAdmin()
   const { customer, job, visit } = await searchParams
   const data = await getAdminData("live")
   // `data.clients[].consent` is the newest consent record of each customer; the panel's opt-out appends the next one.
-  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} readOnly={principal.role === "tech"} actions={{ recordMarketingOptOut }} visitActions={visitActions} jobActions={jobActions} />
+  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} actions={{ recordMarketingOptOut }} visitActions={visitActions} jobActions={jobActions} />
 }

@@ -81,7 +81,8 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     callApi(ctx, peopleList, { active: "true" }),
     callApi(ctx, areasList, {}),
     callApi(ctx, settingsGet, {}),
-    all<{ id: string; at: string; who: string; field: string; from: string; to: string }>(ctx, settingsChangesList as never),
+    // the settings change log is the office's (it names who changed what): a tech reads none of it
+    office ? all<{ id: string; at: string; who: string; field: string; from: string; to: string }>(ctx, settingsChangesList as never) : [],
     callApi(ctx, servicesList, {}),
   ])
   const { termsVersion: _terms, ...rest } = settings
@@ -168,7 +169,8 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     photos,
     photosConfigured: photosConfigured(),
     techView: !contact,
-    blocks,
+    // a colleague's busy time is part of their schedule: a tech reads only their own
+    blocks: scope ? blocks.filter((b) => scope.personIds.has(b.personId)) : blocks,
     services: serviceRows.data.map(serviceItem),
   })
   return { ...shaped, ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }

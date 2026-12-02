@@ -13,6 +13,7 @@ import { cleanContact, cleanYard } from "../customers/handlers"
 import { customerFields, propertyInput } from "../customers/schemas"
 import { emitEvent } from "../webhooks/deliver"
 import { Day, Id, Iso, today } from "../shared"
+import { admitCreated, canSee } from "../visible"
 
 /** The street line of the property a job gets when nothing says where the work is (the website form's address is optional). The notes carry the real words. */
 export const PLACEHOLDER_ADDRESS = "Address needed"
@@ -32,6 +33,7 @@ const JobCreated = z.object({
 
 export const jobsCreate = defineHandler({
   name: "jobs.create",
+  tech: { refs: (i) => [["customer", i.customerId], ["property", i.propertyId]] },
   method: "POST",
   path: "/jobs",
   scope: "write",
@@ -59,10 +61,13 @@ export const jobsCreate = defineHandler({
     let customerId = input.customerId
     if (customerId) {
       const [c] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, customerId), eq(s.customer.organizationId, org)))
-      if (!c) throw notFound("Customer")
+      if (!c || !canSee(ctx, "customer", c.id)) throw notFound("Customer")
     } else {
       const email = cleanContact(input.customer!).email!
       const [found] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email.toLowerCase()}`)).orderBy(s.customer.createdAt).limit(1)
+      // A tech books for a customer they see, or adds a new one. An email already on file with a customer they do not see is the office's
+      // to book: the call says so and opens nothing (the job would otherwise put that customer, their address and gate code in the tech's hands).
+      if (found && !canSee(ctx, "customer", found.id)) throw new ApiError("conflict", "A customer with that email is already on file. Ask the office to book this one.")
       if (found) customerId = found.id
       else {
         const fields = input.customer!
@@ -98,6 +103,8 @@ export const jobsCreate = defineHandler({
     const soldOn = needsQuote ? null : today(ctx)
     const source = needsQuote ? ("site" as const) : ("office" as const)
     const [job] = await ctx.db.insert(s.job).values({ organizationId: org, customerId, propertyId, source, soldOn }).returning()
+    // a tech sees the job they have just made, with its customer and property (the `job.sold` / `job.requested` event below says so from the next call on)
+    admitCreated(ctx, { jobId: job!.id, customerId, propertyId })
     // One line from the service. A quote job's is unpriced and carries the customer's words; the office's one-off takes the service's price.
     const name = needsQuote ? service.name : (LINE_NAMES[service.kind] ?? service.name)
     await ctx.db.insert(s.lineItem).values({

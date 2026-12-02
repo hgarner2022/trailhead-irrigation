@@ -13,6 +13,7 @@ import { ReceiptOut } from "./schemas"
 
 export const paymentsReceipt = defineHandler({
   name: "payments.receipt",
+  tech: { refs: (i) => [["payment", i.id]] },
   method: "GET",
   path: "/payments/{id}/receipt",
   scope: "read",

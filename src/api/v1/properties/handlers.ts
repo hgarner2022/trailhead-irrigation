@@ -9,9 +9,11 @@ import { defineHandler } from "../../core/handler"
 import { cleanYard, propertyOut } from "../customers/handlers"
 import { PropertyOut, yardFields } from "../customers/schemas"
 import { Id } from "../shared"
+import { canSee } from "../visible"
 
 export const propertiesUpdate = defineHandler({
   name: "properties.update",
+  tech: { refs: (i) => [["property", i.id]] },
   method: "PATCH",
   path: "/properties/{id}",
   scope: "write",
@@ -21,7 +23,7 @@ export const propertiesUpdate = defineHandler({
   async run(ctx, { id, ...changes }) {
     const where = and(eq(s.property.id, id), eq(s.property.organizationId, ctx.organizationId))
     const [row] = await ctx.db.select().from(s.property).where(where)
-    if (!row) throw notFound("Property")
+    if (!row || !canSee(ctx, "property", row.id)) throw notFound("Property")
     const set = cleanYard(changes)
     if (!Object.keys(set).length) return propertyOut(ctx, row)
     const [updated] = await ctx.db.update(s.property).set({ ...set, updatedAt: ctx.now }).where(where).returning()

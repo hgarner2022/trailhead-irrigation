@@ -45,6 +45,7 @@ export async function view(ctx: Ctx, customerId: string) {
 
 export const customersMe = defineHandler({
   name: "customers.me",
+  tech: "deny",
   method: "GET",
   path: "/me",
   scope: "read",
@@ -59,6 +60,7 @@ export const customersMe = defineHandler({
 
 export const customersUpdateSelf = defineHandler({
   name: "customers.updateSelf",
+  tech: "deny",
   method: "PATCH",
   path: "/me",
   scope: "write",
@@ -85,6 +87,7 @@ const customerYardFields = z.object(yardFields).omit({ notes: true }).shape
 
 export const propertiesUpdateSelf = defineHandler({
   name: "properties.updateSelf",
+  tech: "deny",
   method: "PATCH",
   path: "/me/properties/{id}",
   scope: "write",
@@ -109,6 +112,7 @@ export const propertiesUpdateSelf = defineHandler({
 
 export const customersStartCardUpdate = defineHandler({
   name: "customers.startCardUpdate",
+  tech: "deny",
   method: "POST",
   path: "/me/card-update",
   scope: "write",

@@ -9,7 +9,7 @@ import { visitsCreate } from "@/api/v1/visits/office"
 import type { NewLineInput } from "@/app/(admin)/admin/_screens/job-actions-types"
 import { act, type ActionOutcome } from "./act"
 
-// The server actions of the job panel (the Jobs screen). Each runs a handler through `callApi` as the signed-in manager (see
+// The server actions of the job panel (the Jobs screen). Each runs a handler through `callApi` as the signed-in person, an admin or a tech (see
 // act.ts) and answers with the API's own words when it refuses. A line change answers the job's new total.
 
 export const addLine = async (input: NewLineInput): Promise<ActionOutcome<{ jobTotal: number }>> =>

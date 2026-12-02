@@ -10,7 +10,8 @@ import { ApiError } from "./errors"
 import type { Handler } from "./handler"
 import { hashRequest, withIdempotency } from "./idempotency"
 import { publicCallAllowed } from "./public-rate"
-import { isTech, loadVisibleScope } from "../v1/visible"
+import { isTechPrincipal } from "@/lib/auth/visible-visits"
+import { assertTechRefs, isTech, loadVisibleScope } from "../v1/visible"
 
 export const RATE_LIMIT_PER_MINUTE = 120
 
@@ -18,6 +19,9 @@ const WRITES = new Set(["POST", "PATCH", "DELETE"])
 
 function allowed(ctx: Ctx, handler: Handler): boolean {
   const visitor = ctx.principal
+  // A tech holds the write scope, but what they may call is the handler's own `tech` policy (closed when it has none); the records are checked below.
+  // (`hasScope` still has to know the role: a person with no role holds nothing.)
+  if (isTechPrincipal(visitor)) return hasScope(visitor, "read") && handler.tech !== undefined && handler.tech !== "deny"
   // The pay page's visitor holds one invoice's signed link: it reaches the handlers marked for that invoice and nothing else, not even the checkout's.
   if (visitor.kind === "public") return visitor.invoiceId ? handler.checkout === "own-invoice" : Boolean(handler.checkout)
   if (hasScope(ctx.principal, handler.scope)) return true
@@ -63,7 +67,7 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
   const started = Date.now()
   let status = 200
   try {
-    if (!allowed(ctx, handler)) throw new ApiError("forbidden", `This call needs the ${handler.scope} scope`)
+    if (!allowed(ctx, handler)) throw new ApiError("forbidden", isTech(ctx) ? "This is for an admin" : `This call needs the ${handler.scope} scope`)
     const parsed = handler.input.safeParse(input ?? {})
     if (!parsed.success)
       throw new ApiError(
@@ -84,7 +88,11 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     if (visitor.kind === "person" && visitor.onlyVisitId && (parsed.data as { id?: string }).id !== visitor.onlyVisitId) throw new ApiError("forbidden", "This link opens one visit only")
     await checkRate(ctx, parsed.data)
     // A tech sees only the visits assigned to them and what belongs to those visits: read their scope fresh before the handler (`visible.ts`).
-    if (isTech(ctx)) await loadVisibleScope(ctx)
+    // Then every record the input names must be inside it, or the call answers not found before the handler has read or written anything.
+    if (isTech(ctx)) {
+      await loadVisibleScope(ctx)
+      if (typeof handler.tech === "object") await assertTechRefs(ctx, handler.tech.refs(parsed.data))
+    }
     const run = async () => handler.output.parse(await handler.run(ctx, parsed.data)) as z.infer<O>
     if (ctx.idempotencyKey && WRITES.has(handler.method))
       return await withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, ctx.idempotencyKey, hashRequest(handler.name, parsed.data), run, handler.returnsSecret)

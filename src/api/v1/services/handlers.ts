@@ -67,7 +67,8 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
 }
 
 export const servicesList = defineHandler({
-  name: "services.list", method: "GET", path: "/services", scope: "read", summary: "List the services: what each includes, prices, zone bands and slot lengths.",
+  name: "services.list",
+  tech: "open", method: "GET", path: "/services", scope: "read", summary: "List the services: what each includes, prices, zone bands and slot lengths.",
   input: z.object({
     bookable: z.enum(["true", "false"]).optional(),
     active: z.enum(["true", "false"]).optional().describe("Left out, every service is listed, deactivated ones included; true lists only the active ones."),
@@ -90,7 +91,8 @@ export const servicesList = defineHandler({
 })
 
 export const servicesCreate = defineHandler({
-  name: "services.create", method: "POST", path: "/services", scope: "admin", status: 201, summary: "Add a service.",
+  name: "services.create",
+  tech: "deny", method: "POST", path: "/services", scope: "admin", status: 201, summary: "Add a service.",
   input: createInput, output: ServiceOut,
   async run(ctx, input) {
     const [taken] = await ctx.db.select({ id: s.service.id }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.key)))
@@ -103,7 +105,8 @@ export const servicesCreate = defineHandler({
 })
 
 export const servicesUpdate = defineHandler({
-  name: "services.update", method: "PATCH", path: "/services/{id}", scope: "admin", summary: "Change a service's name, what it includes, price, zone band, slot length, online booking, the dates it may be booked in, taxable or active. The key does not change; fields left out keep their values.",
+  name: "services.update",
+  tech: "deny", method: "PATCH", path: "/services/{id}", scope: "admin", summary: "Change a service's name, what it includes, price, zone band, slot length, online booking, the dates it may be booked in, taxable or active. The key does not change; fields left out keep their values.",
   input: z.object(fields).omit({ key: true }).partial().extend({ id: idInput.shape.id }), output: ServiceOut,
   async run(ctx, { id, ...changes }) {
     const before = await load(ctx, id)
@@ -122,7 +125,8 @@ export const servicesUpdate = defineHandler({
 })
 
 export const servicesDeactivate = defineHandler({
-  name: "services.deactivate", method: "DELETE", path: "/services/{id}", scope: "admin", summary: "Stop offering a service: inactive and not bookable. Existing visits keep it.",
+  name: "services.deactivate",
+  tech: "deny", method: "DELETE", path: "/services/{id}", scope: "admin", summary: "Stop offering a service: inactive and not bookable. Existing visits keep it.",
   input: idInput, output: ServiceOut,
   async run(ctx, input) {
     await load(ctx, input.id)

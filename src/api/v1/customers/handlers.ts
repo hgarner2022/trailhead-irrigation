@@ -12,7 +12,7 @@ import { ApiError, notFound } from "../../core/errors"
 import type { Ctx } from "../../core/context"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, canSeeYard, idInput, iso, today } from "../shared"
-import { assertSees, canSeeRow, inScope, isTech } from "../visible"
+import { admitCreated, assertSees, canSeeRow, inScope, isTech } from "../visible"
 import { hasScope } from "@/lib/auth/principal"
 import { customerHasCard } from "@/lib/customer/card"
 import { ConsentOut, consentInput, CustomerDetail, CustomerListItem, CustomerOut, customerFields, propertyInput } from "./schemas"
@@ -153,6 +153,7 @@ async function nextFor(ctx: Ctx, rows: CustomerRow[]) {
 
 export const customersList = defineHandler({
   name: "customers.list",
+  tech: "filtered",
   method: "GET",
   path: "/customers",
   scope: "read",
@@ -200,6 +201,7 @@ export const customersList = defineHandler({
 
 export const customersGet = defineHandler({
   name: "customers.get",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "GET",
   path: "/customers/{id}",
   scope: "read",
@@ -268,6 +270,7 @@ async function jobsOf(ctx: Ctx, customerId: string) {
 
 export const customersCreate = defineHandler({
   name: "customers.create",
+  tech: "filtered",
   method: "POST",
   path: "/customers",
   scope: "write",
@@ -280,6 +283,9 @@ export const customersCreate = defineHandler({
     const [row] = await ctx.db.insert(s.customer).values({ organizationId: ctx.organizationId, ...fields, ...cleanContact(fields) }).returning()
     const props = property ? await ctx.db.insert(s.property).values({ organizationId: ctx.organizationId, customerId: row!.id, address: property.address, town: property.town, ...cleanYard(property) }).returning() : []
     for (const p of props) await enqueueGeocode(ctx.db, ctx.organizationId, p.id, ctx.now)
+    // a tech sees the customer they have just added (the event below is what says so from the next call on)
+    admitCreated(ctx, { customerId: row!.id })
+    for (const p of props) admitCreated(ctx, { propertyId: p.id })
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "customer", aboutId: row!.id, customerId: row!.id, kind: "customer.edited", detail: { created: true, changed: changedFields({}, { firstName: row!.firstName, lastName: row!.lastName, email: row!.email, phone: row!.phone, leadSource: row!.leadSource }) }, who: whoOf(ctx), at: ctx.now })
     return {
       ...customerOut(ctx, row!),
@@ -293,6 +299,7 @@ export const customersCreate = defineHandler({
 
 export const customersUpdate = defineHandler({
   name: "customers.update",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "PATCH",
   path: "/customers/{id}",
   scope: "write",
@@ -313,6 +320,7 @@ export const customersUpdate = defineHandler({
 
 export const consentsList = defineHandler({
   name: "customers.consents.list",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "GET",
   path: "/customers/{id}/consents",
   scope: "read",
@@ -328,6 +336,7 @@ export const consentsList = defineHandler({
 
 export const consentsRecord = defineHandler({
   name: "customers.consents.record",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "POST",
   path: "/customers/{id}/consents",
   scope: "write",

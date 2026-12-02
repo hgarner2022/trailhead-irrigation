@@ -21,10 +21,12 @@ import { cleanContact } from "../customers/handlers"
 import { today } from "../shared"
 import { finishPurchase } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
+import { admitCreated, canSee } from "../visible"
 import { PassDetail, passSellInput } from "./schemas"
 
 export const passesSell = defineHandler({
   name: "passes.sell",
+  tech: { refs: (i) => [["customer", i.customerId], ["property", i.propertyId]] },
   method: "POST",
   path: "/passes/sell",
   scope: "write",
@@ -50,7 +52,7 @@ export const passesSell = defineHandler({
       await enqueueGeocode(ctx.db, org, property.id, ctx.now)
     } else {
       const [known] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId!), eq(s.customer.organizationId, org)))
-      if (!known) throw notFound("Customer")
+      if (!known || !canSee(ctx, "customer", known.id)) throw notFound("Customer")
       customer = known
       if (input.paysBy === "at-visit" && customerHasCard(customer)) throw new ApiError("unprocessable", "This customer has a card on file; it is charged after each visit")
       if (!customer.email) {
@@ -72,6 +74,8 @@ export const passesSell = defineHandler({
 
     // Sold today: the job's `sold_on` is set with the rows, and the access note the office typed is already on the new property.
     const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", now: ctx.now })
+    // a tech sees the pass they have just sold, with its customer and property (the `job.sold` event below says so from the next call on)
+    admitCreated(ctx, { jobId: pass.jobId, customerId: customer.id, propertyId: property.id })
     const heldDays = await holdOfficeDays(ctx.db, pass.jobId, input.days, property.town, season, day)
     await emitEvent(ctx.db, org, "pass.bought", { passId: pass.id, number: pass.number })
     await recordChange(ctx, { customerId: customer.id, jobId: pass.id, kind: "sold", detail: { source: "office", name: "Season Pass", passNumber: pass.number, paysBy: input.paysBy, days: heldDays } })

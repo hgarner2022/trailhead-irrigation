@@ -23,7 +23,7 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 // Week, Day and List (the old Visits page): `?view=list` is the List, `?forJob=` keeps one job's visits there and `?money=` and `?work=` are its filters.
 // A record in the address (`?visit=`, `?job=`, `?customer=`) opens in the panel over whichever view this is.
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const principal = await requireAdmin()
+  await requireAdmin()
   const raw = await searchParams
   const [view, week, day, visit, job, customer, forJob, money, work] = (["view", "week", "day", "visit", "job", "customer", "forJob", "money", "work"] as const).map((k) => one(raw[k]))
   const data = await getAdminData("live")
@@ -32,7 +32,6 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const open = { week: validDay(week) ?? (validDay(day) ? undefined : visitDay), day: validDay(day) }
   const tab: ScheduleView = view && VIEWS.includes(view) ? (view as ScheduleView) : open.day ? "day" : "week"
   const defaultFilters = [...filterFrom("money", money, MONEY_OPTIONS), ...filterFrom("work", work, WORK_OPTIONS)]
-  const tech = principal.role === "tech"
   return (
     <ScheduleScreen
       data={data}
@@ -46,8 +45,6 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       defaultCustomerId={customer}
       forJob={forJob}
       defaultFilters={defaultFilters}
-      readOnly={tech}
-      canCollect={tech}
       onMove={moveVisit}
       visitActions={visitActions}
       jobActions={jobActions}

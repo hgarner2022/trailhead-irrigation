@@ -14,10 +14,11 @@ import { emitEvent } from "../webhooks/deliver"
 import { recordOfficePayment } from "./record"
 import { paymentOut } from "./queries"
 import { PaymentOut } from "./schemas"
-import { assertSees, rowInScope } from "../visible"
+import { assertSees, canSeeRow, rowInScope } from "../visible"
 
 export const paymentsList = defineHandler({
   name: "payments.list",
+  tech: { refs: (i) => [["job", i.jobId], ["customer", i.customerId]] },
   method: "GET",
   path: "/payments",
   scope: "read",
@@ -37,6 +38,7 @@ export const paymentsList = defineHandler({
 
 export const paymentsRecord = defineHandler({
   name: "payments.record",
+  tech: { refs: (i) => [["job", i.jobId], ["visit", i.visitId]] },
   method: "POST",
   path: "/payments",
   scope: "collect",
@@ -61,6 +63,7 @@ export const paymentsRecord = defineHandler({
 
 export const paymentsRefund = defineHandler({
   name: "payments.refund",
+  tech: { refs: (i) => [["payment", i.paymentId]] },
   method: "POST",
   path: "/payments/refund",
   scope: "admin",
@@ -69,7 +72,8 @@ export const paymentsRefund = defineHandler({
   output: PaymentOut,
   async run(ctx, input) {
     const [payment] = await ctx.db.select().from(s.charge).where(and(eq(s.charge.id, input.paymentId), eq(s.charge.organizationId, ctx.organizationId)))
-    if (!payment) throw notFound("Payment")
+    // a tech refunds only a payment on their own visit or job
+    if (!payment || !canSeeRow(ctx, payment)) throw notFound("Payment")
     if (payment.status !== "succeeded" || payment.amount <= 0 || payment.refundsPaymentId) throw new ApiError("unprocessable", "Only a payment that went through can be refunded")
     if (!payment.jobId || !payment.customerId) throw new ApiError("unprocessable", "This payment has no job to refund it on")
     const earlier = await ctx.db.select().from(s.charge).where(and(eq(s.charge.refundsPaymentId, payment.id), eq(s.charge.organizationId, ctx.organizationId)))

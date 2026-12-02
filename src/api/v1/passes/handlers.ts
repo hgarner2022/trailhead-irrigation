@@ -71,6 +71,7 @@ function ownCustomerId(ctx: Ctx): string {
 
 export const passesList = defineHandler({
   name: "passes.list",
+  tech: "filtered",
   method: "GET",
   path: "/passes",
   scope: "read",
@@ -106,6 +107,7 @@ export const passesList = defineHandler({
 
 export const passesGet = defineHandler({
   name: "passes.get",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "GET",
   path: "/passes/{id}",
   scope: "read",
@@ -120,6 +122,7 @@ export const passesGet = defineHandler({
 
 export const passesCreate = defineHandler({
   name: "passes.create",
+  tech: "deny",
   method: "POST",
   path: "/passes",
   scope: "write",
@@ -227,6 +230,7 @@ export const passesCreate = defineHandler({
 
 export const passesActivate = defineHandler({
   name: "passes.activate",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/activate",
   scope: "write",
@@ -246,6 +250,7 @@ export const passesActivate = defineHandler({
 
 export const passesConsent = defineHandler({
   name: "passes.consent",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/consent",
   scope: "write",
@@ -263,6 +268,7 @@ export const passesConsent = defineHandler({
 
 export const passesCancel = defineHandler({
   name: "passes.cancel",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/cancel",
   scope: "write",
@@ -295,6 +301,7 @@ export const passesCancel = defineHandler({
 
 export const passesResendConfirmation = defineHandler({
   name: "passes.resendConfirmation",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/resend-confirmation",
   scope: "write",
@@ -311,6 +318,7 @@ export const passesResendConfirmation = defineHandler({
 
 export const passesSendCardUpdateLink = defineHandler({
   name: "passes.sendCardUpdateLink",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/send-card-update-link",
   scope: "write",
@@ -326,6 +334,7 @@ export const passesSendCardUpdateLink = defineHandler({
 
 export const passesStartCardUpdate = defineHandler({
   name: "passes.startCardUpdate",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/card-update",
   scope: "write",
@@ -344,6 +353,7 @@ export const passesStartCardUpdate = defineHandler({
 
 export const passesUpdatePreference = defineHandler({
   name: "passes.updatePreference",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/preference",
   scope: "write",
@@ -372,6 +382,7 @@ export const passesUpdatePreference = defineHandler({
 
 export const passesAddInspection = defineHandler({
   name: "passes.addInspection",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/inspection",
   scope: "write",
@@ -406,6 +417,7 @@ export const passesAddInspection = defineHandler({
 
 export const passesSkipVisit = defineHandler({
   name: "passes.skipVisit",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/skip",
   scope: "write",
