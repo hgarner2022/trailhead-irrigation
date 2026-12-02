@@ -15,10 +15,12 @@ export interface NextStopCardProps {
   state?: NextState
   pastWindow?: boolean
   onOpen?: () => void
+  /** Text opens the in-app thread */
+  onText?: () => void
   className?: string
 }
 
-export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, className }: NextStopCardProps) {
+export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, onText, className }: NextStopCardProps) {
   const note = [stop.mustBeHome ? "Must be home." : "", stop.accessNote ?? ""].filter(Boolean).join(" ")
   return (
     <section aria-labelledby="field-next" data-slot="field-next-stop" className={cn("flex flex-col gap-3 rounded-lg border border-navy/20 bg-card p-4 shadow-md", className)}>
@@ -49,7 +51,7 @@ export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen,
         </span>
       </button>
       <GateCodeCallout code={stop.gateCode} note={note} />
-      <ContactActions directionsHref={stop.directionsHref} callHref={stop.callHref} textHref={stop.textHref} street={stop.street} firstName={stop.firstName} />
+      <ContactActions directionsHref={stop.directionsHref} callHref={stop.callHref} onText={onText} street={stop.street} firstName={stop.firstName} />
     </section>
   )
 }

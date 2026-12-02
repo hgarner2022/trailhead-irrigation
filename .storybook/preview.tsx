@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite"
 import "./storybook.css"
+import { FieldFrameGate } from "../src/app/(admin)/admin/_screens/field/field-frame"
 
 const preview: Preview = {
   parameters: {
@@ -87,5 +88,13 @@ const preview: Preview = {
     a11y: { test: "error" },
   },
   tags: ["autodocs"],
+  // The team phone app is a phone: in a wide window it sits in a centred phone frame, labelled (story chrome; see field-frame.tsx). `parameters.fieldFrame: false` opts a story out.
+  decorators: [
+    (Story, ctx) => (
+      <FieldFrameGate title={ctx.title} id={ctx.id} role={ctx.args?.role} mode={ctx.parameters?.fieldFrame}>
+        <Story />
+      </FieldFrameGate>
+    ),
+  ],
 }
 export default preview

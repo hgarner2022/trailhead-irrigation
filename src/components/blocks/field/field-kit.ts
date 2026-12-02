@@ -29,5 +29,4 @@ export interface StopCardData {
   mustBeHome?: boolean
   directionsHref: string
   callHref?: string
-  textHref?: string
 }

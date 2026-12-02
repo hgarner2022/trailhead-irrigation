@@ -205,10 +205,24 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       </details>
 
       <div>
-        <p role="alert" className={`${FORM_STATUS} text-destructive`}>
+        {!field && (
+          <div data-slot="new-job-actions" className="flex flex-wrap gap-2">
+            {!quoteFirst && (
+              <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
+                Add job
+              </Button>
+            )}
+            {quotes && (
+              <Button type="button" variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+                New quote
+              </Button>
+            )}
+          </div>
+        )}
+        <p role="alert" className={`${FORM_STATUS} ${field ? "" : "mt-2 "}text-destructive`}>
           {error}
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className={`${field ? "" : "mt-2 "}text-sm text-muted-foreground`}>
           {quoteFirst
             ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
             : day
@@ -216,7 +230,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
               : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
         </p>
       </div>
-      <div data-slot="new-job-actions" className={`sticky bottom-0 -mx-4 flex gap-2 ${field ? "flex-col" : "flex-wrap"} border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3`}>
+      {field && <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {!quoteFirst && (
           <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => submit()}>
             {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
@@ -227,7 +241,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
             New quote
           </Button>
         )}
-      </div>
+      </div>}
     </>
   )
 }

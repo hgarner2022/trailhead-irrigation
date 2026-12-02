@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
 import { Sun } from "lucide-react"
 
-const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103", textHref: "sms:+13035550103" }
+const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103" }
 
 describe("field blocks, the core", () => {
   it("ActionBar: one primary that does what it says, a quiet secondary", async () => {
@@ -48,12 +48,24 @@ describe("field blocks, the core", () => {
     rerender(<GateCodeCallout />)
     expect(container).toBeEmptyDOMElement()
   })
-  it("ContactActions: Directions always, Call and Text only with a number", () => {
-    const { rerender } = render(<ContactActions directionsHref="https://m" street="206 Coal Creek Dr" firstName="Amy" callHref="tel:1" textHref="sms:1" />)
-    expect(screen.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", "https://m")
-    expect(screen.getByRole("link", { name: "Call Amy" })).toBeInTheDocument()
+  it("ContactActions: Directions always, Call and Text only with a number; nothing is a link out of the app, and Text opens the in-app thread", async () => {
+    const text = vi.fn()
+    const { container, rerender } = render(<ContactActions directionsHref="https://m" street="206 Coal Creek Dr" firstName="Amy" callHref="tel:1" onText={text} />)
+    expect(screen.getByRole("button", { name: "Directions to 206 Coal Creek Dr" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Call Amy" })).toBeInTheDocument()
+    expect(container.querySelector("a[href^='sms:'], a[href^='http']")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Text Amy" }))
+    expect(text).toHaveBeenCalledOnce()
+    // the prototype's stand-in for Directions: a sheet, not a navigation
+    await userEvent.click(screen.getByRole("button", { name: "Directions to 206 Coal Creek Dr" }))
+    expect(await screen.findByText(/opens the phone's Maps app/)).toBeInTheDocument()
     rerender(<ContactActions directionsHref="https://m" street="206 Coal Creek Dr" firstName="Amy" />)
-    expect(screen.queryByRole("link", { name: "Call Amy" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Call Amy" })).toBeNull()
+  })
+  it("ContactActions live: Directions is the real maps link, Call the dialer", () => {
+    render(<ContactActions live directionsHref="https://m" street="206 Coal Creek Dr" firstName="Amy" callHref="tel:1" />)
+    expect(screen.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", "https://m")
+    expect(screen.getByRole("link", { name: "Call Amy" })).toHaveAttribute("href", "tel:1")
   })
   it("NextStopCard: street, customer, gate code, a window that has passed says so, and no button of its own but the street", () => {
     render(<NextStopCard stop={stop} pastWindow />)
