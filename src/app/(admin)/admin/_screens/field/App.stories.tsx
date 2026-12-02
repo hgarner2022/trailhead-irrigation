@@ -320,3 +320,48 @@ export const OpenQuote: Story = {
 export const OpenJob: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "job", id: "g-ana" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Jobs/ })).toBeInTheDocument() }
 export const OpenRequest: Story = { ...phone, args: { start: { at: "office", route: { screen: "request", id: "rq-rosa" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Requests/ })).toBeInTheDocument() }
 export const OpenInvoice: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "invoice", id: "inv-42" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Invoices/ })).toBeInTheDocument() }
+
+/** Ryan reassigns: Move or reassign offers the person first, Me at the top, then the day; a tech has no person row. */
+export const ReassignForAnAdmin: Story = {
+  ...phone,
+  args: { role: "admin", start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await b.findByRole("menuitem", { name: "Move or reassign" }))
+    const who = within(await b.findByRole("radiogroup", { name: "Who" }))
+    await expect(who.getAllByRole("radio")[0]!).toHaveTextContent("Me, Ryan Garner")
+    await userEvent.click(who.getByRole("radio", { name: /Me, Ryan Garner/ }))
+    await userEvent.click(b.getByRole("button", { name: "Move and text Christopher" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
+  },
+}
+
+/** Unscheduled has Place on the phone: a visit waiting for a day is placed from its row. */
+export const PlaceFromUnscheduled: Story = {
+  ...phone,
+  args: { start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
+    await userEvent.click(await b.findByRole("button", { name: "Later" }))
+    await userEvent.click(within(await canvas.findByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Place Christopher" }))
+    await userEvent.click(await b.findByRole("button", { name: "Place and text Christopher" }))
+    await expect(canvas.queryByText("Not done, Could not get in")).toBeNull()
+  },
+}
+
+/** Search puts the person first with Call right under, then their open stop, then the documents. */
+export const SearchPeopleFirst: Story = {
+  ...phone,
+  args: { role: "admin", startSearch: "bishop" },
+  play: async ({ canvasElement }) => {
+    const b = body(canvasElement)
+    await expect(await b.findByRole("option", { name: "Call Christopher" })).toBeInTheDocument()
+    const rows = b.getAllByRole("option").map((o) => o.textContent)
+    await expect(rows[0]).toContain("Christopher Bishop")
+    await expect(rows.findIndex((t) => t?.startsWith("206 Coal Creek Dr") && t.includes("Today"))).toBeGreaterThan(1)
+  },
+}

@@ -28,6 +28,7 @@ import { fieldBar } from "./field-bar"
 import type { FieldStop } from "./field-model"
 import { FieldShell } from "./FieldShell"
 import { FieldNotDone } from "./FieldNotDone"
+import { FieldMove } from "./FieldMove"
 import { FoldCard, StopYard } from "./StopYard"
 import { EditPropertyDialog } from "./EditPropertyDialog"
 
@@ -74,6 +75,8 @@ export interface AtVisitScreenProps {
   initialPhase?: Phase
   /** Undo on the On my way line was pressed: the text is stopped */
   onMyWayUndo?: () => void
+  /** Ryan: Move or reassign offers a person row first (Me, then each person) */
+  canReassign?: boolean
   /** Text opens the customer's one thread (the Inbox's) instead of a dialog of its own */
   onOpenThread?: () => void
   /** whose stop this is when it is not the signed-in person's ("Aaron"): said under the title */
@@ -82,9 +85,10 @@ export interface AtVisitScreenProps {
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread, canReassign }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [notDoneOpen, setNotDoneOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
   const toast = useUndoToast()
   // Undo on the On my way line (or anything that takes the text back) puts the stop back before it started
   useEffect(() => void (!onMyWaySent && !initialPhase && setPhase((p) => (p === "sent" ? "before" : p))), [onMyWaySent, initialPhase])
@@ -154,7 +158,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
               phoneSecondary
               extraMore={extraMore}
               labels={{ move: "Move or reassign" }}
-              intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), text: () => (onOpenThread ? onOpenThread() : setMessaging(true)), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
+              intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), move: () => setMoveOpen(true), place: () => setMoveOpen(true), text: () => (onOpenThread ? onOpenThread() : setMessaging(true)), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
             />
           </PinnedBar>
         )
@@ -192,6 +196,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
           <MessageTable messages={facts.messages} to={{ sms: formatPhone(stop.phone ?? ""), email: facts.client?.email ?? "" }} toolbar={false} compact />
         </FoldCard>
       )}
+      <FieldMove visit={facts.visit} today={day} actions={actions} people={canReassign ? people : undefined} open={moveOpen} onOpenChange={setMoveOpen} onMoved={() => onNotDoneLater?.()} />
       <FieldNotDone visit={facts.visit} today={day} actions={actions} open={notDoneOpen} onOpenChange={setNotDoneOpen} onLeft={onNotDoneLater} />
       {messaging && <MessageDialog facts={confirm} onClose={() => setMessaging(false)} onSend={(m) => void actions?.sendText(facts.visit.clientId, stop.id, m.body)} />}
       {property && <EditPropertyDialog propertyId={`property-${facts.visit.clientId}`} yard={stop.yard ?? { mustBeHome: false }} actions={actions} onClose={() => setProperty(false)} />}

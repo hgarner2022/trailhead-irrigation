@@ -81,7 +81,7 @@ export const CancelRefused: Story = {
   },
 }
 
-/** Move is the office's one dialog with its split button: Move and text the customer, or Move without texting. */
+/** "Move or reassign" (under More): the day on the calendar and one button that says who is told, "Move and text Christopher"; "Without texting" is the quiet way. */
 export const MoveTheVisit: Story = {
   ...phone,
   args: { initial: byId("f2") },
@@ -89,7 +89,8 @@ export const MoveTheVisit: Story = {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
     await userEvent.click(await ui.findByRole("menuitem", { name: "Move or reassign" }))
-    await expect(await ui.findByRole("button", { name: /Move and text the customer|Set the day/ })).toBeInTheDocument()
+    await expect(await ui.findByRole("button", { name: "Move and text Christopher" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "Without texting" })).toBeInTheDocument()
   },
 }
 

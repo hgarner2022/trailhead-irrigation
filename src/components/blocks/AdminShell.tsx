@@ -29,7 +29,7 @@ import { sectionOf } from "./admin-section"
 import { AdminTabBar } from "./AdminTabBar"
 import type { MoreExtra } from "./MoreMenu"
 import { useMedia } from "./use-media"
-import { CommandSearch } from "./CommandSearch"
+import { CommandSearch, type CommandSearchProps } from "./CommandSearch"
 import { ToastProvider } from "./Toast"
 import { UndoToastProvider } from "./UndoToast"
 import { AdminAccountMenu } from "./AdminAccountMenu"
@@ -99,6 +99,8 @@ export interface AdminShellProps {
   defaultSearchOpen?: boolean
   /** what the open box starts with, so a story shows the results of a search without a script */
   defaultSearchQuery?: string
+  /** the order of the search's groups (the field app); the rail's order when left out */
+  searchOrder?: CommandSearchProps["order"]
   /** whether the rail starts expanded on a laptop; under 1024px it starts collapsed either way */
   defaultOpen?: boolean
   children: ReactNode
@@ -190,7 +192,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, searchOrder, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -262,7 +264,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
         </div>
       </SidebarInset>
       {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} tabs={tabs} more={!noMore} counts={tabCounts} onSearch={onSearch ? () => setSearching(true) : undefined} without={without} account={accountInMore ? { name: user.name, onSignOut } : undefined} />}
-      {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={onOpenHit ?? openHit} action={searchAction} defaultQuery={defaultSearchQuery} />}
+      {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={onOpenHit ?? openHit} action={searchAction} defaultQuery={defaultSearchQuery} order={searchOrder} />}
     </SidebarProvider>
   )
 }

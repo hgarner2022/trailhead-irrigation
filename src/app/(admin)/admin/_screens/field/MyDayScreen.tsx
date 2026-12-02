@@ -83,7 +83,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
   ]
   // Needs action is a small chip in the title row (it is the Inbox's list): nothing under the title
   const needsChip = needsCount > 0 ? (
-    <button type="button" data-slot="field-needs-count" onClick={() => (onNeeds ? onNeeds() : document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" }))} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+    <button type="button" data-slot="field-needs-count" onClick={() => (onNeeds ? onNeeds() : document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" }))} className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 type-admin-meta font-medium text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
       Needs action
       <span className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">{needsCount}</span>
     </button>

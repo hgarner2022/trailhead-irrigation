@@ -10,6 +10,8 @@ export interface SearchHit {
   href: string
   /** a customer's phone and email, so two people with one name are told apart */
   contact?: string
+  /** a customer's phone as a tel: address: the phone's search shows a Call button on the row (the field app, decided Dec 2 2026) */
+  callHref?: string
   /** the last line of a group that has more than it shows: it goes to the full list instead of opening a record */
   seeAll?: boolean
 }

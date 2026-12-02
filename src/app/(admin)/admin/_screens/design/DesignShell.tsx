@@ -46,6 +46,7 @@ export interface DesignShellProps {
   noSearch?: boolean
   defaultSearchOpen?: boolean
   defaultSearchQuery?: string
+  searchOrder?: AdminShellProps["searchOrder"]
 }
 
 /** Cmd+K over the design fixtures: requests still waiting, then quotes and invoices by number, customer or street. */
@@ -53,7 +54,7 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, noSearch, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, noSearch, defaultSearchOpen, defaultSearchQuery, searchOrder }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
@@ -76,6 +77,7 @@ export function DesignShell({ current, children, requests = REQUEST_FIXTURES, qu
       onSearch={noSearch ? undefined : (onSearch ?? searchDesign({ requests, quotes, invoices }))}
       defaultSearchOpen={defaultSearchOpen}
       defaultSearchQuery={defaultSearchQuery}
+      searchOrder={searchOrder}
     >
       {children}
     </AdminShell>
