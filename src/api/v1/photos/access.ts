@@ -11,9 +11,11 @@ import { isTech } from "../visible"
 import type { PhotoOutType } from "./schemas"
 
 // Who may see, add and delete a photo. One place, read by `photos.*`, the upload-token route and the serving route, so they never disagree:
-//   staff with the write scope (an admin, a write key): every photo of the organization;
-//   a tech: the visits they have had (the visit's person is them), their own uploads and nothing else; another visit answers not found, as
-//   every other record outside their own visits does (`src/api/v1/visible.ts`, the one rule this check is the database form of);
+//   an admin and a write key: every photo of the organization;
+//   a tech (asked BEFORE the write scope, which a tech holds too): the visits they have had (the visit's person is them), where they see
+//   every photo, add, and remove their own uploads (showing one to the customer, `photos.update`, stays the office's); another visit answers not found, as every other record outside their own
+//   visits does (`src/api/v1/visible.ts`: `callApi` has already refused a visit or photo outside their scope, and this is stricter still,
+//   since a visit they made that nobody has yet is in their scope but has no photos of theirs);
 //   a read key: reads every photo, adds nothing;
 //   a customer (signed in, or by a text's link for that one visit): their own visits; their own uploads, and the staff photos marked
 //   shown-to-customer once the visit is Done.
@@ -59,11 +61,12 @@ export async function assertCanRead(ctx: Ctx, visit: VisitRow): Promise<void> {
     if (!isOwnCustomer(ctx, visit)) throw new ApiError("forbidden", "That visit belongs to another customer")
     return
   }
-  if (hasScope(p, "write") || (p.kind === "api-key" && hasScope(p, "read"))) return
+  // the tech's rule is asked first: a tech holds the write scope now, and it must never open a colleague's visit
   if (isTech(ctx)) {
     if (await techHadVisit(ctx, visit)) return
     throw notFound("Visit")
   }
+  if (hasScope(p, "write") || (p.kind === "api-key" && hasScope(p, "read"))) return
   throw new ApiError("forbidden", "Photos are for the person who had the visit")
 }
 
@@ -76,11 +79,11 @@ export async function assertCanAdd(ctx: Ctx, visit: VisitRow): Promise<void> {
     if (visit.status === "cancelled" || visit.status === "skipped") throw new ApiError("unprocessable", "This visit was canceled")
     return
   }
-  if (hasScope(p, "write")) return
   if (isTech(ctx)) {
     if (await techHadVisit(ctx, visit)) return
     throw notFound("Visit")
   }
+  if (hasScope(p, "write")) return
   if (p.kind === "api-key") throw new ApiError("forbidden", "A read key cannot add photos")
   throw new ApiError("forbidden", "Photos are for the person who had the visit")
 }
@@ -160,7 +163,7 @@ export async function shapePhotos(ctx: Ctx, rows: PhotoRow[], visits: Map<string
     contentType: r.contentType,
     bytes: r.bytes,
     // a customer is told `staff`, and a caller without the write scope (a tech) never reads a colleague's email, as `techEvent` does for the story
-    addedBy: customer ? (r.addedBy === "customer" ? "customer" : "staff") : !hasScope(ctx.principal, "write") && r.addedBy.includes("@") ? "staff" : r.addedBy,
+    addedBy: customer ? (r.addedBy === "customer" ? "customer" : "staff") : (isTech(ctx) || !hasScope(ctx.principal, "write")) && r.addedBy.includes("@") ? "staff" : r.addedBy,
     addedByName: customer ? null : (names.get(r.addedBy.toLowerCase()) ?? null),
     byCustomer: r.addedBy === "customer",
     shownToCustomer: r.shownToCustomer,

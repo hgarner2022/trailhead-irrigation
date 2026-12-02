@@ -79,7 +79,7 @@ describe("the admin's photo actions", () => {
     const added = await addPhoto(visitA, put())
     expect(added.ok).toBe(true)
     const id = (added as { data: { id: string } }).data.id
-    await expect(showPhoto(id, true)).rejects.toThrow("redirect:/admin/sign-in")
+    expect(await showPhoto(id, true)).toEqual({ ok: false, message: "This is for an admin" })
     expect(await removePhoto(id)).toEqual({ ok: true, data: undefined })
   })
 

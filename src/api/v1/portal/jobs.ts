@@ -12,6 +12,7 @@ import { PortalJob } from "./schemas"
 
 export const jobsList = defineHandler({
   name: "jobs.list",
+  tech: { refs: (i) => [["customer", i.customerId]] },
   method: "GET",
   path: "/jobs",
   scope: "read",
@@ -31,6 +32,7 @@ export const jobsList = defineHandler({
 
 export const jobsGet = defineHandler({
   name: "jobs.get",
+  tech: { refs: (i) => [["job", i.id]] },
   method: "GET",
   path: "/jobs/{id}",
   scope: "read",

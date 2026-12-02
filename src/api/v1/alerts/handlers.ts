@@ -19,6 +19,7 @@ async function currentKey(ctx: Ctx, key: string): Promise<string> {
 
 export const alertsDismiss = defineHandler({
   name: "alerts.dismiss",
+  tech: "deny",
   method: "POST",
   path: "/alerts/dismiss",
   scope: "write",

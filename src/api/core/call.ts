@@ -2,6 +2,7 @@ import "server-only"
 import { and, eq, gt, sql } from "drizzle-orm"
 import type { z } from "zod"
 import * as s from "@/db/schema"
+import { currentPrincipal } from "@/lib/auth/current"
 import { hasScope, logApiCall } from "@/lib/auth/principal"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import type { Ctx } from "./context"
@@ -10,7 +11,8 @@ import { ApiError } from "./errors"
 import type { Handler } from "./handler"
 import { hashRequest, withIdempotency } from "./idempotency"
 import { publicCallAllowed } from "./public-rate"
-import { isTech, loadVisibleScope } from "../v1/visible"
+import { isTechPrincipal } from "@/lib/auth/visible-visits"
+import { assertTechRefs, isTech, loadVisibleScope } from "../v1/visible"
 
 export const RATE_LIMIT_PER_MINUTE = 120
 
@@ -18,6 +20,9 @@ const WRITES = new Set(["POST", "PATCH", "DELETE"])
 
 function allowed(ctx: Ctx, handler: Handler): boolean {
   const visitor = ctx.principal
+  // A tech holds the write scope, but what they may call is the handler's own `tech` policy (closed when it has none); the records are checked below.
+  // (`hasScope` still has to know the role: a person with no role holds nothing.)
+  if (isTechPrincipal(visitor)) return hasScope(visitor, "read") && handler.tech !== undefined && handler.tech !== "deny"
   // The pay page's visitor holds one invoice's signed link: it reaches the handlers marked for that invoice and nothing else, not even the checkout's.
   if (visitor.kind === "public") return visitor.invoiceId ? handler.checkout === "own-invoice" : Boolean(handler.checkout)
   if (hasScope(ctx.principal, handler.scope)) return true
@@ -49,6 +54,25 @@ async function checkRate(ctx: Ctx, input: unknown) {
   if ((row?.n ?? 0) >= RATE_LIMIT_PER_MINUTE) throw new ApiError("rate_limited", `More than ${RATE_LIMIT_PER_MINUTE} requests a minute`)
 }
 
+const current = new WeakMap<Ctx, Promise<Ctx | null>>()
+
+/**
+ * The context with the caller as the database has them now (`currentPrincipal`): read once per context, which is once per request (a
+ * page that makes twenty calls with one context asks once). A person who no longer works here is `unauthorized`.
+ */
+export async function currentCtx(ctx: Ctx): Promise<Ctx> {
+  let fresh = current.get(ctx)
+  if (!fresh) {
+    fresh = currentPrincipal(ctx.db, ctx.principal).then((p) => (p === null ? null : p === ctx.principal ? ctx : { ...ctx, principal: p }))
+    current.set(ctx, fresh)
+  }
+  const out = await fresh
+  if (!out) throw new ApiError("unauthorized", "Sign in to continue")
+  // the refreshed context is its own answer, so a nested call does not ask again
+  if (out !== ctx && !current.has(out)) current.set(out, Promise.resolve(out))
+  return out
+}
+
 /**
  * The one way a handler runs, in process or over HTTPS: scope, input schema,
  * rate limit, idempotency on writes, the handler, the output schema (so a
@@ -56,14 +80,17 @@ async function checkRate(ctx: Ctx, input: unknown) {
  * row saying who made the call.
  */
 export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
-  ctx: Ctx,
+  given: Ctx,
   handler: Handler<I, O>,
   input: unknown,
 ): Promise<z.infer<O>> {
   const started = Date.now()
   let status = 200
+  let ctx = given
   try {
-    if (!allowed(ctx, handler)) throw new ApiError("forbidden", `This call needs the ${handler.scope} scope`)
+    // Who the caller is TODAY, not at sign-in: a person taken out of service is refused, a changed role applies at once (`currentCtx`).
+    ctx = await currentCtx(given)
+    if (!allowed(ctx, handler)) throw new ApiError("forbidden", isTech(ctx) ? "This is for an admin" : `This call needs the ${handler.scope} scope`)
     const parsed = handler.input.safeParse(input ?? {})
     if (!parsed.success)
       throw new ApiError(
@@ -84,7 +111,11 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     if (visitor.kind === "person" && visitor.onlyVisitId && (parsed.data as { id?: string }).id !== visitor.onlyVisitId) throw new ApiError("forbidden", "This link opens one visit only")
     await checkRate(ctx, parsed.data)
     // A tech sees only the visits assigned to them and what belongs to those visits: read their scope fresh before the handler (`visible.ts`).
-    if (isTech(ctx)) await loadVisibleScope(ctx)
+    // Then every record the input names must be inside it, or the call answers not found before the handler has read or written anything.
+    if (isTech(ctx)) {
+      await loadVisibleScope(ctx)
+      if (typeof handler.tech === "object") await assertTechRefs(ctx, handler.tech.refs(parsed.data))
+    }
     const run = async () => handler.output.parse(await handler.run(ctx, parsed.data)) as z.infer<O>
     if (ctx.idempotencyKey && WRITES.has(handler.method))
       return await withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, ctx.idempotencyKey, hashRequest(handler.name, parsed.data), run, handler.returnsSecret)

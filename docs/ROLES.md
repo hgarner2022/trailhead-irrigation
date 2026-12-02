@@ -17,7 +17,7 @@ A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"
 
 ## Decided (Dec 1 2026)
 
-A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer. The field app and the office phone are one shell: the same bar with My day in Home's place for a person who takes visits, the same pages. The only differences are the schedule and the admin-only Settings, People, API keys and Reports. In code `visitBar` already gives a tech an admin's bar; the API's `write` scope for a tech, limited to their own visits and customers, is still to do (`src/api/v1/visible.ts` must limit writes first).
+A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer. The field app and the office phone are one shell: the same bar with My day in Home's place for a person who takes visits, the same pages. The only differences are the schedule and the admin-only Settings, People, API keys and Reports. In code `visitBar` already gives a tech an admin's bar, and since Dec 2 2026 the API does too: a tech holds the `write` scope, every handler says what a tech may do with it, and `callApi` checks every record a tech's call names against what they see (`src/api/v1/visible.ts`). The table of every handler, the tests and the open questions (finding a customer the tech has never served is not opened yet) are in `docs/plans/2026-12-02-tech-scope.md`.
 
 ## How the code reads a role
 
@@ -32,6 +32,6 @@ The prototype writes no migration (pushed branches share the production database
 
 1. Migrate `person.role`: `update person set role = 'admin' where role = 'owner'`, then drop `owner` from the `person_role` enum (`src/db/schema.ts`). Until then the live row's `owner` is read as admin everywhere.
 2. Remove the `owner` and `manager` values from `AdminRole` (`src/lib/auth/allow.ts`) and `ROLE_SCOPES` (`src/lib/auth/principal.ts`), and the API's `owner` input.
-3. Give a tech the `write` scope, limited to their own visits and customers (`src/api/v1/visible.ts` already narrows a tech's reads; extend it to writes), and keep Reports, Settings, People and API keys behind `admin`. Today a tech holds only `read` and `collect`, and the live admin pages pass `readOnly` for a tech (`src/app/(admin)/admin/(shell)/*/page.tsx`); those become `readOnly={false}` for a tech except Settings and Reports.
+3. Done Dec 2 2026 (`docs/plans/2026-12-02-tech-scope.md`): a tech holds `write`, limited to the records they see, with Reports, Settings, People and API keys refused. The live admin pages no longer pass `readOnly` for a tech; Settings and Reports send a tech Home.
 4. `queueStaffMessage` and `queueStaffText` select `role in ('owner', 'admin')`; after step 1, `role = 'admin'`.
 5. Checklists wait on their own feature.

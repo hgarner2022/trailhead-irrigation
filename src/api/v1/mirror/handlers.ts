@@ -37,6 +37,7 @@ async function upsert(db: Database, organizationId: string, table: PgTable & { i
 
 export const mirrorUpsert = defineHandler({
   name: "mirror.upsert",
+  tech: "deny",
   method: "POST",
   path: "/mirror",
   scope: "write",
