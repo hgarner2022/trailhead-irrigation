@@ -172,7 +172,7 @@ export function DataGrid<T extends RowData>({
 
   return (
     <div data-slot="data-grid" className={cn("flex flex-col gap-3", className)}>
-      {toolbar && <DataGridToolbar table={table} nameId={nameId} search={search} filters={filters} exportName={exportName} disabled={loading} />}
+      {toolbar && <DataGridToolbar table={table} nameId={nameId} search={search} filters={filters} exportName={exportName} disabled={loading} phone={asCards} />}
       {!loading && hasSelect && <DataGridBulkBar table={table} actions={bulkActions} />}
       {asCards && card ? (
         <DataGridCards table={table} rows={rows} slots={card} nameId={nameId} loading={loading} empty={{ hasData: data.length > 0, emptyTitle, emptyLine, noMatchTitle }} onOpen={onOpen} nameTone={nameTone} />

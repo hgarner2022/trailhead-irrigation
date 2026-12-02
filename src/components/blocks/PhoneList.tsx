@@ -56,13 +56,7 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input type="search" aria-label={placeholder} placeholder={placeholder} value={query} onChange={(e) => onQuery(e.target.value)} className="h-12 pl-9" />
         </div>
-        {filters.length > 0 && (
-          <Button variant="outline" className="h-12 shrink-0 px-4" onClick={() => setOpen(true)} aria-label={active ? `Filter, ${active} on` : "Filter"}>
-            <SlidersHorizontal className="size-4" aria-hidden />
-            Filter
-            {active > 0 && <span className="ml-1 rounded-full bg-navy px-2 type-admin-caption normal-case tracking-normal text-white">{active}</span>}
-          </Button>
-        )}
+        {filters.length > 0 && <PhoneFilterButton active={active} onClick={() => setOpen(true)} />}
       </div>
       {rows.length === 0 ? (
         <EmptyState title={emptyTitle} line={emptyLine} size="sm" className="rounded-lg border border-border bg-background" />
@@ -87,42 +81,61 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
           ))}
         </ul>
       )}
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-xl p-0">
-          <SheetHeader className="px-4 pt-5 pb-2 text-left">
-            <SheetTitle className="type-heading text-navy">Filter</SheetTitle>
-            <SheetDescription className="sr-only">Pick what the list shows.</SheetDescription>
-          </SheetHeader>
-          <div className="flex-1 overflow-y-auto px-4 pb-4">
-            {filters.map((f) => (
-              <fieldset key={f.id} className="mt-3">
-                <legend className="type-admin-caption text-muted-foreground">{f.label}</legend>
-                <ul className="mt-2 flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
-                  {f.options.map((o) => {
-                    const on = f.value.includes(o.value)
-                    return (
-                      <li key={o.value}>
-                        <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter?.(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
-                          {o.label}
-                          {on && <Check className="size-5 text-navy" aria-hidden />}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </fieldset>
-            ))}
-          </div>
-          <SheetFooter className="grid grid-cols-2 gap-3 border-t border-border px-4 pt-3 pb-4">
-            <Button variant="outline" className="h-12" disabled={active === 0} onClick={() => filters.forEach((f) => f.value.length && onFilter?.(f.id, []))}>
-              Clear
-            </Button>
-            <Button className="h-12" onClick={() => setOpen(false)}>
-              Done
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+      <PhoneFilterSheet open={open} onOpenChange={setOpen} filters={filters} onFilter={(id, value) => onFilter?.(id, value)} />
     </div>
+  )
+}
+
+/** The ONE Filter button of a phone list: a count while any filter is on. */
+export function PhoneFilterButton({ active, onClick, disabled }: { active: number; onClick: () => void; disabled?: boolean }) {
+  return (
+    <Button type="button" variant="outline" className="h-12 shrink-0 px-4" onClick={onClick} disabled={disabled} aria-label={active ? `Filter, ${active} on` : "Filter"}>
+      <SlidersHorizontal className="size-4" aria-hidden />
+      Filter
+      {active > 0 && <span className="ml-1 rounded-full bg-navy px-2 type-admin-caption normal-case tracking-normal text-white">{active}</span>}
+    </Button>
+  )
+}
+
+/** The bottom sheet the Filter button opens: every filter of the list as a group of 48px checkbox rows, Clear and Done. The office grids use it on a phone too (`DataGridToolbar`), so a phone list never shows a row of filter menus. */
+export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { open: boolean; onOpenChange: (open: boolean) => void; filters: PhoneListFilter[]; onFilter: (id: string, value: string[]) => void }) {
+  const active = filters.reduce((n, f) => n + f.value.length, 0)
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" data-slot="phone-filter-sheet" className="max-h-[85dvh] gap-0 rounded-t-xl p-0">
+        <SheetHeader className="px-4 pt-5 pb-2 text-left">
+          <SheetTitle className="type-heading text-navy">Filter</SheetTitle>
+          <SheetDescription className="sr-only">Pick what the list shows.</SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto px-4 pb-4">
+          {filters.map((f) => (
+            <fieldset key={f.id} className="mt-3">
+              <legend className="type-admin-caption text-muted-foreground">{f.label}</legend>
+              <ul className="mt-2 flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
+                {f.options.map((o) => {
+                  const on = f.value.includes(o.value)
+                  return (
+                    <li key={o.value}>
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
+                        {o.label}
+                        {on && <Check className="size-5 text-navy" aria-hidden />}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </fieldset>
+          ))}
+        </div>
+        <SheetFooter className="grid grid-cols-2 gap-3 border-t border-border px-4 pt-3 pb-4">
+          <Button type="button" variant="outline" className="h-12" disabled={active === 0} onClick={() => filters.forEach((f) => f.value.length && onFilter(f.id, []))}>
+            Clear
+          </Button>
+          <Button type="button" className="h-12" onClick={() => onOpenChange(false)}>
+            Done
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }

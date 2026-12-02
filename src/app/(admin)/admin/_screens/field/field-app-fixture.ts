@@ -5,8 +5,8 @@ import type { DayTimeOffer } from "@/lib/booking/day-time"
 
 const person = (id: string, name: string): Person => ({ id, name, initials: name.split(" ").map((w) => w[0]).join(""), role: "tech", workingDays: [], capacityByKind: { "turn-on": 6, inspection: 6, blowout: 6, repair: 4 } } as unknown as Person)
 /** Ryan first (the signed-in person), then the team; `makePeople(n)` makes a team of n for the stories that prove the menu scales */
-export const PEOPLE: Person[] = [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two")]
-export const makePeople = (n: number): Person[] => [person("me", "Ryan Garner"), person("person_truck-2", "Tech Two"), ...Array.from({ length: Math.max(0, n - 2) }, (_, i) => person(`p${i + 3}`, `Person Number ${i + 3}`))].slice(0, n)
+export const PEOPLE: Person[] = [person("me", "Ryan Garner"), person("person_truck-2", "Aaron Lee")]
+export const makePeople = (n: number): Person[] => [person("me", "Ryan Garner"), person("person_truck-2", "Aaron Lee"), ...Array.from({ length: Math.max(0, n - 2) }, (_, i) => person(`p${i + 3}`, `Person Number ${i + 3}`))].slice(0, n)
 
 export interface BookCustomer {
   id: string

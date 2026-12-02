@@ -15,7 +15,7 @@ import type { TechKey, Who } from "./walk-guide"
 
 // the first visit still to do, so At the visit has Mark done and Paid? has an amount
 const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
-const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" } } as const
+const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" }, talk: { at: "tab", tab: "messages" } } as const
 
 export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?: Who; onOffice?: () => void }) {
   if (step === "job") return <Frame wide><JobPageVisit start="today" /></Frame>
@@ -35,7 +35,7 @@ export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?
           <Button type="button" size="touch-sm" variant="outline" onClick={onOffice}>Open the office</Button>
         </div>
       )}
-      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
+      <FieldApp key={`${who}-${step}`} role={mine ? "admin" : "tech"} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
       </div>
     </Frame>
   )

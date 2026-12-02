@@ -16,6 +16,8 @@ export interface AdminBar {
   actions: HTMLElement | null
   /** the phone bar's slot for the page's one primary */
   primary?: HTMLElement | null
+  /** the shell has ONE create control of its own (the field app's "+"): a page's own primary ("New job", "New quote") is not drawn as well */
+  ownCreate?: boolean
 }
 
 export const AdminBarContext = createContext<AdminBar | null>(null)

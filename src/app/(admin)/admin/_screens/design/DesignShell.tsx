@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { AdminShell, type AdminSection } from "@/components/blocks/AdminShell"
+import { AdminShell, type AdminSection, type AdminShellProps } from "@/components/blocks/AdminShell"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { INVOICE_ROWS, type InvoiceListRow } from "./invoice-fixtures"
 import { invoiceHits, pastDueCount } from "./invoice-search"
@@ -29,6 +29,21 @@ export interface DesignShellProps {
   /** the bar leads with My day (a person who takes visits) and a prototype may keep its place in state */
   mine?: boolean
   onNavigate?: (id: AdminSection) => void
+  /** a tech: no Reports or Settings in the rail and More */
+  tech?: boolean
+  /** the search of a prototype that has its own world (the field app: customers and jobs, a tech's limited to their own) */
+  onSearch?: (query: string) => Promise<SearchHit[]>
+  onOpenHit?: (hit: SearchHit) => void
+  searchAction?: { label: string; onSelect: () => void }
+  create?: { label: string; onClick: () => void }
+  moreExtras?: AdminShellProps["moreExtras"]
+  tabs?: AdminShellProps["tabs"]
+  without?: AdminShellProps["without"]
+  accountInMore?: boolean
+  noMore?: boolean
+  tabCounts?: AdminShellProps["tabCounts"]
+  /** no search at all (the field app for a tech) */
+  noSearch?: boolean
   defaultSearchOpen?: boolean
   defaultSearchQuery?: string
 }
@@ -38,7 +53,7 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, noSearch, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
@@ -48,7 +63,17 @@ export function DesignShell({ current, children, requests = REQUEST_FIXTURES, qu
       invoices={{ count: pastDueCount(invoices) }}
       mine={mine}
       onNavigate={onNavigate}
-      onSearch={searchDesign({ requests, quotes, invoices })}
+      tech={tech}
+      onOpenHit={onOpenHit}
+      searchAction={searchAction}
+      create={create}
+      moreExtras={moreExtras}
+      tabs={tabs}
+      without={without}
+      accountInMore={accountInMore}
+      noMore={noMore}
+      tabCounts={tabCounts}
+      onSearch={noSearch ? undefined : (onSearch ?? searchDesign({ requests, quotes, invoices }))}
       defaultSearchOpen={defaultSearchOpen}
       defaultSearchQuery={defaultSearchQuery}
     >

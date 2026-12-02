@@ -23,8 +23,8 @@ export function FieldShell({ banner, header, bar, children, className }: FieldSh
       {banner}
       {header}
       {inShell ? <div className={cn(column, "flex flex-1 flex-col gap-5 pt-4 pb-4")}>{children}</div> : <main className={cn(column, "flex flex-1 flex-col gap-5 pt-4 pb-6")}>{children}</main>}
-      {bar && <div className={cn("z-30", inShell ? "fixed inset-x-0 bottom-[calc(3.7rem+env(safe-area-inset-bottom))]" : "sticky bottom-0")}>{bar}</div>}
-      {bar && inShell && <div aria-hidden className="h-20" />}
+      {bar && <div className={cn("z-30", inShell ? "fixed inset-x-0 bottom-[calc(3.7rem+env(safe-area-inset-bottom))] md:sticky md:inset-x-auto md:bottom-0" : "sticky bottom-0")}>{bar}</div>}
+      {bar && inShell && <div aria-hidden className="h-20 md:hidden" />}
     </div>
   )
 }

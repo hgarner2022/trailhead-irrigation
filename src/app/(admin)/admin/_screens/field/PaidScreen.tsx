@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { CollectPayment } from "@/components/blocks/CollectPayment"
 import { RecordFooter } from "@/components/blocks/RecordFooter"
 import { FooterSlotContext } from "@/components/blocks/record-slot"
-import { FieldChip, FieldHeader, PinnedBar } from "@/components/blocks/field"
+import { FieldChip, FieldHeader, OfflineBanner, PinnedBar } from "@/components/blocks/field"
 import { money } from "@/lib/admin/format"
 import { collectConfirm, type ConfirmFacts } from "../design/confirm-copy"
 import { channelOf } from "@/lib/portal/channel-words"
@@ -31,21 +31,25 @@ export interface PaidScreenProps {
   onClose?: () => void
   /** the customer's first name's facts for the effect lines; the stop's own when left out */
   facts?: ConfirmFacts
+  /** no signal: the banner, and the card's Charge button is off up front (a card charge is never queued) */
+  offline?: { waiting: number }
+  backLabel?: string
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, facts }: PaidScreenProps) {
+export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, facts, offline, backLabel = "Today" }: PaidScreenProps) {
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
   const confirm: ConfirmFacts = facts ?? { first: stop.firstName, channel: channelOf({ phone: stop.phone }) ?? "email", service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const fact = { ...confirm, amount: money(plan.amount), ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
-  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} status={<FieldChip tone="good">Complete</FieldChip>} />
+  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onClose ? { label: backLabel, onBack: onClose } : undefined} status={<FieldChip tone="good">Complete</FieldChip>} />
   const finish = () => (next ? onNext?.() : onClose?.())
   return (
     <FooterSlotContext.Provider value={{ element: el, setElement: setEl }}>
       <FieldShell
+        banner={offline && <OfflineBanner waiting={offline.waiting} />}
         header={header}
         bar={
           <PinnedBar>
@@ -66,7 +70,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
 
           firstName={stop.firstName}
           partial
-          notNow
+          offline={Boolean(offline)}
           onCharge={() => onPay("card")}
           onRecord={({ method, reference, amount, notify }) => onPay(method, reference, { ...(amount ? { amount } : {}), ...(notify === false ? { notify: false } : {}) })}
           onInvoice={() => onPay("invoice")}

@@ -80,8 +80,36 @@ describe("the money the office reads for a stop", () => {
 
   it("names the signed-in person in On my way", () => {
     const stop = byId("f2")
-    const facts = confirmFactsOf(stop, factsOfStop(stop, TODAY), "Tech")
-    expect(footerConfirms(facts)["On my way"]!.message).toContain("Tech is on the way to 206 Coal Creek Dr")
+    const facts = confirmFactsOf(stop, factsOfStop(stop, TODAY), "Aaron")
+    expect(footerConfirms(facts)["On my way"]!.message).toContain("Aaron is on the way to 206 Coal Creek Dr")
     expect(footerConfirms({ ...facts, who: undefined })["On my way"]!.message).toContain("Ryan is on the way")
+  })
+})
+
+describe("Not done, then Later", () => {
+  it("takes the visit off My day and the week and leaves it on Unscheduled with its reason; Undo puts it back", async () => {
+    const { myDay, myWeek, unscheduledStops } = await import("./field-model")
+    const { STOPS } = await import("./field-fixture")
+    let stops = STOPS
+    const actions = fieldActions({ stop: byId("f2"), update: (o) => (stops = stops.map((s) => (s.id === "f2" ? { ...s, ...o } : s))), drop: () => undefined, log: () => undefined })
+    expect(myDay(stops, TODAY).rows.map((r) => r.id)).toContain("f2")
+    await actions.markNotDone("f2", "could-not-get-in", undefined)
+    expect(myDay(stops, TODAY).rows.map((r) => r.id)).not.toContain("f2")
+    expect(myWeek(stops, TODAY).flatMap((d) => d.rows).map((r) => r.id)).not.toContain("f2")
+    expect(unscheduledStops(stops).map((s) => [s.id, s.notDone])).toEqual([["f2", "Not done, Could not get in"]])
+    await actions.putBack("f2", { day: TODAY, personId: null, startTime: null })
+    expect(myDay(stops, TODAY).rows.map((r) => r.id)).toContain("f2")
+    expect(unscheduledStops(stops)).toEqual([])
+  })
+
+  it("a new day picked after Not done puts the visit on that day, no longer Unscheduled", async () => {
+    const { myWeek, unscheduledStops } = await import("./field-model")
+    const { STOPS } = await import("./field-fixture")
+    let stops = STOPS.map((s) => (s.id === "f2" ? { ...s, notDone: "Not done, No water on" } : s))
+    const actions = fieldActions({ stop: stops.find((s) => s.id === "f2")!, update: (o) => (stops = stops.map((s) => (s.id === "f2" ? { ...s, ...o } : s))), drop: () => undefined, log: () => undefined })
+    await actions.move("f2", "2026-11-13", "09:00", { notify: true })
+    expect(unscheduledStops(stops)).toEqual([])
+    expect(myWeek(stops, TODAY)[0]!.rows.map((r) => r.id)).toContain("f2")
+    expect(stops.find((s) => s.id === "f2")!.window).toBe("9 to 11 am")
   })
 })

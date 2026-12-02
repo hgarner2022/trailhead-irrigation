@@ -5,7 +5,7 @@ import { AppSignIn, FieldEmpty, FieldError, FieldHeader, FieldLoading, OfflineBa
 import { minutesAt, myDay } from "./field-model"
 import { NOW, STOPS, TODAY } from "./field-fixture"
 import { FieldShell } from "./FieldShell"
-import { MyDayScreen } from "./MyDayScreen"
+import { MyDayScreen, NOTIFICATIONS_ASK } from "./MyDayScreen"
 
 // The app's states and its first run (Storybook only): sign in with an email and then the code from the email, permissions asked in context, offline with what waits to send, an error with Try again, loading rows and "update the app".
 const meta = { title: "Admin/Tech view/App states", component: FieldShell, args: { header: null, children: null } } satisfies Meta<typeof FieldShell>
@@ -29,7 +29,7 @@ export const Permission: Story = {
   render: () => (
     <FieldShell header={<FieldHeader title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" />}>
       <PermissionAsk kind="location" title="Use your location for Directions?" line="Only while the app is open." />
-      <PermissionAsk kind="notifications" title="Tell you when a customer texts back?" line="You can change this in More." />
+      <PermissionAsk kind="notifications" title={NOTIFICATIONS_ASK.title} line={NOTIFICATIONS_ASK.line} />
     </FieldShell>
   ),
 }

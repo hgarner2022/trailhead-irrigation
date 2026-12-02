@@ -37,6 +37,7 @@ function Title({ title, context }: Pick<PageHeaderProps, "title" | "context">) {
 
 export function PageHeader({ title, context, actions, primary, className }: PageHeaderProps) {
   const bar = useAdminBar()
+  if (bar?.ownCreate) primary = undefined
   const both = primary ? (
     <>
       {actions}

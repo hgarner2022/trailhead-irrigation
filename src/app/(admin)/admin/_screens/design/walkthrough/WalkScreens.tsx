@@ -113,10 +113,10 @@ const STATUS_OPTIONS = (["active", "new", "past", "archived"] as const).map((val
 const SHOWN_BY_DEFAULT = ["active", "new", "past"]
 
 /** Every customer of the prototype (Andrea, Marcus and Dale with full histories, Priya, Hal, Ivy and Gus for the four statuses, then everyone else with jobs, invoices or quotes), each opening a real customer page, on the embedded DataGrid recipe: name, status, street, next visit, unpaid, pass. Archived customers are hidden until "Show archived" is pressed; Cmd+K still finds them. */
-export function CustomersList({ onOpen }: { onOpen: (id: string) => void }) {
+export function CustomersList({ onOpen, canSee }: { onOpen: (id: string) => void; canSee?: (id: string) => boolean }) {
   const [showArchived, setShowArchived] = useState(false)
   // the next visit reads a job made here ("Unscheduled") before the row's own words
-  const data = useMemo<ListRow[]>(() => customerRows().map((r) => { const p = customerPage(r.id); const made = allRows().find((j) => j.id.startsWith("new-") && customerIdOf(j.name) === r.id); return { ...r, next: made?.next ?? r.next, status: p?.status ?? "active", dns: p?.doNotService } }), [])
+  const data = useMemo<ListRow[]>(() => customerRows().filter((r) => !canSee || canSee(r.id)).map((r) => { const p = customerPage(r.id); const made = allRows().find((j) => j.id.startsWith("new-") && customerIdOf(j.name) === r.id); return { ...r, next: made?.next ?? r.next, status: p?.status ?? "active", dns: p?.doNotService } }), [canSee])
   return (
     <div data-slot="walkthrough-customers">
       <PageHeader title="Customers" context={`${data.filter((r) => showArchived || r.status !== "archived").length} customers`} actions={<Button size="touch" type="button" variant={showArchived ? "default" : "outline"} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>Show archived</Button>} />
@@ -155,9 +155,9 @@ export function RouteScreen({ route, ...rest }: RouteScreenProps) {
   return <RouteScreenBody route={route} {...rest} />
 }
 
-export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the prototype's job-state chips: the field app shows the job as it is */ jobStates?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
+export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the customers this person may see (a tech: their own visits'); everyone when left out */ canSeeCustomer?: (id: string) => boolean; /** the prototype's own controls (the job-state chips, the flow strip): false in the field app, which shows the job as it is */ jobStates?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
 
-function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, jobStates = true, onJobCreated, onOpenSettings }: RouteScreenProps) {
+function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, canSeeCustomer, jobStates = true, onJobCreated, onOpenSettings }: RouteScreenProps) {
   switch (route.screen) {
     case "requests":
       return <RequestsRoute filter={route.filter === "new" ? "new" : undefined} onOpen={onOpenRequest} />
@@ -170,13 +170,13 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "jobs":
       return <WalkJobsGrid rows={rows} onOpen={onOpenJob} onNew={() => onNew()} />
     case "customers":
-      return <CustomersList onOpen={onOpenCustomer} />
+      return <CustomersList onOpen={onOpenCustomer} canSee={canSeeCustomer} />
     case "invoices":
-      return <InvoicesPage rows={INVOICES} />
+      return <InvoicesPage rows={canSeeCustomer ? INVOICES.filter((i) => canSeeCustomer(i.customerId)) : INVOICES} />
     case "job": {
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
-      if (v.kind === "flow") return <JobFlow embedded unbuilt invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
+      if (v.kind === "flow") return <JobFlow embedded unbuilt strip={jobStates} invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
       if (v.kind === "trips") return <JobSituations id={route.id!} kind="trips" defaultOpen={route.visit} picker={jobStates} />
       if (v.kind === "page") return <JobSituations id={route.id!} kind="page" picker={jobStates} />
       return <NotFound what="That job" />

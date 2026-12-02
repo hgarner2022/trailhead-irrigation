@@ -21,6 +21,7 @@ export function FieldComponents() {
   const [who, setWho] = useState("me")
   const [box, setBox] = useState(false)
   const [q, setQ] = useState("")
+  const [pay, setPay] = useState("check")
   return (
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
@@ -69,6 +70,7 @@ export function FieldComponents() {
         </Spec>
         <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not done, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
           <State label="Default" wide><ChoiceRows legend="Service" value="a" onChange={() => undefined} options={[{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }]} /></State>
+          <State label="Chosen" wide><ChoiceRows legend="How is this paid?" value={pay} onChange={setPay} options={[{ value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }]} /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Entry, photos and search">
@@ -85,13 +87,13 @@ export function FieldComponents() {
           <State label="Uploading" wide><PhotoStrip photos={[]} uploading /></State>
           <State label="Error" wide><PhotoStrip photos={[]} error="Upload failed. Try again." /></State>
         </Spec>
-        <Spec name="Search + filter (PhoneList)" use="One search box, one Filter button holding every filter, a short card list." never="Filters, Columns or Export stacked on the screen." rn="headerSearchBarOptions on the Expo Router screen; Filter is a bottom sheet; FlatList of cards.">
+        <Spec name="Search + filter (PhoneList)" use="One search box, one Filter button holding every filter, a short card list. Every office grid is this on a phone (DataGridToolbar phone): Jobs, Customers, Invoices, Requests, the Schedule's List." never="Filters, Columns or Export stacked on the screen." rn="headerSearchBarOptions on the Expo Router screen; Filter is a bottom sheet; FlatList of cards.">
           <State label="Default" wide><PhoneList rows={[{ id: "1", title: "Nick Larson", line: "Repair", status: "needs-a-day", money: "$145 unpaid" }]} query={q} onQuery={setQ} placeholder="Search jobs" filters={[{ id: "s", label: "Status", options: [{ value: "o", label: "Open" }], value: [] }]} emptyTitle="No jobs match." /></State>
           <State label="Empty" wide><PhoneList rows={[]} query="zzz" onQuery={() => undefined} placeholder="Search jobs" emptyTitle="No jobs match." /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Chrome and feedback">
-        <Spec name="Nav header (large title)" use="The screen's title, its line, and the bell and plus at the right." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
+        <Spec name="Nav header (large title)" use="The screen's title and its line. Inside the shell the ONE create (+) and the ONE search are the top bar's, on every screen; the plus here is drawn only when a screen stands alone." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
           <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
@@ -108,7 +110,7 @@ export function FieldComponents() {
           <State label="Error" wide><FieldError title="Couldn't load your day." line="Your changes are safe on this phone." onRetry={() => undefined} /></State>
           <State label="Loading" wide><FieldLoading /></State>
         </Spec>
-        <Spec name="Permission ask + Inbox row" use="A permission in context with its one sentence; the inbox row for a push." never="Asking at launch; a badge with no list behind it." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; FlatList for the inbox.">
+        <Spec name="Permission ask + Inbox row" use="A permission in context with its one sentence (notifications: on My day when the first visit is assigned); a push is an alert the office already has, see Admin / Tech view / Push notifications." never="Asking at launch; a badge with no list behind it." rn="expo-notifications, expo-location, expo-image-picker request calls after Allow; FlatList for the inbox.">
           <State label="Permission" wide><PermissionAsk kind="location" title="Use your location for Directions?" line="Only while the app is open." /></State>
           <State label="Inbox" wide><InboxList items={[{ id: "1", kind: "reply", title: "Nick Larson replied", line: "Can you come after 3?", time: "10:52 am", unread: true }, { id: "2", kind: "paid", title: "Paid, card", line: "Christopher Bishop, $95", time: "9:40 am" }]} /></State>
         </Spec>

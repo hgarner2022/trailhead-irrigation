@@ -22,14 +22,14 @@ export interface Fact {
   value: string
 }
 
-export function FactList({ facts, className }: { facts: Fact[]; className?: string }) {
+export function FactList({ facts, className, bare }: { facts: Fact[]; className?: string; /** inside a card that has its own edge */ bare?: boolean }) {
   if (facts.length === 0) return null
   return (
-    <dl data-slot="field-facts" className={cn("flex flex-col divide-y divide-border rounded-lg border border-border/70 bg-card shadow-[0_1px_2px_rgb(30_41_59/0.06)]", className)}>
+    <dl data-slot="field-facts" className={cn("flex flex-col divide-y divide-border", !bare && "rounded-lg border border-border/70 bg-card shadow-[0_1px_2px_rgb(30_41_59/0.06)]", className)}>
       {facts.map((f) => (
-        <div key={f.label} className="flex flex-col gap-0.5 px-4 py-3 min-[400px]:flex-row min-[400px]:items-baseline min-[400px]:justify-between min-[400px]:gap-4">
-          <dt className="type-admin-meta text-foreground">{f.label}</dt>
-          <dd className="type-admin-label min-[400px]:text-right [overflow-wrap:anywhere]">{f.value}</dd>
+        <div key={f.label} className="flex items-baseline justify-between gap-4 px-5 py-3">
+          <dt className="shrink-0 type-admin-meta text-muted-foreground">{f.label}</dt>
+          <dd className="text-right type-admin-label [overflow-wrap:anywhere]">{f.value}</dd>
         </div>
       ))}
     </dl>

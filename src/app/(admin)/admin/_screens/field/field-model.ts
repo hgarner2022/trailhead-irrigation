@@ -42,6 +42,8 @@ export interface FieldStop {
   /** whole dollars, from the visit's own lines */
   price: number
   isPass: boolean
+  /** marked Not done and not yet given a new day: the Unscheduled list's tag ("Not done, Could not get in"); it is on no day */
+  notDone?: string
   yard?: Yard
   /** "What's included": the line's description */
   included?: string
@@ -101,7 +103,7 @@ export const dayFinished = (rows: readonly Pick<FieldStop, "done">[]) => rows.le
 
 /** The tech's day: their stops on `day`, numbered, with the next one lifted out. */
 export function myDay(stops: readonly FieldStop[], day: string): MyDay {
-  const rows = numberRoute(stops.filter((s) => s.day === day))
+  const rows = numberRoute(stops.filter((s) => s.day === day && !s.notDone))
   const next = nextStop(rows)
   return { day, dayWords: longDay(day), rows, ...(next ? { next } : {}), rest: rows.filter((r) => r !== next), empty: rows.length === 0, finished: dayFinished(rows) }
 }
@@ -117,9 +119,12 @@ export function addDays(day: string, n: number): string {
 export function myWeek(stops: readonly FieldStop[], day: string, days = 7): WeekDay[] {
   return Array.from({ length: days }, (_, i) => {
     const d = addDays(day, i + 1)
-    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done)) }
+    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done && !s.notDone)) }
   })
 }
+
+/** The visits waiting for a day: marked Not done and sent "Later" (the office's Unscheduled list, where a Not done visit is first, with its reason). */
+export const unscheduledStops = (stops: readonly FieldStop[]): FieldStop[] => stops.filter((s) => Boolean(s.notDone) && !s.done)
 
 export interface AccessFact {
   label: string

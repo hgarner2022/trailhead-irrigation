@@ -1,0 +1,60 @@
+"use client"
+
+import { NeedsAttention } from "@/components/blocks/NeedsAttention"
+import { PeopleMenu } from "@/components/blocks/PeopleMenu"
+import { SectionCard } from "@/components/blocks/SectionCard"
+import { groupHeading } from "@/components/blocks/TodayGroup"
+import type { Attention, Person } from "@/lib/admin/types"
+import { DayStrip, stripLabel, TODAY, WEEK } from "./DayStrip"
+import { addDays } from "./field-model"
+import { PUSH_NOW } from "./push-fixture"
+
+// Two pieces of the field app's screens (Storybook only), kept out of FieldApp so it stays one readable file.
+
+/** Needs action in the Inbox: the office's own block and rows in a card ("Nothing needs you." at zero). A row is a link to its record; the app takes the press and opens the record in place. */
+export function NeedsCard({ rows, onOpen }: { rows: Attention[]; onOpen: (href: string) => void }) {
+  return (
+    <div
+      data-slot="field-needs"
+      onClickCapture={(e) => {
+        const a = (e.target as HTMLElement).closest("a[href]")
+        if (!a) return
+        e.preventDefault()
+        e.stopPropagation()
+        onOpen(a.getAttribute("href") ?? "")
+      }}
+    >
+      <SectionCard title="Needs action" id="field-needs-h">
+        <NeedsAttention items={rows} now={PUSH_NOW} readOnly />
+      </SectionCard>
+    </div>
+  )
+}
+
+export interface ScheduleControlsProps {
+  /** today */
+  day: string
+  picked: string
+  onPick: (value: string) => void
+  /** an admin: whose schedule (a tech is given none and sees no switch) */
+  people?: Person[]
+  hidden: string[]
+  onHidden: (hidden: string[]) => void
+  /** an admin on today: one line per person */
+  line?: { name: string; done: number; total: number; late: number }
+}
+
+/** Under the Schedule's title: the day strip (Today, the next six days, Week), and for an admin the people switch (Me, each person, Everyone) with one line per person. */
+export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden, line }: ScheduleControlsProps) {
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <DayStrip value={picked} onChange={onPick} items={[{ value: TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
+      {people && <PeopleMenu people={people} hidden={hidden} me="me" onToggle={(id: string) => onHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} onSet={onHidden} className="min-h-12 w-full justify-start" />}
+      {line && (
+        <p data-slot="field-person-line" className="type-admin-meta text-muted-foreground">
+          <span className="font-semibold text-foreground">{line.name}:</span> {line.done} of {line.total} done{line.late > 0 ? `, ${groupHeading("past", line.late)}` : ""}
+        </p>
+      )}
+    </div>
+  )
+}
