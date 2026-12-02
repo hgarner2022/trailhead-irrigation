@@ -83,9 +83,10 @@ describe("reading the admin's data", () => {
     expect(s.included).toMatch(/^Blow out every zone/)
   })
 
-  it("gives a done visit its money word and a repair Any time", () => {
+  it("gives a done visit its money word and a repair its booked window", () => {
     expect(byId("f1")).toMatchObject({ done: true, money: "paid", moneyWord: "Paid, Venmo" })
-    expect(byId("f3")).toMatchObject({ window: "Any time", opens: null, price: 145 })
+    expect(byId("f3")).toMatchObject({ opens: 11 * 60 + 30, price: 145 })
+    expect(byId("f3").window).not.toBe("Any time")
     expect(byId("f3", FINISHED).moneyWord).toBe("$145 unpaid")
   })
 })
@@ -108,7 +109,7 @@ describe("the week", () => {
 describe("the gate and the links", () => {
   it("lists only what the yard has, in the Property block's labels", () => {
     expect(accessFacts(byId("f2").yard).map((f) => f.label)).toEqual(["Gate code", "Access note", "Controller", "Backflow", "Zones"])
-    expect(accessFacts(byId("f3").yard).map((f) => f.label)).toEqual(["Must be home", "Access note", "Zones", "Contact"])
+    expect(accessFacts(byId("f3").yard).map((f) => f.label)).toEqual(["Must be home", "Zones"])
     expect(accessFacts(undefined)).toEqual([])
   })
 

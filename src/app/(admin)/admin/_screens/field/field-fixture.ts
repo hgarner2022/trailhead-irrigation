@@ -1,8 +1,10 @@
-// The tech view's stories data: Tech Two's Thursday, November 12, 2026 (the person the snapshot has as a tech), built on the snapshot's own
-// customers and streets, read through `fieldStopsFor` exactly as the screens would read live data. Five stops in route order: one done and paid,
-// the next one (a Season Pass with a card on file and a gate code), a repair at Any time, and two blowouts this afternoon. The gate codes,
-// notes and phone numbers are invented for the stories; the 555 numbers ring nowhere.
+// The field app's sample data (Dec 2 2026, step 1 of the build): the office's own sample world. Customers, streets, people, areas and settings are the admin
+// snapshot's, with the office's own `withFixtureContact` for phones and emails; the visits are Aaron Lee's Thursday, November 12 and the days after it, shaped by the
+// office's `fieldStopsFor` exactly as the screens would read live data. Every booked visit has a time window ("Any time" is rare and never the next stop); only ONE
+// stop has a gate code (most yards have none). The "Last visit" is derived from the property's earlier done visits (no hand-typed notes: a note is an event the
+// database has, and the snapshot has none). `field-data.test.ts` fails when a name or a street here is not in the snapshot.
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import { withFixtureContact } from "@/lib/admin/fixtures/contact"
 import type { Message } from "@/lib/admin/types"
 import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -22,8 +24,7 @@ export const NOW = "2026-11-12T18:20:00Z"
 export const LATE_NOW = "2026-11-12T19:30:00Z"
 export const TODAY = "2026-11-12"
 
-const phoneOf: Record<string, string> = { c1: "(303) 555-0101", c3: "(303) 555-0103", c2: "(303) 555-0102", c5: "(303) 555-0105", c6: "(303) 555-0106", c7: "(303) 555-0107", c8: "(303) 555-0108" }
-const clients: Client[] = snap.clients.map((c) => (phoneOf[c.id] ? { ...c, phone: phoneOf[c.id] } : c)).map((c) => (c.id === "c3" ? { ...c, card: { brand: "visa", last4: "4242" } } : c))
+const clients: Client[] = withFixtureContact(snap).clients.map((c) => (c.id === "c3" ? { ...c, card: { brand: "visa", last4: "4242" } } : c))
 
 const BLOWOUT = "Blow out every zone with compressed air, drain the backflow and set the controller to off for the winter."
 const REPAIR = "Find and fix the problem. Up to an hour of work is in the visit; more is $145 an hour."
@@ -40,17 +41,17 @@ const todayVisits: Visit[] = [
     clientId: "c3", clientName: "Christopher", startTime: "10:00", stopOrder: 2, isPass: true, passId: "pass-f2",
     property: { zones: 8, gateCode: "4512", mustBeHome: false, accessNote: "Side gate sticks. Lift the latch and push.", controller: "Garage, left of the door", backflowLocation: "South side, by the hose bib" },
   }),
-  visit("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, stopOrder: 3, property: { mustBeHome: true, zones: 5, contactName: "Nick Larson", contactPhone: "(303) 555-0102", accessNote: "Ring the bell; the dog is friendly." } }),
+  visit("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, startTime: "11:30", stopOrder: 3, property: { mustBeHome: true, zones: 5 } }),
   visit("f4", { clientId: "c5", clientName: "Paul", town: "Lafayette", startTime: "13:00", stopOrder: 4, property: { mustBeHome: false, zones: 7, controller: "Basement, by the water heater" } }),
-  visit("f5", { clientId: "c6", clientName: "Cory", startTime: "15:00", stopOrder: 5, property: { mustBeHome: false, zones: 4, gateCode: "1990" } }),
+  visit("f5", { clientId: "c6", clientName: "Cory", startTime: "15:00", stopOrder: 5, property: { mustBeHome: false, zones: 4 } }),
 ]
 
 const laterVisits: Visit[] = [
   visit("w1", { clientId: "c7", clientName: "Jair", scheduledOn: "2026-11-13", startTime: "09:00", stopOrder: 1 }),
-  visit("w2", { clientId: "c8", clientName: "Paul", scheduledOn: "2026-11-13", kind: "repair", price: 145, stopOrder: 2 }),
+  visit("w2", { clientId: "c8", clientName: "Paul", scheduledOn: "2026-11-13", kind: "repair", price: 145, startTime: "11:00", stopOrder: 2 }),
   visit("w3", { clientId: "c5", clientName: "Paul", town: "Lafayette", scheduledOn: "2026-11-16", startTime: "08:00", stopOrder: 1 }),
   visit("w4", { clientId: "c2", clientName: "Nick", town: "Broomfield", scheduledOn: "2026-11-16", startTime: "10:00", stopOrder: 2 }),
-  visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", price: 145, stopOrder: 1 }),
+  visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", price: 145, startTime: "09:00", stopOrder: 1 }),
 ]
 
 const lineJob = (v: Visit): SoldJob =>
@@ -61,14 +62,18 @@ export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): A
   return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
 }
 
-/** The visit before each stop at its property (fixture words; the real build reads the property's newest done visit and its newest note). */
-const LAST: Record<string, FieldStop["lastVisit"]> = {
-  f2: { day: "2026-04-28", service: "Spring turn-on", who: "Aaron", note: "Zone 3 head replaced. Controller set to May start." },
-  f3: { day: "2026-06-09", service: "Repair", who: "Ryan", note: "Dog in the yard, ring the bell first." },
-  f4: { day: "2026-05-05", service: "Spring turn-on", who: "Aaron" },
-  f5: { day: "2026-05-06", service: "Spring turn-on", who: "Aaron", note: "Gate code changed to 1990." },
-}
-const withLast = (stops: FieldStop[]): FieldStop[] => stops.map((s) => (LAST[s.id] ? { ...s, lastVisit: LAST[s.id] } : s))
+/** The property's earlier done visits (the snapshot's own history, shifted to the spring before): what the stop's "Last visit" is derived from, never typed. */
+const EARLIER: Visit[] = [
+  visit("e2", { clientId: "c3", clientName: "Christopher", kind: "turn-on", scheduledOn: "2026-04-28", status: "completed", completedOn: "2026-04-28", startTime: "09:00" }),
+  visit("e3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", scheduledOn: "2026-06-09", status: "completed", completedOn: "2026-06-09", personId: "person_truck-1", personName: "Ryan Garner" }),
+  visit("e4", { clientId: "c5", clientName: "Paul", town: "Lafayette", kind: "turn-on", scheduledOn: "2026-05-05", status: "completed", completedOn: "2026-05-05", startTime: "10:00" }),
+]
+const KIND: Record<string, string> = { "turn-on": "Spring turn-on", repair: "Repair", blowout: "Fall blowout", inspection: "Mid-season inspection" }
+const withLast = (stops: FieldStop[]): FieldStop[] =>
+  stops.map((s) => {
+    const prev = EARLIER.filter((e) => e.clientId === s.visit?.clientId && (e.completedOn ?? "") < s.day).sort((a, b) => (b.completedOn ?? "").localeCompare(a.completedOn ?? ""))[0]
+    return prev ? { ...s, lastVisit: { day: prev.completedOn!, service: KIND[prev.kind] ?? prev.kind, who: (prev.personName ?? "").split(" ")[0]! } } : s
+  })
 
 /** Tech Two's stops, as the screens read them. */
 export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))

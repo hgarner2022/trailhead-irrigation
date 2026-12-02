@@ -87,7 +87,6 @@ export const Customers: Story = {
 }
 /** An admin's Customers is everyone. */
 export const CustomersForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "office", route: { screen: "customers" } } }, play: async ({ canvas }) => expect(await canvas.findByText("Marcus Bell")).toBeInTheDocument() }
-export const Inbox: Story = { ...phone, args: { start: { at: "inbox" } } }
 
 /** Jobs is the office's own Jobs list inside the one shell. A tech's holds the jobs of their own visits, and a row opens the visit; the filters are ONE Filter button and its sheet (Status, Who, Billing, Job). */
 export const JobsPhoneList: Story = {

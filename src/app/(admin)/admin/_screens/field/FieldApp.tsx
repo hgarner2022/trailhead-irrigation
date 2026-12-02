@@ -13,7 +13,7 @@ import { jobIdOfStop, joinWorld } from "./field-world"
 import { RecordNotFound } from "../design/RecordStates"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
-import { INBOX, PEOPLE } from "./field-app-fixture"
+import { PEOPLE } from "./field-app-fixture"
 import { dayMoneyOf, messagePeople, needRowsFor, searchField } from "./field-app-lists"
 import { FieldSheets } from "./FieldSheets"
 import { CustomerStrip } from "./CustomerStrip"
@@ -34,7 +34,6 @@ import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
-import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
@@ -51,7 +50,7 @@ import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 type Tab = "day" | "schedule" | "messages"
 const TAB_OF: Partial<Record<AdminSection, Tab>> = { schedule: "day", messages: "messages" }
 const SECTION_OF: Record<Tab, AdminSection> = { day: "schedule", schedule: "schedule", messages: "messages" }
-type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
+type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -197,7 +196,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         />
       )
     }
-    if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {
       const stop = find(screen.id)
