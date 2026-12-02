@@ -146,15 +146,15 @@ export const SearchForAnAdmin: Story = {
   },
 }
 
-/** The decided bar (Dec 2 2026): a tech has TWO places, Schedule and Inbox, and nothing else (no More, no Search, no "+"); their account button is at the top right. */
+/** The decided bar (Dec 2 2026): a tech has TWO places, Schedule and Inbox (no More, no Search place); "+" and the magnifier are in the header for him too, and his account button is at the top right. */
 export const BarForATech: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = within(canvas.getByRole("navigation", { name: "Main" }))
     await expect(bar.getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting\d+/, ""))).toEqual(["Schedule", "Inbox"])
     await expect(bar.queryByRole("button", { name: /More/ })).toBeNull()
-    await expect(canvas.queryByRole("button", { name: "Create" })).toBeNull()
-    await expect(canvas.queryByRole("button", { name: "Search" })).toBeNull()
+    await expect(canvas.getByRole("button", { name: "Create" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeInTheDocument()
   },
 }
 /** An admin has Schedule, Inbox, Search and More, and "+" in the top bar on every screen. More holds Customers, Requests, Quotes, Jobs, Invoices, Notifications, who is signed in and Sign out.

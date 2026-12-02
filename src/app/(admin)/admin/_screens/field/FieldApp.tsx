@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
+import { useFieldType } from "./use-field-type"
 import { FieldSheet, NewCustomerSheet, QuickCreate, type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
@@ -81,6 +82,7 @@ export interface FieldAppProps {
 const ok = async () => ({ ok: true as const })
 
 export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch }: FieldAppProps) {
+  useFieldType()
   const [stops, setStops] = useState(initial)
   // the customers and jobs behind this person's stops are in the office's world (one set of records); a tech's lists and search hold only those
   const [mineIds] = useState(() => joinWorld(initial, day))
@@ -281,12 +283,11 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       tabs={fieldTabs(role)}
       tabCounts={{ messages: needRows.length }}
       without={FIELD_WITHOUT}
-      // a tech has two places and nothing else: no More, no Search, no "+"; their name at the top right is the account menu. An admin adds Search, More (with who is signed in and Sign out) and "+" on every screen
+      // "+" is in the header for BOTH roles (Hannah, Dec 1 2026). A tech has two places (Schedule, Inbox) and the header magnifier, limited to his own customers; their name at the top right is the account menu. Ryan adds Search and More (with who is signed in and Sign out) as places
       noMore={role === "tech"}
-      noSearch={role === "tech" && startSearch === undefined}
-      accountInMore={role === "admin"}
+            accountInMore={role === "admin"}
       onNavigate={onNavigate}
-      create={role === "admin" || startSheet ? { label: "Create", onClick: () => setSheet("menu") } : undefined}
+      create={{ label: "Create", onClick: () => setSheet("menu") }}
       onSearch={onSearch}
       onOpenHit={openHit}
       searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }}

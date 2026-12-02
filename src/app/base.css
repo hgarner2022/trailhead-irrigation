@@ -103,6 +103,16 @@ h1, h2, h3 {
   --type-admin-dense: 0.75rem;    /* 12: a visit on the calendar, an hour, a count; a name and a time, never a sentence */
   --type-admin-figure: 2.25rem;   /* 36: the number on a stat tile */
 }
+/* The phone app is one step larger than the desktop (Dec 2 2026): body 17, quiet 15, nothing under 13. Set while a field screen is mounted (`useFieldType`), below 768 px only. */
+@media (max-width: 767px) {
+  :root[data-field-type] {
+    --type-admin-body: 1.0625rem;
+    --type-admin-section: 1.125rem;
+    --type-admin-meta: 0.9375rem;
+    --type-admin-caption: 0.8125rem;
+    --type-admin-dense: 0.8125rem;
+  }
+}
 @utility type-admin-title { font-family: var(--font-display); font-size: var(--type-admin-title); font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
 @utility type-admin-card { font-family: var(--font-display); font-size: var(--type-admin-card); font-weight: 600; line-height: 1.2; letter-spacing: 0.01em; }
 @utility type-admin-section { font-family: var(--font-sans); font-size: var(--type-admin-section); font-weight: 600; line-height: 1.4; }
