@@ -21,18 +21,19 @@ interface Shown {
 }
 
 /** Not done (Hannah, Dec 1 2026, one flow for both doors, `src/lib/admin/not-done-flow.ts`): a reason, nothing preselected; "Pick a new day" writes it and opens Move, "Later" writes it and leaves the visit first on Unscheduled. */
-export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay }: { visit: Visit; actions?: VisitActions; onPickDay?: () => void } & Shown) {
+export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay, onLater }: { visit: Visit; actions?: VisitActions; onPickDay?: () => void; /** "Later" was chosen and written: the visit waits on Unscheduled (the phone leaves the visit for its day) */ onLater?: () => void } & Shown) {
   const [draft, setDraft] = useState<NotDoneDraft>(EMPTY_NOT_DONE)
   const toast = useUndoToast()
   const submit = async (variant?: string) => {
     const effects = notDoneEffects(draft, variant === "later" ? { next: "later" } : { next: "pick-day" }, visit.isPass)
     const mark = effects.find((e) => e.kind === "mark")
     if (!mark || mark.kind !== "mark") return { ok: true as const }
-    if (!actions) return (console.info("mark not done", visit.id, mark.reason), variant === "later" ? undefined : onPickDay?.(), { ok: true as const })
+    if (!actions) return (console.info("mark not done", visit.id, mark.reason), variant === "later" ? onLater?.() : onPickDay?.(), { ok: true as const })
     const out = await actions.markNotDone(visit.id, mark.reason, mark.note)
     if (out.ok) {
       toast("Marked not done. ", async () => void (await actions.putBack(visit.id, out.data as Where)))
       if (variant !== "later") onPickDay?.()
+      else onLater?.()
       setDraft(EMPTY_NOT_DONE)
     }
     return out

@@ -13,7 +13,8 @@ const snap = snapshot as AdminData
 /** the admin's areas, for the town colour bar on each row of My day */
 export const AREAS = snap.settings.areas
 
-export const TECH = { id: "person_truck-2", name: "Tech Two", initials: "TT" }
+// the snapshot's second person is the placeholder "Tech Two"; the field stories give them a real name, so a preview reads "Aaron is on the way", never "Tech is on the way"
+export const TECH = { id: "person_truck-2", name: "Aaron Lee", initials: "AL" }
 /** 11:20 am Mountain on Thursday, November 12, 2026 */
 export const NOW = "2026-11-12T18:20:00Z"
 /** 12:30 pm the same day: the 10 to 12 visit is past its window */

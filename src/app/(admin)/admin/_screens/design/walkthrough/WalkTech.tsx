@@ -35,7 +35,7 @@ export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?
           <Button type="button" size="touch-sm" variant="outline" onClick={onOffice}>Open the office</Button>
         </div>
       )}
-      <FieldApp key={`${who}-${step}`} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
+      <FieldApp key={`${who}-${step}`} role={mine ? "admin" : "tech"} stops={stops} day={TODAY} now={minutesAt(step === "pastWindow" ? LATE_NOW : NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={step === "nothingAhead" ? { at: "week" } : step in begin ? begin[step as keyof typeof begin] : undefined} />
       </div>
     </Frame>
   )

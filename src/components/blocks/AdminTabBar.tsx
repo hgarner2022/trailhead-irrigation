@@ -4,7 +4,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 import type { AdminSection } from "./AdminShell"
 import { TAB_ITEMS, mineItems } from "./admin-nav"
-import { MoreMenu } from "./MoreMenu"
+import { MoreMenu, type MoreExtra } from "./MoreMenu"
 
 // The phone's bottom bar (docs/plans/2026-11-18-admin-holistic-design.md, section 4): Home, Schedule, Customers, Jobs and More, five tabs with their
 // labels at 375px, in the rail's order (`TAB_ITEMS`; the reason for these four is beside it). More is a bordered, labelled button (`MoreMenu`) opening a sheet with the rest of the rail; Sign out is in the account menu. The bar pads
@@ -22,6 +22,9 @@ export interface AdminTabBarProps {
   mine?: boolean
   /** a prototype that keeps its place in state (the field app in Storybook) takes the press instead of the link */
   onNavigate?: (id: AdminSection) => void
+  /** a tech: More leaves out Reports and Settings */
+  tech?: boolean
+  moreExtras?: MoreExtra[]
 }
 
 const TAB = "flex w-full flex-col items-center gap-0.5 pb-1.5 pt-1.5 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
@@ -35,7 +38,7 @@ function Tab({ active, children, icon }: { active: boolean; children: React.Reac
   )
 }
 
-export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavigate }: AdminTabBarProps) {
+export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavigate, tech, moreExtras }: AdminTabBarProps) {
   const tone = (active: boolean) => (active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/80")
   return (
     <nav aria-label="Main" data-slot="admin-tabbar" className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden">
@@ -53,7 +56,7 @@ export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavig
           )
         })}
         <li>
-          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} onNavigate={onNavigate} />
+          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} onNavigate={onNavigate} tech={tech} extras={moreExtras} />
         </li>
       </ul>
     </nav>

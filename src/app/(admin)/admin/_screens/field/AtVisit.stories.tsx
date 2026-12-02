@@ -41,7 +41,10 @@ export const AtTheVisit: Story = {
 /** The blowout's checklist from its service template, under What's included; a repair (f3) carries the repair's instead. */
 export const WithChecklist: Story = {
   ...phone,
+  // a one-off blowout (not a Season Pass visit): its lines may change, so no Season Pass line is under them
+  args: { stop: byId("f5"), photos: [] },
   play: async ({ canvas }) => {
+    await expect(canvas.queryByText(/A Season Pass changes through its own buttons/)).toBeNull()
     await expect(canvas.getByRole("heading", { name: "Checklist · 0 of 4" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("checkbox", { name: "Blow out every zone" }))
     await expect(canvas.getByRole("heading", { name: "Checklist · 1 of 4" })).toBeInTheDocument()

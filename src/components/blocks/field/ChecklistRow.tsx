@@ -15,7 +15,7 @@ export interface ChecklistRowProps {
 
 export function ChecklistRow({ label, checked, onChange }: ChecklistRowProps) {
   return (
-    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-3 px-5 py-2 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
       <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md border-2", checked ? "border-navy bg-navy text-white" : "border-navy bg-background")}>
         {checked && <Check className="size-4" />}
       </span>
@@ -25,9 +25,9 @@ export function ChecklistRow({ label, checked, onChange }: ChecklistRowProps) {
 }
 
 /** The rows in one bordered card. */
-export function ChecklistRows({ label, items, onChange }: { label: string; items: { id: string; label: string; done: boolean }[]; onChange: (id: string, done: boolean) => void }) {
+export function ChecklistRows({ label, items, onChange, bare }: { label: string; items: { id: string; label: string; done: boolean }[]; onChange: (id: string, done: boolean) => void; /** inside a card that has its own edge */ bare?: boolean }) {
   return (
-    <ul aria-label={label} className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+    <ul aria-label={label} className={cn("flex flex-col divide-y divide-border", !bare && "overflow-hidden rounded-lg border border-border bg-card")}>
       {items.map((i) => (
         <li key={i.id}>
           <ChecklistRow label={i.label} checked={i.done} onChange={(c) => onChange(i.id, c)} />

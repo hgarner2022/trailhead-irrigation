@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { useKeyboardFocus } from "../keyboard-focus"
 import { ChevronLeft, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { FIELD_FOCUS } from "./field-kit"
@@ -25,11 +28,13 @@ export interface FieldHeaderProps {
 export function FieldHeader({ title, line, back, door, status, level = 1, children, className }: FieldHeaderProps) {
   const H = level === 1 ? "h1" : "h2"
   const { column } = useFieldColumn()
+  // the ring shows only while the keyboard is steering: a screen that opens with the focus on its way back (a script's focus, a sheet closing) never draws a box round it
+  const kbd = useKeyboardFocus()
   return (
     <header data-slot="field-header" className={className}>
       <div className={cn(column, "flex flex-col gap-1 pt-1")}>
         {back && (
-          <button type="button" onClick={back.onBack} className={cn("-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy hover:bg-stone", FIELD_FOCUS)}>
+          <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
             <ChevronLeft className="size-5" aria-hidden />
             {back.label}
           </button>

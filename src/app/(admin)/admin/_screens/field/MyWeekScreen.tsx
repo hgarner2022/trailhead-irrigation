@@ -1,7 +1,7 @@
 "use client"
 
-import { FieldHeader, HeaderButtons } from "@/components/blocks/field"
-import type { WeekDay } from "./field-model"
+import { FieldHeader, HeaderButtons, useFieldColumn } from "@/components/blocks/field"
+import type { FieldStop, WeekDay } from "./field-model"
 import { todayRowOf } from "./field-view"
 import type { AreaGroup } from "@/lib/admin/types"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
@@ -26,25 +26,35 @@ export interface MyWeekScreenProps {
   onCreate?: () => void
   onInbox?: () => void
   areas?: AreaGroup[]
+  /** the visits waiting for a day (marked Not done, then Later): the office's Unscheduled list, first, each with its reason */
+  unscheduled?: FieldStop[]
   /** a row opens its visit (the gate code and the access note for tomorrow) */
   onOpen?: (id: string) => void
 }
 
-export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen }: MyWeekScreenProps) {
+export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [] }: MyWeekScreenProps) {
+  const { inShell } = useFieldColumn()
   return (
     <FieldShell
       header={
         <>
           <FieldHeader
             title="Schedule"
-            door={<HeaderButtons onInbox={onInbox} unread={false} onCreate={onCreate} />}
+            door={inShell ? undefined : <HeaderButtons onInbox={onInbox} unread={false} onCreate={onCreate} />}
           />
           {people && people.length > 1 && <div className="mx-auto w-full max-w-lg px-4 pt-3"><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
         </>
       }
     >
       <h2 className="sr-only">Schedule</h2>
-      {days.every((d) => d.rows.length === 0) && <p className="type-admin-body text-foreground">No visits yet.</p>}
+      {unscheduled.length > 0 && (
+        <TodayGroup heading="Unscheduled" group="ahead" count={unscheduled.length}>
+          {unscheduled.map((s) => (
+            <TodayVisitRow key={s.id} {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson onOpen={(id) => onOpen?.(id)} />
+          ))}
+        </TodayGroup>
+      )}
+      {days.every((d) => d.rows.length === 0) && unscheduled.length === 0 && <p className="type-admin-body text-foreground">No visits yet.</p>}
       {days
         .filter((d) => d.rows.length > 0)
         .map((d) => (

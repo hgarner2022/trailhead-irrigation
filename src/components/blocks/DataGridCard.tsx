@@ -85,7 +85,14 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
           const found = id ? row.getAllCells().find((c) => c.column.id === id) : undefined
           return found ? <FlexRender cell={found} /> : null
         }
-        const parts = (ids: string[] | undefined) => (ids ?? []).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null)
+        // a part with nothing to say is left out, never drawn as a dash, and a word is never said twice (the pill says Today, so the day line does not)
+        const raw = (id: string | undefined) => (id && row.getAllCells().some((c) => c.column.id === id) ? row.getValue(id) : undefined)
+        const said = String(raw(slots.state) ?? "").toLowerCase()
+        const silent = (id: string) => {
+          const v = raw(id)
+          return v === "" || v === null || v === 0 || v === "None" || (typeof v === "string" && said !== "" && v.toLowerCase() === said)
+        }
+        const parts = (ids: string[] | undefined) => (ids ?? []).filter((id) => !silent(id)).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null)
         const href = table.getColumn(nameId)?.columnDef.meta?.href?.(row.original as object)
         const body = (
           <>
@@ -95,7 +102,7 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
               {slots.state && <span className="block">{cell(slots.state)}</span>}
               <Joined parts={parts(slots.when)} className="block type-admin-body text-muted-foreground" />
             </span>
-            {slots.money && <span className="shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
+            {slots.money && !silent(slots.money) && <span className="shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
           </>
         )
         return (

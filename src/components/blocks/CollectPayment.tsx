@@ -43,6 +43,8 @@ export interface CollectPaymentProps {
   notNow?: boolean
   /** a check, Venmo or cash may be less than what is unpaid (a partial payment, `recordOfficePayment` allows it): the amount box shows with the full amount as its placeholder; left empty it records it all */
   partial?: boolean
+  /** no signal (the field): a card charge needs signal, so its button is off up front and the line under the choices says why; a check, Venmo, cash or Pay later still go */
+  offline?: boolean
   /** "list" is the phone's flat rows (every way shown, the chosen one tinted and saying its effect once, 48 high); "panel" is the office's */
   look?: "panel" | "list"
   /** called once the money has gone through (or the invoice has), so a panel can drop its Cancel and leave the one Close */
@@ -90,7 +92,7 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
   const [more, setMore] = useState(look === "list")
@@ -105,6 +107,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const busy = pending || plan.charging
   // While the card is being charged the panel says so, from the press or from a charge already going through.
   const charging = plan.charging || (pending && picked.value === "card")
+  const noSignal = offline && picked.value === "card"
   const handed = picked.value === "check" || picked.value === "venmo" || picked.value === "cash"
   const settle = (answer: Answer, done: { title: string; line: string }) => {
     if (answer.ok) {
@@ -191,11 +194,11 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         </div>
       )}
       <p role="alert" className="type-admin-body text-destructive empty:hidden">
-        {problem}
+        {noSignal ? "No signal." : problem}
       </p>
       {place(
         <div className={cn("flex flex-wrap items-center gap-2", !slot && "w-full")}>
-          <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
+          <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || noSignal || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
             {buttonLabel ? buttonLabel(picked) : picked.button}
           </Button>
           {notNow && !plan.options.some((o) => o.value === "later") && (

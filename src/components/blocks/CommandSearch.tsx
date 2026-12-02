@@ -1,6 +1,6 @@
 "use client"
 
-import { Briefcase, CalendarDays, FileText, Inbox, Receipt, Users } from "lucide-react"
+import { Briefcase, CalendarDays, FileText, Inbox, Receipt, UserPlus, Users } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -19,6 +19,8 @@ export interface CommandSearchProps {
   onOpen: (hit: SearchHit) => void
   /** what the box starts with (a story that shows a search's results) */
   defaultQuery?: string
+  /** one action under the results, always there (the field's "New customer"): choosing it closes the box */
+  action?: { label: string; onSelect: () => void }
   /** the pause after the last key before asking, in milliseconds */
   delay?: number
 }
@@ -36,7 +38,7 @@ const GROUPS: { kind: RecordKey | "request" | "quote" | "invoice"; heading: stri
   { kind: "visit", heading: "Days", icon: CalendarDays },
 ]
 
-export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 150, defaultQuery }: CommandSearchProps) {
+export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 150, defaultQuery, action }: CommandSearchProps) {
   const pick = (hit: SearchHit) => {
     onOpenChange(false)
     onOpen(hit)
@@ -48,14 +50,14 @@ export function CommandSearch({ open, onOpenChange, onSearch, onOpen, delay = 15
           <DialogTitle>Search</DialogTitle>
           <DialogDescription>Find a customer, a job or a day by name, street, phone or number.</DialogDescription>
         </DialogHeader>
-        <SearchBox onSearch={onSearch} onPick={pick} delay={delay} defaultQuery={defaultQuery} />
+        <SearchBox onSearch={onSearch} onPick={pick} delay={delay} defaultQuery={defaultQuery} action={action ? { label: action.label, onSelect: () => (onOpenChange(false), action.onSelect()) } : undefined} />
       </DialogContent>
     </Dialog>
   )
 }
 
 /** The box and its list. It is mounted only while the dialog is open, so every opening starts empty. */
-function SearchBox({ onSearch, onPick, delay, defaultQuery }: { onSearch: CommandSearchProps["onSearch"]; onPick: (hit: SearchHit) => void; delay: number; defaultQuery?: string }) {
+function SearchBox({ onSearch, onPick, delay, defaultQuery, action }: { onSearch: CommandSearchProps["onSearch"]; onPick: (hit: SearchHit) => void; delay: number; defaultQuery?: string; action?: CommandSearchProps["action"] }) {
   const [query, setQuery] = useState(defaultQuery ?? "")
   const [found, setFound] = useState<{ text: string; hits: SearchHit[] }>({ text: "", hits: [] })
   const latest = useRef(0)
@@ -107,6 +109,14 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery }: { onSearch: Comman
             </CommandGroup>
           )
         })}
+        {action && (
+          <CommandGroup>
+            <CommandItem value="search-action" onSelect={action.onSelect} className="min-h-12">
+              <UserPlus className="text-muted-foreground" aria-hidden />
+              <span className="font-medium text-foreground">{action.label}</span>
+            </CommandItem>
+          </CommandGroup>
+        )}
       </CommandList>
     </Command>
   )

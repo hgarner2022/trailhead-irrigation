@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Ellipsis } from "lucide-react"
+import { Ellipsis, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import type { AdminSection } from "./AdminShell"
@@ -21,13 +21,24 @@ export interface MoreMenuProps {
   invoices?: { count: number }
   /** a prototype that keeps its place in state takes the press instead of the link */
   onNavigate?: (id: AdminSection) => void
+  /** a tech: Reports and Settings are not in the sheet */
+  tech?: boolean
+  /** rows after the rail's own (the field app's Notifications: one person's own settings, not an admin page) */
+  extras?: MoreExtra[]
+}
+
+export interface MoreExtra {
+  id: string
+  label: string
+  icon: LucideIcon
+  onSelect: () => void
 }
 
 const COUNT_WORD: Partial<Record<AdminSection, string>> = { requests: "new", quotes: "waiting", invoices: "past due" }
 
-export function MoreMenu({ current, className, requests, quotes, invoices, onNavigate }: MoreMenuProps) {
+export function MoreMenu({ current, className, requests, quotes, invoices, onNavigate, tech, extras = [] }: MoreMenuProps) {
   const [open, setOpen] = useState(false)
-  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices) })
+  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices), tech })
   const counts: Partial<Record<AdminSection, number>> = { requests: requests?.count, quotes: quotes?.count, invoices: invoices?.count }
   const active = items.some((i) => i.id === current)
   return (
@@ -85,6 +96,14 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
                   </li>
                 )
               })}
+              {extras.map(({ id, label, icon: Icon, onSelect }) => (
+                <li key={id}>
+                  <button type="button" onClick={() => (setOpen(false), onSelect())} className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                    <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                  </button>
+                </li>
+              ))}
             </ul>
           </nav>
         </SheetContent>

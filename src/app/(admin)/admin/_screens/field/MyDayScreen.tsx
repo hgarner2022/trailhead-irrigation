@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
-import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner } from "@/components/blocks/field"
+import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
@@ -15,6 +15,9 @@ import { FieldShell } from "./FieldShell"
 // My day, the tech's first tab (docs/plans/2026-12-01-field-app-design.md, section 3; Storybook only): "Today" over the date and the count, ONE card for where next (street, the way in, Directions, Call, Text) and the rest as compact
 // rows. The screen's one action is the sticky bar: On my way, then Open visit once the text has gone. No money strip, no legend, no filters. Nothing booked and every visit done are the field's own empty states.
 // On my way is confirmed once in the office's words (`FieldOnMyWay`: the person who is coming, the exact text, "Start without notifying") and goes once per visit. `notice` is the one line a finished payment leaves.
+
+/** The one sentence before the system's own prompt. NEW words, flagged for Hannah (the earlier "Tell you when a customer texts back?" named a push that does not exist). */
+export const NOTIFICATIONS_ASK = { title: "Tell you when a visit is assigned to you?", line: "You can change this in More." } as const
 
 type Answer = { ok: true } | { ok: false; message: string }
 
@@ -35,11 +38,14 @@ export interface MyDayScreenProps {
   notice?: ReactNode
   /** the admin's areas, for the town colour bar on each row */
   areas?: AreaGroup[]
+  /** the first visit was just assigned and notifications have not been asked: the one ask, in context (never at launch) */
+  askNotifications?: { onAllow?: () => void; onLater?: () => void }
   /** no signal: the banner, and how many writes wait */
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications }: MyDayScreenProps) {
+  const { inShell } = useFieldColumn()
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
   const next = day.next
@@ -65,7 +71,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
         <FieldHeader
           title="Today"
           line={day.dayWords}
-          door={<HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
+          door={inShell ? undefined : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
           <DayBar done={doneCount} total={day.rows.length} />
         </FieldHeader>
@@ -77,6 +83,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
           {notice}
         </Notice>
       )}
+      {askNotifications && <PermissionAsk kind="notifications" title={NOTIFICATIONS_ASK.title} line={NOTIFICATIONS_ASK.line} onAllow={askNotifications.onAllow} onLater={askNotifications.onLater} />}
       {day.empty && <FieldEmpty icon={Sun} title="Nothing booked today." />}
       {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
       {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen?.(next.id)} />}

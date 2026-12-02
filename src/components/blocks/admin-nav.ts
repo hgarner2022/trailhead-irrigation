@@ -34,12 +34,16 @@ export interface NavHas {
   requests?: boolean
   quotes?: boolean
   invoices?: boolean
+  /** the signed-in person is a tech: the admin-only pages (`ADMIN_ONLY`) are not drawn */
+  tech?: boolean
 }
+/** Admin only (docs/ROLES.md): Reports and Settings (People and roles, API keys live in Settings). A tech's rail and More sheet leave them out; a direct link answers "That page is not yours." */
+export const ADMIN_ONLY: readonly AdminSection[] = ["reports", "settings"]
 const OPTIONAL: readonly AdminSection[] = ["requests", "quotes", "invoices"]
 
 /** The rail's items: `NAV` in its one order, without the pages this shell does not have. */
 export function railItems(has: NavHas = {}): readonly NavItem[] {
-  return NAV.filter((n) => !OPTIONAL.includes(n.id) || Boolean(has[n.id as keyof NavHas]))
+  return NAV.filter((n) => (!OPTIONAL.includes(n.id) || Boolean(has[n.id as keyof NavHas])) && !(has.tech && ADMIN_ONLY.includes(n.id)))
 }
 
 /**

@@ -96,10 +96,12 @@ export interface VisitFooterProps {
   intercept?: Partial<Record<BarId, () => void>>
   /** the destructive action goes last in More, in red, instead of a ghost button (the phone's bar, where room is short) */
   destructiveInMenu?: boolean
+  /** Not done's "Later" was written: the visit waits on Unscheduled */
+  onNotDoneLater?: () => void
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
   const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not done's Pick a new day opens Move, then the confirm closes Not done, and that must not close Move
@@ -154,7 +156,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
       </p>
       <MarkDoneDialog visit={visit} today={today} visitDay={visitDay} {...shown("done")} onDone={onMarkedDone} actions={actions} />
       <MoveDialog key={`move-${visit.id}-${visit.scheduledOn ?? ""}`} visit={visit} today={today} actions={actions} {...shown("move")} />
-      <NotDoneDialog visit={visit} actions={actions} onPickDay={() => setOpen("move")} {...shown("not-done")} />
+      <NotDoneDialog visit={visit} actions={actions} onPickDay={() => setOpen("move")} onLater={onNotDoneLater} {...shown("not-done")} />
       <EditDialog key={`edit-${visit.id}`} visit={visit} people={people} actions={actions} {...shown("edit")} />
       <TextDialog client={client} visitId={visit.id} actions={actions} {...shown("text")} />
       <OnMyWay visit={visit} actions={actions} {...shown("on-my-way")} />
