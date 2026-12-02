@@ -28,7 +28,7 @@ export interface TechStep {
 export const WHO: { key: Who; label: string; line: string }[] = [
   { key: "ryan", label: "Ryan, the office", line: "You are Ryan. You run the office from the admin." },
   { key: "ryanField", label: "Ryan, in the field", line: "You are Ryan on your truck. Your own visits only, the same field view as a tech's; the office is one press away." },
-  { key: "tech", label: "Tech Two, in the field", line: "You are Tech Two, in the field. You see only your own schedule and your own customers, and can do everything an admin can. Settings, People, API keys and Reports are on the desktop, for an admin." },
+  { key: "tech", label: "Tech Two, in the field", line: "You are Tech Two, in the field. You see only your own schedule and your own customers. Settings and Reports are on the desktop." },
 ]
 
 export const OFFICE_STEPS: OfficeStep[] = [
@@ -52,7 +52,7 @@ export const TECH_STEPS: TechStep[] = [
   { key: "visit", label: "At the visit", line: "The gate code, what is included, then Mark done." },
   { key: "paid", label: "Paid?", line: "How was it paid? Card first." },
   { key: "week", label: "My week", line: "The same Schedule on the days ahead: the day strip, Week." },
-  { key: "talk", label: "Inbox", line: "What needs an answer and what your customers were sent. Open one and press Send a message." },
+  { key: "talk", label: "Inbox", line: "What needs you, and what customers were sent. Open one to send a message." },
   { key: "job", label: "Your job page", line: "Your own visit: the gate code, Mark done, and every action an admin has." },
   { key: "customer", label: "A customer's page", line: "Every action, and no gate code." },
   { key: "pastWindow", label: "Past its window", line: "A visit that is late." },
