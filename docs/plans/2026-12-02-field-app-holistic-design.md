@@ -1,6 +1,6 @@
 # The team phone app, designed whole (Dec 2 2026)
 
-Status: design only. Storybook on sample data, nothing wired. No UI changes ride with this doc. When Hannah says go, the build follows THIS document; where an older doc disagrees (`2026-12-02-field-build-plan.md`, the JTBD research, the heuristic review, the best-practices checklist, the teardown, the parity matrix, `docs/ROLES.md`, `2026-12-01-field-flows.md`), this one wins and section 9 lists each disagreement.
+Status: SETTLED by Hannah, Dec 2 2026 (section 10 holds her answers); being built in Storybook on sample data, nothing wired. The build follows THIS document; where an older doc disagrees (`2026-12-02-field-build-plan.md`, the JTBD research, the heuristic review, the best-practices checklist, the teardown, the parity matrix, `docs/ROLES.md`, `2026-12-01-field-flows.md`), this one wins and section 9 lists each disagreement.
 
 Why it exists: for two days the app was patched screen by screen from complaints. The result has fixtures that disagree with the office, invented states, an Inbox that is a pile and a Home added after the fact. This is the top-down pass: the jobs first, then the places, then every screen tested against the jobs.
 
@@ -40,8 +40,8 @@ A sprinkler business: turn-ons, blowouts, repairs at $145 a visit then $145 an h
 | T5 | SELL AT THE DOOR ("We just did this blowout. These are the repairs we think you need."): set up a NEW JOB for this customer right there and SCHEDULE it, or send a quote; add a line with the customer's OK; book the return visit when a part is needed; book the next service | Daily; the tech app's most valuable moment after the hot path | Yard, door | The stop, part 8 **"More work for Christopher"**: **New job** and **New quote**, both prefilled with this customer and property. The same two on Paid, under "Next: ...". Section 3.5a | Recommended day: 3. A chosen day and time: 5 | Reuse (`NewJob` with the customer given, `NewJobService`, quotes with approve by hand, `visits.create` with a `jobId`, `lines.add`). New: the section's heading, "Recommended: ..." as a kept note | **Buried.** "+" reaches New job and New quote with no customer chosen; nothing on the stop or on Paid offers it; what was recommended and not booked is lost |
 | T6 | Finish and get paid; the customer gets "what we did" with the photos | Many an hour | Door | Pinned Mark done, then Paid?, then Paid | 2 | Reuse (`CollectPayment`, receipt, `VisitReport` "What we did") | Served at 4 presses a stop. Paid does not say the customer gets what was done and the photos |
 | T7 | IT CANNOT BE DONE (not home when someone must be, water off, no access): say why, pick a new day or hand it back, leave the customer told | Daily | Curb | The stop, Not done, a reason row, the calendar on the soonest open day, Move and text; or Later | 4 | Reuse (`NotDoneDialog`, `MoveDialog`) | Served |
-| T8 | RUNNING LATE or ahead: tell the next customers without calling each | Daily on a route day | Cab | **Proposal, new** (section 8, P1): Schedule today, More, "Running late", minutes, the list of who is told, Send | 4 | New. Precedent: the office's planned "Push back N minutes" and the Move dialog's "text the customer" | **Unserved** |
-| T9 | NEED HELP: reach Ryan fast about this stop | Daily to weekly | Yard | **Proposal, new** (P2): the stop, More, "Ask Ryan": a note on the stop that lands in Ryan's Inbox under Needs action; Call Ryan beside it | 3 | New. Precedent: `events.note`, the Not done row a tech leaves in Ryan's Inbox | **Unserved** |
+| T8 | DROPPED (Hannah, Dec 2 2026: no running-late text, no bulk or mass text, no rain-out, no in-app ask to Ryan; a tech texts or calls him) |||||||
+| T9 | DROPPED (Hannah, Dec 2 2026: no running-late text, no bulk or mass text, no rain-out, no in-app ask to Ryan; a tech texts or calls him) |||||||
 | T10 | Know when my day changes; hear replies | Daily | Anywhere | Push opens the stop. Inbox, Needs action: changes to his day, a customer's change. Messages: his customers | 1 | Reuse (alert kinds `customer-changed`, `scheduled`); replies wait on two-way texting | Partly. His Inbox mixes "Paid, card" and an invented "Nick Larson replied" |
 | T11 | Tomorrow and the week, his own only | Daily | Evening | Schedule: a day in the strip, or Week | 1 | Reuse (Schedule Week) | Served; the strip clips and Week is at its far end |
 | T12 | BLOWOUT-DAY SPEED: 20 to 30 short stops, mostly nobody home. The hot path must work without opening the stop when nothing is unusual | Many an hour, six weeks a year | Cab, curb | On my way pinned on Schedule; the stop opens itself; Mark done; Charge; "Next: street" opens the next stop with On my way pinned. Nothing to open by hand | 4 a stop | Reuse | Served (4 presses). See 9.3: whether the stop must open at all on such a day is a disagreement to settle |
@@ -53,13 +53,13 @@ A sprinkler business: turn-ons, blowouts, repairs at $145 a visit then $145 an h
 | R1 | MORNING: is today set: who is working, stops per person, anything unscheduled or unassigned, expected revenue | Daily | Home: Revenue (Today's total), Team summary line, "Today's visits"; Schedule's Unscheduled entry carries its count | 0 | Reuse (`todayMoney`, `routePeople`, `trayItems`) | Unserved as one glance |
 | R2 | DURING THE DAY: where everyone is, who is late, what needs him | Hourly | Home: Team (late first), Needs you | 0 | Reuse (`today-model`, `NeedsAttention`) | Partly (one text line per person) |
 | R3 | INCOMING WORK between his own stops: a call, a text, a web request. Find the customer in seconds, answer, quote, and BOOK seeing who has room | Hourly in season | Header search (people first, Call on the row). "+", New job: the calendar's open days are the offer rule's (`offerFor`), per person | Find and call 2. Book 4 | Reuse (`CommandSearch`, `NewJob`, `DayCalendar`) | Served. Ryan's header has no magnifier (Search is a tab); capacity by person is not shown, only open days |
-| R4 | REBALANCE: move or reassign when someone is behind, sick, or it rains | Weekly | One stop: the stop, More, Move or reassign (person first). Many stops: **proposal, new** (P3) "Move the rest of the day" from a person's Schedule | 5 for one | One stop: reuse (`MoveDialog`). Bulk: new; precedent is the office's planned Rain out | One stop served. Bulk unserved |
-| R5 | DECIDE FOR A TECH: approve extra work or a price a tech asks about | Weekly | **Proposal, new** (P2's other half): the tech's "Ask Ryan" row in Inbox, Needs action, opens the stop; Ryan answers with a note, or adds the line himself | 2 | New; rides on P2 | Unserved |
+| R4 | REBALANCE: move or reassign when someone is behind or sick | Weekly | One stop: the stop, More, Move, Who first. No bulk move (dropped, Dec 2 2026) | 5 for one | Reuse (`MoveDialog`) | Served |
+| R5 | DROPPED (Hannah, Dec 2 2026: no running-late text, no bulk or mass text, no rain-out, no in-app ask to Ryan; a tech texts or calls him) ||||||
 | R6 | MONEY: failed cards, done and unpaid, invoices past due: act (send card link, remind, record a payment) | Daily | The to-do list, section Money: one action on each row | 2 | Reuse (alert kinds `charge-failed`, `owed`, `overdue`, `no-card`, `card-expiring`; Remind, Send card link, Collect) | Rows exist; they are read-only in the phone's list (`NeedsAttention readOnly`), no action on the row |
 | R7 | END OF DAY: what got done, what was collected against unpaid, send what must be sent, is tomorrow ready | Daily | Home (Done, Unpaid; "Done today" rows carry money words); Schedule, tomorrow in the strip, Everyone | 0, then 3 | Reuse | Partly |
 | R8 | His own stops exactly as a tech | Many an hour | T0 to T12 | | | |
 | R9 | SEE EVERY CONVERSATION (his and his techs'), by category, not one stream | Daily | The fourth tab, Messages: chips and the people control (3.13) | 2 | Reuse (`message_log` kinds, the catalogue's journeys, delivery words) | One stream, trouble first; no categories |
-| R10 | MESSAGE MANY PEOPLE AT ONCE (my reading of "possibly in mass"; needs Hannah's confirmation) | Weekly | **Proposal, new** (P4): Schedule, More, "Text these customers": the day's or one person's remaining stops | 4 | New; extends the Move dialog's text and the planned Rain out and Push back | Unserved |
+| R10 | DROPPED (Hannah, Dec 2 2026: no running-late text, no bulk or mass text, no rain-out, no in-app ask to Ryan; a tech texts or calls him) ||||||
 
 How these numbers map to the research's own: research T1 is T6 here, T2 is T1 and T2, T3 is section 5.11 (offline), T4 is T3, T5 is T10, T6 is T4a, T7 is T0, T8 is T11, T9 is T7, T10 is T9; research R1 and R2 are R3, R3 is A3 and R6, R4 is T5, R5 is R4, R6 is A2 and R2, R7 is R5, R8 is R7.
 
@@ -88,29 +88,29 @@ Kept from the build plan unchanged: routine actions act at once with Undo and a 
 Header on every screen: search (people first) and "+" (New job, New quote, New customer).
 
 ```
-Home  (lands here; no badge)
+Home  (lands here; no badge)  [tabs: Home, Schedule, Jobs, Needs action, More]
 ├─ Revenue today ............. plain figures; no link (Reports is desktop only)
+├─ My next stop .............. SECOND, under revenue (Hannah, Dec 2 2026) → The stop  [On my way acts from the card]
 ├─ Team: a person ............ → Schedule set to that person, today
 │   └─ See everyone .......... → Team (full list, late first) → a person → Schedule set to them
-├─ Needs you: an item ........ → its record (stop, job, customer, request, invoice)
-│   └─ See all (10) .......... → Inbox, Needs action
-├─ My next stop .............. → The stop        [On my way acts from the card]
+├─ Needs action: an item ..... → its record (stop, job, customer, request, invoice)
+│   └─ See all (10) .......... → Needs action
 └─ Today's visits: Late / Ahead / Done → Schedule today, Everyone, scrolled to that group
 Schedule  (badge: none)
 ├─ whose: Me | a person | Everyone      one control, always visible, Me by default
-├─ day strip: Today + 6 days; view: Day | Week
-├─ today: next stop hero → The stop;  Ahead rows → The stop;  Done (folded) → The stop
+├─ day strip: Today + 6 days; view: Day | Week (Day is the list of the day's jobs; no List on the phone)
+├─ today: next stop hero → The stop;  Ahead rows → The stop;  Complete (folded) → The stop
 ├─ Unscheduled (3) ........... → Unscheduled list → Place (calendar) 
 └─ The stop → Paid? → Paid → next stop
      ├─ Not done → reason → calendar | Later
-     ├─ More: Move or reassign, Edit, Add a line, Book another visit, New quote, Cancel, Refund
+     ├─ More: Move, Edit, Add a line, Cancel visit, Refund
      ├─ customer strip → Customer page;  Text → Thread;  job line → Job page
 Jobs  (badge: none)
 ├─ search, one Filter, cards → Job page (state, customer strip, folded sections) → a visit → The stop
-Inbox*  (badge: open rows in the three action sections; *the tab's name is question 7)
-├─ the to-do list: people control, chips, sections Visits today | Customers waiting | Money | Updates (folded) | Done today (folded)
+Needs action  (badge: open rows in the three action sections)
+├─ sections with counts: Visits | Customers | Money | Updates (folded); people control (Ryan), chips
 │     a row → its ONE action in words, or the record
-└─ Messages (a door at the top, one press) → conversations by category, search → Thread → Send a message; Open customer; Open visit
+└─ Messages (a section inside Needs action, one press) → conversations by category, search → Thread → Send a message; Open customer; Open visit
 More  (badge: none; each row carries its own count)
 ├─ Customers → Customer page        ├─ Quotes → Quote page
 ├─ Invoices → Invoice page          ├─ Requests → Request page
@@ -125,14 +125,14 @@ Back is always the header's "‹ Parent" (the parent list or the place it belong
 Header on every screen: search (his own customers, then New customer), "+" (New job, New quote, New customer) and his account (who is signed in, Notifications, Sign out).
 
 ```
-Schedule  (lands here; badge: none)       his own only: no people control, no money totals
+Schedule  (lands here; badge: none)       [tabs: Schedule, Needs action]   his own only: no people control, no totals (he sees prices and Paid / Unpaid on his stops)
 ├─ day strip: Today + 6 days; view: Day | Week
 ├─ today: next stop hero, Ahead, Done (folded) → The stop → Paid? → Paid → next stop
 └─ Unscheduled (1): only his own Not done, Later → Place
-Inbox*  (badge: open rows about his own stops)
-├─ the to-do list: two sections, his day changed | from Ryan (only with proposal P2); no Money, no chips
-└─ Messages (the same door): his own customers → Thread
-"+" and Search as above. No Home, no Jobs, no More.
+Needs action  (badge: open rows about his own stops)
+├─ sections: his day changed, a customer's change; no Money, no chips
+└─ Messages (the same section): his own customers → Thread
+"+" and Search as above. No Home, no Jobs, no More. "+" is New job, New quote, New customer for both roles.
 ```
 
 A tech reaches a customer, a job, a quote or an invoice only THROUGH a stop, a thread, search or something he just made with "+"; the pages are the same pages. He has no lists of them.
@@ -141,11 +141,11 @@ A tech reaches a customer, a job, a quote or an invoice only THROUGH a stop, a t
 
 | Tab | Counts | Never counts |
 |---|---|---|
-| Inbox* | Open rows in the action sections (Visits today, Customers waiting, Money) for this person (Ryan: everyone's; tech: his own stops). A text waiting for an answer is such a row once two-way texting exists | Updates, Done today, anything already handled, messages we sent, "unread" |
+| Needs action | Open rows in the action sections (Visits today, Customers waiting, Money) for this person (Ryan: everyone's; tech: his own stops). A text waiting for an answer is such a row once two-way texting exists | Updates, Done today, anything already handled, messages we sent, "unread" |
 | Home, Schedule, Jobs, More | Nothing | |
 | A More row (Requests, Quotes, Invoices) | The office rail's own count for that list | |
 
-One number per thing: the Needs action count appears on the Inbox tab and in Home's "See all (10)". It is not also a chip on the Schedule and not a second badge on More.
+One number per thing: the Needs action count appears on the Needs action tab and in Home's "See all (10)". It is not also a chip on the Schedule and not a second badge on More.
 
 ---
 
@@ -166,7 +166,7 @@ Format: **job** (number) · who · first screenful, in order · primary · secon
 - **Job:** A1, A2 (Ryan); T1, T2, T3, T12 (both).
 - **First screenful:** 1 title "Schedule" with, for Ryan, whose it is (the people control showing "Me"). 2 the day strip with Today lit, and "N of M done" with a slim bar. 3 the **next stop hero**: time window, street (largest), customer and service, then Directions, Call, Text; the way in as one line only when there is one. 4 "Ahead" rows. 5 "Done" folded to a count. 6 "Unscheduled (N)" as one counted entry at the foot.
 - **Primary:** On my way (pinned). After it: the stop opens.
-- **Secondary:** a row opens its stop; the strip; Day | Week; for Ryan the people control; More (in the header): the proposals P1, P3, P4 would live here.
+- **Secondary:** a row opens its stop; the strip; Day | Week; for Ryan the people control.
 - **States:** next, Active (after On my way; the row and hero show the Active pill), Late (the pill note and the "Late" group on top), every visit done, nothing booked, someone else's day (the same screen: the control shows the name, each stop says whose under its title, the pinned action is still the next stop's), Everyone (grouped by person, a person's name as each group's heading, capped as 5.12 says), offline (banner, the phone's copy, On my way queues), loading, error.
 - **Words:** Schedule (`NAV` in `admin-nav.ts`); the group words (`TodayGroup.tsx`); Unscheduled (`JOB_WORDS`, `src/lib/admin/jobs.ts`); Everyone and the people list (`PeopleMenu.tsx`); "On my way" (`visit-bar-model.ts`); Active and Today as pills (`GRID_WORDS` in `design/JobsGridDesign.tsx`: prototype words, see 13). NEW: "Me" if `PeopleMenu` does not already say it, "N of M done" as a line.
 - **Built from:** the Schedule's Day view (`ScheduleDay`, `StopRow`), `TodayGroup`, `TodayVisitRow`, `PeopleMenu`, `DayStrip`, `NextStopCard`, `ActionBar`.
@@ -248,7 +248,7 @@ Format: **job** (number) · who · first screenful, in order · primary · secon
 - **Job:** A3, R2, R5, R6 (Ryan); T10 (tech). What waits on a person, cleared two or three times a day.
 - **Why it is not "an inbox":** the inbox research found that in field apps "Inbox" and "Messages" mean text threads only, and what needs the owner is called To do (Jobber). Ours put alerts, messages and news in one flat list under a name that promised a fourth thing; that is what Hannah could not read. The name is hers to pick (question 7); the structure below does not depend on it.
 - **First screenful, in order:** 1 the title, and at its right the door **Messages** (3.13). 2 for Ryan, the Schedule's own people control (Everyone by default here; each row names the person). 3 one chip row, single choice, with counts: All, Visits, Customers, Money (hidden while the whole list fits one screen). 4 fixed sections, a count on each heading, longest waiting first inside each, the wait at the right ("40 min", "2 h", "Mon"):
-  - **Visits today:** a visit past its window (`not-closed`, Late), a tech's Not done with its reason, an unscheduled visit (`unplaced`), and with P2 a tech's question.
+  - **Visits today:** a visit past its window (`not-closed`, Late), a tech's Not done with its reason, an unscheduled visit (`unplaced`).
   - **Customers waiting:** a new request (`quote-request`), a customer's change (`customer-changed`, `pass-cancelled`), an approved quote, work recommended and not booked (3.5a), a text not delivered (`text-undelivered`); a text or call to answer once inbound exists.
   - **Money:** card failed (`charge-failed`), done and unpaid (`owed`, `charge-not-pressed`), invoice past due (`overdue`), no card (`no-card`), card expiring (`card-expiring`).
   - **Updates** (folded, never counted): for your information: a visit moved to you, paid, a new Season Pass (`new-pass`), texts paused (`texts-paused`).
@@ -351,7 +351,7 @@ Same record means: "206 Coal Creek Dr" on Ryan's Home, on Aaron's Schedule, in t
 One recipe. Root screens: the title at the left (Barlow Condensed, navy), then search, "+" and, for a tech, the account button. No logo row inside the app (it costs 56 px on every screen; the logo is on sign-in). Drill-in screens: "‹ Parent" above the title, the state pill beside the title, More at the right when the record has one. Both roles get the same header; today Ryan's has "+" only and a tech's has "+", search and an avatar.
 
 ### 5.2 Tab bar
-Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. Ryan: Home, Schedule, Jobs, Inbox, More. Tech: Schedule, Inbox. It is on every screen, under the pinned bar. Limit: five tabs; a sixth place goes in More.
+Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. Ryan: Home, Schedule, Jobs, Needs action, More. Tech: Schedule, Needs action. Both bars are drawn from one spec. It is on every screen, under the pinned bar. Limit: five tabs; a sixth place goes in More.
 
 ### 5.3 Pinned action bar
 One full-width primary, 48 high (56 where a wet thumb is likely), safe-area padding, the content fading out above it. At most one quiet secondary beside it (Not done), and More at the right on a record. Never a navigation word ("Open visit", "Close").
@@ -374,7 +374,9 @@ One full-width primary, 48 high (56 where a wet thumb is likely), safe-area padd
 | A message | Sent, Delivered, Not delivered (with the reason) |
 | A count or group | "N of M done", Late, Ahead today, Done today |
 
-Rules: **Active** is the state after On my way; "On my way sent 10:42" is its quiet note, never the pill. **Late** is a note beside the pill and a group heading, so a stop can be Active and late. The verb is "Mark done"; the pill is **Complete**; a count is "N of M done" (the office uses both words this way; question 3 asks Hannah to confirm). Never: "On my way sent" as a state, "Working now", "Open", "Done" as a pill, "Past its window" (retired for Late), "Waiting on you", "Earlier".
+**Complete** is the state word for a visit AND a job (Hannah, Dec 2 2026), in the office admin too: "Done" goes away as a state word (pills, group headings, `JOB_WORDS`, Home's groups). The BUTTON "Mark done" stays (listed as a question below).
+
+Rules: **Active** is the state after On my way; "On my way sent 10:42" is its quiet note, never the pill. **Late** is a note beside the pill and a group heading, so a stop can be Active and late. The button is "Mark done"; the state is **Complete**; a count is "N of M Complete". Never: "On my way sent" as a state, "Working now", "Open", "Done" as a state word, "Past its window" (retired for Late), "Waiting on you", "Earlier".
 
 ### 5.6 Office lists on a phone (Jobs, Quotes, Invoices, Requests, Customers)
 ONE pattern:
@@ -443,7 +445,7 @@ Only `src/lib/money/words.ts`. Ryan: Home's four figures, every row's money word
 5. **Mid-job, the phone rings (R3).** Search, types "marc", "Call Marcus" is on the row; or reads his page first. *2.* He wants a day: "+", New job, the service, "Book and text Marcus" on the recommended day. *4.*
 6. **A repair needs more (T5).** A part he has on the truck: on the stop, Add a line, the part, Save. *3.* Bigger work: the stop's "More work" section, New quote, lines, "Send to Andrea, $240"; she says yes at the door: "Mark approved". *5.*
 7. **11:30, between stops. How is everyone? (A2, R2)** Home tab: "Aaron Lee: 4 of 12 done, 1 late" is the first Team row. Presses it: Schedule set to Aaron, the late stop on top. Opens it, Text: the thread; "Send a message". *4.*
-8. **A tech's problem (R5; rides on proposal P2).** Push: "Aaron asks about 312 Cherry Ave." Opens the stop with Aaron's note and photo. He adds the line himself or answers with a note. *2 to 4.*
+8. **(Dropped, Dec 2 2026: no in-app ask to Ryan; a tech texts or calls him.)**
 9. **Aaron is behind; Ryan takes one (R4).** That stop, More, Move or reassign, Me, Move and text. *5.* It appears in Ryan's own Schedule.
 10. **Lunch. Clear the queue (R6, A3).** the fourth tab (badge 6). Money: "The card for Marcus Bell didn't go through": Send card link. "Invoice past due": Remind. Requests: Open request, New quote. *1 or 2 each.*
 11. **5:40, driveway. Did we get paid? (R7)** Home: Done $1,290, Unpaid $190. Today's visits, Done: the rows with "$95 unpaid". One is a check he forgot to record: the stop, Collect, Check, Record $95 paid. *5.*
@@ -458,7 +460,7 @@ Only `src/lib/money/words.ts`. Ryan: Home's four figures, every row's money word
 6. **Nobody home where someone must be (T7).** Not done, "Could not get in", the soonest open day is already chosen, "Move and text Paul". *4.* Ryan gets the row.
 7. **The turn-on is done and two heads and a valve need replacing (T5).** A photo and a note of what was found. Mark done, Charge $145. On Paid: New job (the customer is already there), Repair, next Tuesday, 10 am, "Book and text Christopher"; then "Next: 480 Briggs St". *6 from Paid.* Had Christopher said "send me a price": New quote, the lines, Send. Had he said "not now": the note "Recommended: ..." stays on the visit and Ryan sees it.
 8. **A stop is added at 1:40 (T10).** Push: "Added: 91 Main St, 2:30." It opens the stop; it is in his Ahead list. *1.*
-9. **Running 40 minutes late (T8; proposal P1).** Schedule, More, Running late, 45 minutes, Send to 3 customers. *4.*
+9. **(Dropped, Dec 2 2026: no running-late text.)**
 10. **Evening (T11).** A day in the strip, or Week. *1.*
 
 ---
@@ -479,7 +481,7 @@ Severity: 4 blocks a job or says something untrue; 3 breaks the model in a way a
 | 8 | Tab bar | Ryan: Schedule, Inbox, Search, More (should be Home, Schedule, Jobs, Inbox, More). More is drawn as an outlined box, and when active as an orange slab unlike the others; at some widths Schedule and Inbox lose their labels | 3 |
 | 9 | Header | Two headers: Ryan's has "+" only (search is a tab); a tech's has "+", search and an avatar. A 56 px logo row on every in-app screen; standalone stop stories have none, so the same screen has two tops | 3 |
 | 10 | More, Quotes (and Invoices, Requests, Customers) | The desktop page stacked on a phone: a band of five stat tiles (Open pipeline, Waiting for an answer, Approved this month, Declined this month, Close rate) fills the top; a seven-item status tab strip; the row's "Remind" floats outside its card; a row is a plain link to `/admin/quotes?quote=...` | 4 |
-| 11 | Schedule header | Three counts for one thing: the "Needs action 10" chip, the Inbox badge 10, and More's badge 2 (which counts something else and does not say what) | 3 |
+| 11 | Schedule header | Three counts for one thing: the "Needs action 10" chip, the Needs action badge 10, and More's badge 2 (which counts something else and does not say what) | 3 |
 | 12 | Schedule today | Title "Today, 1 of 5 done" beside an outlined chip of equal weight; money as three loose words; day strip clipped at the right edge with no fade or snap; the last row is sliced by the pinned bar | 2 |
 | 13 | The stop | What the customer reported is not on it (T0); standing notes and earlier findings have no place (T4a); Add a line is under More inside "Edit the price" (T4c); no "Book another visit" (T5) | 3 |
 | 14 | Paid?, the stop | The pill reads "Complete" while groups and counts say "done" and the shipped admin's `JOB_WORDS` says "Done": two office vocabularies, never reconciled | 2 |
@@ -498,14 +500,9 @@ Severity: 4 blocks a job or says something untrue; 3 breaks the model in a way a
 
 ---
 
-## 8. Proposals: new flows, NOT to be built without Hannah's yes
+## 8. Proposals
 
-| # | Proposal | Serves | The office precedent it extends | Sketch |
-|---|---|---|---|---|
-| P1 | **Running late**: tell the next customers | T8 | The Schedule's planned "Push back N minutes"; the Move dialog's "Move and text the customer"; the `date-moved` text | Schedule today, More, Running late: minutes as chips; the list of the remaining stops that would be told, with a count; the exact text; Send. Logged per customer; windows shift, days do not |
-| P2 | **Ask Ryan** about this stop, and Ryan's answer | T9, R5 | `events.note` (a note is already an event on the visit); the Not done row a tech leaves in Ryan's Inbox | The stop, More, Ask Ryan: a note (and a photo) tied to the stop; it lands in Ryan's Needs action as its own group; his answer is a note on the same stop and a row in the tech's Inbox. Call Ryan beside it |
-| P3 | **Move the rest of the day** (rain, a sick tech) | R4 | The office's planned Rain out; `PlaceAllDialog`'s preview before a bulk change | A person's Schedule, More: the stops not done, the day each would move to (the offer rule), who is told; one confirm |
-| P4 | **Text these customers** (my reading of "in mass": needs confirmation) | R10 | The office's free text (`messages.send`), its rules: the STOP line on a first text, `TEXTS_PAUSED`, consent, one `message_log` row per customer | Schedule, More: today's, tomorrow's or one person's remaining stops; the recipients with a count (those without consent left out and said so); the exact text; Send |
+None open. P1 (Running late), P2 (Ask Ryan), P3 (Move the rest of the day) and P4 (Text these customers) were deleted by Hannah on Dec 2 2026 (section 10).
 
 ---
 
@@ -524,7 +521,7 @@ Severity: 4 blocks a job or says something untrue; 3 breaks the model in a way a
 | 7 | Build plan step 1 and 2, JTBD moment c, DESIGN.md: "the gate code with Copy, the way-in line" in the hero and the stop's first screen | No design round gate codes; one compact line only when it exists | Hero, stop, fixtures, the storyboard's wording |
 | 8 | Heuristic storyboard: "Next: 153 Weld County Rd 5, repair, any time"; CLAUDE.md: a one-off left at Any time stays untimed | A day is always booked with a time; "Any time" is rare | Sample day; the hero is never "Any time" |
 | 9 | Build plan: Inbox is "one list, two groups: Waiting on you, Earlier" | Organised: sections by what to do, filters, a person filter, and messages by category (9.4) | "Waiting on you" and "Earlier" are retired words |
-| 10 | Flows: a "Needs action N" row on the Schedule's today | The count is the Inbox badge and Home's "See all" | The chip goes |
+| 10 | Flows: a "Needs action N" row on the Schedule's today | The count is the Needs action badge and Home's "See all" | The chip goes |
 | 11 | Build plan: Jobs under More; Search a tab | Jobs a tab; search in the header | |
 | 12 | Research: a tech has no "+" and no search; ROLES' Dec 2 paragraph still calls it open | A tech has both (Hannah, Dec 1) | ROLES paragraph |
 | 13 | Parity matrix F14, never fixed: field fixtures disagree with the office | Data is the office's sample world | Fixtures deleted for selectors, with a drift test |
@@ -538,7 +535,7 @@ Severity: 4 blocks a job or says something untrue; 3 breaks the model in a way a
 
 1. **Home's order puts "My next stop" fourth.** At 375 by 812 the header, Revenue, Team (a summary and three rows) and Needs you (three rows) come to about 640 px of the 700 visible, so on a day when Ryan runs his own stops his next stop starts at the fold and is under it on a smaller phone. The top-ranked jobs in the research (finish a stop, know the next stop; the two with score 6 to 9) are his too (R8), and the teardown's first listed mistake is the dashboard before the work. **Proposal:** keep Hannah's order as the default, and on a day when Ryan himself has stops ahead, show "My next stop" second, right under Revenue. Home stays the business view; his hot path keeps its one press without a scroll. Question 1.
 2. **Schedule "view Day / Week / List" plus a day strip.** Three views and a seven-day strip is two controls for "when". On a phone the strip IS the Day view; List (the office's visits grid with filters) duplicates the Jobs tab, and the research found people distrust two lists of the same work. **Proposal:** Day | Week only; no List on the phone. Question 4.
-3. **A tech's Inbox holds "notes from Ryan".** Nothing in the data model is a note from one staff member to another; it exists only as proposal P2. Until Hannah says yes to P2 the tech's Needs action holds changes to his day and customer changes only. Question 2.
+3. **(Settled, Dec 2 2026: no notes from Ryan; the tech's Needs action holds changes to his day and customer changes.)**
 4. **T12, "without opening the stop".** The decided hot path opens the stop after On my way (so Mark done is one press, already there). Doing both from the row would save no press and removes the first-screen yard facts on the days they matter. **Proposal:** keep the 4 presses as decided; no row-level Mark done. If Hannah wants a true route mode for blowout days it is a new flow (not in section 8 because nothing asks for it yet).
 5. **More omits who is signed in.** The spine lists Sign out; the build plan lists who is signed in beside it. Kept: the name, then Sign out.
 
@@ -549,32 +546,32 @@ Severity: 4 blocks a job or says something untrue; 3 breaks the model in a way a
 - **These disagree on one point:** whether there is a place to SEE all conversations now. Her words win: there is.
 - **Design (this doc):** the tab IS the to-do list, and Messages is a clear door inside it, one press, and also reachable from every customer page and every stop (Text). A waiting text (later) is a to-do row that opens the same thread, so nothing lives in two lists.
 - **The alternative, two tabs** (To do and Messages): Messages is zero presses away and has its own badge. Against: Ryan would have six tabs or lose Jobs; a tech gains a third place; and today every message is outbound, so the tab would hold nothing that needs him. If two-way texting ships and volume grows, Messages can be promoted to a tab without redesigning either screen.
-- **The name of the tab** is question 7: To do (Jobber's word, the research's pick), Needs action (the office Home's own heading, so no new word), or Inbox (her list today). This doc writes "Inbox*" until she picks. By the words rule, "Needs action" is the only one that is an existing office string.
+- **The name of the tab** is settled: Needs action, with Messages a section inside it (section 10).
 - **Earlier steer overturned:** the segmented control "Needs action | Messages" and the seven groups by alert kind (my earlier brief) give way to the research's four sections and the door; the kinds are kept as what each section holds.
 
 ---
 
-## 10. Open questions for Hannah, and the new words
+## 10. Settled (Hannah, Dec 2 2026), and what is still a question
 
-### Questions (seven)
-1. **Home on a day Ryan runs stops:** may "My next stop" move up to second, under Revenue, so his first stop is never below the fold? (9.3-1)
-2. **A tech and Ryan inside the app:** is "Ask Ryan" about a stop (a note that lands in his Inbox, his answer in the tech's) wanted, or is that a phone call? It decides T9, R5 and the tech's "notes from Ryan". (P2)
-3. **One word:** is a finished visit's pill "Complete" (the job flow and Jobs grid) or "Done" (the shipped admin)? Whichever, it changes in the office too.
-4. **Schedule on the phone:** Day and Week only, with the Jobs tab as the list? (9.3-2)
-5. **"In mass":** does Ryan need to text many customers at once (P4), and is "Running late" (P1) or "Move the rest of the day" (P3) the first of these to build?
-6. **Money for a tech:** he sees the price and collects on his own stop. Does he also see the money word on his own done rows ("$95 unpaid"), or nothing after he leaves the yard?
-7. **The fourth tab:** its name (To do, Needs action, or Inbox), and is Messages right as a door inside it (one press), or does she want it as a tab of its own now? (9.4)
+### Her answers
 
-Smaller, decided by default unless she objects: Messages shows now as what we sent, with Not delivered as its useful filter, and gains "Needs a reply" when customers can text back.
+1. **Home:** "My next stop" is SECOND on Ryan's Home, under revenue.
+2. **No in-app "ask Ryan".** A tech texts or calls him. Proposal P2 is dropped, and with it the tech's "notes from Ryan".
+3. **The state word is Complete** for a visit AND a job, in the office admin too. "Done" goes away as a state word (pills, group headings, `JOB_WORDS`, Home's groups). The BUTTON "Mark done" stays (see the question below).
+4. **Schedule on the phone:** Day and Week only. Day is the list of today's jobs. No List.
+5. **No running-late text, no mass or bulk text, no rain-out.** P1, P3 and P4 are deleted.
+6. **A tech sees prices and the normal Paid / Unpaid words on his stops.** No totals.
+7. **The fourth tab is Needs action** (the office's own word), with **Messages** as a section inside it. Tabs: Ryan = Home, Schedule, Jobs, Needs action, More. A tech = Schedule, Needs action. Header search and "+" (New job, New quote, New customer) for both.
 
-### New words: PROPOSALS, none approved, none to be built before her yes (section 12)
-- **Home:** "Revenue today" (heading), "Team" (heading), "4 people out, 62 of 110 done, 2 late" (the summary line's shape), "See everyone", "Needs you" (heading; the office says "Needs action"), "See all (10)", "My next stop" (heading; the Schedule's card says "Next visit": pick one).
-- **The fourth tab:** its name if not "Needs action"; section names "Visits today", "Customers waiting", "Money", "Updates", "Done today"; chips "Visits", "Customers"; Messages chips "Today's stops", "Needs a reply" (the others are the catalogue's journey names and `deliveryWords`' "Not delivered").
-- **Sell at the door:** "More work for Christopher" (heading), "Recommended: ..." (the kept note's opening word), "Send to Christopher, $290".
-- **The stop:** "Gate 4512" (the one-line way in), "What the customer reported", "Book another visit", "Add a line" (the office says "Add a line" in its footer: existing), and from the earlier list still open: "This yard", "Last visit", "Aaron's stop", "Next: (street)", "Texted Christopher: Ryan is on the way.", "Will text Christopher when there is signal", "On my way, waiting to send", "Move or reassign", "Needs signal.".
-- **Office lists:** each list's summary line ("2 waiting for an answer", "2 past due, $290 unpaid", "3 unscheduled, 1 late").
-- **Proposals only:** "Running late", "Ask Ryan", "Move the rest of the day", "Text these customers".
-- **Retired:** "Waiting on you", "Earlier", "Aaron's day", "Back to my day", "On my way sent" as a pill, "Past its window", "Working now".
+Schema gaps (quotes, requests, checklist, Active, inbound replies, push settings) are fine in the prototype: they are drawn only from the office prototype's own data and marked in the story as not in the database yet. Section 13 stays the real build's database backlog. Inbound customer replies are never faked.
+
+### Still a question for Hannah
+
+- **The button "Mark done"** (the state is Complete): keep the button's word, or "Mark complete"? Built as "Mark done" until she says.
+- **Words that have no admin string** (the app uses the nearest existing admin word; each is listed in `docs/plans/2026-12-02-field-words-for-hannah.md` once the words pass is built).
+
+### Retired
+"Waiting on you", "Earlier", "Aaron's day", "Back to my day", "On my way sent" as a pill, "Past its window", "Working now", "This yard", "Last visit", "Needs signal", "Move or reassign", "Ask Ryan", "Running late", "Move the rest of the day", "Text these customers", "Inbox" as a tab name, "Done" as a state word.
 
 ---
 
@@ -655,7 +652,6 @@ Not found as a string in the admin code, though docs speak of them: "Push back",
 | **Request** as a record (New, Seen, Archived) | none; prototype only (`design/requests`) | **needs schema:** a `request` table. Until then More has no Requests and no "new request" row may be shown as real |
 | **Quote** as a record (Draft, Sent, Approved, Declined, Replaced, Archived; a number) | partly: a job with `quote_sent_on`, `quote_accepted_on` (stage "Quote sent"); `quote_status` enum has awaiting, approved, declined; no quote table, no number, no draft or replaced | **needs schema** for the prototype's quote; the real shape today is "a job that needs a quote" |
 | **Recommended work, not booked** | a `note` event can hold the words | words yes; as something the to-do list can find: **needs schema:** proposed event kind `visit.recommended` and alert kind `recommended` |
-| A tech's question to Ryan (P2) | a `note` event | words yes; as a to-do row: **needs schema:** alert kind `tech-asked` |
 | Alerts in the to-do list | `admin_alert` (kind, key, job_id, message, `resolved_at`) and the worked-out `Attention` kinds (`live.ts`) | yes |
 | A row "done" or dismissed | `admin_alert.resolved_at` | yes for stored alerts; worked-out kinds leave when the fact changes |
 | "Done today" (rows cleared today) | `resolved_at` is today | derivable for stored alerts only |
@@ -667,7 +663,6 @@ Not found as a string in the admin code, though docs speak of them: "Push back",
 | Revenue today: Today, Done, Ahead, Unpaid | `todayMoney` over line items and payments | yes |
 | **Push settings per person, a device token** | none | **needs schema:** proposed `person_device` (token, platform) and `person.notify` (jsonb) |
 | Offline queue ("3 waiting to send") | on the phone, not in the database; each write carries an idempotency key (`idempotency` table exists) | phone-side |
-| Bulk text (P4), Running late (P1), Move the rest of the day (P3) | each would write existing rows (`message_log`, `visit` moves, events) | no new table; new handlers |
 
 **Planned test for the build phase (`field-data.test.ts`):** the field app's sample data is produced only by the office's own shaping functions from the admin snapshot (`getAdminData`, `shape.ts`, `statesOf`, `stageOf`, `visitMoney`, `last-visit.ts`); the test fails if a field story is given an object those functions cannot produce (a key the real shape lacks), and if any customer name or street in a field story is not in the snapshot. No test or story connects to a real database.
 
