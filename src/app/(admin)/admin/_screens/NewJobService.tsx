@@ -80,17 +80,23 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   const { pending, error, run } = useRunner()
   // A service with bands or a per-zone rule asks for the zones: they pick the band and the prefilled price follows them; the zones go no further than this box.
   const banded = asksZones(group)
-  const shownZones = zones ?? String(defaultZones(group))
+  // the phone starts the zones from the customer's property when it has a count (the office's box starts from the service's default, as it always did)
+  const propertyZones = field && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.properties?.[0]?.zones : undefined
+  const shownZones = zones ?? String(propertyZones ?? defaultZones(group))
   const zoneCount = zoneCountOf(shownZones, group)
   const ruled = banded ? serviceCost(service, zoneCount) : service.price
   const shownPrice = price ?? (ruled !== undefined ? String(ruled) : "")
   const shownMinutes = minutes ?? String(service.slotMinutes)
   const people = routePeople(data.settings.people)
   const ready = choiceReady(choice, data.clients)
+  // the pinned primary names the customer ("Book and text Andrea")
+  const first = (choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName) ?? ""
   // The catalogue decides (Hannah, Nov 20 2026): a service with no price is quoted first, so "New quote" is the only button (no job exists until the quote is approved, Nov 22 2026);
   // a priced service leads with Add job and offers New quote beside it.
   const quoteFirst = Boolean(quotes) && service.price === undefined
   const [sort, setSort] = useState<OpeningSort>("recommended")
+  // the phone shows the recommended day as one card with "Other days" behind a press (heuristic review, problem 24); the office keeps the calendar open
+  const [otherDays, setOtherDays] = useState(false)
   const [pickedId, setPickedId] = useState<string | null>(null)
   const town = ready && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.town : undefined
   const best = useMemo(() => (bestTimes && town && !quoteFirst ? bestTimes(town, Number(shownMinutes) || service.slotMinutes, service.kind) : null), [bestTimes, town, quoteFirst, shownMinutes, service.slotMinutes])
@@ -127,9 +133,19 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
 
   return (
     <>
-      <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
+      {field && day && !otherDays ? (
+        <div data-slot="recommended-day" className="flex flex-col gap-2">
+          <p className={LABEL}>Day</p>
+          <p className="rounded-lg border border-navy bg-navy/[0.07] px-4 py-3 type-admin-label text-navy">{dayWords(day, time)}</p>
+          <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => setOtherDays(true)}>
+            Other days
+          </Button>
+        </div>
+      ) : (
+        <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
+      )}
 
-      {best && (
+      {best && (!field || otherDays || !day) && (
         <FindATime
           bare
           state={best.rows.length ? "results" : "none"}
@@ -200,14 +216,14 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
               : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
         </p>
       </div>
-      <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div data-slot="new-job-actions" className={`sticky bottom-0 -mx-4 flex gap-2 ${field ? "flex-col" : "flex-wrap"} border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3`}>
         {!quoteFirst && (
-          <Button type="button" size={field ? "field" : undefined} className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
-            Add job
+          <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => submit()}>
+            {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
           </Button>
         )}
         {quotes && (
-          <Button type="button" size={field ? "field" : undefined} variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+          <Button type="button" size={field ? "field" : undefined} variant={quoteFirst ? "default" : "outline"} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => onNewQuote?.()}>
             New quote
           </Button>
         )}
@@ -215,3 +231,10 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
     </>
   )
 }
+
+const timeWords = (t: string) => {
+  const [h, m] = t.split(":").map(Number)
+  return `${(h! % 12) || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h! < 12 ? "am" : "pm"}`
+}
+/** "Fri, Nov 13, 9 am": the recommended day as the phone says it. */
+const dayWords = (day: string, time: string) => `${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}${time ? `, ${timeWords(time)}` : ", any time"}`

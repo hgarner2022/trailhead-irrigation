@@ -35,8 +35,10 @@ export const BookAJob: Story = {
   play: async ({ canvasElement }) => {
     const b = body(canvasElement)
     await expect(await b.findByRole("heading", { name: "Book a job" })).toBeInTheDocument()
-    await userEvent.selectOptions(await b.findByLabelText("What are we doing?"), "blowout")
-    await expect(await b.findByRole("button", { name: "Add job" })).toBeEnabled()
+    // the services are rows with their prices; the pinned primary names the customer
+    await userEvent.click(await b.findByRole("radio", { name: /blowout/i }))
+    await expect(await b.findByRole("button", { name: /^Book and text Andrea$/ })).toBeEnabled()
+    await expect(b.getByRole("button", { name: "Other days" })).toBeInTheDocument()
   },
 }
 
@@ -387,7 +389,7 @@ export const TeamLine: Story = {
   args: { role: "admin", stops: RYAN_STOPS },
   play: async ({ canvas, canvasElement }) => {
     const line = canvasElement.querySelector('[data-slot="field-person-line"]') as HTMLElement
-    await expect(line).toHaveTextContent("Aaron Lee: 0 of 5 done, 1 past its window")
+    await expect(line).toHaveTextContent("Aaron Lee: 0 of 5 done, 1 late")
     await userEvent.click(line)
     await expect(await canvas.findByRole("heading", { level: 1, name: "Aaron's day, 0 of 5 done" })).toBeInTheDocument()
     await expect(canvas.getByText("Late")).toBeInTheDocument()
@@ -397,3 +399,24 @@ export const TeamLine: Story = {
   },
 }
 export const NoTeamForATech: Story = { ...phone, play: async ({ canvasElement }) => expect(canvasElement.querySelector('[data-slot="field-person-line"]')).toBeNull() }
+
+// Long office pages on a phone fold (`OfficeFold`): each titled card is one row with only its heading and a count, opening in place; the header's own button (Check delivery) is inside the open card, never in the row's name.
+const foldCheck = (route: { screen: "customer" | "job" | "invoice"; id: string }): Story => ({
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "office", route } },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole("article")).toBeInTheDocument()
+    const rows = Array.from(canvasElement.querySelectorAll<HTMLButtonElement>("[data-fold-btn]"))
+    await expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) {
+      await expect(r.getAttribute("aria-expanded")).toBe("false")
+      await expect(r.textContent ?? "").not.toMatch(/MessagesCheck|Check delivery|Edit|Add /)
+    }
+    await userEvent.click(rows[0]!)
+    await expect(rows[0]!.getAttribute("aria-expanded")).toBe("true")
+    await expect((rows[0]!.nextElementSibling as HTMLElement).hidden).toBe(false)
+  },
+})
+export const FoldCustomer: Story = foldCheck({ screen: "customer", id: "marcus" })
+export const FoldJob: Story = foldCheck({ screen: "job", id: "g-ana" })
+export const FoldInvoice: Story = foldCheck({ screen: "invoice", id: "inv-42" })

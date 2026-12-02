@@ -28,7 +28,7 @@ export const ExistingCustomer: Story = {
   args: { customerId: "andrea", initial: { choice: "turn-on" } },
   play: async () => {
     await expect(await screen.findByText("$145 up to 8 zones, then $10 a zone")).toBeInTheDocument()
-    await expect(await screen.findByRole("button", { name: "Add job" })).toBeEnabled()
+    await expect(await screen.findByRole("button", { name: /^(Add job|Book and text Andrea)$/ })).toBeEnabled()
   },
 }
 

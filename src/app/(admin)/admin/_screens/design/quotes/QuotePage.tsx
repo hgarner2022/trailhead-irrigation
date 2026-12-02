@@ -5,6 +5,7 @@ import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
 import { Photos } from "@/components/blocks/Photos"
 import { recordHref } from "@/components/blocks/record-preview-model"
+import { money } from "@/lib/admin/format"
 import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFooter"
 import { RecordPage } from "@/components/blocks/RecordPage"
 import { SectionCard } from "@/components/blocks/SectionCard"
@@ -19,7 +20,7 @@ import { ChangeServiceDialog } from "./ChangeServiceDialog"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, canChangeService, canSend, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "./quote-model"
+import { canArchive, canChangeService, canSend, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
 import { quoteHeading } from "@/lib/admin/record-title"
@@ -75,7 +76,7 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
 
   const actions =
     q.state === "draft" ? (
-      <RecordFooter primary={{ ...act("Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
+      <RecordFooter primary={{ ...act(onPhone() ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
     ) : q.state === "sent" ? (
       <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
@@ -217,3 +218,6 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     </>
   )
 }
+
+/** The phone app (`data-field-type`) names the customer and the amount on the pinned Send ("Send to Andrea, $145"); the office keeps "Send a quote". */
+const onPhone = () => typeof document !== "undefined" && Boolean(document.documentElement.dataset.fieldType) && window.matchMedia("(max-width: 767px)").matches

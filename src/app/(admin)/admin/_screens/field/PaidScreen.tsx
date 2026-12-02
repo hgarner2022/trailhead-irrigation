@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useDismissToast } from "@/components/blocks/UndoToast"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { CollectPayment } from "@/components/blocks/CollectPayment"
 import { RecordFooter } from "@/components/blocks/RecordFooter"
@@ -42,6 +43,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
+  const dismiss = useDismissToast()
   const confirm: ConfirmFacts = facts ?? { first: stop.firstName, channel: channelOf({ phone: stop.phone }) ?? "email", service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const fact = { ...confirm, amount: money(plan.amount), ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onClose ? { label: backLabel, onBack: onClose } : undefined} status={<FieldChip tone="good">Complete</FieldChip>} />
@@ -79,7 +81,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
           onInvoice={() => onPay("invoice")}
           onLater={() => (onLater?.())}
           onClose={finish}
-          onSettled={() => setSettled(true)}
+          onSettled={() => (setSettled(true), dismiss())}
           paidAmount={money(plan.amount)}
           receiptChannel={stop.phone ? "text" : "email"}
           closeLabel={next ? `Next: ${next.street}` : "Close"}

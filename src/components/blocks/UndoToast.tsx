@@ -26,6 +26,12 @@ interface Toast {
 
 type Show = (message: string, undo?: Toast["undo"], extra?: readonly ToastAction[]) => void
 const UndoContext = createContext<Show | null>(null)
+const DismissContext = createContext<(() => void) | null>(null)
+
+/** Takes the toast down (Undo done is refused once a payment row exists, so its toast goes when the payment does). A no-op outside the provider. */
+export function useDismissToast(): () => void {
+  return useContext(DismissContext) ?? (() => undefined)
+}
 
 export function useUndoToast(): Show {
   return useContext(UndoContext) ?? (() => undefined)
@@ -93,8 +99,10 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
     return () => void delete root.dataset.toastOn
   }, [toast])
   const value = useMemo(() => show, [show])
+  const dismiss = useCallback(() => (clearTimeout(timer.current), setToast(null)), [])
   return (
     <UndoContext.Provider value={value}>
+      <DismissContext.Provider value={dismiss}>
       {children}
       {toast &&
         createPortal(
@@ -120,6 +128,7 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
           />,
           document.body,
         )}
+      </DismissContext.Provider>
     </UndoContext.Provider>
   )
 }

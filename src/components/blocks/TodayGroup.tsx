@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils"
 
 export type TodayGroupWords = "past" | "ahead" | "done"
 
-/** "1 past its window" / "2 past their window", "3 ahead today", "4 done today". */
+/** "1 late" / "2 late", "3 ahead today", "4 done today" (Hannah, Dec 2 2026: Late everywhere). */
 export function groupHeading(group: TodayGroupWords, count: number): string {
-  if (group === "past") return count === 1 ? "1 past its window" : `${count} past their window`
+  if (group === "past") return `${count} late`
   return `${count} ${group === "ahead" ? "ahead today" : "done today"}`
 }
 
