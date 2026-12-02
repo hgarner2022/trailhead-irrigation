@@ -85,6 +85,9 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
 }
 
 /** The line to focus first: the first one with no price. */
+/** True below sm (a phone). Read at the press, so nothing renders differently; a test without a window.matchMedia is a phone. */
+const onPhone = () => (typeof window === "undefined" || typeof window.matchMedia !== "function" ? true : window.matchMedia("(max-width: 639px)").matches)
+
 const firstEmpty = (quote: QuoteRecord) => quote.lines.findIndex((l) => !l.canceled && l.amount === 0)
 
 function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { line: QuoteLine; onPrice: QuoteEditorProps["onPrice"]; onCancel: QuoteEditorProps["onCancelLine"]; onRestore: QuoteEditorProps["onRestoreLine"]; onEdit: QuoteEditorProps["onEditLine"]; focusFirst: boolean }) {
@@ -105,15 +108,19 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
   const many = (line.quantity ?? 1) > 1
   return (
     <li data-canceled={line.canceled ? "true" : undefined} className={cn("flex flex-col gap-1 sm:flex-row sm:items-start", RECORD_ROW)}>
-      {/* tap the row's name to edit the line in the office's editor (name, description, quantity), as Edit does */}
-      <button type="button" disabled={line.canceled} onClick={() => onEdit(line.id)} className="block min-h-11 min-w-0 flex-1 cursor-pointer text-left disabled:cursor-default sm:pt-2.5">
+      {/* On a phone the row's name is a tap target for the office's line editor (name, description, quantity), as Edit does. From sm up it is the plain text it always was: the click is ignored there and the cursor stays an arrow. */}
+      <span onClick={() => !line.canceled && onPhone() && onEdit(line.id)} className={cn("block min-h-11 min-w-0 flex-1 text-left sm:min-h-0 sm:pt-2.5", !line.canceled && "max-sm:cursor-pointer")}>
         <span className={cn("block font-medium", line.canceled && "text-muted-foreground line-through")}>{line.name}</span>
         {line.description && <span className={cn("block text-muted-foreground", line.canceled && "line-through")}>{line.description}</span>}
-      </button>
+      </span>
       <RecordRowEnd>
         <span className="flex flex-wrap items-center justify-end gap-x-2">
           {many && <span className={cn("tabular-nums text-muted-foreground", line.canceled && "line-through")}>{line.quantity} ×</span>}
-          <span className="relative">
+          {/* a phone reads the price as text and taps it to open the office's editor; the box below is from sm up */}
+          <button type="button" disabled={line.canceled} aria-label={`Edit price for ${line.name}`} onClick={() => onEdit(line.id)} className={cn("min-h-11 min-w-16 cursor-pointer text-right tabular-nums sm:hidden", !line.amount && "text-muted-foreground", line.canceled && "line-through")}>
+            {line.amount ? money(line.amount) : "Add price"}
+          </button>
+          <span className="relative max-sm:hidden">
             <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
               $
             </span>

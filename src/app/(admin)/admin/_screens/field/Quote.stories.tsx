@@ -44,7 +44,8 @@ export const NewQuote: Story = {
     await userEvent.click(await sheet.findByRole("button", { name: /Andrea Dalton/ }))
     await userEvent.selectOptions(sheet.getByRole("combobox", { name: "What is this for?" }), "repair")
     await userEvent.click(sheet.getByRole("button", { name: "New quote" }))
-    await expect(await within(canvasElement).findByRole("textbox", { name: "Price for Sprinkler repair" })).toHaveValue("145")
+    // a phone reads the price as text; the office editor opens on tap (no input box on the phone)
+    await expect(await within(canvasElement).findByRole("button", { name: "Edit price for Sprinkler repair" })).toHaveTextContent("$145")
   },
 }
 
@@ -56,7 +57,7 @@ export const DraftReady: Story = {
   ...phone,
   ...seeded(),
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("textbox", { name: "Price for Sprinkler repair" })).toHaveValue("145")
+    await expect(await canvas.findByRole("button", { name: "Edit price for Sprinkler repair" })).toHaveTextContent("$145")
     await expect(canvas.getAllByRole("button", { name: "Send a quote" })[0]).toBeEnabled()
   },
 }
@@ -132,7 +133,7 @@ export const OpenFromList: Story = {
   },
 }
 
-/** On a phone the Draft's lines are rows (name, price, line total for a quantity), the total is always just above the pinned "Send to Andrea, $145", and tapping a row's name opens the office's line editor. */
+/** On a phone the Draft's lines are rows (name, price, line total for a quantity), the total is always just above the pinned "Send to Andrea, $145", the price is text, and tapping a row's name or price opens the office's line editor. */
 export const DraftOnAPhone: Story = {
   ...phone,
   ...seeded(),
@@ -141,7 +142,7 @@ export const DraftOnAPhone: Story = {
     const total = canvasElement.querySelector('[data-slot="quote-total"]') as HTMLElement
     await expect(total).toHaveTextContent("Total$145")
     await expect(total.nextElementSibling).toContainElement(canvas.getByRole("button", { name: "Send to Andrea, $145" }))
-    await userEvent.click((await canvas.findAllByRole("button", { name: /Sprinkler repair/ }))[0]!)
+    await userEvent.click((await canvas.findAllByText("Sprinkler repair")).find((el) => el.closest("li"))!)
     await expect(await body(canvasElement).findByRole("dialog")).toBeInTheDocument()
   },
 }

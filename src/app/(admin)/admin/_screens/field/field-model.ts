@@ -165,12 +165,6 @@ export function accessLine(yard: Yard | undefined): string {
 /** A plain link to the phone's maps app, as the Schedule's peek has it: not an API call. */
 export const directionsUrl = (stop: Pick<FieldStop, "street" | "town">) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${stop.street}, ${stop.town}, CO`)}`
 
-/** The `sms:` address for Text, digits with the US country code, the twin of `telHref`. */
-export function smsHref(phone: string): string {
-  const digits = phone.replace(/\D/g, "")
-  return `sms:+${digits.length === 10 ? `1${digits}` : digits}`
-}
-
 /** The service checklist for a visit's kind: the catalogue row's template when the data carries one (Settings edits it), else the default. */
 const checklistOfVisit = (data: AdminData, kind: string): readonly string[] => data.services?.find((s) => s.kind === kind && s.checklist?.length)?.checklist ?? checklistFor({ key: "", kind })
 

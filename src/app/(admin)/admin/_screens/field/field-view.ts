@@ -1,6 +1,6 @@
 // The words and shapes the field blocks are handed, from the model's stops (pure). Nothing here moves money or invents a word: the money words come from `moneyWordOf`, the window from `timeWords`.
 import type { StopCardData, FieldTone } from "@/components/blocks/field"
-import { accessLine, directionsUrl, smsHref, type FieldStop } from "./field-model"
+import { accessLine, directionsUrl, type FieldStop } from "./field-model"
 import { telHref } from "@/components/blocks/CustomerCard"
 import { areaIndexOf } from "@/components/blocks/area-colours"
 import { longDay } from "@/lib/admin/format"
@@ -21,7 +21,7 @@ export function cardOf(stop: FieldStop): StopCardData {
     firstName: stop.firstName,
     service: stop.service,
     window: stop.window,
-    ...(stop.phone ? { phone: stop.phone, callHref: telHref(stop.phone), textHref: smsHref(stop.phone) } : {}),
+    ...(stop.phone ? { phone: stop.phone, callHref: telHref(stop.phone) } : {}),
     ...(stop.yard?.gateCode ? { gateCode: stop.yard.gateCode } : {}),
     ...(stop.yard?.accessNote ? { accessNote: stop.yard.accessNote } : {}),
     ...(stop.yard?.mustBeHome ? { mustBeHome: true } : {}),
