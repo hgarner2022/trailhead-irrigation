@@ -360,7 +360,7 @@ export const OfflineOnMyWay: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
     await expect(await body(canvasElement).findByText(/Will text Christopher when there is signal/)).toBeInTheDocument()
     await expect(body(canvasElement).queryByText(/Texted Christopher/)).toBeNull()
-    await expect(await canvas.findByText("On my way, waiting to send")).toBeInTheDocument()
+    await expect(await canvas.findByText("Active")).toBeInTheDocument()
     await expect(canvas.queryByText("On my way sent")).toBeNull()
     await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 3 waiting to send.")
   },

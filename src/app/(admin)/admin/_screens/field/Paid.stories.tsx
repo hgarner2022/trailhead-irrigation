@@ -91,7 +91,7 @@ export const Paid: Story = {
     await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
     await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
     await expect(canvas.getByRole("region", { name: "Next visit" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: /^Next: / })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /^Next visit: / })).toBeInTheDocument()
   },
 }
 

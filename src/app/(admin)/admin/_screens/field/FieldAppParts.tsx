@@ -43,34 +43,14 @@ export interface ScheduleControlsProps {
   people?: Person[]
   hidden: string[]
   onHidden: (hidden: string[]) => void
-  /** an admin on today: one line per person */
-  line?: { name: string; done: number; total: number; late: number }
-  /** the line is pressed: that person's day (a person's day is the same screen with their name in the title, the late stop on top with the word Late) */
-  onLine?: () => void
-  /** that person's day is open: the line says so and goes back */
-  lineOpen?: boolean
 }
 
 /** Under the Schedule's title: the day strip (Today, the next six days, Week), and for an admin the people switch (Me, each person, Everyone) with one line per person. */
-export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden, line, onLine, lineOpen }: ScheduleControlsProps) {
+export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden }: ScheduleControlsProps) {
   return (
     <div className="mt-1 flex flex-col gap-1.5">
       <DayStrip value={picked} onChange={onPick} items={[{ value: TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
       {people && <PeopleMenu people={people} hidden={hidden} me="me" onToggle={(id: string) => onHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} onSet={onHidden} className="min-h-11 w-full justify-start" />}
-      {line && (
-        <button type="button" data-slot="field-person-line" aria-pressed={lineOpen} onClick={onLine} className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-left type-admin-meta text-muted-foreground outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
-          <span>
-            {lineOpen ? (
-              <span className="font-semibold text-foreground">Back to my day</span>
-            ) : (
-              <>
-                <span className="font-semibold text-foreground">{line.name}:</span> {line.done} of {line.total} done{line.late > 0 ? `, ${groupHeading("past", line.late)}` : ""}
-              </>
-            )}
-          </span>
-          <ChevronRight className="size-4 shrink-0" aria-hidden />
-        </button>
-      )}
     </div>
   )
 }

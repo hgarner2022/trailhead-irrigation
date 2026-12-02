@@ -14,11 +14,11 @@ export function StopYard({ stop, last, action }: { stop: Pick<FieldStop, "yard">
   const facts = yardFacts(stop).filter((f) => f.label !== "Contact")
   if (facts.length === 0 && !last) return null
   return (
-    <section aria-label="This yard" data-slot="field-yard" className="flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3">
+    <section aria-label="Property" data-slot="field-yard" className="flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3">
       {facts.length > 0 && (
         <div>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="type-admin-section text-navy">This yard</h2>
+            <h2 className="type-admin-section text-navy">Property</h2>
             {action}
           </div>
           <dl className="mt-1 flex flex-col">

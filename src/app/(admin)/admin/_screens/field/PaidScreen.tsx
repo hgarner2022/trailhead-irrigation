@@ -84,7 +84,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
           onSettled={() => (setSettled(true), dismiss())}
           paidAmount={money(plan.amount)}
           receiptChannel={stop.phone ? "text" : "email"}
-          closeLabel={next ? `Next: ${next.street}` : "Close"}
+          closeLabel={next ? `Next visit: ${next.street}` : "Close"}
           confirmFor={(o, ref) => collectConfirm(o.value, fact, ref)}
         />
         {settled && next && (
