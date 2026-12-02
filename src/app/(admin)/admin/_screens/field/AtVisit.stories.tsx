@@ -137,10 +137,8 @@ export const AlreadyDone: Story = { ...phone, args: { stop: byId("f1"), photos: 
 export const AfterMarkDone: Story = {
   ...phone,
   render: () => <FieldApp stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={{ at: "visit", id: "f2" }} />,
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
-    const ui = within(canvasElement.ownerDocument.body)
-    await userEvent.click((await ui.findAllByRole("button", { name: "Mark done" })).at(-1)!)
     await expect(await canvas.findByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
     await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toBeChecked()
   },

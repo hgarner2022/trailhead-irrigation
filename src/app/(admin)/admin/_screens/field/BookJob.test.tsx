@@ -20,11 +20,18 @@ beforeAll(() => {
 
 const mk = () => ({ createVisit: vi.fn(async () => ({ ok: true as const, data: { id: "v1", jobId: "j1" } })), sellPass: vi.fn(), cancel: vi.fn(async () => ({ ok: true as const })) })
 
+// the office picks the service in a select; the phone picks it from rows with their prices (Dec 2 2026)
+async function pickRepair() {
+  const select = screen.queryByRole("combobox", { name: "What are we doing?" })
+  if (select) return userEvent.selectOptions(select, "repair")
+  await userEvent.click((await screen.findAllByRole("radio", { name: /repair/i }))[0]!)
+}
+
 async function book(render1: (actions: VisitActions) => void) {
   const a = mk()
   render1(a as unknown as VisitActions)
-  await userEvent.selectOptions(await screen.findByLabelText("What are we doing?"), "repair")
-  await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+  await pickRepair()
+  await userEvent.click(screen.getByRole("button", { name: /^(Add job|Book and text Andrea)$/ }))
   await waitFor(() => expect(a.createVisit).toHaveBeenCalled())
   return (a.createVisit.mock.calls as unknown as Record<string, unknown>[][])[0]![0]!
 }
@@ -39,8 +46,8 @@ describe("Book a job in the field", () => {
 
   it("uses the real catalogue: Season Pass first, then Repair, Spring turn-on, Fall blowout, one entry per service", async () => {
     render(<BookJob open onOpenChange={() => undefined} customerId="andrea" role="tech" onOpenJob={() => undefined} actions={mk() as unknown as VisitActions} />)
-    const names = Array.from((await screen.findByLabelText("What are we doing?")).querySelectorAll("option")).map((o) => o.textContent ?? "")
-    expect(names.slice(1, 5)).toEqual(["Season Pass", expect.stringMatching(/repair/i), expect.stringMatching(/turn-on/i), expect.stringMatching(/blowout/i)])
+    const names = (await screen.findAllByRole("radio")).map((o) => (o.textContent ?? "").replace(/\$.*$/, "").replace(/Quote$/, ""))
+    expect(names.slice(0, 4)).toEqual(["Season Pass", expect.stringMatching(/repair/i), expect.stringMatching(/turn-on/i), expect.stringMatching(/blowout/i)])
     expect(names.filter((n) => /turn-on/i.test(n ?? ""))).toHaveLength(1)
   })
 
@@ -63,7 +70,7 @@ describe("Book a job in the field", () => {
     const a = mk()
     const q = vi.fn()
     render(<BookJob open onOpenChange={() => undefined} customerId="andrea" role="tech" onOpenJob={() => undefined} onNewQuote={q} actions={a as unknown as VisitActions} />)
-    await userEvent.selectOptions(await screen.findByLabelText("What are we doing?"), "lights")
+    await userEvent.click(await screen.findByRole("radio", { name: /lights/i }))
     expect(screen.queryByRole("button", { name: "Add job" })).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "New quote" }))
     expect(q).toHaveBeenCalled()
@@ -72,7 +79,7 @@ describe("Book a job in the field", () => {
 
   it("the buttons are 48 points", async () => {
     render(<BookJob open onOpenChange={() => undefined} customerId="andrea" role="tech" onOpenJob={() => undefined} actions={mk() as unknown as VisitActions} />)
-    await userEvent.selectOptions(await screen.findByLabelText("What are we doing?"), "repair")
-    expect(screen.getByRole("button", { name: "Add job" }).className).toContain("h-12")
+    await pickRepair()
+    expect(screen.getByRole("button", { name: /^Book/ }).className).toContain("h-12")
   })
 })

@@ -10,7 +10,10 @@ import type { BestTimes } from "@/components/blocks/best-times"
 import { CustomerPicker, FIELD, LABEL, emptyChoice, type CustomerChoice } from "./CustomerPicker"
 import { NewJobPass, type NewPassInitial } from "./NewJobPass"
 import { NewJobService, servicePriceLine } from "./NewJobService"
-import { bandFor, serviceGroupId, serviceGroups, zoneCountOf } from "./new-job-model"
+import { ChoiceRows } from "@/components/blocks/field"
+import { serviceCost } from "@/lib/services"
+import { money } from "@/lib/admin/format"
+import { bandFor, defaultZones, serviceGroupId, serviceGroups, zoneCountOf } from "./new-job-model"
 import type { VisitActions } from "./visit-actions-types"
 import { useOpenRecord } from "./RecordHost"
 
@@ -104,6 +107,19 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
           <CustomerPicker data={data} customerId={customerId} value={choice} onChange={setChoice} emailRequired={isPass} idPrefix="nj" />
 
           <div>
+            {field ? (
+              // the phone: the services are rows with their prices (docs/plans/2026-12-02-field-heuristic-review.md problem 24), the Season Pass first
+              <>
+              <p className={LABEL}>What are we doing?</p>
+              <ChoiceRows
+                legend="What are we doing?"
+                value={what}
+                onChange={(v) => (setWhat(v), setZones(null))}
+                options={[{ value: SEASON_PASS, label: "Season Pass" }, ...groups.map((g) => ({ value: g.id, label: g.name, detail: g.bands[0]!.price === undefined ? "Quote" : money(serviceCost(bandFor(g, defaultZones(g)), defaultZones(g)) ?? 0) }))]}
+              />
+              </>
+            ) : (
+              <>
             <label htmlFor="nj-what" className={LABEL}>
               What are we doing?
             </label>
@@ -121,6 +137,8 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
                 </option>
               ))}
             </select>
+              </>
+            )}
             {isPass && (
               <p data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
                 {PASS_LINE}
@@ -128,7 +146,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
             )}
             {service && (
               <div data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
-                {service.description && <p>{service.description}</p>}
+                {service.description && !field && <p>{service.description}</p>}
                 <p className="mt-1 font-medium text-foreground">{servicePriceLine(service)}</p>
               </div>
             )}

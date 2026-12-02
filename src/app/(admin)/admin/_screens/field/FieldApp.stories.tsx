@@ -30,6 +30,8 @@ export const Phone: Story = {
     await press("Charge $95")
     await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
     await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
+    // once a payment exists Undo done is refused, so the toast that offered it is gone
+    await expect(within(canvasElement.ownerDocument.body).queryByRole("button", { name: "Undo" })).toBeNull()
     await press("Next: 153 Weld County Rd 5")
     await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()
     await expect(presses).toBe(4)

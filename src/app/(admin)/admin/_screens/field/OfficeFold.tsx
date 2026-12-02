@@ -28,7 +28,7 @@ function sync(root: HTMLElement) {
     btn.dataset.foldBtn = id
     btn.className = ROW
     btn.setAttribute("aria-expanded", "false")
-    btn.innerHTML = `<span>${title.replace(/[<>&]/g, "")}${rows > 1 ? ` · ${rows}` : ""}</span><span aria-hidden="true">+</span>`
+    btn.innerHTML = `<span>${title.replace(/[<>&]/g, "")}${rows > 0 ? ` · ${rows}` : ""}</span><span aria-hidden="true">+</span>`
     card.hidden = true
     btn.addEventListener("click", () => {
       card.hidden = !card.hidden

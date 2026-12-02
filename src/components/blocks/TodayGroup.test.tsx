@@ -4,8 +4,8 @@ import { TodayGroup, groupHeading } from "./TodayGroup"
 
 describe("TodayGroup", () => {
   it("puts the count in the heading in the screen's words, singular for one", () => {
-    expect(groupHeading("past", 2)).toBe("2 past their window")
-    expect(groupHeading("past", 1)).toBe("1 past its window")
+    expect(groupHeading("past", 2)).toBe("2 late")
+    expect(groupHeading("past", 1)).toBe("1 late")
     expect(groupHeading("ahead", 3)).toBe("3 ahead today")
     expect(groupHeading("done", 4)).toBe("4 done today")
   })
