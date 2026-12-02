@@ -16,7 +16,7 @@ describe("jobOf", () => {
       "needs-a-day": "Unscheduled",
       scheduled: "Scheduled",
       routed: "Routed",
-      done: "Done",
+      done: "Complete",
       charged: "Charged",
       "charge-failed": "Charge failed",
       cancelled: "Canceled",

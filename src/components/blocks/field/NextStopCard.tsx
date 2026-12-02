@@ -27,7 +27,7 @@ export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen,
           Next visit
         </h2>
         {state !== "next" ? (
-          <StatusPill status="job-active" label={state === "sent" ? "On my way sent" : "Active"} />
+          <StatusPill status="job-active" label="Active" />
         ) : (
           <span className={cn("flex items-center gap-1.5 type-admin-label", pastWindow ? "text-warning-ink" : "text-navy")}>
             <Clock className="size-4" aria-hidden />

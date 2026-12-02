@@ -36,7 +36,7 @@ export const JOB_WORDS: Record<JobState, string> = {
   "needs-a-day": "Unscheduled",
   scheduled: "Scheduled",
   routed: "Routed",
-  done: "Done",
+  done: "Complete",
   charged: "Charged",
   "charge-failed": "Charge failed",
   cancelled: "Canceled",
@@ -48,7 +48,7 @@ export const LATE_WORD = "Late"
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
 export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
 
-export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Done", "not-done": "Not done", cancelled: "Canceled" }
+export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not done", cancelled: "Canceled" }
 export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed" }
 export { METHOD_WORDS }
 export const REASON_WORDS: Record<string, string> = { "could-not-get-in": "could not get in", "no-water": "no water on", "customer-asked-to-wait": "customer asked to wait", other: "something else" }

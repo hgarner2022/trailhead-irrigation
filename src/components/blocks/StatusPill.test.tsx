@@ -14,7 +14,7 @@ describe("statusLabel", () => {
     ["needs-a-day", "Unscheduled"],
     ["scheduled", "Scheduled"],
     ["routed", "Routed"],
-    ["done", "Done"],
+    ["done", "Complete"],
     ["charged", "Charged"],
     ["charge-failed", "Charge failed"],
     ["skipped", "Skipped"],
@@ -89,7 +89,7 @@ describe("StatusPills", () => {
 
   it("is a visit's work pill, and its money pill once there is money to say", () => {
     render(<StatusPills job={visitJob({ ...visit, status: "completed", completedOn: "2026-11-10", scheduledOn: "2026-11-10" }, "2026-11-12", "America/Denver")} />)
-    expect(document.querySelector('[data-pill="work"]')).toHaveTextContent("Done")
+    expect(document.querySelector('[data-pill="work"]')).toHaveTextContent("Complete")
     expect(document.querySelector('[data-pill="money"]')).toHaveTextContent("Unpaid")
   })
 

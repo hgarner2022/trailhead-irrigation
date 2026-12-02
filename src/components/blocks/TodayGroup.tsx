@@ -3,15 +3,15 @@ import { EmptyState } from "./EmptyState"
 import { cn } from "@/lib/utils"
 
 // One of Today's three groups (owner, 17 Nov 2026): a heading with the count in it, "2 past their window", "3 ahead today",
-// "4 done today", then its rows, or "No visits yet." as a quiet line when the group is empty. Rows are the children, `TodayVisitRow`s.
+// "4 complete today", then its rows, or "No visits yet." as a quiet line when the group is empty. Rows are the children, `TodayVisitRow`s.
 // The words are the only ones this screen uses for a visit's standing (never Past due, Active, Remaining or Completed). Pure render.
 
 export type TodayGroupWords = "past" | "ahead" | "done"
 
-/** "1 late" / "2 late", "3 ahead today", "4 done today" (Hannah, Dec 2 2026: Late everywhere). */
+/** "1 late" / "2 late", "3 ahead today", "4 complete today" (Hannah, Dec 2 2026: Late everywhere). */
 export function groupHeading(group: TodayGroupWords, count: number): string {
   if (group === "past") return `${count} late`
-  return `${count} ${group === "ahead" ? "ahead today" : "done today"}`
+  return `${count} ${group === "ahead" ? "ahead today" : "complete today"}`
 }
 
 export interface TodayGroupProps {

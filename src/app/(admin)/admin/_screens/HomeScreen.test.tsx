@@ -47,7 +47,7 @@ describe("HomeScreen", () => {
   it("lists today's jobs in the three groups, with counts in their headings, and nothing else", () => {
     render(<HomeScreen data={withDay(dayVisits)} today={TODAY} />)
     const headings = within(document.querySelector<HTMLElement>('[data-slot="today-visits"]')!).getAllByRole("heading").map((h) => h.textContent)
-    expect(headings).toEqual(["1 late", "1 ahead today", "2 done today"])
+    expect(headings).toEqual(["1 late", "1 ahead today", "2 complete today"])
     expect(GROUPS.length).toBe(3)
     expect(screen.queryByText(/Past due|Active|Remaining|Completed/)).toBeNull()
     const past = within(document.querySelector<HTMLElement>('[data-group="past"]')!)
