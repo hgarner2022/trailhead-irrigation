@@ -33,9 +33,10 @@ import { pastDueCount } from "../design/invoice-search"
 import { INVOICE_ROWS } from "../design/invoice-fixtures"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
-import { NeedsCard, ScheduleControls } from "./FieldAppParts"
+import { ScheduleControls } from "./FieldAppParts"
 import { stopLine } from "./field-view"
 import { FieldHome } from "./FieldHome"
+import { needSections } from "./needs-sections"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
@@ -162,19 +163,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
   const needRows = needRowsFor(role, mineStops, day)
-  const needs = (
-    <NeedsCard
-      title={undefined}
-      rows={needRows}
-      onOpen={(href) => {
-        const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
-        const to = parseHref(href)
-        if (visit && find(visit)) open(visit)
-        else if (to) go(to)
-      }}
-    />
-  )
-
+  const onOpenNeed = (href: string) => {
+    const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
+    const to = parseHref(href)
+    if (visit && find(visit)) open(visit)
+    else if (to) go(to)
+  }
   const owner = PEOPLE.find((x) => x.id === stopsOwner)
   const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} />
   // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
@@ -192,7 +186,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           person={person}
           messages={messages}
           onBack={() => (screen.from && find(screen.from) ? open(screen.from) : tab("messages"))}
-          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Inbox"}
+          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Needs action"}
           visitLine={about?.visitId ? stopLine(find(about.visitId)!, day) : undefined}
           onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
           onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
@@ -282,12 +276,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onPerson={(id) => (setHidden(["me", "person_truck-2"].filter((x) => x !== (id === "person_truck-2" ? "person_truck-2" : "me")).concat(PEOPLE.map((p) => p.id).filter((x) => x !== id && x !== "me" && x !== "person_truck-2"))), tab("day"))}
           onEveryone={() => (setHidden([]), tab("day"))}
           onNeeds={() => tab("messages")}
-          onOpenNeed={(href) => { const visit = new URL(href, "http://prototype.local").searchParams.get("visit"); const to = parseHref(href); if (visit && find(visit)) open(visit); else if (to) go(to) }}
+          onOpenNeed={onOpenNeed}
           onSchedule={() => tab("day")}
         />
       )
     }
-    if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
+    if (screen.tab === "messages") return <MessagesScreen needRows={needRows} onOpenNeed={onOpenNeed} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
     return <MyDayScreen title="Schedule" controls={controls} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
   })()
@@ -308,7 +302,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       role={role}
       tab={frameTab}
       onTab={onTab}
-      needs={needRows.length}
+      needs={needSections(needRows, role).reduce((n, g) => n + g.rows.length, 0)}
       onCreate={() => setSheet("menu")}
       user={{ name: who, initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
       search={{ onSearch, onOpen: openHit, action: { label: "New customer", onSelect: () => setSheet("customer") }, order: ["customer", "visit", "job", "request", "quote", "invoice"], defaultOpen: startSearch !== undefined, defaultQuery: startSearch }}

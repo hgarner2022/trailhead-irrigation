@@ -19,6 +19,9 @@ import { pausedLine } from "../texts-paused"
 import { FieldShell } from "./FieldShell"
 import { conversationsOf, threadOf, type MessagePerson } from "./messages-model"
 import type { FieldViewer } from "./field-search"
+import { needSections } from "./needs-sections"
+import { NeedsCard } from "./FieldAppParts"
+import type { Attention } from "@/lib/admin/types"
 
 // Messages, the field app's third tab (Hannah, Dec 2 2026; Storybook only, nothing is sent). The list is one row per customer with the last message they were sent and how it went, in the office's own words
 // (`messageMeta`: "Reminder · text · Nov 11 · Delivered", "Not delivered: Filtered by the carrier"); a conversation whose last message had trouble comes first. The thread is the office's `MessageThread` (the app's own
@@ -32,8 +35,9 @@ export interface MessagesScreenProps {
   onOpen?: (clientId: string) => void
   /** "Inbox" in the app: the same list under what needs an answer */
   title?: string
-  /** above the conversations: Needs action (the office's own block) */
-  top?: ReactNode
+  /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
+  needRows?: Attention[]
+  onOpenNeed?: (href: string) => void
   loading?: boolean
   failed?: { onRetry?: () => void }
   /** no signal: the list is the phone's copy */
@@ -55,7 +59,7 @@ function ConversationRow({ id, title, line, when, onOpen }: { id: string; title:
 
 // The Inbox is one list in two groups (decided Dec 2 2026): "Waiting on you" (what needs a person: the office's Needs action rows, and a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's
 // rows name the person and the stop (the street); a tech's own rows name the person.
-export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages", top }: MessagesScreenProps) {
+export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {} }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
   const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)
@@ -70,13 +74,16 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
         <FieldLoading />
       ) : (
         <>
-          <section aria-labelledby="inbox-waiting" className="flex flex-col gap-3">
-            <SectionHeading id="inbox-waiting" level={2} size="section">Waiting on you</SectionHeading>
-            {top}
+          {needSections(needRows, viewer.role).map(({ section, rows }) => (
+            <section key={section} aria-labelledby={`need-${section}`} data-slot="need-section" className="flex flex-col gap-2">
+              <SectionHeading id={`need-${section}`} level={2} size="section">{`${section} (${rows.length})`}</SectionHeading>
+              <NeedsCard rows={rows} onOpen={onOpenNeed} />
+            </section>
+          ))}
+          {needRows.length === 0 && <Notice tone="neutral">Nothing needs you.</Notice>}
+          <section aria-labelledby="need-messages" data-slot="need-section" className="flex flex-col gap-3">
+            <SectionHeading id="need-messages" level={2} size="section">{`Messages (${convs.length})`}</SectionHeading>
             {waiting.length > 0 && <ul data-slot="inbox-waiting-conversations" className="flex flex-col gap-2">{waiting.map((r) => <ConversationRow key={r.id} {...r} onOpen={onOpen} />)}</ul>}
-          </section>
-          <section aria-labelledby="inbox-earlier" className="flex flex-col gap-3">
-            <SectionHeading id="inbox-earlier" level={2} size="section">Earlier</SectionHeading>
             <PhoneList rows={earlier} query={query} onQuery={setQuery} placeholder="Search by name or street" onOpen={onOpen} emptyTitle={query ? "No customers match." : "No messages yet"} />
           </section>
         </>
