@@ -433,7 +433,7 @@ const stripCheck = (id: string): Story => ({
     })
     const h1 = await canvas.findByRole("heading", { level: 1 })
     await expect(h1.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await expect(within(strip).getByRole("link", { name: /Directions/ })).toBeInTheDocument()
+    await expect(within(strip).getByRole("button", { name: /Directions/ })).toBeInTheDocument()
   },
 })
 export const StripMarcus: Story = stripCheck("marcus")

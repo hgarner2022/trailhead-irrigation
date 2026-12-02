@@ -8,7 +8,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const stop = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103" }
-export const Next: Story = { args: { stop, onOpen: fn() }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: /206 Coal Creek Dr/ })); await expect(args.onOpen).toHaveBeenCalled() } }
+export const Next: Story = { args: { stop, onOpen: fn() }, play: async ({ canvas, args }) => { await userEvent.click(canvas.getByRole("button", { name: /^206 Coal Creek Dr/ })); await expect(args.onOpen).toHaveBeenCalled() } }
 export const OnMyWaySent: Story = { args: { stop, state: "sent" } }
 export const PastWindow: Story = { args: { stop, pastWindow: true }, play: async ({ canvas }) => { await expect(canvas.getByText("Late")).toBeInTheDocument() } }
 export const NoWayIn: Story = { args: { stop: { ...stop, gateCode: undefined, accessNote: undefined, callHref: undefined } } }
