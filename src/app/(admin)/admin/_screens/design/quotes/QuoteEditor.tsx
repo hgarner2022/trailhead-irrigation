@@ -105,10 +105,11 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
   const many = (line.quantity ?? 1) > 1
   return (
     <li data-canceled={line.canceled ? "true" : undefined} className={cn("flex flex-col gap-1 sm:flex-row sm:items-start", RECORD_ROW)}>
-      <span className="block min-w-0 flex-1 sm:pt-2.5">
+      {/* tap the row's name to edit the line in the office's editor (name, description, quantity), as Edit does */}
+      <button type="button" disabled={line.canceled} onClick={() => onEdit(line.id)} className="block min-h-11 min-w-0 flex-1 cursor-pointer text-left disabled:cursor-default sm:pt-2.5">
         <span className={cn("block font-medium", line.canceled && "text-muted-foreground line-through")}>{line.name}</span>
         {line.description && <span className={cn("block text-muted-foreground", line.canceled && "line-through")}>{line.description}</span>}
-      </span>
+      </button>
       <RecordRowEnd>
         <span className="flex flex-wrap items-center justify-end gap-x-2">
           {many && <span className={cn("tabular-nums text-muted-foreground", line.canceled && "line-through")}>{line.quantity} ×</span>}

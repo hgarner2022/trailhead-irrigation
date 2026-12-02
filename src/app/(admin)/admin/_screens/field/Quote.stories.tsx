@@ -131,3 +131,17 @@ export const OpenFromList: Story = {
     await expect(await canvas.findByRole("button", { name: "Send a quote reminder" })).toBeInTheDocument()
   },
 }
+
+/** On a phone the Draft's lines are rows (name, price, line total for a quantity), the total is always just above the pinned "Send to Andrea, $145", and tapping a row's name opens the office's line editor. */
+export const DraftOnAPhone: Story = {
+  ...phone,
+  ...seeded(),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByRole("button", { name: "Send to Andrea, $145" })).toBeInTheDocument()
+    const total = canvasElement.querySelector('[data-slot="quote-total"]') as HTMLElement
+    await expect(total).toHaveTextContent("Total$145")
+    await expect(total.nextElementSibling).toContainElement(canvas.getByRole("button", { name: "Send to Andrea, $145" }))
+    await userEvent.click((await canvas.findAllByRole("button", { name: /Sprinkler repair/ }))[0]!)
+    await expect(await body(canvasElement).findByRole("dialog")).toBeInTheDocument()
+  },
+}
