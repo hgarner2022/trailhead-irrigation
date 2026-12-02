@@ -48,6 +48,8 @@ export interface AtVisitScreenProps {
   photos?: PhotoItem[]
   onMyWaySent?: boolean
   onBack?: () => void
+  /** where Back goes, in that screen's name ("Schedule" in the app) */
+  backLabel?: string
   /** the office's actions (the walk answers them in memory); without them the buttons only log */
   actions?: VisitActions
   /** `notify` false is "Start without notifying" */
@@ -71,7 +73,7 @@ export interface AtVisitScreenProps {
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today" }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [asking, setAsking] = useState(false)
   const [messaging, setMessaging] = useState(false)
@@ -110,7 +112,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   }
   return (
     <FieldShell
-      header={<FieldHeader title={stop.street} line={<>{onOpenCustomer ? <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">{stop.customer}</TextLink> : stop.customer}{` · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: "Today", onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.window}</FieldChip>} />}
+      header={<FieldHeader title={stop.street} line={<>{onOpenCustomer ? <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">{stop.customer}</TextLink> : stop.customer}{` · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.window}</FieldChip>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>

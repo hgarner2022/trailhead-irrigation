@@ -49,7 +49,7 @@ import { TopBar } from "./TopBar"
 
 // in the rail's one order (`NAV` in admin-nav.ts)
 // "messages" is the field app's tab (its conversations); it is not a page of the rail
-export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages"
+export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages" | "search"
 
 export interface AdminShellProps {
   current: AdminSection
@@ -81,6 +81,10 @@ export interface AdminShellProps {
   onOpenHit?: (hit: SearchHit) => void
   /** the phone bar's own tabs in place of Home, Schedule, Customers, Jobs (the field app: My day, Schedule, Messages); More then holds every other page of the rail */
   tabs?: readonly NavItem[]
+  /** the phone's bar has no More (the field app for a tech: two places and nothing else) */
+  noMore?: boolean
+  /** a count on a tab of the bar (the field app's Inbox) */
+  tabCounts?: Partial<Record<AdminSection, number>>
   /** pages this shell does not have at all, in the rail and in More (the field app has no Reports or Settings: they are the desktop admin's) */
   without?: readonly AdminSection[]
   /** the phone's More ends with who is signed in and Sign out, and the top bar draws no account button */
@@ -186,7 +190,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -256,7 +260,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
           </AdminBarContext.Provider>
         </div>
       </SidebarInset>
-      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} tabs={tabs} without={without} account={accountInMore ? { name: user.name, onSignOut } : undefined} />}
+      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} tabs={tabs} more={!noMore} counts={tabCounts} onSearch={onSearch ? () => setSearching(true) : undefined} without={without} account={accountInMore ? { name: user.name, onSignOut } : undefined} />}
       {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={onOpenHit ?? openHit} action={searchAction} defaultQuery={defaultSearchQuery} />}
     </SidebarProvider>
   )

@@ -26,12 +26,16 @@ import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
 import type { MessagePerson } from "./messages-model"
 import { ALL_MESSAGES, MESSAGE_CLIENTS } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
-import { FIELD_TABS, FIELD_WITHOUT } from "@/components/blocks/admin-nav"
+import { FIELD_WITHOUT, fieldTabs } from "@/components/blocks/admin-nav"
+import { PeopleMenu } from "@/components/blocks/PeopleMenu"
+import { DayStrip, stripLabel, TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
+import { addDays, isPastWindow } from "./field-model"
 import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
 import { NeedsAttention } from "@/components/blocks/NeedsAttention"
+import { groupHeading } from "@/components/blocks/TodayGroup"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { PUSH_NOW, PUSH_SAMPLES } from "./push-fixture"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
@@ -49,11 +53,11 @@ import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 // each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
 // an admin has the People menu on the Schedule. Every press is a state change here and a console line.
 
-// the bar is ONE config (`FIELD_TABS` in admin-nav.ts: My day, Schedule, Messages; More holds the rest). A tab is a section id of that list; nothing below assumes how many there are or their order
+// The bar is ONE config (`fieldTabs(role)` in admin-nav.ts; decided Dec 2 2026): Schedule and Inbox for a tech; Schedule, Inbox, Search and More for an admin. "day" is the ONE Schedule (it opens on today;
+// its day strip goes to any day), "schedule" is the same place opened on the days ahead (a story's start), "messages" is the Inbox. Nothing below assumes how many places there are or their order.
 type Tab = "day" | "schedule" | "messages"
-const TAB_OF: Partial<Record<AdminSection, Tab>> = { home: "day", schedule: "schedule", messages: "messages" }
-const SECTION_OF: Record<Tab, AdminSection> = { day: "home", schedule: "schedule", messages: "messages" }
-// one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
+const TAB_OF: Partial<Record<AdminSection, Tab>> = { schedule: "day", messages: "messages" }
+const SECTION_OF: Record<Tab, AdminSection> = { day: "schedule", schedule: "schedule", messages: "messages" }
 type Screen = { at: "notifications" } | { at: "thread"; id: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
 
 export interface FieldAppProps {
@@ -90,7 +94,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [sent, setSent] = useState<string[]>([])
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
-  const [hiddenIds, setHidden] = useState<string[]>(role === "admin" ? ["person_truck-2"] : [])
+  const [hiddenIds, setHidden] = useState<string[]>([])
   const [pushOff, setPushOff] = useState<PushId[]>([])
   const [messages, setMessages] = useState<Message[]>(ALL_MESSAGES)
   const people = useMemo<MessagePerson[]>(() => MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } }), [])
@@ -101,7 +105,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const today = myDay(stops, day)
   const find = (id: string) => stops.find((s) => s.id === id)
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
-  const tab = (t: Tab) => setScreen({ at: "tab", tab: t })
+  // the Schedule's day: today, one of the next days, or Week (every day ahead in one list)
+  const [picked, setPicked] = useState<string>(start.at === "week" || (start.at === "tab" && (start as { tab: Tab }).tab === "schedule") ? WEEK : STRIP_TODAY)
+  const tab = (t: Tab) => (t !== "messages" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
   const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   // the People menu chooses whose visits the Schedule shows; the walk's stops are one person's (the tech's, or Ryan's own)
@@ -153,7 +159,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
   const needRows = PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))
-  const needs = needRows.length > 0 && (
+  const needs = (
     <div
       data-slot="field-needs"
       onClickCapture={(e) => {
@@ -169,6 +175,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       }}
     >
       <SectionCard title="Needs action" id="field-needs-h">
+        {/* with nothing waiting the block says the admin's own "Nothing needs you." */}
         <NeedsAttention items={needRows} now={PUSH_NOW} readOnly />
       </SectionCard>
     </div>
@@ -178,8 +185,24 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const figures = todayMoney(stops.flatMap((s) => (s.visit && !s.notDone ? [{ ...s.visit, ...(s.done ? { status: "completed" as const, completedOn: s.visit.completedOn ?? day } : {}), ...(s.done && s.money === "paid" && !(s.visit.payments ?? []).length ? { payments: [{ id: `pay-${s.id}`, visitId: s.id, amount: s.price, method: "cash", status: "succeeded" as const }] } : {}) }] : [])), (v) => stops.find((s) => s.id === v.id)?.price ?? 0, `${day}T19:00:00Z`)
   const dayMoney = [{ label: "Today", value: money(figures.today) }, { label: "Done", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
 
+  // under the Schedule's title: the day strip, and for an admin the people switch (Me, each person, Everyone) with one line per person ("Aaron Lee: 1 of 5 done, 1 past its window")
+  const owner = PEOPLE.find((x) => x.id === stopsOwner)
+  const mineToday = today.rows
+  const late = mineToday.filter((r) => isPastWindow(r, now)).length
+  const controls = (
+    <div className="mt-2 flex flex-col gap-2">
+      <DayStrip value={picked} onChange={setPicked} items={[{ value: STRIP_TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
+      {role === "admin" && <PeopleMenu people={PEOPLE} hidden={hiddenIds} me="me" onToggle={(id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]))} onSet={setHidden} className="min-h-12 w-full justify-start" />}
+      {role === "admin" && picked === STRIP_TODAY && owner && !hiddenIds.includes(stopsOwner) && mineToday.length > 0 && (
+        <p data-slot="field-person-line" className="type-admin-meta text-muted-foreground">
+          <span className="font-semibold text-foreground">{owner.name}:</span> {mineToday.filter((r) => r.done).length} of {mineToday.length} done{late > 0 ? `, ${groupHeading("past", late)}` : ""}
+        </p>
+      )}
+    </div>
+  )
+
   const screenEl = (() => {
-    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Today" />
+    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Schedule" />
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
       if (!person || !canSeeCustomer(person.customerId, viewer)) return <RecordNotFound section="customers" />
@@ -190,6 +213,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           person={person}
           messages={messages}
           onBack={() => tab("messages")}
+          backLabel="Inbox"
           onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
           onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
           onSend={(m) => (console.info("send message", person.clientId, m.channel), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: person.clientId, channel: m.channel === "text" ? "sms" : "email", kind: "note", body: m.body, at: `${day}T19:00:00Z`, status: "sent" }]))}
@@ -213,6 +237,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onMyWaySent={sent.includes(stop.id)}
           initialPhase={stop.id === direct ? "working" : undefined}
           onBack={() => tab("day")}
+          backLabel="Schedule"
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
           onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet"), setSent((s) => [...s, stop.id]), { ok: true as const })}
@@ -245,13 +270,14 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onLater={() => (update(stop.id, { money: "owed", moneyWord: "Unpaid" }), tab("day"))}
           onNext={() => next && open(next.id)}
           onClose={() => tab("day")}
+          backLabel="Schedule"
         />
       )
     }
     if (screen.at !== "tab") return null
-    if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} unscheduled={waiting} onOpen={open} {...(role === "admin" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
-    if (screen.tab === "messages") return <MessagesScreen messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
-    return <MyDayScreen needs={needs} needsCount={needRows.length} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
+    if (screen.tab === "messages") return <MessagesScreen title="Inbox" top={needs} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
+    if (picked !== STRIP_TODAY) return <MyWeekScreen areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
+    return <MyDayScreen title="Schedule" controls={controls} needsCount={needRows.length} onNeeds={() => tab("messages")} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row
@@ -270,7 +296,25 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const current: AdminSection = screen.at === "office" ? (({ job: "jobs", customer: "customers", quote: "quotes", request: "requests", invoice: "invoices" } as Record<string, AdminSection>)[screen.route.screen] ?? (screen.route.screen as AdminSection)) : screen.at === "tab" ? SECTION_OF[screen.tab] : screen.at === "thread" ? "messages" : "home"
   const onNavigate = (id: AdminSection) => (TAB_OF[id] ? tab(TAB_OF[id]!) : setScreen({ at: "office", route: { screen: id as Route["screen"] } }))
   return (
-    <DesignShell current={current} defaultSearchOpen={startSearch !== undefined} defaultSearchQuery={startSearch} mine tabs={FIELD_TABS} without={FIELD_WITHOUT} accountInMore onNavigate={onNavigate} create={{ label: "Create", onClick: () => setSheet("menu") }} onSearch={onSearch} onOpenHit={openHit} searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }} moreExtras={[{ id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }]}>
+    <DesignShell
+      current={current}
+      defaultSearchOpen={startSearch !== undefined}
+      defaultSearchQuery={startSearch}
+      mine
+      tabs={fieldTabs(role)}
+      tabCounts={{ messages: needRows.length }}
+      without={FIELD_WITHOUT}
+      // a tech has two places and nothing else: no More, no Search, no "+"; their name at the top right is the account menu. An admin adds Search, More (with who is signed in and Sign out) and "+" on every screen
+      noMore={role === "tech"}
+      noSearch={role === "tech" && startSearch === undefined}
+      accountInMore={role === "admin"}
+      onNavigate={onNavigate}
+      create={role === "admin" || startSheet ? { label: "Create", onClick: () => setSheet("menu") } : undefined}
+      onSearch={onSearch}
+      onOpenHit={openHit}
+      searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }}
+      moreExtras={[{ id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }]}
+    >
       {screenEl}
       {sheets}
     </DesignShell>

@@ -7,7 +7,7 @@ import { EMPTY, EMPTY_GROUP, type EmptyKey } from "./empty-screens"
 
 export type Who = "ryan" | "ryanField" | "tech"
 export type ExtraKey = "messages" | "empty"
-export type TechKey = "day" | "visit" | "paid" | "week" | "talk" | "more" | "job" | "customer" | "notTheirs" | "pastWindow" | "nothingToday" | "allDone" | "nothingAhead"
+export type TechKey = "day" | "visit" | "paid" | "week" | "talk" | "job" | "customer" | "notTheirs" | "pastWindow" | "nothingToday" | "allDone" | "nothingAhead"
 
 export type Target = { route: Route } | { extra: ExtraKey; which?: EmptyKey }
 export interface OfficeStep {
@@ -48,12 +48,11 @@ export const OFFICE_STEPS: OfficeStep[] = [
 ]
 
 export const TECH_STEPS: TechStep[] = [
-  { key: "day", label: "My day", line: "Your next visit. Press On my way." },
+  { key: "day", label: "Schedule, today", line: "The Schedule opens on today: your next visit. Press On my way." },
   { key: "visit", label: "At the visit", line: "The gate code, what is included, then Mark done." },
   { key: "paid", label: "Paid?", line: "How was it paid? Card first." },
-  { key: "week", label: "My week", line: "The next seven days, your own visits." },
-  { key: "talk", label: "Messages", line: "What your customers were sent and how it went. Open one and press Send a message." },
-  { key: "more", label: "More", line: "Customers, Requests, Quotes, Jobs, Invoices, your notifications and Sign out. Reports and Settings are on the desktop." },
+  { key: "week", label: "My week", line: "The same Schedule on the days ahead: the day strip, Week." },
+  { key: "talk", label: "Inbox", line: "What needs an answer and what your customers were sent. Open one and press Send a message." },
   { key: "job", label: "Your job page", line: "Your own visit: the gate code, Mark done, and every action an admin has." },
   { key: "customer", label: "A customer's page", line: "Every action, and no gate code." },
   { key: "pastWindow", label: "Past its window", line: "A visit that is late." },
@@ -64,7 +63,7 @@ export const TECH_STEPS: TechStep[] = [
 ]
 
 /** Ryan in the field sees the field screens only, never a tech's "not your visit": he owns them all. */
-export const RYAN_FIELD_STEPS: TechStep[] = TECH_STEPS.filter((s) => ["day", "visit", "paid", "week", "talk", "more"].includes(s.key))
+export const RYAN_FIELD_STEPS: TechStep[] = TECH_STEPS.filter((s) => ["day", "visit", "paid", "week", "talk"].includes(s.key))
 
 /** The steps that go with who you are. */
 export const stepsFor = (who: Who): { key: string; label: string; line: string }[] => (who === "ryan" ? OFFICE_STEPS : who === "ryanField" ? RYAN_FIELD_STEPS : TECH_STEPS)

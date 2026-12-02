@@ -65,10 +65,10 @@ export const SettingsTech: Story = {
   },
 }
 
-/** Under More in the app: Notifications opens the settings; Reports and Settings are not there for a tech. */
+/** Under More in the app (an admin's; a tech has no More yet, see the flows doc): Notifications opens the settings. */
 export const UnderMore: Story = {
   ...phone,
-  render: () => <FieldApp stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} />,
+  render: () => <FieldApp role="admin" stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} />,
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     await userEvent.click(await canvas.findByRole("button", { name: /More/ }))

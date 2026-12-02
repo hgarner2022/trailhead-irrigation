@@ -33,17 +33,18 @@ export interface PaidScreenProps {
   facts?: ConfirmFacts
   /** no signal: the banner, and the card's Charge button is off up front (a card charge is never queued) */
   offline?: { waiting: number }
+  backLabel?: string
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, facts, offline }: PaidScreenProps) {
+export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, facts, offline, backLabel = "Today" }: PaidScreenProps) {
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
   const confirm: ConfirmFacts = facts ?? { first: stop.firstName, channel: channelOf({ phone: stop.phone }) ?? "email", service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const fact = { ...confirm, amount: money(plan.amount), ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
-  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onClose ? { label: "Today", onBack: onClose } : undefined} status={<FieldChip tone="good">Complete</FieldChip>} />
+  const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onClose ? { label: backLabel, onBack: onClose } : undefined} status={<FieldChip tone="good">Complete</FieldChip>} />
   const finish = () => (next ? onNext?.() : onClose?.())
   return (
     <FooterSlotContext.Provider value={{ element: el, setElement: setEl }}>

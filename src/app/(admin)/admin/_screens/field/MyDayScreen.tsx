@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { CalendarCheck, ChevronDown, Sun } from "lucide-react"
+import { CalendarCheck, ChevronRight, Sun } from "lucide-react"
 import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
@@ -40,6 +40,12 @@ export interface MyDayScreenProps {
   areas?: AreaGroup[]
   /** the first visit was just assigned and notifications have not been asked: the one ask, in context (never at launch) */
   askNotifications?: { onAllow?: () => void; onLater?: () => void }
+  /** the screen's title: "Schedule" inside the app (My day is the Schedule's today view), "Today" standing alone */
+  title?: string
+  /** under the date: the Schedule's day strip, and for an admin the people switch and one line per person */
+  controls?: ReactNode
+  /** the Needs action row was pressed (the app: go to the Inbox); left out, it scrolls to the list on this screen */
+  onNeeds?: () => void
   /** an admin's day in money, the office's Today strip's own figures (Today, Done, Ahead, Unpaid) as one line under the date; a tech is given none and reads only "N of M done" */
   money?: { label: string; value: string }[]
   /** how many Needs action rows wait: one quiet row at the top that goes to the list; nothing at zero */
@@ -50,7 +56,7 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0 }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
@@ -75,7 +81,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
       header={
         <FieldHeader
-          title="Today"
+          title={title}
           line={day.dayWords}
           door={inShell ? undefined : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
@@ -88,17 +94,18 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
               ))}
             </p>
           )}
+          {controls}
           <DayBar done={doneCount} total={day.rows.length} />
         </FieldHeader>
       }
       bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => setAsking(true) }} />}
     >
       {needsCount > 0 && (
-        <button type="button" data-slot="field-needs-count" onClick={() => document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" data-slot="field-needs-count" onClick={() => (onNeeds ? onNeeds() : document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" }))} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
           Needs action
           <span className="flex items-center gap-2">
             <span className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">{needsCount}</span>
-            <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           </span>
         </button>
       )}

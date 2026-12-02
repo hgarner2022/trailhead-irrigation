@@ -1,4 +1,4 @@
-import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, MessageSquare, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
+import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Search, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import type { AdminSection } from "./AdminShell"
 
 // The admin's navigation, once, in ONE order (Hannah, Nov 25 2026): Home, Schedule, Customers, Requests, Quotes, Jobs, Invoices, Reports,
@@ -60,21 +60,20 @@ export const TAB_ITEMS: readonly NavItem[] = NAV.filter((n) => TAB_IDS.includes(
  * A person who takes visits (Ryan runs a truck as well as the office; any admin or tech with a schedule label) gets the SAME bar with My day in Home's place
  * (Dec 1 2026, one shell: the field app has no tab bar of its own). My day is their own visits; Schedule and Jobs still follow the role's visibility.
  */
-export const FIELD_DAY = "/admin/field"
 export const mineItems = (): readonly NavItem[] => TAB_ITEMS.map((n) => (n.id === "home" ? { ...n, label: "My day", href: FIELD_DAY, icon: CalendarCheck } : n))
 
 /**
- * The field app's bar (Hannah, Dec 2 2026): FOUR places, My day, Schedule, Messages, More. The app is built around what a field person does (the day, the
- * week, talking to the customer); Customers and Jobs are one tap further, in More, and a customer is one tap away on every screen through the search.
- * Reports and Settings are not in the app at all (`FIELD_WITHOUT`): they are the desktop admin's.
+ * The field app's bar (decided Dec 2 2026, docs/plans/2026-12-02-field-jtbd-research.md). ONE place for work, **Schedule**, which opens on today, and **Inbox**, everything that needs an answer.
+ * A tech has those two and nothing else; an admin adds **Search** (one press when the phone rings) and **More** (Customers, Requests, Quotes, Jobs, Invoices, Notifications, Sign out). Reports and Settings are not in the app
+ * at all (`FIELD_WITHOUT`): they are the desktop admin's. This list is the ONE config of the bar: a screen never assumes its length or order.
  */
-export const FIELD_MESSAGES = "/admin/field/messages"
-export const FIELD_TABS: readonly NavItem[] = [
-  { id: "home", label: "My day", href: FIELD_DAY, icon: CalendarCheck },
-  NAV.find((n) => n.id === "schedule")!,
-  { id: "messages", label: "Messages", href: FIELD_MESSAGES, icon: MessageSquare },
-]
-export const FIELD_WITHOUT: readonly AdminSection[] = ["reports", "settings"]
+export const FIELD_DAY = "/admin/field"
+export const FIELD_INBOX = "/admin/field/inbox"
+const FIELD_SCHEDULE: NavItem = { id: "schedule", label: "Schedule", href: FIELD_DAY, icon: CalendarDays }
+const FIELD_INBOX_TAB: NavItem = { id: "messages", label: "Inbox", href: FIELD_INBOX, icon: Inbox }
+const FIELD_SEARCH: NavItem = { id: "search", label: "Search", href: "#search", icon: Search }
+export const fieldTabs = (role: "admin" | "tech"): readonly NavItem[] => (role === "admin" ? [FIELD_SCHEDULE, FIELD_INBOX_TAB, FIELD_SEARCH] : [FIELD_SCHEDULE, FIELD_INBOX_TAB])
+export const FIELD_WITHOUT: readonly AdminSection[] = ["home", "reports", "settings"]
 
 /** The phone's More sheet: everything of the rail that is not a tab, in the rail's order. */
 export function moreItems(has: NavHas = {}, tabIds: readonly AdminSection[] = TAB_IDS): readonly NavItem[] {
