@@ -146,15 +146,15 @@ export const SearchForAnAdmin: Story = {
   },
 }
 
-/** The decided bar (Dec 2 2026): a tech has TWO places, Schedule and Inbox, and nothing else (no More, no Search, no "+"); their account button is at the top right. */
+/** The decided bar (Dec 2 2026): a tech has TWO places, Schedule and Inbox (no More, no Search place); "+" and the magnifier are in the header for him too, and his account button is at the top right. */
 export const BarForATech: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = within(canvas.getByRole("navigation", { name: "Main" }))
     await expect(bar.getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting\d+/, ""))).toEqual(["Schedule", "Inbox"])
     await expect(bar.queryByRole("button", { name: /More/ })).toBeNull()
-    await expect(canvas.queryByRole("button", { name: "Create" })).toBeNull()
-    await expect(canvas.queryByRole("button", { name: "Search" })).toBeNull()
+    await expect(canvas.getByRole("button", { name: "Create" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeInTheDocument()
   },
 }
 /** An admin has Schedule, Inbox, Search and More, and "+" in the top bar on every screen. More holds Customers, Requests, Quotes, Jobs, Invoices, Notifications, who is signed in and Sign out.
@@ -188,7 +188,7 @@ export const OneSchedule: Story = {
   ...phone,
   args: { role: "admin" },
   play: async ({ canvas, canvasElement }) => {
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("Next visit")).toBeInTheDocument()
     await expect(canvasElement.querySelector('[data-slot="field-person-line"]')).toHaveTextContent("1 of 5 done")
     const strip = () => within(canvas.getByRole("group", { name: "Day" }))
@@ -212,7 +212,9 @@ export const Messages: Story = {
     await expect(canvas.getByRole("region", { name: "Needs action" })).toBeInTheDocument()
     await expect(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("link", { name: /Inbox/ })).toHaveTextContent("4 waiting")
     // the conversation whose last text was not delivered is first
-    const rows = within(canvasElement.querySelector('[data-slot="phone-list"]') as HTMLElement).getAllByRole("button")
+    await expect(canvas.getByRole("heading", { name: "Waiting on you" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "Earlier" })).toBeInTheDocument()
+    const rows = within(canvasElement.querySelector('[data-slot="inbox-waiting-conversations"]') as HTMLElement).getAllByRole("button")
     await expect(rows[0]!).toHaveTextContent("Paul Anderson")
     await expect(rows[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await expect(canvas.queryByText(/Reyes/)).toBeNull()
@@ -234,7 +236,7 @@ export const MessageThread: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Trailhead: Aaron is on the way to 100 Briggs St.")).toBeInTheDocument()
     await expect(canvas.getByText(/On the way · text · Nov 12 · Delivered/)).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Open visit" }))
+    await userEvent.click(canvas.getByRole("button", { name: /100 Briggs St/ }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "100 Briggs St" })).toBeInTheDocument()
   },
 }
@@ -257,7 +259,6 @@ export const MyDayForAnAdmin: Story = {
   args: { role: "admin" },
   play: async ({ canvas, canvasElement }) => {
     const line = canvasElement.querySelector('[data-slot="field-day-money"]')!
-    await expect(line).toHaveTextContent("Today $525")
     await expect(line).toHaveTextContent("Done $95")
     await expect(line).toHaveTextContent("Ahead $430")
     await expect(line).toHaveTextContent("Unpaid $0")
@@ -267,7 +268,7 @@ export const MyDayForAnAdmin: Story = {
 export const MyDayForATech: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
-    await expect(await canvas.findByText("1 of 5 done")).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Today, 1 of 5 done" })).toBeInTheDocument()
     await expect(canvasElement.querySelector('[data-slot="field-day-money"]')).toBeNull()
     await expect(canvas.getByRole("button", { name: /Needs action/ })).toHaveTextContent("4")
   },
@@ -281,12 +282,10 @@ export const NotDoneLater: Story = {
   args: { start: { at: "visit", id: "f2" } },
   play: async ({ canvas, canvasElement }) => {
     const b = body(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
-    await userEvent.click(await b.findByRole("menuitem", { name: "Not done" }))
-    await userEvent.selectOptions(await b.findByRole("combobox", { name: "Why" }), "Could not get in")
-    await userEvent.click(b.getByRole("button", { name: "More ways" }))
-    await userEvent.click(await b.findByRole("menuitem", { name: "Later" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
+    await userEvent.click(await b.findByRole("button", { name: "Later" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.queryByText("206 Coal Creek Dr")).toBeNull()
     await userEvent.click(within(canvas.getByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
     await expect(await canvas.findByRole("heading", { name: "Unscheduled" })).toBeInTheDocument()
@@ -321,3 +320,63 @@ export const OpenQuote: Story = {
 export const OpenJob: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "job", id: "g-ana" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Jobs/ })).toBeInTheDocument() }
 export const OpenRequest: Story = { ...phone, args: { start: { at: "office", route: { screen: "request", id: "rq-rosa" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Requests/ })).toBeInTheDocument() }
 export const OpenInvoice: Story = { ...phone, args: { role: "admin", start: { at: "office", route: { screen: "invoice", id: "inv-42" } } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("article")).findByRole("link", { name: /Invoices/ })).toBeInTheDocument() }
+
+/** Ryan reassigns: Move or reassign offers the person first, Me at the top, then the day; a tech has no person row. */
+export const ReassignForAnAdmin: Story = {
+  ...phone,
+  args: { role: "admin", start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await b.findByRole("menuitem", { name: "Move or reassign" }))
+    const who = within(await b.findByRole("radiogroup", { name: "Who" }))
+    await expect(who.getAllByRole("radio")[0]!).toHaveTextContent("Me, Ryan Garner")
+    await userEvent.click(who.getByRole("radio", { name: /Me, Ryan Garner/ }))
+    await userEvent.click(b.getByRole("button", { name: "Move and text Christopher" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
+  },
+}
+
+/** Unscheduled has Place on the phone: a visit waiting for a day is placed from its row. */
+export const PlaceFromUnscheduled: Story = {
+  ...phone,
+  args: { start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
+    await userEvent.click(await b.findByRole("button", { name: "Later" }))
+    await userEvent.click(within(await canvas.findByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Place Christopher" }))
+    await userEvent.click(await b.findByRole("button", { name: "Place and text Christopher" }))
+    await expect(canvas.queryByText("Not done, Could not get in")).toBeNull()
+  },
+}
+
+/** Search puts the person first with Call right under, then their open stop, then the documents. */
+export const SearchPeopleFirst: Story = {
+  ...phone,
+  args: { role: "admin", startSearch: "bishop" },
+  play: async ({ canvasElement }) => {
+    const b = body(canvasElement)
+    await expect(await b.findByRole("option", { name: "Call Christopher" })).toBeInTheDocument()
+    const rows = b.getAllByRole("option").map((o) => o.textContent)
+    await expect(rows[0]).toContain("Christopher Bishop")
+    await expect(rows.findIndex((t) => t?.startsWith("206 Coal Creek Dr") && t.includes("Today"))).toBeGreaterThan(1)
+  },
+}
+
+/** No signal: On my way says it is waiting to send, never sent. The line at the bottom says "Will text Christopher when there is signal", the chip reads "On my way, waiting to send", and the banner count goes up by one. */
+export const OfflineOnMyWay: Story = {
+  ...phone,
+  args: { offline: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 2 waiting to send.")
+    await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
+    await expect(await body(canvasElement).findByText(/Will text Christopher when there is signal/)).toBeInTheDocument()
+    await expect(body(canvasElement).queryByText(/Texted Christopher/)).toBeNull()
+    await expect(await canvas.findByText("On my way, waiting to send")).toBeInTheDocument()
+    await expect(canvas.queryByText("On my way sent")).toBeNull()
+    await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 3 waiting to send.")
+  },
+}

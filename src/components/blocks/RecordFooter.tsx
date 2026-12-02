@@ -29,6 +29,8 @@ export interface FooterAction {
 export interface RecordFooterProps {
   primary?: FooterAction
   secondary?: [FooterAction] | [FooterAction, FooterAction]
+  /** the phone app: the first outline stays a visible button beside the primary on a phone too (Not done beside Mark done), not only in More */
+  phoneSecondary?: boolean
   more?: readonly FooterAction[]
   destructive?: FooterAction
   /** the destructive action goes last in the More menu, in red, instead of a ghost button (the page header's actions, where room is short) */
@@ -71,7 +73,7 @@ const subscribeWide = (cb: () => void) => {
 /** sm and up: the menu opens from the button's left edge as it always did; on a phone it opens from the right, beside the icon. */
 const useWide = () => useSyncExternalStore(subscribeWide, () => !canMatch() || window.matchMedia(WIDE).matches, () => true)
 
-export function RecordFooter({ primary, secondary, more = [], destructive, destructiveInMenu, slot, className }: RecordFooterProps) {
+export function RecordFooter({ primary, secondary, more = [], destructive, destructiveInMenu, slot, className, phoneSecondary }: RecordFooterProps) {
   const alone = !primary && !slot
   const holder = useContext(FooterSlotContext)
   const inMenu = Boolean(destructiveInMenu && destructive)
@@ -82,7 +84,7 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
     <div data-slot="record-footer" className={cn("flex w-full items-center gap-2 sm:flex-wrap", className)}>
       {primary && <Act action={primary} variant="default" className="min-w-0 flex-1 sm:flex-none sm:w-auto" />}
       {slot && <span ref={holder?.setElement} data-slot="record-footer-slot" className="contents" />}
-      {secondary?.slice(0, 2).map((a) => <Act key={a.label} action={a} variant="outline" className="hidden sm:inline-flex" />)}
+      {secondary?.slice(0, 2).map((a, i) => <Act key={a.label} action={a} variant="outline" className={phoneSecondary && i === 0 ? "shrink-0 text-navy" : "hidden sm:inline-flex"} />)}
       {(more.length > 0 || inMenu || (secondary?.length ?? 0) > 0 || Boolean(destructive)) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -93,8 +95,8 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align={wide ? "start" : "end"}>
-            {secondary?.slice(0, 2).map((a) => (
-              <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className="min-h-11 sm:hidden">
+            {secondary?.slice(0, 2).map((a, i) => (
+              <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className={cn("min-h-11 sm:hidden", phoneSecondary && i === 0 && "hidden")}>
                 {a.href && !a.disabled ? <Link href={a.href}>{a.label}</Link> : a.label}
               </DropdownMenuItem>
             ))}

@@ -53,7 +53,7 @@ export function FieldTokens() {
         </DsItem>
       </DsGroup>
       <DsGroup title="Type" line="One system, three surfaces: these are the admin's type roles, not a second scale. The display face names things; the body face says things. Each role is one iOS text style, so Dynamic Type scales it.">
-        <DsItem name="Roles" use="Type by role, never by size. Nothing under 14.">
+        <DsItem name="Roles" use="Type by role, never by size. On a phone the app is one step larger than the desktop, everywhere (Dec 2 2026): body 17, quiet 15, nothing under 13 (set while a field screen is mounted, base.css [data-field-type]).">
           <ul className="flex flex-col gap-4">
             {FIELD_TYPE.map((t) => (
               <li key={t.role} className="grid items-baseline gap-1 sm:grid-cols-[9rem_1fr_14rem]">

@@ -35,7 +35,14 @@ export function fieldActions({ stop, update, drop, leave, log = console.info }: 
   const actions: Partial<VisitActions> = {
     markDone: async (id) => (log("mark done", id), update({ done: true, money: "owed", moneyWord: `${money(stop.price)} unpaid` }), ok()),
     undoDone: async (id) => (paid() ? { ok: false, message: "A payment was recorded. Refund it from the job first." } : (log("undo done", id), update({ done: false, money: "owed", moneyWord: "" }), ok())),
-    move: async (id, day, time, options) => (log("move", id, day, time, options?.notify === false ? "quiet" : "text"), update({ day, notDone: undefined, ...windowOf(time) }), day === stop.day ? undefined : leave?.(), ok({ day: stop.day, personId: null, startTime: null })),
+    move: async (id, day, time, options) => {
+      const reassigned = Boolean(options?.personId && options.personId !== stop.visit?.personId)
+      log("move", id, day, time, options?.personId ?? "", options?.notify === false ? "quiet" : "text")
+      update({ day, notDone: undefined, ...windowOf(time), ...(reassigned && stop.visit ? { visit: { ...stop.visit, personId: options!.personId!, personName: options!.personId === "me" ? "Ryan Garner" : stop.visit.personName } } : {}) })
+      // a stop that goes to another person or another day leaves this person's day
+      if (day !== stop.day || reassigned) leave?.()
+      return ok({ day: stop.day, personId: null, startTime: null })
+    },
     cancel: async (id, reason) => (paid() ? { ok: false, message: HAS_PAYMENT } : (log("cancel", id, reason ?? ""), drop(), ok())),
     refundPayment: async (id) => (log("refund", id), update({ money: "owed", moneyWord: `${money(stop.price)} unpaid` }), ok()),
     edit: async (id, changes) => (log("edit", id, changes), ok()),

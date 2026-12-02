@@ -1,10 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Notice } from "@/components/blocks/Notice"
 import { TextLink } from "@/components/blocks/TextLink"
 import { checklistItems } from "@/components/blocks/Checklist"
 import { SectionCard } from "@/components/blocks/SectionCard"
+import { money } from "@/lib/admin/format"
 import { MessageTable } from "@/components/blocks/MessageTable"
 import { NotesAndHistory, type NoteOutcome } from "@/components/blocks/NotesAndHistory"
 import type { Person } from "@/lib/admin/types"
@@ -12,7 +13,8 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { formatPhone } from "@/lib/format/contact"
-import { ChecklistRows, ContactActions, FieldChip, FieldHeader, FactList, GateCodeCallout, PhotoStrip, PinnedBar } from "@/components/blocks/field"
+import { ChecklistRows, ContactActions, FieldChip, FieldHeader, GateCodeCallout, OfflineBanner, PhotoStrip, PinnedBar } from "@/components/blocks/field"
+import { useUndoToast } from "@/components/blocks/UndoToast"
 import { MessageDialog } from "../design/MessageDialog"
 import { PageLines } from "../design/PageLines"
 import { changeLines, linesRule, linesTotal, type LineChange, type PageLine } from "../design/record-page-model"
@@ -20,12 +22,14 @@ import type { VisitActions } from "../visit-actions-types"
 import { visitBar } from "../visit-bar-model"
 import { VisitFooter } from "../VisitFooter"
 import { visitFooter } from "../visit-collect-model"
-import { cardOf, rowState, yardFacts } from "./field-view"
+import { cardOf, rowState } from "./field-view"
 import { confirmFactsOf, factsOfStop } from "./field-facts"
 import { fieldBar } from "./field-bar"
 import type { FieldStop } from "./field-model"
 import { FieldShell } from "./FieldShell"
-import { FieldOnMyWay } from "./FieldOnMyWay"
+import { FieldNotDone } from "./FieldNotDone"
+import { FieldMove } from "./FieldMove"
+import { FoldCard, StopYard } from "./StopYard"
 import { EditPropertyDialog } from "./EditPropertyDialog"
 
 // "I'm here": one visit for the person at the curb (research, jobs 1 to 5; Storybook only). The street is the title; then the way in as one calm callout, Directions, Call and Send a message (the office's logged dialog), the
@@ -69,13 +73,27 @@ export interface AtVisitScreenProps {
   onNotDoneLater?: () => void
   /** start in this phase (a story) */
   initialPhase?: Phase
+  /** Undo on the On my way line was pressed: the text is stopped */
+  onMyWayUndo?: () => void
+  /** no signal: the banner, and On my way waits to send (the chip says so; it never says sent before it is) */
+  offline?: { waiting: number }
+  /** Ryan: Move or reassign offers a person row first (Me, then each person) */
+  canReassign?: boolean
+  /** Text opens the customer's one thread (the Inbox's) instead of a dialog of its own */
+  onOpenThread?: () => void
+  /** whose stop this is when it is not the signed-in person's ("Aaron"): said under the title */
+  ownedBy?: string
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today" }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread, canReassign, offline }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
-  const [asking, setAsking] = useState(false)
+  const [notDoneOpen, setNotDoneOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const toast = useUndoToast()
+  // Undo on the On my way line (or anything that takes the text back) puts the stop back before it started
+  useEffect(() => void (!onMyWaySent && !initialPhase && setPhase((p) => (p === "sent" ? "before" : p))), [onMyWaySent, initialPhase])
   const [messaging, setMessaging] = useState(false)
   const [property, setProperty] = useState(false)
   const [mine, setMine] = useState<TimelineLine[]>([])
@@ -100,9 +118,16 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
     setLines(next)
     onPrice?.(linesTotal(next))
   }
-  const yard = yardFacts(stop)
-  const jobName = stop.isPass ? `Season Pass ${stop.day.slice(0, 4)}` : stop.service
+    const jobName = stop.isPass ? `Season Pass ${stop.day.slice(0, 4)}` : stop.service
   const confirm = confirmFactsOf(stop, facts, who)
+  // On my way acts at once: the text goes, the line at the bottom offers Undo for ten seconds and the screen is already the stop (decided Dec 2 2026)
+  const sendNow = async (notify: boolean) => {
+    const out = await onMyWay(notify)
+    if (!out.ok) return setError(out.message)
+    setPhase("sent")
+    toast(!notify ? "Started, no text sent. " : offline ? `Will text ${stop.firstName} when there is signal. ` : `Texted ${stop.firstName}: ${who} is on the way. `, async () => (setPhase("before"), onMyWayUndo?.()))
+  }
+  const extraMore = [...(phase === "before" && !stop.done ? [{ label: "Start without notifying", onClick: () => void sendNow(false) }] : []), ...(onOpenCustomer ? [{ label: "Open customer", onClick: onOpenCustomer }] : [])]
   const addNote = async (text: string): Promise<NoteOutcome> => {
     const out = await onNote(text)
     if (!out.ok) return out
@@ -112,7 +137,8 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   }
   return (
     <FieldShell
-      header={<FieldHeader title={stop.street} line={<>{onOpenCustomer ? <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">{stop.customer}</TextLink> : stop.customer}{` · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.window}</FieldChip>} />}
+      banner={offline && <OfflineBanner waiting={offline.waiting} />}
+      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy}'s stop · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? (offline && !stop.done ? "On my way, waiting to send" : "On my way sent") : stop.window}</FieldChip>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>
@@ -131,23 +157,27 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
               onMarkedDone={() => onMarkDone?.()}
               onLeaveCollect={() => undefined}
               onNotDoneLater={onNotDoneLater}
-              intercept={{ "on-my-way": () => setAsking(true), text: () => setMessaging(true), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
+              immediateDone
+              phoneSecondary
+              extraMore={extraMore}
+              labels={{ move: "Move or reassign" }}
+              intercept={{ "on-my-way": () => void sendNow(true), "not-done": () => setNotDoneOpen(true), move: () => setMoveOpen(true), place: () => setMoveOpen(true), text: () => (onOpenThread ? onOpenThread() : setMessaging(true)), ...(onOpenJob ? { "open-job": onOpenJob } : {}) }}
             />
           </PinnedBar>
         )
       }
     >
       <GateCodeCallout code={card.gateCode} note={way} />
-      <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} textHref={card.textHref} onText={() => setMessaging(true)} street={card.street} firstName={card.firstName} />
-      <PageLines lines={lines} paid={paid} rule={rule} onChange={change} />
+      <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} textHref={card.textHref} onText={() => (onOpenThread ? onOpenThread() : setMessaging(true))} street={card.street} firstName={card.firstName} />
+      <StopYard stop={stop} last={stop.lastVisit} action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>} />
       {steps.length > 0 && (
         <SectionCard title={`Checklist · ${steps.filter((x) => x.done).length} of ${steps.length}`} id="field-steps" flush>
           <ChecklistRows bare label="Checklist" items={steps} onChange={(id, done) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, done } : s)))} />
         </SectionCard>
       )}
-      <SectionCard title="Photos" id="field-photos">
+      <FoldCard title="Photos" count={added.length > 0 ? String(added.length) : undefined}>
         <PhotoStrip
-          className="[&>ul]:-mx-5 [&>ul]:px-5"
+          className="[&>ul]:-mx-4 [&>ul]:px-4"
           photos={added}
           error={error}
           onAdd={async (file) => {
@@ -157,19 +187,20 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
             setAdded((a) => [...a, { id: out?.ok ? out.photo.id : file.name, url: out?.ok ? out.photo.url : URL.createObjectURL(file), alt: "Visit photo" }])
           }}
         />
-      </SectionCard>
-      {facts.messages.length > 0 && (
-        <SectionCard title="Messages" id="messages-h">
-          <MessageTable messages={facts.messages} to={{ sms: formatPhone(stop.phone ?? ""), email: facts.client?.email ?? "" }} toolbar={false} compact />
-        </SectionCard>
-      )}
-      <SectionCard title="Notes and history" id="notes-h">
+      </FoldCard>
+      <FoldCard title="Note and history">
         <NotesAndHistory bare lines={[...mine, ...(history ?? facts.visit.timeline ?? [])]} onAddNote={addNote} now={new Date(`${day}T20:00:00Z`)} />
-      </SectionCard>
-      <SectionCard title="Property" id="field-property" flush action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>}>
-        {yard.length > 0 ? <FactList bare facts={yard} /> : <p className="px-5 py-4 type-admin-body text-muted-foreground">Not set</p>}
-      </SectionCard>
-      <FieldOnMyWay open={asking} onOpenChange={setAsking} facts={confirm} onConfirm={async (notify) => ((await onMyWay(notify)).ok && (setPhase("sent"), setAsking(false)), { ok: true as const })} />
+      </FoldCard>
+      <FoldCard title="What's included" count={money(linesTotal(lines))}>
+        <PageLines lines={lines} paid={paid} rule={rule} onChange={change} />
+      </FoldCard>
+      {facts.messages.length > 0 && (
+        <FoldCard title="Messages" count={String(facts.messages.length)}>
+          <MessageTable messages={facts.messages} to={{ sms: formatPhone(stop.phone ?? ""), email: facts.client?.email ?? "" }} toolbar={false} compact />
+        </FoldCard>
+      )}
+      <FieldMove visit={facts.visit} today={day} actions={actions} people={canReassign ? people : undefined} open={moveOpen} onOpenChange={setMoveOpen} onMoved={() => onNotDoneLater?.()} />
+      <FieldNotDone visit={facts.visit} today={day} actions={actions} open={notDoneOpen} onOpenChange={setNotDoneOpen} onLeft={onNotDoneLater} />
       {messaging && <MessageDialog facts={confirm} onClose={() => setMessaging(false)} onSend={(m) => void actions?.sendText(facts.visit.clientId, stop.id, m.body)} />}
       {property && <EditPropertyDialog propertyId={`property-${facts.visit.clientId}`} yard={stop.yard ?? { mustBeHome: false }} actions={actions} onClose={() => setProperty(false)} />}
       {stop.done && !state && <Notice tone="success">Done</Notice>}

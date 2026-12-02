@@ -19,10 +19,13 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 export const Conversations: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    const rows = within(canvas.getByRole("list")).getAllByRole("button")
-    await expect(rows[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
+    // two groups (decided Dec 2 2026): the one that was not delivered waits on you; the rest are earlier. Ryan's rows name the stop's street.
+    await expect(canvas.getByRole("heading", { name: "Waiting on you" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "Earlier" })).toBeInTheDocument()
+    const waiting = within(canvas.getAllByRole("list")[0]!).getAllByRole("button")
+    await expect(waiting[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await userEvent.type(canvas.getByRole("searchbox"), "larson")
-    await expect(within(canvas.getByRole("list")).getAllByRole("button")).toHaveLength(1)
+    await expect(within(canvas.getAllByRole("list").at(-1)!).getAllByRole("button")).toHaveLength(1)
   },
 }
 export const NoMessagesYet: Story = { ...phone, args: { messages: [] }, play: async ({ canvas }) => expect(canvas.getByText("No messages yet")).toBeInTheDocument() }
@@ -34,8 +37,11 @@ export const Offline: Story = { ...phone, args: { offline: { waiting: 0 } }, pla
 /** A thread: the day-set text as a quiet row, the text from the office as a bubble, and the ONE pinned Send a message. */
 export const Thread: Story = {
   ...phone,
-  render: () => <MessageThreadScreen person={nick} messages={MESSAGES} onBack={fn()} onOpenCustomer={fn()} onOpenVisit={fn()} onSend={fn()} />,
+  render: () => <MessageThreadScreen person={nick} messages={MESSAGES} onBack={fn()} onOpenCustomer={fn()} onOpenVisit={fn()} visitLine="Today, any time, 153 Weld County Rd 5" onSend={fn()} />,
   play: async ({ canvas, canvasElement }) => {
+    // Call is in the header; the stop the thread is about is one press away; there are no inbound replies in the office today (flagged in docs/plans/2026-12-01-field-flows.md)
+    await expect(canvas.getByRole("link", { name: "Call Nick" })).toHaveAttribute("href", expect.stringContaining("tel:"))
+    await expect(canvas.getByRole("button", { name: "Today, any time, 153 Weld County Rd 5" })).toBeInTheDocument()
     await expect(canvas.getByText("Trailhead: Please leave the side gate unlocked on Thursday.")).toBeInTheDocument()
     await expect(canvas.getByText(/Text from the office · text · Nov 10 · Delivered/)).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "Send a message" }))

@@ -34,18 +34,21 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
     <header data-slot="field-header" className={className}>
       <div className={cn(column, "flex flex-col gap-1 pt-1")}>
         {back && (
+          <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
             <ChevronLeft className="size-5" aria-hidden />
             {back.label}
           </button>
+          {status}
+          </div>
         )}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
-            {(line || status) && (
+            {(line || (status && !back)) && (
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
-                {status}
+                {!back && status}
               </div>
             )}
           </div>
@@ -58,9 +61,16 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
 }
 
 /** A 48 px outline icon button, the admin's own (a name for a screen reader, an optional unread dot). */
-export function HeaderButton({ label, children, onClick, unread }: { label: string; children: ReactNode; onClick?: () => void; unread?: boolean }) {
+export function HeaderButton({ label, children, onClick, unread, href }: { label: string; children: ReactNode; onClick?: () => void; unread?: boolean; /** a link (Call in a thread's header is a tel: address) */ href?: string }) {
+  const cls = cn("relative flex size-12 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-navy shadow-xs hover:bg-stone", FIELD_FOCUS)
+  if (href)
+    return (
+      <a href={href} aria-label={label} className={cls}>
+        {children}
+      </a>
+    )
   return (
-    <button type="button" aria-label={label} onClick={onClick} className={cn("relative flex size-12 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-navy shadow-xs hover:bg-stone", FIELD_FOCUS)}>
+    <button type="button" aria-label={label} onClick={onClick} className={cls}>
       {children}
       {unread && <span aria-label="Unread" className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-primary" />}
     </button>

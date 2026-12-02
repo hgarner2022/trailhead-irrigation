@@ -31,9 +31,10 @@ export const AtTheVisit: Story = {
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Add photo" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
-    // below sm the footer is one row: Mark done and More; Not done is the first item in More
+    // the footer is Mark done and a quiet Not done beside it, and More (Move or reassign, Edit, Done on another day)
+    await expect(canvas.getByRole("button", { name: "Not done" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "More" }))
-    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Not done" })).toBeInTheDocument()
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Move or reassign" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
   },
 }
@@ -72,45 +73,48 @@ export const WritingANote: Story = {
   ...phone,
   args: { stop: byId("f3"), photos: [], initialPhase: "working", history: HISTORY.f3 },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Dog in the yard, ring the bell first.")).toBeInTheDocument()
+    // the note is on the first screen as "Last visit" and again in the folded Note and history
+    await expect(canvas.getAllByText("Dog in the yard, ring the bell first.")).toHaveLength(2)
     await expect(canvas.getByLabelText("Add a note")).toBeInTheDocument()
   },
 }
 
 const markNotDone = fn(async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } }))
-const notDoneActions = { markNotDone, putBack: fn(async () => ({ ok: true as const, data: undefined })) } as unknown as VisitActions
+const move = fn(async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } }))
+const notDoneActions = { markNotDone, move, putBack: fn(async () => ({ ok: true as const, data: undefined })) } as unknown as VisitActions
 
-/** Not done is the office's own dialog (one model, `not-done-flow.ts`, one component for both doors): "Why", nothing chosen, "Pick a new day" off until a reason is. */
+/** Not done is a visible quiet button beside Mark done (decided Dec 2 2026): the reasons are rows; pressing one goes to the calendar. "Something else" asks what happened first. */
 export const NotDone: Story = {
   ...phone,
   args: { initialPhase: "working", actions: notDoneActions },
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
-    await expect(await body.findByRole("button", { name: "Pick a new day" })).toBeDisabled()
-    await userEvent.selectOptions(body.getByRole("combobox", { name: "Why" }), "Something else")
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await expect(await body.findByRole("radio", { name: /Could not get in/ })).toBeInTheDocument()
+    await userEvent.click(body.getByRole("radio", { name: /Something else/ }))
+    await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
     await expect(body.getByLabelText("What happened")).toBeInTheDocument()
   },
 }
 
-/** Not done, then Pick a new day: the reason is written and the office's Move dialog opens with Move and text the customer. */
+/** Not done is four presses: Not done, a reason, Move and text. The calendar opens on the soonest day with its times above the buttons. */
 export const NotDonePickDayTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
   args: { initialPhase: "working", actions: notDoneActions },
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
-    await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "No water on")
-    await userEvent.click(body.getByRole("button", { name: "Pick a new day" }))
+    markNotDone.mockClear()
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await body.findByRole("radio", { name: /No water on/ }))
+    await expect(await body.findByText("Any time")).toBeInTheDocument()
+    await userEvent.click(await body.findByRole("button", { name: "Move and text Christopher" }))
     await expect(markNotDone).toHaveBeenCalledWith("f2", "no-water", undefined)
-    await expect(await body.findByRole("button", { name: "Move and text the customer" })).toBeInTheDocument()
+    await expect(move).toHaveBeenCalled()
   },
 }
 
-/** Not done, then Later (under the caret): the reason is written and the visit waits on Unscheduled, first, with the reason. */
+/** Not done, then Later (the quiet button): the reason is written and the visit waits on Unscheduled, first, with the reason. */
 export const NotDoneLaterTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
@@ -118,11 +122,9 @@ export const NotDoneLaterTest: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     markNotDone.mockClear()
-    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Not done" }))
-    await userEvent.selectOptions(await body.findByRole("combobox", { name: "Why" }), "Could not get in")
-    await userEvent.click(body.getByRole("button", { name: "More ways" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Later" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await body.findByRole("radio", { name: /Could not get in/ }))
+    await userEvent.click(await body.findByRole("button", { name: "Later" }))
     await expect(markNotDone).toHaveBeenCalledWith("f2", "could-not-get-in", undefined)
   },
 }

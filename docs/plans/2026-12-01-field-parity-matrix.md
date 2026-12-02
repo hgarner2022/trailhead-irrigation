@@ -368,3 +368,10 @@ Everything else on a field screen is a word the office already uses.
 | 10 | The lock-screen story only (not an app screen) | "Badge only" (the name of the muted bell on a silent push) | A label for the prototype's picture of a silent push |
 
 Push titles and bodies are NOT new: each is an existing alert's name and sentence (`docs/plans/2026-12-01-field-flows.md`, "Push notifications").
+
+## 8. Status after the Dec 2 2026 build (`field-build`)
+
+The office rows above still hold. What changed, and what stayed open, from `docs/plans/2026-12-02-field-build-plan.md`:
+
+- **Done:** the type size (body 17, quiet 15, floor 13); "+" for both roles and the header magnifier for a tech; the four-press hot path (On my way, Mark done, Charge, Next) with Undo at the bottom; the stop screen order; Not done as a visible button with reason rows then the calendar; the Paid screens (one receipt channel, "Next: street"); the Inbox in two groups with a tech's Not done in Ryan's list; threads with Call in the header; Text on a stop opens the thread; search people first with Call; Move or reassign with the person first; Place from Unscheduled on the phone; a customer's page starts with Call, Text and Directions; offline On my way says "waiting to send".
+- **Open (not built in this pass):** problem 14's long office pages (a job, an invoice) are not folded and a customer's contact strip sits above the office page's title rather than under it; problem 15 (no small targets pressed together) is only fixed where this pass touched the bar (Not done is 48 high beside Mark done and More with 8 px between), not on the office quote line or the split buttons; Book a job and the quote are still the office's own sheets (no full-width "Book and text", services as rows); the reply box in a thread is still the office's logged dialog behind "Send a message"; inbound customer replies are not modelled (two-way texting is a real-build item, see the flows doc).

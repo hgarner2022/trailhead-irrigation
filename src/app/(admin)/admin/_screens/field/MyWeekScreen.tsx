@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import { FieldHeader, HeaderButtons, useFieldColumn } from "@/components/blocks/field"
 import type { FieldStop, WeekDay } from "./field-model"
 import { todayRowOf } from "./field-view"
@@ -9,6 +9,7 @@ import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import type { Person } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
+import { Button } from "@/components/ui/button"
 import { FieldShell } from "./FieldShell"
 import { cn } from "@/lib/utils"
 
@@ -34,9 +35,11 @@ export interface MyWeekScreenProps {
   unscheduled?: FieldStop[]
   /** a row opens its visit (the gate code and the access note for tomorrow) */
   onOpen?: (id: string) => void
+  /** Place on an Unscheduled row: the sheet that gives the visit a day (and a person) */
+  onPlace?: (id: string) => void
 }
 
-export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [], controls }: MyWeekScreenProps) {
+export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [], controls, onPlace }: MyWeekScreenProps) {
   const { inShell, column } = useFieldColumn()
   return (
     <FieldShell
@@ -55,7 +58,16 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
       {unscheduled.length > 0 && (
         <TodayGroup heading="Unscheduled" group="ahead" count={unscheduled.length}>
           {unscheduled.map((s) => (
-            <TodayVisitRow key={s.id} {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson onOpen={(id) => onOpen?.(id)} />
+            <Fragment key={s.id}>
+              <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson onOpen={(id) => onOpen?.(id)} />
+              {onPlace && (
+                <li className="bg-card px-4 py-2">
+                  <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => onPlace(s.id)}>
+                    {`Place ${s.firstName}`}
+                  </Button>
+                </li>
+              )}
+            </Fragment>
           ))}
         </TodayGroup>
       )}

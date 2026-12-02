@@ -1,15 +1,15 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { CalendarCheck, ChevronRight, Sun } from "lucide-react"
-import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
+import { CalendarCheck, Sun } from "lucide-react"
+import { ActionBar, FieldEmpty, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { Notice } from "@/components/blocks/Notice"
 import { isPastWindow, type MyDay } from "./field-model"
 import { cardOf, todayRowOf } from "./field-view"
-import { FieldOnMyWay } from "./FieldOnMyWay"
+import { useUndoToast } from "@/components/blocks/UndoToast"
 import { FieldShell } from "./FieldShell"
 
 // My day, the tech's first tab (docs/plans/2026-12-01-field-app-design.md, section 3; Storybook only): "Today" over the date and the count, ONE card for where next (street, the way in, Directions, Call, Text) and the rest as compact
@@ -28,8 +28,10 @@ export interface MyDayScreenProps {
   /** the visits On my way has gone for */
   sent?: string[]
   onOpen?: (id: string) => void
-  /** `notify` false is "Start without notifying" */
+  /** On my way texts at once (decided Dec 2 2026: no confirm sheet); `notify` false is the quiet start, never offered here */
   onMyWay?: (id: string, notify?: boolean) => Promise<Answer>
+  /** Undo on the "Texted Christopher" line: the text is stopped */
+  onMyWayUndo?: (id: string) => void
   /** the signed-in person's first name: who is coming, in the text */
   who?: string
   onCreate?: () => void
@@ -56,18 +58,21 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
-  const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
+  const toast = useUndoToast()
   const next = day.next
   const nextSent = Boolean(next && gone.includes(next.id))
-  const count = `${day.rows.length} ${day.rows.length === 1 ? "visit" : "visits"}`
   const doneCount = day.rows.filter((r) => r.done).length
-  const send = async (notify: boolean) => {
-    const out = next && onMyWay ? await onMyWay(next.id, notify) : ({ ok: true } as const)
-    if (out.ok && next) (setGone((ids) => [...ids, next.id]), setAsking(false))
-    return out
+  // On my way acts at once: the text goes, the line at the bottom offers Undo for ten seconds and the stop opens (decided Dec 2 2026)
+  const send = async () => {
+    if (!next) return
+    const out = onMyWay ? await onMyWay(next.id, true) : ({ ok: true } as const)
+    if (!out.ok) return
+    setGone((ids) => [...ids, next.id])
+    toast(offline ? `Will text ${next.firstName} when there is signal. ` : `Texted ${next.firstName}: ${who} is on the way. `, async () => (setGone((ids) => ids.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
+    onOpen?.(next.id)
   }
   // the hero is the current stop: the list is the other stops, the remaining ones in route order and the done ones under them
   const rows = day.rows.filter((r) => r.id !== next?.id)
@@ -76,18 +81,25 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
     { key: "ahead" as const, rows: rows.filter((r) => !r.done && !isPastWindow(r, now)) },
     { key: "done" as const, rows: rows.filter((r) => r.done) },
   ]
+  // Needs action is a small chip in the title row (it is the Inbox's list): nothing under the title
+  const needsChip = needsCount > 0 ? (
+    <button type="button" data-slot="field-needs-count" onClick={() => (onNeeds ? onNeeds() : document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" }))} className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 type-admin-meta font-medium text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+      Needs action
+      <span className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">{needsCount}</span>
+    </button>
+  ) : undefined
   return (
     <FieldShell
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
       header={
         <FieldHeader
-          title={title}
-          line={day.dayWords}
-          door={inShell ? undefined : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
+          title={day.rows.length > 0 ? `${title}, ${doneCount} of ${day.rows.length} done` : title}
+          line={controls ? undefined : day.dayWords}
+          door={inShell ? needsChip : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
           {money && money.length > 0 && (
-            <p data-slot="field-day-money" className="mt-1 flex flex-wrap gap-x-3 type-admin-meta text-muted-foreground tabular-nums">
-              {money.map((m) => (
+            <p data-slot="field-day-money" className="flex gap-x-3 type-admin-meta text-muted-foreground tabular-nums">
+              {money.filter((m) => m.label !== "Today").map((m) => (
                 <span key={m.label}>
                   {m.label} <span className="font-semibold text-foreground">{m.value}</span>
                 </span>
@@ -95,20 +107,10 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
             </p>
           )}
           {controls}
-          <DayBar done={doneCount} total={day.rows.length} />
         </FieldHeader>
       }
-      bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => setAsking(true) }} />}
+      bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => void send() }} />}
     >
-      {needsCount > 0 && (
-        <button type="button" data-slot="field-needs-count" onClick={() => (onNeeds ? onNeeds() : document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" }))} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
-          Needs action
-          <span className="flex items-center gap-2">
-            <span className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">{needsCount}</span>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-          </span>
-        </button>
-      )}
       {notice && (
         <Notice tone="success" role="status" className="type-admin-body">
           {notice}
@@ -131,7 +133,6 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
         </div>
       )}
       {needs}
-      {next && <FieldOnMyWay open={asking} onOpenChange={setAsking} facts={{ first: next.firstName, who, service: next.service.toLowerCase(), amount: "", phone: next.phone ?? "", address: next.street, dueOn: "" }} onConfirm={send} />}
     </FieldShell>
   )
 }

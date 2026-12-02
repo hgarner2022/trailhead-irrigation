@@ -58,3 +58,7 @@ One list, unread first, two groups: waiting on you, earlier. Rows are customer m
 ## Before any real (Expo) build
 
 Thirty minutes each with Ryan and one tech, using the ten questions at the end of the JTBD research. Desk research cannot replace it.
+
+## New words built (one list for Hannah, Dec 2 2026)
+
+"This yard", "Last visit" (headings on the stop); "Texted Christopher: Ryan is on the way." (the Undo line); "Will text Christopher when there is signal"; "On my way, waiting to send"; "Start without notifying" (now under More); "Done on another day" (under More); "Next: 153 Weld County Rd 5" (the pinned button after Paid); "Waiting on you", "Earlier" (Inbox groups); "Aaron's stop" (under a stop that is not yours); "Aaron's day" (a pressed team line); "Move or reassign", "Who", "Me, Ryan Garner" (the person row), "Without texting"; "Place" and "Place and text Christopher", "Place Christopher" (Unscheduled); "Needs signal." (a card with no signal, was "No signal."); "Aaron could not finish 312 Cherry Ave: Could not get in." (the row a tech's Not done leaves in Ryan's Inbox); "Call Christopher" (the search row). Everything else is the office's own.

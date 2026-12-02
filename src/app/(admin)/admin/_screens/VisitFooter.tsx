@@ -98,10 +98,18 @@ export interface VisitFooterProps {
   destructiveInMenu?: boolean
   /** Not done's "Later" was written: the visit waits on Unscheduled */
   onNotDoneLater?: () => void
+  /** the phone: Mark done acts at once (Undo at the bottom) and the day it was done on is a quiet "Done on another day" under More */
+  immediateDone?: boolean
+  /** the phone: the first outline (Not done) stays visible beside the primary */
+  phoneSecondary?: boolean
+  /** more rows at the end of More (the phone's "Start without notifying", "Open customer") */
+  extraMore?: FooterAction[]
+  /** a word of a button the phone says its own way ("Move or reassign") */
+  labels?: Partial<Record<BarId, string>>
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels = {} }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
   const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not done's Pick a new day opens Move, then the confirm closes Not done, and that must not close Move
@@ -121,10 +129,17 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
     if (!actions) return console.info("customer confirmed", visit.id)
     run(() => actions.confirmDay(visit.id), () => toast("Marked confirmed. "))
   }
+  const doneNow = () => {
+    if (!actions) return (console.info("mark done", visit.id), onMarkedDone())
+    run(
+      () => actions.markDone(visit.id, {}),
+      () => (toast("Marked done. ", async () => void (await actions.undoDone(visit.id))), onMarkedDone()),
+    )
+  }
   const act: Record<BarId, FooterAction> = {
     place: { label: LABELS.place, onClick: () => setOpen("move") },
     move: { label: LABELS.move, onClick: () => setOpen("move") },
-    "mark-done": { label: LABELS["mark-done"], onClick: () => setOpen("done") },
+    "mark-done": { label: LABELS["mark-done"], onClick: immediateDone ? doneNow : () => setOpen("done"), disabled: immediateDone ? pending : undefined },
     "not-done": { label: LABELS["not-done"], onClick: () => setOpen("not-done") },
     edit: { label: LABELS.edit, onClick: () => setOpen("edit") },
     text: { label: LABELS.text, onClick: () => setOpen("text") },
@@ -136,7 +151,9 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
     "undo-done": { label: LABELS["undo-done"], onClick: undo, disabled: pending },
     refund: { label: refund ? `Refund ${money(refund.left)}` : LABELS.refund, onClick: () => setOpen("refund") },
   }
-  const pick = (id: BarId): FooterAction => (intercept[id] ? { ...act[id], href: undefined, onClick: intercept[id] } : act[id])
+  const named = (id: BarId): FooterAction => (labels[id] ? { ...act[id], label: labels[id]! } : act[id])
+  const pick = (id: BarId): FooterAction => (intercept[id] ? { ...named(id), href: undefined, onClick: intercept[id] } : named(id))
+  const anotherDay: FooterAction[] = immediateDone && (bar.primary === "mark-done" || bar.more.includes("mark-done")) ? [{ label: "Done on another day", onClick: () => setOpen("done") }] : []
   const secondary = bar.secondary.map(pick)
   return (
     <>
@@ -146,9 +163,10 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
         <RecordFooter
           primary={bar.primary ? pick(bar.primary) : undefined}
           secondary={secondary.length === 0 ? undefined : secondary.length === 1 ? [secondary[0]!] : [secondary[0]!, secondary[1]!]}
-          more={bar.more.map(pick)}
+          more={[...bar.more.map(pick), ...anotherDay, ...extraMore]}
           destructive={bar.destructive ? pick(bar.destructive) : undefined}
           destructiveInMenu={destructiveInMenu}
+          phoneSecondary={phoneSecondary}
         />
       )}
       <p role="alert" className={`${FORM_STATUS} w-full text-destructive`}>

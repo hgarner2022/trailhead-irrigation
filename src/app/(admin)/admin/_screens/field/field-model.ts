@@ -14,6 +14,14 @@ import type { AdminData, ClientCard, Town, Visit, Yard } from "@/lib/admin/types
 import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
 import { dayOfVisit, kindLabel, timeWords, visitLine, visitPrice } from "../visit-panel-model"
 
+/** The visit before this one at the property: the date, the service, who did it and the newest note on it (shown on the stop as "Last visit"). */
+export interface LastVisit {
+  day: string
+  service: string
+  who: string
+  note?: string
+}
+
 export interface FieldStop {
   id: string
   /** the street line, "206 Coal Creek Dr": the one thing read at the curb */
@@ -50,6 +58,8 @@ export interface FieldStop {
   /** the service's checklist template, copied to this visit (src/lib/checklists.ts); absent when the service has none */
   checklist?: readonly string[]
   card?: ClientCard
+  /** the visit before this one at the property, when there was one */
+  lastVisit?: LastVisit
   /** the visit behind the stop, so the office's own dialogs and plans read what the office reads */
   visit?: Visit
 }

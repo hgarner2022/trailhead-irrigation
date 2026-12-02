@@ -59,6 +59,8 @@ export interface DayCalendarProps {
   recommendedDay?: string | null
   /** mark the time each open day's offer flags `best` with "Recommended" (the engine's pick, never a reason, never chosen for the customer); the customer forms turn this on, the office calendars do not */
   markBest?: boolean
+  /** the phone's sheet: a week that is wholly before `free.from` is not drawn (two empty rows are not worth the room) */
+  hidePastWeeks?: boolean
 }
 
 const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -81,7 +83,7 @@ function weeksOf(ym: string, yearless = false): (string | null)[][] {
 
 const LINK = "inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2"
 
-export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2, note = "", onNote, error, className, timed = true, current: yourDay = null, currentLabel = "Your day", free, anyTime = false, timesHint, density = "page", autoFocusDay = false, yearless = false, recommendedStart = null, recommendedDay = null, markBest = false }: DayCalendarProps) {
+export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2, note = "", onNote, error, className, timed = true, current: yourDay = null, currentLabel = "Your day", free, anyTime = false, timesHint, density = "page", autoFocusDay = false, yearless = false, recommendedStart = null, recommendedDay = null, markBest = false, hidePastWeeks = false }: DayCalendarProps) {
   const Month = headingLevel === 2 ? "h2" : "h3"
   const id = useId()
   const grid = useRef<HTMLTableElement>(null)
@@ -169,7 +171,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
             </thead>
           )}
           <tbody>
-            {weeksOf(month, yearless).map((week, i) => (
+            {weeksOf(month, yearless).filter((week) => !(hidePastWeeks && free && week.every((d) => d === null || d < free.from))).map((week, i) => (
               <tr key={i}>
                 {week.map((day, j) => {
                   if (!day) return <td key={j} />

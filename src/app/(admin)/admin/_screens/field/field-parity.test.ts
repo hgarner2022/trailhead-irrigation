@@ -25,7 +25,9 @@ describe("the field's bar is the office's visitBar", () => {
   it("is the office's own once started, and Send a message lives in the contact row, not in More", () => {
     const bar = barOf(byId("f2"), true)
     expect(bar.primary).toBe("mark-done")
-    expect(bar.secondary).toEqual(["move", "not-done"])
+    // Not done is the one visible quiet secondary; Move (said "Move or reassign" on the phone) is under More with the rest (Dec 2 2026)
+    expect(bar.secondary).toEqual(["not-done"])
+    expect(bar.more).toContain("move")
     expect(bar.more).not.toContain("text")
   })
 

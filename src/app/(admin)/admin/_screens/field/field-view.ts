@@ -3,6 +3,7 @@ import type { StopCardData, FieldTone } from "@/components/blocks/field"
 import { accessLine, directionsUrl, smsHref, type FieldStop } from "./field-model"
 import { telHref } from "@/components/blocks/CustomerCard"
 import { areaIndexOf } from "@/components/blocks/area-colours"
+import { longDay } from "@/lib/admin/format"
 import type { AreaGroup } from "@/lib/admin/types"
 
 /** "10 am to 12 pm" gives "10 am"; "9 to 11 am" gives "9 am" (the suffix is shared); Any time stays. */
@@ -73,3 +74,6 @@ export function todayRowOf(stop: FieldStop & { route: number }, areas: AreaGroup
 
 /** The exact text On my way sends, in the words the job flow already shows (`design/JobFlow.tsx`): shown in the sheet before it goes (the teardown's pattern 7). */
 export const onMyWayText = (who: string, street: string) => `Trailhead: ${who} is on the way to ${street}.`
+
+/** The stop in one line for a thread's header: "Today, 10 am to 12 pm, 206 Coal Creek Dr" (the day's word is Today on the app's day, else the weekday and date). */
+export const stopLine = (stop: Pick<FieldStop, "day" | "window" | "street">, today: string): string => `${stop.day === today ? "Today" : longDay(stop.day)}, ${stop.window.toLowerCase() === "any time" ? "any time" : stop.window}, ${stop.street}`

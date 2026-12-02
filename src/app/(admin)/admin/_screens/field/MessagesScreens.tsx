@@ -3,7 +3,9 @@
 import { useState, type ReactNode } from "react"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { Button } from "@/components/ui/button"
-import { FieldHeader, FieldLoading, OfflineBanner, PinnedBar } from "@/components/blocks/field"
+import { FieldHeader, FieldLoading, HeaderButton, OfflineBanner, PinnedBar } from "@/components/blocks/field"
+import { telHref } from "@/components/blocks/CustomerCard"
+import { ChevronRight, Phone } from "lucide-react"
 import { MessageThread, messageMeta } from "@/components/blocks/MessageThread"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
@@ -38,14 +40,47 @@ export interface MessagesScreenProps {
   offline?: { waiting: number }
 }
 
+/** One row of the Inbox: the person (and for Ryan the stop's street), the last message and how it went. Same card as the phone lists. */
+function ConversationRow({ id, title, line, when, onOpen }: { id: string; title: string; line: string; when: string; onOpen?: (id: string) => void }) {
+  return (
+    <li>
+      <button type="button" onClick={() => onOpen?.(id)} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="type-admin-section text-navy [overflow-wrap:anywhere]">{title}</span>
+        <span className="type-admin-body [overflow-wrap:anywhere]">{line}</span>
+        <span className="type-admin-meta text-muted-foreground">{when}</span>
+      </button>
+    </li>
+  )
+}
+
+// The Inbox is one list in two groups (decided Dec 2 2026): "Waiting on you" (what needs a person: the office's Needs action rows, and a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's
+// rows name the person and the stop (the street); a tech's own rows name the person.
 export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages", top }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
-  const rows = conversationsOf(messages, people, viewer, query).map((c) => ({ id: c.person.clientId, title: c.person.name, line: c.latest.body, when: messageMeta(c.latest) }))
+  const named = viewer.role === "admin"
+  const convs = conversationsOf(messages, people, viewer, query)
+  const rowOf = (c: (typeof convs)[number]) => ({ id: c.person.clientId, title: named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name, line: c.latest.body, when: messageMeta(c.latest) })
+  const waiting = convs.filter((c) => c.trouble).map(rowOf)
+  const earlier = convs.filter((c) => !c.trouble).map(rowOf)
   return (
     <FieldShell banner={offline && <OfflineBanner waiting={offline.waiting} />} header={<FieldHeader title={title} />}>
-      {top}
-      {top && <SectionHeading level={2} size="section">Messages</SectionHeading>}
-      {failed ? <AdminErrorState kind="error" onRetry={failed.onRetry} /> : loading ? <FieldLoading /> : <PhoneList rows={rows} query={query} onQuery={setQuery} placeholder="Search by name or street" onOpen={onOpen} emptyTitle={query ? "No customers match." : "No messages yet"} />}
+      {failed ? (
+        <AdminErrorState kind="error" onRetry={failed.onRetry} />
+      ) : loading ? (
+        <FieldLoading />
+      ) : (
+        <>
+          <section aria-labelledby="inbox-waiting" className="flex flex-col gap-3">
+            <SectionHeading id="inbox-waiting" level={2} size="section">Waiting on you</SectionHeading>
+            {top}
+            {waiting.length > 0 && <ul data-slot="inbox-waiting-conversations" className="flex flex-col gap-2">{waiting.map((r) => <ConversationRow key={r.id} {...r} onOpen={onOpen} />)}</ul>}
+          </section>
+          <section aria-labelledby="inbox-earlier" className="flex flex-col gap-3">
+            <SectionHeading id="inbox-earlier" level={2} size="section">Earlier</SectionHeading>
+            <PhoneList rows={earlier} query={query} onQuery={setQuery} placeholder="Search by name or street" onOpen={onOpen} emptyTitle={query ? "No customers match." : "No messages yet"} />
+          </section>
+        </>
+      )}
     </FieldShell>
   )
 }
@@ -59,6 +94,8 @@ export interface MessageThreadScreenProps {
   onOpenCustomer?: () => void
   /** the visit the newest message was about, when it is one this person can open */
   onOpenVisit?: () => void
+  /** the stop the thread is about in the app's words ("Today, 10 am to 12 pm, 206 Coal Creek Dr"); pressing it opens the stop */
+  visitLine?: string
   onSend?: (m: { channel: "text" | "email"; body: string }) => void
   /** texts are paused (`TEXTS_PAUSED`): the office's own line says where the message goes */
   paused?: boolean
@@ -66,7 +103,7 @@ export interface MessageThreadScreenProps {
   offline?: { waiting: number }
 }
 
-export function MessageThreadScreen({ person, messages, onBack, backLabel = "Messages", onOpenCustomer, onOpenVisit, onSend, paused, offline }: MessageThreadScreenProps) {
+export function MessageThreadScreen({ person, messages, onBack, backLabel = "Messages", onOpenCustomer, onOpenVisit, visitLine, onSend, paused, offline }: MessageThreadScreenProps) {
   const [writing, setWriting] = useState(false)
   const thread = threadOf(messages, person.clientId)
   const phone = person.phone ? formatPhone(person.phone) : ""
@@ -78,14 +115,16 @@ export function MessageThreadScreen({ person, messages, onBack, backLabel = "Mes
         <FieldHeader
           title={person.name}
           back={onBack ? { label: backLabel, onBack } : undefined}
-          line={
-            <span className="flex flex-wrap items-center gap-x-4">
-              {phone || person.email}
-              {onOpenCustomer && <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">Open customer</TextLink>}
-              {onOpenVisit && <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenVisit} className="-my-3.5 inline-flex min-h-12 items-center">Open visit</TextLink>}
-            </span>
-          }
-        />
+          line={onOpenCustomer ? <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">{phone || person.email || "Open customer"}</TextLink> : phone || person.email}
+          door={person.phone ? <HeaderButton label={`Call ${person.firstName}`} href={telHref(person.phone)}><Phone className="size-5" aria-hidden /></HeaderButton> : undefined}
+        >
+          {onOpenVisit && visitLine && (
+            <button type="button" onClick={onOpenVisit} data-slot="thread-stop" className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="[overflow-wrap:anywhere]">{visitLine}</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          )}
+        </FieldHeader>
       }
       bar={
         <PinnedBar>

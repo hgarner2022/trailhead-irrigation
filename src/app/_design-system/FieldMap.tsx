@@ -30,12 +30,16 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "Everything", name: "Jobs (one Filter sheet)", id: "admin-tech-view-app--jobs-phone-list", question: "Find a job" },
   { door: "Both", name: "The bar, a tech: Schedule and Inbox", id: "admin-tech-view-app--bar-for-a-tech", question: "Where am I?" },
   { door: "Both", name: "ONE Schedule: today, the day strip, Week", id: "admin-tech-view-app--one-schedule", question: "What is today, what is next?" },
-  { door: "Both", name: "Inbox: Needs action and the message threads", id: "admin-tech-view-app--messages", question: "What needs an answer?" },
+  { door: "Both", name: "Inbox: Waiting on you, then Earlier", id: "admin-tech-view-app--messages", question: "What needs an answer?" },
   { door: "Both", name: "A message thread, Send a message", id: "admin-tech-view-app--message-thread", question: "What were they told?" },
   { door: "Everything", name: "More, an admin (no Reports or Settings in the app)", id: "admin-tech-view-app--more-for-an-admin", question: "Where is the rest?" },
   { door: "Everything", name: "Notifications, the lock screen and Needs action", id: "admin-tech-view-push-notifications--lock-screen-admin", question: "What needs me?" },
   { door: "Everything", name: "Notifications, one person's settings", id: "admin-tech-view-push-notifications--under-more", question: "What do I get told?" },
   { door: "My day", name: "Notifications, the ask on the first visit", id: "admin-tech-view-push-notifications--ask-on-first-visit", question: "May we tell you?" },
+  { door: "My day", name: "On my way with no signal, waiting to send", id: "admin-tech-view-app--offline-on-my-way", question: "Did they get told?" },
+  { door: "Both", name: "Move or reassign, the person first", id: "admin-tech-view-app--reassign-for-an-admin", question: "Who has it, and when?" },
+  { door: "Both", name: "Place from Unscheduled", id: "admin-tech-view-app--place-from-unscheduled", question: "Where does it go?" },
+  { door: "Both", name: "Search: the person, Call, their stop, then documents", id: "admin-tech-view-app--search-people-first", question: "Find them and call" },
   { door: "My day", name: "Collect, no signal", id: "admin-tech-view-paid--offline", question: "Can I charge?" },
   { door: "States", name: "Offline, queue, error, loading, update required", id: "admin-tech-view-app-states--offline", question: "What if it breaks?" },
 ]
@@ -60,9 +64,9 @@ export function FieldMap() {
   return (
     <>
       <DsGroup title="Screen map" line="Every screen, the question it answers, and its story. My day answers three questions in a row: where next, I'm here, paid. Everything answers: find it. Both doors read the same records.">
-        <DsItem name="Flow" use="Open the app: signed in lands on My day when there are visits today, else Schedule. A visit has no tab bar, only its sticky bar.">
+        <DsItem name="Flow" use="Four presses a stop (Dec 2 2026): On my way texts at once and opens the stop (Undo is the line at the bottom, 'Start without notifying' is under More), Mark done acts at once ('Done on another day' is under More), Charge $95, then Next: the next street. Check or cash is five. Not done is four: Not done, a reason, Move and text, with Later the quiet way.">
           <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="The visit flow">
-            {["My day", "On my way", "Open visit", "Mark done", "Collect", "Paid", "Next visit"].map((s, i) => (
+            {["Schedule, today", "On my way", "Mark done", "Charge", "Next"].map((s, i) => (
               <li key={s} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>→</span>}
                 <span className="rounded-full bg-navy/10 px-3 py-1 text-navy">{s}</span>

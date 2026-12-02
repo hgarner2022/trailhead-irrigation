@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useUndoToast } from "@/components/blocks/UndoToast"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { CollectPayment } from "@/components/blocks/CollectPayment"
 import { RecordFooter } from "@/components/blocks/RecordFooter"
@@ -42,6 +43,7 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
+  const toast = useUndoToast()
   const confirm: ConfirmFacts = facts ?? { first: stop.firstName, channel: channelOf({ phone: stop.phone }) ?? "email", service: stop.service.toLowerCase(), amount: money(plan.amount), phone: "", address: stop.street, dueOn: "", ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const fact = { ...confirm, amount: money(plan.amount), ...(plan.cardWords ? { cardWords: plan.cardWords } : {}) }
   const header = <FieldHeader title={stop.street} line={`${stop.customer} · ${stop.service}`} back={onClose ? { label: backLabel, onBack: onClose } : undefined} status={<FieldChip tone="good">Complete</FieldChip>} />
@@ -57,12 +59,15 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
           </PinnedBar>
         }
       >
-        <SectionHeading level={2} size="card">How is this paid?</SectionHeading>
-        <section aria-label="What is unpaid" className="flex flex-col gap-1 rounded-lg border border-border bg-card p-4">
-          <p className="type-admin-figure text-navy">{plan.amount > 0 ? money(plan.amount) : "No price yet"}</p>
-          <p className="type-admin-body text-muted-foreground">{stop.service} · unpaid</p>
-          {stop.included && <p className="mt-2 border-t border-border pt-2 type-admin-body">{stop.included}</p>}
-        </section>
+        {!settled && (
+          <>
+            <SectionHeading level={2} size="card">How is this paid?</SectionHeading>
+            <section aria-label="What is unpaid" className="flex flex-col gap-1 rounded-lg border border-border bg-card p-4">
+              <p className="type-admin-figure text-navy">{plan.amount > 0 ? money(plan.amount) : "No price yet"}</p>
+              <p className="type-admin-body text-muted-foreground">{stop.service}</p>
+            </section>
+          </>
+        )}
         <CollectPayment
           look="list"
           plan={plan}
@@ -76,14 +81,14 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
           onInvoice={() => onPay("invoice")}
           onLater={() => (onLater?.())}
           onClose={finish}
-          onSettled={() => setSettled(true)}
+          onSettled={() => (setSettled(true), toast("Paid. "))}
+          receiptChannel={stop.phone ? "text" : "email"}
+          closeLabel={next ? `Next: ${next.street}` : "Close"}
           confirmFor={(o, ref) => collectConfirm(o.value, fact, ref)}
         />
         {settled && next && (
-          <section aria-labelledby="field-paid-next" className="flex flex-col gap-1">
-            <h2 id="field-paid-next" className="type-admin-label text-navy">
-              Next visit
-            </h2>
+          <section aria-label="Next visit" className="flex flex-col gap-0.5 rounded-lg border border-border bg-card p-4">
+            <h2 className="type-admin-meta text-muted-foreground">Next</h2>
             <p className="type-admin-card text-navy">{next.street}</p>
             <p className="type-admin-body">{next.service}</p>
           </section>
