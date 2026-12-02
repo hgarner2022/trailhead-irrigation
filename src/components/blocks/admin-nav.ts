@@ -1,4 +1,4 @@
-import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
+import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, MessageSquare, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import type { AdminSection } from "./AdminShell"
 
 // The admin's navigation, once, in ONE order (Hannah, Nov 25 2026): Home, Schedule, Customers, Requests, Quotes, Jobs, Invoices, Reports,
@@ -36,6 +36,8 @@ export interface NavHas {
   invoices?: boolean
   /** the signed-in person is a tech: the admin-only pages (`ADMIN_ONLY`) are not drawn */
   tech?: boolean
+  /** pages this shell does not have at all */
+  without?: readonly AdminSection[]
 }
 /** Admin only (docs/ROLES.md): Reports and Settings (People and roles, API keys live in Settings). A tech's rail and More sheet leave them out; a direct link answers "That page is not yours." */
 export const ADMIN_ONLY: readonly AdminSection[] = ["reports", "settings"]
@@ -43,7 +45,7 @@ const OPTIONAL: readonly AdminSection[] = ["requests", "quotes", "invoices"]
 
 /** The rail's items: `NAV` in its one order, without the pages this shell does not have. */
 export function railItems(has: NavHas = {}): readonly NavItem[] {
-  return NAV.filter((n) => (!OPTIONAL.includes(n.id) || Boolean(has[n.id as keyof NavHas])) && !(has.tech && ADMIN_ONLY.includes(n.id)))
+  return NAV.filter((n) => (!OPTIONAL.includes(n.id) || Boolean(has[n.id as keyof NavHas])) && !(has.tech && ADMIN_ONLY.includes(n.id)) && !(has.without ?? []).includes(n.id))
 }
 
 /**
@@ -61,9 +63,22 @@ export const TAB_ITEMS: readonly NavItem[] = NAV.filter((n) => TAB_IDS.includes(
 export const FIELD_DAY = "/admin/field"
 export const mineItems = (): readonly NavItem[] => TAB_ITEMS.map((n) => (n.id === "home" ? { ...n, label: "My day", href: FIELD_DAY, icon: CalendarCheck } : n))
 
+/**
+ * The field app's bar (Hannah, Dec 2 2026): FOUR places, My day, Schedule, Messages, More. The app is built around what a field person does (the day, the
+ * week, talking to the customer); Customers and Jobs are one tap further, in More, and a customer is one tap away on every screen through the search.
+ * Reports and Settings are not in the app at all (`FIELD_WITHOUT`): they are the desktop admin's.
+ */
+export const FIELD_MESSAGES = "/admin/field/messages"
+export const FIELD_TABS: readonly NavItem[] = [
+  { id: "home", label: "My day", href: FIELD_DAY, icon: CalendarCheck },
+  NAV.find((n) => n.id === "schedule")!,
+  { id: "messages", label: "Messages", href: FIELD_MESSAGES, icon: MessageSquare },
+]
+export const FIELD_WITHOUT: readonly AdminSection[] = ["reports", "settings"]
+
 /** The phone's More sheet: everything of the rail that is not a tab, in the rail's order. */
-export function moreItems(has: NavHas = {}): readonly NavItem[] {
-  return railItems(has).filter((n) => !TAB_IDS.includes(n.id))
+export function moreItems(has: NavHas = {}, tabIds: readonly AdminSection[] = TAB_IDS): readonly NavItem[] {
+  return railItems(has).filter((n) => !tabIds.includes(n.id))
 }
 
 /**

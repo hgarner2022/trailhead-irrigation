@@ -21,6 +21,7 @@ export function FieldComponents() {
   const [who, setWho] = useState("me")
   const [box, setBox] = useState(false)
   const [q, setQ] = useState("")
+  const [pay, setPay] = useState("check")
   return (
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
@@ -69,6 +70,7 @@ export function FieldComponents() {
         </Spec>
         <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not done, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
           <State label="Default" wide><ChoiceRows legend="Service" value="a" onChange={() => undefined} options={[{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }]} /></State>
+          <State label="Chosen" wide><ChoiceRows legend="How is this paid?" value={pay} onChange={setPay} options={[{ value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }]} /></State>
         </Spec>
       </DsGroup>
       <DsGroup title="Entry, photos and search">

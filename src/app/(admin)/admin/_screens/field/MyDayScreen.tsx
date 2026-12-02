@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { CalendarCheck, Sun } from "lucide-react"
+import { CalendarCheck, ChevronDown, Sun } from "lucide-react"
 import { ActionBar, FieldEmpty, DayBar, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
@@ -40,13 +40,17 @@ export interface MyDayScreenProps {
   areas?: AreaGroup[]
   /** the first visit was just assigned and notifications have not been asked: the one ask, in context (never at launch) */
   askNotifications?: { onAllow?: () => void; onLater?: () => void }
+  /** an admin's day in money, the office's Today strip's own figures (Today, Done, Ahead, Unpaid) as one line under the date; a tech is given none and reads only "N of M done" */
+  money?: { label: string; value: string }[]
+  /** how many Needs action rows wait: one quiet row at the top that goes to the list; nothing at zero */
+  needsCount?: number
   /** Needs action, the office's own list (what a push maps to): under the day's visits */
   needs?: ReactNode
   /** no signal: the banner, and how many writes wait */
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0 }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [asking, setAsking] = useState(false)
   const [gone, setGone] = useState<string[]>(sent)
@@ -75,11 +79,29 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
           line={day.dayWords}
           door={inShell ? undefined : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
+          {money && money.length > 0 && (
+            <p data-slot="field-day-money" className="mt-1 flex flex-wrap gap-x-3 type-admin-meta text-muted-foreground tabular-nums">
+              {money.map((m) => (
+                <span key={m.label}>
+                  {m.label} <span className="font-semibold text-foreground">{m.value}</span>
+                </span>
+              ))}
+            </p>
+          )}
           <DayBar done={doneCount} total={day.rows.length} />
         </FieldHeader>
       }
       bar={next && <ActionBar primary={nextSent ? { label: "Open visit", onClick: () => onOpen?.(next.id) } : { label: "On my way", onClick: () => setAsking(true) }} />}
     >
+      {needsCount > 0 && (
+        <button type="button" data-slot="field-needs-count" onClick={() => document.getElementById("field-needs-h")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+          Needs action
+          <span className="flex items-center gap-2">
+            <span className="rounded-full bg-navy px-2 type-admin-dense font-semibold leading-5 text-white tabular-nums">{needsCount}</span>
+            <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+          </span>
+        </button>
+      )}
       {notice && (
         <Notice tone="success" role="status" className="type-admin-body">
           {notice}

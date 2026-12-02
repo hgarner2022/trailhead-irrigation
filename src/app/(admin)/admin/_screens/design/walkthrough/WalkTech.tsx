@@ -15,7 +15,7 @@ import type { TechKey, Who } from "./walk-guide"
 
 // the first visit still to do, so At the visit has Mark done and Paid? has an amount
 const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
-const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" } } as const
+const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" }, talk: { at: "tab", tab: "messages" }, more: { at: "office", route: { screen: "customers" } } } as const
 
 export function TechView({ step, who = "tech", onOffice }: { step: TechKey; who?: Who; onOffice?: () => void }) {
   if (step === "job") return <Frame wide><JobPageVisit start="today" /></Frame>

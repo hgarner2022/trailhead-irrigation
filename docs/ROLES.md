@@ -10,8 +10,9 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Cancel a visit or a job, change a price or a line | Yes | Yes |
 | Notes, photos, checklists | Yes | Yes |
 | Gate code and access notes | Every property | Their own visits |
-| Reports and revenue | Yes | No |
-| Settings, People and roles, API keys | Yes | No |
+| Reports and revenue | On the desktop admin: yes. In the phone app: nobody | No |
+| Settings, People and roles, API keys | On the desktop admin: yes. In the phone app: nobody | No |
+| Today's money on My day (Today, Done, Ahead, Unpaid) | Yes, one line | No (only "N of M done") |
 
 A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"). The only differences: a tech sees only their own schedule (`schedulePeopleFor`), and Settings, People and roles, API keys and Reports/revenue are admin-only.
 
@@ -19,7 +20,7 @@ A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"
 
 A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer. The field app and the office phone are one shell: the same bar with My day in Home's place for a person who takes visits, the same pages. The only differences are the schedule and the admin-only Settings, People, API keys and Reports. In code `visitBar` already gives a tech an admin's bar; the API's `write` scope for a tech, limited to their own visits and customers, is still to do (`src/api/v1/visible.ts` must limit writes first).
 
-**In the field app (Dec 2 2026, prototype):** a tech's Customers, Jobs and Invoices lists, their quotes and their search hold only the customers and jobs tied to their own visits (`field/field-search.ts`, `field/quote-access.ts`); search ends with New customer. Reports and Settings are not in a tech's rail or More sheet (`ADMIN_ONLY` in `admin-nav.ts`, `AdminShell` `tech`); a direct link answers "That page is not yours." A tech's push notifications are the ones about their own visits (`field/push-model.ts`).
+**In the phone app (Dec 2 2026, prototype; Hannah: "Reports and Settings and all that can live in the desktop version").** Reports and Settings are in the app for NOBODY, admin included: in the app, nobody; on the desktop, admin only (`FIELD_WITHOUT` in `admin-nav.ts`; the office web admin is unchanged and still hides them from a tech with `ADMIN_ONLY`). The app's bar is My day, Schedule, Messages, More; More holds Customers, Requests, Quotes, Jobs, Invoices, the person's own Notifications, who is signed in and Sign out. A tech's Customers, Jobs and Invoices lists, their quotes, their conversations in Messages and their search hold only the customers and jobs tied to their own visits (`field/field-search.ts`, `field/quote-access.ts`, `field/messages-model.ts`); search ends with New customer. A tech's push notifications are the ones about their own visits (`field/push-model.ts`). An admin's My day shows the day's money in one line; a tech's does not.
 
 ## How the code reads a role
 

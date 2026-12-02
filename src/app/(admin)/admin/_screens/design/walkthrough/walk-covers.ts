@@ -98,6 +98,12 @@ export const ADMIN_COVERS: Record<string, string> = {
   "admin-tech-view-paid--no-card": "tech:paid",
   "admin-tech-view-paid--paid": "tech:paid",
   "admin-tech-view-my-week--next-days": "tech:week",
+  "admin-tech-view-app--messages": "tech:talk",
+  "admin-tech-view-app--message-thread": "tech:talk",
+  "admin-tech-view-app--more-for-a-tech": "tech:more",
+  "admin-tech-view-app--more-for-an-admin": "tech:more",
+  "admin-tech-view-app--customers": "tech:more",
+  "admin-tech-view-app--jobs-phone-list": "tech:more",
   // empty and error
   "admin-requests--list-empty": empty("requests"),
   "admin-quotes--list-empty": empty("quotes"),

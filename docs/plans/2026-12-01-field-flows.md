@@ -160,3 +160,24 @@ Rule: **no invented events.** A push is sent only for something the office alrea
 - "Crew assigned" needs its trigger: today no code sends the crew text when a visit is given or moved to a person (`catalog.ts` marks it "not built").
 - A push's tap target is a deep link to the record (`/admin/schedule?visit=`, `/admin/jobs?job=`, the signed-in app's own routes).
 - The badge count is the person's open Needs action rows.
+
+
+## The app's shape (Hannah, Dec 2 2026)
+
+- **Reports and Settings live on the desktop.** "Reports and Settings and all that can live in the desktop version." The phone app has neither, for anyone, admin included; the desktop admin keeps them (admin only). A direct link in the app reads as the office's not-found page.
+- **Four places in the bar: My day, Schedule, Messages, More.** "I don't think Customers needs to be a nav." A customer is one tap away on every screen through the search in the top bar, and is reached from a visit, from a message thread, or from More > Customers. Jobs is in More; a tech reaches a job through its visit. The bar is ONE config (`FIELD_TABS` in `src/components/blocks/admin-nav.ts`) and no screen assumes its length or order, because it is a DRAFT: the jobs-to-be-done pass may merge My day and Schedule, and that is one edit there.
+- **More** holds, in the rail's one order, Customers, Requests, Quotes, Jobs, Invoices; then Notifications (the person's own); then who is signed in and Sign out. (The rail's order is kept rather than a new one, because the product has ONE nav order.)
+- **My day, an admin:** one line under the date with the office's Today money strip's own figures and words (Today, Done, Ahead, Unpaid; `todayMoney`), for the person's own day. A tech sees only "N of M done". Both see one quiet **Needs action** row with its count when something waits; it goes to the list under the day; nothing is drawn at zero. No time clock (decided: never).
+
+## Messages (the third tab)
+
+| Piece | What it is | The office's part it reuses |
+|---|---|---|
+| Conversations | One row per customer: the name, the last message, then its kind, channel, day and how it went ("Reminder · text · Nov 11 · Delivered", "Not delivered: Filtered by the carrier"). A conversation whose last message had trouble is first, then the newest. Search by name, street or phone. A tech reads their own customers' conversations; an admin everyone's | `Message` rows (the Messages block, `message_log`), `messageMeta`, `statusWords`, `deliveryWords`, `PhoneList`, `field-search.ts` |
+| Thread | The customer's messages, oldest first. The app's own messages (date set, reminder, receipt, invoice) are quiet centred rows; a text a person wrote (a text from the office, On my way) is a bubble. Each has its kind, channel, day and delivery words. Links: Open customer, Open visit (the visit the newest message was about) | `MessageThread` (new option `quietAutomatic`), `KIND_NAMES` |
+| Reply | ONE pinned button, **Send a message**, opens the office's dialog: the channel, the fixed "Trailhead:" opener, the count, "What Nick will see", and "Reply STOP to opt out." only on the first text to a number. The sent message joins the thread as "Text from the office" | `MessageDialog`, `firstText` |
+| Texts paused | The office's own line in the thread ("Texts are paused. This goes by email to ..." or "Texts are paused and this customer has no email."); with no email, Send is off | `pausedLine` (`texts-paused.tsx`) |
+| States | No messages yet (the office's words), loading rows, the office's error state with Try again, "No signal." (reading is the phone's copy; Send is off until there is signal) | `EmptyState`, `AdminErrorState`, `OfflineBanner` |
+
+**Flagged, not faked: inbound replies need the two-way texting build.** The office's messages are one-way today: `src/lib/messaging/inbound.ts` acts only on STOP and START, `MessageThread`'s own comment says "one-way, so there is no reply box", and no table, type or fixture models a customer's reply. So the field shows the outbound history only: no inbound bubbles, no unread dot, and no "customer replied" push or Needs action row (item 4 of the brief). "Unread first" is drawn as "trouble first" (the last message was not delivered), which is the only thing in the data that needs a person. When two-way texting is built (an inbound row in `message_log` with a direction, an unread mark per person, the alert kind), the list gets the dot and the thread the left-hand bubbles with no change of shape.
+**Also flagged:** the office has no message templates to pick from in Send a message (Settings > Messages edits the automatic ones), so the field has none. The reply is the office's dialog opened from the pinned bar, not a composer drawn inline, so there is one composer in the product.

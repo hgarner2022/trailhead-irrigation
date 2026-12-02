@@ -3,6 +3,7 @@
 // the next one (a Season Pass with a card on file and a gate code), a repair at Any time, and two blowouts this afternoon. The gate codes,
 // notes and phone numbers are invented for the stories; the 555 numbers ring nowhere.
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { Message } from "@/lib/admin/types"
 import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { TimelineLine } from "@/lib/events/timeline"
@@ -94,3 +95,20 @@ export const HISTORY: Record<string, TimelineLine[]> = {
   ],
   f2: [{ id: "h-f2-1", at: "2026-10-29T15:00:00Z", actor: "Trailhead", what: "Text sent: day set", kind: "message" }],
 }
+
+/** What the stops' customers were sent, in the office's own kinds and words (the day-set text, the day-before reminder, On my way, a text from the office, a receipt); Paul's day-set text was filtered by the carrier. */
+const msg = (id: string, clientId: string, at: string, kind: Message["kind"], body: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind, body, at, status: "sent", deliveryStatus: "delivered", ...over })
+export const MESSAGES: Message[] = [
+  msg("fm1", "c3", "2026-10-29T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f2" }),
+  msg("fm2", "c3", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Aaron is coming tomorrow, Thu Nov 12, between 10 and 12 for your fall blowout.", { visitId: "f2" }),
+  msg("fm3", "c1", "2026-10-28T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f1" }),
+  msg("fm4", "c1", "2026-11-12T14:52:00Z", "on-the-way", "Trailhead: Aaron is on the way to 100 Briggs St.", { visitId: "f1" }),
+  msg("fm5", "c1", "2026-11-12T16:05:00Z", "receipt", "Receipt: $95 for your fall blowout at 100 Briggs St", { channel: "email", status: "delivered", deliveryStatus: undefined, visitId: "f1" }),
+  msg("fm6", "c2", "2026-11-09T17:00:00Z", "date-set", "Your repair is set for Thursday, November 12", { visitId: "f3" }),
+  msg("fm7", "c2", "2026-11-10T18:30:00Z", "note", "Trailhead: Please leave the side gate unlocked on Thursday.", { visitId: "f3" }),
+  msg("fm8", "c5", "2026-11-05T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f4", deliveryStatus: "undelivered", deliveryError: "30007" }),
+]
+/** Everything the office has sent anyone: the field's, then the snapshot's (an admin reads all of it). */
+export const ALL_MESSAGES: Message[] = [...MESSAGES, ...snap.messages]
+/** Everyone a message went to, as the Messages tab reads them. */
+export const MESSAGE_CLIENTS: Client[] = clients

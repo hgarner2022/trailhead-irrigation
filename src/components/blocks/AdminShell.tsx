@@ -24,7 +24,7 @@ import {
 import { openRecordInAddress } from "@/lib/admin/record-url"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { AdminBarContext } from "./admin-bar"
-import { railItems } from "./admin-nav"
+import { railItems, type NavItem } from "./admin-nav"
 import { sectionOf } from "./admin-section"
 import { AdminTabBar } from "./AdminTabBar"
 import type { MoreExtra } from "./MoreMenu"
@@ -48,7 +48,8 @@ import { TopBar } from "./TopBar"
 // button open `CommandSearch` when `onSearch` is given; a hit opens in place on a screen with a record host and on its own page elsewhere.
 
 // in the rail's one order (`NAV` in admin-nav.ts)
-export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings"
+// "messages" is the field app's tab (its conversations); it is not a page of the rail
+export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages"
 
 export interface AdminShellProps {
   current: AdminSection
@@ -78,6 +79,12 @@ export interface AdminShellProps {
   tech?: boolean
   /** a prototype that keeps its place in state takes a search hit instead of the address */
   onOpenHit?: (hit: SearchHit) => void
+  /** the phone bar's own tabs in place of Home, Schedule, Customers, Jobs (the field app: My day, Schedule, Messages); More then holds every other page of the rail */
+  tabs?: readonly NavItem[]
+  /** pages this shell does not have at all, in the rail and in More (the field app has no Reports or Settings: they are the desktop admin's) */
+  without?: readonly AdminSection[]
+  /** the phone's More ends with who is signed in and Sign out, and the top bar draws no account button */
+  accountInMore?: boolean
   /** rows after the rail's own in a phone's More (the field app's Notifications) */
   moreExtras?: MoreExtra[]
   /** ONE create control in the top bar, on every screen (the field app's "+": Book a job, Send a quote, New customer); a page's own primary is then not drawn */
@@ -129,7 +136,7 @@ export function CountBadge({ count, className, word = "new" }: { count: number; 
   )
 }
 
-function Rail({ current, switcher, user, profileHref, helpHref, customerHref, onSignOut, requests, quotes, invoices, tech }: Pick<AdminShellProps, "current" | "switcher" | "requests" | "quotes" | "invoices" | "tech"> & RailAccount) {
+function Rail({ current, switcher, user, profileHref, helpHref, customerHref, onSignOut, requests, quotes, invoices, tech, without }: Pick<AdminShellProps, "current" | "switcher" | "requests" | "quotes" | "invoices" | "tech" | "without"> & RailAccount) {
   return (
     <Sidebar collapsible="icon" className="motion-reduce:transition-none">
       {/* The brand lockup (Hannah, Nov 20 2026): the 40px mark and two lines, on the nav icons' inset (measured: the icons sit 16px from the rail's edge, the header's 8px plus 8px), 20px above and
@@ -154,7 +161,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="group-data-[collapsible=icon]:items-center">
-              {railItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices), tech }).map(({ id, label, href, icon: Icon }) => (
+              {railItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices), tech, without }).map(({ id, label, href, icon: Icon }) => (
                 <SidebarMenuItem key={id}>
                   <SidebarMenuButton asChild isActive={id === current} tooltip={label}>
                     <Link href={href} aria-current={id === current ? "page" : undefined}>
@@ -179,7 +186,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, defaultSearchOpen = false, defaultSearchQuery, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -222,7 +229,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
   return (
     <SidebarProvider data-slot="admin-shell" data-phone={phone || undefined} open={open} onOpenChange={setChoice} style={phone ? PHONE_STYLE : RAIL_WIDTH}>
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-navy focus:shadow-lg focus:ring-2 focus:ring-ring">Skip to content</a>
-      {phone ? null : <Rail current={current} tech={tech} switcher={switcher} requests={requests} quotes={quotes} invoices={invoices} user={user} profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} />}
+      {phone ? null : <Rail current={current} tech={tech} without={without} switcher={switcher} requests={requests} quotes={quotes} invoices={invoices} user={user} profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} />}
       <SidebarInset className="min-h-svh min-w-0 bg-cream">
         <TopBar
           phone={phone}
@@ -241,7 +248,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
               {onSearch ? <SearchButton onClick={() => setSearching(true)} iconOnly={phone} /> : null}
             </>
           }
-          account={phone ? <AdminAccountMenu user={user} compact profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} /> : undefined}
+          account={phone && !accountInMore ? <AdminAccountMenu user={user} compact profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} /> : undefined}
         />
         <div id="admin-main" tabIndex={-1} className={cn(GUTTER, "outline-none w-full max-w-7xl pt-4 md:pt-6", phone ? "pb-[calc(5rem+env(safe-area-inset-bottom))]" : "pb-8")}>
           <AdminBarContext.Provider value={bar}>
@@ -249,7 +256,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
           </AdminBarContext.Provider>
         </div>
       </SidebarInset>
-      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} />}
+      {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} tabs={tabs} without={without} account={accountInMore ? { name: user.name, onSignOut } : undefined} />}
       {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={onOpenHit ?? openHit} action={searchAction} defaultQuery={defaultSearchQuery} />}
     </SidebarProvider>
   )

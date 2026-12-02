@@ -25,6 +25,11 @@ export interface MoreMenuProps {
   tech?: boolean
   /** rows after the rail's own (the field app's Notifications: one person's own settings, not an admin page) */
   extras?: MoreExtra[]
+  /** the bar's own tabs when they are not the office's four: More holds every other page */
+  tabIds?: readonly AdminSection[]
+  without?: readonly AdminSection[]
+  /** who is signed in and Sign out, at the foot of the sheet (the field app, whose top bar has no account button) */
+  account?: { name: string; onSignOut?: () => void | Promise<void> }
 }
 
 export interface MoreExtra {
@@ -36,9 +41,9 @@ export interface MoreExtra {
 
 const COUNT_WORD: Partial<Record<AdminSection, string>> = { requests: "new", quotes: "waiting", invoices: "past due" }
 
-export function MoreMenu({ current, className, requests, quotes, invoices, onNavigate, tech, extras = [] }: MoreMenuProps) {
+export function MoreMenu({ current, className, requests, quotes, invoices, onNavigate, tech, extras = [], tabIds, without, account }: MoreMenuProps) {
   const [open, setOpen] = useState(false)
-  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices), tech })
+  const items = moreItems({ requests: Boolean(requests), quotes: Boolean(quotes), invoices: Boolean(invoices), tech, without }, tabIds)
   const counts: Partial<Record<AdminSection, number>> = { requests: requests?.count, quotes: quotes?.count, invoices: invoices?.count }
   const active = items.some((i) => i.id === current)
   return (
@@ -66,7 +71,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
             More
           </button>
         </SheetTrigger>
-        <SheetContent side="bottom" data-slot="more-sheet" onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} tabIndex={-1} className="gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" data-slot="more-sheet" onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} tabIndex={-1} className="gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))] outline-hidden">
           <SheetHeader className="px-4 pb-2 pt-4">
             <SheetTitle className="type-admin-card text-navy">More</SheetTitle>
             <SheetDescription className="sr-only">The rest of the admin&apos;s screens.</SheetDescription>
@@ -106,6 +111,14 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
               ))}
             </ul>
           </nav>
+          {account && (
+            <div data-slot="more-account" className="mx-4 mt-2 flex items-center justify-between gap-3 border-t border-border pt-2">
+              <span className="min-w-0 truncate type-admin-body text-muted-foreground">{account.name}</span>
+              <button type="button" onClick={() => (setOpen(false), void account.onSignOut?.())} className="flex min-h-12 shrink-0 cursor-pointer items-center rounded-lg px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+                Sign out
+              </button>
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </div>

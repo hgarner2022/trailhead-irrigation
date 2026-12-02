@@ -35,12 +35,12 @@ export const Phone: Story = {
   },
 }
 
-/** One shell: the office phone's own bar (My day, Schedule, Customers, Jobs and the More sheet); "+" is in the header, not the bar. */
+/** One shell, the field's four places (`FIELD_TABS`): My day, Schedule, Messages and the More sheet; "+" and search are in the top bar, not the bar. */
 export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("link")).toHaveLength(4)
+    await expect(within(bar).getAllByRole("link").map((a) => a.textContent)).toEqual(["My day", "Schedule", "Messages"])
     await expect(within(bar).getByRole("button", { name: /More/ })).toBeInTheDocument()
     await userEvent.click(within(bar).getByRole("link", { name: "Schedule" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()

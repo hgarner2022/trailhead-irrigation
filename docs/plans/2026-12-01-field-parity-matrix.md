@@ -1,6 +1,6 @@
 # Field app and office: the parity matrix
 
-Date: Dec 1 2026. Status (Dec 2 2026, the final pass, PR `field-final` into `field-design-2`): every row of section 3 has a Status column. **88 closed, 19 open** of 107; the open ones are listed in section 7 with the new words that need Hannah's yes. The audit below is as written on Dec 1 (no code had changed then). Why: Hannah found the field app's "Send a quote" was a toy next to the office's quote and asked "what else is missed?" Her rule: ONE app, same data, same words, same states. The only differences between roles are that a tech sees only their own schedule, and Settings, People and roles, API keys and Reports are admin-only (`docs/ROLES.md`). Everything else both can do, on a phone, fast, one-handed.
+Date: Dec 1 2026. Status (Dec 2 2026, the final pass, PR `field-final` into `field-design-2`): every row of section 3 has a Status column. **89 closed, 18 open** of 107; the open ones are listed in section 7 with the new words that need Hannah's yes. The audit below is as written on Dec 1 (no code had changed then). Why: Hannah found the field app's "Send a quote" was a toy next to the office's quote and asked "what else is missed?" Her rule: ONE app, same data, same words, same states. The only differences between roles are that a tech sees only their own schedule, and Settings, People and roles, API keys and Reports are admin-only (`docs/ROLES.md`). Everything else both can do, on a phone, fast, one-handed.
 
 What I read and looked at:
 
@@ -64,7 +64,7 @@ Office screen ids are Storybook ids (title or story) or file names. Field ids: *
 
 | # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
 |---|---|---|---|---|---|---|
-| V1 | Today list with the groups Past its window, Ahead, Done and money words | Home Today (`TodayVisits`, `today-model.ts`) | MD (Next stop, Past window, Day finished) | F | Same groups and words. Money strip (Today, Done, Ahead, Unpaid) not drawn: N. | closed |
+| V1 | Today list with the groups Past its window, Ahead, Done and money words | Home Today (`TodayVisits`, `today-model.ts`) | MD (Next stop, Past window, Day finished) | F | Same groups and words. Money strip (Today, Done, Ahead, Unpaid) not drawn: N. | closed: an admin's My day also has the money strip's four figures in one line (Today, Done, Ahead, Unpaid); a tech has none, by decision |
 | V2 | Next stop lifted out with the way in, Directions, Call, Text | Home map + By person | MD `NextStopCard` | F | Keep. | closed |
 | V3 | Open one visit: title, tiles (When, Who, Where, Total), status pills | Job page one visit (`admin-records-as-pages--job-page-shipped-phone`) | AV: street as title, customer and service under it, one chip | I | Title is the street; office titles a job by service ("Sprinkler repair, for Andrea Dalton"). Decide one title. No Total tile, no Who, no job link. Show Total and Unpaid on the visit. | closed: the street is the title, the customer (a link) and the service under it, the lines and total in What's included |
 | V4 | Undo done (only until a payment row exists) | Job page More > Undo done | MISSING | B | Mark done is one press and leaves for Paid with no way back. Add Undo done in More on the done/paid-pending state, plus a 10 s Undo toast. | closed |
@@ -193,10 +193,10 @@ The office quote is its own record (Hannah, Nov 22: a job exists only after appr
 
 | # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
 |---|---|---|---|---|---|---|
-| T1 | Send a message: channel chip (Text to (970)…, Email to …), "Trailhead:" opener fixed, 160 count, "What Amy will see" preview | `MessageDialog` | Text button = `sms:` link out of the app | B | Same dialog in the field; logged, delivery status, opt-out line on a first text. | closed |
+| T1 | Send a message: channel chip (Text to (970)…, Email to …), "Trailhead:" opener fixed, 160 count, "What Amy will see" preview | `MessageDialog` | Text button = `sms:` link out of the app | B | Same dialog in the field; logged, delivery status, opt-out line on a first text. | closed: Messages is a tab (conversations and threads); Send a message is the office's dialog, logged, with the first-text opt-out line |
 | T2 | Templates and the saved words (day set, moved, two weeks, day before, on my way, invoice reminder) are edited in Settings and read at send time | Settings > Messages, `src/emails/editable.ts` | On my way text hardcoded in `field-view.ts` (`onMyWayText`) | I | Read `{who}` and the saved words; today the prototype says "Trailhead: Ryan is on the way to 206 Coal Creek Dr." for Tech Two too (N4). | open: real build (the saved words are read at send time by the API; the preview names the signed-in person) |
-| T3 | Messages block and delivery ("Delivered" / "Not delivered, 30007 filtered by the carrier") | Customer and Job page | MISSING | I | Read-only block on the customer page (K6). | closed |
-| T4 | Texts paused banner, number blocked | Settings, Send a text | MISSING | N | Server-driven; show the same one-line notice in the Send a message dialog. | open: the Texts paused line is not shown in the field's Send a message |
+| T3 | Messages block and delivery ("Delivered" / "Not delivered, 30007 filtered by the carrier") | Customer and Job page | MISSING | I | Read-only block on the customer page (K6). | closed: the thread shows each message's kind, channel, day and delivery words; Not delivered conversations come first |
+| T4 | Texts paused banner, number blocked | Settings, Send a text | MISSING | N | Server-driven; show the same one-line notice in the Send a message dialog. | closed: a thread shows the office's Texts paused line and turns Send off when the customer has no email |
 | T5 | Customer replies (two-way texting) | Inbound handling, later | Inbox "replied" item (hidden) | I | Real build. | open on purpose: two-way texting is not built anywhere |
 
 ### 3.10 Search, notifications, offline, sign-in
@@ -216,9 +216,9 @@ The office quote is its own record (Hannah, Nov 22: a job exists only after appr
 
 | # | Capability | Office | Field | Sev | What is needed | Status (Dec 2 2026) |
 |---|---|---|---|---|---|---|
-| M1 | More: Jobs, Quotes, Invoices (everyone); Reports, Settings (admin) | Rail + phone More sheet (`MoreMenu`, counts) | FA `more` and `more-for-a-tech`: rows exist, only Jobs works (list) | B | Wire every row to the office page; admin Settings and Reports open the office's own (Settings already drills in on a phone). | closed: every row opens the office page; a tech's More has no Reports or Settings |
-| M2 | Reports (revenue, month figures) and Settings (People, Services, Billing, Messages, API keys) for an admin, hidden from a tech | `ReportsScreen`, `SettingsScreen` | Rows drawn for owner, inert | I | Open the office screens; no rebuild. | closed |
-| M3 | Phone tab bar | Home, Schedule, Customers, Jobs, More (`TAB_ITEMS`) | My day, Schedule, Customers, More | I | Three tab bars exist (section 5, F1). | closed |
+| M1 | More: Jobs, Quotes, Invoices (everyone); Reports, Settings (admin) | Rail + phone More sheet (`MoreMenu`, counts) | FA `more` and `more-for-a-tech`: rows exist, only Jobs works (list) | B | Wire every row to the office page; admin Settings and Reports open the office's own (Settings already drills in on a phone). | closed: More holds Customers, Requests, Quotes, Jobs, Invoices, Notifications, who is signed in and Sign out; Reports and Settings are desktop only, by decision (Hannah, Dec 2 2026) |
+| M2 | Reports (revenue, month figures) and Settings (People, Services, Billing, Messages, API keys) for an admin, hidden from a tech | `ReportsScreen`, `SettingsScreen` | Rows drawn for owner, inert | I | Open the office screens; no rebuild. | desktop only, by decision (Hannah, Dec 2 2026): Reports and Settings are not in the phone app for anyone; closed |
+| M3 | Phone tab bar | Home, Schedule, Customers, Jobs, More (`TAB_ITEMS`) | My day, Schedule, Customers, More | I | Three tab bars exist (section 5, F1). | closed: the app's bar is FOUR places, My day, Schedule, Messages, More (`FIELD_TABS`, one config; a draft until the jobs-to-be-done pass) |
 | M4 | Role rules | `docs/ROLES.md`; `schedulePeopleFor` | Ryan (`role="owner"`) vs tech; the prototype still says "owner" | I | "owner" is retired (Admin, Tech); rename `role` in `FieldApp`. | closed |
 | X1 | A tech does every action an admin does | `visitBar(access "collect")` limits a tech; API `read`+`collect`; pages `readOnly` for a tech | AV gives a tech Not done and Book/Quote | B | Make the office code match ROLES: `visitBar` for a tech = same as admin; give a tech `write` scoped to their own visits and customers (ROLES "Real build" step 3). Resolve the open question (a tech sees all customers or only their own) before building the Customers tab. | open: real build (the prototype's bar and pages give a tech every action; the API's `write` scope for a tech limited to their own visits and customers is not built) |
 | X2 | A tech sees only their own schedule | `schedulePeopleFor` | MW with no picker for a tech | F | Matches. | closed |
@@ -322,7 +322,7 @@ The field's `QuoteSheet`, the four-step `QuoteFlowScreen` and its model are dele
 
 ## 7. Final status (Dec 2 2026)
 
-**88 of 107 rows closed, 19 open.** Closed means the field app (Storybook prototype) does what the office does, with the office's own component, words and states; "real build" items are closed in the prototype and wait on the API.
+**89 of 107 rows closed, 18 open.** Closed means the field app (Storybook prototype) does what the office does, with the office's own component, words and states; "real build" items are closed in the prototype and wait on the API.
 
 ### Open rows
 
@@ -340,7 +340,6 @@ The field's `QuoteSheet`, the four-step `QuoteFlowScreen` and its model are dele
 | S5 | open: Reorder stops and the route map are not in the field |
 | S7 | open on purpose: the office has not built Block time or Rain out |
 | T2 | open: real build (the saved words are read at send time by the API; the preview names the signed-in person) |
-| T4 | open: the Texts paused line is not shown in the field's Send a message |
 | T5 | open on purpose: two-way texting is not built anywhere |
 | O1 | open: real build (the banner, and Charge off with no signal, are drawn; the outbox is not built) |
 | O2 | open: the field's load error keeps its own sentences (NEW words 5 and 6 below) until Hannah approves them or they move to RecordStates' words |
@@ -361,8 +360,10 @@ Everything else on a field screen is a word the office already uses.
 | 5 | No signal | "No signal." and "No signal. 2 waiting to send." | The office has no offline state; used on the banner and under Collect's choices when the card cannot be charged |
 | 6 | A load that failed | "Couldn't load your day." and "Your changes are safe on this phone." with "Try again" | The office's error words are for a page; the phone's are for a day |
 | 7 | My day with every visit done | "Every visit is done." | The office's Today says "Nothing here" per group |
-| 8 | A direct link to an admin-only page, as a tech | "That page is not yours." | The office never shows an admin page to a tech, so it has no sentence |
+| 8 | (withdrawn) | "That page is not yours." is gone from the app: Reports and Settings are not in it for anyone, and a direct link reads as the office's not-found page | none |
 | 9 | Not done's dialog (shared with the office since Dec 1) | "It stays on its job as Not done, and the reason is kept." and "Later" | Flagged NEW on Dec 1 in `not-done-flow.ts`; listed here so there is one list |
+| 11 | The Messages tab and its screen title | "Messages" | The office calls the block "Messages" on a customer and a job; as a place in the bar it is new |
+| 12 | The fixture texts in the Messages stories | "Trailhead: Please leave the side gate unlocked on Thursday." and the like | Example messages for the prototype in the office's kinds; not app copy |
 | 10 | The lock-screen story only (not an app screen) | "Badge only" (the name of the muted bell on a silent push) | A label for the prototype's picture of a silent push |
 
 Push titles and bodies are NOT new: each is an existing alert's name and sentence (`docs/plans/2026-12-01-field-flows.md`, "Push notifications").

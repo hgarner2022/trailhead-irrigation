@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import type { AdminSection } from "./AdminShell"
-import { TAB_ITEMS, mineItems } from "./admin-nav"
+import { TAB_ITEMS, mineItems, type NavItem } from "./admin-nav"
 import { MoreMenu, type MoreExtra } from "./MoreMenu"
 
 // The phone's bottom bar (docs/plans/2026-11-18-admin-holistic-design.md, section 4): Home, Schedule, Customers, Jobs and More, five tabs with their
@@ -25,6 +25,11 @@ export interface AdminTabBarProps {
   /** a tech: More leaves out Reports and Settings */
   tech?: boolean
   moreExtras?: MoreExtra[]
+  /** the bar's own tabs (the field app's three); More holds the rest */
+  tabs?: readonly NavItem[]
+  without?: readonly AdminSection[]
+  /** who is signed in and Sign out, at the foot of More */
+  account?: { name: string; onSignOut?: () => void | Promise<void> }
 }
 
 const TAB = "flex w-full flex-col items-center gap-0.5 pb-1.5 pt-1.5 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
@@ -38,13 +43,14 @@ function Tab({ active, children, icon }: { active: boolean; children: React.Reac
   )
 }
 
-export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavigate, tech, moreExtras }: AdminTabBarProps) {
+export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavigate, tech, moreExtras, tabs, without, account }: AdminTabBarProps) {
+  const items = tabs ?? (mine ? mineItems() : TAB_ITEMS)
   const tone = (active: boolean) => (active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/80")
   return (
     <nav aria-label="Main" data-slot="admin-tabbar" className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden">
-      <ul className="grid grid-cols-5">
-        {(mine ? mineItems() : TAB_ITEMS).map(({ id, label, href, icon: Icon }) => {
-          const active = !mine || id !== "home" ? id === current : false
+      <ul className={cn("grid", items.length === 3 ? "grid-cols-4" : "grid-cols-5")}>
+        {items.map(({ id, label, href, icon: Icon }) => {
+          const active = tabs ? id === current : !mine || id !== "home" ? id === current : false
           return (
             <li key={label}>
               <Link href={href} aria-current={active ? "page" : undefined} className={cn(TAB, tone(active))} onClick={onNavigate ? (e) => (e.preventDefault(), onNavigate(id)) : undefined}>
@@ -56,7 +62,7 @@ export function AdminTabBar({ current, requests, quotes, invoices, mine, onNavig
           )
         })}
         <li>
-          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} onNavigate={onNavigate} tech={tech} extras={moreExtras} />
+          <MoreMenu current={current} requests={requests} quotes={quotes} invoices={invoices} onNavigate={onNavigate} tech={tech} extras={moreExtras} tabIds={tabs?.map((t) => t.id)} without={without} account={account} />
         </li>
       </ul>
     </nav>

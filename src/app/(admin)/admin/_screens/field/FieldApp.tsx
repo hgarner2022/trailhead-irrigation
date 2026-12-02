@@ -22,13 +22,19 @@ import { canSeeQuote } from "./quote-access"
 import { walkQuotes } from "../design/quotes/quote-store"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { fieldActions } from "./field-actions"
+import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
+import type { MessagePerson } from "./messages-model"
+import { ALL_MESSAGES, MESSAGE_CLIENTS } from "./field-fixture"
+import type { Message } from "@/lib/admin/types"
+import { FIELD_TABS, FIELD_WITHOUT } from "@/components/blocks/admin-nav"
+import { todayMoney } from "../home-model"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
 import { NeedsAttention } from "@/components/blocks/NeedsAttention"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { PUSH_NOW, PUSH_SAMPLES } from "./push-fixture"
-import { EmptyState } from "@/components/blocks/EmptyState"
+import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { InboxScreen } from "./InboxScreen"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
@@ -43,9 +49,12 @@ import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
 // each a bottom sheet. From My day: On my way (confirmed once), Mark done, then "How is this paid?"; once paid the next visit is one press away. `role` is Hannah's rule of Dec 1 2026: a tech sees their own schedule only;
 // an admin has the People menu on the Schedule. Every press is a state change here and a console line.
 
-type Tab = "day" | "schedule" | "customers" | "jobs"
+// the bar is ONE config (`FIELD_TABS` in admin-nav.ts: My day, Schedule, Messages; More holds the rest). A tab is a section id of that list; nothing below assumes how many there are or their order
+type Tab = "day" | "schedule" | "messages"
+const TAB_OF: Partial<Record<AdminSection, Tab>> = { home: "day", schedule: "schedule", messages: "messages" }
+const SECTION_OF: Record<Tab, AdminSection> = { day: "home", schedule: "schedule", messages: "messages" }
 // one shell: the bar is the office's own (`AdminTabBar` with My day in Home's place, More the office's More sheet with counts); every row opens the office's real page inside it
-type Screen = { at: "notifications" } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
+type Screen = { at: "notifications" } | { at: "thread"; id: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route } | { at: "inbox" }
 
 export interface FieldAppProps {
   stops: FieldStop[]
@@ -83,6 +92,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
   const [hiddenIds, setHidden] = useState<string[]>(role === "admin" ? ["person_truck-2"] : [])
   const [pushOff, setPushOff] = useState<PushId[]>([])
+  const [messages, setMessages] = useState<Message[]>(ALL_MESSAGES)
+  const people = useMemo<MessagePerson[]>(() => MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } }), [])
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   // a visit the walk opens directly is already underway: its bar says Mark done
@@ -122,7 +133,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
 
   // every record the office has a page for opens its REAL page, by id, from the walkthrough's world (the same rows, customers, quotes, requests and invoices): a stack so Back returns to the list
   const office = (route: Route) => {
-    const gated = role === "tech" && (route.screen === "reports" || route.screen === "settings")
+    // Reports and Settings are the desktop admin's (Hannah, Dec 2 2026): not in the app for anyone; a direct link says so
+    const gated = route.screen === "reports" || route.screen === "settings"
     return (
       <div
         data-slot="field-record"
@@ -134,7 +146,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
         }}
       >
         {/* a record's page has its own crumb to its list: one way back, never two */}
-        {gated ? <EmptyState title="That page is not yours." className="rounded-lg border border-border bg-card" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
+        {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
       </div>
     )
   }
@@ -162,8 +174,28 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     </div>
   )
 
+  // an admin's day in money: the office's Today strip's own function and labels, over this day's visits at their lines' price
+  const figures = todayMoney(stops.flatMap((s) => (s.visit && !s.notDone ? [{ ...s.visit, ...(s.done ? { status: "completed" as const, completedOn: s.visit.completedOn ?? day } : {}), ...(s.done && s.money === "paid" && !(s.visit.payments ?? []).length ? { payments: [{ id: `pay-${s.id}`, visitId: s.id, amount: s.price, method: "cash", status: "succeeded" as const }] } : {}) }] : [])), (v) => stops.find((s) => s.id === v.id)?.price ?? 0, `${day}T19:00:00Z`)
+  const dayMoney = [{ label: "Today", value: money(figures.today) }, { label: "Done", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
+
   const screenEl = (() => {
     if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Today" />
+    if (screen.at === "thread") {
+      const person = people.find((x) => x.clientId === screen.id)
+      if (!person || !canSeeCustomer(person.customerId, viewer)) return <RecordNotFound section="customers" />
+      const about = [...messages].reverse().find((m) => m.clientId === person.clientId && m.visitId && find(m.visitId))
+      return (
+        <MessageThreadScreen
+          key={person.clientId}
+          person={person}
+          messages={messages}
+          onBack={() => tab("messages")}
+          onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
+          onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
+          onSend={(m) => (console.info("send message", person.clientId, m.channel), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: person.clientId, channel: m.channel === "text" ? "sms" : "email", kind: "note", body: m.body, at: `${day}T19:00:00Z`, status: "sent" }]))}
+        />
+      )
+    }
     if (screen.at === "inbox") return <InboxScreen items={INBOX} onBack={() => tab("day")} />
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {
@@ -218,9 +250,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     }
     if (screen.at !== "tab") return null
     if (screen.tab === "schedule") return <MyWeekScreen areas={AREAS} days={whoDays} unscheduled={waiting} onOpen={open} {...(role === "admin" ? { people: PEOPLE, hidden: hiddenIds, me: "me", onToggle: (id: string) => setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])), onSet: setHidden } : {})} />
-    if (screen.tab === "customers") return office({ screen: "customers" })
-    if (screen.tab === "jobs") return office({ screen: "jobs" })
-    return <MyDayScreen needs={needs} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
+    if (screen.tab === "messages") return <MessagesScreen messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
+    return <MyDayScreen needs={needs} needsCount={needRows.length} money={role === "admin" ? dayMoney : undefined} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id), setSent((s) => [...s, id]), { ok: true as const })} />
   })()
 
   // one search on every screen (the shell's magnifier): a tech finds the customers and jobs of their own visits, an admin everything the office's search finds; New customer is always its last row
@@ -236,10 +267,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     const to = parseHref(hit.href)
     if (to) go(to)
   }
-  const current: AdminSection = screen.at === "office" ? (({ job: "jobs", customer: "customers", quote: "quotes", request: "requests", invoice: "invoices" } as Record<string, AdminSection>)[screen.route.screen] ?? (screen.route.screen as AdminSection)) : screen.at === "tab" ? ({ day: "home", schedule: "schedule", customers: "customers", jobs: "jobs" } as const)[screen.tab] : "home"
-  const onNavigate = (id: AdminSection) => (id === "home" ? tab("day") : id === "schedule" || id === "customers" || id === "jobs" ? tab(id === "schedule" ? "schedule" : id === "customers" ? "customers" : "jobs") : setScreen({ at: "office", route: { screen: id as Route["screen"] } }))
+  const current: AdminSection = screen.at === "office" ? (({ job: "jobs", customer: "customers", quote: "quotes", request: "requests", invoice: "invoices" } as Record<string, AdminSection>)[screen.route.screen] ?? (screen.route.screen as AdminSection)) : screen.at === "tab" ? SECTION_OF[screen.tab] : screen.at === "thread" ? "messages" : "home"
+  const onNavigate = (id: AdminSection) => (TAB_OF[id] ? tab(TAB_OF[id]!) : setScreen({ at: "office", route: { screen: id as Route["screen"] } }))
   return (
-    <DesignShell current={current} defaultSearchOpen={startSearch !== undefined} defaultSearchQuery={startSearch} mine onNavigate={onNavigate} tech={role === "tech"} create={{ label: "Create", onClick: () => setSheet("menu") }} onSearch={onSearch} onOpenHit={openHit} searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }} moreExtras={[{ id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }]}>
+    <DesignShell current={current} defaultSearchOpen={startSearch !== undefined} defaultSearchQuery={startSearch} mine tabs={FIELD_TABS} without={FIELD_WITHOUT} accountInMore onNavigate={onNavigate} create={{ label: "Create", onClick: () => setSheet("menu") }} onSearch={onSearch} onOpenHit={openHit} searchAction={{ label: "New customer", onSelect: () => setSheet("customer") }} moreExtras={[{ id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }]}>
       {screenEl}
       {sheets}
     </DesignShell>

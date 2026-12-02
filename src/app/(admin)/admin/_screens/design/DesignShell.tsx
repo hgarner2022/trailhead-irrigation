@@ -37,6 +37,9 @@ export interface DesignShellProps {
   searchAction?: { label: string; onSelect: () => void }
   create?: { label: string; onClick: () => void }
   moreExtras?: AdminShellProps["moreExtras"]
+  tabs?: AdminShellProps["tabs"]
+  without?: AdminShellProps["without"]
+  accountInMore?: boolean
   defaultSearchOpen?: boolean
   defaultSearchQuery?: string
 }
@@ -46,7 +49,7 @@ export const searchDesign =
   ({ requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS }: Pick<DesignShellProps, "requests" | "quotes" | "invoices"> = {}) =>
   async (query: string): Promise<SearchHit[]> => [...(await searchRequests(requests)(query)), ...(await searchQuotes(quotes)(query)), ...invoiceHits(invoices, query)]
 
-export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
+export function DesignShell({ current, children, requests = REQUEST_FIXTURES, quotes = ALL_QUOTE_FIXTURES, invoices = INVOICE_ROWS, mine, onNavigate, tech, onSearch, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, defaultSearchOpen, defaultSearchQuery }: DesignShellProps) {
   return (
     <AdminShell
       current={current}
@@ -61,6 +64,9 @@ export function DesignShell({ current, children, requests = REQUEST_FIXTURES, qu
       searchAction={searchAction}
       create={create}
       moreExtras={moreExtras}
+      tabs={tabs}
+      without={without}
+      accountInMore={accountInMore}
       onSearch={onSearch ?? searchDesign({ requests, quotes, invoices })}
       defaultSearchOpen={defaultSearchOpen}
       defaultSearchQuery={defaultSearchQuery}
