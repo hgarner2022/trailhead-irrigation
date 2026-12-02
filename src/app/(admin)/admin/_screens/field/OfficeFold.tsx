@@ -34,6 +34,18 @@ function sync(root: HTMLElement) {
       card.hidden = !card.hidden
       btn.setAttribute("aria-expanded", String(!card.hidden))
       ;(btn.lastElementChild as HTMLElement).textContent = card.hidden ? "+" : "−"
+      // open, the row IS the card's header: one heading (the row's, with its count); the card keeps only its own button at the right, and the two join into one card
+      const bar = card.querySelector<HTMLElement>('[data-slot="section-card-bar"]')
+      const heading = bar?.querySelector<HTMLElement>("h2, h3")
+      const open = !card.hidden
+      if (bar && heading) {
+        heading.style.display = open ? "none" : ""
+        bar.hidden = open && !bar.querySelector("a, button")
+        for (const inner of [bar, ...bar.querySelectorAll<HTMLElement>(":scope > *")]) inner.style.justifyContent = open ? "flex-end" : ""
+      }
+      btn.style.borderBottomLeftRadius = btn.style.borderBottomRightRadius = open ? "0" : ""
+      card.style.borderTopLeftRadius = card.style.borderTopRightRadius = open ? "0" : ""
+      card.style.borderTopWidth = open ? "0" : ""
     })
     card.before(btn)
   }

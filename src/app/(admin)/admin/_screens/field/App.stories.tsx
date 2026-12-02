@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 import { minutesAt } from "./field-model"
 import { NOW, RYAN_STOPS, STOPS, TODAY, addPhoto, photo } from "./field-fixture"
 import { FieldApp } from "./FieldApp"
@@ -420,3 +420,21 @@ const foldCheck = (route: { screen: "customer" | "job" | "invoice"; id: string }
 export const FoldCustomer: Story = foldCheck({ screen: "customer", id: "marcus" })
 export const FoldJob: Story = foldCheck({ screen: "job", id: "g-ana" })
 export const FoldInvoice: Story = foldCheck({ screen: "invoice", id: "inv-42" })
+
+// Every customer page in the app has Call, Text and Directions right under its title (a route opened directly included, where the page mounts after the strip).
+const stripCheck = (id: string): Story => ({
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "office", route: { screen: "customer", id } } },
+  play: async ({ canvas, canvasElement }) => {
+    const strip = await waitFor(() => {
+      const el = canvasElement.querySelector('[data-slot="field-customer-strip"]')
+      if (!el) throw new Error("no strip")
+      return el as HTMLElement
+    })
+    const h1 = await canvas.findByRole("heading", { level: 1 })
+    await expect(h1.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await expect(within(strip).getByRole("link", { name: /Directions/ })).toBeInTheDocument()
+  },
+})
+export const StripMarcus: Story = stripCheck("marcus")
+export const StripAndrea: Story = stripCheck("andrea")
