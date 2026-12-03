@@ -22,12 +22,14 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 /** The next stop first: street large, customer and service, the window, the gate code as one calm callout, Directions, Call and Text as a quiet row, and On my way in the sticky bar. */
 export const NextStop: Story = {
   ...phone,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
-    await expect(canvas.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", expect.stringContaining("google.com/maps"))
+    // Directions never leaves the app in the prototype: a button that opens a stand-in note, no link out; Text is a button too (the thread), never an sms: link
+    await expect(canvas.getByRole("button", { name: "Directions to 206 Coal Creek Dr" })).toBeInTheDocument()
+    await expect(canvasElement.querySelector("a[href^='sms:'], a[href*='google.com/maps']")).toBeNull()
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
     // the admin's Today groups: one done, three ahead (the next visit is the card, not in the list)
     await expect(canvas.getByRole("heading", { name: "1 complete today" })).toBeInTheDocument()

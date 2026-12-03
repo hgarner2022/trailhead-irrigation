@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { accessFacts, accessLine, addDays, dayFinished, directionsUrl, isPastWindow, myDay, myWeek, nextStop, numberRoute, smsHref, type FieldStop } from "./field-model"
+import { accessFacts, accessLine, addDays, dayFinished, directionsUrl, isPastWindow, myDay, myWeek, nextStop, numberRoute, type FieldStop } from "./field-model"
 import { FINISHED, LATE_NOW, NOTHING_TODAY, NOW, PAST_WINDOW, STOPS, TODAY, byId } from "./field-fixture"
 import { minutesAt } from "./field-model"
 
@@ -118,9 +118,8 @@ describe("the gate and the links", () => {
     expect(accessLine(byId("f4").yard)).toBe("")
   })
 
-  it("links to maps and the phone", () => {
+  it("links to maps", () => {
     expect(directionsUrl(byId("f2"))).toBe("https://www.google.com/maps/dir/?api=1&destination=206%20Coal%20Creek%20Dr%2C%20Erie%2C%20CO")
-    expect(smsHref("(303) 555-0102")).toBe("sms:+13035550102")
   })
 })
 

@@ -7,5 +7,5 @@ const meta = { title: "Admin/Tech view/Blocks/ContactActions", component: Contac
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const All: Story = { args: { directionsHref: "https://maps.example/x", callHref: "tel:+13035550103", textHref: "sms:+13035550103", street: "206 Coal Creek Dr", firstName: "Amy" }, play: async ({ canvas }) => { await expect(canvas.getByRole("link", { name: "Call Amy" })).toHaveAttribute("href", "tel:+13035550103") } }
-export const NoNumber: Story = { args: { directionsHref: "https://maps.example/x", street: "206 Coal Creek Dr", firstName: "Amy" }, play: async ({ canvas }) => { await expect(canvas.queryByRole("link", { name: "Call Amy" })).toBeNull() } }
+export const All: Story = { args: { directionsHref: "https://maps.example/x", callHref: "tel:+13035550103", street: "206 Coal Creek Dr", firstName: "Amy" }, play: async ({ canvas, canvasElement }) => { await expect(canvas.getByRole("button", { name: "Call Amy" })).toBeInTheDocument(); await userEvent.click(canvas.getByRole("button", { name: "Call Amy" })); await expect(await within(canvasElement.ownerDocument.body).findByText("Calls +13035550103")).toBeInTheDocument() } }
+export const NoNumber: Story = { args: { directionsHref: "https://maps.example/x", street: "206 Coal Creek Dr", firstName: "Amy" }, play: async ({ canvas }) => { await expect(canvas.queryByRole("button", { name: "Call Amy" })).toBeNull() } }

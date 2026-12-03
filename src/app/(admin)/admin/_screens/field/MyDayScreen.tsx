@@ -28,6 +28,8 @@ export interface MyDayScreenProps {
   /** the visits On my way has gone for */
   sent?: string[]
   onOpen?: (id: string) => void
+  /** Text on the next-visit card opens the in-app thread with that customer (never the phone's own messages app) */
+  onText?: (id: string) => void
   /** On my way texts at once (decided Dec 2 2026: no confirm sheet); `notify` false is the quiet start, never offered here */
   onMyWay?: (id: string, notify?: boolean) => Promise<Answer>
   /** Undo on the "Texted Christopher" line: the text is stopped */
@@ -58,7 +60,7 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [gone, setGone] = useState<string[]>(sent)
   const toast = useUndoToast()
@@ -119,7 +121,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onMyWay, who = "Ryan"
       {askNotifications && <PermissionAsk kind="notifications" title={NOTIFICATIONS_ASK.title} line={NOTIFICATIONS_ASK.line} onAllow={askNotifications.onAllow} onLater={askNotifications.onLater} />}
       {day.empty && <FieldEmpty icon={Sun} title="Nothing booked today." />}
       {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
-      {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen?.(next.id)} />}
+      {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen?.(next.id)} {...(onText ? { onText: () => onText(next.id) } : {})} />}
       {rows.length > 0 && (
         <div className="flex flex-col gap-5">
           <h2 className="sr-only">Today&apos;s visits</h2>

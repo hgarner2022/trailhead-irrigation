@@ -24,3 +24,13 @@ describe("SectionHeading", () => {
     expect(screen.getByRole("heading", { name: "Property" }).parentElement).toHaveAttribute("data-slot", "section-heading-row")
   })
 })
+
+describe("SectionHeading keeps the desktop's heading row", () => {
+  it("the shorter, centred action row is for a phone only (below sm)", () => {
+    const { container } = render(<SectionHeading action={<a href="#x">Edit</a>}>What&apos;s included</SectionHeading>)
+    const row = container.querySelector("[data-slot='section-heading-row']")!
+    expect(row.className).toContain("items-baseline")
+    expect(row.className).toContain("max-sm:items-center")
+    expect(row.querySelector("span")!.className).not.toMatch(/(^|\s)(-my-2\.5|flex)(\s|$)/)
+  })
+})
