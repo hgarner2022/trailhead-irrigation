@@ -113,8 +113,11 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
     const watch = new ResizeObserver(place)
     for (const el of [bar(), document.querySelector('[data-slot="undo-toast"]')]) if (el) watch.observe(el)
     window.addEventListener("resize", place)
+    // the line outlives the screen it was raised on (ten seconds): when the next screen pins a bar, or none, it docks to that one
+    const follow = window.setInterval(place, 250)
     return () => {
       watch.disconnect()
+      window.clearInterval(follow)
       window.removeEventListener("resize", place)
       root.style.removeProperty("--toast-bottom")
       root.style.removeProperty("--toast-h")

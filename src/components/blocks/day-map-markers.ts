@@ -11,15 +11,16 @@ export interface MarkerMode {
   here?: readonly [lng: number, lat: number]
 }
 
-const BASE = "relative flex size-7 cursor-pointer items-center justify-center rounded-full type-admin-dense font-semibold ring-2 shadow-md transition-transform"
+// the emphasised (focused) marker is a data attribute with its own variants, so the class merge never trades its ring against the base ring
+const BASE = "relative flex size-7 cursor-pointer items-center justify-center rounded-full type-admin-dense font-semibold ring-2 shadow-md transition-transform data-[focus]:z-10 data-[focus]:scale-125 data-[focus]:ring-4 data-[focus]:ring-navy/35"
 const DONE = "bg-background text-positive ring-positive/60"
-const FOCUS = ["ring-4", "ring-navy/35", "scale-125", "z-10"]
 const LABEL = "pointer-events-none absolute left-full ml-1.5 whitespace-nowrap rounded-md border border-border bg-background px-1.5 py-0.5 type-admin-dense font-semibold text-navy shadow-xs"
 const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 
 /** Draws (or redraws) one marker: the number or the check in the circle, the time in its label, the person's colour. `colour` is a token class from `personClass`. */
 export function fillMarker(el: HTMLElement, o: { number: number | string; time: string; state: MarkerState; colour: string; focused: boolean }): void {
-  el.className = cn(BASE, o.state === "done" ? DONE : cn(o.colour, "text-white ring-white"), o.focused && FOCUS)
+  el.className = cn(BASE, o.state === "done" ? DONE : cn(o.colour, "text-white ring-white"))
+  el.toggleAttribute("data-focus", o.focused)
   el.replaceChildren()
   const dot = document.createElement("span")
   if (o.state === "done") dot.innerHTML = CHECK
@@ -31,7 +32,7 @@ export function fillMarker(el: HTMLElement, o: { number: number | string; time: 
 }
 
 /** The focus ring and the larger size, set on a marker that exists. */
-export const focusMarker = (el: HTMLElement, on: boolean) => FOCUS.forEach((c) => el.classList.toggle(c, on))
+export const focusMarker = (el: HTMLElement, on: boolean) => el.toggleAttribute("data-focus", on)
 
 /** The person's own location: a navy dot with a soft halo. */
 export function hereElement(): HTMLElement {

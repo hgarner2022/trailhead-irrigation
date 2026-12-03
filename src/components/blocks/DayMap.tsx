@@ -54,6 +54,8 @@ interface Pin {
   key: string
 }
 
+/** the room the Home map keeps clear of its day line and the cards that overlap its foot, and of the labels at the right of a pin */
+const MARKER_PADDING = { top: 28, bottom: 100, left: 36, right: 84 }
 const SELECTED_PIN = "ring-4 ring-primary/50"
 const HOVER_PIN = ["ring-4", "ring-primary", "scale-125", "z-10"]
 const HOLLOW_PIN = "flex size-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-navy bg-background shadow-md transition-transform"
@@ -193,7 +195,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     if (placed.length > 0) {
       const lngs = [...placed.map((s) => s.lng), ...(m?.here ? [m.here[0]] : [])]
       const lats = [...placed.map((s) => s.lat), ...(m?.here ? [m.here[1]] : [])]
-      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: m ? { top: 28, bottom: 100, left: 36, right: 84 } : 60, maxZoom: 14, duration: 0 })
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: m ? MARKER_PADDING : 60, maxZoom: 14, duration: 0 })
     }
   }, [state, stops, people])
 
@@ -206,7 +208,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
       // Home's markers: the chosen one is emphasised and moved to the middle of the map (no popup: the card under the map says the rest)
       for (const [id, pin] of pins.current) focusMarker(pin.el, id === selectedId)
       // the first selection is the next visit and the view stays on the whole day; a later one (a card swiped, a marker pressed) moves the map to it
-      if (chosen && eased.current !== undefined && eased.current !== selectedId) map.easeTo({ center: [chosen.lng, chosen.lat], duration: 350 })
+      if (chosen && eased.current !== undefined && eased.current !== selectedId) map.easeTo({ center: [chosen.lng, chosen.lat], padding: MARKER_PADDING, duration: 350 })
       eased.current = selectedId
       return
     }
