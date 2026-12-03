@@ -454,3 +454,16 @@ export const SellAtTheDoorQuote: Story = {
     await expect(await body(canvasElement).findByRole("heading", { name: "New quote" })).toBeInTheDocument()
   },
 }
+
+/** Needs action narrows by kind with single-choice chips that carry counts; Money is Ryan's alone. */
+export const NeedsActionChips: Story = {
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "tab", tab: "messages" } },
+  play: async ({ canvas }) => {
+    const chips = within(await canvas.findByRole("group", { name: "Needs action" }))
+    await expect(chips.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(chips.getByRole("button", { name: /^Money/ }))
+    await expect(canvas.queryByRole("region", { name: "Visits" })).toBeNull()
+    await expect(canvas.getByRole("region", { name: "Money" })).toBeInTheDocument()
+  },
+}

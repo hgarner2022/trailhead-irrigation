@@ -20,6 +20,7 @@ import { FieldShell } from "./FieldShell"
 import { conversationsOf, threadOf, type MessagePerson } from "./messages-model"
 import type { FieldViewer } from "./field-search"
 import { needSections } from "./needs-sections"
+import { FieldChips } from "./FieldChips"
 import { NeedsCard } from "./FieldAppParts"
 import type { Attention } from "@/lib/admin/types"
 
@@ -38,6 +39,8 @@ export interface MessagesScreenProps {
   /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
   needRows?: Attention[]
   onOpenNeed?: (href: string) => void
+  /** whose row it is (a visit's person), for Ryan's person filter */
+  personOf?: (row: Attention) => string | undefined
   loading?: boolean
   failed?: { onRetry?: () => void }
   /** no signal: the list is the phone's copy */
@@ -59,11 +62,19 @@ function ConversationRow({ id, title, line, when, onOpen }: { id: string; title:
 
 // The Inbox is one list in two groups (decided Dec 2 2026): "Waiting on you" (what needs a person: the office's Needs action rows, and a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's
 // rows name the person and the stop (the street); a tech's own rows name the person.
-export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {} }: MessagesScreenProps) {
+export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {}, personOf }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
+  const [kind, setKind] = useState("all")
+  const [who, setWho] = useState("everyone")
   const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)
   const rowOf = (c: (typeof convs)[number]) => ({ id: c.person.clientId, title: named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name, line: c.latest.body, when: messageMeta(c.latest) })
+  const byWho = needRows.filter((r) => who === "everyone" || personOf?.(r) === who)
+  const allSections = needSections(byWho, viewer.role)
+  const sections = allSections.filter((g) => kind === "all" || g.section === kind)
+  const counted = allSections.reduce((n, g) => n + g.rows.length, 0)
+  const peopleNames = [...new Set(needRows.flatMap((r) => (personOf?.(r) ? [personOf(r)!] : [])))]
+  const chipsOn = allSections.length > 1
   const waiting = convs.filter((c) => c.trouble).map(rowOf)
   const earlier = convs.filter((c) => !c.trouble).map(rowOf)
   return (
@@ -74,7 +85,9 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
         <FieldLoading />
       ) : (
         <>
-          {needSections(needRows, viewer.role).map(({ section, rows }) => (
+          {chipsOn && <FieldChips label="Needs action" value={kind} onChange={setKind} items={[{ value: "all", label: "All", count: counted }, ...allSections.map((g) => ({ value: g.section, label: g.section, count: g.rows.length }))]} />}
+          {viewer.role === "admin" && peopleNames.length > 1 && <FieldChips label="Person" value={who} onChange={setWho} items={[{ value: "everyone", label: "Everyone" }, ...peopleNames.map((n) => ({ value: n, label: n }))]} />}
+          {sections.map(({ section, rows }) => (
             <section key={section} aria-labelledby={`need-${section}`} data-slot="need-section" className="flex flex-col gap-2">
               <SectionHeading id={`need-${section}`} level={2} size="section">{`${section} (${rows.length})`}</SectionHeading>
               <NeedsCard rows={rows} onOpen={onOpenNeed} label={section} />

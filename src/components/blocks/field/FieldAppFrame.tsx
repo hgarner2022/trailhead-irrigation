@@ -68,7 +68,7 @@ export function FieldAppFrame({ role, tab, onTab, needs, onCreate, search, user,
       <AdminBarContext.Provider value={bar}>
         <UndoToastProvider>
           <ToastProvider>
-            <div id="admin-main" tabIndex={-1} className="w-full px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none">
+            <div id="admin-main" tabIndex={-1} className="w-full px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none">
               {children}
             </div>
           </ToastProvider>
