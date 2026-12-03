@@ -14,14 +14,14 @@ import { FALL, SPRING, passPageFromTrips, tripOf, type TripState } from "./trip-
 
 // The Season Pass branch of the clickable flow (Hannah, Nov 19 2026): trip 1 goes Scheduled, Today, Active, Done, Charged with the same
 // buttons the one-trip flow has, then trip 2 is the next one ahead and opens by itself. Move brings the trip to today, On my way makes it
-// Active, Mark done asks "How is this paid?" at once (the card as agreed is chosen) and the charge turns the trip Charged, with a toast
+// Active, Mark complete asks "How is this paid?" at once (the card as agreed is chosen) and the charge turns the trip Charged, with a toast
 // and a new row in the pass's Payments. Nothing is wired; only the data changes.
 
-const STEPS: [string, TripState[]][] = [["Scheduled", ["scheduled"]], ["Today", ["today"]], ["Active", ["active"]], ["Done", ["done"]], ["Charged", ["charged"]]]
+const STEPS: [string, TripState[]][] = [["Scheduled", ["scheduled"]], ["Today", ["today"]], ["Active", ["active"]], ["Complete", ["done"]], ["Charged", ["charged"]]]
 type Stages = { t1: TripState; t2: TripState }
 type Crew = { people: string[]; instructions: string }
 const START: Stages = { t1: "scheduled", t2: "scheduled" }
-const NEXT: Partial<Record<string, TripState>> = { "On my way": "active", "Mark done": "done" }
+const NEXT: Partial<Record<string, TripState>> = { "On my way": "active", "Mark complete": "done" }
 
 function Strip({ stage, onReset }: { stage: TripState; onReset: () => void }) {
   const at = STEPS.findIndex(([, s]) => s.includes(stage))
@@ -61,7 +61,7 @@ export function PassFlow() {
     const next = NEXT[label]
     if (!next) return
     moveTo(id as "t1" | "t2", next)
-    if (label === "Mark done") setCollecting(id as "t1" | "t2")
+    if (label === "Mark complete") setCollecting(id as "t1" | "t2")
   }
   const handlers = (id: string) => ({ onCharge: async () => ({ ok: true as const }), onDone: () => (moveTo(id as "t1" | "t2", "charged"), setCollecting(null)), onClose: () => setCollecting(null), onLater: () => setCollecting(null) })
   const open = collecting ? trips.find((t) => t.id === collecting)?.trip : undefined

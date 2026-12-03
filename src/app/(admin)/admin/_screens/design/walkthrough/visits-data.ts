@@ -49,7 +49,7 @@ export function isoFromWords(text: string, year: string): string | null {
   return m && month ? `${year}-${month}-${m[2]!.padStart(2, "0")}` : null
 }
 
-/** "9:00 am" to 540; "Any time", "Done at 9:40 am" and anything else to null. */
+/** "9:00 am" to 540; "Any time", "Complete at 9:40 am" and anything else to null. */
 export function startFromWords(text: string): number | null {
   if (/^done/i.test(text)) return null
   const m = /^(\d{1,2}):(\d{2}) (am|pm)$/.exec(text)

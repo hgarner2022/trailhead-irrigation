@@ -49,8 +49,8 @@ export const VisitStates: Story = {
       {[
         ["Unscheduled", job({ status: "unscheduled", scheduledOn: null })],
         ["Scheduled", job({})],
-        ["Not done, no water on", job({ status: "unscheduled", scheduledOn: null, notDoneReason: "no-water" })],
-        ["Done, unpaid", job({ status: "completed", completedOn: "2026-11-10", scheduledOn: "2026-11-10", payments: [] })],
+        ["Not complete, no water on", job({ status: "unscheduled", scheduledOn: null, notDoneReason: "no-water" })],
+        ["Complete, unpaid", job({ status: "completed", completedOn: "2026-11-10", scheduledOn: "2026-11-10", payments: [] })],
         ["Done, paid by card", job({ status: "completed", completedOn: "2026-11-10", payments: [paid("card_on_file")] })],
         ["Done, paid by check", job({ status: "completed", completedOn: "2026-11-10", payments: [paid("check")] })],
         ["Done, charge failed", job({ status: "completed", completedOn: "2026-11-10", payments: [{ id: "p", visitId: "v", amount: 145, method: "card_on_file", status: "failed" }] })],
@@ -71,7 +71,7 @@ export const VisitStates: Story = {
 export const CustomerWords: Story = {
   render: () => (
     <ul className="flex flex-wrap gap-6">
-      <li><StatusPill status="done" label="Done" /></li>
+      <li><StatusPill status="done" label="Complete" /></li>
       <li><StatusPill status="scheduled" label="Booked" /></li>
       <li><StatusPill status="needs-a-day" label="Reserved" /></li>
       <li><StatusPill status="needs-a-day" label="July" /></li>

@@ -4,7 +4,7 @@ import { money } from "@/lib/admin/format"
 import type { Job } from "@/lib/admin/jobs"
 import type { Visit } from "@/lib/admin/types"
 import { visitBar, type BarId } from "../visit-bar-model"
-import { NO_DELETE, type FooterPlan } from "./job-fixtures"
+import { type FooterPlan } from "./job-fixtures"
 
 // The pure rules the job and customer PAGES need before they replace the side panels (docs/plans/2026-11-30-panels-to-pages-plan.md, step 1):
 // what stays hidden until its backend exists (decision 2), when a job's lines may change (the rules `lines.*` enforce, in the API's own words),
@@ -15,8 +15,8 @@ import { NO_DELETE, type FooterPlan } from "./job-fixtures"
 export const UNBUILT_FEATURES = ["archive", "merge", "delete", "do-not-service", "quotes", "checklist", "customer-photos", "customer-collect"] as const
 export type UnbuiltFeature = (typeof UNBUILT_FEATURES)[number]
 
-/** The labels in a footer that belong to an unbuilt feature: Delete job (and the line that says why it is not offered) and New quote. */
-export const UNBUILT_JOB_LABELS: readonly string[] = ["Delete job", NO_DELETE, "New quote"]
+/** The labels in a footer that belong to an unbuilt feature: New quote (a job is canceled, never deleted). */
+export const UNBUILT_JOB_LABELS: readonly string[] = ["New quote"]
 
 /** A job page's footer with the unbuilt actions taken out (or kept, with `unbuilt`). */
 export function withoutUnbuilt(plan: FooterPlan, unbuilt = false): FooterPlan {
@@ -96,8 +96,8 @@ export function lineTotalsOf(lines: readonly PageLine[], paid: number): LineTota
 
 /** The shipped visit panel's words for each button, with the page's own two differences: a customer is reached by Send a message (the page's word), and Open job has no place on the job's own page. */
 const PAGE_LABELS: Record<BarId, string> = {
-  place: "Schedule", move: "Move", "mark-done": "Mark done", "not-done": "Not done", edit: "Edit", text: "Send a message", "on-my-way": "On my way",
-  cancel: "Cancel job", confirmed: "Customer confirmed", collect: "Collect payment", "open-job": "", "undo-done": "Undo done", refund: "Refund $145",
+  place: "Schedule", move: "Move", "mark-done": "Mark complete", "not-done": "Not complete", edit: "Edit", text: "Send a message", "on-my-way": "On my way",
+  cancel: "Cancel job", confirmed: "Customer confirmed", collect: "Collect payment", "open-job": "", "undo-done": "Undo complete", refund: "Refund $145",
 }
 
 export interface VisitPageInput {

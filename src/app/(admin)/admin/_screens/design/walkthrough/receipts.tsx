@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { PageHeader } from "@/components/blocks/PageHeader"
@@ -11,6 +11,9 @@ import { EmailFrame, ReceiptPage, TextBubble } from "@/app/_flows/walkthrough/Re
 // "View the receipt"; the Payments row's Receipt icon opens the receipt page as the customer sees it; a Receipt (or refund) row in Messages opens
 // the text bubble or the rendered email. The pages draw their own toasts and tables, so the prototype reads what they wrote: the toast's words say
 // the method, and the first Payments row says the reference (a check number, a Venmo handle). Nothing here edits a page component.
+
+/** The first name of the customer whose record the receipt belongs to: the walk provides it from the record that is open (or was, when the receipt page itself is). */
+export const ReceiptOwner = createContext("the customer")
 
 export interface Paid {
   way: Way
@@ -70,12 +73,13 @@ export function ReceiptToast({ text, onView }: { text: string; onView: () => voi
   )
 }
 
-/** The receipt page as Andrea would see it, under a line that says so. */
+/** The receipt page as the customer would see it, under a line that says so. */
 export function ReceiptRoute({ id, onBack }: { id: string; onBack: () => void }) {
+  const owner = useContext(ReceiptOwner)
   const [way, ref] = id.split("|") as [Way, string | undefined]
   return (
     <div data-slot="walkthrough-receipt">
-      <PageHeader title="Receipt" context="As Andrea sees it" actions={<Button size="touch" type="button" variant="outline" onClick={onBack}>Back</Button>} />
+      <PageHeader title="Receipt" context={`As ${owner} sees it`} actions={<Button size="touch" type="button" variant="outline" onClick={onBack}>Back</Button>} />
       <div className="rounded-lg border border-border bg-cream">
         <ReceiptPage way={way} reference={ref || undefined} />
       </div>
@@ -85,8 +89,9 @@ export function ReceiptRoute({ id, onBack }: { id: string; onBack: () => void })
 
 /** A Receipt row of Messages opened: the text bubble, or the email rendered. */
 export function MessageView({ channel, paid, onClose }: { channel: "text" | "email"; paid: Paid; onClose: () => void }) {
+  const owner = useContext(ReceiptOwner)
   return (
-    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title={paid.way === "refund" ? "Refund notice" : "Receipt"} message={channel === "text" ? "The text Andrea got" : "The email Andrea got"} actions="none" size="md" slot="receipt-message">
+    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title={paid.way === "refund" ? "Refund notice" : "Receipt"} message={channel === "text" ? `The text ${owner} got` : `The email ${owner} got`} actions="none" size="md" slot="receipt-message">
       {channel === "text" ? <TextBubble body={receiptText(paid.way)} /> : <EmailFrame way={paid.way} reference={paid.ref} height={420} />}
       <Button size="touch" type="button" variant="outline" className="self-end" onClick={onClose}>Close</Button>
     </ConfirmDialog>

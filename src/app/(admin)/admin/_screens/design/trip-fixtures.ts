@@ -92,7 +92,7 @@ export const SPRING: Svc = { title: "Spring turn-on", service: "spring turn-on",
 export const FALL: Svc = { title: "Fall blowout", service: "fall blowout", day: "Tue, Oct 12", iso: "2027-10-12T17:05:00Z", price: 115 }
 
 const checklistOf = (service: string, done: number): ChecklistItem[] => checklistItems(TRIP_STEPS[service] ?? [], done, service)
-const TIME: Record<TripState, string> = { scheduled: "9:00 am", today: "9:00 am", active: "Active since 9:12 am", done: "Done at 9:15 am", charged: "Done at 9:15 am", canceled: "Canceled" }
+const TIME: Record<TripState, string> = { scheduled: "9:00 am", today: "9:00 am", active: "Active since 9:12 am", done: "Complete at 9:15 am", charged: "Complete at 9:15 am", canceled: "Canceled" }
 const PILLS: Record<TripState, PillData[]> = {
   scheduled: [{ status: "scheduled" }],
   today: [{ status: "today" }],
@@ -107,18 +107,18 @@ const MONEY = (state: TripState, price: number): string | null => (state === "do
 const footerOf = (state: TripState, price: number): FooterPlan => {
   const more = (...labels: string[]) => labels.map(act)
   switch (state) {
-    case "scheduled": return { primary: act("Move"), secondary: [act("Mark done"), act("Send a message")], more: more("Edit", "Add a note") }
-    case "today": return { primary: act("On my way"), secondary: [act("Mark done"), act("Send a message")], more: more("Move", "Edit", "Add a note") }
-    case "active": return { primary: act("Mark done"), secondary: [act("Send a message")], more: more("Move", "Edit", "Add a note") }
-    case "done": return { primary: act("Collect payment"), secondary: [act("Send a message")], more: more("Undo done", "Edit") }
-    case "charged": return { more: more(`Refund $${price}`, "Send a message", "Undo done") }
+    case "scheduled": return { primary: act("Move"), secondary: [act("Mark complete"), act("Send a message")], more: more("Edit", "Add a note") }
+    case "today": return { primary: act("On my way"), secondary: [act("Mark complete"), act("Send a message")], more: more("Move", "Edit", "Add a note") }
+    case "active": return { primary: act("Mark complete"), secondary: [act("Send a message")], more: more("Move", "Edit", "Add a note") }
+    case "done": return { primary: act("Collect payment"), secondary: [act("Send a message")], more: more("Undo complete", "Edit") }
+    case "charged": return { more: more(`Refund $${price}`, "Send a message", "Undo complete") }
     case "canceled": return {}
   }
 }
 
 const trailOf = (s: Svc, state: TripState): TimelineLine[] => {
   const lines: TimelineLine[] = [event(`${s.service}-sched`, "2026-10-27T15:12:00Z", `Scheduled for ${s.day}`)]
-  if (state === "done" || state === "charged") lines.unshift(event(`${s.service}-done`, s.iso, "Marked done"))
+  if (state === "done" || state === "charged") lines.unshift(event(`${s.service}-done`, s.iso, "Marked complete"))
   if (state === "charged") lines.unshift(event(`${s.service}-charged`, s.iso, `Charged $${s.price} to Visa ending 4242`))
   if (state === "canceled") lines.unshift(event(`${s.service}-canceled`, "2026-11-04T20:00:00Z", "Canceled with the pass"))
   return lines
@@ -249,8 +249,8 @@ export function returnTripOf(): MultiTripData {
     columns: [{ heading: "Where", rows: WHERE }, { heading: "Who", rows: [["Phone", "(970) 555-0123"], ["Who", "Ryan Garner"], ["Card on file", "Visa ending 4242"]] }],
     tripsHeading: "Visits",
     trips: [
-      { id: "t1", title: "Sprinkler repair visit", detail: "Fri, Nov 6 · Ryan · Done at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
-      { id: "t2", title: "Return visit: new valve", detail: "Fri, Nov 13 · Ryan · 9:00 am", pills: [{ status: "scheduled" }], money: null, actions: [act("Move"), act("Mark done")] },
+      { id: "t1", title: "Sprinkler repair visit", detail: "Fri, Nov 6 · Ryan · Complete at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
+      { id: "t2", title: "Return visit: new valve", detail: "Fri, Nov 13 · Ryan · 9:00 am", pills: [{ status: "scheduled" }], money: null, actions: [act("Move"), act("Mark complete")] },
     ],
     lines: [{ name: "Repair", description: "A visit to find the problem and fix what we can that day.", amount: "$145" }, { name: "Valve replacement", description: "A new zone valve for the front lawn, installed on the return trip.", amount: "$85" }],
     totals: [["Total", "$230", "strong"], ["Paid", "$145"], ["Unpaid", "$85", "alert"]],

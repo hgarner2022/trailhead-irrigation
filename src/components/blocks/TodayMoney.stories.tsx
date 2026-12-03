@@ -8,7 +8,7 @@ const meta = {
   args: {
     figures: [
       { label: "Today", value: "$780" },
-      { label: "Done", value: "$385" },
+      { label: "Complete", value: "$385" },
       { label: "Ahead", value: "$395" },
       { label: "Unpaid", value: "$190" },
     ],
@@ -23,7 +23,7 @@ export const Default: Story = {}
 
 /** An empty day reads $0 across and keeps the button. */
 export const EmptyDay: Story = {
-  args: { figures: ["Today", "Done", "Ahead", "Unpaid"].map((label) => ({ label, value: "$0" })) },
+  args: { figures: ["Today", "Complete", "Ahead", "Unpaid"].map((label) => ({ label, value: "$0" })) },
 }
 
 /** Two rows of two with the button full width under them. */

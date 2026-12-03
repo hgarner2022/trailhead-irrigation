@@ -16,13 +16,13 @@ const meta = {
     detail: "Mon, May 3 · Ryan · Any time",
     pills: <StatusPill status="scheduled" />,
     money: "$145, charged after the visit",
-    actions: [{ label: "Move", onClick: noop }, { label: "Mark done", onClick: noop }],
+    actions: [{ label: "Move", onClick: noop }, { label: "Mark complete", onClick: noop }],
   },
 } satisfies Meta<typeof TripRow>
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A trip ahead: Move and Mark done are on the row. */
+/** A trip ahead: Move and Mark complete are on the row. */
 export const Default: Story = {}
 
 /** A trip with no day yet and nothing due: the pill says Unscheduled and the money word is a dash. */

@@ -46,7 +46,7 @@ export interface JobRow {
   soldText: string
   visitsDone: number
   visitsLive: number
-  /** "2 of 3 done", "No visits" */
+  /** "2 of 3 complete", "No visits" */
   visitsText: string
   /** whole dollars, cancelled lines left out */
   total: number
@@ -195,7 +195,7 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
         soldText: job.soldOn ? [shortDate(job.soldOn), SOURCE_WORDS[job.source]].join(", ") : "Not sold yet",
         visitsDone: done.length,
         visitsLive: live.length,
-        visitsText: live.length ? `${done.length} of ${live.length} done` : "No visits",
+        visitsText: live.length ? `${done.length} of ${live.length} complete` : "No visits",
         total: m.total,
         stage,
         stageLabel: STAGE_WORDS[stage],

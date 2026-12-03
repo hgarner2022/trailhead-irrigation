@@ -84,7 +84,7 @@ export const SCREEN_TITLE: Record<"home" | "schedule" | "requests" | "jobs" | "q
 /** The breadcrumb words of a route: the list's name, or the record's own name (given by the caller, who holds the data). */
 export function routeTitle(route: Route, nameOf: (r: Route) => string | undefined = () => undefined): string {
   if (route.screen === "request" || route.screen === "job" || route.screen === "quote" || route.screen === "customer" || route.screen === "invoice") return nameOf(route) ?? route.id ?? route.screen
-  if (route.screen === "receipt") return "Andrea's receipt"
+  if (route.screen === "receipt") return nameOf(route) ?? "Receipt"
   if (route.screen === "schedule" && route.id) return dayTitle(route.id)
   if (route.newJob) return "New job"
   if (route.newQuote) return "New quote"

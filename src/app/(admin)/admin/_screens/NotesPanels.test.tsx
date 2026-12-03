@@ -56,7 +56,7 @@ describe("the visit panel", () => {
     expect(lines()).toEqual([
       "Nov 9 · Trailhead · Email sent: receipt",
       "Nov 9 · Ryan · $145 paid by check, Repair",
-      "Nov 9 · Ryan · Repair marked done, paid by check",
+      "Nov 9 · Ryan · Repair marked complete, paid by check",
       "Nov 6 · Ryan · Joe works nights, so text instead of calling.\nThe valve box is by the mailbox.",
       "Nov 5 · Ryan · Repair scheduled for Nov 9",
       "Nov 5 · Ryan · Repair added by the office",
@@ -153,7 +153,7 @@ describe("the job panel", () => {
   it("reads the story of a one-off job too, and keeps the plain note for a job with no story", () => {
     const oneOff: AdminData = { ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === "job-install" ? { ...j, timeline: storyOf(JOE_EVENTS, JOE_MESSAGES) } : j)) }
     const { unmount } = render(<JobsScreen data={oneOff} today={JOBS_TODAY} defaultJobId="job-install" actions={actions()} />)
-    expect(lines().join("\n")).toContain("Repair marked done, paid by check")
+    expect(lines().join("\n")).toContain("Repair marked complete, paid by check")
     expect(screen.queryByText("Front yard first, then the strip along the fence.", { selector: "p" })).toBeNull()
     unmount()
     render(<JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-install" actions={actions()} />)

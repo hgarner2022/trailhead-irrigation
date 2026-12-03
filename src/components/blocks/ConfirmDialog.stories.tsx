@@ -46,5 +46,5 @@ export const Empty: Story = { args: { title: "Cancel this job?", blocked: "This 
 /** One question with one field (a day, on the calendar): dismissed with Cancel. The body scrolls under the title and the buttons on a phone. */
 export const Phone: Story = {
   globals: PHONE,
-  args: { title: "Mark done", message: "Spring turn-on for Dana Reed.", destructive: false, confirmLabel: "Mark done", children: <DayField label="Done on" value="2026-11-18" onChange={() => {}} from="2025-11-18" to="2026-11-18" defaultOpen /> },
+  args: { title: "Mark complete", message: "Spring turn-on for Dana Reed.", destructive: false, confirmLabel: "Mark complete", children: <DayField label="Completed on" value="2026-11-18" onChange={() => {}} from="2025-11-18" to="2026-11-18" defaultOpen /> },
 }

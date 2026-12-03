@@ -20,17 +20,17 @@ import { kindLabel, type VisitFacts } from "./visit-panel-model"
 import { money } from "@/lib/admin/format"
 
 // The visit panel's footer (`RecordFooter`) and the dialogs its buttons open, each ONE `ConfirmDialog` and never two at once. Which buttons
-// there are, by state, is `visitBar` (docs/plans/2026-11-18-admin-holistic-design.md, section 7). Mark done asks the day (and "This visit is
+// there are, by state, is `visitBar` (docs/plans/2026-11-18-admin-holistic-design.md, section 7). Mark complete asks the day (and "This visit is
 // scheduled for Friday. Mark it done today?" when its day is ahead), writes the done fact and nothing else, and then the panel itself turns
-// to "How is this paid?" (`CollectPayment` in the panel's body, its one button here in the footer). Undo done acts at once with ten seconds
+// to "How is this paid?" (`CollectPayment` in the panel's body, its one button here in the footer). Undo complete acts at once with ten seconds
 // of Undo; Refund asks first. While the panel is collecting, the footer has the choice's button and a Cancel. Without `actions` (the
 // catalog) the buttons only log.
 
 const LABELS: Record<BarId, string> = {
   place: "Schedule",
   move: "Move",
-  "mark-done": "Mark done",
-  "not-done": "Not done",
+  "mark-done": "Mark complete",
+  "not-done": "Not complete",
   edit: "Edit",
   text: "Send a text",
   "on-my-way": "On my way",
@@ -38,7 +38,7 @@ const LABELS: Record<BarId, string> = {
   confirmed: "Customer confirmed",
   collect: "Collect payment",
   "open-job": "Open job",
-  "undo-done": "Undo done",
+  "undo-done": "Undo complete",
   refund: "Refund",
 }
 
@@ -49,10 +49,10 @@ function MarkDoneDialog({ visit, today, visitDay, open, onOpenChange, onDone, ac
   const toast = useUndoToast()
   const ahead = aheadSentence(visitDay, today)
   const done = async () => {
-    if (!actions) return (console.info("mark done", visit.id, day), onDone(), { ok: true as const })
+    if (!actions) return (console.info("mark complete", visit.id, day), onDone(), { ok: true as const })
     const out = await actions.markDone(visit.id, day !== today ? { completedOn: day } : {})
     if (out.ok) {
-      toast("Marked done. ", async () => void (await actions.undoDone(visit.id)))
+      toast("Marked complete. ", async () => void (await actions.undoDone(visit.id)))
       onDone()
     }
     return out
@@ -60,16 +60,16 @@ function MarkDoneDialog({ visit, today, visitDay, open, onOpenChange, onDone, ac
   return (
     <ConfirmDialog
       slot="mark-done"
-      title={ahead ? "Mark done today?" : "Mark done"}
+      title={ahead ? "Mark complete today?" : "Mark complete"}
       message={ahead || `${kindLabel(visit)} for ${visit.clientName}.`}
-      confirmLabel="Mark done"
+      confirmLabel="Mark complete"
       confirmDisabled={!day}
       open={open}
       onOpenChange={onOpenChange}
       onConfirm={done}
     >
       <p className="type-admin-body text-muted-foreground">Nothing is charged. How it is paid is the next step.</p>
-      <DayField label="Done on" value={day} onChange={(d) => setDay(d || today)} from={yearBefore(today)} to={today} />
+      <DayField label="Completed on" value={day} onChange={(d) => setDay(d || today)} from={yearBefore(today)} to={today} />
     </ConfirmDialog>
   )
 }
@@ -88,19 +88,19 @@ export interface VisitFooterProps {
   collecting: boolean
   /** beat two has gone through: the Cancel goes and the one Close stays */
   settled: boolean
-  /** open beat two (the unpaid visit's Collect, and what Mark done leads to) */
+  /** open beat two (the unpaid visit's Collect, and what Mark complete leads to) */
   onCollect: () => void
   onMarkedDone: () => void
   onLeaveCollect: () => void
-  /** a host that draws one of these actions its own way (the phone's On my way, Send a message, Not done, Open job): its handler replaces the dialog the button opens */
+  /** a host that draws one of these actions its own way (the phone's On my way, Send a message, Not complete, Open job): its handler replaces the dialog the button opens */
   intercept?: Partial<Record<BarId, () => void>>
   /** the destructive action goes last in More, in red, instead of a ghost button (the phone's bar, where room is short) */
   destructiveInMenu?: boolean
-  /** Not done's "Later" was written: the visit waits on Unscheduled */
+  /** Not complete's "Later" was written: the visit waits on Unscheduled */
   onNotDoneLater?: () => void
-  /** the phone: Mark done acts at once (Undo at the bottom) and the day it was done on is a quiet "Done on another day" under More */
+  /** the phone: Mark complete acts at once (Undo at the bottom) and the day it was done on is a quiet "Complete on another day" under More */
   immediateDone?: boolean
-  /** the phone: the first outline (Not done) stays visible beside the primary */
+  /** the phone: the first outline (Not complete) stays visible beside the primary */
   phoneSecondary?: boolean
   /** more rows at the end of More (the phone's "Start without notifying", "Open customer") */
   extraMore?: FooterAction[]
@@ -112,17 +112,17 @@ export interface VisitFooterProps {
 export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels = {} }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
-  const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not done's Pick a new day opens Move, then the confirm closes Not done, and that must not close Move
+  const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not complete's Pick a new day opens Move, then the confirm closes Not complete, and that must not close Move
     onOpenChange: (o: boolean) => setOpen((cur) => (o ? which : cur === which ? null : cur)) })
   const { pending, error, run } = useRunner()
   const toast = useUndoToast()
   const host = useOpenRecord()
   const refund = plan.refund
   const undo = () => {
-    if (!actions) return console.info("undo done", visit.id)
+    if (!actions) return console.info("undo complete", visit.id)
     run(
       () => actions.undoDone(visit.id),
-      () => toast("Marked not done yet. ", async () => void (await actions.markDone(visit.id, visit.completedOn ? { completedOn: visit.completedOn } : {}))),
+      () => toast("Marked not complete yet. ", async () => void (await actions.markDone(visit.id, visit.completedOn ? { completedOn: visit.completedOn } : {}))),
     )
   }
   const confirmed = () => {
@@ -130,10 +130,10 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
     run(() => actions.confirmDay(visit.id), () => toast("Marked confirmed. "))
   }
   const doneNow = () => {
-    if (!actions) return (console.info("mark done", visit.id), onMarkedDone())
+    if (!actions) return (console.info("mark complete", visit.id), onMarkedDone())
     run(
       () => actions.markDone(visit.id, {}),
-      () => (toast("Marked done. ", async () => void (await actions.undoDone(visit.id))), onMarkedDone()),
+      () => (toast("Marked complete. ", async () => void (await actions.undoDone(visit.id))), onMarkedDone()),
     )
   }
   const act: Record<BarId, FooterAction> = {
@@ -153,7 +153,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
   }
   const named = (id: BarId): FooterAction => (labels[id] ? { ...act[id], label: labels[id]! } : act[id])
   const pick = (id: BarId): FooterAction => (intercept[id] ? { ...named(id), href: undefined, onClick: intercept[id] } : named(id))
-  const anotherDay: FooterAction[] = immediateDone && (bar.primary === "mark-done" || bar.more.includes("mark-done")) ? [{ label: "Done on another day", onClick: () => setOpen("done") }] : []
+  const anotherDay: FooterAction[] = immediateDone && (bar.primary === "mark-done" || bar.more.includes("mark-done")) ? [{ label: "Complete on another day", onClick: () => setOpen("done") }] : []
   const secondary = bar.secondary.map(pick)
   return (
     <>

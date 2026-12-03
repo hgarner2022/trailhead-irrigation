@@ -179,7 +179,7 @@ export function windowTitle(season: SeasonWindow): string {
 /** How far back Home looks for jobs nobody closed; older ones are a cleanup, not a morning prompt. */
 export { NOT_CLOSED_LOOKBACK_DAYS }
 
-/** Jobs from the last `NOT_CLOSED_LOOKBACK_DAYS` Mountain-time days before today (today excluded) whose day passed and nobody marked done, oldest first. The flag is `jobOf`'s, the one derivation. */
+/** Jobs from the last `NOT_CLOSED_LOOKBACK_DAYS` Mountain-time days before today (today excluded) whose day passed and nobody marked complete, oldest first. The flag is `jobOf`'s, the one derivation. */
 export function notClosedVisits(visits: Visit[], today: string, timeZone: string): Visit[] {
   const todayDay = dayOf(today, timeZone)
   const earliest = addDays(todayDay, -NOT_CLOSED_LOOKBACK_DAYS)

@@ -109,9 +109,9 @@ describe("outstanding", () => {
   it("adds open invoices at their total and Done and Owed jobs at what they owe, each job once", () => {
     const visits = [visit("a"), visit("b"), visit("c", { status: "scheduled" }), visit("d"), visit("e")]
     const jobs = [
-      job("ja", ["a"]), // done and unpaid: $145
+      job("ja", ["a"]), // complete and unpaid: $145
       job("jb", ["b"], { invoice: bill("jb", 160), money: money(145) }), // billed: the invoice's $160, not $145 and not both
-      job("jc", ["c"]), // not done: nothing yet
+      job("jc", ["c"]), // not complete: nothing yet
       job("jd", ["d"], { kind: "pass" }), // a pass is charged on its own
       job("je", ["e"], { money: { paid: 145, total: 145, owed: 0, words: "Paid" } }), // paid
     ]

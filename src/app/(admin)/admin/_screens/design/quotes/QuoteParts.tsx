@@ -45,7 +45,7 @@ export const historyLines = (history: readonly HistoryLine[]): TimelineLine[] =>
 export function VisitCard({ visit }: { visit: NonNullable<QuoteRecord["visit"]> }) {
   return (
     <SectionCard title="Design visit" id="visit-h">
-      <RecordFacts divided rows={[["Visit", visit.name], ["Day", dayOf(visit.day)], ["Who", visit.who], ["Status", visit.done ? "Done" : "Scheduled"]]} />
+      <RecordFacts divided rows={[["Visit", visit.name], ["Day", dayOf(visit.day)], ["Who", visit.who], ["Status", visit.done ? "Complete" : "Scheduled"]]} />
     </SectionCard>
   )
 }

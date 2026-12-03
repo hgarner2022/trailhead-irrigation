@@ -33,7 +33,7 @@ export const ACTIVITY_EVENTS: readonly ActivityEvent[] = [
 export interface ActivityRow {
   id: string
   at: string
-  /** "Aaron: Fall blowout marked done, paid by Venmo" */
+  /** "Aaron: Fall blowout marked complete, paid by Venmo" */
   text: string
   visitId: string
   customerId: string

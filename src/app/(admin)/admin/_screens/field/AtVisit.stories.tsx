@@ -7,8 +7,8 @@ import { AtVisitScreen } from "./AtVisitScreen"
 import { FieldApp } from "./FieldApp"
 
 // At the visit, "I'm here" (Storybook only): Christopher Bishop's Season Pass blowout at 206 Coal Creek Dr. Directions, Call, Text and On my way are
-// one row at the top, the gate code is the largest thing under it, then what's included, the photos and a note; Mark done is pinned at the bottom
-// with Not done beside it. No new words; the screen reader's "On my way, sent". Decided Nov 30
+// one row at the top, the gate code is the largest thing under it, then what's included, the photos and a note; Mark complete is pinned at the bottom
+// with Not complete beside it. No new words; the screen reader's "On my way, sent". Decided Nov 30
 // 2026: after On my way the row keeps its four tiles (the sent tile stays, drawn as sent) and the four words stay at 14px.
 
 const meta = {
@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** The visit at the curb, working: the gate code callout, a quiet contact row, what's included, two photos, Add a note, and Mark done pinned. */
+/** The visit at the curb, working: the gate code callout, a quiet contact row, what's included, two photos, Add a note, and Mark complete pinned. */
 export const AtTheVisit: Story = {
   ...phone,
   args: { initialPhase: "working", notDone: true },
@@ -30,9 +30,9 @@ export const AtTheVisit: Story = {
     await expect(canvas.getByRole("heading", { level: 1, name: "206 Coal Creek Dr" })).toBeInTheDocument()
     await expect(canvas.getByText("4512")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Add photo" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
-    // the footer is Mark done and a quiet Not done beside it, and More (Move, Edit, Done on another day)
-    await expect(canvas.getByRole("button", { name: "Not done" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Mark complete" })).toBeInTheDocument()
+    // the footer is Mark complete and a quiet Not complete beside it, and More (Move, Edit, Complete on another day)
+    await expect(canvas.getByRole("button", { name: "Not complete" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "More" }))
     await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Move" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
@@ -55,13 +55,13 @@ export const WithChecklist: Story = {
 /** The same visit at laptop width: a calm column in the middle with the bottom bar the same width. */
 export const AtTheVisitLaptop: Story = { ...laptop }
 
-/** Before On my way the bar says On my way; once the text has gone it says Mark done. */
+/** Before On my way the bar says On my way; once the text has gone it says Mark complete. */
 export const OnMyWaySent: Story = {
   ...phone,
   args: { onMyWaySent: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "On my way" })).toBeNull()
-    await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
   },
 }
 
@@ -83,13 +83,13 @@ const markNotDone = fn(async () => ({ ok: true as const, data: { day: null, pers
 const move = fn(async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } }))
 const notDoneActions = { markNotDone, move, putBack: fn(async () => ({ ok: true as const, data: undefined })) } as unknown as VisitActions
 
-/** Not done is a visible quiet button beside Mark done (decided Dec 2 2026): the reasons are rows; pressing one goes to the calendar. "Something else" asks what happened first. */
+/** Not complete is a visible quiet button beside Mark complete (decided Dec 2 2026): the reasons are rows; pressing one goes to the calendar. "Something else" asks what happened first. */
 export const NotDone: Story = {
   ...phone,
   args: { initialPhase: "working", actions: notDoneActions },
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not complete" }))
     await expect(await body.findByRole("radio", { name: /Could not get in/ })).toBeInTheDocument()
     await userEvent.click(body.getByRole("radio", { name: /Something else/ }))
     await expect(body.getByRole("button", { name: "Pick a new day" })).toBeDisabled()
@@ -97,7 +97,7 @@ export const NotDone: Story = {
   },
 }
 
-/** Not done is four presses: Not done, a reason, Move and text. The calendar opens on the soonest day with its times above the buttons. */
+/** Not complete is four presses: Not complete, a reason, Move and text. The calendar opens on the soonest day with its times above the buttons. */
 export const NotDonePickDayTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
@@ -105,7 +105,7 @@ export const NotDonePickDayTest: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     markNotDone.mockClear()
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not complete" }))
     await userEvent.click(await body.findByRole("radio", { name: /No water on/ }))
     await expect(await body.findByRole("radio", { name: "9:00 am" })).toBeChecked()
     await userEvent.click(await body.findByRole("button", { name: "Move and text the customer" }))
@@ -114,7 +114,7 @@ export const NotDonePickDayTest: Story = {
   },
 }
 
-/** Not done, then Later (the quiet button): the reason is written and the visit waits on Unscheduled, first, with the reason. */
+/** Not complete, then Later (the quiet button): the reason is written and the visit waits on Unscheduled, first, with the reason. */
 export const NotDoneLaterTest: Story = {
   ...phone,
   tags: ["!dev", "!autodocs"],
@@ -122,23 +122,23 @@ export const NotDoneLaterTest: Story = {
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
     markNotDone.mockClear()
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not complete" }))
     await userEvent.click(await body.findByRole("radio", { name: /Could not get in/ }))
     await userEvent.click(await body.findByRole("button", { name: "Later" }))
     await expect(markNotDone).toHaveBeenCalledWith("f2", "could-not-get-in", undefined)
   },
 }
 
-/** A Season Pass visit (this one is) is not done the same way; the model returns it to the pass's visit list with the reason (tested in `not-done-flow.test.ts`). */
+/** A Season Pass visit (this one is) is not complete the same way; the model returns it to the pass's visit list with the reason (tested in `not-done-flow.test.ts`). */
 /** A visit already done and paid, opened from the list: the money word under the title and no buttons at the bottom. */
 export const AlreadyDone: Story = { ...phone, args: { stop: byId("f1"), photos: [] } }
 
-/** After Mark done the visit turns to "How is this paid?" with the card on file chosen (this walks it in the clickable view). */
+/** After Mark complete the visit turns to "How is this paid?" with the card on file chosen (this walks it in the clickable view). */
 export const AfterMarkDone: Story = {
   ...phone,
   render: () => <FieldApp stops={STOPS} day={TODAY} now={minutesAt(NOW)} photos={[photo(1)]} addPhoto={addPhoto} start={{ at: "visit", id: "f2" }} />,
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Mark done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Mark complete" }))
     await expect(await canvas.findByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
     await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toBeChecked()
   },

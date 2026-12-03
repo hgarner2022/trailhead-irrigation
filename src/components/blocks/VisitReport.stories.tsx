@@ -3,7 +3,7 @@ import { reportFor } from "@/emails/fixtures"
 import { VisitReport } from "./VisitReport"
 
 // "What we did": the visit's checked items with check marks and the photos Ryan shared with the customer. The heading and the items are the only words. An item that was not checked is never drawn, not even as
-// "Not done" (Hannah, Nov 22 2026); the crew's checklist on the job page keeps showing them.
+// "Not complete" (Hannah, Nov 22 2026); the crew's checklist on the job page keeps showing them.
 const meta = {
   title: "Blocks/VisitReport",
   component: VisitReport,

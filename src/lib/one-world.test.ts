@@ -9,7 +9,7 @@ import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { onRoute } from "@/lib/admin/people"
 import { serviceFor, type ServiceKind } from "@/lib/services"
-import { RYAN_STOPS, STOPS, TODAY as FIELD_TODAY, NOW as FIELD_NOW } from "@/app/(admin)/admin/_screens/field/field-fixture"
+import { RYAN_STOPS, STOPS, TEAM_STOPS, TODAY as FIELD_TODAY, NOW as FIELD_NOW } from "@/app/(admin)/admin/_screens/field/field-fixture"
 import { WALK_PEOPLE, WALK_SCHEDULE_TODAY, buildWalkWorld } from "@/app/(admin)/admin/_screens/design/walkthrough/visits-data"
 import { WEEK_TODAY, WEEK_VISITS } from "@/app/(admin)/admin/_screens/design/walkthrough/week-visits"
 import { INVOICES, allRows, contactOf, customerIdOf, customerPage, customerRows } from "@/app/(admin)/admin/_screens/design/walkthrough/data"
@@ -213,5 +213,14 @@ describe("Reports reads the lists", () => {
     expect(tiles["Late jobs"]!.value).toBe(String(f.late))
     expect(tiles["Passes sold"]!.value).toBe(String(f.passes))
     expect(f.today).toBe(SAMPLE_TODAY)
+  })
+})
+
+describe("no dated visit anywhere is at Any time (the owner, Dec 3 2026: a visit with a day has an exact time)", () => {
+  it("holds for the world, the office's week, the walk's calendar and every stop of the team app, with no exception", () => {
+    for (const v of WORLD_VISITS) if (v.scheduledOn) expect(v.startTime, v.id).toBeTruthy()
+    for (const w of WEEK_VISITS) expect(w.start, w.id).not.toBeNull()
+    for (const v of buildWalkWorld().visits) expect(v.start, v.id).not.toBeNull()
+    for (const s of [...STOPS, ...RYAN_STOPS, ...TEAM_STOPS]) if (s.day) expect(s.window.toLowerCase(), s.id).not.toBe("any time")
   })
 })

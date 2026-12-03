@@ -6,8 +6,8 @@
  *
  * Today is the Mountain calendar day. A visit is on it when it is scheduled today and not canceled, or when it was
  * done today (a visit done today for a day that has since moved still counts as done today). The three groups, in the
- * words of the screen only: Past its window (the window end has passed and the visit is not done), Ahead today (the
- * window is not over, or there is no window yet) and Done today. Not done, Canceled and Skipped are on no group.
+ * words of the screen only: Past its window (the window end has passed and the visit is not complete), Ahead today (the
+ * window is not over, or there is no window yet) and Complete today. Not complete, Canceled and Skipped are on no group.
  */
 import { areaOf, dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
@@ -61,7 +61,7 @@ export interface TodayMoney {
   today: number
   /** the visits done today */
   done: number
-  /** the visits on today that are not done yet */
+  /** the visits on today that are not complete yet */
   ahead: number
   /** what today's done visits still owe: their price less the succeeded payment rows */
   owed: number

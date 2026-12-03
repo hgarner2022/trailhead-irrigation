@@ -12,7 +12,7 @@ import type { VisitActions, Where } from "./visit-actions-types"
 import { SelectField } from "@/components/blocks/SelectField"
 import { SplitButton } from "@/components/blocks/SplitButton"
 
-// Not done: the routine action of a visit that did not happen (Done is the footer's Mark done, `VisitFooter`; Move is `VisitMove`). A footer button
+// Not complete: the routine action of a visit that did not happen (Done is the footer's Mark complete, `VisitFooter`; Move is `VisitMove`). A footer button
 // that opens ONE `ConfirmDialog`, acts at once and offers Undo for ten seconds (docs/UX_PATTERNS.md); a refusal shows in the API's words in the dialog. Client component.
 
 interface Shown {
@@ -20,7 +20,7 @@ interface Shown {
   onOpenChange: (open: boolean) => void
 }
 
-/** Not done (Hannah, Dec 1 2026, one flow for both doors, `src/lib/admin/not-done-flow.ts`): a reason, nothing preselected; "Pick a new day" writes it and opens Move, "Later" writes it and leaves the visit first on Unscheduled. */
+/** Not complete (Hannah, Dec 1 2026, one flow for both doors, `src/lib/admin/not-done-flow.ts`): a reason, nothing preselected; "Pick a new day" writes it and opens Move, "Later" writes it and leaves the visit first on Unscheduled. */
 export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay, onLater }: { visit: Visit; actions?: VisitActions; onPickDay?: () => void; /** "Later" was chosen and written: the visit waits on Unscheduled (the phone leaves the visit for its day) */ onLater?: () => void } & Shown) {
   const [draft, setDraft] = useState<NotDoneDraft>(EMPTY_NOT_DONE)
   const toast = useUndoToast()
@@ -28,10 +28,10 @@ export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay, o
     const effects = notDoneEffects(draft, variant === "later" ? { next: "later" } : { next: "pick-day" }, visit.isPass)
     const mark = effects.find((e) => e.kind === "mark")
     if (!mark || mark.kind !== "mark") return { ok: true as const }
-    if (!actions) return (console.info("mark not done", visit.id, mark.reason), variant === "later" ? onLater?.() : onPickDay?.(), { ok: true as const })
+    if (!actions) return (console.info("mark not complete", visit.id, mark.reason), variant === "later" ? onLater?.() : onPickDay?.(), { ok: true as const })
     const out = await actions.markNotDone(visit.id, mark.reason, mark.note)
     if (out.ok) {
-      toast("Marked not done. ", async () => void (await actions.putBack(visit.id, out.data as Where)))
+      toast("Marked not complete. ", async () => void (await actions.putBack(visit.id, out.data as Where)))
       if (variant !== "later") onPickDay?.()
       else onLater?.()
       setDraft(EMPTY_NOT_DONE)

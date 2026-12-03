@@ -16,7 +16,7 @@ import { fieldPlan } from "./field-pay"
 import { SellAtDoor } from "./SellAtDoor"
 import { FieldShell } from "./FieldShell"
 
-// "How is this paid?" right after Mark done: the office's own block (`CollectPayment`, the same words, order and plan as the visit panel), at the phone's size with its one button pinned in the bar. The amount is the visit's lines:
+// "How is this paid?" right after Mark complete: the office's own block (`CollectPayment`, the same words, order and plan as the visit panel), at the phone's size with its one button pinned in the bar. The amount is the visit's lines:
 // when nothing has priced it the office's "Amount received" is asked, and a check, Venmo or cash may be less than what is unpaid (a partial payment). A card that did not go through says so and is not offered again. Once it
 // has gone through the block says "Paid, Venmo" and who got the receipt, and the next visit is one press away (Close opens it; it never opens itself).
 

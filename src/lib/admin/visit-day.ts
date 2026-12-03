@@ -1,7 +1,7 @@
 /**
  * The one day an admin screen shows for a visit. A done visit is read by the day it was done (`completed_on`), the same day the customer's account
  * shows (`visitDay` in `src/lib/portal/words.ts`); any other visit by its scheduled day. The Week and Day grids keep the scheduled day (they are
- * where the work was planned, and say "Done early" / "Done late" through `doneNote`). Pure.
+ * where the work was planned, and say "Complete early" / "Complete late" through `doneNote`). Pure.
  */
 import { TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"

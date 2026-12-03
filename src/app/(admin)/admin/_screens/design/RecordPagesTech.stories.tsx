@@ -25,7 +25,7 @@ const jobs = (node: ReactNode) => <DesignShell current="jobs">{node}</DesignShel
 const techJob = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   const c = within(canvasElement)
   await expect(c.getByText("4417")).toBeInTheDocument()
-  await expect(c.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
+  await expect(c.getByRole("button", { name: "Mark complete" })).toBeInTheDocument()
   // a tech does every action an admin does: Edit, More and Cancel job stay (Hannah, Dec 1 2026)
   await expect(c.getAllByRole("button", { name: "Edit" }).length).toBeGreaterThan(0)
   await userEvent.click(c.getAllByRole("button", { name: "More" })[0]!)
@@ -33,7 +33,7 @@ const techJob = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await userEvent.keyboard("{Escape}")
 }
 
-/** Their own visit today: Mark done and On my way, and every action an admin has; the gate code shows. */
+/** Their own visit today: Mark complete and On my way, and every action an admin has; the gate code shows. */
 export const TechJobToday: Story = { name: "Job page, own visit today", globals: laptop, render: () => jobs(<JobPageVisit start="today" />), play: techJob }
 export const TechJobTodayPhone: Story = { name: "Job page, own visit today, phone", globals: phone, render: () => jobs(<JobPageVisit start="today" />), play: techJob }
 
@@ -58,7 +58,7 @@ const customer = () => (
   </DesignShell>
 )
 
-/** A customer's page: every action an admin has (New job, Billing, Check delivery); only the gate code stays hidden. */
+/** A customer's page for a tech (Dec 3 2026): New job, Send a message and Check delivery stay; no Billing, no Unpaid or Card on file tile, no Edit, no gate code. */
 export const TechCustomer: Story = {
   name: "Customer page",
   globals: laptop,
@@ -66,7 +66,9 @@ export const TechCustomer: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(c.queryByText("4417")).toBeNull()
-    await expect(c.getByRole("heading", { name: "Billing" })).toBeInTheDocument()
+    await expect(c.queryByRole("heading", { name: "Billing" })).toBeNull()
+    await expect(c.queryByText("Card on file")).toBeNull()
+    await expect(c.queryByRole("button", { name: "Edit" })).toBeNull()
     await expect(c.getByRole("button", { name: "Check delivery" })).toBeInTheDocument()
   },
 }

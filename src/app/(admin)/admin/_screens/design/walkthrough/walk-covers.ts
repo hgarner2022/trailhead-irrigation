@@ -11,7 +11,6 @@ export const ADMIN_COVERS: Record<string, string> = {
   "admin-walkthrough-clickable--new-job-from-customer": "office:customers",
   "admin-walkthrough-clickable--every-customer-opens": "office:customers",
   "admin-walkthrough-clickable--schedule-week": "office:schedule",
-  "admin-walkthrough-clickable--schedule-week-phone": "office:schedule",
   "admin-walkthrough-clickable--schedule-new-job-best-times": "office:schedule",
   "admin-walkthrough-clickable--settings-people-time-off": "office:settings",
   "admin-walkthrough-clickable--receipt": "office:payment",

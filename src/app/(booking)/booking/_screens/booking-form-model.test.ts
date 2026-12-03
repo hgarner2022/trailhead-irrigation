@@ -144,8 +144,8 @@ describe("the price and the review words", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate code 4471" }
     const rows = reviewRows({ service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, go: () => {} })
     // in the order the steps asked them (customer journeys audit, Nov 30 2026)
-    expect(rows.map((r) => r.label)).toEqual(["Address", "Service", "Access", "Note", "Day", "Contact", "Card", "Price"])
-    expect(rows.find((r) => r.label === "Day")?.value).toEqual(["Tuesday, April 20 at 10:30 am"])
+    expect(rows.map((r) => r.label)).toEqual(["Address", "Service", "Access", "Note", "Day and time", "Contact", "Card", "Price"])
+    expect(rows.find((r) => r.label === "Day and time")?.value).toEqual(["Tuesday, April 20 at 10:30 am"])
     expect(rows.find((r) => r.label === "Contact")?.value).toEqual(["Andrea Dalton", "(970) 555-0123", "andrea@example.com", "By text"])
     expect(rows.find((r) => r.label === "Price")?.onChange).toBeUndefined()
     expect(rows.find((r) => r.label === "Card")?.value).toBe("No card")

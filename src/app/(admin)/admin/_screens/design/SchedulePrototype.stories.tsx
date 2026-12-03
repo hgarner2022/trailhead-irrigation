@@ -3,14 +3,14 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { DesignShell } from "./DesignShell"
 import { SchedulePrototype } from "./SchedulePrototype"
 import type { ProtoInitial } from "./use-schedule-prototype"
-import { orderStory, overlapStory } from "./schedule-order-fixture"
+import { overlapStory } from "./schedule-overlap-fixture"
 import { teamWorld } from "./schedule-team-fixture"
 import { HOUR_PX } from "@/components/blocks/time-grid-model"
 
 // The Schedule prototype (docs/plans/2026-11-25-scheduler-design.md, sections 7 and 9, and the second review, docs/plans/2026-11-26-scheduler-review-research.md) over the walkthrough's calendar:
 // Ryan Garner and Aaron Lee, today Thursday, Nov 12 2026, every visit read from its job page. The walkthrough's own Schedule is the way in (Admin walkthrough, clickable); these stories
 // keep the states it cannot open directly: Week with both panels, a visit's peek, Edit with its Length, Just moved, the People menu with five people, the Week header's card, Day with its
-// driving lines, Reorder stops, Month, Empty week and the phone twins. A click on a block opens its peek here and in the walkthrough (Open job goes to the job page there). Each story opens in its
+// driving lines, Month, Empty week and the phone twins. A click on a block opens its peek here and in the walkthrough (Open job goes to the job page there). Each story opens in its
 // state by doing what a person would do (a keyboard move, a click); the "toast stays" ones hold "Moved to ..." up (it closes after 10 seconds on its own). Phone stories are the same screen at
 // 375: the day strip and one day's column, panels as sheets, no drag. Nothing is sent and nothing is saved.
 
@@ -104,7 +104,7 @@ export const MessageOpen: Story = {
   },
 }
 
-/** A click on a visit opens its peek: docked at the right on a laptop, the grid stays usable. Edit, Mark done (today or earlier) and Open job. */
+/** A click on a visit opens its peek: docked at the right on a laptop, the grid stays usable. Edit, Mark complete (today or earlier) and Open job. */
 export const VisitPeekOpen: Story = {
   name: "A visit clicked, peek open",
   play: async ({ canvasElement }) => {
@@ -112,7 +112,7 @@ export const VisitPeekOpen: Story = {
     await expect(peek).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Edit" })).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Open job" })).toBeInTheDocument()
-    await expect(within(peek).getByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(within(peek).getByRole("button", { name: "Mark complete" })).toBeInTheDocument()
     await expect(within(peek).getByText("Length")).toBeInTheDocument()
     const directions = within(peek).getByRole("link", { name: /^Directions to Cottonwood Cir/ })
     await expect(directions).toHaveAttribute("href", expect.stringContaining("https://www.google.com/maps/dir/?api=1&destination=Cottonwood%20Cir"))
@@ -264,19 +264,6 @@ export const PeekTablet768: Story = {
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
 }
-export const PeekAnyTimeChip: Story = {
-  name: "Peek beside an Any time chip",
-  args: { view: "day", day: "2026-11-13", toastSeconds: 0, state: orderStory() },
-  play: async ({ canvasElement }) => {
-    const chip = (await within(canvasElement).findAllByRole("button", { name: /^Stop \d, Bross St/ }))[0]!
-    await userEvent.click(chip)
-    const content = await waitFor(() => { const c = document.querySelector<HTMLElement>('[data-slot="peek-anchor"]'); if (!c) throw new Error("no peek"); return c })
-    await waitFor(() => expect(content.getBoundingClientRect().width).toBeGreaterThan(0))
-    const c = chip.getBoundingClientRect()
-    await waitFor(() => { const r = content.getBoundingClientRect(); expect(r.right <= c.left || r.left >= c.right || r.top >= c.bottom || r.bottom <= c.top).toBe(true) })
-  },
-}
-
 /** Edit from the peek: the one reviewed dialog, with a Length field in 15 minute steps. */
 export const EditVisitWithLength: Story = {
   name: "Edit, with Length",
@@ -386,23 +373,6 @@ export const ShortcutsHelp: Story = {
     await expect(await body().findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument()
   },
 }
-
-/** Thursday has a stop with no set time: Reorder stops previews where each stop would go and the driving it saves, then one change with Undo and no message to anyone. */
-export const ReorderStops: Story = {
-  name: "Reorder stops",
-  // Ryan has three stops with no set time on Thursday in a poor order (Longmont, Broomfield, Firestone): ordering slots them into the gaps and saves driving
-  args: { view: "day", day: "2026-11-13", toastSeconds: 0, state: orderStory() },
-  play: async () => {
-    await userEvent.click(await body().findByRole("button", { name: "Reorder stops" }))
-    const dialog = within(await body().findByRole("dialog", { name: "Reorder stops to save driving" }))
-    await expect(dialog.getByRole("region", { name: "Now" })).toBeInTheDocument()
-    await expect(dialog.getByRole("region", { name: "Reordered" })).toBeInTheDocument()
-    await userEvent.click(dialog.getByRole("button", { name: "Reorder stops" }))
-    await expect(await body().findByText(/^Stops reordered\. .* less driving\.$/)).toBeInTheDocument()
-    await expect(body().queryByRole("button", { name: "Notify the customer" })).not.toBeInTheDocument()
-  },
-}
-export const ReorderStopsPhone: Story = phone(ReorderStops)
 
 /** Schedule all N: where each job with no day would go, from the same rule; each row can be removed and the rest are planned again. */
 export const ScheduleAll: Story = {
@@ -582,16 +552,6 @@ export const MapWithDriving: Story = {
   args: { panels: { map: true } },
   play: async () => {
     await expect(await body().findByRole("list", { name: "Driving" })).toBeInTheDocument()
-  },
-}
-
-/** Nothing to reorder: Thursday's one stop with no set time already comes last in the best order, so there is no Reorder stops button. */
-export const ReorderStopsNothingToReorder: Story = {
-  name: "Reorder stops, nothing would change so no button",
-  args: { view: "day", day: "2026-11-13" },
-  play: async () => {
-    await expect(await body().findByRole("button", { name: "People: Everyone" })).toBeInTheDocument()
-    await expect(body().queryByRole("button", { name: "Reorder stops" })).not.toBeInTheDocument()
   },
 }
 

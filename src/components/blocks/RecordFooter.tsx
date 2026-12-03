@@ -29,7 +29,7 @@ export interface FooterAction {
 export interface RecordFooterProps {
   primary?: FooterAction
   secondary?: [FooterAction] | [FooterAction, FooterAction]
-  /** the phone app: the first outline stays a visible button beside the primary on a phone too (Not done beside Mark done), not only in More */
+  /** the phone app: the first outline stays a visible button beside the primary on a phone too (Not complete beside Mark complete), not only in More */
   phoneSecondary?: boolean
   more?: readonly FooterAction[]
   destructive?: FooterAction

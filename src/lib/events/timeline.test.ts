@@ -27,7 +27,7 @@ describe("timelineOf", () => {
   })
   it("turns an event into its actor and words", () => {
     const [line] = timelineOf([event("e1", "2027-04-20T15:00:00Z", "visit.done", { name: "Spring turn-on", paidBy: "venmo" })], [])
-    expect(line).toEqual({ id: "e1", at: "2027-04-20T15:00:00.000Z", actor: "Ryan", what: "Spring turn-on marked done, paid by Venmo", kind: "event" })
+    expect(line).toEqual({ id: "e1", at: "2027-04-20T15:00:00.000Z", actor: "Ryan", what: "Spring turn-on marked complete, paid by Venmo", kind: "event" })
   })
   it("gives a note its full text in what and in note", () => {
     const [line] = timelineOf([event("e1", "2027-04-20T15:00:00Z", "note", { text: "Line one\nLine two" })], [])

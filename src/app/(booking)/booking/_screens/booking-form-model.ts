@@ -19,7 +19,7 @@ export const QUESTIONS: Record<FormStep, string> = {
   service: "Service",
   "quote-service": "Service",
   details: "Details",
-  day: "Day",
+  day: "Day and time",
   preference: "Preference",
   contact: "Contact",
   card: "Card",

@@ -30,14 +30,14 @@ export function FieldComponents() {
           <State label="Pressed"><Button size="field" className="brightness-90">Add line</Button></State>
           <State label="Focused"><Button size="field" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
           <State label="Disabled"><Button size="field" disabled>Add line</Button></State>
-          <State label="Secondary"><Button size="field" variant="outline">Not done</Button></State>
+          <State label="Secondary"><Button size="field" variant="outline">Not complete</Button></State>
           <State label="Destructive"><Button size="field" variant="destructive">Cancel visit</Button></State>
           <State label="Quiet"><Button size="field" variant="ghost">Cancel</Button></State>
           <State label="Loading"><Button size="field" disabled aria-busy>Sending</Button></State>
         </Spec>
-        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark done, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
+        <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark complete, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
           <State label="One primary" wide><ActionBar primary={{ label: "On my way" }} /></State>
-          <State label="With secondary" wide><ActionBar primary={{ label: "Mark done" }} secondary={{ label: "Not done" }} /></State>
+          <State label="With secondary" wide><ActionBar primary={{ label: "Mark complete" }} secondary={{ label: "Not complete" }} /></State>
           <State label="Disabled, with a note" wide><ActionBar primary={{ label: "Charge $95", disabled: true }} note="No signal. A tap needs signal." /></State>
         </Spec>
       </DsGroup>
@@ -61,10 +61,10 @@ export function FieldComponents() {
         </Spec>
       </DsGroup>
       <DsGroup title="Containers and choices">
-        <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Not done, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
+        <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Not complete, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
           <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-admin-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
         </Spec>
-        <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not done, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
+        <Spec name="PaymentMethodPicker / ChoiceRows" use="Any one-of-many: how it is paid, which service, why not complete, send by." never="A select; a dropdown." rn="Pressable rows with accessibilityRole=radio in a radiogroup View.">
           <State label="Default" wide><ChoiceRows legend="Service" value="a" onChange={() => undefined} options={[{ value: "a", label: "Spring turn-on", detail: "$145" }, { value: "b", label: "Fall blowout", detail: "$95" }]} /></State>
           <State label="Chosen" wide><ChoiceRows legend="How is this paid?" value={pay} onChange={setPay} options={[{ value: "check", label: "Check" }, { value: "venmo", label: "Venmo" }, { value: "cash", label: "Cash" }]} /></State>
         </Spec>

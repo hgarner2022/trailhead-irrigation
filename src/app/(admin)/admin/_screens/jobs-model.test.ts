@@ -44,9 +44,9 @@ describe("jobRows", () => {
   })
 
   it("counts the visits done of the visits still live", () => {
-    expect(row("job-d").visitsText).toBe("1 of 1 done")
-    expect(row("job-a").visitsText).toBe("0 of 1 done")
-    expect(rows.find((r) => r.id === "job_p-office")!.visitsText).toBe("0 of 2 done")
+    expect(row("job-d").visitsText).toBe("1 of 1 complete")
+    expect(row("job-a").visitsText).toBe("0 of 1 complete")
+    expect(rows.find((r) => r.id === "job_p-office")!.visitsText).toBe("0 of 2 complete")
     expect(row("job-h").visitsText).toBe("No visits")
   })
 

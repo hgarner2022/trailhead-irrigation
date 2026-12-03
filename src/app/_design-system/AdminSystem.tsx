@@ -44,7 +44,7 @@ export function AdminSystem() {
 
       <DsGroup title="Buttons" line="One filled primary per screen or footer. The rest are outlines, links or live under More.">
         <DsItem name="Primary" use="The next step. One only.">
-          <Button size="touch">Mark done</Button>
+          <Button size="touch">Mark complete</Button>
         </DsItem>
         <DsItem name="Outline and ghost" use="A second action, and a quiet one.">
           <DsRow>

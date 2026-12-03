@@ -399,7 +399,7 @@ const KIND_WORDS: Record<string, string> = { "turn-on": "spring turn-on", inspec
 const possessive = (name: string) => `${name}'s`
 
 /**
- * The rows Home works out from the visits themselves, one per visit: a visit whose day has passed and nobody marked done
+ * The rows Home works out from the visits themselves, one per visit: a visit whose day has passed and nobody marked complete
  * (the last two weeks; the key is the visit), and a one-off visit the office took that still has no day. A pass's own
  * visits without a day are placed by the schedule run, which leaves its own row when it cannot.
  */
@@ -418,7 +418,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   // Done and owed, one row per JOB: booked work whose visits are all done (or canceled) with money still to come, read from the lines and the payment rows
   // (`jobMoney`). A pass is charged to its card on its own, and a failed charge has its own row. The row opens the job's latest done visit that is itself owed (not paid up), else its latest done visit.
   // A job with an open invoice has no owed row: it reads Invoice sent, and its invoice has its own row once it is overdue (below).
-  // A customer with a card on file has no "Done, unpaid" row: the card is charged by a press, and the next morning a visit nobody pressed Charge for gets its own row (below).
+  // A customer with a card on file has no "Complete, unpaid" row: the card is charged by a press, and the next morning a visit nobody pressed Charge for gets its own row (below).
   // A Season Pass is paid visit by visit, so its done unpaid visits each have a row of their own (the key is the visit); other work has one row per job.
   for (const v of all) {
     const j = jobOfVisit(v)

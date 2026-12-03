@@ -21,7 +21,7 @@ export function jobGridRow(job: ApprovedJob, base?: GridJob): GridJob {
     property: `${job.street}, ${job.town}`,
     who: NO_ONE,
     season: "",
-    visits: "0 of 1 done",
+    visits: "0 of 1 complete",
     ...base,
     stage: canceled ? "cancelled" : "unscheduled",
     total,

@@ -11,7 +11,7 @@ import { visitColumns, visitCard } from "./visits-columns"
 import { KIND_OPTIONS, MONEY_OPTIONS, WORK_OPTIONS, visitRows, visitsContext, type VisitRow } from "./visits-model"
 
 // The Schedule's third view, List (docs/plans/2026-11-18-admin-holistic-design.md, 4 and 5.2): every visit of the season on the one data grid,
-// the old Visits page under another name. Customer, Town, Service, Day, Time, Who, Status (the pill, with the reason after a Not done) and Money (one
+// the old Visits page under another name. Customer, Town, Service, Day, Time, Who, Status (the pill, with the reason after a Not complete) and Money (one
 // cell: the price, then what happened to it); filters in the same names; search by name or street. A row opens the visit's panel in place through the
 // screen's record host. `forJob` (`?forJob=` in the address) keeps only one job's visits and says so, with a link back to all of them. Work with no day
 // is Unscheduled, a day's work is Day, today's is Home; any other slice is this view.

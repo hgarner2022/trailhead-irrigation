@@ -55,7 +55,7 @@ const CANCEL_FAILED = "We couldn't cancel that."
 /**
  * The office's Cancel a visit in "Change the pass", folded into the one cancel flow (journeys audit, Nov 30 2026): the same word Cancel, the same consequence, one optional reason
  * box, the destructive "Cancel visit", and the server's own rules (`passes.skipVisit`: a pass visit becomes the pass skip, its line canceled; staff are not held to the 24-hour cut-off,
- * so every visit not done is offered). The customer cancels from the visit's own line with the Cancel visit sheet.
+ * so every visit not complete is offered). The customer cancels from the visit's own line with the Cancel visit sheet.
  */
 function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsProps["onSkip"] }) {
   const choices = pass.visits.filter(canSkip)

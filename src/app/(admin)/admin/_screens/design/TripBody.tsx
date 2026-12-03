@@ -13,7 +13,7 @@ import type { TripData } from "./trip-fixtures"
 
 // What one Season Pass trip holds when it opens in place (Hannah, Nov 19 2026: "the Season Pass job still needs the checklist and all that
 // jazz"): the same blocks as the one-trip job page, never copies. When and Who as text (the day's one link is the band's tile, and a person is never a link), the trip's own actions by state (`Actions`: Move,
-// On my way as a split button, Mark done, then "How is this paid?", which for a pass reads "Charge the card as agreed" with the card chosen),
+// On my way as a split button, Mark complete, then "How is this paid?", which for a pass reads "Charge the card as agreed" with the card chosen),
 // its checklist from the service's template, its photos (From Andrea, Ours) and its notes. Pure props.
 
 export function tripFacts(t: NonNullable<TripData["trip"]>): ConfirmFacts {

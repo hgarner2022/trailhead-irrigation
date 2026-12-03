@@ -12,7 +12,7 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import { cn } from "@/lib/utils"
 
 // Notes and history: one box to add a note and, under it, the story of a customer, a job or a visit in one list, newest first. A
-// line reads "Nov 17 · Ryan · Spring turn-on marked done, paid by Venmo"; a note shows its text in full, wrapped, with its line
+// line reads "Nov 17 · Ryan · Spring turn-on marked complete, paid by Venmo"; a note shows its text in full, wrapped, with its line
 // breaks; a message ("Text sent: day-before reminder") is the quieter line and never shows its body. A tech sees the list and
 // has the add box too. Staff only: nothing here ever reaches the customer. The block takes lines and `onAddNote` and knows
 // nothing of the API; client component for the form.

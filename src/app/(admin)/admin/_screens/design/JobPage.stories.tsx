@@ -36,19 +36,19 @@ const billingStory = (state: JobState, globals: typeof laptop): Story => ({ ...s
 export const Unscheduled: Story = { ...story("unscheduled", laptop), name: "Unscheduled" }
 export const UnscheduledPhone: Story = { ...story("unscheduled", phone), name: "Unscheduled, phone" }
 
-/** Ryan sees the day, who and Any time. The one primary action is Move; Mark done is one tap beside it. */
+/** Ryan sees the day, who and Any time. The one primary action is Move; Mark complete is one tap beside it. */
 export const ScheduledAhead: Story = { ...story("scheduled", laptop), name: "Scheduled ahead" }
 export const ScheduledAheadPhone: Story = { ...story("scheduled", phone), name: "Scheduled ahead, phone" }
 
-/** Ryan sees today with the time the customer was told. The one primary action is On my way, then Mark done. */
+/** Ryan sees today with the time the customer was told. The one primary action is On my way, then Mark complete. */
 export const Today: Story = { ...story("today", laptop), name: "Today" }
 export const TodayPhone: Story = { ...story("today", phone), name: "Today, phone" }
 
-/** After Send on On my way: Active since 9:12 am under the time. The one primary action is Mark done. */
+/** After Send on On my way: Active since 9:12 am under the time. The one primary action is Mark complete. */
 export const OnTheWay: Story = { ...story("on-the-way", laptop), name: "On the way" }
 export const OnTheWayPhone: Story = { ...story("on-the-way", phone), name: "On the way, phone" }
 
-/** Active since 9:12 am with the checklist half done. The one primary action is Mark done. */
+/** Active since 9:12 am with the checklist half done. The one primary action is Mark complete. */
 export const Active: Story = { ...story("active", laptop), name: "Active" }
 export const ActivePhone: Story = { ...story("active", phone), name: "Active, phone" }
 
@@ -67,7 +67,7 @@ export const BandTilesPhone: Story = { name: "Band tiles, phone",
   },
 }
 
-/** Ryan sees a visit whose day passed with no Mark done. The one primary action is Mark done, with Skip beside it. */
+/** Ryan sees a visit whose day passed with no Mark complete. The one primary action is Mark complete, with Skip beside it. */
 export const Late: Story = { ...story("late", laptop), name: "Late" }
 export const LatePhone: Story = { ...story("late", phone), name: "Late, phone" }
 
@@ -107,13 +107,9 @@ export const InvoiceSentPhone: Story = { ...story("invoice-sent", phone), name: 
 export const PastDue: Story = { ...billingStory("past-due", laptop), name: "Past due" }
 export const PastDuePhone: Story = { ...story("past-due", phone), name: "Past due, phone" }
 
-/** Nothing has happened on the job: More has Cancel job and Delete job (a red Delete, "added by mistake, nothing was sent or charged"). */
-export const Deletable: Story = { ...story("unscheduled", laptop), name: "Deletable" }
-export const DeletablePhone: Story = { ...story("unscheduled", phone), name: "Deletable, phone" }
-
-/** A message has gone out: More has Cancel job only and says "A job with a payment or a sent message can't be deleted, only canceled." */
-export const NotDeletable: Story = { ...story("scheduled", laptop), name: "Not deletable" }
-export const NotDeletablePhone: Story = { ...story("scheduled", phone), name: "Not deletable, phone" }
+/** A job is canceled, never deleted: More has Cancel job and no Delete job, with or without anything having happened. */
+export const CancelNotDelete: Story = { ...story("unscheduled", laptop), name: "Cancel, never delete" }
+export const CancelNotDeletePhone: Story = { ...story("unscheduled", phone), name: "Cancel, never delete, phone" }
 
 /** Ryan sees a canceled job with nothing owed. There are no buttons. */
 export const Canceled: Story = { ...story("canceled", laptop), name: "Canceled" }
@@ -146,7 +142,7 @@ export const FlowBothChannelsTest: Story = {
   },
 }
 
-/** Schedule, Mark done, charge the card on file, then Refund: Billing reads Paid, card and then Refunded. */
+/** Schedule, Mark complete, charge the card on file, then Refund: Billing reads Paid, card and then Refunded. */
 export const FlowCardChargeAndRefund: Story = {
   name: "Flow, card charge and refund",
   globals: laptop,
@@ -162,8 +158,8 @@ export const FlowCardChargeAndRefundTest: Story = {
     const inDialog = async (name: string | RegExp) => userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name }))
     await userEvent.click(await c.findByRole("button", { name: "Schedule" }))
     await userEvent.click(await body.findByRole("button", { name: /Schedule and notify the customer/ }))
-    await userEvent.click(await c.findByRole("button", { name: "Mark done" }))
-    await inDialog("Mark done")
+    await userEvent.click(await c.findByRole("button", { name: "Mark complete" }))
+    await inDialog("Mark complete")
     await inDialog(/^Charge \$145/)
     await expect((await c.findAllByText(/Paid/, {}, { timeout: 4000 })).length).toBeGreaterThan(0)
     // Refund sits under a More menu

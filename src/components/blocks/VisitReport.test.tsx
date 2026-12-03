@@ -4,12 +4,12 @@ import { reportFor } from "@/emails/fixtures"
 import { VisitReport } from "./VisitReport"
 
 describe("VisitReport", () => {
-  it("says What we did and lists only the checked items: an open one is never drawn, not even as Not done", () => {
+  it("says What we did and lists only the checked items: an open one is never drawn, not even as Not complete", () => {
     render(<VisitReport report={reportFor("repair", 4, 2, "")} />)
     expect(screen.getByRole("heading", { name: "What we did" })).toBeInTheDocument()
     expect(screen.getAllByRole("listitem").filter((li) => !li.querySelector("img")).map((li) => li.textContent)).toEqual(["Run every zone", "Find the problem", "Fix small problems where we can", "Price anything bigger first"])
     expect(screen.queryByText(/Show you what we did/)).toBeNull()
-    expect(screen.queryByText("Not done")).toBeNull()
+    expect(screen.queryByText("Not complete")).toBeNull()
   })
 
   it("shows the photos Ryan shared as a grid of images with no caption", () => {
@@ -24,7 +24,7 @@ describe("VisitReport", () => {
   it("leaves the photo grid out when none were shared, and renders nothing for an empty report", () => {
     const { container, rerender } = render(<VisitReport report={reportFor("spring turn-on", undefined, 0, "")} />)
     expect(screen.queryByRole("list", { name: "Photos from the visit" })).toBeNull()
-    expect(screen.queryByText("Not done")).toBeNull()
+    expect(screen.queryByText("Not complete")).toBeNull()
     rerender(<VisitReport report={{ items: [], photos: [] }} />)
     expect(container).toBeEmptyDOMElement()
   })

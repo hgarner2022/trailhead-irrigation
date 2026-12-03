@@ -1,6 +1,6 @@
 /**
  * What a visit panel's footer leads with, and what beat two offers, read from the visit's facts (docs/plans/2026-11-18-done-and-paid-design.md).
- * Pure: the first step is Mark done, the next is "How is this paid?" while the money is unpaid, and a payment can be taken back by a refund
+ * Pure: the first step is Mark complete, the next is "How is this paid?" while the money is unpaid, and a payment can be taken back by a refund
  * row. Nothing here moves money; the panel presses the buttons.
  */
 import { paidTotal } from "@/lib/money/words"
@@ -31,7 +31,7 @@ export interface VisitFooterPlan {
 /** The unpaid whole dollars of a visit: its price less what its own rows paid. */
 export const unpaidOf = (facts: Pick<VisitFacts, "visit" | "price">): number => Math.max(0, facts.price - paidTotal(facts.visit.payments ?? []))
 
-/** What the footer shows for this visit. `all` is an owner, admin or manager; `collect` is a tech, who may Mark done, undo it and take the money but not refund; `none` sees nothing. */
+/** What the footer shows for this visit. `all` is an owner, admin or manager; `collect` is a tech, who may Mark complete, undo it and take the money but not refund; `none` sees nothing. */
 export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none", dueDays = 14): VisitFooterPlan {
   const canAct = access !== "none"
   const { visit, states, client, pass, bill } = facts

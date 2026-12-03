@@ -67,10 +67,10 @@ describe("NeedsAttention", () => {
     expect(rows()[0]!.dataset.kind).toBe("text-undelivered")
   })
 
-  it("names a job that is done and unpaid, opens its visit and offers Collect payment", () => {
+  it("names a job that is complete and unpaid, opens its visit and offers Collect payment", () => {
     const owed: Attention = { kind: "owed", key: "job-1", jobId: "job-1", visitId: "v1", message: "Andrea's repair is done, $145 unpaid", since: "2026-11-10T15:04:00Z" }
     render(<NeedsAttention items={[owed]} now={now} />)
-    expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Done, unpaid: ")
+    expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Complete, unpaid: ")
     expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/schedule?visit=v1")
     expect(document.querySelector('[data-slot="attention-action"]')?.textContent).toBe("Collect payment")
     expect(rows()[0]!.dataset.kind).toBe("owed")

@@ -14,7 +14,7 @@ import { jobPageOf, paidBilling, paymentNote, refundNote, refundedBilling, type 
 
 // The clickable job flow (Hannah, Nov 19 2026: "I want a clickable prototype in Storybook that I can go through all this"): JobPage over a
 // small reducer and the fixtures, no API. Every button does what it would do: Schedule and Move pick a day and time, On my way confirms and
-// makes the job Active, Mark done asks "Done on" and opens How is this paid?, each way of paying confirms and updates Billing and Messages,
+// makes the job Active, Mark complete asks "Completed on" and opens How is this paid?, each way of paying confirms and updates Billing and Messages,
 // a payment reminder adds a Messages row, Record the payment settles a sent invoice, Cancel job reads Canceled. The strip on top lists the
 // steps and where you are. The page itself is the real JobPage; only the data changes.
 
@@ -174,10 +174,9 @@ export function JobFlow({ person = ANDREA, channel = "text", embedded = false, i
   }
   const onDo = (label: string, variant?: string, how?: string) => {
     if (label === "Schedule" || label === "Move") setAsk("schedule")
-    else if (label === "Mark done") (dispatch({ type: "done" }), setCollecting(true))
+    else if (label === "Mark complete") (dispatch({ type: "done" }), setCollecting(true))
     else if (label === "Refund $145") dispatch({ type: "refund" })
     else if (label === "On my way") dispatch({ type: "active", text: variant !== "quiet" })
-    else if (label === "Delete job") dispatch({ type: "reset" })
     else if (label === "Cancel job") dispatch({ type: "cancel", text: variant !== "quiet" })
     else if (label === "Send a payment reminder") {
       const via2: Via = how === "both" ? "both" : how === "email" ? "email" : how === "text" ? "sms" : via

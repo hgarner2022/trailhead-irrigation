@@ -207,7 +207,7 @@ export const DESIGN_VISIT_QUOTE: QuoteRecord = base({
   createdOn: "2026-11-06T19:05:00Z",
   history: [
     { at: "2026-10-30T16:00:00Z", actor: "Priya", what: "Booked a design visit for a new sprinkler system online" },
-    { at: "2026-11-06T19:00:00Z", actor: "Ryan", what: "Design visit marked done" },
+    { at: "2026-11-06T19:00:00Z", actor: "Ryan", what: "Design visit marked complete" },
     { at: "2026-11-06T19:05:00Z", actor: "Ryan", what: "Quote created by the office" },
   ],
 })

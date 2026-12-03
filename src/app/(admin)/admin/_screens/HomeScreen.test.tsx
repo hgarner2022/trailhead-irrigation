@@ -14,7 +14,7 @@ const stop = (over: Partial<Visit>): Visit => ({
   scheduledOn: "2026-11-12", startAt: "2026-11-12T15:00:00Z", ...over,
 })
 
-const GROUPS = ["Past its window", "Ahead today", "Done today"]
+const GROUPS = ["Past its window", "Ahead today", "Complete today"]
 const dayVisits: Visit[] = [
   stop({ id: "past", clientName: "Pat Late", startAt: "2026-11-12T15:00:00Z", startTime: "08:00", stopOrder: 1, personId: "person_truck-1", price: 145 }),
   stop({ id: "later", clientName: "Lee Later", town: "Longmont", startAt: "2026-11-12T20:30:00Z", startTime: "13:30", stopOrder: 2, personId: "person_truck-1", price: 95 }),
@@ -40,7 +40,7 @@ describe("HomeScreen", () => {
     render(<HomeScreen data={withDay(dayVisits)} today={TODAY} />)
     const strip = within(document.querySelector<HTMLElement>('[data-slot="today-money"]')!)
     const figure = (label: string) => strip.getByRole("group", { name: label }).querySelector('[data-slot="stat-value"]')!.textContent
-    expect([figure("Today"), figure("Done"), figure("Ahead"), figure("Unpaid")]).toEqual(["$485", "$245", "$240", "$145"])
+    expect([figure("Today"), figure("Complete"), figure("Ahead"), figure("Unpaid")]).toEqual(["$485", "$245", "$240", "$145"])
     expect(strip.getByRole("link", { name: "View schedule" })).toHaveAttribute("href", "/admin/schedule?day=2026-11-12")
   })
 
@@ -110,14 +110,14 @@ describe("HomeScreen", () => {
   it("gives every Needs action row its button and Dismiss, and Dismiss hides the row at once with Undo", async () => {
     const item: Attention = { kind: "not-closed", key: "v1", visitId: "v1", message: "Dana's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
     const onDismiss = vi.fn().mockResolvedValue({ ok: true })
-    const onAction = vi.fn().mockResolvedValue({ ok: true, message: "Marked done." })
+    const onAction = vi.fn().mockResolvedValue({ ok: true, message: "Marked complete." })
     render(
       <UndoToastProvider>
         <HomeScreen data={{ ...data, attention: [item, { ...item, kind: "unplaced", key: "v2", visitId: "v2", message: "Sam's install is unscheduled" }] }} today={TODAY} onAttentionAction={onAction} onDismiss={onDismiss} />
       </UndoToastProvider>,
     )
     expect(screen.getAllByRole("button", { name: /^Dismiss:/ })).toHaveLength(2)
-    expect(screen.getByRole("button", { name: /^Mark done:/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^Mark complete:/ })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /^Open visit:/ })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: /^Dismiss: Dana/ }))
     expect(onDismiss).toHaveBeenCalledWith(item, false)

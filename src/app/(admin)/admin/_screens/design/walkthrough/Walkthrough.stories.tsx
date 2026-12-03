@@ -25,7 +25,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const laptop = { viewport: { value: "laptop", isRotated: false } }
-const phone = { viewport: { value: "phone", isRotated: false } }
 const HIDDEN = ["!dev", "!autodocs"]
 
 const route = (canvasElement: HTMLElement) => canvasElement.querySelector("[data-slot=walkthrough]")?.getAttribute("data-route")
@@ -37,12 +36,12 @@ const laptopPath: Story["play"] = async ({ canvasElement }) => {
   // a job opens from its grid row
   await userEvent.click((await c.findAllByText("Ana Ruiz"))[0]!)
   await waitFor(() => expect(route(canvasElement)).toBe("job:flow-repair"))
-  // the flow: Schedule, Mark done, send the invoice
+  // the flow: Schedule, Mark complete, send the invoice
   const body = within(document.body)
   await userEvent.click(await c.findByRole("button", { name: "Schedule" }))
   await userEvent.click(await body.findByRole("button", { name: /Schedule and notify the customer/ }))
-  await userEvent.click(await c.findByRole("button", { name: "Mark done" }))
-  await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark done" }))
+  await userEvent.click(await c.findByRole("button", { name: "Mark complete" }))
+  await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark complete" }))
   await userEvent.click(await body.findByRole("radio", { name: /Send an invoice/ }))
   await userEvent.click(await body.findByRole("button", { name: "Send the invoice" }))
   // Billing names the invoice: it opens inside the prototype
@@ -66,8 +65,6 @@ const laptopPath: Story["play"] = async ({ canvasElement }) => {
 export const Laptop: Story = { name: "Laptop", globals: laptop }
 export const LaptopTest: Story = { name: "Laptop (test)", globals: laptop, tags: HIDDEN, play: laptopPath }
 
-/** The same start at 375: the tab bar and the record pages' phone layouts. */
-export const Phone: Story = { name: "Phone", globals: phone }
 
 /** Starts on Home, the live screen over the repo's own fixture: the day's stops, the money strip and what needs you. */
 export const FromHome: Story = { name: "From home", args: { start: { screen: "home" } }, globals: laptop }
@@ -105,8 +102,8 @@ const receiptPath: Story["play"] = async ({ canvasElement }) => {
   await userEvent.click((await c.findAllByText("Ana Ruiz"))[0]!)
   await userEvent.click(await c.findByRole("button", { name: "Schedule" }))
   await userEvent.click(await body.findByRole("button", { name: /Schedule and notify the customer/ }))
-  await userEvent.click(await c.findByRole("button", { name: "Mark done" }))
-  await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark done" }))
+  await userEvent.click(await c.findByRole("button", { name: "Mark complete" }))
+  await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark complete" }))
   await userEvent.click(await body.findByRole("radio", { name: /Check/ }))
   await userEvent.type(await body.findByLabelText(/Check number/), "2210")
   await userEvent.click(await body.findByRole("button", { name: "Record the check" }))
@@ -225,7 +222,6 @@ export const NewJobUnarchivesTest: Story = {
 
 /** Starts on Requests: two are New (the rail says 2), one matches Andrea Dalton. Open Rosa Delgado (Christmas lights, no catalogue price, so Send a quote is the way out), Send a quote: a sheet asks what it is for (already chosen), the request moves into a QUOTE in Draft (no job is made) and the quote's page opens on its Quote card; price the line, set a deposit if you want one, Send a quote, and it reads Sent in Quotes and is not in Jobs. Mark it approved and the job is made then. The other way out, Create job, is on Tom Ellis (a priced repair): the request becomes an Unscheduled job at once. */
 export const FromRequests: Story = { name: "From requests", args: { start: { screen: "requests" } }, globals: laptop }
-export const FromRequestsPhone: Story = { name: "From requests, phone", args: { start: { screen: "requests" } }, globals: phone }
 export const RequestToQuoteTest: Story = {
   name: "Request to quote to job (test)",
   args: { start: { screen: "requests" } },
@@ -435,7 +431,6 @@ export const HomeRequestRowsTest: Story = {
 
 /** Starts on the Schedule, this week. Click a visit for its peek and press Open job to land on its job page; press Schedule on a job with no day (open Unscheduled) or Move on a job page to see the best times. */
 export const ScheduleWeek: Story = { name: "Schedule", globals: laptop, args: { start: { screen: "schedule" } } }
-export const ScheduleWeekPhone: Story = { name: "Schedule, phone", globals: phone, args: { start: { screen: "schedule" } } }
 
 /** A visit opens its peek, Open job its job page, and Move lists the best times; confirming moves it on the calendar and the way back keeps the week. */
 export const ScheduleVisitToJobPageTest: Story = {

@@ -10,7 +10,7 @@ import { HATCH_STYLE } from "./time-grid-style"
 // it is not repeated here. Pure render; the open state is its own.
 
 const MARKS: { key: string; mark: React.ReactNode; word: string }[] = [
-  { key: "done", mark: <Check aria-hidden className="size-3.5 text-positive-deep" />, word: "Done" },
+  { key: "done", mark: <Check aria-hidden className="size-3.5 text-positive-deep" />, word: "Complete" },
   { key: "waiting", mark: <Clock3 aria-hidden className="size-3.5 text-warning-ink" />, word: "Waiting on customer" },
   { key: "overlaps", mark: <span aria-hidden className="relative size-3.5 overflow-hidden rounded-sm bg-navy/10 ring-1 ring-inset ring-destructive/70"><span className="absolute right-0 top-0 size-1.5 rounded-bl-sm bg-destructive" /></span>, word: "Overlaps" },
   { key: "off", mark: <span aria-hidden className="size-3.5 rounded-sm bg-navy/[0.03] ring-1 ring-inset ring-border [--hatch:var(--color-navy)]" style={HATCH_STYLE} />, word: "Time off" },

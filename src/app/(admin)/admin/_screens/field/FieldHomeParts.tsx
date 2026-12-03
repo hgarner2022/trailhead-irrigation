@@ -34,7 +34,7 @@ const STATE: Record<"done" | "active" | "late" | "ahead", { label: string; tone:
   done: { label: "Complete", tone: "good" },
   active: { label: "Active", tone: "info" },
   late: { label: "Late", tone: "warn" },
-  ahead: { label: "Ahead", tone: "quiet" },
+  ahead: { label: "Scheduled", tone: "quiet" },
 }
 
 /** One row of cards, in start order, swiped sideways: completed ones to the left, the next one (or the Active one) centred. Pressing a card opens the stop. The card in the middle is the focused one (`onFocus`, after the swipe settles); a focus set from outside (a pin pressed) scrolls its card to the middle. */

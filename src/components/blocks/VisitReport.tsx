@@ -3,10 +3,10 @@ import { checkedItems, hasReport, type VisitReportData } from "@/emails/visit-re
 import { cn } from "@/lib/utils"
 
 // "What we did" (Hannah, Nov 21 2026: "I thought the receipt was supposed to have the checklist of things that they did, including the photos"): the visit's checklist as a
-// list of the items that were checked, each with a check mark, and the photos Ryan shared with the customer as a small grid. An unchecked item is never drawn, not even as "Not done"
+// list of the items that were checked, each with a check mark, and the photos Ryan shared with the customer as a small grid. An unchecked item is never drawn, not even as "Not complete"
 // (Hannah, Nov 22 2026: "we should never send anything that's not checked"); the crew's checklist on the job page keeps showing them. The heading and the checked items are the only words:
 // no caption, no note, no sentence of ours. The same block is on the receipt page, the pay page and (as HTML) the receipt and invoice emails (`src/emails/visit-report.ts`); a
-// page that must leave it out (the invoice's "Include the visit report" is unchecked, or the visit is not done) does not render it, so there is never an empty heading.
+// page that must leave it out (the invoice's "Include the visit report" is unchecked, or the visit is not complete) does not render it, so there is never an empty heading.
 // Pure props, server-safe.
 
 export interface VisitReportProps {

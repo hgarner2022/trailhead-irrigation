@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 // Ryan is on which day, and no marked best time. Controlled; the screen holds the pick. With no day open it says so and offers a box for when would suit. Pure props, client component.
 //
 // It is the one day picker of the whole product (Hannah, Nov 23 2026: "the calendar should be everywhere"): the booking form, the Season Pass days, the customer's Reschedule, and the office's Move, New job,
-// Schedule and "Done on". Four optional switches, all backward-compatible: `timed={false}` asks only for a day (the customer picks no time on a Season Pass visit or a day-only Reschedule; no times show);
+// Schedule and "Completed on". Four optional switches, all backward-compatible: `timed={false}` asks only for a day (the customer picks no time on a Season Pass visit or a day-only Reschedule; no times show);
 // `current` marks the day the visit has now, "Your day"; `free` is the office's calendar, where any day in a range may be chosen and the open days from `offers` keep their dot; `anyTime` puts "Any time"
 // first among the times for the office; `density="sheet"` is the tighter spacing for a dialog or sheet, whose body scrolls under a fixed header and button.
 

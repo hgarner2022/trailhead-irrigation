@@ -78,7 +78,7 @@ export function makeNewJobActions(onMade: () => void, onActiveAgain?: (name: str
       const title = jobName(service?.name) ?? "Job"
       // a job made with a day is on the calendar at once: the person and time the sheet chose, else the first person who works and Any time
       const person = WALK_PEOPLE.find((p) => p.id === input.personId) ?? WALK_PEOPLE[0]!
-      const row: GridJob = { id, name, service: jobName(service?.name) ?? "Sprinkler repair", title, property, stage: input.scheduledOn ? "scheduled" : "unscheduled", who: input.scheduledOn ? person.name : "No one yet", season: "", visits: "0 of 1 done", total: input.price ?? 0, billingState: null, billing: "", next: input.scheduledOn ? DAY.format(new Date(`${input.scheduledOn}T12:00:00Z`)) : "Unscheduled" }
+      const row: GridJob = { id, name, service: jobName(service?.name) ?? "Sprinkler repair", title, property, stage: input.scheduledOn ? "scheduled" : "unscheduled", who: input.scheduledOn ? person.name : "No one yet", season: "", visits: "0 of 1 complete", total: input.price ?? 0, billingState: null, billing: "", next: input.scheduledOn ? DAY.format(new Date(`${input.scheduledOn}T12:00:00Z`)) : "Unscheduled" }
       registerJob(row)
       if (input.scheduledOn) {
         const kind: GridBlock["kind"] = service && ["turn-on", "inspection", "blowout", "repair", "install"].includes(service.kind) ? (service.kind as GridBlock["kind"]) : input.kind ?? "other"
@@ -95,7 +95,7 @@ export function makeNewJobActions(onMade: () => void, onActiveAgain?: (name: str
       bringBack(input.customerId, onActiveAgain)
       const id = `new-${++seq}`
       const number = `TH-2027-${String(100 + seq).padStart(4, "0")}`
-      registerJob({ id, name, service: "Season Pass", title: `Season Pass ${number}`, property, stage: "scheduled", who: "No one yet", season: "2027", visits: "0 of 2 done", total: input.zones <= 8 ? 260 : 260 + (input.zones - 8) * 20, billingState: null, billing: "", next: "Unscheduled" })
+      registerJob({ id, name, service: "Season Pass", title: `Season Pass ${number}`, property, stage: "scheduled", who: "No one yet", season: "2027", visits: "0 of 2 complete", total: input.zones <= 8 ? 260 : 260 + (input.zones - 8) * 20, billingState: null, billing: "", next: "Unscheduled" })
       onMade()
       return { ok: true as const, data: { id, number, firstName: name.split(" ")[0] ?? "" } }
     },

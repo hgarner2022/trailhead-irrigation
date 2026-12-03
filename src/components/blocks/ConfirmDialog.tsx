@@ -21,7 +21,7 @@ export interface ConfirmDialogProps {
   /** the question cannot go ahead, and why; shown in place of the message */
   blocked?: string
   children?: ReactNode
-  /** the verb of the confirm button: "Cancel visit", "Refund $145", "Mark done" */
+  /** the verb of the confirm button: "Cancel visit", "Refund $145", "Mark complete" */
   confirmLabel?: string
   /** the thing the button does is hard to take back: its dismiss reads "Keep it" instead of "Cancel" */
   destructive?: boolean

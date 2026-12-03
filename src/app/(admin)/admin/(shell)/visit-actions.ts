@@ -61,7 +61,7 @@ export const putBack = async (visitId: string, was: Where): Promise<ActionOutcom
 
 export type PaidBy = { method: "check" | "venmo" | "cash"; reference?: string; amount?: number }
 
-/** Mark done and nothing else (`visits.markClosed`): no charge, no payment row, no invoice. How it is paid is the next step. */
+/** Mark complete and nothing else (`visits.markClosed`): no charge, no payment row, no invoice. How it is paid is the next step. */
 export const markDone = async (visitId: string, opts: { completedOn?: string } = {}): Promise<ActionOutcome> =>
   act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: visitId, ...opts })), "tech")
 

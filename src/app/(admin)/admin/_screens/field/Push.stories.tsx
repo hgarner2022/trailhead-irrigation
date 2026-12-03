@@ -30,7 +30,7 @@ export const LockScreenAdmin: Story = {
 
 const TECH_IDS = pushesFor("tech").map((p) => p.id)
 const techPushes = PUSH_SAMPLES.filter((p) => TECH_IDS.includes(p.id))
-/** A tech's lock screen: only the pushes about their own visits (assigned or moved to them, a customer's change, late, a text problem, done and unpaid). */
+/** A tech's lock screen: only the pushes about their own visits (assigned or moved to them, a customer's change, late, a text problem, complete and unpaid). */
 export const LockScreenTech: Story = {
   ...phone,
   args: { pushes: techPushes, rows: techPushes.flatMap((p) => (p.row ? [p.row] : [])) },

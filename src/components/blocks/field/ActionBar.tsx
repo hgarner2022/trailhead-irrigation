@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { useFieldColumn } from "./field-column"
 
 // The ONE pinned bar (docs/DESIGN.md, "Field app"): at the bottom, in thumb reach, the admin's filled orange button at 48, full width, saying exactly what it does, with the phone's safe-area padding under the tab bar's. At most one
-// outline secondary beside it. Order of the primary through a visit: On my way, Mark done, Collect. A `note` is one line above the buttons.
+// outline secondary beside it. Order of the primary through a visit: On my way, Mark complete, Collect. A `note` is one line above the buttons.
 
 /** the round "+" sits in the bar's row at the right while the frame shows it */
 const FAB_ROOM = "[[data-slot=field-app]:has([data-slot=field-fab])_&]:pr-[5.5rem]"

@@ -49,7 +49,7 @@ export function createJobFromRequest(request: RequestData, o: { asNew: boolean; 
     return { id, customerId }
   }
   const jobId = `rj-${request.id.replace(/^rq-/, "")}`
-  const row: GridJob = { id: jobId, name: customer, service, title: service, property: request.street ? `${request.street}, ${request.town}` : "", stage: "unscheduled", who: "No one yet", season: "", visits: "0 of 1 done", total: price ?? 0, billingState: null, billing: "", next: "Unscheduled" }
+  const row: GridJob = { id: jobId, name: customer, service, title: service, property: request.street ? `${request.street}, ${request.town}` : "", stage: "unscheduled", who: "No one yet", season: "", visits: "0 of 1 complete", total: price ?? 0, billingState: null, billing: "", next: "Unscheduled" }
   registerJob(row)
   requestStore.becomeJob(request.id, { jobId, customerId, at: REQUESTS_NOW })
   return { id: jobId, customerId }

@@ -15,7 +15,7 @@ describe.each([["a phone", false], ["a laptop", true]])("RecordPanel on %s", (_n
   it("is the header, the pills under the subtitle, the facts, the sections and the footer", () => {
     stubViewport(desktop)
     render(
-      <RecordPanel open onOpenChange={() => {}} title="Andrea Reyes" subtitle="Spring turn-on, Tue Apr 28" pills={<span>Scheduled</span>} facts={[["When", "Tue Apr 28"], ["Who", "Ryan Garner"]]} footer={<RecordFooter primary={{ label: "Mark done", onClick: () => {} }} />}>
+      <RecordPanel open onOpenChange={() => {}} title="Andrea Reyes" subtitle="Spring turn-on, Tue Apr 28" pills={<span>Scheduled</span>} facts={[["When", "Tue Apr 28"], ["Who", "Ryan Garner"]]} footer={<RecordFooter primary={{ label: "Mark complete", onClick: () => {} }} />}>
         <section aria-labelledby="s1">
           <SectionHeading id="s1">Property</SectionHeading>
         </section>
@@ -26,7 +26,7 @@ describe.each([["a phone", false], ["a laptop", true]])("RecordPanel on %s", (_n
     expect(document.querySelector('[data-slot="side-panel-pills"]')).toHaveTextContent("Scheduled")
     expect(dialog.getByText("When").nextElementSibling).toHaveTextContent("Tue Apr 28")
     expect(dialog.getByRole("heading", { name: "Property" })).toBeInTheDocument()
-    expect(dialog.getByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    expect(dialog.getByRole("button", { name: "Mark complete" })).toBeInTheDocument()
     // one Close, which is the panel's own
     expect(dialog.getAllByRole("button", { name: /close/i })).toHaveLength(1)
   })

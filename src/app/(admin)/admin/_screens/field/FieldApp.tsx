@@ -135,7 +135,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   }
   const owner = PEOPLE.find((x) => x.id === stopsOwner)
   const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} />
-  // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
+  // Undo on Mark complete takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
   const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id, back: screen.back } : screen
   const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
   const openHit = (hit: SearchHit) => {

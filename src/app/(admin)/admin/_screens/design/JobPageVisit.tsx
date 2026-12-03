@@ -13,10 +13,10 @@ import { jobPageOf, type JobState } from "./job-fixtures"
 import { linesRule, visitPagePlan, type PageLine, type VisitPageInput } from "./record-page-model"
 
 // A one-visit job page that runs the visit's own actions where the job page must (docs/plans/2026-11-30-panels-to-pages-plan.md, table 2, Visits and
-// Footer actions): the buttons are the shipped visit panel's (`visitBar`, through `visitPagePlan`), Mark done asks the day and turns the page to
-// Collect payment, Collect payment opens How is this paid?, Move and Schedule open the one Schedule dialog, and Edit and Not done open the visit
+// Footer actions): the buttons are the shipped visit panel's (`visitBar`, through `visitPagePlan`), Mark complete asks the day and turns the page to
+// Collect payment, Collect payment opens How is this paid?, Move and Schedule open the one Schedule dialog, and Edit and Not complete open the visit
 // panel's OWN dialogs (`EditDialog`, `NotDoneDialog`) over a stand-in for the live actions. A technician (`readOnly`) has the `collect` scope (the shipped bar):
-// Mark done, On my way on the day and Collect payment. The lines are the live editing (`PageLines`). Nothing is sent.
+// Mark complete, On my way on the day and Collect payment. The lines are the live editing (`PageLines`). Nothing is sent.
 
 const TODAY = "2026-11-12"
 const PEOPLE = (snapshot as unknown as AdminData).settings.people
@@ -47,9 +47,9 @@ export function JobPageVisit({ start = "today", readOnly = false }: JobPageVisit
   } as unknown as VisitActions
   const onDo = (label: string) => {
     if (label === "Edit") setDialog("edit")
-    else if (label === "Not done") setDialog("not-done")
-    else if (label === "Mark done") setState("done-unpaid")
-    else if (label === "Undo done") setState("today")
+    else if (label === "Not complete") setDialog("not-done")
+    else if (label === "Mark complete") setState("done-unpaid")
+    else if (label === "Undo complete") setState("today")
     else if (label === "Schedule") setState("scheduled")
     else if (label === "On my way") setState("on-the-way")
     else if (label === "Cancel job") setState("canceled")
@@ -61,7 +61,7 @@ export function JobPageVisit({ start = "today", readOnly = false }: JobPageVisit
         job={job}
         readOnly={readOnly}
         onDo={onDo}
-        intercept={["Edit", "Not done", "Undo done"]}
+        intercept={["Edit", "Not complete", "Undo complete"]}
         handlers={{ onDone: () => setState("done-paid") }}
         included={<PageLines lines={ANDREA_LINES} paid={PAID[state] ?? 0} rule={rule} />}
       />

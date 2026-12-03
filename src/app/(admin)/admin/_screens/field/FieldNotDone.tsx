@@ -14,9 +14,9 @@ import type { VisitActions, Where } from "../visit-actions-types"
 import { dayLabel, dayOfVisit } from "../visit-panel-model"
 import { soonestPick } from "./field-day"
 
-// Not done on the phone (decided Dec 2 2026; the office's reasons and words, `src/lib/admin/not-done-flow.ts`): the reasons are ROWS, and pressing one goes straight to the calendar already on the soonest open day (tomorrow
+// Not complete on the phone (decided Dec 2 2026; the office's reasons and words, `src/lib/admin/not-done-flow.ts`): the reasons are ROWS, and pressing one goes straight to the calendar already on the soonest open day (tomorrow
 // here; the real build reads the offers) with its times above the buttons. "Move and text Christopher" is the primary; "Later" is the quiet way, which writes the reason and sends the visit to Unscheduled. "Something else"
-// asks what happened first. The reason is always written, with Undo at the bottom. Four presses: Not done, a reason, Move and text.
+// asks what happened first. The reason is always written, with Undo at the bottom. Four presses: Not complete, a reason, Move and text.
 
 export interface FieldNotDoneProps {
   visit: Visit
@@ -49,7 +49,7 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
   const write = async (moveTo?: { notify: boolean }) => {
     if (!notDoneReady(draft)) return
     if (!actions) {
-      console.info("not done", visit.id, draft.reason, moveTo ? `${pick.day} ${pick.start ?? ""}` : "later")
+      console.info("not complete", visit.id, draft.reason, moveTo ? `${pick.day} ${pick.start ?? ""}` : "later")
       return (close(false), onLeft?.())
     }
     const marked = await actions.markNotDone(visit.id, draft.reason as NotDoneReason, draft.note.trim() || undefined)
@@ -57,8 +57,8 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
     if (moveTo) {
       const moved = await actions.move(visit.id, pick.day, pick.start, { notify: moveTo.notify })
       if (!moved.ok) return setProblem(moved.message)
-      toast(`Not done. Moved to ${dayLabel(pick.day)}${moveTo.notify ? "" : ", no text sent"}. `, async () => void (await actions.putBack(visit.id, moved.data as Where)))
-    } else toast("Not done. Waiting on Unscheduled. ", async () => void (await actions.putBack(visit.id, marked.data as Where)))
+      toast(`Not complete. Moved to ${dayLabel(pick.day)}${moveTo.notify ? "" : ", no text sent"}. `, async () => void (await actions.putBack(visit.id, moved.data as Where)))
+    } else toast("Not complete. Waiting on Unscheduled. ", async () => void (await actions.putBack(visit.id, marked.data as Where)))
     close(false)
     onLeft?.()
   }

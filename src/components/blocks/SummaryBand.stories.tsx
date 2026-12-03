@@ -25,7 +25,7 @@ export const Default: Story = {}
 
 /** Past due is the one red cell. */
 export const PastDue: Story = {
-  args: { items: [{ label: "When", value: "Tue, Nov 3", sub: "Done at 11:20 am" }, { label: "Who", value: "Ryan Garner", icon: UserRound }, { label: "Where", value: "51 Shadow Ln", sub: "Erie" }, { label: "Total", value: "$145", sub: "Past due since Nov 17", tone: "alert" }] },
+  args: { items: [{ label: "When", value: "Tue, Nov 3", sub: "Complete at 11:20 am" }, { label: "Who", value: "Ryan Garner", icon: UserRound }, { label: "Where", value: "51 Shadow Ln", sub: "Erie" }, { label: "Total", value: "$145", sub: "Past due since Nov 17", tone: "alert" }] },
 }
 
 /** On a phone the cells are two by two. */

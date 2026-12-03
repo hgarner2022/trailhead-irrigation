@@ -101,7 +101,7 @@ describe("Photos", () => {
 
   it("tells staff when a shown photo reaches the customer", () => {
     const { rerender } = render(<Photos photos={[photo(1)]} />)
-    expect(screen.getByText(/once the visit is Done/)).toBeTruthy()
+    expect(screen.getByText(/once the visit is Complete/)).toBeTruthy()
     rerender(<Photos photos={[photo(1)]} visitDone />)
     expect(screen.getByText(/reaches the customer now/)).toBeTruthy()
   })
@@ -115,7 +115,7 @@ describe("Photos", () => {
     expect(document.body.textContent).not.toContain("ryan@example.com")
   })
 
-  it("words the Done step's count", () => {
+  it("words the Complete step's count", () => {
     expect(photosAddedWords(0)).toBeNull()
     expect(photosAddedWords(1)).toBe("1 photo added")
     expect(photosAddedWords(2)).toBe("2 photos added")

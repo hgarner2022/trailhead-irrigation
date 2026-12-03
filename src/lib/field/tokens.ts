@@ -76,7 +76,7 @@ export const FIELD_MOTION = [
 /** Where a haptic is felt (app-design-system research, 1.3): meaning only, never decoration; the web prototype shows none. */
 export const FIELD_HAPTICS = [
   { moment: "On my way sent", feel: "notification success" },
-  { moment: "Mark done", feel: "notification success" },
+  { moment: "Mark complete", feel: "notification success" },
   { moment: "Paid (Tap to Pay supplies its own; do not stack)", feel: "notification success" },
   { moment: "Payment declined, upload failed", feel: "notification error" },
   { moment: "A day or time chip picked", feel: "selection" },

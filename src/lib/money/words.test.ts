@@ -52,7 +52,7 @@ describe("allocateJobPayments", () => {
     expect(amounts(allocateJobPayments([job({ amount: 145 })], visits, ["named"]))).toEqual({ named: [145] })
     expect(amounts(allocateJobPayments([job({ amount: 145 })], visits))).toEqual({ old: [145] })
   })
-  it("leaves out a visit not done, a canceled one, and what its own rows already paid", () => {
+  it("leaves out a visit not complete, a canceled one, and what its own rows already paid", () => {
     const visits = [done("paid", 145, "2027-05-01"), done("owed", 115, "2027-05-02"), { id: "ahead", done: false, price: 100 }, done("gone", 100, "2027-05-03", { cancelled: true })]
     const own = pay({ id: "own", visitId: "paid", amount: 145 })
     expect(amounts(allocateJobPayments([own, job({ amount: 500 })], visits))).toEqual({ owed: [115] })

@@ -1,13 +1,13 @@
-// Not done, once, for both doors (the office's NotDoneDialog and the field's sheet; Hannah, Dec 1 2026). The visit STAYS on its job, marked Not done with its reason (`visit.not-done` in the job's history; the stored state is
+// Not complete, once, for both doors (the office's NotDoneDialog and the field's sheet; Hannah, Dec 1 2026). The visit STAYS on its job, marked Not complete with its reason (`visit.not-done` in the job's history; the stored state is
 // unchanged, so no migration). Right after the reason comes ONE next step: "Pick a new day" (the Move dialog's calendar, `Move and text the customer` or `Move without texting`, the date-moved words), or a quiet "Later", which
-// leaves it on the Schedule's Unscheduled list FIRST, labelled with the reason. A Season Pass visit not done goes back to the pass's visit list with the same reason. Pure: no React, no I/O.
+// leaves it on the Schedule's Unscheduled list FIRST, labelled with the reason. A Season Pass visit not complete goes back to the pass's visit list with the same reason. Pure: no React, no I/O.
 import { NOT_DONE_LABEL, NOT_DONE_REASONS, type NotDoneReason } from "./visit-defaults"
 
 /** The words of the flow. The title and the primary are never the same words. "Why" and the reasons are the visit panel's own; the rest are NEW and flagged for Hannah. */
 export const NOT_DONE_WORDS = {
   title: "Why",
   /** NEW: one short sentence saying what happens */
-  line: "It stays on its job as Not done, and the reason is kept.",
+  line: "It stays on its job as Not complete, and the reason is kept.",
   primary: "Pick a new day",
   later: "Later",
   cancel: "Cancel",
@@ -29,8 +29,8 @@ export const notDoneRows = () => NOT_DONE_REASONS.map((value) => ({ value, label
 /** The primary stays off until a reason is chosen, and "Something else" asks for what happened. */
 export const notDoneReady = (d: NotDoneDraft): boolean => d.reason !== "" && (d.reason !== "other" || d.note.trim() !== "")
 
-/** What the Unscheduled list shows beside the visit: "Not done, Could not get in" (the admin's own `workLabel`). */
-export const notDoneTag = (reason: NotDoneReason): string => `Not done, ${NOT_DONE_LABEL[reason]}`
+/** What the Unscheduled list shows beside the visit: "Not complete, Could not get in" (the admin's own `workLabel`). */
+export const notDoneTag = (reason: NotDoneReason): string => `Not complete, ${NOT_DONE_LABEL[reason]}`
 
 export type NotDoneChoice = { next: "pick-day" } | { next: "later" }
 export type NotDoneEffect =
@@ -51,7 +51,7 @@ export function notDoneEffects(d: NotDoneDraft, choice: NotDoneChoice, isPass: b
 /** The second step: the day is moved with the text or without it; the customer's text is the existing date-moved words. */
 export const moveEffect = (notify: boolean): NotDoneEffect => ({ kind: "move", notify })
 
-/** Unscheduled order: a visit that was not done comes first, then the rest as they were. */
+/** Unscheduled order: a visit that was not complete comes first, then the rest as they were. */
 export function unscheduledOrder<T extends { id: string; notDone?: boolean }>(rows: readonly T[]): T[] {
   return [...rows.filter((r) => r.notDone), ...rows.filter((r) => !r.notDone)]
 }

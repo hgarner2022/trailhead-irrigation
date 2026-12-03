@@ -42,12 +42,11 @@ export type Action =
   | { type: "add"; visit: GridBlock; meta: Meta }
   | { type: "add-unscheduled"; job: ProtoJob }
   /** Order the day: the Any time stops of one person's day take their place in the order (no time is given); nothing was promised to them, so nothing is told */
-  | { type: "order-day"; moves: { id: string; afterId: string | null; order: number }[]; message: string }
   /** Schedule all: every job placed at once, one toast, one Undo */
   | { type: "place-all"; places: { jobId: string; to: Target }[]; notified: boolean; /** jobs with no room, said in the toast */ noRoom?: number }
   /** a visit that came from outside the calendar (New job with a day): it joins as it is, no toast */
   | { type: "seed-visit"; visit: GridBlock; meta: Meta }
-  /** Mark done on a visit today or earlier (the standalone Schedule; the walkthrough's goes through the job page) */
+  /** Mark complete on a visit today or earlier (the standalone Schedule; the walkthrough's goes through the job page) */
   | { type: "mark-done"; id: string }
   | { type: "undo" }
   | { type: "dismiss-toast" }
@@ -109,11 +108,6 @@ export function reduce(s: ProtoState, a: Action): ProtoState {
     case "add": {
       return { ...s, visits: [...s.visits, a.visit], meta: { ...s.meta, [a.visit.id]: a.meta }, seq: s.seq + 1, toast: stamp(s, `Scheduled for ${onWords(a.visit)}`, [a.visit.id]) }
     }
-    case "order-day": {
-      if (!a.moves.length) return s
-      const at = new Map(a.moves.map((m) => [m.id, m]))
-      return { ...s, visits: s.visits.map((b) => (at.has(b.id) ? { ...b, afterId: at.get(b.id)!.afterId, order: at.get(b.id)!.order } : b)), seq: s.seq + 1, toast: stamp(s, a.message, a.moves.map((m) => m.id), false) }
-    }
     case "place-all": {
       const jobs = a.places.flatMap((p) => { const job = s.unscheduled.find((j) => j.id === p.jobId); return job ? [{ job, to: p.to }] : [] })
       if (!jobs.length) return s
@@ -134,7 +128,7 @@ export function reduce(s: ProtoState, a: Action): ProtoState {
     case "mark-done": {
       const before = s.visits.find((b) => b.id === a.id)
       if (!before || before.done) return s
-      return { ...s, visits: s.visits.map((b) => (b.id === a.id ? { ...b, done: true } : b)), seq: s.seq + 1, toast: stamp(s, "Marked done", [a.id], false) }
+      return { ...s, visits: s.visits.map((b) => (b.id === a.id ? { ...b, done: true } : b)), seq: s.seq + 1, toast: stamp(s, "Marked complete", [a.id], false) }
     }
     case "undo":
       return s.toast?.undo ? { ...s, ...s.toast.undo, notify: [], toast: null } : s

@@ -20,12 +20,6 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const visits = useMemo(() => state.visits.filter((b) => p.shown.some((x) => x.id === b.personId)), [state.visits, p.shown])
   const timeOff = useMemo(() => state.timeOff.filter((o) => p.shown.some((x) => x.id === o.personId)), [state.timeOff, p.shown])
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
-  // the Any time stops in the order the day is driven, so the strip numbers them 1, 2, 3 as Order the day left them
-  const anytime = useMemo(() => {
-    const at = new Map<string, number>()
-    for (const day of new Set(visits.map((b) => b.day))) for (const person of p.shown) routeOf(visits, person.id, day).forEach((b, i) => at.set(b.id, i))
-    return visits.filter((b) => b.start === null).sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0))
-  }, [visits, p.shown])
   const listData = useMemo(() => adminDataOf({ visits, meta: state.meta }, p.people, p.moneyOf), [visits, state.meta, p.people, p.moneyOf])
   // List is the product's own visits grid over this calendar; a row opens the visit as a block does
   if (view === "list") return <VisitsList key={p.hidden.join()} data={listData} today={nowOn(p.today)} onOpenVisit={p.onSelect} rowOpens defaultFilters={p.hidden.length ? [{ column: "personId", values: p.shown.map((x) => x.id) }] : undefined} />
@@ -54,7 +48,6 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       personRow={false}
       columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff)}
       blocks={visits.filter((b) => b.start !== null)}
-      anytime={anytime}
       timeOff={timeOff}
       drives={drives}
       now={p.now}

@@ -39,7 +39,7 @@ if (proto === "B") {
     { name: "Activity (bell)", go: async () => { await page.getByRole("button", { name: /^Activity/ }).click(); await sleep(800) } },
     { name: "More sheet", go: async () => { await page.getByRole("button", { name: "More" }).click(); await sleep(800) } },
     { name: "The stop (On my way)", go: async () => { await page.getByRole("button", { name: "On my way" }).click(); await sleep(900) } },
-    { name: "How is this paid?", go: async () => { await page.getByRole("button", { name: "On my way" }).click(); await sleep(700); await page.getByRole("button", { name: "Mark done" }).click(); await sleep(800) } },
+    { name: "How is this paid?", go: async () => { await page.getByRole("button", { name: "On my way" }).click(); await sleep(700); await page.getByRole("button", { name: "Mark complete" }).click(); await sleep(800) } },
     { name: "Create (+) menu", go: async () => { await tab("Search").click(); await sleep(500); await page.getByRole("button", { name: "Create" }).click(); await sleep(700) } },
   ]
 }

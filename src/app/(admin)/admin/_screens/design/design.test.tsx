@@ -18,7 +18,7 @@ beforeAll(() => {
 })
 
 describe("job page, one trip", () => {
-  const PRIMARY: Record<string, string | null> = { unscheduled: "Schedule", scheduled: "Move", today: "On my way", late: "Mark done", "done-unpaid": "Collect payment", "invoice-sent": "Send a payment reminder", "past-due": "Send a payment reminder", "on-the-way": "Mark done", active: "Mark done", "done-paid": null, canceled: null }
+  const PRIMARY: Record<string, string | null> = { unscheduled: "Schedule", scheduled: "Move", today: "On my way", late: "Mark complete", "done-unpaid": "Collect payment", "invoice-sent": "Send a payment reminder", "past-due": "Send a payment reminder", "on-the-way": "Mark complete", active: "Mark complete", "done-paid": null, canceled: null }
   for (const state of JOB_STATES) {
     it(`renders ${state} titled with the service, the customer under it`, () => {
       render(<JobPage job={jobPageOf(state)} />)
@@ -214,9 +214,9 @@ describe("job page, one trip", () => {
     for (const label of ["Who", "Where"]) expect(Array.from(band.querySelectorAll("[data-slot=summary-cell]")).find((c) => c.textContent?.startsWith(label))).not.toHaveAttribute("data-link")
   })
 
-  it("says Mark done or Skip for a trip whose day passed", () => {
+  it("says Mark complete or Skip for a trip whose day passed", () => {
     render(<JobPage job={jobPageOf("late")} />)
-    expect(screen.getByText(/never marked done\. Mark done or Skip\./)).toBeInTheDocument()
+    expect(screen.getByText(/never marked complete\. Mark complete or Skip\./)).toBeInTheDocument()
   })
 
   it("has no footer bar on a canceled job", () => {
@@ -313,9 +313,9 @@ describe("Season Pass flow", () => {
     await screen.findByRole("button", { name: "On my way" })
     press("On my way")
     await confirm("Send and start")
-    await waitFor(() => expect(screen.getAllByRole("button", { name: "Mark done" }).length).toBeGreaterThan(0))
-    press("Mark done")
-    await confirm("Mark done")
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Mark complete" }).length).toBeGreaterThan(0))
+    press("Mark complete")
+    await confirm("Mark complete")
     await screen.findAllByText(/How is this paid/i)
     const dialog = screen.getByRole("dialog")
     expect(within(dialog).getByText(/Andrea gets a receipt by text\./)).toBeInTheDocument()

@@ -67,7 +67,7 @@ export const runSchedule = async (window: "turn-on" | "inspection" | "blowout", 
 /** Place and drag: give a visit to a person on a day. A refusal comes back in the API's words and the block snaps back. */
 export const moveVisit = async (visitId: string, personId: string, scheduledOn: string) => act((ctx) => nothing(callApi(ctx, visitsMove, { id: visitId, personId, scheduledOn })))
 
-/** A visit nobody closed in the field, marked done by hand; a pass visit is then charged. */
+/** A visit nobody closed in the field, marked complete by hand; a pass visit is then charged. */
 export const markVisitClosed = async (visitId: string, completedOn?: string) => act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: visitId, ...(completedOn ? { completedOn } : {}) })))
 
 // Settings ----------------------------------------------------------------------------------------------------------
@@ -131,7 +131,7 @@ export const addNote = async (about: "customer" | "property" | "job" | "visit", 
 
 /**
  * The one button on a Needs action row. A declined card and an expiring card send the card update link and a visit
- * nobody marked done is marked done, an overdue invoice gets its reminder; every other row is a place to go, so the redirect is the answer: a visit to its
+ * nobody marked complete is marked complete, an overdue invoice gets its reminder; every other row is a place to go, so the redirect is the answer: a visit to its
  * panel on Visits, a pass to its job on Jobs.
  */
 export async function attentionAction(item: Attention): Promise<ActionOutcome | { ok: true; data: undefined; message: string }> {
@@ -151,9 +151,9 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
     return retried.ok ? { ok: true, data: undefined, message: retried.data === 1 ? "Retrying that task." : `Retrying ${retried.data} tasks.` } : retried
   }
   if (item.kind === "not-closed" && item.visitId) {
-    // Mark done writes the done fact and nothing else, so it is the same for every visit: how it is paid is the next step, from the visit's panel or Home's Done, unpaid row.
+    // Mark complete writes the done fact and nothing else, so it is the same for every visit: how it is paid is the next step, from the visit's panel or Home's Complete, unpaid row.
     const done = await act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: item.visitId! })))
-    return done.ok ? { ok: true, data: undefined, message: "Marked done." } : done
+    return done.ok ? { ok: true, data: undefined, message: "Marked complete." } : done
   }
   // Card not charged: the row's button is the press. It charges the card on file for what is unpaid on that done visit, once; a decline says so and the customer already has the card link.
   if (item.kind === "charge-not-pressed" && item.visitId) {
@@ -167,7 +167,7 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
   }
   // Texts are paused: the row is a notice, and Settings (Messages) is where it is explained.
   if (item.kind === "texts-paused" || (item.kind === "text-undelivered" && item.key === NUMBER_ROW_KEY)) redirect("/admin/settings")
-  // A job that is done and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.
+  // A job that is complete and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.
   if (item.visitId) redirect(`/admin/schedule?visit=${encodeURIComponent(item.visitId)}`)
   if (item.passId) redirect(item.jobId ? jobUrl(item.jobId) : "/admin/jobs")
   redirect("/admin/schedule")

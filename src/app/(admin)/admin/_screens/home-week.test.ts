@@ -78,7 +78,7 @@ describe("the Visits header reads Invoice sent apart from Owed", () => {
   it("counts Owed only in the header: a Invoice sent visit is not in it", () => {
     const rows = visitRows(data, TODAY)
     expect(rows.find((r) => r.id === "b1")).toMatchObject({ money: "bill-sent", moneyLabel: "Invoice sent" })
-    expect(visitsContext(rows)).toBe("2 visits this season. 1 done and unpaid.")
+    expect(visitsContext(rows)).toBe("2 visits this season. 1 complete and unpaid.")
   })
 
   it("lets the Visits list be filtered to Invoice sent from a link", () => {

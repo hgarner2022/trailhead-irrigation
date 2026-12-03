@@ -45,7 +45,7 @@ export const ServiceLaptop: Story = { ...start.laptop }
 /** 2. From a service card on Home: the service is already chosen, so it opens on Day with the soonest day picked. */
 const fromHome = on({ initial: { service: "spring-turn-on" } }, "2 From a Home service card", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Day" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "Day and time" })).toBeInTheDocument()
     await expect(canvas.getByText(/Step 2 of 3/)).toBeInTheDocument()
   },
 })

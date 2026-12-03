@@ -39,7 +39,7 @@ const meta = {
         </SectionCard>
       </>
     ),
-    actions: <RecordFooter primary={{ label: "Move", onClick: noop }} secondary={[{ label: "Mark done", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel job", onClick: noop }} destructiveInMenu />,
+    actions: <RecordFooter primary={{ label: "Move", onClick: noop }} secondary={[{ label: "Mark complete", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel job", onClick: noop }} destructiveInMenu />,
   },
   render: (args) => (
     <div className="min-h-[640px] bg-cream">

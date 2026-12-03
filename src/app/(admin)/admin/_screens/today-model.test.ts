@@ -47,7 +47,7 @@ describe("the three groups", () => {
     visit({ id: "gone", status: "cancelled" }),
   ])
 
-  it("puts a visit past its window when the window end has passed and it is not done", () => {
+  it("puts a visit past its window when the window end has passed and it is not complete", () => {
     expect(ids(v.groups.past)).toEqual(["past", "edge-past"])
   })
 
@@ -55,7 +55,7 @@ describe("the three groups", () => {
     expect(ids(v.groups.ahead).sort()).toEqual(["anytime", "edge-ahead", "later"])
   })
 
-  it("shows only what was done today in Done today, and leaves out a canceled visit and an older done one", () => {
+  it("shows only what was done today in Complete today, and leaves out a canceled visit and an older done one", () => {
     expect(ids(v.groups.done)).toEqual(["finished"])
     expect(ids(v.rows).sort()).toEqual(["anytime", "edge-ahead", "edge-past", "finished", "later", "past"])
   })

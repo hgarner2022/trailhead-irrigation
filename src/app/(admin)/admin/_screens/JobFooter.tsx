@@ -9,7 +9,7 @@ import type { JobFacts } from "./job-panel-model"
 import { useOpenVisit } from "./RecordHost"
 
 // The job panel's footer, a `RecordFooter`: one filled primary, the next step for this job (`footerPlan`: Add a line for a job waiting on a
-// quote, Open visit while a visit is ahead, Collect $145 for work done and unpaid, which opens How is this paid?), up to two
+// quote, Open visit while a visit is ahead, Collect $145 for work complete and unpaid, which opens How is this paid?), up to two
 // outlines, More (Record the payment, Resend confirmation, Open in Stripe) and the one destructive ghost at the far right (Cancel pass or
 // Cancel job). `jobBar` says which. A tech has no buttons. Open visit opens that visit's panel in place of this one; the customer is
 // a link in the facts.

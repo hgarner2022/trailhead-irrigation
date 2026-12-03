@@ -4,7 +4,7 @@ import { expect, within } from "storybook/test"
 import { pickDay, pickTime } from "./day-calendar-kit"
 import { DayField, DayPopoverField, type DayFieldProps, type DayPopoverFieldProps } from "./DayField"
 
-// A day in an office form: one field that reads the answer and opens the one calendar under itself (a form with three days is not three calendars tall until one is wanted). "Done on" is a past day,
+// A day in an office form: one field that reads the answer and opens the one calendar under itself (a form with three days is not three calendars tall until one is wanted). "Completed on" is a past day,
 // New job's day is optional and has a time, a Season Pass visit is a day only.
 function Harness(props: Partial<DayFieldProps> & { initial?: { day: string; start: string } }) {
   const [held, setHeld] = useState(props.initial ?? { day: "", start: "" })
@@ -38,8 +38,8 @@ export const OptionalDayWithTime: Story = {
 /** A Season Pass visit: a day only, closed it says Unscheduled. */
 export const PassVisitDayOnly: Story = { args: { label: "Spring turn-on", empty: "Unscheduled", clearable: true, initial: { day: "2026-12-01", start: "" } }, globals: { viewport: { value: "phone", isRotated: false } } }
 
-/** Done on: a past day, today the latest. */
-export const DoneOn: Story = { args: { label: "Done on", from: "2025-11-18", to: "2026-11-18", initial: { day: "2026-11-18", start: "" }, defaultOpen: true }, globals: { viewport: { value: "laptop", isRotated: false } } }
+/** Completed on: a past day, today the latest. */
+export const DoneOn: Story = { args: { label: "Completed on", from: "2025-11-18", to: "2026-11-18", initial: { day: "2026-11-18", start: "" }, defaultOpen: true }, globals: { viewport: { value: "laptop", isRotated: false } } }
 
 function PopoverHarness(props: Partial<DayPopoverFieldProps> & { initial?: string | null }) {
   const [value, setValue] = useState<string | null>(props.initial ?? null)

@@ -10,7 +10,6 @@ import { initialState } from "./schedule-prototype-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
 import { placementProblems, type Action, type ProtoState, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
-import { orderDay } from "./schedule-order"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
 import { startFromWords } from "./walkthrough/visits-data"
@@ -27,7 +26,6 @@ export type Dialog =
   /** the one Schedule dialog: for a visit on the calendar (Move) or a job with no day (Schedule, from a row, with the row's suggestion picked) */
   | { kind: "schedule"; id: string; job: boolean; pickId?: string }
   /** Order the day for one person's day (Day view) */
-  | { kind: "order"; personId: string }
   /** Schedule all: the preview of where each job with no day would go */
   | { kind: "schedule-all" }
 
@@ -124,7 +122,7 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   const onSelect = (id: string) => (setSelectedId(id), wide || setPanels({ unscheduled: false, map: false }))
   const closePeek = () => setSelectedId(undefined)
   const openJob = (id: string) => init.onOpenJob?.(id, id)
-  /** Mark done: the walkthrough's visits have a job page with the reviewed flow (Done on, then How is this paid?), so it opens there; a standalone Schedule marks it in place */
+  /** Mark complete: the walkthrough's visits have a job page with the reviewed flow (Completed on, then How is this paid?), so it opens there; a standalone Schedule marks it in place */
   const markDone = (id: string) => (init.onOpenJob ? init.onOpenJob(id, id) : dispatch({ type: "mark-done", id }))
 
   const setPanel = (k: "unscheduled" | "map", open: boolean) => setPanels((p) => (wide ? { ...p, [k]: open } : { unscheduled: k === "unscheduled" && open, map: k === "map" && open }))
@@ -155,11 +153,8 @@ export function useScheduleProto(init: ProtoInitial = {}) {
     if (!peekFloats) setSelectedId(undefined)
   }
 
-  /** the people whose day in view has an Any time stop to order (Day view only) */
-  const orderable = useMemo(() => (view === "day" ? shown.filter((p) => state.visits.some((b) => b.day === day && b.personId === p.id && b.start === null && !b.done) && orderDay({ people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, p, day).moves.length > 0) : []), [view, shown, state.visits, day])
-
   return {
-    shown, hidden, togglePerson, orderable, mapPick, setMapPick,
+    shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf ?? walkMoney, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings,
