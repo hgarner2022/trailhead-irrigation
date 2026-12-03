@@ -1,0 +1,104 @@
+Skip to content
+HG
+Prototype
+Invoices
+Start over
+Invoices
+
+7 out, $1,049 unpaid.
+
+Unpaid
+
+$1,049
+
+Past due
+
+$559
+
+4 invoices
+
+Sent this month
+
+$874
+
+Paid this month
+
+$260
+
+Filter
+INV-2026-0003
+Hal Reed · Spring turn-on
+Past due
+Sent Mar 20, due Apr 3
+$145
+Remind
+INV-2026-0035
+Marcus Bell · Sprinkler repair
+Past due
+Sent Oct 29, due Nov 12
+$145
+Remind
+INV-2026-0036
+Joe Alvarez · Sprinkler repair
+Past due
+Sent Oct 29, due Nov 12
+$145
+Remind
+INV-2026-0038
+Reese Holloway · Fall blowout
+Past due
+Sent Nov 3, due Nov 17
+$124
+Remind
+INV-2026-0041
+Lena Park · Valve replacement
+Invoice sent
+Sent Nov 11, due Nov 25
+$230
+Reminded today
+INV-2026-0044
+Greg Olsen · Fall blowout
+Invoice sent
+Sent Nov 16, due Nov 30
+$115
+Remind
+INV-2026-0042
+Andrea Dalton · Sprinkler repair
+Invoice sent
+Sent Nov 12, due Dec 2
+$145
+Remind
+INV-2026-0040
+Priya Shah · Sprinkler repair
+Paid
+Sent Nov 10, due Nov 24
+$145
+INV-2026-0033
+Dana Cho · Fall blowout
+Paid
+Sent Nov 2, due Nov 16
+$115
+INV-2026-0029
+Sam Ortiz · Sprinkler repair
+Paid
+Sent Oct 20, due Nov 3
+$145
+INV-2026-0021
+Tom Becker
+, Do not service
+ · Sprinkler repair
+Canceled
+Sent Oct 12, due Oct 26
+$145
+INV-2026-0031
+Andrea Dalton · Spring turn-on
+Paid
+Sent Apr 14, due Apr 28
+$145
+My day
+Schedule
+Customers
+Jobs
+2 new requests
+2
+More

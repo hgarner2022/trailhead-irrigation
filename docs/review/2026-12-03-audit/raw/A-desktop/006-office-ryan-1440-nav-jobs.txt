@@ -1,0 +1,297 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Jobs
+
+31 jobs. 6 invoices out.
+
+New job
+Search
+⌘K
+Prototype
+·
+Jobs
+Start over
+Status
+Who
+Billing
+Job
+Columns
+Export 31 rows
+Job
+	Customer
+	Status
+	Visits
+	Total
+	Billing
+	Next
+
+Sprinkler repair	
+Andrea Dalton
+480 Briggs St, Erie
+	
+Unscheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Unscheduled
+Season Pass TH-2027-0008	
+Andrea Dalton
+480 Briggs St, Erie
+	
+Scheduled	0 of 2 done	
+$260
+	—
+Nothing due
+	Mon, May 3
+Season Pass TH-2026-0021	
+Andrea Dalton
+480 Briggs St, Erie
+	
+Complete	2 of 2 done	
+$260
+	Paid, card	None
+Sprinkler repair	
+Marcus Bell
+91 Main St, Longmont
+	
+Complete	1 of 1 done	
+$145
+	Past due since Nov 12	None
+Season Pass TH-2027-0011	
+Dale Whitaker
+212 Main St, Lafayette
+	
+Scheduled	0 of 2 done	
+$210
+	—
+Nothing due
+	Mon, May 3
+Season Pass TH-2026-0003	
+Dale Whitaker
+212 Main St, Lafayette
+	
+Complete	2 of 2 done	
+$210
+	Paid, card	None
+Fall blowout	
+Reese Holloway
+51 Shadow Ln, Firestone
+	
+Complete	1 of 1 done	
+$124
+	Past due since Nov 17	None
+Sprinkler repair	
+Joe Alvarez
+22 Pine St, Louisville
+	
+Complete	1 of 1 done	
+$145
+	Past due since Nov 12	None
+Valve replacement	
+Lena Park
+7 Oak Ct, Lafayette
+	
+Complete	1 of 1 done	
+$230
+	Invoice sent, due Nov 25	None
+Fall blowout	
+Greg Olsen
+5 Birch Ln, Erie
+	
+Complete	1 of 1 done	
+$115
+	Invoice sent, due Nov 30	None
+Sprinkler repair	
+Sam Ortiz
+14 Aspen Dr, Firestone
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Fall blowout	
+Dana Cho
+18 Cedar Way, Erie
+	
+Complete	1 of 1 done	
+$115
+	Paid, card	None
+Sprinkler repair	
+Priya Shah
+330 Elm Dr, Lafayette
+	
+Complete	1 of 1 done	
+$145
+	Paid, check	None
+Sprinkler repair	
+Tom Becker
+600 Hill Rd, Broomfield
+	
+Canceled	0 of 1 done		—
+Nothing due
+	None
+Christmas lights	
+Lena Park
+7 Oak Ct, Lafayette
+	
+Unscheduled	0 of 1 done	
+$600
+	—
+Nothing due
+	Unscheduled
+Spring turn-on	
+Hal Reed
+41 Cottonwood Dr, Erie
+	
+Complete	1 of 1 done	
+$145
+	Past due since Apr 3, 2025	None
+Sprinkler repair	
+Ivy Lund
+9 Meadow Ln, Louisville
+	
+Complete	1 of 1 done	
+$145
+	Paid, check	None
+Fall blowout	
+Gus Pratt
+70 Ridge Rd, Lafayette
+	
+Complete	1 of 1 done	
+$95
+	Paid, card	None
+Christmas lights	
+Nora Quinn
+12 Elk Ct, Louisville
+	
+Unscheduled	0 of 1 done	
+$750
+	$550 unpaid	Unscheduled
+Sprinkler repair	
+Ana Ruiz
+9 Laurel St, Louisville
+	
+Late	0 of 1 done	
+$145
+	—
+Nothing due
+	Mon, Nov 16
+Sprinkler repair	
+Greg Olsen
+5 Birch Ln, Erie
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Fall blowout	
+Ravi Shah
+8 Willow Dr, Firestone
+	
+Today	0 of 1 done	
+$115
+	—
+Nothing due
+	Today
+Sprinkler repair	
+Joe Alvarez
+22 Pine St, Louisville
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Sprinkler repair	
+Joe Alvarez
+22 Pine St, Louisville
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Sprinkler repair	
+Priya Shah
+330 Elm Dr, Lafayette
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Thu, Nov 19
+Fall blowout	
+Greg Olsen
+5 Birch Ln, Erie
+	
+Scheduled	0 of 1 done	
+$115
+	—
+Nothing due
+	Thu, Nov 19
+Sprinkler repair	
+Sam Ortiz
+14 Aspen Dr, Firestone
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Thu, Nov 19
+Sprinkler repair	
+Ana Ruiz
+9 Laurel St, Louisville
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Thu, Nov 19
+Fall blowout	
+Sam Ortiz
+14 Aspen Dr, Firestone
+	
+Scheduled	0 of 1 done	
+$115
+	—
+Nothing due
+	Fri, Nov 20
+Sprinkler repair	
+Greg Olsen
+5 Birch Ln, Erie
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Fri, Nov 20
+Sprinkler repair	
+Joe Alvarez
+22 Pine St, Louisville
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Fri, Nov 20

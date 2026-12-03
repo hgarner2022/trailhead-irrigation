@@ -1,0 +1,119 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Settings
+
+Applies to new openings only. Booked visits don't move.
+
+Search
+⌘K
+Prototype
+·
+Settings
+Start over
+People
+Services
+Billing
+Messages
+API keys
+Messages
+
+The words customers read for the day of a visit, and the invoice reminder text. Placeholders: {firstName} the customer's first name; {service} what is being done: "fall blowout"; {address} the street address; {day} the day: "Fri, Oct 14" in a text, "Friday, October 14" in an email; {time} the exact start: "8:00 am"; {who} the person coming: "Ryan"; {amount} what is unpaid: "$145"; {due} the day an invoice is due: "May 21"; {payLink} the pay link.
+
+Day set, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with the link to your Trailhead account and, on a customer's first text, "Reply STOP to opt out."
+
+Day set, email
+Email
+Preview
+Words
+
+Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your Trailhead account, the sign-off and our address. The subject stays as it is.
+
+Day moved, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with the link to your Trailhead account and, on a customer's first text, "Reply STOP to opt out."
+
+Day moved, email
+Email
+Preview
+Words
+
+Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your Trailhead account, the sign-off and our address. The subject stays as it is.
+
+Two weeks out, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with the link to your Trailhead account and, on a customer's first text, "Reply STOP to opt out."
+
+Two weeks out, email
+Email
+Preview
+Words
+
+Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your Trailhead account, the sign-off and our address. The subject stays as it is. A line about what Ryan does at the visit follows your sentence.
+
+Day before, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with the link to your Trailhead account and, on a customer's first text, "Reply STOP to opt out."
+
+Day before, email
+Email
+Preview
+Words
+
+Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your Trailhead account, the sign-off and our address. The subject stays as it is.
+
+On the way, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with the link to your Trailhead account and, on a customer's first text, "Reply STOP to opt out."
+
+Invoice reminder, text
+Text
+Preview
+Words
+
+Starts with "Trailhead:". Ends with "Reply STOP to opt out." on a customer's first text.
+
+Changes
+Hannah · Nov 11, 1:30 pm
+Day-before text from Off to On
+Hannah · Nov 9, 8:48 am
+Blowout window opens from October 5 to October 1
+Ryan · Nov 6, 3:05 pm
+Buffer, first two weeks from 25% to 20%
+Hannah · Nov 5, 9:20 am
+Truck 2 working days from Mon to Fri to Mon to Sat

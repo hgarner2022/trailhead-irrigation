@@ -1,0 +1,109 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Invoices
+
+7 out, $1,049 unpaid.
+
+Search
+⌘K
+Prototype
+·
+Invoices
+Start over
+
+Unpaid
+
+$1,049
+
+7 invoices out
+
+Past due
+
+$559
+
+4 invoices
+
+Sent this month
+
+$874
+
+6 invoices in November
+
+Paid this month
+
+$260
+
+2 invoices paid
+
+Status
+Who
+Columns
+Export 12 rows
+Invoice
+	Customer
+	Job
+	Amount
+	Due
+	Status
+	
+Buttons
+
+INV-2026-0003	Hal Reed	Spring turn-on	$145	Apr 3	
+Past due	
+Remind
+
+INV-2026-0035	Marcus Bell	Sprinkler repair	$145	Nov 12	
+Past due	
+Remind
+
+INV-2026-0036	Joe Alvarez	Sprinkler repair	$145	Nov 12	
+Past due	
+Remind
+
+INV-2026-0038	Reese Holloway	Fall blowout	$124	Nov 17	
+Past due	
+Remind
+
+INV-2026-0041	Lena Park	Valve replacement	$230	Nov 25	
+Invoice sent	
+Reminded today
+
+INV-2026-0044	Greg Olsen	Fall blowout	$115	Nov 30	
+Invoice sent	
+Remind
+
+INV-2026-0042	Andrea Dalton	Sprinkler repair	$145	Dec 2	
+Invoice sent	
+Remind
+
+INV-2026-0040	Priya Shah	Sprinkler repair	$145	Nov 24	
+Paid	
+INV-2026-0033	Dana Cho	Fall blowout	$115	Nov 16	
+Paid	
+INV-2026-0029	Sam Ortiz	Sprinkler repair	$145	Nov 3	
+Paid	
+INV-2026-0021	Tom Becker
+, Do not service
+	Sprinkler repair	$145	Oct 26	
+Canceled	
+INV-2026-0031	Andrea Dalton	Spring turn-on	$145	Apr 28	
+Paid	
