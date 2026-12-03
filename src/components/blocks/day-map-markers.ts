@@ -1,6 +1,7 @@
 // The Home map's markers (Dec 3 2026, Jobber's Home map): one small numbered pin per visit in the person's colour with the start time beside it, a quiet check once the visit is done, the next one larger and ringed, and the person's own location
 // as a dot. No route lines. Opt-in on `DayMap` through its `markers` prop; the office's map keeps its own pins. DOM only, no map code, so the element's classes and text are testable.
 import { cn } from "@/lib/utils"
+import type { Visit } from "@/lib/admin/types"
 
 export type MarkerState = "done" | "next" | "ahead"
 
@@ -11,18 +12,20 @@ export interface MarkerMode {
   here?: readonly [lng: number, lat: number]
 }
 
-// the emphasised (focused) marker is a data attribute with its own variants, so the class merge never trades its ring against the base ring
-const BASE = "group relative flex size-7 cursor-pointer items-center justify-center rounded-full type-admin-dense font-semibold ring-2 shadow-md transition-transform data-[focus]:z-10 data-[focus]:scale-125 data-[focus]:ring-4 data-[focus]:ring-navy/35"
+// A pin is a 44 px square the finger can find (the circle inside it is 28 px); the emphasised (focused) one is a data attribute with its own variants, so the class merge never trades its ring against the base ring
+const BASE = "group relative flex size-[44.5px] cursor-pointer items-center justify-center rounded-full data-[focus]:z-10"
+const DOT = "flex size-7 items-center justify-center rounded-full type-admin-dense font-semibold ring-2 shadow-md transition-transform group-data-[focus]:scale-125 group-data-[focus]:ring-4 group-data-[focus]:ring-navy/35 group-data-[hover]:scale-125 group-data-[hover]:ring-4 group-data-[hover]:ring-primary"
 const DONE = "bg-background text-positive ring-positive/60"
-const LABEL = "pointer-events-none absolute left-full ml-1.5 origin-left whitespace-nowrap group-data-[focus]:scale-[0.8] group-data-[side=left]:right-full group-data-[side=left]:left-auto group-data-[side=left]:mr-1.5 group-data-[side=left]:ml-0 group-data-[side=left]:origin-right group-data-[side=none]:invisible rounded-md border border-border bg-background px-1.5 py-0.5 type-admin-dense font-semibold text-navy shadow-xs"
+const LABEL = "pointer-events-none absolute left-full -ml-0.5 origin-left whitespace-nowrap group-data-[focus]:scale-[0.8] group-data-[side=left]:right-full group-data-[side=left]:left-auto group-data-[side=left]:-mr-0.5 group-data-[side=left]:ml-0 group-data-[side=left]:origin-right group-data-[side=none]:invisible rounded-md border border-border bg-background px-1.5 py-0.5 type-admin-dense font-semibold text-navy shadow-xs"
 const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 
 /** Draws (or redraws) one marker: the number or the check in the circle, the time in its label, the person's colour. `colour` is a token class from `personClass`. */
 export function fillMarker(el: HTMLElement, o: { number: number | string; time: string; state: MarkerState; colour: string; focused: boolean }): void {
-  el.className = cn(BASE, o.state === "done" ? DONE : cn(o.colour, "text-white ring-white"))
+  el.className = BASE
   el.toggleAttribute("data-focus", o.focused)
   el.replaceChildren()
   const dot = document.createElement("span")
+  dot.className = cn(DOT, o.state === "done" ? DONE : cn(o.colour, "text-white ring-white"))
   if (o.state === "done") dot.innerHTML = CHECK
   else dot.textContent = String(o.number)
   const label = document.createElement("span")
@@ -95,13 +98,61 @@ export function placeMarkerLabels(
   size: { width: number; height: number },
   stateOf: (id: string) => MarkerState,
   selectedId: string | undefined,
+  offsets: ReadonlyMap<string, readonly [number, number]> = new Map(),
 ): void {
   const spots = [...pins.entries()].flatMap(([id, pin]) => {
     const lab = pin.el.lastElementChild as HTMLElement | null
     if (!lab) return []
     const p = project(pin.marker.getLngLat())
     const rank = id === selectedId ? 0 : stateOf(id) === "next" ? 1 : stateOf(id) === "done" ? 3 : 2
-    return [{ id, x: p.x, y: p.y, w: lab.offsetWidth, h: lab.offsetHeight, rank }]
+    const off = offsets.get(id) ?? [0, 0]
+    return [{ id, x: p.x + off[0], y: p.y + off[1], w: lab.offsetWidth, h: lab.offsetHeight, rank }]
   })
   for (const [id, side] of placeLabels(spots, { w: size.width, h: size.height })) pins.get(id)?.el.setAttribute("data-side", side)
+}
+
+/** "8:30 am", "10 am": a visit's start as the team app's Home words it; nothing for a visit with no start. */
+export function startLabel(v: Pick<Visit, "startTime" | "startAt">): string {
+  // a visit carries its start as "HH:MM", or as an instant written in the shop's own offset ("…T08:30:00-07:00")
+  const at = v.startTime ?? v.startAt?.slice(11, 16)
+  if (!at) return ""
+  const [h, m] = [Number(at.slice(0, 2)), at.slice(3, 5)]
+  return `${h % 12 || 12}${m === "00" ? "" : `:${m}`} ${h < 12 ? "am" : "pm"}`
+}
+
+/** Done, next and ahead read from the visits themselves (the office's Home and Schedule): a completed visit is done and each person's earliest visit still to do is their next one. */
+export function officeMarkers(stops: readonly Visit[]): MarkerMode {
+  const open = stops.filter((s) => s.status !== "completed")
+  const next = new Set(
+    [...new Set(open.map((s) => s.personId ?? ""))].flatMap((who) => {
+      const mine = open.filter((s) => (s.personId ?? "") === who).sort((a, b) => (a.startTime ?? "99").localeCompare(b.startTime ?? "99"))
+      return mine[0] ? [mine[0].id] : []
+    }),
+  )
+  return { stateOf: (id) => (stops.find((s) => s.id === id)?.status === "completed" ? "done" : next.has(id) ? "next" : "ahead") }
+}
+
+const MIN_APART = 34
+/** Pins that would sit on top of each other (closer than a pin and a little air) moved apart, in pixels: each overlapping pair pushes away from the other, and exact duplicates are fanned out. Pure; small sets, a few passes. */
+export function spreadPoints(points: readonly { id: string; x: number; y: number }[]): Map<string, [number, number]> {
+  const at = points.map((p, i) => ({ id: p.id, x: p.x, y: p.y, dx: 0, dy: 0, i }))
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false
+    for (const a of at) {
+      for (const b of at) {
+        if (b.i <= a.i) continue
+        let vx = b.x + b.dx - (a.x + a.dx)
+        let vy = b.y + b.dy - (a.y + a.dy)
+        let d = Math.hypot(vx, vy)
+        if (d >= MIN_APART) continue
+        if (d < 0.5) (vx = Math.cos(b.i), vy = Math.sin(b.i), d = 1)
+        const push = (MIN_APART - d) / 2
+        a.dx -= (vx / d) * push, a.dy -= (vy / d) * push
+        b.dx += (vx / d) * push, b.dy += (vy / d) * push
+        moved = true
+      }
+    }
+    if (!moved) break
+  }
+  return new Map(at.filter((p) => p.dx !== 0 || p.dy !== 0).map((p) => [p.id, [Math.round(p.dx), Math.round(p.dy)] as [number, number]]))
 }

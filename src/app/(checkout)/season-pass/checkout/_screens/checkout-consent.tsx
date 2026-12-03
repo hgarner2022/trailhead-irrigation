@@ -1,6 +1,6 @@
 import { EMAIL_OFFERS_LINE } from "@/lib/consent/given"
 
-const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+const LINK = "-my-3 inline-block py-3 font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 
 function TermsLink({ href, children }: { href: string; children: string }) {
   return (

@@ -65,7 +65,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
       <div className="flex flex-wrap items-center gap-4 print:hidden">
         <PrintButton />
         {receipt.receiptUrl && (
-          <a href={receipt.receiptUrl} target="_blank" rel="noreferrer" className="text-base font-semibold text-primary-deep underline underline-offset-2">
+          <a href={receipt.receiptUrl} target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 text-base font-semibold text-primary-deep underline underline-offset-2">
             View the card receipt
           </a>
         )}

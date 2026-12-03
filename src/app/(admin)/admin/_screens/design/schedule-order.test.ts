@@ -100,7 +100,7 @@ describe("the Order the day story's Thursday", () => {
   it("has three Any time stops the rule orders with a clear saving", async () => {
     const { orderStory, ORDER_DAY } = await import("./schedule-order-fixture")
     const f = orderStory()
-    const p = orderDay({ people: (await import("./schedule-standalone-world")).STANDALONE_WORLD.people, visits: f.visits, meta: f.meta, timeOff: [] }, (await import("./schedule-standalone-world")).STANDALONE_WORLD.people[0]!, ORDER_DAY)
+    const p = orderDay({ people: (await import("./schedule-standalone-world")).standaloneWorld().people, visits: f.visits, meta: f.meta, timeOff: [] }, (await import("./schedule-standalone-world")).standaloneWorld().people[0]!, ORDER_DAY)
     expect(p.moves).toHaveLength(3)
     expect(p.saved).toBeGreaterThanOrEqual(20)
   })

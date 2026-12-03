@@ -17,14 +17,15 @@ const buttonVariants = cva(
         destructive: "bg-destructive text-white hover:bg-destructive/90 shadow-sm",
       },
       size: {
-        default: "h-10 px-5 py-2",
-        sm: "h-8 px-3 text-xs rounded-md",
+        // below md (a phone) every button is at least 44 high; from md the heights below are the whole story (docs/DESIGN.md, "Button sizes")
+        default: "h-10 px-5 py-2 max-md:min-h-11",
+        sm: "h-8 px-3 text-xs rounded-md max-md:min-h-11",
         lg: "h-12 px-6 text-base rounded-lg",
         xl: "h-14 px-8 text-lg rounded-xl",
         icon: "h-10 w-10",
         // The app's other heights, so no screen types `min-h-11` or `h-9` on a Button (docs/DESIGN.md, "Button sizes").
         /** 36: a toolbar button (Columns, Export, Clear filters) */
-        compact: "h-9 px-3 text-sm rounded-md",
+        compact: "h-9 px-3 text-sm rounded-md max-md:min-h-11",
         /** 44: anything a phone or a tablet must hit (a page's primary, a footer, a dialog's buttons) */
         touch: "h-11 px-5 py-2",
         /** 44 with `sm`'s 12px text and corner: a small button that must still be 44 high (Edit on a line, Remove on a photo) */

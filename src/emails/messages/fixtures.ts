@@ -58,7 +58,7 @@ export const CARD_LINK: CardFailedData = { ...base, amount: null, visitName: nul
 export const CARD_EXPIRING: CardExpiringData = { ...base, card: CARD, cardState: "expires in July 2027", left: 190, updateUrl: "https://billing.stripe.com/s/3" }
 
 export const PURCHASE: PurchaseConfirmationData = {
-  ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: STREET, passImageUrl: `${ORIGIN}/images/pass-card-art-holo.webp`, cardLast4: "4242",
+  ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: STREET, passImageUrl: `${ORIGIN}/images/pass-card-art-holo.webp`, cardLast4: "4242",
   lines: [{ name: "Spring turn-on", amount: 145 }, { name: "Fall blowout", amount: 95 }],
   visits: [
     { kind: "turn-on", name: "spring turn-on", amount: 145, visit: { ...REPAIR_VISIT, id: "v2", name: "spring turn-on", day: "2027-05-05", startTime: "08:00" }, fallback: "" },

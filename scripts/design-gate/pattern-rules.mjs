@@ -25,7 +25,6 @@ export const PATTERN_ALLOW = {
   "_screens/ScheduleSeasonButton.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
   "_screens/VisitMove.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
   "blocks/DayHeader.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands (the day head's second line inherits the display face)" },
-  "blocks/DayMap.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
   "blocks/StopRow.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
   "blocks/TextingStrip.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
   "blocks/ToScheduleTray.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },

@@ -94,12 +94,12 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
           </div>
         ) : (
           <>
-            <DialogHeader className="px-6 pt-6 pb-4 pr-12">
+            <DialogHeader className="px-4 pt-6 pb-4 pr-12 sm:px-6">
               <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
               <DialogDescription className="text-base">{`${service}, ${address}`}</DialogDescription>
             </DialogHeader>
             {calendar.length === 0 || (timed && !calendar.some((o) => o.times.length > 0)) ? (
-              <div className="space-y-3 px-6 pb-6">
+              <div className="space-y-3 px-4 pb-6 sm:px-6">
                 <p data-slot="no-open-days" className="text-base text-foreground">
                   No open days left. Text Ryan.
                 </p>
@@ -107,7 +107,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
               </div>
             ) : (
               <>
-                <div data-slot="sheet-body" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-4">
+                <div data-slot="sheet-body" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 sm:px-6">
                   <DayCalendar
                     offers={calendar}
                     value={slot}
@@ -122,7 +122,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                   />
                   <p className="text-base text-muted-foreground">
                     {"None of these? "}
-                    <a href={textHref} className="font-semibold text-primary-deep underline underline-offset-2">
+                    <a href={textHref} className="-my-3 inline-block py-3 font-semibold text-primary-deep underline underline-offset-2">
                       Text Ryan
                     </a>
                   </p>
@@ -132,7 +132,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                     </p>
                   )}
                 </div>
-                <DialogFooter className="gap-2 border-t border-border px-6 py-4">
+                <DialogFooter className="gap-2 border-t border-border px-4 py-4 sm:px-6">
                   <DialogClose asChild>
                     <Button size="touch" variant="outline">{moving && currentDay ? `Keep ${longDay(currentDay)}` : "Not now"}</Button>
                   </DialogClose>

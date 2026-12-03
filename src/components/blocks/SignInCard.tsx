@@ -1,4 +1,7 @@
+"use client"
+
 import Image from "next/image"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -11,8 +14,9 @@ import { TextLink } from "./TextLink"
 // app surfaces): the badge, the title in the display face, one email field,
 // one button and an error line. No marketing furniture, nothing from
 // src/components/sections. `sent` swaps the form for the "check your email"
-// note; `denied` keeps the form and says why. Pure render, server component:
-// the page passes the server action.
+// note; `denied` keeps the form and says why. The page passes the server action. A client component only
+// so that the browser's own refusal of an empty or half-typed address ("Please fill out this field.") is written under the field, where a
+// screen reader and a screenshot find it, instead of in the browser's bubble.
 
 export type SignInAudience = "admin" | "customer"
 export type SignInState = "form" | "sent" | "denied" | "failed"
@@ -48,8 +52,9 @@ const COPY = {
 
 export function SignInCard({ audience, state = "form", email = "", action, retryHref, resendAction, className }: SignInCardProps) {
   const copy = COPY[audience]
+  const [problem, setProblem] = useState<string | null>(null)
   const sent = state === "sent"
-  const error = state === "denied" ? copy.denied : state === "failed" ? FAILED : null
+  const error = problem ?? (state === "denied" ? copy.denied : state === "failed" ? FAILED : null)
   return (
     <main className={cn("flex min-h-dvh items-center justify-center px-4 py-10", className)}>
       <Card data-slot="sign-in-card" data-audience={audience} data-state={state} className="w-full max-w-sm">
@@ -93,6 +98,11 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
                   inputMode="email"
                   required
                   defaultValue={email}
+                  onInvalid={(e) => {
+                    e.preventDefault()
+                    setProblem(e.currentTarget.validationMessage)
+                  }}
+                  onChange={() => setProblem(null)}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "sign-in-error" : undefined}
                 />

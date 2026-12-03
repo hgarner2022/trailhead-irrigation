@@ -11,7 +11,7 @@ export function ReceiptsStep({ way, onWay, photos }: { way: Way; onWay: (w: Way)
       <p className="mt-1 text-base text-muted-foreground">You get a text, an email and a receipt page for one payment. Pick how it was paid to read each wording.</p>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="How it was paid">
         {WAYS.map((w) => (
-          <Button key={w.way} type="button" size="sm" variant={w.way === way ? "default" : "outline"} aria-pressed={w.way === way} onClick={() => onWay(w.way)}>{w.label}</Button>
+          <Button key={w.way} type="button" size="touch-sm" variant={w.way === way ? "default" : "outline"} aria-pressed={w.way === way} onClick={() => onWay(w.way)}>{w.label}</Button>
         ))}
       </div>
       <ReceiptSet key={`${way}-${photos}`} way={way} reference={choice.ref} photos={photos} />

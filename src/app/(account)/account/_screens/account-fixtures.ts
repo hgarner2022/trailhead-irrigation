@@ -24,7 +24,7 @@ export const line = (id: string, name: string, unitPrice: number, visitId: strin
 
 /** The Season Pass bought in April: the near visit (the spring turn-on) was booked with a day AND a time, so its exact time shows at once; the far visit (the fall blowout) has only a preference and no day (Hannah, Dec 3 2026). */
 export const passJob: PortalJobType = {
-  id: "job_pass", name: "Season Pass 2027", kind: "pass", passId: "job_pass", season: 2027, passNumber: "TH-2027-0001", soldOn: "2027-03-02", canceled: false, open: true, stage: "open", address: "480 Briggs St", town: "Erie",
+  id: "job_pass", name: "Season Pass 2027", kind: "pass", passId: "job_pass", season: 2027, passNumber: "TH-2027-0014", soldOn: "2027-03-02", canceled: false, open: true, stage: "open", address: "480 Briggs St", town: "Erie",
   lines: [line("l1", "Spring turn-on", priceOf("turn-on"), "v1", null, "8 zones, start up, check each head"), line("l2", "Fall blowout", priceOf("blowout"), "v2")],
   total: priceOf("turn-on") + priceOf("blowout"), money: { paid: 0, owed: priceOf("turn-on") + priceOf("blowout"), words: `$${priceOf("turn-on") + priceOf("blowout")} unpaid` },
   visits: [

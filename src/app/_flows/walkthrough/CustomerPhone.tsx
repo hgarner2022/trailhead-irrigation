@@ -75,6 +75,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   const [way, setWay] = useState<Way>("card")
   // Prototype only: a situation per step, chosen outside the phone (`situations.ts`)
   const [sit, setSit] = useState<Record<string, string>>(situations ?? {})
+  // Try again on an error screen: the step goes back to its usual screen
+  const back = (step: string) => setSit((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== step)))
   // a tap on a service card on Home opens the booking with that service chosen
   const [bookService, setBookService] = useState<string | null>(null)
   // the website's Season Pass button (the page, the calculator, a link): the booking form's pass path with the pass chosen and the calculator's zones, never a form of its own
@@ -149,7 +151,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       case "details":
         return detailsScene(sitOf("details")) ?? withNav(
           <>
-            <DetailsScreen customer={andrea} />
+            <DetailsScreen customer={andrea} onUpdateCard={() => open("/account/pass/card-updated")} />
             <div className="mx-auto max-w-3xl pb-10 container-padding-x">
               <ContactPreference value={channel} onChange={setChannel} name="details-preference" />
               <MarketingSwitches email={marketing.email} onEmail={(on) => choose("email", on, "account")} />
@@ -213,10 +215,10 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       body = where === "buypass" && sitOf("buypass") === "loading" ? checkoutLoading : form(where)
       break
     case "empty":
-      body = emptyHome(sitOf("empty"))
+      body = emptyHome(sitOf("empty"), () => back("empty"))
       break
     case "oldlink":
-      body = oldLink(sitOf("oldlink"))
+      body = oldLink(sitOf("oldlink"), () => back("oldlink"))
       break
     case "quote":
       body = sitOf("quote") === "usual" ? <QuoteWalk onOpenLink={open} /> : <QuoteScreen quote={WALK_NO_DEPOSIT} status={sitOf("quote") === "replaced" ? "replaced" : "old-link"} />
@@ -243,6 +245,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
                 onCancelVisit={async () => ({ ok: true as const })}
                 onCancel={async () => ({ ok: true as const })}
                 onChangePreference={() => setNotice("Saved. We will use that timing.")}
+                onUpdateCard={() => open("/account/pass/card-updated")}
               />
             </>,
             "/account/pass",

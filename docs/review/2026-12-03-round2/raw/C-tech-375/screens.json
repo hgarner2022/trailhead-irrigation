@@ -1,0 +1,1205 @@
+[
+ {
+  "n": 1,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "home",
+  "pressed": "Open the app (the tech)",
+  "seen": "Home on four tabs; 5 numbered markers with their times; cards; pinned On my way and the round +",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "01-home.jpg",
+  "text": "01-home.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "button[data-slot=button]",
+    "text": "2",
+    "scrollW": 48,
+    "clientW": 42
+   },
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "Visit 1, 8 am, 100 Briggs St",
+    "scrollW": 83,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "2 11:30 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 12:30 pm",
+    "scrollW": 108,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 3:45 pm",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit 8 to 8:30 am Complete Amy Dawson 100 Briggs St Fa",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 8,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 2,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "activity",
+  "pressed": "The bell (Activity)",
+  "seen": "Activity: Today then each earlier day, the office's own sentences, no payments",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "02-activity.jpg",
+  "text": "02-activity.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 3,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "activity-row",
+  "pressed": "A row (opens its visit)",
+  "seen": "The visit opened",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "03-activity-row.jpg",
+  "text": "03-activity-row.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 4,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "back-home",
+  "pressed": "Home tab",
+  "seen": "Home",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "04-back-home.jpg",
+  "text": "04-back-home.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "Visit 1, 8 am, 100 Briggs St",
+    "scrollW": 83,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "2 11:30 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 12:30 pm",
+    "scrollW": 108,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 3:45 pm",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit 8 to 8:30 am Complete Amy Dawson 100 Briggs St Fa",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 7,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 5,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "more",
+  "pressed": "More (top left)",
+  "seen": "Who is signed in, Notifications, Sign out",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "05-more.jpg",
+  "text": "05-more.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "Visit 1, 8 am, 100 Briggs St",
+    "scrollW": 83,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "2 11:30 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 12:30 pm",
+    "scrollW": 108,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 3:45 pm",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit 8 to 8:30 am Complete Amy Dawson 100 Briggs St Fa",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 7,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 6,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "needs-line",
+  "pressed": "A Needs action line on Home",
+  "seen": "The Needs action list opened on that section, with a crumb to Home",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "06-needs-line.jpg",
+  "text": "06-needs-line.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Needs action All 2 Visits 1 Customers 1 Visits (1) Late jobs",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "All 2 Visits 1 Customers 1 Visits (1) Late jobs: Nick's repa",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "ul[data-slot=needs-attention]",
+    "text": "Late jobs: Nick's repair on Nov 11 is late 14 hours ago",
+    "scrollW": 309,
+    "clientW": 301
+   },
+   {
+    "kind": "spill",
+    "sel": "li.flex.flex-col",
+    "text": "Late jobs: Nick's repair on Nov 11 is late 14 hours ago",
+    "scrollW": 309,
+    "clientW": 301
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 4,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 7,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "needs-action-row",
+  "pressed": "A row's action",
+  "seen": "A tech's rows are read-only; the row opened its record: Home 153 Weld County Rd 5 Nick Larson · Repair 9 to 11 am Sc",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "07-needs-action-row.jpg",
+  "text": "07-needs-action-row.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 8,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "home-again",
+  "pressed": "Home tab",
+  "seen": "Home",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "08-home-again.jpg",
+  "text": "08-home-again.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of 5 co",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "Visit 1, 8 am, 100 Briggs St",
+    "scrollW": 83,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "2 11:30 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 12:30 pm",
+    "scrollW": 108,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 3:45 pm",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit 8 to 8:30 am Complete Amy Dawson 100 Briggs St Fa",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 7,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 9,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "on-my-way",
+  "pressed": "On my way (pinned, the round + beside it)",
+  "seen": "The stop opened with Active and Mark done; no + on the stop",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "09-on-my-way.jpg",
+  "text": "09-on-my-way.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 10,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "stop",
+  "pressed": "(nothing: the stop)",
+  "seen": "Street, customer, service, Active, Directions, Call, Text",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "10-stop.jpg",
+  "text": "10-stop.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 11,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "mark-done",
+  "pressed": "Mark done",
+  "seen": "How is this paid?: amount, method rows, pinned primary",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "11-mark-done.jpg",
+  "text": "11-mark-done.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 12,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "charge",
+  "pressed": "Charge / Record",
+  "seen": "$115 paid Card. Receipt texted to Christopher. New job New quote Next visit 153 Weld Coun",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "12-charge.jpg",
+  "text": "12-charge.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 13,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "paid",
+  "pressed": "(nothing: Paid)",
+  "seen": "Paid: amount, method, receipt, next visit, New job / New quote offered",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "13-paid.jpg",
+  "text": "13-paid.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 14,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "new-job-for-customer",
+  "pressed": "New job (on Paid)",
+  "seen": "New job sheet with this customer already chosen",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "14-new-job-for-customer.jpg",
+  "text": "14-new-job-for-customer.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 15,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "back-to-paid",
+  "pressed": "Close the sheet (Escape)",
+  "seen": "Back on Paid",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "15-back-to-paid.jpg",
+  "text": "15-back-to-paid.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 16,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "next-visit",
+  "pressed": "Next visit: street",
+  "seen": "The next stop opened",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "16-next-visit.jpg",
+  "text": "16-next-visit.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 17,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "not-done",
+  "pressed": "Not done",
+  "seen": "Reason rows",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "17-not-done.jpg",
+  "text": "17-not-done.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 18,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "not-done-pick-day",
+  "pressed": "Could not get in, then Pick a new day",
+  "seen": "Calendar on the soonest open day with times; Move and text",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "18-not-done-pick-day.jpg",
+  "text": "18-not-done-pick-day.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div.flex.flex-col",
+    "text": "November 2026 Sun Mon Tue Wed Thu Fri Sat 8 9 10 11 12 13 14",
+    "scrollW": 355,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=day-calendar]",
+    "text": "November 2026 Sun Mon Tue Wed Thu Fri Sat 8 9 10 11 12 13 14",
+    "scrollW": 355,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div",
+    "text": "November 2026 Sun Mon Tue Wed Thu Fri Sat 8 9 10 11 12 13 14",
+    "scrollW": 355,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 3,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 19,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "not-done-moved",
+  "pressed": "Move and text",
+  "seen": "Schedule Thursday, November 12 Today Fri 13 Sat 14 Sun 15 Mon 16 Tue 17 Wed 18 Week 2 of 4",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "19-not-done-moved.jpg",
+  "text": "19-not-done-moved.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 20,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "messages-tab",
+  "pressed": "Messages tab",
+  "seen": "Messages: search under the title, one row per customer conversation, newest first, trouble first",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "20-messages-tab.jpg",
+  "text": "20-messages-tab.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 21,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "messages-thread",
+  "pressed": "A conversation",
+  "seen": "Thread with delivery words, Send a message",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "21-messages-thread.jpg",
+  "text": "21-messages-thread.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 22,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "thread-text",
+  "pressed": "Send a message",
+  "seen": "The office's composer opened inside the app",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "22-thread-text.jpg",
+  "text": "22-thread-text.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 23,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "search-tab",
+  "pressed": "Search tab",
+  "seen": "Recent customers and the chips: Customers, Jobs",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "23-search-tab.jpg",
+  "text": "23-search-tab.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 24,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "search-type",
+  "pressed": "Type Christopher",
+  "seen": "Customer first, with Call under the person",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "24-search-type.jpg",
+  "text": "24-search-type.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 25,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "search-customer",
+  "pressed": "The customer result",
+  "seen": "Customer page: Call, Text",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "25-search-customer.jpg",
+  "text": "25-search-customer.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-record]",
+    "text": "Christopher Bishop Active Customer since Oct 2026 · 206 Coal",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 26,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "call",
+  "pressed": "(Call is a tel: link)",
+  "seen": "Call is tel:+19705551074 (the phone's dialler); no new window",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "26-call.jpg",
+  "text": "26-call.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-record]",
+    "text": "Christopher Bishop Active Customer since Oct 2026 · 206 Coal",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 27,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "search-chip-jobs",
+  "pressed": "Search, chip Jobs",
+  "seen": "Jobs: title, search, Filter, cards",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "27-search-chip-jobs.jpg",
+  "text": "27-search-chip-jobs.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 28,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "job-page",
+  "pressed": "A job card",
+  "seen": "Search 100 Briggs St Amy Dawson · Fall blowout 8 to 8:30 am Paid, Venmo Directions Call Text Blow ou",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "28-job-page.jpg",
+  "text": "28-job-page.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 29,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "search-chip-quotes",
+  "pressed": "(a tech has no Quotes chip)",
+  "seen": "N/A: a tech's chips are Customers and Jobs",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "29-search-chip-quotes.jpg",
+  "text": "29-search-chip-quotes.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 30,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "plus",
+  "pressed": "The round + (Search)",
+  "seen": "New job, New quote, New customer",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "30-plus.jpg",
+  "text": "30-plus.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "Customers Jobs Recent Christopher Bishop 206 Coal Creek Dr, ",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 31,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "schedule-tab",
+  "pressed": "Schedule tab",
+  "seen": "Schedule Thursday, November 12 Today Fri 13 Sat 14 Sun 15 Mon 16 Tue 17 Wed 18 W",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "31-schedule-tab.jpg",
+  "text": "31-schedule-tab.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 32,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "open-a-stop",
+  "pressed": "A visit row",
+  "seen": "A stop",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "32-open-a-stop.jpg",
+  "text": "32-open-a-stop.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 33,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "directions",
+  "pressed": "Directions",
+  "seen": "Directions stayed in the app: Schedule 365 Pine St Cory Hayes · Fall blowout 3:45 to 4:15 pm Today D",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "33-directions.jpg",
+  "text": "33-directions.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 34,
+  "prototype": "C",
+  "role": "Aaron/tech",
+  "width": 375,
+  "step": "people-control",
+  "pressed": "(a tech has no people control)",
+  "seen": "N/A: a tech sees only his own schedule",
+  "result": "PASS",
+  "story": "admin-tech-view-app--bar-for-a-tech",
+  "image": "34-people-control.jpg",
+  "text": "34-people-control.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ }
+]

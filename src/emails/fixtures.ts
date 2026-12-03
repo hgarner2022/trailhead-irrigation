@@ -17,7 +17,7 @@ const invoice = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", 
 /** The data each kind renders from. */
 export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "purchase-confirmation": {
-    ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "480 Briggs St", passImageUrl: `${ORIGIN}/api/pass-image/p1?token=t`, cardLast4: "4242",
+    ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "480 Briggs St", passImageUrl: `${ORIGIN}/api/pass-image/p1?token=t`, cardLast4: "4242",
     lines: [{ name: "Spring turn-on", amount: 145 }, { name: "Fall blowout", amount: 95 }],
     visits: [
       { kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" },

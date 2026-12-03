@@ -132,6 +132,8 @@ The rules: the display face is always 600 and names things; the body face says t
 
 ### Button sizes (Nov 26 2026)
 
+Below `md` (a phone) the `default`, `sm` and `compact` heights are raised to 44 (`max-md:min-h-11`, Dec 3 2026, round 2 of the audit fixes: the customer's pages and the field app are phone screens and every control there is at least 44 x 44); from `md` the heights below are unchanged. The calendar's day cells, the dialog's close, a split button's caret and a lone text link keep to the same 44 x 44, and a map pin is a 44 px button around its 28 px circle.
+
 `ui/button.tsx` carries every height a button has in the app, so nothing types `min-h-11` or `h-9` on a `<Button>` again (the audit counted 78 of 141 doing it):
 
 | Size | Height | Use |

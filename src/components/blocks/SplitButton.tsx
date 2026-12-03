@@ -42,7 +42,7 @@ export function SplitButton({ label, onClick, menu = [], menuLabel = "More ways"
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" size="touch" aria-label={menuLabel} className="rounded-l-none border-l border-white/30 px-3" disabled={disabled}>
+          <Button type="button" size="touch" aria-label={menuLabel} className="min-w-11 rounded-l-none border-l border-white/30 px-3" disabled={disabled}>
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </DropdownMenuTrigger>

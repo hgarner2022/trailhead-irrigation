@@ -8,7 +8,7 @@ import type { Pass, PassVisit } from "@/lib/admin/types"
 export function AddToCalendar({ pass, visit, name }: { pass: Pass; visit: PassVisit; name: string }) {
   if (!visit.scheduledOn || visit.completedAt) return null
   const google = googleCalendarUrl({ id: visit.id ?? visit.kind, name: name.toLowerCase(), day: visit.scheduledOn, startTime: visit.startTime ?? null, ...(visit.windowMinutes ? { minutes: visit.windowMinutes } : {}), location: `${pass.town}, CO`, icsUrl: visit.calendarUrl ?? "" })
-  const link = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+  const link = "-my-3 inline-block min-h-11 min-w-11 py-3 text-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
     <p data-slot="add-to-calendar" className="basis-full text-sm text-muted-foreground">
       Add to calendar:{" "}

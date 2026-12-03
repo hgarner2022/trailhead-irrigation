@@ -1,0 +1,391 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Jobs
+
+41 jobs. 7 invoices out.
+
+New job
+Search
+⌘K
+Prototype
+·
+Jobs
+Start over
+Status
+Who
+Billing
+Job
+Columns
+Export 41 rows
+Job
+	Customer
+	Status
+	Visits
+	Total
+	Billing
+	Next
+
+Sprinkler repair	
+Andrea Dalton
+480 Briggs St, Erie
+	
+Complete	1 of 1 done	
+$145
+	Paid, card	None
+Sprinkler repair	
+Ana Ruiz
+9 Laurel St, Louisville
+	
+Unscheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Unscheduled
+Sprinkler repair	
+Ana Ruiz
+9 Laurel St, Louisville
+	
+Complete	1 of 1 done	
+$145
+	Invoice sent, due Nov 19	None
+Sprinkler repair	
+Marcus Bell
+91 Main St, Longmont
+	
+Complete	1 of 1 done	
+$145
+	Past due since Nov 6	None
+Season Pass TH-2027-0011	
+Dale Whitaker
+212 Main St, Lafayette
+	
+Scheduled	0 of 2 done	
+$240
+	—
+Nothing due
+	Mon, May 3
+Season Pass TH-2026-0003	
+Dale Whitaker
+212 Main St, Lafayette
+	
+Complete	2 of 2 done	
+$240
+	Paid, card	None
+Fall blowout	
+Reese Holloway
+51 Shadow Ln, Firestone
+	
+Complete	1 of 1 done	
+$95
+	Past due since Nov 11	None
+Sprinkler repair	
+Joe Alvarez
+22 Pine St, Louisville
+	
+Complete	1 of 1 done	
+$145
+	Past due since Nov 6	None
+Sprinkler repair	
+Lena Park
+7 Oak Ct, Lafayette
+	
+Complete	1 of 1 done	
+$145
+	Invoice sent, due Nov 19	None
+Fall blowout	
+Greg Olsen
+5 Birch Ln, Erie
+	
+Complete	1 of 1 done	
+$115
+	Invoice sent, due Nov 24	None
+Sprinkler repair	
+Sam Ortiz
+14 Aspen Dr, Firestone
+	
+Complete	1 of 1 done	
+$145
+	Paid, card	None
+Fall blowout	
+Dana Cho
+18 Cedar Way, Erie
+	
+Complete	1 of 1 done	
+$115
+	Paid, card	None
+Sprinkler repair	
+Priya Shah
+330 Elm Dr, Lafayette
+	
+Complete	1 of 1 done	
+$145
+	Paid, check	None
+Sprinkler repair	
+Tom Becker
+600 Hill Rd, Broomfield
+	
+Canceled	0 of 1 done		—
+Nothing due
+	None
+Christmas lights	
+Lena Park
+7 Oak Ct, Lafayette
+	
+Unscheduled	0 of 1 done	
+$600
+	—
+Nothing due
+	Unscheduled
+Spring turn-on	
+Hal Reed
+41 Cottonwood Dr, Erie
+	
+Complete	1 of 1 done	
+$145
+	Past due since May 4	None
+Sprinkler repair	
+Ivy Lund
+9 Meadow Ln, Louisville
+	
+Complete	1 of 1 done	
+$145
+	Paid, check	None
+Fall blowout	
+Gus Pratt
+70 Ridge Rd, Lafayette
+	
+Complete	1 of 1 done	
+$95
+	Paid, card	None
+Christmas lights	
+Nora Quinn
+12 Elk Ct, Louisville
+	
+Unscheduled	0 of 1 done	
+$750
+	$550 unpaid	Unscheduled
+Fall blowout	
+Ravi Shah
+8 Willow Dr, Firestone
+	
+Complete	1 of 1 done	
+$95
+	Paid, Check	None
+Fall blowout	
+Chris Dawson
+154 Aspen Ct, Louisville
+	
+Complete	1 of 1 done	
+$95
+	Paid, Venmo	None
+Fall blowout	
+Christopher Hayes
+208 Briggs St, Longmont
+	
+Complete	1 of 1 done	
+$95
+	$95 unpaid	None
+Sprinkler repair	
+Bryan Foster
+792 Cherry Ave, Firestone
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Fall blowout	
+Megan Grant
+419 Cottonwood Cir, Erie
+	
+Today	0 of 1 done	
+$95
+	—
+Nothing due
+	Today
+Fall blowout	
+Josh Keller
+422 Coal Creek Dr, Broomfield
+	
+Today	0 of 1 done	
+$105
+	—
+Nothing due
+	Today
+Fall blowout	
+Lindsey Coleman
+105 Weld County Rd 5, Longmont
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Fri, Nov 13
+Sprinkler repair	
+Andy Larson
+845 Pine St, Longmont
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Fri, Nov 13
+Fall blowout	
+Ricky Keller
+103 Main St, Firestone
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Mon, Nov 16
+Fall blowout	
+Kelly Nolan
+852 Cherry Ave, Broomfield
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Mon, Nov 16
+Sprinkler repair	
+Ryan Zimmer
+736 Briggs St, Broomfield
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Wed, Nov 18
+Fall blowout	
+Amy Dawson
+100 Briggs St, Erie
+	
+Complete	1 of 1 done	
+$95
+	Paid, Venmo	None
+Fall blowout	
+Christopher Bishop
+206 Coal Creek Dr, Erie
+	
+Today	0 of 1 done	
+$115
+	—
+Nothing due
+	Today
+Sprinkler repair	
+Nick Larson
+153 Weld County Rd 5, Broomfield
+	
+Today	0 of 1 done	
+$145
+	—
+Nothing due
+	Today
+Fall blowout	
+Paul Anderson
+312 Cherry Ave, Lafayette
+	
+Today	0 of 1 done	
+$105
+	—
+Nothing due
+	Today
+Fall blowout	
+Cory Hayes
+365 Pine St, Erie
+	
+Today	0 of 1 done	
+$95
+	—
+Nothing due
+	Today
+Fall blowout	
+Jair Owens
+418 Aspen Ct, Erie
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Fri, Nov 13
+Sprinkler repair	
+Paul Vance
+471 Meadowlark Ln, Erie
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Fri, Nov 13
+Fall blowout	
+Paul Anderson
+312 Cherry Ave, Lafayette
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Mon, Nov 16
+Fall blowout	
+Nick Larson
+153 Weld County Rd 5, Broomfield
+	
+Scheduled	0 of 1 done	
+$95
+	—
+Nothing due
+	Mon, Nov 16
+Sprinkler repair	
+Amy Dawson
+100 Briggs St, Erie
+	
+Scheduled	0 of 1 done	
+$145
+	—
+Nothing due
+	Wed, Nov 18
+Sprinkler repair	
+Nick Larson
+153 Weld County Rd 5, Broomfield
+	
+Late	0 of 1 done	
+$145
+	—
+Nothing due
+	Wed, Nov 11
+Search
+
+Find a customer, a job or a day by name, street, phone or number.
+
+Search
+Customers
+Andrea Dalton
+480 Briggs St, Erie · Active
+(970) 555-0123
+Requests
+Andrea Dalton
+Larger sprinkler repair · Erie
+(970) 555-0123
+Jobs
+Andrea Dalton, Sprinkler repair
+480 Briggs St, Erie

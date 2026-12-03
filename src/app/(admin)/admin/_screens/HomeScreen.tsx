@@ -82,7 +82,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
               <SectionHeading level={2}>Today&rsquo;s jobs</SectionHeading>
             </CardHeader>
             <CardContent>
-              <TodayVisits view={view} areas={data.settings.areas} next={week?.day ? { day: week.day, heading: week.heading } : undefined} />
+              <TodayVisits view={view} people={routePeople(data.settings.people)} next={week?.day ? { day: week.day, heading: week.heading } : undefined} />
             </CardContent>
           </Card>
           <HomeMap visits={view.stops} people={routePeople(data.settings.people)} className="lg:col-span-2 lg:col-start-4 lg:row-start-1" />

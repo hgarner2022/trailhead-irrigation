@@ -25,7 +25,7 @@ function Words({ body, onLink }: { body: string; onLink: (url: string) => void }
     <>
       {body.split(URL_RE).map((p, i) =>
         i % 2 === 1 ? (
-          <button key={i} type="button" onClick={() => onLink(p)} className="min-h-6 text-left font-medium text-[#0a66c2] underline underline-offset-2">
+          <button key={i} type="button" onClick={() => onLink(p)} className="-my-3 inline-block min-h-11 py-3 text-left font-medium text-[#0a66c2] underline underline-offset-2">
             {shortLink(p)}
           </button>
         ) : (
