@@ -81,14 +81,14 @@ export const CancelRefused: Story = {
   },
 }
 
-/** "Move or reassign" (under More): the day on the calendar and one button that says who is told, "Move and text Christopher"; "Without texting" is the quiet way. */
+/** "Move" (under More): the day on the calendar and one button that says who is told, "Move and text Christopher"; "Without texting" is the quiet way. */
 export const MoveTheVisit: Story = {
   ...phone,
   args: { initial: byId("f2") },
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
-    await userEvent.click(await ui.findByRole("menuitem", { name: "Move or reassign" }))
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Move" }))
     await expect(await ui.findByRole("button", { name: "Move and text Christopher" })).toBeInTheDocument()
     await expect(ui.getByRole("button", { name: "Without texting" })).toBeInTheDocument()
   },

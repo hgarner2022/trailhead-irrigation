@@ -49,7 +49,7 @@ describe("VisitPeek", () => {
     expect(onMarkDone).toHaveBeenCalledOnce()
     rerender(<VisitPeek {...base} canMarkDone done />)
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull()
-    expect(screen.getByText("Done")).toBeInTheDocument()
+    expect(screen.getByText("Complete")).toBeInTheDocument()
   })
   it("has exactly one filled button: Mark done when it shows, else Edit", () => {
     media(true)

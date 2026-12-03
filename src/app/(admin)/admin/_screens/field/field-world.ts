@@ -47,7 +47,7 @@ export function joinWorld(stops: readonly FieldStop[], today: string): string[] 
         channel: "text",
         street: stop.street,
         town: stop.town,
-        since: "2026-10-01",
+        since: stop.lastVisit?.day ?? stop.day,
         ...(stop.card ? { card: { brand: stop.card.brand ? stop.card.brand[0]!.toUpperCase() + stop.card.brand.slice(1) : "Card", last4: stop.card.last4, expires: "08/28" } } : {}),
         ...(y?.zones ? { yard: [String(y.zones), y.controller ?? "Not set", y.gateCode ?? "None"] as [string, string, string] } : {}),
       })

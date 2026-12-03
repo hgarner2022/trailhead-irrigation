@@ -9,8 +9,8 @@ import { FIELD_FOCUS } from "./field-kit"
 export type CreateKind = "book" | "quote" | "customer"
 
 const ROWS: { id: CreateKind; label: string; icon: LucideIcon }[] = [
-  { id: "book", label: "Book a job", icon: CalendarPlus },
-  { id: "quote", label: "Send a quote", icon: FileText },
+  { id: "book", label: "New job", icon: CalendarPlus },
+  { id: "quote", label: "New quote", icon: FileText },
   { id: "customer", label: "New customer", icon: UserPlus },
 ]
 

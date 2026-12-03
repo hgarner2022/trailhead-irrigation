@@ -15,7 +15,7 @@ for (const id of stories) {
   const frame = p.frames().find((f) => f !== p.mainFrame())
   const r = await frame.evaluate(() => {
     const navs = [...document.querySelectorAll("nav")].map((n) => n.innerText)
-    return { width: innerWidth, railItems: navs.some((t) => /Requests|Quotes|Invoices/.test(t) && /Customers/.test(t) && document.querySelector("aside, [data-slot='admin-rail']")), tab: navs.some((t) => /Schedule/.test(t) && /Inbox/.test(t)), links: document.querySelectorAll("a[href^='sms:'], a[href*='google.com/maps']").length }
+    return { width: innerWidth, railItems: navs.some((t) => /Requests|Quotes|Invoices/.test(t) && /Customers/.test(t) && document.querySelector("aside, [data-slot='admin-rail']")), tab: navs.some((t) => /Schedule/.test(t) && /Needs action/.test(t)), links: document.querySelectorAll("a[href^='sms:'], a[href*='google.com/maps']").length }
   })
   const ok = /^Team phone app: (Aaron, tech|Ryan, admin)$/.test(label) && r.width <= 440 && !r.railItems && r.tab && r.links === 0
   console.log(ok ? "ok  " : "FAIL", id, label, JSON.stringify(r))

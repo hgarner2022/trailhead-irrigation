@@ -52,7 +52,7 @@ export function FieldMove({ visit, today, actions, people = [], me = "me", open,
     onMoved?.(pick.day, personId)
   }
   return (
-    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move or reassign"} primary={{ label: `${placing ? "Place" : "Move"} and text ${first}`, onClick: () => void go(true) }} secondary={{ label: "Without texting", onClick: () => void go(false) }}>
+    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move"} primary={{ label: `${placing ? "Place" : "Move"} and text ${first}`, onClick: () => void go(true) }} secondary={{ label: "Without texting", onClick: () => void go(false) }}>
       <div className="flex flex-col gap-4">
         {ordered.length > 1 && <ChoiceRows legend="Who" value={who} onChange={setWho} options={ordered.map((p) => ({ value: p.id, label: p.id === me ? `Me, ${p.name}` : p.name }))} />}
         <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} anyTime hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? null })} />

@@ -20,8 +20,7 @@ export const Conversations: Story = {
   ...phone,
   play: async ({ canvas }) => {
     // two groups (decided Dec 2 2026): the one that was not delivered waits on you; the rest are earlier. Ryan's rows name the stop's street.
-    await expect(canvas.getByRole("heading", { name: "Waiting on you" })).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: "Earlier" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: /^Messages \(/ })).toBeInTheDocument()
     const waiting = within(canvas.getAllByRole("list")[0]!).getAllByRole("button")
     await expect(waiting[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await userEvent.type(canvas.getByRole("searchbox"), "larson")
@@ -66,7 +65,7 @@ export const FirstText: Story = {
 /** Texts are paused: the office's own line says so; with no email on file nothing can be sent. */
 export const TextsPaused: Story = {
   ...phone,
-  render: () => <MessageThreadScreen person={nick} messages={MESSAGES} paused onBack={fn()} />,
+  render: () => <MessageThreadScreen person={{ ...nick, email: undefined }} messages={MESSAGES} paused onBack={fn()} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Texts are paused and this customer has no email.")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Send a message" })).toBeDisabled()

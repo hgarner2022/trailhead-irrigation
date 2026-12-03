@@ -19,6 +19,10 @@ import { pausedLine } from "../texts-paused"
 import { FieldShell } from "./FieldShell"
 import { conversationsOf, threadOf, type MessagePerson } from "./messages-model"
 import type { FieldViewer } from "./field-search"
+import { needSections } from "./needs-sections"
+import { FieldChips } from "./FieldChips"
+import { NeedsCard } from "./FieldAppParts"
+import type { Attention } from "@/lib/admin/types"
 
 // Messages, the field app's third tab (Hannah, Dec 2 2026; Storybook only, nothing is sent). The list is one row per customer with the last message they were sent and how it went, in the office's own words
 // (`messageMeta`: "Reminder · text · Nov 11 · Delivered", "Not delivered: Filtered by the carrier"); a conversation whose last message had trouble comes first. The thread is the office's `MessageThread` (the app's own
@@ -32,8 +36,11 @@ export interface MessagesScreenProps {
   onOpen?: (clientId: string) => void
   /** "Inbox" in the app: the same list under what needs an answer */
   title?: string
-  /** above the conversations: Needs action (the office's own block) */
-  top?: ReactNode
+  /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
+  needRows?: Attention[]
+  onOpenNeed?: (href: string) => void
+  /** whose row it is (a visit's person), for Ryan's person filter */
+  personOf?: (row: Attention) => string | undefined
   loading?: boolean
   failed?: { onRetry?: () => void }
   /** no signal: the list is the phone's copy */
@@ -55,11 +62,19 @@ function ConversationRow({ id, title, line, when, onOpen }: { id: string; title:
 
 // The Inbox is one list in two groups (decided Dec 2 2026): "Waiting on you" (what needs a person: the office's Needs action rows, and a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's
 // rows name the person and the stop (the street); a tech's own rows name the person.
-export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages", top }: MessagesScreenProps) {
+export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {}, personOf }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
+  const [kind, setKind] = useState("all")
+  const [who, setWho] = useState("everyone")
   const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)
   const rowOf = (c: (typeof convs)[number]) => ({ id: c.person.clientId, title: named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name, line: c.latest.body, when: messageMeta(c.latest) })
+  const byWho = needRows.filter((r) => who === "everyone" || personOf?.(r) === who)
+  const allSections = needSections(byWho, viewer.role)
+  const sections = allSections.filter((g) => kind === "all" || g.section === kind)
+  const counted = allSections.reduce((n, g) => n + g.rows.length, 0)
+  const peopleNames = [...new Set(needRows.flatMap((r) => (personOf?.(r) ? [personOf(r)!] : [])))]
+  const chipsOn = allSections.length > 1
   const waiting = convs.filter((c) => c.trouble).map(rowOf)
   const earlier = convs.filter((c) => !c.trouble).map(rowOf)
   return (
@@ -70,13 +85,18 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
         <FieldLoading />
       ) : (
         <>
-          <section aria-labelledby="inbox-waiting" className="flex flex-col gap-3">
-            <SectionHeading id="inbox-waiting" level={2} size="section">Waiting on you</SectionHeading>
-            {top}
+          {chipsOn && <FieldChips label="Needs action" value={kind} onChange={setKind} items={[{ value: "all", label: "All", count: counted }, ...allSections.map((g) => ({ value: g.section, label: g.section, count: g.rows.length }))]} />}
+          {viewer.role === "admin" && peopleNames.length > 1 && <FieldChips label="Person" value={who} onChange={setWho} items={[{ value: "everyone", label: "Everyone" }, ...peopleNames.map((n) => ({ value: n, label: n }))]} />}
+          {sections.map(({ section, rows }) => (
+            <section key={section} aria-labelledby={`need-${section}`} data-slot="need-section" className="flex flex-col gap-2">
+              <SectionHeading id={`need-${section}`} level={2} size="section">{`${section} (${rows.length})`}</SectionHeading>
+              <NeedsCard rows={rows} onOpen={onOpenNeed} label={section} />
+            </section>
+          ))}
+          {needRows.length === 0 && <Notice tone="neutral">Nothing needs you.</Notice>}
+          <section aria-labelledby="need-messages" data-slot="need-section" className="flex flex-col gap-3">
+            <SectionHeading id="need-messages" level={2} size="section">{`Messages (${convs.length})`}</SectionHeading>
             {waiting.length > 0 && <ul data-slot="inbox-waiting-conversations" className="flex flex-col gap-2">{waiting.map((r) => <ConversationRow key={r.id} {...r} onOpen={onOpen} />)}</ul>}
-          </section>
-          <section aria-labelledby="inbox-earlier" className="flex flex-col gap-3">
-            <SectionHeading id="inbox-earlier" level={2} size="section">Earlier</SectionHeading>
             <PhoneList rows={earlier} query={query} onQuery={setQuery} placeholder="Search by name or street" onOpen={onOpen} emptyTitle={query ? "No customers match." : "No messages yet"} />
           </section>
         </>

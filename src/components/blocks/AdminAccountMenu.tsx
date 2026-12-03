@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronDown, CircleHelp, LogOut, UserRound, UsersRound } from "lucide-react"
+import { ChevronDown, CircleHelp, LogOut, UserRound, UsersRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
@@ -23,11 +23,13 @@ export interface AdminAccountMenuProps {
   /** initials only, for a phone */
   compact?: boolean
   className?: string
+  /** rows before Sign out that act in place (the field app's Notifications) */
+  extras?: { id: string; label: string; icon: LucideIcon; onSelect: () => void }[]
 }
 
 const ITEM = "min-h-11 cursor-pointer text-base"
 
-export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, onSignOut, placement = "bar", compact = false, className }: AdminAccountMenuProps) {
+export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, onSignOut, placement = "bar", compact = false, className, extras = [] }: AdminAccountMenuProps) {
   const rail = placement === "rail"
   return (
     <div data-slot="admin-account-menu" data-placement={placement} className={cn(rail ? "min-w-0" : "shrink-0", className)}>
@@ -74,6 +76,12 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
               </Link>
             </DropdownMenuItem>
           )}
+          {extras.map(({ id, label, icon: Icon, onSelect }) => (
+            <DropdownMenuItem key={id} className={ITEM} onSelect={onSelect}>
+              <Icon aria-hidden />
+              {label}
+            </DropdownMenuItem>
+          ))}
           <DropdownMenuSeparator />
           <form action={onSignOut}>
             {/* keep the menu mounted until the sign-out redirect, as the customer's menu does */}

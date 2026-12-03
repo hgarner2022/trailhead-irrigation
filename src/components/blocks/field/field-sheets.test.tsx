@@ -24,7 +24,7 @@ describe("field blocks, the sheets", () => {
         <InboxList items={[{ id: "1", kind: "reply", title: "Nick replied", line: "After 3?", time: "10:52 am", unread: true }]} />
       </>,
     )
-    await userEvent.click(screen.getByRole("button", { name: "Send a quote" }))
+    await userEvent.click(screen.getByRole("button", { name: "New quote" }))
     expect(pick).toHaveBeenCalledWith("quote")
     await userEvent.click(screen.getByRole("button", { name: "Not now" }))
     expect(later).toHaveBeenCalled()

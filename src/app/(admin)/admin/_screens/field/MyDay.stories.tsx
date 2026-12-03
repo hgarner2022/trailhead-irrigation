@@ -32,7 +32,7 @@ export const NextStop: Story = {
     await expect(canvasElement.querySelector("a[href^='sms:'], a[href*='google.com/maps']")).toBeNull()
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
     // the admin's Today groups: one done, three ahead (the next visit is the card, not in the list)
-    await expect(canvas.getByRole("heading", { name: "1 done today" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: "1 complete today" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "3 ahead today" })).toBeInTheDocument()
   },
 }
@@ -65,7 +65,7 @@ export const DayFinished: Story = {
   args: { day: myDay(FINISHED, TODAY) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Every visit is done.")).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: /done today/ })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { name: /complete today/ })).toBeInTheDocument()
   },
 }
 

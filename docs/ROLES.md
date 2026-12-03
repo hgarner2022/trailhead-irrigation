@@ -10,9 +10,8 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Cancel a visit or a job, change a price or a line | Yes | Yes |
 | Notes, photos, checklists | Yes | Yes |
 | Gate code and access notes | Every property | Their own visits |
-| Reports and revenue | On the desktop admin: yes. In the phone app: nobody | No |
-| Settings, People and roles, API keys | On the desktop admin: yes. In the phone app: nobody | No |
-| Today's money on My day (Today, Done, Ahead, Unpaid) | Yes, one line | No (only "N of M done") |
+| Reports and revenue | Yes | No |
+| Settings, People and roles, API keys | Yes | No |
 
 A tech does every action an admin does (Hannah, Dec 1 2026: "they can do it all"). The only differences: a tech sees only their own schedule (`schedulePeopleFor`), and Settings, People and roles, API keys and Reports/revenue are admin-only.
 
@@ -38,3 +37,6 @@ The prototype writes no migration (pushed branches share the production database
 3. Done Dec 2 2026 (`docs/plans/2026-12-02-tech-scope.md`): a tech holds `write`, limited to the records they see, with Reports, Settings, People and API keys refused. The live admin pages no longer pass `readOnly` for a tech; Settings and Reports send a tech Home.
 4. `queueStaffMessage` and `queueStaffText` select `role in ('owner', 'admin')`; after step 1, `role = 'admin'`.
 5. Checklists wait on their own feature.
+
+
+Phone app (Dec 2 2026): Reports and Settings are desktop only for everyone. Ryan's Home in the phone app shows today's four money figures (Today, Done, Ahead, Unpaid); the month's Reports stay on the desktop. A tech sees prices and Paid / Unpaid on his own stops, never totals. Tabs: Ryan Home, Schedule, Jobs, Needs action, More; a tech Schedule, Needs action.

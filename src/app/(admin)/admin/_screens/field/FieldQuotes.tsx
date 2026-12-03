@@ -4,6 +4,7 @@ import { NewQuoteSheet } from "../design/quotes/NewQuoteSheet"
 import { QUOTES_NOW } from "../design/quotes/quote-model"
 import type { QuoteStore } from "../design/quotes/quote-store"
 import { WALK_DATA, partyOfChoice } from "../design/walkthrough/walk-new-job"
+import type { AdminData } from "@/lib/admin/types"
 import type { QuoteViewer } from "./quote-access"
 
 // Quotes in the field are the office's own (Hannah, Dec 1 2026: one app). The "+" opens the office's New quote sheet; the quote it makes is the office's `QuoteRecord`, in the walkthrough's one quote store, shown on the office's
@@ -17,14 +18,15 @@ export interface FieldNewQuoteProps {
   onOpenChange: (open: boolean) => void
   /** a customer's page opens it with the customer chosen */
   customerId?: string
+  data?: AdminData
   onCreated: (quoteId: string) => void
 }
 
 /** "+" > Send a quote: the office's New quote sheet. It makes a Draft by hand, as the office does, and the quote's page opens with the cursor in the first empty price. */
-export function FieldNewQuote({ store, viewer, open, onOpenChange, customerId, onCreated }: FieldNewQuoteProps) {
+export function FieldNewQuote({ store, viewer, open, onOpenChange, customerId, data = WALK_DATA, onCreated }: FieldNewQuoteProps) {
   return (
     <NewQuoteSheet
-      data={WALK_DATA}
+      data={data}
       open={open}
       onOpenChange={onOpenChange}
       customerId={customerId}

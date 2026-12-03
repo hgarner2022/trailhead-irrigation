@@ -95,8 +95,8 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
       header={
         <FieldHeader
-          title={day.rows.length > 0 ? `${title}, ${doneCount} of ${day.rows.length} done` : title}
-          line={controls ? undefined : day.dayWords}
+          title={title}
+          line={day.rows.length > 0 ? `${day.dayWords}, ${doneCount} of ${day.rows.length} Complete` : day.dayWords}
           door={inShell ? needsChip : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
           {money && money.length > 0 && (

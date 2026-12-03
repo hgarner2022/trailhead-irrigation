@@ -62,8 +62,8 @@ const s = (name: string, jobs: string, id: string | undefined, built: Built, not
 const t = "admin-tech-view-"
 
 export const RYAN_SCREENS: MapScreen[] = [
-  s("Home", "A3, R1, R2, R7", undefined, "missing", "Revenue today, Team, Needs you, My next stop, Today's visits. Ryan lands here."),
-  s("Schedule, today", "A1", `${t}app--my-day-for-an-admin`, "rework", "Today: the money, the team line and a Needs action chip crowd the header. They move to Home."),
+  s("Home", "A3, R1, R2, R7", `${t}app--home`, "built", "Today's money, My next stop second, People, top three Needs action, the day's counts. Ryan lands here."),
+  s("Schedule, today", "A1", `${t}app--one-schedule`, "built", "One people control (Me, a person, Everyone); no money, team line or chip in the header."),
   s("The stop", "T2, T4", `${t}at-the-visit--at-the-visit`, "rework", "Built round the gate code. The common case has none."),
   s("The stop, after On my way", "T3", `${t}at-the-visit--on-my-way-sent`, "rework", "The pill says On my way sent. The state is Active."),
   s("Paid?", "T6", `${t}paid--card-on-file`, "rework", "The amount, the card on file, the other ways."),
@@ -103,7 +103,7 @@ export const TECH_SCREENS: MapScreen[] = [
   s("More work for this customer", "T5", undefined, "missing", "New job or New quote for the customer he is standing with."),
   s("Not done", "T7", `${t}at-the-visit--not-done`, "built", "A reason, a new day, the customer told."),
   s("Another day, Week", "T11", `${t}app--tech-schedule`, "rework", "Tomorrow and the week, his own."),
-  s("Inbox", "T10", `${t}app--inbox`, "rework", "Today it shows a customer reply that cannot exist yet, and a payment that waits on nobody."),
+  s("Needs action", "T10", `${t}app--messages-for-an-admin`, "built", "Sections Visits, Customers, Money with counts, then Messages; no invented replies."),
   s("Search, from the header", "T5", `${t}app--search-for-a-tech`, "built", "His own customers, then New customer."),
   s("A push", "T10", `${t}push-notifications--lock-screen-tech`, "built", "About his own visits; it opens the stop."),
   s("Ask Ryan", "T9", undefined, "proposal", "A note on the stop that lands with Ryan."),
