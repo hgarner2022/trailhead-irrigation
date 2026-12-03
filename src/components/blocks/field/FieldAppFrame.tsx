@@ -29,6 +29,8 @@ export interface FieldAppFrameProps {
   role: FieldRole
   /** the lit tab */
   tab: FieldTabId | null
+  /** the screen IS Home (not a screen opened from it, like Activity): only then does the header have More and the bell; left out, it is whether Home is the lit tab */
+  atHome?: boolean
   onTab: (id: FieldTabId) => void
   /** conversations waiting on this person (the one count in the bar) */
   messages?: number
@@ -44,13 +46,13 @@ export interface FieldAppFrameProps {
 
 const ICON_BUTTON = "shrink-0 text-navy"
 
-export function FieldAppFrame({ role, tab, onTab, messages, onCreate, activity, user, more, children }: FieldAppFrameProps) {
+export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, activity, user, more, children }: FieldAppFrameProps) {
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const [controlsSlot, setControlsSlot] = useState<HTMLElement | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true, controls: controlsSlot }), [titleSlot, actionsSlot, controlsSlot])
-  const home = tab === "home"
+  const home = atHome ?? tab === "home"
   return (
     <div data-slot="field-app" data-role={role} className="mx-auto min-h-dvh w-full max-w-[430px] bg-cream text-foreground shadow-[0_0_0_1px_var(--border)] [--admin-tabbar-h:calc(3.5rem+env(safe-area-inset-bottom))]">
       <header data-slot="field-app-header" className="sticky top-0 z-30 border-b border-border bg-cream">
@@ -89,7 +91,7 @@ export function FieldAppFrame({ role, tab, onTab, messages, onCreate, activity, 
       {onCreate && <FloatingCreate onClick={onCreate} />}
       <FieldTabBar role={role} active={tab} messages={messages} onSelect={onTab} />
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" data-slot="more-sheet" className="mx-auto max-w-[430px] gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" data-slot="more-sheet" tabIndex={-1} onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} className="mx-auto max-w-[430px] gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))] outline-hidden">
           <SheetHeader className="px-4 pt-4 pb-2">
             <SheetTitle className="type-admin-card text-navy">More</SheetTitle>
             <SheetDescription className="sr-only">Who is signed in, notification settings and Sign out.</SheetDescription>

@@ -11,10 +11,10 @@ export interface MarkerMode {
   here?: readonly [lng: number, lat: number]
 }
 
-const BASE = "relative flex size-7 cursor-pointer items-center justify-center rounded-full text-xs font-semibold ring-2 shadow-md transition-transform"
+const BASE = "relative flex size-7 cursor-pointer items-center justify-center rounded-full type-admin-dense font-semibold ring-2 shadow-md transition-transform"
 const DONE = "bg-background text-positive ring-positive/60"
 const FOCUS = ["ring-4", "ring-navy/35", "scale-125", "z-10"]
-const LABEL = "pointer-events-none absolute left-full ml-1.5 whitespace-nowrap rounded-md border border-border bg-background px-1.5 py-0.5 text-xs font-semibold text-navy shadow-xs"
+const LABEL = "pointer-events-none absolute left-full ml-1.5 whitespace-nowrap rounded-md border border-border bg-background px-1.5 py-0.5 type-admin-dense font-semibold text-navy shadow-xs"
 const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 
 /** Draws (or redraws) one marker: the number or the check in the circle, the time in its label, the person's colour. `colour` is a token class from `personClass`. */

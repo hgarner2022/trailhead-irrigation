@@ -173,7 +173,7 @@ export const MoreForAnAdmin: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "More" }))
     const b = body(canvasElement)
     for (const name of ["Notifications", "Sign out"]) await expect(await b.findByRole("button", { name: new RegExp(name) })).toBeInTheDocument()
-    await expect(b.getByText("Ryan Garner")).toBeInTheDocument()
+    await expect(within(b.getByRole("dialog")).getByText("Ryan Garner")).toBeInTheDocument()
     for (const name of [/Reports/, /Settings/, /Customers/, /Quotes/]) await expect(b.queryByRole("button", { name })).toBeNull()
   },
 }
@@ -187,7 +187,14 @@ export const SearchPlace: Story = {
     const chips = within(canvas.getByRole("group", { name: "Lists" }))
     await expect(chips.getAllByRole("button").map((c) => c.textContent)).toEqual(["Customers", "Requests", "Quotes", "Jobs", "Invoices"])
     await expect(canvas.getByRole("heading", { name: "Recent" })).toBeInTheDocument()
-    await userEvent.click(chips.getByRole("button", { name: "Quotes" }))
+  },
+}
+/** A chip leads to its list. */
+export const SearchChipOpensAList: Story = {
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: searchTab },
+  play: async ({ canvas }) => {
+    await userEvent.click(within(await canvas.findByRole("group", { name: "Lists" })).getByRole("button", { name: "Quotes" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Quotes" })).toBeInTheDocument()
   },
 }
@@ -495,7 +502,13 @@ export const ActivityForAnAdmin: Story = {
     await expect(canvas.getByText("Ryan: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
     await expect(canvas.getByText("Aaron: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
     await expect(canvas.getByText("Ryan: $95 paid by Venmo, Fall blowout")).toBeInTheDocument()
-    await userEvent.click(canvas.getByText("Ryan: Repair scheduled for Nov 12"))
+  },
+}
+export const ActivityRowOpensItsVisit: Story = {
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "activity" } },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByText("Ryan: Repair scheduled for Nov 12"))
     await expect(await canvas.findByRole("heading", { level: 1, name: "792 Cherry Ave" })).toBeInTheDocument()
   },
 }
@@ -531,3 +544,5 @@ export const CreateButton: Story = {
   },
 }
 export const NoCreateOnTheStop: Story = { ...phone, args: { start: { at: "visit", id: "f2" } }, play: async ({ canvas }) => { await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument(); await expect(canvas.queryByRole("button", { name: "Create" })).toBeNull() } }
+export const MessagesForATech: Story = { ...phone, args: { start: { at: "tab", tab: "messages" } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument() }
+export const NeedsActionForATech: Story = { ...phone, args: { start: { at: "needs" } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Needs action" })).toBeInTheDocument() }

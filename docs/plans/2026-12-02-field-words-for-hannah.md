@@ -30,3 +30,16 @@ Added in the later passes (all existing admin strings, listed so you can check t
 | Directions stand-in sheet | "Prototype: the real app opens the phone's Maps app ..." | story chrome only, never in the real app |
 | Move / Not done | "Move and text the customer", "Move without texting", "A chosen time is always told." | the office's own strings, unchanged |
 | Team | "People", "Everyone", "N people, X of Y complete, Z late" | "complete" and "late" follow the office Home's group headings |
+
+## Dec 3 2026, navigation round: words with no exact office source, for your yes
+
+Approved by you: "Good morning / afternoon / evening, {first name}" and "Activity". Everything else below already exists in the office admin, except these two, which I needed.
+
+| Where | Word used | Why |
+|---|---|---|
+| Activity, empty | **Nothing yet** | the office's empty-state word "Nothing yet" (Jobs stories); the office has no empty line for its history |
+| Search tab, section heading | **Recent** | Jobber's word for recent clients; the office has no heading for it |
+
+Reused as they are: Home, Schedule, Search, Messages (the tab names; "Search" and "Messages" are the office's own), More, Activity, Notifications, Sign out, Create (the "+" button's name for a screen reader), Customers, Requests, Quotes, Jobs, Invoices (the chips), Needs action, Visits, Customers, Money (the sections), "Search by name or street", "Nothing found. Check the spelling or try the street.", Today and Earlier (the Activity groups: the office's own "Today" and the history's "Earlier").
+
+Not modelled and not faked: inbound replies. The count on the Messages tab is conversations whose last text had trouble (the "Waiting on you" group), never "unread".

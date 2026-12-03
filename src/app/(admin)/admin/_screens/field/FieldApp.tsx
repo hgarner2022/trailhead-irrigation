@@ -245,11 +245,12 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     <FieldAppFrame
       role={role}
       tab={frameTabOf(shown)}
+      atHome={shown.at === "tab" && shown.tab === "home"}
       onTab={(id) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "search" ? tab("search") : tab("messages"))}
       messages={waitingMessages}
       onCreate={hasOwnBar ? undefined : () => setSheet("menu")}
       activity={{ count: seen ? 0 : feed.today.length, onOpen: () => (setSeen(true), setScreen({ at: "activity" })) }}
-      user={{ name: who, initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
+      user={{ name: role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who), initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
       more={{ rows: [notifications] }}
     >
       {screenEl}

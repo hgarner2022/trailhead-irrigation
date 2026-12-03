@@ -89,11 +89,11 @@ export function FieldComponents() {
         </Spec>
       </DsGroup>
       <DsGroup title="Chrome and feedback">
-        <Spec name="Nav header (large title)" use="The screen's title and its line. Inside the shell the ONE create (+) and the ONE search are the top bar's, on every screen; the plus here is drawn only when a screen stands alone." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
+        <Spec name="Nav header (large title)" use="The screen's title and its line. Inside the app the header is the title and nothing else; Home alone adds More (left) and the Activity bell with its count (right). Create is the round button (FloatingCreate) at the bottom right, Search is a tab." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
           <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
-        <Spec name="Tab bar" use="The office phone's own bar (one shell, no field bar): My day in Home's place, Schedule, Customers, Jobs and the office More sheet with its counts." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same five places.">
+        <Spec name="Tab bar" use="Jobber's four, the same for both roles: Home, Schedule, Search, Messages (`fieldTabSpec`); an icon and a label on each, one active style, a count only on Messages." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same four places.">
           <State label="Office bar" wide><p className="type-admin-body text-foreground">Drawn by AdminTabBar with `mine`; see Admin / Tech view / App.</p></State>
         </Spec>
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
