@@ -10,12 +10,13 @@ import { buildWalkWorld } from "./visits-data"
 describe("the walkthrough's week", () => {
   const world = buildWalkWorld()
   it("is full: 14 to 18 visits Monday to Friday across both people, with the mix the calendar needs", () => {
-    const week = world.visits.filter((v) => v.day >= "2026-11-16" && v.day <= "2026-11-20")
+    const week = world.visits.filter((v) => v.day >= "2026-11-09" && v.day <= "2026-11-13")
     expect(week.length).toBeGreaterThanOrEqual(14)
     expect(week.length).toBeLessThanOrEqual(18)
     expect(new Set(week.map((v) => v.personId)).size).toBe(2)
-    expect(new Set(week.map((v) => v.minutes))).toEqual(new Set([30, 60, 120]))
-    expect(week.filter((v) => v.start === null && !v.done).length).toBeGreaterThanOrEqual(2)
+    expect(new Set(week.map((v) => v.minutes))).toEqual(new Set([30, 120]))
+    // a visit that has a day has an exact start time (Hannah, Dec 3 2026): nothing in the week is Any time
+    expect(week.filter((v) => v.start === null)).toHaveLength(0)
     expect(week.filter((v) => v.waiting)).toHaveLength(1)
     expect(week.filter((v) => v.done && v.start !== null).length).toBeGreaterThanOrEqual(1)
   })
@@ -30,8 +31,8 @@ describe("the walkthrough's week", () => {
     }
   })
   it("says where a moved visit was in the app's words, the day once when it did not change", () => {
-    expect(changeWords({ day: "2026-11-18", start: 540 }, { day: "2026-11-18", start: 570 })).toBe("Moved from 9:00 am to 9:30 am, Wed, Nov 18")
-    expect(changeWords({ day: "2026-11-19", start: 540 }, { day: "2026-11-20", start: 540 })).toBe("Moved from Thu, Nov 19, 9:00 am to Fri, Nov 20, 9:00 am")
+    expect(changeWords({ day: "2026-11-12", start: 540 }, { day: "2026-11-12", start: 570 })).toBe("Moved from 9:00 am to 9:30 am, Thu, Nov 12")
+    expect(changeWords({ day: "2026-11-13", start: 540 }, { day: "2026-11-14", start: 540 })).toBe("Moved from Fri, Nov 13, 9:00 am to Sat, Nov 14, 9:00 am")
   })
 })
 

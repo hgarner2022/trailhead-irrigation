@@ -85,7 +85,7 @@ export function InvoicePage({ invoice, initialDialog = null }: InvoicePageProps)
   const act = (label: string, onClick: () => void, disabled?: boolean): FooterAction => ({ label, onClick, disabled })
   const pill = INVOICE_PILL[status]
   const paidNow = state.paid ? { label: "Today", paymentId: "p-new" } : d.paidOn
-  const payments = useMemo(() => (state.paid ? [{ id: "p-new", receipt: "R-1100", date: "Nov 18", sortDay: "2026-11-18", jobId: d.job.id, jobName: d.job.name, how: "Card", amount: d.amount, stripeUrl: "https://dashboard.stripe.com/payments/pi_new" }, ...d.payments] : d.payments), [state.paid, d])
+  const payments = useMemo(() => (state.paid ? [{ id: "p-new", receipt: "R-1100", date: "Nov 12", sortDay: "2026-11-12", jobId: d.job.id, jobName: d.job.name, how: "Card", amount: d.amount, stripeUrl: "https://dashboard.stripe.com/payments/pi_new" }, ...d.payments] : d.payments), [state.paid, d])
   const reminders = useMemo(() => [...state.extra, ...d.reminders], [state.extra, d.reminders])
   const unpaid = state.paid || !out ? "$0" : d.unpaid
   const totals = state.paid ? d.totals.map(([k, v, e]) => (k === "Paid" ? ([k, d.amount, e] as const) : k === "Unpaid" ? ([k, "$0", undefined] as const) : ([k, v, e] as const))) : d.totals
@@ -153,7 +153,7 @@ export function InvoicePage({ invoice, initialDialog = null }: InvoicePageProps)
           invoice={{ number: d.number, amount: d.amount, service: d.job.name.toLowerCase(), dueOn: d.due, pastDue: status === "past-due" }}
           onClose={close}
           onSend={() => {
-            setState((s) => ({ ...s, reminded: true, extra: [{ id: "r-new", sentOn: "Nov 18", sortAt: "2026-11-18", how: "By hand", to: c.channel === "text" ? c.phone : c.email, words: "Sent" }, ...s.extra] }))
+            setState((s) => ({ ...s, reminded: true, extra: [{ id: "r-new", sentOn: "Nov 12", sortAt: "2026-11-12", how: "By hand", to: c.channel === "text" ? c.phone : c.email, words: "Sent" }, ...s.extra] }))
             toast(`Reminder ${sentVia} to ${first}`)
           }}
         />

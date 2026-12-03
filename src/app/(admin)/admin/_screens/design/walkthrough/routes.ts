@@ -63,7 +63,7 @@ export function parseHref(href: string): Route | null {
 }
 
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })
-/** "Tuesday, November 24" for an ISO day. */
+/** "Wednesday, November 18" for an ISO day. */
 export const dayTitle = (iso: string) => {
   const d = new Date(`${iso}T12:00:00Z`)
   return Number.isNaN(d.getTime()) ? iso : DAY.format(d)

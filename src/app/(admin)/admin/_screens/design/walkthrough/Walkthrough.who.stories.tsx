@@ -60,7 +60,7 @@ export const WhoAreYouTest: Story = {
     // the guide sits in the shell, which is keyed by route, so each press looks the list up again
     const steps = { getByRole: (role: "button", o: { name: RegExp }) => within(c.getByRole("list", { name: "Steps" })).getByRole(role, o) }
     await c.findByRole("list", { name: "Steps" })
-    for (const [label, expected] of [["Requests", "requests"], ["Quotes", "quotes"], ["Jobs", "job:andrea-repair"], ["Schedule", "schedule"], ["Invoices", "invoices"], ["Payment", "receipt:check|2210"], ["Customers", "customers"]] as const) {
+    for (const [label, expected] of [["Requests", "requests"], ["Quotes", "quotes"], ["Jobs", "job:flow-repair"], ["Schedule", "schedule"], ["Invoices", "invoices"], ["Payment", "receipt:check|2210"], ["Customers", "customers"]] as const) {
       await userEvent.click(steps.getByRole("button", { name: new RegExp(label) }))
       await waitFor(() => expect(route(canvasElement)).toBe(expected))
     }

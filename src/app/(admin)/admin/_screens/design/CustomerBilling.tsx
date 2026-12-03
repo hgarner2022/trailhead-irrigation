@@ -10,7 +10,7 @@ import { sortInvoices, toInvoiceRows, toPaymentRows } from "./CustomerTables"
 import type { CustomerBillingData } from "./customer-fixtures"
 
 // The Billing card of the customer's page, on the same `BillingBody` as a job's (docs/plans/2026-11-19-job-object-design.md; Hannah, Nov 20 2026):
-// one status line ("Paid in full", "$145 unpaid. Invoice INV-2026-0042 sent Nov 12, due Dec 2.", "Past due since ...", "Refunded"), the three
+// one status line ("Paid in full", "$145 unpaid. Invoice INV-2026-0042 sent Nov 6, due Nov 26.", "Past due since ...", "Refunded"), the three
 // figures only when they add something, the customer's card row (it is managed here, so it stays: Update card sends the customer the card link,
 // Open in Stripe leaves the app), then "Invoices and payments" (a paid invoice and its payment are one row) and "Payments" for the ones with no
 // invoice. Refund is under More on a payment row. Nothing here shows a result: an action's result is a toast and the table gains a row. Pure props.

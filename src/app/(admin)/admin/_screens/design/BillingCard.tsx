@@ -7,7 +7,7 @@ import { MoneyCell } from "@/components/blocks/MoneyCell"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import type { JobPageData } from "./job-fixtures"
 
-// A job page's Billing card (Hannah, Nov 19 and 20 2026): billing never holds a result message, and after a payment it is a state, not a line.
+// A job page's Billing card (Hannah, Nov 13 and 20 2026): billing never holds a result message, and after a payment it is a state, not a line.
 // `BillingBody` draws it (the status line as the headline, three figures only when they add something, Card on file only while something is
 // unpaid, "Invoices and payments" with a paid invoice and its payment as one row, "Payments" for the ones with no invoice); a charge, a recorded
 // payment or an invoice changes this card and says so in a toast. "Nothing to bill until the trip is done." shows while there is no status line.

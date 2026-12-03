@@ -56,7 +56,7 @@ export interface TripData {
 export interface MultiTripData {
   /** the job's own name, the page title: "Season Pass 2027", "Sprinkler repair" (record-title.ts) */
   service: string
-  /** the key fact after "for <customer>" under the title: "Sold Nov 2, website" */
+  /** the key fact after "for <customer>" under the title: "Sold Oct 27, website" */
   detail: string
   pills: PillData[]
   notice?: string
@@ -92,7 +92,7 @@ export const SPRING: Svc = { title: "Spring turn-on", service: "spring turn-on",
 export const FALL: Svc = { title: "Fall blowout", service: "fall blowout", day: "Tue, Oct 12", iso: "2027-10-12T17:05:00Z", price: 115 }
 
 const checklistOf = (service: string, done: number): ChecklistItem[] => checklistItems(TRIP_STEPS[service] ?? [], done, service)
-const TIME: Record<TripState, string> = { scheduled: "Any time", today: "9:00 am", active: "Active since 9:12 am", done: "Done at 9:15 am", charged: "Done at 9:15 am", canceled: "Canceled" }
+const TIME: Record<TripState, string> = { scheduled: "9:00 am", today: "9:00 am", active: "Active since 9:12 am", done: "Done at 9:15 am", charged: "Done at 9:15 am", canceled: "Canceled" }
 const PILLS: Record<TripState, PillData[]> = {
   scheduled: [{ status: "scheduled" }],
   today: [{ status: "today" }],
@@ -117,16 +117,16 @@ const footerOf = (state: TripState, price: number): FooterPlan => {
 }
 
 const trailOf = (s: Svc, state: TripState): TimelineLine[] => {
-  const lines: TimelineLine[] = [event(`${s.service}-sched`, "2026-11-02T15:12:00Z", `Scheduled for ${s.day}`)]
+  const lines: TimelineLine[] = [event(`${s.service}-sched`, "2026-10-27T15:12:00Z", `Scheduled for ${s.day}`)]
   if (state === "done" || state === "charged") lines.unshift(event(`${s.service}-done`, s.iso, "Marked done"))
   if (state === "charged") lines.unshift(event(`${s.service}-charged`, s.iso, `Charged $${s.price} to Visa ending 4242`))
-  if (state === "canceled") lines.unshift(event(`${s.service}-canceled`, "2026-11-10T20:00:00Z", "Canceled with the pass"))
+  if (state === "canceled") lines.unshift(event(`${s.service}-canceled`, "2026-11-04T20:00:00Z", "Canceled with the pass"))
   return lines
 }
 
 const photosOf = (s: Svc, state: TripState, first: boolean): PhotoItem[] => {
   const n = s === SPRING ? 10 : 20
-  const theirs = first ? [photo(n + 1, { ...FROM_ANDREA, id: `${s.service}-b`, addedAtBooking: true, createdAt: "2026-11-02T15:08:00Z" }), photo(n + 2, { ...FROM_ANDREA, id: `${s.service}-l`, createdAt: "2026-11-17T21:30:00Z" })] : []
+  const theirs = first ? [photo(n + 1, { ...FROM_ANDREA, id: `${s.service}-b`, addedAtBooking: true, createdAt: "2026-10-27T15:08:00Z" }), photo(n + 2, { ...FROM_ANDREA, id: `${s.service}-l`, createdAt: "2026-11-11T21:30:00Z" })] : []
   const crew = state === "done" || state === "charged" ? [photo(n + 3, { id: `${s.service}-c1`, shownToCustomer: true, createdAt: s.iso }), photo(n + 4, { id: `${s.service}-c2`, createdAt: s.iso })] : []
   return state === "canceled" ? [] : [...theirs, ...crew]
 }
@@ -153,7 +153,7 @@ export function tripOf(s: Svc, id: string, state: TripState, opts: { day?: strin
       price: s.price,
       checklist: checklistOf(s.service, done),
       photos: photosOf(s, state, id === "t1"),
-      notes: [...(opts.instructions ? [event(`${s.service}-instr`, "2026-11-18T17:05:00Z", `Instructions for the crew: ${opts.instructions}`)] : []), ...trailOf(s, state)],
+      notes: [...(opts.instructions ? [event(`${s.service}-instr`, "2026-11-12T17:05:00Z", `Instructions for the crew: ${opts.instructions}`)] : []), ...trailOf(s, state)],
       footer: footerOf(state, s.price),
       // a pass trip with a card: "Charge the card as agreed" is chosen, the cash ways are behind "Paid another way"
       collect: state === "done" ? { plan: collectPlan({ amount: s.price, card: visa, isPass: true, invoiceOpen: false, canInvoice: true, declined: false, charging: false }), summary: `${s.title} · $${s.price} unpaid` } : undefined,
@@ -175,8 +175,8 @@ const passColumns: RecordPageColumn[] = [
 ]
 const PASS_LINES: LineItem[] = [{ name: "Spring turn-on", description: "Turn the system on, check every zone and set the controller.", amount: "$145" }, { name: "Fall blowout", description: "Clear the lines with compressed air before the first freeze.", amount: "$115" }]
 const MORE: FooterAction[] = [act("Skip a visit"), act("Send a message"), act("Send card link"), act("Resend confirmation"), { label: "Open in Stripe", href: "https://dashboard.stripe.com", external: true }]
-const passNotes = [event("n2", "2026-11-02T15:10:00Z", "Sold the Season Pass online, TH-2027-0008")]
-const passMsgs = [msg("m1", "2026-11-02T15:11:00Z", "email", "purchase-confirmation", "Your Season Pass is reserved: TH-2027-0008")]
+const passNotes = [event("n2", "2026-10-27T15:10:00Z", "Sold the Season Pass online, TH-2027-0008")]
+const passMsgs = [msg("m1", "2026-10-27T15:11:00Z", "email", "purchase-confirmation", "Your Season Pass is reserved: TH-2027-0008")]
 const SVC_BY_TITLE: Record<string, Svc> = { [SPRING.title]: SPRING, [FALL.title]: FALL }
 
 /** The pass's Billing from its trips: one Payments row per charged trip, and the one status line. */
@@ -206,9 +206,9 @@ export function passPageFromTrips(trips: TripData[], o: { canceled?: boolean; re
   const allDone = trips.every((t) => t.trip?.state === "charged")
   return {
     service: passService("TH-2027-0008"),
-    detail: "Sold Nov 2, website",
+    detail: "Sold Oct 27, website",
     pills: [canceled ? { status: "cancelled" } : allDone ? { status: "done" } : { status: "active" }],
-    notice: canceled ? "Pass canceled Nov 10. Nothing more will be charged." : undefined,
+    notice: canceled ? "Pass canceled Nov 4. Nothing more will be charged." : undefined,
     columns: passColumns,
     tripsHeading: "Visits",
     trips,
@@ -244,19 +244,19 @@ export function passPageBoughtOf(when: "april" | "january"): MultiTripData {
 export function returnTripOf(): MultiTripData {
   return {
     service: "Sprinkler repair",
-    detail: "2 visits · Added Nov 12",
+    detail: "2 visits · Added Nov 6",
     pills: [{ status: "scheduled" }, { status: "owed", label: "$85 unpaid" }],
     columns: [{ heading: "Where", rows: WHERE }, { heading: "Who", rows: [["Phone", "(970) 555-0123"], ["Who", "Ryan Garner"], ["Card on file", "Visa ending 4242"]] }],
     tripsHeading: "Visits",
     trips: [
-      { id: "t1", title: "Sprinkler repair visit", detail: "Thu, Nov 12 · Ryan · Done at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
-      { id: "t2", title: "Return visit: new valve", detail: "Thu, Nov 19 · Ryan · Any time", pills: [{ status: "scheduled" }], money: null, actions: [act("Move"), act("Mark done")] },
+      { id: "t1", title: "Sprinkler repair visit", detail: "Fri, Nov 6 · Ryan · Done at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
+      { id: "t2", title: "Return visit: new valve", detail: "Fri, Nov 13 · Ryan · 9:00 am", pills: [{ status: "scheduled" }], money: null, actions: [act("Move"), act("Mark done")] },
     ],
     lines: [{ name: "Repair", description: "A visit to find the problem and fix what we can that day.", amount: "$145" }, { name: "Valve replacement", description: "A new zone valve for the front lawn, installed on the return trip.", amount: "$85" }],
     totals: [["Total", "$230", "strong"], ["Paid", "$145"], ["Unpaid", "$85", "alert"]],
-    billing: { summary: [["Total", "$230"], ["Paid", "$145"], ["Unpaid", "$85"]], rows: [{ id: "p1", kind: "payment", title: "Card", detail: "Sprinkler repair visit · Nov 12", amount: "$145" }] },
-    notes: [event("n1", "2026-11-12T21:40:00Z", "Added a return visit for the valve, Thu, Nov 19")],
-    messages: [msg("m1", "2026-11-12T21:41:00Z", "sms", "date-set", "Trailhead: Ryan is back Thu, Nov 19.")],
+    billing: { summary: [["Total", "$230"], ["Paid", "$145"], ["Unpaid", "$85"]], rows: [{ id: "p1", kind: "payment", title: "Card", detail: "Sprinkler repair visit · Nov 6", amount: "$145" }] },
+    notes: [event("n1", "2026-11-06T21:40:00Z", "Added a return visit for the valve, Fri, Nov 13")],
+    messages: [msg("m1", "2026-11-06T21:41:00Z", "sms", "date-set", "Trailhead: Ryan is back Fri, Nov 13.")],
     footer: { secondary: [act("Add a return visit"), act("Send a message")], more: [act("Edit"), act("Add a note")], destructive: act("Cancel job") },
   }
 }

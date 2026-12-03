@@ -12,8 +12,8 @@ import { openRequests, stateOf, type RequestData } from "./request-model"
 // live HomeScreen is not edited: this is the same card, the same row anatomy, with `RequestRows` in front. Pure props.
 
 const OTHER: Attention[] = [
-  { kind: "overdue", message: "Invoice INV-2026-0035 to Marcus Bell is past due, $145", since: "2026-11-12T19:00:00Z", jobId: "marcus-repair", customerId: "marcus" },
-  { kind: "not-closed", message: "2 jobs are late", since: "2026-11-16T22:00:00Z" },
+  { kind: "overdue", message: "Invoice INV-2026-0035 to Marcus Bell is past due, $145", since: "2026-11-06T19:00:00Z", jobId: "marcus-repair", customerId: "marcus" },
+  { kind: "not-closed", message: "2 jobs are late", since: "2026-11-10T22:00:00Z" },
 ]
 
 export interface RequestsHomeProps {
@@ -29,7 +29,7 @@ export function RequestsHome({ requests, quotes, now, onRemind, readOnly }: Requ
   const rows = requestRowsOf({ requests: openRequests(requests).map((r) => ({ receivedAt: r.receivedAt, isNew: stateOf(r) === "new" })), quotes })
   return (
     <div data-slot="requests-home">
-      <PageHeader title="Today" context="Wednesday, November 18" />
+      <PageHeader title="Today" context="Thursday, November 12" />
       <SectionCard title="Needs action" id="needs-h" flush>
         <div className="px-5">
           <RequestRows rows={rows} now={now} onRemind={onRemind} onDismiss={() => toast("Dismissed")} readOnly={readOnly} className="border-b border-border last:border-b-0" />

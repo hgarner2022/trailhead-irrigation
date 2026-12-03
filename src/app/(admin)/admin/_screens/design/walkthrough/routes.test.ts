@@ -7,7 +7,7 @@ describe("parseHref", () => {
     expect(parseHref(recordHref.job("j1"))).toEqual({ screen: "job", id: "j1" })
     expect(parseHref(recordHref.customer("andrea"))).toEqual({ screen: "customer", id: "andrea" })
     expect(parseHref(recordHref.invoice("inv-42"))).toEqual({ screen: "invoice", id: "inv-42" })
-    expect(parseHref(recordHref.day("2026-11-24"))).toEqual({ screen: "schedule", id: "2026-11-24" })
+    expect(parseHref(recordHref.day("2026-11-18"))).toEqual({ screen: "schedule", id: "2026-11-18" })
     expect(parseHref(recordHref.person())).toEqual({ screen: "settings" })
     expect(parseHref(recordHref.visit("v1"))).toEqual({ screen: "schedule" })
   })
@@ -41,8 +41,8 @@ describe("navigate and titles", () => {
   it("titles", () => {
     expect(routeTitle(jobs)).toBe("Jobs")
     expect(routeTitle(cust, () => "Andrea Dalton")).toBe("Andrea Dalton")
-    expect(routeTitle({ screen: "schedule", id: "2026-11-24" })).toBe("Tuesday, November 24")
-    expect(dayTitle("2026-11-24")).toBe("Tuesday, November 24")
+    expect(routeTitle({ screen: "schedule", id: "2026-11-18" })).toBe("Wednesday, November 18")
+    expect(dayTitle("2026-11-18")).toBe("Wednesday, November 18")
   })
 })
 

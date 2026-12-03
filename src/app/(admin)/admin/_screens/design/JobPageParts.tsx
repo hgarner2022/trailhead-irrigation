@@ -59,7 +59,7 @@ function moneyWord(pills: PillData[], statusText: string | undefined, canceled: 
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-/** The Schedule's address for a day written "Tue, Nov 24" or "Oct 14, 2026" (2026 when no year); undefined for "None" or "No day yet". */
+/** The Schedule's address for a day written "Wed, Nov 18" or "Oct 14, 2026" (2026 when no year); undefined for "None" or "No day yet". */
 export function dayHref(label: string): string | undefined {
   const m = /([A-Z][a-z]{2}) (\d{1,2})(?:, (\d{4}))?\b/.exec(label)
   const month = m ? MONTHS.indexOf(m[1]!) : -1
@@ -85,7 +85,7 @@ export interface BandInput {
 }
 
 /** The summary band: When (or Next visit), Who, Where and Total with its money word. Four cells, always, and each does ONE thing (Hannah, Nov 25 2026: "Too many links"; docs/plans/
- * 2026-11-25-admin-audit-objects.md, J4): When opens the Schedule on that day (her rule of Nov 19, and the one day link of the page), Total scrolls to Billing on this page (the invoice is
+ * 2026-11-25-admin-audit-objects.md, J4): When opens the Schedule on that day (her rule of Nov 13, and the one day link of the page), Total scrolls to Billing on this page (the invoice is
  * linked once, by its row there), and Who and Where are plain: a person and an address are not records. */
 export function bandItems(b: BandInput): SummaryItem[] {
   const [street, town] = split(b.address)
@@ -202,7 +202,7 @@ export const hasFooter = (plan: FooterPlan): boolean => Boolean(plan.primary || 
 /** The facts the confirmations read, from a job page's data. */
 export function factsOfJob(job: JobPageData): ConfirmFacts {
   const text = job.billing.status?.text ?? ""
-  const due = /(?:due|since) ([A-Z][a-z]{2} \d+)/.exec(text)?.[1] ?? "Dec 2"
+  const due = /(?:due|since) ([A-Z][a-z]{2} \d+)/.exec(text)?.[1] ?? "Nov 26"
   return {
     first: job.customer.split(" ")[0]!,
     customer: job.customer,
@@ -212,7 +212,7 @@ export function factsOfJob(job: JobPageData): ConfirmFacts {
     late: job.pillNote === "Late",
     service: "repair",
     amount: job.billing.summary.find(([k]) => k === "Total")?.[1] ?? "$145",
-    phone: CONTACT.sms,
+    phone: job.phone?.text ?? CONTACT.sms,
     address: split(row(job.where, "Address"))[0],
     cardWords: "Visa ending 4242",
     dueOn: due,

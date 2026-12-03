@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest"
 import { collectConfirm, doneToast, footerConfirms, reminderText, type ConfirmFacts } from "./confirm-copy"
 
-const F: ConfirmFacts = { first: "Andrea", service: "repair", amount: "$145", phone: "(970) 555-0123", address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Dec 3" }
+const F: ConfirmFacts = { first: "Andrea", service: "repair", amount: "$145", phone: "(970) 555-0123", address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Nov 27" }
 
 describe("confirmation words", () => {
   it("says the amount, the card and the receipt for a charge, a check and an invoice", () => {
     expect(collectConfirm("card", F)?.message).toBe("Charge $145 to the Visa ending 4242. Andrea gets a receipt by text.")
     expect(collectConfirm("check", F, "1042")?.message).toBe("Record a $145 check, number 1042. Andrea gets a receipt by text.")
     expect(collectConfirm("cash", F)?.message).toBe("Record $145 in cash. Andrea gets a receipt by text.")
-    expect(collectConfirm("invoice", F)?.message).toBe("Send the invoice for $145 by text at (970) 555-0123, due Dec 3.")
+    expect(collectConfirm("invoice", F)?.message).toBe("Send the invoice for $145 by text at (970) 555-0123, due Nov 27.")
     expect(collectConfirm("later", F)).toBeNull()
   })
 
@@ -32,8 +32,8 @@ describe("confirmation words", () => {
   })
 
   it("shows the exact reminder text, with was due once it is past due and never the word overdue", () => {
-    expect(reminderText({ ...F, pastDue: true })).toBe("Trailhead: a reminder that your $145 invoice for the repair was due Dec 3. Pay here: trailheadirrigation.com/pay/INV-2026-0001")
-    expect(reminderText(F)).toContain("is due Dec 3")
+    expect(reminderText({ ...F, pastDue: true })).toBe("Trailhead: a reminder that your $145 invoice for the repair was due Nov 27. Pay here: trailheadirrigation.com/pay/INV-2026-0001")
+    expect(reminderText(F)).toContain("is due Nov 27")
     const c = footerConfirms(F)["Send a payment reminder"]!
     expect(c.confirmLabel).toBe("Send the reminder")
     expect(c.message).toContain("(970) 555-0123")

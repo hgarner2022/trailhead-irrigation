@@ -64,10 +64,9 @@ function ConversationRow({ id, title, line, when, trouble, onOpen }: { id: strin
 }
 
 // Messages is Jobber's message center: ONE row per customer conversation, newest first, a conversation whose newest message was not delivered pinned first with that message's own delivery words. The search box sits under the title.
-// Ryan's rows name the person and the stop (the street); a tech's own rows name the person. Needs action is its own screen (below), reached from Home's To do section.
+// Every row names the person and the stop (the street), for Ryan and for a tech alike. Needs action is its own screen (below), reached from Home's To do section.
 export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages" }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
-  const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)
   const search = "Search by name or street"
   return (
@@ -90,7 +89,7 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
                 <ConversationRow
                   key={c.person.clientId}
                   id={c.person.clientId}
-                  title={named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name}
+                  title={c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name}
                   line={c.latest.body}
                   when={shortDate(c.latest.at, TIME_ZONE)}
                   trouble={c.trouble ? statusWords(c.latest) : undefined}

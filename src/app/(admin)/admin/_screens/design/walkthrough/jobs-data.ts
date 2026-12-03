@@ -15,7 +15,7 @@ let live: ((id: string) => LiveVisit | undefined) | null = null
 export const bindLive = (read: ((id: string) => LiveVisit | undefined) | null) => void (live = read)
 export const liveOf = (id: string): LiveVisit | undefined => live?.(id)
 
-/** A row as the calendar has it: Unscheduled with no person, or its day (Today, or "Tue, Nov 24") and who has it, with the stage that day gives; done and canceled rows stay as they are. */
+/** A row as the calendar has it: Unscheduled with no person, or its day (Today, or "Wed, Nov 18") and who has it, with the stage that day gives; done and canceled rows stay as they are. */
 function withLive(r: GridJob): GridJob {
   const v = live?.(r.id)
   if (!v || r.stage === "done" || r.stage === "cancelled" || v.done) return r
@@ -40,24 +40,27 @@ export const isRealCustomer = (id: string): id is RealCustomer => (REAL_CUSTOMER
 // ---------------------------------------------------------------------------------------------------------------- jobs
 
 const RYAN = "Ryan Garner"
-const HANNAH = "Hannah Garner"
+const AARON = "Aaron Lee"
 const NOONE = "No one yet"
 const g = (id: string, name: string, service: string, title: string, property: string, stage: GridStatus, visits: string, total: number, billingState: BillingState | null, billing: string, next: string, who: string, season = ""): GridJob => ({ id, name, service, title, property, stage, visits, total, billingState, billing, next, who, season })
 
 const BASE_ROWS: GridJob[] = [
-  g("andrea-repair", "Andrea Dalton", "Sprinkler repair", "Sprinkler repair", "480 Briggs St, Erie", "unscheduled", "0 of 1 done", 145, null, "", "Unscheduled", NOONE),
-  g("pass-2027", "Andrea Dalton", "Season Pass", "Season Pass TH-2027-0008", "480 Briggs St, Erie", "scheduled", "0 of 2 done", 260, null, "", "Mon, May 3", RYAN, "2027"),
-  g("pass-2026", "Andrea Dalton", "Season Pass", "Season Pass TH-2026-0021", "480 Briggs St, Erie", "done", "2 of 2 done", 260, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("marcus-repair", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 12", "None", RYAN, "2026"),
-  g("dale-pass-2027", "Dale Whitaker", "Season Pass", "Season Pass TH-2027-0011", "212 Main St, Lafayette", "scheduled", "0 of 2 done", 210, null, "", "Mon, May 3", RYAN, "2027"),
-  g("dale-pass-2026", "Dale Whitaker", "Season Pass", "Season Pass TH-2026-0003", "212 Main St, Lafayette", "done", "2 of 2 done", 210, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("g-reese", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 done", 124, "overdue", "Past due since Nov 17", "None", RYAN, "2026"),
-  g("g-joe", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 12", "None", HANNAH),
-  g("g-lena", "Lena Park", "Sprinkler repair", "Valve replacement", "7 Oak Ct, Lafayette", "done", "1 of 1 done", 230, "bill-sent", "Invoice sent, due Nov 25", "None", RYAN),
-  g("g-greg", "Greg Olsen", "Fall blowout", "Fall blowout", "5 Birch Ln, Erie", "done", "1 of 1 done", 115, "bill-sent", "Invoice sent, due Nov 30", "None", HANNAH),
-  g("g-sam", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "today", "0 of 1 done", 145, null, "", "Today", RYAN),
+  // Andrea Dalton as the customer walkthrough knows her: one paid repair on Tue Nov 3 and no Season Pass (the pass showcase is Dale Whitaker's)
+  g("andrea-repair", "Andrea Dalton", "Sprinkler repair", "Sprinkler repair", "480 Briggs St, Erie", "done", "1 of 1 done", 145, "paid", "Paid, card", "None", RYAN, "2026"),
+  // the job the flow walks, from Unscheduled to billed
+  g("flow-repair", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "unscheduled", "0 of 1 done", 145, null, "", "Unscheduled", NOONE),
+  // Ana Ruiz's repair of Nov 4: done, the invoice is out
+  g("ana-repair-earlier", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "done", "1 of 1 done", 145, "bill-sent", "Invoice sent, due Nov 19", "None", AARON, "2026"),
+  g("marcus-repair", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 6", "None", RYAN, "2026"),
+  g("dale-pass-2027", "Dale Whitaker", "Season Pass", "Season Pass TH-2027-0011", "212 Main St, Lafayette", "scheduled", "0 of 2 done", 240, null, "", "Mon, May 3", RYAN, "2027"),
+  g("dale-pass-2026", "Dale Whitaker", "Season Pass", "Season Pass TH-2026-0003", "212 Main St, Lafayette", "done", "2 of 2 done", 240, "paid", "Paid, card", "None", RYAN, "2026"),
+  g("g-reese", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 done", 95, "overdue", "Past due since Nov 11", "None", RYAN, "2026"),
+  g("g-joe", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 6", "None", AARON),
+  g("g-lena", "Lena Park", "Sprinkler repair", "Sprinkler repair", "7 Oak Ct, Lafayette", "done", "1 of 1 done", 145, "bill-sent", "Invoice sent, due Nov 19", "None", RYAN),
+  g("g-greg", "Greg Olsen", "Fall blowout", "Fall blowout", "5 Birch Ln, Erie", "done", "1 of 1 done", 115, "bill-sent", "Invoice sent, due Nov 24", "None", AARON),
+  g("g-sam", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "done", "1 of 1 done", 145, "paid", "Paid, card", "None", RYAN, "2026"),
   g("g-dana", "Dana Cho", "Fall blowout", "Fall blowout", "18 Cedar Way, Erie", "done", "1 of 1 done", 115, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("g-priya", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 done", 145, "paid", "Paid, check", "None", HANNAH),
+  g("g-priya", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 done", 145, "paid", "Paid, check", "None", AARON),
   g("g-tom", "Tom Becker", "Sprinkler repair", "Sprinkler repair", "600 Hill Rd, Broomfield", "cancelled", "0 of 1 done", 145, null, "", "None", NOONE),
   g("g-lena-lights", "Lena Park", "Christmas lights", "Christmas lights", "7 Oak Ct, Lafayette", "unscheduled", "0 of 1 done", 600, null, "", "Unscheduled", NOONE),
   g("hal-turn-on", "Hal Reed", "Spring turn-on", "Spring turn-on", "41 Cottonwood Dr, Erie", "done", "1 of 1 done", 145, "overdue", "Past due since Apr 3, 2025", "None", RYAN, "2025"),
@@ -65,17 +68,26 @@ const BASE_ROWS: GridJob[] = [
   g("gus-blowout", "Gus Pratt", "Fall blowout", "Fall blowout", "70 Ridge Rd, Lafayette", "done", "1 of 1 done", 95, "paid", "Paid, card", "None", RYAN, "2023"),
   // the job made from Nora Quinn's approved quote (Nov 22 2026: a job exists only once its quote is approved); its stage, total and billing are read again from the quote store by `allRows`
   g("qj-0005", "Nora Quinn", "Christmas lights", "Christmas lights", "12 Elk Ct, Louisville", "unscheduled", "0 of 1 done", 750, null, "", "Unscheduled", NOONE),
-  g("g-ana", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "late", "0 of 1 done", 145, null, "", "Mon, Nov 16", RYAN),
 ]
+
+/** The day a done job that is not on this week's calendar was finished: its page says so, never "Today". */
+export const DONE_ON: Record<string, string> = { "andrea-repair": "2026-11-03", "g-dana": "2026-10-26", "g-reese": "2026-10-27", "g-joe": "2026-10-22", "g-lena": "2026-11-04", "g-priya": "2026-11-03", "g-sam": "2026-10-14", "marcus-repair": "2026-10-22", "ana-repair-earlier": "2026-11-04" }
 
 // The week's visits (week-visits.ts) are the one source: an existing row takes its who and next from its record, and each new record is a new scheduled job for a customer who already exists.
 const weekRow = (r: GridJob): GridJob => { const w = weekVisitOf(r.id); return w ? { ...r, who: w.who, next: weekNext(w) } : r }
-const newWeekRows: GridJob[] = WEEK_VISITS.filter((w) => w.isNew).map((w) => g(w.id, w.name, w.service, w.service, w.property, w.day === WEEK_TODAY ? "today" : "scheduled", "0 of 1 done", w.service === "Fall blowout" ? 115 : 145, null, "", weekNext(w), w.who))
+const PAID_WORD = { venmo: "Venmo", check: "Check", card: "card" } as const
+/** A visit of the week that has no row of its own is a new job: its stage, money and total are the visit's. */
+const newWeekRow = (w: (typeof WEEK_VISITS)[number]): GridJob => {
+  const stage: GridStatus = w.done ? "done" : w.late ? "late" : w.day === WEEK_TODAY ? "today" : "scheduled"
+  const money: Pick<GridJob, "billingState" | "billing"> = w.done ? (w.paidBy ? { billingState: "paid", billing: `Paid, ${PAID_WORD[w.paidBy]}` } : { billingState: "owed", billing: `$${w.price} unpaid` }) : { billingState: null, billing: "" }
+  return { ...g(w.id, w.name, w.service, w.service, w.property, stage, w.done ? "1 of 1 done" : "0 of 1 done", w.price, money.billingState, money.billing, weekNext(w), w.who), season: w.done ? "2026" : "" }
+}
+const newWeekRows: GridJob[] = WEEK_VISITS.filter((w) => w.isNew).map(newWeekRow)
 export const GRID_ROWS: GridJob[] = [...BASE_ROWS.map(weekRow), ...newWeekRows]
 
 /** The invoice a job's page names: the fixtures all say INV-2026-0001 at /admin/invoices?invoice=inv-1, so each page is rewritten to its own invoice. */
 export const INVOICE_OF_JOB: Record<string, { id: string; number: string }> = {
-  "andrea-repair": { id: "inv-42", number: "INV-2026-0042" },
+  "ana-repair-earlier": { id: "inv-42", number: "INV-2026-0042" },
   "marcus-repair": { id: "inv-35", number: "INV-2026-0035" },
   "g-reese": { id: "inv-38", number: "INV-2026-0038" },
   "g-joe": { id: "inv-35-joe", number: "INV-2026-0036" },
@@ -120,10 +132,10 @@ const CONTACTS: Record<string, { text: string; href: string; email: string }> = 
   andrea: { text: "(970) 555-0123", href: "tel:+19705550123", email: "andrea.dalton@example.com" },
   marcus: { text: "(970) 555-0188", href: "tel:+19705550188", email: "marcus.bell@example.com" },
   dale: { text: "(970) 555-0140", href: "tel:+19705550140", email: "dale.whitaker@example.com" },
-  priya: { text: "(970) 555-0123", href: "tel:+19705550123", email: "priya.nair@example.com" },
-  hal: { text: "(970) 555-0123", href: "tel:+19705550123", email: "hal.reed@example.com" },
-  ivy: { text: "(970) 555-0123", href: "tel:+19705550123", email: "ivy.lund@example.com" },
-  gus: { text: "(970) 555-0123", href: "tel:+19705550123", email: "gus.pratt@example.com" },
+  priya: { text: "(970) 555-0161", href: "tel:+19705550161", email: "priya.nair@example.com" },
+  hal: { text: "(970) 555-0162", href: "tel:+19705550162", email: "hal.reed@example.com" },
+  ivy: { text: "(970) 555-0163", href: "tel:+19705550163", email: "ivy.lund@example.com" },
+  gus: { text: "(970) 555-0164", href: "tel:+19705550164", email: "gus.pratt@example.com" },
 }
 export const contactOf = (name: string) => {
   const id = customerIdOf(name)
@@ -133,16 +145,26 @@ export const contactOf = (name: string) => {
   return { text: "(970) 555-0123", href: "tel:+19705550123", email: `${name.toLowerCase().replace(/\s+/g, ".")}@example.com` }
 }
 
-const cheaper = (t: string) => t.replaceAll("$260", "$210").replaceAll("$145", "$95")
+// Dale has six zones: the turn-on is $145 (up to eight) and the blowout $95 (up to six), $240 in all, the catalogue's own
+const cheaper = (t: string) => t.replaceAll("$260", "$240").replaceAll("$115", "$95")
 /** Dale Whitaker's Season Pass pages: the pass fixture with his number, address, six zones, card and prices ($95 and $115). */
-function dalePass(next: boolean): MultiTripData {
-  const d = next ? passPageOf("ahead", { kind: "from", number: "TH-2026-0003" }) : passPageOf("both-done", { kind: "as", number: "TH-2027-0011" })
+function dalePass(next: boolean, base?: MultiTripData): MultiTripData {
+  return tidyDale(dalePassRaw(next, base), next)
+}
+/** Every string of the pass page said for Dale and his season: his name, the catalogue prices, and for the finished 2026 pass the days of 2026 (Tue Apr 28 and Mon Oct 12), a paid pass reading paid. */
+function tidyDale(d: MultiTripData, next: boolean): MultiTripData {
+  let t = JSON.stringify(d).replaceAll("Andrea", "Dale").replaceAll("$260", "$240").replaceAll("$115", "$95")
+  if (!next) t = t.replaceAll("Mon, May 3", "Tue, Apr 28").replaceAll("May 3, 2027", "Apr 28, 2026").replaceAll("May 3", "Apr 28").replaceAll("Tue, Oct 12", "Mon, Oct 12").replaceAll("Not billed yet", "Paid in full")
+  return JSON.parse(t) as MultiTripData
+}
+function dalePassRaw(next: boolean, base?: MultiTripData): MultiTripData {
+  const d = base ?? (next ? passPageOf("ahead", { kind: "from", number: "TH-2026-0003" }) : passPageOf("both-done", { kind: "as", number: "TH-2027-0011" }))
   const number = next ? "TH-2027-0011" : "TH-2026-0003"
   const swap = (t: string) => t.replaceAll("TH-2027-0008", number).replaceAll("Andrea", "Dale")
   return {
     ...d,
     service: passService(number),
-    detail: next ? "Renewed Nov 3, website" : "Sold Mar 2, website",
+    detail: next ? "Renewed Oct 28, website" : "Sold Mar 2, website",
     columns: d.columns.map((c) => ({
       ...c,
       rows: c.rows.map((r) => (r[0] === "Address" ? ["Address", "212 Main St, Lafayette"] : r[0] === "Zones" ? ["Zones", "6"] : r[0] === "Gate code" ? ["Gate code", "None"] : r[0] === "Card" ? ["Card", "Visa ending 1881"] : r)),
@@ -169,7 +191,7 @@ function withWeek(id: string, data: JobPageData): JobPageData {
   }
   if (!w) return data
   const f = weekFacts(w)
-  const swap = (t: string) => t.replace("Tue, Nov 24", weekDayShort(w.day)).replace("Wed, Nov 18 at 9:00 am", w.start === null ? weekDayShort(w.day) : `${weekDayShort(w.day)} at ${f.time.replace("Done at ", "")}`)
+  const swap = (t: string) => t.replace("Wed, Nov 18", weekDayShort(w.day)).replace("Thu, Nov 12 at 9:00 am", w.start === null ? weekDayShort(w.day) : `${weekDayShort(w.day)} at ${f.time.replace("Done at ", "")}`)
   return {
     ...data,
     when: [["Day", f.day], ["Time", f.time], ["Who", f.who]],
@@ -183,18 +205,17 @@ function withWeek(id: string, data: JobPageData): JobPageData {
 export function jobView(id: string, sit: Situation = {}): JobView {
   const row = rowOf(id)
   if (!row) return { kind: "none" }
-  if (id === "andrea-repair") return { kind: "flow" }
+  if (id === "flow-repair") return { kind: "flow" }
   if (id.startsWith("qj-")) return { kind: "quote-job" }
   if (sit.back) return { kind: "trips", data: returnTripOf(), back: true }
-  if (sit.pass && id.startsWith("pass-20")) return { kind: "trips", data: { ...passPageOf(sit.pass), service: passService(id === "pass-2027" ? "TH-2027-0008" : "TH-2026-0021") } }
-  if (id === "pass-2027") return { kind: "trips", data: passPageOf("ahead", { kind: "from", number: "TH-2026-0021" }) }
-  if (id === "pass-2026") {
-    const d = passPageOf("both-done", { kind: "as", number: "TH-2027-0008" })
-    return { kind: "trips", data: { ...d, service: passService("TH-2026-0021"), detail: "Sold Mar 2, website", notes: d.notes.map((n) => ({ ...n, what: n.what.replace("TH-2027-0008", "TH-2026-0021") })), messages: d.messages.map((m) => ({ ...m, body: m.body.replace("TH-2027-0008", "TH-2026-0021") })) } }
-  }
+  const dale = { id: "dale", name: "Dale Whitaker", phone: { text: "(970) 555-0140", href: "tel:+19705550140" } }
+  if (sit.pass && id.startsWith("dale-pass")) return { kind: "trips", data: dalePass(id === "dale-pass-2027", passPageOf(sit.pass)), customer: dale }
   if (id.startsWith("dale-pass")) return { kind: "trips", data: dalePass(id === "dale-pass-2027"), customer: { id: "dale", name: "Dale Whitaker", phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } }
   const c = contactOf(row.name)
-  const data = withWeek(id, jobPageOf(sit.state ?? STATE_OF(row)))
+  const wk = withWeek(id, jobPageOf(sit.state ?? STATE_OF(row)))
+  // a done job that is not on this week's calendar says the day it was finished, never "Today"
+  const doneOn = DONE_ON[id]
+  const data = doneOn && !weekVisitOf(id) ? { ...wk, when: [["Day", weekDayShort(doneOn)], wk.when[1] ?? ["Time", ""], ["Who", row.who]] as JobPageData["when"] } : wk
   const [street, town] = row.property.split(", ")
   const where: JobPageData["where"] = data.where.map((f) => (f[0] === "Address" ? ["Address", `${street}, ${town}`] : f))
   const isAndrea = row.name === "Andrea Dalton"
@@ -222,7 +243,7 @@ export function jobView(id: string, sit: Situation = {}): JobView {
       where,
       billing,
       service: row.title,
-      added: "Added Nov 12",
+      added: `Added ${weekDayShort(doneOn ?? weekVisitOf(id)?.day ?? WEEK_TODAY).replace(/^[A-Za-z]+, /, "")}`,
       pastVisits: isAndrea ? data.pastVisits : [],
       pastTotal: isAndrea ? data.pastTotal : 0,
       contact: { channel: "text", email: c.email },

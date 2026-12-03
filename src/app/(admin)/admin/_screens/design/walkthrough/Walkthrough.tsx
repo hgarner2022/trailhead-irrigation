@@ -37,7 +37,7 @@ import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from 
 // the prototype (tel:, mailto:, Stripe, the pay page) opens nowhere and says so in a toast. A table row opens its first record, a Cmd+K hit opens
 // its route. The rail is the shell's own nine items in their one order (`NAV`): the walkthrough hands the shell `requests`, `quotes` and `invoices` and patches nothing.
 
-const USER = { initials: "HG", name: "Hannah" }
+const USER = { initials: "RG", name: "Ryan" }
 const SECTION_OF: Record<Route["screen"], AdminSection> = { home: "home", schedule: "schedule", requests: "requests", request: "requests", jobs: "jobs", job: "jobs", quotes: "quotes", quote: "quotes", customers: "customers", customer: "customers", invoices: "invoices", invoice: "invoices", receipt: "jobs", reports: "reports", settings: "settings" }
 const START: Route = { screen: "jobs" }
 /** The empty screen a step of the "Empty and error screens" group opens (the chips on it switch to another). */

@@ -15,7 +15,7 @@ import { FieldOffice } from "./FieldOffice"
 import { ActivityScreen } from "./ActivityScreen"
 import { activityFor } from "./activity-model"
 import { SearchScreen } from "./SearchScreen"
-import { chipsFor, FRAME_TAB, frameTabOf, recentCustomers, type Screen, type Tab } from "./field-app-nav"
+import { backWords, chipsFor, FRAME_TAB, frameTabOf, recentCustomers, type Screen, type Tab } from "./field-app-nav"
 import { conversationsOf } from "./messages-model"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
@@ -110,7 +110,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   const [picked, setPicked] = useState<string>(start.at === "week" || (start.at === "tab" && (start as { tab: Tab }).tab === "schedule") ? WEEK : STRIP_TODAY)
   const tab = (t: Tab) => (t !== "messages" && t !== "home" && t !== "search" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
-  const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
+  const open = (id: string) => (setNotice(""), setScreen((from) => ({ at: "visit", id, back: from.at === "visit" || from.at === "paid" ? from.back : from })))
   const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   const stopsOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "me" : "person_truck-2"
   const whoDays = myWeek(shownStops, day, 7, multi)
@@ -136,7 +136,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const owner = PEOPLE.find((x) => x.id === stopsOwner)
   const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} />
   // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
-  const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id } : screen
+  const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id, back: screen.back } : screen
   const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
   const openHit = (hit: SearchHit) => {
     if (hit.kind === "visit" && find(hit.id)) return open(hit.id)
@@ -182,8 +182,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           photos={photos.filter((p) => p.visitId === stop.id)}
           onMyWaySent={sent.includes(stop.id)}
           initialPhase={stop.id === direct ? "working" : undefined}
-          onBack={() => tab("day")}
-          backLabel="Schedule"
+          onBack={() => (screen.back ? setScreen(screen.back) : tab("day"))}
+          backLabel={backWords(screen.back)}
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
           onOpenThread={() => stop.visit?.clientId && setScreen({ at: "thread", id: stop.visit.clientId, from: stop.id })}
@@ -192,8 +192,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           offline={wait}
           canReassign={role === "admin"}
           ownedBy={teamIds.has(stop.id) ? teamName.split(" ")[0] : role === "admin" && stopsOwner !== "me" ? owner?.name.split(" ")[0] : undefined}
-          onMarkDone={() => setScreen({ at: "paid", id: stop.id })}
-          onCollect={() => setScreen({ at: "paid", id: stop.id })}
+          onMarkDone={() => setScreen({ at: "paid", id: stop.id, back: screen.back })}
+          onCollect={() => setScreen({ at: "paid", id: stop.id, back: screen.back })}
           onPrice={(price) => update(stop.id, { price })}
           onOpenCustomer={() => go({ screen: "customer", id: customerIdOf(stop.customer) })}
           onAddPhoto={addPhoto}

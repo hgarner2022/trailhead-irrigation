@@ -95,7 +95,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
     <Sheet open={open} onOpenChange={change}>
       <SheetContent side="right" className={cn("w-full gap-0 sm:max-w-md", field && FIELD_HIT)} data-slot="new-job" data-density={field ? "field" : undefined}>
         <SheetHeader className="border-b border-border">
-          <SheetTitle className="font-display text-2xl font-semibold text-navy">{field ? "Book a job" : "New job"}</SheetTitle>
+          <SheetTitle className="font-display text-2xl font-semibold text-navy">New job</SheetTitle>
           {day && (
             <p data-slot="new-job-day" className="text-sm font-medium text-foreground">
               {sheetDay(day)}

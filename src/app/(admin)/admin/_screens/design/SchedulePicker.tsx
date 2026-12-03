@@ -23,7 +23,7 @@ import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
 // above them so the reason a time is taken is visible, and "Any time" as a quiet option for the office. Fixture data stands in for
 // `slotsFor` / `offerDays`; the chips change with the day and the person. Pure props, client state.
 
-export const TODAY_LABEL = "Today, Wed Nov 18"
+export const TODAY_LABEL = "Today, Thu Nov 12"
 const DAY_START = 9 * 60
 const DAY_END = 17 * 60
 const GAP = 15
@@ -31,16 +31,16 @@ const GRID = 30
 export const PEOPLE = ["Ryan Garner", "Tech Two"] as const
 
 interface Stop { start: number; minutes: number; name: string; town: string; person: (typeof PEOPLE)[number] }
-interface Day { key: string; /** "2026-11-24" */ iso: string; label: string; stops: Stop[] }
+interface Day { key: string; /** "2026-11-18" */ iso: string; label: string; stops: Stop[] }
 
 const s = (h: number, m: number, minutes: number, name: string, town: string, person: Stop["person"] = "Ryan Garner"): Stop => ({ start: h * 60 + m, minutes, name, town, person })
-export const TODAY_ISO = "2026-11-18"
+export const TODAY_ISO = "2026-11-12"
 const DAYS: Day[] = [
   { key: "today", iso: TODAY_ISO, label: TODAY_LABEL, stops: [s(8, 0, 60, "Tom", "Erie"), s(13, 0, 60, "Mina", "Erie")] },
-  { key: "d24", iso: "2026-11-24", label: "Tue, Nov 24", stops: [s(9, 0, 60, "Dana", "Erie"), s(10, 30, 60, "Percy", "Erie"), s(9, 0, 90, "Lee", "Longmont", "Tech Two")] },
-  { key: "d25", iso: "2026-11-25", label: "Wed, Nov 25", stops: [s(13, 0, 60, "Sam", "Lafayette")] },
-  { key: "d26", iso: "2026-11-26", label: "Thu, Nov 26", stops: [] },
-  { key: "d27", iso: "2026-11-27", label: "Fri, Nov 27", stops: [s(11, 0, 60, "Ana", "Louisville", "Tech Two")] },
+  { key: "d24", iso: "2026-11-18", label: "Wed, Nov 18", stops: [s(9, 0, 60, "Dana", "Erie"), s(10, 30, 60, "Percy", "Erie"), s(9, 0, 90, "Lee", "Longmont", "Tech Two")] },
+  { key: "d25", iso: "2026-11-19", label: "Thu, Nov 19", stops: [s(13, 0, 60, "Sam", "Lafayette")] },
+  { key: "d26", iso: "2026-11-20", label: "Fri, Nov 20", stops: [] },
+  { key: "d27", iso: "2026-11-21", label: "Sat, Nov 21", stops: [s(11, 0, 60, "Ana", "Louisville", "Tech Two")] },
 ]
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
@@ -59,7 +59,7 @@ export function slotsOf(day: Day, person: string, minutes: number): { starts: nu
 }
 
 export interface Pick {
-  /** the day as the calendar holds it, "2026-11-24" (set by every change; the label below is for the words) */
+  /** the day as the calendar holds it, "2026-11-18" (set by every change; the label below is for the words) */
   dayIso?: string
   day: string
   time: string
@@ -94,7 +94,7 @@ export interface SchedulePickerProps {
 export function SchedulePicker({ minutes = 60, firstName, channel = "text", onChange, signedIn = "Ryan Garner", address = "480 Briggs St", service = "Sprinkler repair", initialPeople = [PEOPLE[0]], initialCrewText = false, best, viewerRole = "admin" }: SchedulePickerProps) {
   const first = best ? [...best.rows, ...(best.forced ?? [])].find((r) => r.id === (best.initialPickId ?? (best.current ? undefined : recommendedId(best.rows)))) : undefined
   const own = best?.current && !first ? best.current : undefined
-  const [dayIso, setDayIso] = useState(first?.day ?? own?.day ?? "2026-11-24")
+  const [dayIso, setDayIso] = useState(first?.day ?? own?.day ?? "2026-11-18")
   const [sort, setSort] = useState<OpeningSort>("recommended")
   const [pickedId, setPickedId] = useState<string | null>(first?.id ?? null)
   const [people, setPeople] = useState<string[]>(best && first ? [first.personName] : own ? [own.personName] : initialPeople)

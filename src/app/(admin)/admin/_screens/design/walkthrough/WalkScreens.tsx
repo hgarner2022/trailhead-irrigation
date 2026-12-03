@@ -17,13 +17,12 @@ import { InvoicesPage } from "../InvoicesPage"
 import { JobFlow } from "../JobFlow"
 import { BILLING_WORDS, GRID_WORDS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTIONS, jobGridCard, jobGridColumns, type BillingState, type GridJob, type GridStatus } from "../JobsGridDesign"
 import { allRows, customerRows, customerIdOf, INVOICES, customerPage, invoicePage, jobView, type CustomerListRow } from "./data"
-import snapshot from "@/lib/admin/fixtures/snapshot.json"
-import type { AdminData } from "@/lib/admin/types"
 import { NewJob } from "../../NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../../CustomerPicker"
 import { NewJobContext } from "./new-job-context"
 import { ReportsScreen } from "../../ReportsScreen"
 import { WalkSettings } from "./WalkSettings"
+import { reportsData } from "./walk-reports"
 import { makeNewJobActions, WALK_DATA, WALK_TODAY } from "./walk-new-job"
 import { Placeholder } from "./Placeholder"
 import { RequestRoute, RequestsRoute } from "./WalkRequests"
@@ -45,7 +44,6 @@ import { money } from "@/lib/admin/format"
 // A row has one link, its own name, and the whole row opens it (Hannah, Nov 25 2026); the customer's "New job" is the row's one action.
 
 // Home, Reports and Settings are the live screens over the repo's own fixture (the catalogue stories use the same); they are not re-keyed to this world's customers. The Schedule is the Schedule prototype over this world's own calendar (`WalkSchedule`).
-const LIVE = snapshot as AdminData
 const LIVE_TODAY = "2026-11-12T19:56:30Z"
 
 /** The Jobs grid of the design with New job wired: it opens the sheet, and Add job opens the flow at Schedule. */
@@ -131,6 +129,7 @@ export function CustomersList({ onOpen, canSee }: { onOpen: (id: string) => void
         defaultFilters={showArchived ? [] : [{ column: "status", values: SHOWN_BY_DEFAULT }]}
         onOpen={(r) => onOpen(r.id)}
         rowOpens
+        pageSize={50}
         noMatchTitle="No customers match."
         emptyTitle="No customers yet"
         emptyLine="Customers appear as they book or as you add them."
@@ -176,7 +175,7 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "job": {
       const v = jobView(route.id ?? "")
       if (v.kind === "quote-job") return <ApprovedJobRoute id={route.id ?? ""} />
-      if (v.kind === "flow") return <JobFlow embedded unbuilt strip={jobStates} invoice={{ id: "inv-42", number: "INV-2026-0042" }} />
+      if (v.kind === "flow") return <JobFlow embedded unbuilt strip={jobStates} invoice={{ id: "inv-42", number: "INV-2026-0042" }} person={{ name: "Ana Ruiz", id: "other-ana-ruiz", street: "9 Laurel St", town: "Louisville", phone: { text: "(970) 555-0138", href: "tel:+19705550138" }, email: "ana.ruiz@example.com" }} />
       if (v.kind === "trips") return <JobSituations id={route.id!} kind="trips" defaultOpen={route.visit} picker={jobStates} />
       if (v.kind === "page") return <JobSituations id={route.id!} kind="page" picker={jobStates} />
       return <NotFound what="That job" />
@@ -197,7 +196,7 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "schedule":
       return <WalkSchedule day={route.id} onOpenJob={(jobId, visitId) => onOpenJob(jobId, jobId === visitId ? undefined : visitId)} onNewJob={onNew} onOpenSettings={() => onOpenSettings?.()} />
     case "reports":
-      return <ReportsScreen data={LIVE} today={LIVE_TODAY} />
+      return <ReportsScreen data={reportsData()} today={LIVE_TODAY} />
     case "settings":
       return <WalkSettings />
   }

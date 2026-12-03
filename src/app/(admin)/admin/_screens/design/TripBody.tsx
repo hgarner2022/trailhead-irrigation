@@ -17,7 +17,7 @@ import type { TripData } from "./trip-fixtures"
 // its checklist from the service's template, its photos (From Andrea, Ours) and its notes. Pure props.
 
 export function tripFacts(t: NonNullable<TripData["trip"]>): ConfirmFacts {
-  return { first: "Andrea", customer: "Andrea Dalton", channel: "text", email: "andrea.dalton@example.com", firstText: false, late: false, service: t.service, amount: `$${t.price}`, phone: CONTACT.sms, address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Dec 2" }
+  return { first: "Andrea", customer: "Andrea Dalton", channel: "text", email: "andrea.dalton@example.com", firstText: false, late: false, service: t.service, amount: `$${t.price}`, phone: CONTACT.sms, address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Nov 26" }
 }
 
 export function TripBody({ trip, onDo, handlers, onSchedule }: { trip: TripData; onDo?: (label: string, variant?: string) => void; handlers?: CollectHandlers; onSchedule?: (r: ScheduleResult) => void }) {

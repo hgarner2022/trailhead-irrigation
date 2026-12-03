@@ -7,7 +7,7 @@ import { MessageDialog } from "./MessageDialog"
 import { moveMessage } from "./schedule-message"
 import { useWorldState, type WorldStore } from "./schedule-world-store"
 
-// What follows any move or placement, wherever the person is (the Schedule, or a job page whose Schedule or Move was just confirmed): the confirmation ("Moved to Thu, Nov 26,
+// What follows any move or placement, wherever the person is (the Schedule, or a job page whose Schedule or Move was just confirmed): the confirmation ("Moved to Fri, Nov 20,
 // 9:00 am" with Notify the customer and Undo) and, when Notify the customer is pressed, the one Send a message dialog prefilled from the date-moved words. Several customers
 // (Schedule all) go through one at a time. Nothing is sent until Send is pressed there, and then "Customer notified" closes by itself. Reads the store the screen and the walkthrough share.
 

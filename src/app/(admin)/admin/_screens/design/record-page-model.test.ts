@@ -39,9 +39,9 @@ describe("changing lines", () => {
 })
 
 describe("the visit's buttons on the job page", () => {
-  const today = "2026-11-18"
+  const today = "2026-11-12"
   it("is the shipped visit bar: ahead is Move, today is Mark done with Move and Not done, done and unpaid is Collect payment", () => {
-    expect(visitPagePlan({ work: "scheduled", day: "2026-11-24", today, access: "all" }).primary?.label).toBe("Move")
+    expect(visitPagePlan({ work: "scheduled", day: "2026-11-18", today, access: "all" }).primary?.label).toBe("Move")
     const now = visitPagePlan({ work: "scheduled", day: today, today, access: "all" })
     expect(now.primary?.label).toBe("Mark done")
     expect(now.secondary?.map((a) => a.label)).toEqual(["Move", "Not done"])

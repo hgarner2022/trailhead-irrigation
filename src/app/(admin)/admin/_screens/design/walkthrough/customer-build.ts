@@ -5,7 +5,7 @@ import { INVOICE_PILL, type InvoiceListRow } from "../invoice-fixtures"
 import { GRID_TONE, GRID_WORDS, type GridJob } from "../JobsGridDesign"
 import type { CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, MoneyWord } from "../customer-types"
 import { withStatus } from "../customer-status-fixtures"
-import { liveOf } from "./jobs-data"
+import { DONE_ON, liveOf } from "./jobs-data"
 import { WEEK_TODAY } from "./week-visits"
 import { money as quoteMoney, quoteTotal, QUOTE_PILL, type ApprovedJob, type QuoteRecord } from "../quotes/quote-model"
 import { worldCustomer, type WorldCustomer } from "./world-customers"
@@ -25,7 +25,7 @@ const plus = (digits: string) => `tel:+1${digits.replace(/\D/g, "")}`
 const NO_YARD: RecordFact[] = [["Zones", "Not set"], ["Controller", "Not set"], ["Gate code", "None"], ["Must be home", "Not set"]]
 const OPEN: GridJob["stage"][] = ["unscheduled", "scheduled", "today", "late", "active"]
 
-/** The day a row's Next words name ("Mon, Nov 16", "Today"), as an ISO day; none when it has no day. */
+/** The day a row's Next words name ("Tue, Nov 10", "Today"), as an ISO day; none when it has no day. */
 function nextDay(next: string): string | null {
   if (next === "Today") return WEEK_TODAY
   const m = next.match(/([A-Z][a-z]{2}) (\d{1,2})$/)
@@ -45,7 +45,7 @@ function moneyOf(row: GridJob, invoice: InvoiceListRow | undefined): MoneyWord |
 function jobRowOf(row: GridJob, invoices: readonly InvoiceListRow[], jobs: readonly ApprovedJob[]): CustomerJobRow {
   const invoice = invoices.find((i) => i.jobId === row.id)
   const made = jobs.find((j) => j.jobId === row.id)
-  const when = row.stage === "done" ? (invoice?.sentOn ?? null) : nextDay(row.next)
+  const when = row.stage === "done" ? (invoice?.sentOn ?? DONE_ON[row.id] ?? null) : nextDay(row.next)
   const decided = made?.soldOn.slice(0, 10)
   const last = made?.history.length ? made.history[made.history.length - 1]!.at.slice(0, 10) : undefined
   const open = OPEN.includes(row.stage)
@@ -53,7 +53,7 @@ function jobRowOf(row: GridJob, invoices: readonly InvoiceListRow[], jobs: reado
     id: row.id,
     name: row.title,
     open,
-    sortDay: when ?? decided ?? invoice?.sentOn ?? last ?? "2026-11-13",
+    sortDay: when ?? decided ?? invoice?.sentOn ?? last ?? "2026-11-07",
     ...(when && row.stage !== "cancelled" ? { day: { iso: when, label: dayLong(when), time: liveTime(row.id), stops: 1 } } : {}),
     ...(row.who && !/^No one/.test(row.who) ? { who: row.who } : {}),
     status: GRID_TONE[row.stage],
@@ -83,7 +83,7 @@ function paymentsOf(mine: readonly GridJob[], invoices: readonly InvoiceListRow[
     })
   const bare = mine
     .filter((r) => r.billingState === "paid" && !invoices.some((i) => i.jobId === r.id))
-    .map((r): CustomerPaymentRow => ({ id: `p-${r.id}`, receipt: `R-${1000 + r.id.length}`, date: "Nov 13", sortDay: "2026-11-13", jobId: r.id, jobName: r.title, how: howOf(mine, r.id), amount: money(r.total) }))
+    .map((r): CustomerPaymentRow => ({ id: `p-${r.id}`, receipt: `R-${1000 + r.id.length}`, date: shortDate(DONE_ON[r.id] ?? "2026-11-07"), sortDay: DONE_ON[r.id] ?? "2026-11-07", jobId: r.id, jobName: r.title, how: howOf(mine, r.id), amount: money(r.total) }))
   const deposits = made.flatMap((j): CustomerPaymentRow[] => {
     const d = j.deposit
     if (!d?.paid) return []
@@ -93,13 +93,14 @@ function paymentsOf(mine: readonly GridJob[], invoices: readonly InvoiceListRow[
   return [...fromInvoices, ...bare, ...deposits]
 }
 
-function billingOf(invoices: readonly InvoiceListRow[], payments: readonly CustomerPaymentRow[], card: WorldCustomer["card"]): CustomerBillingData {
+/** `owed`: what a done job still owes when no invoice has gone out for it (the job is done and unpaid). */
+function billingOf(invoices: readonly InvoiceListRow[], payments: readonly CustomerPaymentRow[], card: WorldCustomer["card"], owed = 0): CustomerBillingData {
   const live = invoices.filter((i) => i.status !== "canceled")
-  const unpaid = live.reduce((n, i) => n + i.balance, 0)
+  const unpaid = live.reduce((n, i) => n + i.balance, 0) + owed
   const num = (p: CustomerPaymentRow) => Number(p.amount.replace(/\D/g, ""))
   const paid = payments.reduce((n, p) => n + num(p), 0)
   const bareTotal = payments.filter((p) => !p.invoiceId).reduce((n, p) => n + num(p), 0)
-  const total = live.reduce((n, i) => n + i.amount, 0) + bareTotal
+  const total = live.reduce((n, i) => n + i.amount, 0) + bareTotal + owed
   const pastDue = live.filter((i) => i.status === "past-due").sort((a, b) => a.dueOn.localeCompare(b.dueOn))[0]
   const settled = unpaid === 0 && paid > 0
   const onlyDeposit = payments.length > 0 && payments.every((p) => p.note === "Deposit")
@@ -145,7 +146,7 @@ export function identityOf(id: string, rows: readonly GridJob[], quotes: readonl
   if (!row && !q) return null
   const name = row?.name ?? q!.customer
   const [street = "", town = ""] = row ? row.property.split(", ") : []
-  return { name, phone: q?.phone ?? "(970) 555-0123", email: q?.email ?? `${name.toLowerCase().replace(/\s+/g, ".")}@example.com`, channel: q?.contact === "email" ? "email" : "text", street: q?.street ?? street, town: q?.town ?? town, since: "2026-11-18" }
+  return { name, phone: q?.phone ?? "(970) 555-0123", email: q?.email ?? `${name.toLowerCase().replace(/\s+/g, ".")}@example.com`, channel: q?.contact === "email" ? "email" : "text", street: q?.street ?? street, town: q?.town ?? town, since: "2026-11-12" }
 }
 
 export interface WorldInput {
@@ -175,9 +176,11 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
   const made = input.jobs.filter((j) => mine.some((r) => r.id === j.jobId))
   const jobs = mine.map((r) => jobRowOf(r, invoices, made))
   const payments = paymentsOf(mine, invoices, made)
-  const billing = billingOf(invoices, payments, w.card)
+  // a done job nobody has invoiced or been paid for still owes its price
+  const owedNow = mine.filter((r) => r.billingState === "owed" && !invoices.some((i) => i.jobId === r.id) && !made.some((j) => j.jobId === r.id)).reduce((n, r) => n + r.total, 0)
+  const billing = billingOf(invoices, payments, w.card, owedNow)
   const out = invoices.filter((i) => i.balance > 0).sort((a, b) => (a.status === "past-due" ? 0 : 1) - (b.status === "past-due" ? 0 : 1) || a.dueOn.localeCompare(b.dueOn))[0]
-  const unpaid = invoices.reduce((n, i) => n + i.balance, 0)
+  const unpaid = invoices.reduce((n, i) => n + i.balance, 0) + owedNow
   const next = jobs.filter((j) => j.open).sort((a, b) => a.sortDay.localeCompare(b.sortDay))[0]
   const first = w.name.split(" ")[0]!
   const [zones, controller, gate] = w.yard ?? []
@@ -195,10 +198,11 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
     statusFacts: { jobs: [], visitAhead: false, passInForce: false },
     band: {
       next: next ? { value: next.day ? (next.day.iso === WEEK_TODAY ? "Today" : shortDate(next.day.iso)) : "Unscheduled", sub: next.day ? `${next.day.time}${next.who ? `, ${next.who}` : ""}` : "Needs a day", jobId: next.id } : { value: "None", sub: "Nothing scheduled" },
-      unpaid: unpaid > 0 && out ? { value: money(unpaid), sub: out.status === "past-due" ? `Past due since ${shortDate(out.dueOn)}` : `Invoice sent, due ${shortDate(out.dueOn)}`, ...(out.status === "past-due" ? { alert: true } : {}), invoiceId: out.id } : { value: "$0", sub: "Nothing unpaid" },
+      unpaid: unpaid > 0 && out ? { value: money(unpaid), sub: out.status === "past-due" ? `Past due since ${shortDate(out.dueOn)}` : `Invoice sent, due ${shortDate(out.dueOn)}`, ...(out.status === "past-due" ? { alert: true } : {}), invoiceId: out.id } : owedNow > 0 ? { value: money(owedNow), sub: "No invoice yet" } : { value: "$0", sub: "Nothing unpaid" },
       pass: { value: "None", sub: "No Season Pass" },
       card: w.card ? { value: `${w.card.brand} ${w.card.last4}`, sub: `Expires ${w.card.expires}` } : { value: "No card", sub: "Add one when you collect" },
     },
+    ...(owedNow > 0 && !out ? { unpaid: money(unpaid) } : {}),
     ...(unpaid > 0 && out ? { unpaid: money(unpaid), openInvoice: { id: out.id, number: out.number, amount: money(out.balance), jobName: out.jobName, due: shortDate(out.dueOn) } } : {}),
     jobs,
     quotes: quoteRowsFor(quotes),
@@ -218,9 +222,9 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
   })
 }
 
-/** "Any time" or "9:00 am": the time the calendar holds for the visit, else Any time. */
+/** The time the calendar holds for the visit; a visit with a day that the calendar does not draw (a pass visit next season) reads its usual first time, never "Any time". */
 function liveTime(id: string): string {
   const v = liveOf(id)
-  if (!v || v.start === null) return "Any time"
+  if (!v || v.start === null) return "9:00 am"
   return `${Math.floor(v.start / 60) % 12 || 12}:${String(v.start % 60).padStart(2, "0")} ${v.start < 720 ? "am" : "pm"}`
 }

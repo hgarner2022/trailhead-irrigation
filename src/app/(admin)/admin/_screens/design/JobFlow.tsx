@@ -48,7 +48,7 @@ type Act =
 
 const START: Flow = { stage: "unscheduled", day: "", time: "Any time", extra: [] }
 const FIXTURE: Record<Stage, JobState> = { unscheduled: "unscheduled", scheduled: "scheduled", today: "today", active: "on-the-way", done: "done-unpaid", paid: "done-paid", invoice: "invoice-sent", canceled: "canceled" }
-const TODAY = "Today, Wed Nov 18"
+const TODAY = "Today, Thu Nov 12"
 const STEPS: [string, Stage[]][] = [["Schedule", ["unscheduled"]], ["Scheduled", ["scheduled"]], ["Today", ["today"]], ["Active", ["active"]], ["Complete", ["done"]], ["Billed", ["paid", "invoice"]]]
 
 type Ctx = { ch: Via; inv: { id: string; number: string } }
@@ -60,7 +60,7 @@ function reduce(f: Flow, a: Act, c: Ctx): Flow {
     case "done": return { ...f, stage: "done" }
     case "refund": return { ...f, refunded: true, extra: [...f.extra, say("email", "note", "Your $145 payment was refunded."), ...(c.ch === "both" || c.ch === "sms" ? [say("sms", "note", "Trailhead: your $145 payment was refunded.")] : [])] }
     case "paid": return { ...f, stage: "paid", paidBy: a.by, ref: a.ref, hadInvoice: f.stage === "invoice", refunded: false, extra: [...f.extra, ...(c.ch !== "sms" ? [say("email", "receipt", "Receipt: $145 for your repair at 480 Briggs St")] : []), ...(c.ch !== "email" ? [say("sms", "receipt", "Trailhead: receipt for $145, your repair at 480 Briggs St.")] : [])] }
-    case "invoice": return { ...f, stage: "invoice", report: a.report, extra: [...f.extra, ...sayVia(c.ch, "invoice", `Trailhead: invoice for your repair, $145, due Dec 2. Pay here: trailheadirrigation.com/pay/${c.inv.number}${a.report ? " Your visit report is attached." : ""}`)] }
+    case "invoice": return { ...f, stage: "invoice", report: a.report, extra: [...f.extra, ...sayVia(c.ch, "invoice", `Trailhead: invoice for your repair, $145, due Nov 26. Pay here: trailheadirrigation.com/pay/${c.inv.number}${a.report ? " Your visit report is attached." : ""}`)] }
     case "cancel": return { ...f, stage: "canceled", extra: !a.text ? f.extra : [...f.extra, ...sayVia(c.ch, "visit-cancelled", "Trailhead: your repair is canceled. Nothing was charged.")] }
     case "message": return { ...f, extra: [...f.extra, a.message] }
   }
@@ -74,7 +74,7 @@ function sayVia(via: Via, kind: Message["kind"], body: string): Message[] {
 }
 function say(channel: "email" | "sms", kind: Message["kind"], body: string): Message {
   seq += 1
-  return { id: `flow-${seq}`, clientId: "c-1", jobId: "job-1", channel, kind, body, at: new Date(Date.UTC(2026, 10, 18, 17, 0, seq)).toISOString(), status: "delivered" }
+  return { id: `flow-${seq}`, clientId: "c-1", jobId: "job-1", channel, kind, body, at: new Date(Date.UTC(2026, 10, 12, 17, 0, seq)).toISOString(), status: "delivered" }
 }
 
 const PAID_WORD: Record<string, string> = { card: "Card", check: "Check", venmo: "Venmo", cash: "Cash" }
@@ -107,7 +107,7 @@ function rawView(f: Flow): JobPageData {
     out.billing = paidBilling(by, f.ref, f.hadInvoice)
   }
   if (f.stage === "invoice") out.billing = { ...job.billing, invoices: job.billing.invoices?.map((i) => ({ ...i, note: f.report === false ? undefined : "Includes the visit report" })) }
-  if (f.instructions) out.notes = [{ id: "crew-instructions", at: "2026-11-18T17:05:00Z", actor: "Ryan", what: `Instructions for the crew: ${f.instructions}`, kind: "event" }, ...out.notes]
+  if (f.instructions) out.notes = [{ id: "crew-instructions", at: "2026-11-12T17:05:00Z", actor: "Ryan", what: `Instructions for the crew: ${f.instructions}`, kind: "event" }, ...out.notes]
   return out
 }
 
@@ -131,13 +131,32 @@ function Strip({ stage, onReset, embedded }: { stage: Stage; onReset: () => void
 
 type Ask = "schedule" | null
 
-export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV, unbuilt = false, strip = true }: { /** the prototype's own step strip ("Flow 1. Schedule ... 6. Billed"); false inside the field app, which shows the job as it is */ strip?: boolean; channel?: "text" | "email" | "both"; /** draw the features with no backend yet (`JobPage` `unbuilt`) */ unbuilt?: boolean; /** inside a walkthrough: its own strip has the one Start over */ embedded?: boolean; /** the invoice the flow sends: the walkthrough passes the one in its Invoices list */ invoice?: { id: string; number: string } }) {
+/** Whose job the flow walks (the walkthrough hands in the customer of its repair; the standalone story is Andrea Dalton's). */
+export interface FlowPerson { name: string; id: string; street: string; town: string; phone: { text: string; href: string }; email: string }
+const ANDREA: FlowPerson = { name: "Andrea Dalton", id: "c-1", street: "480 Briggs St", town: "Erie", phone: { text: "(970) 555-0123", href: "tel:+19705550123" }, email: "andrea.dalton@example.com" }
+/** The page, said about another customer: their name, number, email and street wherever the fixture says Andrea's. */
+function reskin(v: JobPageData, p: FlowPerson): JobPageData {
+  if (p === ANDREA) return v
+  const first = p.name.split(" ")[0]!
+  const t = (x: string) => x.replaceAll("Andrea", first).replaceAll("480 Briggs St", p.street).replaceAll(ANDREA.email, p.email).replaceAll(ANDREA.phone.text, p.phone.text)
+  return {
+    ...v,
+    customer: p.name,
+    customerId: p.id,
+    phone: p.phone,
+    where: v.where.map((f) => (f[0] === "Address" ? ["Address", `${p.street}, ${p.town}`] : f)) as JobPageData["where"],
+    notes: v.notes.map((n) => ({ ...n, what: t(n.what) })),
+    messages: v.messages.map((m) => ({ ...m, body: t(m.body) })),
+  }
+}
+
+export function JobFlow({ person = ANDREA, channel = "text", embedded = false, invoice = OLD_INV, unbuilt = false, strip = true }: { /** whose repair it is */ person?: FlowPerson; /** the prototype's own step strip ("Flow 1. Schedule ... 6. Billed"); false inside the field app, which shows the job as it is */ strip?: boolean; channel?: "text" | "email" | "both"; /** draw the features with no backend yet (`JobPage` `unbuilt`) */ unbuilt?: boolean; /** inside a walkthrough: its own strip has the one Start over */ embedded?: boolean; /** the invoice the flow sends: the walkthrough passes the one in its Invoices list */ invoice?: { id: string; number: string } }) {
   const via: Via = channel === "both" ? "both" : channel === "email" ? "email" : "sms"
   const pageChannel = channel === "email" ? "email" : "text"
   const [f, dispatch] = useReducer((state: Flow, act: Act) => reduce(state, act, { ch: via, inv: invoice }), START)
   const [ask, setAsk] = useState<Ask>(null)
   const [collecting, setCollecting] = useState(false)
-  const view = viewOf(f, invoice)
+  const view = reskin(viewOf(f, invoice), person)
   const handlers = {
     onCharge: async () => ({ ok: true as const }),
     onRecord: async ({ method, reference }: { method: string; reference?: string }) => (paying.current = { by: method, ref: reference }, { ok: true as const }),
@@ -150,7 +169,7 @@ export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV,
   const invoiceReport = useRef<boolean | null>(null)
   // the crew text is a Messages row to the person, not to the customer
   const onSchedule = (r: ScheduleResult) => {
-    const crew = r.crewText ? r.people.filter((p) => p !== "Ryan Garner").map((p) => ({ ...say("sms", "note", crewText({ day: r.day, time: r.time, address: "480 Briggs St", service: "Sprinkler repair", instructions: r.instructions })), toName: p })) : []
+    const crew = r.crewText ? r.people.filter((p) => p !== "Ryan Garner").map((p) => ({ ...say("sms", "note", crewText({ day: r.day, time: r.time, address: person.street, service: "Sprinkler repair", instructions: r.instructions })), toName: p })) : []
     dispatch({ type: "schedule", day: r.day, time: r.time, text: r.notify, people: r.people, instructions: r.instructions, crew })
   }
   const onDo = (label: string, variant?: string, how?: string) => {
@@ -162,8 +181,8 @@ export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV,
     else if (label === "Cancel job") dispatch({ type: "cancel", text: variant !== "quiet" })
     else if (label === "Send a payment reminder") {
       const via2: Via = how === "both" ? "both" : how === "email" ? "email" : how === "text" ? "sms" : via
-      const facts = { amount: "$145", service: "repair", dueOn: "Dec 2", line: variant, number: invoice.number }
-      const who = { first: "Andrea", phone: "(970) 555-0123", email: "andrea.dalton@example.com" }
+      const facts = { amount: "$145", service: "repair", dueOn: "Nov 26", line: variant, number: invoice.number }
+      const who = { first: person.name.split(" ")[0]!, phone: person.phone.text, email: person.email }
       for (const ch of via2 === "both" ? (["sms", "email"] as const) : ([via2] as const)) dispatch({ type: "message", message: say(ch, "invoice-reminder", reminderBody({ ...who, channel: ch === "sms" ? "text" : "email" }, facts)) })
     }
   }
@@ -171,7 +190,7 @@ export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV,
     <ToastProvider>
       {strip && <Strip embedded={embedded} stage={f.stage} onReset={() => dispatch({ type: "reset" })} />}
       <JobPage
-        job={{ ...view, contact: { channel: pageChannel, email: "andrea.dalton@example.com" } }}
+        job={{ ...view, contact: { channel: pageChannel, email: person.email } }}
         onDo={onDo}
         unbuilt={unbuilt}
         intercept={["Schedule", "Move"]}
@@ -179,7 +198,7 @@ export function JobFlow({ channel = "text", embedded = false, invoice = OLD_INV,
         handlers={handlers}
       />
       {ask === "schedule" && (
-        <ScheduleDialog verb={f.stage === "unscheduled" ? "Schedule" : "Move"} first={view.customer.split(" ")[0]!} channel={pageChannel} address="480 Briggs St" service="Sprinkler repair" onClose={() => setAsk(null)} onConfirm={onSchedule} />
+        <ScheduleDialog verb={f.stage === "unscheduled" ? "Schedule" : "Move"} first={view.customer.split(" ")[0]!} channel={pageChannel} address={person.street} service="Sprinkler repair" onClose={() => setAsk(null)} onConfirm={onSchedule} />
       )}
       {collecting && f.stage === "done" && view.collect && (
         <ConfirmDialog open onOpenChange={(o) => !o && setCollecting(false)} title="How is this paid?" actions="none" size="md" slot="flow-collect">

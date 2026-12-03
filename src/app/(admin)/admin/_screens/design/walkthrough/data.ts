@@ -25,6 +25,7 @@ export * from "./jobs-data"
 // A fixture's own ids (j1, p2027, i1, c-1 ...) are aliased to this world's ids by the person whose page the link is on (`resolveRoute`).
 
 const RYAN = "Ryan Garner"
+const AARON = "Aaron Lee"
 
 // -------------------------------------------------------------------------------------------------------------- customers
 
@@ -34,7 +35,7 @@ const swapContact = (d: CustomerPageData, over: Partial<CustomerPageData>): Cust
 const madeHere = (id: string): CustomerPageData["jobs"] =>
   allRows()
     .filter((r) => r.id.startsWith("new-") && customerIdOf(r.name) === id)
-    .map((r) => ({ id: r.id, name: r.title, open: true, sortDay: "2026-11-19", status: r.stage === "scheduled" ? ("scheduled" as const) : ("needs-a-day" as const), statusLabel: r.stage === "scheduled" ? "Scheduled" : "Unscheduled", money: null }))
+    .map((r) => ({ id: r.id, name: r.title, open: true, sortDay: "2026-11-13", status: r.stage === "scheduled" ? ("scheduled" as const) : ("needs-a-day" as const), statusLabel: r.stage === "scheduled" ? "Scheduled" : "Unscheduled", money: null }))
 
 /** Andrea's Consent card follows the customer walkthrough: the booking form gives tips and offers by email, Details' switch or the unsubscribe link withdraws it, with where it happened. */
 function withChoice(page: CustomerPageData): CustomerPageData {
@@ -52,7 +53,8 @@ export function customerPage(id: string): CustomerPageData | null {
   // the status is read from the jobs by `customerStatusOf`, never typed here
   if (!page) {
     const rows = allRows().filter((r) => customerIdOf(r.name) === id)
-    return isRealCustomer(id) ? null : buildWorldCustomer(id, { rows, invoices: INVOICES, quotes: Object.values(world.quotes), jobs: Object.values(world.jobs) })
+    const built = isRealCustomer(id) && id !== "andrea" ? null : buildWorldCustomer(id, { rows, invoices: INVOICES, quotes: Object.values(world.quotes), jobs: Object.values(world.jobs) })
+    return built && id === "andrea" ? withChoice(built) : built
   }
   // an archived customer for whom a job was made here is back: no archive date, so the function reads Active from the new open job
   const statusFacts = isActiveAgain(id) ? { ...page.statusFacts, archivedAt: null } : page.statusFacts
@@ -60,18 +62,6 @@ export function customerPage(id: string): CustomerPageData | null {
 }
 
 function customerPageBase(id: string): CustomerPageData | null {
-  if (id === "andrea") {
-    const d = customerPageOf("pass-holder")
-    return swapContact(d, {
-      id: "andrea",
-      band: { ...d.band, next: { value: "Mon, May 3", sub: "Any time, Ryan", jobId: "p2027" } },
-      jobs: d.jobs
-        .filter((j) => j.id !== "j2" && j.id !== "j0" && j.id !== "j3")
-        .map((j) => (j.id === "j1" ? { ...j, status: "needs-a-day" as const, statusLabel: "Unscheduled", day: undefined, who: undefined, sortDay: "2026-11-18" } : j))
-        .concat([{ id: "j2", name: "Season Pass 2026", open: false, sortDay: "2026-10-12", day: { iso: "2026-10-12", label: "Oct 12, 2026", time: "Any time", stops: 4 }, who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }]),
-      area: d.area.kind === "pass" ? { ...d.area, renewedFrom: { season: 2026, number: "TH-2026-0021", jobId: "j2" }, earlier: [{ season: 2026, number: "TH-2026-0021", jobId: "j2", state: "Done", renewedAs: { season: 2027, number: "TH-2027-0008", jobId: "p2027" } }] } : d.area,
-    })
-  }
   if (id === "marcus") {
     const d = customerPageOf("one-off")
     return swapContact(d, {
@@ -82,13 +72,13 @@ function customerPageBase(id: string): CustomerPageData | null {
       address: ["91 Main St", "Longmont, CO"],
       subtitle: "Customer since Jun 2026 · 91 Main St, Longmont",
       pills: [{ status: "overdue", label: "Past due $145" }],
-      band: { next: d.band.next, unpaid: { value: "$145", sub: "Past due since Nov 12", alert: true, invoiceId: "i1" }, pass: d.band.pass, card: { value: "No card", sub: "Add one when you collect" } },
+      band: { next: d.band.next, unpaid: { value: "$145", sub: "Past due since Nov 6", alert: true, invoiceId: "i1" }, pass: d.band.pass, card: { value: "No card", sub: "Add one when you collect" } },
       unpaid: "$145",
-      openInvoice: { id: "i1", number: "INV-2026-0035", amount: "$145", jobName: "Sprinkler repair", due: "Nov 12" },
-      jobs: d.jobs.map((j) => ({ ...j, day: j.day ? { ...j.day, iso: "2026-10-29", label: "Oct 29, 2026" } : j.day, sortDay: "2026-10-29", money: { word: "Past due since Nov 12", tone: "past-due" as const, note: "$145 unpaid" } })),
-      billing: { line: "Past due since Nov 12", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0035", jobId: "j1", jobName: "Sprinkler repair", amount: "$145", sent: "Oct 29", due: "Nov 12", status: "overdue", statusLabel: "Past due", sortDay: "2026-10-29" }], payments: [] },
-      messages: [{ ...d.messages[0]!, kind: "invoice", body: "Invoice INV-2026-0035: $145 for your repair at 91 Main St", at: "2026-10-29T17:00:00Z" }],
-      notes: [{ ...d.notes[0]!, what: "Sent invoice INV-2026-0035, $145, due Nov 12", at: "2026-10-29T17:00:00Z" }],
+      openInvoice: { id: "i1", number: "INV-2026-0035", amount: "$145", jobName: "Sprinkler repair", due: "Nov 6" },
+      jobs: d.jobs.map((j) => ({ ...j, day: j.day ? { ...j.day, iso: "2026-10-23", label: "Oct 29, 2026" } : j.day, sortDay: "2026-10-23", money: { word: "Past due since Nov 6", tone: "past-due" as const, note: "$145 unpaid" } })),
+      billing: { line: "Past due since Nov 6", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0035", jobId: "j1", jobName: "Sprinkler repair", amount: "$145", sent: "Oct 23", due: "Nov 6", status: "overdue", statusLabel: "Past due", sortDay: "2026-10-23" }], payments: [] },
+      messages: [{ ...d.messages[0]!, kind: "invoice", body: "Invoice INV-2026-0035: $145 for your repair at 91 Main St", at: "2026-10-23T17:00:00Z" }],
+      notes: [{ ...d.notes[0]!, what: "Sent invoice INV-2026-0035, $145, due Nov 6", at: "2026-10-23T17:00:00Z" }],
     })
   }
   if (id === "dale") {
@@ -97,10 +87,12 @@ function customerPageBase(id: string): CustomerPageData | null {
     return swapContact(d, { id: "dale", contact: { ...d.contact, phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } })
   }
   // the four of the customer-status design, as built in `customerPageOf`: their status is read from their jobs, never typed here
-  if (id === "priya") return swapContact(customerPageOf("nothing-yet"), { id })
-  if (id === "hal") return swapContact(customerPageOf("active-recent"), { id })
-  if (id === "ivy") return swapContact(customerPageOf("past-customer"), { id })
-  if (id === "gus") return swapContact(customerPageOf("archived"), { id })
+  // each of the four has their own number (the fixtures all carry Andrea's)
+  const own = (d: CustomerPageData): CustomerPageData => { const c = contactOf(d.name); return swapContact(d, { id, contact: { ...d.contact, phone: { text: c.text, href: c.href }, email: c.email } }) }
+  if (id === "priya") return own(customerPageOf("nothing-yet"))
+  if (id === "hal") return own(customerPageOf("active-recent"))
+  if (id === "ivy") return own(customerPageOf("past-customer"))
+  if (id === "gus") return own(customerPageOf("archived"))
   return null
 }
 
@@ -114,7 +106,7 @@ export interface CustomerListRow {
 }
 /** The seven customers shaped by hand; `customerRows` adds everyone else in the world. */
 export const CUSTOMER_ROWS: CustomerListRow[] = [
-  { id: "andrea", name: "Andrea Dalton", street: "480 Briggs St, Erie", next: "Mon, May 3", unpaid: 145, pass: "Season Pass 2027" },
+  { id: "andrea", name: "Andrea Dalton", street: "480 Briggs St, Erie", next: "None", unpaid: 0, pass: "" },
   { id: "marcus", name: "Marcus Bell", street: "91 Main St, Longmont", next: "None", unpaid: 145, pass: "" },
   { id: "dale", name: "Dale Whitaker", street: "212 Main St, Lafayette", next: "Mon, May 3", unpaid: 0, pass: "Season Pass 2027" },
   { id: "priya", name: "Priya Nair", street: "77 Aspen Way, Firestone", next: "None", unpaid: 0, pass: "" },
@@ -142,12 +134,13 @@ const OTHER_JOB: Record<string, string> = { i38: "g-reese", i35: "g-joe", i41: "
 const row = (id: string, n: string, customer: string, street: string, jobName: string, amount: number, sentOn: string, dueOn: string, status: InvoiceListRow["status"], who: string, over: Partial<InvoiceListRow> = {}): InvoiceListRow => ({ id, number: `INV-2026-${n}`, customerId: customerIdOf(customer), customer, street, jobId: "", jobName, amount, balance: status === "sent" || status === "past-due" ? amount : 0, sentOn, dueOn, status, who, ...over })
 
 export const INVOICES: InvoiceListRow[] = [
-  row("inv-42", "0042", "Andrea Dalton", "480 Briggs St", "Sprinkler repair", 145, "2026-11-12", "2026-12-02", "sent", RYAN, { jobId: "andrea-repair" }),
-  row("inv-31", "0031", "Andrea Dalton", "480 Briggs St", "Spring turn-on", 145, "2026-04-14", "2026-04-28", "paid", RYAN, { jobId: "pass-2026", paidOn: "2026-04-20" }),
-  row("inv-35", "0035", "Marcus Bell", "91 Main St", "Sprinkler repair", 145, "2026-10-29", "2026-11-12", "past-due", RYAN, { jobId: "marcus-repair" }),
-  ...INVOICE_ROWS.filter((r) => !["i42", "i35"].includes(r.id)).map((r) => ({ ...r, id: `inv-${r.number.slice(-2)}`, customerId: customerIdOf(r.customer), jobId: OTHER_JOB[r.id] ?? "" })),
-  row("inv-hal", "0003", "Hal Reed", "41 Cottonwood Dr", "Spring turn-on", 145, "2025-03-20", "2025-04-03", "past-due", RYAN, { jobId: "hal-turn-on" }),
-  { ...INVOICE_ROWS.find((r) => r.id === "i35")!, id: "inv-35-joe", number: "INV-2026-0036", customerId: "other-joe-alvarez", jobId: "g-joe", dueOn: "2026-11-12", sentOn: "2026-10-29" },
+  // Ana Ruiz's earlier repair, done Nov 4: the invoice is out, due in two weeks (her new repair, the one the flow walks, has none yet)
+  row("inv-42", "0042", "Ana Ruiz", "9 Laurel St", "Sprinkler repair", 145, "2026-11-05", "2026-11-19", "sent", AARON, { jobId: "ana-repair-earlier" }),
+  row("inv-35", "0035", "Marcus Bell", "91 Main St", "Sprinkler repair", 145, "2026-10-23", "2026-11-06", "past-due", RYAN, { jobId: "marcus-repair" }),
+  ...INVOICE_ROWS.filter((r) => !["i42", "i35"].includes(r.id)).map((r) => ({ ...r, id: `inv-${r.number.slice(-2)}`, customerId: customerIdOf(r.customer), jobId: OTHER_JOB[r.id] ?? "", who: r.who === "Hannah Garner" ? AARON : r.who })),
+  // a spring turn-on cannot be sent before the season opens on April 15
+  row("inv-hal", "0003", "Hal Reed", "41 Cottonwood Dr", "Spring turn-on", 145, "2025-04-20", "2025-05-04", "past-due", RYAN, { jobId: "hal-turn-on" }),
+  { ...INVOICE_ROWS.find((r) => r.id === "i35")!, id: "inv-35-joe", number: "INV-2026-0036", customerId: "other-joe-alvarez", jobId: "g-joe", dueOn: "2026-11-06", sentOn: "2026-10-23", who: AARON },
 ]
 
 const swapAll = (text: string, pairs: readonly (readonly [string, string])[]) => pairs.reduce((s, [a, b]) => (a && s.includes(a) ? s.replaceAll(a, b) : s), text)
@@ -203,16 +196,16 @@ export function invoicePage(id: string): InvoicePageData | null {
 
 // ------------------------------------------------------------------------------------------------------------ resolving links
 
-const COMMON_JOB: Record<string, string> = { "TH-2027-0008": "pass-2027", "TH-2026-0021": "pass-2026", "TH-2027-0011": "dale-pass-2027", "TH-2026-0003": "dale-pass-2026", "job-pv1": "pass-2026", "job-pv2": "pass-2026", "job-pv3": "andrea-repair", "job-1": "andrea-repair" }
+const COMMON_JOB: Record<string, string> = { "TH-2027-0011": "dale-pass-2027", "TH-2026-0003": "dale-pass-2026", "job-pv1": "dale-pass-2026", "job-pv2": "dale-pass-2026", "job-pv3": "andrea-repair", "job-1": "andrea-repair" }
 const OWNER_JOB: Record<string, Record<string, string>> = {
-  andrea: { p2027: "pass-2027", j1: "andrea-repair", j3: "andrea-repair", j2: "pass-2026", j0: "pass-2026" },
+  andrea: { j1: "andrea-repair", j3: "andrea-repair" },
   dale: { p2027: "dale-pass-2027", p2026: "dale-pass-2026" },
   marcus: { j1: "marcus-repair" },
   hal: { j1: "hal-turn-on" },
   ivy: { j1: "ivy-repair" },
   gus: { j1: "gus-blowout" },
 }
-const OWNER_INVOICE: Record<string, Record<string, string>> = { andrea: { i0: "inv-31", i1: "inv-42" } }
+const OWNER_INVOICE: Record<string, Record<string, string>> = {}
 
 /** The first invoice a customer has that is still out, else any they have, else Andrea's: where a fixture's generic "inv-1" lands. */
 function invoiceOf(owner: string | undefined): string {
@@ -229,7 +222,7 @@ export function resolveRoute(route: Route, owner?: string): Route {
     return { screen: "customer", id: ({ c2: "dale", c3: "marcus" } as Record<string, string>)[id] ?? id }
   }
   if (route.screen === "job") return { ...route, id: OWNER_JOB[owner ?? ""]?.[id] ?? COMMON_JOB[id] ?? id }
-  if (route.screen === "invoice") return { screen: "invoice", id: OWNER_INVOICE[owner ?? ""]?.[id] ?? (id === "i1" ? invoiceOf(owner) : id === "i0" ? "inv-31" : id) }
+  if (route.screen === "invoice") return { screen: "invoice", id: OWNER_INVOICE[owner ?? ""]?.[id] ?? (id === "i1" ? invoiceOf(owner) : id === "i0" ? invoiceOf(owner) : id) }
   return route
 }
 

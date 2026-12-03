@@ -35,8 +35,8 @@ const laptopPath: Story["play"] = async ({ canvasElement }) => {
   const c = within(canvasElement)
   await expect(await c.findByRole("heading", { level: 1, name: "Jobs" })).toBeInTheDocument()
   // a job opens from its grid row
-  await userEvent.click((await c.findAllByText("Andrea Dalton"))[0]!)
-  await waitFor(() => expect(route(canvasElement)).toBe("job:andrea-repair"))
+  await userEvent.click((await c.findAllByText("Ana Ruiz"))[0]!)
+  await waitFor(() => expect(route(canvasElement)).toBe("job:flow-repair"))
   // the flow: Schedule, Mark done, send the invoice
   const body = within(document.body)
   await userEvent.click(await c.findByRole("button", { name: "Schedule" }))
@@ -49,9 +49,9 @@ const laptopPath: Story["play"] = async ({ canvasElement }) => {
   await userEvent.click((await c.findAllByRole("link", { name: /INV-2026-0042/ }))[0]!)
   await waitFor(() => expect(route(canvasElement)).toBe("invoice:inv-42"))
   // the customer opens from its chip
-  await userEvent.click((await c.findAllByRole("link", { name: /Andrea Dalton/ }))[0]!)
-  await waitFor(() => expect(route(canvasElement)).toBe("customer:andrea"))
-  await expect(await c.findByRole("heading", { level: 1, name: "Andrea Dalton" })).toBeInTheDocument()
+  await userEvent.click((await c.findAllByRole("link", { name: /Ana Ruiz/ }))[0]!)
+  await waitFor(() => expect(route(canvasElement)).toBe("customer:other-ana-ruiz"))
+  await expect(await c.findByRole("heading", { level: 1, name: "Ana Ruiz" })).toBeInTheDocument()
   // Invoices in the rail, then an invoice, then back to Jobs
   await userEvent.click(await c.findByRole("link", { name: /^Invoices/ }))
   await waitFor(() => expect(route(canvasElement)).toBe("invoices"))
@@ -102,7 +102,7 @@ export const FromSearchTest: Story = {
 const receiptPath: Story["play"] = async ({ canvasElement }) => {
   const c = within(canvasElement)
   const body = within(document.body)
-  await userEvent.click((await c.findAllByText("Andrea Dalton"))[0]!)
+  await userEvent.click((await c.findAllByText("Ana Ruiz"))[0]!)
   await userEvent.click(await c.findByRole("button", { name: "Schedule" }))
   await userEvent.click(await body.findByRole("button", { name: /Schedule and notify the customer/ }))
   await userEvent.click(await c.findByRole("button", { name: "Mark done" }))
@@ -113,12 +113,12 @@ const receiptPath: Story["play"] = async ({ canvasElement }) => {
   // some versions of the dialog ask once more before the payment is recorded
   const more = await body.findAllByRole("button", { name: /Record the payment/ }, { timeout: 800 }).catch(() => [])
   if (more.length) await userEvent.click(more[more.length - 1]!)
-  await expect(await body.findByText("Recorded. Andrea gets a receipt by text.")).toBeInTheDocument()
+  await expect(await body.findByText(/^Recorded\. \w+ gets a receipt by text\.$/)).toBeInTheDocument()
   await userEvent.click(await body.findByRole("button", { name: "View the receipt" }))
   await waitFor(() => expect(route(canvasElement)).toMatch(/^receipt:check\|2210/))
   await expect(await c.findByText("Check number")).toBeInTheDocument()
 }
-const receiptStack = [{ screen: "jobs" }, { screen: "job", id: "andrea-repair" }, { screen: "receipt", id: "check|2210" }] as const
+const receiptStack = [{ screen: "jobs" }, { screen: "job", id: "flow-repair" }, { screen: "receipt", id: "check|2210" }] as const
 
 /** The receipt Andrea gets after a check (number 2210) is recorded on her repair, with Back to the job. */
 export const Receipt: Story = { name: "Receipt", args: { startStack: [...receiptStack] }, globals: laptop }
@@ -135,7 +135,7 @@ export const NewJobFromCustomerTest: Story = {
     const c = within(canvasElement)
     const body = within(document.body)
     await userEvent.click(await c.findByRole("link", { name: "New job" }))
-    await expect(await body.findByText("Last job: Sprinkler repair, Nov 12. $145 unpaid.")).toBeInTheDocument()
+    await expect(await body.findByText("Last job: Sprinkler repair, Nov 6. $145 unpaid.")).toBeInTheDocument()
     await expect(await body.findByRole("button", { name: "Change" })).toBeInTheDocument()
     await expect(body.getByText("4417")).toBeInTheDocument()
   },
@@ -210,7 +210,7 @@ export const NewJobUnarchivesTest: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const body = within(document.body)
-    await expect(await c.findByText(/Archived Nov 20/)).toBeInTheDocument()
+    await expect(await c.findByText(/Archived Nov 14/)).toBeInTheDocument()
     await userEvent.click(await c.findByRole("link", { name: "New job" }))
     await userEvent.selectOptions(await body.findByLabelText("What are we doing?"), "repair")
     await userEvent.click(await body.findByRole("button", { name: "Add job" }))
@@ -377,7 +377,7 @@ export const RequestToJobTest: Story = {
 }
 
 /** A request sent from the booking form in the customer walkthrough is in Requests: New, first in the list, with the customer's words, photos and address, and no customer made. */
-const SENT = { id: "rq-sent-test", at: "2026-11-20T10:00:00Z", first: "Sam", last: "Ito", phone: "(970) 555-0100", email: "sam.ito@example.com", contact: "text" as const, street: "7 Oak St", town: "Erie", serviceKey: "lights", serviceName: "Christmas lights", words: "The roofline and two trees.", photos: [{ name: "a.jpg", src: "data:image/svg+xml;utf8,a" }, { name: "b.jpg", src: "data:image/svg+xml;utf8,b" }] }
+const SENT = { id: "rq-sent-test", at: "2026-11-14T10:00:00Z", first: "Sam", last: "Ito", phone: "(970) 555-0100", email: "sam.ito@example.com", contact: "text" as const, street: "7 Oak St", town: "Erie", serviceKey: "lights", serviceName: "Christmas lights", words: "The roofline and two trees.", photos: [{ name: "a.jpg", src: "data:image/svg+xml;utf8,a" }, { name: "b.jpg", src: "data:image/svg+xml;utf8,b" }] }
 export const RequestFromTheBookingForm: Story = {
   name: "Request from the booking form",
   args: { start: { screen: "requests" } },
@@ -430,7 +430,7 @@ export const HomeRequestRowsTest: Story = {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ the Schedule (Nov 25 2026)
-// The Schedule is the Schedule prototype over a calendar read from the job pages (today is Wed, Nov 18): a visit opens its peek (Open job goes to its job page), Schedule and Move there list the best
+// The Schedule is the Schedule prototype over a calendar read from the job pages (today is Thu, Nov 12): a visit opens its peek (Open job goes to its job page), Schedule and Move there list the best
 // times, a drag says "Moved to ..." with Notify the customer and Undo, New job lists the best times under its Day, and Settings > People holds Time off.
 
 /** Starts on the Schedule, this week. Click a visit for its peek and press Open job to land on its job page; press Schedule on a job with no day (open Unscheduled) or Move on a job page to see the best times. */
@@ -446,9 +446,9 @@ export const ScheduleVisitToJobPageTest: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const body = within(document.body)
-    await userEvent.click((await c.findAllByRole("button", { name: /^Aspen Dr, Repair/ }))[0]!)
+    await userEvent.click((await c.findAllByRole("button", { name: /^Cherry Ave, Repair/ }))[0]!)
     await userEvent.click(await body.findByRole("button", { name: "Open job" }))
-    await waitFor(() => expect(route(canvasElement)).toBe("job:g-sam"))
+    await waitFor(() => expect(route(canvasElement)).toBe("job:job-r3"))
     await userEvent.click(await c.findByRole("button", { name: "More" }))
     await userEvent.click(await body.findByRole("menuitem", { name: "Move" }))
     const dialog = await body.findByRole("dialog", { name: "Move the visit" })
@@ -460,7 +460,7 @@ export const ScheduleVisitToJobPageTest: Story = {
     await expect(await body.findByText(/^Moved to /)).toBeInTheDocument()
     await userEvent.click(await c.findByRole("link", { name: "Schedule" }))
     await waitFor(() => expect(route(canvasElement)).toBe("schedule"))
-    await expect((await c.findAllByRole("button", { name: /^Aspen Dr, Repair/ })).length).toBe(2)
+    await expect((await c.findAllByRole("button", { name: /^Cherry Ave, Repair/ })).length).toBe(1)
   },
 }
 
@@ -473,13 +473,13 @@ export const ScheduleMoveShowsEverywhereTest: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const body = within(document.body)
-    // Sam Ortiz has Aspen Dr at 9:00 today; Home's Today lists him
-    await expect((await c.findAllByText(/^Sam\b/)).length).toBeGreaterThan(0)
+    // Bryan Foster has Cherry Ave at 11:45 today; Home's Today lists him
+    await expect((await c.findAllByText(/^Bryan\b/)).length).toBeGreaterThan(0)
     await userEvent.click((await c.findAllByRole("link", { name: "Schedule" }))[0]!)
     await waitFor(() => expect(route(canvasElement)).toBe("schedule"))
-    await userEvent.click((await c.findAllByRole("button", { name: /^Aspen Dr, Repair/ }))[0]!)
+    await userEvent.click((await c.findAllByRole("button", { name: /^Cherry Ave, Repair/ }))[0]!)
     await userEvent.click(await body.findByRole("button", { name: "Open job" }))
-    await waitFor(() => expect(route(canvasElement)).toBe("job:g-sam"))
+    await waitFor(() => expect(route(canvasElement)).toBe("job:job-r3"))
     await userEvent.click(await c.findByRole("button", { name: "More" }))
     await userEvent.click(await body.findByRole("menuitem", { name: "Move" }))
     const dialog = await body.findByRole("dialog", { name: "Move the visit" })
@@ -489,12 +489,12 @@ export const ScheduleMoveShowsEverywhereTest: Story = {
     await userEvent.click((await within(list).findAllByRole("radio"))[0]!)
     await userEvent.click(await within(dialog).findByRole("button", { name: /Move and notify the customer/ }))
     // the job page's Day now reads the new day, not Today
-    await waitFor(() => expect(within(canvasElement).queryByText(/^Today, Wed Nov 18$/)).toBeNull())
+    await waitFor(() => expect(within(canvasElement).queryByText(/^Today, Thu Nov 12$/)).toBeNull())
     await userEvent.click((await c.findAllByRole("link", { name: "Jobs" }))[0]!)
-    const row = (await c.findAllByText("Sam Ortiz"))[0]!.closest("tr")!
+    const row = (await c.findAllByText("Bryan Foster"))[0]!.closest("tr")!
     await expect(within(row as HTMLElement).queryByText("Today")).toBeNull()
     await userEvent.click((await c.findAllByRole("link", { name: "Home" }))[0]!)
-    await waitFor(() => expect(c.queryAllByText(/^Sam\b/)).toHaveLength(0))
+    await waitFor(() => expect(c.queryAllByText(/^Bryan\b/)).toHaveLength(0))
   },
 }
 
@@ -509,7 +509,7 @@ export const ScheduleUnscheduledRowTest: Story = {
     const body = within(document.body)
     await userEvent.click(await c.findByRole("button", { name: /^Unscheduled \(\d+\)$/ }))
     await expect(await c.findAllByText(/^Suggested: /)).not.toHaveLength(0)
-    await userEvent.click(await c.findByRole("button", { name: "Schedule Andrea Dalton" }))
+    await userEvent.click(await c.findByRole("button", { name: "Schedule Ana Ruiz" }))
     const dialog = await body.findByRole("dialog", { name: "Schedule visit" })
     await expect(await within(await within(dialog).findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio", { checked: true })).toHaveLength(1)
   },
@@ -540,7 +540,7 @@ export const SettingsPeopleTimeOffTest: Story = {
   args: { start: { screen: "settings" } },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    await expect(await c.findByText("Fri, Nov 20, 12 to 2 pm")).toBeInTheDocument()
+    await expect(await c.findByText("Mon, Nov 16, 2 to 4 pm")).toBeInTheDocument()
     await userEvent.click((await c.findAllByRole("button", { name: /^Add time off for / }))[0]!)
     const dialog = await within(document.body).findByRole("dialog", { name: "Time off" })
     await expect(within(dialog).queryByText("Person")).toBeNull()

@@ -8,7 +8,7 @@ import { collectConfirm, footerConfirms, type ConfirmCopy, type ConfirmFacts } f
 // the amount, the card or the channel and the message that goes out, in one or two plain sentences. Pure screens over the words in
 // `confirm-copy.ts`; the buttons only close.
 
-const FACTS: ConfirmFacts = { first: "Andrea", service: "repair", amount: "$145", phone: "(970) 555-0123", address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Dec 2" }
+const FACTS: ConfirmFacts = { first: "Andrea", service: "repair", amount: "$145", phone: "(970) 555-0123", address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Nov 26" }
 const FOOTER = footerConfirms(FACTS)
 
 function Dialog({ copy }: { copy: ConfirmCopy }) {
@@ -37,11 +37,11 @@ export const ChargeCard: Story = { ...story(collectConfirm("card", FACTS)), name
 export const RecordCheck: Story = { ...story(collectConfirm("check", FACTS, "1042")), name: "Record check" }
 export const RecordVenmo: Story = { ...story(collectConfirm("venmo", FACTS, "@andrea-d")), name: "Record venmo" }
 export const RecordCash: Story = { ...story(collectConfirm("cash", FACTS)), name: "Record cash" }
-/** "Send the invoice for $145 by text to (970) 555-0123, due Dec 2." */
+/** "Send the invoice for $145 by text to (970) 555-0123, due Nov 26." */
 export const SendInvoice: Story = { ...story(collectConfirm("invoice", FACTS)), name: "Send invoice" }
 /** The exact text that goes out, with the number it goes to. */
 export const PaymentReminderDue: Story = { ...story(footerConfirms(FACTS)["Send a payment reminder"]!), name: "Payment reminder due" }
-export const PaymentReminderPastDue: Story = { ...story(footerConfirms({ ...FACTS, dueOn: "Nov 17", pastDue: true })["Send a payment reminder"]!), name: "Payment reminder past due" }
+export const PaymentReminderPastDue: Story = { ...story(footerConfirms({ ...FACTS, dueOn: "Nov 11", pastDue: true })["Send a payment reminder"]!), name: "Payment reminder past due" }
 export const MoveVisit: Story = { ...story(FOOTER.Move!), name: "Move visit" }
 export const OnMyWay: Story = { ...story(FOOTER["On my way"]!), name: "On my way" }
 /** The same check while an invoice is out: the receipt, and the open invoice is settled and its pay link closes. */
@@ -54,7 +54,7 @@ export const CancelPass: Story = { ...story(FOOTER["Cancel pass"]!), name: "Canc
 export const CancelJobPhone: Story = { name: "Cancel job, phone", ...story(FOOTER["Cancel job"]!), globals: { viewport: { value: "phone", isRotated: false } } }
 
 // The payment reminder dialog in each channel (Hannah, Nov 19 2026: "an option to send a reminder by email or by text"): the choice under the heading, the sentence and the preview following it.
-const INVOICE = { number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 12" }
+const INVOICE = { number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 6" }
 const WHO = { first: "Marcus", channel: "text" as "text" | "email", phone: "(970) 555-0123", email: "marcus.bell@example.com" }
 const reminder = (who: Partial<typeof WHO>) => <ReminderDialog who={{ ...WHO, ...who }} invoice={INVOICE} onClose={() => undefined} onSend={() => undefined} />
 const phone = { viewport: { value: "phone", isRotated: false } }

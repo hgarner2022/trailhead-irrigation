@@ -11,7 +11,7 @@ import { money } from "@/lib/admin/format"
 
 // The Jobs grid with the column the design proposes: Billing in place of Money (docs/plans/2026-11-19-job-object-design.md). One row per job:
 // Job, Customer (with the street under the name), Status, Visits, Total, Billing, Next. Billing is the money word of the job from `words.ts`
-// ("Invoice sent, due Dec 2", "Past due since Nov 17", "$145 unpaid", "Paid, Venmo") and is empty while nothing is due. The Job filter lists
+// ("Invoice sent, due Nov 26", "Past due since Nov 11", "$145 unpaid", "Paid, Venmo") and is empty while nothing is due. The Job filter lists
 // the services. The job's name is the row's one link and the whole row opens the job page; nothing else in a row is a link. Pure props.
 
 export type BillingState = "owed" | "bill-sent" | "overdue" | "paid" | "refunded"
@@ -21,7 +21,7 @@ export const BILLING_WORDS: Record<BillingState, string> = { owed: "Unpaid", "bi
 export type GridStatus = "today" | "active" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled"
 export const GRID_WORDS: Record<GridStatus, string> = { today: "Today", active: "Active", unscheduled: "Unscheduled", scheduled: "Scheduled", late: "Late", done: "Complete", cancelled: "Canceled" }
 export const GRID_TONE: Record<GridStatus, PillStatus> = { today: "today", active: "job-active", unscheduled: "needs-a-day", scheduled: "scheduled", late: "overdue", done: "done", cancelled: "cancelled" }
-export const WHO_OPTIONS = ["Ryan Garner", "Hannah Garner", "No one yet"].map((w) => ({ value: w, label: w }))
+export const WHO_OPTIONS = ["Ryan Garner", "Aaron Lee", "No one yet"].map((w) => ({ value: w, label: w }))
 
 export interface GridJob {
   id: string
@@ -32,7 +32,7 @@ export interface GridJob {
   property: string
   /** where the job stands today: Today (a visit is today) comes first */
   stage: GridStatus
-  /** the person on the job's next visit: Ryan Garner, Hannah Garner or No one yet */
+  /** the person on the job's next visit: Ryan Garner, Aaron Lee or No one yet */
   who: string
   /** the Season Pass season, empty for a one-off */
   season: string

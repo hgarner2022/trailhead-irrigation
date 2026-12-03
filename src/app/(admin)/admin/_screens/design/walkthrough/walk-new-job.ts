@@ -22,17 +22,18 @@ export const WALK_TODAY = VISITS_TODAY
 
 const client = (id: string, firstName: string, lastName: string, address: string, town: Client["town"], phone: string, email: string, hasPass: boolean): Client => ({ id, firstName, lastName, address, town, phone, email, jobberUrl: "", hasPass, app: true })
 export const WALK_CLIENTS: Client[] = [
-  client("andrea", "Andrea", "Dalton", "480 Briggs St", "Erie", "(970) 555-0123", "andrea.dalton@example.com", true),
+  client("andrea", "Andrea", "Dalton", "480 Briggs St", "Erie", "(970) 555-0123", "andrea.dalton@example.com", false),
   client("marcus", "Marcus", "Bell", "91 Main St", "Longmont", "(970) 555-0188", "marcus.bell@example.com", false),
   client("dale", "Dale", "Whitaker", "212 Main St", "Lafayette", "(970) 555-0140", "dale.whitaker@example.com", true),
-  client("priya", "Priya", "Nair", "77 Aspen Way", "Firestone", "(970) 555-0123", "priya.nair@example.com", false),
-  client("hal", "Hal", "Reed", "41 Cottonwood Dr", "Erie", "(970) 555-0123", "hal.reed@example.com", false),
-  client("ivy", "Ivy", "Lund", "9 Meadow Ln", "Louisville", "(970) 555-0123", "ivy.lund@example.com", false),
-  client("gus", "Gus", "Pratt", "70 Ridge Rd", "Lafayette", "(970) 555-0123", "gus.pratt@example.com", false),
+  client("priya", "Priya", "Nair", "77 Aspen Way", "Firestone", "(970) 555-0161", "priya.nair@example.com", false),
+  client("hal", "Hal", "Reed", "41 Cottonwood Dr", "Erie", "(970) 555-0162", "hal.reed@example.com", false),
+  client("ivy", "Ivy", "Lund", "9 Meadow Ln", "Louisville", "(970) 555-0163", "ivy.lund@example.com", false),
+  client("gus", "Gus", "Pratt", "70 Ridge Rd", "Lafayette", "(970) 555-0164", "gus.pratt@example.com", false),
 ]
 
 /** Everyone else of the world is on the sheet's type-ahead too, so a job can be made for any customer a chip opens. */
 for (const [id, w] of Object.entries(WORLD_CUSTOMERS)) {
+  if (WALK_CLIENTS.some((c) => c.id === id)) continue
   const [first = "", ...rest] = w.name.split(" ")
   WALK_CLIENTS.push(client(id, first, rest.join(" "), w.street, w.town as Client["town"], w.phone, w.email, false))
 }
@@ -47,14 +48,14 @@ function whoFor(customerId?: string, fresh?: NewVisitInput["newCustomer"]) {
   if (fresh) {
     // a person made here has a customer page from the moment their job exists: their contact details and property are kept for it
     const name = `${fresh.firstName} ${fresh.lastName}`.trim()
-    registerWorldCustomer(customerIdOf(name), { name, phone: fresh.phone ?? "", email: fresh.email ?? "", channel: fresh.email && !fresh.phone ? "email" : "text", street: fresh.property.address, town: fresh.property.town, since: "2026-11-20" })
+    registerWorldCustomer(customerIdOf(name), { name, phone: fresh.phone ?? "", email: fresh.email ?? "", channel: fresh.email && !fresh.phone ? "email" : "text", street: fresh.property.address, town: fresh.property.town, since: "2026-11-14" })
     return { name, property: `${fresh.property.address}, ${fresh.property.town}` }
   }
   const c = WALK_CLIENTS.find((x) => x.id === customerId)
   return { name: c ? `${c.firstName} ${c.lastName}` : "New customer", property: c ? `${c.address}, ${c.town}` : "" }
 }
 
-/** New work for an archived customer brings them back (docs/plans/2026-11-20 customer status: "New work brings them back"): no archive date, status read again, and the caller says so. */
+/** New work for an archived customer brings them back (docs/plans/2026-11-14 customer status: "New work brings them back"): no archive date, status read again, and the caller says so. */
 function bringBack(customerId: string | undefined, onActiveAgain?: (name: string) => void) {
   const page = customerId ? customerPage(customerId) : null
   if (!customerId || page?.status !== "archived") return

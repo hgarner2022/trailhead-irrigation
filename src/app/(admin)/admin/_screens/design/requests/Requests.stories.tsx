@@ -193,9 +193,9 @@ export const Rail: Story = { name: "Rail with the count", args: List.args, rende
 export const RailPhone: Story = { name: "Rail with the count, phone", args: List.args, render: () => list(), globals: phone }
 
 const quotes: Extract<RequestRow, { kind: "quote-waiting" | "quote-decided" }>[] = [
-  { kind: "quote-waiting", id: "Q-2026-0007", jobId: "q-beth", customer: "Beth Orr", service: "Christmas lights", amount: "$1,200", sentAt: "2026-11-09T21:00:00Z" },
-  { kind: "quote-waiting", id: "Q-2026-0008", jobId: "q-greg", customer: "Greg Olsen", service: "Larger sprinkler repair", amount: "$860", sentAt: "2026-11-14T17:00:00Z", remindedAt: "2026-11-16T17:00:00Z" },
-  { kind: "quote-decided", id: "Q-2026-0006", jobId: "q-lena", customer: "Lena Park", outcome: "approved", amount: "$1,800", at: "2026-11-18T14:00:00Z" },
+  { kind: "quote-waiting", id: "Q-2026-0007", jobId: "q-beth", customer: "Beth Orr", service: "Christmas lights", amount: "$1,200", sentAt: "2026-11-03T21:00:00Z" },
+  { kind: "quote-waiting", id: "Q-2026-0008", jobId: "q-greg", customer: "Greg Olsen", service: "Larger sprinkler repair", amount: "$860", sentAt: "2026-11-08T17:00:00Z", remindedAt: "2026-11-10T17:00:00Z" },
+  { kind: "quote-decided", id: "Q-2026-0006", jobId: "q-lena", customer: "Lena Park", outcome: "approved", amount: "$1,800", at: "2026-11-12T14:00:00Z" },
 ]
 const home = (readOnly = false) => (
   <RequestsShell current="home">

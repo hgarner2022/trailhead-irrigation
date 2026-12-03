@@ -166,7 +166,7 @@ export const HomePeekTest: Story = {
   render: () => <Walkthrough start={{ screen: "home" }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    const stop = (await c.findAllByText(/^Sam\b/))[0]!.closest("button")!
+    const stop = (await c.findAllByText(/^Bryan\b/))[0]!.closest("button")!
     await userEvent.click(stop)
     const peek = await waitFor(() => {
       const el = document.querySelector<HTMLElement>(".visit-peek")

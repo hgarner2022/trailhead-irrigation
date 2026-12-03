@@ -45,7 +45,7 @@ function bandOf(data: MultiTripData) {
 }
 
 function factsOf(data: MultiTripData, customer?: PageCustomer): ConfirmFacts {
-  return { first: customer?.name.split(" ")[0] ?? "Andrea", service: data.pass ? "Season Pass" : "repair", amount: "$145", channel: "text", email: "andrea.dalton@example.com", phone: CONTACT.sms, address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Dec 2" }
+  return { first: customer?.name.split(" ")[0] ?? "Andrea", service: data.pass ? "Season Pass" : "repair", amount: "$145", channel: "text", email: "andrea.dalton@example.com", phone: CONTACT.sms, address: "480 Briggs St", cardWords: "Visa ending 4242", dueOn: "Nov 26" }
 }
 
 /** Whose page it is, when not Andrea Dalton (the fixtures are hers): the aside card and the confirmations name them. */
