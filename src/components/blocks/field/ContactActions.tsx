@@ -46,13 +46,13 @@ export function ContactActions({ directionsHref, callHref, onText, onDirections,
           live && label !== "Text" ? (
             <Button key={label} asChild variant="outline" size="field" className="px-2">
               <a href={label === "Directions" ? directionsHref : callHref} aria-label={name} {...(label === "Directions" ? { target: "_blank", rel: "noreferrer" } : {})}>
-                <Icon className="size-4" aria-hidden />
+                <Icon className="size-4 shrink-0" aria-hidden />
                 {label}
               </a>
             </Button>
           ) : (
             <Button key={label} type="button" variant="outline" size="field" className="px-2" aria-label={name} onClick={act}>
-              <Icon className="size-4" aria-hidden />
+              <Icon className="size-4 shrink-0" aria-hidden />
               {label}
             </Button>
           ),

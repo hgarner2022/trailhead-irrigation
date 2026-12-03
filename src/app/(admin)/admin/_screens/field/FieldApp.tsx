@@ -84,11 +84,9 @@ const ok = async () => ({ ok: true as const })
 
 export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role = "tech", who: whoProp, start = role === "admin" ? { at: "tab", tab: "home" } : { at: "tab", tab: "day" }, startSheet, startCustomer, quoteCustomerIds = [], startSearch, offline = false, team }: FieldAppProps) {
   useFieldType()
-  // Ryan's team: the other people's days (an admin on his own stops reads Aaron's through the team line; nobody else means no line)
   const teamStart = team ?? (role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? TEAM_STOPS : [])
   const [teamIds] = useState(() => new Set(teamStart.map((t) => t.id)))
   const [stops, setStops] = useState<FieldStop[]>(() => [...initial, ...teamStart])
-  // the customers and jobs behind this person's stops are in the office's world (one set of records); a tech's lists and search hold only those
   const [mineIds] = useState(() => joinWorld(initial, day))
   const viewer: FieldViewer = useMemo(() => ({ role, me: "me", customerIds: [...mineIds, ...quoteCustomerIds] }), [role, mineIds, quoteCustomerIds])
   const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
@@ -116,7 +114,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const today = myDay(shownStops, day)
   const find = (id: string) => stops.find((s) => s.id === id)
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
-  // the Schedule's day: today, one of the next days, or Week (every day ahead in one list)
   const [picked, setPicked] = useState<string>(start.at === "week" || (start.at === "tab" && (start as { tab: Tab }).tab === "schedule") ? WEEK : STRIP_TODAY)
   const tab = (t: Tab) => (t !== "messages" && t !== "home" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
@@ -132,6 +129,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (stop) return open(stop.id)
     setScreen({ at: "office", route: r })
   }
+  const jobCustomer = (jobId: string) => { const r = allRows().find((x) => x.id === jobId); return r ? customerIdOf(r.name) : undefined }
   const jobRows = () => ownRows(allRows(), (r) => customerIdOf(r.name), viewer)
   // a record that is not this person's reads as the office's not-found page, never its facts
   const notMine = (route: Route) => role === "tech" && ((route.screen === "customer" && !canSeeCustomer(route.id ?? "", viewer)) || (route.screen === "job" && !jobRows().some((r) => r.id === route.id)))
@@ -160,6 +158,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           if (a && to) (e.preventDefault(), e.stopPropagation(), go(to))
         }}
       >
+        {route.screen === "job" && route.id && !gated && !notMine(route) && jobCustomer(route.id) && <CustomerStrip customerId={jobCustomer(route.id)!} within={recordRef} onText={() => { const p = people.find((x) => x.customerId === jobCustomer(route.id!)); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
         {route.screen === "customer" && route.id && !gated && !notMine(route) && <CustomerStrip customerId={route.id} within={recordRef} onText={() => { const p = people.find((x) => x.customerId === route.id); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
         {/* a record's page has its own crumb to its list: one way back, never two */}
         {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
@@ -277,7 +276,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (to) go(to)
   }
   const OFFICE_LISTS = ["customers", "quotes", "invoices", "requests", "customer", "quote", "invoice", "request"]
-  const frameTab: FieldTabId = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? "more" : screen.at === "office" ? (screen.route.screen === "jobs" || screen.route.screen === "job" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? "more" : "schedule") : "schedule"
+  const frameTab: FieldTabId | null = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? null : screen.at === "office" ? (screen.route.screen === "jobs" || screen.route.screen === "job" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? null : "schedule") : "schedule"
   const onTab = (id: FieldTabId) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "needs" ? tab("messages") : id === "jobs" ? setScreen({ at: "office", route: { screen: "jobs" } }) : undefined)
   const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
   const list = (id: Route["screen"], label: string, icon: typeof Users, count?: number) => ({ id, label, icon, count, onSelect: () => setScreen({ at: "office", route: { screen: id } as Route }) })

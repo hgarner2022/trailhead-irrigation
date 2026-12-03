@@ -1,0 +1,222 @@
+{
+ "role": "ryan",
+ "width": 375,
+ "results": [
+  {
+   "n": 1,
+   "name": "home",
+   "pressed": "Open the app (Ryan)",
+   "seen": "Home: Today's money, the next-visit card with On my way inside it, People, Needs action",
+   "result": "PASS",
+   "file": "01-home.png"
+  },
+  {
+   "n": 2,
+   "name": "on-my-way",
+   "pressed": "On my way (in the card)",
+   "seen": "The stop opened with the Active pill and Mark done",
+   "result": "PASS",
+   "file": "02-on-my-way.png"
+  },
+  {
+   "n": 3,
+   "name": "stop",
+   "pressed": "(nothing: the stop)",
+   "seen": "Street, customer, service, Active, Directions, Call, Text, gate code line",
+   "result": "PASS",
+   "file": "03-stop.png"
+  },
+  {
+   "n": 4,
+   "name": "mark-done",
+   "pressed": "Mark done",
+   "seen": "How is this paid?: amount, method rows, pinned Charge",
+   "result": "PASS",
+   "file": "04-mark-done.png"
+  },
+  {
+   "n": 5,
+   "name": "charge",
+   "pressed": "Charge $95",
+   "seen": "$95 paid Card. Receipt texted to Christopher. New job New quote Next visit 100 Briggs St",
+   "result": "PASS",
+   "file": "05-charge.png"
+  },
+  {
+   "n": 6,
+   "name": "paid",
+   "pressed": "(nothing: Paid)",
+   "seen": "Paid: $95 paid, method, receipt, next visit, New job / New quote offered",
+   "result": "PASS",
+   "file": "06-paid.png"
+  },
+  {
+   "n": 7,
+   "name": "new-job-for-customer",
+   "pressed": "New job (on Paid)",
+   "seen": "New job sheet with Christopher Bishop and 206 Coal Creek Dr already chosen, no customer step",
+   "result": "PASS",
+   "file": "07-new-job-for-customer.png"
+  },
+  {
+   "n": 8,
+   "name": "back-to-paid",
+   "pressed": "Close the sheet (Escape)",
+   "seen": "Back on Paid",
+   "result": "PASS",
+   "file": "08-back-to-paid.png"
+  },
+  {
+   "n": 9,
+   "name": "next-visit",
+   "pressed": "Next visit: street",
+   "seen": "The next stop opened",
+   "result": "PASS",
+   "file": "09-next-visit.png"
+  },
+  {
+   "n": 10,
+   "name": "not-done",
+   "pressed": "Not done",
+   "seen": "Reason rows",
+   "result": "PASS",
+   "file": "10-not-done.png"
+  },
+  {
+   "n": 11,
+   "name": "not-done-pick-day",
+   "pressed": "Could not get in, then Pick a new day",
+   "seen": "Calendar on the soonest open day with times; Move and text",
+   "result": "PASS",
+   "file": "11-not-done-pick-day.png"
+  },
+  {
+   "n": 12,
+   "name": "not-done-moved",
+   "pressed": "Move and text",
+   "seen": "Schedule Thursday, November 12, 2 of 5 complete Today Fri 13 Sat 14 Sun 15 Mon 16 Tue 17 W",
+   "result": "PASS",
+   "file": "12-not-done-moved.png"
+  },
+  {
+   "n": 13,
+   "name": "needs-action",
+   "pressed": "Needs action tab",
+   "seen": "Sections with counts and chips",
+   "result": "PASS",
+   "file": "13-needs-action.png"
+  },
+  {
+   "n": 14,
+   "name": "needs-action-row-action",
+   "pressed": "A row's action",
+   "seen": "One worded action per row (9 rows); pressed \"Mark done\"",
+   "result": "PASS",
+   "file": "14-needs-action-row-action.png"
+  },
+  {
+   "n": 15,
+   "name": "messages-thread",
+   "pressed": "Messages: a conversation",
+   "seen": "Thread: messages with delivery words, Send a message",
+   "result": "PASS",
+   "file": "15-messages-thread.png"
+  },
+  {
+   "n": 16,
+   "name": "thread-text",
+   "pressed": "Send a message",
+   "seen": "The office's composer opened inside the app",
+   "result": "PASS",
+   "file": "16-thread-text.png"
+  },
+  {
+   "n": 17,
+   "name": "search",
+   "pressed": "Search, type Christopher",
+   "seen": "Customer first, with Call on the row",
+   "result": "PASS",
+   "file": "17-search.png"
+  },
+  {
+   "n": 18,
+   "name": "search-customer",
+   "pressed": "The customer result",
+   "seen": "Customer page: Call, Text, Directions",
+   "result": "PASS",
+   "file": "18-search-customer.png"
+  },
+  {
+   "n": 19,
+   "name": "call",
+   "pressed": "(Call is a tel: link)",
+   "seen": "Call is tel:+119705551074 (the phone's dialler); no new window",
+   "result": "PASS",
+   "file": "19-call.png"
+  },
+  {
+   "n": 20,
+   "name": "jobs",
+   "pressed": "Jobs tab",
+   "seen": "Jobs: title and summary, search, Filter, cards",
+   "result": "PASS",
+   "file": "20-jobs.png"
+  },
+  {
+   "n": 21,
+   "name": "job-page",
+   "pressed": "A job card",
+   "seen": "‹ Jobs Sprinkler repair Unscheduled for Andrea Dalton · Added Nov 18 Schedule When No day yet Who No",
+   "result": "PASS",
+   "file": "21-job-page.png"
+  },
+  {
+   "n": 22,
+   "name": "more-quotes",
+   "pressed": "More, Quotes",
+   "seen": "Quotes: summary, search, Filter, cards, Remind inside the card; no stat tiles",
+   "result": "PASS",
+   "file": "22-more-quotes.png"
+  },
+  {
+   "n": 23,
+   "name": "quote-page",
+   "pressed": "A quote card",
+   "seen": "‹ Quotes Q-2026-0004 Draft Larger sprinkler repair for Dana Cho · From a request Send a quote Create",
+   "result": "PASS",
+   "file": "23-quote-page.png"
+  },
+  {
+   "n": 24,
+   "name": "schedule-for-directions",
+   "pressed": "Schedule tab",
+   "seen": "Schedule Thursday, November 12, 2 of 5 complete Today Fri 13 Sat 14 Sun 15 Mon 1",
+   "result": "PASS",
+   "file": "24-schedule-for-directions.png"
+  },
+  {
+   "n": 25,
+   "name": "open-a-stop",
+   "pressed": "A visit row",
+   "seen": "A stop",
+   "result": "PASS",
+   "file": "25-open-a-stop.png"
+  },
+  {
+   "n": 26,
+   "name": "directions",
+   "pressed": "Directions",
+   "seen": "Directions stayed in the app: Schedule 1 to 3 pm 312 Cherry Ave Paul Anderson · Fall blowout Directi",
+   "result": "PASS",
+   "file": "26-directions.png"
+  },
+  {
+   "n": 27,
+   "name": "people-control",
+   "pressed": "Schedule, People, Everyone",
+   "seen": "One people control: Me, a person, Everyone",
+   "result": "PASS",
+   "file": "27-people-control.png"
+  }
+ ]
+}

@@ -38,7 +38,7 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
   const head = (
     <>
       <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
-      {line && <p className="type-admin-meta truncate text-muted-foreground">{line}</p>}
+      {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
     </>
   )
   if (bar?.mode === "bar" && !back && !slot) return null
