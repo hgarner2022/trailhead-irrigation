@@ -74,6 +74,8 @@ export interface VisitFacts {
   day: string
   /** "08:00", or null while only the day is known */
   startTime: string | null
+  /** how long the visit runs, in minutes: its own, else the service's catalogue minutes; only the calendar entry reads it (never said to a customer as a range) */
+  minutes?: number
   /** the first name of the person on the visit ("Ryan"); null while the visit has no one, and then the messages say nothing about who */
   who: string | null
   /** the property's gate code and on-site contact, when it has them; no template says them yet (step 3 writes them into the facts only) */

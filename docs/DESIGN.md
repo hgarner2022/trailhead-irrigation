@@ -404,7 +404,7 @@ See "Field app" below. The blocks live in `src/components/blocks/field/`; the sc
 
 ### 7. Rows a customer reads
 
-- **Visits row (`VisitRow`).** The day (`type-body`, semibold; struck through when canceled), the service with who is coming once the window was told, the street only with two properties, the money line (`type-meta`, coloured by `tone`), and ONE pill at the right; a paid visit adds Receipt. No Season Pass chip, no scheduling sentence, no description. Props: `href`, `dayWords`, `service`, `who`, `street`, `money`, `tone`, `pill`, `receiptHref` (`note` and `label` are kept for old callers and not drawn).
+- **Visits row (`VisitRow`).** The day (`type-body`, semibold; struck through when canceled), the service with who is coming once the time was told, the street only with two properties, the money line (`type-meta`, coloured by `tone`), and ONE pill at the right; a paid visit adds Receipt. No Season Pass chip, no scheduling sentence, no description. Props: `href`, `dayWords`, `service`, `who`, `street`, `money`, `tone`, `pill`, `receiptHref` (`note` and `label` are kept for old callers and not drawn).
 - **Pass page row (`PassVisitRows`, account).** The visit's name and price on one baseline; under it the day and time, or for a visit with no day its Preference line ("Preference: Our recommended, mid October") with **Change** inline on that line; the pill is Done or Booked, and a visit waiting on a day has none. The sentence about when we schedule is said once under the list.
 
 ### 8. Reach and consent defaults

@@ -18,8 +18,11 @@ export interface VoiceProblem {
 
 const ASCII = /^[\x20-\x7E\n]*$/
 
+/** An arrival window or any span of hours: "window", "between 8 and 10", "8 to 10 am", "8 am to 12 pm", "8-10 am", "8:00 am - 10:00 am". A visit has a day and an exact start only. */
+export const TIME_RANGE = /\b(window|between \d{1,2}(:\d\d)? ?(am|pm)? ?(and|to)|\d{1,2}(:\d\d)? ?(am|pm)? ?(to|-|\u2013|\u2014) ?\d{1,2}(:\d\d)? ?(am|pm))\b/i
+
 const BANNED: { rule: string; pattern: RegExp }[] = [
-  { rule: "no window or span of hours (exact times only)", pattern: /\b(window|between \d{1,2}(:\d\d)? ?(and|to)|\d{1,2}(:\d\d)? ?(am|pm)? to \d{1,2}(:\d\d)? ?(am|pm))\b/i },
+  { rule: "no window or span of hours (exact times only)", pattern: TIME_RANGE },
   { rule: 'no system words ("job", "line item", "stage", "request")', pattern: /\b(job|line item|stage|request)\b/i },
   { rule: 'say invoice, never "bill"', pattern: /\bbills?\b/i },
   { rule: 'say past due, never "overdue"', pattern: /\boverdue\b/i },

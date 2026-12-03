@@ -19,7 +19,7 @@ const ROLES = [
   { cls: "type-option", name: "type-option", use: "The name on something to choose.", sample: "Spring turn-on" },
   { cls: "type-body", name: "type-body", use: "Sentences, line items, inputs.", sample: "We'll text you the day before." },
   { cls: "type-label", name: "type-label", use: "A field's label.", sample: "Email address" },
-  { cls: "type-meta", name: "type-meta", use: "A quiet second line.", sample: "Between 8 and 10 am" },
+  { cls: "type-meta", name: "type-meta", use: "A quiet second line.", sample: "Tuesday at 8 am" },
   { cls: "type-caption", name: "type-caption", use: "An overline or a short status.", sample: "Season Pass" },
   { cls: "type-value", name: "type-value", use: "A line item's value. Heavier, right aligned.", sample: "$145" },
   { cls: "type-figure", name: "type-figure", use: "The one total on a screen.", sample: "$1,405" },

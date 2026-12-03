@@ -133,7 +133,7 @@ export interface DayLineFacts extends VisitDayFacts {
 /**
  * A visit's day in two parts (design section 5), for a card with a heading and a line under it and for the one sentence on the visit page. A booked visit with a time is "Wednesday, April 28 at 10:30 am" and who is coming; one with a day and no time yet says the day-before text states it. Done and canceled visits say so
  * with their day; a visit with no day says it is coming. `channel` is how the day messages reach the customer (`channelOf`), so "We'll text you the time" names it; undefined is not known
- * ("send"), and null is a customer with neither a mobile nor an email, who can never be told a window, so the line says to call.
+ * ("send"), and null is a customer with neither a mobile nor an email, who can never be told the time, so the line says to call.
  */
 export function dayParts(v: DayLineFacts, today: string, channel?: ContactChannel | null): { heading: string; detail: string | null; sentence: string } {
   if (v.status === "completed") {
@@ -150,7 +150,7 @@ export function dayParts(v: DayLineFacts, today: string, channel?: ContactChanne
     return { heading: waiting.heading, detail: waiting.detail, sentence: `${waiting.heading}. ${waiting.detail}` }
   }
   if (v.windowTold && !v.window) {
-    // The day-before text went out but the visit has no start time (a one-off left at Any time): say who is coming that day, never promise a window again.
+    // The day-before text went out but the visit has no start time (a one-off left at Any time): say who is coming that day, never promise a time again.
     const note = v.personFirstName ? `${v.personFirstName} will be there that day.` : "We'll be there that day."
     return { heading: day, detail: note, sentence: `${day}. ${note}` }
   }
