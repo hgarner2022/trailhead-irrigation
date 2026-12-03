@@ -88,6 +88,8 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
           </ToastProvider>
         </UndoToastProvider>
       </AdminBarContext.Provider>
+      {/* the "+" sits in a reserved strip (the pinned bar's own height and look), so the list ends above it and no row's text or action is ever under it at any scroll position; a screen with its own pinned bar has the "+" in that bar's row instead */}
+      {onCreate && <div aria-hidden data-slot="field-fab-strip" className="fixed inset-x-0 bottom-[var(--admin-tabbar-h)] z-30 mx-auto h-[4.5rem] max-w-[430px] border-t border-border bg-background before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:via-cream/80 before:to-transparent [[data-slot=field-app]:has([data-slot=field-action-bar])_&]:hidden" />}
       {onCreate && <FloatingCreate onClick={onCreate} />}
       <FieldTabBar role={role} active={tab} messages={messages} onSelect={onTab} />
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>

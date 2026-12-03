@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { FieldEmpty, FieldHeader, FieldLoading, OfflineBanner } from "@/components/blocks/field"
 import { clockWords } from "@/components/blocks/time-grid-model"
+import { longDay } from "@/lib/admin/format"
 import { clockMinutes } from "../today-model"
 import { FieldShell } from "./FieldShell"
 import type { ActivityRow } from "./activity-model"
@@ -59,7 +60,9 @@ export function ActivityScreen({ today, earlier, about, onOpen, onBack, loading,
       ) : (
         <>
           <Group title="Today" rows={today} about={about} onOpen={onOpen} />
-          <Group title="Earlier" rows={earlier} about={about} onOpen={onOpen} />
+          {[...new Set(earlier.map((r) => r.day))].map((d) => (
+            <Group key={d} title={longDay(d)} rows={earlier.filter((r) => r.day === d)} about={about} onOpen={onOpen} />
+          ))}
         </>
       )}
     </FieldShell>

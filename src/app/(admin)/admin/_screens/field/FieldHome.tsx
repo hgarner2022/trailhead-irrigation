@@ -40,9 +40,11 @@ export interface FieldHomeProps {
   onSchedule: () => void
   /** the person's own place on the map, [lng, lat] (a sample point here; the phone's location in the real app) */
   here?: readonly [number, number]
+  /** the person's place in the organisation's list, which sets their colour (`personStyle`) */
+  colour?: number
 }
 
-export function FieldHome({ role, title, day, now, money, team = [], needRows, counts, sent, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onSchedule, here }: FieldHomeProps) {
+export function FieldHome({ role, title, day, now, money, team = [], needRows, counts, sent, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onSchedule, here, colour }: FieldHomeProps) {
   const toast = useUndoToast()
   const [gone, setGone] = useState<string[]>(sent)
   const [picked, setPicked] = useState<string | undefined>(undefined)
@@ -67,9 +69,9 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
     <FieldShell className="gap-4" header={<FieldHeader title={title} line={day.dayWords} />} bar={next && <ActionBar primary={sentNext ? { label: "Open visit", onClick: () => onOpen(next.id) } : { label: "On my way", onClick: () => void send() }} />}>
       <section data-slot="field-home-day" aria-label="Today" className="-mx-4 -mt-8 flex flex-col">
         {own.length > 0 && (
-          <div data-slot="field-home-map" className="relative h-64 overflow-hidden">
-            <HomeMap rows={own} nextId={next?.id} selectedId={focus} onSelect={setPicked} here={here} />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-cream via-cream/70 to-transparent" />
+          <div data-slot="field-home-map" className="relative h-[16.5rem] overflow-hidden">
+            <HomeMap rows={own} nextId={next?.id} selectedId={focus} onSelect={setPicked} here={here} colour={colour} />
+            <div aria-hidden data-slot="field-home-scrim" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-cream from-60% via-cream/85 to-transparent" />
             <div className="absolute inset-x-0 bottom-12 flex items-end justify-between gap-3 px-4">
               <p className="flex flex-col type-admin-label text-navy tabular-nums">
                 <span>{total ? `${visits} visits · ${total.value}` : `${visits} visits`}</span>

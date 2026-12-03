@@ -5,10 +5,12 @@ import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { Button } from "@/components/ui/button"
 import { FieldHeader, FieldLoading, HeaderButton, OfflineBanner, PinnedBar } from "@/components/blocks/field"
 import { telHref } from "@/components/blocks/CustomerCard"
-import { ChevronRight, Phone } from "lucide-react"
-import { MessageThread, messageMeta } from "@/components/blocks/MessageThread"
+import { ChevronRight, Phone, Search, TriangleAlert } from "lucide-react"
+import { MessageThread, statusWords } from "@/components/blocks/MessageThread"
 import { Notice } from "@/components/blocks/Notice"
-import { PhoneList } from "@/components/blocks/PhoneList"
+import { EmptyState } from "@/components/blocks/EmptyState"
+import { Input } from "@/components/ui/input"
+import { TIME_ZONE, shortDate } from "@/lib/admin/format"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { TextLink } from "@/components/blocks/TextLink"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
@@ -24,8 +26,7 @@ import { FieldChips } from "./FieldChips"
 import { NeedsCard } from "./FieldAppParts"
 import type { Attention } from "@/lib/admin/types"
 
-// Messages, the field app's third tab (Hannah, Dec 2 2026; Storybook only, nothing is sent). The list is one row per customer with the last message they were sent and how it went, in the office's own words
-// (`messageMeta`: "Reminder · text · Nov 11 · Delivered", "Not delivered: Filtered by the carrier"); a conversation whose last message had trouble comes first. The thread is the office's `MessageThread` (the app's own
+// Messages, the field app's fourth tab (Hannah, Dec 2 2026; Storybook only, nothing is sent). The list is one row per customer conversation (see MessagesScreen). The thread is the office's `MessageThread` (the app's own
 // messages as quiet rows, a text a person wrote as a bubble) and the reply is the office's `MessageDialog`, opened by the ONE pinned button "Send a message": the same opener, count, preview and first-text opt-out line.
 // Messages are one-way in the office today, so there is no inbound reply and no unread dot here (flagged in docs/plans/2026-12-01-field-flows.md).
 
@@ -41,28 +42,34 @@ export interface MessagesScreenProps {
   offline?: { waiting: number }
 }
 
-/** One row of the Inbox: the person (and for Ryan the stop's street), the last message and how it went. Same card as the phone lists. */
-function ConversationRow({ id, title, line, when, onOpen }: { id: string; title: string; line: string; when: string; onOpen?: (id: string) => void }) {
+/** One conversation: the customer (for Ryan, with the stop's street), the newest message's first line, when, and a mark when that message was not delivered, in the office's own words (`statusWords`). */
+function ConversationRow({ id, title, line, when, trouble, onOpen }: { id: string; title: string; line: string; when: string; trouble?: string; onOpen?: (id: string) => void }) {
   return (
     <li>
-      <button type="button" onClick={() => onOpen?.(id)} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="type-admin-section text-navy [overflow-wrap:anywhere]">{title}</span>
-        <span className="type-admin-body [overflow-wrap:anywhere]">{line}</span>
-        <span className="type-admin-meta text-muted-foreground">{when}</span>
+      <button type="button" onClick={() => onOpen?.(id)} aria-label={`${title}, ${trouble ?? line}, ${when}`} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="type-admin-section text-navy [overflow-wrap:anywhere]">{title}</span>
+          <span className="shrink-0 type-admin-meta text-muted-foreground">{when}</span>
+        </span>
+        <span className="line-clamp-1 type-admin-body text-foreground">{line}</span>
+        {trouble && (
+          <span className="flex items-center gap-1.5 type-admin-meta font-medium text-warning">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            {trouble}
+          </span>
+        )}
       </button>
     </li>
   )
 }
 
-// Messages is one list in two groups (decided Dec 2 2026): "Waiting on you" (a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's rows name the person and the stop (the street); a tech's own rows name the person.
-// Needs action is its own screen (below), reached from Home's To do section, never from here (Dec 3 2026: Jobber's navigation).
+// Messages is Jobber's message center: ONE row per customer conversation, newest first, a conversation whose newest message was not delivered pinned first with that message's own delivery words. The search box sits under the title.
+// Ryan's rows name the person and the stop (the street); a tech's own rows name the person. Needs action is its own screen (below), reached from Home's To do section.
 export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages" }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
   const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)
-  const rowOf = (c: (typeof convs)[number]) => ({ id: c.person.clientId, title: named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name, line: c.latest.body, when: messageMeta(c.latest) })
-  const waiting = convs.filter((c) => c.trouble).map(rowOf)
-  const earlier = convs.filter((c) => !c.trouble).map(rowOf)
+  const search = "Search by name or street"
   return (
     <FieldShell banner={offline && <OfflineBanner waiting={offline.waiting} />} header={<FieldHeader title={title} />}>
       {failed ? (
@@ -70,11 +77,29 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
       ) : loading ? (
         <FieldLoading />
       ) : (
-        <section aria-labelledby="need-messages" data-slot="need-section" className="flex flex-col gap-3">
-          <SectionHeading id="need-messages" level={2} size="section">{`Messages (${convs.length})`}</SectionHeading>
-          {waiting.length > 0 && <ul data-slot="inbox-waiting-conversations" className="flex flex-col gap-2">{waiting.map((r) => <ConversationRow key={r.id} {...r} onOpen={onOpen} />)}</ul>}
-          <PhoneList rows={earlier} query={query} onQuery={setQuery} placeholder="Search by name or street" onOpen={onOpen} emptyTitle={query ? "No customers match." : "No messages yet"} />
-        </section>
+        <div data-slot="conversations" className="flex flex-col gap-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="search" aria-label={search} placeholder={search} value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 pl-9" />
+          </div>
+          {convs.length === 0 ? (
+            <EmptyState title={query ? "No customers match." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
+          ) : (
+            <ul aria-label="Conversations" className="flex flex-col gap-2">
+              {convs.map((c) => (
+                <ConversationRow
+                  key={c.person.clientId}
+                  id={c.person.clientId}
+                  title={named && c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name}
+                  line={c.latest.body}
+                  when={shortDate(c.latest.at, TIME_ZONE)}
+                  trouble={c.trouble ? statusWords(c.latest) : undefined}
+                  onOpen={onOpen}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </FieldShell>
   )

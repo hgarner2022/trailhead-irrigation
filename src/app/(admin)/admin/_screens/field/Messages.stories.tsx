@@ -19,12 +19,12 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 export const Conversations: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    // two groups (decided Dec 2 2026): the one that was not delivered waits on you; the rest are earlier. Ryan's rows name the stop's street.
-    await expect(canvas.getByRole("heading", { name: /^Messages \(/ })).toBeInTheDocument()
-    const waiting = within(canvas.getAllByRole("list")[0]!).getAllByRole("button")
+    // one row per customer (Jobber's message center): the one whose newest text was not delivered is first. Ryan's rows name the stop's street.
+    await expect(canvas.getByRole("searchbox", { name: "Search by name or street" })).toBeInTheDocument()
+    const waiting = within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("button")
     await expect(waiting[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await userEvent.type(canvas.getByRole("searchbox"), "larson")
-    await expect(within(canvas.getAllByRole("list").at(-1)!).getAllByRole("button")).toHaveLength(1)
+    await expect(within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("button")).toHaveLength(1)
   },
 }
 export const NoMessagesYet: Story = { ...phone, args: { messages: [] }, play: async ({ canvas }) => expect(canvas.getByText("No messages yet")).toBeInTheDocument() }

@@ -21,18 +21,20 @@ import { money } from "@/lib/admin/format"
 // The pieces of Home (docs/plans/2026-12-02-field-app-holistic-design.md, 3.1): the map of the signed-in person's own visits, the swipeable cards of them, People and Needs action as one line per section.
 
 /** The map under the greeting: only this person's visits, each a small numbered pin (its place in his day) in his colour with its start time beside it, a quiet check once done, the next one emphasised, his own dot; no route lines. Pressing a pin selects its card; the selected pin is centred. Blank background when the tiles cannot load. */
-export function HomeMap({ rows, nextId, selectedId, onSelect, here }: { rows: RouteStop[]; nextId?: string; selectedId?: string; onSelect: (id: string) => void; here?: readonly [number, number] }) {
+export function HomeMap({ rows, nextId, selectedId, onSelect, here, colour = 0 }: { rows: RouteStop[]; nextId?: string; selectedId?: string; onSelect: (id: string) => void; here?: readonly [number, number]; colour?: number }) {
   const stops = useMemo(() => mapStops(rows.flatMap((r) => (r.visit ? [r.visit] : []))), [rows])
-  const people = useMemo(() => [{ id: rows[0]?.visit?.personId ?? "me" } as Person], [rows])
+  // the person's colour is their place in the organisation's list (Ryan orange, Aaron navy), the same on a pin, a Schedule row and a People dot
+  const people = useMemo(() => Array.from({ length: colour + 1 }, (_, i) => ({ id: i === colour ? (rows[0]?.visit?.personId ?? "me") : `_${i}` }) as Person), [rows, colour])
   const markers = useMemo(() => ({ stateOf: (id: string) => (rows.find((r) => r.id === id)?.done ? ("done" as const) : id === nextId ? ("next" as const) : ("ahead" as const)), ...(here ? { here } : {}) }), [rows, nextId, here])
-  return <ScheduleDayMap className="h-full min-h-0 w-full rounded-none border-0 [&_.maplibregl-ctrl-bottom-right]:hidden [&_.maplibregl-ctrl-bottom-left]:hidden" stops={stops} people={people} selectedId={selectedId} onSelect={(id) => id && onSelect(id)} markers={markers} pinLabel={(v) => rows.find((r) => r.id === v.id)?.window ?? ""} />
+  return <ScheduleDayMap className="h-full min-h-0 w-full rounded-none border-0 [&_.maplibregl-ctrl-bottom-right]:hidden [&_.maplibregl-ctrl-bottom-left]:hidden" stops={stops} people={people} selectedId={selectedId} onSelect={(id) => id && onSelect(id)} markers={markers} pinLabel={(v) => rows.find((r) => r.id === v.id)?.window ?? ""} pinName={(v, n) => { const r = rows.find((x) => x.id === v.id); return r ? `Visit ${n}, ${r.window}, ${r.street}` : `Visit ${n}` }} />
 }
 
-const STATE: Record<"done" | "active" | "late" | "ahead", { label: string; tone: FieldTone; edge: string }> = {
-  done: { label: "Complete", tone: "good", edge: "border-l-positive" },
-  active: { label: "Active", tone: "info", edge: "border-l-primary" },
-  late: { label: "Late", tone: "warn", edge: "border-l-warning" },
-  ahead: { label: "Ahead", tone: "quiet", edge: "border-l-navy" },
+// A card has no coloured edge: the edge is a PERSON's colour and appears only where a list holds more than one person (Schedule: Everyone, Week); Home's cards are one person's, so the pill says the state and the pin carries the colour.
+const STATE: Record<"done" | "active" | "late" | "ahead", { label: string; tone: FieldTone }> = {
+  done: { label: "Complete", tone: "good" },
+  active: { label: "Active", tone: "info" },
+  late: { label: "Late", tone: "warn" },
+  ahead: { label: "Ahead", tone: "quiet" },
 }
 
 /** One row of cards, in start order, swiped sideways: completed ones to the left, the next one (or the Active one) centred. Pressing a card opens the stop. The card in the middle is the focused one (`onFocus`, after the swipe settles); a focus set from outside (a pin pressed) scrolls its card to the middle. */
@@ -65,7 +67,7 @@ export function VisitCards({ rows, now, active, centreId, focusId, onFocus, onOp
         const state = STATE[r.done ? "done" : active.includes(r.id) ? "active" : isPastWindow(r, now) ? "late" : "ahead"]
         return (
           <li key={r.id} data-card={r.id} className="w-[80%] shrink-0 snap-center">
-            <button type="button" onClick={() => onOpen(r.id)} className={cn("flex min-h-32 w-full cursor-pointer flex-col gap-1 rounded-lg border border-l-4 border-border bg-card p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring", state.edge)}>
+            <button type="button" onClick={() => onOpen(r.id)} className={cn("flex min-h-32 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-card p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring")} aria-label={`${r.customer}, ${r.street}, ${r.service}, ${r.span ?? r.window}, ${state.label}`}>
               <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span className="flex items-center gap-1.5 whitespace-nowrap type-admin-label text-navy">
                   {r.done && <Check className="size-4 text-positive" aria-hidden />}

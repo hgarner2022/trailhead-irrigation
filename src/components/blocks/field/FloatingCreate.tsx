@@ -15,8 +15,7 @@ export function FloatingCreate({ onClick, className }: { onClick: () => void; cl
       aria-label="Create"
       onClick={onClick}
       className={cn(
-        "fixed right-[max(1rem,calc(50%-215px+1rem))] bottom-[calc(var(--admin-tabbar-h)+1rem)] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary-dark text-white shadow-lg hover:bg-primary-deep",
-        "[[data-slot=field-app]:has([data-slot=field-action-bar])_&]:bottom-[calc(var(--admin-tabbar-h)+0.5rem)]",
+        "fixed right-[max(1rem,calc(50%-215px+1rem))] bottom-[calc(var(--admin-tabbar-h)+0.5rem)] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary-dark text-white shadow-lg hover:bg-primary-deep",
         FIELD_FOCUS,
         className,
       )}

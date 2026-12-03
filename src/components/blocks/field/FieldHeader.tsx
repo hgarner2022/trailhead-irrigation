@@ -22,12 +22,14 @@ export interface FieldHeaderProps {
   /** a StatusPill beside the line */
   status?: ReactNode
   level?: 1 | 2
+  /** only the back crumb goes into the frame's header: the page under it keeps its own title (a record page of the office) */
+  crumbOnly?: boolean
   /** a strip under the line (the day's progress) */
   children?: ReactNode
   className?: string
 }
 
-export function FieldHeader({ title, line, back, door, status, level = 1, children, className }: FieldHeaderProps) {
+export function FieldHeader({ title, line, back, door, status, level = 1, crumbOnly, children, className }: FieldHeaderProps) {
   const H = level === 1 ? "h1" : "h2"
   const { column } = useFieldColumn()
   // the ring shows only while the keyboard is steering: a screen that opens with the focus on its way back (a script's focus, a sheet closing) never draws a box round it
@@ -43,9 +45,10 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
       {back.label}
     </button>
   )
+  if (crumbOnly) return slot && backButton ? createPortal(backButton, slot) : null
   const rootHead = (
     <>
-      <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
+      <H className="type-admin-title text-navy [overflow-wrap:anywhere] max-[340px]:type-admin-card">{title}</H>
       {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
     </>
   )
