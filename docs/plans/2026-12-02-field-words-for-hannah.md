@@ -19,3 +19,14 @@ Each is the nearest existing admin word; approve it, or give another. `src/app/(
 Question left for you: the button **Mark done** (the state is Complete): keep, or "Mark complete"?
 
 Added in the later passes (all existing admin strings, listed so you can check them): Home's card heading is **Ahead today** (or **Late**), the office Home's group words; the lists in the app use the office's own search placeholders, **Filter**, **Remind** inside the card, "N waiting for an answer" (Quotes), "N past due, $X unpaid" (Invoices), "N new" (Requests). Not in the admin as exact strings: "N customers" (Customers summary) and "Clear the filter to see every ...". The stop's **New job** and **New quote** buttons are the "+" menu's words.
+
+## Dec 3 2026: words with no office source, for your yes
+
+| Where | Used now | Proposed |
+|---|---|---|
+| On my way toast | "Texted Christopher." (the office's own "Texted Amy." pattern from New job) | none needed |
+| On my way, no signal | "Texting Christopher." | "Texting Christopher when there is signal." |
+| Offline banner | "No signal. N waiting to send." | same; the office has no offline words |
+| Directions stand-in sheet | "Prototype: the real app opens the phone's Maps app ..." | story chrome only, never in the real app |
+| Move / Not done | "Move and text the customer", "Move without texting", "A chosen time is always told." | the office's own strings, unchanged |
+| Team | "People", "Everyone", "N people, X of Y complete, Z late" | "complete" and "late" follow the office Home's group headings |
