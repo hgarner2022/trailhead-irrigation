@@ -28,7 +28,7 @@ export interface FieldMoreRow {
 export interface FieldAppFrameProps {
   role: FieldRole
   /** the lit tab */
-  tab: FieldTabId
+  tab: FieldTabId | null
   onTab: (id: FieldTabId) => void
   /** open rows waiting on this person (the one count in the bar) */
   needs?: number
@@ -74,7 +74,7 @@ export function FieldAppFrame({ role, tab, onTab, needs, onCreate, search, user,
           </ToastProvider>
         </UndoToastProvider>
       </AdminBarContext.Provider>
-      <FieldTabBar role={role} active={tab} needs={needs} onSelect={(id) => (id === "more" ? setMoreOpen(true) : onTab(id))} />
+      <FieldTabBar role={role} active={moreOpen ? "more" : tab} needs={needs} onSelect={(id) => (id === "more" ? setMoreOpen(true) : onTab(id))} />
       {more && (
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
           <SheetContent side="bottom" data-slot="more-sheet" className="mx-auto max-w-[430px] gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))]">

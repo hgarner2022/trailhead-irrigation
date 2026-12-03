@@ -254,7 +254,7 @@ export const MyDayForATech: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
-    await expect(canvas.getByText(/1 of 5 Complete/)).toBeInTheDocument()
+    await expect(canvas.getByText(/1 of 5 complete/)).toBeInTheDocument()
     await expect(canvasElement.querySelector('[data-slot="field-day-money"]')).toBeNull()
   },
 }

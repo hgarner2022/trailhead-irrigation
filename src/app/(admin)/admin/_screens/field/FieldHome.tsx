@@ -57,6 +57,7 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
     const out = await onMyWay(next.id)
     if (!out.ok) return
     setGone((g) => [...g, next.id])
+    onOpen(next.id)
     toast(`Texted ${next.firstName}: ${who} is on the way. `, async () => (setGone((g) => g.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
   }
   const hero = money.find((m) => m.label === "Today")
@@ -87,25 +88,33 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
       )}
       {nothing && <FieldEmpty icon={CalendarCheck} title="Nothing booked today. Jobs with no day wait on the Schedule." action={<Button variant="outline" size="touch" onClick={onSchedule}>Open Schedule</Button>} />}
       {next && (
-        <div className="flex flex-col gap-3" data-slot="field-home-next">
-          <NextStopCard stop={cardOf(next)} state={sentNext ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen(next.id)} heading={isPastWindow(next, now) ? "Late" : "Ahead today"} />
-          <Button size="touch" className="w-full" onClick={() => (sentNext ? onOpen(next.id) : void send())}>
-            {sentNext ? "Open visit" : "On my way"}
-          </Button>
+        <div data-slot="field-home-next">
+          <NextStopCard
+            stop={cardOf(next)}
+            state={sentNext ? "sent" : "next"}
+            pastWindow={isPastWindow(next, now)}
+            onOpen={() => onOpen(next.id)}
+            heading={isPastWindow(next, now) ? "Late" : "Ahead today"}
+            action={
+              <Button size="touch" className="w-full" onClick={() => (sentNext ? onOpen(next.id) : void send())}>
+                {sentNext ? "Open visit" : "On my way"}
+              </Button>
+            }
+          />
         </div>
       )}
       {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
       {out > 0 && (
         <section data-slot="field-home-people" aria-labelledby="home-people" className="flex flex-col gap-2">
           <h2 id="home-people" className="type-admin-section text-navy">People</h2>
-          <p className="type-admin-meta text-muted-foreground tabular-nums">{`${out + 1} people, ${sumDone} of ${sumTotal} Complete${sumLate ? `, ${groupHeading("past", sumLate)}` : ""}`}</p>
+          <p className="type-admin-meta text-muted-foreground tabular-nums">{`${out + 1} people, ${sumDone} of ${sumTotal} complete${sumLate ? `, ${groupHeading("past", sumLate)}` : ""}`}</p>
           <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
             {ranked.slice(0, THREE).map((t) => (
               <li key={t.id}>
                 <button type="button" onClick={() => onPerson(t.id)} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 px-4 text-left outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                   <span className="type-admin-label text-navy">{t.name}</span>
                   <span className="flex items-center gap-1 type-admin-meta text-muted-foreground tabular-nums">
-                    {t.done} of {t.total} Complete{t.late > 0 ? `, ${groupHeading("past", t.late)}` : ""}
+                    {t.done} of {t.total} complete{t.late > 0 ? `, ${groupHeading("past", t.late)}` : ""}
                     <ChevronRight className="size-4" aria-hidden />
                   </span>
                 </button>
@@ -120,7 +129,7 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
         </section>
       )}
       <div data-slot="field-home-needs" className="flex flex-col gap-2">
-        <NeedsCard rows={needRows.slice(0, THREE)} onOpen={onOpenNeed} title="Needs action" label="Top three" />
+        <NeedsCard rows={needRows.slice(0, THREE)} onOpen={onOpenNeed} title="Needs action" label="Top three" readOnly={false} />
         {needRows.length > 0 && (
           <Button variant="outline" size="touch" onClick={onNeeds}>
             {`See all (${needRows.length})`}

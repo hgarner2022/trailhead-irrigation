@@ -22,7 +22,6 @@ interface Shape {
   rows: (PhoneListRow & { kind: string })[]
   filterLabel: string
   options: { value: string; label: string }[]
-  empty: string
 }
 
 function OfficeList({ shape, onOpen }: { shape: Shape; onOpen: (id: string) => void }) {
@@ -35,7 +34,7 @@ function OfficeList({ shape, onOpen }: { shape: Shape; onOpen: (id: string) => v
   return (
     <>
       <PageHeader title={shape.title} context={shape.summary} />
-      <PhoneList rows={shown} query={query} onQuery={setQuery} placeholder={shape.placeholder} filters={[{ id: "kind", label: shape.filterLabel, options: shape.options, value: kinds }]} onFilter={(_, v) => setKinds(v)} onOpen={onOpen} emptyTitle={`No ${shape.title.toLowerCase()} match.`} emptyLine={shape.empty} />
+      <PhoneList rows={shown} query={query} onQuery={setQuery} placeholder={shape.placeholder} filters={[{ id: "kind", label: shape.filterLabel, options: shape.options, value: kinds }]} onFilter={(_, v) => setKinds(v)} onOpen={onOpen} emptyTitle={`No ${shape.title.toLowerCase()} match.`} />
     </>
   )
 }
@@ -50,7 +49,6 @@ export function FieldQuotesList({ onOpen }: { onOpen: (id: string) => void }) {
     placeholder: "Search by number or name",
     filterLabel: "Status",
     options: QUOTE_STATES.map((s) => ({ value: s, label: QUOTE_PILL[s].label })),
-    empty: "Clear the filter to see every quote.",
     rows: rows.map((r) => ({ id: r.id, kind: r.state, title: r.id, line: `${r.customer} · ${r.service}`, status: QUOTE_PILL[r.state].status, when: r.sentOn ? `Sent ${dayOf(r.sentOn)}, ${ago(r.sentOn, QUOTES_NOW)}` : "Not sent", money: money(r.amount), ...(r.state === "sent" ? { action: { label: r.remindedToday ? "Reminded today" : "Remind", disabled: r.remindedToday, onPress: () => onOpen(r.id) } } : {}) })),
   }
   return <OfficeList shape={shape} onOpen={onOpen} />
@@ -64,7 +62,6 @@ export function FieldInvoicesList({ onOpen }: { onOpen: (id: string) => void }) 
     placeholder: "Search by number or name",
     filterLabel: "Status",
     options: INVOICE_STATUSES.map((s) => ({ value: s, label: INVOICE_PILL[s].label })),
-    empty: "Clear the filter to see every invoice.",
     rows: INVOICE_ROWS.map((r) => ({ id: r.id, kind: r.status, title: r.number, line: `${r.customer} · ${r.jobName}`, status: INVOICE_PILL[r.status].pill, when: r.status === "paid" ? undefined : `Due ${dayOf(r.dueOn)}`, money: money(r.status === "paid" ? r.amount : r.balance), ...(r.status === "past-due" ? { action: { label: r.remindedToday ? "Reminded today" : "Remind", disabled: r.remindedToday, onPress: () => onOpen(r.id) } } : {}) })),
   }
   return <OfficeList shape={shape} onOpen={onOpen} />
@@ -78,7 +75,6 @@ export function FieldRequestsList({ onOpen }: { onOpen: (id: string) => void }) 
     placeholder: "Search by name or street",
     filterLabel: "Status",
     options: (["new", "seen", "archived"] as const).map((s) => ({ value: s, label: REQUEST_PILL[s].label })),
-    empty: "Clear the filter to see every request.",
     rows: listOrder(requests).map((r) => ({ id: r.id, kind: stateOf(r), title: `${r.first} ${r.last}`, line: [r.service || "Question", r.street, r.town].filter(Boolean).join(" · "), status: REQUEST_PILL[stateOf(r)].status })),
   }
   return <OfficeList shape={shape} onOpen={onOpen} />
@@ -92,7 +88,6 @@ export function FieldCustomersList({ onOpen }: { onOpen: (id: string) => void })
     placeholder: "Search by name or street",
     filterLabel: "Customers",
     options: [{ value: "unpaid", label: "Unpaid" }, { value: "pass", label: "Season Pass" }],
-    empty: "Clear the filter to see every customer.",
     rows: rows.map((r) => ({ id: r.id, kind: r.unpaid > 0 ? "unpaid" : r.pass ? "pass" : "other", title: r.name, line: r.street, when: r.next === "None" ? undefined : `Next visit ${r.next}`, money: r.unpaid > 0 ? `${money(r.unpaid)} unpaid` : undefined })),
   }
   return <OfficeList shape={shape} onOpen={onOpen} />

@@ -1,0 +1,18 @@
+## Hannah's complaints of Dec 2
+
+| Complaint | Status | Where to look |
+|---|---|---|
+| A wide window shows the office rail | FIXED | [ryan-1440/01-home.png](ryan-1440/01-home.png), [tech-1440/01-schedule.png](tech-1440/01-schedule.png): a centred phone frame labelled "Team phone app", the phone's tab bar, no rail |
+| Directions / Text leave the app | FIXED | [ryan-375/26-directions.png](ryan-375/26-directions.png) (Directions opens a stand-in sheet and stays on the stop; no new window), [ryan-375/16-thread-text.png](ryan-375/16-thread-text.png) (Text opens the in-app thread and composer), [ryan-375/19-call.png](ryan-375/19-call.png) (Call is a `tel:` link to the dialler) |
+| "On my way sent" instead of Active | FIXED | [ryan-375/02-on-my-way.png](ryan-375/02-on-my-way.png), [ryan-375/03-stop.png](ryan-375/03-stop.png): the pill is Active |
+| Gate code on every stop | FIXED | [ryan-375/03-stop.png](ryan-375/03-stop.png) has the day's one gate code; [ryan-375/09-next-visit.png](ryan-375/09-next-visit.png) has none and no gap |
+| "Any time" as the hero | PARTLY | The Home hero and next card always have a window ([ryan-375/01-home.png](ryan-375/01-home.png)). NOT FIXED: the office's Move calendar preselects "Any time" ([ryan-375/11-not-done-pick-day.png](ryan-375/11-not-done-pick-day.png)), so a visit moved with the default reads Any time afterwards |
+| Own made-up data | PARTLY | Customers, streets, people are the office snapshot (`field-data.test.ts`). NOT FIXED: Needs action rows name Marcus Bell, Rosa Delgado and Andrea Dalton from the office prototype's own world, not in the snapshot; the search result shows a raw `+1970...` number |
+| Flat, unorganised Inbox with no filters | FIXED | [ryan-375/13-needs-action.png](ryan-375/13-needs-action.png): Visits, Customers, Money sections with counts, chips, one action per row ([14](ryan-375/14-needs-action-row-action.png)), Messages as a section ([15](ryan-375/15-messages-thread.png)) |
+| Quotes list is the desktop page | FIXED | [ryan-375/22-more-quotes.png](ryan-375/22-more-quotes.png): summary line, search, Filter, cards, Remind inside the card, no stat tiles or tab strip |
+| Not fitted / day strip clipped | PARTLY | Day strip and chips fade and snap; chips wrap so none is clipped ([ryan-320/13-needs-action.png](ryan-320/13-needs-action.png)). NOT FIXED: the Undo toast shortens its words with an ellipsis at 320 ([ryan-320/03-stop.png](ryan-320/03-stop.png)); the stop is still long |
+| No Home with revenue for Ryan | FIXED | [ryan-375/01-home.png](ryan-375/01-home.png): Today, Done, Ahead, Unpaid first, then the next-visit card |
+| No Jobs tab | FIXED | [ryan-375/20-jobs.png](ryan-375/20-jobs.png), [21-job-page.png](ryan-375/21-job-page.png) |
+| Team line that does not scale | FIXED (checked with two people) | [ryan-375/01-home.png](ryan-375/01-home.png) (People: one line, top three, Everyone), [ryan-375/27-people-control.png](ryan-375/27-people-control.png) (one control: Me, a person, Everyone). A 25-person team was not walked here |
+| Selling at the door buried | FIXED | [ryan-375/06-paid.png](ryan-375/06-paid.png) and [07-new-job-for-customer.png](ryan-375/07-new-job-for-customer.png): New job / New quote on the stop and on Paid, the customer and address already chosen |
+| Made-up words | PARTLY | `field-words.test.ts` keeps the retired words out. NOT FIXED: "Texted X: Ryan is on the way.", "Will text ... when there is signal", "No signal. N waiting to send.", "Prototype: the real app opens ..." stand-in line (story chrome) remain; they are listed in `docs/plans/2026-12-02-field-words-for-hannah.md` |

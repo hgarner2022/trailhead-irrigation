@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { StatusPill } from "@/components/blocks/StatusPill"
@@ -19,10 +20,12 @@ export interface NextStopCardProps {
   onText?: () => void
   /** the small heading: the Schedule says "Next visit", Home says the group the visit is in */
   heading?: string
+  /** the card's own button (On my way on Home), inside the card */
+  action?: ReactNode
   className?: string
 }
 
-export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, onText, heading = "Next visit", className }: NextStopCardProps) {
+export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, onText, heading = "Next visit", action, className }: NextStopCardProps) {
   const note = [stop.mustBeHome ? "Must be home." : "", stop.accessNote ?? ""].filter(Boolean).join(" ")
   return (
     <section aria-labelledby="field-next" data-slot="field-next-stop" className={cn("flex flex-col gap-3 rounded-lg border border-navy/20 bg-card p-4 shadow-md", className)}>
@@ -54,6 +57,7 @@ export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen,
       </button>
       <GateCodeCallout code={stop.gateCode} note={note} />
       <ContactActions directionsHref={stop.directionsHref} callHref={stop.callHref} onText={onText} street={stop.street} firstName={stop.firstName} />
+      {action}
     </section>
   )
 }

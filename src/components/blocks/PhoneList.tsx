@@ -61,7 +61,14 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
         {filters.length > 0 && <PhoneFilterButton active={active} onClick={() => setOpen(true)} />}
       </div>
       {rows.length === 0 ? (
-        <EmptyState title={emptyTitle} line={emptyLine} size="sm" className="rounded-lg border border-border bg-background" />
+        <div className="flex flex-col items-center gap-2">
+          <EmptyState title={emptyTitle} line={emptyLine} size="sm" className="w-full rounded-lg border border-border bg-background" />
+          {(query || filters.some((f) => f.value.length > 0)) && (
+            <Button type="button" variant="outline" size="touch" className="h-12" onClick={() => (onQuery(""), filters.forEach((f) => onFilter?.(f.id, [])))}>
+              Clear filters
+            </Button>
+          )}
+        </div>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (

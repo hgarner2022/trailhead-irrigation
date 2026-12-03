@@ -8,7 +8,8 @@ import { fieldTabSpec, type FieldRole, type FieldTabId } from "./field-tabs"
 
 export interface FieldTabBarProps {
   role: FieldRole
-  active: FieldTabId
+  /** the lit tab; none while one of More's lists is the screen (one active style: a tab is lit only when it is the place) */
+  active: FieldTabId | null
   /** open rows waiting on this person; the only count in the bar */
   needs?: number
   onSelect: (id: FieldTabId) => void
