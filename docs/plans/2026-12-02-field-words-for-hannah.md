@@ -17,3 +17,5 @@ Each is the nearest existing admin word; approve it, or give another. `src/app/(
 | Still unapproved in the UI, not yet replaced | "Texted Christopher: Ryan is on the way.", "Will text ... when there is signal", "No signal. N waiting to send.", "Tell you when a visit is assigned to you?" | no admin string; listed for a decision |
 
 Question left for you: the button **Mark done** (the state is Complete): keep, or "Mark complete"?
+
+Added in the later passes (all existing admin strings, listed so you can check them): Home's card heading is **Ahead today** (or **Late**), the office Home's group words; the lists in the app use the office's own search placeholders, **Filter**, **Remind** inside the card, "N waiting for an answer" (Quotes), "N past due, $X unpaid" (Invoices), "N new" (Requests). Not in the admin as exact strings: "N customers" (Customers summary) and "Clear the filter to see every ...". The stop's **New job** and **New quote** buttons are the "+" menu's words.
