@@ -12,18 +12,13 @@ import { CalendarCheck } from "lucide-react"
 import { isPastWindow, type MyDay } from "./field-model"
 import { cardOf } from "./field-view"
 import { FieldShell } from "./FieldShell"
+import { rankTeam, teamSummary, type TeamRow } from "./team-model"
+export type { TeamRow }
 import { NeedsCard } from "./FieldAppParts"
 
 // Home, Ryan's first tab (docs/plans/2026-12-02-field-app-holistic-design.md, 3.1; Hannah's order, Dec 2 2026): the whole business today. Today's money first (the office's four figures, Today as the hero), then My next stop with
 // its action on the card, then each person's day (a summary that scales: one line and the three who most need him, then Everyone), the top three Needs action rows with See all, and the day's three counts. Nothing is pinned.
 
-export interface TeamRow {
-  id: string
-  name: string
-  done: number
-  total: number
-  late: number
-}
 
 export interface FieldHomeProps {
   /** the signed-in person's own day */
@@ -62,11 +57,9 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
   }
   const hero = money.find((m) => m.label === "Today")
   const rest = money.filter((m) => m.label !== "Today")
-  const ranked = [...team].sort((a, b) => b.late - a.late || a.done / Math.max(a.total, 1) - b.done / Math.max(b.total, 1))
+  const ranked = rankTeam(team)
   const out = team.length
-  const sumDone = team.reduce((n, t) => n + t.done, 0) + day.rows.filter((r) => r.done).length
-  const sumTotal = team.reduce((n, t) => n + t.total, 0) + day.rows.length
-  const sumLate = team.reduce((n, t) => n + t.late, 0)
+  const mineToday = { done: day.rows.filter((r) => r.done).length, total: day.rows.length }
   const nothing = day.empty && team.every((t) => t.total === 0)
   return (
     <FieldShell header={<FieldHeader title="Today" line={day.dayWords} />}>
@@ -107,7 +100,7 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
       {out > 0 && (
         <section data-slot="field-home-people" aria-labelledby="home-people" className="flex flex-col gap-2">
           <h2 id="home-people" className="type-admin-section text-navy">People</h2>
-          <p className="type-admin-meta text-muted-foreground tabular-nums">{`${out + 1} people, ${sumDone} of ${sumTotal} complete${sumLate ? `, ${groupHeading("past", sumLate)}` : ""}`}</p>
+          <p className="type-admin-meta text-muted-foreground tabular-nums">{teamSummary(team, mineToday)}</p>
           <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
             {ranked.slice(0, THREE).map((t) => (
               <li key={t.id}>
