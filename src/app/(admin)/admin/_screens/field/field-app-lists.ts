@@ -17,13 +17,12 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { shortDate } from "@/lib/admin/format"
 import { undeliveredMessage } from "@/lib/messaging/delivery-report"
-import { REQUEST_FIXTURES, stateOf } from "../design/requests/request-model"
 import { LATE_VISITS, MESSAGES } from "./field-fixture"
 
 /**
  * The Needs action rows this person reads, all from the app's one sample world (Hannah, Dec 3 2026): the admin snapshot's own `attention` rows (the card that did not go through, a cancelled pass, a card about to expire, dated on the
  * sample day), the rows the office's own `shape.ts` words for the field's visits (a visit left open: "Nick's repair on Nov 11 is late"; a visit with no day), the delivery report's own line for a text that did not arrive
- * (`undeliveredMessage`) and, in this prototype only, the newest New request from the office prototype's requests (a request is NOT IN THE DATABASE YET, so no real build row exists). An admin reads every row, a tech the rows about his own visits.
+ * (`undeliveredMessage`) (A request is not in the database yet, so no request row is drawn here; the Requests list in More is the office prototype's own.) An admin reads every row, a tech the rows about his own visits.
  */
 export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[], day: string): Attention[] {
   const at = (hh: string) => `${day}T${hh}:00Z`
@@ -33,14 +32,7 @@ export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[],
   const late: Attention[] = LATE_VISITS.map((v, i) => ({ kind: "not-closed", key: v.id, visitId: v.id, message: `${v.clientName}'s ${v.kind} on ${shortDate(v.scheduledOn!)} is late`, since: at(`0${5 + i}`) }))
   const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))
   const unsent: Attention[] = MESSAGES.filter((m) => m.deliveryStatus === "undelivered" && m.visitId).map((m) => ({ kind: "text-undelivered", key: m.id, visitId: m.visitId, since: m.at, message: undeliveredMessage(MESSAGE_CLIENTS.find((c) => c.id === m.clientId)?.firstName ?? "", m.kind, m.deliveryError) }))
-  const request = role === "admin" ? requestRows() : []
-  return [...late, ...notDone, ...unsent, ...request, ...(role === "admin" ? snapshotRows : [])].filter(own)
-}
-
-/** The newest New request the office prototype draws, worded as the office words it (`src/lib/portal/alerts.ts`). NOT IN THE DATABASE YET: a request has no table. */
-function requestRows(): Attention[] {
-  const r = REQUEST_FIXTURES.filter((x) => stateOf(x) === "new")[0]
-  return r ? [{ kind: "quote-request", key: r.id, since: r.receivedAt, message: `New request from ${r.first} ${r.last}, ${r.service || "a question"}, ${r.town}.` }] : []
+  return [...late, ...notDone, ...unsent, ...(role === "admin" ? snapshotRows : [])].filter(own)
 }
 
 /** What the magnifier finds: the customers (with their phone, so a Call row follows), then each one's open stop, then the jobs and, for Ryan, the requests, quotes and invoices. */

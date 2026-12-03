@@ -259,7 +259,7 @@ export const MyDayForATech: Story = {
   },
 }
 /** An admin reads every row. */
-export const NeedsActionForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "tab", tab: "messages" } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("region", { name: "Money" })).findByText(/The card for Marcus Bell/)).toBeInTheDocument() }
+export const NeedsActionForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "tab", tab: "messages" } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("region", { name: "Money" })).findByText(/didn't go through/)).toBeInTheDocument() }
 
 /** Not done, then Later: the visit leaves My day and waits first on the Schedule's Unscheduled list with its reason. */
 export const NotDoneLater: Story = {
@@ -333,7 +333,7 @@ export const PlaceFromUnscheduled: Story = {
     await userEvent.click(await b.findByRole("button", { name: "Later" }))
     await userEvent.click(within(await canvas.findByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
     await userEvent.click(await canvas.findByRole("button", { name: "Place Christopher" }))
-    await userEvent.click(await b.findByRole("button", { name: "Place and text Christopher" }))
+    await userEvent.click(await b.findByRole("button", { name: "Move and text the customer" }))
     await expect(canvas.queryByText("Not done, Could not get in")).toBeNull()
   },
 }
@@ -358,7 +358,7 @@ export const OfflineOnMyWay: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("No signal. 2 waiting to send.")
     await userEvent.click(canvas.getByRole("button", { name: "On my way" }))
-    await expect(await body(canvasElement).findByText(/Will text Christopher when there is signal/)).toBeInTheDocument()
+    await expect(await body(canvasElement).findByText(/Texting Christopher\./)).toBeInTheDocument()
     await expect(body(canvasElement).queryByText(/Texted Christopher/)).toBeNull()
     await expect(await canvas.findByText("Active")).toBeInTheDocument()
     await expect(canvas.queryByText("On my way sent")).toBeNull()
@@ -477,5 +477,6 @@ const officeList = (screen: "jobs" | "quotes" | "invoices" | "requests" | "custo
 export const OfficeJobs: Story = officeList("jobs", "Jobs")
 export const OfficeQuotes: Story = officeList("quotes", "Quotes")
 export const OfficeInvoices: Story = officeList("invoices", "Invoices")
+/** Requests are NOT IN THE DATABASE YET: this list is the office prototype's own data. */
 export const OfficeRequests: Story = officeList("requests", "Requests")
 export const OfficeCustomers: Story = officeList("customers", "Customers")

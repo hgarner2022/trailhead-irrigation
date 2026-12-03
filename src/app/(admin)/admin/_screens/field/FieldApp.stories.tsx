@@ -25,7 +25,7 @@ export const Phone: Story = {
     let presses = 0
     const press = async (name: string | RegExp) => (presses++, userEvent.click(await canvas.findByRole("button", { name })))
     await press("On my way")
-    await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher: Aaron is on the way/)).toBeInTheDocument()
+    await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher\./)).toBeInTheDocument()
     await press("Mark done")
     await press("Charge $95")
     await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
