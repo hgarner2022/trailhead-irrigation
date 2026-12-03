@@ -34,15 +34,15 @@ export interface DayMapProps {
   hoverId?: string
   /** the pointer is on a pin (its id) or has left it (undefined) */
   onHover?: (id: string | undefined) => void
+  /** what each pin says (Home: the start); left out, the stop's route number */
+  pinLabel?: (stop: Visit) => string
   className?: string
 }
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron"
-/** Used when the tile style cannot be fetched (offline, blocked): a plain background, so the pins and route lines still draw. */
+/** Used when the tiles cannot be fetched: a plain background, so the pins and lines still draw. */
 const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#f5f5f4" } }] }
 const STYLE_WAIT_MS = 4000
-
-/** The tile style when it answers in time, else the plain one. */
 async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
   try {
     const ctl = new AbortController()
@@ -56,7 +56,7 @@ async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
 }
 const SHADES = "person-shades"
 const ROUTES = "person-routes"
-const PIN = "flex size-7 cursor-pointer items-center justify-center rounded-full text-xs font-semibold text-white shadow-md ring-2 ring-white"
+const PIN = "flex h-7 min-w-7 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-1.5 text-xs font-semibold text-white shadow-md ring-2 ring-white"
 
 /** WebGL is there to draw on: false on the server, in jsdom and in a browser that has it switched off. */
 function webglSupported(): boolean {
@@ -100,7 +100,7 @@ const SELECTED_PIN = "ring-4 ring-primary/50"
 const HOVER_PIN = ["ring-4", "ring-primary", "scale-125", "z-10"]
 const HOLLOW_PIN = "flex size-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-navy bg-background shadow-md transition-transform"
 
-export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hoverId, onHover, className }: DayMapProps) {
+export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hoverId, onHover, pinLabel, className }: DayMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const MarkerCtor = useRef<typeof Marker | null>(null)
@@ -189,7 +189,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     const numbers = routeNumbers(placed)
     placed.forEach((stop) => {
       const colour = personClass(Math.max(0, people.findIndex((p) => p.id === stop.personId)))
-      const label = String(numbers.get(stop.id))
+      const label = pinLabel?.(stop) ?? String(numbers.get(stop.id))
       const key = `${stop.lng},${stop.lat},${colour},${label}`
       const existing = pins.current.get(stop.id)
       if (existing?.key === key) return

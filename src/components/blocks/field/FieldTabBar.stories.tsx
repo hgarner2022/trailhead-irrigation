@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent } from "storybook/test"
 import { FieldTabBar } from "./FieldTabBar"
 
-// The phone app's tab bar from the one spec: Ryan's five tabs and a tech's two, every tab an icon and a label, one active style, a count only on Needs action.
+// The phone app's tab bar from the one spec: Ryan's five tabs and a tech's three, every tab an icon and a label, one active style, a count only on Needs action.
 const meta = { title: "Admin/Tech view/Blocks/FieldTabBar", component: FieldTabBar, parameters: { layout: "fullscreen" }, args: { role: "admin", active: "home", needs: 3, onSelect: fn() } } satisfies Meta<typeof FieldTabBar>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -18,6 +18,6 @@ export const Default: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith("schedule")
   },
 }
-/** A tech: Schedule and Needs action, nothing else; no count at zero. */
-export const Empty: Story = { ...phone, args: { role: "tech", active: "schedule", needs: 0 }, play: async ({ canvas }) => { await expect(canvas.queryByRole("button", { name: "Home" })).toBeNull(); await expect(canvas.queryByText("0")).toBeNull() } }
+/** A tech: Home, Schedule and Needs action, nothing else (no Jobs, no More); no count at zero. */
+export const Empty: Story = { ...phone, args: { role: "tech", active: "schedule", needs: 0 }, play: async ({ canvas }) => { await expect(canvas.queryByText("0")).toBeNull() } }
 export const Phone: Story = { ...phone, args: { active: "needs" } }

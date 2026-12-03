@@ -39,4 +39,4 @@ The prototype writes no migration (pushed branches share the production database
 5. Checklists wait on their own feature.
 
 
-Phone app (Dec 2 2026): Reports and Settings are desktop only for everyone. Ryan's Home in the phone app shows today's four money figures (Today, Done, Ahead, Unpaid); the month's Reports stay on the desktop. A tech sees prices and Paid / Unpaid on his own stops, never totals. Tabs: Ryan Home, Schedule, Jobs, Needs action, More; a tech Schedule, Needs action.
+Phone app (Dec 2 2026): Reports and Settings are desktop only for everyone. Ryan's Home in the phone app shows today's four money figures (Today, Done, Ahead, Unpaid); the month's Reports stay on the desktop. A tech sees prices and Paid / Unpaid on his own stops, never totals. Tabs: Ryan Home, Schedule, Jobs, Needs action, More; a tech Home, Schedule, Needs action (one Home for both: a tech's is his own visits and counts only).

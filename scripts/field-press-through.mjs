@@ -40,7 +40,7 @@ const has = async (re) => re.test(await body())
 await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`)
 await page.waitForTimeout(3500)
 if (role === "ryan") {
-  await step("home", "Open the app (Ryan)", async () => { await must(has(/Today/), "no Today"); await must(has(/Unpaid/), "no money"); await must(has(/Ahead today|Late/), "no next card"); return "Home: Today's money, the next-visit card with On my way inside it, People, Needs action" })
+  await step("home", "Open the app (Ryan)", async () => { await must(has(/Good (morning|afternoon|evening)/), "no greeting"); await must(has(/Unpaid/), "no money"); await must(has(/Next visit/), "no next card"); return "Home: the whole business, the next-visit card with On my way inside it, People, Needs action" })
   await step("on-my-way", "On my way (in the card)", async () => { await click(R().getByRole("button", { name: "On my way" })); await must(has(/Active/), "no Active pill"); await must(has(/Mark done/), "no Mark done"); return "The stop opened with the Active pill and Mark done" })
 } else {
   await step("schedule", "Open the app (tech)", async () => { await must(has(/Schedule/), "no Schedule"); await must(has(/Next visit/), "no next visit"); return "Schedule: next visit card, day strip" })
@@ -48,10 +48,10 @@ if (role === "ryan") {
 }
 await step("stop", "(nothing: the stop)", async () => { const s = await body(); await must(/Directions/.test(s) && /Call/.test(s) && /Text/.test(s), "no Directions/Call/Text"); return `Street, customer, service, Active, Directions, Call, Text${/Gate code/.test(s) ? ", gate code line" : ""}` })
 await step("mark-done", "Mark done", async () => { await click(R().getByRole("button", { name: "Mark done" })); await must(has(/How is this paid\?/), "no How is this paid?"); return "How is this paid?: amount, method rows, pinned Charge" })
-await step("charge", "Charge $95", async () => { await click(R().getByRole("button", { name: /^Charge \$/ })); await must(has(/\$95 paid/), "no $95 paid"); return (await body()).match(/\$95 paid.{0,80}/)?.[0] ?? "" })
-await step("paid", "(nothing: Paid)", async () => { await must(has(/Next visit/), "no next visit"); await must(has(/New job/) , "no New job offered"); return "Paid: $95 paid, method, receipt, next visit, New job / New quote offered" })
+await step("charge", "Charge $115", async () => { await click(R().getByRole("button", { name: /^Charge \$/ })); await must(has(/\$115 paid/), "no $115 paid"); return (await body()).match(/\$115 paid.{0,80}/)?.[0] ?? "" })
+await step("paid", "(nothing: Paid)", async () => { await must(has(/Next visit/), "no next visit"); await must(has(/New job/) , "no New job offered"); return "Paid: $115 paid.{0,80}, method, receipt, next visit, New job / New quote offered" })
 await step("new-job-for-customer", "New job (on Paid)", async () => { await click(R().getByRole("button", { name: "New job" })); await must(has(/Christopher Bishop|Customer/), "no customer"); const s = await body(); await must(/Christopher/.test(s), "customer not prefilled"); return "New job sheet with Christopher Bishop and 206 Coal Creek Dr already chosen, no customer step" })
-await step("back-to-paid", "Close the sheet (Escape)", async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(600); await must(has(/\$95 paid/), "not back on Paid"); return "Back on Paid" })
+await step("back-to-paid", "Close the sheet (Escape)", async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(600); await must(has(/\$115 paid/), "not back on Paid"); return "Back on Paid" })
 await step("next-visit", "Next visit: street", async () => { await click(R().getByRole("button", { name: /^Next visit:/ })); await must(has(/Mark done|On my way/), "no stop"); return "The next stop opened" })
 await step("not-done", "Not done", async () => { await click(R().getByRole("button", { name: "Not done" })); await must(has(/Could not get in/), "no reasons"); return "Reason rows" })
 await step("not-done-pick-day", "Could not get in, then Pick a new day", async () => { await click(R().getByText("Could not get in")); if (!(await has(/Move and text/))) await click(R().getByRole("button", { name: "Pick a new day" })); await must(has(/Move and text/), "no Move and text"); return "Calendar on the soonest open day with times; Move and text" })

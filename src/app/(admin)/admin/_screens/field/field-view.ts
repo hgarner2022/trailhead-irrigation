@@ -1,16 +1,14 @@
-// The words and shapes the field blocks are handed, from the model's stops (pure). Nothing here moves money or invents a word: the money words come from `moneyWordOf`, the window from `timeWords`.
+// The words and shapes the field blocks are handed, from the model's stops (pure). Nothing here moves money or invents a word: the money words come from `moneyWordOf`, the start from `startWords`.
 import type { StopCardData, FieldTone } from "@/components/blocks/field"
 import { accessLine, directionsUrl, type FieldStop } from "./field-model"
 import { telHref } from "@/components/blocks/CustomerCard"
+import { personStyle } from "@/components/blocks/time-grid-style"
 import { areaIndexOf } from "@/components/blocks/area-colours"
 import { longDay } from "@/lib/admin/format"
 import type { AreaGroup } from "@/lib/admin/types"
 
-/** "10 am to 12 pm" gives "10 am"; "9 to 11 am" gives "9 am" (the suffix is shared); Any time stays. */
-export function timeOf(stop: Pick<FieldStop, "window">): string {
-  const m = stop.window.match(/^(\d{1,2}(?::\d{2})?)(\s[ap]m)? to \d{1,2}(?::\d{2})?(\s[ap]m)$/)
-  return m ? `${m[1]}${m[2] ?? m[3]}` : stop.window.split(" to ")[0]!
-}
+/** The start as a row shows it: "10 am", "9:30 am", "Any time" (the stop's window is the start, never a range). */
+export const timeOf = (stop: Pick<FieldStop, "window">): string => stop.window
 
 export function cardOf(stop: FieldStop): StopCardData {
   return {
@@ -20,11 +18,8 @@ export function cardOf(stop: FieldStop): StopCardData {
     customer: stop.customer,
     firstName: stop.firstName,
     service: stop.service,
-    window: stop.window,
+    window: stop.span ?? stop.window,
     ...(stop.phone ? { phone: stop.phone, callHref: telHref(stop.phone) } : {}),
-    ...(stop.yard?.gateCode ? { gateCode: stop.yard.gateCode } : {}),
-    ...(stop.yard?.accessNote ? { accessNote: stop.yard.accessNote } : {}),
-    ...(stop.yard?.mustBeHome ? { mustBeHome: true } : {}),
     directionsHref: directionsUrl(stop),
   }
 }
@@ -75,5 +70,18 @@ export function todayRowOf(stop: FieldStop & { route: number }, areas: AreaGroup
 /** The exact text On my way sends, in the words the job flow already shows (`design/JobFlow.tsx`): shown in the sheet before it goes (the teardown's pattern 7). */
 export const onMyWayText = (who: string, street: string) => `Trailhead: ${who} is on the way to ${street}.`
 
-/** The stop in one line for a thread's header: "Today, 10 am to 12 pm, 206 Coal Creek Dr" (the day's word is Today on the app's day, else the weekday and date). */
+/** The stop in one line for a thread's header: "Today, 10 am, 206 Coal Creek Dr" (the day's word is Today on the app's day, else the weekday and date). */
 export const stopLine = (stop: Pick<FieldStop, "day" | "window" | "street">, today: string): string => `${stop.day === today ? "Today" : longDay(stop.day)}, ${stop.window.toLowerCase() === "any time" ? "any time" : stop.window}, ${stop.street}`
+
+/** Who a row belongs to when the list holds more than one person: the colour of their edge (the office Schedule's own person colour, `personStyle`) and their name as stored. Left out, a row has no edge and no name. */
+export type Whose = (id: string) => { edge: string; name: string } | undefined
+
+/** "Good morning, Ryan": the Home title, by the hour of the app's clock (minutes after midnight, Mountain; a story fixes it) and the signed-in person's first name. */
+export const greetingFor = (minutes: number, firstName: string): string => `${minutes < 12 * 60 ? "Good morning" : minutes < 17 * 60 ? "Good afternoon" : "Good evening"}, ${firstName}`
+
+/** `Whose` for a list of more than one person: the person's colour edge (the office Schedule's `personStyle`, by position in `people`) and their name as stored. */
+export const whoseOf = (stops: readonly FieldStop[], people: readonly { id: string; name: string }[], personOf: (s: FieldStop) => string): Whose => (id) => {
+  const s = stops.find((x) => x.id === id)
+  const i = s ? people.findIndex((p) => p.id === personOf(s)) : -1
+  return i < 0 ? undefined : { edge: personStyle(i).bar, name: people[i]!.name }
+}

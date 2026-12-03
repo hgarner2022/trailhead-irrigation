@@ -32,7 +32,7 @@ describe("the field's bar is the office's visitBar", () => {
   })
 
   it("offers Undo done on a done visit with no payment row, and Refund (not Undo) once it is paid", () => {
-    const unpaid = barOf({ ...byId("f2"), done: true, money: "owed", moneyWord: "$95 unpaid" }, true)
+    const unpaid = barOf({ ...byId("f2"), done: true, money: "owed", moneyWord: "$115 unpaid" }, true)
     expect(unpaid.primary).toBe("collect")
     expect(unpaid.more).toContain("undo-done")
     const paid = barOf({ ...byId("f2"), done: true, money: "paid", moneyWord: "Paid, Venmo" }, true)
@@ -67,7 +67,7 @@ describe("what the walk's actions answer", () => {
   it("marks done and nothing else, and a refund puts the visit back to unpaid", async () => {
     const h = hooks(byId("f2"))
     await h.actions.markDone("f2")
-    expect(h.seen[0]).toMatchObject({ done: true, money: "owed", moneyWord: "$95 unpaid" })
+    expect(h.seen[0]).toMatchObject({ done: true, money: "owed", moneyWord: "$115 unpaid" })
     await h.actions.refundPayment("p")
     expect(h.seen[1]).toMatchObject({ money: "owed" })
   })
@@ -112,6 +112,6 @@ describe("Not done, then Later", () => {
     await actions.move("f2", "2026-11-13", "09:00", { notify: true })
     expect(unscheduledStops(stops)).toEqual([])
     expect(myWeek(stops, TODAY)[0]!.rows.map((r) => r.id)).toContain("f2")
-    expect(stops.find((s) => s.id === "f2")!.window).toBe("9 to 11 am")
+    expect(stops.find((s) => s.id === "f2")!.window).toBe("9 am")
   })
 })

@@ -47,7 +47,7 @@ export const UndoDone: Story = {
   args: { initial: doneUnpaid("f2") },
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
-    await expect(await ui.findByRole("button", { name: "Collect $95" })).toBeInTheDocument()
+    await expect(await ui.findByRole("button", { name: "Collect $115" })).toBeInTheDocument()
     await userEvent.click(ui.getByRole("button", { name: "More" }))
     await userEvent.click(await ui.findByRole("menuitem", { name: "Undo done" }))
     await expect(await ui.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
@@ -62,9 +62,9 @@ export const RefundRow: Story = {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
     await expect(ui.queryByRole("menuitem", { name: "Undo done" })).toBeNull()
-    await userEvent.click(await ui.findByRole("menuitem", { name: "Refund $95" }))
-    await userEvent.click(await ui.findByRole("button", { name: "Refund $95" }))
-    await expect(await ui.findByRole("button", { name: "Collect $95" })).toBeInTheDocument()
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Refund $115" }))
+    await userEvent.click(await ui.findByRole("button", { name: "Refund $115" }))
+    await expect(await ui.findByRole("button", { name: "Collect $115" })).toBeInTheDocument()
   },
 }
 

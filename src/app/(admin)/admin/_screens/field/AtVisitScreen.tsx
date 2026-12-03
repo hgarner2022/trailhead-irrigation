@@ -13,7 +13,7 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { formatPhone } from "@/lib/format/contact"
-import { ChecklistRows, ContactActions, FieldChip, FieldHeader, GateCodeCallout, OfflineBanner, PhotoStrip, PinnedBar } from "@/components/blocks/field"
+import { ChecklistRows, ContactActions, FieldChip, FieldHeader, OfflineBanner, PhotoStrip, PinnedBar } from "@/components/blocks/field"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { MessageDialog } from "../design/MessageDialog"
 import { PageLines } from "../design/PageLines"
@@ -113,7 +113,6 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   // the visit is its job's page in the field (a one-visit job): nothing links to the page it is on, so Open job is offered only when a host has another page for it
   const bar = onOpenJob ? whole : { ...whole, primary: whole.primary === "open-job" ? undefined : whole.primary, more: whole.more.filter((id) => id !== "open-job"), secondary: whole.secondary.filter((id) => id !== "open-job") }
   const card = cardOf(stop)
-  const way = [stop.yard?.mustBeHome ? "Must be home." : "", stop.yard?.accessNote ?? ""].filter(Boolean).join(" ")
   const state = stop.done ? rowState(stop, false) : undefined
   const paid = facts.visit.payments?.reduce((sum, p) => sum + p.amount, 0) ?? 0
   const rule = linesRule({ isPass: stop.isPass, canceled: false, total: linesTotal(lines), owed: Math.max(0, linesTotal(lines) - paid) })
@@ -142,7 +141,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   return (
     <FieldShell
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
-      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={<span className="flex items-center gap-2"><span className="type-admin-meta text-muted-foreground">{stop.window}</span>{state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.day === day ? "Today" : "Scheduled"}</FieldChip>}</span>} />}
+      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={<span className="flex items-center gap-2"><span className="type-admin-meta text-muted-foreground">{stop.span ?? stop.window}</span>{state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.day === day ? "Today" : "Scheduled"}</FieldChip>}</span>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>
@@ -170,7 +169,6 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
         )
       }
     >
-      <GateCodeCallout code={card.gateCode} note={way} />
       <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} onText={() => (onOpenThread ? onOpenThread() : setMessaging(true))} street={card.street} firstName={card.firstName} />
       {stop.included && <p data-slot="field-included" className="type-admin-meta text-muted-foreground">{stop.included}</p>}
       <StopYard stop={stop} last={stop.lastVisit} action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>} />

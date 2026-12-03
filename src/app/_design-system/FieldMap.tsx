@@ -45,7 +45,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
 ]
 
 const READY: [string, string, string][] = [
-  ["FieldHeader, ActionBar, FieldChip, StopRow, ChecklistRow, ChoiceRows, GateCodeCallout, FieldStates, QuickCreate, InboxList, PermissionAsk", "View, Text, Pressable styled from src/lib/field/tokens.ts", "1:1, no native module"],
+  ["FieldHeader, ActionBar, FieldChip, StopRow, ChecklistRow, ChoiceRows, FieldStates, QuickCreate, InboxList, PermissionAsk", "View, Text, Pressable styled from src/lib/field/tokens.ts", "1:1, no native module"],
   ["AppTabBar, Nav header, search", "Expo Router native tabs and Stack (headerLargeTitle, headerSearchBarOptions)", "Expo Router; real UIKit chrome"],
   ["FieldSheet, PhoneList Filter", "Expo UI BottomSheet with detents (or @gorhom/bottom-sheet)", "Expo UI SwiftUI module"],
   ["Directions, Call, Text", "Linking.openURL with the same maps, tel: and sms: links", "No module"],

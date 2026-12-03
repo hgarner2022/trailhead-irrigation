@@ -5,16 +5,28 @@ import type { Attention } from "@/lib/admin/types"
 import { FieldTeam } from "./FieldTeam"
 import { dayMoneyOf } from "./field-app-lists"
 import { isPastWindow, myDay, type FieldStop } from "./field-model"
+import { greetingFor } from "./field-view"
 import { FieldHome, type FieldHomeProps } from "./FieldHome"
+import type { TeamRow } from "./team-model"
 
-// Ryan's Home from the stops: his own day, each other person's progress and the business's money (everyone's stops), handed to `FieldHome`. Pure wiring.
-export function FieldHomeTab({ mine, team, teamName, day, now, needRows, ...rest }: { mine: FieldStop[]; team: FieldStop[]; teamName: string; day: string; now: number; needRows: Attention[] } & Omit<FieldHomeProps, "day" | "now" | "money" | "team" | "needRows" | "counts">) {
+// Home from the stops, for either role (one component, driven by role and data): Ryan's counts and money are everyone's, his cards and map his own, and People lists him first; a tech is handed only his own stops, so no other person, visit or total can reach the screen.
+export function FieldHomeTab({ role, mine, team, teamName, meName, day, now, needRows, sent, who, ...rest }: { role: "admin" | "tech"; mine: FieldStop[]; team: FieldStop[]; teamName: string; meName: string; day: string; now: number; needRows: Attention[] } & Omit<FieldHomeProps, "title" | "role" | "day" | "now" | "money" | "team" | "needRows" | "counts" | "sent" | "who"> & { sent: string[]; who: string }) {
   const [everyone, setEveryone] = useState(false)
+  const admin = role === "admin"
   const mineToday = myDay(mine, day)
-  const teamToday = myDay(team, day)
+  const teamToday = myDay(admin ? team : [], day)
+  const rowOf = (id: string, name: string, today: ReturnType<typeof myDay>, me = false): TeamRow => ({
+    id,
+    name,
+    done: today.rows.filter((r) => r.done).length,
+    total: today.rows.length,
+    late: today.rows.filter((r) => isPastWindow(r, now)).length,
+    ...(me ? { me } : {}),
+    ...(today.next ? { next: { time: today.next.window, street: today.next.street, active: sent.includes(today.next.id) } } : {}),
+  })
+  const people: TeamRow[] = admin ? [rowOf("me", meName, mineToday, true), ...(team.length ? [rowOf("person_truck-2", teamName, teamToday)] : [])] : []
   const all = [...mineToday.rows, ...teamToday.rows]
-  const people = team.length ? [{ id: "person_truck-2", name: teamName, done: teamToday.rows.filter((r) => r.done).length, total: teamToday.rows.length, late: teamToday.rows.filter((r) => isPastWindow(r, now)).length }] : []
   const counts = { late: all.filter((r) => isPastWindow(r, now)).length, ahead: all.filter((r) => !r.done && !isPastWindow(r, now)).length, done: all.filter((r) => r.done).length }
-  if (everyone) return <FieldTeam team={people} onPerson={rest.onPerson} onBack={() => setEveryone(false)} />
-  return <FieldHome day={mineToday} now={now} money={dayMoneyOf([...mine, ...team], day)} team={people} needRows={needRows} counts={counts} {...rest} onEveryone={() => setEveryone(true)} />
+  if (everyone) return <FieldTeam team={people} onPerson={rest.onPerson ?? (() => undefined)} onBack={() => setEveryone(false)} />
+  return <FieldHome role={role} title={greetingFor(now, who)} day={mineToday} now={now} {...(admin ? { money: dayMoneyOf([...mine, ...team], day) } : {})} team={people} needRows={needRows} counts={counts} sent={sent} who={who} {...rest} onEveryone={() => setEveryone(true)} />
 }

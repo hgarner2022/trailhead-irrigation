@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark done (no dialog), Charge $95, then Next. The play counts them. */
+/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark done (no dialog), Charge $115, then Next. The play counts them. */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
@@ -27,8 +27,8 @@ export const Phone: Story = {
     await press("On my way")
     await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher\./)).toBeInTheDocument()
     await press("Mark done")
-    await press("Charge $95")
-    await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
+    await press("Charge $115")
+    await expect(await canvas.findByText("$115 paid")).toBeInTheDocument()
     await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
     // once a payment exists Undo done is refused, so the toast that offered it is gone
     await expect(within(canvasElement.ownerDocument.body).queryByRole("button", { name: "Undo" })).toBeNull()
@@ -43,7 +43,7 @@ export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("button")).toHaveLength(2)
+    await expect(within(bar).getAllByRole("button")).toHaveLength(3)
     await userEvent.click(within(bar).getByRole("button", { name: /Needs action/ }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Needs action" })).toBeInTheDocument()
     await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Schedule" }))

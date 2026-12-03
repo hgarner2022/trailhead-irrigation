@@ -9,6 +9,7 @@ import type { Message } from "@/lib/admin/types"
 import type { AdminData, AdminPayment, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { TimelineLine } from "@/lib/events/timeline"
+import { serviceCost, serviceFor } from "@/lib/services"
 import { fieldStopsFor, type FieldStop } from "./field-model"
 
 const snap = snapshot as AdminData
@@ -20,7 +21,7 @@ export const AREAS = snap.settings.areas
 export const TECH = { id: "person_truck-2", name: "Aaron Lee", initials: "AL" }
 /** 11:20 am Mountain on Thursday, November 12, 2026 */
 export const NOW = "2026-11-12T18:20:00Z"
-/** 12:30 pm the same day: the 10 to 12 visit is past its window */
+/** 12:30 pm the same day: the 11:30 visit is past its time and its length */
 export const LATE_NOW = "2026-11-12T19:30:00Z"
 export const TODAY = "2026-11-12"
 
@@ -29,33 +30,39 @@ const clients: Client[] = withFixtureContact(snap).clients.map((c) => (c.id === 
 const BLOWOUT = "Blow out every zone with compressed air, drain the backflow and set the controller to off for the winter."
 const REPAIR = "Find and fix the problem. Up to an hour of work is in the visit; more is $145 an hour."
 
-const visit = (id: string, over: Partial<Visit>): Visit => ({
-  id, clientId: "c1", clientName: "Amy", town: "Erie", kind: "blowout", status: "scheduled", isPass: false, jobberUrl: "", jobId: `job-${id}`, price: 95, minutes: 120,
-  scheduledOn: TODAY, personId: TECH.id, personName: TECH.name, payments: [], ...over,
-})
+// A visit's length and price are the catalogue's, never typed: the service row for its kind and the property's zones (`serviceFor`), its price the row's per-zone rule (`serviceCost`).
+const visit = (id: string, over: Partial<Visit>): Visit => {
+  const v: Visit = {
+    id, clientId: "c1", clientName: "Amy", town: "Erie", kind: "blowout", status: "scheduled", isPass: false, jobberUrl: "", jobId: `job-${id}`, price: 95, minutes: 30,
+    scheduledOn: TODAY, personId: TECH.id, personName: TECH.name, payments: [], ...over,
+    property: { mustBeHome: false, zones: 6, ...over.property },
+  }
+  const def = serviceFor(v.kind, v.property?.zones ?? 6)
+  return def ? { ...v, minutes: def.slotMinutes, price: serviceCost(def, v.property?.zones ?? 6) ?? v.price } : v
+}
 const venmo = (id: string, amount: number): AdminPayment => ({ id: `pay-${id}`, visitId: id, amount, method: "venmo", status: "succeeded" })
 
 const todayVisits: Visit[] = [
-  visit("f1", { clientId: "c1", clientName: "Amy", startTime: "08:00", minutes: 60, stopOrder: 1, status: "completed", completedOn: TODAY, payments: [venmo("f1", 95)], property: { mustBeHome: false, zones: 6 } }),
+  visit("f1", { clientId: "c1", clientName: "Amy", startTime: "08:00", stopOrder: 1, status: "completed", completedOn: TODAY, payments: [venmo("f1", 95)], property: { mustBeHome: false, zones: 6 } }),
   visit("f2", {
-    clientId: "c3", clientName: "Christopher", startTime: "10:00", stopOrder: 2, isPass: true, passId: "pass-f2",
+    clientId: "c3", clientName: "Christopher", startTime: "11:30", stopOrder: 2, isPass: true, passId: "pass-f2",
     property: { zones: 8, gateCode: "4512", mustBeHome: false, accessNote: "Side gate sticks. Lift the latch and push.", controller: "Garage, left of the door", backflowLocation: "South side, by the hose bib" },
   }),
-  visit("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, startTime: "11:30", stopOrder: 3, property: { mustBeHome: true, zones: 5 } }),
-  visit("f4", { clientId: "c5", clientName: "Paul", town: "Lafayette", startTime: "13:00", stopOrder: 4, property: { mustBeHome: false, zones: 7, controller: "Basement, by the water heater" } }),
-  visit("f5", { clientId: "c6", clientName: "Cory", startTime: "15:00", stopOrder: 5, property: { mustBeHome: false, zones: 4 } }),
+  visit("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", startTime: "13:00", stopOrder: 3, property: { mustBeHome: true, zones: 5 } }),
+  visit("f4", { clientId: "c5", clientName: "Paul", town: "Lafayette", startTime: "14:00", stopOrder: 4, property: { mustBeHome: false, zones: 7, controller: "Basement, by the water heater" } }),
+  visit("f5", { clientId: "c6", clientName: "Cory", startTime: "15:30", stopOrder: 5, property: { mustBeHome: false, zones: 4 } }),
 ]
 
 const laterVisits: Visit[] = [
   visit("w1", { clientId: "c7", clientName: "Jair", scheduledOn: "2026-11-13", startTime: "09:00", stopOrder: 1 }),
-  visit("w2", { clientId: "c8", clientName: "Paul", scheduledOn: "2026-11-13", kind: "repair", price: 145, startTime: "11:00", stopOrder: 2 }),
+  visit("w2", { clientId: "c8", clientName: "Paul", scheduledOn: "2026-11-13", kind: "repair", startTime: "11:00", stopOrder: 2 }),
   visit("w3", { clientId: "c5", clientName: "Paul", town: "Lafayette", scheduledOn: "2026-11-16", startTime: "08:00", stopOrder: 1 }),
   visit("w4", { clientId: "c2", clientName: "Nick", town: "Broomfield", scheduledOn: "2026-11-16", startTime: "10:00", stopOrder: 2 }),
-  visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", price: 145, startTime: "09:00", stopOrder: 1 }),
+  visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", startTime: "09:00", stopOrder: 1 }),
 ]
 
 /** Visits left open on an earlier day (the office's "is late" row, `shape.ts`): Aaron's repair for Nick on Nov 11. */
-export const LATE_VISITS: Visit[] = [visit("l1", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, scheduledOn: "2026-11-11", startTime: "09:00", stopOrder: 1 })]
+export const LATE_VISITS: Visit[] = [visit("l1", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", scheduledOn: "2026-11-11", startTime: "09:00", stopOrder: 1 })]
 
 const lineJob = (v: Visit): SoldJob =>
   ({ id: v.jobId!, customerId: v.clientId, lines: [{ id: `line-${v.id}`, name: v.kind === "repair" ? "Repair" : "Fall blowout", description: v.kind === "repair" ? REPAIR : BLOWOUT, quantity: 1, unitPrice: v.price ?? 0, taxable: false, visitId: v.id }] }) as unknown as SoldJob
@@ -91,16 +98,25 @@ export const FINISHED = stopsAt(
 )
 /** Nothing booked today; the week still has its days. */
 export const NOTHING_TODAY = stopsAt(laterVisits)
-/** The same day at 12:30 pm: Christopher's 10 to 12 is past its window. */
+/** The same day at 12:30 pm: Christopher's 11:30 is past its time and its length. */
 export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
 
-/** Aaron's day as Ryan reads it when his own stops are the app's: the same Thursday on the second truck, the first stop still open and past its window (it is 11:20 and the 8 to 9 visit is not done), so his line says Late and his day opens on it. Ids start `t-`. */
+/** Aaron's own customers on the same Thursday (never Ryan's: no visit is on the list twice). */
+const TEAM_CLIENTS: Record<string, { clientId: string; clientName: string; town: Visit["town"] }> = {
+  f1: { clientId: "c9", clientName: "Shawna", town: "Erie" },
+  f2: { clientId: "c4", clientName: "Richard", town: "Broomfield" },
+  f3: { clientId: "c10", clientName: "Lan", town: "Erie" },
+  f4: { clientId: "c12", clientName: "Jake", town: "Lafayette" },
+  f5: { clientId: "c11", clientName: "Russell", town: "Broomfield" },
+}
+
+/** Aaron's day as Ryan reads it when his own stops are the app's: the same Thursday on the second truck, with his own customers, the first stop still open and past its window (it is 11:20 and the 8 to 9 visit is not done), so his line says Late and his day opens on it. Ids start `t-`. */
 export const TEAM_STOPS: FieldStop[] = withLast(
   fieldStopsFor(
     fieldData(
       todayVisits.map((v) => {
         const id = `t-${v.id}`
-        const base = { ...v, id, jobId: `job-${id}`, payments: [] as AdminPayment[] }
+        const base = visit(id, { ...v, ...TEAM_CLIENTS[v.id]!, id, jobId: `job-${id}`, payments: [] as AdminPayment[], isPass: false, passId: undefined, property: { mustBeHome: false, zones: 6 } })
         return v.id === "f1" ? { ...base, status: "scheduled" as const, completedOn: undefined } : base
       }),
     ),
@@ -132,7 +148,7 @@ export const HISTORY: Record<string, TimelineLine[]> = {
 const msg = (id: string, clientId: string, at: string, kind: Message["kind"], body: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind, body, at, status: "sent", deliveryStatus: "delivered", ...over })
 export const MESSAGES: Message[] = [
   msg("fm1", "c3", "2026-10-29T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f2" }),
-  msg("fm2", "c3", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Aaron is coming tomorrow, Thu Nov 12, between 10 and 12 for your fall blowout.", { visitId: "f2" }),
+  msg("fm2", "c3", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Aaron is coming tomorrow at 11:30 am for your fall blowout.", { visitId: "f2" }),
   msg("fm3", "c1", "2026-10-28T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f1" }),
   msg("fm4", "c1", "2026-11-12T14:52:00Z", "on-the-way", "Trailhead: Aaron is on the way to 100 Briggs St.", { visitId: "f1" }),
   msg("fm5", "c1", "2026-11-12T16:05:00Z", "receipt", "Receipt: $95 for your fall blowout at 100 Briggs St", { channel: "email", status: "delivered", deliveryStatus: undefined, visitId: "f1" }),

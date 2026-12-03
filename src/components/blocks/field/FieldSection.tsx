@@ -25,7 +25,7 @@ export interface Fact {
 export function FactList({ facts, className, bare }: { facts: Fact[]; className?: string; /** inside a card that has its own edge */ bare?: boolean }) {
   if (facts.length === 0) return null
   return (
-    <dl data-slot="field-facts" className={cn("flex flex-col divide-y divide-border", !bare && "rounded-lg border border-border/70 bg-card shadow-[0_1px_2px_rgb(30_41_59/0.06)]", className)}>
+    <dl data-slot="field-facts" className={cn("flex flex-col divide-y divide-border", !bare && "rounded-lg border border-border bg-card", className)}>
       {facts.map((f) => (
         <div key={f.label} className="flex items-baseline justify-between gap-4 px-5 py-3">
           <dt className="shrink-0 type-admin-meta text-muted-foreground">{f.label}</dt>

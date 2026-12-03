@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -97,6 +97,28 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
     if (toast) root.dataset.toastOn = "1"
     else delete root.dataset.toastOn
     return () => void delete root.dataset.toastOn
+  }, [toast])
+  // the phone app docks the line in the layout (Dec 3 2026): its bottom edge sits on the top edge of the pinned action bar (or the tab bar when no bar is pinned), and the page is given its height as padding while it shows, so no content is ever under it
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (!toast || !root.dataset.fieldType) return
+    const bar = () => document.querySelector('[data-slot="field-action-bar"]') ?? document.querySelector('[data-slot="field-tabbar"]')
+    const place = () => {
+      const top = bar()?.getBoundingClientRect().top
+      if (top !== undefined) root.style.setProperty("--toast-bottom", `${Math.max(0, window.innerHeight - top) + 8}px`)
+      const el = document.querySelector('[data-slot="undo-toast"]')
+      if (el) root.style.setProperty("--toast-h", `${el.getBoundingClientRect().height + 16}px`)
+    }
+    place()
+    const watch = new ResizeObserver(place)
+    for (const el of [bar(), document.querySelector('[data-slot="undo-toast"]')]) if (el) watch.observe(el)
+    window.addEventListener("resize", place)
+    return () => {
+      watch.disconnect()
+      window.removeEventListener("resize", place)
+      root.style.removeProperty("--toast-bottom")
+      root.style.removeProperty("--toast-h")
+    }
   }, [toast])
   const value = useMemo(() => show, [show])
   const dismiss = useCallback(() => (clearTimeout(timer.current), setToast(null)), [])

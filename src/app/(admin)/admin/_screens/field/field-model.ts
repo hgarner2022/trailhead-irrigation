@@ -11,8 +11,16 @@ import { dayOf } from "@/lib/admin/calendar"
 import { visitJob, type MoneyState } from "@/lib/admin/jobs"
 import { firstNameOf } from "@/lib/admin/people"
 import type { AdminData, ClientCard, Town, Visit, Yard } from "@/lib/admin/types"
-import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
-import { dayOfVisit, kindLabel, timeWords, visitLine, visitPrice } from "../visit-panel-model"
+import { clockMinutes, moneyWordOf } from "../today-model"
+import { dayOfVisit, kindLabel, visitLine, visitPrice } from "../visit-panel-model"
+import { clockToMinutes, clockWords, rangeWords } from "@/components/blocks/time-grid-model"
+import { serviceFor } from "@/lib/services"
+
+/** "10 am", "9:30 am": a visit's start as the Schedule writes it, the minutes only when there are some; "Any time" with no start. The customer's window is never shown to the team. */
+export const startWords = (startTime: string | null | undefined): string => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(startTime ?? "")
+  return m ? clockWords(Number(m[1]) * 60 + Number(m[2])).replace(":00", "") : "Any time"
+}
 
 /** The visit before this one at the property: the date, the service, who did it and the newest note on it (shown on the stop as "Last visit"). */
 export interface LastVisit {
@@ -34,11 +42,13 @@ export interface FieldStop {
   phone?: string
   /** "Fall blowout", "Repair": the service as every admin line names it */
   service: string
-  /** "10 am to 12 pm", or "Any time" */
+  /** "10 am" or "9:30 am", the start; "Any time" */
   window: string
-  /** minutes after midnight the window opens and ends; null for Any time */
+  /** minutes after midnight the visit starts and ends (the start plus the service's length from the catalogue); null for Any time */
   opens: number | null
   ends: number | null
+  /** the start and the end by the visit's real length ("11:30 am to 12:00 pm" as the Schedule writes it); absent when no length is known: then the start alone */
+  span?: string
   /** the Schedule's stop order, when it has one */
   stopOrder?: number
   /** Mountain calendar day the stop is on */
@@ -111,10 +121,21 @@ export function nextStop<T extends FieldStop>(rows: readonly T[]): T | undefined
 /** Every stop on the day is done, and there was at least one. */
 export const dayFinished = (rows: readonly Pick<FieldStop, "done">[]) => rows.length > 0 && rows.every((r) => r.done)
 
-/** The tech's day: their stops on `day`, numbered, with the next one lifted out. */
-export function myDay(stops: readonly FieldStop[], day: string): MyDay {
-  const rows = numberRoute(stops.filter((s) => s.day === day && !s.notDone))
-  const next = nextStop(rows)
+/** More than one person's stops on one list: by the minute the window opens (a route number is one person's, so it means nothing mixed), and the id after it. */
+const byTime = (a: FieldStop, b: FieldStop) => (a.opens ?? LATE) - (b.opens ?? LATE) || a.id.localeCompare(b.id)
+
+export interface MyDayOptions {
+  /** the list holds more than one person's stops: ordered by time, no route numbers */
+  mixed?: boolean
+  /** which stop may be the next-visit card: the signed-in person's own (On my way texts for the person who is coming) */
+  mine?: (stop: FieldStop) => boolean
+}
+
+/** The tech's day: their stops on `day`, numbered, with the next one lifted out. Mixed people: by time, and the next is the signed-in person's own. */
+export function myDay(stops: readonly FieldStop[], day: string, opts: MyDayOptions = {}): MyDay {
+  const dayStops = stops.filter((s) => s.day === day && !s.notDone)
+  const rows = opts.mixed ? [...dayStops].sort(byTime).map((s, i) => ({ ...s, route: i + 1 })) : numberRoute(dayStops)
+  const next = nextStop(opts.mine ? rows.filter(opts.mine) : rows)
   return { day, dayWords: longDay(day), rows, ...(next ? { next } : {}), rest: rows.filter((r) => r !== next), empty: rows.length === 0, finished: dayFinished(rows) }
 }
 
@@ -126,10 +147,10 @@ export function addDays(day: string, n: number): string {
 }
 
 /** The next `days` days after `day` (tomorrow first), each with its stops numbered; a day with nothing keeps its place, empty. */
-export function myWeek(stops: readonly FieldStop[], day: string, days = 7): WeekDay[] {
+export function myWeek(stops: readonly FieldStop[], day: string, days = 7, mixed = false): WeekDay[] {
   return Array.from({ length: days }, (_, i) => {
     const d = addDays(day, i + 1)
-    return { day: d, dayWords: longDay(d), rows: numberRoute(stops.filter((s) => s.day === d && !s.done && !s.notDone)) }
+    return { day: d, dayWords: longDay(d), rows: (mixed ? (l: FieldStop[]) => [...l].sort(byTime).map((s, i) => ({ ...s, route: i + 1 })) : numberRoute)(stops.filter((s) => s.day === d && !s.done && !s.notDone)) }
   })
 }
 
@@ -183,7 +204,10 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
       const price = visitPrice(data, v)
       const done = job.work === "done"
       const customer = client ? fullName(client.firstName, client.lastName) : v.clientName
-      const end = windowEnd(v)
+      // the visit's real length: its own, else the catalogue's for its kind and zones; with neither there is no length, no span and no Late (never a two-hour default)
+      const opensAt = clockToMinutes(v.startTime)
+      const length = v.minutes ?? serviceFor(v.kind, v.property?.zones ?? 6)?.slotMinutes
+      const end = opensAt !== null && length ? opensAt + length : null
       return {
         id: v.id,
         street: client?.address ?? v.town,
@@ -192,9 +216,10 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
         firstName: firstNameOf(customer) ?? customer,
         ...(client?.phone ? { phone: client.phone } : {}),
         service: kindLabel(v),
-        window: timeWords(v) || "Any time",
+        window: startWords(v.startTime),
         opens: v.startTime ? Number(v.startTime.slice(0, 2)) * 60 + Number(v.startTime.slice(3, 5)) : null,
         ends: end,
+        ...(opensAt !== null && length ? { span: rangeWords(opensAt, length) } : {}),
         ...(v.stopOrder ? { stopOrder: v.stopOrder } : {}),
         day: dayOfVisit(v)!,
         done,

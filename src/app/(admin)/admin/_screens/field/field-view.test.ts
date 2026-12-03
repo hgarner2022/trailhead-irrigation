@@ -3,8 +3,8 @@ import { rowState, timeOf } from "./field-view"
 
 describe("field view words", () => {
   it("reads the start of a window, sharing the am or pm", () => {
-    expect(timeOf({ window: "10 am to 12 pm" })).toBe("10 am")
-    expect(timeOf({ window: "9 to 11 am" })).toBe("9 am")
+    expect(timeOf({ window: "10 am" })).toBe("10 am")
+    expect(timeOf({ window: "9:30 am" })).toBe("9:30 am")
     expect(timeOf({ window: "Any time" })).toBe("Any time")
   })
   it("a row carries one state: the money word of a done stop, or Late", () => {
