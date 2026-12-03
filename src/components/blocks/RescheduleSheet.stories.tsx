@@ -16,7 +16,7 @@ const meta = {
   title: "Blocks/RescheduleSheet",
   component: RescheduleSheet,
   parameters: { layout: "padded" },
-  args: { service: "Spring turn-on", address: "412 Briggs Street", currentDay: "2027-04-28", days, textHref: "sms:+19706927270?&body=Hi%20Ryan", onPick, ...timed },
+  args: { service: "Spring turn-on", address: "480 Briggs St", currentDay: "2027-04-28", days, textHref: "sms:+19706927270?&body=Hi%20Ryan", onPick, ...timed },
 } satisfies Meta<typeof RescheduleSheet>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 const open = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: /^(Pick another day|Pick a day)$/ }))
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^Pick (another day|a day)/ }))
 }
 const noTimes = { offers: undefined, onPickTime: undefined, currentStart: undefined } as const
 

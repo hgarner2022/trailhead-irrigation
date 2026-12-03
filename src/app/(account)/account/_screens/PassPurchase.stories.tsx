@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, within } from "storybook/test"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import { PassPageScreen } from "../pass/_screens/PassPageScreen"
-import { andrea, passJob, repairJob, visit } from "./account-fixtures"
+import { andrea, passJob, priceOf, repairJob, visit } from "./account-fixtures"
 import { HomeScreen } from "./HomeScreen"
 import { aprilPass, aprilTimes, januaryPass } from "./pass-purchase-fixtures"
 
@@ -15,7 +15,7 @@ const onChangePreference = fn()
 
 const januaryJob = {
   ...passJob,
-  visits: [visit({ id: "v1", kind: "turn-on", name: "Spring turn-on", status: "unscheduled", month: "May", price: 165 }), visit({ id: "v2", kind: "blowout", name: "Fall blowout", status: "unscheduled", month: "October", price: 115 })],
+  visits: [visit({ id: "v1", kind: "turn-on", name: "Spring turn-on", status: "unscheduled", month: "May", price: priceOf("turn-on") }), visit({ id: "v2", kind: "blowout", name: "Fall blowout", status: "unscheduled", month: "October", price: priceOf("blowout") })],
 }
 
 const meta = {

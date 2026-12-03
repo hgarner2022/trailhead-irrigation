@@ -46,7 +46,7 @@ export const HomeTextedPhone: Story = { ...phone, ...home([passJobWindowTold, re
 /** Inside 24 hours: Text Ryan and Call Ryan replace the buttons; the time still shows. */
 export const HomeInsideCutoffPhone: Story = { ...phone, ...home([passJobInsideCutoff, repairJob], "2027-04-27") }
 export const HomeInsideCutoffLaptop: Story = { ...laptop, ...home([passJobInsideCutoff, repairJob], "2027-04-27") }
-/** An open invoice at the top: "Repair: $115 unpaid, due Dec 1" and Pay now. */
+/** An open invoice at the top: "Repair: $145 unpaid, due Apr 22" and Pay now. */
 export const HomeInvoicePhone: Story = { ...phone, ...home([passJob, invoicedJob, repairJob]) }
 export const HomeInvoiceLaptop: Story = { ...laptop, ...home([passJob, invoicedJob, repairJob]) }
 /** Past due: the same line in the alert colour, "past due since Apr 1". */
@@ -62,7 +62,7 @@ const visit = (job: typeof passJob, id: string, today = TODAY, cal = true) => ({
 export const VisitPhone: Story = { ...phone, ...visit(passJob, "v1") }
 export const VisitLaptop: Story = { ...laptop, ...visit(passJob, "v1") }
 const openSheet = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "Pick another day" }))
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^Pick another day/ }))
   await expect(await within(document.body).findByRole("dialog")).toBeInTheDocument()
 }
 /** Reschedule: the booking flow's calendar, the soonest day chosen, her own day marked Your day, a button that names the day and time. */

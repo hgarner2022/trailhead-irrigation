@@ -35,8 +35,8 @@ const answers: Partial<CheckoutFields> = {
   today: "2027-04-14",
   zones: 8,
   firstName: "Andrea",
-  lastName: "Anderson",
-  email: "andrea@example.com",
+  lastName: "Dalton",
+  email: "andrea.dalton@example.com",
   phone: "(970) 555-0123",
 }
 
@@ -279,7 +279,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByText("That email doesn't look complete.")).toBeInTheDocument()
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true")
     expect(screen.getByText("We need a ten-digit phone number for the day-of text.")).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "andrea@example.com" } })
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "andrea.dalton@example.com" } })
     fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "970-555-0123" } })
     expect(continueButton()).toBeEnabled()
   })
@@ -296,7 +296,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByRole("article", { name: /Season Pass 2027 for Andrea, Erie/ })).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your season is reserved")
     expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent(/Tuesday, May 4 at 10:00 am.*Preference: Our recommended, mid October.*What you pay/)
-    expect(screen.getByText(/We emailed your pass and a link to/)).toHaveTextContent("andrea@example.com")
+    expect(screen.getByText(/We emailed your pass and a link to/)).toHaveTextContent("andrea.dalton@example.com")
     expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument()
     expect(progress()).toHaveAttribute("aria-valuenow", "7")
@@ -365,7 +365,7 @@ describe("CheckoutFlow wired to the server actions", () => {
     fireEvent.click(continueButton())
     await screen.findByRole("heading", { name: /Save a card for after each visit/ })
     expect(onBegin).toHaveBeenCalledTimes(1)
-    expect(onBegin.mock.calls[0]).toEqual([expect.objectContaining({ firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", town: "Erie", zones: 8, needsCustomerHome: false, accessNote: "Gate code 4471, controller in the garage." }), undefined])
+    expect(onBegin.mock.calls[0]).toEqual([expect.objectContaining({ firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", town: "Erie", zones: 8, needsCustomerHome: false, accessNote: "Gate code 4471, controller in the garage." }), undefined])
   })
   it("keeps Continue on the contact step and says why when the server refuses", async () => {
     setup({ begin: { ok: false, problem: "email-unreachable", message: "We can't find that email's mail server. Check the spelling." } })
@@ -413,7 +413,7 @@ describe("a renewal on the card on file", () => {
     season: 2028,
     token: "tok",
     firstName: "Andrea",
-    email: "andrea@example.com",
+    email: "andrea.dalton@example.com",
     phone: "(970) 555-0123",
     place: { id: "property-1", label: "5 Pine St, Erie, CO", line1: "5 Pine St", town: "Erie", state: "CO", zip: "" },
     zones: 10,
@@ -451,7 +451,7 @@ describe("a renewal on the card on file", () => {
     expect(onRenew).toHaveBeenCalledTimes(1)
     const [who, submission] = onRenew.mock.calls[0]!
     expect(who).toEqual({ passId: "p-last", token: "tok" })
-    expect(submission).toMatchObject({ zones: 10, inspection: true, email: "andrea@example.com", town: "Erie" })
+    expect(submission).toMatchObject({ zones: 10, inspection: true, email: "andrea.dalton@example.com", town: "Erie" })
     expect(submission.days.map((d: { kind: string }) => d.kind)).toEqual(["blowout"])
     expect(submission.days[0].start).toMatch(/^\d\d:\d\d$/)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your season is reserved")

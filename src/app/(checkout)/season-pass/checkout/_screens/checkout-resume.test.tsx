@@ -14,7 +14,7 @@ beforeAll(() => {
 })
 beforeEach(() => sessionStorage.clear())
 
-const fields: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123" }
+const fields: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", zones: 8, firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123" }
 const begun: BeginResult = { ok: true, passId: "p-1", sessionId: "cs_2", clientSecret: "secret_2" }
 
 describe("checkout storage", () => {
@@ -47,7 +47,7 @@ describe("CheckoutFlow coming back", () => {
     saveCheckout({ step: 5, passId: "p-1", fields })
     wired()
     expect(await screen.findByRole("heading", { name: "Who should we reach?" })).toBeInTheDocument()
-    expect(screen.getByLabelText("Email")).toHaveValue("andrea@example.com")
+    expect(screen.getByLabelText("Email")).toHaveValue("andrea.dalton@example.com")
   })
   it("saves as the customer answers", async () => {
     saveCheckout({ step: 2, fields })
@@ -65,7 +65,7 @@ describe("CheckoutFlow coming back", () => {
     expect(onBegin).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     await screen.findByRole("heading", { name: /Save a card for after each visit/ })
-    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ email: "andrea@example.com", consent: { termsAccepted: true } }), "p-1")
+    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ email: "andrea.dalton@example.com", consent: { termsAccepted: true } }), "p-1")
   })
   it("starts clean when nothing was kept", () => {
     wired()

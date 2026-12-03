@@ -160,7 +160,7 @@ export const DetailsPreferencesPlay: Story = {
 }
 export const DetailsNoCardPhone: Story = { ...phone, args: { hasPass: false }, render: () => <DetailsScreen customer={danaCustomer} /> }
 
-const receipt = { id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Lopez", address: "412 Briggs Street", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 80, method: "check" as const, reference: "1043", paidOn: "2027-02-12", receiptUrl: null }
+const receipt = { id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Dalton", address: "480 Briggs St", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 80, method: "check" as const, reference: "1043", paidOn: "2027-02-12", receiptUrl: null }
 export const ReceiptPhone: Story = { ...phone, render: () => <ReceiptScreen receipt={receipt} /> }
 export const ReceiptLaptop: Story = { ...laptop, render: () => <ReceiptScreen receipt={receipt} /> }
 /** A card payment: our page, with a link to the card receipt on it. */

@@ -1,3 +1,4 @@
+import { priceOf, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import type { ReceiptOutType } from "@/api/v1/portal/schemas"
 import { receiptEmail } from "@/emails/account-messages"
 import { BUSINESS, SIGN_OFF, dollars, receiptNumber } from "@/emails/format"
@@ -20,8 +21,10 @@ export const WAYS: { way: Way; label: string; ref?: string }[] = [
 const ORIGIN = "https://www.trailheadirrigation.com"
 const BASE = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in` }
 const SERVICE = "repair"
+/** the repair visit at her 8 zones, from the catalogue */
+const AMOUNT = priceOf("repair")
 const STREET = "480 Briggs St, Erie"
-const PAID_ON = "2026-11-18"
+const PAID_ON = TODAY
 export const PAYMENT_ID = "pay_p1"
 export const CARD = "Visa ending 4242"
 const CARD_RECEIPT = "https://pay.stripe.com/receipts/example"
@@ -38,8 +41,8 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2)
     customerName: "Andrea Dalton",
     address: STREET,
     jobName: "Sprinkler repair",
-    lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }],
-    amount: 145,
+    lines: [{ name: "Repair", quantity: 1, unitPrice: AMOUNT }],
+    amount: AMOUNT,
     method: way === "card" ? "card_now" : way,
     reference: way === "card" ? CARD : way === "check" ? clean(ref) || null : way === "venmo" ? ref ?? null : null,
     paidOn: PAID_ON,
@@ -50,19 +53,19 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2)
 }
 
 /** The receipt text: the fact first, the service and the street. */
-export const receiptText = (way: Way) => (way === "refund" ? `Trailhead: $145 refunded to your ${CARD}. It can take 5 to 10 days to show on your statement.` : `Trailhead: receipt for $145, your ${SERVICE} at 480 Briggs St.`)
+export const receiptText = (way: Way) => (way === "refund" ? `Trailhead: $${AMOUNT} refunded to your ${CARD}. It can take 5 to 10 days to show on your statement.` : `Trailhead: receipt for $${AMOUNT}, your ${SERVICE} at 480 Briggs St.`)
 
 /** The receipt email as HTML, from the real renderer (a refund from the same frame). */
 export function receiptEmailOf(way: Way, ref?: string, photos = 2): { subject: string; html: string } {
   if (way === "refund") {
-    const lead = `We refunded $145 to your ${CARD} for your ${SERVICE} at ${STREET}.`
+    const lead = `We refunded $${AMOUNT} to your ${CARD} for your ${SERVICE} at ${STREET}.`
     return {
-      subject: `Refund: $145 to your card for your ${SERVICE}`,
-      html: emailLayout({ origin: ORIGIN, preheader: "Refunded $145 to your card.", title: "Refunded", greet: { firstName: "Andrea" }, lead, body: paragraph("It can take 5 to 10 days to show on your statement. You do not need to do anything."), why: "You are getting this because Ryan refunded a payment.", signOff: SIGN_OFF }),
+      subject: `Refund: $${AMOUNT} to your card for your ${SERVICE}`,
+      html: emailLayout({ origin: ORIGIN, preheader: `Refunded $${AMOUNT} to your card.`, title: "Refunded", greet: { firstName: "Andrea" }, lead, body: paragraph("It can take 5 to 10 days to show on your statement. You do not need to do anything."), why: "You are getting this because Ryan refunded a payment.", signOff: SIGN_OFF }),
     }
   }
-  const e = receiptEmail({ ...BASE, amount: 145, serviceName: SERVICE, address: STREET, paidOn: PAID_ON, total: 145, number: receiptNumber(PAYMENT_ID), card: way === "card" ? CARD : null, paidBy: way === "card" ? null : paidBy(way, ref), nextLine: "", receiptUrl: way === "card" ? CARD_RECEIPT : null, report: reportFor("repair", 4, photos) })
+  const e = receiptEmail({ ...BASE, amount: AMOUNT, serviceName: SERVICE, address: STREET, paidOn: PAID_ON, total: AMOUNT, number: receiptNumber(PAYMENT_ID), card: way === "card" ? CARD : null, paidBy: way === "card" ? null : paidBy(way, ref), nextLine: "", receiptUrl: way === "card" ? CARD_RECEIPT : null, report: reportFor("repair", 4, photos) })
   return { subject: e.subject, html: e.html }
 }
 
-export const refundLine = `${dollars(145)} refunded to your card`
+export const refundLine = `${dollars(AMOUNT)} refunded to your card`

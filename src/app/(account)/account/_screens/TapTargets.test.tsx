@@ -50,7 +50,7 @@ describe("44px tap targets on the account", () => {
     expect(row.querySelector("button[role=checkbox]")).not.toBeNull()
   })
   it("the sign-in sent page: Use a different email", () => {
-    render(<SignInCard audience="customer" state="sent" email="andrea@example.com" retryHref="/account/sign-in" />)
+    render(<SignInCard audience="customer" state="sent" email="andrea.dalton@example.com" retryHref="/account/sign-in" />)
     expect(tall(screen.getByRole("link", { name: "Use a different email" }))).toBe(true)
   })
 })

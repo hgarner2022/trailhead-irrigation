@@ -25,7 +25,7 @@ describe("what a found address allows", () => {
     expect(Object.keys(FIXTURE_KNOWN).sort()).toEqual(["card", "contact", "controller", "email", "key", "mustBeHome", "zones"])
     // never a gate code or an access note
     expect(JSON.stringify(FIXTURE_KNOWN)).not.toMatch(/gate|access note/i)
-    expect(FIXTURE_KNOWN.zones).toBe(10)
+    expect(FIXTURE_KNOWN.zones).toBe(8)
   })
   it("offers the card on file only to the email on file, in any case", () => {
     expect(cardToOffer(FIXTURE_KNOWN, "andrea.dalton@example.com")).toBe("Visa ending 4242")
@@ -41,8 +41,8 @@ describe("what a found address allows", () => {
     expect(contactToFill(FIXTURE_KNOWN, "andrea@work.example.com")).toBeNull()
     expect(contactToFill(FIXTURE_KNOWN, "")).toBeNull()
     expect(contactToFill(null, "andrea.dalton@example.com")).toBeNull()
-    expect(accessOf(FIXTURE_KNOWN)).toBe("yes")
-    expect(accessOf({ ...FIXTURE_KNOWN, mustBeHome: true })).toBe("no")
+    expect(accessOf(FIXTURE_KNOWN)).toBe("no")
+    expect(accessOf({ ...FIXTURE_KNOWN, mustBeHome: false })).toBe("yes")
   })
   it("notes another email on a found address, and nothing for the same email, a new address or an empty box", () => {
     expect(emailDiffers(FIXTURE_KNOWN, "andrea@work.example.com")).toBe(true)

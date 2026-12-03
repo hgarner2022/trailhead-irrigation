@@ -15,17 +15,17 @@ export const Admin: Story = {}
 export const Customer: Story = { args: { audience: "customer" } }
 
 export const Sent: Story = {
-  args: { audience: "customer", state: "sent", email: "andrea@example.com", retryHref: "/account/sign-in" },
+  args: { audience: "customer", state: "sent", email: "andrea.dalton@example.com", retryHref: "/account/sign-in" },
 }
 
 export const Denied: Story = {
   args: { audience: "admin", state: "denied", email: "stranger@example.com" },
 }
 
-export const Failed: Story = { args: { audience: "customer", state: "failed", email: "andrea@example.com" } }
+export const Failed: Story = { args: { audience: "customer", state: "failed", email: "andrea.dalton@example.com" } }
 
 export const Phone: Story = {
-  args: { audience: "customer", state: "denied", email: "andrea@example.com" },
+  args: { audience: "customer", state: "denied", email: "andrea.dalton@example.com" },
   globals: { viewport: { value: "phone", isRotated: false } },
   render: (args) => (
     <div className="w-[360px] max-w-full">

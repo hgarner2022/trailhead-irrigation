@@ -7,8 +7,8 @@ import { ReceiptScreen } from "./ReceiptScreen"
 const receipt = {
   id: "pay_9",
   business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" },
-  customerName: "Andrea Lopez",
-  address: "412 Briggs Street",
+  customerName: "Andrea Dalton",
+  address: "480 Briggs St",
   jobName: "Sprinkler installation",
   lines: [{ name: "Sprinkler installation", quantity: 1, unitPrice: 1200 }],
   amount: 1200,

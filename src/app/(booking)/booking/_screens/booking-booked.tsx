@@ -53,7 +53,7 @@ export interface BookedPass {
   detail?: string
   lines: BookedVisitLine[]
   /** the pass visits booked on a day and a time (the far visit holds only its preference), for the reminder and the calendar */
-  exact: { name: string; day: string }[]
+  exact: { name: string; day: string; start?: string | null }[]
 }
 
 export interface BookingBookedProps {
@@ -106,7 +106,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         <Trail
           lines={[
             { key: "now", lead: "Now", text: sent },
-            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow for your ${v.name.toLowerCase()}.` })),
+            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow${v.start ? ` at ${clock12(v.start)}` : ""} for your ${v.name.toLowerCase()}.` })),
             { key: "after", lead: "After each visit", text: cardCharged(channel) },
           ]}
         />

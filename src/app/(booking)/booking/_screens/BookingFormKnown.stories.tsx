@@ -24,7 +24,7 @@ const fresh: Partial<CheckoutState> = { address: FIXTURE_HOME.label, place: FIXT
 const SAME = "andrea.dalton@example.com"
 const OTHER = "jordan.lee@example.com"
 // the yard as the booking holds it after Continue on the address: zones and access from the property
-const yard: Partial<CheckoutState> = { zones: 10, access: "yes" }
+const yard: Partial<CheckoutState> = { zones: 8, access: "no" }
 const picked = { visit: { day: "2027-04-19", start: "10:30" } }
 
 const meta = {
@@ -63,9 +63,9 @@ export const SameEmailAddressLaptop: Story = { ...sameAddress.laptop }
 /** 1b. Details: the zones and the access answer are already filled in from the yard, each marked On file. The customer confirms and goes on. */
 const sameDetails = on({ initial: { step: "details", service: "spring-turn-on", fields: { ...known, ...yard } } }, "Same email, 2 Details", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "10 zones" })).toHaveAttribute("aria-pressed", "true")
+    await expect(canvas.getByRole("button", { name: "8 zones" })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.getAllByText("On file")).toHaveLength(2)
-    await expect(canvas.getByRole("radio", { name: /^Yes/ })).toBeChecked()
+    await expect(canvas.getByRole("radio", { name: /^No/ })).toBeChecked()
     await expect(canvas.queryByText(/gate|code 4471/i)).toBeNull()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
   },
@@ -180,7 +180,7 @@ export const WholeBookingSameEmailTest: Story = {
     await choose(c, userEvent, /^Sprinkler repair/)
     await next()
     // the access answer is already there, marked On file: one tap on Continue
-    await expect(await c.findByRole("radio", { name: /^Yes/ })).toBeChecked()
+    await expect(await c.findByRole("radio", { name: /^No/ })).toBeChecked()
     await next()
     await userEvent.click((await c.findAllByRole("radio", { name: /\d:\d\d [ap]m/ }))[0]!)
     await next()

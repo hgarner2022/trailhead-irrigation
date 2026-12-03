@@ -1,5 +1,5 @@
 "use client"
-
+import { priceOf } from "@/app/(account)/account/_screens/account-fixtures"
 import Image from "next/image"
 import { useEffect, useRef } from "react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -55,7 +55,7 @@ export function RefundPage() {
           </dl>
           <p className="flex items-baseline justify-between gap-4 text-xl font-semibold text-foreground">
             <span>Amount refunded</span>
-            <span>$145</span>
+            <span>${priceOf("repair")}</span>
           </p>
           <p className="text-base text-muted-foreground">It can take 5 to 10 days to show on your statement.</p>
         </CardContent>

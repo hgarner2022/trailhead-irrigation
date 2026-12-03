@@ -8,7 +8,7 @@ import { typedPlace } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { PayNotFound } from "@/app/(checkout)/pay/_screens/PayNotFound"
 import { AccountNotFound } from "@/app/(account)/account/_screens/AccountNotFound"
-import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAllDone, passJobCanceled, pastDueJob, passJobAsking, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, passOf, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAllDone, passJobCanceled, pastDueJob, passJobAsking, passJobCanceledVisit, passOf, repairJob, TODAY, walkTurnOnInsideCutoff, walkTurnOnJob, walkTurnOnWindowTold } from "@/app/(account)/account/_screens/account-fixtures"
 import { aprilPass, aprilTimes } from "@/app/(account)/account/_screens/pass-purchase-fixtures"
 import { DetailsScreen } from "@/app/(account)/account/_screens/DetailsScreen"
 import { HomeScreen } from "@/app/(account)/account/_screens/HomeScreen"
@@ -42,16 +42,16 @@ export function emptyHome(sit: string): ReactNode {
   // the stories' own: a pass holder with every visit done, nothing in season, and every service off
   if (sit === "alldone") return <Nav at="/account"><HomeScreen customer={andrea} jobs={[passJobAllDone]} today="2027-11-20" pass={passOf(passJobAllDone)} {...actions} /></Nav>
   if (sit === "offseason") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[repairJob]} today="2028-01-12" pass={null} {...actions} /></Nav>
-  if (sit === "nothingonoffer") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[]} today="2027-04-02" pass={null} catalogue={bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off", "fall-blowout": "off" })} {...actions} /></Nav>
+  if (sit === "nothingonoffer") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[]} today={TODAY} pass={null} catalogue={bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off", "fall-blowout": "off" })} {...actions} /></Nav>
   const jobs: PortalJobType[] = sit === "returning" ? [repairJob] : sit === "invoice" ? [invoicedJob] : []
-  const today = sit === "returning" ? "2027-10-06" : sit === "invoice" ? TODAY : "2027-04-02"
+  const today = sit === "returning" ? "2027-10-06" : TODAY
   return <Nav at="/account"><HomeScreen customer={sit === "invoice" ? andrea : newCustomer} jobs={jobs} today={today} pass={null} {...actions} /></Nav>
 }
 
 export function homeScene(sit: string): ReactNode {
   const home = (jobs: PortalJobType[], today: string, extra: Partial<Parameters<typeof HomeScreen>[0]> = {}) => <Nav at="/account"><HomeScreen customer={andrea} jobs={jobs} today={today} pass={passOf(jobs[0]!)} offers={offers} {...actions} {...extra} /></Nav>
   if (sit === "asking") return home([passJobAsking, repairJob], "2027-09-10", { ask: "blowout", onSavePreference: () => {} })
-  if (sit === "tomorrow") return home([passJobInsideCutoff, repairJob], "2027-04-27")
+  if (sit === "tomorrow") return home([walkTurnOnInsideCutoff, repairJob], "2027-04-27", { pass: null })
   if (sit === "canceled") return home([passJobCanceledVisit, repairJob], TODAY)
   if (sit === "pass") return home([passJob, repairJob], TODAY, { pass: aprilPass, times: aprilTimes })
   if (sit === "invoice") return home([passJob, invoicedJob, repairJob], TODAY)
@@ -73,17 +73,17 @@ const shot = (n: number, mine: boolean) => ({ id: `photo_${n}`, visitId: "v1", j
 
 /** A visit page in one situation: the job and visit it is, the day it is read on, and what else it holds. */
 const VISITS: Record<string, { job: PortalJobType; id: string; today: string; extra?: Partial<Parameters<typeof VisitScreen>[0]> }> = {
-  tomorrow: { job: passJobInsideCutoff, id: "v1", today: "2027-04-27" },
-  told: { job: passJobWindowTold, id: "v1", today: "2027-04-27" },
+  tomorrow: { job: walkTurnOnInsideCutoff, id: "v1", today: "2027-04-27" },
+  told: { job: walkTurnOnWindowTold, id: "v1", today: "2027-04-27" },
   noday: { job: passJob, id: "v2", today: TODAY },
-  nophotos: { job: passJob, id: "v1", today: TODAY, extra: { photos: noPhotos } },
+  nophotos: { job: walkTurnOnJob, id: "v1", today: TODAY, extra: { photos: noPhotos } },
   invoice: { job: invoicedJob, id: "v4", today: TODAY },
   canceled: { job: canceledRepairJob, id: "v8", today: TODAY },
   asking: { job: passJobAsking, id: "v2", today: "2027-09-10", extra: { ask: { kind: "blowout", value: "recommended" } } },
-  refused: { job: passJob, id: "v1", today: TODAY, extra: { onRescheduleTime: async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." }) } },
+  refused: { job: walkTurnOnJob, id: "v1", today: TODAY, extra: { onRescheduleTime: async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." }) } },
   paid: { job: repairJob, id: "v3", today: TODAY },
-  photos: { job: passJob, id: "v1", today: TODAY, extra: { photos: { items: [shot(1, true), shot(2, false), shot(3, true)], configured: true, onAdd: ok, onRemove: ok } as unknown as NonNullable<Parameters<typeof VisitScreen>[0]["photos"]> } },
-  noopen: { job: passJob, id: "v1", today: TODAY, extra: { offers: [] } },
+  photos: { job: walkTurnOnJob, id: "v1", today: TODAY, extra: { photos: { items: [shot(1, true), shot(2, false), shot(3, true)], configured: true, onAdd: ok, onRemove: ok } as unknown as NonNullable<Parameters<typeof VisitScreen>[0]["photos"]> } },
+  noopen: { job: walkTurnOnJob, id: "v1", today: TODAY, extra: { offers: [] } },
 }
 export function visitScene(sit: string): ReactNode {
   const v = VISITS[sit]

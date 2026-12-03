@@ -54,7 +54,7 @@ describe("the account's Reschedule", () => {
     noLater()
     expect(screen.getAllByText(/Wednesday, April 28/)[0]!.closest("[data-slot]")).toHaveTextContent("at 10:30 am")
     const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Pick another day" }))
+    await user.click(screen.getByRole("button", { name: /^Pick another day/ }))
     const sheet = within(await screen.findByRole("dialog"))
     expect(sheet.getByRole("heading", { name: "Pick another day and time" })).toBeInTheDocument()
     await pickDay(sheet, user, "2027-04-30")

@@ -1,5 +1,7 @@
 import type { PortalJobType } from "@/api/v1/portal/schemas"
-import { invoicedJob, passJob, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { invoicedJob, priceOf, repairJob, TODAY, walkTurnOnJob } from "@/app/(account)/account/_screens/account-fixtures"
+import { clock12 } from "@/lib/booking/day-time"
+import { changeStates } from "./walkthrough/walk-jobs"
 import { canceled, dateMoved, dateSet, invoice, onMyWay, receipt } from "./flow-texts"
 import type { FlowText } from "./FlowFrame"
 
@@ -17,9 +19,10 @@ export interface AccountState {
   notice: string | null
 }
 
-export const initialAccount = (): AccountState => ({ route: { page: "home" }, jobs: [passJob, invoicedJob, repairJob], times: { v1: "10:30" }, texts: [dateSet("2027-04-28", "10:30"), invoice("invoice")], stage: "home", notice: null })
+// The walk's customer on Wednesday, April 14, 2027: the spring turn-on she booked for April 28 at 10:30 am, the repair Ryan did on April 8 that is waiting on its $145 invoice, and last November's repair, paid. No Season Pass yet.
+export const initialAccount = (): AccountState => ({ route: { page: "home" }, jobs: [walkTurnOnJob, invoicedJob, repairJob], times: { v1: "10:30" }, texts: [dateSet("2027-04-28", "10:30"), invoice("invoice")], stage: "home", notice: null })
 
-export type AccountAction = { type: "nav"; href: string } | { type: "reschedule"; visitId: string; day: string; start: string } | { type: "cancel"; visitId: string } | { type: "pay" } | { type: "onMyWay" } | { type: "dismiss" }
+export type AccountAction = { type: "nav"; href: string } | { type: "reschedule"; visitId: string; day: string; start: string } | { type: "cancel"; visitId: string } | { type: "pay" } | { type: "onMyWay" } | { type: "dismiss" } | { type: "add"; job: PortalJobType; times?: Record<string, string> }
 
 const mapVisit = (jobs: PortalJobType[], id: string, f: (v: PortalJobType["visits"][number]) => PortalJobType["visits"][number]) => jobs.map((j) => (j.visits.some((v) => v.id === id) ? { ...j, visits: j.visits.map((v) => (v.id === id ? f(v) : v)) } : j))
 
@@ -37,7 +40,7 @@ export function routeOf(href: string, s: AccountState): Route | null {
 }
 
 const stageOf = (r: Route, jobs: PortalJobType[]): AccountState["stage"] => {
-  if (r.page === "visit") return jobs.flatMap((j) => j.visits).find((v) => v.id === r.id)?.status === "skipped" ? "canceled" : "visit"
+  if (r.page === "visit") return ["skipped", "cancelled"].includes(jobs.flatMap((j) => j.visits).find((v) => v.id === r.id)?.status ?? "") ? "canceled" : "visit"
   if (r.page === "pay") return "pay"
   if (r.page === "paid") return "paid"
   if (r.page === "receipt") return "receipt"
@@ -53,8 +56,12 @@ export function accountReducer(s: AccountState, a: AccountAction): AccountState 
     }
     case "dismiss":
       return { ...s, notice: null }
+    case "add":
+      // a booking or a Season Pass bought in the walk: it is in the account from then on, in every later step
+      return { ...s, jobs: [a.job, ...s.jobs.filter((j) => j.id !== a.job.id)], times: { ...s.times, ...a.times } }
     case "reschedule": {
-      const jobs = mapVisit(s.jobs, a.visitId, (v) => ({ ...v, scheduledOn: a.day, status: "scheduled" as const }))
+      // the day AND the time move together: the visit's own exact time (`window`) and the last minute to change it again are re-read from the new day
+      const jobs = mapVisit(s.jobs, a.visitId, (v) => ({ ...v, scheduledOn: a.day, status: "scheduled" as const, window: clock12(a.start), ...changeStates(a.day) }))
       return { ...s, jobs, times: { ...s.times, [a.visitId]: a.start }, texts: [...s.texts, dateMoved(a.day, a.start, `moved-${s.texts.length}`)], stage: "reschedule" }
     }
     case "cancel": {
@@ -63,13 +70,15 @@ export function accountReducer(s: AccountState, a: AccountAction): AccountState 
         if (!v) return j
         const lines = j.lines.map((l) => (l.visitId === a.visitId ? { ...l, cancelledAt: `${TODAY}T12:00:00.000Z` } : l))
         const total = lines.filter((l) => !l.cancelledAt).reduce((n, l) => n + l.unitPrice * l.quantity, 0)
-        return { ...j, lines, total, money: { ...j.money, owed: total, words: total ? `$${total} unpaid` : "" }, visits: j.visits.map((x) => (x.id === a.visitId ? { ...x, status: "skipped" as const, scheduledOn: null, canceledOn: TODAY, reschedule: "no" as const, cancel: "no" as const, cancelsBy: null } : x)) }
+        // a Season Pass visit becomes a skip and the pass stays; a one-off is canceled and so is its job (nothing was paid)
+        const pass = j.kind === "pass"
+        return { ...j, lines, total, ...(pass ? {} : { canceled: true, open: false, stage: "cancelled" as const }), money: { ...j.money, owed: total, words: total ? `$${total} unpaid` : "" }, visits: j.visits.map((x) => (x.id === a.visitId ? { ...x, status: pass ? ("skipped" as const) : ("cancelled" as const), scheduledOn: null, canceledOn: TODAY, reschedule: "no" as const, cancel: "no" as const, cancelsBy: null } : x)) }
       })
-      return { ...s, jobs, texts: [...s.texts, canceled(v1Day(s, a.visitId), `canceled-${s.texts.length}`)], stage: "cancel" }
+      return { ...s, jobs, texts: [...s.texts, canceled(v1Day(s, a.visitId), `canceled-${s.texts.length}`, s.jobs.flatMap((j) => j.visits).find((x) => x.id === a.visitId)?.name.toLowerCase())], stage: "cancel" }
     }
     case "pay": {
       const jobs = s.jobs.map((j) =>
-        j.id !== "job_invoiced" ? j : { ...j, money: { paid: 115, owed: 0, words: "Paid" }, invoices: j.invoices.map((i) => ({ ...i, status: "paid" as const, paidOn: TODAY })), payments: [{ id: "pay_9", visitId: "v4", amount: 115, method: "card_now" as const, reference: null, paidOn: TODAY, refundsPaymentId: null, receiptUrl: "https://pay.stripe.com/receipts/example" }], visits: j.visits.map((v) => ({ ...v, money: { tone: "paid" as const, label: "Paid", paymentIds: ["pay_9"] } })) },
+        j.id !== "job_invoiced" ? j : { ...j, money: { paid: priceOf("repair"), owed: 0, words: "Paid" }, invoices: j.invoices.map((i) => ({ ...i, status: "paid" as const, paidOn: TODAY })), payments: [{ id: "pay_9", visitId: "v4", amount: priceOf("repair"), method: "card_now" as const, reference: null, paidOn: TODAY, refundsPaymentId: null, receiptUrl: "https://pay.stripe.com/receipts/example" }], visits: j.visits.map((v) => ({ ...v, money: { tone: "paid" as const, label: "Paid", paymentIds: ["pay_9"] } })) },
       )
       return { ...s, jobs, route: { page: "paid" }, stage: "paid", texts: [...s.texts, receipt(`receipt-${s.texts.length}`, TODAY)] }
     }

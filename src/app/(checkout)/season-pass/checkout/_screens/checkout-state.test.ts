@@ -18,8 +18,8 @@ const filled: CheckoutState = {
   turnOnPreference: "earlier",
   blowoutPreference: "recommended",
   firstName: "Andrea",
-  lastName: "Anderson",
-  email: "andrea@example.com",
+  lastName: "Dalton",
+  email: "andrea.dalton@example.com",
   phone: "(970) 555-0123",
   cardSaved: false,
   days: [],
@@ -129,14 +129,14 @@ describe("the last name", () => {
   it("is required on the contact step, beside the first name", () => {
     expect(contactProblem("lastName", "")).toBe("Add your last name.")
     expect(contactProblem("lastName", "  ")).not.toBeNull()
-    expect(contactProblem("lastName", "Anderson")).toBeNull()
+    expect(contactProblem("lastName", "Dalton")).toBeNull()
     expect(canContinue({ ...filled, step: 5, lastName: " " })).toBe(false)
     expect(canContinue({ ...filled, step: 5 })).toBe(true)
   })
 
   it("starts empty, and lands on the pass the Done step shows", () => {
     expect(initialState().lastName).toBe("")
-    expect(toPass({ ...filled, step: 7 }, 2027).lastName).toBe("Anderson")
+    expect(toPass({ ...filled, step: 7 }, 2027).lastName).toBe("Dalton")
   })
 })
 
@@ -144,7 +144,7 @@ describe("contactProblem", () => {
   it("needs a shaped email and a ten-digit phone", () => {
     expect(contactProblem("email", "")).toBe("We need an email for the receipt.")
     expect(contactProblem("email", "andrea@")).toBe("That email doesn't look complete.")
-    expect(contactProblem("email", "andrea@example.com")).toBeNull()
+    expect(contactProblem("email", "andrea.dalton@example.com")).toBeNull()
     expect(contactProblem("phone", "970 555 012")).toBe("We need a ten-digit phone number for the day-of text.")
     expect(contactProblem("phone", "(970) 555-0123")).toBeNull()
   })

@@ -267,7 +267,7 @@ const bookedApril = on(at("april", { step: "done", picks: picked, prefs: { blowo
     await expect(document.querySelector("[data-slot=booked-card-band]")).toBeNull()
     const list = canvas.getByRole("region", { name: "Your visits" })
     await expect(within(list).getByText("Preference: Early season, early October")).toBeInTheDocument()
-    await expect(within(list).getByText("Tue, May 4, 10:30 am")).toBeInTheDocument()
+    await expect(within(list).getByText("Tuesday, May 4 at 10:30 am")).toBeInTheDocument()
     await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
   },

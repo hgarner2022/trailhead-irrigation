@@ -1,5 +1,7 @@
 # Every customer place that picks or shows a day (Dec 3 2026)
 
+> **The walk's storyline (Dec 3 2026, `docs/review/2026-12-03-customer-run-through/README.md`).** One customer, Andrea Dalton, 480 Briggs St, Erie CO 80516, 8 zones, Visa ending 4242, (970) 555-0123, andrea.dalton@example.com. Today is Wednesday, April 14, 2027. She has a spring turn-on booked for Wednesday, April 28 at 10:30 am, a repair done April 8 with a $145 invoice due April 22, a paid repair from last November, and no Season Pass. What she books or buys in the walk is in every later step; a Reschedule moves the day and the time everywhere; every amount is the catalogue's for 8 zones ($145 turn-on, $145 repair, $115 fall blowout). Each Prototype-only situation states its own today in that README.
+
 The owner's rule: if a visit has a day it has an EXACT time, picked by the customer when they book, shown at once everywhere. Season Pass: the visit whose season is open or near (inside `exactWithinDays`) takes a DAY AND TIME; the far visit takes a PREFERENCE and is given a day and exact time about two weeks before. A one-off takes a day and an exact time. Never a window, never "We'll text you the time the day before" for a time someone picked.
 
 Screenshot pairs in this folder: `home-phone-375`, `home-phone-320` (before and after: the heading, and the pass card now agrees with the next visit), `days-phone-375-before` (the old checkout, days only). Method: read every customer screen's code and stories; looked at the ones changed at 375 and 1280 (and 320 for headings with a time).

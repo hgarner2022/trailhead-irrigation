@@ -27,7 +27,7 @@ describe("HomeScreen", () => {
     // booked with a day and a time: the time shows at once (Hannah, Dec 3 2026)
     expect(screen.getByRole("heading", { name: "Wednesday, April 28 at 10:30 am" })).toBeInTheDocument()
     expect(screen.queryByText("We'll text you the time the day before.")).toBeNull()
-    expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^Pick another day/ })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
     expect(screen.getAllByText("Season Pass 2027").length).toBeGreaterThan(0)
     // no link repeats a tab's word (second navigation pass, Nov 21 2026): the header is the way to Visits and to the pass
@@ -44,7 +44,7 @@ describe("HomeScreen", () => {
 
   it("inside 24 hours Text Ryan and Call Ryan replace the two buttons", () => {
     render(<HomeScreen customer={andrea} jobs={[passJobInsideCutoff]} today="2027-04-27" />)
-    expect(screen.queryByRole("button", { name: "Pick another day" })).toBeNull()
+    expect(screen.queryByRole("button", { name: /^Pick another day/ })).toBeNull()
     expect(screen.queryByRole("button", { name: "Cancel visit" })).toBeNull()
     expect(screen.getByRole("link", { name: "Text Ryan" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Call Ryan" })).toHaveAttribute("href", "tel:9706927270")
@@ -52,10 +52,10 @@ describe("HomeScreen", () => {
 
   it("leads with the invoice to pay and names it past due once the day has gone", () => {
     const { rerender } = render(<HomeScreen customer={andrea} jobs={[invoicedJob]} today={TODAY} />)
-    expect(screen.getByText("Repair: $115 unpaid, due Dec 1")).toBeInTheDocument()
+    expect(screen.getByText("Repair: $145 unpaid, due Apr 22")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Pay now" })).toHaveAttribute("href", "/pay/inv_1?token=abc")
     rerender(<HomeScreen customer={andrea} jobs={[pastDueJob]} today={TODAY} />)
-    expect(screen.getByText("Repair: $115 unpaid, past due since Apr 1")).toBeInTheDocument()
+    expect(screen.getByText("Repair: $145 unpaid, past due since Apr 1")).toBeInTheDocument()
   })
 
   it("with nothing coming up, advertises what Ryan offers now in place of the empty card (Ryan, Nov 30 2026)", () => {
@@ -81,7 +81,7 @@ describe("HomeScreen", () => {
   it("reschedules through the action bound to the visit, and says it was moved", async () => {
     const onReschedule = vi.fn(async (_visitId: string, _day: string) => ({ ok: true as const }))
     render(<HomeScreen customer={andrea} jobs={[passJob]} today={TODAY} days={days} onReschedule={onReschedule} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
     expect(onReschedule).toHaveBeenCalledWith("v1", "2027-04-29")
     expect(await screen.findByText("We sent you the new day.")).toBeInTheDocument()
@@ -100,7 +100,7 @@ describe("HomeScreen", () => {
 
   it("says so, with Text Ryan, when no open day is left", async () => {
     render(<HomeScreen customer={andrea} jobs={[passJob]} today={TODAY} days={{ v1: [] }} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     expect(screen.getByText("No open days left. Text Ryan.")).toBeInTheDocument()
   })
 })
@@ -113,12 +113,13 @@ describe("VisitsScreen", () => {
     expect(coming.getByText("Booked")).toBeInTheDocument()
     expect(coming.getByText("Our recommended, mid October")).toBeInTheDocument()
     expect(coming.queryByText(/pick a day|coming soon/i)).toBeNull()
-    expect(coming.getAllByText("$120, charged after the visit")).toHaveLength(2)
+    expect(coming.getAllByText("$145, charged after the visit")).toHaveLength(1)
+    expect(coming.getAllByText("$115, charged after the visit")).toHaveLength(1)
     const past = within(screen.getByRole("region", { name: "Past" }))
     expect(past.getAllByText("Done")).toHaveLength(2)
     expect(past.getByText("$145 · Paid")).toBeInTheDocument()
     expect(past.getByRole("link", { name: "Receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
-    expect(past.getByText("Invoice sent, due Dec 1")).toBeInTheDocument()
+    expect(past.getByText("Invoice sent, due Apr 22")).toBeInTheDocument()
   })
 
   it("keeps a canceled visit in Past as Canceled, struck through", () => {
@@ -164,8 +165,8 @@ describe("VisitScreen", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Spring turn-on" })).toBeInTheDocument()
     expect(screen.getByText("Wednesday, April 28 at 10:30 am")).toBeInTheDocument()
     expect(screen.queryByText("We'll text you the time the day before.")).toBeNull()
-    expect(screen.getByText("$120, charged to the Visa ending 4242 after the visit")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
+    expect(screen.getByText("$145, charged to the Visa ending 4242 after the visit")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^Pick another day/ })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Google" })).toBeInTheDocument()
     expect(screen.getByText("You can change this until Monday, April 26, 11:59 pm.")).toBeInTheDocument()
@@ -212,14 +213,14 @@ describe("VisitScreen", () => {
 
   it("names the window and who is coming once it was told", () => {
     render(<VisitScreen customer={andrea} job={passJobWindowTold} visitId="v1" today={TODAY} days={days.v1} />)
-    expect(screen.getByText("Wednesday, April 28 at 8:00 am")).toBeInTheDocument()
+    expect(screen.getByText("Wednesday, April 28 at 10:30 am")).toBeInTheDocument()
     expect(screen.getByText("Ryan")).toBeInTheDocument()
   })
 
   it("inside 24 hours offers Text Ryan with the visit named, and no buttons that act", () => {
     render(<VisitScreen customer={andrea} job={passJobInsideCutoff} visitId="v1" today="2027-04-27" />)
     expect(screen.getByRole("link", { name: "Text Ryan" }).getAttribute("href")).toContain(encodeURIComponent("my spring turn-on on Wednesday, April 28"))
-    expect(screen.queryByRole("button", { name: "Pick another day" })).toBeNull()
+    expect(screen.queryByRole("button", { name: /^Pick another day/ })).toBeNull()
   })
 
   it("a paid visit shows each payment with a Receipt link to our page", () => {
@@ -239,10 +240,10 @@ describe("DetailsScreen", () => {
   it("shows the contact, the yard facts and the card, with the email as read only and how to change it", () => {
     render(<DetailsScreen customer={andrea} />)
     expect(screen.getByDisplayValue("Andrea")).toBeInTheDocument()
-    expect(screen.getByText("andrea@example.com")).toBeInTheDocument()
+    expect(screen.getByText("andrea.dalton@example.com")).toBeInTheDocument()
     expect(screen.getByText(/To change your email,/)).toBeInTheDocument()
     expect(screen.getByDisplayValue("4471")).toBeInTheDocument()
-    expect(screen.getByDisplayValue("(970) 555-0142")).toBeInTheDocument()
+    expect(screen.getByDisplayValue("(970) 555-0123")).toBeInTheDocument()
     expect(screen.getByDisplayValue("(970) 555-0177")).toBeInTheDocument()
     expect(document.body.innerHTML).not.toContain("+1970")
     expect(screen.getByText("Visa ending 4242, expires 08/28")).toBeInTheDocument()
@@ -263,14 +264,14 @@ describe("DetailsScreen", () => {
     await userEvent.clear(screen.getByLabelText("Mobile"))
     await userEvent.type(screen.getByLabelText("Mobile"), "9705550100")
     await userEvent.click(within(document.querySelector("[data-slot=contact-form]") as HTMLElement).getByRole("button", { name: "Save your details" }))
-    expect(onSaveContact).toHaveBeenCalledWith({ firstName: "Andrea", lastName: "Lopez", phone: "9705550100" })
+    expect(onSaveContact).toHaveBeenCalledWith({ firstName: "Andrea", lastName: "Dalton", phone: "9705550100" })
     expect(await screen.findByText("Saved.")).toBeInTheDocument()
   })
 })
 
 describe("ReceiptScreen", () => {
   it("prints who paid, for what, how and when", () => {
-    render(<ReceiptScreen receipt={{ id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Lopez", address: "412 Briggs Street", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 80, method: "check", reference: "1043", paidOn: "2027-02-12", receiptUrl: null }} />)
+    render(<ReceiptScreen receipt={{ id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Dalton", address: "480 Briggs St", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 80, method: "check", reference: "1043", paidOn: "2027-02-12", receiptUrl: null }} />)
     expect(screen.getByText("Paid February 12, 2027")).toBeInTheDocument()
     expect(screen.getByText("Check")).toBeInTheDocument()
     expect(screen.getByText("Check number")).toBeInTheDocument()
@@ -281,7 +282,7 @@ describe("ReceiptScreen", () => {
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument()
   })
 
-  const paid = { id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Lopez", address: "412 Briggs Street", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 145, method: "card_now" as const, reference: null, paidOn: "2027-04-29", receiptUrl: null }
+  const paid = { id: "pay_2", business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" }, customerName: "Andrea Dalton", address: "480 Briggs St", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 145 }], amount: 145, method: "card_now" as const, reference: null, paidOn: "2027-04-29", receiptUrl: null }
 
   it("carries What we did under the amount: only the checked items, never the open one, and the shared photos", () => {
     render(<ReceiptScreen receipt={{ ...paid, report: reportFor("repair", 4, 2, "") }} />)

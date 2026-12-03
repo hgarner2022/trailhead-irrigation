@@ -12,7 +12,9 @@ import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageSc
 import { withInspection } from "@/app/(account)/account/pass/_screens/pass-page-model"
 import type { TimingPreference } from "@/lib/admin/types"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
-import { billOf, passFor, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
+import { billOf, demoPass, passFor, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
+import { jobFromBooking, jobFromPass } from "./walk-jobs"
+import { AccountNotFound } from "@/app/(account)/account/_screens/AccountNotFound"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
 import { knownAfter } from "./known-after"
 import { defaultSituation } from "./situations"
@@ -26,9 +28,8 @@ import { PhoneInbox } from "./PhoneInbox"
 import { MarketingSwitches } from "./MarketingSwitches"
 import { MARKETING_MAIL, readChoice, writeChoice } from "./marketing-choice"
 import { clearSent, sentFrom, writeSent } from "./request-bridge"
-import { QuoteWalk } from "./QuoteWalk"
+import { QuoteWalk, WALK_NO_DEPOSIT } from "./QuoteWalk"
 import { QuoteScreen } from "@/app/(checkout)/quote/_screens/QuoteScreen"
-import { NO_DEPOSIT } from "@/app/(checkout)/quote/_screens/quote-view"
 import { BookingForm, type Booked } from "@/app/(booking)/booking/_screens/BookingForm"
 import type { Way } from "./receipt-data"
 import { ReceiptsStep } from "./ReceiptsStep"
@@ -38,7 +39,7 @@ import { LiveScreen } from "./LiveScreens"
 /** The day each "When is it bought?" choice is set on (nothing is sent). */
 const BUY_DATES: Record<string, string> = { april: "2027-04-14", january: "2027-01-12", july: "2027-07-14", october: "2027-10-12", december: "2027-12-14", website: "2027-08-10" }
 // The customer side, one clickable walk of one customer's whole life (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 7). The real screens run over fixtures; a link to another of them opens it here. Nothing is sent.
-const START_HREF: Partial<Record<StepKey, string>> = { account: "/account", list: "/account/visits", visits: "/account/visits/v1", details: "/account/details" }
+const START_HREF: Partial<Record<StepKey, string>> = { account: "/account", list: "/account/visits", details: "/account/details" }
 /** The customer's phone: the real screens at their own width, with no frame of its own. When it sits in the presentation's frame it reports the lit step and obeys Back, Next, a step and Start over by message. */
 export function CustomerPhone({ start = "book", situations }: { start?: Where; situations?: Record<string, string> }) {
   const [run, setRun] = useState(0)
@@ -49,7 +50,9 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   const [s, dispatch] = useReducer(accountReducer, undefined, initialAccount)
   const [where, setWhere] = useState<Where>(start)
   const [placeholder, setPlaceholder] = useState<{ title: string; path: string } | null>(null)
-  const [booked, setBooked] = useState<Booked | null>(null)
+  const [booked, setBooked] = useState<(Booked & { visitId: string }) | null>(null)
+  // a Season Pass bought in the walk: the zones it was bought at and the day it was bought on (the "When is it bought?" situation's own day), read by the Season Pass step
+  const [passBought, setPassBought] = useState<{ zones: number; on: string } | null>(null)
   const [channel, setChannel] = useState<ContactChannel>("both")
   // Tips and offers by email are ON from the start: an account only exists once someone has booked, and the booking is the opt-in (no box). Details withdraws it, so does the unsubscribe link. The admin walkthrough reads the same choice.
   const [marketing, setMarketing] = useState<{ email: boolean; text: boolean }>(() => {
@@ -81,7 +84,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   const sitOf = (step: StepKey) => sit[step] ?? defaultSituation(step)
   const payCard = sitOf("pay") === "saved" ? "saved" : "none"
   const fresh = useRef(start === "sign-in" || start === "empty")
-  const facts: TextFacts = booked ? { service: booked.service.toLowerCase(), day: booked.day, start: booked.start, street: booked.street, town: booked.town, firstName: booked.firstName } : DEFAULT_FACTS
+  const facts: TextFacts = booked ? { service: booked.service.toLowerCase(), day: booked.day, start: booked.start, street: booked.street, town: booked.town, firstName: booked.firstName, visitId: booked.visitId } : DEFAULT_FACTS
   const pref = booked?.channel ?? channel
   const accountPage = s.route.page
   const go = (target: Target, href: string) => {
@@ -133,6 +136,11 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
   const invoice = s.jobs.flatMap((j) => j.invoices).find((i) => route.page === "pay" && i.id === route.invoiceId)
   const shown = route.page === "visit" ? s.jobs.find((j) => j.visits.some((v) => v.id === route.id)) : undefined
   const bill = billOf(invoice, payCard)
+  // every visit has the open days and times, so a visit booked in the walk is moved with a time like the seeded one
+  const openDays = Object.fromEntries(s.jobs.flatMap((j) => j.visits).map((v) => [v.id, offers.v1]))
+  // the soonest visit still ahead (the one Home leads with), else the newest: where the "A visit" step opens
+  const upcoming = s.jobs.flatMap((j) => j.visits).filter((v) => v.status === "scheduled" && v.scheduledOn).sort((a, b) => a.scheduledOn!.localeCompare(b.scheduledOn!))
+  const aVisitHref = `/account/visits/${(upcoming[0] ?? s.jobs.flatMap((j) => j.visits)[0])?.id ?? "v1"}`
   const withNav = (el: ReactNode, at: string) => <Nav at={at}>{el}</Nav>
   const accountBody = () => {
     switch (route.page) {
@@ -150,7 +158,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
           "/account/details",
         )
       case "visit":
-        return visitScene(sitOf("visits")) ?? (shown ? withNav(<VisitScreen customer={andrea} job={shown} visitId={route.id} today={TODAY} times={s.times} offers={offers.v1} days={[]} {...actions} />, "/account/visits") : null)
+        // the preference text's link opens the Fall blowout that still has no day (a Season Pass visit); any other id this walk does not hold is the page that says so
+        return visitScene(sitOf("visits")) ?? (shown ? withNav(<VisitScreen customer={andrea} job={shown} visitId={route.id} today={TODAY} times={s.times} offers={offers.v1} days={[]} {...actions} />, "/account/visits") : route.id === "v2" ? visitScene("asking") : withNav(<AccountNotFound />, "/account/visits"))
       case "pay":
         if (sitOf("pay") === "old") return payOld
         if (sitOf("pay") === "loading") return payLoading
@@ -160,7 +169,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       case "receipt":
         return withNav(<ReceiptScreen receipt={receiptOf} />, "/account/visits")
       default:
-        return homeScene(sitOf("account")) ?? withNav(<HomeScreen customer={andrea} jobs={s.jobs} today={TODAY} pass={passFor(s.jobs)} times={s.times} offers={offers} {...actions} />, "/account")
+        return homeScene(sitOf("account")) ?? withNav(<HomeScreen customer={andrea} jobs={s.jobs} today={TODAY} pass={passFor(s.jobs, passBought?.zones)} times={s.times} offers={openDays} {...actions} />, "/account")
     }
   }
 
@@ -177,8 +186,19 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
         onRequested={(r) => writeSent(sentFrom(r))}
         onBooked={(b) => {
           fresh.current = false
-          if (which !== "buypass") setBooked(b)
+          if (which === "buypass") return
+          // the booking is in the account from now on: Home, Your visits and A visit show it with the day and time picked
+          const made = jobFromBooking(b)
+          setBooked({ ...b, visitId: made.visitId })
+          dispatch({ type: "add", job: made.job, times: made.times })
           if (b.marketing) choose("email", true, "booking form")
+        }}
+        onPassBooked={(p) => {
+          fresh.current = false
+          const on = BUY_DATES[sitOf("buypass")] ?? BUY_DATES.april
+          const made = jobFromPass(p, on)
+          setPassBought({ zones: p.zones, on })
+          dispatch({ type: "add", job: made.job, times: made.times })
         }}
         onOpenAccount={() => open(which === "buypass" ? "/account/pass" : "/account")}
       />
@@ -199,7 +219,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       body = oldLink(sitOf("oldlink"))
       break
     case "quote":
-      body = sitOf("quote") === "usual" ? <QuoteWalk onOpenLink={open} /> : <QuoteScreen quote={NO_DEPOSIT} status={sitOf("quote") === "replaced" ? "replaced" : "old-link"} />
+      body = sitOf("quote") === "usual" ? <QuoteWalk onOpenLink={open} /> : <QuoteScreen quote={WALK_NO_DEPOSIT} status={sitOf("quote") === "replaced" ? "replaced" : "old-link"} />
       break
     case "invoice":
       // the Pay an invoice step opens on the message that carries the pay link: a text, an email, or both, never the account
@@ -217,8 +237,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
           {withNav(
             <>
               <PassPageScreen
-                pass={withInspection(passFor(s.jobs), inspection ?? undefined)}
-                today="2027-04-14"
+                pass={inspection ? withInspection(passFor(s.jobs, passBought?.zones) ?? demoPass, inspection) : (passFor(s.jobs, passBought?.zones) ?? demoPass)}
+                today={passBought?.on ?? TODAY}
                 onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The July inspection is added to your pass. It is charged after the visit."))}
                 onCancelVisit={async () => ({ ok: true as const })}
                 onCancel={async () => ({ ok: true as const })}
@@ -282,7 +302,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
         return go({ where: "invoice" }, "")
       default:
         fresh.current = false
-        return open(START_HREF[key]!)
+        return open(key === "visits" ? aVisitHref : START_HREF[key]!)
     }
   }
 

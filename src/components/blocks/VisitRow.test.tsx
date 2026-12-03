@@ -15,9 +15,9 @@ describe("VisitRow", () => {
   })
 
   it("carries the street and who is coming when it is given them, and no pass chip", () => {
-    inList(<VisitRow {...booked} label="Season Pass 2027" street="412 Briggs Street" who="Ryan" />)
+    inList(<VisitRow {...booked} label="Season Pass 2027" street="480 Briggs St" who="Ryan" />)
     expect(screen.queryByText("Season Pass 2027")).toBeNull()
-    expect(screen.getByText("412 Briggs Street")).toBeInTheDocument()
+    expect(screen.getByText("480 Briggs St")).toBeInTheDocument()
     expect(screen.getByText("Spring turn-on · Ryan")).toBeInTheDocument()
   })
 

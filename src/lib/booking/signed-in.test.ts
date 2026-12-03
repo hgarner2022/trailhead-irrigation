@@ -10,7 +10,7 @@ const quote = CATALOGUE.find((e) => e.kind === "quote")
 describe("a signed-in customer in the booking form", () => {
   it("is read from the account's first property and card", () => {
     const s = signedInFrom(andrea)!
-    expect(s.place.line1).toBe("412 Briggs Street")
+    expect(s.place.line1).toBe("480 Briggs St")
     expect(s.town).toBe("Erie")
     expect(s.property.card).toBe("Visa ending 4242")
     expect(s.property.zones).toBe(8)

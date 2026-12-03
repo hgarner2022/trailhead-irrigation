@@ -191,11 +191,11 @@ export const PayPath: StoryObj<typeof CustomerPhone> = {
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
     window.postMessage({ walk: "cmd", cmd: "go", step: "account" }, "*")
     await userEvent.click(await c.findByRole("link", { name: /Pay now/ }))
-    await expect(await c.findByText(/for your repair at 412 Briggs Street/)).toBeInTheDocument()
+    await expect(await c.findByText(/for your repair at 480 Briggs St/)).toBeInTheDocument()
     await expect(await c.findByRole("heading", { name: "What we did" })).toBeInTheDocument()
-    await userEvent.click(await c.findByRole("button", { name: /Pay \$115 by card/ }))
+    await userEvent.click(await c.findByRole("button", { name: /Pay \$145 by card/ }))
     await expect(await c.findByRole("checkbox", { name: "Save my payment method for future use" })).not.toBeChecked()
-    await userEvent.click(await c.findByRole("button", { name: "Pay $115" }))
+    await userEvent.click(await c.findByRole("button", { name: "Pay $145" }))
     await expect(await c.findByRole("button", { name: /Processing/ })).toBeDisabled()
     await expect(await c.findByText(/your payment went through/, undefined, { timeout: 5000 })).toBeInTheDocument()
     await userEvent.click(await c.findByRole("link", { name: "View the receipt" }))
@@ -218,9 +218,9 @@ export const PaySavedCardPath: StoryObj<typeof CustomerPhone> = {
     // the card on file is a control of the presentation outside the phone; the step opens on the invoice message, whose one link opens the pay page
     window.postMessage({ walk: "cmd", cmd: "payCard", card: "saved" }, "*")
     window.postMessage({ walk: "cmd", cmd: "go", step: "pay" }, "*")
-    await expect(await c.findByText(/Trailhead: your invoice for the repair is \$115/)).toBeInTheDocument()
+    await expect(await c.findByText(/Trailhead: your invoice for the repair is \$145/)).toBeInTheDocument()
     await userEvent.click(await c.findByRole("button", { name: "trailheadirrigation.com/p/7k2m" }))
-    await userEvent.click(await c.findByRole("button", { name: "Pay $115 with Visa ending 4242" }))
+    await userEvent.click(await c.findByRole("button", { name: "Pay $145 with Visa ending 4242" }))
     await expect(await c.findByText(/your payment went through/, undefined, { timeout: 5000 })).toBeInTheDocument()
   },
 }
@@ -266,7 +266,7 @@ export const QuotePath: StoryObj<typeof CustomerPhone> = {
     await userEvent.click(await c.findByRole("button", { name: "trailheadirrigation.com/q/4d8w" }))
     await userEvent.click(await c.findByRole("button", { name: "Approve and pay $300" }))
     await userEvent.click(await c.findByRole("button", { name: "Pay $300" }))
-    await expect(await c.findByText("We sent a receipt for your $300 deposit to beth.orr@example.com.")).toBeInTheDocument()
+    await expect(await c.findByText("We sent a receipt for your $300 deposit to andrea.dalton@example.com.")).toBeInTheDocument()
     await waitFor(() => expect(step(canvasElement)).toBe("quote"))
     // the quote with no deposit: Decline
     await userEvent.click(await c.findByRole("button", { name: "Back to the text" }))

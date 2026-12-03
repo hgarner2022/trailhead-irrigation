@@ -5,6 +5,7 @@ import { preferenceRequestEmail, preferenceRequestText, preferenceRequestSubject
 import { clock12 } from "@/lib/booking/day-time"
 import { dateConfirmText, dateMovedText, dateSetText, dayBeforeText, invoiceText, onTheWayText, visitCancelledText } from "@/sms/texts"
 import { longDay } from "@/lib/portal/words"
+import { priceOf, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import type { FlowText } from "../FlowFrame"
 import type { ContactChannel } from "./ContactPreference"
 
@@ -23,12 +24,14 @@ export interface TextFacts {
   street: string
   town: string
   firstName: string
+  /** the visit the texts and their links are about: "v1" is the spring turn-on she already has, a visit booked in the walk has its own */
+  visitId?: string
 }
-export const DEFAULT_FACTS: TextFacts = { service: "spring turn-on", day: "2027-04-28", start: "10:30", street: "412 Briggs Street", town: "Erie", firstName: "Andrea" }
+export const DEFAULT_FACTS: TextFacts = { service: "spring turn-on", day: "2027-04-28", start: "10:30", street: "480 Briggs St", town: "Erie", firstName: "Andrea", visitId: "v1" }
 
 const visitOf = (f: TextFacts): VisitData["visit"] => ({
-  id: "v1", name: f.service, day: f.day, startTime: f.start, who: "Ryan", address: f.street, location: `${f.street}, ${f.town}`,
-  icsUrl: `${ORIGIN}/api/visits/v1/calendar.ics?token=t`, visitUrl: `${ORIGIN}/account/visits/v1?t=abc`,
+  id: f.visitId ?? "v1", name: f.service, day: f.day, startTime: f.start, who: "Ryan", address: f.street, location: `${f.street}, ${f.town}`,
+  icsUrl: `${ORIGIN}/api/visits/${f.visitId ?? "v1"}/calendar.ics?token=t`, visitUrl: `${ORIGIN}/account/visits/${f.visitId ?? "v1"}?t=abc`,
 })
 
 type Kind = "date-set" | "date-moved" | "canceled" | "date-confirm" | "day-before" | "on-the-way" | "invoice"
@@ -52,7 +55,7 @@ function inChannel(kind: Kind, body: string, f: TextFacts, channel: ContactChann
 
 /** The Preference request: we ask when a pass visit with no day should be (a prototype message, src/emails/design/preference-request.ts). */
 function preferenceMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
-  const d: PreferenceRequestData = { ...base, firstName: f.firstName, kind: "turn-on", address: f.street, chooseUrl: `${ORIGIN}/account/visits/v2?t=abc` }
+  const d: PreferenceRequestData = { ...base, firstName: f.firstName, kind: /blowout/.test(f.service) ? "blowout" : "turn-on", address: f.street, chooseUrl: `${ORIGIN}/account/visits/v2?t=abc` }
   const out: FlowText[] = []
   if (channel !== "email") out.push({ id: "preference-text", channel: "text", body: preferenceRequestText(d, LATER) })
   if (channel !== "text") out.push({ id: "preference-email", channel: "email", subject: preferenceRequestSubject(d), body: preferenceRequestEmail(d).text })
@@ -64,9 +67,9 @@ export function bookingMessages(f: TextFacts, channel: ContactChannel): FlowText
   return inChannel("date-set", dateSetText({ ...base, firstName: f.firstName, visit: visitOf(f) }, { optOut: true }), f, channel)
 }
 
-// The invoice the Pay an invoice step starts from: $115 for the repair, the amount the pay page shows.
+// The invoice the Pay an invoice step starts from: the repair Ryan did on April 8, $145 (the catalogue's repair visit), due April 22, the amount the pay page shows.
 const invoiceOf = (f: TextFacts): InvoiceData =>
-  ({ ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "repair", address: f.street, lines: [{ name: "Repair", amount: 115 }], total: 115, dueOn: "2027-12-01", payUrl: `${ORIGIN}/pay/inv_1?token=abc` }) as InvoiceData
+  ({ ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "repair", address: f.street, lines: [{ name: "Repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` }) as InvoiceData
 
 /** The invoice message alone, which is where the Pay an invoice step begins: the invoice text and the real invoice email, each with its one pay link. */
 export function invoiceMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
@@ -80,15 +83,19 @@ export function invoiceMessages(f: TextFacts, channel: ContactChannel): FlowText
   return out
 }
 
-/** The whole sequence for the Texts and emails step. */
-export function allMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
+const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
+
+/** The whole sequence for the Texts and emails step. The day is set, then moved one day later, and every text after the move is about the day it moved to (a "moved" text never names the day it was already on). */
+export function allMessages(first: TextFacts, channel: ContactChannel): FlowText[] {
+  const f: TextFacts = { ...first, day: shift(first.day, 1) }
+  const setData: VisitData = { ...base, firstName: first.firstName, visit: visitOf(first) }
   const data: VisitData = { ...base, firstName: f.firstName, visit: visitOf(f) }
-  const invoice: InvoiceData = { ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: f.service, address: f.street, lines: [{ name: "Repair", amount: 145 }], total: 145, dueOn: "2027-12-01", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
-  const receipt = receiptEmail({ ...base, firstName: f.firstName, amount: 145, serviceName: f.service, address: f.street, paidOn: "2027-04-20", total: 145, card: "Visa ending 4242", nextLine: "", receiptUrl: null })
+  const invoice: InvoiceData = { ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "480 Briggs St", lines: [{ name: "Repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
+  const receipt = receiptEmail({ ...base, firstName: f.firstName, amount: priceOf("repair"), serviceName: "repair", address: "480 Briggs St", paidOn: TODAY, total: priceOf("repair"), card: "Visa ending 4242", nextLine: "", receiptUrl: null })
   const lines = receipt.text.split("\n").map((l) => l.trim()).filter(Boolean)
   return [
     // "Reply STOP to opt out." ends the first text this number gets and no later one (`isFirstText` in src/lib/messaging/saved.ts): the thread below is one number's texts in order.
-    ...inChannel("date-set", dateSetText(data, { optOut: true }), f, channel),
+    ...inChannel("date-set", dateSetText(setData, { optOut: true }), first, channel),
     ...inChannel("date-moved", dateMovedText(data, LATER), f, channel),
     ...preferenceMessages(f, channel),
     ...inChannel("date-confirm", dateConfirmText(data, LATER), f, channel),

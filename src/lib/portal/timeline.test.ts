@@ -10,7 +10,7 @@ describe("portalTimeline", () => {
       ["v2", "Our recommended, mid October"],
     ])
     expect(t.past.map((r) => [r.id, r.dayWords])).toEqual([
-      ["v4", "Sat, Mar 20"],
+      ["v4", "Thu, Apr 8"],
       ["v3", "Tue, Nov 3, 2026"],
     ])
   })
@@ -22,8 +22,8 @@ describe("portalTimeline", () => {
     expect(one.streets).toEqual([])
     const two = portalTimeline(andreaTwoProperties, [passJob, oneOffJob], TODAY)
     expect(two.upcoming.find((r) => r.id === "v6")!.street).toBe("12 Cottonwood Way")
-    expect(two.upcoming.find((r) => r.id === "v1")!.street).toBe("412 Briggs Street")
-    expect(two.streets.sort()).toEqual(["12 Cottonwood Way", "412 Briggs Street"])
+    expect(two.upcoming.find((r) => r.id === "v1")!.street).toBe("480 Briggs St")
+    expect(two.streets.sort()).toEqual(["12 Cottonwood Way", "480 Briggs St"])
   })
 
   it("shows who is coming only once the window was told", () => {
@@ -32,11 +32,11 @@ describe("portalTimeline", () => {
   })
 
   it("words the money: what a coming visit will cost and how it is paid, then what a done visit owes or paid", () => {
-    expect(portalTimeline(andrea, [passJob], TODAY).upcoming[0]!.money).toBe("$120, charged after the visit")
+    expect(portalTimeline(andrea, [passJob], TODAY).upcoming[0]!.money).toBe("$145, charged after the visit")
     expect(portalTimeline(dana, [oneOffJob], TODAY).upcoming[0]!.money).toBe("$145, paid after the visit")
     const done = portalTimeline(andrea, [repairJob, invoicedJob, partPaidJob, pastDueJob], TODAY).past
     expect(done.find((r) => r.id === "v3")).toMatchObject({ money: "$145 · Paid", tone: "paid", receiptId: "pay_1" })
-    expect(done.find((r) => r.id === "v4")).toMatchObject({ money: "Invoice sent, due Dec 1", tone: "invoice-sent", receiptId: null })
+    expect(done.find((r) => r.id === "v4")).toMatchObject({ money: "Invoice sent, due Apr 22", tone: "invoice-sent", receiptId: null })
     expect(done.find((r) => r.id === "v5")).toMatchObject({ money: "$65 unpaid", tone: "unpaid", receiptId: null })
     expect(done.find((r) => r.id === "v7")).toMatchObject({ money: "Past due since Apr 1", tone: "past-due" })
   })

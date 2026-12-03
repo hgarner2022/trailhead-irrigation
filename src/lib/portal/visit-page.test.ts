@@ -16,10 +16,10 @@ describe("visitPageOf", () => {
       service: "Spring turn-on",
       label: "Season Pass 2027",
       dayLine: "Wednesday, April 28. We'll text you the time the day before.",
-      where: "412 Briggs Street, Erie",
+      where: "480 Briggs St, Erie",
       mustBeHome: true,
       included: "8 zones, start up, check each head",
-      priceLine: "$120, charged to the Visa ending 4242 after the visit",
+      priceLine: "$145, charged to the Visa ending 4242 after the visit",
       reschedule: "yes",
       cancel: "yes",
       canCalendar: true,
@@ -29,7 +29,7 @@ describe("visitPageOf", () => {
   })
 
   it("once the window was told: the window and who is coming", () => {
-    expect(page(passJobWindowTold, "v1").dayLine).toBe("Wednesday, April 28 at 8:00 am. Ryan is coming.")
+    expect(page(passJobWindowTold, "v1").dayLine).toBe("Wednesday, April 28 at 10:30 am. Ryan is coming.")
   })
 
   it("never states a window from nothing: a customer with no phone and no email is told to call for it", () => {
@@ -61,8 +61,8 @@ describe("visitPageOf", () => {
   })
 
   it("a done visit with an invoice out carries the invoice and its pay link", () => {
-    expect(page(invoicedJob, "v4").invoice).toEqual({ id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" })
-    expect(page(invoicedJob, "v4").money).toEqual({ tone: "invoice-sent", label: "Invoice sent, due Dec 1" })
+    expect(page(invoicedJob, "v4").invoice).toEqual({ id: "inv_1", total: 145, dueOn: "2027-04-22", status: "sent", payHref: "/pay/inv_1?token=abc" })
+    expect(page(invoicedJob, "v4").money).toEqual({ tone: "invoice-sent", label: "Invoice sent, due Apr 22" })
   })
 
   it("a canceled visit says Canceled with the day it was canceled and offers nothing", () => {
@@ -74,7 +74,7 @@ describe("visitPageOf", () => {
 
   it("the text to Ryan names the customer, the address and the visit and carries no id", () => {
     const m = page(passJob, "v1")
-    expect(m.textBody).toBe("Hi Ryan, it's Andrea Lopez at 412 Briggs Street about my spring turn-on on Wednesday, April 28.")
+    expect(m.textBody).toBe("Hi Ryan, it's Andrea Dalton at 480 Briggs St about my spring turn-on on Wednesday, April 28.")
     expect(m.textHref).toBe(`sms:+19706927270?&body=${encodeURIComponent(m.textBody)}`)
     expect(m.textHref).not.toContain("v1")
   })

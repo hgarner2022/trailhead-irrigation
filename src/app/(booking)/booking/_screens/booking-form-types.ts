@@ -7,6 +7,7 @@ import type { TimingPreference } from "@/lib/admin/types"
 import type { GivenConsent } from "@/lib/consent/given"
 import type { KnownProperty } from "@/lib/booking/known-address"
 import type { SignedIn } from "@/lib/booking/signed-in"
+import type { PlanKind } from "@/lib/booking/pass-visits"
 import type { PlaceProvider, PlaceSuggestion } from "@/lib/places"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import type { CardChoice, Extras, FormStep } from "./booking-form-model"
@@ -14,8 +15,33 @@ import type { OffersFor } from "./booking-groups"
 
 // The booking form's public shapes: what it tells its host when a day is booked (`Booked`), what it reports on every step (`BookingProgress`) and the props a story or the walkthrough gives it.
 
+/** One visit of a Season Pass as bought: a visit that is open now has its exact day and time, any other has the timing preference the customer chose. */
+export interface BookedPassVisit {
+  kind: PlanKind
+  day: string | null
+  start: string | null
+  preference: TimingPreference | null
+}
+
+/** What a Season Pass bought in the form holds, told once when it is reserved: the walkthrough shows it on Home, in Your visits and on the Season Pass tab afterwards. */
+export interface BookedPassSummary {
+  season: number
+  zones: number
+  street: string
+  town: string
+  firstName: string
+  email: string
+  phone: string
+  channel: ContactChannel
+  /** "Visa ending 4242" or "No card" */
+  card: string
+  visits: BookedPassVisit[]
+}
+
 export interface Booked {
   service: string
+  /** the zone count the booking was priced at, when the service has zones */
+  zones?: number
   day: string
   start: string
   street: string
@@ -86,6 +112,8 @@ export interface BookingFormProps {
   places?: PlaceProvider
   /** told once when a day is booked */
   onBooked?: (booked: Booked) => void
+  /** told once when a Season Pass is reserved, with each visit's day and time or preference */
+  onPassBooked?: (pass: BookedPassSummary) => void
   /** told once when a request for a quote is sent: the walkthrough passes it on to Requests in the admin */
   onRequested?: (request: Requested) => void
   /** the account link on the last screen */

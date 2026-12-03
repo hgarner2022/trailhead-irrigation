@@ -66,7 +66,7 @@ export function CustomerSystem() {
       <DsGroup title="Forms and errors" line="A problem is said under its own field. No summary box. Continue is never off.">
         <DsItem name="FormRow" use="A label, a control, a hint and the error under it.">
           <div className="max-w-sm space-y-4">
-            <FormRow label="Email address" hint="We send your receipt here." htmlFor="ds-email"><Input id="ds-email" defaultValue="andrea@example.com" /></FormRow>
+            <FormRow label="Email address" hint="We send your receipt here." htmlFor="ds-email"><Input id="ds-email" defaultValue="andrea.dalton@example.com" /></FormRow>
             <FormRow label="Phone" error="Add a phone number we can text." htmlFor="ds-phone"><Input id="ds-phone" aria-invalid /></FormRow>
           </div>
         </DsItem>
