@@ -228,7 +228,12 @@ describe("wording per kind", () => {
     const { subject, text, html } = renderEmail("booking-confirmation", repair)!
     expect(subject).toBe("Your sprinkler repair is booked for Wednesday, May 5")
     expect(html).toContain("Your repair is booked")
-    expect(text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5 at 8:00 am. We text you a reminder the day before.")
+    // a time that is in the sentence is not followed by a promise of a later one; only a day with no time yet says a reminder comes the day before
+    expect(text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5 at 8:00 am.\n")
+    expect(text).not.toContain("reminder the day before")
+    expect(html).not.toContain("reminder the day before")
+    const dayOnly = renderEmail("booking-confirmation", { ...repair, visit: { ...repair.visit, startTime: null } })!
+    expect(dayOnly.text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5. We text you a reminder the day before.")
     expect(get("booking-confirmation").text).toContain("Ryan and the crew will be there Wednesday, May 5 at 8:00 am")
     for (const label of ["Day", "Who is coming", "Where"]) expect(text).toContain(`${label}: `)
   })

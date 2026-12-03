@@ -11,7 +11,7 @@ import { customersCreate } from "../customers/handlers"
 import { invoicesGet, invoicesList, invoicesSend } from "../invoices/handlers"
 import { paymentsRecord } from "../payments/handlers"
 import { cutoffAt } from "@/lib/portal/change-day"
-import { visitsAreaDays, visitsPick } from "../visits/handlers"
+import { visitsAreaDays, visitsMove, visitsPick } from "../visits/handlers"
 import { visitsCreate } from "../visits/office"
 import { jobsGet, jobsList } from "./jobs"
 import { customersMe, customersStartCardUpdate, customersUpdateSelf, propertiesUpdateSelf } from "./me"
@@ -256,18 +256,34 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
   })
 })
 
-describe("the window is a message: shown only once the day-before message exists", () => {
-  it("hides the office's start time and the person until the day-before row exists, then shows both", async () => {
+describe("a time somebody chose is shown at once; a stacked estimate waits for the day-before message", () => {
+  it("shows the exact time the office gave a one-off at once, and the person only once the day-before row exists", async () => {
     const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", startTime: "08:00", price: 145 })
     const read = async () => (await callApi(me(dana, "2027-04-20T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
     await db.update(s.visit).set({ personId: "person_truck-1" }).where(eq(s.visit.id, v.id))
-    expect(await read()).toMatchObject({ windowTold: false, window: null, personFirstName: null })
-    expect(JSON.stringify(await read())).not.toContain("08:00")
+    // chosen: the time is a promise from the moment it is booked; who is coming still goes with the day-before text
+    expect(await read()).toMatchObject({ windowTold: false, window: "8:00 am", personFirstName: null })
     const [row] = await db.select().from(s.visit).where(eq(s.visit.id, v.id))
     await db.insert(s.messageLog).values({ organizationId: row!.organizationId, customerId: dana, visitId: v.id, channel: "sms", kind: "day-before", key: `${v.id}-2027-05-18`, to: "970-555-0142", body: "x", status: "queued" })
     expect(await read()).toMatchObject({ windowTold: true, window: "8:00 am", personFirstName: "Ryan" })
-    // a row for another day is not this day's: a moved visit reads as not told again
-    await db.update(s.visit).set({ scheduledOn: "2027-05-19" }).where(eq(s.visit.id, v.id))
+    // a row for another day is not this day's: a moved visit reads as not told again, and its time was cleared by the move, so it has none
+    await db.update(s.visit).set({ scheduledOn: "2027-05-19", startTime: null }).where(eq(s.visit.id, v.id))
     expect(await read()).toMatchObject({ windowTold: false, window: null })
+  })
+
+  it("hides a Season Pass visit's stacked start until the day-before row exists, shows a time its placement event recorded, and hides it again once the stack overwrites it", async () => {
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", price: 145 })
+    const read = async () => (await callApi(me(dana, "2027-04-20T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
+    // make the job a Season Pass job for the rule (its visits' times are stacked by `orderDay`)
+    await db.update(s.job).set({ season: 2027, passNumber: "TH-2027-9901" }).where(eq(s.job.id, v.jobId))
+    await db.update(s.visit).set({ startTime: "08:00" }).where(eq(s.visit.id, v.id))
+    expect(await read()).toMatchObject({ windowTold: false, window: null })
+    expect(JSON.stringify(await read())).not.toContain("08:00")
+    // the office placed it at 10:00: the newest placement event records the time, and the stored time still equals it
+    await callApi(office("2027-04-20T15:00:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00" })
+    expect(await read()).toMatchObject({ windowTold: false, window: "10:00 am" })
+    // another visit placed on the same person and day restacked it: the stored time no longer matches what was chosen, so it is an estimate again
+    await db.update(s.visit).set({ startTime: "09:00" }).where(eq(s.visit.id, v.id))
+    expect(await read()).toMatchObject({ window: null })
   })
 })

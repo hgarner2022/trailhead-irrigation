@@ -1,5 +1,5 @@
 import { googleCalendarUrl } from "@/emails/calendar"
-import { RYAN_DOES, filledLine, longDay, moneyLine } from "@/emails/format"
+import { RYAN_DOES, filledLine, moneyLine, whenText } from "@/emails/format"
 import { ryanSetsDayLine, timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 import type { Pass } from "@/lib/admin/types"
 
@@ -34,11 +34,12 @@ export function nextLines(pass: Pass, chosen: readonly { kind: string; day: stri
   const lines: NextLine[] = visits.map((v) => {
     const name = capital(NAME[v.kind])
     if (!v.scheduledOn) return { key: v.kind, lead: v.window, text: `${name}. ${ryanSetsDayLine(channel)}` }
-    // A window is a message, told the day before; the done step states the day and says so.
-    const when = `${name}. ${timeLaterLine(channel)}`
+    // A time the customer chose is stated at once with its day; a day with no chosen time says the time is texted the day before.
+    const timed = v.timeChosen && v.startTime ? v.startTime : null
+    const when = timed ? `${name}.` : `${name}. ${timeLaterLine(channel)}`
     const wanted = chosen.find((c) => c.kind === v.kind)?.day
-    const google = googleCalendarUrl({ id: v.id ?? v.kind, name: NAME[v.kind], day: v.scheduledOn, startTime: null, location: `${pass.town}, CO`, icsUrl: v.calendarUrl ?? "" })
-    return { key: v.kind, lead: longDay(v.scheduledOn), text: `${when} ${RYAN_DOES[v.kind]}`, ...(wanted && wanted !== v.scheduledOn ? { note: filledLine(wanted, v.scheduledOn) } : {}), calendar: { google, ...(v.calendarUrl ? { ics: v.calendarUrl } : {}) } }
+    const google = googleCalendarUrl({ id: v.id ?? v.kind, name: NAME[v.kind], day: v.scheduledOn, startTime: timed, location: `${pass.town}, CO`, icsUrl: v.calendarUrl ?? "" })
+    return { key: v.kind, lead: whenText(v.scheduledOn, timed), text: `${when} ${RYAN_DOES[v.kind]}`, ...(wanted && wanted !== v.scheduledOn ? { note: filledLine(wanted, v.scheduledOn) } : {}), calendar: { google, ...(v.calendarUrl ? { ics: v.calendarUrl } : {}) } }
   })
   if (visits.length > 0) {
     lines.push({ key: "charge", lead: "What you pay", text: moneyLine(visits.map((v) => ({ name: NAME[v.kind], amount: v.amount })), pass.cardLast4) })

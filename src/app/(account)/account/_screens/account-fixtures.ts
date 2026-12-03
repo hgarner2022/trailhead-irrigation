@@ -13,16 +13,20 @@ export const visit = (over: Partial<PortalVisitType> & Pick<PortalVisitType, "id
 
 const line = (id: string, name: string, unitPrice: number, visitId: string | null = null, cancelledAt: string | null = null, description: string | null = null) => ({ id, name, description, quantity: 1, unitPrice, taxable: false, cancelledAt, visitId })
 
+/** The Season Pass bought in April: the near visit (the spring turn-on) was booked with a day AND a time, so its exact time shows at once; the far visit (the fall blowout) has only a preference and no day (Hannah, Dec 3 2026). */
 export const passJob: PortalJobType = {
   id: "job_pass", name: "Season Pass 2027", kind: "pass", passId: "job_pass", season: 2027, passNumber: "TH-2027-0001", soldOn: "2027-03-02", canceled: false, open: true, stage: "open", address: "412 Briggs Street", town: "Erie",
   lines: [line("l1", "Spring turn-on", 120, "v1", null, "8 zones, start up, check each head"), line("l2", "Fall blowout", 120, "v2")],
   total: 240, money: { paid: 0, owed: 240, words: "$240 unpaid" },
   visits: [
-    visit({ id: "v1", kind: "turn-on", name: "Spring turn-on", status: "scheduled", scheduledOn: "2027-04-28", month: "May", mustBeHome: true, price: 120, reschedule: "yes", cancel: "yes", cancelsBy: "Monday, April 26, 11:59 pm" }),
+    visit({ id: "v1", kind: "turn-on", name: "Spring turn-on", status: "scheduled", scheduledOn: "2027-04-28", window: "10:30 am", month: "May", mustBeHome: true, price: 120, reschedule: "yes", cancel: "yes", cancelsBy: "Monday, April 26, 11:59 pm" }),
     visit({ id: "v2", kind: "blowout", name: "Fall blowout", status: "unscheduled", month: "October", price: 120, preference: "recommended", reschedule: "no", cancel: "yes" }),
   ],
   payments: [], invoices: [],
 }
+
+/** The turn-on has a day and no chosen time (Ryan set the day: Place, or a day-only Reschedule): the day shows and the time is texted the day before. The one state where "We'll text you the time the day before." is still true. */
+export const passJobDayOnly: PortalJobType = { ...passJob, visits: [{ ...passJob.visits[0]!, window: null }, passJob.visits[1]!] }
 
 /** September: the turn-on is done and the blowout has no day yet, only a timing preference we are asking for. The customer does not pick a day for it (we schedule it), so it offers no Reschedule or Cancel. */
 export const passJobAsking: PortalJobType = {
@@ -48,12 +52,12 @@ export const passJobCanceled: PortalJobType = {
   visits: passJob.visits.map((v) => ({ ...v, status: "skipped" as const, scheduledOn: null, canceledOn: "2027-04-10", reschedule: "no" as const, cancel: "no" as const })),
 }
 
-/** A one-off turn-on, booked for May 12, on a job of its own. */
+/** A one-off turn-on, booked for May 12 at 1:00 pm (a one-off picks a day and an exact time), on a job of its own. */
 export const oneOffJob: PortalJobType = {
   id: "job_turn_on", name: "Spring turn-on", kind: "other", passId: null, season: null, passNumber: null, soldOn: "2027-04-02", canceled: false, open: true, stage: "open", address: "12 Cottonwood Way", town: "Erie",
   lines: [line("l7", "Spring turn-on", 145, "v6", null, "Start up, run every zone, check each head")],
   total: 145, money: { paid: 0, owed: 145, words: "$145 unpaid" },
-  visits: [visit({ id: "v6", jobId: "job_turn_on", kind: "turn-on", name: "Spring turn-on", status: "scheduled", scheduledOn: "2027-05-12", month: "May", price: 145, reschedule: "yes", cancel: "yes", cancelsBy: "Monday, May 10, 11:59 pm" })],
+  visits: [visit({ id: "v6", jobId: "job_turn_on", kind: "turn-on", name: "Spring turn-on", status: "scheduled", scheduledOn: "2027-05-12", window: "1:00 pm", month: "May", price: 145, reschedule: "yes", cancel: "yes", cancelsBy: "Monday, May 10, 11:59 pm" })],
   payments: [], invoices: [],
 }
 

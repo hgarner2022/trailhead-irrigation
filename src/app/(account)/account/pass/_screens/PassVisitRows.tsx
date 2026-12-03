@@ -41,7 +41,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
           const info = visitLineInfo(visit)
           const changeable = canChange(visit)
           const preference = changeable ? preferenceOf(pass, visit.kind) : null
-          const when = bookedWhen(visit, visit.id ? times?.[visit.id] : undefined) ?? row.when
+          const when = bookedWhen(visit, (visit.id ? times?.[visit.id] : undefined) ?? visit.startTime) ?? row.when
           return (
             <li key={row.kind} data-slot="pass-visit-row" className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-3">
               <span className="min-w-0 flex-1">

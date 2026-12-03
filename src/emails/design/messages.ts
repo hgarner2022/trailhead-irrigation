@@ -83,9 +83,9 @@ export const dayBeforeEmail = (d: VisitData, t?: Overrides) =>
 export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEmail {
   const v = d.visit
   const out = customerDoc(d, {
-    preheader: "We remind you the day before. Add it to your calendar below.",
+    preheader: v.startTime ? "Add it to your calendar below." : "We remind you the day before. Add it to your calendar below.",
     title: `Your ${v.name} is booked`,
-    lead: `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}. We remind you the day before.`,
+    lead: `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}.${v.startTime ? "" : " We remind you the day before."}`,
     parts: [visitSummary(v), v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`), calendarLinks(v)],
     why: "You are getting this because you booked a visit with Trailhead.",
   })

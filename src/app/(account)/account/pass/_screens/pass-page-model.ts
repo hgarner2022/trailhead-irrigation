@@ -104,6 +104,8 @@ export function passHeadline(pass: Pass, today: string, channel?: ContactChannel
   const next = upcoming(pass)
   if (!next) return { title: `Your ${pass.season} season is done.`, line: `We'll email you in January about ${pass.season + 1}.`, action: null }
   const row = visitRow(next, pass)
+  // A visit with a time somebody chose says it at once, the way the booking says it; a day with no chosen time says the time is texted the day before.
+  if (next.scheduledAt && next.startTime) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)} at ${clock12(next.startTime)}.`, line: "", action: "change-day", kind: next.kind }
   if (next.scheduledAt) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)}.`, line: timeLaterLine(channel), action: "change-day", kind: next.kind }
   // A visit with no day yet is never a prompt to pick one: it reads its preference and that we schedule it (below).
   const done = pass.visits.filter((v) => v.completedAt)

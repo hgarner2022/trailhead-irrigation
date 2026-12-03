@@ -315,6 +315,8 @@ export interface PassVisit {
   /** the Mountain day and start time behind `scheduledAt`, for the calendar links */
   scheduledOn?: string
   startTime?: string
+  /** `startTime` is a time the customer (or the office) chose, not the stack the day was ordered in: the customer's screens state it at once (docs/review/2026-12-03-time-at-once). Absent means unknown, so a screen states the day only. */
+  timeChosen?: boolean
   /** how long the window runs from `startTime`, in minutes; two hours when the row says nothing */
   windowMinutes?: number
   /** the newest charge attempt for this visit did not go through */

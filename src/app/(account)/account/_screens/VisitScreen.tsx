@@ -35,7 +35,7 @@ export interface VisitScreenProps extends VisitActions {
 export function VisitScreen({ customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onCancel }: VisitScreenProps) {
   const visit = job.visits.find((v) => v.id === visitId)
   if (!visit) return null
-  const start = times?.[visit.id]
+  const start = visit.window ? undefined : times?.[visit.id]
   const page = withBookedTime(visitPageOf(job, visit, customer, today), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
   // while we ask for this visit's timing, the banner above says when it is scheduled; the line under the band would say it a second time (as Home does, Nov 30 2026)
   const model = ask ? { ...page, dayDetail: null } : page
