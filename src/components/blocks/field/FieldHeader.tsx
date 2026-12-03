@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useKeyboardFocus } from "../keyboard-focus"
-import { ChevronLeft, Plus } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
 import { useAdminBar } from "../admin-bar"
@@ -95,21 +95,5 @@ export function HeaderButton({ label, children, onClick, unread, href }: { label
       {children}
       {unread && <span aria-label="Unread" className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-primary" />}
     </button>
-  )
-}
-
-/** The buttons at the right of a root screen: "+" (quick create) and, only when a screen offers one, a bell. Create is here, not in the tab bar: a tab is a place, never an action. */
-export function HeaderButtons({ onInbox, unread, onCreate }: { onInbox?: () => void; unread?: boolean; onCreate?: () => void }) {
-  return (
-    <div className="flex gap-2">
-      {onInbox && (
-        <HeaderButton label="Inbox" onClick={onInbox} unread={unread}>
-          <span aria-hidden className="size-5 rounded-full border-2 border-current" />
-        </HeaderButton>
-      )}
-      <HeaderButton label="Create" onClick={onCreate}>
-        <Plus className="size-5" aria-hidden />
-      </HeaderButton>
-    </div>
   )
 }

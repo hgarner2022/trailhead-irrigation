@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { FieldHomeTab } from "./FieldHomeTab"
 import { minutesAt } from "./field-model"
-import { NOW, RYAN_STOPS, TEAM_STOPS, TODAY } from "./field-fixture"
+import { NOW, RYAN_STOPS, STOPS, TEAM_STOPS, TODAY } from "./field-fixture"
 import { greetingFor } from "./field-view"
 
 // Home is one component for both roles (Dec 3 2026). A tech is handed only his own stops, and even when someone else's are passed in by mistake nothing of them, and no day total, reaches the screen.
@@ -10,13 +10,14 @@ const base = { team: TEAM_STOPS, teamName: "Aaron Lee", meName: "Ryan Garner", d
 
 describe("Home for a tech", () => {
   it("shows only his own visits and counts: no one else's customer, street, name or count, no money total, no People", () => {
-    const { container } = render(<FieldHomeTab {...base} role="tech" mine={RYAN_STOPS} />)
+    // the tech is Aaron: his own stops are his world's, the other person in it is Ryan
+    const { container } = render(<FieldHomeTab {...base} role="tech" who="Aaron" meName="Aaron Lee" teamName="Ryan Garner" team={RYAN_STOPS} mine={STOPS} />)
     const text = container.textContent ?? ""
-    for (const s of TEAM_STOPS) {
+    for (const s of RYAN_STOPS) {
       expect(text).not.toContain(s.customer)
       expect(text).not.toContain(s.street)
     }
-    expect(text).not.toContain("Aaron Lee")
+    expect(text).not.toContain("Ryan Garner")
     expect(screen.queryByRole("heading", { name: "People" })).toBeNull()
     expect(text).not.toMatch(/Unpaid|Ahead \$|Done \$/)
     expect(text).not.toMatch(/visits · \$/)

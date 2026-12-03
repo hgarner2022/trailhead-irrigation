@@ -38,11 +38,14 @@ export interface FieldHomeProps {
   onNeeds: (section?: string) => void
   /** "View schedule": Ryan's opens everyone's day, a tech's his own */
   onSchedule: () => void
+  /** the person's own place on the map, [lng, lat] (a sample point here; the phone's location in the real app) */
+  here?: readonly [number, number]
 }
 
-export function FieldHome({ role, title, day, now, money, team = [], needRows, counts, sent, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onSchedule }: FieldHomeProps) {
+export function FieldHome({ role, title, day, now, money, team = [], needRows, counts, sent, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onSchedule, here }: FieldHomeProps) {
   const toast = useUndoToast()
   const [gone, setGone] = useState<string[]>(sent)
+  const [picked, setPicked] = useState<string | undefined>(undefined)
   const [filter, setFilter] = useState<PeopleFilter>("all")
   const next = day.next
   const sentNext = Boolean(next && gone.includes(next.id))
@@ -59,14 +62,15 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
   const rest = (money ?? []).filter((m) => m.label !== "Today")
   const meName = team.find((t) => t.me)?.name
   const own = day.rows
+  const focus = picked && own.some((r) => r.id === picked) ? picked : (next?.id ?? own.at(-1)?.id)
   return (
-    <FieldShell header={<FieldHeader title={title} line={day.dayWords} />} bar={next && <ActionBar primary={sentNext ? { label: "Open visit", onClick: () => onOpen(next.id) } : { label: "On my way", onClick: () => void send() }} />}>
-      <section data-slot="field-home-day" aria-label="Today" className="-mx-4 -mt-2 flex flex-col">
+    <FieldShell className="gap-4" header={<FieldHeader title={title} line={day.dayWords} />} bar={next && <ActionBar primary={sentNext ? { label: "Open visit", onClick: () => onOpen(next.id) } : { label: "On my way", onClick: () => void send() }} />}>
+      <section data-slot="field-home-day" aria-label="Today" className="-mx-4 -mt-8 flex flex-col">
         {own.length > 0 && (
-          <div data-slot="field-home-map" className="relative h-56 overflow-hidden">
-            <HomeMap rows={own} />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-cream to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pb-2">
+          <div data-slot="field-home-map" className="relative h-64 overflow-hidden">
+            <HomeMap rows={own} nextId={next?.id} selectedId={focus} onSelect={setPicked} here={here} />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-cream via-cream/70 to-transparent" />
+            <div className="absolute inset-x-0 bottom-12 flex items-end justify-between gap-3 px-4">
               <p className="flex flex-col type-admin-label text-navy tabular-nums">
                 <span>{total ? `${visits} visits · ${total.value}` : `${visits} visits`}</span>
                 <span className="type-admin-meta font-normal">
@@ -83,13 +87,13 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
       </section>
       {own.length === 0 && <FieldEmpty icon={Sun} title="Nothing booked today." />}
       {own.length > 0 && (
-        <section data-slot="field-home-visits" aria-labelledby="home-visits" className="-mt-2 flex flex-col gap-2">
-          <h2 id="home-visits" className="type-admin-section text-navy">{meName ? `Next visit · ${meName}` : "Next visit"}</h2>
-          <VisitCards rows={own} now={now} active={gone} centreId={next?.id ?? own.at(-1)?.id} onOpen={onOpen} />
+        <section data-slot="field-home-visits" aria-labelledby="home-visits" className="relative -mt-10 flex flex-col gap-2">
+          <h2 id="home-visits" className="sr-only">{meName ? `Next visit · ${meName}` : "Next visit"}</h2>
+          <VisitCards rows={own} now={now} active={gone} centreId={next?.id ?? own.at(-1)?.id} focusId={focus} onFocus={setPicked} onOpen={onOpen} />
         </section>
       )}
       {role === "admin" && rest.length > 0 && (
-        <dl data-slot="field-home-money" className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-card p-4">
+        <dl data-slot="field-home-money" className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-card px-4 py-3">
           {rest.map((m) => (
             <div key={m.label} className="flex flex-col">
               <dt className="type-admin-meta text-muted-foreground">{m.label}</dt>

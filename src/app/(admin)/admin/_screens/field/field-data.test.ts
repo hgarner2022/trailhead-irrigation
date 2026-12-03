@@ -5,19 +5,23 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { CUSTOMERS, NOT_DONE_ROW } from "./field-app-fixture"
 import { TIME_RANGE } from "@/emails/messages/voice"
-import { rangeWords } from "@/components/blocks/time-grid-model"
+import { hoursSpan } from "@/components/blocks/time-grid-model"
 import { serviceCost, serviceFor } from "@/lib/services"
 import { dayMoneyOf } from "./field-app-lists"
 import { myDay } from "./field-model"
 import { TODAY } from "./field-fixture"
-import { FINISHED, MESSAGES, MESSAGE_CLIENTS, NOTHING_TODAY, RYAN_STOPS, STOPS, TEAM_STOPS } from "./field-fixture"
+import { FINISHED, MESSAGES, MESSAGE_CLIENTS, NOTHING_TODAY, RYAN_FINISHED, RYAN_NOTHING_TODAY, RYAN_STOPS, SAMPLE_POINTS, STOPS, TEAM_STOPS, WORLD_VISITS } from "./field-fixture"
+import { driveMinutes, gap } from "@/lib/scheduling/offer"
+import { customerIdOf } from "../design/walkthrough/jobs-data"
+import { mapStops } from "../home-week"
+import { hasPoint } from "@/components/blocks/day-map-helpers"
 
 // The field app runs on the office's own sample world (docs/plans/2026-12-02-field-app-holistic-design.md, sections 4 and 13): every customer and street a field story shows
 // is in the admin snapshot, and the stops are shaped by the office's own `fieldStopsFor`. A name or a street made up for the phone fails here.
 const snap = snapshot as unknown as AdminData
 const fullNames = new Set(snap.clients.map((c) => `${c.firstName} ${c.lastName}`))
 const streets = new Set(snap.clients.map((c) => c.address))
-const all = [...STOPS, ...RYAN_STOPS, ...TEAM_STOPS, ...FINISHED, ...NOTHING_TODAY]
+const all = [...STOPS, ...RYAN_STOPS, ...TEAM_STOPS, ...FINISHED, ...NOTHING_TODAY, ...RYAN_FINISHED, ...RYAN_NOTHING_TODAY]
 
 describe("the field app's data is the office's sample world", () => {
   it("every stop's customer and street is a customer of the snapshot", () => {
@@ -93,7 +97,7 @@ describe("the field app's data is the office's sample world", () => {
     for (const s of all) {
       expect(s.window, s.id).not.toMatch(TIME_RANGE)
       const def = serviceFor(s.visit!.kind, s.visit!.property?.zones ?? 6)!
-      expect(s.span, s.id).toBe(s.opens === null ? undefined : rangeWords(s.opens, def.slotMinutes))
+      expect(s.span, s.id).toBe(s.opens === null ? undefined : hoursSpan(s.opens, s.opens + def.slotMinutes))
       expect(s.ends, s.id).toBe(s.opens === null ? null : s.opens + def.slotMinutes)
     }
     for (const m of MESSAGES) expect(m.body).not.toMatch(TIME_RANGE)
@@ -102,5 +106,65 @@ describe("the field app's data is the office's sample world", () => {
       const text = fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*") && !l.trim().startsWith("/**")).join("\n")
       expect(text, f).not.toMatch(/\b120\b/)
     }
+  })
+})
+
+// One believable world (Dec 3 2026, the owner: "that makes me question everything"): Ryan and Aaron each have their OWN customers, streets, towns and start times; every story is a view of this one world.
+describe("the one sample world", () => {
+  const ryan = RYAN_STOPS
+  const aaron = STOPS
+  it("every visit id is unique, and each visit has exactly one person", () => {
+    const ids = WORLD_VISITS.map((v) => v.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const v of WORLD_VISITS) expect(["person_truck-1", "person_truck-2"], v.id).toContain(v.personId)
+    expect(new Set([...ryan, ...aaron].map((s) => s.id)).size).toBe(ryan.length + aaron.length)
+  })
+  it("the tech's world is a strict subset of the admin's: Aaron's stops are Aaron's part of it, and Ryan's are none of Aaron's", () => {
+    const world = new Set(WORLD_VISITS.map((v) => v.id))
+    for (const s of aaron) {
+      expect(world.has(s.id), s.id).toBe(true)
+      expect(s.visit?.personId).toBe("person_truck-2")
+    }
+    for (const s of ryan) expect(s.visit?.personId).toBe("person_truck-1")
+    expect(TEAM_STOPS.map((s) => s.id)).toEqual(aaron.map((s) => s.id))
+    expect(aaron.length).toBeLessThan(WORLD_VISITS.length)
+  })
+  it("the two people share no customer, no street and no start time on the same day", () => {
+    expect(ryan.map((s) => customerIdOf(s.customer)).filter((c) => aaron.some((a) => customerIdOf(a.customer) === c))).toEqual([])
+    expect(ryan.map((s) => s.street).filter((st) => aaron.some((a) => a.street === st))).toEqual([])
+    for (const day of ["2026-11-12", "2026-11-13", "2026-11-16", "2026-11-18"]) {
+      const r = ryan.filter((s) => s.day === day).map((s) => s.window)
+      const a = aaron.filter((s) => s.day === day).map((s) => s.window)
+      expect(r.filter((w) => a.includes(w)), day).toEqual([])
+    }
+  })
+  it("a day is physically possible: no overlap for one person, and room for the drive between towns (the office's own offer rule: the straight line plus a quarter, at least ten minutes)", () => {
+    for (const list of [ryan, aaron]) {
+      for (const day of new Set(list.map((s) => s.day))) {
+        const stops = list.filter((s) => s.day === day).sort((a, b) => a.opens! - b.opens!)
+        stops.slice(1).forEach((next, i) => {
+          const prev = stops[i]!
+          const point = (id: string) => { const p = SAMPLE_POINTS[id]; return p ? { lat: p[0], lng: p[1] } : undefined }
+          const need = gap(driveMinutes({ town: prev.town, point: point(prev.visit!.clientId) }, { town: next.town, point: point(next.visit!.clientId) }))
+          expect(next.opens! - prev.ends!, `${prev.id} to ${next.id} on ${day}`).toBeGreaterThanOrEqual(need)
+        })
+      }
+    }
+  })
+  it("every sample property has its own point, and no two pins on a map are within half a kilometre of each other", () => {
+    for (const s of [...ryan, ...aaron]) expect(SAMPLE_POINTS[s.visit!.clientId], s.customer).toBeDefined()
+    for (const list of [ryan, aaron]) {
+      const placed = mapStops(list.filter((s) => s.day === "2026-11-12").flatMap((s) => (s.visit ? [s.visit] : []))).filter(hasPoint)
+      expect(new Set(placed.map((p) => `${p.lat},${p.lng}`)).size).toBe(placed.length)
+      placed.forEach((a, i) => placed.slice(i + 1).forEach((b) => expect(driveMinutes({ town: a.town, point: { lat: a.lat, lng: a.lng } }, { town: b.town, point: { lat: b.lat, lng: b.lng } }) / 1.95, `${a.id} ${b.id}`).toBeGreaterThan(1)))
+    }
+  })
+  it("Home's totals are the world's sums: every visit of the day, both people", () => {
+    const stops = [...ryan, ...aaron]
+    const figure = (label: string) => Number(dayMoneyOf(stops, TODAY).find((m) => m.label === label)!.value.replace(/[$,]/g, ""))
+    const today = stops.filter((s) => s.day === TODAY)
+    expect(today).toHaveLength(10)
+    expect(figure("Today")).toBe(today.reduce((n, s) => n + s.price, 0))
+    expect(figure("Done")).toBe(today.filter((s) => s.done).reduce((n, s) => n + s.price, 0))
   })
 })

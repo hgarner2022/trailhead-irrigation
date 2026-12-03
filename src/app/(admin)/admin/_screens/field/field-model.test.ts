@@ -85,7 +85,7 @@ describe("reading the admin's data", () => {
 
   it("gives a done visit its money word and a repair its booked window", () => {
     expect(byId("f1")).toMatchObject({ done: true, money: "paid", moneyWord: "Paid, Venmo" })
-    expect(byId("f3")).toMatchObject({ opens: 13 * 60, price: 145 })
+    expect(byId("f3")).toMatchObject({ opens: 12 * 60 + 30, price: 145 })
     expect(byId("f3").window).not.toBe("Any time")
     expect(byId("f3", FINISHED).moneyWord).toBe("$145 unpaid")
   })

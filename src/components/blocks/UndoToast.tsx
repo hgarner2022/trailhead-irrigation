@@ -98,23 +98,26 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
     else delete root.dataset.toastOn
     return () => void delete root.dataset.toastOn
   }, [toast])
-  // the phone app docks the line in the layout (Dec 3 2026): its bottom edge sits on the top edge of the pinned action bar (or the tab bar when no bar is pinned), and the page is given its height as padding while it shows, so no content is ever under it
+  // the phone app docks the line in the layout (Dec 3 2026): it is a strip of the bar stack: full width, square, its bottom edge flush on the top edge of the pinned action bar (or the tab bar when no bar is pinned), and the page is given its height as padding while it shows, so the end of the page is always above it and a row is cut by a hard edge, never overlaid by a floating card
   useLayoutEffect(() => {
     const root = document.documentElement
     if (!toast || !root.dataset.fieldType) return
     const bar = () => document.querySelector('[data-slot="field-action-bar"]') ?? document.querySelector('[data-slot="field-tabbar"]')
     const place = () => {
       const top = bar()?.getBoundingClientRect().top
-      if (top !== undefined) root.style.setProperty("--toast-bottom", `${Math.max(0, window.innerHeight - top) + 8}px`)
+      if (top !== undefined) root.style.setProperty("--toast-bottom", `${Math.max(0, window.innerHeight - top)}px`)
       const el = document.querySelector('[data-slot="undo-toast"]')
-      if (el) root.style.setProperty("--toast-h", `${el.getBoundingClientRect().height + 16}px`)
+      if (el) root.style.setProperty("--toast-h", `${el.getBoundingClientRect().height}px`)
     }
     place()
     const watch = new ResizeObserver(place)
     for (const el of [bar(), document.querySelector('[data-slot="undo-toast"]')]) if (el) watch.observe(el)
     window.addEventListener("resize", place)
+    // the line outlives the screen it was raised on (ten seconds): when the next screen pins a bar, or none, it docks to that one
+    const follow = window.setInterval(place, 250)
     return () => {
       watch.disconnect()
+      window.clearInterval(follow)
       window.removeEventListener("resize", place)
       root.style.removeProperty("--toast-bottom")
       root.style.removeProperty("--toast-h")

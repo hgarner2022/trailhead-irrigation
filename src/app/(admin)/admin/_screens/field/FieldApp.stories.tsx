@@ -38,14 +38,14 @@ export const Phone: Story = {
   },
 }
 
-/** One shell, the decided bar (`fieldTabs`): a tech has Schedule (it opens on today) and Inbox; "Today" in the day strip snaps back from any day. */
+/** One shell, the decided bar (`fieldTabSpec`): Home, Schedule, Search, Messages; Schedule opens on today and "Today" in the day strip snaps back from any day. */
 export const TechNavigation: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("navigation", { name: "Main" })
-    await expect(within(bar).getAllByRole("button")).toHaveLength(3)
-    await userEvent.click(within(bar).getByRole("button", { name: /Needs action/ }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Needs action" })).toBeInTheDocument()
+    await expect(within(bar).getAllByRole("button")).toHaveLength(4)
+    await userEvent.click(within(bar).getByRole("button", { name: /Messages/ }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument()
     await userEvent.click(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Schedule" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
     await expect(canvas.getByText("Next visit")).toBeInTheDocument()

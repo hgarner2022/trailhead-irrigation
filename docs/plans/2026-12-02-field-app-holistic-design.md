@@ -81,71 +81,65 @@ Kept from the build plan unchanged: routine actions act at once with Undo and a 
 
 ---
 
-## 2. Information architecture
+## 2. Information architecture (rebuilt Dec 3 2026 on Jobber's navigation)
+
+The owner's order (Dec 3 2026): "do it the way Jobber does". Sources: Jobber's help articles **The Jobber app basics** (https://help.getjobber.com/en/articles/jobber-app-basics/) and **Home in the Jobber app** (https://help.getjobber.com/en/articles/home-in-the-jobber-app/). One navigation for BOTH roles: four tabs, a round "+" and, on Home only, More and the Activity bell. The only differences between Ryan and a tech are what the screens hold (whose visits, whether money shows, which lists Search leads to).
+
+### Jobber to ours
+
+| Jobber | Ours | Notes |
+|---|---|---|
+| Bottom tabs Home, Schedule, Timesheet, Search, Messages | Home, Schedule, Search, Messages | No Timesheet, ever. No Jobs, Needs action or More tab. A count only on Messages |
+| Round floating "+" (quick create), bottom right, almost every screen, replaced on the visit page | The same round "+" (`FloatingCreate`): New job, New quote, New customer. On Home, Schedule, Search, Messages, Activity, Needs action and every list page; not on the stop (its pinned Mark done / Not done / More stay), Paid, a thread, Notifications, a record page (job, customer, quote, invoice, request: each pins its own footer, and Jobber replaces the "+" on a visit page too) or inside a sheet. Where a screen pins a bar (Home's On my way) the "+" sits in the bar's own row at the right | Never covers a bar, a row's action or the last row (scroll-end padding) |
+| Home's top bar: More / settings, Activity feed (bell with count), Messages | More (icon, left): who is signed in, Notifications, Sign out. Activity (bell, right) with its count. Messages is a tab, not a header button | The greeting fits one line at 375 for both roles; the tech's avatar and switcher are in More |
+| Home: map and up next | Map of the signed-in person's own visits (numbered markers, no route lines), the day line and "View schedule" over its foot, swipeable visit cards overlapping its bottom edge | See section 3.1 and the map note under it |
+| Home: To do for admins, one line per workflow state with a count, urgent first, each opens the filtered list | Needs action is a SECTION ON HOME: one line per kind (Visits, Customers, Money) with its count, urgent first; a line opens the Needs action list filtered to it, with "‹ Home". A tech's Home shows the section only when he has his own items | |
+| Search: recent clients, type chips (Clients, Requests, Quotes, Jobs, Invoices); how every list is reached | Search tab: the box, Recent customers, chips Customers, Requests, Quotes, Jobs, Invoices (a tech: Customers and Jobs, his own only). The ONLY way to the lists | |
+| Schedule: view options and a team-member picker | Schedule: the day strip (Today, six days, Week) and for Ryan one People control (Me, a person, Everyone, with Aaron Lee's own days under it); a tech has no picker | |
+| Messages | Messages tab: one row per customer with the last message and how it went; the thread; Send a message. A tech reads only his own customers' threads. Outbound only: inbound replies are not modelled, so the count on the tab is conversations whose last text had trouble, never "unread" | |
 
 ### Ryan (admin)
 
-Header on every screen: search (people first) and "+" (New job, New quote, New customer).
-
 ```
-Home  (lands here; no badge)  [tabs: Home, Schedule, Jobs, Needs action, More]
-├─ Revenue today ............. plain figures; no link (Reports is desktop only)
-├─ My next stop .............. SECOND, under revenue (Hannah, Dec 2 2026) → The stop  [On my way acts from the card]
-├─ Team: a person ............ → Schedule set to that person, today
-│   └─ See everyone .......... → Team (full list, late first) → a person → Schedule set to them
-├─ Needs action: an item ..... → its record (stop, job, customer, request, invoice)
-│   └─ See all (10) .......... → Needs action
-└─ Today's visits: Late / Ahead / Done → Schedule today, Everyone, scrolled to that group
-Schedule  (badge: none)
-├─ whose: Me | a person | Everyone      one control, always visible, Me by default
-├─ day strip: Today + 6 days; view: Day | Week (Day is the list of the day's jobs; no List on the phone)
-├─ today: next stop hero → The stop;  Ahead rows → The stop;  Complete (folded) → The stop
-├─ Unscheduled (3) ........... → Unscheduled list → Place (calendar) 
-└─ The stop → Paid? → Paid → next stop
-     ├─ Not done → reason → calendar | Later
-     ├─ More: Move, Edit, Add a line, Cancel visit, Refund
-     ├─ customer strip → Customer page;  Text → Thread;  job line → Job page
-Jobs  (badge: none)
-├─ search, one Filter, cards → Job page (state, customer strip, folded sections) → a visit → The stop
-Needs action  (badge: open rows in the three action sections)
-├─ sections with counts: Visits | Customers | Money | Updates (folded); people control (Ryan), chips
-│     a row → its ONE action in words, or the record
-└─ Messages (a section inside Needs action, one press) → conversations by category, search → Thread → Send a message; Open customer; Open visit
-More  (badge: none; each row carries its own count)
-├─ Customers → Customer page        ├─ Quotes → Quote page
-├─ Invoices → Invoice page          ├─ Requests → Request page
-├─ Notifications (settings)         └─ Ryan Garner, Sign out
-"+" → New job | New quote | New customer        Search → person (Call) → Customer page | stop | document
+Home  (lands here)  [tabs: Home, Schedule, Search, Messages]   header: More (left) | greeting + date | Activity bell (right)
+├─ map of Ryan's own visits (numbered markers with start times; tap a marker = its card; swipe a card = its marker)
+├─ visit cards (Complete / Active / Late / Ahead) → The stop;  pinned On my way (and the round "+" beside it)
+├─ Done / Ahead / Unpaid (the whole business, today)
+├─ People: Ryan first, a person → Schedule set to them; Everyone → Team list
+└─ Needs action: one line per kind with its count, urgent first → Needs action list (filtered; "‹ Home") → a row → its record or its one action
+Activity (bell)  newest first, Today | Earlier, everyone's events in the office's words → a row opens its record ("‹ Home")
+More (icon)  who is signed in, Notifications, Sign out
+Schedule  whose: Me | a person | Everyone;  day strip: Today + 6 days | Week;  Unscheduled → Place;  The stop → Paid? → Paid
+Search  box (people first, Call under the person, then their open visit, then documents), Recent, chips → Customers | Requests | Quotes | Jobs | Invoices → a record page (its crumb is its list)
+Messages  Waiting on you (a text that had trouble) | Earlier → Thread → Send a message; Open customer; Open visit
+"+" → New job | New quote | New customer
 ```
-
-Back is always the header's "‹ Parent" (the parent list or the place it belongs to, never "the screen I was on"); the tab bar stays visible on every screen, including a stop.
 
 ### A tech
 
-Header on every screen: search (his own customers, then New customer), "+" (New job, New quote, New customer) and his account (who is signed in, Notifications, Sign out).
+The same bar, header and "+". What differs is what the screens hold.
 
 ```
-Schedule  (lands here; badge: none)       [tabs: Home, Schedule, Needs action]   his own only: no people control, no totals (he sees prices and Paid / Unpaid on his stops)
-├─ day strip: Today + 6 days; view: Day | Week
-├─ today: next stop hero, Ahead, Done (folded) → The stop → Paid? → Paid → next stop
-└─ Unscheduled (1): only his own Not done, Later → Place
-Needs action  (badge: open rows about his own stops)
-├─ sections: his day changed, a customer's change; no Money, no chips
-└─ Messages (the same section): his own customers → Thread
-"+" and Search as above. No Home, no Jobs, no More. "+" is New job, New quote, New customer for both roles.
+Home  [tabs: Home, Schedule, Search, Messages]   header: More | greeting + date | Activity bell
+├─ map of HIS visits only; cards; pinned On my way
+├─ no money, no People; Needs action only when he has his own items (his lines, his rows)
+Activity  only events on his own visits, through the office's tech rule (`techEvent`: no payments, invoices, cards, consent, amounts, references or emails)
+Schedule  his own day and week, no picker;  Unscheduled: his own Not done, Later
+Search  his own customers and jobs; chips Customers, Jobs
+Messages  his own customers' threads
 ```
 
-A tech reaches a customer, a job, a quote or an invoice only THROUGH a stop, a thread, search or something he just made with "+"; the pages are the same pages. He has no lists of them.
+A tech reaches a customer, a job, a quote or an invoice only THROUGH a stop, a thread, search or something he just made with "+"; the pages are the same pages.
 
 ### What each badge counts
 
-| Tab | Counts | Never counts |
+| Where | Counts | Never counts |
 |---|---|---|
-| Needs action | Open rows in the action sections (Visits today, Customers waiting, Money) for this person (Ryan: everyone's; tech: his own stops). A text waiting for an answer is such a row once two-way texting exists | Updates, Done today, anything already handled, messages we sent, "unread" |
-| Home, Schedule, Jobs, More | Nothing | |
-| A More row (Requests, Quotes, Invoices) | The office rail's own count for that list | |
+| Messages tab | Conversations whose last message had trouble (the "Waiting on you" group). Replies are not modelled, so there is no unread | A message we sent that went through, anything already handled |
+| Activity bell | Events since the person last opened Activity (today's, in the sample) | |
+| A Needs action line on Home | The open rows of that kind for this person (Ryan: everyone's; a tech: his own stops) | Updates, anything already handled |
 
-One number per thing: the Needs action count appears on the Needs action tab and in Home's "See all (10)". It is not also a chip on the Schedule and not a second badge on More.
+Back is always the header's "‹ Parent" (the place the screen was opened from: Home for Activity, Needs action and Notifications; the Search tab for a list; the list for a record); the tab bar stays visible on every screen.
 
 ---
 
@@ -154,10 +148,10 @@ One number per thing: the Needs action count appears on the Needs action tab and
 Format: **job** (number) · who · first screenful, in order · primary · secondary · states · words · built from. Every "Words" line names where the words come from; the full source table, and which words are new, is section 12. Every element's column in the real database is section 13.
 
 ### 3.1 Home (both roles, one component; rebuilt Dec 3 2026 on Jobber's Home)
-- **Reference.** Jobber's help article "Home in the Jobber app" (help.getjobber.com/en/articles/home-in-the-jobber-app/, updated Dec 2 2026), the saved screenshot `docs/review/2026-12-01-field-teardown/jobber/web-monitorbusiness.jpg`, and the owner's screenshot of Jobber's current Home, `docs/review/2026-12-03-polish/jobber-home-current.png` ("like this is cool"). Jobber's sections mapped to ours: date and greeting at the top (ours: the date and "Good morning, Ryan", the greeting by the hour, one helper `greetingFor`); the map of today's visits behind the title (ours: the office's own `DayMap`, OpenFreeMap Positron, only the signed-in person's visits, each pin the start time); "5 visits worth $10.7k" and "1 visit complete" over the map's foot with a "View all" pill (ours: "10 visits", "1 of 10 complete", "1 late" and, for Ryan only, the whole business's money; the pill says "View schedule"); the swipeable cards, status first (ours: `VisitCards`, Complete / Active / Late / Ahead, the exact start time, never a range); "Up next" and "Today's appointments" by team member (ours: People, Ryan first); "To do" by workflow state with counts (ours: Needs action, one line per section with its count, urgent first, each opening the Needs action tab on that section); business health (not on the phone: Reports are desktop only).
+- **Reference.** Jobber's help article "Home in the Jobber app" (help.getjobber.com/en/articles/home-in-the-jobber-app/, updated Dec 2 2026), the saved screenshot `docs/review/2026-12-01-field-teardown/jobber/web-monitorbusiness.jpg`, and the owner's screenshot of Jobber's current Home, `docs/review/2026-12-03-polish/jobber-home-current.png` ("like this is cool"). Jobber's sections mapped to ours: date and greeting at the top (ours: the date and "Good morning, Ryan", the greeting by the hour, one helper `greetingFor`); the map of today's visits behind the title (ours: the office's own `DayMap`, OpenFreeMap Positron, only the signed-in person's visits, each pin the start time); "5 visits worth $10.7k" and "1 visit complete" over the map's foot with a "View all" pill (ours: "10 visits", "1 of 10 complete", "1 late" and, for Ryan only, the whole business's money; the pill says "View schedule"); the swipeable cards, status first (ours: `VisitCards`, Complete / Active / Late / Ahead, the exact start time, never a range); "Up next" and "Today's appointments" by team member (ours: People, Ryan first); "To do" by workflow state with counts (ours: Needs action, one line per section with its count, urgent first, each opening the Needs action list on that section, with "‹ Home"); business health (not on the phone: Reports are desktop only).
 - **Ryan, in three lines.** Must know in 5 seconds: how the whole day is going (visits, money, complete, late) and which visit is his next. Does next: On my way (pinned), or opens a person who is late. Must never see: a total that mixes in a number he cannot explain: the business's numbers and his own cards are labelled apart (the day line is the business, "Next visit · Ryan Garner" is his).
 - **A tech, in three lines.** Must know in 5 seconds: where he goes next, and how many visits are left. Does next: On my way (pinned), or a card to open the stop. Must never see: another person's visit, pin, name or count, or any total of money (he sees a visit's price and Paid / Unpaid on his own cards only). No People section; "View schedule" opens his own day; Needs action shows his own lines.
-- **First screenful (375 x 812):** the header (greeting over the date, search, "+"); the map with the day line and the "View schedule" pill over its foot; "Next visit · Ryan Garner" over the swipeable cards (the next one centred, completed ones to its left); then, for Ryan, Done / Ahead / Unpaid, People (Ryan first, a status filter from four people up, Everyone beyond three, "No one yet" last for visits with no one), Needs action lines.
+- **First screenful (375 x 812):** the header (More, the greeting over the date on one line, the Activity bell); the map with the day line and the "View schedule" pill over its foot; the swipeable cards overlapping the map's bottom edge ("Next visit · Ryan Garner" is their heading for a screen reader) (the next one centred, completed ones to its left); then, for Ryan, Done / Ahead / Unpaid, People (Ryan first, a status filter from four people up, Everyone beyond three, "No one yet" last for visits with no one), Needs action lines.
 - **Primary:** On my way, pinned, for the signed-in person's next visit; once pressed it reads Open visit (the stop shows Active). **Secondary:** "+", search, every card and line is one press into its place.
 - **States:** nothing booked today ("Nothing booked today.", no map, no cards); every visit done (the map and cards stay, "5 of 5 complete", no pinned bar); "Nothing needs you."
 - **Words (all existing):** Good morning / afternoon / evening (the owner's word, Dec 3 2026), Next visit, View schedule, visits, complete, late, Done, Ahead, Unpaid, People, Needs action, Complete, Active, Late, Ahead, No one yet, Everyone. No time is ever a range: a visit has a day and an exact start ("Any time" when it has none).
@@ -349,10 +343,10 @@ Same record means: "206 Coal Creek Dr" on Ryan's Home, on Aaron's Schedule, in t
 ## 5. The patterns, defined once
 
 ### 5.1 Header
-One recipe. Root screens: the title at the left (Barlow Condensed, navy), then search, "+" and, for a tech, the account button. No logo row inside the app (it costs 56 px on every screen; the logo is on sign-in). Drill-in screens: "‹ Parent" above the title, the state pill beside the title, More at the right when the record has one. Both roles get the same header; today Ryan's has "+" only and a tech's has "+", search and an avatar.
+One recipe. Root screens: the title at the left (Barlow Condensed, navy) and nothing else; Home alone adds More (icon button, left) and the Activity bell with its count (right). Search and "+" are no longer in the header: Search is a tab and "+" is the round button at the bottom right. No logo row inside the app (it costs 56 px on every screen; the logo is on sign-in). Drill-in screens: "‹ Parent" above the title, the state pill beside the title, More at the right when the record has one. Both roles get the same header; the tech's account (who is signed in, Notifications, Sign out) is in More.
 
 ### 5.2 Tab bar
-Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. Ryan: Home, Schedule, Jobs, Needs action, More. Tech: Home, Schedule, Needs action. Both bars are drawn from one spec. It is on every screen, under the pinned bar. Limit: five tabs; a sixth place goes in More.
+Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. The same four for both roles: Home, Schedule, Search, Messages (drawn from one spec, `fieldTabSpec`); the only count is on Messages. It is on every screen, under the pinned bar. Limit: five tabs; there is no More tab (More is Home's top left).
 
 ### 5.3 Pinned action bar
 One full-width primary, 48 high (56 where a wet thumb is likely), safe-area padding, the content fading out above it. At most one quiet secondary beside it (Not done), and More at the right on a record. Never a navigation word ("Open visit", "Close").
@@ -675,3 +669,11 @@ Not found as a string in the admin code, though docs speak of them: "Push back",
 ## 14. Real-build fixes found while building the prototype
 
 - The live admin layout does not pass `tech` to the shell, so a tech who opens the office web admin sees Reports and Settings in the rail and is bounced to /admin. Fix in the real build (docs/ROLES.md); live behaviour is not changed by the prototype.
+
+### The Home map, Dec 3 2026 (the owner: "I hate the way you're displaying the routes. Do better. Look at Jobber on the map.")
+
+Jobber's Home map has no route lines: a clean marker per appointment (an icon, the time beside it), the user's own location dot, and it follows the card you swipe. Ours: one small numbered pin per visit of the signed-in person today (its place in his day, 1, 2, 3), in his colour, with the start time as a label beside it ("1  11:30 am"); a done visit is a quiet check; the next visit's pin is larger and ringed; the person's own dot (a sample point in the prototype, the phone's location in the real app). The map fits all of today's markers on load; swiping the cards centres the matching marker, pressing a marker brings its card to the middle. No lines, no shaded areas. It is `DayMap`'s opt-in `markers` prop (`day-map-markers.ts`); the office's Schedule map is unchanged. **The points are SAMPLE points** typed in `field-fixture.ts` (`SAMPLE_POINTS`, `HERE`) so no two pins stack; the real build reads `property.lat` and `property.lng` (the `geocode` task, `docs/plans/2026-11-18-scheduling-engine-design.md`).
+
+### Activity (the bell), Dec 3 2026
+
+Built only from the office's event kinds (`src/lib/events/kinds.ts`) and words (`eventWords`, `timelineOf`): "Ryan: Fall blowout marked done, paid by Venmo", "Aaron: added a photo", "Ryan: $95 paid by Venmo, Fall blowout", "Ryan: Dog in the yard, ring the bell first." (a note). Newest first, Today then Earlier by Mountain day, each row with the customer and street and the time; a row opens its stop (or its customer). Ryan reads everyone's; a tech only the events on his own visits, through the office's tech rule (`techEvent`: no `payment.*`, `invoice.*`, `card.*` or consent events, no amounts, references or emails). The sample events are in `activity-model.ts`, each about a visit of the one sample world.

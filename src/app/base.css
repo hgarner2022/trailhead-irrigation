@@ -117,6 +117,12 @@ h1, h2, h3 {
     bottom: var(--toast-bottom, calc(9.25rem + env(safe-area-inset-bottom)));
     flex-wrap: nowrap;
     padding-block: 0.125rem;
+    /* a strip of the bar stack: full width of the phone column, square, no shadow, flush on the bar under it */
+    inset-inline: 0;
+    max-width: 430px;
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid var(--color-sidebar-border);
   }
   /* at most TWO lines (Dec 3 2026): the words wrap, Undo stays at the right and is never cut; the page reserves the toast's height while it shows, so it never covers a heading or a row */
   :root[data-field-type] [data-slot="undo-toast"][data-placement="bottom"] > span:first-child {

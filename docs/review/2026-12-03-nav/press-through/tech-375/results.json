@@ -1,0 +1,278 @@
+{
+ "role": "tech",
+ "width": 375,
+ "results": [
+  {
+   "n": 1,
+   "name": "home",
+   "pressed": "Open the app (the tech)",
+   "seen": "Home on four tabs; 5 numbered markers with their times; cards; pinned On my way and the round +",
+   "result": "PASS",
+   "file": "01-home.png"
+  },
+  {
+   "n": 2,
+   "name": "activity",
+   "pressed": "The bell (Activity)",
+   "seen": "Activity: Today and Earlier, the office's own sentences, no payments",
+   "result": "PASS",
+   "file": "02-activity.png"
+  },
+  {
+   "n": 3,
+   "name": "activity-row",
+   "pressed": "A row (opens its visit)",
+   "seen": "The visit opened",
+   "result": "PASS",
+   "file": "03-activity-row.png"
+  },
+  {
+   "n": 4,
+   "name": "back-home",
+   "pressed": "Home tab",
+   "seen": "Home",
+   "result": "PASS",
+   "file": "04-back-home.png"
+  },
+  {
+   "n": 5,
+   "name": "more",
+   "pressed": "More (top left)",
+   "seen": "Who is signed in, Notifications, Sign out",
+   "result": "PASS",
+   "file": "05-more.png"
+  },
+  {
+   "n": 6,
+   "name": "needs-line",
+   "pressed": "A Needs action line on Home",
+   "seen": "The Needs action list opened on that section, with a crumb to Home",
+   "result": "PASS",
+   "file": "06-needs-line.png"
+  },
+  {
+   "n": 7,
+   "name": "needs-action-row",
+   "pressed": "A row's action",
+   "seen": "A tech's rows are read-only; the row opened its record: Schedule 153 Weld County Rd 5 Nick Larson · Repair 9 to 11 a",
+   "result": "PASS",
+   "file": "07-needs-action-row.png"
+  },
+  {
+   "n": 8,
+   "name": "home-again",
+   "pressed": "Home tab",
+   "seen": "Home",
+   "result": "PASS",
+   "file": "08-home-again.png"
+  },
+  {
+   "n": 9,
+   "name": "on-my-way",
+   "pressed": "On my way (pinned, the round + beside it)",
+   "seen": "The stop opened with Active and Mark done; no + on the stop",
+   "result": "PASS",
+   "file": "09-on-my-way.png"
+  },
+  {
+   "n": 10,
+   "name": "stop",
+   "pressed": "(nothing: the stop)",
+   "seen": "Street, customer, service, Active, Directions, Call, Text",
+   "result": "PASS",
+   "file": "10-stop.png"
+  },
+  {
+   "n": 11,
+   "name": "mark-done",
+   "pressed": "Mark done",
+   "seen": "How is this paid?: amount, method rows, pinned primary",
+   "result": "PASS",
+   "file": "11-mark-done.png"
+  },
+  {
+   "n": 12,
+   "name": "charge",
+   "pressed": "Charge / Record",
+   "seen": "$115 paid Card. Receipt texted to Christopher. New job New quote Next visit 153 Weld Coun",
+   "result": "PASS",
+   "file": "12-charge.png"
+  },
+  {
+   "n": 13,
+   "name": "paid",
+   "pressed": "(nothing: Paid)",
+   "seen": "Paid: amount, method, receipt, next visit, New job / New quote offered",
+   "result": "PASS",
+   "file": "13-paid.png"
+  },
+  {
+   "n": 14,
+   "name": "new-job-for-customer",
+   "pressed": "New job (on Paid)",
+   "seen": "New job sheet with this customer already chosen",
+   "result": "PASS",
+   "file": "14-new-job-for-customer.png"
+  },
+  {
+   "n": 15,
+   "name": "back-to-paid",
+   "pressed": "Close the sheet (Escape)",
+   "seen": "Back on Paid",
+   "result": "PASS",
+   "file": "15-back-to-paid.png"
+  },
+  {
+   "n": 16,
+   "name": "next-visit",
+   "pressed": "Next visit: street",
+   "seen": "The next stop opened",
+   "result": "PASS",
+   "file": "16-next-visit.png"
+  },
+  {
+   "n": 17,
+   "name": "not-done",
+   "pressed": "Not done",
+   "seen": "Reason rows",
+   "result": "PASS",
+   "file": "17-not-done.png"
+  },
+  {
+   "n": 18,
+   "name": "not-done-pick-day",
+   "pressed": "Could not get in, then Pick a new day",
+   "seen": "Calendar on the soonest open day with times; Move and text",
+   "result": "PASS",
+   "file": "18-not-done-pick-day.png"
+  },
+  {
+   "n": 19,
+   "name": "not-done-moved",
+   "pressed": "Move and text",
+   "seen": "Schedule Thursday, November 12 Today Fri 13 Sat 14 Sun 15 Mon 16 Tue 17 Wed 18 Week 2 of 4",
+   "result": "PASS",
+   "file": "19-not-done-moved.png"
+  },
+  {
+   "n": 20,
+   "name": "messages-tab",
+   "pressed": "Messages tab",
+   "seen": "Messages: one row per customer, the last message and how it went",
+   "result": "PASS",
+   "file": "20-messages-tab.png"
+  },
+  {
+   "n": 21,
+   "name": "messages-thread",
+   "pressed": "A conversation",
+   "seen": "Thread with delivery words, Send a message",
+   "result": "PASS",
+   "file": "21-messages-thread.png"
+  },
+  {
+   "n": 22,
+   "name": "thread-text",
+   "pressed": "Send a message",
+   "seen": "The office's composer opened inside the app",
+   "result": "PASS",
+   "file": "22-thread-text.png"
+  },
+  {
+   "n": 23,
+   "name": "search-tab",
+   "pressed": "Search tab",
+   "seen": "Recent customers and the chips: Customers, Jobs",
+   "result": "PASS",
+   "file": "23-search-tab.png"
+  },
+  {
+   "n": 24,
+   "name": "search-type",
+   "pressed": "Type Christopher",
+   "seen": "Customer first, with Call under the person",
+   "result": "PASS",
+   "file": "24-search-type.png"
+  },
+  {
+   "n": 25,
+   "name": "search-customer",
+   "pressed": "The customer result",
+   "seen": "Customer page: Call, Text",
+   "result": "PASS",
+   "file": "25-search-customer.png"
+  },
+  {
+   "n": 26,
+   "name": "call",
+   "pressed": "(Call is a tel: link)",
+   "seen": "Call is tel:+119705551074 (the phone's dialler); no new window",
+   "result": "PASS",
+   "file": "26-call.png"
+  },
+  {
+   "n": 27,
+   "name": "search-chip-jobs",
+   "pressed": "Search, chip Jobs",
+   "seen": "Jobs: title, search, Filter, cards",
+   "result": "PASS",
+   "file": "27-search-chip-jobs.png"
+  },
+  {
+   "n": 28,
+   "name": "job-page",
+   "pressed": "A job card",
+   "seen": "Schedule 100 Briggs St Amy Dawson · Fall blowout 8 to 8:30 am Paid, Venmo Directions Call Text Blow ",
+   "result": "PASS",
+   "file": "28-job-page.png"
+  },
+  {
+   "n": 29,
+   "name": "search-chip-quotes",
+   "pressed": "(a tech has no Quotes chip)",
+   "seen": "N/A: a tech's chips are Customers and Jobs",
+   "result": "PASS",
+   "file": "29-search-chip-quotes.png"
+  },
+  {
+   "n": 30,
+   "name": "plus",
+   "pressed": "The round + (Search)",
+   "seen": "New job, New quote, New customer",
+   "result": "PASS",
+   "file": "30-plus.png"
+  },
+  {
+   "n": 31,
+   "name": "schedule-tab",
+   "pressed": "Schedule tab",
+   "seen": "Schedule Thursday, November 12 Today Fri 13 Sat 14 Sun 15 Mon 16 Tue 17 Wed 18 W",
+   "result": "PASS",
+   "file": "31-schedule-tab.png"
+  },
+  {
+   "n": 32,
+   "name": "open-a-stop",
+   "pressed": "A visit row",
+   "seen": "A stop",
+   "result": "PASS",
+   "file": "32-open-a-stop.png"
+  },
+  {
+   "n": 33,
+   "name": "directions",
+   "pressed": "Directions",
+   "seen": "Directions stayed in the app: Schedule 365 Pine St Cory Hayes · Fall blowout 3:45 to 4:15 pm Today D",
+   "result": "PASS",
+   "file": "33-directions.png"
+  },
+  {
+   "n": 34,
+   "name": "people-control",
+   "pressed": "(a tech has no people control)",
+   "seen": "N/A: a tech sees only his own schedule",
+   "result": "PASS",
+   "file": "34-people-control.png"
+  }
+ ]
+}

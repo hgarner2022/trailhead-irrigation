@@ -1,6 +1,6 @@
 "use client"
 
-import { Briefcase, CalendarDays, Home, Inbox, MoreHorizontal, Plus, Search, type LucideIcon } from "lucide-react"
+import { Bell, CalendarDays, Home, Menu, MessageSquare, Plus, Search, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DsGroup, DsPage } from "./ds-kit"
 import { BUILT_WORDS, RYAN_JOBS, RYAN_MAP, RYAN_SCREENS, RYAN_TABS, STATE_SCREENS, TECH_JOBS, TECH_MAP, TECH_SCREENS, TECH_TABS, type Built, type MapPlace, type MapScreen } from "./field-whole-map"
@@ -8,7 +8,7 @@ import { BUILT_WORDS, RYAN_JOBS, RYAN_MAP, RYAN_SCREENS, RYAN_TABS, STATE_SCREEN
 // "Team phone app: the whole app" (docs/plans/2026-12-02-field-app-holistic-design.md): the two people and their jobs, the two tab bars, the screen map, and every screen of each role in journey order as a live thumbnail of
 // its story. It shows the DESIGN's structure over TODAY's build: a screen that is not built says so, and nothing here changes a screen. `live` false (the story test) draws the frames without loading the stories.
 
-const ICONS: Record<string, LucideIcon> = { Home, Schedule: CalendarDays, Jobs: Briefcase, Inbox, More: MoreHorizontal }
+const ICONS: Record<string, LucideIcon> = { Home, Schedule: CalendarDays, Search, Messages: MessageSquare }
 const story = (id: string) => `/?path=/story/${id}`
 const frame = (id: string) => `iframe.html?id=${id}&viewMode=story`
 
@@ -17,12 +17,13 @@ function Bar({ who, tabs, header }: { who: string; tabs: readonly string[]; head
     <figure className="w-full max-w-sm">
       <figcaption className="text-sm font-semibold text-foreground">{who}</figcaption>
       <div className="mt-2 overflow-hidden rounded-lg border border-border bg-cream">
-        <div className="flex items-center justify-between gap-2 px-4 py-3">
-          <span className="font-display text-xl font-semibold text-navy">{tabs[0] === "Home" ? "Today" : "Schedule"}</span>
-          <span className="flex gap-2 text-navy" aria-hidden>
-            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background"><Search className="size-4" /></span>
-            <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background"><Plus className="size-4" /></span>
-          </span>
+        <div className="flex items-center justify-between gap-2 px-4 py-3" aria-hidden>
+          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-navy"><Menu className="size-4" /></span>
+          <span className="font-display text-xl font-semibold text-navy">Good morning</span>
+          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-navy"><Bell className="size-4" /></span>
+        </div>
+        <div className="relative h-10" aria-hidden>
+          <span className="absolute right-3 bottom-2 flex size-8 items-center justify-center rounded-full bg-primary-dark text-white"><Plus className="size-4" /></span>
         </div>
         <ul aria-label={`${who}: the tabs`} className="flex justify-around bg-navy px-2 py-2">
           {tabs.map((tab, i) => {
@@ -151,10 +152,10 @@ export function FieldWhole({ live = true }: { live?: boolean }) {
           </div>
         </div>
       </DsGroup>
-      <DsGroup title="The two bars" line="Every tab is an icon and a label, one active style, no tab drawn as a button. Search and + are in the header on every screen, for both.">
+      <DsGroup title="The two bars" line="Every tab is an icon and a label, one active style, no tab drawn as a button. The same four tabs for both roles, in Jobber's order (Dec 3 2026); the round + is at the bottom right, More and the bell are on Home.">
         <div className="flex flex-wrap gap-8">
-          <Bar who="Ryan" tabs={RYAN_TABS} header="Lands on Home. The fourth tab's name is Hannah's to pick: To do, Needs action or Inbox." />
-          <Bar who="A tech" tabs={TECH_TABS} header="Lands on Schedule, his own stops. No Home, no Jobs, no More, no money totals." />
+          <Bar who="Ryan" tabs={RYAN_TABS} header="Lands on Home. Home has More (left) and the Activity bell (right); the round + is at the bottom right of every root screen." />
+          <Bar who="A tech" tabs={TECH_TABS} header="The same four tabs and the same + (Jobber's order). His own visits, customers and threads only; no money totals, no People." />
         </div>
       </DsGroup>
       <DsGroup title="Screen map" line="Each place, its one job, what its badge counts and what is under it. A stop, a customer, a job, a quote and an invoice are the same page from wherever they are reached.">
