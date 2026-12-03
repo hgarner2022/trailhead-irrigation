@@ -52,7 +52,7 @@ export const TECH_STEPS: TechStep[] = [
   { key: "visit", label: "At the visit", line: "The gate code, what is included, then Mark done." },
   { key: "paid", label: "Paid?", line: "How was it paid? Card first." },
   { key: "week", label: "My week", line: "The same Schedule on the days ahead: the day strip, Week." },
-  { key: "talk", label: "Inbox", line: "What needs you, and what customers were sent. Open one to send a message." },
+  { key: "talk", label: "Needs action", line: "What needs you, and what customers were sent." },
   { key: "job", label: "Your job page", line: "Your own visit: the gate code, Mark done, and every action an admin has." },
   { key: "customer", label: "A customer's page", line: "Every action, and no gate code." },
   { key: "pastWindow", label: "Past its window", line: "A visit that is late." },

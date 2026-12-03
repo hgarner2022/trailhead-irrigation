@@ -18,7 +18,7 @@ export interface FieldTabBarProps {
 export function FieldTabBar({ role, active, needs = 0, onSelect, className }: FieldTabBarProps) {
   const tabs = fieldTabSpec(role)
   return (
-    <nav aria-label="Main" data-slot="field-tabbar" className={cn("fixed inset-x-0 bottom-0 z-40 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:to-transparent mx-auto w-full max-w-[430px] border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground", className)}>
+    <nav aria-label="Main" data-slot="field-tabbar" className={cn("fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[430px] border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground", className)}>
       <ul className="flex">
         {tabs.map(({ id, label, icon: Icon }) => {
           const here = id === active
