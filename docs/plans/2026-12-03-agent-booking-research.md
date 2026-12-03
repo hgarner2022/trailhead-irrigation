@@ -82,7 +82,10 @@ The new booking form already does much of 1, 4, 5 and 9 (see `docs/plans/2026-11
 **Hannah's decision (Dec 3 2026):** "I don't know if we need an MCP for the customer account, but I do want a public one that public information about Trailhead can be queried and asked." So:
 - **Yes: a public MCP for public information.** Read-only: services and what each includes, prices (the per-zone rules), the service area (is this address or town served), seasons and what can be booked when, what is not offered, how to book, how to reach Trailhead, rebate summaries, FAQs. Everything it answers comes from the same sources as the site (`src/lib/services.ts`, `season-pass.ts`, `city-data.ts`, `rebate-data.ts`, `llms.txt`, `pricing.md`), so it can never disagree with the pages. No key. No customer data.
 - **No MCP for the customer account** (a customer's visits, pass, invoices). Not planned.
-- **Open:** whether the public MCP also shows open days and times and takes a booking, or only sends the agent to the booking form. The tools below marked (booking) wait on that answer.
+- She then said "Maybe we need both." **Recommendation, in three levels, built in this order:**
+  1. **Ask** (public information): first, cheapest, no risk. Decided yes.
+  2. **Book** (open days and exact times, make a booking, change or cancel it with the code the customer was sent): second. This is the point of being agent-ready: an agent that can only read sends the customer to a competitor it can book with. It needs `bookings.create` and the safety rules in section D. Recommended yes; waits on her yes.
+  3. **Account** (my visits, my pass, my invoices, pay): later, and only if customers ask. It needs a safe way for an agent to sign in as the customer, which is the hard and risky part. The booking code in level 2 already covers "move or cancel the visit I just booked" without it.
 
 Hannah's question: "Do we need an MCP where agents can query and ask questions about our page?" Recommendation: **yes, a small public one, separate from the staff one.**
 
