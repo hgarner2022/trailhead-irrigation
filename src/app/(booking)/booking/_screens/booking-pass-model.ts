@@ -1,5 +1,5 @@
 // What the booking form says about a Season Pass bought on a date, pure (docs/plans/2026-11-20-season-pass-booking-research.md): the review step's rows, one per visit, and the lines of the booked card.
-// A visit that is open now (or within a month) shows its day (a day only, as the checkout asks: the time is told the day before); a visit that is months away shows its preference and, on the booked
+// A visit that is open now (or within a month) shows its exact day and time (the customer taps both); a visit that is months away shows its preference and, on the booked
 // card, when it is scheduled; the July inspection months away is "Not scheduled yet" (`waitingDay`). A preference is named "Our recommended", "Early season" or "Late season" with its month, in the
 // account's own words (`timingLine`; Hannah, Nov 23 2026). Each visit row says what it costs, and the review ends with the season total, as the checkout shows it (journeys audit finding 5).
 import type { ReviewRow } from "@/components/blocks/BookingReview"

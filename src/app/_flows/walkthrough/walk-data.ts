@@ -1,16 +1,21 @@
-import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { Pass } from "@/lib/admin/types"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import { serviceFor } from "@/lib/services"
-import { TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { passJob, passOf, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import type { PortalJobType } from "@/api/v1/portal/schemas"
 import { reportFor } from "@/emails/fixtures"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 
 // The fixtures the customer phone shows: the pass, the open days, the receipt and the renewal.
 
-// the July inspection is an add-on the customer chooses, so the walkthrough's pass has the usual two visits
-export const pass = (snapshot.passes[0] as Pass) && ({ ...(snapshot.passes[0] as Pass), visits: (snapshot.passes[0] as Pass).visits.filter((v) => v.kind !== "inspection").map((v) => ({ ...v, description: serviceFor(v.kind, (snapshot.passes[0] as Pass).zones)?.description })) } as Pass)
+// The pass the account's card and Season Pass tab show is read off the pass JOB (`passOf`), so the card, the next visit and the plan always agree, and a Reschedule in the walk moves the card with it.
+// The July inspection is an add-on the customer chooses, so the walkthrough's pass has the usual two visits.
+export const passFor = (jobs: readonly PortalJobType[]): Pass => {
+  const base = passOf(jobs.find((j) => j.kind === "pass") ?? passJob)
+  return { ...base, visits: base.visits.map((v) => ({ ...v, description: serviceFor(v.kind, base.zones)?.description })) }
+}
+export const pass = passFor([passJob])
 export const offers = { v1: fixtureCalendarDays(60, "2027-04-15", "2027-05-14") }
 export const receiptOf = {
   id: "pay_9",

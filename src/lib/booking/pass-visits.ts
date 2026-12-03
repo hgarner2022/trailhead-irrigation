@@ -1,7 +1,7 @@
 // Which visits a Season Pass bought today holds, and how each one gets its day (docs/plans/2026-11-20-season-pass-booking-research.md, and Hannah's decisions of Nov 20, 21 and 22 2026), pure.
 //
 // **Which visits** and **how each is booked** are the rule in docs/plans/2026-12-01-pass-timing-rule.md: the next two of the turn-on and the blowout whose window has not closed (the calendar year: a July buyer's pass holds this year's blowout, and next spring's turn-on is asked as a
-// preference for the January renewal), and the July inspection when added. A visit whose window is open now or opens within two weeks (`timing.exactWithinDays`) takes a day now ("exact", a day only: the time is told the day before);
+// preference for the January renewal), and the July inspection when added. A visit whose window is open now or opens within two weeks (`timing.exactWithinDays`) takes a day AND an exact time now ("exact", both tapped by the customer and shown at once);
 // every other visit takes only a preference ("preference") and is scheduled about two weeks before. The preference is kept per visit kind for every season, so a renewal schedules the
 // visit without asking again; for a kind booked exactly it defaults to the part of the window of the day picked (`preferenceOfDay`). **The windows are the scheduler's own settings**
 // (Settings › Services' bookable dates and Season Pass timing, read through `seasonTiming` in src/lib/settings/season-windows.ts; Hannah, Dec 1 2026: backend data, never typed here), taken by every function below as

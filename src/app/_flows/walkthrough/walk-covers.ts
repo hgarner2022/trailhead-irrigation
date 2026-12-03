@@ -76,7 +76,7 @@ export const CUSTOMER_COVERS: Record<string, string> = {
   "messages-booking-and-visits--day-before": "texts",
   "messages-season-pass--preference-request": "texts",
   "screens-account--visit-booked-phone": "visits",
-  "blocks-reschedulesheet--timed-open-phone": "visits",
+  "blocks-reschedulesheet--open-phone": "visits",
   "blocks-reschedulesheet--moved-phone": "visits",
   "screens-account--visit-canceled-phone": "visits:canceled",
   "blocks-cancelvisitsheet--canceled-phone": "visits",

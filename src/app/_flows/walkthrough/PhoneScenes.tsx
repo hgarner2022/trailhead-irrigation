@@ -8,7 +8,7 @@ import { typedPlace } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { PayNotFound } from "@/app/(checkout)/pay/_screens/PayNotFound"
 import { AccountNotFound } from "@/app/(account)/account/_screens/AccountNotFound"
-import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAllDone, passJobCanceled, pastDueJob, passJobAsking, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { andrea, canceledRepairJob, dana, invoicedJob, passJob, passJobAllDone, passJobCanceled, pastDueJob, passJobAsking, passJobCanceledVisit, passJobInsideCutoff, passJobWindowTold, passOf, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import { aprilPass, aprilTimes } from "@/app/(account)/account/_screens/pass-purchase-fixtures"
 import { DetailsScreen } from "@/app/(account)/account/_screens/DetailsScreen"
 import { HomeScreen } from "@/app/(account)/account/_screens/HomeScreen"
@@ -17,7 +17,7 @@ import { VisitsScreen } from "@/app/(account)/account/_screens/VisitsScreen"
 import { PassEmptyScreen } from "@/app/(account)/account/pass/_screens/PassEmptyScreen"
 import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageScreen"
 import type { BookingFormProps } from "@/app/(booking)/booking/_screens/booking-form-types"
-import { offers, pass } from "./walk-data"
+import { offers } from "./walk-data"
 
 // The screens of the customer walk in the other situations a customer can be in (`situations.ts`): the empty account, a visit tomorrow, no visits, an old link. Each is the real screen over a
 // fixture from its own stories; a function answers null for the usual situation, which the walk draws from its own state (so Reschedule, Cancel and Pay keep working there).
@@ -40,7 +40,7 @@ export function emptyHome(sit: string): ReactNode {
   if (sit === "loading") return loading("home", "/account")
   if (sit === "error") return <Nav at="/account"><main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main></Nav>
   // the stories' own: a pass holder with every visit done, nothing in season, and every service off
-  if (sit === "alldone") return <Nav at="/account"><HomeScreen customer={andrea} jobs={[passJobAllDone]} today="2027-11-20" pass={pass} {...actions} /></Nav>
+  if (sit === "alldone") return <Nav at="/account"><HomeScreen customer={andrea} jobs={[passJobAllDone]} today="2027-11-20" pass={passOf(passJobAllDone)} {...actions} /></Nav>
   if (sit === "offseason") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[repairJob]} today="2028-01-12" pass={null} {...actions} /></Nav>
   if (sit === "nothingonoffer") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[]} today="2027-04-02" pass={null} catalogue={bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off", "fall-blowout": "off" })} {...actions} /></Nav>
   const jobs: PortalJobType[] = sit === "returning" ? [repairJob] : sit === "invoice" ? [invoicedJob] : []
@@ -49,13 +49,13 @@ export function emptyHome(sit: string): ReactNode {
 }
 
 export function homeScene(sit: string): ReactNode {
-  const home = (jobs: PortalJobType[], today: string, extra: Partial<Parameters<typeof HomeScreen>[0]> = {}) => <Nav at="/account"><HomeScreen customer={andrea} jobs={jobs} today={today} pass={pass} offers={offers} {...actions} {...extra} /></Nav>
+  const home = (jobs: PortalJobType[], today: string, extra: Partial<Parameters<typeof HomeScreen>[0]> = {}) => <Nav at="/account"><HomeScreen customer={andrea} jobs={jobs} today={today} pass={passOf(jobs[0]!)} offers={offers} {...actions} {...extra} /></Nav>
   if (sit === "asking") return home([passJobAsking, repairJob], "2027-09-10", { ask: "blowout", onSavePreference: () => {} })
   if (sit === "tomorrow") return home([passJobInsideCutoff, repairJob], "2027-04-27")
   if (sit === "canceled") return home([passJobCanceledVisit, repairJob], TODAY)
   if (sit === "pass") return home([passJob, repairJob], TODAY, { pass: aprilPass, times: aprilTimes })
   if (sit === "invoice") return home([passJob, invoicedJob, repairJob], TODAY)
-  if (sit === "pastdue") return home([pastDueJob, repairJob], TODAY)
+  if (sit === "pastdue") return home([pastDueJob, repairJob], TODAY, { pass: passOf(passJob) })
   if (sit === "passcanceled") return home([passJobCanceled, repairJob], TODAY, { pass: null })
   return sit === "loading" ? loading("home", "/account") : null
 }

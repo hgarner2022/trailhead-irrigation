@@ -1,25 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, within } from "storybook/test"
-import { pickDay } from "@/components/blocks/day-calendar-kit"
+import { pickDay, pickTime } from "@/components/blocks/day-calendar-kit"
 import { savePassImage } from "@/lib/pass-card-image"
 import { typedPlace } from "@/lib/places"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import { CheckoutFlow } from "./CheckoutFlow"
-import { choicesAfterOffer, fixtureOffers } from "./checkout-days"
+import { fixtureOffers, withChoice } from "./checkout-days"
 import type { CheckoutFields } from "./checkout-state"
 
 // The step stories open on one step with the earlier answers prefilled;
 // Walkthrough answers every question from the first screen, including the
-// consent boxes, and lands on the pass card. The days step opens with a calendar for each visit and
-// the soonest open day preselected, so it needs nothing prefilled.
-const DAYS = choicesAfterOffer(fixtureOffers(2027, ["turn-on", "blowout"]), [])
+// consent boxes, and lands on the pass card. The days step asks the visit that is open now for a day AND a time (a calendar, the soonest day selected, the time the customer's tap)
+// and the visits months away only for a timing; it needs nothing prefilled but today (April 14, 2027).
+// April 14: the turn-on opens tomorrow, so it is booked on a day AND a time; the blowout is months away and holds only its preference
+const DAYS = withChoice([], fixtureOffers(2027, ["turn-on"])["turn-on"]![0]!, "turn-on", "10:00")
 const answers: Partial<CheckoutFields> = {
   address: FIXTURE_HOME.label,
   place: FIXTURE_HOME,
   town: "Erie",
   access: "yes",
   accessNote: "Gate code 4471, controller in the garage.",
-  today: "2026-11-12",
+  today: "2027-04-14",
   zones: 8,
   inspection: false,
   turnOnPreference: "earlier",
@@ -96,13 +97,15 @@ export const Inspection: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 
-/** One calendar for each visit with its open days, the soonest preselected and marked, one line under them about changing it later. */
+/** April 14: the turn-on opens tomorrow, so it asks a day AND a time (the soonest day selected, the time left to tap); the July inspection and the fall blowout are months away and ask only a timing. */
 export const Days: Story = {
-  args: { initialStep: 4, prefill: answers },
+  args: { initialStep: 4, prefill: { ...answers, inspection: true } },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findAllByRole("grid")).toHaveLength(2)
-    await expect(canvas.getAllByRole("button", { name: /, soonest$/ })).toHaveLength(2)
+    await expect(await canvas.findAllByRole("grid")).toHaveLength(1)
+    await expect(canvas.getAllByRole("button", { name: /, soonest$/ })).toHaveLength(1)
+    await expect(canvas.getAllByRole("radio").length).toBeGreaterThan(3)
+    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(2)
     await expect(canvas.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
   },
 }
@@ -222,12 +225,12 @@ export const Done: Story = {
 
 /** Every question answered from the first screen through to the pass card. */
 export const Walkthrough: Story = {
-  args: { onComplete: fn() },
+  args: { onComplete: fn(), today: "2027-04-14" },
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 export const WalkthroughTest: Story = {
   name: "Walkthrough (test)", tags: HIDDEN,
-  args: { onComplete: fn() },
+  args: { onComplete: fn(), today: "2027-04-14" },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(await canvas.findByRole("combobox", { name: "Street address" }), "123 Tr")
@@ -244,7 +247,11 @@ export const WalkthroughTest: Story = {
 
     await canvas.findAllByRole("grid")
     await expect(canvas.getAllByRole("button", { name: /, soonest$/ })[0]).toHaveAttribute("aria-pressed", "true")
-    await pickDay(within(canvas.getByRole("region", { name: "Your fall blowout" })), userEvent, "2027-10-26")
+    // the turn-on: a day and a time; the July inspection and the fall blowout: a timing only
+    const turnOn = within(canvas.getByRole("region", { name: "Your spring turn-on" }))
+    await pickDay(turnOn, userEvent, "2027-05-25")
+    await pickTime(turnOn, userEvent, "10:00")
+    await userEvent.click(within(canvas.getByRole("region", { name: "Your fall blowout" })).getByRole("button", { name: /Late season/ }))
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
 
     await userEvent.type(await canvas.findByLabelText("First name"), "Andrea")
@@ -265,7 +272,7 @@ export const Phone: Story = {
 }
 
 export const PhoneDays: Story = {
-  args: { initialStep: 4, prefill: answers },
+  args: { initialStep: 4, prefill: { ...answers, inspection: true } },
   globals: { viewport: { value: "phone", isRotated: false } },
 }
 

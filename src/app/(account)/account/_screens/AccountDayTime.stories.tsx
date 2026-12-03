@@ -4,7 +4,7 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import type { Pass } from "@/lib/admin/types"
-import { andrea, canceledRepairJob, invoicedJob, oneOffJob, partPaidJob, passJob, passJobInsideCutoff, passJobWindowTold, pastDueJob, repairJob, TODAY } from "./account-fixtures"
+import { andrea, canceledRepairJob, invoicedJob, oneOffJob, partPaidJob, passJob, passJobInsideCutoff, passJobWindowTold, pastDueJob, repairJob, TODAY, passOf } from "./account-fixtures"
 import { HomeScreen } from "./HomeScreen"
 import { VisitScreen } from "./VisitScreen"
 import { VisitsScreen } from "./VisitsScreen"
@@ -13,7 +13,6 @@ import { VisitsScreen } from "./VisitsScreen"
 // "Wednesday, April 28 at 10:30 am" with "Ryan is coming." and the exact time, never a range; the timeline shows each booked visit's time; Reschedule is the booking flow's
 // own day-and-time calendar, the visit's own day marked Your day; inside the cut-off it is Text Ryan and Call Ryan; a canceled visit and a paid visit with its receipt read as before. An open invoice sits at the top of Home under
 // "Invoice", never a list screen. Fixtures only; the times map stands in for the API's `startTime`.
-const pass = snapshot.passes[0] as Pass
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 const times = { v1: "10:30", v6: "13:00" }
@@ -38,7 +37,7 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-const home = (jobs = [passJob, repairJob], today = TODAY) => ({ render: () => <HomeScreen customer={andrea} jobs={jobs} today={today} pass={pass} times={times} offers={offers} {...actions} /> })
+const home = (jobs = [passJob, repairJob], today = TODAY) => ({ render: () => <HomeScreen customer={andrea} jobs={jobs} today={today} pass={passOf(jobs[0]!)} times={times} offers={offers} {...actions} /> })
 /** Home: the next visit with its day and booked time, and Reschedule and Cancel visit. */
 export const HomePhone: Story = { ...phone, ...home() }
 export const HomeLaptop: Story = { ...laptop, ...home() }

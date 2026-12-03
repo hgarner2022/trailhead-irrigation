@@ -52,7 +52,7 @@ export interface BookedPass {
   /** "Erie · 8 zones": the town and zones on the card */
   detail?: string
   lines: BookedVisitLine[]
-  /** a pass visit takes a day only, as the checkout asks: its time is told the day before */
+  /** the pass visits booked on a day and a time (the far visit holds only its preference), for the reminder and the calendar */
   exact: { name: string; day: string }[]
 }
 
