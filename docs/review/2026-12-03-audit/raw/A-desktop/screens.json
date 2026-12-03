@@ -1,0 +1,1593 @@
+[
+ {
+  "n": 1,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Home",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "001-office-ryan-1440-nav-home.jpg",
+  "text": "001-office-ryan-1440-nav-home.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 2,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Schedule",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "002-office-ryan-1440-nav-schedule.jpg",
+  "text": "002-office-ryan-1440-nav-schedule.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 3,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Customers",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "003-office-ryan-1440-nav-customers.jpg",
+  "text": "003-office-ryan-1440-nav-customers.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 4,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Requests",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "004-office-ryan-1440-nav-requests.jpg",
+  "text": "004-office-ryan-1440-nav-requests.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 5,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Quotes",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "005-office-ryan-1440-nav-quotes.jpg",
+  "text": "005-office-ryan-1440-nav-quotes.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 6,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Jobs",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "006-office-ryan-1440-nav-jobs.jpg",
+  "text": "006-office-ryan-1440-nav-jobs.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 7,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Invoices",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "007-office-ryan-1440-nav-invoices.jpg",
+  "text": "007-office-ryan-1440-nav-invoices.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 8,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Reports",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "008-office-ryan-1440-nav-reports.jpg",
+  "text": "008-office-ryan-1440-nav-reports.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 9,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "nav Settings",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "009-office-ryan-1440-nav-settings.jpg",
+  "text": "009-office-ryan-1440-nav-settings.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=tabs-list]",
+    "text": "People Services Billing Messages API keys",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_16_-trigger-people[data-slot=tabs-trigger]",
+    "text": "People",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_16_-trigger-services[data-slot=tabs-trigger]",
+    "text": "Services",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_16_-trigger-billing[data-slot=tabs-trigger]",
+    "text": "Billing",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_16_-trigger-messages[data-slot=tabs-trigger]",
+    "text": "Messages",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_16_-trigger-keys[data-slot=tabs-trigger]",
+    "text": "API keys",
+    "scrollW": 212,
+    "clientW": 208
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 6,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 10,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, Day",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "010-office-ryan-1440-schedule-day.jpg",
+  "text": "010-office-ryan-1440-schedule-day.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 11,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, Month",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "011-office-ryan-1440-schedule-month.jpg",
+  "text": "011-office-ryan-1440-schedule-month.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 12,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, List",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "012-office-ryan-1440-schedule-list.jpg",
+  "text": "012-office-ryan-1440-schedule-list.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 13,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, Unscheduled panel",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "013-office-ryan-1440-schedule-unscheduled-panel.jpg",
+  "text": "013-office-ryan-1440-schedule-unscheduled-panel.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   },
+   {
+    "kind": "spill",
+    "sel": "div.flex.flex-col",
+    "text": "Lena Park · Lafayette Christmas lights · 2 h Suggested: Thu,",
+    "scrollW": 302,
+    "clientW": 294
+   },
+   {
+    "kind": "spill",
+    "sel": "ol[data-slot=unscheduled-list]",
+    "text": "Lena Park · Lafayette Christmas lights · 2 h Suggested: Thu,",
+    "scrollW": 302,
+    "clientW": 294
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 3,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 14,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, Map panel",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "014-office-ryan-1440-schedule-map-panel.jpg",
+  "text": "014-office-ryan-1440-schedule-map-panel.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   },
+   {
+    "kind": "spill",
+    "sel": "div.flex.flex-col",
+    "text": "Mon 16 Tue 17 Wed 18 Thu 19 Fri 20 1 2 1 2 3 OpenFreeMap © O",
+    "scrollW": 298,
+    "clientW": 294
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 15,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Schedule, People menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "015-office-ryan-1440-schedule-people-menu.jpg",
+  "text": "015-office-ryan-1440-schedule-people-menu.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 16,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Settings, Services",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "016-office-ryan-1440-settings-services.jpg",
+  "text": "016-office-ryan-1440-settings-services.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=tabs-list]",
+    "text": "People Services Billing Messages API keys",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_v_-trigger-people[data-slot=tabs-trigger]",
+    "text": "People",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_v_-trigger-services[data-slot=tabs-trigger]",
+    "text": "Services",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_v_-trigger-billing[data-slot=tabs-trigger]",
+    "text": "Billing",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_v_-trigger-messages[data-slot=tabs-trigger]",
+    "text": "Messages",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_v_-trigger-keys[data-slot=tabs-trigger]",
+    "text": "API keys",
+    "scrollW": 212,
+    "clientW": 208
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 6,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 17,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Settings, Billing",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "017-office-ryan-1440-settings-billing.jpg",
+  "text": "017-office-ryan-1440-settings-billing.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=tabs-list]",
+    "text": "People Services Billing Messages API keys",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-people[data-slot=tabs-trigger]",
+    "text": "People",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-services[data-slot=tabs-trigger]",
+    "text": "Services",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-billing[data-slot=tabs-trigger]",
+    "text": "Billing",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-messages[data-slot=tabs-trigger]",
+    "text": "Messages",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-keys[data-slot=tabs-trigger]",
+    "text": "API keys",
+    "scrollW": 212,
+    "clientW": 208
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 6,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 18,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Settings, Messages",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "018-office-ryan-1440-settings-messages.jpg",
+  "text": "018-office-ryan-1440-settings-messages.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=tabs-list]",
+    "text": "People Services Billing Messages API keys",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-people[data-slot=tabs-trigger]",
+    "text": "People",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-services[data-slot=tabs-trigger]",
+    "text": "Services",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-billing[data-slot=tabs-trigger]",
+    "text": "Billing",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-messages[data-slot=tabs-trigger]",
+    "text": "Messages",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-keys[data-slot=tabs-trigger]",
+    "text": "API keys",
+    "scrollW": 212,
+    "clientW": 208
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 6,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 19,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Settings, API keys",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "019-office-ryan-1440-settings-api-keys.jpg",
+  "text": "019-office-ryan-1440-settings-api-keys.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=tabs-list]",
+    "text": "People Services Billing Messages API keys",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-people[data-slot=tabs-trigger]",
+    "text": "People",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-services[data-slot=tabs-trigger]",
+    "text": "Services",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-billing[data-slot=tabs-trigger]",
+    "text": "Billing",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-messages[data-slot=tabs-trigger]",
+    "text": "Messages",
+    "scrollW": 212,
+    "clientW": 208
+   },
+   {
+    "kind": "spill",
+    "sel": "button#radix-_r_b_-trigger-keys[data-slot=tabs-trigger]",
+    "text": "API keys",
+    "scrollW": 212,
+    "clientW": 208
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 6,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 20,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer (Andrea Dalton)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "020-office-ryan-1440-record-customer-andrea-dalton-.jpg",
+  "text": "020-office-ryan-1440-record-customer-andrea-dalton-.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0042: $145 for your repair at 480 Briggs St"
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Trailhead: Ryan is coming Thu, Nov 19. We'll text you the time the day before."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0008"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=j2\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2 al"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 3,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 21,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer (Andrea Dalton) > primary \"Send a message\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "021-office-ryan-1440-record-customer-andrea-dalton-primary-send-a-messa.jpg",
+  "text": "021-office-ryan-1440-record-customer-andrea-dalton-primary-send-a-messa.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0042: $145 for your repair at 480 Briggs St"
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Trailhead: Ryan is coming Thu, Nov 19. We'll text you the time the day before."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0008"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=j2\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2 al"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 3,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 22,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer (Andrea Dalton) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "022-office-ryan-1440-record-customer-andrea-dalton-more-menu.jpg",
+  "text": "022-office-ryan-1440-record-customer-andrea-dalton-more-menu.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0042: $145 for your repair at 480 Briggs St"
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Trailhead: Ryan is coming Thu, Nov 19. We'll text you the time the day before."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0008"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=j2\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2 al"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 3,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 23,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer, season pass holder (Dale Whitaker)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "023-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-.jpg",
+  "text": "023-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0011"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2026\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 24,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer, season pass holder (Dale Whitaker) > primary \"Send a message\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "024-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-p.jpg",
+  "text": "024-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-p.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0011"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2026\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 25,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record customer, season pass holder (Dale Whitaker) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "025-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-m.jpg",
+  "text": "025-office-ryan-1440-record-customer-season-pass-holder-dale-whitaker-m.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2027-0011"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2026\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   },
+   {
+    "sel": "a[data-slot=record-chip]",
+    "outer": "<a href=\"/admin/jobs?job=p2027\" data-slot=\"record-chip\" data-kind=\"job\" class=\"inline-flex max-w-full items-center gap-2"
+   }
+  ],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 2
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 26,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record request (Rosa Delgado)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "026-office-ryan-1440-record-request-rosa-delgado-.jpg",
+  "text": "026-office-ryan-1440-record-request-rosa-delgado-.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 27,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record request (Rosa Delgado) > primary \"Send a quote\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "027-office-ryan-1440-record-request-rosa-delgado-primary-send-a-quote-.jpg",
+  "text": "027-office-ryan-1440-record-request-rosa-delgado-primary-send-a-quote-.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 28,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record quote (Q-2026-0007)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "028-office-ryan-1440-record-quote-q-2026-0007-.jpg",
+  "text": "028-office-ryan-1440-record-quote-q-2026-0007-.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 29,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record quote (Q-2026-0007) > primary \"Send a quote reminder\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "029-office-ryan-1440-record-quote-q-2026-0007-primary-send-a-quote-remi.jpg",
+  "text": "029-office-ryan-1440-record-quote-q-2026-0007-primary-send-a-quote-remi.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 30,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record quote (Q-2026-0007) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "030-office-ryan-1440-record-quote-q-2026-0007-more-menu.jpg",
+  "text": "030-office-ryan-1440-record-quote-q-2026-0007-more-menu.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 31,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record job, one-off (Sprinkler repair)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "031-office-ryan-1440-record-job-one-off-sprinkler-repair-.jpg",
+  "text": "031-office-ryan-1440-record-job-one-off-sprinkler-repair-.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "input.sr-only",
+    "text": ""
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 32,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record job, one-off (Sprinkler repair) > primary \"Schedule\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "032-office-ryan-1440-record-job-one-off-sprinkler-repair-primary-schedu.jpg",
+  "text": "032-office-ryan-1440-record-job-one-off-sprinkler-repair-primary-schedu.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "input.sr-only",
+    "text": ""
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 33,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record job, one-off (Sprinkler repair) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "033-office-ryan-1440-record-job-one-off-sprinkler-repair-more-menu.jpg",
+  "text": "033-office-ryan-1440-record-job-one-off-sprinkler-repair-more-menu.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "input.sr-only",
+    "text": ""
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 1,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 34,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record job, Season Pass (Season Pass TH-2026-0021)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "034-office-ryan-1440-record-job-season-pass-season-pass-th-2026-0021-.jpg",
+  "text": "034-office-ryan-1440-record-job-season-pass-season-pass-th-2026-0021-.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "input.sr-only",
+    "text": ""
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2026-0021"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 2,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 35,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record job, Season Pass (Season Pass TH-2026-0021) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "035-office-ryan-1440-record-job-season-pass-season-pass-th-2026-0021-mo.jpg",
+  "text": "035-office-ryan-1440-record-job-season-pass-season-pass-th-2026-0021-mo.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "input.sr-only",
+    "text": ""
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Your Season Pass is reserved: TH-2026-0021"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 2,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 36,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record invoice (INV-2026-0003)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "036-office-ryan-1440-record-invoice-inv-2026-0003-.jpg",
+  "text": "036-office-ryan-1440-record-invoice-inv-2026-0003-.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Hi Hal, a reminder that your $145 invoice for the spring turn-on was due Nov 17."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0003: $145 for your spring turn-on at 41 Cottonwood Dr"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 2,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 37,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record invoice (INV-2026-0003) > primary \"Send a payment reminder\"",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "037-office-ryan-1440-record-invoice-inv-2026-0003-primary-send-a-paymen.jpg",
+  "text": "037-office-ryan-1440-record-invoice-inv-2026-0003-primary-send-a-paymen.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Hi Hal, a reminder that your $145 invoice for the spring turn-on was due Nov 17."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0003: $145 for your spring turn-on at 41 Cottonwood Dr"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 2,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 38,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "record invoice (INV-2026-0003) > More menu",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "038-office-ryan-1440-record-invoice-inv-2026-0003-more-menu.jpg",
+  "text": "038-office-ryan-1440-record-invoice-inv-2026-0003-more-menu.txt",
+  "overflowX": [],
+  "clipped": [
+   {
+    "sel": "span.block.truncate",
+    "text": "Hi Hal, a reminder that your $145 invoice for the spring turn-on was due Nov 17."
+   },
+   {
+    "sel": "span.block.truncate",
+    "text": "Invoice INV-2026-0003: $145 for your spring turn-on at 41 Cottonwood Dr"
+   }
+  ],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 2,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 39,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "New job",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "039-office-ryan-1440-new-job.jpg",
+  "text": "039-office-ryan-1440-new-job.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 40,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "New quote",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "040-office-ryan-1440-new-quote.jpg",
+  "text": "040-office-ryan-1440-new-quote.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div#_r_1h_[data-slot=resizable-handle]",
+    "text": "Resize panel",
+    "scrollW": 9,
+    "clientW": 6
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 41,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Cmd+K search",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "041-office-ryan-1440-cmd-k-search.jpg",
+  "text": "041-office-ryan-1440-cmd-k-search.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "h2#radix-_r_m_[data-slot=dialog-title]",
+    "text": "Search",
+    "scrollW": 45,
+    "clientW": 1
+   },
+   {
+    "kind": "spill",
+    "sel": "p#radix-_r_n_[data-slot=dialog-description]",
+    "text": "Find a customer, a job or a day by name, street, phone or nu",
+    "scrollW": 381,
+    "clientW": 1
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 42,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Cmd+K search, typed Andrea",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "042-office-ryan-1440-cmd-k-search-typed-andrea.jpg",
+  "text": "042-office-ryan-1440-cmd-k-search-typed-andrea.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "h2#radix-_r_m_[data-slot=dialog-title]",
+    "text": "Search",
+    "scrollW": 45,
+    "clientW": 1
+   },
+   {
+    "kind": "spill",
+    "sel": "p#radix-_r_n_[data-slot=dialog-description]",
+    "text": "Find a customer, a job or a day by name, street, phone or nu",
+    "scrollW": 381,
+    "clientW": 1
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 43,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Customers, Show archived",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "043-office-ryan-1440-customers-show-archived.jpg",
+  "text": "043-office-ryan-1440-customers-show-archived.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 44,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Customers, Status filter",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "044-office-ryan-1440-customers-status-filter.jpg",
+  "text": "044-office-ryan-1440-customers-status-filter.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 45,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "Jobs, Status filter",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "045-office-ryan-1440-jobs-status-filter.jpg",
+  "text": "045-office-ryan-1440-jobs-status-filter.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 46,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "visit from Schedule",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "046-office-ryan-1440-visit-from-schedule.jpg",
+  "text": "046-office-ryan-1440-visit-from-schedule.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": [
+   "requestfailed: http://localhost:6009/src/app/(admin)/admin/_screens/design/walkthrough/Walkthrough.stories.tsx"
+  ]
+ },
+ {
+  "n": 47,
+  "prototype": "A",
+  "role": "office (Ryan)",
+  "width": 1440,
+  "step": "visit from Schedule (a done visit)",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "047-office-ryan-1440-visit-from-schedule-a-done-visit-.jpg",
+  "text": "047-office-ryan-1440-visit-from-schedule-a-done-visit-.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=hour-gutter]",
+    "text": "8 am 9 am 10 am 11 am 12 pm 1 pm 2 pm 3 pm 4 pm",
+    "scrollW": 59,
+    "clientW": 56
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 1,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": [
+   "requestfailed: http://localhost:6009/index.json"
+  ]
+ }
+]

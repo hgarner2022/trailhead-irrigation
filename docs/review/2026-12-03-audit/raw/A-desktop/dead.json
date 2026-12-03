@@ -1,0 +1,3271 @@
+{
+ "cap": 400,
+ "tested": 400,
+ "dead": [
+  {
+   "screen": "nav Home",
+   "i": 16,
+   "name": "By job",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Requests",
+   "i": 17,
+   "name": "Export 6 rows",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 19,
+   "name": "All 7",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 27,
+   "name": "Export 7 rows",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 16,
+   "name": "Sent this month $874 6 invoices in November",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 21,
+   "name": "Export 12 rows",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Settings",
+   "i": 14,
+   "name": "People",
+   "tag": "button",
+   "href": ""
+  }
+ ],
+ "all": [
+  {
+   "screen": "nav Home",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Home",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Home",
+   "i": 15,
+   "name": "View schedule",
+   "tag": "a",
+   "href": "/admin/schedule?day=2026-11-18",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 16,
+   "name": "By job",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Home",
+   "i": 17,
+   "name": "By person",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 18,
+   "name": "8 to 8:30 am Ravi · Firestone Fall blowout HG Hann",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 19,
+   "name": "9 to 10 am Sam · Firestone Repair RG Ryan Garner S",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 20,
+   "name": "9:30 to 10:30 am Greg · Erie Repair RG Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 21,
+   "name": "10 am to 12 pm Joe · Louisville Repair HG Hannah G",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 22,
+   "name": "2 to 3 pm Joe · Louisville Repair HG Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 23,
+   "name": "OpenFreeMap",
+   "tag": "a",
+   "href": "https://openfreemap.org",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Home",
+   "i": 24,
+   "name": "© OpenMapTiles",
+   "tag": "a",
+   "href": "https://www.openmaptiles.org/",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Home",
+   "i": 25,
+   "name": "OpenStreetMap",
+   "tag": "a",
+   "href": "https://www.openstreetmap.org/copyright",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Home",
+   "i": 26,
+   "name": "New requests: 2 new requests Oldest came in 4 hour",
+   "tag": "a",
+   "href": "/admin/requests?status=new",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 27,
+   "name": "Open requests",
+   "tag": "a",
+   "href": "/admin/requests?status=new",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 28,
+   "name": "Quote waiting: Beth Orr, Christmas lights, $1,200 ",
+   "tag": "a",
+   "href": "/admin/quotes?status=sent",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 29,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 30,
+   "name": "Quote waiting: Greg Olsen, Larger sprinkler repair",
+   "tag": "a",
+   "href": "/admin/quotes?status=sent",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 31,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 32,
+   "name": "Quote decided: Owen Pratt declined a $1,150 quote ",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0006",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 33,
+   "name": "Dismiss",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 34,
+   "name": "Quote decided: Nora Quinn approved a $750 quote 6 ",
+   "tag": "a",
+   "href": "/admin/jobs?job=qj-0005",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Home",
+   "i": 35,
+   "name": "Dismiss",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 15,
+   "name": "Previous week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 16,
+   "name": "Next week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 19,
+   "name": "Day",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 20,
+   "name": "Month",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 21,
+   "name": "List",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 22,
+   "name": "People: Everyone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 23,
+   "name": "Unscheduled (3)",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 24,
+   "name": "Map",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 25,
+   "name": "16 Mon 3 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 26,
+   "name": "17 Tue 3 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 27,
+   "name": "18 Wed , today 5 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 28,
+   "name": "19 Thu 4 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 29,
+   "name": "20 Fri 3 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 30,
+   "name": "1Laurel St, repair, 1 h",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 31,
+   "name": "1Laurel St, repair, 1 h",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 32,
+   "name": "9:00 Aspen Dr Repair Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 33,
+   "name": "9:30 Birch Ln Repair Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 34,
+   "name": "8:00 Willow Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 35,
+   "name": "10:00 Pine St Repair Louisville",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 36,
+   "name": "2:00 Pine St Repair Louisville",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 37,
+   "name": "8:30 Elm Dr Repair Lafayette",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 38,
+   "name": "10:00 Birch Ln",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 39,
+   "name": "9:00 Aspen Dr Repair Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 40,
+   "name": "8:00 Aspen Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 41,
+   "name": "11:00 Birch Ln Repair Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 42,
+   "name": "Hannah off 12 to 2 pm",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 43,
+   "name": "9:00 Pine St Repair Louisville",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 44,
+   "name": "Legend",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 12,
+   "name": "Show archived",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 15,
+   "name": "Status: Active, New, Past customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 16,
+   "name": "Clear Status filter",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 17,
+   "name": "Clear filters",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 18,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 19,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 20,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 21,
+   "name": "Property",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 22,
+   "name": "Next visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 23,
+   "name": "Unpaid",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 24,
+   "name": "Season Pass",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 25,
+   "name": "Andrea Dalton",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 26,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=andrea",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 27,
+   "name": "Marcus Bell",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 28,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=marcus",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 29,
+   "name": "Dale Whitaker",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 30,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=dale",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 31,
+   "name": "Priya Nair",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 32,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=priya",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 33,
+   "name": "Hal Reed",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 34,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=hal",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 35,
+   "name": "Ivy Lund Do not service",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 36,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=ivy",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 37,
+   "name": "Reese Holloway",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 38,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-reese-holloway",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 39,
+   "name": "Joe Alvarez",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 40,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-joe-alvarez",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 41,
+   "name": "Lena Park",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 42,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-lena-park",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 43,
+   "name": "Greg Olsen",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 44,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-greg-olsen",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 45,
+   "name": "Sam Ortiz",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 46,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-sam-ortiz",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 47,
+   "name": "Dana Cho",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 48,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-dana-cho",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 49,
+   "name": "Priya Shah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 50,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-priya-shah",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 51,
+   "name": "Tom Becker Do not service",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 52,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-tom-becker",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 53,
+   "name": "Ana Ruiz",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 54,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-ana-ruiz",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 55,
+   "name": "Beth Orr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 56,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-beth-orr",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 57,
+   "name": "Nora Quinn",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 58,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-nora-quinn",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 59,
+   "name": "Owen Pratt",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 60,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-owen-pratt",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 61,
+   "name": "Ravi Shah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Customers",
+   "i": 62,
+   "name": "New job",
+   "tag": "a",
+   "href": "/admin/jobs?new=1&customer=other-ravi-shah",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 12,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 13,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 14,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 15,
+   "name": "Asked for",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 16,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 17,
+   "name": "Export 6 rows",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 18,
+   "name": "Request",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 19,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 20,
+   "name": "Asked for",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 21,
+   "name": "Town",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 22,
+   "name": "Came in",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 23,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 24,
+   "name": "Rosa Delgado",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 25,
+   "name": "Andrea Dalton",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 26,
+   "name": "Kevin Marsh",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 27,
+   "name": "Tom Ellis",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 28,
+   "name": "Ben Harlan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 29,
+   "name": "June Whitlow",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 12,
+   "name": "New quote",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 15,
+   "name": "Open pipeline $2,060 2 quotes",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 16,
+   "name": "Waiting for an answer 2 Oldest: 8 days",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 17,
+   "name": "Approved this month $750 1 quote approved",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 18,
+   "name": "Declined this month 1 $1,150",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 19,
+   "name": "All 7",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 20,
+   "name": "Draft 2",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 21,
+   "name": "Sent 2",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 22,
+   "name": "Approved 1",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 23,
+   "name": "Declined 1",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 24,
+   "name": "Replaced 1",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 25,
+   "name": "Archived 0",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 26,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 27,
+   "name": "Export 7 rows",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 28,
+   "name": "Quote",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 29,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 30,
+   "name": "For",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 31,
+   "name": "Amount",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 32,
+   "name": "Deposit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 33,
+   "name": "Sent",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 34,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 35,
+   "name": "Q-2026-0007",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0007",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 36,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 37,
+   "name": "Q-2026-0008",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0008",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 38,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 39,
+   "name": "Q-2026-0004",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0004",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 40,
+   "name": "Q-2026-0003",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0003",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 41,
+   "name": "Q-2026-0006",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0006",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 42,
+   "name": "Q-2026-0005",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0005",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Quotes",
+   "i": 43,
+   "name": "Q-2026-0002",
+   "tag": "a",
+   "href": "/admin/quotes?quote=Q-2026-0002",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 15,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 16,
+   "name": "Who",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 17,
+   "name": "Billing",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 18,
+   "name": "Job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 19,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 20,
+   "name": "Export 31 rows",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 21,
+   "name": "Job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 22,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 23,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 24,
+   "name": "Visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 25,
+   "name": "Total",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 26,
+   "name": "Billing",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 27,
+   "name": "Next",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 28,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=andrea-repair",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 29,
+   "name": "Season Pass TH-2027-0008",
+   "tag": "a",
+   "href": "/admin/jobs?job=pass-2027",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 30,
+   "name": "Season Pass TH-2026-0021",
+   "tag": "a",
+   "href": "/admin/jobs?job=pass-2026",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 31,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=marcus-repair",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 32,
+   "name": "Season Pass TH-2027-0011",
+   "tag": "a",
+   "href": "/admin/jobs?job=dale-pass-2027",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 33,
+   "name": "Season Pass TH-2026-0003",
+   "tag": "a",
+   "href": "/admin/jobs?job=dale-pass-2026",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 34,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-reese",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 35,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-joe",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 36,
+   "name": "Valve replacement",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-lena",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 37,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-greg",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 38,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-sam",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 39,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-dana",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 40,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-priya",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 41,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-tom",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 42,
+   "name": "Christmas lights",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-lena-lights",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 43,
+   "name": "Spring turn-on",
+   "tag": "a",
+   "href": "/admin/jobs?job=hal-turn-on",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 44,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=ivy-repair",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 45,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=gus-blowout",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 46,
+   "name": "Christmas lights",
+   "tag": "a",
+   "href": "/admin/jobs?job=qj-0005",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 47,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-ana",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 48,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-owen",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 49,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-ravi",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 50,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-beth",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 51,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-joe",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 52,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-lena",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 53,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-greg",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 54,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-priya",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 55,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-ana",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 56,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-sam",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 57,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-owen2",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 58,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-joe2",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 12,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 13,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 14,
+   "name": "Unpaid $1,049 7 invoices out",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 15,
+   "name": "Past due $559 4 invoices",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 16,
+   "name": "Sent this month $874 6 invoices in November",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 17,
+   "name": "Paid this month $260 2 invoices paid",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 18,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 19,
+   "name": "Who",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 20,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 21,
+   "name": "Export 12 rows",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 22,
+   "name": "Invoice",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 23,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 24,
+   "name": "Job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 25,
+   "name": "Amount",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 26,
+   "name": "Due",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 27,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 28,
+   "name": "INV-2026-0003",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-hal",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 29,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 30,
+   "name": "More for INV-2026-0003",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 31,
+   "name": "INV-2026-0035",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-35",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 32,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 33,
+   "name": "More for INV-2026-0035",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 34,
+   "name": "INV-2026-0036",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-35-joe",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 35,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 36,
+   "name": "More for INV-2026-0036",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 37,
+   "name": "INV-2026-0038",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-38",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 38,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 39,
+   "name": "More for INV-2026-0038",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 40,
+   "name": "INV-2026-0041",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-41",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 41,
+   "name": "More for INV-2026-0041",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 42,
+   "name": "INV-2026-0044",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-44",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 43,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 44,
+   "name": "More for INV-2026-0044",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 45,
+   "name": "INV-2026-0042",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-42",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 46,
+   "name": "Remind",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 47,
+   "name": "More for INV-2026-0042",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 48,
+   "name": "INV-2026-0040",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-40",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 49,
+   "name": "INV-2026-0033",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-33",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 50,
+   "name": "INV-2026-0029",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-29",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 51,
+   "name": "INV-2026-0021",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-21",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Invoices",
+   "i": 52,
+   "name": "INV-2026-0031",
+   "tag": "a",
+   "href": "/admin/invoices?invoice=inv-31",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 12,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 13,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 14,
+   "name": "Passes sold 11",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 15,
+   "name": "Invoices past due, $0 0 No comparison yet",
+   "tag": "a",
+   "href": "/admin/schedule?view=list&money=bill-sent",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 16,
+   "name": "Unscheduled jobs 25",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 17,
+   "name": "Charges that didn't go through 0",
+   "tag": "a",
+   "href": "/admin/schedule?view=list&money=failed",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 18,
+   "name": "Late jobs 8",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Reports",
+   "i": 19,
+   "name": "Passes not yet paid 1",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 10,
+   "name": "HG Hannah",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 12,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 13,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 14,
+   "name": "People",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 15,
+   "name": "Services",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 16,
+   "name": "Billing",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 17,
+   "name": "Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 18,
+   "name": "API keys",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 19,
+   "name": "Add person",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 20,
+   "name": "Remove",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 21,
+   "name": "Ryan Garner takes visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 22,
+   "name": "Mon for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 23,
+   "name": "Tue for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 24,
+   "name": "Wed for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 25,
+   "name": "Thu for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 26,
+   "name": "Fri for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 27,
+   "name": "Sat for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 28,
+   "name": "Sun for Ryan Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 29,
+   "name": "8:00 am",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 30,
+   "name": "5:00 pm",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 31,
+   "name": "Remove",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 32,
+   "name": "Add time off",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 33,
+   "name": "Remove",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 34,
+   "name": "Hannah Garner takes visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 35,
+   "name": "Mon for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 36,
+   "name": "Tue for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 37,
+   "name": "Wed for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 38,
+   "name": "Thu for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 39,
+   "name": "Fri for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 40,
+   "name": "Sat for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 41,
+   "name": "Sun for Hannah Garner",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 42,
+   "name": "8:00 am",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 43,
+   "name": "5:00 pm",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 44,
+   "name": "Remove",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Settings",
+   "i": 45,
+   "name": "Add time off",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule, Day",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Schedule, Day",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule, Day",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule, Day",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  }
+ ]
+}

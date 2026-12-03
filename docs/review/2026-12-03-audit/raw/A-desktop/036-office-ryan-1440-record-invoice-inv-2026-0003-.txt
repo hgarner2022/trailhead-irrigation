@@ -1,0 +1,126 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Invoices
+›
+INV-2026-0003
+Start over
+‹ 
+Invoices
+INV-2026-0003
+Past due
+
+Spring turn-on for Hal Reed · Sent Mar 20
+
+Send a payment reminder
+Collect payment
+More
+
+Amount
+
+$145
+
+No tax
+
+Sent
+
+Mar 20
+
+Text to Hal
+
+Due
+
+Apr 3
+
+Past due
+
+Paid on
+
+Not paid
+
+$145 unpaid
+
+Lines
+Spring turn-on
+Compressed air through every zone before the first hard freeze.
+$145
+Subtotal
+$145
+Tax
+$0
+Total
+$145
+Paid
+$0
+Unpaid
+$145
+Payments
+
+No payments yet. A payment shows here with its receipt, and settles the invoice.
+
+Reminders
+
+Next reminder: Nov 24, 7 days after due
+
+Pause
+Sent	How	To	Status
+Nov 17	Scheduled, on the due date	hal.reed@example.com	Delivered
+Nov 14	Scheduled, 3 days before due	hal.reed@example.com	Delivered
+Messages
+Date	Message	Channel	Status
+Nov 17	
+Invoice reminder
+Hi Hal, a reminder that your $145 invoice for the spring turn-on was due Nov 17. Pay online: trailheadirrigation.com/pay/0038
+	
+Email	
+Delivered
+Nov 3	
+Invoice
+Invoice INV-2026-0003: $145 for your spring turn-on at 41 Cottonwood Dr
+	
+Email	
+Sent
+Customer
+
+HR
+Customer:
+Hal Reed
+
+(970) 555-0123
+41 Cottonwood Dr
+Erie, CO
+
+Contact by text
+
+Job
+Job:
+Spring turn-on
+Complete
+None ahead
+Notes and history
+Add a note
+Add note
+Nov 17 · Trailhead · Reminder emailed, on the due date
+Nov 3 · Ryan · Sent invoice INV-2026-0003, $145, due Nov 17

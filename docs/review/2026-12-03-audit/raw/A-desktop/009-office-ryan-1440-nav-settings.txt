@@ -1,0 +1,149 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Settings
+
+Applies to new openings only. Booked visits don't move.
+
+Search
+⌘K
+Prototype
+·
+Settings
+Start over
+People
+Services
+Billing
+Messages
+API keys
+People
+
+Who works here and how they are scheduled. A second person on the Schedule is a new row: a name, an email, Takes visits, days and hours.
+
+Add person
+Ryan Garner
+
+Admin, takes visits
+
+Remove
+Name
+Email
+
+How they sign in
+
+Phone
+Role
+Admin
+Tech
+Takes visits
+
+On the Schedule
+
+Working days
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+Hours
+8:00 am
+to
+5:00 pm
+
+The weekly rule. A day off or a dentist visit goes under Time off.
+
+Time off
+Mon, Nov 30, all day
+Remove
+Add time off
+
+Days off and hours blocked. The Schedule draws them and offers nothing in them.
+
+Most per day, by kind
+Turn-ons
+Inspections
+Blowouts
+Repairs
+
+The most of each kind in one day. 0 means this person takes none of that kind.
+
+Advanced
+Hannah Garner
+
+Admin, takes visits
+
+Remove
+Name
+Email
+
+How they sign in
+
+Phone
+Role
+Admin
+Tech
+Takes visits
+
+On the Schedule
+
+Working days
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+Hours
+8:00 am
+to
+5:00 pm
+
+The weekly rule. A day off or a dentist visit goes under Time off.
+
+Time off
+Fri, Nov 20, 12 to 2 pm
+Remove
+Add time off
+
+Days off and hours blocked. The Schedule draws them and offers nothing in them.
+
+Most per day, by kind
+Turn-ons
+Inspections
+Blowouts
+Repairs
+
+The most of each kind in one day. 0 means this person takes none of that kind.
+
+Advanced
+Changes
+Hannah · Nov 11, 1:30 pm
+Day-before text from Off to On
+Hannah · Nov 9, 8:48 am
+Blowout window opens from October 5 to October 1
+Ryan · Nov 6, 3:05 pm
+Buffer, first two weeks from 25% to 20%
+Hannah · Nov 5, 9:20 am
+Truck 2 working days from Mon to Fri to Mon to Sat
+Oct

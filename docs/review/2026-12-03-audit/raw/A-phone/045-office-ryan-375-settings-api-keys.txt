@@ -1,0 +1,57 @@
+Skip to content
+HG
+Prototype
+Settings
+Start over
+Settings
+
+Applies to new openings only. Booked visits don't move.
+
+Settings
+API keys
+
+An agent or another system connects with a key, scoped to what it may do.
+
+Create key
+Appy agent
+Revoke
+Key
+th_live_ab12…
+Scopes
+Read
+Write schedule
+Last used
+Nov 12
+Day view on the phones
+Revoke
+Key
+th_live_q7mk…
+Scopes
+Read
+Write passes
+Last used
+Nov 10
+Reporting export
+Revoke
+Key
+th_live_x93d…
+Scopes
+Read
+Last used
+Never
+Changes
+Hannah · Nov 11, 1:30 pm
+Day-before text from Off to On
+Hannah · Nov 9, 8:48 am
+Blowout window opens from October 5 to October 1
+Ryan · Nov 6, 3:05 pm
+Buffer, first two weeks from 25% to 20%
+Hannah · Nov 5, 9:20 am
+Truck 2 working days from Mon to Fri to Mon to Sat
+My day
+Schedule
+Customers
+Jobs
+2 new requests
+2
+More

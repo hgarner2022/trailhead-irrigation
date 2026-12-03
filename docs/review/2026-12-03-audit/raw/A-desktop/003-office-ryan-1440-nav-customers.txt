@@ -1,0 +1,126 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+HG
+Hannah
+Toggle Sidebar
+Customers
+
+19 customers
+
+Show archived
+Search
+⌘K
+Prototype
+·
+Customers
+Start over
+Status: Active, New, Past customer
+Clear filters
+Columns
+Customer
+	Status
+	Property
+	Next visit
+	Unpaid
+	Season Pass
+	
+Actions
+
+Andrea Dalton	
+Active	480 Briggs St, Erie	Mon, May 3	
+$145
+	
+Season Pass 2027	New job
+Marcus Bell	
+Active	91 Main St, Longmont	None	
+$145
+		New job
+Dale Whitaker	
+Active	212 Main St, Lafayette	Mon, May 3	—
+Nothing due
+	
+Season Pass 2027	New job
+Priya Nair	
+New	77 Aspen Way, Firestone	None	—
+Nothing due
+		New job
+Hal Reed	
+Active	41 Cottonwood Dr, Erie	None	
+$145
+		New job
+Ivy Lund
+Do not service
+	
+Past customer	9 Meadow Ln, Louisville	None	—
+Nothing due
+		New job
+Reese Holloway	
+Active	51 Shadow Ln, Firestone	None	
+$124
+		New job
+Joe Alvarez	
+Active	22 Pine St, Louisville	Today	
+$145
+		New job
+Lena Park	
+Active	7 Oak Ct, Lafayette	Unscheduled	
+$230
+		New job
+Greg Olsen	
+Active	5 Birch Ln, Erie	Today	
+$115
+		New job
+Sam Ortiz	
+Active	14 Aspen Dr, Firestone	Today	—
+Nothing due
+		New job
+Dana Cho	
+Active	18 Cedar Way, Erie	None	—
+Nothing due
+		New job
+Priya Shah	
+Active	330 Elm Dr, Lafayette	Nov 19	—
+Nothing due
+		New job
+Tom Becker
+Do not service
+	
+New	600 Hill Rd, Broomfield	None	—
+Nothing due
+		New job
+Ana Ruiz	
+Active	9 Laurel St, Louisville	Nov 16	—
+Nothing due
+		New job
+Beth Orr	
+New	33 Aspen Ct, Lafayette	None	—
+Nothing due
+		New job
+Nora Quinn	
+Active	12 Elk Ct, Louisville	Unscheduled	—
+Nothing due
+		New job
+Owen Pratt	
+New	40 Hill St, Erie	None	—
+Nothing due
+		New job
+Ravi Shah	
+Active	8 Willow Dr, Firestone	Today	—
+Nothing due
+		New job

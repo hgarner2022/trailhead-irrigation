@@ -1,0 +1,108 @@
+Skip to content
+New quote
+HG
+Prototype
+Quotes
+Start over
+Quotes
+
+2 waiting, $2,060.
+
+Open pipeline
+
+$2,060
+
+Waiting for an answer
+
+2
+
+Approved this month
+
+$750
+
+Declined this month
+
+1
+
+Close rate
+
+50%
+
+All
+7
+Draft
+2
+Sent
+2
+Approved
+1
+Declined
+1
+Replaced
+1
+Archived
+0
+Q-2026-0007
+Beth Orr · Christmas lights
+Sent
+Sent Nov 9, 8 days ago
+$1,200
+Remind
+Q-2026-0008
+Greg Olsen · Larger sprinkler repair
+Sent
+Sent Nov 14, 4 days ago
+$860
+Remind
+Q-2026-0004
+Dana Cho · Larger sprinkler repair
+Draft
+Not sent
+Q-2026-0003
+Ravi Shah · Larger sprinkler repair
+Draft
+Not sent
+$620
+Q-2026-0006
+Owen Pratt · Larger sprinkler repair
+Declined
+Sent Nov 11, 7 days ago
+$1,150
+Q-2026-0005
+Nora Quinn · Christmas lights
+Approved
+Sent Nov 10, 7 days ago
+$750
+Q-2026-0002
+Ravi Shah · Larger sprinkler repair
+Replaced
+Sent Nov 5, 13 days ago
+$620
+My day
+Schedule
+Customers
+Jobs
+2 new requests
+2
+More
+New quote
+
+A customer and what it is for.
+
+Customer
+New customer
+What is this for?
+Choose one
+Spring turn-on
+Fall blowout
+Mid-season inspection
+Sprinkler repair
+Rachio smart controller install
+Water efficiency and drip
+New sprinkler system installation
+Larger sprinkler repair
+Christmas lights
+Something else
+New quote
+
+Choose a customer.
