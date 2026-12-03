@@ -10,13 +10,12 @@ import { EMPTY_NOT_DONE, NOT_DONE_WORDS, notDoneReady, notDoneRows, type NotDone
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitActions, Where } from "../visit-actions-types"
-import { dayLabel } from "../visit-panel-model"
+import { dayLabel, dayOfVisit } from "../visit-panel-model"
+import { soonestPick } from "./field-day"
 
 // Not done on the phone (decided Dec 2 2026; the office's reasons and words, `src/lib/admin/not-done-flow.ts`): the reasons are ROWS, and pressing one goes straight to the calendar already on the soonest open day (tomorrow
 // here; the real build reads the offers) with its times above the buttons. "Move and text Christopher" is the primary; "Later" is the quiet way, which writes the reason and sends the visit to Unscheduled. "Something else"
 // asks what happened first. The reason is always written, with Undo at the bottom. Four presses: Not done, a reason, Move and text.
-
-const dayAfter = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 
 export interface FieldNotDoneProps {
   visit: Visit
@@ -32,7 +31,7 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
   const first = visit.clientName.split(" ")[0]
   const [draft, setDraft] = useState<NotDoneDraft>(EMPTY_NOT_DONE)
   const [step, setStep] = useState<"why" | "day">("why")
-  const [pick, setPick] = useState<{ day: string; start: string | null }>({ day: dayAfter(today), start: null })
+  const [pick, setPick] = useState<{ day: string; start: string | null }>(() => soonestPick(today, dayOfVisit(visit)))
   const [problem, setProblem] = useState("")
   const toast = useUndoToast()
   const close = (o: boolean) => {
@@ -77,7 +76,7 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} anyTime hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? null })} />
+          <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? pick.start })} />
           <p role="alert" className="type-admin-body text-destructive empty:hidden">{problem}</p>
         </div>
       )}

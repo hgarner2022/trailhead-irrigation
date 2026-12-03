@@ -54,11 +54,14 @@ const laterVisits: Visit[] = [
   visit("w5", { clientId: "c1", clientName: "Amy", scheduledOn: "2026-11-18", kind: "repair", price: 145, startTime: "09:00", stopOrder: 1 }),
 ]
 
+/** Visits left open on an earlier day (the office's "is late" row, `shape.ts`): Aaron's repair for Nick on Nov 11. */
+export const LATE_VISITS: Visit[] = [visit("l1", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", price: 145, scheduledOn: "2026-11-11", startTime: "09:00", stopOrder: 1 })]
+
 const lineJob = (v: Visit): SoldJob =>
   ({ id: v.jobId!, customerId: v.clientId, lines: [{ id: `line-${v.id}`, name: v.kind === "repair" ? "Repair" : "Fall blowout", description: v.kind === "repair" ? REPAIR : BLOWOUT, quantity: 1, unitPrice: v.price ?? 0, taxable: false, visitId: v.id }] }) as unknown as SoldJob
 
 /** The admin data the field screens read: the snapshot with Tech Two's week on it. */
-export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits]): AdminData {
+export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits, ...LATE_VISITS]): AdminData {
   return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
 }
 
