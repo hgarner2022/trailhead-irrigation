@@ -135,7 +135,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const jobRows = () => ownRows(allRows(), (r) => customerIdOf(r.name), viewer)
   // a record that is not this person's reads as the office's not-found page, never its facts
   const notMine = (route: Route) => role === "tech" && ((route.screen === "customer" && !canSeeCustomer(route.id ?? "", viewer)) || (route.screen === "job" && !jobRows().some((r) => r.id === route.id)))
-  const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} stopCustomer={screen.at === "visit" ? find(screen.id)?.customer : undefined} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
+  const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} stop={screen.at === "visit" || screen.at === "paid" ? find(screen.id) : undefined} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
   useOfficeFold(recordRef, screen.at === "office")
   const office = (route: Route) => {
     // Reports and Settings are the desktop admin's (Hannah, Dec 2 2026): not in the app for anyone; a direct link says so
@@ -221,6 +221,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onPrice={(price) => update(stop.id, { price })}
           onOpenCustomer={() => go({ screen: "customer", id: customerIdOf(stop.customer) })}
           onAddPhoto={addPhoto}
+          onNewJob={() => setSheet("book")}
+          onNewQuote={() => setSheet("quote")}
           onNote={ok}
         />
       )
@@ -246,6 +248,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           onLater={() => (update(stop.id, { money: "owed", moneyWord: "Unpaid" }), tab("day"))}
           onNext={() => next && open(next.id)}
           onClose={() => tab("day")}
+          onNewJob={() => setSheet("book")}
+          onNewQuote={() => setSheet("quote")}
           backLabel="Schedule"
         />
       )

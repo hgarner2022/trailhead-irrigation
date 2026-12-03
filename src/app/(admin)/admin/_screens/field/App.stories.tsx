@@ -434,3 +434,23 @@ export const Home: Story = {
     await expect(next.compareDocumentPosition(canvas.getByRole("heading", { name: "People" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   },
 }
+
+/** Selling at the door: the stop has New job and New quote, prefilled with this customer (no customer step); both are offered again on Paid. */
+export const SellAtTheDoor: Story = {
+  ...phone,
+  args: { start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "New job" }))
+    await userEvent.click(await b.findByRole("radio", { name: /Fall blowout/i }))
+    await expect(await b.findByRole("button", { name: /^Book and text Christopher$/ })).toBeInTheDocument()
+  },
+}
+export const SellAtTheDoorQuote: Story = {
+  ...phone,
+  args: { start: { at: "visit", id: "f2" } },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "New quote" }))
+    await expect(await body(canvasElement).findByRole("heading", { name: "New quote" })).toBeInTheDocument()
+  },
+}

@@ -30,6 +30,7 @@ import { FieldShell } from "./FieldShell"
 import { FieldNotDone } from "./FieldNotDone"
 import { FieldMove } from "./FieldMove"
 import { FoldCard, StopYard } from "./StopYard"
+import { SellAtDoor } from "./SellAtDoor"
 import { EditPropertyDialog } from "./EditPropertyDialog"
 
 // "I'm here": one visit for the person at the curb (research, jobs 1 to 5; Storybook only). The street is the title; then the way in as one calm callout, Directions, Call and Send a message (the office's logged dialog), the
@@ -83,11 +84,14 @@ export interface AtVisitScreenProps {
   onOpenThread?: () => void
   /** whose stop this is when it is not the signed-in person's ("Aaron"): said under the title */
   ownedBy?: string
+  /** selling at the door: the office's New job and New quote, prefilled with this customer */
+  onNewJob?: () => void
+  onNewQuote?: () => void
 }
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onOpenThread, canReassign, offline }: AtVisitScreenProps) {
+export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history, photos = [], onMyWaySent = false, onBack, actions, onMyWay = ok, onMarkDone, onCollect, onAddPhoto, onNote = ok, onPrice, onOpenCustomer, onOpenJob, initialPhase, notDone: notDoneOn = true, onNotDoneLater, backLabel = "Today", onMyWayUndo, ownedBy, onNewJob, onNewQuote, onOpenThread, canReassign, offline }: AtVisitScreenProps) {
   const [phase, setPhase] = useState<Phase>(initialPhase ?? (onMyWaySent ? "sent" : "before"))
   const [notDoneOpen, setNotDoneOpen] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
@@ -168,6 +172,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
     >
       <GateCodeCallout code={card.gateCode} note={way} />
       <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} onText={() => (onOpenThread ? onOpenThread() : setMessaging(true))} street={card.street} firstName={card.firstName} />
+      {stop.included && <p data-slot="field-included" className="type-admin-body text-muted-foreground">{stop.included}</p>}
       <StopYard stop={stop} last={stop.lastVisit} action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>} />
       {steps.length > 0 && (
         <SectionCard title={`Checklist · ${steps.filter((x) => x.done).length} of ${steps.length}`} id="field-steps" flush>
@@ -187,11 +192,12 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
           }}
         />
       </FoldCard>
-      <FoldCard title="Note and history">
-        <NotesAndHistory bare lines={[...mine, ...(history ?? facts.visit.timeline ?? [])]} onAddNote={addNote} now={new Date(`${day}T20:00:00Z`)} />
-      </FoldCard>
+      <SellAtDoor onNewJob={onNewJob} onNewQuote={onNewQuote} />
       <FoldCard title="What's included" count={money(linesTotal(lines))}>
         <PageLines lines={lines} paid={paid} rule={rule} onChange={change} />
+      </FoldCard>
+      <FoldCard title="Note and history">
+        <NotesAndHistory bare lines={[...mine, ...(history ?? facts.visit.timeline ?? [])]} onAddNote={addNote} now={new Date(`${day}T20:00:00Z`)} />
       </FoldCard>
       {facts.messages.length > 0 && (
         <FoldCard title="Messages" count={String(facts.messages.length)}>

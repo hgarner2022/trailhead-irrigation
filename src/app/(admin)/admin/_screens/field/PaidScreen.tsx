@@ -13,6 +13,7 @@ import { channelOf } from "@/lib/portal/channel-words"
 import type { PayChoice } from "@/lib/money/collect"
 import type { FieldStop } from "./field-model"
 import { fieldPlan } from "./field-pay"
+import { SellAtDoor } from "./SellAtDoor"
 import { FieldShell } from "./FieldShell"
 
 // "How is this paid?" right after Mark done: the office's own block (`CollectPayment`, the same words, order and plan as the visit panel), at the phone's size with its one button pinned in the bar. The amount is the visit's lines:
@@ -30,6 +31,9 @@ export interface PaidScreenProps {
   next?: Pick<FieldStop, "street" | "service">
   onNext?: () => void
   onClose?: () => void
+  /** selling at the door again, once it is paid */
+  onNewJob?: () => void
+  onNewQuote?: () => void
   /** the customer's first name's facts for the effect lines; the stop's own when left out */
   facts?: ConfirmFacts
   /** no signal: the banner, and the card's Charge button is off up front (a card charge is never queued) */
@@ -39,7 +43,7 @@ export interface PaidScreenProps {
 
 const ok = async (): Promise<Answer> => ({ ok: true })
 
-export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, facts, offline, backLabel = "Today" }: PaidScreenProps) {
+export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, onNext, onClose, onNewJob, onNewQuote, facts, offline, backLabel = "Today" }: PaidScreenProps) {
   const plan = fieldPlan(stop, declined)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [settled, setSettled] = useState(false)
@@ -87,9 +91,10 @@ export function PaidScreen({ stop, declined = false, onPay = ok, onLater, next, 
           closeLabel={next ? `Next visit: ${next.street}` : "Close"}
           confirmFor={(o, ref) => collectConfirm(o.value, fact, ref)}
         />
+        {settled && <SellAtDoor onNewJob={onNewJob} onNewQuote={onNewQuote} />}
         {settled && next && (
           <section aria-label="Next visit" className="flex flex-col gap-0.5 rounded-lg border border-border bg-card p-4">
-            <h2 className="type-admin-meta text-muted-foreground">Next</h2>
+            <h2 className="type-admin-meta text-muted-foreground">Next visit</h2>
             <p className="type-admin-card text-navy">{next.street}</p>
             <p className="type-admin-body">{next.service}</p>
           </section>
