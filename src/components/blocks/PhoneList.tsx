@@ -24,6 +24,8 @@ export interface PhoneListRow {
   when?: string
   /** the money word at the right */
   money?: string
+  /** the row's one action in words (Remind), INSIDE the card; the rest of the card opens the record */
+  action?: { label: string; onPress: () => void; disabled?: boolean }
 }
 
 export interface PhoneListFilter {
@@ -63,8 +65,8 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
-            <li key={r.id}>
-              <button type="button" onClick={() => onOpen?.(r.id)} className="flex min-h-16 w-full cursor-pointer items-start justify-between gap-3 rounded-lg border border-border bg-background p-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <li key={r.id} className="overflow-hidden rounded-lg border border-border bg-background">
+              <button type="button" onClick={() => onOpen?.(r.id)} className="flex min-h-16 w-full cursor-pointer items-start justify-between gap-3 p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="type-admin-section text-navy [overflow-wrap:anywhere]">{r.title}</span>
                   {r.line && <span className="type-admin-body text-foreground [overflow-wrap:anywhere]">{r.line}</span>}
@@ -77,6 +79,13 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
                 </span>
                 {r.money && <span className="shrink-0 text-right type-admin-body tabular-nums">{r.money}</span>}
               </button>
+              {r.action && (
+                <div className="border-t border-border px-4 py-1">
+                  <button type="button" disabled={r.action.disabled} onClick={r.action.onPress} className="min-h-12 cursor-pointer type-admin-label text-primary-dark outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground">
+                    {r.action.label}
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

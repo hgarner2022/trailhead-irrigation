@@ -35,6 +35,7 @@ import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { ScheduleControls } from "./FieldAppParts"
 import { stopLine } from "./field-view"
+import { FieldCustomersList, FieldInvoicesList, FieldQuotesList, FieldRequestsList } from "./FieldOfficeLists"
 import { FieldHomeTab } from "./FieldHomeTab"
 import { needSections } from "./needs-sections"
 import { NotificationSettingsScreen } from "./PushScreens"
@@ -140,6 +141,14 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const office = (route: Route) => {
     // Reports and Settings are the desktop admin's (Hannah, Dec 2 2026): not in the app for anyone; a direct link says so
     const gated = route.screen === "reports" || route.screen === "settings"
+    // Ryan's lists in the app are ONE phone pattern: search, a Filter button, cards, the whole card opens the record
+    const open1 = (screen: Route["screen"]) => (id: string) => go({ screen, id } as Route)
+    if (role === "admin" && !("id" in route && route.id)) {
+      if (route.screen === "quotes") return <FieldQuotesList onOpen={open1("quote")} />
+      if (route.screen === "invoices") return <FieldInvoicesList onOpen={open1("invoice")} />
+      if (route.screen === "requests") return <FieldRequestsList onOpen={open1("request")} />
+      if (route.screen === "customers") return <FieldCustomersList onOpen={open1("customer")} />
+    }
     return (
       <div
         ref={recordRef}

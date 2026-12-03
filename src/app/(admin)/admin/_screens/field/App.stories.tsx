@@ -467,3 +467,15 @@ export const NeedsActionChips: Story = {
     await expect(canvas.getByRole("region", { name: "Money" })).toBeInTheDocument()
   },
 }
+
+/** The office's lists on a phone, inside the app (Ryan): Jobs is a tab, the others are in More. */
+const officeList = (screen: "jobs" | "quotes" | "invoices" | "requests" | "customers", heading: string): Story => ({
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "office", route: { screen } } },
+  play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: heading })).toBeInTheDocument(),
+})
+export const OfficeJobs: Story = officeList("jobs", "Jobs")
+export const OfficeQuotes: Story = officeList("quotes", "Quotes")
+export const OfficeInvoices: Story = officeList("invoices", "Invoices")
+export const OfficeRequests: Story = officeList("requests", "Requests")
+export const OfficeCustomers: Story = officeList("customers", "Customers")
