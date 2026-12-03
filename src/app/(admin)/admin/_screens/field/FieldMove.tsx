@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChoiceRows, FieldSheet } from "@/components/blocks/field"
+import { SplitButton } from "@/components/blocks/SplitButton"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"
@@ -51,7 +52,7 @@ export function FieldMove({ visit, today, actions, people = [], me = "me", open,
     onMoved?.(pick.day, personId)
   }
   return (
-    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move"} primary={{ label: `${placing ? "Place" : "Move"} and text ${first}`, onClick: () => void go(true) }} secondary={{ label: "Without texting", onClick: () => void go(false) }}>
+    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move"} primaryNode={<SplitButton className="w-full [&>button:first-child]:flex-1" label="Move and text the customer" menuLabel="More ways to move" onClick={() => void go(true)} menu={[{ label: "Move without texting", disabled: pick.start !== null && pick.start !== (visit.startTime ?? "").slice(0, 5), onSelect: () => void go(false) }]} />}>
       <div className="flex flex-col gap-4">
         {ordered.length > 1 && <ChoiceRows legend="Who" value={who} onChange={setWho} options={ordered.map((p) => ({ value: p.id, label: p.id === me ? `Me, ${p.name}` : p.name }))} />}
         <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? pick.start })} />

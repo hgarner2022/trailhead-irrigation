@@ -19,7 +19,7 @@ function sync(root: HTMLElement) {
     const bar = card.querySelector<HTMLElement>('[data-slot="section-card-bar"]')
     const title = (bar?.querySelector("h2, h3") ?? bar)?.textContent?.trim()
     // a card with a field to fill in (a quote's lines) is the page's work: it stays open
-    if (!title || card.querySelector("input:not([type=checkbox]), textarea, select")) continue
+    if (!title || card.querySelector("input:not([type=checkbox]), select")) continue
     const id = `fold-${Date.now()}-${n++}`
     card.dataset.foldId = id
     const rows = card.querySelectorAll('[data-slot="section-card-body"] li, [data-slot="section-card-body"] tbody tr').length

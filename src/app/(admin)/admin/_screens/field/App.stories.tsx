@@ -317,7 +317,7 @@ export const ReassignForAnAdmin: Story = {
     const who = within(await b.findByRole("radiogroup", { name: "Who" }))
     await expect(who.getAllByRole("radio")[0]!).toHaveTextContent("Me, Ryan Garner")
     await userEvent.click(who.getByRole("radio", { name: /Me, Ryan Garner/ }))
-    await userEvent.click(b.getByRole("button", { name: "Move and text Christopher" }))
+    await userEvent.click(b.getByRole("button", { name: "Move and text the customer" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
   },
 }

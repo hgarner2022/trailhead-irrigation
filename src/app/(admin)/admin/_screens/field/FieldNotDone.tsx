@@ -5,6 +5,7 @@ import { ChoiceRows, FieldSheet } from "@/components/blocks/field"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { Input } from "@/components/ui/input"
+import { SplitButton } from "@/components/blocks/SplitButton"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"
 import { EMPTY_NOT_DONE, NOT_DONE_WORDS, notDoneReady, notDoneRows, type NotDoneDraft } from "@/lib/admin/not-done-flow"
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
@@ -34,6 +35,8 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
   const [pick, setPick] = useState<{ day: string; start: string | null }>(() => soonestPick(today, dayOfVisit(visit)))
   const [problem, setProblem] = useState("")
   const toast = useUndoToast()
+  // a chosen time is a promise the customer is always told (the office's Move rule): the quiet move waits
+  const chosen = pick.start !== null
   const close = (o: boolean) => {
     onOpenChange(o)
     if (!o) (setStep("why"), setDraft(EMPTY_NOT_DONE), setProblem(""))
@@ -65,7 +68,8 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
       onOpenChange={close}
       title={step === "why" ? NOT_DONE_WORDS.title : "New day"}
       description={step === "why" ? NOT_DONE_WORDS.line : undefined}
-      primary={step === "why" ? (draft.reason === "other" ? { label: "Pick a new day", disabled: !notDoneReady(draft), onClick: () => setStep("day") } : undefined) : { label: `Move and text ${first}`, onClick: () => void write({ notify: true }) }}
+      primary={step === "why" && draft.reason === "other" ? { label: "Pick a new day", disabled: !notDoneReady(draft), onClick: () => setStep("day") } : undefined}
+      primaryNode={step === "day" ? <SplitButton className="w-full [&>button:first-child]:flex-1" label="Move and text the customer" menuLabel="More ways to move" onClick={() => void write({ notify: true })} menu={[{ label: "Move without texting", disabled: chosen, onSelect: () => void write({ notify: false }) }]} /> : undefined}
       secondary={step === "why" ? undefined : { label: NOT_DONE_WORDS.later, onClick: () => void write() }}
       cancel={step === "why" ? "Cancel" : false}
     >
@@ -77,6 +81,7 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
       ) : (
         <div className="flex flex-col gap-3">
           <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? pick.start })} />
+          {chosen && <p data-slot="move-chosen" className="type-admin-meta text-muted-foreground">A chosen time is always told.</p>}
           <p role="alert" className="type-admin-body text-destructive empty:hidden">{problem}</p>
         </div>
       )}

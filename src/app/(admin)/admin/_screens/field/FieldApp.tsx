@@ -150,7 +150,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       <div
         ref={recordRef}
         data-slot="field-record"
-        className="[&_article]:mx-[-1rem] [&_article]:w-[calc(100%+2rem)] [&_article]:max-w-none"
+        className="[&_article]:mx-[-1rem] [&_article]:w-[calc(100%+2rem)] [&_article]:mt-[-0.75rem] [&_article]:max-w-none"
         onClickCapture={(e) => {
           // the office's own links (a job title, a customer name) move inside the field's shell, as the walkthrough does
           const a = (e.target as HTMLElement).closest("a[href]")
