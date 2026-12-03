@@ -77,10 +77,19 @@ These are the same things that make it accessible to a person using a screen rea
 
 The new booking form already does much of 1, 4, 5 and 9 (see `docs/plans/2026-11-19-booking-form-design.md`); 3, 8 and 10 are the likely gaps and are unverified.
 
-### B. A public way for an agent to book without the page
+### B. A public way for an agent to ask, and later book, without the page
+
+**Hannah's decision (Dec 3 2026):** "I don't know if we need an MCP for the customer account, but I do want a public one that public information about Trailhead can be queried and asked." So:
+- **Yes: a public MCP for public information.** Read-only: services and what each includes, prices (the per-zone rules), the service area (is this address or town served), seasons and what can be booked when, what is not offered, how to book, how to reach Trailhead, rebate summaries, FAQs. Everything it answers comes from the same sources as the site (`src/lib/services.ts`, `season-pass.ts`, `city-data.ts`, `rebate-data.ts`, `llms.txt`, `pricing.md`), so it can never disagree with the pages. No key. No customer data.
+- **No MCP for the customer account** (a customer's visits, pass, invoices). Not planned.
+- She then said "Maybe we need both." **Recommendation, in three levels, built in this order:**
+  1. **Ask** (public information): first, cheapest, no risk. Decided yes.
+  2. **Book** (open days and exact times, make a booking, change or cancel it with the code the customer was sent): second. This is the point of being agent-ready: an agent that can only read sends the customer to a competitor it can book with. It needs `bookings.create` and the safety rules in section D. Recommended yes; waits on her yes.
+  3. **Account** (my visits, my pass, my invoices, pay): later, and only if customers ask. It needs a safe way for an agent to sign in as the customer, which is the hard and risky part. The booking code in level 2 already covers "move or cancel the visit I just booked" without it.
+
 Hannah's question: "Do we need an MCP where agents can query and ask questions about our page?" Recommendation: **yes, a small public one, separate from the staff one.**
 
-- A public MCP endpoint and matching public API, no key, with only these tools: list services and prices; is this address in the service area; what days and exact times are open for this service at this address; book (name, phone or email, address, service, day, time); look up or change a booking with the code the customer was sent.
+- A public MCP endpoint and matching public API, no key, with only these tools: list services and prices; is this address in the service area; and, if Hannah says yes (booking): what days and exact times are open for this service at this address; book (name, phone or email, address, service, day, time); look up or change a booking with the code the customer was sent.
 - It reads the same catalogue, the same open days and the same rules as the form (one source of truth), and it can do nothing else: no customer data, no schedule, no other bookings.
 - A booking made this way is the same record as one from the form, marked with its source so the office can see "booked by an agent".
 - The staff MCP stays as it is, behind a key.
@@ -104,7 +113,7 @@ Hannah's question: "Do we need an MCP where agents can query and ask questions a
 ## Questions for Hannah (one at a time, before any design)
 
 1. May I run Ora's free scan on trailheadirrigation.com to get a baseline score and their list of fixes? (It sends only the public web address.)
-2. Should an agent be able to book a visit outright, or only hold a time that the customer then confirms by text or email?
+2. Should the public MCP also let an agent see open times and book, or only answer questions and point to the booking form? If it books: outright, or a hold the customer confirms by text or email?
 3. If it is a hold: how long before an unconfirmed hold is released?
 4. Should an agent be able to buy a Season Pass, or only book single visits at first?
 5. Can an agent's booking go ahead with no card on file ("pay at the visit" or a pay link)?
