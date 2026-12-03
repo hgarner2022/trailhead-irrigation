@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { customerHeader } from "./customer-page-actions"
-import { NO_DELETE, type FooterPlan } from "./job-fixtures"
+import { type FooterPlan } from "./job-fixtures"
 import { LINE_REFUSALS, changeLines, lineTotalsOf, linesRule, linesTotal, visitPagePlan, withoutUnbuilt, type PageLine } from "./record-page-model"
 
 const labels = (p: FooterPlan) => [p.primary, ...(p.secondary ?? []), ...(p.more ?? []), p.destructive].filter(Boolean).map((a) => a!.label)
@@ -40,11 +40,11 @@ describe("changing lines", () => {
 
 describe("the visit's buttons on the job page", () => {
   const today = "2026-11-12"
-  it("is the shipped visit bar: ahead is Move, today is Mark done with Move and Not done, done and unpaid is Collect payment", () => {
+  it("is the shipped visit bar: ahead is Move, today is Mark complete with Move and Not complete, complete and unpaid is Collect payment", () => {
     expect(visitPagePlan({ work: "scheduled", day: "2026-11-18", today, access: "all" }).primary?.label).toBe("Move")
     const now = visitPagePlan({ work: "scheduled", day: today, today, access: "all" })
-    expect(now.primary?.label).toBe("Mark done")
-    expect(now.secondary?.map((a) => a.label)).toEqual(["Move", "Not done"])
+    expect(now.primary?.label).toBe("Mark complete")
+    expect(now.secondary?.map((a) => a.label)).toEqual(["Move", "Not complete"])
     expect(labels(now)).toContain("On my way")
     expect(visitPagePlan({ work: "done", day: today, today, access: "all", collect: true }).primary?.label).toBe("Collect payment")
     expect(visitPagePlan({ work: "needs-a-day", today, access: "all" }).primary?.label).toBe("Schedule")
@@ -54,15 +54,15 @@ describe("the visit's buttons on the job page", () => {
   })
   it("gives a tech the same buttons as an admin: access all, not collect", () => {
     const tech = visitPagePlan({ work: "scheduled", day: today, today, access: "all" })
-    expect(labels(tech)).toContain("Mark done")
+    expect(labels(tech)).toContain("Mark complete")
     expect(labels(tech)).toContain("Cancel job")
     expect(linesRule({ isPass: false, canceled: false, total: 145, owed: 145 })).toEqual({ editable: true })
   })
 })
 
 describe("the unbuilt switch", () => {
-  const plan: FooterPlan = { primary: { label: "Schedule" }, more: [{ label: "Edit" }, { label: "Delete job" }, { label: NO_DELETE, disabled: true }, { label: "New quote" }], destructive: { label: "Cancel job" } }
-  it("takes Delete job and New quote out of a job's footer by default, and keeps them when asked", () => {
+  const plan: FooterPlan = { primary: { label: "Schedule" }, more: [{ label: "Edit" }, { label: "New quote" }], destructive: { label: "Cancel job" } }
+  it("takes New quote out of a job's footer by default, and keeps them when asked", () => {
     expect(labels(withoutUnbuilt(plan))).toEqual(["Schedule", "Edit", "Cancel job"])
     expect(labels(withoutUnbuilt(plan, true))).toEqual(labels(plan))
   })

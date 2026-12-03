@@ -25,7 +25,7 @@ export type PillStatus = PassStatus | JobState | WorkState | MoneyState | "overd
 
 const LABELS: Record<PillStatus, string> = {
   ...JOB_WORDS,
-  "not-done": "Not done",
+  "not-done": "Not complete",
   "not-yet": "",
   "bill-sent": "Invoice sent",
   failed: "Failed",
@@ -36,7 +36,7 @@ const LABELS: Record<PillStatus, string> = {
   overdue: "Past due",
   lapsed: "Expired",
   waiting: "Waiting on customer",
-  today: "Today",
+  today: "Scheduled",
   "job-active": "Active",
   refunded: "Refunded",
   "request-new": "New",
@@ -128,7 +128,7 @@ export interface StatusPillsProps {
 }
 
 /**
- * A visit's two pills (owner, 14 Nov): WORK says what happened to the stop (Unscheduled, Scheduled, Done, Not done with its reason after
+ * A visit's two pills (owner, 14 Nov): WORK says what happened to the stop (Unscheduled, Scheduled, Done, Not complete with its reason after
  * the pill, Canceled) and MONEY says whether it was paid (nothing until the visit is done, then Paid with how, Unpaid, Invoice sent,
  * Failed, all read from the payment rows by src/lib/money/words.ts). A Scheduled visit whose day has passed keeps its state and gains
  * a small "Late" note.

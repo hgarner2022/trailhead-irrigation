@@ -36,7 +36,7 @@ export const FINDINGS: AuditSection[] = [
       { head: "Buttons", body: "14 button sizes and 127 hand-typed 44px minimums. Phone targets under 44px are possible wherever the small sizes survive." },
       { head: "A native date field and three native selects still ship", body: "In the Time off dialog, against the rule that the calendar is everywhere." },
       { head: "Two generations", body: "The shipped Job and Customer panels and the new pages differ in crumb, toasts, empty states and the word for taking a payment." },
-      { head: "Words for one action", body: "Collect the payment, Record the payment, Collect payment, Collect. Edit, Edit visit, Edit details. Mark not done versus Not done. New visit versus Add visit. Optional is marked four ways. 13 phrasings of nothing here." },
+      { head: "Words for one action", body: "Collect the payment, Record the payment, Collect payment, Collect. Edit, Edit visit, Edit details. Mark not complete versus Not complete. New visit versus Add visit. Optional is marked four ways. 13 phrasings of nothing here." },
       { head: "Also", body: "No error page under admin, no pagination on any grid, three toast components, one icon button with no label, and the New job sheet debt is 12 days overdue." },
     ],
   },
@@ -55,7 +55,7 @@ export const FINDINGS: AuditSection[] = [
     intro: "Ryan and the techs on a phone, in the truck. Report: field-app.md.",
     items: [
       { head: "Today", body: "The phone Home leads with New job and a money strip before the first visit. A visit row shows first name and town, with no street, call, text or directions. On my way is under More for managers and absent for techs. A tech cannot see the gate code." },
-      { head: "No offline", body: "No service worker and no outbox. The only manifest is the marketing site's. Without signal, Mark done, payment, notes and photos all fail." },
+      { head: "No offline", body: "No service worker and no outbox. The only manifest is the marketing site's. Without signal, Mark complete, payment, notes and photos all fail." },
       { head: "Targets", body: "44px, where glove guidance is 56 to 72px, and 14px text." },
       { head: "The five screens, labels to be decided", body: "My day with a next-stop card and big navigate, call and text. At the visit. Paid, with the amount prefilled and large method chips. A sync queue. My week." },
     ],
@@ -76,7 +76,7 @@ export const FINDINGS: AuditSection[] = [
     intro: "Ten small moments, all reusing the existing drawings and motion tokens, none adding words. Report: delight-and-flows.md.",
     items: [
       { head: "Principle", body: "Keep delight for the two or three stressful moments: booked, paid, visit done. Nothing loops, nothing moves unless the customer acted, and every animation is off under reduced motion." },
-      { head: "Roadmap order", body: "Error pages and loading skeletons, service deep links, the Booked and Paid moments, press and step motion, Mark done and end of day for Ryan, the pass card landing, the visit progress line (only after you see it), then the missing zero states." },
+      { head: "Roadmap order", body: "Error pages and loading skeletons, service deep links, the Booked and Paid moments, press and step motion, Mark complete and end of day for Ryan, the pass card landing, the visit progress line (only after you see it), then the missing zero states." },
     ],
   },
 ]

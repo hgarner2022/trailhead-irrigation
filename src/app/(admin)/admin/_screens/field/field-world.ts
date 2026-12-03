@@ -25,7 +25,7 @@ export function gridRowOfStop(stop: FieldStop, today: string): GridJob {
     stage,
     who: stop.visit?.personName ?? "No one yet",
     season: stop.isPass ? stop.day.slice(0, 4) : "",
-    visits: stop.done ? "1 of 1 done" : "0 of 1 done",
+    visits: stop.done ? "1 of 1 complete" : "0 of 1 complete",
     total: stop.price,
     next: stop.done ? "None" : stage === "unscheduled" ? "Unscheduled" : shortDate(stop.day),
     ...billingOf(stop),

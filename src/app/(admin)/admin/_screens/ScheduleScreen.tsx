@@ -56,7 +56,7 @@ export interface ScheduleScreenProps {
   /** the List view's filters: only this job's visits (`?forJob=`) and the chips Home's money line links with */
   forJob?: string
   defaultFilters?: { column: string; values: string[] }[]
-  /** a tech who may Mark done and take the money */
+  /** a tech who may Mark complete and take the money */
   canCollect?: boolean
   /** a tech reads the week and changes nothing: no Schedule, Place, Move or drag */
   readOnly?: boolean

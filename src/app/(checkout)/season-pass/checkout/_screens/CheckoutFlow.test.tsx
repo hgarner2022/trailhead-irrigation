@@ -190,7 +190,7 @@ describe("CheckoutFlow", () => {
 
   it("offers the visit that is open now a calendar with times, the soonest day selected and no time chosen, and the visits months away only a timing", async () => {
     render(<CheckoutFlow season={2027} initialStep={4} prefill={{ address: "9 Elm St", town: "Erie", inspection: true, today: "2027-04-14" }} />)
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pick your days")
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Day and time")
     expect(await screen.findAllByRole("grid")).toHaveLength(1)
     const turnOn = screen.getByRole("region", { name: "Your spring turn-on" })
     // the open days, the soonest chosen and in focus
@@ -209,7 +209,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
     // Continue with no time tapped says what is missing and stays
     fireEvent.click(continueButton())
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pick your days")
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Day and time")
     expect(within(turnOn).getByText("Pick a time.")).toBeInTheDocument()
   })
 
@@ -467,7 +467,7 @@ describe("a renewal on the card on file", () => {
       fireEvent.click(screen.getByRole("button", { name: "Reserve 2028" }))
     })
     expect(screen.getByRole("alert")).toHaveTextContent("Your 2028 season is already reserved.")
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pick your days")
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Day and time")
   })
 
   it("keeps the card step when there is no card on file", () => {

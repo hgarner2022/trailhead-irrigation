@@ -12,6 +12,7 @@ import { receiptPath } from "@/lib/portal/receipt-path"
 import { textRyanHref } from "@/lib/portal/words"
 import { approveLabel, money, quoteOf, type QuoteStatus, type QuoteView } from "./quote-view"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
+import { cn } from "@/lib/utils"
 
 // The quote page (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.6 and "Deposits and card on file at approval"; Hannah's answers 3 to 7 of
 // Nov 20 2026): one quote behind a signed link, on a phone first, built like the pay page. The Trailhead badge, "Your quote", what it includes with its prices, the total,
@@ -20,7 +21,6 @@ import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 // Approve). The customer reads "quote", never "job", "line" or "stage", and nothing here promises a time, a refund, a reassurance or an expiry. Pure render over
 // props: the flow around it (`QuoteFlow`) keeps the steps. Client component only because Decline opens a dialog in the flow.
 
-const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 
 export interface QuoteScreenProps {
   quote: QuoteView
@@ -49,10 +49,15 @@ function Total({ quote, deposit = true }: { quote: QuoteView; deposit?: boolean 
 
 /** Text Ryan and Call Ryan: the way to a person, beside Approve and Decline. */
 function Reach({ quote }: { quote: QuoteView }) {
+  return <ReachButtons className="mt-3" text={`Hi Ryan, I have a question about quote ${quote.number} for ${quoteOf(quote)}.`} />
+}
+
+/** The two buttons, side by side: Text Ryan (with the words it opens with) and Call Ryan. */
+function ReachButtons({ text, className }: { text: string; className?: string }) {
   return (
-    <div data-slot="quote-reach" className="mt-3 grid grid-cols-2 gap-3">
+    <div data-slot="quote-reach" className={cn("grid grid-cols-2 gap-3", className)}>
       <Button asChild variant="outline" size="lg">
-        <a href={textRyanHref(`Hi Ryan, I have a question about quote ${quote.number} for ${quoteOf(quote)}.`)}>
+        <a href={textRyanHref(text)}>
           <MessageSquareText aria-hidden className="size-4" />
           Text Ryan
         </a>
@@ -148,16 +153,7 @@ function Gone({ title, line, quote }: { title: string; line: string; quote: Quot
           <Button asChild size="lg" className="w-full">
             <a href="/account">Sign in</a>
           </Button>
-          <p className="text-center text-base text-muted-foreground">
-            <a href={textRyanHref("Hi Ryan, my quote link did not open.")} className={LINK}>
-              Text Ryan
-            </a>
-            {" or "}
-            <a href={BUSINESS.phoneTel} className={LINK}>
-              call Ryan
-            </a>
-            .
-          </p>
+          <ReachButtons text="Hi Ryan, my quote link did not open." />
         </div>
       )}
     </>

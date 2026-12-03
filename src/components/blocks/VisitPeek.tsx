@@ -10,7 +10,7 @@ import { TextLink } from "./TextLink"
 
 // The peek (docs/plans/2026-11-26-scheduler-review-research.md, point 2): one click or Enter on a visit on the Schedule opens its facts in the product's docked SidePanel, a non-modal
 // aside beside the grid from 768 (the grid stays usable) and a full-height sheet on a phone. It shows the customer, service, day and time, length, who, where and the job, and three
-// buttons: Edit (one dialog changes the day, time, person and length), Mark done (only for a visit today or earlier) and Open job (the job's page, where the history, payments and photos
+// buttons: Edit (one dialog changes the day, time, person and length), Mark complete (only for a visit today or earlier) and Open job (the job's page, where the history, payments and photos
 // live). Opening another visit swaps the content; Escape or Close shuts it and the host returns focus to the block. Pure props, client component.
 
 export interface VisitPeekProps {
@@ -29,7 +29,7 @@ export interface VisitPeekProps {
   job: string
   done?: boolean
   waiting?: boolean
-  /** the visit is today or earlier and not done: Mark done is offered */
+  /** the visit is today or earlier and not complete: Mark complete is offered */
   canMarkDone: boolean
   /** the words of a clash, said under the facts */
   conflict?: string
@@ -80,7 +80,7 @@ export function VisitPeek({ customer, service, when, length, who, address, job, 
       className={`visit-peek max-md:h-dvh max-md:rounded-none ${className ?? ""}`}
       footer={
         <>
-          {primary && <Button type="button" size="touch" onClick={onMarkDone}>Mark done</Button>}
+          {primary && <Button type="button" size="touch" onClick={onMarkDone}>Mark complete</Button>}
           <Button type="button" size="touch" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>
           <Button type="button" size="touch" variant="outline" onClick={onOpenJob}>Open job</Button>
         </>

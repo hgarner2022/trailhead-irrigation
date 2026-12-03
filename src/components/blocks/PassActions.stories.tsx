@@ -36,7 +36,7 @@ export const AddInspection: Story = {
   },
 }
 
-/** The office's Cancel a visit, in the admin's "Change the pass": the one cancel flow's words, one optional Reason box, the destructive Cancel visit, every visit not done offered (no 24-hour cut-off for staff). */
+/** The office's Cancel a visit, in the admin's "Change the pass": the one cancel flow's words, one optional Reason box, the destructive Cancel visit, every visit not complete offered (no 24-hour cut-off for staff). */
 export const SkipVisit: Story = {
   args: { voice: "admin" },
   play: async ({ canvas, userEvent, args }) => {

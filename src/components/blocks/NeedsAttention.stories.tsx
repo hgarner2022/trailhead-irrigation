@@ -24,7 +24,7 @@ export const Default: Story = {
   render: (args) => narrow(<NeedsAttention {...args} />),
 }
 
-/** The row Home adds at render time for visits from earlier days nobody has marked done. */
+/** The row Home adds at render time for visits from earlier days nobody has marked complete. */
 export const WithNotClosed: Story = {
   args: { items: [...items, { kind: "not-closed", message: "3 jobs are late.", since: "2026-11-09T17:00:00Z" }, { kind: "pass-cancelled", passId: "p4", message: "A pass was canceled and its Jobber jobs could not be canceled by the API; remove them by hand", since: "2026-11-12T14:30:00Z" }] },
   render: (args) => narrow(<NeedsAttention {...args} />),

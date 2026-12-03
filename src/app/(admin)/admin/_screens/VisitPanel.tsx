@@ -33,7 +33,7 @@ import { dayLabel, dayOfVisit, kindLabel, priceWords, timeWords, visitFacts, whe
 // the customer panel. The header names the customer and what the visit is, with its two pills under the subtitle; the facts are When, Who,
 // Minutes, Price, Job (a link up) and the phone; then At the property, What is included, Notes and history, the job, the invoice when one
 // is out, and the messages. The footer is `RecordFooter` (`visitBar` says which buttons): every action is a button that acts at once or
-// opens one dialog, and after Mark done the body itself turns to "How is this paid?". A tech sees all of it and the buttons their role
+// opens one dialog, and after Mark complete the body itself turns to "How is this paid?". A tech sees all of it and the buttons their role
 // allows. On a laptop it is the drawer over the page; on a phone it is a sheet.
 
 /** The job the visit belongs to, one line: "Season Pass TH-2027-0007 · 2027" or "Repair · sold Nov 3", linking to that job on Jobs: the way up from a visit. */
@@ -127,7 +127,7 @@ export interface VisitPanelProps {
   onOpenChange: (open: boolean) => void
   onOpenVisit: (id: string) => void
   readOnly?: boolean
-  /** a tech who may Mark done and take the money, though the rest of the panel is read-only */
+  /** a tech who may Mark complete and take the money, though the rest of the panel is read-only */
   canCollect?: boolean
   actions?: VisitActions
   /** the record this one was opened from: the crumb above the title */
@@ -136,7 +136,7 @@ export interface VisitPanelProps {
 
 export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, back }: VisitPanelProps) {
   // Beat two ("How is this paid?") keeps the plan it opened with, as state: once the money has arrived the page refreshes and the visit has
-  // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark done the
+  // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark complete the
   // plan arrives with the refresh, so `wantCollect` waits for it once.
   const [collectPlan, setCollectPlan] = useState<CollectPlan | null>(null)
   const [settled, setSettled] = useState(false)

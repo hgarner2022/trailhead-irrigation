@@ -5,7 +5,7 @@
 import { collectPlan, paidWords, receiptLine, type CollectPlan, type PayChoice } from "@/lib/money/collect"
 import type { FieldStop } from "./field-model"
 
-/** The plan for a stop that was just marked done: the whole price is unpaid. `declined` is the card's last try that did not go through. */
+/** The plan for a stop that was just marked complete: the whole price is unpaid. `declined` is the card's last try that did not go through. */
 export function fieldPlan(stop: Pick<FieldStop, "price" | "card" | "isPass">, declined = false): CollectPlan {
   return collectPlan({
     amount: stop.price,

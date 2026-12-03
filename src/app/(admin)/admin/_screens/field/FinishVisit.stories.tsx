@@ -9,7 +9,7 @@ import { PEOPLE } from "./field-app-fixture"
 import { HISTORY, byId } from "./field-fixture"
 import type { FieldStop } from "./field-model"
 
-// Finishing a visit with the office's own pieces (Dec 1 2026, parity matrix V4 to V9, V16, V19, V21, C1, C2, T1): the footer is `visitBar` through `VisitFooter` (Undo done, Move, Not done, Edit, Cancel visit, Refund), the lines are
+// Finishing a visit with the office's own pieces (Dec 1 2026, parity matrix V4 to V9, V16, V19, V21, C1, C2, T1): the footer is `visitBar` through `VisitFooter` (Undo complete, Move, Not complete, Edit, Cancel visit, Refund), the lines are
 // the office's `PageLines`, the message is the office's `MessageDialog`, Edit property is the customer panel's fields. The actions answer in memory the way the API would, in the API's own words.
 
 function Harness({ initial, started = true, who = "Ryan" }: { initial: FieldStop; started?: boolean; /** the signed-in person's first name */ who?: string }) {
@@ -41,7 +41,7 @@ const body = (el: HTMLElement) => within(el.ownerDocument.body)
 const doneUnpaid = (id: string): FieldStop => ({ ...byId(id), done: true, money: "owed", moneyWord: `$${byId(id).price} unpaid` })
 const donePaid = (id: string): FieldStop => ({ ...byId(id), done: true, money: "paid", moneyWord: "Paid, Venmo" })
 
-/** Done and unpaid: Collect leads, and Undo done is under More while no payment row exists; it puts the visit back to Mark done with ten seconds of Undo. */
+/** Done and unpaid: Collect leads, and Undo complete is under More while no payment row exists; it puts the visit back to Mark complete with ten seconds of Undo. */
 export const UndoDone: Story = {
   ...phone,
   args: { initial: doneUnpaid("f2") },
@@ -49,19 +49,19 @@ export const UndoDone: Story = {
     const ui = body(canvasElement)
     await expect(await ui.findByRole("button", { name: "Collect $115" })).toBeInTheDocument()
     await userEvent.click(ui.getByRole("button", { name: "More" }))
-    await userEvent.click(await ui.findByRole("menuitem", { name: "Undo done" }))
-    await expect(await ui.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await userEvent.click(await ui.findByRole("menuitem", { name: "Undo complete" }))
+    await expect(await ui.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
   },
 }
 
-/** Done and paid: Undo done is gone (a payment row exists), Refund is a row under More and the visit reads unpaid again; nothing is deleted. */
+/** Done and paid: Undo complete is gone (a payment row exists), Refund is a row under More and the visit reads unpaid again; nothing is deleted. */
 export const RefundRow: Story = {
   ...phone,
   args: { initial: donePaid("f2") },
   play: async ({ canvasElement }) => {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
-    await expect(ui.queryByRole("menuitem", { name: "Undo done" })).toBeNull()
+    await expect(ui.queryByRole("menuitem", { name: "Undo complete" })).toBeNull()
     await userEvent.click(await ui.findByRole("menuitem", { name: "Refund $115" }))
     await userEvent.click(await ui.findByRole("button", { name: "Refund $115" }))
     await expect(await ui.findByRole("button", { name: "Collect $115" })).toBeInTheDocument()
@@ -136,6 +136,6 @@ export const OnMyWayNamesYou: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: "On my way" }))
     await expect(await ui.findByText(/Texted Christopher\./)).toBeInTheDocument()
     await expect(ui.getByRole("button", { name: "Undo" })).toBeInTheDocument()
-    await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
   },
 }

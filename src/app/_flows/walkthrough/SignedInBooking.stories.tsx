@@ -16,7 +16,7 @@ const play: Story["play"] = async ({ canvasElement }) => {
   window.postMessage({ walk: "cmd", cmd: "go", step: "empty" }, "*")
   await userEvent.click(await c.findByRole("link", { name: /^Spring turn-on/ }))
   await waitFor(() => expect(where(canvasElement)).toBe("book"))
-  await expect(await c.findByRole("heading", { name: "Day" })).toBeInTheDocument()
+  await expect(await c.findByRole("heading", { name: "Day and time" })).toBeInTheDocument()
   await userEvent.click((await c.findAllByRole("radio", { name: /\d:\d\d [ap]m/ }))[0]!)
   await userEvent.click(await c.findByRole("button", { name: "Continue" }))
   await userEvent.click(await c.findByRole("button", { name: "Confirm and book" }))

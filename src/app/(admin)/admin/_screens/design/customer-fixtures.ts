@@ -76,8 +76,8 @@ function rawCustomer(state: CustomerState): CustomerPageData {
           { id: "p2027", name: "Season Pass 2027", open: true, sortDay: "2027-05-03", day: day("2027-05-03", "May 3, 2027", "9:00 am", 2), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null, note: "Charged after each visit" },
           { id: "j1", name: "Sprinkler repair", open: true, sortDay: "2026-11-13", day: day("2026-11-13", "Nov 19, 2026", "2:30 pm"), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null },
           { id: "j3", name: "Sprinkler repair", open: false, sortDay: "2026-11-06", day: day("2026-11-06", "Nov 12, 2026", "9:00 am"), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Invoice sent", note: "due Nov 26" } },
-          { id: "j2", name: "Fall blowout", open: false, sortDay: "2026-10-12", day: day("2026-10-12", "Oct 12, 2026", "Done at 9:40 am", 4), who: "Aaron Lee", status: "done", statusLabel: "Complete", money: { word: "Paid, Venmo" } },
-          { id: "j0", name: "Spring turn-on", open: false, sortDay: "2026-04-14", day: day("2026-04-14", "Apr 14, 2026", "Done at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
+          { id: "j2", name: "Fall blowout", open: false, sortDay: "2026-10-12", day: day("2026-10-12", "Oct 12, 2026", "Complete at 9:40 am", 4), who: "Aaron Lee", status: "done", statusLabel: "Complete", money: { word: "Paid, Venmo" } },
+          { id: "j0", name: "Spring turn-on", open: false, sortDay: "2026-04-14", day: day("2026-04-14", "Apr 14, 2026", "Complete at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
         ],
         billing: {
           line: "$145 unpaid",
@@ -122,7 +122,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         },
         jobs: [
           { id: "p2027", name: "Season Pass 2027", open: true, sortDay: "2027-05-03", day: day("2027-05-03", "May 3, 2027", "9:00 am", 2), who: RYAN, status: "scheduled", statusLabel: "Scheduled", money: null, note: "Charged after each visit" },
-          { id: "p2026", name: "Season Pass 2026", open: false, sortDay: "2026-10-14", day: day("2026-10-14", "Oct 14, 2026", "Done at 9:40 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
+          { id: "p2026", name: "Season Pass 2026", open: false, sortDay: "2026-10-14", day: day("2026-10-14", "Oct 14, 2026", "Complete at 9:40 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } },
         ],
         billing: {
           line: "Paid in full",
@@ -147,7 +147,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
           facts: passFacts("6", "Active", "$0 of $210 paid"),
           card: "Visa ending 1881",
           renewedFrom: { season: 2026, number: "TH-2026-0003", jobId: "p2026" },
-          earlier: [{ season: 2026, number: "TH-2026-0003", jobId: "p2026", state: "Done", renewedAs: { season: 2027, number: "TH-2027-0011", jobId: "p2027" } }],
+          earlier: [{ season: 2026, number: "TH-2026-0003", jobId: "p2026", state: "Complete", renewedAs: { season: 2027, number: "TH-2027-0011", jobId: "p2027" } }],
         },
       })
     case "one-off":
@@ -252,7 +252,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$145", sub: "Past due since May 4, 2026", alert: true, invoiceId: "i1" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "No card", sub: "Add one when you collect" } },
         unpaid: "$145",
         openInvoice: { id: "i1", number: "INV-2026-0003", amount: "$145", jobName: "Spring turn-on", due: "May 4, 2026" },
-        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2026-04-20", day: day("2026-04-20", "Apr 20, 2026", "Done at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Past due since May 4", tone: "past-due" } }],
+        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2026-04-20", day: day("2026-04-20", "Apr 20, 2026", "Complete at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Past due since May 4", tone: "past-due" } }],
         billing: { line: "Past due since May 4, 2026", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0003", jobId: "j1", jobName: "Spring turn-on", amount: "$145", sent: "Apr 20, 2026", due: "May 4, 2026", status: "overdue", statusLabel: "Past due", sortDay: "2026-04-20" }], payments: [] },
         notes: [event("n1", "2026-04-20T21:00:00Z", "Sent invoice INV-2026-0003, $145, due May 4, 2026")],
       })
@@ -278,7 +278,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         address: ["70 Ridge Rd", "Lafayette, CO"],
         subtitle: "Customer since Apr 2023 · 70 Ridge Rd, Lafayette",
         statusFacts: { archivedAt: "2026-11-14", jobs: [], visitAhead: false, passInForce: false },
-        jobs: [{ id: "j1", name: "Fall blowout", open: false, sortDay: "2023-10-12", day: day("2023-10-12", "Oct 12, 2023", "Done at 9:40 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }],
+        jobs: [{ id: "j1", name: "Fall blowout", open: false, sortDay: "2023-10-12", day: day("2023-10-12", "Oct 12, 2023", "Complete at 9:40 am", 4), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Paid, card" } }],
         billing: { line: "Paid in full", settled: "paid", tone: "plain", total: "$95", paid: "$95", unpaid: "$0", invoices: [], payments: [{ id: "p1", receipt: "R-0455", date: "Oct 12, 2023", sortDay: "2023-10-12", jobId: "j1", jobName: "Fall blowout", how: "Card", amount: "$95" }] },
         notes: [event("n2", "2026-11-14T15:00:00Z", "Archived the customer"), event("n1", "2023-10-12T21:00:00Z", "Marked the fall blowout done")],
       })

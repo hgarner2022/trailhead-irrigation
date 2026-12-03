@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
-/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark done (no dialog), Charge $115, then Next. The play counts them. */
+/** The hot path is FOUR presses a stop (decided Dec 2 2026, was seven): On my way (it texts at once and opens the stop; the Undo line is at the bottom), Mark complete (no dialog), Charge $115, then Next. The play counts them. */
 export const Phone: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
@@ -26,11 +26,11 @@ export const Phone: Story = {
     const press = async (name: string | RegExp) => (presses++, userEvent.click(await canvas.findByRole("button", { name })))
     await press("On my way")
     await expect(await within(canvasElement.ownerDocument.body).findByText(/Texted Christopher\./)).toBeInTheDocument()
-    await press("Mark done")
+    await press("Mark complete")
     await press("Charge $115")
     await expect(await canvas.findByText("$115 paid")).toBeInTheDocument()
     await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
-    // once a payment exists Undo done is refused, so the toast that offered it is gone
+    // once a payment exists Undo complete is refused, so the toast that offered it is gone
     await expect(within(canvasElement.ownerDocument.body).queryByRole("button", { name: "Undo" })).toBeNull()
     await press("Next visit: 153 Weld County Rd 5")
     await expect(await canvas.findByRole("heading", { level: 1, name: "153 Weld County Rd 5" })).toBeInTheDocument()

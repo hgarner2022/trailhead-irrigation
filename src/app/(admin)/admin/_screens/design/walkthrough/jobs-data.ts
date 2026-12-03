@@ -46,28 +46,28 @@ const g = (id: string, name: string, service: string, title: string, property: s
 
 const BASE_ROWS: GridJob[] = [
   // Andrea Dalton as the customer walkthrough knows her: one paid repair on Tue Nov 3 and no Season Pass (the pass showcase is Dale Whitaker's)
-  g("andrea-repair", "Andrea Dalton", "Sprinkler repair", "Sprinkler repair", "480 Briggs St, Erie", "done", "1 of 1 done", 145, "paid", "Paid, card", "None", RYAN, "2026"),
+  g("andrea-repair", "Andrea Dalton", "Sprinkler repair", "Sprinkler repair", "480 Briggs St, Erie", "done", "1 of 1 complete", 145, "paid", "Paid, card", "None", RYAN, "2026"),
   // the job the flow walks, from Unscheduled to billed
-  g("flow-repair", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "unscheduled", "0 of 1 done", 145, null, "", "Unscheduled", NOONE),
+  g("flow-repair", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "unscheduled", "0 of 1 complete", 145, null, "", "Unscheduled", NOONE),
   // Ana Ruiz's repair of Nov 4: done, the invoice is out
-  g("ana-repair-earlier", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "done", "1 of 1 done", 145, "bill-sent", "Invoice sent, due Nov 19", "None", AARON, "2026"),
-  g("marcus-repair", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 6", "None", RYAN, "2026"),
-  g("dale-pass-2027", "Dale Whitaker", "Season Pass", "Season Pass TH-2027-0011", "212 Main St, Lafayette", "scheduled", "0 of 2 done", 240, null, "", "Mon, May 3", RYAN, "2027"),
-  g("dale-pass-2026", "Dale Whitaker", "Season Pass", "Season Pass TH-2026-0003", "212 Main St, Lafayette", "done", "2 of 2 done", 240, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("g-reese", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 done", 95, "overdue", "Past due since Nov 11", "None", RYAN, "2026"),
-  g("g-joe", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 done", 145, "overdue", "Past due since Nov 6", "None", AARON),
-  g("g-lena", "Lena Park", "Sprinkler repair", "Sprinkler repair", "7 Oak Ct, Lafayette", "done", "1 of 1 done", 145, "bill-sent", "Invoice sent, due Nov 19", "None", RYAN),
-  g("g-greg", "Greg Olsen", "Fall blowout", "Fall blowout", "5 Birch Ln, Erie", "done", "1 of 1 done", 115, "bill-sent", "Invoice sent, due Nov 24", "None", AARON),
-  g("g-sam", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "done", "1 of 1 done", 145, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("g-dana", "Dana Cho", "Fall blowout", "Fall blowout", "18 Cedar Way, Erie", "done", "1 of 1 done", 115, "paid", "Paid, card", "None", RYAN, "2026"),
-  g("g-priya", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 done", 145, "paid", "Paid, check", "None", AARON),
-  g("g-tom", "Tom Becker", "Sprinkler repair", "Sprinkler repair", "600 Hill Rd, Broomfield", "cancelled", "0 of 1 done", 145, null, "", "None", NOONE),
-  g("g-lena-lights", "Lena Park", "Christmas lights", "Christmas lights", "7 Oak Ct, Lafayette", "unscheduled", "0 of 1 done", 600, null, "", "Unscheduled", NOONE),
-  g("hal-turn-on", "Hal Reed", "Spring turn-on", "Spring turn-on", "41 Cottonwood Dr, Erie", "done", "1 of 1 done", 145, "overdue", "Past due since May 4", "None", RYAN, "2026"),
-  g("ivy-repair", "Ivy Lund", "Sprinkler repair", "Sprinkler repair", "9 Meadow Ln, Louisville", "done", "1 of 1 done", 145, "paid", "Paid, check", "None", RYAN, "2024"),
-  g("gus-blowout", "Gus Pratt", "Fall blowout", "Fall blowout", "70 Ridge Rd, Lafayette", "done", "1 of 1 done", 95, "paid", "Paid, card", "None", RYAN, "2023"),
+  g("ana-repair-earlier", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "done", "1 of 1 complete", 145, "bill-sent", "Invoice sent, due Nov 19", "None", AARON, "2026"),
+  g("marcus-repair", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 complete", 145, "overdue", "Past due since Nov 6", "None", RYAN, "2026"),
+  g("dale-pass-2027", "Dale Whitaker", "Season Pass", "Season Pass TH-2027-0011", "212 Main St, Lafayette", "scheduled", "0 of 2 complete", 240, null, "", "Mon, May 3", RYAN, "2027"),
+  g("dale-pass-2026", "Dale Whitaker", "Season Pass", "Season Pass TH-2026-0003", "212 Main St, Lafayette", "done", "2 of 2 complete", 240, "paid", "Paid, card", "None", RYAN, "2026"),
+  g("g-reese", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 complete", 95, "overdue", "Past due since Nov 11", "None", RYAN, "2026"),
+  g("g-joe", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 complete", 145, "overdue", "Past due since Nov 6", "None", AARON),
+  g("g-lena", "Lena Park", "Sprinkler repair", "Sprinkler repair", "7 Oak Ct, Lafayette", "done", "1 of 1 complete", 145, "bill-sent", "Invoice sent, due Nov 19", "None", RYAN),
+  g("g-greg", "Greg Olsen", "Fall blowout", "Fall blowout", "5 Birch Ln, Erie", "done", "1 of 1 complete", 115, "bill-sent", "Invoice sent, due Nov 24", "None", AARON),
+  g("g-sam", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "done", "1 of 1 complete", 145, "paid", "Paid, card", "None", RYAN, "2026"),
+  g("g-dana", "Dana Cho", "Fall blowout", "Fall blowout", "18 Cedar Way, Erie", "done", "1 of 1 complete", 115, "paid", "Paid, card", "None", RYAN, "2026"),
+  g("g-priya", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 complete", 145, "paid", "Paid, check", "None", AARON),
+  g("g-tom", "Tom Becker", "Sprinkler repair", "Sprinkler repair", "600 Hill Rd, Broomfield", "cancelled", "0 of 1 complete", 145, null, "", "None", NOONE),
+  g("g-lena-lights", "Lena Park", "Christmas lights", "Christmas lights", "7 Oak Ct, Lafayette", "unscheduled", "0 of 1 complete", 600, null, "", "Unscheduled", NOONE),
+  g("hal-turn-on", "Hal Reed", "Spring turn-on", "Spring turn-on", "41 Cottonwood Dr, Erie", "done", "1 of 1 complete", 145, "overdue", "Past due since May 4", "None", RYAN, "2026"),
+  g("ivy-repair", "Ivy Lund", "Sprinkler repair", "Sprinkler repair", "9 Meadow Ln, Louisville", "done", "1 of 1 complete", 145, "paid", "Paid, check", "None", RYAN, "2024"),
+  g("gus-blowout", "Gus Pratt", "Fall blowout", "Fall blowout", "70 Ridge Rd, Lafayette", "done", "1 of 1 complete", 95, "paid", "Paid, card", "None", RYAN, "2023"),
   // the job made from Nora Quinn's approved quote (Nov 22 2026: a job exists only once its quote is approved); its stage, total and billing are read again from the quote store by `allRows`
-  g("qj-0005", "Nora Quinn", "Christmas lights", "Christmas lights", "12 Elk Ct, Louisville", "unscheduled", "0 of 1 done", 750, null, "", "Unscheduled", NOONE),
+  g("qj-0005", "Nora Quinn", "Christmas lights", "Christmas lights", "12 Elk Ct, Louisville", "unscheduled", "0 of 1 complete", 750, null, "", "Unscheduled", NOONE),
 ]
 
 /** The day a done job that is not on this week's calendar was finished: its page says so, never "Today". */
@@ -80,7 +80,7 @@ const PAID_WORD = { venmo: "Venmo", check: "Check", card: "card" } as const
 const newWeekRow = (w: (typeof WEEK_VISITS)[number]): GridJob => {
   const stage: GridStatus = w.done ? "done" : w.late ? "late" : w.day === WEEK_TODAY ? "today" : "scheduled"
   const money: Pick<GridJob, "billingState" | "billing"> = w.done ? (w.paidBy ? { billingState: "paid", billing: `Paid, ${PAID_WORD[w.paidBy]}` } : { billingState: "owed", billing: `$${w.price} unpaid` }) : { billingState: null, billing: "" }
-  return { ...g(w.id, w.name, w.service, w.service, w.property, stage, w.done ? "1 of 1 done" : "0 of 1 done", w.price, money.billingState, money.billing, weekNext(w), w.who), season: w.done ? "2026" : "" }
+  return { ...g(w.id, w.name, w.service, w.service, w.property, stage, w.done ? "1 of 1 complete" : "0 of 1 complete", w.price, money.billingState, money.billing, weekNext(w), w.who), season: w.done ? "2026" : "" }
 }
 const newWeekRows: GridJob[] = WEEK_VISITS.filter((w) => w.isNew).map(newWeekRow)
 export const GRID_ROWS: GridJob[] = [...BASE_ROWS.map(weekRow), ...newWeekRows]
@@ -191,7 +191,7 @@ function withWeek(id: string, data: JobPageData): JobPageData {
   }
   if (!w) return data
   const f = weekFacts(w)
-  const swap = (t: string) => t.replace("Wed, Nov 18", weekDayShort(w.day)).replace("Thu, Nov 12 at 9:00 am", w.start === null ? weekDayShort(w.day) : `${weekDayShort(w.day)} at ${f.time.replace("Done at ", "")}`)
+  const swap = (t: string) => t.replace("Wed, Nov 18", weekDayShort(w.day)).replace("Thu, Nov 12 at 9:00 am", w.start === null ? weekDayShort(w.day) : `${weekDayShort(w.day)} at ${f.time.replace("Complete at ", "")}`)
   return {
     ...data,
     when: [["Day", f.day], ["Time", f.time], ["Who", f.who]],

@@ -35,8 +35,8 @@ import { EditPropertyDialog } from "./EditPropertyDialog"
 
 // "I'm here": one visit for the person at the curb (research, jobs 1 to 5; Storybook only). The street is the title; then the way in as one calm callout, Directions, Call and Send a message (the office's logged dialog), the
 // customer and the job as the two links to their pages, what is included as the office's lines (add, edit or cancel one: the price is changed on the spot), the checklist, the photos, the yard's facts with Edit property, the messages and
-// Notes and history. The pinned bar is the office's own footer (`visitBar` through `VisitFooter`): On my way, then Mark done; Move, Not done, Edit, Cancel visit, Undo done and Refund where the office has them. A visit done and unpaid
-// says Collect, and Mark done opens "How is this paid?".
+// Notes and history. The pinned bar is the office's own footer (`visitBar` through `VisitFooter`): On my way, then Mark complete; Move, Not complete, Edit, Cancel visit, Undo complete and Refund where the office has them. A visit complete and unpaid
+// says Collect, and Mark complete opens "How is this paid?".
 
 type Answer = { ok: true } | { ok: false; message: string }
 type Phase = "before" | "sent" | "working"
@@ -60,7 +60,7 @@ export interface AtVisitScreenProps {
   /** `notify` false is "Start without notifying" */
   onMyWay?: (notify: boolean) => Promise<Answer>
   onMarkDone?: () => void
-  /** Collect on a visit done and unpaid */
+  /** Collect on a visit complete and unpaid */
   onCollect?: () => void
   onAddPhoto?: (file: File) => Promise<AddPhotoResult>
   onNote?: (text: string) => Promise<Answer>
@@ -68,9 +68,9 @@ export interface AtVisitScreenProps {
   onPrice?: (price: number) => void
   onOpenCustomer?: () => void
   onOpenJob?: () => void
-  /** the Not done flow is the office's own dialog (`NotDoneDialog`, one model in `not-done-flow.ts`); false hides it */
+  /** the Not complete flow is the office's own dialog (`NotDoneDialog`, one model in `not-done-flow.ts`); false hides it */
   notDone?: boolean
-  /** Not done's "Later" was written: the visit left the day for Unscheduled */
+  /** Not complete's "Later" was written: the visit left the day for Unscheduled */
   onNotDoneLater?: () => void
   /** start in this phase (a story) */
   initialPhase?: Phase
@@ -206,7 +206,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
       <FieldNotDone visit={facts.visit} today={day} actions={actions} open={notDoneOpen} onOpenChange={setNotDoneOpen} onLeft={onNotDoneLater} />
       {messaging && <MessageDialog facts={confirm} onClose={() => setMessaging(false)} onSend={(m) => void actions?.sendText(facts.visit.clientId, stop.id, m.body)} />}
       {property && <EditPropertyDialog propertyId={`property-${facts.visit.clientId}`} yard={stop.yard ?? { mustBeHome: false }} actions={actions} onClose={() => setProperty(false)} />}
-      {stop.done && !state && <Notice tone="success">Done</Notice>}
+      {stop.done && !state && <Notice tone="success">Complete</Notice>}
     </FieldShell>
   )
 }

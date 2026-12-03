@@ -28,7 +28,7 @@ export const PUSHES: readonly PushDef[] = [
   { id: "charge-failed", title: "Card failed", source: { from: "needs-action", kind: "charge-failed" }, to: "admins", opens: "customer", silent: false },
   { id: "not-closed", title: "Late jobs", source: { from: "needs-action", kind: "not-closed" }, to: "person", opens: "visit", silent: false },
   { id: "text-undelivered", title: "Text problem", source: { from: "needs-action", kind: "text-undelivered" }, to: "person", opens: "visit", silent: true },
-  { id: "owed", title: "Done, unpaid", source: { from: "needs-action", kind: "owed" }, to: "person", opens: "visit", silent: true },
+  { id: "owed", title: "Complete, unpaid", source: { from: "needs-action", kind: "owed" }, to: "person", opens: "visit", silent: true },
   { id: "overdue", title: "Invoice past due", source: { from: "needs-action", kind: "overdue" }, to: "admins", opens: "invoice", silent: true },
   { id: "card-expiring", title: "Card expiring", source: { from: "needs-action", kind: "card-expiring" }, to: "admins", opens: "customer", silent: true },
   { id: "new-pass", title: "New pass", source: { from: "needs-action", kind: "new-pass" }, to: "admins", opens: "job", silent: true },

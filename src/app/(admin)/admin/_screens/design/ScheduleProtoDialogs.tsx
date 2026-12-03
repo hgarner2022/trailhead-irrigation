@@ -5,12 +5,10 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { firstNameOf } from "@/lib/admin/people"
 import { useState } from "react"
 import { hoursWords } from "@/lib/admin/day-fill"
-import { OrderDayDialog } from "./OrderDayDialog"
 import { ScheduleAllDialog } from "./ScheduleAllDialog"
 import { ScheduleDialog } from "./ScheduleDialog"
 import { windowLines } from "./schedule-window"
 import { scheduleAllPlan } from "./schedule-all"
-import { orderDay } from "./schedule-order"
 import type { Dialog, Proto } from "./use-schedule-prototype"
 
 // The dialogs the Schedule prototype opens, one at a time: the one Schedule dialog (Edit for a visit on the calendar, Schedule for a job with no day, the best times inside), "Move anyway?"
@@ -73,22 +71,10 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
           ))}
         </ConfirmDialog>
       )}
-      {d?.kind === "order" && <OrderDay p={p} personId={d.personId} />}
       {d?.kind === "schedule-all" && <ScheduleAll p={p} />}
       <CalendarKeysHelp open={p.keys.helpOpen} onOpenChange={p.keys.setHelpOpen} />
     </>
   )
-}
-
-/** Reorder stops for one person's day in view: the plan is read from the calendar as it stands, the confirm is one change with one Undo. */
-function OrderDay({ p, personId }: { p: Proto; personId: string }) {
-  const { state } = p
-  const person = p.people.find((x) => x.id === personId)
-  if (!person) return null
-  const cal = { people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }
-  const plan = orderDay(cal, person, p.day)
-  const message = plan.saved > 0 ? `Stops reordered. ${hoursWords(plan.saved)} less driving.` : "Stops reordered."
-  return <OrderDayDialog plan={plan} meta={state.meta} who={firstNameOf(person.name) ?? person.name} onClose={() => p.setDialog(null)} onConfirm={() => p.dispatch({ type: "order-day", moves: plan.moves, message })} onAnotherDay={(id) => p.setDialog({ kind: "schedule", id, job: false })} />
 }
 
 /** Schedule all N: where each job with no day would go, planned again whenever a row is removed. */

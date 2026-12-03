@@ -1,4 +1,4 @@
-// The words of an event: one sentence per kind, in the words of docs/UX_WRITING.md (marked done, moved, set; never "closed",
+// The words of an event: one sentence per kind, in the words of docs/UX_WRITING.md (marked complete, moved, set; never "closed",
 // "failed" or "declined"). Pure, so the API, the admin's shaping and the stories all read the same sentence. The date in front
 // of the line ("Nov 17") is the screen's, not this file's.
 import { monthDay, monthShort, preferencePhrase } from "@/lib/admin/format"
@@ -17,9 +17,9 @@ export interface EventForWords {
 export interface EventWords {
   /** "Ryan", "the customer" or "Trailhead" */
   actor: string
-  /** the sentence on its own: "Spring turn-on marked done, paid by Venmo" */
+  /** the sentence on its own: "Spring turn-on marked complete, paid by Venmo" */
   what: string
-  /** the actor and the sentence together: "Ryan: Spring turn-on marked done, paid by Venmo" */
+  /** the actor and the sentence together: "Ryan: Spring turn-on marked complete, paid by Venmo" */
   text: string
 }
 
@@ -178,14 +178,14 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
     }
     case "visit.done": {
       const paid = str(d.paidBy)
-      return `${name} marked done${paid ? (paid === "bill" ? ", invoice sent" : `, paid by ${methodWords(paid)}`) : ""}`
+      return `${name} marked complete${paid ? (paid === "bill" ? ", invoice sent" : `, paid by ${methodWords(paid)}`) : ""}`
     }
-    case "visit.undone": return `${name} put back to not done`
+    case "visit.undone": return `${name} put back to not complete`
     case "visit.not-done": {
       const reason = str(d.reason)
       const why = reason ? (NOT_DONE_LABEL[reason as NotDoneReason] ?? reason) : undefined
       const note = str(d.note)
-      return `${name} marked not done${why ? `, ${why.charAt(0).toLowerCase()}${why.slice(1)}` : ""}${note ? `: ${note}` : ""}`
+      return `${name} marked not complete${why ? `, ${why.charAt(0).toLowerCase()}${why.slice(1)}` : ""}${note ? `: ${note}` : ""}`
     }
     case "visit.cancelled": return `${name} canceled${e.who === "customer" ? " from the account" : ""}${str(d.reason) ? `, ${d.reason}` : ""}`
     case "visit.skipped": return `${name} skipped`

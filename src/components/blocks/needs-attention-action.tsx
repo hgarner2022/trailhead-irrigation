@@ -22,7 +22,7 @@ export const ACTION_LABELS: Record<Attention["kind"], string> = {
   "no-card": "Send card link",
   "jobs-failed": "Retry",
   "card-expiring": "Send card link",
-  "not-closed": "Mark done",
+  "not-closed": "Mark complete",
   "pass-cancelled": "Open",
   "customer-changed": "Open job",
   "texts-paused": "Open Settings",

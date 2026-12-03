@@ -17,12 +17,12 @@ describe("ConfirmDialog", () => {
   it("draws a destructive confirm in the destructive colour and any other in the primary", () => {
     const { rerender } = render(<ConfirmDialog {...base} destructive />)
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel job" })).toHaveClass("bg-destructive")
-    rerender(<ConfirmDialog {...base} title="Mark done" confirmLabel="Mark done" />)
-    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark done" })).not.toHaveClass("bg-destructive")
+    rerender(<ConfirmDialog {...base} title="Mark complete" confirmLabel="Mark complete" />)
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark complete" })).not.toHaveClass("bg-destructive")
   })
 
   it("dismisses with Cancel when the question is not destructive", () => {
-    render(<ConfirmDialog {...base} title="Mark done" confirmLabel="Mark done" />)
+    render(<ConfirmDialog {...base} title="Mark complete" confirmLabel="Mark complete" />)
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" })).toBeInTheDocument()
   })
 

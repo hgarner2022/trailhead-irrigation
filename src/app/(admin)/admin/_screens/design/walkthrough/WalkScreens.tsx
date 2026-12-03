@@ -154,9 +154,9 @@ export function RouteScreen({ route, ...rest }: RouteScreenProps) {
   return <RouteScreenBody route={route} {...rest} />
 }
 
-export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the customers this person may see (a tech: their own visits'); everyone when left out */ canSeeCustomer?: (id: string) => boolean; /** the prototype's own controls (the job-state chips, the flow strip): false in the field app, which shows the job as it is */ jobStates?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
+export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the customers this person may see (a tech: their own visits'); everyone when left out */ canSeeCustomer?: (id: string) => boolean; /** the prototype's own controls (the job-state chips, the flow strip): false in the field app, which shows the job as it is */ jobStates?: boolean; /** the signed-in person is a technician: customer pages without money or Edit, and no invoice pages */ tech?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
 
-function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, canSeeCustomer, jobStates = true, onJobCreated, onOpenSettings }: RouteScreenProps) {
+function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, canSeeCustomer, jobStates = true, tech = false, onJobCreated, onOpenSettings }: RouteScreenProps) {
   switch (route.screen) {
     case "requests":
       return <RequestsRoute filter={route.filter === "new" ? "new" : undefined} onOpen={onOpenRequest} />
@@ -182,11 +182,11 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     }
     case "customer": {
       const d = customerPage(route.id ?? "")
-      if (d) return <CustomerPage unbuilt customer={d} />
+      if (d) return <CustomerPage unbuilt tech={tech} customer={d} />
       return <NotFound what="That customer" />
     }
     case "invoice": {
-      const inv = invoicePage(route.id ?? "")
+      const inv = tech ? undefined : invoicePage(route.id ?? "")
       return inv ? <InvoicePage invoice={inv} /> : <NotFound what="That invoice" />
     }
     case "receipt":

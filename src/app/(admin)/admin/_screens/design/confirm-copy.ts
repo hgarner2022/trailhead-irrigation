@@ -14,7 +14,7 @@ export interface ConfirmCopy {
   /** a checkbox, checked by default, that adds a part to what goes out: the sentence reads `with` when checked and `without` when not */
   /** the quiet twin under the caret: every customer-facing action can go ahead without notifying */
   quiet?: string
-  /** Mark done on a late job asks which day it was done; the days offered, the first the default */
+  /** Mark complete on a late job asks which day it was done; the days offered, the first the default */
   /** asks which day it was done on, on the calendar; `today` is the latest day that may be chosen (the prototype's today) */
   doneOn?: { today: string }
   reportOption?: { label: string; with: string; without: string }
@@ -29,7 +29,7 @@ export interface ConfirmFacts {
   email?: string
   /** no text has gone to this number yet, so the next one carries the opt-out line */
   firstText?: boolean
-  /** the day passed and the job was never marked done */
+  /** the day passed and the job was never marked complete */
   late?: boolean
   /** the customer's full name */
   customer?: string
@@ -149,9 +149,9 @@ export function footerConfirms(f: ConfirmFacts): Record<string, ConfirmCopy> {
   return {
     Move: { title: "Move the visit", message: `Move the ${f.service} to Thu, Nov 19 at 9:00 am and text ${f.first} the new day.`, confirmLabel: "Move the visit" },
     "On my way": { title: "On my way", message: `Notify ${f.first} that ${f.who ?? "Ryan"} is on the way to ${f.address}, by text, and mark the job Active.`, confirmLabel: "Send and start", quiet: "Start without notifying" },
-    "Mark done": f.late
-      ? { title: "Mark done", message: `When was the ${f.service} at ${f.address} done? Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done", doneOn: { today: "2026-11-12" } }
-      : { title: "Mark done", message: `Mark the ${f.service} done at ${f.address}? Done now, 10:05 am. Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done" },
+    "Mark complete": f.late
+      ? { title: "Mark complete", message: `When was the ${f.service} at ${f.address} completed? Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark complete", doneOn: { today: "2026-11-12" } }
+      : { title: "Mark complete", message: `Mark the ${f.service} complete at ${f.address}? Complete now, 10:05 am. Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark complete" },
     "Send a payment reminder": {
       title: "Send a payment reminder",
       message: `Send this text to ${f.first} at ${f.phone}.`,
@@ -163,7 +163,6 @@ export function footerConfirms(f: ConfirmFacts): Record<string, ConfirmCopy> {
     "Skip a visit": { title: "Skip a visit", message: `Skip the next visit on ${f.first}'s Season Pass. ${f.first} gets an email that it is skipped, and nothing is charged for it.`, confirmLabel: "Skip the visit" },
     "Send card link": { title: "Send the card link", message: `Text ${f.first} at ${f.phone} a link to add a card.`, confirmLabel: "Send the link" },
     "Cancel job": { title: "Cancel job", message: `Cancel this job. ${f.first} gets ${f.channel === "email" ? "an email" : "a text"} that the ${f.service} is canceled. Nothing is charged.`, confirmLabel: "Cancel job", destructive: true, quiet: "Cancel without notifying" },
-    "Delete job": { title: "Delete job", message: `Delete this job for ${f.customer ?? f.first}? It was added by mistake and nothing was sent or charged. This cannot be undone.`, confirmLabel: "Delete", destructive: true },
     "Cancel pass": { title: "Cancel pass", message: `Cancel the Season Pass. ${f.first} gets an email that it is canceled and the visits ahead are removed. Nothing more is charged.`, confirmLabel: "Cancel pass", destructive: true },
   }
 }

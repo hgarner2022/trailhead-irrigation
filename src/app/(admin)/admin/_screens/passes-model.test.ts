@@ -100,7 +100,7 @@ describe("jobRows", () => {
     ])
   })
 
-  it("flags a visit whose day has passed and was not marked done, and a done visit whose card failed", () => {
+  it("flags a visit whose day has passed and was not marked complete, and a done visit whose card failed", () => {
     const late: Pass = { ...passes[2], cardFailedAt: "2026-11-10T15:00:00Z", visits: [{ ...passes[2].visits[0], scheduledOn: "2026-11-05", scheduledAt: "2026-11-05T16:00:00Z" }, { ...passes[2].visits[1], completedAt: "2026-11-06T17:00:00Z" }, passes[2].visits[2]] }
     const [turnOn, inspection] = jobRows(late, TODAY)
     expect(turnOn.job).toMatchObject({ state: "scheduled", notClosed: true })

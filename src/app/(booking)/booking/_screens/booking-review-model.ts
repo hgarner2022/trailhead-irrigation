@@ -106,7 +106,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
     ...(i.quote ? [] : extraRows(i.service, i.extras ?? NO_EXTRAS, () => i.go(details))),
     i.photos > 0 ? { label: "Photos", value: `${i.photos} photo${i.photos === 1 ? "" : "s"}`, onChange: () => i.go(details) } : null,
     f.accessNote.trim() ? { label: i.quote ? "Details" : "Note", value: f.accessNote.trim(), onChange: () => i.go(details) } : null,
-    when && !i.plan ? { label: "Day", value: when, onChange: () => i.go("day") } : null,
+    when && !i.plan ? { label: "Day and time", value: when, onChange: () => i.go("day") } : null,
     ...passRows,
     { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: ch("contact") },
     i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: ch("card") },

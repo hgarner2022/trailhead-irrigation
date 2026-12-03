@@ -69,7 +69,7 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
     <FieldShell className="gap-4" header={<FieldHeader title={title} line={day.dayWords} />} bar={next && <ActionBar primary={sentNext ? { label: "Open visit", onClick: () => onOpen(next.id) } : { label: "On my way", onClick: () => void send() }} />}>
       <section data-slot="field-home-day" aria-label="Today" className="-mx-4 -mt-8 flex flex-col">
         {own.length > 0 && (
-          <div data-slot="field-home-map" className="relative h-[16.5rem] overflow-hidden">
+          <div data-slot="field-home-map" className="relative h-[clamp(12rem,calc(100svh-37rem),16.5rem)] overflow-hidden">
             <HomeMap rows={own} nextId={next?.id} selectedId={focus} onSelect={setPicked} here={here} colour={colour} />
             <div aria-hidden data-slot="field-home-scrim" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-cream from-60% via-cream/85 to-transparent" />
             <div className="absolute inset-x-0 bottom-12 flex items-end justify-between gap-3 px-4">

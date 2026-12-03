@@ -13,7 +13,7 @@ import type { TechKey, Who } from "./walk-guide"
 // Tech Two's side of the admin walkthrough (Dec 1 2026): the field view on a phone, clickable, and the two record pages a tech may open. A step of the guide
 // starts the field view on that screen; the field view is clickable from there. Reuses the field app and the tech's record pages as they are.
 
-// the first visit still to do, so At the visit has Mark done and Paid? has an amount
+// the first visit still to do, so At the visit has Mark complete and Paid? has an amount
 const OPEN = (STOPS.find((s) => !s.done) ?? STOPS[0]!).id
 const START = { day: { at: "day" }, visit: { at: "visit", id: OPEN }, paid: { at: "paid", id: OPEN }, week: { at: "week" }, talk: { at: "tab", tab: "messages" } } as const
 

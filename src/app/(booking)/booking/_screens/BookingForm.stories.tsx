@@ -342,7 +342,7 @@ export const QuotePathDetailsLaptop: Story = { ...quoteDetails.laptop, name: "Re
 /** 3. Day: a month calendar. The soonest open day is chosen and marked, every open day carries a quiet dot, days with nothing open are plain, and the times of the chosen day are under it, none chosen, with the word Recommended under the one best time. */
 const day = on({ initial: { step: "day", service: "repair", fields: details } }, "Day", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: "Day" })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { level: 1, name: "Day and time" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Thursday, April 15, soonest/ })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.getByRole("button", { name: "Monday, April 19" })).toBeInTheDocument()
     await expect(canvas.getAllByText("Recommended")).toHaveLength(1)
@@ -782,7 +782,7 @@ export const HistoryBehaviour: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
     await userEvent.click((await canvas.findAllByRole("radio", { name: /^Yes/ }))[0]!)
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Day" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Day and time" })).toBeInTheDocument()
     // the browser's Back goes to Details, then the service, then the address, with the answers kept
     window.history.back()
     await expect(await canvas.findByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()

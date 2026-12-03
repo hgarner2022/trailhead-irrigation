@@ -1,4 +1,4 @@
-// Two lists the app builds from its stops (pure; Storybook only): what waits in Ryan's Inbox (the office's Needs action rows, and a tech's Not done with its reason) and what a search finds (people first, then their open stop, then the
+// Two lists the app builds from its stops (pure; Storybook only): what waits in Ryan's Inbox (the office's Needs action rows, and a tech's Not complete with its reason) and what a search finds (people first, then their open stop, then the
 // documents). Kept out of FieldApp so it stays one readable file.
 import type { Attention } from "@/lib/admin/types"
 import type { SearchHit } from "@/lib/admin/search-hit"
@@ -25,7 +25,7 @@ export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[],
   const first = (s: FieldStop) => firstNameOf(s.visit?.personName) ?? "Aaron"
   const own = (r: Attention) => role === "admin" || stops.some((s) => s.id === r.visitId)
   const { late, unsent, snapshot: snapshotRows } = worldAttention(day)
-  const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))
+  const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not complete, /, "")}.` }))
   return [...late, ...notDone, ...unsent, ...(role === "admin" ? snapshotRows : [])].filter(own)
 }
 
@@ -43,7 +43,7 @@ export async function searchField(viewer: FieldViewer, stops: readonly FieldStop
 /** An admin's day in money: the office's Today strip's own function and labels, over this day's visits at their lines' price. */
 export function dayMoneyOf(stops: readonly FieldStop[], day: string): { label: string; value: string }[] {
   const figures = todayMoney(stops.flatMap((s) => (s.visit && !s.notDone ? [{ ...s.visit, ...(s.done ? { status: "completed" as const, completedOn: s.visit.completedOn ?? day } : {}), ...(s.done && s.money === "paid" && !(s.visit.payments ?? []).length ? { payments: [{ id: `pay-${s.id}`, visitId: s.id, amount: s.price, method: "cash", status: "succeeded" as const }] } : {}) }] : [])), (v) => stops.find((s) => s.id === v.id)?.price ?? 0, `${day}T19:00:00Z`)
-  return [{ label: "Today", value: money(figures.today) }, { label: "Done", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
+  return [{ label: "Today", value: money(figures.today) }, { label: "Complete", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
 }
 
 /** The customers messages are about, as the Inbox and the threads read them. */

@@ -5,7 +5,7 @@ import { Dialog } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import type { BarAction } from "./ActionBar"
 
-// The field's ONE sheet (Hannah, Dec 1 2026: "what is all this"): every choice that is not the screen's one action opens here (Collect, Not done, On my way, Book a job, Send a quote, Create). Top to bottom: a grabber,
+// The field's ONE sheet (Hannah, Dec 1 2026: "what is all this"): every choice that is not the screen's one action opens here (Collect, Not complete, On my way, Book a job, Send a quote, Create). Top to bottom: a grabber,
 // a short title in plain words, an optional ONE-line consequence under it in smaller text (`description`), the body (radio rows or fields, scrolls), ONE primary (56) whose label is never the title's, and a quiet Cancel.
 // A light veil, not a black one: the screen under it stays readable. Radix does the focus, Escape and the overlay press.
 
@@ -16,7 +16,7 @@ export interface FieldSheetProps {
   /** the one-line consequence, shown once under the title */
   description?: string
   primary?: BarAction
-  /** the primary as a node of its own (the office's split button in Not done and Move) */
+  /** the primary as a node of its own (the office's split button in Not complete and Move) */
   primaryNode?: ReactNode
   /** a plain row under the primary for the other way ("Start without notifying") */
   secondary?: BarAction

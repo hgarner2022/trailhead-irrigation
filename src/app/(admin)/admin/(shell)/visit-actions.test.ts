@@ -35,7 +35,7 @@ afterAll(() => {
 
 const handlers = () => vi.mocked(callApi).mock.calls.map(([, handler]) => (handler as { name: string }).name)
 
-describe("Record the payment on a done and unpaid visit", () => {
+describe("Record the payment on a complete and unpaid visit", () => {
   it("posts payments.record with the visit's job and what the visit costs, and the row names the day and the way it came", async () => {
     const made = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-10", price: 145 })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-19" }).where(eq(s.visit.id, made.id))

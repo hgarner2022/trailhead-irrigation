@@ -11,7 +11,7 @@ import { JOBS_TODAY, billedJobId, cancelledLineJobId, jobsData, overdueJobId, ow
 const body = within(document.body)
 
 // Jobs at 12:56 pm Mountain on Thursday, November 12, 2026: a Season Pass the office sold with no card, the snapshot's passes, and
-// the one-offs in every state: scheduled, needing a quote, done and unpaid, done and paid, an invoice out, an invoice past its due day, a
+// the one-offs in every state: scheduled, needing a quote, complete and unpaid, done and paid, an invoice out, an invoice past its due day, a
 // cancelled job, and an installation Ryan priced after walking the yard (one line canceled). The invoices that are out come first.
 // The header carries "N invoices out" and New job; a tech sees no New job. The panel stories open one job over the grid (a drawer on
 // a laptop, a sheet on a phone).

@@ -60,7 +60,7 @@ export interface FieldStop {
   /** whole dollars, from the visit's own lines */
   price: number
   isPass: boolean
-  /** marked Not done and not yet given a new day: the Unscheduled list's tag ("Not done, Could not get in"); it is on no day */
+  /** marked Not complete and not yet given a new day: the Unscheduled list's tag ("Not complete, Could not get in"); it is on no day */
   notDone?: string
   yard?: Yard
   /** "What's included": the line's description */
@@ -82,7 +82,7 @@ export interface MyDay {
   /** "Thursday, November 12" */
   dayWords: string
   rows: RouteStop[]
-  /** the first stop in route order that is not done; undefined when there is none */
+  /** the first stop in route order that is not complete; undefined when there is none */
   next?: RouteStop
   /** every row but the next, in route order */
   rest: RouteStop[]
@@ -108,12 +108,12 @@ export function numberRoute(stops: readonly FieldStop[]): RouteStop[] {
   return [...stops].sort(byRoute).map((s, i) => ({ ...s, route: i + 1 }))
 }
 
-/** The window has ended and the stop is not done. Any time is never past. */
+/** The window has ended and the stop is not complete. Any time is never past. */
 export function isPastWindow(stop: Pick<FieldStop, "done" | "ends">, now: number): boolean {
   return !stop.done && stop.ends !== null && now > stop.ends
 }
 
-/** The next stop: the first in route order that is not done, a stop past its window included (it is still where the tech goes). */
+/** The next stop: the first in route order that is not complete, a stop past its window included (it is still where the tech goes). */
 export function nextStop<T extends FieldStop>(rows: readonly T[]): T | undefined {
   return rows.find((r) => !r.done)
 }
@@ -154,7 +154,7 @@ export function myWeek(stops: readonly FieldStop[], day: string, days = 7, mixed
   })
 }
 
-/** The visits waiting for a day: marked Not done and sent "Later" (the office's Unscheduled list, where a Not done visit is first, with its reason). */
+/** The visits waiting for a day: marked Not complete and sent "Later" (the office's Unscheduled list, where a Not complete visit is first, with its reason). */
 export const unscheduledStops = (stops: readonly FieldStop[]): FieldStop[] => stops.filter((s) => Boolean(s.notDone) && !s.done)
 
 export interface AccessFact {

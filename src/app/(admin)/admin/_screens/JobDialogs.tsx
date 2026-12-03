@@ -72,7 +72,7 @@ export function CancelJobDialog({ jobId, held, open, onOpenChange, onCancel }: {
   return (
     <ConfirmDialog
       title="Cancel this job?"
-      message="Its lines are canceled and its visits not done come off the schedule. The customer is not told. Nothing is deleted."
+      message="Its lines are canceled and its visits not complete come off the schedule. The customer is not told. Nothing is deleted."
       blocked={held > 0 ? "This job has a payment. Refund it first." : undefined}
       destructive
       confirmLabel="Cancel job"

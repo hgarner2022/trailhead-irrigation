@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>
 const wide = { viewport: { value: "wide", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
 
-/** The grid with a row in each state: Scheduled ($145), Unscheduled and Not done (no day, the reason after the pill), Done and owed, Done and paid ("$145 · Paid, check"), Invoice sent, and Canceled. */
+/** The grid with a row in each state: Scheduled ($145), Unscheduled and Not complete (no day, the reason after the pill), Done and owed, Done and paid ("$145 · Paid, check"), Invoice sent, and Canceled. */
 export const Default: Story = {
   globals: wide,
   play: async ({ canvas }) => {
@@ -47,14 +47,14 @@ export const ReadOnly: Story = {
   },
 }
 
-/** A scheduled one-off before its day: the footer leads with Move, Edit beside it, Mark done and Send a text under More, and Cancel visit at the far right. */
+/** A scheduled one-off before its day: the footer leads with Move, Edit beside it, Mark complete and Send a text under More, and Cancel visit at the far right. */
 export const PanelScheduled: Story = { args: { defaultVisitId: "office-scheduled" }, globals: wide }
 export const PanelScheduledPhone: Story = { args: { defaultVisitId: "office-scheduled" }, globals: phone }
 
 /** A visit with no day: the footer leads with Schedule, which opens "Schedule". */
 export const PanelNeedsADay: Story = { args: { defaultVisitId: "office-needs-day" }, globals: wide }
 
-/** Not done keeps its reason in the pill until the visit has a day again. */
+/** Not complete keeps its reason in the pill until the visit has a day again. */
 export const PanelNotDone: Story = { args: { defaultVisitId: "office-not-done" }, globals: wide }
 
 /** Done and unpaid: the money pill says Unpaid and the footer leads with Collect $145, the next step. */
@@ -106,7 +106,7 @@ export const PanelOwedCollectCardPhone: Story = {
   },
 }
 
-/** A tech may collect: the footer has Mark done and Collect but no Refund, Move, Edit or Cancel. */
+/** A tech may collect: the footer has Mark complete and Collect but no Refund, Move, Edit or Cancel. */
 export const PanelOwedTechCollects: Story = {
   args: { defaultVisitId: "office-owed", readOnly: true, canCollect: true },
   globals: wide,
@@ -116,14 +116,14 @@ export const PanelOwedTechCollects: Story = {
   },
 }
 
-/** Mark done on a visit whose day is ahead asks first: "This visit is scheduled for Friday. Mark it done today?" Nothing is charged. */
+/** Mark complete on a visit whose day is ahead asks first: "This visit is scheduled for Friday. Mark it done today?" Nothing is charged. */
 export const PanelMarkDoneAhead: Story = {
   args: { defaultVisitId: "office-scheduled" },
   globals: wide,
   play: async ({ userEvent }) => {
     await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark done" }))
-    await expect(await body.findByRole("heading", { name: "Mark done today?" })).toBeInTheDocument()
+    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
+    await expect(await body.findByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
     await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
   },
 }
@@ -132,8 +132,8 @@ export const PanelMarkDoneAheadPhone: Story = {
   globals: phone,
   play: async ({ userEvent }) => {
     await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark done" }))
-    await expect(await body.findByRole("heading", { name: "Mark done today?" })).toBeInTheDocument()
+    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
+    await expect(await body.findByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
   },
 }
 
@@ -178,14 +178,14 @@ export const PanelDayPassed: Story = { args: { defaultVisitId: "office-day-passe
 /** A visit on a Season Pass: the job block shows the pass number, "$290 unpaid" or "1 of 2 paid, $145 unpaid" and the other visits. */
 export const PanelPassVisit: Story = { args: { defaultVisitId: passVisitId }, globals: wide }
 
-/** A visit on a pass the office sold with no card: Mark done asks nothing about money; the next step offers the no-card choices, Pay later included. */
+/** A visit on a pass the office sold with no card: Mark complete asks nothing about money; the next step offers the no-card choices, Pay later included. */
 export const PanelPassVisitNoCard: Story = {
   args: { defaultVisitId: noCardVisitId },
   globals: wide,
   play: async ({ userEvent }) => {
-    // a visit whose day is ahead keeps Mark done under More
+    // a visit whose day is ahead keeps Mark complete under More
     await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark done" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
     await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
   },
 }
@@ -224,7 +224,7 @@ export const PanelNotesAndHistory: Story = {
   globals: wide,
   play: async () => {
     await expect(await body.findByRole("heading", { name: "Notes and history" })).toBeInTheDocument()
-    await expect(await body.findByText("Repair marked done, paid by check")).toBeInTheDocument()
+    await expect(await body.findByText("Repair marked complete, paid by check")).toBeInTheDocument()
     await expect(await body.findByText("$145 paid by check, Repair")).toBeInTheDocument()
   },
 }
@@ -269,14 +269,14 @@ export const PanelOwedPassWithCard: Story = {
   },
 }
 
-/** Mark done on a pass visit with a card: nothing is charged; the charge is the next step's button. */
+/** Mark complete on a pass visit with a card: nothing is charged; the charge is the next step's button. */
 export const PanelDonePassWithCard: Story = {
   args: { data: { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [] } : v)) }, defaultVisitId: passVisitId },
   globals: wide,
   play: async ({ userEvent }) => {
-    // a visit whose day is ahead keeps Mark done under More
+    // a visit whose day is ahead keeps Mark complete under More
     await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark done" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
     await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
   },
 }

@@ -26,7 +26,7 @@ export interface WeekVisit {
   done?: boolean
   /** how a done visit was paid, when it was; a done visit with none is unpaid */
   paidBy?: "venmo" | "check" | "card"
-  /** the day was left open on an earlier day and never marked done */
+  /** the day was left open on an earlier day and never marked complete */
   late?: boolean
   waiting?: boolean
   /** moved and the customer has not been notified: where it was */
@@ -91,7 +91,7 @@ const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).
 export function weekFacts(w: WeekVisit): { day: string; time: string; who: string } {
   const p = dayParts(w.day)
   const day = w.day === WEEK_TODAY ? `Today, ${p.wd} ${p.mon} ${p.n}` : weekDayShort(w.day)
-  const time = w.done ? `Done at ${clock(w.start + w.minutes)}` : clock(w.start)
+  const time = w.done ? `Complete at ${clock(w.start + w.minutes)}` : clock(w.start)
   return { day, time, who: w.who }
 }
 

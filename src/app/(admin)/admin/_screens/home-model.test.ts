@@ -203,7 +203,7 @@ describe("jobTiles", () => {
 
   it("counts a done job whose pass card failed, and leaves a pending pass's jobs out", () => {
     const pass = data.passes.find((p) => p.status === "active" && p.visits[0].completedAt)!
-    // Marked done and not charged, on a pass whose card failed.
+    // Marked complete and not charged, on a pass whose card failed.
     const failed = { ...data, visits: [], passes: [{ ...pass, cardFailedAt: "2026-11-10T15:04:00Z", visits: pass.visits.map((v, i) => (i === 0 ? { ...v, payments: [] } : v)) }] }
     expect(jobTiles(failed, TODAY)[1].value).toBe("1")
     // A failed payment row on the done visit counts too, and a row that went through does not.

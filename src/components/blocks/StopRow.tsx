@@ -32,7 +32,7 @@ export interface StopRowProps {
   waiting?: boolean
   /** the visit is done: drawn lighter with a check */
   done?: boolean
-  /** "Done early" or "Done late": the done day is not the scheduled day */
+  /** "Complete early" or "Complete late": the done day is not the scheduled day */
   doneNote?: string
   draggable?: boolean
   onOpen: (id: string) => void

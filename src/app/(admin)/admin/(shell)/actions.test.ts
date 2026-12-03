@@ -413,7 +413,7 @@ describe("Needs attention", () => {
     await expect(actions.attentionAction({ kind: "new-pass", passId: "p1", jobId: "job_p1", message: "x", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/jobs?job=job_p1")
   })
 
-  it("takes a job that is done and unpaid to its done visit, where the panel records the payment", async () => {
+  it("takes a job that is complete and unpaid to its done visit, where the panel records the payment", async () => {
     await expect(actions.attentionAction({ kind: "owed", key: "job-1", jobId: "job-1", visitId: "v9", message: "Andrea's repair is done, $145 unpaid", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/schedule?visit=v9")
   })
 

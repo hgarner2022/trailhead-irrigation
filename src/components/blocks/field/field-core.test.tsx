@@ -10,9 +10,9 @@ describe("field blocks, the core", () => {
   it("ActionBar: one primary that does what it says, a quiet secondary", async () => {
     const go = vi.fn()
     const no = vi.fn()
-    render(<ActionBar primary={{ label: "Mark done", onClick: go }} secondary={{ label: "Not done", onClick: no }} />)
-    await userEvent.click(screen.getByRole("button", { name: "Mark done" }))
-    await userEvent.click(screen.getByRole("button", { name: "Not done" }))
+    render(<ActionBar primary={{ label: "Mark complete", onClick: go }} secondary={{ label: "Not complete", onClick: no }} />)
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }))
+    await userEvent.click(screen.getByRole("button", { name: "Not complete" }))
     expect(go).toHaveBeenCalledOnce()
     expect(no).toHaveBeenCalledOnce()
   })

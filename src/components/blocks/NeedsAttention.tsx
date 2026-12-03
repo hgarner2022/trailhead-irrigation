@@ -40,7 +40,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "charge-not-pressed": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "Card not charged" },
   "no-card": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "No card" },
   "jobs-failed": { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Task needs a retry" },
-  owed: { icon: Banknote, tone: "bg-warning/10 text-warning", name: "Done, unpaid" },
+  owed: { icon: Banknote, tone: "bg-warning/10 text-warning", name: "Complete, unpaid" },
   overdue: { icon: ReceiptText, tone: "bg-warning/10 text-warning", name: "Invoice past due" },
   "pending-pass": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Pass not paid" },
   "card-expiring": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Card expiring" },

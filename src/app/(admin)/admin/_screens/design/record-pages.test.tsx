@@ -45,6 +45,6 @@ describe("the pages as they ship (unbuilt off)", () => {
     cleanup()
     render(<ToastProvider><JobPage job={jobPageOf("unscheduled")} unbuilt /></ToastProvider>)
     openMore()
-    expect(screen.getByRole("menuitem", { name: "Delete job" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Delete job" })).toBeNull()
   })
 })

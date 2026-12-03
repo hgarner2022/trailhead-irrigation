@@ -23,13 +23,13 @@ export function teamCounts(team: readonly TeamRow[]): { total: number; done: num
 }
 
 export type PeopleFilter = "all" | "complete" | "active" | "late" | "ahead"
-/** The status chips on People, in the office's words (Complete, Active, Late, Ahead): a row stays when the person has a visit in that state. */
+/** The status chips on People, in the office's words (Complete, Active, Late, Scheduled): a row stays when the person has a visit in that state. */
 export const PEOPLE_FILTERS: readonly { value: PeopleFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "complete", label: "Complete" },
   { value: "active", label: "Active" },
   { value: "late", label: "Late" },
-  { value: "ahead", label: "Ahead" },
+  { value: "ahead", label: "Scheduled" },
 ]
 export function hasStatus(t: TeamRow, f: PeopleFilter): boolean {
   if (f === "all") return true

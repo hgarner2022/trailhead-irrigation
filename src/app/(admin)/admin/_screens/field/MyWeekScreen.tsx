@@ -30,7 +30,7 @@ export interface MyWeekScreenProps {
   areas?: AreaGroup[]
   /** under the title: the Schedule's day strip and an admin's people switch */
   controls?: ReactNode
-  /** the visits waiting for a day (marked Not done, then Later): the office's Unscheduled list, first, each with its reason */
+  /** the visits waiting for a day (marked Not complete, then Later): the office's Unscheduled list, first, each with its reason */
   unscheduled?: FieldStop[]
   /** more than one person's visits are on the list: each row's person (colour edge and name); left out, one person and no coloured edge */
   whose?: Whose
@@ -57,7 +57,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, a
         <TodayGroup heading="Unscheduled" group="ahead" count={unscheduled.length}>
           {unscheduled.map((s) => (
             <Fragment key={s.id}>
-              <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson edge={whose?.(s.id)?.edge ?? null} personLine={whose?.(s.id)?.name} onOpen={(id) => onOpen?.(id)} />
+              <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not complete"} pills={{ work: true }} hidePerson edge={whose?.(s.id)?.edge ?? null} personLine={whose?.(s.id)?.name} onOpen={(id) => onOpen?.(id)} />
               {onPlace && (
                 <li className="bg-card px-4 py-2">
                   <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => onPlace(s.id)}>

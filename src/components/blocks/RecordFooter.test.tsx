@@ -8,10 +8,10 @@ const noop = () => {}
 
 describe("RecordFooter", () => {
   it("is one filled primary, outlines, More and a destructive ghost, in that order", () => {
-    render(<RecordFooter primary={{ label: "Mark done", onClick: noop }} secondary={[{ label: "Move", onClick: noop }, { label: "Not done", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel visit", onClick: noop }} />)
+    render(<RecordFooter primary={{ label: "Mark complete", onClick: noop }} secondary={[{ label: "Move", onClick: noop }, { label: "Not complete", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel visit", onClick: noop }} />)
     const names = screen.getAllByRole("button").map((b) => b.textContent)
-    expect(names).toEqual(["Mark done", "Move", "Not done", "More", "Cancel visit"])
-    expect(screen.getByRole("button", { name: "Mark done" })).toHaveClass("bg-primary-dark")
+    expect(names).toEqual(["Mark complete", "Move", "Not complete", "More", "Cancel visit"])
+    expect(screen.getByRole("button", { name: "Mark complete" })).toHaveClass("bg-primary-dark")
     expect(screen.getByRole("button", { name: "Move" })).toHaveClass("border")
     expect(screen.getByRole("button", { name: "Cancel visit" })).toHaveClass("ml-auto", "text-destructive")
   })
@@ -24,8 +24,8 @@ describe("RecordFooter", () => {
   it("acts on a click and keeps the quiet ones under More", async () => {
     const edit = vi.fn()
     const done = vi.fn()
-    render(<RecordFooter primary={{ label: "Mark done", onClick: done }} more={[{ label: "Edit", onClick: edit }]} />)
-    await userEvent.click(screen.getByRole("button", { name: "Mark done" }))
+    render(<RecordFooter primary={{ label: "Mark complete", onClick: done }} more={[{ label: "Edit", onClick: edit }]} />)
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }))
     expect(done).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole("menuitem", { name: "Edit" })).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "More" }))

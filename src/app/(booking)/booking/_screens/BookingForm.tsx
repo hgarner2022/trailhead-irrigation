@@ -246,7 +246,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
           {deadEnd && (
             <p data-slot="address-help" className="mt-4 text-base text-muted-foreground">
               {"Not sure? Call Ryan at "}
-              <a href={PHONE_TEL} className="font-semibold text-primary-deep underline underline-offset-2">
+              <a href={PHONE_TEL} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
                 {PHONE_DISPLAY}
               </a>
               .

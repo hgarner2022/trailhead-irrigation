@@ -76,14 +76,16 @@ export function TimeGridPhone(props: TimeGridProps) {
         />
       ) : (
         <>
-      <div className="mb-2 flex items-start gap-2" data-slot="anytime-row">
-        <span className="type-admin-dense w-14 shrink-0 pt-1 text-muted-foreground">Any time</span>
-        <div className="min-w-0 flex-1 space-y-1">
-          {chosen.map((p) => (
-            <AnytimeStrip key={p.id} touch labelled={false} label={`Any time, ${names(p.id)}`} blocks={anytime.filter((b) => b.personId === p.id)} personIndex={colourOf(p.id)} initials={p.initials} who={p.name} selectedId={selectedId} hoverId={hoverId} onSelect={props.onSelect} />
-          ))}
+      {anytime.length > 0 && (
+        <div className="mb-2 flex items-start gap-2" data-slot="anytime-row">
+          <span className="type-admin-dense w-14 shrink-0 pt-1 text-muted-foreground">Any time</span>
+          <div className="min-w-0 flex-1 space-y-1">
+            {chosen.map((p) => (
+              <AnytimeStrip key={p.id} touch labelled={false} label={`Any time, ${names(p.id)}`} blocks={anytime.filter((b) => b.personId === p.id)} personIndex={colourOf(p.id)} initials={p.initials} who={p.name} selectedId={selectedId} hoverId={hoverId} onSelect={props.onSelect} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       {chosen.length > 1 && <div className="flex"><div className={GUTTER} /><div className="min-w-0 flex-1"><PersonSubRow people={chosen} colourOf={colourOf} /></div></div>}
       <div
         className="flex overflow-hidden rounded-lg border border-border bg-background"

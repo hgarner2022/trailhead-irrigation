@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // this visit and Cancel the pass ask first. An action with no reverse (a pass sold: cancelling it is its own
 // dialog) shows the same toast with no Undo. `useUndoToast()` is a no-op outside the provider (a bare screen in
 // a test), so a screen never needs the shell to render. The toast is portalled to the body, above the side panel's
-// scrim (z-60 over its z-50), sits at the TOP of the screen so it never covers a record panel footer (the next step after Mark done is a footer button), marked live and given pointer events, so it stays clickable and read out while a panel is
+// scrim (z-60 over its z-50), sits at the TOP of the screen so it never covers a record panel footer (the next step after Mark complete is a footer button), marked live and given pointer events, so it stays clickable and read out while a panel is
 // open. Client component.
 
 export const UNDO_SECONDS = 10
@@ -28,7 +28,7 @@ type Show = (message: string, undo?: Toast["undo"], extra?: readonly ToastAction
 const UndoContext = createContext<Show | null>(null)
 const DismissContext = createContext<(() => void) | null>(null)
 
-/** Takes the toast down (Undo done is refused once a payment row exists, so its toast goes when the payment does). A no-op outside the provider. */
+/** Takes the toast down (Undo complete is refused once a payment row exists, so its toast goes when the payment does). A no-op outside the provider. */
 export function useDismissToast(): () => void {
   return useContext(DismissContext) ?? (() => undefined)
 }

@@ -13,7 +13,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "My day", name: "Past its window", id: "admin-tech-view-my-day--past-window", question: "Am I late?" },
   { door: "My day", name: "Nothing booked / every visit done", id: "admin-tech-view-my-day--nothing-today", question: "What now?" },
   { door: "My day", name: "Visit, before / working", id: "admin-tech-view-at-the-visit--at-the-visit", question: "I'm here" },
-  { door: "My day", name: "Not done, reasons sheet", id: "admin-tech-view-at-the-visit--not-done", question: "Something went wrong" },
+  { door: "My day", name: "Not complete, reasons sheet", id: "admin-tech-view-at-the-visit--not-done", question: "Something went wrong" },
   { door: "My day", name: "Collect", id: "admin-tech-view-paid--card-on-file", question: "Paid?" },
   { door: "My day", name: "Collect, declined", id: "admin-tech-view-paid--card-failed", question: "It did not go through" },
   { door: "My day", name: "Paid, next visit", id: "admin-tech-view-paid--paid", question: "What is next?" },
@@ -22,7 +22,7 @@ const SCREENS: { door: string; name: string; id: string; question: string }[] = 
   { door: "Both", name: "Send a quote", id: "admin-tech-view-app--send-a-quote", question: "Quote them" },
   { door: "Both", name: "Schedule, a tech", id: "admin-tech-view-my-week--next-days", question: "What is coming?" },
   { door: "Both", name: "Schedule, Ryan with the people picker", id: "admin-tech-view-app--ryan-schedule", question: "What is everyone doing?" },
-  { door: "Both", name: "Not done, then Later: Unscheduled with its reason", id: "admin-tech-view-app--not-done-later", question: "Where did it go?" },
+  { door: "Both", name: "Not complete, then Later: Unscheduled with its reason", id: "admin-tech-view-app--not-done-later", question: "Where did it go?" },
   { door: "Both", name: "Search, a tech (own customers and jobs, New customer)", id: "admin-tech-view-app--search-finds-mine", question: "Find or add someone" },
   { door: "Both", name: "Search, an admin (everyone)", id: "admin-tech-view-app--search-for-an-admin", question: "Find anyone" },
   { door: "Everything", name: "Customers, a tech's own", id: "admin-tech-view-app--customers", question: "Find a customer" },
@@ -64,9 +64,9 @@ export function FieldMap() {
   return (
     <>
       <DsGroup title="Screen map" line="Every screen, the question it answers, and its story. My day answers three questions in a row: where next, I'm here, paid. Everything answers: find it. Both doors read the same records.">
-        <DsItem name="Flow" use="Four presses a stop (Dec 2 2026): On my way texts at once and opens the stop (Undo is the line at the bottom, 'Start without notifying' is under More), Mark done acts at once ('Done on another day' is under More), Charge $95, then Next: the next street. Check or cash is five. Not done is four: Not done, a reason, Move and text, with Later the quiet way.">
+        <DsItem name="Flow" use="Four presses a stop (Dec 2 2026): On my way texts at once and opens the stop (Undo is the line at the bottom, 'Start without notifying' is under More), Mark complete acts at once ('Complete on another day' is under More), Charge $95, then Next: the next street. Check or cash is five. Not complete is four: Not complete, a reason, Move and text, with Later the quiet way.">
           <ol className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="The visit flow">
-            {["Schedule, today", "On my way", "Mark done", "Charge", "Next"].map((s, i) => (
+            {["Schedule, today", "On my way", "Mark complete", "Charge", "Next"].map((s, i) => (
               <li key={s} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>→</span>}
                 <span className="rounded-full bg-navy/10 px-3 py-1 text-navy">{s}</span>

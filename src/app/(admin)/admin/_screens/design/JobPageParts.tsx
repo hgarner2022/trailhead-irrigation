@@ -178,7 +178,7 @@ export interface CollectHandlers {
   onDone?: (way: string) => void
 }
 
-/** How is this paid?, the same choice block in Billing and in the dialog that follows Mark done. */
+/** How is this paid?, the same choice block in Billing and in the dialog that follows Mark complete. */
 export function CollectBlock({ collect, facts, handlers, bare }: { collect: NonNullable<JobPageData["collect"]>; facts: ConfirmFacts; handlers?: CollectHandlers; bare?: boolean }) {
   const toast = useToast()
   return (
@@ -265,7 +265,7 @@ export function Actions({ plan, facts, onDo, onMessage, intercept = [], collect,
         >
           {asking.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 text-sm">{asking.body}</p>}
           {asking.doneOn && (
-            <DayField label="Done on" value={doneDay} onChange={(d) => setDoneDay(d || asking.doneOn!.today)} from={`${+asking.doneOn.today.slice(0, 4) - 1}${asking.doneOn.today.slice(4)}`} to={asking.doneOn.today} />
+            <DayField label="Completed on" value={doneDay} onChange={(d) => setDoneDay(d || asking.doneOn!.today)} from={`${+asking.doneOn.today.slice(0, 4) - 1}${asking.doneOn.today.slice(4)}`} to={asking.doneOn.today} />
           )}
         </ConfirmDialog>
       )}

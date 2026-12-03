@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn } from "storybook/test"
 import { VisitPeek } from "./VisitPeek"
 
-// The peek a click on a visit opens: docked beside the grid from 1280, a full-height sheet on a phone. Edit, Mark done (today or earlier) and Open job.
+// The peek a click on a visit opens: docked beside the grid from 1280, a full-height sheet on a phone. Edit, Mark complete (today or earlier) and Open job.
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } }
 const PHONE = { viewport: { value: "phone", isRotated: false } }
 
@@ -26,7 +26,7 @@ export const Ahead: Story = {
 }
 export const AheadPhone: Story = { globals: PHONE }
 
-/** Today: Mark done leads. */
+/** Today: Mark complete leads. */
 export const Today: Story = { args: { canMarkDone: true } }
 export const TodayPhone: Story = { ...Today, globals: PHONE }
 

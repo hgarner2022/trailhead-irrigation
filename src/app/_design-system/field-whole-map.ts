@@ -39,7 +39,7 @@ export const TECH_JOBS: [string, string, string][] = [
   ["T4", "Orient in the yard, do the work, record what was done and found", "The stop"],
   ["T5", "Sell at the door: a new job or a quote for this customer, scheduled right there", "The stop and Paid"],
   ["T6", "Finish and get paid", "The stop, Paid?, Paid"],
-  ["T7", "It cannot be done: say why, a new day", "Not done"],
+  ["T7", "It cannot be done: say why, a new day", "Not complete"],
   ["T8, T9", "Running late; need help from Ryan", "Proposals"],
   ["T10", "Know when my day changes; hear replies", "Activity, Messages, push"],
   ["T11", "Tomorrow and the week", "Schedule"],
@@ -48,14 +48,14 @@ export const TECH_JOBS: [string, string, string][] = [
 
 export const RYAN_MAP: MapPlace[] = [
   { tab: "Home", badge: "No badge; the bell has its own count", job: "The whole business today (A3)", children: ["More (top left): Notifications, Sign out", "Activity (the bell): today and earlier", "Map of his own visits, cards, On my way", "Done, Ahead, Unpaid", "People, then Everyone", "Needs action: one line per kind, then the list"] },
-  { tab: "Schedule", badge: "No badge", job: "My schedule, my techs' schedules (A1, A2)", children: ["Whose: Me, a person, Everyone", "Day strip, Day or Week", "Next stop, Ahead, Done", "Unscheduled, then Place", "The stop, Paid?, Paid", "Not done; Move or reassign"] },
+  { tab: "Schedule", badge: "No badge", job: "My schedule, my techs' schedules (A1, A2)", children: ["Whose: Me, a person, Everyone", "Day strip, Day or Week", "Next stop, Ahead, Done", "Unscheduled, then Place", "The stop, Paid?, Paid", "Not complete; Move or reassign"] },
   { tab: "Search", badge: "No badge", job: "Find anyone or any list", children: ["The box: people first, Call, their visit, documents", "Recent customers", "Chips: Customers, Requests, Quotes, Jobs, Invoices", "A list, then its record page"] },
   { tab: "Messages", badge: "Conversations whose last text had trouble", job: "What they were told; every conversation", children: ["Waiting on you, Earlier", "Thread, Send a message", "Open customer, Open visit"] },
 ]
 
 export const TECH_MAP: MapPlace[] = [
   { tab: "Home", badge: "No badge; the bell has its own count", job: "See my day and go to my next stop", children: ["More (top left): Notifications, Sign out", "Activity: his own visits only", "Map of his own visits, cards, On my way", "Needs action only when he has his own rows"] },
-  { tab: "Schedule", badge: "No badge", job: "See my schedule and do my stops", children: ["His own only: no people control, no totals", "Day strip, Day or Week", "Next stop, Ahead, Done", "The stop, Paid?, Paid", "More work for this customer", "Not done"] },
+  { tab: "Schedule", badge: "No badge", job: "See my schedule and do my stops", children: ["His own only: no people control, no totals", "Day strip, Day or Week", "Next stop, Ahead, Done", "The stop, Paid?, Paid", "More work for this customer", "Not complete"] },
   { tab: "Search", badge: "No badge", job: "Find my customer or job", children: ["The box: his own customers and jobs", "Recent customers", "Chips: Customers, Jobs"] },
   { tab: "Messages", badge: "Conversations whose last text had trouble", job: "His own customers' messages", children: ["Waiting on you, Earlier", "Thread, Send a message"] },
 ]
@@ -71,7 +71,7 @@ export const RYAN_SCREENS: MapScreen[] = [
   s("Paid?", "T6", `${t}paid--card-on-file`, "rework", "The amount, the card on file, the other ways."),
   s("Paid", "T6, T12", `${t}paid--paid`, "rework", "Next: the street. New job and New quote for this customer belong under it."),
   s("More work for this customer", "T5", undefined, "missing", "New job and New quote from the stop and from Paid, the customer already chosen."),
-  s("Not done", "T7", `${t}at-the-visit--not-done`, "built", "A reason, then the soonest open day."),
+  s("Not complete", "T7", `${t}at-the-visit--not-done`, "built", "A reason, then the soonest open day."),
   s("Search (a tab)", "R3", `${t}app--search-place`, "built", "The box, Recent, a chip for each list."),
   s("Search results", "R3", `${t}app--search-people-first`, "built", "People first, Call on the row, then their open visit, then documents."),
   s("Activity (the bell)", "A3", `${t}app--activity-for-an-admin`, "built", "The office's own events in the office's own words, Today and Earlier."),
@@ -105,7 +105,7 @@ export const TECH_SCREENS: MapScreen[] = [
   s("Paid?", "T6", `${t}paid--card-on-file`, "rework", "Charge $95."),
   s("Paid", "T6, T12", `${t}paid--paid`, "rework", "Next: the street."),
   s("More work for this customer", "T5", undefined, "missing", "New job or New quote for the customer he is standing with."),
-  s("Not done", "T7", `${t}at-the-visit--not-done`, "built", "A reason, a new day, the customer told."),
+  s("Not complete", "T7", `${t}at-the-visit--not-done`, "built", "A reason, a new day, the customer told."),
   s("Another day, Week", "T11", `${t}app--tech-schedule`, "rework", "Tomorrow and the week, his own."),
   s("Needs action (from Home)", "T10", `${t}app--needs-action-on-my-day`, "built", "A line on his Home opens his own rows."),
   s("Activity (the bell)", "T10", `${t}app--activity-for-a-tech`, "built", "Only the events on his own visits, through the office's tech rule."),

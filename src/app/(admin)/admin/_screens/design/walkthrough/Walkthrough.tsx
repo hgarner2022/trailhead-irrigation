@@ -3,16 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react"
 import { AdminShell, type AdminSection } from "@/components/blocks/AdminShell"
 import { ToastProvider, useToast } from "@/components/blocks/Toast"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import { INVOICES, allRows, customerPage, nameOfRoute, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
+import { INVOICES, allRows, customerPage, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
 import { pastDueCount } from "../invoice-search"
 import { NewJobSheet, RouteScreen } from "./WalkScreens"
 import { NewQuoteHost } from "./WalkQuotes"
 import { pickOf, type ServicePick } from "../requests/request-catalogue"
 import type { CustomerChoice } from "../../CustomerPicker"
-import { MessageView, ReceiptToast, newestPayment, paidFrom, useReceiptToast, type Paid } from "./receipts"
-import { navigate, parseHref, routeTitle, type Route } from "./routes"
+import { MessageView, ReceiptOwner, ReceiptToast, newestPayment, paidFrom, useReceiptToast, type Paid } from "./receipts"
+import { navigate, parseHref, type Route } from "./routes"
 import { ScheduleOverlays } from "../ScheduleOverlays"
 import { WALK_PEOPLE } from "./visits-data"
 import { resetWalkSchedule, searchDays, walkSchedule } from "./walk-schedule"
@@ -21,11 +19,12 @@ import { newCount } from "../requests/request-model"
 import { requestStore, useRequests } from "../requests/request-store"
 import { waitingCount } from "../quotes/quote-list-model"
 import { useQuoteWorld, walkQuotes } from "../quotes/quote-store"
-import { TextLink } from "@/components/blocks/TextLink"
 import { WalkGuide } from "./WalkGuide"
 import { MessagesView } from "./WalkExtras"
 import { EmptyView } from "./WalkEmpty"
 import { TechView } from "./WalkTech"
+import { Strip } from "./WalkStrip"
+import { PhoneTeamApp, usePhoneWidth } from "./WalkPhoneApp"
 import { WalkPhone } from "./WalkPhone"
 import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
 import { FIELD_DAY } from "@/components/blocks/admin-nav"
@@ -56,39 +55,20 @@ function ToastBridge({ toastRef, laterRef }: { toastRef: { current: (m: string) 
   return null
 }
 
-/** "Prototype · Jobs › Andrea Dalton › INV-2026-0042" with Start over: the same quiet strip the flow uses. */
-function Strip({ stack, onJump, onStartOver }: { stack: Route[]; onJump: (index: number) => void; onStartOver: () => void }) {
-  return (
-    <nav aria-label="Prototype" data-slot="walkthrough-strip" className="mb-4 flex items-center gap-x-2 gap-y-1 rounded-lg md:flex-wrap border border-border bg-card px-4 py-2 text-sm shadow-sm">
-      <span className="font-semibold text-navy max-md:sr-only">Prototype</span>
-      <ol className="flex min-w-0 flex-1 items-center gap-x-1.5 text-muted-foreground max-md:overflow-hidden md:flex-wrap">
-        {stack.map((route, i) => {
-          const last = i === stack.length - 1
-          const name = routeTitle(route, nameOfRoute)
-          return (
-            <li key={`${i}-${name}`} className={cn("flex items-center gap-1.5", last ? "min-w-0 max-md:flex-1" : "max-md:hidden")}>
-              <span aria-hidden className="max-md:hidden">{i === 0 ? "·" : "›"}</span>
-              {last ? (
-                <span aria-current="page" className="truncate font-medium text-foreground">{name}</span>
-              ) : (
-                <TextLink onClick={() => onJump(i)} className="md:min-h-8">
-                  {name}
-                </TextLink>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-      <Button size="touch" type="button" variant="outline" onClick={onStartOver}>Start over</Button>
-    </nav>
-  )
-}
-
 const INTERACTIVE = "a, button, input, select, textarea, label, [role=checkbox], [role=menuitem], [role=combobox]"
 const KIND_ORDER = ["quote", "invoice", "job", "customer"]
 
 /** `start` is the first screen; `startStack` is a whole way in (so Back has somewhere to go); `startSearch` opens Cmd+K and `startSheet` the New job sheet, so a story can show either with no script. */
-export function Walkthrough({ start = START, startStack, startSearch = false, startSheet, startWho = "ryan", startStep = null }: { start?: Route; startStack?: Route[]; startSearch?: boolean; startSheet?: { customer?: string }; startWho?: Who; startStep?: string | null }) {
+export function Walkthrough(props: WalkthroughProps) {
+  // on a phone the walk is the team app, never the office with its own bar
+  const phone = usePhoneWidth()
+  const saved = typeof window !== "undefined" && isEmbedded(window.location.search) ? loadPlace()?.who : undefined
+  return phone ? <PhoneTeamApp who={(saved ?? props.startWho) === "tech" ? "tech" : "ryan"} /> : <OfficeWalk {...props} />
+}
+
+type WalkthroughProps = { start?: Route; startStack?: Route[]; startSearch?: boolean; startSheet?: { customer?: string }; startWho?: Who; startStep?: string | null }
+
+function OfficeWalk({ start = START, startStack, startSearch = false, startSheet, startWho = "ryan", startStep = null }: { start?: Route; startStack?: Route[]; startSearch?: boolean; startSheet?: { customer?: string }; startWho?: Who; startStep?: string | null }) {
   // A clean start every time it opens: the requests Ryan answered, the quotes sent and the jobs made in an earlier story are forgotten, so a story opens as it was drawn
   useState(() => (requestStore.reset(), walkQuotes.reset(), resetExtras(), resetWalkSchedule(), null))
   // the phone view is this same walk in an iframe, 375 wide: it picks up the place the desktop view saved
@@ -121,7 +101,10 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   // New work for an archived customer brings them back; the toast shows on the job's page that opens next
   const onActiveAgain = useCallback((name: string) => { laterToast.current = `${name} is active again.` }, [])
   const top = stack[stack.length - 1]!
-  ownerName.current = customerPage(ownerOf(top) ?? "")?.name.split(" ")[0] ?? "the customer"
+  // the customer of the record that is open, or of the last record the walk came through (the receipt page and the message dialog are about that customer)
+  const ownerId = [...stack].reverse().map((r) => ownerOf(r)).find(Boolean)
+  const ownerFirst = customerPage(ownerId ?? "")?.name.split(" ")[0] ?? "the customer"
+  ownerName.current = ownerFirst
 
   const go = useCallback((parsed: Route) => {
     setExtra(null)
@@ -267,11 +250,12 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   }
 
   return (
+    <ReceiptOwner.Provider value={ownerFirst}>
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
       <AdminShell mine key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
         <ToastBridge toastRef={toastRef} laterRef={laterToast} />
         {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
-        <Strip stack={stack} onJump={jump} onStartOver={startOver} />
+        <Strip stack={stack} onJump={jump} onStartOver={startOver} owner={ownerFirst} />
         {extra && <div key={`${extra}-${step}`}>{extra === "messages" ? <MessagesView phone={embedded} /> : <EmptyView initial={emptyOf(step)} />}</div>}
         <div key={`${epoch}-${top.screen}-${top.id ?? ""}`} hidden={Boolean(extra)}>
           <RouteScreen route={top} rows={rows} onBack={() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s))} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenSettings={() => go({ screen: "settings" })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={(day) => (go({ screen: "jobs", newJob: true }), day && setSheet((s) => (s ? { ...s, day } : s)))} onNewQuote={() => go({ screen: "quotes", newQuote: true })} onJobCreated={(id, message, mode) => ((laterToast.current = message), go({ screen: mode === "quote" ? "quote" : "job", id }))} />
@@ -283,5 +267,6 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
       {receiptToast.toast && <ReceiptToast text={receiptToast.toast.text} onView={() => (openReceipt(receiptToast.toast!.paid), receiptToast.clear())} />}
       {message && <MessageView channel={message.channel} paid={message.paid} onClose={() => setMessage(null)} />}
     </div>
+    </ReceiptOwner.Provider>
   )
 }

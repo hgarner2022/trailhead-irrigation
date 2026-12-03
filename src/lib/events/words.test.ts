@@ -40,13 +40,13 @@ describe("eventWords: one sentence per kind", () => {
     expect(words("visit.move-requested", { preferredWeek: "2027-05-10", note: "Away until then" })).toBe("Move requested for the visit, week of May 10: Away until then")
   })
   it("visit.done, with how it was paid, and visit.undone", () => {
-    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22", paidBy: "venmo" })).toBe("Spring turn-on marked done, paid by Venmo")
-    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22" })).toBe("Spring turn-on marked done")
-    expect(words("visit.done", { name: "Fall blowout", paidBy: "bill" })).toBe("Fall blowout marked done, invoice sent")
-    expect(words("visit.undone", { name: "Spring turn-on" })).toBe("Spring turn-on put back to not done")
+    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22", paidBy: "venmo" })).toBe("Spring turn-on marked complete, paid by Venmo")
+    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22" })).toBe("Spring turn-on marked complete")
+    expect(words("visit.done", { name: "Fall blowout", paidBy: "bill" })).toBe("Fall blowout marked complete, invoice sent")
+    expect(words("visit.undone", { name: "Spring turn-on" })).toBe("Spring turn-on put back to not complete")
   })
   it("visit.not-done, visit.cancelled and visit.skipped", () => {
-    expect(words("visit.not-done", { name: "Spring turn-on", reason: "no-water", note: "Main valve off" })).toBe("Spring turn-on marked not done, no water on: Main valve off")
+    expect(words("visit.not-done", { name: "Spring turn-on", reason: "no-water", note: "Main valve off" })).toBe("Spring turn-on marked not complete, no water on: Main valve off")
     expect(words("visit.cancelled", { name: "Spring turn-on", reason: "Customer called" })).toBe("Spring turn-on canceled, Customer called")
     expect(words("visit.cancelled", { name: "Spring turn-on", reason: null })).toBe("Spring turn-on canceled")
     // a customer's own cancel and move say they came from the account, and the actor is the customer

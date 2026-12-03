@@ -1,5 +1,5 @@
 // The phone's bar for one visit: the office's `visitBar`, with the differences the field keeps (pure). Send a message is the contact row's button, so it is not in More as well; before the visit has started On my way leads
-// (On my way, then Mark done), Mark done waiting in More, Not done beside it; once started Mark done leads with Not done as the quiet visible secondary beside it, and Move (said "Move or reassign" on the phone) is under More
+// (On my way, then Mark complete), Mark complete waiting in More, Not complete beside it; once started Mark complete leads with Not complete as the quiet visible secondary beside it, and Move (said "Move or reassign" on the phone) is under More
 // with Edit, so the bar never holds three buttons pressed together (Dec 2 2026).
 import type { BarId, VisitBar } from "../visit-bar-model"
 

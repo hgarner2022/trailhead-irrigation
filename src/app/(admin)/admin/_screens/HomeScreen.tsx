@@ -68,7 +68,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
         <TodayMoney
           figures={[
             { label: "Today", value: formatMoney(money.today) },
-            { label: "Done", value: formatMoney(money.done) },
+            { label: "Complete", value: formatMoney(money.done) },
             { label: "Ahead", value: formatMoney(money.ahead) },
             { label: "Unpaid", value: formatMoney(money.owed) },
           ]}

@@ -92,7 +92,7 @@ describe("the field app's data is the office's sample world", () => {
     const rows = myDay(stops, TODAY, { mixed: true }).rows
     const figure = (label: string) => Number(dayMoneyOf(stops, TODAY).find((m) => m.label === label)!.value.replace(/[$,]/g, ""))
     expect(figure("Today")).toBe(rows.reduce((n, r) => n + r.price, 0))
-    expect(figure("Done") + figure("Ahead") + figure("Unpaid")).toBeLessThanOrEqual(figure("Today") + figure("Unpaid"))
+    expect(figure("Complete") + figure("Ahead") + figure("Unpaid")).toBeLessThanOrEqual(figure("Today") + figure("Unpaid"))
     expect(rows.filter((r) => r.done).length + rows.filter((r) => !r.done).length).toBe(rows.length)
   })
   it("a stop shows its start, and its span is that start plus the catalogue minutes for its service, never a two-hour default; no 120-minute constant in the field code", () => {
@@ -167,6 +167,6 @@ describe("the one sample world", () => {
     const today = stops.filter((s) => s.day === TODAY)
     expect(today).toHaveLength(10)
     expect(figure("Today")).toBe(today.reduce((n, s) => n + s.price, 0))
-    expect(figure("Done")).toBe(today.filter((s) => s.done).reduce((n, s) => n + s.price, 0))
+    expect(figure("Complete")).toBe(today.filter((s) => s.done).reduce((n, s) => n + s.price, 0))
   })
 })

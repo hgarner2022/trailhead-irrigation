@@ -21,6 +21,8 @@ export interface CustomerHeaderFacts {
   untouched: boolean
   unbuilt?: boolean
   readOnly?: boolean
+  /** a technician: no Edit, no card link, no Collect payment, no Merge, Archive or Delete (Dec 3 2026: the money and the record belong to the office) */
+  tech?: boolean
 }
 
 export interface CustomerHeader {
@@ -35,24 +37,24 @@ export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
   if (f.readOnly) return null
   const message: HeaderAct = { label: "Send a message", dialog: "message" }
   const call: HeaderAct | undefined = f.telHref ? { label: "Call", href: f.telHref } : undefined
-  const collect: HeaderAct | undefined = f.unbuilt && f.unpaid ? { label: "Collect payment", dialog: "collect" } : undefined
+  const collect: HeaderAct | undefined = f.unbuilt && f.unpaid && !f.tech ? { label: "Collect payment", dialog: "collect" } : undefined
   const second = collect ?? call
   const secondary: CustomerHeader["secondary"] = second ? [message, second] : [message]
   // A pass renews itself, so a holder has no sell action at all.
   const sell: HeaderAct[] = f.hasPass ? [] : [{ label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${f.id}&service=season-pass` }]
   const more: HeaderAct[] = [
-    { label: "Edit", dialog: "edit" },
+    ...(f.tech ? [] : [{ label: "Edit", dialog: "edit" as const }]),
     ...(f.unbuilt ? [{ label: "New quote", href: `/admin/quotes?new=1&customer=${f.id}` }] : []),
     ...sell,
-    { label: "Send card link", dialog: "card-link" },
+    ...(f.tech ? [] : [{ label: "Send card link", dialog: "card-link" as const }]),
     // Collect payment took the Call's place beside Send a message: Call stays one menu away
     ...(collect && call ? [call] : []),
-    ...(f.unbuilt ? [{ label: "Merge", dialog: "merge" as const }, ...(f.archived ? [] : [{ label: "Archive customer", dialog: "archive" as const }])] : []),
+    ...(f.unbuilt && !f.tech ? [{ label: "Merge", dialog: "merge" as const }, ...(f.archived ? [] : [{ label: "Archive customer", dialog: "archive" as const }])] : []),
   ]
   return {
     primary: { label: "New job", href: `/admin/jobs?new=1&customer=${f.id}` },
     secondary,
     more,
-    destructive: f.unbuilt && f.untouched ? { label: "Delete customer", dialog: "delete" } : undefined,
+    destructive: f.unbuilt && f.untouched && !f.tech ? { label: "Delete customer", dialog: "delete" } : undefined,
   }
 }

@@ -22,7 +22,7 @@ export interface FieldStopRowProps {
 function Body({ time, street, line, done, state }: FieldStopRowProps) {
   return (
     <>
-      <span className="flex w-14 shrink-0 items-center type-admin-label text-navy tabular-nums">{done ? <Check className="size-6 text-positive-deep" aria-label="Done" /> : time}</span>
+      <span className="flex w-14 shrink-0 items-center type-admin-label text-navy tabular-nums">{done ? <Check className="size-6 text-positive-deep" aria-label="Complete" /> : time}</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="type-admin-label text-navy [overflow-wrap:anywhere]">{street}</span>
         <span className="type-admin-meta text-foreground">{line}</span>

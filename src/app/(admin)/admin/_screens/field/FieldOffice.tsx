@@ -67,7 +67,7 @@ export function FieldOffice({ route, role, viewer, people, go, onText, onBack, o
       {!gated && !notMine(route) && CRUMB[route.screen] && <FieldHeader crumbOnly title={CRUMB[route.screen]!} back={{ label: CRUMB[route.screen]!, onBack }} />}
       {customerId && !gated && !notMine(route) && <CustomerStrip customerId={customerId} within={recordRef} onText={text(customerId)} />}
       {/* a record's page has its own crumb to its list: one way back, never two */}
-      {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={onBack} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={onNew} onNewQuote={onNewQuote} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
+      {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={onBack} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={onNew} onNewQuote={onNewQuote} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} tech={role === "tech"} />}
     </div>
   )
 }

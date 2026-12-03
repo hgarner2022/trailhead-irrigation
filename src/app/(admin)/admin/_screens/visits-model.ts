@@ -28,9 +28,9 @@ export interface VisitRow {
   /** their id, or "none" */
   personId: string
   work: WorkState
-  /** the pill's word: Unscheduled, Scheduled, Done, Not done, Canceled */
+  /** the pill's word: Unscheduled, Scheduled, Done, Not complete, Canceled */
   workLabel: string
-  /** after the pill on a Not done visit: "could not get in" */
+  /** after the pill on a Not complete visit: "could not get in" */
   reason?: string
   money: MoneyState
   moneyLabel: string
@@ -121,7 +121,7 @@ export function filterFrom(column: string, param: string | undefined, options: {
 export const KIND_OPTIONS = OFFICE_KINDS.map((value) => ({ value, label: KIND_LABEL[value] }))
 
 /**
- * The rows "done and unpaid" counts, on Visits' header line and on Home's money line ("Unpaid on N done jobs"): a Done visit whose
+ * The rows "complete and unpaid" counts, on Visits' header line and on Home's money line ("Unpaid on N done jobs"): a Done visit whose
  * money word is Unpaid, and only that word. Invoice sent has its own word (an invoice that is overdue is Home's "N invoices past due", linking
  * to the Invoice sent filter) and Failed its own figure, so neither is counted here. One job counts once however many of its visits are owed.
  */
@@ -135,6 +135,6 @@ export function visitsContext(rows: VisitRow[]): string {
   const owed = jobCount(owedRows(rows))
   const parts = [`${rows.length} ${rows.length === 1 ? "visit" : "visits"} this season.`]
   if (needDay) parts.push(`${needDay} unscheduled.`)
-  if (owed) parts.push(`${owed} done and unpaid.`)
+  if (owed) parts.push(`${owed} complete and unpaid.`)
   return parts.join(" ")
 }

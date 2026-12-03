@@ -23,7 +23,7 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 
 // A job with more than one trip (docs/plans/2026-11-19-job-object-design.md): a Season Pass, or a repair with a return trip, on the same page
 // frame as the one-trip job (docs/plans/2026-11-19-admin-page-layout-research.md). The band reads Next visit, Who, Where, Total; the main
-// column starts with a Visits card, one `TripRow` per trip with its own badge, money word and Move or Mark done on the row, so nothing opens
+// column starts with a Visits card, one `TripRow` per trip with its own badge, money word and Move or Mark complete on the row, so nothing opens
 // behind the page. A Season Pass shows its card beside the lines; a repair shows its lines. Pure props.
 
 const isOpen = (t: TripData) => (t.trip ? t.trip.state !== "charged" && t.trip.state !== "canceled" : !t.pills.some((p) => p.status === "done" || p.status === "cancelled"))

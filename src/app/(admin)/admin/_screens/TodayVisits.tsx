@@ -15,7 +15,7 @@ import { useOpenVisit } from "./RecordHost"
 import type { TodayRow, TodayView } from "./today-model"
 
 // Today's jobs (owner, 17 Nov 2026, after Jobber's "Today's appointments": "today's visits in our language"; the words are the design's, section 5.1): a By job /
-// By person toggle over the same rows. By visit is three groups, Past its window, Ahead today and Done today; By person is
+// By person toggle over the same rows. By visit is three groups, Past its window, Ahead today and Complete today; By person is
 // each person's day under their name and initials, in route order, the number the map pin carries. The choice is kept per
 // browser. Every row opens its panel in place. The bar on a row is the PERSON's colour (the same orange or navy as their pin and their Schedule row) and only By job has it, the one list that mixes people; the legend above the rows names each person by that colour.
 // Client component: the toggle, the stored choice and the click.

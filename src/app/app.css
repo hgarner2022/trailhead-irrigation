@@ -25,3 +25,10 @@
 @source "../components/sections/PageBanner.tsx";
 @source not "../components/**/*.stories.tsx";
 @source not "../components/**/*.test.tsx";
+
+/* Phone targets (Dec 3 2026): every app button is 44 px tall below md. This lives here, on the app bundle and Storybook only (the Button carries the `app-btn` class, which a trigger's asChild keeps when it replaces data-slot), and not as a min-h class on the Button, because the marketing site shares the Button and its header, hero and sticky bar are drawn for their own heights. */
+@media (max-width: 767px) {
+  .app-btn {
+    min-height: 2.75rem;
+  }
+}

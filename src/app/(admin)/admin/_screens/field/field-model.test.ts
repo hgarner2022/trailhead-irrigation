@@ -21,7 +21,7 @@ describe("route numbering", () => {
 })
 
 describe("the next stop", () => {
-  it("is the first stop in route order that is not done", () => {
+  it("is the first stop in route order that is not complete", () => {
     const rows = numberRoute([stop("a", { stopOrder: 1, done: true }), stop("b", { stopOrder: 2 }), stop("c", { stopOrder: 3 })])
     expect(nextStop(rows)?.id).toBe("b")
   })
@@ -41,7 +41,7 @@ describe("the next stop", () => {
 })
 
 describe("past its window", () => {
-  it("is past once the window has ended and the stop is not done", () => {
+  it("is past once the window has ended and the stop is not complete", () => {
     expect(isPastWindow({ done: false, ends: 720 }, 721)).toBe(true)
     expect(isPastWindow({ done: false, ends: 720 }, 720)).toBe(false)
   })

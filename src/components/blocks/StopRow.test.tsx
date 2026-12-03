@@ -24,11 +24,11 @@ describe("StopRow", () => {
     expect(document.querySelector('[data-slot="stop-time"] svg')).not.toBeNull()
   })
 
-  it("draws a done stop lighter with a check, and says Done early beside the service", () => {
-    render(<ul><StopRow {...base} done doneNote="Done early" /></ul>)
+  it("draws a done stop lighter with a check, and says Complete early beside the service", () => {
+    render(<ul><StopRow {...base} done doneNote="Complete early" /></ul>)
     expect(document.querySelector('[data-slot="done-mark"]')).not.toBeNull()
     expect(screen.getByRole("button")).toHaveTextContent(", done")
-    expect(screen.getByRole("button")).toHaveTextContent("Spring turn-on · Done early")
+    expect(screen.getByRole("button")).toHaveTextContent("Spring turn-on · Complete early")
     expect(row()).toHaveClass("bg-stone/60")
   })
 

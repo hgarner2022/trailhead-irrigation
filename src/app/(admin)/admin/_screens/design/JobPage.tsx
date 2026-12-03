@@ -33,7 +33,7 @@ export interface JobPageProps {
   handlers?: CollectHandlers
   /** draw the features with no backend yet (the Checklist, Delete job); off, they are hidden until built (decision 2 of the panels-to-pages plan) */
   unbuilt?: boolean
-  /** someone with no write scope (never a tech; a tech does every action, Dec 1 2026). Was: a technician on their own visit: only Mark done, On my way, Not done and Collect payment (whichever the visit offers); no refund, reminder or edit; the gate code shows */
+  /** someone with no write scope (never a tech; a tech does every action, Dec 1 2026). Was: a technician on their own visit: only Mark complete, On my way, Not complete and Collect payment (whichever the visit offers); no refund, reminder or edit; the gate code shows */
   readOnly?: boolean
   /** the "What's included" card in place of the read-only one (the page's live line editing, `PageLines`) */
   included?: ReactNode

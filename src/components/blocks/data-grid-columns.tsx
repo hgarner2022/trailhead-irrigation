@@ -44,10 +44,10 @@ function visitColumn(kind: PassVisit["kind"], header: string): GridColumnDef<Pas
 /** What has been paid on this pass: its visits' payment rows added up (refunds counting against). */
 export const chargedTotal = (pass: Pass) => pass.visits.reduce((sum, v) => sum + visitPaidTotal(v), 0)
 
-/** The first uncharged visit: its day when it has one, else "Unscheduled"; "Done" when every visit is charged. */
+/** The first uncharged visit: its day when it has one, else "Unscheduled"; "Complete" when every visit is charged. */
 export function nextVisit(pass: Pass): string {
   const visit = pass.visits.find((v) => !visitPaid(v))
-  if (!visit) return "Done"
+  if (!visit) return "Complete"
   return dayWords(visit) ? shortDate(visit.scheduledOn ?? visit.scheduledAt!) : NEEDS_DAY
 }
 

@@ -17,17 +17,17 @@ const job = (id: string, name: string, service: string, title: string, property:
   ({ id, name, service, title, property, stage, visits, total, billingState, billing, next, who, season })
 const RYAN = "Ryan Garner"
 const JOBS: GridJob[] = [
-  job("j1", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 done", 115, "overdue", "Past due since Nov 11", "None", RYAN, "2026"),
-  job("j2", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 done", 145, "bill-sent", "Invoice sent, due Nov 26", "None", RYAN),
-  job("j3", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 done", 145, "owed", "$145 unpaid", "None", "Aaron Lee"),
-  job("j4", "Andrea Dalton", "Season Pass", "Season Pass TH-2027-0008", "480 Briggs St, Erie", "scheduled", "0 of 2 done", 260, null, "", "Mon, May 3", RYAN, "2027"),
-  job("j5", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "today", "0 of 1 done", 145, null, "", "Today", RYAN),
-  job("j6", "Dana Cho", "Spring turn-on", "Spring turn-on", "18 Cedar Way, Erie", "done", "1 of 1 done", 145, "paid", "Paid, card", "None", RYAN, "2026"),
-  job("j7", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 done", 145, "paid", "Paid, Venmo", "None", "Aaron Lee"),
-  job("j9", "Lena Park", "Christmas lights", "Christmas lights", "7 Oak Ct, Lafayette", "unscheduled", "0 of 1 done", 600, null, "", "Unscheduled", "No one yet"),
-  job("j10", "Greg Olsen", "Core aeration", "Core aeration", "5 Birch Ln, Erie", "cancelled", "0 of 1 done", 95, null, "", "None", "No one yet"),
-  job("j12", "Kim Ortega", "Sprinkler repair", "Sprinkler repair", "12 Oak St, Erie", "done", "1 of 1 done", 145, "refunded", "Refunded", "None", RYAN),
-  job("j11", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "late", "0 of 1 done", 145, null, "", "Tue, Nov 10", RYAN),
+  job("j1", "Reese Holloway", "Fall blowout", "Fall blowout", "51 Shadow Ln, Firestone", "done", "1 of 1 complete", 115, "overdue", "Past due since Nov 11", "None", RYAN, "2026"),
+  job("j2", "Marcus Bell", "Sprinkler repair", "Sprinkler repair", "91 Main St, Longmont", "done", "1 of 1 complete", 145, "bill-sent", "Invoice sent, due Nov 26", "None", RYAN),
+  job("j3", "Joe Alvarez", "Sprinkler repair", "Sprinkler repair", "22 Pine St, Louisville", "done", "1 of 1 complete", 145, "owed", "$145 unpaid", "None", "Aaron Lee"),
+  job("j4", "Andrea Dalton", "Season Pass", "Season Pass TH-2027-0008", "480 Briggs St, Erie", "scheduled", "0 of 2 complete", 260, null, "", "Mon, May 3", RYAN, "2027"),
+  job("j5", "Sam Ortiz", "Sprinkler repair", "Sprinkler repair", "14 Aspen Dr, Firestone", "today", "0 of 1 complete", 145, null, "", "Today", RYAN),
+  job("j6", "Dana Cho", "Spring turn-on", "Spring turn-on", "18 Cedar Way, Erie", "done", "1 of 1 complete", 145, "paid", "Paid, card", "None", RYAN, "2026"),
+  job("j7", "Priya Shah", "Sprinkler repair", "Sprinkler repair", "330 Elm Dr, Lafayette", "done", "1 of 1 complete", 145, "paid", "Paid, Venmo", "None", "Aaron Lee"),
+  job("j9", "Lena Park", "Christmas lights", "Christmas lights", "7 Oak Ct, Lafayette", "unscheduled", "0 of 1 complete", 600, null, "", "Unscheduled", "No one yet"),
+  job("j10", "Greg Olsen", "Core aeration", "Core aeration", "5 Birch Ln, Erie", "cancelled", "0 of 1 complete", 95, null, "", "None", "No one yet"),
+  job("j12", "Kim Ortega", "Sprinkler repair", "Sprinkler repair", "12 Oak St, Erie", "done", "1 of 1 complete", 145, "refunded", "Refunded", "None", RYAN),
+  job("j11", "Ana Ruiz", "Sprinkler repair", "Sprinkler repair", "9 Laurel St, Louisville", "late", "0 of 1 complete", 145, null, "", "Tue, Nov 10", RYAN),
 ]
 
 /** Ryan sees every job with a Billing column (Past due, Invoice sent, Unpaid, Paid) and the Job filter listing the services. Open a row for its page. */

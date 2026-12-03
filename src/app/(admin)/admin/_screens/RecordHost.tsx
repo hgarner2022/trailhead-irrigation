@@ -40,7 +40,7 @@ export interface RecordHostProps {
   today: string
   /** a tech reads the records and changes nothing */
   readOnly?: boolean
-  /** a tech who may Mark done and take the money (the visit panel's footer), though the rest is read-only */
+  /** a tech who may Mark complete and take the money (the visit panel's footer), though the rest is read-only */
   canCollect?: boolean
   /** the visit panel's actions, and the customer panel's New job and text; server actions in the app */
   visitActions?: VisitActions

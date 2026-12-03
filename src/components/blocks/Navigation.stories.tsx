@@ -156,7 +156,7 @@ function PanelFrom({ from, title }: { from: string; title: string }) {
   return (
     <>
       <Underlay title={from === "Home" ? "Home" : "Jobs"} />
-      <SidePanel open onOpenChange={noop} title="Andrea Reyes" description="Spring turn-on, Tue, Nov 24" back={{ label: from, onClick: noop }} pills={<StatusPill status="scheduled" />} footer={<Button size="sm">Mark done</Button>}>
+      <SidePanel open onOpenChange={noop} title="Andrea Reyes" description="Spring turn-on, Tue, Nov 24" back={{ label: from, onClick: noop }} pills={<StatusPill status="scheduled" />} footer={<Button size="sm">Mark complete</Button>}>
         <p className="text-sm text-muted-foreground">{title}</p>
       </SidePanel>
     </>
@@ -183,7 +183,7 @@ function JobAsPage() {
           />
         }
         aside={<CustomerCard customer={{ id: "c-1", name: "Andrea Reyes" }} phone="(970) 555-0123" address={["480 Briggs St", "Erie, CO"]} channel="text" />}
-        actions={<RecordFooter primary={{ label: "Mark done", onClick: noop }} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel job", onClick: noop }} destructiveInMenu />}
+        actions={<RecordFooter primary={{ label: "Mark complete", onClick: noop }} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel job", onClick: noop }} destructiveInMenu />}
       >
         <SectionCard title="What's included" id="inc">
           <p className="text-sm">Spring turn-on, $145</p>

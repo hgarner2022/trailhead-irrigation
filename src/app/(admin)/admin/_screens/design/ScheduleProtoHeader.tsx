@@ -1,20 +1,18 @@
 "use client"
 
-import { ArrowDownUp, ChevronLeft, ChevronRight, Inbox, MapPin } from "lucide-react"
+import { ChevronLeft, ChevronRight, Inbox, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { SegmentedControl } from "@/components/blocks/SegmentedControl"
-import { firstNameOf } from "@/lib/admin/people"
 import { shortDay } from "@/lib/admin/format"
 import { rangeWords, shift, type View } from "./schedule-prototype-view"
 import type { Proto } from "./use-schedule-prototype"
 
 // The Schedule prototype's header (docs/plans/2026-11-25-scheduler-design.md, 7.1, with the reconciliation of Nov 25): the shell's bar holds the screen's name and the one filled button, New job (the
 // shell's New job sheet, with the best times). Under it ONE quiet row from `md`: previous, next and Today with the range as the row's title ("Week of Nov 16"), then Week | Day | Month | List and People
-// as a quiet control, and at the right Reorder stops and the two panel toggles, Unscheduled with its count and Map, joined as one. Only Today, the view switch and the toggles carry an edge; everything is
-// 40 px tall. On a phone two rows: the arrows, the date and Today, then the view, People, Reorder stops, Unscheduled and Map as 44 px targets. Time off is set in Settings, People. Pure view over the hook.
+// as a quiet control, and at the right the two panel toggles, Unscheduled with its count and Map, joined as one. Only Today, the view switch and the toggles carry an edge; everything is
+// 40 px tall. On a phone two rows: the arrows, the date and Today, then the view, People, Unscheduled and Map as 44 px targets. Time off is set in Settings, People. Pure view over the hook.
 
 const VIEWS = [
   { value: "week", label: "Week" },
@@ -29,12 +27,6 @@ const TOGGLE = "rounded-none border-0 max-md:min-w-11 max-md:gap-1 max-md:px-2 m
 export function ScheduleProtoHeader({ p }: { p: Proto }) {
   const { view, day } = p
   const range = view === "day" ? shortDay(day) : rangeWords(view, day)
-  const reorder = (
-    <>
-      <ArrowDownUp className="size-4 md:hidden" aria-hidden />
-      <span className="max-md:hidden">Reorder stops</span>
-    </>
-  )
   return (
     <>
       <PageHeader
@@ -76,23 +68,6 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
         <SegmentedControl label="Schedule view" dense compact options={VIEWS} value={view} onChange={(v) => p.setView(v as View)} className="max-md:min-w-0 max-md:flex-1" />
         <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} compact quiet />
         <div className="flex items-center gap-x-1 gap-y-2 md:ml-auto md:gap-x-2">
-          {p.orderable.length === 1 && (
-            <Button type="button" variant="ghost" size="adaptive" aria-label="Reorder stops" className="max-md:min-w-11 max-md:px-2 md:px-3" onClick={() => p.setDialog({ kind: "order", personId: p.orderable[0]!.id })}>
-              {reorder}
-            </Button>
-          )}
-          {p.orderable.length > 1 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="adaptive" aria-label="Reorder stops" className="max-md:min-w-11 max-md:px-2 md:px-3">
-                  {reorder}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-40">
-                {p.orderable.map((x) => <DropdownMenuItem key={x.id} className="min-h-11" onSelect={() => p.setDialog({ kind: "order", personId: x.id })}>{firstNameOf(x.name)}</DropdownMenuItem>)}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
           <div role="group" aria-label="Panels" data-slot="schedule-panel-toggles" className="flex items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-background">
             <Button type="button" variant="ghost" size="adaptive" aria-label={`Unscheduled (${p.state.unscheduled.length})`} className={TOGGLE} aria-pressed={p.panels.unscheduled} onClick={() => p.togglePanel("unscheduled")}>
               <Inbox className="size-4 md:hidden" aria-hidden />

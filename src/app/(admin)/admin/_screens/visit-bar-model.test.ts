@@ -15,16 +15,16 @@ describe("visitBar", () => {
     expect(visitBar(facts("not-done", { scheduledOn: undefined }), noPlan, "all", TODAY).primary).toBe("place")
   })
 
-  it("leads with Move before its day, with Mark done one menu away", () => {
+  it("leads with Move before its day, with Mark complete one menu away", () => {
     expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-20" }), noPlan, "all", TODAY)).toEqual({ primary: "move", secondary: ["edit"], more: ["mark-done", "text"], destructive: "cancel" })
   })
 
-  it("leads with Mark done on its day or after, with Move and Not done beside it and On my way only today", () => {
+  it("leads with Mark complete on its day or after, with Move and Not complete beside it and On my way only today", () => {
     expect(visitBar(facts("scheduled"), noPlan, "all", TODAY)).toEqual({ primary: "mark-done", secondary: ["move", "not-done"], more: ["edit", "text", "on-my-way"], destructive: "cancel" })
     expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-10" }), noPlan, "all", TODAY).more).toEqual(["edit", "text"])
   })
 
-  it("leads with Collect for a done and unpaid visit; Undo done and Refund go under More", () => {
+  it("leads with Collect for a complete and unpaid visit; Undo complete and Refund go under More", () => {
     const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true, refund: { paymentId: "p", left: 145, method: "check" } }
     expect(visitBar(facts("done"), plan, "all", TODAY)).toEqual({ primary: "collect", secondary: ["open-job"], more: ["text", "undo-done", "refund"] })
   })

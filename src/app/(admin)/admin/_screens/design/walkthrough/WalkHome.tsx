@@ -12,8 +12,8 @@ import { WALK_PEOPLE, WALK_SCHEDULE_TODAY } from "./visits-data"
 import { HomeRequestRows } from "./WalkRequests"
 
 // Home over the Schedule's own calendar (docs/plans/2026-11-30-panels-to-pages-plan.md, decision 3): a stop on Home is a visit, so it PEEKS, the same
-// slim `VisitPeek` the Schedule opens (Edit, Mark done for today or earlier, Open job), and the page stays under it. Open job, and Edit (which lives on the
-// job page), go to the job's page with that visit in focus; a job or a customer is never a peek. Mark done marks it on the one calendar, so Home's Today
+// slim `VisitPeek` the Schedule opens (Edit, Mark complete for today or earlier, Open job), and the page stays under it. Open job, and Edit (which lives on the
+// job page), go to the job's page with that visit in focus; a job or a customer is never a peek. Mark complete marks it on the one calendar, so Home's Today
 // and the Schedule agree.
 
 export function WalkHome({ onOpenJob }: { onOpenJob: (id: string, visit?: string) => void }) {

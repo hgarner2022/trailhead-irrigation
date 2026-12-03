@@ -113,7 +113,7 @@ describe("what the review step and the booked card say", () => {
     expect(rows.some((r) => r.label === "Price")).toBe(false)
     // July: this year's blowout only at 8 zones; next spring's turn-on is not in the pass
     expect(rows.find((r) => r.label === "Season total")?.value).toBe("$115")
-    expect(rows.some((r) => r.label === "Day")).toBe(false)
+    expect(rows.some((r) => r.label === "Day and time")).toBe(false)
     expect(rows.map((r) => r.label)).toContain("Fall blowout")
   })
 })

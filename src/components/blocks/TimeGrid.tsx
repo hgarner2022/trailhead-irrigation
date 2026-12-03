@@ -159,31 +159,33 @@ function TimeGridDesktop(props: TimeGridProps) {
               </div>
             ))}
           </div>
-          <div className="flex" data-slot="anytime-row">
-            <div className={cn("type-admin-dense sticky left-0 z-10 flex items-center justify-end bg-background pr-2 text-muted-foreground", GUTTER)}>Any time</div>
-            {columns.map((c, i) => (
-              <div key={c.day} className={cn("flex", dayEdge(c, i))} style={{ minWidth: dayWidth }}>
-                {people.map((p) => (
-                  <div key={p.id} className="min-w-0 flex-1 px-0.5 pb-0.5">
-                    <AnytimeStrip
-                      labelled={false}
-                      label={`Any time, ${names(p.id)}, ${c.label}`}
-                      blocks={anytime.filter((b) => b.day === c.day && b.personId === p.id)}
-                      personIndex={colourOf(p.id)}
-                      initials={p.initials}
-                      who={p.name}
-                      selectedId={selectedId}
-                      hoverId={hoverId}
-                      draggingId={dragId ?? undefined}
-                      onSelect={props.onSelect}
-                      onHover={props.onHover}
-                      wrap={(b, chip) => <ChipDrag key={b.id} block={b}>{chip}</ChipDrag>}
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+          {anytime.length > 0 && (
+            <div className="flex" data-slot="anytime-row">
+              <div className={cn("type-admin-dense sticky left-0 z-10 flex items-center justify-end bg-background pr-2 text-muted-foreground", GUTTER)}>Any time</div>
+              {columns.map((c, i) => (
+                <div key={c.day} className={cn("flex", dayEdge(c, i))} style={{ minWidth: dayWidth }}>
+                  {people.map((p) => (
+                    <div key={p.id} className="min-w-0 flex-1 px-0.5 pb-0.5">
+                      <AnytimeStrip
+                        labelled={false}
+                        label={`Any time, ${names(p.id)}, ${c.label}`}
+                        blocks={anytime.filter((b) => b.day === c.day && b.personId === p.id)}
+                        personIndex={colourOf(p.id)}
+                        initials={p.initials}
+                        who={p.name}
+                        selectedId={selectedId}
+                        hoverId={hoverId}
+                        draggingId={dragId ?? undefined}
+                        onSelect={props.onSelect}
+                        onHover={props.onHover}
+                        wrap={(b, chip) => <ChipDrag key={b.id} block={b}>{chip}</ChipDrag>}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex">

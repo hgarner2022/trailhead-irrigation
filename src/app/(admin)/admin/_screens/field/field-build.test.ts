@@ -16,14 +16,14 @@ describe("the Dec 2 2026 field build, pure parts", () => {
     expect(receiptLine("Amy")).toBe("Receipt emailed to Amy.")
   })
 
-  it("keeps Not done as the one visible secondary and puts Move under More once the visit started", () => {
+  it("keeps Not complete as the one visible secondary and puts Move under More once the visit started", () => {
     const bar = fieldBar({ primary: "mark-done", secondary: ["move", "not-done"], more: ["edit", "text", "on-my-way"], destructive: "cancel" }, true)
     expect(bar.secondary).toEqual(["not-done"])
     expect(bar.more).toEqual(["move", "edit"])
   })
 
-  it("puts a tech's Not done in Ryan's list and not in a tech's own", () => {
-    const stops = STOPS.map((s) => (s.id === "f2" ? { ...s, notDone: "Not done, No water on" } : s))
+  it("puts a tech's Not complete in Ryan's list and not in a tech's own", () => {
+    const stops = STOPS.map((s) => (s.id === "f2" ? { ...s, notDone: "Not complete, No water on" } : s))
     expect(needRowsFor("admin", stops, TODAY).some((r) => r.message.includes("206 Coal Creek Dr: No water on"))).toBe(true)
     expect(needRowsFor("tech", stops, TODAY).some((r) => r.kind === "unplaced")).toBe(false)
   })

@@ -10,8 +10,8 @@ const meta = {
   component: RecordFooter,
   parameters: { layout: "padded" },
   args: {
-    primary: { label: "Mark done", onClick: noop },
-    secondary: [{ label: "Move", onClick: noop }, { label: "Not done", onClick: noop }],
+    primary: { label: "Mark complete", onClick: noop },
+    secondary: [{ label: "Move", onClick: noop }, { label: "Not complete", onClick: noop }],
     more: [{ label: "Edit", onClick: noop }, { label: "Send a text", onClick: noop }],
     destructive: { label: "Cancel visit", onClick: noop },
   },

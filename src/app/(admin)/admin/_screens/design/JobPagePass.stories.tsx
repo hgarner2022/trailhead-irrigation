@@ -7,12 +7,12 @@ import { passPageBoughtOf, passPageOf, returnTripOf, type PassState } from "./tr
 import { passService } from "@/lib/admin/record-title"
 
 // The job page for a job with more than one visit: Andrea's Season Pass in four states (Season Pass TH-2027-0008, the 2027 season) and a
-// repair with a return visit, at 1280 and 375. The visits are rows with Move and Mark done on the row. Pure screens over fixtures.
+// repair with a return visit, at 1280 and 375. The visits are rows with Move and Mark complete on the row. Pure screens over fixtures.
 
 const meta = {
   title: "Admin/Job page, Season Pass and return visit",
   component: JobPagePass,
-  parameters: { layout: "fullscreen", docs: { description: { component: "A Season Pass job and a repair with a return visit: the Visits card with one row per visit, each with its own badge, money word and Move or Mark done. Compare the four pass states and the renewal link." } } },
+  parameters: { layout: "fullscreen", docs: { description: { component: "A Season Pass job and a repair with a return visit: the Visits card with one row per visit, each with its own badge, money word and Move or Mark complete. Compare the four pass states and the renewal link." } } },
   args: { data: passPageOf("ahead") },
   render: (args) => (
     <DesignShell current="jobs">
@@ -86,7 +86,7 @@ export const RenewedFrom: Story = { name: "Renewed from", ...renewedFrom, global
 /** Ryan sees "Renewed as TH-2027-0008" on last season's pass once the renewal exists, a link to the new one. */
 export const RenewedAs: Story = { name: "Renewed as", ...renewedAs, globals: laptop }
 
-/** Ryan sees a repair with its first visit done and paid and a return visit scheduled, as two rows. The action is Mark done on the second row. */
+/** Ryan sees a repair with its first visit done and paid and a return visit scheduled, as two rows. The action is Mark complete on the second row. */
 export const ReturnVisit: Story = { ...back(laptop), name: "Return visit" }
 export const ReturnVisitPhone: Story = { ...back(phone), name: "Return visit, phone" }
 
@@ -117,10 +117,10 @@ export const SeasonPassFlowTest: Story = {
     await confirm(/Move and notify the customer/)
     await userEvent.click(await c.findByRole("button", { name: "On my way" }))
     await confirm("Send and start")
-    await waitFor(() => expect(c.getAllByRole("button", { name: "Mark done" }).length).toBeGreaterThan(0))
-    await userEvent.click(c.getAllByRole("button", { name: "Mark done" })[0]!)
-    // Mark done opens "How is this paid?" at once, so there is no moment with no dialog to wait for.
-    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Mark done" }))
+    await waitFor(() => expect(c.getAllByRole("button", { name: "Mark complete" }).length).toBeGreaterThan(0))
+    await userEvent.click(c.getAllByRole("button", { name: "Mark complete" })[0]!)
+    // Mark complete opens "How is this paid?" at once, so there is no moment with no dialog to wait for.
+    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Mark complete" }))
     await waitFor(() => expect(within(body.getByRole("dialog")).getByText(/Andrea gets a receipt by text\./)).toBeInTheDocument())
     await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: /^Charge \$145/ }))
     await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=trip-row]")[0]).toHaveTextContent("Paid, card"))

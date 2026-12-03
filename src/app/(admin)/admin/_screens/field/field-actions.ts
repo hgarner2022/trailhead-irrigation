@@ -1,5 +1,5 @@
 // The office's `VisitActions`, answered in memory for the field walk (Storybook only; nothing is sent and nothing is saved). Each one does what the live action does to the screen's state and answers in the API's own
-// words when it refuses: Mark done writes the done fact and nothing else, Undo done is refused once a payment row exists, Cancel is refused for a job holding a payment ("This job has a payment. Refund it first."),
+// words when it refuses: Mark complete writes the done fact and nothing else, Undo complete is refused once a payment row exists, Cancel is refused for a job holding a payment ("This job has a payment. Refund it first."),
 // a refund takes the payment back to unpaid and never deletes. The real build passes the shipped server actions in their place.
 import type { Outcome } from "../action-types"
 import type { VisitActions } from "../visit-actions-types"
@@ -34,8 +34,8 @@ export const HAS_PAYMENT = "This job has a payment. Refund it first."
 export function fieldActions({ stop, update, drop, leave, log = console.info }: FieldActionHooks): VisitActions {
   const paid = () => stop.money === "paid"
   const actions: Partial<VisitActions> = {
-    markDone: async (id) => (log("mark done", id), update({ done: true, money: "owed", moneyWord: `${money(stop.price)} unpaid` }), ok()),
-    undoDone: async (id) => (paid() ? { ok: false, message: "A payment was recorded. Refund it from the job first." } : (log("undo done", id), update({ done: false, money: "owed", moneyWord: "" }), ok())),
+    markDone: async (id) => (log("mark complete", id), update({ done: true, money: "owed", moneyWord: `${money(stop.price)} unpaid` }), ok()),
+    undoDone: async (id) => (paid() ? { ok: false, message: "A payment was recorded. Refund it from the job first." } : (log("undo complete", id), update({ done: false, money: "owed", moneyWord: "" }), ok())),
     move: async (id, day, time, options) => {
       const reassigned = Boolean(options?.personId && options.personId !== stop.visit?.personId)
       log("move", id, day, time, options?.personId ?? "", options?.notify === false ? "quiet" : "text")
@@ -49,7 +49,7 @@ export function fieldActions({ stop, update, drop, leave, log = console.info }: 
     edit: async (id, changes) => (log("edit", id, changes), ok()),
     confirmDay: async (id) => (log("customer confirmed", id), ok()),
     putBack: async (id) => (log("put back", id), update({ notDone: undefined }), ok()),
-    markNotDone: async (id, reason, note) => (log("not done", id, reason, note ?? ""), update({ notDone: notDoneTag(reason) }), ok({ day: stop.day, personId: null, startTime: null })),
+    markNotDone: async (id, reason, note) => (log("not complete", id, reason, note ?? ""), update({ notDone: notDoneTag(reason) }), ok({ day: stop.day, personId: null, startTime: null })),
     updateProperty: async (id, changes) => (log("update property", id, changes), update({ yard: { ...(stop.yard ?? { mustBeHome: false }), ...(Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v ?? undefined])) as object) } as FieldStop["yard"] }), ok()),
     addNote: async (...args: unknown[]) => (log("note", ...args), { ok: true, data: undefined }) as never,
     sendText: async (customerId, visitId, text) => (log("send text", customerId, visitId, text), ok()),

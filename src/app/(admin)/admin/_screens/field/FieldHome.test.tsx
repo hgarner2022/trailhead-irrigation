@@ -20,7 +20,7 @@ describe("Home for a tech", () => {
     }
     expect(text).not.toContain("Ryan Garner")
     expect(screen.queryByRole("heading", { name: "People" })).toBeNull()
-    expect(text).not.toMatch(/Unpaid|Ahead \$|Done \$/)
+    expect(text).not.toMatch(/Unpaid|Ahead \$|Complete \$/)
     expect(text).not.toMatch(/visits · \$/)
     expect(text).toContain("5 visits")
     expect(text).toContain("1 of 5 complete")

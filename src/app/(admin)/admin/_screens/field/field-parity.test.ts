@@ -14,7 +14,7 @@ const barOf = (stop: FieldStop, started: boolean) => {
 }
 
 describe("the field's bar is the office's visitBar", () => {
-  it("leads with On my way before the visit starts, Mark done and Move waiting in More, Cancel in the menu's reach", () => {
+  it("leads with On my way before the visit starts, Mark complete and Move waiting in More, Cancel in the menu's reach", () => {
     const bar = barOf(byId("f2"), false)
     expect(bar.primary).toBe("on-my-way")
     expect(bar.secondary).toEqual(["not-done"])
@@ -25,13 +25,13 @@ describe("the field's bar is the office's visitBar", () => {
   it("is the office's own once started, and Send a message lives in the contact row, not in More", () => {
     const bar = barOf(byId("f2"), true)
     expect(bar.primary).toBe("mark-done")
-    // Not done is the one visible quiet secondary; Move (said "Move or reassign" on the phone) is under More with the rest (Dec 2 2026)
+    // Not complete is the one visible quiet secondary; Move (said "Move or reassign" on the phone) is under More with the rest (Dec 2 2026)
     expect(bar.secondary).toEqual(["not-done"])
     expect(bar.more).toContain("move")
     expect(bar.more).not.toContain("text")
   })
 
-  it("offers Undo done on a done visit with no payment row, and Refund (not Undo) once it is paid", () => {
+  it("offers Undo complete on a done visit with no payment row, and Refund (not Undo) once it is paid", () => {
     const unpaid = barOf({ ...byId("f2"), done: true, money: "owed", moneyWord: "$115 unpaid" }, true)
     expect(unpaid.primary).toBe("collect")
     expect(unpaid.more).toContain("undo-done")
@@ -57,7 +57,7 @@ describe("what the walk's actions answer", () => {
     expect(open.dropped()).toBe(true)
   })
 
-  it("refuses Undo done once a payment exists, and undoes it before", async () => {
+  it("refuses Undo complete once a payment exists, and undoes it before", async () => {
     expect((await hooks({ ...byId("f2"), money: "paid" }).actions.undoDone("f2")).ok).toBe(false)
     const open = hooks({ ...byId("f2"), done: true, money: "owed" })
     expect((await open.actions.undoDone("f2")).ok).toBe(true)
@@ -88,7 +88,7 @@ describe("the money the office reads for a stop", () => {
   })
 })
 
-describe("Not done, then Later", () => {
+describe("Not complete, then Later", () => {
   it("takes the visit off My day and the week and leaves it on Unscheduled with its reason; Undo puts it back", async () => {
     const { myDay, myWeek, unscheduledStops } = await import("./field-model")
     const { STOPS } = await import("./field-fixture")
@@ -98,16 +98,16 @@ describe("Not done, then Later", () => {
     await actions.markNotDone("f2", "could-not-get-in", undefined)
     expect(myDay(stops, TODAY).rows.map((r) => r.id)).not.toContain("f2")
     expect(myWeek(stops, TODAY).flatMap((d) => d.rows).map((r) => r.id)).not.toContain("f2")
-    expect(unscheduledStops(stops).map((s) => [s.id, s.notDone])).toEqual([["f2", "Not done, Could not get in"]])
+    expect(unscheduledStops(stops).map((s) => [s.id, s.notDone])).toEqual([["f2", "Not complete, Could not get in"]])
     await actions.putBack("f2", { day: TODAY, personId: null, startTime: null })
     expect(myDay(stops, TODAY).rows.map((r) => r.id)).toContain("f2")
     expect(unscheduledStops(stops)).toEqual([])
   })
 
-  it("a new day picked after Not done puts the visit on that day, no longer Unscheduled", async () => {
+  it("a new day picked after Not complete puts the visit on that day, no longer Unscheduled", async () => {
     const { myWeek, unscheduledStops } = await import("./field-model")
     const { STOPS } = await import("./field-fixture")
-    let stops = STOPS.map((s) => (s.id === "f2" ? { ...s, notDone: "Not done, No water on" } : s))
+    let stops = STOPS.map((s) => (s.id === "f2" ? { ...s, notDone: "Not complete, No water on" } : s))
     const actions = fieldActions({ stop: stops.find((s) => s.id === "f2")!, update: (o) => (stops = stops.map((s) => (s.id === "f2" ? { ...s, ...o } : s))), drop: () => undefined, log: () => undefined })
     await actions.move("f2", "2026-11-13", "09:00", { notify: true })
     expect(unscheduledStops(stops)).toEqual([])

@@ -51,7 +51,7 @@ export function FieldLoading({ label = "Loading" }: { label?: string }) {
   )
 }
 
-/** The day's progress as one row under the date: a thin bar, navy on stone, and "1 of 5 done" at its right, on the title's left edge. */
+/** The day's progress as one row under the date: a thin bar, navy on stone, and "1 of 5 complete" at its right, on the title's left edge. */
 export function DayBar({ done, total, className }: { done: number; total: number; className?: string }) {
   if (total === 0) return null
   return (

@@ -32,5 +32,5 @@ export const OFFERS: DayTimeOffer[] = [
   { day: "2026-11-17", times: times("09:30", "13:30") },
 ]
 
-/** What lands in Ryan's Inbox when a tech marks a stop Not done: the person, the stop and the reason (NEW words, flagged for Hannah; the row is the office's "unplaced" kind). */
+/** What lands in Ryan's Inbox when a tech marks a stop Not complete: the person, the stop and the reason (NEW words, flagged for Hannah; the row is the office's "unplaced" kind). */
 export const NOT_DONE_ROW: Attention = { kind: "unplaced", key: "not-done-sample", visitId: "f4", since: "2026-11-12T18:05:00Z", message: "Aaron could not finish 312 Cherry Ave: Could not get in." }

@@ -288,20 +288,20 @@ export const MyDayForATech: Story = {
 /** An admin reads every row. */
 export const NeedsActionForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("region", { name: "Money" })).findByText(/didn't go through/)).toBeInTheDocument() }
 
-/** Not done, then Later: the visit leaves My day and waits first on the Schedule's Unscheduled list with its reason. */
+/** Not complete, then Later: the visit leaves My day and waits first on the Schedule's Unscheduled list with its reason. */
 export const NotDoneLater: Story = {
   ...phone,
   args: { start: { at: "visit", id: "f2" } },
   play: async ({ canvas, canvasElement }) => {
     const b = body(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not complete" }))
     await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
     await userEvent.click(await b.findByRole("button", { name: "Later" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
     await expect(canvas.queryByText("206 Coal Creek Dr")).toBeNull()
     await userEvent.click(within(canvas.getByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
     await expect(await canvas.findByRole("heading", { name: "Unscheduled" })).toBeInTheDocument()
-    await expect(canvas.getByText("Not done, Could not get in")).toBeInTheDocument()
+    await expect(canvas.getByText("Not complete, Could not get in")).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
   },
 }
@@ -355,13 +355,13 @@ export const PlaceFromUnscheduled: Story = {
   args: { start: { at: "visit", id: "f2" } },
   play: async ({ canvas, canvasElement }) => {
     const b = body(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Not complete" }))
     await userEvent.click(await b.findByRole("radio", { name: /Could not get in/ }))
     await userEvent.click(await b.findByRole("button", { name: "Later" }))
     await userEvent.click(within(await canvas.findByRole("group", { name: "Day" })).getByRole("button", { name: "Week" }))
     await userEvent.click(await canvas.findByRole("button", { name: "Place Christopher" }))
     await userEvent.click(await b.findByRole("button", { name: "Move and text the customer" }))
-    await expect(canvas.queryByText("Not done, Could not get in")).toBeNull()
+    await expect(canvas.queryByText("Not complete, Could not get in")).toBeNull()
   },
 }
 
@@ -519,8 +519,8 @@ export const ActivityForAnAdmin: Story = {
     await expect(await canvas.findByRole("heading", { level: 1, name: "Activity" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "Today" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "Tuesday, November 10" })).toBeInTheDocument()
-    await expect(canvas.getByText("Ryan: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
-    await expect(canvas.getByText("Aaron: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
+    await expect(canvas.getByText("Ryan: Fall blowout marked complete, paid by Venmo")).toBeInTheDocument()
+    await expect(canvas.getByText("Aaron: Fall blowout marked complete, paid by Venmo")).toBeInTheDocument()
     // one payment is one row: the done line carries how it was paid, and no second "$95 paid" row follows it
     await expect(canvas.queryByText(/\$95 paid by Venmo/)).toBeNull()
   },
@@ -538,9 +538,9 @@ export const ActivityForATech: Story = {
   ...phone,
   args: { start: { at: "activity" } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText("Aaron: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
+    await expect(await canvas.findByText("Aaron: Fall blowout marked complete, paid by Venmo")).toBeInTheDocument()
     await expect(canvas.queryByText(/paid by Venmo, Fall blowout/)).toBeNull()
-    await expect(canvas.queryByText(/Ryan: Fall blowout marked done/)).toBeNull()
+    await expect(canvas.queryByText(/Ryan: Fall blowout marked complete/)).toBeNull()
     await expect(canvas.queryByText(/\$95/)).toBeNull()
   },
 }
@@ -564,6 +564,6 @@ export const CreateButton: Story = {
     for (const name of ["New job", "New quote", "New customer"]) await expect(await body(canvasElement).findByRole("button", { name })).toBeInTheDocument()
   },
 }
-export const NoCreateOnTheStop: Story = { ...phone, args: { start: { at: "visit", id: "f2" } }, play: async ({ canvas }) => { await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument(); await expect(canvas.queryByRole("button", { name: "Create" })).toBeNull() } }
+export const NoCreateOnTheStop: Story = { ...phone, args: { start: { at: "visit", id: "f2" } }, play: async ({ canvas }) => { await expect(await canvas.findByRole("button", { name: "Mark complete" })).toBeInTheDocument(); await expect(canvas.queryByRole("button", { name: "Create" })).toBeNull() } }
 export const MessagesForATech: Story = { ...phone, args: { start: { at: "tab", tab: "messages" } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument() }
 export const NeedsActionForATech: Story = { ...phone, args: { start: { at: "needs" } }, play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Needs action" })).toBeInTheDocument() }

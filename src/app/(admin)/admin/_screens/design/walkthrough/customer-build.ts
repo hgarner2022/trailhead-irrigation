@@ -93,7 +93,7 @@ function paymentsOf(mine: readonly GridJob[], invoices: readonly InvoiceListRow[
   return [...fromInvoices, ...bare, ...deposits]
 }
 
-/** `owed`: what a done job still owes when no invoice has gone out for it (the job is done and unpaid). */
+/** `owed`: what a done job still owes when no invoice has gone out for it (the job is complete and unpaid). */
 function billingOf(invoices: readonly InvoiceListRow[], payments: readonly CustomerPaymentRow[], card: WorldCustomer["card"], owed = 0): CustomerBillingData {
   const live = invoices.filter((i) => i.status !== "canceled")
   const unpaid = live.reduce((n, i) => n + i.balance, 0) + owed

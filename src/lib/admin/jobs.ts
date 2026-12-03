@@ -10,17 +10,17 @@
  *   Unscheduled      unscheduled
  *   Scheduled       a day, no start time yet
  *   Routed          a start time is set
- *   Done            marked done, no payment row yet (money: Unpaid)
+ *   Done            marked complete, no payment row yet (money: Unpaid)
  *   Charged         the visit's payments add up above zero (money: Paid)
  *   Charge failed   the visit's newest payment did not go through, or it is
  *                   done and the customer's card failed (money: Failed)
  *   Canceled, Skipped
  *
  * "Late" is a flag on a job that has a day that has passed and is not
- * marked done. It is shown as a badge beside the state, never as a state.
+ * marked complete. It is shown as a badge beside the state, never as a state.
  *
  * The screens show two pills instead of that one state (owner, 14 Nov: "it needs to be very obvious that money
- * was collected"): WORK (Unscheduled, Scheduled, Done, Not done with its reason, Canceled) and MONEY (nothing
+ * was collected"): WORK (Unscheduled, Scheduled, Done, Not complete with its reason, Canceled) and MONEY (nothing
  * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "Late"
  * note; Routed is a start time in the Time column, not a state. `statesOf` derives both from the same row.
  */
@@ -48,7 +48,7 @@ export const LATE_WORD = "Late"
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
 export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
 
-export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not done", cancelled: "Canceled" }
+export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not complete", cancelled: "Canceled" }
 export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed" }
 export { METHOD_WORDS }
 export const REASON_WORDS: Record<string, string> = { "could-not-get-in": "could not get in", "no-water": "no water on", "customer-asked-to-wait": "customer asked to wait", other: "something else" }
@@ -59,7 +59,7 @@ export interface VisitStates {
   money: MoneyState
   /** "Paid, check" for a paid visit, else the money word */
   moneyLabel: string
-  /** "Not done, no water on" for a not-done visit, else the work word */
+  /** "Not complete, no water on" for a not-done visit, else the work word */
   workLabel: string
   /** the visit is Scheduled and its day has passed: a note under the pill, never a state */
   dayPassed: boolean
@@ -146,7 +146,7 @@ export function statesOf(row: JobRow, today: string): VisitStates {
     work,
     money: money.state,
     moneyLabel: money.label,
-    workLabel: reason ? `Not done, ${REASON_WORDS[reason] ?? reason}` : WORK_WORDS[work],
+    workLabel: reason ? `Not complete, ${REASON_WORDS[reason] ?? reason}` : WORK_WORDS[work],
     dayPassed: work === "scheduled" && Boolean(row.scheduledOn) && row.scheduledOn! < today,
     ...(reason ? { reason } : {}),
   }
@@ -165,7 +165,7 @@ export function jobMoney(job: (Pick<SoldJob, "lines" | "payments" | "invoice"> &
     : live.map((v) => ({ quantity: 1, unitPrice: v.price ?? 0, taxable: false, cancelledAt: null }))
   const payments = job?.payments ?? visits.flatMap((v) => paymentsOf(v))
   const prices = visits.map((v) => ({ id: v.id, cancelled: v.status === "cancelled", price: v.price }))
-  // a Season Pass is charged after each visit: its words are not "unpaid" until a visit is done and unpaid
+  // a Season Pass is charged after each visit: its words are not "unpaid" until a visit is complete and unpaid
   const pass = job?.passId ? { doneVisitIds: visits.filter((v) => v.status === "completed").map((v) => v.id) } : undefined
   return jobMoneyWords(lines, payments, prices, rule, job?.invoice ? {} : undefined, [], pass).words
 }
@@ -262,7 +262,7 @@ export interface JobCounts {
   needsDay: number
   /** done jobs whose charge did not go through */
   chargeFailed: number
-  /** jobs with a day that has passed, not marked done */
+  /** jobs with a day that has passed, not marked complete */
   notClosed: number
   /** pending passes: unpaid attempts that expire after an hour */
   pendingPasses: number

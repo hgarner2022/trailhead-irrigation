@@ -53,15 +53,17 @@ const scrollTo = (id: string) => () => {
   el?.scrollIntoView({ behavior: "smooth", block: "center" })
 }
 
-export function bandOf(d: CustomerPageData): SummaryItem[] {
+export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   const { next, unpaid, pass, card } = d.band
   const hasUnpaid = d.unpaid !== undefined || Boolean(unpaid.invoiceId)
-  return [
+  const all: SummaryItem[] = [
     { label: "Next visit", value: next.value, sub: next.sub, icon: CalendarDays, ...(next.jobId ? { onClick: scrollTo("jobs-h") } : {}) },
     { label: "Unpaid", value: unpaid.value, sub: unpaid.sub, tone: unpaid.alert ? "alert" : "plain", icon: Receipt, ...(hasUnpaid ? { onClick: scrollTo("billing-h") } : {}) },
     { label: "Season Pass", value: pass.value, sub: pass.sub, icon: Ticket, ...(pass.jobId && d.area.kind === "pass" ? { onClick: scrollTo("pass-h") } : {}) },
     { label: "Card on file", value: card.value, sub: card.sub, icon: CreditCard, ...(d.billing.card ? { onClick: scrollTo("card-row") } : {}) },
   ]
+  // a technician reads no money about the customer: not what they owe, not the card on file (Dec 3 2026)
+  return tech ? all.filter((i) => i.label !== "Unpaid" && i.label !== "Card on file") : all
 }
 
 const seasonChip = (s: SeasonLink, customer: string) => <JobChip id={s.jobId} name={`Season Pass ${s.season}, ${s.number}`} customer={customer} status="done" />
@@ -125,7 +127,7 @@ export interface CustomerPageProps {
   unbuilt?: boolean
   /** a technician: no header actions, no Billing, no Edit, the yard without its gate code, access note and contact phone */
   readOnly?: boolean
-  /** a technician: every action stays, the gate code, access note and contact phone do not show (`gateYard`) */
+  /** a technician: the page without its money (no Unpaid or Card on file tile, no Billing, no Collect payment, no Send card link) and without Edit; the gate code, access note and contact phone do not show (`gateYard`) */
   tech?: boolean
   /** the Messages card's Check delivery (`messages.refreshDelivery`); without it the button only logs */
   onCheckDelivery?: () => Promise<CheckDeliveryResult>
@@ -150,7 +152,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -184,13 +186,13 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             </p>
           ) : undefined
         }
-        band={<SummaryBand items={bandOf(d)} />}
+        band={<SummaryBand items={bandOf(d, tech)} />}
         asideLabel="About this customer"
         actions={header ? <RecordFooter primary={act(header.primary)} secondary={header.secondary.map(act) as [FooterAction] | [FooterAction, FooterAction]} more={header.more.map(act)} destructive={header.destructive && act(header.destructive)} destructiveInMenu /> : undefined}
         aside={
           <>
-            <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
-            <SectionCard title="Property" id="property-h" action={readOnly ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
+            <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
+            <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
               <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
             </SectionCard>
             {!readOnly && <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} />}
@@ -207,7 +209,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         </SectionCard>
         {unbuilt && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
         <SeasonPassCard d={d} />
-        {!readOnly && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
+        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>

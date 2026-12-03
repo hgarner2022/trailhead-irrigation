@@ -30,7 +30,7 @@ export const RyanFieldTest: Story = {
     const c = within(canvasElement)
     await userEvent.click(await c.findByRole("button", { name: "On my way" }))
     // On my way has no sheet (Dec 2 2026): it texts at once and the stop is open
-    await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(await c.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
     await userEvent.click(c.getByRole("button", { name: "Open the office" }))
     await expect(await c.findByRole("heading", { level: 1, name: "Jobs" })).toBeInTheDocument()
   },
@@ -84,11 +84,11 @@ export const WhoAreYouTest: Story = {
     await expect(await c.findByRole("button", { name: "On my way" })).toBeInTheDocument()
     const tech = steps
     await userEvent.click(tech.getByRole("button", { name: /At the visit/ }))
-    await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(await c.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
     await userEvent.click(tech.getByRole("button", { name: /My week/ }))
     await expect(await c.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
     await userEvent.click(tech.getByRole("button", { name: /Your job page/ }))
-    await expect(await c.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
+    await expect(await c.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
     await userEvent.click(c.getByRole("button", { name: /Not your visit/ }))
     await expect(await c.findByText(/That page is not here/)).toBeInTheDocument()
     // and back to Ryan

@@ -44,7 +44,7 @@ const noUnbuilt = async (root: HTMLElement, crumb: string) => {
   await expect(root.querySelector("#checklist-h")).toBeNull()
 }
 
-/** The one-visit job page as it ships: the visit's own buttons in the header (the visit panel's, today: Mark done first, Move and Not done beside it), the lines editable, no Checklist and no Delete job. */
+/** The one-visit job page as it ships: the visit's own buttons in the header (the visit panel's, today: Mark complete first, Move and Not complete beside it), the lines editable, no Checklist and no Delete job. */
 export const JobPageShipped: Story = { name: "Job page", globals: laptop, render: () => jobs(<JobPageVisit start="today" />), play: ({ canvasElement }) => noUnbuilt(canvasElement, "Jobs") }
 export const JobPageShippedPhone: Story = { name: "Job page, phone", globals: phone, render: () => jobs(<JobPageVisit start="today" />) }
 
@@ -103,7 +103,7 @@ const PASS_LINES: PageLine[] = [{ id: "s", name: "Spring turn-on", quantity: 1, 
 /** A Season Pass: its lines follow its visits, so the page points to the pass's own buttons in the API's words. */
 export const LinesRefusedPass: Story = { name: "Lines, refused on a Season Pass", globals: laptop, render: () => jobs(<TripsPage data={passPageOf("ahead")} included={refused(PASS_LINES, linesRule({ isPass: true, canceled: false, total: 260, owed: 260 }))} />) }
 
-/** The visit's own buttons on the page: Mark done asks the day and turns the page to Collect payment; Not done and Edit are the visit panel's own dialogs. */
+/** The visit's own buttons on the page: Mark complete asks the day and turns the page to Collect payment; Not complete and Edit are the visit panel's own dialogs. */
 export const VisitActions: Story = { name: "Visit actions on the page", globals: laptop, render: () => jobs(<JobPageVisit start="today" />) }
 export const VisitActionsTest: Story = {
   name: "Visit actions on the page (test)",
@@ -113,7 +113,7 @@ export const VisitActionsTest: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const body = within(document.body)
-    await userEvent.click(await c.findByRole("button", { name: "Not done" }))
+    await userEvent.click(await c.findByRole("button", { name: "Not complete" }))
     const notDone = await body.findByRole("dialog", { name: "Why" })
     await userEvent.selectOptions(within(notDone).getByLabelText("Why"), "no-water")
     await userEvent.click(within(notDone).getByRole("button", { name: "Pick a new day" }))
@@ -123,15 +123,15 @@ export const VisitActionsTest: Story = {
   },
 }
 export const VisitActionsMarkDoneTest: Story = {
-  name: "Visit actions, Mark done then collect (test)",
+  name: "Visit actions, Mark complete then collect (test)",
   tags: HIDDEN,
   globals: laptop,
   render: () => jobs(<JobPageVisit start="today" />),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     const body = within(document.body)
-    await userEvent.click(await c.findByRole("button", { name: "Mark done" }))
-    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Mark done" }))
+    await userEvent.click(await c.findByRole("button", { name: "Mark complete" }))
+    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Mark complete" }))
     await userEvent.click(await c.findByRole("button", { name: "Collect payment" }))
     await userEvent.click(await within(await body.findByRole("dialog", { name: "How is this paid?" })).findByRole("button", { name: /^Charge \$145/ }))
     await waitFor(() => expect(c.queryByRole("button", { name: "Collect payment" })).toBeNull(), { timeout: 4000 })
@@ -157,7 +157,7 @@ export const CustomerNotFoundPhone: Story = { name: "Customer not found, phone",
 export const PageLoading: Story = { name: "Page loading", globals: laptop, render: () => jobs(<RecordPageLoading />) }
 export const PageLoadingPhone: Story = { name: "Page loading, phone", globals: phone, render: () => jobs(<RecordPageLoading />) }
 
-/** Home: a stop is a visit, so it opens the slim peek (Edit, Mark done, Open job) over Home; Open job goes to the job's page. */
+/** Home: a stop is a visit, so it opens the slim peek (Edit, Mark complete, Open job) over Home; Open job goes to the job's page. */
 export const HomePeek: Story = { name: "Home, a visit peeks", globals: laptop, render: () => <Walkthrough start={{ screen: "home" }} /> }
 export const HomePeekTest: Story = {
   name: "Home, a visit peeks (test)",

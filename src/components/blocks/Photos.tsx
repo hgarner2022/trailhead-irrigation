@@ -199,7 +199,7 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
       ) : (
         <>
           {audience === "staff" && canShow && shown.some((p) => !p.byCustomer) && (
-            <p className="mt-2 text-sm text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Done."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Complete."}</p>
           )}
           {empty ? (
             audience === "customer" ? (
