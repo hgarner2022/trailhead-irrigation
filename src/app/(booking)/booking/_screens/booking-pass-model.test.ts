@@ -103,7 +103,7 @@ describe("what the review step and the booked card say", () => {
     const booked = bookedPassOf("Season Pass 2027", plan, picks, { blowout: "later" })
     expect(booked.lines).toEqual([
       { name: "Spring turn-on", when: "Tuesday, May 4 at 10:30 am" },
-      { name: "Fall blowout", when: "Preference: Late season, late October", note: "We'll schedule it about two weeks before and tell you the day." },
+      { name: "Fall blowout", when: "Preference: Late season, late October", note: "We'll schedule it about two weeks before and tell you the day and time." },
     ])
     expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
   })

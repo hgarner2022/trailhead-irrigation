@@ -28,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The Season Pass path of the booking form, not an order: nothing is charged at sign-up. It holds the same visits the checkout sells on the day (mid-season the turn-on that is past is left out) with the July add-on and the season total. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day (the time is texted the day before); every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Reserve my Season Pass\") and the reserved card with every visit. No opening day is shown. Nothing is sent.",
+          "The Season Pass path of the booking form, not an order: nothing is charged at sign-up. It holds the same visits the checkout sells on the day (mid-season the turn-on that is past is left out) with the July add-on and the season total. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day (the time is texted the day before); every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day and time.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Reserve my Season Pass\") and the reserved card with every visit. No opening day is shown. Nothing is sent.",
       },
     },
   },
@@ -163,7 +163,7 @@ const prefApril = on(at("april", { step: "preference", picks: picked }), "April,
     await expect(canvas.getByRole("button", { name: /^Our recommended/ })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.getByRole("button", { name: /^Early season/ })).toHaveAttribute("aria-pressed", "false")
     await expect(canvas.getByRole("button", { name: /^Late season/ })).toHaveAttribute("aria-pressed", "false")
-    await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
+    await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Early October$/ })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Mid October$/ })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Late October$/ })).toBeInTheDocument()
@@ -268,7 +268,7 @@ const bookedApril = on(at("april", { step: "done", picks: picked, prefs: { blowo
     const list = canvas.getByRole("region", { name: "Your visits" })
     await expect(within(list).getByText("Preference: Early season, early October")).toBeInTheDocument()
     await expect(within(list).getByText("Tuesday, May 4 at 10:30 am")).toBeInTheDocument()
-    await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
+    await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
   },
 })
@@ -277,7 +277,7 @@ export const AprilBookedLaptop = bookedApril.laptop
 /** Two visits wait on a preference: the sentence about scheduling is said once, under the list. */
 const bookedJanuary = on(at("january", { step: "done", prefs: { "turn-on": "earlier", blowout: "later" }, ...SAVED }), "January, set up", {
   play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)
+    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(1)
   },
 })
 export const JanuaryBookedPhone = bookedJanuary.phone

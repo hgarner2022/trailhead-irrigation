@@ -111,7 +111,7 @@ export const AddInspectionLater: Story = {
     const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
     await expect(within(dialog).getByRole("button", { name: /^Our recommended/ })).toHaveAttribute("aria-pressed", "true")
     await expect(within(dialog).getByRole("button", { name: /Mid July$/ })).toBeInTheDocument()
-    await expect(within(dialog).getByText("We'll schedule it about two weeks before and tell you the day.")).toBeInTheDocument()
+    await expect(within(dialog).getByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeInTheDocument()
     await expect(within(dialog).queryByText(/Pick your day/)).toBeNull()
     await userEvent.click(within(dialog).getByRole("button", { name: /^Late season/ }))
     await userEvent.click(within(dialog).getByRole("button", { name: "Add it" }))

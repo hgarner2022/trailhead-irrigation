@@ -3,7 +3,7 @@
 // email by their contact preference, and its link opens THAT visit's page (the signed one-visit link every visit text carries), where the same choice as the account's quiet banner is waiting.
 //
 // Facts only. The service and the street (the data), the three choices with their months (`preference-words.ts`, from the data model's earlier, recommended and later), and the one sentence Hannah
-// allowed about scheduling ("We'll schedule it about two weeks before and tell you the day.") with what happens with no answer, also hers (Nov 30 2026: "We'll still set a time for you, and you can change it later."). No deadline, no response time, no promise beyond it. The reminders that follow are the messages that
+// allowed about scheduling ("We'll schedule it about two weeks before and tell you the day and time.") with what happens with no answer, also hers (Nov 30 2026: "We'll still set a time for you, and you can change it later."). No deadline, no response time, no promise beyond it. The reminders that follow are the messages that
 // already exist (two weeks out, day before); this message promises none of them.
 import { SIGN_OFF } from "../format"
 import { greetingLine } from "../layout"

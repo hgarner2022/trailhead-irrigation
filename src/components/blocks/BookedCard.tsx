@@ -14,7 +14,7 @@ export interface BookedVisitLine {
   name: string
   /** "Tuesday, April 27 at 10:30 am" or "Preference: Our recommended, mid May" */
   when: string
-  /** a preference's line of what happens next: "We'll schedule it about two weeks before and tell you the day." */
+  /** a preference's line of what happens next: "We'll schedule it about two weeks before and tell you the day and time." */
   note?: string
 }
 
