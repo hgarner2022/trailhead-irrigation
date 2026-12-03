@@ -64,7 +64,7 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
         <div className="flex flex-col items-center gap-2">
           <EmptyState title={emptyTitle} line={emptyLine} size="sm" className="w-full rounded-lg border border-border bg-background" />
           {(query || filters.some((f) => f.value.length > 0)) && (
-            <Button type="button" variant="outline" size="touch" onClick={() => (onQuery(""), filters.forEach((f) => onFilter?.(f.id, [])))}>
+            <Button type="button" variant="outline" size="touch" className="h-12" onClick={() => (onQuery(""), filters.forEach((f) => onFilter?.(f.id, [])))}>
               Clear filters
             </Button>
           )}
