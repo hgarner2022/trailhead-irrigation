@@ -73,7 +73,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
     const out = onMyWay ? await onMyWay(next.id, true) : ({ ok: true } as const)
     if (!out.ok) return
     setGone((ids) => [...ids, next.id])
-    toast(offline ? `Will text ${next.firstName} when there is signal. ` : `Texted ${next.firstName}: ${who} is on the way. `, async () => (setGone((ids) => ids.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
+    toast(offline ? `Texting ${next.firstName}. ` : `Texted ${next.firstName}. `, async () => (setGone((ids) => ids.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
     onOpen?.(next.id)
   }
   // the hero is the current stop: the list is the other stops, the remaining ones in route order and the done ones under them

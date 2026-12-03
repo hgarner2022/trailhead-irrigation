@@ -5,18 +5,18 @@ import { ChoiceRows, FieldSheet } from "@/components/blocks/field"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { Input } from "@/components/ui/input"
+import { SplitButton } from "@/components/blocks/SplitButton"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"
 import { EMPTY_NOT_DONE, NOT_DONE_WORDS, notDoneReady, notDoneRows, type NotDoneDraft } from "@/lib/admin/not-done-flow"
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitActions, Where } from "../visit-actions-types"
-import { dayLabel } from "../visit-panel-model"
+import { dayLabel, dayOfVisit } from "../visit-panel-model"
+import { soonestPick } from "./field-day"
 
 // Not done on the phone (decided Dec 2 2026; the office's reasons and words, `src/lib/admin/not-done-flow.ts`): the reasons are ROWS, and pressing one goes straight to the calendar already on the soonest open day (tomorrow
 // here; the real build reads the offers) with its times above the buttons. "Move and text Christopher" is the primary; "Later" is the quiet way, which writes the reason and sends the visit to Unscheduled. "Something else"
 // asks what happened first. The reason is always written, with Undo at the bottom. Four presses: Not done, a reason, Move and text.
-
-const dayAfter = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 
 export interface FieldNotDoneProps {
   visit: Visit
@@ -32,9 +32,11 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
   const first = visit.clientName.split(" ")[0]
   const [draft, setDraft] = useState<NotDoneDraft>(EMPTY_NOT_DONE)
   const [step, setStep] = useState<"why" | "day">("why")
-  const [pick, setPick] = useState<{ day: string; start: string | null }>({ day: dayAfter(today), start: null })
+  const [pick, setPick] = useState<{ day: string; start: string | null }>(() => soonestPick(today, dayOfVisit(visit)))
   const [problem, setProblem] = useState("")
   const toast = useUndoToast()
+  // a chosen time is a promise the customer is always told (the office's Move rule): the quiet move waits
+  const chosen = pick.start !== null
   const close = (o: boolean) => {
     onOpenChange(o)
     if (!o) (setStep("why"), setDraft(EMPTY_NOT_DONE), setProblem(""))
@@ -66,7 +68,8 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
       onOpenChange={close}
       title={step === "why" ? NOT_DONE_WORDS.title : "New day"}
       description={step === "why" ? NOT_DONE_WORDS.line : undefined}
-      primary={step === "why" ? (draft.reason === "other" ? { label: "Pick a new day", disabled: !notDoneReady(draft), onClick: () => setStep("day") } : undefined) : { label: `Move and text ${first}`, onClick: () => void write({ notify: true }) }}
+      primary={step === "why" && draft.reason === "other" ? { label: "Pick a new day", disabled: !notDoneReady(draft), onClick: () => setStep("day") } : undefined}
+      primaryNode={step === "day" ? <SplitButton className="w-full [&>button:first-child]:flex-1" label="Move and text the customer" menuLabel="More ways to move" onClick={() => void write({ notify: true })} menu={[{ label: "Move without texting", disabled: chosen, onSelect: () => void write({ notify: false }) }]} /> : undefined}
       secondary={step === "why" ? undefined : { label: NOT_DONE_WORDS.later, onClick: () => void write() }}
       cancel={step === "why" ? "Cancel" : false}
     >
@@ -77,7 +80,8 @@ export function FieldNotDone({ visit, today, actions, open, onOpenChange, onLeft
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} anyTime hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? null })} />
+          <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? pick.start })} />
+          {chosen && <p data-slot="move-chosen" className="type-admin-meta text-muted-foreground">A chosen time is always told.</p>}
           <p role="alert" className="type-admin-body text-destructive empty:hidden">{problem}</p>
         </div>
       )}

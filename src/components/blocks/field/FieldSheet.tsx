@@ -16,6 +16,8 @@ export interface FieldSheetProps {
   /** the one-line consequence, shown once under the title */
   description?: string
   primary?: BarAction
+  /** the primary as a node of its own (the office's split button in Not done and Move) */
+  primaryNode?: ReactNode
   /** a plain row under the primary for the other way ("Start without notifying") */
   secondary?: BarAction
   /** the quiet button under the primary; "Cancel" unless a screen says otherwise, `false` for none */
@@ -23,7 +25,7 @@ export interface FieldSheetProps {
   children: ReactNode
 }
 
-export function FieldSheet({ open, onOpenChange, title, description, primary, secondary, cancel = "Cancel", children }: FieldSheetProps) {
+export function FieldSheet({ open, onOpenChange, title, description, primary, primaryNode, secondary, cancel = "Cancel", children }: FieldSheetProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -41,8 +43,9 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, se
             <Dialog.Description className={description ? "type-admin-meta text-muted-foreground" : "sr-only"}>{description ?? title}</Dialog.Description>
           </div>
           <div className="flex-1 overflow-y-auto px-4 pb-4">{children}</div>
-          {(primary || cancel) && (
+          {(primary || primaryNode || cancel) && (
             <div className="flex flex-col gap-1 border-t border-border bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+              {primaryNode}
               {primary && (
                 <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
                   {primary.label}

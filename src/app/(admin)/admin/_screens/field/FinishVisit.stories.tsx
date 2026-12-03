@@ -81,7 +81,7 @@ export const CancelRefused: Story = {
   },
 }
 
-/** "Move" (under More): the day on the calendar and one button that says who is told, "Move and text Christopher"; "Without texting" is the quiet way. */
+/** "Move" (under More): the day on the calendar and one button that says who is told, "Move and text the customer"; "Without texting" is the quiet way. */
 export const MoveTheVisit: Story = {
   ...phone,
   args: { initial: byId("f2") },
@@ -89,8 +89,8 @@ export const MoveTheVisit: Story = {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
     await userEvent.click(await ui.findByRole("menuitem", { name: "Move" }))
-    await expect(await ui.findByRole("button", { name: "Move and text Christopher" })).toBeInTheDocument()
-    await expect(ui.getByRole("button", { name: "Without texting" })).toBeInTheDocument()
+    await expect(await ui.findByRole("button", { name: "Move and text the customer" })).toBeInTheDocument()
+    await expect(ui.getByRole("button", { name: "More ways to move" })).toBeInTheDocument()
   },
 }
 
@@ -124,7 +124,7 @@ export const EditProperty: Story = {
   },
 }
 
-/** On my way has no sheet: one press texts at once, with the line at the bottom ("Texted Christopher: Ryan is on the way. Undo"), and "Start without notifying" is under More. */
+/** On my way has no sheet: one press texts at once, with the line at the bottom ("Texted Christopher. Undo"), and "Start without notifying" is under More. */
 export const OnMyWayNamesYou: Story = {
   ...phone,
   args: { initial: byId("f2"), started: false },
@@ -134,7 +134,7 @@ export const OnMyWayNamesYou: Story = {
     await expect(await ui.findByRole("menuitem", { name: "Start without notifying" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     await userEvent.click(await canvas.findByRole("button", { name: "On my way" }))
-    await expect(await ui.findByText(/Texted Christopher: Ryan is on the way/)).toBeInTheDocument()
+    await expect(await ui.findByText(/Texted Christopher\./)).toBeInTheDocument()
     await expect(ui.getByRole("button", { name: "Undo" })).toBeInTheDocument()
     await expect(await canvas.findByRole("button", { name: "Mark done" })).toBeInTheDocument()
   },

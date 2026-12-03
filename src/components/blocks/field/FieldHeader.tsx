@@ -32,38 +32,44 @@ export function FieldHeader({ title, line, back, door, status, level = 1, childr
   const { column } = useFieldColumn()
   // the ring shows only while the keyboard is steering: a screen that opens with the focus on its way back (a script's focus, a sheet closing) never draws a box round it
   const kbd = useKeyboardFocus()
-  // a root screen's title and its one summary line live in the app's header (the frame's title slot), as the office's PageHeader does; a drill-in keeps them under its crumb
+  // inside the app's frame the header is the same on every screen (Hannah, Dec 3 2026): a root screen's title and its one summary line, or a drill-in's "‹ Parent", sit at the left of the frame's header; the screen keeps its own title (and
+  // state) under it. Outside a frame (a story of one screen) the screen draws all of it itself.
   const bar = useAdminBar()
-  const slot = bar?.mode === "bar" && !back ? bar.title : null
-  const head = (
+  const slot = bar?.mode === "bar" ? bar.title : null
+  if (bar?.mode === "bar" && !slot) return null
+  const backButton = back && (
+    <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
+      <ChevronLeft className="size-5" aria-hidden />
+      {back.label}
+    </button>
+  )
+  const rootHead = (
     <>
       <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>
       {line && <p className="type-admin-meta text-muted-foreground">{line}</p>}
     </>
   )
-  if (bar?.mode === "bar" && !back && !slot) return null
+  const inlineTitle = !(slot && !back)
   // inside the app frame the frame header is the one banner of the page
   const Root = bar ? "div" : "header"
   return (
     <Root data-slot="field-header" className={className}>
-      <div className={cn(column, "flex flex-col gap-1 pt-1")}>
-        {back && (
+      <div className={cn(column, "flex flex-col gap-1", slot ? "pt-0" : "pt-1")}>
+        {back && !slot && (
           <div className="flex items-center justify-between gap-3">
-          <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
-            <ChevronLeft className="size-5" aria-hidden />
-            {back.label}
-          </button>
-          {status}
+            {backButton}
+            {status}
           </div>
         )}
-        {slot && createPortal(head, slot)}
-        <div className={cn("flex items-start justify-between gap-3", slot && !door && !status && !children && "hidden")}>
+        {slot && back && createPortal(backButton, slot)}
+        {slot && !back && createPortal(rootHead, slot)}
+        <div className={cn("flex items-start justify-between gap-3", !inlineTitle && !door && !status && !children && "hidden")}>
           <div className="min-w-0">
-            {!slot && <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>}
-            {((line && !slot) || (status && !back)) && (
+            {inlineTitle && <H className="type-admin-title text-navy [overflow-wrap:anywhere]">{title}</H>}
+            {((line && inlineTitle) || status) && (!back || slot) && (
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                {line && !slot && <p className="type-admin-meta text-muted-foreground">{line}</p>}
-                {!back && status}
+                {line && inlineTitle && <p className="type-admin-meta text-muted-foreground">{line}</p>}
+                {status}
               </div>
             )}
           </div>

@@ -110,7 +110,7 @@
    "n": 14,
    "name": "needs-action-row-action",
    "pressed": "A row's action",
-   "seen": "One worded action per row (9 rows); pressed \"Mark done\"",
+   "seen": "One worded action per row (5 rows); pressed \"Mark done\"",
    "result": "PASS",
    "file": "14-needs-action-row-action.png"
   },
@@ -206,7 +206,7 @@
    "n": 26,
    "name": "directions",
    "pressed": "Directions",
-   "seen": "Directions stayed in the app: Schedule 1 to 3 pm 312 Cherry Ave Paul Anderson · Fall blowout Directi",
+   "seen": "Directions stayed in the app: Schedule 312 Cherry Ave Paul Anderson · Fall blowout 1 to 3 pm Today D",
    "result": "PASS",
    "file": "26-directions.png"
   },

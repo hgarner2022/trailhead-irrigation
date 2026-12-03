@@ -107,8 +107,8 @@ export const NotDonePickDayTest: Story = {
     markNotDone.mockClear()
     await userEvent.click(await canvas.findByRole("button", { name: "Not done" }))
     await userEvent.click(await body.findByRole("radio", { name: /No water on/ }))
-    await expect(await body.findByText("Any time")).toBeInTheDocument()
-    await userEvent.click(await body.findByRole("button", { name: "Move and text Christopher" }))
+    await expect(await body.findByRole("radio", { name: "9:00 am" })).toBeChecked()
+    await userEvent.click(await body.findByRole("button", { name: "Move and text the customer" }))
     await expect(markNotDone).toHaveBeenCalledWith("f2", "no-water", undefined)
     await expect(move).toHaveBeenCalled()
   },

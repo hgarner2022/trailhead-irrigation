@@ -110,7 +110,7 @@
    "n": 14,
    "name": "needs-action-row-action",
    "pressed": "A row's action",
-   "seen": "A tech's rows have no button (read-only); the row opened its record: AL Schedule Any time 153 Weld County Rd 5 Nick Larson · Repa",
+   "seen": "A tech's rows have no button (read-only); the row opened its record: Schedule AL 153 Weld County Rd 5 Nick Larson · Repair 9 to 1",
    "result": "PASS",
    "file": "14-needs-action-row-action.png"
   },
@@ -182,7 +182,7 @@
    "n": 23,
    "name": "directions",
    "pressed": "Directions",
-   "seen": "Directions stayed in the app: AL Schedule 3 to 5 pm 365 Pine St Cory Hayes · Fall blowout Directions",
+   "seen": "Directions stayed in the app: Schedule AL 365 Pine St Cory Hayes · Fall blowout 3 to 5 pm Today Dire",
    "result": "PASS",
    "file": "23-directions.png"
   },

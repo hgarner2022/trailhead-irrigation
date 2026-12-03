@@ -129,7 +129,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
     const out = await onMyWay(notify)
     if (!out.ok) return setError(out.message)
     setPhase("sent")
-    toast(!notify ? "Started, no text sent. " : offline ? `Will text ${stop.firstName} when there is signal. ` : `Texted ${stop.firstName}: ${who} is on the way. `, async () => (setPhase("before"), onMyWayUndo?.()))
+    toast(!notify ? "Started, no text sent. " : offline ? `Texting ${stop.firstName}. ` : `Texted ${stop.firstName}. `, async () => (setPhase("before"), onMyWayUndo?.()))
   }
   const extraMore = [...(phase === "before" && !stop.done ? [{ label: "Start without notifying", onClick: () => void sendNow(false) }] : []), ...(onOpenCustomer ? [{ label: "Open customer", onClick: onOpenCustomer }] : [])]
   const addNote = async (text: string): Promise<NoteOutcome> => {
@@ -142,7 +142,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   return (
     <FieldShell
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
-      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.window}</FieldChip>} />}
+      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={<span className="flex items-center gap-2"><span className="type-admin-meta text-muted-foreground">{stop.window}</span>{state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.day === day ? "Today" : "Scheduled"}</FieldChip>}</span>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>

@@ -9,17 +9,30 @@ import { searchDesign } from "../design/DesignShell"
 import type { FieldStop } from "./field-model"
 import { fieldHits, type FieldViewer } from "./field-search"
 import { stopLine } from "./field-view"
-import { NOT_DONE_ROW } from "./field-app-fixture"
 import { MESSAGE_CLIENTS } from "./field-fixture"
 import type { MessagePerson } from "./messages-model"
 import { money } from "@/lib/admin/format"
 import { todayMoney } from "../home-model"
-import { PUSH_SAMPLES } from "./push-fixture"
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { AdminData } from "@/lib/admin/types"
+import { shortDate } from "@/lib/admin/format"
+import { undeliveredMessage } from "@/lib/messaging/delivery-report"
+import { LATE_VISITS, MESSAGES } from "./field-fixture"
 
-/** The Needs action rows this person reads: an admin every row (and a stop marked Not done in this walk adds its own), a tech the rows about their own visits. */
+/**
+ * The Needs action rows this person reads, all from the app's one sample world (Hannah, Dec 3 2026): the admin snapshot's own `attention` rows (the card that did not go through, a cancelled pass, a card about to expire, dated on the
+ * sample day), the rows the office's own `shape.ts` words for the field's visits (a visit left open: "Nick's repair on Nov 11 is late"; a visit with no day), the delivery report's own line for a text that did not arrive
+ * (`undeliveredMessage`) (A request is not in the database yet, so no request row is drawn here; the Requests list in More is the office prototype's own.) An admin reads every row, a tech the rows about his own visits.
+ */
 export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[], day: string): Attention[] {
-  const notDone: Attention[] = role === "admin" ? [NOT_DONE_ROW, ...stops.filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: `${day}T19:00:00Z`, message: `${firstNameOf(s.visit?.personName) ?? "Aaron"} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))] : []
-  return [...notDone, ...PUSH_SAMPLES.flatMap((p) => (p.row ? [p.row] : [])).filter((r) => role === "admin" || stops.some((s) => s.id === r.visitId))]
+  const at = (hh: string) => `${day}T${hh}:00Z`
+  const first = (s: FieldStop) => firstNameOf(s.visit?.personName) ?? "Aaron"
+  const own = (r: Attention) => role === "admin" || stops.some((s) => s.id === r.visitId)
+  const snapshotRows: Attention[] = (snapshot as unknown as AdminData).attention.map((a, i) => ({ ...a, since: at(`1${i}`) }))
+  const late: Attention[] = LATE_VISITS.map((v, i) => ({ kind: "not-closed", key: v.id, visitId: v.id, message: `${v.clientName}'s ${v.kind} on ${shortDate(v.scheduledOn!)} is late`, since: at(`0${5 + i}`) }))
+  const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))
+  const unsent: Attention[] = MESSAGES.filter((m) => m.deliveryStatus === "undelivered" && m.visitId).map((m) => ({ kind: "text-undelivered", key: m.id, visitId: m.visitId, since: m.at, message: undeliveredMessage(MESSAGE_CLIENTS.find((c) => c.id === m.clientId)?.firstName ?? "", m.kind, m.deliveryError) }))
+  return [...late, ...notDone, ...unsent, ...(role === "admin" ? snapshotRows : [])].filter(own)
 }
 
 /** What the magnifier finds: the customers (with their phone, so a Call row follows), then each one's open stop, then the jobs and, for Ryan, the requests, quotes and invoices. */

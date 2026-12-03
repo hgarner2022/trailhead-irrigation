@@ -2,18 +2,18 @@
 
 import { useState } from "react"
 import { ChoiceRows, FieldSheet } from "@/components/blocks/field"
+import { SplitButton } from "@/components/blocks/SplitButton"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"
 import type { Person, Visit } from "@/lib/admin/types"
 import type { VisitActions } from "../visit-actions-types"
 import { dayLabel, dayOfVisit } from "../visit-panel-model"
+import { soonestPick } from "./field-day"
 
 // "Move or reassign" (decided Dec 2 2026; the same sheet places a visit from Unscheduled). Ryan sees the person first, "Me" at the top, then each person; the calendar opens on the day the visit has (tomorrow for a visit with no
 // day) and the primary says what the customer is told. A tech has no person row: his own stops stay his own. The office's `visits.move` takes the person and the day; the text goes unless the visit is moved quietly under More-free "Move without texting".
 // NEW words for Hannah: "Move or reassign", "Who". The rest are the office's own.
-
-const dayAfter = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 
 export interface FieldMoveProps {
   visit: Visit
@@ -35,7 +35,7 @@ export function FieldMove({ visit, today, actions, people = [], me = "me", open,
   const first = visit.clientName.split(" ")[0]
   const current = dayOfVisit(visit)
   const [who, setWho] = useState(visit.personId ?? me)
-  const [pick, setPick] = useState<{ day: string; start: string | null }>({ day: current ?? dayAfter(today), start: null })
+  const [pick, setPick] = useState<{ day: string; start: string | null }>(() => soonestPick(today, current, people.find((x) => x.id === (visit.personId ?? me))))
   const [problem, setProblem] = useState("")
   const toast = useUndoToast()
   const ordered = [...people].sort((a, b) => Number(b.id === me) - Number(a.id === me))
@@ -52,10 +52,10 @@ export function FieldMove({ visit, today, actions, people = [], me = "me", open,
     onMoved?.(pick.day, personId)
   }
   return (
-    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move"} primary={{ label: `${placing ? "Place" : "Move"} and text ${first}`, onClick: () => void go(true) }} secondary={{ label: "Without texting", onClick: () => void go(false) }}>
+    <FieldSheet open={open} onOpenChange={onOpenChange} title={placing ? "Place" : "Move"} primaryNode={<SplitButton className="w-full [&>button:first-child]:flex-1" label="Move and text the customer" menuLabel="More ways to move" onClick={() => void go(true)} menu={[{ label: "Move without texting", disabled: pick.start !== null && pick.start !== (visit.startTime ?? "").slice(0, 5), onSelect: () => void go(false) }]} />}>
       <div className="flex flex-col gap-4">
         {ordered.length > 1 && <ChoiceRows legend="Who" value={who} onChange={setWho} options={ordered.map((p) => ({ value: p.id, label: p.id === me ? `Me, ${p.name}` : p.name }))} />}
-        <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} anyTime hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? null })} />
+        <DayCalendar offers={[]} free={{ from: today, timesFor: () => OFFICE_STARTS }} hidePastWeeks className="space-y-3" density="sheet" headingLevel={3} legend="Day" value={pick} onChange={(next) => setPick({ day: next.day ?? pick.day, start: next.start ?? pick.start })} />
         <p role="alert" className="type-admin-body text-destructive empty:hidden">{problem}</p>
       </div>
     </FieldSheet>

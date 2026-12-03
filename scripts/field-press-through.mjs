@@ -2,9 +2,9 @@
 //   node scripts/field-press-through.mjs <ryan|tech> <width> <height> [baseUrl]   ->  docs/review/2026-12-02-press-through/<role>-<width>/NN-name.png and results.json
 import { chromium } from "playwright"
 import fs from "node:fs"
-const [role = "ryan", W = "375", H = "812", base = "http://localhost:6102"] = process.argv.slice(2)
+const [role = "ryan", W = "375", H = "812", base = "http://localhost:6103"] = process.argv.slice(2)
 const width = Number(W)
-const out = `docs/review/2026-12-02-press-through/${role}-${W}`
+const out = process.env.OUT ?? `docs/review/2026-12-02-press-through/${role}-${W}`
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out, { recursive: true })
 const id = role === "ryan" ? "admin-tech-view-app--home" : "admin-tech-view-app--bar-for-a-tech"
