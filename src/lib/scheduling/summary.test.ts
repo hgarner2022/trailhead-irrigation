@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { crewSummary, twoHourWindow } from "./summary"
+import { crewSummary } from "./summary"
 
 const v = (personName: string, town: string) => ({ personName, town })
 
@@ -16,11 +16,5 @@ describe("crewSummary", () => {
   })
   it("lists three towns with commas and an and", () => {
     expect(crewSummary({ tomorrow: [v("Ryan Garner", "Erie"), v("Ryan Garner", "Lafayette"), v("Ryan Garner", "Louisville")], movedInJobber: 0, notMarkedDone: 0 })).toContain("Erie, Lafayette and Louisville (3)")
-  })
-})
-
-describe("twoHourWindow", () => {
-  it("reads 8 to 10 am, 11 am to 1 pm and 3 to 5 pm", () => {
-    expect([twoHourWindow("08:00"), twoHourWindow("11:30"), twoHourWindow("15:00")]).toEqual(["8 to 10 am", "11 am to 1 pm", "3 to 5 pm"])
   })
 })

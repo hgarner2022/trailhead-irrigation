@@ -17,7 +17,7 @@ export interface DateMessageOptions {
   note?: string
   asked?: boolean
   told?: boolean
-  /** the day did not change, only the time: the text says "still Mon, Nov 23, now 9 to 11 am" */
+  /** the day did not change, only the time: the text says "still Mon, Nov 23, now at 9:00 am" */
   sameDay?: boolean
 }
 

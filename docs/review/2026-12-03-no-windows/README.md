@@ -51,3 +51,35 @@ Not told to a customer, but it is the same two-hour range as a concept in the of
 With exact times this gate decides WHEN a customer first learns their time (the evening before), not whether a range is shown. This round only removes the range wording and derivation; the gate, the field names and the API contract are unchanged.
 
 Open question for Hannah: when a visit is booked with an exact time (the customer picked "10 am" in the booking form or the office gave a time), should the customer see that time at once (date-set text, account, calendar), instead of waiting for the day-before text? Today a one-off booked at a time already shows it (`window` is not gated for it); a Season Pass visit's start time is only an estimate until told.
+
+## Before and after (every customer-visible string changed)
+
+| where it shows | before | after | copied from |
+|---|---|---|---|
+| Google Calendar link and .ics for a timed visit (emails, account visit and pass pages, `/api/visits/[id]/calendar.ics`) | an entry two hours long (8:00 am visit ends 10:00 am) | the entry runs the visit's own minutes: `visit.duration_minutes`, else the service's catalogue `slotMinutes` for its kind and zone count (`src/lib/services.ts`, e.g. 60 up to 8 zones for the turn-on, 90 for the inspection), else 120 (`DEFAULT_VISIT_MINUTES`, the same default the office uses in `windowLabel` and `visit.duration_minutes` "two hours when empty") | `serviceFor`, `slotMinutes` |
+| Reschedule sheet with no open day (account Home, visit page) | "No open days left in this window. Text Ryan." | "No open days left. Text Ryan." | the same sentence, one phrase removed ("window" here was the date range, and read as an arrival window to a customer) |
+| Saved Settings › Messages template that still has `{window}` | the row was ignored (unknown placeholder) and the shipped words went out | the row works: `, {window}` and `at {window}` read as "at {time}", so it prints "Friday, May 7 at 8:00 am"; a visit with a day and no time prints the day only | the shipped `{time}` placeholder and the existing " at {time}" removal in `fillTemplate` |
+| Admin customer fixture, a sent date-set text (`customer-fixtures.ts:99`) | "Trailhead: Ryan is coming Thu, Nov 19. We'll text your window the day before." | "Trailhead: Ryan is coming Thu, Nov 19. We'll text you the time the day before." | `timeLaterLine` in `src/lib/portal/channel-words.ts` |
+| Admin snapshot, an old sent message (`snapshot.json:16109`) | "...Mon May 3, between 9 and 11 for your turn-on." | "...Mon May 3, at 9:00 am for your turn-on." | `timeText` |
+| Design-system page, customer type specimen | "Between 8 and 10 am" | "Tuesday at 8 am" | the `{day} at {time}` pattern |
+| Checkout stand-in offers (stories, tests; never drawn on a card) | `window: "8 to 10 am"` | `window: "8:00 am"` (what the server already sends) | `timeText` |
+
+Dead code and wording that only documented the range: `twoHourWindow` (and its test) removed; comments in `daily.ts`, `notify.ts`, `events/words.ts`, `words.ts`, `visit-page.ts`, `checkout-days.ts`, the AccountDayTime story and the review journey note; `docs/DATA_MODEL.md`, `docs/UX_WRITING.md`, `docs/DESIGN.md`, `CLAUDE.md`.
+
+New test: `src/lib/no-time-ranges.test.tsx` renders every customer text (first and later), every live and proposed email (subject, words, html), every Settings default filled with a timed visit, the calendar entry words and the account Home and Visits screens (time told, not told, inside the cut-off, a one-off) and the checkout stand-in offers, and fails on `TIME_RANGE` (`src/emails/messages/voice.ts`, now also the voice rule): "window", "between 8 and 10", "8 to 10 am", "8 am to 12 pm", "8-10 am", "8:00 am - 10:00 am".
+
+## Needs Hannah's words
+
+1. **"We'll text you the time the day before."** (`timeLaterLine`, `src/lib/portal/channel-words.ts`; account Home, Visits, visit page, Reschedule, the checkout done step, the pass page, the booking confirmation's neighbours; also `We text you a reminder the day before.` in the booking email and "We remind you the day before." in the date emails). These sentences promise when the exact time will arrive. They were the window's sentence ("We'll text your window the day before.") and were already reworded to "the time" on Nov 19, so they are true to the exact-time rule. If a visit is now booked with an exact time at once, "the day before" may be the wrong promise. Options: (a) keep as is; (b) "We'll text you the time." (drops the promised day). Not changed.
+2. **Reschedule sheet with nothing open**: "No open days left. Text Ryan." I removed "in this window" with no replacement. If you want a reason, it needs your words.
+3. **Settings › Messages `{window}`**: it no longer appears in the placeholder list (it was replaced by `{time}` on Nov 19, so nothing on screen to relabel). Saved rows that still carry `{window}` now work as above. Say if you would rather they be shown as a warning in Settings.
+4. **Staff screens** still draw a visit's span "8 to 10 am" from start plus length (section B). A staff-only calendar convention, not told to a customer. Decide whether the admin should say "8:00 am" (start only) everywhere, and the field app with it (it reads `windowLabel`, so that change belongs with the field builder).
+5. **When does a customer first learn the exact time?** (see `windowTold` above.)
+
+## Contract notes
+
+`PortalVisit.window` and `windowTold`, `schedule.offerDays` `days[].window`, `VisitOut.window` (a MONTH), `PassVisit.window` (a month), `visit.window`, `schedule_run.window` and `settings.windows` keep their names. `PortalVisit.window` and `offerDays.window` already carry the exact start ("10:30 am"); none carries a range. The only new field is the optional `VisitFacts.minutes` (calendar length), additive.
+
+## Gates
+
+`npx tsc --noEmit` clean; `npm run check:design` ok; `npm run test:gate` 82/82; `npm test` 4512 passed, 1 failed (`src/api/v1/passes/checkout.test.ts` "expirePendingPasses", fails the same on the untouched base: not this change); story suites for account, checkout, `RescheduleSheet`, design-system, admin customer design, emails, walkthrough flows, review and booking: 34 files, 544 tests passed.

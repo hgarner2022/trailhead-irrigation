@@ -16106,7 +16106,7 @@
       "passId": "p1",
       "channel": "sms",
       "kind": "day-before",
-      "body": "Trailhead: Ryan is coming tomorrow, Mon May 3, between 9 and 11 for your turn-on. Reply if that no longer works.",
+      "body": "Trailhead: Ryan is coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
       "at": "2027-05-02T23:00:00Z",
       "status": "delivered"
     },

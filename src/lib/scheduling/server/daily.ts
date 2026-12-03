@@ -12,7 +12,7 @@ import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { DAY_MESSAGE_KINDS, dayToldRecently } from "@/lib/messaging/two-weeks-rule"
 import { enqueue } from "@/lib/queue"
-import { crewSummary, twoHourWindow } from "../summary"
+import { crewSummary } from "../summary"
 import { TIME_ZONE } from "../types"
 
 export interface DailyResult {
@@ -33,7 +33,7 @@ export async function notClosedCheck(db: Database, organizationId: string, today
   return rows.length
 }
 
-/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with the two-hour window once the stops are ordered. */
+/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with its exact start time when it has one. */
 export async function dayBeforeMessages(db: Database, organizationId: string, tomorrow: string): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })

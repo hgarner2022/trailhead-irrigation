@@ -101,7 +101,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
             {calendar.length === 0 || (timed && !calendar.some((o) => o.times.length > 0)) ? (
               <div className="space-y-3 px-6 pb-6">
                 <p data-slot="no-open-days" className="text-base text-foreground">
-                  No open days left in this window. Text Ryan.
+                  No open days left. Text Ryan.
                 </p>
                 <TextRyan textHref={textHref} why={false} />
               </div>

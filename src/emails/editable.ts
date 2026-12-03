@@ -62,9 +62,19 @@ export const defaultBody = (key: EditableMessage["key"], channel: Channel) => fi
 export type Overrides = Partial<Record<string, string>>
 const slot = (key: string, channel: Channel) => `${key}:${channel}`
 
-/** An older saved template read in today's words: {visit} is {service}, {date} is {day}, and {truck} and {nextVisit} go. */
+/**
+ * An older saved template read in today's words: {visit} is {service}, {date} is {day}, {window} is the exact start ("at {time}"; with no time the
+ * phrase goes, so a visit with a day and no time says the day only), and {truck} and {nextVisit} go.
+ */
 export function migratePlaceholders(body: string): string {
-  return tidy(body.replaceAll("{visit}", "{service}").replaceAll("{date}", "{day}").replace(/\s*\{(truck|nextVisit)\}/g, ""))
+  return tidy(
+    body
+      .replace(/\s*\bat \{window\}/g, " at {time}")
+      .replace(/,?\s*\{window\}/g, " at {time}")
+      .replaceAll("{visit}", "{service}")
+      .replaceAll("{date}", "{day}")
+      .replace(/\s*\{(truck|nextVisit)\}/g, ""),
+  )
 }
 
 /** The words that stop a save, or null. Said in the voice of the screen. */

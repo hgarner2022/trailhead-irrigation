@@ -96,7 +96,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         },
         messages: [
           msg("m1", "2026-11-12T21:42:00Z", "email", "invoice", "Invoice INV-2026-0042: $145 for your repair at 480 Briggs St", "sent"),
-          msg("m2", "2026-11-12T21:41:00Z", "sms", "date-set", "Trailhead: Ryan is coming Thu, Nov 19. We'll text your window the day before."),
+          msg("m2", "2026-11-12T21:41:00Z", "sms", "date-set", "Trailhead: Ryan is coming Thu, Nov 19. We'll text you the time the day before."),
           msg("m3", "2026-11-02T15:11:00Z", "email", "purchase-confirmation", "Your Season Pass is reserved: TH-2027-0008"),
         ],
         photos: [photo("ph1", "customer", true, "2026-11-12T20:00:00Z"), photo("ph2", "customer", true, "2026-11-12T20:01:00Z")],

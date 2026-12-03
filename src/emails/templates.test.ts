@@ -609,12 +609,18 @@ describe("the branches of each email keep to the template", () => {
 })
 
 describe("calendar links", () => {
-  it("Google's link carries the Mountain time, a two-hour span, the title and the place", () => {
+  it("Google's link carries the Mountain time, the visit's own minutes (two hours only when none are known), the title and the place", () => {
     const u = new URL(googleCalendarUrl(visit))
     expect(u.searchParams.get("dates")).toBe("20270505T080000/20270505T100000")
     expect(u.searchParams.get("ctz")).toBe("America/Denver")
     expect(u.searchParams.get("text")).toBe("Trailhead: your spring turn-on")
     expect(u.searchParams.get("location")).toBe("412 Ash St, Erie")
+  })
+  it("runs the visit's catalogue minutes from its start, and into the next day at midnight", () => {
+    expect(new URL(googleCalendarUrl({ ...visit, minutes: 60 })).searchParams.get("dates")).toBe("20270505T080000/20270505T090000")
+    expect(new URL(googleCalendarUrl({ ...visit, minutes: 90 })).searchParams.get("dates")).toBe("20270505T080000/20270505T093000")
+    expect(icsFile({ ...visit, minutes: 90 }, new Date("2027-04-20T15:00:00Z"), "u")).toContain("DTEND:20270505T153000Z")
+    expect(new URL(googleCalendarUrl({ ...visit, startTime: "23:00", minutes: 120 })).searchParams.get("dates")).toBe("20270505T230000/20270506T010000")
   })
   it("a visit with no time is an all-day event", () => {
     const u = new URL(googleCalendarUrl({ ...visit, startTime: null }))

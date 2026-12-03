@@ -6,7 +6,7 @@ import { longDay } from "@/lib/admin/format"
 
 export type DayKind = "turn-on" | "inspection" | "blowout"
 
-/** One offered day: the day, the person behind it, where its two-hour window opens and the window in words ("8 to 10 am"). A card states the day only: a window is a message, told the day before, never a promise made at checkout. */
+/** One offered day: the day, the person behind it, where its visit starts and that start in words ("8:00 am", `timeText`). A card states the day only: the time is a message, told the day before, never a promise made at checkout. */
 export interface DayOffer {
   day: string
   personId: string
@@ -60,7 +60,7 @@ const nextWeekday = (iso: string, weekday: number): string => {
 
 /** Stand-in offers for the stories and the unwired prototype, in the shape the server gives: early, middle and late in each window. */
 export function fixtureOffers(season: number, kinds: readonly DayKind[]): Offers {
-  const make = (picks: [string, number][]) => picks.map(([from, weekday]) => ({ day: nextWeekday(from, weekday), personId: "person_truck-1", start: "08:00", window: "8 to 10 am" }))
+  const make = (picks: [string, number][]) => picks.map(([from, weekday]) => ({ day: nextWeekday(from, weekday), personId: "person_truck-1", start: "08:00", window: "8:00 am" }))
   const all: Offers = {
     "turn-on": make([[`${season}-05-04`, 2], [`${season}-05-17`, 4], [`${season}-05-24`, 2]]),
     inspection: make([[`${season}-07-06`, 3], [`${season}-07-15`, 2], [`${season}-07-27`, 4]]),

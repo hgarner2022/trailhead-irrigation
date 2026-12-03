@@ -100,7 +100,7 @@ describe("HomeScreen", () => {
   it("says so, with Text Ryan, when no open day is left", async () => {
     render(<HomeScreen customer={andrea} jobs={[passJob]} today={TODAY} days={{ v1: [] }} />)
     await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
-    expect(screen.getByText("No open days left in this window. Text Ryan.")).toBeInTheDocument()
+    expect(screen.getByText("No open days left. Text Ryan.")).toBeInTheDocument()
   })
 })
 
