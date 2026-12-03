@@ -12,7 +12,7 @@ import { jobMoney, jobOwed } from "@/lib/money/words"
 import { portalVisitMoney } from "./visit-money"
 import { passStatus } from "@/lib/pass/facts"
 import { changeFor, cutoffWords, hasSelfServeDays, mountainDayOf } from "@/lib/portal/change-day"
-import { windowTold } from "@/lib/portal/window-told"
+import { timeChosen, windowTold } from "@/lib/portal/window-told"
 import { customerFacingFirstName, timePhrase } from "@/lib/portal/words"
 import type { Ctx } from "../../core/context"
 import { canSeeContact, today } from "../shared"
@@ -58,6 +58,9 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
   const kinds = await loadJobKinds(db, org, jobs)
   // A window is a message: it is shown only for a visit whose day-before message exists (architecture section 4).
   const told = await windowTold(db, org, visits)
+  // a time somebody chose (the office, or the customer) is shown at once; a stacked estimate only once the day-before text has told it
+  const seasonOf = new Map(jobs.map((j) => [j.id, j.season]))
+  const chosen = await timeChosen(db, org, visits.map((v) => ({ id: v.id, scheduledOn: v.scheduledOn, startTime: v.startTime, isPass: seasonOf.get(v.jobId) !== null })))
   // A visit has no `cancelled_at`: its cancel's day is the day of the newest cancel or skip event.
   const goneIds = visits.filter((v) => v.status === "cancelled" || v.status === "skipped").map((v) => v.id)
   const goneAt = new Map<string, Date>()
@@ -122,7 +125,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         completedOn: v.completedOn,
         canceledOn: goneAt.has(v.id) ? mountainDayOf(goneAt.get(v.id)!) : null,
         windowTold: told.has(v.id),
-        window: told.has(v.id) && v.status === "scheduled" ? timePhrase(v.startTime) : null,
+        window: (told.has(v.id) || chosen.has(v.id)) && v.status === "scheduled" ? timePhrase(v.startTime) : null,
         month: v.window,
         // The person is shown with the window: Ryan names who is coming in the day-before text, not before it.
         personFirstName: told.has(v.id) ? customerFacingFirstName(v.personId ? nameOf.get(v.personId) : null) : null,

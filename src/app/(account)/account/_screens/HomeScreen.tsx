@@ -53,7 +53,8 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
   const owing = invoices.length > 0
   const timeline = portalTimeline(customer, jobs, today)
   const next = nextRow(timeline)
-  const start = next ? times?.[next.id] : undefined
+  // a visit whose API row already carries its exact time (`window`) needs no override; `times` is the prototype's stand-in for one that does not
+  const start = next && !next.visit.window ? times?.[next.id] : undefined
   // nothing coming up: what Ryan offers now, and the pass sell card for someone holding none
   const offer = next ? null : homeOffers({ today, catalogue, jobs, pass })
   // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).

@@ -44,6 +44,17 @@ describe("nextLines", () => {
     expect(lines[1]!.calendar?.ics).toBeUndefined()
     expect(lines[2]!.text).toBe("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
   })
+  it("states a time the customer chose at once, with its day, and never promises it later; the far visit with only a day still does", () => {
+    const booked = { ...dated, visits: [{ ...dated.visits[0]!, startTime: "10:00", timeChosen: true }, dated.visits[1]!] } as Pass
+    const lines = nextLines(booked, [], "text")
+    expect(lines[0]!.lead).toBe("Tuesday, May 4 at 10:00 am")
+    expect(lines[0]!.text).toBe("Spring turn-on. Ryan turns the water on, runs every zone and checks the heads.")
+    expect(lines[0]!.text).not.toContain("the day before")
+    expect(decodeURIComponent(lines[0]!.calendar!.google)).toContain("20270504T100000")
+    // a start that is only the stack the day was ordered in is not a promise: the day alone, and the existing line
+    expect(lines[1]!.lead).toBe("Tuesday, October 5")
+    expect(lines[1]!.text).toContain("We'll text you the time the day before.")
+  })
   it("never says a visit has a day when it has none: Ryan sets it", () => {
     const lines = nextLines(pass, [], "text")
     expect(lines[0]).toEqual({ key: "turn-on", lead: "May", text: "Spring turn-on. Ryan sets the day and we text it to you." })

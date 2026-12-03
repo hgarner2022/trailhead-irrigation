@@ -57,6 +57,24 @@ describe("orderDay", () => {
     expect(by.get("oo-timed")).toMatchObject({ startTime: "13:00", stopOrder: expect.any(Number) })
   })
 
+  it("leaves a Season Pass visit's chosen time alone (its placement event recorded it) and stacks the others after it", async () => {
+    const visits = (await db.select().from(s.visit).where(eq(s.visit.status, "unscheduled"))).filter((v) => v.kind === "blowout").slice(0, 2)
+    const [a, b] = visits as [typeof visits[number], typeof visits[number]]
+    for (const v of [a, b]) {
+      await db.update(s.property).set({ town: "Erie", lat: 40.0 + (v === a ? 0.01 : 0.02), lng: -105.0 }).where(eq(s.property.id, v.propertyId))
+      await db.update(s.visit).set({ status: "scheduled", personId: "person_truck-2", scheduledOn: "2027-10-12", durationMinutes: 30, startTime: null }).where(eq(s.visit.id, v.id))
+    }
+    // a was placed by the office at 13:00: its time is a chosen one, recorded on the placement event
+    await db.update(s.visit).set({ startTime: "13:00" }).where(eq(s.visit.id, a.id))
+    await db.insert(s.event).values({ organizationId: a.organizationId, about: "visit", aboutId: a.id, customerId: a.customerId, jobId: a.jobId, visitId: a.id, kind: "visit.moved", detail: { day: "2027-10-12", startTime: "13:00" }, who: "ryan@example.com" })
+    const order = await orderDay(db, { personId: "person_truck-2", day: "2027-10-12" })
+    const by = new Map((await db.select().from(s.visit).where(inArray(s.visit.id, order))).map((v) => [v.id, v]))
+    expect(by.get(a.id)).toMatchObject({ startTime: "13:00", stopOrder: expect.any(Number) })
+    // b has no chosen time: it is the stack's estimate, never earlier than the person's day start and never inside a's time
+    expect(by.get(b.id)!.startTime).toMatch(/^\d{2}:\d{2}$/)
+    expect(by.get(b.id)!.startTime).not.toBe("13:00")
+  })
+
   it("leaves a day with nothing on it alone", async () => {
     expect(await orderDay(db, { personId: "person_truck-2", day: "2027-10-06" })).toEqual([])
   })

@@ -24,8 +24,9 @@ const days = { v1: ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "202
 describe("HomeScreen", () => {
   it("shows the next visit with Reschedule and Cancel visit, the pass card and the latest visits for a pass holder", () => {
     render(<HomeScreen customer={andrea} jobs={[passJob, repairJob]} today={TODAY} pass={pass} days={days} />)
-    expect(screen.getByRole("heading", { name: "Wednesday, April 28" })).toBeInTheDocument()
-    expect(screen.getByText("We'll text you the time the day before.")).toBeInTheDocument()
+    // booked with a day and a time: the time shows at once (Hannah, Dec 3 2026)
+    expect(screen.getByRole("heading", { name: "Wednesday, April 28 at 10:30 am" })).toBeInTheDocument()
+    expect(screen.queryByText("We'll text you the time the day before.")).toBeNull()
     expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
     expect(screen.getAllByText("Season Pass 2027").length).toBeGreaterThan(0)
@@ -161,8 +162,8 @@ describe("VisitScreen", () => {
   it("shows one visit with its day, the window promise, the price and the three things the customer may do", () => {
     render(<VisitScreen customer={andrea} job={passJob} visitId="v1" today={TODAY} days={days.v1} calendar={{ googleHref: "https://calendar.google.com/x", icsHref: "/api/visits/v1/calendar.ics?token=t" }} />)
     expect(screen.getByRole("heading", { level: 1, name: "Spring turn-on" })).toBeInTheDocument()
-    expect(screen.getByText("Wednesday, April 28")).toBeInTheDocument()
-    expect(screen.getByText("We'll text you the time the day before.")).toBeInTheDocument()
+    expect(screen.getByText("Wednesday, April 28 at 10:30 am")).toBeInTheDocument()
+    expect(screen.queryByText("We'll text you the time the day before.")).toBeNull()
     expect(screen.getByText("$120, charged to the Visa ending 4242 after the visit")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()

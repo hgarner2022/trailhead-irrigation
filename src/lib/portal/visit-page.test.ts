@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { andrea, canceledRepairJob, dana, invoicedJob, oneOffJob, passJob, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
+import { andrea, canceledRepairJob, dana, invoicedJob, oneOffJob, passJob, passJobDayOnly, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import type { PortalJobType } from "@/api/v1/portal/schemas"
 import { visitPageOf } from "./visit-page"
 
 const page = (job: PortalJobType, id: string, customer = andrea, today = TODAY) => visitPageOf(job, job.visits.find((v) => v.id === id)!, customer, today)
 
 describe("visitPageOf", () => {
-  it("before the day-before text: the day alone, the window promised for the day before, the rule's last minute", () => {
-    const m = page(passJob, "v1")
+  it("a visit booked with a time says it at once: the day and the exact time, no later promise, the rule's last minute", () => {
+    expect(page(passJob, "v1").dayLine).toBe("Wednesday, April 28 at 10:30 am.")
+  })
+
+  it("a day with no chosen time (Ryan set the day): the day alone, the time promised for the day before, the rule's last minute", () => {
+    const m = page(passJobDayOnly, "v1")
     expect(m).toMatchObject({
       service: "Spring turn-on",
       label: "Season Pass 2027",
@@ -29,7 +33,7 @@ describe("visitPageOf", () => {
   })
 
   it("never states a window from nothing: a customer with no phone and no email is told to call for it", () => {
-    expect(page(passJob, "v1", { ...andrea, phone: null, email: null }).dayLine).toBe("Wednesday, April 28. Call Ryan for the time.")
+    expect(page(passJobDayOnly, "v1", { ...andrea, phone: null, email: null }).dayLine).toBe("Wednesday, April 28. Call Ryan for the time.")
   })
 
   it("a repair (days set with Ryan): the line says cancel online, never change, so it agrees with the buttons", () => {
