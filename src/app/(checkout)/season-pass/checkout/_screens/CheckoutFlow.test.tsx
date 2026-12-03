@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite
 import { render, screen, fireEvent, act, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
-import { choicesAfterOffer, fixtureOffers } from "./checkout-days"
+import { fixtureOffers, withChoice } from "./checkout-days"
 import { CheckoutFlow } from "./CheckoutFlow"
 import type { Pass } from "@/lib/admin/types"
 import type { BeginResult, FinishResult, RenewalPrefill } from "./checkout-submit"
@@ -32,7 +32,7 @@ const answers: Partial<CheckoutFields> = {
   town: "Erie",
   access: "yes",
   accessNote: "Gate code 4471, controller in the garage.",
-  today: "2026-11-12",
+  today: "2027-04-14",
   zones: 8,
   firstName: "Andrea",
   lastName: "Anderson",
@@ -40,7 +40,8 @@ const answers: Partial<CheckoutFields> = {
   phone: "(970) 555-0123",
 }
 
-const DAYS = choicesAfterOffer(fixtureOffers(2027, ["turn-on", "blowout"]), [])
+// April 14: the turn-on opens tomorrow, so it is booked on a day AND a time; the blowout is months away and holds only its preference
+const DAYS = withChoice([], fixtureOffers(2027, ["turn-on"])["turn-on"]![0]!, "turn-on", "10:00")
 const continueButton = () => screen.getByRole("button", { name: "Continue" })
 const progress = () => document.querySelector('[role="progressbar"]') as HTMLElement
 const live = () => document.querySelector('[aria-live="polite"]') as HTMLElement
@@ -187,28 +188,32 @@ describe("CheckoutFlow", () => {
     expect(screen.getByText("Turn-on $185 · Blowout $155")).toBeInTheDocument()
   })
 
-  it("offers a calendar for each visit with the soonest open day selected, and the line about changing it later", async () => {
-    render(<CheckoutFlow season={2027} initialStep={4} prefill={{ address: "9 Elm St", town: "Erie", inspection: true }} />)
+  it("offers the visit that is open now a calendar with times, the soonest day selected and no time chosen, and the visits months away only a timing", async () => {
+    render(<CheckoutFlow season={2027} initialStep={4} prefill={{ address: "9 Elm St", town: "Erie", inspection: true, today: "2027-04-14" }} />)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pick your days")
-    expect(await screen.findAllByRole("grid")).toHaveLength(3)
+    expect(await screen.findAllByRole("grid")).toHaveLength(1)
     const turnOn = screen.getByRole("region", { name: "Your spring turn-on" })
-    // the three offered days are the open ones, the soonest chosen and in focus
+    // the open days, the soonest chosen and in focus
     expect(within(turnOn).getAllByRole("button", { name: /^\w+day, May \d+(, soonest)?$/ })).toHaveLength(3)
     expect(within(turnOn).getByRole("button", { name: "Tuesday, May 4, soonest" })).toHaveAttribute("aria-pressed", "true")
     expect(within(turnOn).getByRole("button", { name: "Tuesday, May 4, soonest" })).toHaveFocus()
-    expect(within(turnOn).getByRole("button", { name: "Thursday, May 20" })).not.toHaveAttribute("aria-disabled")
-    expect(within(turnOn).getByRole("button", { name: "Wednesday, May 5, not open" })).toHaveAttribute("aria-disabled", "true")
-    // a window is a message told the day before: the calendar states the day only, with no start times
-    expect(within(turnOn).queryByRole("radio")).toBeNull()
-    expect(turnOn).not.toHaveTextContent("8:00 am")
-    expect(screen.getByText("We'll send you the time the day before.")).toBeInTheDocument()
-    expect(screen.getByRole("region", { name: "Your July inspection" })).toBeInTheDocument()
+    // the customer picks the time: the start times are there, none is chosen for them
+    expect(within(turnOn).getAllByRole("radio").length).toBeGreaterThan(3)
+    expect(within(turnOn).getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true)
+    // the inspection and the blowout are months away: a timing, never a calendar
+    const inspection = screen.getByRole("region", { name: "Your July inspection" })
+    expect(within(inspection).getAllByRole("button", { pressed: false }).length + within(inspection).getAllByRole("button", { pressed: true }).length).toBe(3)
+    expect(within(screen.getByRole("region", { name: "Your fall blowout" })).getByRole("button", { name: /Our recommended/, pressed: true })).toBeInTheDocument()
+    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(2)
+    expect(screen.queryByText(/the time the day before/)).toBeNull()
     expect(screen.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
-    expect(continueButton()).toBeEnabled()
-    expect(document.body.textContent).not.toMatch(/early|mid |late |recommended|capacity/i)
+    // Continue with no time tapped says what is missing and stays
+    fireEvent.click(continueButton())
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pick your days")
+    expect(within(turnOn).getByText("Pick a time.")).toBeInTheDocument()
   })
 
-  it("holds the day picked and carries each held day to the pass", async () => {
+  it("holds the day and the time picked and carries them to the pass as a chosen time", async () => {
     const onComplete = vi.fn()
     render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onComplete={onComplete} />)
     await screen.findAllByRole("grid")
@@ -217,26 +222,32 @@ describe("CheckoutFlow", () => {
     fireEvent.click(third)
     expect(third).toHaveAttribute("aria-pressed", "true")
     expect(first).toHaveAttribute("aria-pressed", "false")
+    fireEvent.click(screen.getByRole("radio", { name: "10:00 am" }))
     fireEvent.keyDown(third, { key: "Enter" })
     expect(progress()).toHaveAttribute("aria-valuenow", "5")
     fireEvent.keyDown(screen.getByLabelText("First name"), { key: "Enter" })
     fireEvent.click(screen.getByRole("button", { name: "Save card and reserve" }))
-    expect(onComplete.mock.calls[0][0].visits[0]).toMatchObject({ kind: "turn-on", scheduledOn: "2027-05-25", startTime: "08:00" })
+    expect(onComplete.mock.calls[0][0].visits[0]).toMatchObject({ kind: "turn-on", scheduledOn: "2027-05-25", startTime: "10:00", timeChosen: true })
+    expect(onComplete.mock.calls[0][0].visits[1]).not.toHaveProperty("scheduledOn")
+    // the next screen says the day AND the time at once, and never that the time comes later
+    expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent("Tuesday, May 25 at 10:00 am")
+    expect(screen.getByRole("region", { name: "What happens next" })).not.toHaveTextContent(/the time the day before/)
   })
 
   it("asks the server for the days when it is wired, and says Ryan sets a day it has none for", async () => {
     const onOffer = vi.fn().mockResolvedValue({ "turn-on": [], blowout: [{ day: "2027-10-05", personId: "person_truck-1", start: "08:00", window: "8:00 am" }] })
     render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={onOffer} />)
     expect(await screen.findByText(/Ryan sets the day and we send it to you/)).toBeInTheDocument()
-    expect(onOffer).toHaveBeenCalledWith({ town: "Erie", zones: 8, inspection: false, season: 2027, today: "2026-11-12" })
-    expect(screen.getAllByRole("grid")).toHaveLength(1)
+    expect(onOffer).toHaveBeenCalledWith({ town: "Erie", zones: 8, inspection: false, season: 2027, today: "2027-04-14" })
+    expect(screen.queryAllByRole("grid")).toHaveLength(0)
     expect(continueButton()).toBeEnabled()
   })
 
   it("moves on with no days when the lookup fails, rather than stopping the purchase", async () => {
     render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={() => Promise.reject(new Error("down"))} />)
-    expect(await screen.findAllByText(/Ryan sets the day and we send it to you/)).toHaveLength(2)
-    expect(continueButton()).toBeEnabled()
+    expect(await screen.findAllByText(/Ryan sets the day and we send it to you/)).toHaveLength(1)
+    fireEvent.click(continueButton())
+    expect(progress()).toHaveAttribute("aria-valuenow", "5")
   })
 
   it("ends the contact step with no box: one line above Continue agrees to the Season Pass terms, with no marketing line", () => {
@@ -284,7 +295,7 @@ describe("CheckoutFlow", () => {
     expect(onComplete.mock.calls[0][0].consent).toMatchObject({ marketingOptIn: false, marketingChannels: [] })
     expect(screen.getByRole("article", { name: /Season Pass 2027 for Andrea, Erie/ })).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your season is reserved")
-    expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent(/Tuesday, May 4.*Tuesday, October 5.*What you pay/)
+    expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent(/Tuesday, May 4 at 10:00 am.*Preference: Our recommended, mid October.*What you pay/)
     expect(screen.getByText(/We emailed your pass and a link to/)).toHaveTextContent("andrea@example.com")
     expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument()
@@ -427,6 +438,8 @@ describe("a renewal on the card on file", () => {
     const onRenew = vi.fn().mockResolvedValue({ ok: true, pass: reservedPass })
     render(<CheckoutFlow season={2028} today="2027-11-02" renewal={renewal} onRenew={onRenew} initialStep={4} />)
     await screen.findAllByRole("grid")
+    // November 2: this year's blowout is still open, so it is booked on a day and a time; the turn-on and the inspection are months away
+    fireEvent.click(screen.getAllByRole("radio")[0]!)
     expect(screen.getByText(/Card ending 4242 on file,/)).toHaveTextContent("Card ending 4242 on file, change it")
     expect(screen.getByRole("link", { name: /change it/ })).toHaveAttribute("href", "/account/pass")
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
@@ -439,7 +452,8 @@ describe("a renewal on the card on file", () => {
     const [who, submission] = onRenew.mock.calls[0]!
     expect(who).toEqual({ passId: "p-last", token: "tok" })
     expect(submission).toMatchObject({ zones: 10, inspection: true, email: "andrea@example.com", town: "Erie" })
-    expect(submission.days.map((d: { kind: string }) => d.kind)).toEqual(["turn-on", "inspection", "blowout"])
+    expect(submission.days.map((d: { kind: string }) => d.kind)).toEqual(["blowout"])
+    expect(submission.days[0].start).toMatch(/^\d\d:\d\d$/)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your season is reserved")
     expect(progress()).toHaveAttribute("aria-valuenow", "5")
   })
@@ -448,6 +462,7 @@ describe("a renewal on the card on file", () => {
     const onRenew = vi.fn().mockResolvedValue({ ok: false, problem: "invalid", message: "Your 2028 season is already reserved." })
     render(<CheckoutFlow season={2028} today="2027-11-02" renewal={renewal} onRenew={onRenew} initialStep={4} prefill={{}} />)
     await screen.findAllByRole("grid")
+    fireEvent.click(screen.getAllByRole("radio")[0]!)
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Reserve 2028" }))
     })
@@ -496,6 +511,7 @@ describe("the typed address", () => {
     await user.click(continueButton())
     await user.click(continueButton())
     await screen.findAllByRole("grid")
+    await user.click(screen.getAllByRole("radio")[0]!)
     await user.click(continueButton())
     expect(heading()).toHaveTextContent("Who should we reach?")
     await act(async () => {

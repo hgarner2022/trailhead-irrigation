@@ -65,7 +65,7 @@ export const PassPageAprilPlay: Story = {
   render: passApril,
   play: async ({ canvasElement }) => {
     const rows = within(canvasElement.querySelector("[data-slot=pass-visit-rows]") as HTMLElement)
-    await expect(rows.getByText("Preference: Early season, early October")).toBeInTheDocument()
+    await expect(rows.getByText("Preference: Our recommended, mid October")).toBeInTheDocument()
     await expect(rows.getByText(/Wednesday, April 28 at 10:30 am/)).toBeInTheDocument()
     await expect(rows.getByRole("button", { name: /Change: your fall blowout/ })).toBeInTheDocument()
     await expect(within(canvasElement).getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)

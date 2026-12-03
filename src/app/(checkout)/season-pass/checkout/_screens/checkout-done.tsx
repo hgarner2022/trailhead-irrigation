@@ -16,7 +16,7 @@ export const passPageHref = (email: string) => `/account/sign-in?email=${encodeU
  * The last screen: the pass card as the hero, then what happens next on a trail line (a rail down the left, an orange stop for each
  * visit, the month in the display face), the email line, and the two actions.
  */
-export function DoneStep({ pass, email, phone, chosen, onSaveImage, onDone }: { pass: Pass; email: string; phone?: string; chosen?: readonly { kind: string; day: string }[]; onSaveImage?: () => void; onDone?: () => void }) {
+export function DoneStep({ pass, email, phone, chosen, preferred, onSaveImage, onDone }: { pass: Pass; email: string; phone?: string; chosen?: readonly { kind: string; day: string }[]; preferred?: readonly string[]; onSaveImage?: () => void; onDone?: () => void }) {
   // The purchase event fires once, when the season is reserved; Done is terminal, so this mounts once per purchase.
   const fired = useRef(false)
   useEffect(() => {
@@ -24,7 +24,7 @@ export function DoneStep({ pass, email, phone, chosen, onSaveImage, onDone }: { 
     fired.current = true
     fireSeasonPassPurchase({ number: pass.number, zones: pass.zones, passTotal: pass.visits.reduce((sum, v) => sum + v.amount, 0), inspection: pass.visits.some((v) => v.kind === "inspection") })
   }, [pass])
-  const lines = nextLines(pass, chosen, channelOf({ phone, email }))
+  const lines = nextLines(pass, chosen, channelOf({ phone, email }), preferred)
   return (
     <div>
       <PassCard pass={pass} art="flat" priority />

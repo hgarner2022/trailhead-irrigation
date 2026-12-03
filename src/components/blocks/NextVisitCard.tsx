@@ -4,6 +4,7 @@ import { CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Stack } from "@/components/ui/grid"
+import { DayAtTime } from "./DayAtTime"
 import { EmptyState } from "./EmptyState"
 import { cn } from "@/lib/utils"
 
@@ -66,7 +67,7 @@ export function NextVisitCard({ visit, className, quiet = false }: { visit: Next
             <Label />
             <h2 className="type-title text-navy">
               <Link href={visit.href} className="hover:underline">
-                {visit.heading}
+                <DayAtTime>{visit.heading}</DayAtTime>
               </Link>
             </h2>
           </Stack>

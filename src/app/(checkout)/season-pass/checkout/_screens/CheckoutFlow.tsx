@@ -20,8 +20,9 @@ import { CardStep } from "./checkout-card"
 import type { BeginCheckout, FinishCheckout, OfferQuery, RenewCheckout, RenewalPrefill } from "./checkout-submit"
 import { savePassImage } from "@/lib/pass-card-image"
 import { InspectionStep } from "./checkout-inspection"
+import { visitsOnSale } from "@/lib/season-pass"
 import { DaysStep } from "./checkout-days-step"
-import type { Offers } from "./checkout-days"
+import { exactKindsOf, type DayKind, type Offers } from "./checkout-days"
 import { useCheckoutOffers } from "./use-checkout-offers"
 import { ownsKeys } from "./checkout-keys"
 
@@ -186,7 +187,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       body = <InspectionStep state={state} set={set} />
       break
     case "days":
-      body = <DaysStep state={state} offers={state.offers} set={set} renewal={state.skipCard ? renewal : undefined} />
+      body = <DaysStep state={state} offers={state.offers} set={set} renewal={state.skipCard ? renewal : undefined} attempted={attempted} />
       break
     case "contact":
       body = <ContactStep state={state} set={set} attempted={attempted} />
@@ -196,7 +197,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       break
     default: {
       const pass = state.pass ?? toPass(state, season)
-      body = <DoneStep pass={pass} email={state.email} phone={state.phone} chosen={state.days} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
+      body = <DoneStep pass={pass} email={state.email} phone={state.phone} chosen={state.days} preferred={visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind).filter((k) => !exactKindsOf(state.inspection, state.today).includes(k))} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
     }
   }
 

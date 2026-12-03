@@ -8,7 +8,7 @@ import type { Consent, Pass, PassVisit, TimingPreference, Town } from "@/lib/adm
 import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
 import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
-import { daysComplete, choicesAfterOffer, type DayChoice, type Offers } from "./checkout-days"
+import { daysComplete, choicesAfterOffer, exactKindsOf, type DayChoice, type Offers } from "./checkout-days"
 import { consentForApi, givenConsent } from "@/lib/consent/given"
 import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
@@ -61,7 +61,9 @@ export interface CheckoutFields {
   /** kept at the recommendation: the checkout no longer asks for a timing, it offers days (`days`) */
   turnOnPreference: TimingPreference
   blowoutPreference: TimingPreference
-  /** the day held for each visit on the "Your days" step, the first offer unless the customer chose another */
+  /** the July inspection's timing when it is months away: asked on the days step, held in the browser (`passes.create` takes no inspection preference yet) */
+  inspectionPreference?: TimingPreference
+  /** the day and time held for each visit that takes a day now (the soonest day is selected, the time is the customer's tap); a visit months away holds only its timing preference */
   days: DayChoice[]
   firstName: string
   lastName: string
@@ -187,7 +189,7 @@ export function canContinue(state: CheckoutState): boolean {
       return true
     // Every visit with days on offer holds one (the first is preselected); with none on offer Ryan sets that day.
     case "days":
-      return daysComplete(state.offers, state.days)
+      return daysComplete(state.offers, state.days, exactKindsOf(state.inspection, state.today))
     // Continue on the contact step is the moment the terms are agreed (`TermsLine` above it); there is no box to tick.
     case "contact":
       return (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
@@ -213,7 +215,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
       return { ...state, address: action.place.label, place: action.place, town: check.ok ? check.town : null, offers: null }
     }
     case "offered":
-      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days) }
+      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days, exactKindsOf(state.inspection, state.today)) }
     case "next": {
       if (!canContinue(state)) return state
       const saved = STEPS[state.step - 1].key === "card" ? true : state.cardSaved
@@ -252,7 +254,7 @@ export function toConsent(at: string): Consent {
   return { termsAcceptedAt: given.at, termsVersion: given.termsVersion, marketingOptIn: api.marketingOptIn, marketingChannels: api.marketingChannels, source: "checkout", recordedAt: given.at }
 }
 
-const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { scheduledAt: instantOf(d.day, d.start), scheduledOn: d.day, startTime: d.start } : {})
+const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { scheduledAt: instantOf(d.day, d.start), scheduledOn: d.day, startTime: d.start, ...(d.picked ? { timeChosen: true } : {}) } : {})
 
 /** The pass the last screen shows, built from the answers. Ids and links are placeholders until the wiring phase; `at` is when the terms were accepted. */
 export function toPass(state: CheckoutState, season: number, at = new Date().toISOString()): Pass {
@@ -272,6 +274,7 @@ export function toPass(state: CheckoutState, season: number, at = new Date().toI
     zones: state.zones,
     turnOnPreference: state.turnOnPreference,
     blowoutPreference: state.blowoutPreference,
+    ...(state.inspectionPreference ? { inspectionPreference: state.inspectionPreference } : {}),
     status: "active",
     visits,
     stripeUrl: "https://dashboard.stripe.com/customers/cus_new",

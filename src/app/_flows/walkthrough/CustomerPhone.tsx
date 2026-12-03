@@ -12,7 +12,7 @@ import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageSc
 import { withInspection } from "@/app/(account)/account/pass/_screens/pass-page-model"
 import type { TimingPreference } from "@/lib/admin/types"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
-import { billOf, pass, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
+import { billOf, passFor, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
 import { knownAfter } from "./known-after"
 import { defaultSituation } from "./situations"
@@ -160,7 +160,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
       case "receipt":
         return withNav(<ReceiptScreen receipt={receiptOf} />, "/account/visits")
       default:
-        return homeScene(sitOf("account")) ?? withNav(<HomeScreen customer={andrea} jobs={s.jobs} today={TODAY} pass={pass} times={s.times} offers={offers} {...actions} />, "/account")
+        return homeScene(sitOf("account")) ?? withNav(<HomeScreen customer={andrea} jobs={s.jobs} today={TODAY} pass={passFor(s.jobs)} times={s.times} offers={offers} {...actions} />, "/account")
     }
   }
 
@@ -217,7 +217,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
           {withNav(
             <>
               <PassPageScreen
-                pass={withInspection(pass, inspection ?? undefined)}
+                pass={withInspection(passFor(s.jobs), inspection ?? undefined)}
                 today="2027-04-14"
                 onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The July inspection is added to your pass. It is charged after the visit."))}
                 onCancelVisit={async () => ({ ok: true as const })}

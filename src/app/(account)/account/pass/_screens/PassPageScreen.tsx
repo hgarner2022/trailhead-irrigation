@@ -9,6 +9,7 @@ import { CancelPassDialog, type ActionResult } from "./CancelPassDialog"
 import { EarlierSeasons } from "./EarlierSeasons"
 import { PassActions } from "@/components/blocks/PassActions"
 import type { InspectionChoice } from "@/components/blocks/AddInspectionDialog"
+import { DayAtTime } from "@/components/blocks/DayAtTime"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { PassVisitRows } from "./PassVisitRows"
 import type { BookedTimes } from "@/lib/portal/booked-time"
@@ -76,7 +77,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
           className={cn("rounded-lg border p-4 sm:p-6", headline.action === "update-card" ? "border-warning/40 bg-warning/10" : "border-border bg-card")}
         >
           <h2 id="pass-headline-title" className="type-heading text-navy">
-            {headline.title}
+            <DayAtTime>{headline.title}</DayAtTime>
           </h2>
           {headline.line && <p className="mt-2 text-base text-foreground">{headline.line}</p>}
           {headline.action === "update-card" && <UpdateCardButton onUpdateCard={onUpdateCard} className="mt-4" />}

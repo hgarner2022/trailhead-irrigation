@@ -4,7 +4,8 @@ import { expect, fn, screen, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import type { Pass } from "@/lib/admin/types"
-import { andrea as andreaCustomer, andreaTwoProperties, canceledRepairJob, dana as danaCustomer, invoicedJob, oneOffJob, partPaidJob, passJob, passJobCanceled, passJobCanceledVisit, passJobInsideCutoff, passJobAsking, passJobWindowTold, pastDueJob, repairJob, TODAY } from "./account-fixtures"
+import { andrea as andreaCustomer, andreaTwoProperties, canceledRepairJob, dana as danaCustomer, invoicedJob, oneOffJob, partPaidJob, passJob, passJobCanceled, passJobCanceledVisit, passJobInsideCutoff, passJobAsking, passJobWindowTold, pastDueJob, repairJob, TODAY, passOf } from "./account-fixtures"
+import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import { DetailsScreen } from "./DetailsScreen"
 import { filledButtons } from "./filled-buttons"
 import { HomeScreen } from "./HomeScreen"
@@ -17,13 +18,13 @@ import { VisitsScreen } from "./VisitsScreen"
 // docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). Every account screen at 375 and 1280, on fixtures. Home: before the cut-off, the window told, inside 24 hours, an invoice sent, past due, a Season Pass visit canceled, a canceled
 // pass, no visit and no pass, nothing at all. Visits: the timeline, two properties, a canceled visit, empty. A visit: booked, window told, inside 24 hours, a one-off, paid, part paid,
 // invoice out, past due, canceled. Details and the receipt. The two sheets and Text Ryan have their own block stories. The pass is passes[0] of the pass stories' snapshot, with a 2027 season.
-const pass = snapshot.passes[0] as Pass
-const days = { v1: ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"], v2: ["2027-10-05", "2027-10-07", "2027-10-12"], v6: ["2027-05-13", "2027-05-14", "2027-05-17"] }
+// Reschedule is the booking form's day-and-time calendar: the customer taps a day AND a time (Hannah, Dec 3 2026). The blowout (v2) has no day and asks only a timing, so it offers nothing to pick.
+const offers = { v1: fixtureCalendarDays(60, "2027-04-15", "2027-05-14"), v6: fixtureCalendarDays(60, "2027-05-13", "2027-06-10") }
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
-const onReschedule = fn(async (_visitId: string, _day: string) => ({ ok: true as const }))
+const onRescheduleTime = fn(async (_visitId: string, _pick: { day: string; start: string }) => ({ ok: true as const }))
 const onCancel = fn(async (_visitId: string, _reason: string) => ({ ok: true as const }))
-const actions = { onReschedule, onCancel }
+const actions = { onRescheduleTime, onCancel }
 const HIDDEN = ["!dev", "!autodocs"]
 const onSavePreference = fn(async () => {})
 const onSavePreferences = fn(async () => ({ ok: true as const }))
@@ -47,17 +48,17 @@ const meta = {
 export default meta
 type Story = StoryObj
 
-const home = { render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
+const home = { render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, repairJob]} today={TODAY} pass={passOf(passJob)} offers={offers} {...actions} /> }
 export const HomePhone: Story = { ...phone, ...home }
 export const HomeLaptop: Story = { ...laptop, ...home }
 /** The day-before text went out: the window and who is coming. */
 /** We are asking for the blowout's timing (the Preference request went out): the quiet banner above the next visit, on Home and on the Season Pass tab. */
-export const HomeAskingPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
-export const HomeAskingLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
+export const HomeAskingPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={passOf(passJobAsking)} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
+export const HomeAskingLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={passOf(passJobAsking)} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
 export const HomeAskingPlay: Story = {
   tags: HIDDEN,
   ...phone,
-  render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={onSavePreference} {...actions} />,
+  render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={passOf(passJobAsking)} ask="blowout" onSavePreference={onSavePreference} {...actions} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /Pick when/ }))
     await userEvent.click(await screen.findByRole("radio", { name: /Late season/ }))
@@ -65,17 +66,17 @@ export const HomeAskingPlay: Story = {
     await expect(onSavePreference).toHaveBeenCalledWith("blowout", "later")
   },
 }
-export const HomeWindowToldPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobWindowTold, repairJob]} today="2027-04-27" pass={pass} days={days} {...actions} /> }
+export const HomeWindowToldPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobWindowTold, repairJob]} today="2027-04-27" pass={passOf(passJobWindowTold)} offers={offers} {...actions} /> }
 /** Inside 24 hours: Text Ryan and Call Ryan replace Reschedule and Cancel visit. */
-export const HomeInsideCutoffPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={pass} {...actions} /> }
-export const HomeInsideCutoffLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={pass} {...actions} /> }
+export const HomeInsideCutoffPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={passOf(passJobInsideCutoff)} {...actions} /> }
+export const HomeInsideCutoffLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobInsideCutoff, repairJob]} today="2027-04-27" pass={passOf(passJobInsideCutoff)} {...actions} /> }
 export const HomeInvoiceSentPhone: Story = {
   ...phone,
-  render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} />,
+  render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={passOf(passJob)} offers={offers} {...actions} />,
   // with a next visit too: Pick another day is an outline, Pay now the one filled button
   play: async ({ canvasElement }) => expect(filledButtons(canvasElement)).toEqual(["Pay now"]),
 }
-export const HomeInvoiceSentLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
+export const HomeInvoiceSentLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, invoicedJob, repairJob]} today={TODAY} pass={passOf(passJob)} offers={offers} {...actions} /> }
 /** Past due: the invoice first, and Pay now the one filled button (Book a visit and the visit's buttons are outlines). */
 export const HomePastDueLaptop: Story = {
   ...laptop,
@@ -86,11 +87,11 @@ export const HomePastDueLaptop: Story = {
   },
 }
 /** The turn-on was canceled; the blowout is next. */
-export const HomeVisitCanceledPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobCanceledVisit, repairJob]} today={TODAY} pass={pass} days={days} {...actions} /> }
+export const HomeVisitCanceledPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobCanceledVisit, repairJob]} today={TODAY} pass={passOf(passJobCanceledVisit)} offers={offers} {...actions} /> }
 /** The pass was canceled: its visits read Canceled and nothing is booked. */
 export const HomePassCanceledPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobCanceled, repairJob]} today={TODAY} {...actions} /> }
 /** One-off visits and no pass: no pass card. */
-export const HomeOneOffNoPassLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <HomeScreen customer={danaCustomer} jobs={[oneOffJob, repairJob]} today={TODAY} days={days} {...actions} /> }
+export const HomeOneOffNoPassLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <HomeScreen customer={danaCustomer} jobs={[oneOffJob, repairJob]} today={TODAY} offers={offers} {...actions} /> }
 export const HomeNoPassNoVisitPhone: Story = { ...phone, args: { hasPass: false }, render: () => <HomeScreen customer={danaCustomer} jobs={[repairJob]} today={TODAY} {...actions} /> }
 export const HomeNoPassNoVisitLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <HomeScreen customer={danaCustomer} jobs={[repairJob]} today={TODAY} {...actions} /> }
 export const HomeNothingPhone: Story = { ...phone, args: { hasPass: false }, render: () => <HomeScreen customer={danaCustomer} jobs={[]} today={TODAY} /> }
@@ -110,18 +111,18 @@ export const VisitsNothingAheadPhone: Story = { ...phone, args: { hasPass: false
 export const VisitsNothingAheadLaptop: Story = { ...laptop, args: { hasPass: false }, render: () => <VisitsScreen customer={andreaCustomer} jobs={[repairJob]} today={TODAY} /> }
 /** A visit with no photo on it yet: the Photos section is one quiet row and Add photo. */
 const noPhotos = { items: [], configured: true, onAdd: fn(async () => ({ ok: true as const })) } as unknown as NonNullable<ComponentProps<typeof VisitScreen>["photos"]>
-export const VisitNoPhotosPhone: Story = { ...phone, render: () => <VisitScreen customer={andreaCustomer} job={passJob} visitId="v1" today={TODAY} days={days.v1} photos={noPhotos} {...actions} /> }
-export const VisitNoPhotosLaptop: Story = { ...laptop, render: () => <VisitScreen customer={andreaCustomer} job={passJob} visitId="v1" today={TODAY} days={days.v1} photos={noPhotos} {...actions} /> }
+export const VisitNoPhotosPhone: Story = { ...phone, render: () => <VisitScreen customer={andreaCustomer} job={passJob} visitId="v1" today={TODAY} offers={offers.v1} photos={noPhotos} {...actions} /> }
+export const VisitNoPhotosLaptop: Story = { ...laptop, render: () => <VisitScreen customer={andreaCustomer} job={passJob} visitId="v1" today={TODAY} offers={offers.v1} photos={noPhotos} {...actions} /> }
 
-const visit = (job: typeof passJob, id: string, over: { today?: string; days?: string[]; cal?: boolean } = {}) => ({
-  render: () => <VisitScreen customer={andreaCustomer} job={job} visitId={id} today={over.today ?? TODAY} days={over.days ?? days.v1} calendar={over.cal === false ? undefined : calendar} {...actions} />,
+const visit = (job: typeof passJob, id: string, over: { today?: string; offers?: typeof offers.v1; cal?: boolean } = {}) => ({
+  render: () => <VisitScreen customer={andreaCustomer} job={job} visitId={id} today={over.today ?? TODAY} offers={over.offers ?? offers.v1} calendar={over.cal === false ? undefined : calendar} {...actions} />,
 })
 export const VisitBookedPhone: Story = { ...phone, ...visit(passJob, "v1") }
 export const VisitBookedLaptop: Story = { ...laptop, ...visit(passJob, "v1") }
 export const VisitWindowToldPhone: Story = { ...phone, ...visit(passJobWindowTold, "v1", { today: "2027-04-27" }) }
 export const VisitInsideCutoffPhone: Story = { ...phone, ...visit(passJobInsideCutoff, "v1", { today: "2027-04-27" }) }
 export const VisitInsideCutoffLaptop: Story = { ...laptop, ...visit(passJobInsideCutoff, "v1", { today: "2027-04-27" }) }
-export const VisitNoDayPhone: Story = { ...phone, ...visit(passJob, "v2", { days: days.v2, cal: false }) }
+export const VisitNoDayPhone: Story = { ...phone, ...visit(passJob, "v2", { cal: false }) }
 /** The Preference request's link opens this page: the blowout has no day yet, and the same quiet banner holds the choice. */
 /** The page a Preference request opens: the banner says when the visit is scheduled, once; the band does not repeat it. */
 export const VisitAskingPhone: Story = {
@@ -132,7 +133,7 @@ export const VisitAskingPhone: Story = {
     await expect(screen.getAllByText(/We'll still set a time for you, and you can change it later\./)).toHaveLength(1)
   },
 }
-export const VisitOneOffPhone: Story = { ...phone, args: { hasPass: false }, ...visit(oneOffJob, "v6", { days: days.v6 }) }
+export const VisitOneOffPhone: Story = { ...phone, args: { hasPass: false }, ...visit(oneOffJob, "v6", { offers: offers.v6 }) }
 export const VisitPaidPhone: Story = { ...phone, ...visit(repairJob, "v3", { cal: false }) }
 export const VisitPaidLaptop: Story = { ...laptop, ...visit(repairJob, "v3", { cal: false }) }
 export const VisitPartPaidPhone: Story = { ...phone, ...visit(partPaidJob, "v5", { cal: false }) }

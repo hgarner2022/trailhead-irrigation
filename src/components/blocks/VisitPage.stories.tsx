@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect } from "storybook/test"
+import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { AddToCalendarLinks } from "./AddToCalendarLinks"
 import { CancelVisitSheet } from "./CancelVisitSheet"
@@ -30,9 +31,9 @@ const base: VisitPageModel = {
   textBody: "Hi Ryan, it's Andrea Lopez at 412 Briggs Street about my spring turn-on on Wednesday, April 28.",
   textHref: "sms:+19706927270?&body=Hi%20Ryan",
 }
-const days = ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"]
+const offers = fixtureCalendarDays(60, "2027-04-15", "2027-05-14")
 const slots = {
-  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="412 Briggs Street" currentDay="2027-04-28" days={days} textHref={base.textHref} />,
+  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="412 Briggs Street" currentDay="2027-04-28" days={[]} offers={offers} currentStart="10:30" onPickTime={async () => ({ ok: true })} textHref={base.textHref} />,
   cancelSlot: <CancelVisitSheet service="Spring turn-on" dayWords="Wednesday, April 28" consequence="Nothing is charged. Your Season Pass stays and this visit comes off it." textHref={base.textHref} />,
   calendarSlot: <AddToCalendarLinks googleHref="https://calendar.google.com/calendar/render?action=TEMPLATE" icsHref="/api/visits/v1/calendar.ics?token=t" />,
 }

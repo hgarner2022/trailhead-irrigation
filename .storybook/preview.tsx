@@ -68,7 +68,6 @@ const preview: Preview = {
             "Revenue",
             "Settings",
             "Checkout",
-            "Checkout day and time",
             "Account",
             "Account Home, nothing booked",
             "Account day and time",
