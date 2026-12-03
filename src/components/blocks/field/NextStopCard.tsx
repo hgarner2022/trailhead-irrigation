@@ -17,16 +17,18 @@ export interface NextStopCardProps {
   onOpen?: () => void
   /** Text opens the in-app thread */
   onText?: () => void
+  /** the small heading: the Schedule says "Next visit", Home says the group the visit is in */
+  heading?: string
   className?: string
 }
 
-export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, onText, className }: NextStopCardProps) {
+export function NextStopCard({ stop, state = "next", pastWindow = false, onOpen, onText, heading = "Next visit", className }: NextStopCardProps) {
   const note = [stop.mustBeHome ? "Must be home." : "", stop.accessNote ?? ""].filter(Boolean).join(" ")
   return (
     <section aria-labelledby="field-next" data-slot="field-next-stop" className={cn("flex flex-col gap-3 rounded-lg border border-navy/20 bg-card p-4 shadow-md", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="field-next" className="type-admin-meta text-muted-foreground">
-          Next visit
+          {heading}
         </h2>
         {state !== "next" ? (
           <StatusPill status="job-active" label="Active" />

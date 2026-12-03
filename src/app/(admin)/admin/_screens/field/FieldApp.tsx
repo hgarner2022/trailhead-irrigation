@@ -111,7 +111,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const mineStops = stops.filter((s) => !teamIds.has(s.id))
   const teamStops = stops.filter((s) => teamIds.has(s.id))
   const teamName = teamStops[0]?.visit?.personName ?? "Aaron Lee"
-  // ONE people control says whose schedule is shown (Me by default, a person, Everyone): no "X's day" mode
   const ownerId0 = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "me" : "person_truck-2"
   const shownStops = role === "admin" ? [...(hiddenIds.includes(ownerId0) ? [] : mineStops), ...(hiddenIds.includes(ownerId0 === "me" ? "person_truck-2" : "me") ? [] : teamStops)] : mineStops
   const today = myDay(shownStops, day)
@@ -153,6 +152,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       <div
         ref={recordRef}
         data-slot="field-record"
+        className="[&_article]:mx-[-1rem] [&_article]:w-[calc(100%+2rem)] [&_article]:max-w-none"
         onClickCapture={(e) => {
           // the office's own links (a job title, a customer name) move inside the field's shell, as the walkthrough does
           const a = (e.target as HTMLElement).closest("a[href]")
@@ -276,8 +276,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     const to = parseHref(hit.href)
     if (to) go(to)
   }
-  const OFFICE_LISTS = ["customers", "quotes", "invoices", "requests"]
-  const frameTab: FieldTabId = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? "more" : screen.at === "office" ? (screen.route.screen === "jobs" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? "more" : "schedule") : "schedule"
+  const OFFICE_LISTS = ["customers", "quotes", "invoices", "requests", "customer", "quote", "invoice", "request"]
+  const frameTab: FieldTabId = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? "more" : screen.at === "office" ? (screen.route.screen === "jobs" || screen.route.screen === "job" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? "more" : "schedule") : "schedule"
   const onTab = (id: FieldTabId) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "needs" ? tab("messages") : id === "jobs" ? setScreen({ at: "office", route: { screen: "jobs" } }) : undefined)
   const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
   const list = (id: Route["screen"], label: string, icon: typeof Users, count?: number) => ({ id, label, icon, count, onSelect: () => setScreen({ at: "office", route: { screen: id } as Route }) })

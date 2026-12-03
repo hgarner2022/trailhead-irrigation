@@ -88,7 +88,7 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
       {nothing && <FieldEmpty icon={CalendarCheck} title="Nothing booked today. Jobs with no day wait on the Schedule." action={<Button variant="outline" size="touch" onClick={onSchedule}>Open Schedule</Button>} />}
       {next && (
         <div className="flex flex-col gap-3" data-slot="field-home-next">
-          <NextStopCard stop={cardOf(next)} state={sentNext ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen(next.id)} />
+          <NextStopCard stop={cardOf(next)} state={sentNext ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen(next.id)} heading={isPastWindow(next, now) ? "Late" : "Ahead today"} />
           <Button size="touch" className="w-full" onClick={() => (sentNext ? onOpen(next.id) : void send())}>
             {sentNext ? "Open visit" : "On my way"}
           </Button>

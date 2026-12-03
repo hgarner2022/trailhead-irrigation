@@ -429,7 +429,7 @@ export const Home: Story = {
     await expect(canvas.getByRole("button", { name: /^See all \(/ })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "People" })).toBeInTheDocument()
     // My next stop is second: it comes after the money and before People
-    const next = canvas.getByText("Next visit")
+    const next = canvas.getByText("Ahead today")
     await expect(canvas.getByLabelText("Today's money").compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await expect(next.compareDocumentPosition(canvas.getByRole("heading", { name: "People" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   },
