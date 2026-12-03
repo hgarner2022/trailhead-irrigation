@@ -95,7 +95,7 @@ describe("one coherent customer", () => {
     const card = screen.getByRole("article")
     expect(card).toHaveTextContent("Apr 28")
     expect(card).toHaveTextContent("8 zones")
-    expect(card).toHaveTextContent("TH-2027-0001")
+    expect(card).toHaveTextContent("TH-2027-0014")
     expect(card).not.toHaveTextContent("May 3")
     noLater()
   })

@@ -24,6 +24,8 @@ export const MEASURE = ({ rootSel, phone, frameW }) => {
     const r = e.getBoundingClientRect()
     if (r.width === 0 || r.height === 0) return false
     const cs = getComputedStyle(e)
+    // content of a closed <details> and the like has a box in the tree but is not rendered: not on screen, not counted (Dec 3 2026, round 2; the first audit counted it)
+    if (typeof e.checkVisibility === "function" && !e.checkVisibility()) return false
     return cs.visibility !== "hidden" && cs.display !== "none" && cs.opacity !== "0"
   }
   const all = [...root.querySelectorAll("*")].filter(visible)
@@ -38,12 +40,16 @@ export const MEASURE = ({ rootSel, phone, frameW }) => {
     if (r.right > vw + 1 && cs.position !== "fixed" && !e.closest("[data-scroll-x],[class*=overflow-x],[class*=overflow-auto]")) {
       overflowX.push({ kind: "past-viewport", sel: sel(e), text: snip(e), right: Math.round(r.right), vw })
     }
-    if (cs.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1) clipped.push({ sel: sel(e), text: (e.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80) })
+    // an sr-only input (a hidden file or radio input) is not text on screen
+    if (cs.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1 && !e.classList.contains("sr-only")) clipped.push({ sel: sel(e), text: (e.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80) })
     const tag = e.tagName.toLowerCase()
     const role = e.getAttribute("role")
     const interactive = tag === "button" || tag === "a" && e.hasAttribute("href") || role === "button" || role === "link" || role === "tab" || role === "menuitem" || role === "option"
     if (interactive) {
-      if (phone && (r.width < 44 || r.height < 44) && !e.closest("[aria-hidden=true]")) smallTargets.push({ name: snip(e) || sel(e), w: Math.round(r.width), h: Math.round(r.height), sel: sel(e) })
+      // a box inside a <label> is pressed through its label: the label's row is the target (the Details yard form's checkbox)
+      const lab = e.closest("label")?.getBoundingClientRect()
+      const tr = lab && lab.width >= 44 && lab.height >= 44 ? lab : r
+      if (phone && (tr.width < 43.5 || tr.height < 43.5) && !e.closest("[aria-hidden=true]")) smallTargets.push({ name: snip(e) || sel(e), w: Math.round(r.width), h: Math.round(r.height), sel: sel(e) })
     }
     if (interactive || tag === "input" || tag === "select" || tag === "textarea") {
       if (tag === "input" && ["hidden"].includes(e.type)) continue

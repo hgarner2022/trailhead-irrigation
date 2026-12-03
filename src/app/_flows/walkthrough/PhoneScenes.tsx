@@ -36,9 +36,10 @@ export const Nav = ({ at, children }: { at: string; children: ReactNode }) => (
 )
 const loading = (page: "home" | "visits" | "pass" | "details", at: string) => <Nav at={at}><AccountLoading page={page} /></Nav>
 
-export function emptyHome(sit: string): ReactNode {
+/** `onRetry` is what Try again does on the error screen: the walk puts the step back to its usual screen. */
+export function emptyHome(sit: string, onRetry: () => void = () => {}): ReactNode {
   if (sit === "loading") return loading("home", "/account")
-  if (sit === "error") return <Nav at="/account"><main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main></Nav>
+  if (sit === "error") return <Nav at="/account"><main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={onRetry} /></main></Nav>
   // the stories' own: a pass holder with every visit done, nothing in season, and every service off
   if (sit === "alldone") return <Nav at="/account"><HomeScreen customer={andrea} jobs={[passJobAllDone]} today="2027-11-20" pass={passOf(passJobAllDone)} {...actions} /></Nav>
   if (sit === "offseason") return <Nav at="/account"><HomeScreen customer={newCustomer} jobs={[repairJob]} today="2028-01-12" pass={null} {...actions} /></Nav>
@@ -103,9 +104,9 @@ export function detailsScene(sit: string): ReactNode {
   return null
 }
 
-export function oldLink(sit: string): ReactNode {
+export function oldLink(sit: string, onRetry: () => void = () => {}): ReactNode {
   if (sit === "invoice") return <PayNotFound />
-  if (sit === "error") return <main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={() => {}} /></main>
+  if (sit === "error") return <main className="mx-auto max-w-xl container-padding-x py-10"><CustomerError onRetry={onRetry} /></main>
   return <Nav at="/account/visits"><AccountNotFound /></Nav>
 }
 

@@ -17,6 +17,7 @@ import { WEEK_TODAY } from "./week-visits"
 import { shortDate, money } from "@/lib/admin/format"
 import { passService, requestHeading } from "@/lib/admin/record-title"
 import { invoiceHits } from "../invoice-search"
+import { descriptionOf, reminderWords } from "./invoice-words"
 export * from "./jobs-data"
 // One consistent world for the walkthrough (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2), built from the design fixtures and
 // re-keyed so every chip resolves. Andrea Dalton (480 Briggs St, Erie) has the repair the job flow walks, a 2026 Season Pass and a 2027 one
@@ -139,7 +140,7 @@ export const INVOICES: InvoiceListRow[] = [
   row("inv-35", "0035", "Marcus Bell", "91 Main St", "Sprinkler repair", 145, "2026-10-23", "2026-11-06", "past-due", RYAN, { jobId: "marcus-repair" }),
   ...INVOICE_ROWS.filter((r) => !["i42", "i35"].includes(r.id)).map((r) => ({ ...r, id: `inv-${r.number.slice(-2)}`, customerId: customerIdOf(r.customer), jobId: OTHER_JOB[r.id] ?? "", who: r.who === "Hannah Garner" ? AARON : r.who })),
   // a spring turn-on cannot be sent before the season opens on April 15
-  row("inv-hal", "0003", "Hal Reed", "41 Cottonwood Dr", "Spring turn-on", 145, "2025-04-20", "2025-05-04", "past-due", RYAN, { jobId: "hal-turn-on" }),
+  row("inv-hal", "0003", "Hal Reed", "41 Cottonwood Dr", "Spring turn-on", 145, "2026-04-20", "2026-05-04", "past-due", RYAN, { jobId: "hal-turn-on" }),
   { ...INVOICE_ROWS.find((r) => r.id === "i35")!, id: "inv-35-joe", number: "INV-2026-0036", customerId: "other-joe-alvarez", jobId: "g-joe", dueOn: "2026-11-06", sentOn: "2026-10-23", who: AARON },
 ]
 
@@ -166,8 +167,11 @@ export function invoicePage(id: string): InvoicePageData | null {
     [base.customer.contact.phone, c.text],
     [base.customer.street, r.street],
     [base.job.name.toLowerCase(), r.jobName.toLowerCase()],
+    [`due ${base.due}`, `due ${shortDate(r.dueOn)}`],
   ]
-  const lines = [{ ...base.lines[0]!, name: r.jobName, amount: amountWords }]
+  const open = r.status === "sent" || r.status === "past-due"
+  const said = open ? reminderWords(r, { phone: c.text, first }, amountWords, WEEK_TODAY) : null
+  const lines = [{ ...base.lines[0]!, name: r.jobName, description: descriptionOf(r.jobName) ?? base.lines[0]!.description, amount: amountWords }]
   const owed = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", "$0"], ["Unpaid", amountWords, "alert"]] as InvoicePageData["totals"]
   const paid = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", amountWords], ["Unpaid", "$0"]] as InvoicePageData["totals"]
   const none = [["Subtotal", amountWords], ["Tax", "$0"], ["Total", amountWords, "strong"], ["Paid", "$0"], ["Unpaid", "$0"]] as InvoicePageData["totals"]
@@ -187,9 +191,10 @@ export function invoicePage(id: string): InvoicePageData | null {
     lines,
     totals: r.status === "paid" ? paid : r.status === "canceled" ? none : owed,
     payments: r.paidOn ? base.payments.map((p) => ({ ...p, id: `p-${r.id}`, date: shortDate(r.paidOn!), jobId: r.jobId, jobName: r.jobName, amount: amountWords })) : [],
-    reminders: base.reminders.map((m) => ({ ...m, to: swapAll(m.to, pairs) })),
-    messages: base.messages.map((m) => ({ ...m, body: swapAll(m.body, pairs) })),
-    notes: base.notes.map((n) => ({ ...n, what: swapAll(n.what, pairs) })),
+    reminders: said?.reminders ?? base.reminders.map((m) => ({ ...m, to: swapAll(m.to, pairs) })),
+    schedule: said ? said.schedule : base.schedule,
+    messages: said?.messages ?? base.messages.map((m) => ({ ...m, body: swapAll(m.body, pairs) })),
+    notes: said?.notes ?? base.notes.map((n) => ({ ...n, what: swapAll(n.what, pairs) })),
     remindedToday: r.remindedToday,
   }
 }

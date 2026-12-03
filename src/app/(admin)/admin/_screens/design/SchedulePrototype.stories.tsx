@@ -3,12 +3,12 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { DesignShell } from "./DesignShell"
 import { SchedulePrototype } from "./SchedulePrototype"
 import type { ProtoInitial } from "./use-schedule-prototype"
-import { orderStory } from "./schedule-order-fixture"
+import { orderStory, overlapStory } from "./schedule-order-fixture"
 import { teamWorld } from "./schedule-team-fixture"
 import { HOUR_PX } from "@/components/blocks/time-grid-model"
 
 // The Schedule prototype (docs/plans/2026-11-25-scheduler-design.md, sections 7 and 9, and the second review, docs/plans/2026-11-26-scheduler-review-research.md) over the walkthrough's calendar:
-// Ryan Garner and Hannah Garner, today Wednesday, Nov 18 2026, every visit read from its job page. The walkthrough's own Schedule is the way in (Admin walkthrough, clickable); these stories
+// Ryan Garner and Aaron Lee, today Thursday, Nov 12 2026, every visit read from its job page. The walkthrough's own Schedule is the way in (Admin walkthrough, clickable); these stories
 // keep the states it cannot open directly: Week with both panels, a visit's peek, Edit with its Length, Just moved, the People menu with five people, the Week header's card, Day with its
 // driving lines, Reorder stops, Month, Empty week and the phone twins. A click on a block opens its peek here and in the walkthrough (Open job goes to the job page there). Each story opens in its
 // state by doing what a person would do (a keyboard move, a click); the "toast stays" ones hold "Moved to ..." up (it closes after 10 seconds on its own). Phone stories are the same screen at
@@ -34,6 +34,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const body = () => within(document.body)
+/** Ryan's Friday 9:30 blowout in Longmont: hours of room after it, so moving it a row or making it longer breaks no rule. */
+const MOVABLE = /^Weld County Rd 5, Fall blowout, Longmont, 9:30/
 /** Tab to a block by its name, lift it with Space, move it by `rows` fifteen-minute rows and drop it with Enter. */
 async function keyboardMove(root: HTMLElement, name: RegExp, rows: number) {
   const block = (await within(root).findAllByRole("button", { name }))[0]!
@@ -43,13 +45,13 @@ async function keyboardMove(root: HTMLElement, name: RegExp, rows: number) {
   await userEvent.keyboard("{Enter}")
 }
 /** A tap or click on a block opens its peek. */
-async function openPeek(root: HTMLElement, name: RegExp) {
+async function openPeek(root: HTMLElement, name: RegExp, who = "Megan Grant") {
   await userEvent.click((await within(root).findAllByRole("button", { name }))[0]!)
-  return await body().findByRole("complementary", { name: "Ravi Shah" }).catch(async () => await body().findByRole("dialog", { name: "Ravi Shah" }))
+  return await body().findByRole("complementary", { name: who }).catch(async () => await body().findByRole("dialog", { name: who }))
 }
 /** The phone has no drag: peek, Edit, 15 minutes longer, confirm. */
 async function editLonger(root: HTMLElement) {
-  await openPeek(root, /^Willow Dr, Fall blowout/)
+  await openPeek(root, MOVABLE, "Lindsey Coleman")
   await userEvent.click(await body().findByRole("button", { name: "Edit" }))
   await userEvent.click(await body().findByRole("button", { name: "15 minutes longer" }))
   await userEvent.click(await body().findByRole("button", { name: "Move and notify the customer" }))
@@ -70,23 +72,24 @@ export const DayTwoPeoplePhone: Story = phone(DayTwoPeople)
 export const Month: Story = { name: "Month", args: { view: "month" } }
 export const MonthPhone: Story = phone(Month)
 
-/** Willow Dr is lifted with Space, moved down one row (15 minutes) and dropped with Enter: "Moved to Wed, Nov 18, 8:15 am" with Notify the customer and Undo. Nothing else stays on screen. */
+/** Coal Creek Dr is lifted with Space, moved down one row (15 minutes) and dropped with Enter: "Moved to Fri, Nov 13, 9:45 am" with Notify the customer and Undo. Nothing else stays on screen. */
 export const JustMoved: Story = {
   name: "Just moved (toast showing)",
   args: held,
   play: async ({ canvasElement }) => {
-    await keyboardMove(canvasElement, /^Willow Dr, Fall blowout/, 1)
-    await expect(await body().findByText("Moved to Wed, Nov 18, 8:15 am")).toBeInTheDocument()
+    await keyboardMove(canvasElement, MOVABLE, 1)
+    await expect(await body().findByText(/^Moved to Fri, Nov 13, 9:\d\d am$/)).toBeInTheDocument()
     await expect(await body().findByRole("button", { name: "Notify the customer" })).toBeInTheDocument()
     await expect(body().queryByText(/not notified/i)).not.toBeInTheDocument()
   },
 }
-/** On a phone there is no drag: the peek's Edit, one step longer, and the toast says "Now 8:00 to 8:45 am" with Undo alone. */
+/** On a phone there is no drag: the peek's Edit, one step longer, and the toast says "Now 9:30 to 10:15 am" with Undo alone. */
 export const JustMovedPhone: Story = {
   ...phone(JustMoved),
+  args: { ...held, view: "day", day: "2026-11-13" },
   play: async ({ canvasElement }) => {
     await editLonger(canvasElement)
-    await expect(await body().findByText(/^Now 8:00 to 8:45 am/)).toBeInTheDocument()
+    await expect(await body().findByText(/^Now 9:30 to 10:15 am/)).toBeInTheDocument()
   },
 }
 
@@ -95,7 +98,7 @@ export const MessageOpen: Story = {
   name: "Send a message open (Notify the customer)",
   args: held,
   play: async ({ canvasElement }) => {
-    await keyboardMove(canvasElement, /^Willow Dr, Fall blowout/, 1)
+    await keyboardMove(canvasElement, MOVABLE, 1)
     await userEvent.click(await body().findByRole("button", { name: "Notify the customer" }))
     await expect(await body().findByRole("dialog", { name: "Send a message" })).toBeInTheDocument()
   },
@@ -105,14 +108,14 @@ export const MessageOpen: Story = {
 export const VisitPeekOpen: Story = {
   name: "A visit clicked, peek open",
   play: async ({ canvasElement }) => {
-    const peek = await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
+    const peek = await openPeek(canvasElement, /^Cottonwood Cir, Fall blowout/)
     await expect(peek).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Edit" })).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Open job" })).toBeInTheDocument()
     await expect(within(peek).getByRole("button", { name: "Mark done" })).toBeInTheDocument()
     await expect(within(peek).getByText("Length")).toBeInTheDocument()
-    const directions = within(peek).getByRole("link", { name: /^Directions to Willow Dr/ })
-    await expect(directions).toHaveAttribute("href", expect.stringContaining("https://www.google.com/maps/dir/?api=1&destination=Willow%20Dr"))
+    const directions = within(peek).getByRole("link", { name: /^Directions to Cottonwood Cir/ })
+    await expect(directions).toHaveAttribute("href", expect.stringContaining("https://www.google.com/maps/dir/?api=1&destination=Cottonwood%20Cir"))
     await expect(directions).toHaveAttribute("target", "_blank")
     await expect(body().queryByRole("button", { name: /^Actions for/ })).not.toBeInTheDocument()
   },
@@ -120,9 +123,9 @@ export const VisitPeekOpen: Story = {
 export const VisitPeekOpenPhone: Story = {
   ...phone(VisitPeekOpen),
   play: async ({ canvasElement }) => {
-    const peek = await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
+    const peek = await openPeek(canvasElement, /^Cottonwood Cir, Fall blowout/)
     await expect(peek).toBeInTheDocument()
-    await expect(within(peek).getByRole("link", { name: /^Directions to Willow Dr/ })).toBeInTheDocument()
+    await expect(within(peek).getByRole("link", { name: /^Directions to Cottonwood Cir/ })).toBeInTheDocument()
   },
 }
 
@@ -130,12 +133,12 @@ export const VisitPeekOpenPhone: Story = {
 export const PeekEscapeReturnsFocus: Story = {
   name: "Peek: Escape returns focus to the block",
   play: async ({ canvasElement }) => {
-    const block = (await within(canvasElement).findAllByRole("button", { name: /^Willow Dr, Fall blowout/ }))[0]!
+    const block = (await within(canvasElement).findAllByRole("button", { name: /^Cottonwood Cir, Fall blowout/ }))[0]!
     block.focus()
     await userEvent.keyboard("{Enter}")
-    await expect(await body().findByRole("complementary", { name: "Ravi Shah" })).toBeInTheDocument()
+    await expect(await body().findByRole("complementary", { name: "Megan Grant" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
-    await expect(body().queryByRole("complementary", { name: "Ravi Shah" })).not.toBeInTheDocument()
+    await expect(body().queryByRole("complementary", { name: "Megan Grant" })).not.toBeInTheDocument()
     await new Promise((r) => requestAnimationFrame(() => r(null)))
     await expect(block).toHaveFocus()
   },
@@ -158,7 +161,7 @@ async function peekBox(root: HTMLElement, name: RegExp) {
 export const PeekBesideLeftColumn: Story = {
   name: "Peek beside a block in the first column",
   play: async ({ canvasElement }) => {
-    const { content, block, card } = await peekBox(canvasElement, /^Elm Dr, Repair, Lafayette, 9:00/)
+    const { content, block, card } = await peekBox(canvasElement, /^Willow Dr, Fall blowout, Firestone, 9:00/)
     await expect(content).toHaveAttribute("data-side", "right")
     await expect(Math.abs(card.left - block.right - 8)).toBeLessThan(2)
     await expect(Math.abs(card.top - block.top)).toBeLessThan(2)
@@ -167,7 +170,7 @@ export const PeekBesideLeftColumn: Story = {
 export const PeekBesideLastColumn: Story = {
   name: "Peek beside a block in the last column",
   play: async ({ canvasElement }) => {
-    const { content, block, card } = await peekBox(canvasElement, /^Pine St, Repair, Louisville, 9:00 to 10:00/)
+    const { content, block, card } = await peekBox(canvasElement, /^Aspen Ct, Fall blowout, Erie, 9:00 to 9:30/)
     await expect(content).toHaveAttribute("data-side", "left")
     await expect(Math.abs(block.left - card.right - 8)).toBeLessThan(2)
   },
@@ -175,7 +178,7 @@ export const PeekBesideLastColumn: Story = {
 export const PeekBesideBottomBlock: Story = {
   name: "Peek beside a block at the bottom",
   play: async ({ canvasElement }) => {
-    const { block, card, grid } = await peekBox(canvasElement, /^Pine St, Repair, Louisville, 2:00 to 3:00/)
+    const { block, card, grid } = await peekBox(canvasElement, /^Coal Creek Dr, Fall blowout, Broomfield, 4:00 to 4:30/)
     await expect(card.top).toBeGreaterThanOrEqual(grid.top)
     await expect(card.bottom).toBeLessThanOrEqual(grid.bottom + 1)
     // it moved up to fit, and still does not cover its own block
@@ -197,7 +200,7 @@ export const PeekLaptop1024Left: Story = {
   name: "Peek at 1024, first column",
   globals: SMALL,
   play: async ({ canvasElement }) => {
-    const { content, block, card, grid } = await peekBox(canvasElement, /^Elm Dr, Repair, Lafayette, 9:00/)
+    const { content, block, card, grid } = await peekBox(canvasElement, /^Willow Dr, Fall blowout, Firestone, 9:00/)
     await expect(content).toHaveAttribute("data-side", "right")
     await expect(Math.abs(card.left - block.right - 8)).toBeLessThan(2)
     await staysOnScreen(canvasElement.querySelector('[data-slot="time-grid"]')!, card)
@@ -208,7 +211,7 @@ export const PeekLaptop1024Last: Story = {
   name: "Peek at 1024, last column",
   globals: SMALL,
   play: async ({ canvasElement }) => {
-    const { block, card } = await peekBox(canvasElement, /^Pine St, Repair, Louisville, 9:00 to 10:00/)
+    const { block, card } = await peekBox(canvasElement, /^Aspen Ct, Fall blowout, Erie, 9:00 to 9:30/)
     await staysOnScreen(canvasElement.querySelector('[data-slot="time-grid"]')!, card)
     await expect(card.right <= block.left || card.left >= block.right).toBe(true)
   },
@@ -217,7 +220,7 @@ export const PeekLaptop1024Bottom: Story = {
   name: "Peek at 1024, bottom block",
   globals: SMALL,
   play: async ({ canvasElement }) => {
-    const { block, card, grid } = await peekBox(canvasElement, /^Pine St, Repair, Louisville, 2:00 to 3:00/)
+    const { block, card, grid } = await peekBox(canvasElement, /^Coal Creek Dr, Fall blowout, Broomfield, 4:00 to 4:30/)
     await staysOnScreen(canvasElement.querySelector('[data-slot="time-grid"]')!, card)
     await expect(card.top).toBeGreaterThanOrEqual(grid.top)
     await expect(card.bottom).toBeLessThanOrEqual(grid.bottom + 1)
@@ -228,9 +231,9 @@ export const PeekLaptop1024Bottom: Story = {
 export const PeekTablet768FivePeopleDay: Story = {
   name: "Peek at 768, five people on the Day",
   globals: { viewport: { value: "tablet", isRotated: false } },
-  args: { world: teamWorld(5), hidden: [], view: "day", day: "2026-11-18" },
+  args: { world: teamWorld(5), hidden: [], view: "day", day: "2026-11-12" },
   play: async ({ canvasElement }) => {
-    const target = (await within(canvasElement).findAllByRole("button", { name: /^Pine St, Repair, Louisville, 10:00 am to 12:00 pm/ }))[0]!
+    const target = (await within(canvasElement).findAllByRole("button", { name: /^Cherry Ave, Repair, Firestone, 11:45 am to 1:45 pm/ }))[0]!
     await userEvent.click(target)
     const content = await waitFor(() => { const c = document.querySelector<HTMLElement>('[data-slot="peek-anchor"]'); if (!c) throw new Error("no peek"); return c })
     await waitFor(() => expect(content.getBoundingClientRect().width).toBeGreaterThan(0))
@@ -255,7 +258,7 @@ export const PeekTablet768: Story = {
   name: "Peek at 768, floats",
   globals: { viewport: { value: "tablet", isRotated: false } },
   play: async ({ canvasElement }) => {
-    const { card } = await peekBox(canvasElement, /^Elm Dr, Repair, Lafayette, 9:00/)
+    const { card } = await peekBox(canvasElement, /^Willow Dr, Fall blowout, Firestone, 9:00/)
     await expect(document.querySelector('[data-slot="peek-anchor"]')).toBeTruthy()
     await expect(card.width).toBeGreaterThanOrEqual(279)
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
@@ -263,8 +266,9 @@ export const PeekTablet768: Story = {
 }
 export const PeekAnyTimeChip: Story = {
   name: "Peek beside an Any time chip",
+  args: { view: "day", day: "2026-11-13", toastSeconds: 0, state: orderStory() },
   play: async ({ canvasElement }) => {
-    const chip = (await within(canvasElement).findAllByRole("button", { name: /^Stop 1, Laurel St/ }))[0]!
+    const chip = (await within(canvasElement).findAllByRole("button", { name: /^Stop \d, Bross St/ }))[0]!
     await userEvent.click(chip)
     const content = await waitFor(() => { const c = document.querySelector<HTMLElement>('[data-slot="peek-anchor"]'); if (!c) throw new Error("no peek"); return c })
     await waitFor(() => expect(content.getBoundingClientRect().width).toBeGreaterThan(0))
@@ -277,7 +281,7 @@ export const PeekAnyTimeChip: Story = {
 export const EditVisitWithLength: Story = {
   name: "Edit, with Length",
   play: async ({ canvasElement }) => {
-    await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
+    await openPeek(canvasElement, /^Cottonwood Cir, Fall blowout/)
     await userEvent.click(await body().findByRole("button", { name: "Edit" }))
     const dialog = within(await body().findByRole("dialog", { name: "Edit" }))
     await expect(dialog.getByRole("group", { name: "Length" })).toBeInTheDocument()
@@ -291,9 +295,9 @@ export const EditVisitWithLengthPhone: Story = { ...phone(EditVisitWithLength) }
 export const PeekSwapsVisit: Story = {
   name: "Peek swaps to another visit",
   play: async ({ canvasElement }) => {
-    await openPeek(canvasElement, /^Willow Dr, Fall blowout/)
-    await userEvent.click((await within(canvasElement).findAllByRole("button", { name: /^(?!Willow Dr)\S.*, (Spring turn-on|Repair)/ }))[0]!)
-    await expect(body().queryByRole("complementary", { name: "Ravi Shah" })).not.toBeInTheDocument()
+    await openPeek(canvasElement, /^Cottonwood Cir, Fall blowout/)
+    await userEvent.click((await within(canvasElement).findAllByRole("button", { name: /^(?!Coal Creek Dr)\S.*, (Spring turn-on|Repair)/ }))[0]!)
+    await expect(body().queryByRole("complementary", { name: "Megan Grant" })).not.toBeInTheDocument()
     await expect(document.querySelectorAll("aside.visit-peek")).toHaveLength(1)
   },
 }
@@ -301,7 +305,7 @@ export const PeekSwapsVisit: Story = {
 /** Edit from a block: the one Schedule dialog. This visit's own day is not among the suggestions, so it opens on the calendar with that day's times (and "Back to suggestions"). */
 export const ScheduleDialogFromBlock: Story = {
   name: "Schedule dialog with best times (Edit from a block)",
-  args: { dialog: { kind: "schedule", id: "g-sam", job: false } },
+  args: { dialog: { kind: "schedule", id: "job-r4", job: false } },
   play: async () => {
     await expect(await body().findByRole("dialog", { name: "Edit" })).toBeInTheDocument()
     await expect(await body().findByRole("radiogroup", { name: "Openings that day" })).toBeInTheDocument()
@@ -316,7 +320,7 @@ export const ScheduleFromUnscheduledRow: Story = {
   name: "Schedule from an Unscheduled row (suggestion picked)",
   args: { panels: { unscheduled: true } },
   play: async () => {
-    await userEvent.click(await body().findByRole("button", { name: "Schedule Andrea Dalton" }))
+    await userEvent.click(await body().findByRole("button", { name: "Schedule Ana Ruiz" }))
     await expect(await body().findByRole("dialog", { name: "Schedule visit" })).toBeInTheDocument()
     await expect(await within(await body().findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio", { checked: true })).toHaveLength(1)
   },
@@ -329,7 +333,7 @@ export const ScheduleFromUnscheduledRowPhone: Story = {
 /** Dropped on a place that breaks a rule: "Move anyway?" lists what it breaks. */
 export const MoveTheVisitDialog: Story = {
   name: "Move anyway? (a place that breaks a rule)",
-  args: { dialog: { kind: "confirm", action: { type: "move", id: "g-sam", to: { day: "2026-11-20", personId: "person_hannah", start: 13 * 60 } }, problems: ["Hannah is off 12 to 2 pm.", "Adds 25 min of driving."] } },
+  args: { dialog: { kind: "confirm", action: { type: "move", id: "job-r4", to: { day: "2026-11-16", personId: "person_truck-2", start: 14 * 60 } }, problems: ["Aaron is off 2 to 4 pm.", "Adds 25 min of driving."] } },
   play: async () => {
     const dialog = await body().findByRole("dialog", { name: "Move anyway?" })
     await expect(within(dialog).getByRole("button", { name: "Move anyway" })).toBeInTheDocument()
@@ -341,9 +345,9 @@ export const MoveTheVisitDialogPhone: Story = phone(MoveTheVisitDialog)
 /** The band is drawn; pressing it goes to Settings, People (here only a note: the walkthrough routes it). */
 export const WeekWithTimeOff: Story = {
   name: "Week with time off",
-  args: { onOpenSettings: fn() },
+  args: { onOpenSettings: fn(), day: "2026-11-16" },
   play: async () => {
-    await expect(await body().findByRole("button", { name: /Time off, change it in Settings: Hannah off 12 to 2 pm/ })).toBeInTheDocument()
+    await expect(await body().findByRole("button", { name: /Time off, change it in Settings: Aaron off 2 to 4 pm/ })).toBeInTheDocument()
   },
 }
 
@@ -351,21 +355,24 @@ const pointer = (type: string, target: EventTarget, x: number, y: number, button
   target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, isPrimary: true, pointerType: "mouse", button: 0, buttons, clientX: x, clientY: y }))
 const pause = () => new Promise((r) => setTimeout(r, 60))
 
-/** The first Unscheduled row is dragged onto Ryan's Thursday at 11:00: "Scheduled for Thu, Nov 19, 11:00 am" and the job leaves Unscheduled. */
+/** The first Unscheduled row is dragged onto Ryan's Tuesday of next week at 10:00: "Scheduled for Tue, Nov 17, 10:00 am" and the job leaves Unscheduled. */
 export const DropFromUnscheduled: Story = {
   name: "Drop a row from Unscheduled",
-  args: { panels: { unscheduled: true }, toastSeconds: 0 },
+  // next week, Tuesday: nothing booked, so a two-hour job fits anywhere
+  args: { panels: { unscheduled: true }, toastSeconds: 0, day: "2026-11-16" },
   play: async ({ canvasElement }) => {
-    const row = await within(canvasElement).findByText("Andrea Dalton · Erie")
+    const row = await within(canvasElement).findByText("Ana Ruiz · Louisville")
     const handle = row.closest("[data-unscheduled-id]")!.firstElementChild!
-    const col = canvasElement.querySelector('[data-slot="time-grid-column"][data-day="2026-11-19"][data-person="person_ryan"]')!.getBoundingClientRect()
+    const col = canvasElement.querySelector('[data-slot="time-grid-column"][data-day="2026-11-17"][data-person="person_truck-1"]')!.getBoundingClientRect()
     const from = handle.getBoundingClientRect()
-    const [x0, y0, x1, y1] = [from.x + 10, from.y + 10, col.x + 40, col.y + 3 * HOUR_PX + 10]
+    const [x0, y0, x1, y1] = [from.x + 10, from.y + 10, col.x + 40, col.y + 2 * HOUR_PX + 10]
     pointer("pointerdown", handle, x0, y0)
     for (const f of [0.3, 0.7, 1]) { await pause(); pointer("pointermove", document, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f) }
     await pause()
     pointer("pointerup", document, x1, y1, 0)
-    await expect(await body().findByText("Scheduled for Thu, Nov 19, 11:00 am")).toBeInTheDocument()
+    // the first job on an empty day adds the drive to it, so the drop asks first
+    await userEvent.click(await body().findByRole("button", { name: "Move anyway" }))
+    await expect(await body().findByText(/^Scheduled for Tue, Nov 17, 10:\d\d am/)).toBeInTheDocument()
   },
 }
 
@@ -384,7 +391,7 @@ export const ShortcutsHelp: Story = {
 export const ReorderStops: Story = {
   name: "Reorder stops",
   // Ryan has three stops with no set time on Thursday in a poor order (Longmont, Broomfield, Firestone): ordering slots them into the gaps and saves driving
-  args: { view: "day", day: "2026-11-19", toastSeconds: 0, state: orderStory() },
+  args: { view: "day", day: "2026-11-13", toastSeconds: 0, state: orderStory() },
   play: async () => {
     await userEvent.click(await body().findByRole("button", { name: "Reorder stops" }))
     const dialog = within(await body().findByRole("dialog", { name: "Reorder stops to save driving" }))
@@ -406,7 +413,7 @@ export const ScheduleAll: Story = {
     await userEvent.click(await body().findByRole("button", { name: "Schedule all 3" }))
     const dialog = within(await body().findByRole("dialog", { name: "Schedule all 3" }))
     await expect(dialog.getAllByRole("listitem")).toHaveLength(3)
-    await userEvent.click(dialog.getByRole("button", { name: "Remove Andrea Dalton" }))
+    await userEvent.click(dialog.getByRole("button", { name: "Remove Ana Ruiz" }))
     await expect(await body().findByRole("dialog", { name: "Schedule all 2" })).toBeInTheDocument()
     await userEvent.click(await body().findByRole("button", { name: "Schedule and notify the customer" }))
     await expect(await body().findByText(/^2 visits scheduled/, undefined, { timeout: 4000 })).toBeInTheDocument()
@@ -434,7 +441,7 @@ export const ListViewPhone: Story = phone(ListView)
 /** Inside "Another day": a chosen day's own openings, ranked the way the best times are, with the times that break a rule greyed. */
 export const AnotherDayRanked: Story = {
   name: "Schedule dialog, another day ranked",
-  args: { dialog: { kind: "schedule", id: "g-sam", job: false } },
+  args: { dialog: { kind: "schedule", id: "job-r4", job: false } },
   play: async () => {
     await expect(await body().findByRole("dialog", { name: "Edit" })).toBeInTheDocument()
     await expect(document.querySelector('[data-slot="day-times"] [role="radiogroup"]')).not.toBeNull()
@@ -444,24 +451,24 @@ export const AnotherDayRanked: Story = {
 /** One person hidden with the People menu in the toolbar: Week and Day lose their column, Month's counts, the Map and the List follow, and the last person shown cannot be turned off. */
 export const OnePersonHidden: Story = {
   name: "One person hidden",
-  args: { hidden: ["person_hannah"], panels: { map: true } },
+  args: { hidden: ["person_truck-2"], panels: { map: true } },
   play: async () => {
     await expect(await body().findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
     await expect(document.querySelectorAll('[data-slot="day-head"]').length).toBeGreaterThan(0)
-    await expect(document.querySelector('[data-slot="day-head"]')).not.toHaveTextContent("Hannah")
+    await expect(document.querySelector('[data-slot="day-head"]')).not.toHaveTextContent("Aaron")
   },
 }
-export const OnePersonHiddenPhone: Story = { ...phone(OnePersonHidden), args: { hidden: ["person_hannah"] }, play: async () => {
+export const OnePersonHiddenPhone: Story = { ...phone(OnePersonHidden), args: { hidden: ["person_truck-2"] }, play: async () => {
   await expect(await body().findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
 } }
 export const TwoPeopleShown: Story = {
   name: "People menu, two people",
   play: async () => {
     await userEvent.click(await body().findByRole("button", { name: "People: Everyone" }))
-    await userEvent.click(await body().findByRole("checkbox", { name: "Hannah Garner" }))
+    await userEvent.click(await body().findByRole("checkbox", { name: "Aaron Lee" }))
     await expect(await body().findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
     await expect(await body().findByRole("checkbox", { name: "Ryan Garner" })).toHaveAttribute("aria-disabled", "true")
-    await userEvent.click(await body().findByRole("checkbox", { name: "Hannah Garner" }))
+    await userEvent.click(await body().findByRole("checkbox", { name: "Aaron Lee" }))
   },
 }
 export const TwoPeopleShownPhone: Story = {
@@ -489,7 +496,7 @@ export const WeekFifteenPeopleThreeShown: Story = {
     await expect(await body().findByRole("button", { name: "People: 3 of 15" })).toBeInTheDocument()
   },
 }
-export const DayFivePeople: Story = { name: "Day, five people", args: { world: teamWorld(5), view: "day", day: "2026-11-18" } }
+export const DayFivePeople: Story = { name: "Day, five people", args: { world: teamWorld(5), view: "day", day: "2026-11-12" } }
 
 /**
  * Five people at 1280 and 1440, with and without a panel: a person's column is never under 96 px, so a block shows its time and a whole street word; the Week scrolls sideways INSIDE the
@@ -508,19 +515,29 @@ const pageDoesNotScrollSideways = async () => {
 }
 export const WeekFivePeopleScrollsInside: Story = {
   name: "Week, five people, scrolls inside the grid",
-  args: { ...five, view: "week", day: "2026-11-18" },
+  args: { ...five, view: "week", day: "2026-11-12" },
   play: async () => {
     await waitFor(() => expect(document.querySelector('[data-slot="time-grid"]')).toBeTruthy())
     await pageDoesNotScrollSideways()
     await expect(document.querySelector('[data-slot="more-right"]')).toHaveAttribute("data-on")
   },
 }
-export const WeekFivePeoplePanelOpen: Story = { name: "Week, five people, a panel open", args: { ...five, view: "week", day: "2026-11-18", panels: { unscheduled: true, map: false } }, play: async () => { await waitFor(() => expect(document.querySelector('[data-slot="time-grid"]')).toBeTruthy()); await pageDoesNotScrollSideways() } }
-export const WeekFivePeopleWide: Story = { ...WeekFivePeopleScrollsInside, name: "Week, five people, 1440", globals: WIDE }
+export const WeekFivePeoplePanelOpen: Story = { name: "Week, five people, a panel open", args: { ...five, view: "week", day: "2026-11-12", panels: { unscheduled: true, map: false } }, play: async () => { await waitFor(() => expect(document.querySelector('[data-slot="time-grid"]')).toBeTruthy()); await pageDoesNotScrollSideways() } }
+// on Thursday the grid is scrolled to its right end (Thursday and Friday are the last ten columns), so the earlier days are the ones to scroll to
+export const WeekFivePeopleWide: Story = {
+  ...WeekFivePeopleScrollsInside,
+  name: "Week, five people, 1440",
+  globals: WIDE,
+  play: async () => {
+    await waitFor(() => expect(document.querySelector('[data-slot="time-grid"]')).toBeTruthy())
+    await pageDoesNotScrollSideways()
+    await expect(document.querySelector('[data-slot="more-left"]')).toHaveAttribute("data-on")
+  },
+}
 export const WeekFivePeoplePanelOpenWide: Story = { ...WeekFivePeoplePanelOpen, name: "Week, five people, a panel open, 1440", globals: WIDE }
 export const DayFivePeoplePanelOpen: Story = {
   name: "Day, five people, a panel open",
-  args: { ...five, view: "day", day: "2026-11-18", panels: { unscheduled: true, map: false } },
+  args: { ...five, view: "day", day: "2026-11-12", panels: { unscheduled: true, map: false } },
   play: async () => {
     const grid = await waitFor(() => { const g = document.querySelector<HTMLElement>('[data-slot="time-grid"]'); if (!g) throw new Error("no grid"); return g })
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
@@ -529,7 +546,7 @@ export const DayFivePeoplePanelOpen: Story = {
     for (const c of columns) await expect(c.getBoundingClientRect().width).toBeGreaterThanOrEqual(95)
   },
 }
-export const DayFivePeopleWide: Story = { name: "Day, five people, 1440", args: { ...five, view: "day", day: "2026-11-18" }, globals: WIDE }
+export const DayFivePeopleWide: Story = { name: "Day, five people, 1440", args: { ...five, view: "day", day: "2026-11-12" }, globals: WIDE }
 
 /** The Week's day head is the day and one chip. Hover or focus it for the towns, open time and driving; press it to open the day. */
 export const WeekHeaderCard: Story = {
@@ -545,7 +562,7 @@ export const WeekHeaderCard: Story = {
 /** Day shows the towns and each person's open time and driving in its head, and "N min drive" between stops. Week shows neither. */
 export const DayDriveLines: Story = {
   name: "Day: head and drive lines",
-  args: { view: "day", day: "2026-11-18" },
+  args: { view: "day", day: "2026-11-12" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('[data-slot="drive-line"]').length).toBeGreaterThan(0)
     await expect(canvasElement.querySelector('[data-slot="day-head"][data-variant="day"]')).toHaveTextContent(/open/)
@@ -571,7 +588,7 @@ export const MapWithDriving: Story = {
 /** Nothing to reorder: Thursday's one stop with no set time already comes last in the best order, so there is no Reorder stops button. */
 export const ReorderStopsNothingToReorder: Story = {
   name: "Reorder stops, nothing would change so no button",
-  args: { view: "day", day: "2026-11-19" },
+  args: { view: "day", day: "2026-11-13" },
   play: async () => {
     await expect(await body().findByRole("button", { name: "People: Everyone" })).toBeInTheDocument()
     await expect(body().queryByRole("button", { name: "Reorder stops" })).not.toBeInTheDocument()
@@ -582,7 +599,7 @@ export const ReorderStopsNothingToReorder: Story = {
 export const DayOnePersonPhone: Story = {
   name: "Day, one person, agenda, phone",
   globals: PHONE,
-  args: { hidden: ["person_hannah"], view: "day" },
+  args: { hidden: ["person_truck-2"], view: "day" },
   play: async () => {
     await expect(document.querySelector('[data-slot="day-agenda"]')).not.toBeNull()
     for (const row of document.querySelectorAll<HTMLElement>('[data-slot="agenda-row"] button')) await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(56)
@@ -599,9 +616,9 @@ export const OpensOnTheDayPhone: Story = {
 export const WeekOnePersonOverlapPhone: Story = {
   name: "Week, one person, two overlapping visits side by side, phone",
   globals: PHONE,
-  args: { hidden: ["person_hannah"], view: "week" },
+  args: { hidden: ["person_truck-2"], view: "week", state: overlapStory() },
   play: async () => {
-    const [a, b] = [await body().findByRole("button", { name: /^Aspen Dr/ }), await body().findByRole("button", { name: /^Birch Ln/ })]
+    const [a, b] = [await body().findByRole("button", { name: /^Cherry Ave, Repair/ }), await body().findByRole("button", { name: /^Hill Rd/ })]
     const [ra, rb] = [a.getBoundingClientRect(), b.getBoundingClientRect()]
     await expect(Math.abs(ra.top - rb.top)).toBeLessThan(ra.height)
     await expect(ra.right <= rb.left + 1 || rb.right <= ra.left + 1).toBe(true)

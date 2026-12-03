@@ -8,8 +8,9 @@ import { quoteRowsOf, waitingCount } from "../quotes/quote-list-model"
 import { QUOTES_NOW } from "../quotes/quote-model"
 import { walkQuotes } from "../quotes/quote-store"
 import { INVOICES, allRows } from "./data"
+import { DONE_ON } from "./jobs-data"
 import { buildWalkWorld } from "./visits-data"
-import { WEEK_TODAY } from "./week-visits"
+import { WEEK_TODAY, WEEK_VISITS } from "./week-visits"
 
 const LIVE = snapshot as unknown as AdminData
 
@@ -40,6 +41,19 @@ function passesOf(): Pass[] {
     })
 }
 
+/**
+ * This month's figures, from the world's own payments (round 2, Dec 3 2026): the invoices paid this month, the repair paid at the visit, and every paid visit of the calendar's week; its visits are the jobs finished this
+ * month. The snapshot's old November row ($3,245 over 38 visits) belongs to a world nobody sees.
+ */
+export function monthFigures(): { revenue: number; visits: number } {
+  const month = WEEK_TODAY.slice(0, 7)
+  const invoiced = INVOICES.filter((i) => i.paidOn?.startsWith(month)).reduce((n, i) => n + i.amount, 0)
+  const atVisit = allRows().filter((r) => r.id === "andrea-repair" && r.billingState === "paid").reduce((n, r) => n + r.total, 0)
+  const week = WEEK_VISITS.filter((w) => w.done && w.paidBy && w.day.startsWith(month))
+  const finished = Object.entries(DONE_ON).filter(([, day]) => day.startsWith(month)).length + WEEK_VISITS.filter((w) => w.done && w.day.startsWith(month)).length
+  return { revenue: invoiced + atVisit + week.reduce((n, w) => n + w.price, 0), visits: finished }
+}
+
 /** The AdminData the Reports screen reads. */
 export function reportsData(): AdminData {
   const world = buildWalkWorld()
@@ -54,7 +68,9 @@ export function reportsData(): AdminData {
     ...world.unscheduled.map((j) => stub(j.id, { status: "unscheduled" })),
     ...world.visits.filter((v) => v.day < WEEK_TODAY && !v.done).map((v) => stub(v.id, { scheduledOn: v.day, startTime: "09:00" })),
   ]
-  return { ...LIVE, passes: passesOf(), quotes, jobs, visits }
+  const { year, month } = { year: Number(WEEK_TODAY.slice(0, 4)), month: Number(WEEK_TODAY.slice(5, 7)) }
+  const monthTotals = LIVE.monthTotals.map((m) => (m.year === year && m.month === month ? { ...m, ...monthFigures() } : m))
+  return { ...LIVE, passes: passesOf(), quotes, jobs, visits, monthTotals }
 }
 
 /** The counts the Reports tiles read, for the one test that holds them to the lists. */

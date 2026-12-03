@@ -14,7 +14,7 @@ import { orderDay } from "./schedule-order"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
 import { startFromWords } from "./walkthrough/visits-data"
-import { STANDALONE_WORLD } from "./schedule-standalone-world"
+import { standaloneWorld } from "./schedule-standalone-world"
 import { walkMoney } from "./walkthrough/walk-home"
 
 // The Schedule prototype's one hook: the calendar's data in a store (the walkthrough holds one for the session, a story makes its own), and state for what is open (the view and
@@ -73,7 +73,7 @@ function storedHidden(people: ProtoWorld["people"]): string[] {
 export const personIdOf = (people: ProtoWorld["people"], name: string) => people.find((p) => p.name === name)?.id
 
 export function useScheduleProto(init: ProtoInitial = {}) {
-  const [world] = useState<ProtoWorld>(() => init.world ?? STANDALONE_WORLD)
+  const [world] = useState<ProtoWorld>(() => init.world ?? standaloneWorld())
   const [store] = useState<WorldStore>(() => init.store ?? createWorldStore(() => initialState({ visits: world.visits, unscheduled: world.unscheduled, meta: world.meta, timeOff: world.timeOff, was: world.was, ...init.state })))
   const state = useWorldState(store)
   const dispatch = store.dispatch

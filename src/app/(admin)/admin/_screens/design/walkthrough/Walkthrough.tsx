@@ -5,7 +5,7 @@ import { AdminShell, type AdminSection } from "@/components/blocks/AdminShell"
 import { ToastProvider, useToast } from "@/components/blocks/Toast"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { INVOICES, allRows, nameOfRoute, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
+import { INVOICES, allRows, customerPage, nameOfRoute, ownerOf, resetExtras, resolveRoute, searchWorld } from "./data"
 import { pastDueCount } from "../invoice-search"
 import { NewJobSheet, RouteScreen } from "./WalkScreens"
 import { NewQuoteHost } from "./WalkQuotes"
@@ -105,7 +105,9 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   const [step, setStep] = useState<string | null>(resumed ? resumed.step : startStep)
   const [extra, setExtra] = useState<ExtraKey | null>(() => { if (resumed) return resumed.extra; const to = OFFICE_STEPS.find((o) => o.key === startStep)?.to; return startWho === "ryan" && to && "extra" in to ? to.extra : null })
   const [message, setMessage] = useState<{ channel: "text" | "email"; paid: Paid } | null>(null)
-  const receiptToast = useReceiptToast()
+  // the customer whose page is open: the receipt toast names them, not a fixed person
+  const ownerName = useRef("the customer")
+  const receiptToast = useReceiptToast(useCallback(() => ownerName.current, []))
   // Requests: the fixtures, what Ryan did to them and what the customer walkthrough sent; the rail's badge counts the New ones
   const requests = useRequests()
   const quoteWorld = useQuoteWorld()
@@ -119,6 +121,7 @@ export function Walkthrough({ start = START, startStack, startSearch = false, st
   // New work for an archived customer brings them back; the toast shows on the job's page that opens next
   const onActiveAgain = useCallback((name: string) => { laterToast.current = `${name} is active again.` }, [])
   const top = stack[stack.length - 1]!
+  ownerName.current = customerPage(ownerOf(top) ?? "")?.name.split(" ")[0] ?? "the customer"
 
   const go = useCallback((parsed: Route) => {
     setExtra(null)

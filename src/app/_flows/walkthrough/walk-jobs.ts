@@ -53,7 +53,7 @@ export function jobFromPass(p: BookedPassSummary, today = TODAY): { job: PortalJ
   const id = "job_pass_bought"
   return {
     job: {
-      id, name: `Season Pass ${p.season}`, kind: "pass", passId: id, season: p.season, passNumber: `TH-${p.season}-0002`, soldOn: today, canceled: false, open: true, stage: "open", address: p.street, town: p.town,
+      id, name: `Season Pass ${p.season}`, kind: "pass", passId: id, season: p.season, passNumber: `TH-${p.season}-0015`, soldOn: today, canceled: false, open: true, stage: "open", address: p.street, town: p.town,
       lines: rows.map((r) => line(`l_${r.id}`, NAME[r.v.kind]!, r.price, r.id)),
       total, money: { paid: 0, owed: total, words: `$${total} unpaid` },
       visits: rows.map(({ v, id: vid, price }) =>

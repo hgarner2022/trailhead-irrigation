@@ -158,7 +158,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
             <ChevronRight aria-hidden className="size-5" />
           </button>
         </div>
-        <table ref={grid} role="grid" aria-label={`${legend}, ${monthWords}`} className="mt-3 w-full table-fixed border-separate border-spacing-y-1">
+        <table ref={grid} role="grid" aria-label={`${legend}, ${monthWords}`} className="mt-3 w-full table-fixed border-separate border-spacing-y-1 max-[420px]:-mx-3 max-[420px]:w-[calc(100%+1.5rem)]">
           {!yearless && (
             <thead>
               <tr>

@@ -35,8 +35,8 @@ export function newestPayment(root: ParentNode = document): Paid | null {
   return row ? paidFrom(row.textContent ?? "") : null
 }
 
-/** After a payment the page's toast is replaced by this one: the fact, who gets the receipt and how, and the way to see it. */
-export function useReceiptToast(): { toast: { text: string; paid: Paid } | null; clear: () => void } {
+/** After a payment the page's toast is replaced by this one: the fact, who gets the receipt (the first name of the customer whose page it was, read when the toast comes) and how, and the way to see it. */
+export function useReceiptToast(firstName: () => string): { toast: { text: string; paid: Paid } | null; clear: () => void } {
   const [toast, setToast] = useState<{ text: string; paid: Paid } | null>(null)
   useEffect(() => {
     const look = (node: Node) => {
@@ -46,13 +46,13 @@ export function useReceiptToast(): { toast: { text: string; paid: Paid } | null;
       if (el instanceof HTMLElement && isPaymentToast(said)) {
         el.style.display = "none"
         const paid = paidFrom(said)
-        setToast({ paid: { ...paid, ref: newestPayment()?.ref ?? paid.ref }, text: paid.way === "refund" ? "Refunded. Andrea gets a receipt by text." : "Recorded. Andrea gets a receipt by text." })
+        setToast({ paid: { ...paid, ref: newestPayment()?.ref ?? paid.ref }, text: `${paid.way === "refund" ? "Refunded" : "Recorded"}. ${firstName()} gets a receipt by text.` })
       }
     }
     const ro = new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach(look)))
     ro.observe(document.body, { childList: true, subtree: true })
     return () => ro.disconnect()
-  }, [])
+  }, [firstName])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 8000)

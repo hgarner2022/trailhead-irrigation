@@ -36,7 +36,7 @@ export function textLinkClass({ touch = "lone", underline = touch === "inline" ?
     weight === "semibold" && "font-semibold",
     icon
       ? "inline-flex size-11 items-center justify-center hover:bg-row-hover"
-      : cn("underline-offset-2", underline === "always" ? "underline decoration-primary/40 hover:decoration-current" : "hover:underline", touch === "lone" && "inline-flex min-h-11 items-center gap-1"),
+      : cn("underline-offset-2", underline === "always" ? "underline decoration-primary/40 hover:decoration-current" : "hover:underline", touch === "lone" && "inline-flex min-h-11 min-w-11 items-center justify-center gap-1"),
     className,
   )
 }

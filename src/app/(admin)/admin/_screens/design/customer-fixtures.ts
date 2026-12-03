@@ -249,12 +249,12 @@ function rawCustomer(state: CustomerState): CustomerPageData {
         contact: { channel: "text", phone: PHONE, email: "hal.reed@example.com" },
         address: ["41 Cottonwood Dr", "Erie, CO"],
         subtitle: "Customer since Mar 2025 · 41 Cottonwood Dr, Erie",
-        band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$145", sub: "Past due since Apr 3, 2025", alert: true, invoiceId: "i1" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "No card", sub: "Add one when you collect" } },
+        band: { next: { value: "None", sub: "Nothing scheduled" }, unpaid: { value: "$145", sub: "Past due since May 4, 2026", alert: true, invoiceId: "i1" }, pass: { value: "None", sub: "No Season Pass" }, card: { value: "No card", sub: "Add one when you collect" } },
         unpaid: "$145",
-        openInvoice: { id: "i1", number: "INV-2026-0003", amount: "$145", jobName: "Spring turn-on", due: "Apr 3, 2025" },
-        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2025-03-20", day: day("2025-03-20", "Mar 20, 2025", "Done at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Past due since Apr 3", tone: "past-due" } }],
-        billing: { line: "Past due since Apr 3, 2025", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0003", jobId: "j1", jobName: "Spring turn-on", amount: "$145", sent: "Mar 20, 2025", due: "Apr 3, 2025", status: "overdue", statusLabel: "Past due", sortDay: "2025-03-20" }], payments: [] },
-        notes: [event("n1", "2025-03-20T21:00:00Z", "Sent invoice INV-2026-0003, $145, due Apr 3, 2025")],
+        openInvoice: { id: "i1", number: "INV-2026-0003", amount: "$145", jobName: "Spring turn-on", due: "May 4, 2026" },
+        jobs: [{ id: "j1", name: "Spring turn-on", open: false, sortDay: "2026-04-20", day: day("2026-04-20", "Apr 20, 2026", "Done at 10:20 am", 5), who: RYAN, status: "done", statusLabel: "Complete", money: { word: "Past due since May 4", tone: "past-due" } }],
+        billing: { line: "Past due since May 4, 2026", tone: "past-due", total: "$145", paid: "$0", unpaid: "$145", invoices: [{ id: "i1", number: "INV-2026-0003", jobId: "j1", jobName: "Spring turn-on", amount: "$145", sent: "Apr 20, 2026", due: "May 4, 2026", status: "overdue", statusLabel: "Past due", sortDay: "2026-04-20" }], payments: [] },
+        notes: [event("n1", "2026-04-20T21:00:00Z", "Sent invoice INV-2026-0003, $145, due May 4, 2026")],
       })
     case "past-customer":
       return base({

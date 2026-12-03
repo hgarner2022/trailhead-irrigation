@@ -12,13 +12,13 @@ const base = { origin, firstName: "Andrea", accountUrl: `${origin}/account`, sig
 const visit: VisitFacts = { id: "v1", name: "spring turn-on", day: "2027-05-05", startTime: "08:00", who: null, address: "412 Ash St", location: "412 Ash St, Erie", icsUrl: `${origin}/api/visits/v1/calendar.ics?token=abc` }
 
 const blowoutVisit: VisitFacts = { ...visit, id: "v2", name: "fall blowout", day: "2027-10-05", icsUrl: `${origin}/api/visits/v2/calendar.ics?token=def` }
-const TWO_DAYS = { ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
+const TWO_DAYS = { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
 
 const INVOICE = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
 const RECEIPT = { ...base, amount: 145, serviceName: "spring turn-on", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" }
 
 const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
-  "purchase-confirmation": { ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: null, fallback: "Ryan sets the day and we text it to you." }] },
+  "purchase-confirmation": { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: null, fallback: "Ryan sets the day and we text it to you." }] },
   "booking-confirmation": { ...base, serviceName: "sprinkler repair", visit },
   "date-set": { ...base, visit },
   "date-moved": { ...base, visit },
@@ -33,7 +33,7 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   "visit-cancelled": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0 },
   renewal: { ...base, season: 2028, town: "Erie", buyUrl: `${origin}/season-pass` },
   "not-closed-crew": { origin, visits: [{ customer: "Andrea", name: "spring turn-on", day: "2027-05-04", town: "Erie" }, { customer: "Ben", name: "fall blowout", day: "2027-10-04", town: "Lafayette" }] },
-  "admin-alert": { origin, title: "Season Pass TH-2027-0004 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
+  "admin-alert": { origin, title: "Season Pass TH-2027-0014 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
 }
 
 const CUSTOMER_KINDS = (Object.keys(DATA) as (keyof typeof DATA)[]).filter((k) => k !== "not-closed-crew" && k !== "admin-alert")
@@ -83,11 +83,11 @@ describe("every customer email", () => {
     expect(renderEmail("admin-alert", DATA["admin-alert"])!.html).not.toContain("The Trailhead crew")
   })
   it("rows queued before this wording still render: a receipt with a visit name and no address, a cancel with no season, a purchase with no address", () => {
-    const receipt = renderEmail("receipt", { ...base, passNumber: "TH-2027-0004", amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", nextLine: "", receiptUrl: null })!
+    const receipt = renderEmail("receipt", { ...base, passNumber: "TH-2027-0014", amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", nextLine: "", receiptUrl: null })!
     expect(receipt.subject).toBe("Receipt: $145 for your spring turn-on")
     expect(receipt.text).toContain("Your spring turn-on is paid.")
     expect(receipt.text).not.toMatch(/undefined|Where:|Paid on:/)
-    const cancelled = renderEmail("cancelled", { ...base, passNumber: "TH-2027-0004" })!
+    const cancelled = renderEmail("cancelled", { ...base, passNumber: "TH-2027-0014" })!
     expect(cancelled.subject).toBe("Your Season Pass is canceled")
     const { address: _address, ...noAddress } = DATA["purchase-confirmation"] as Record<string, unknown>
     expect(renderEmail("purchase-confirmation", noAddress)!.text).not.toMatch(/undefined|Where:/)
@@ -118,7 +118,7 @@ describe("wording per kind", () => {
     expect(text).not.toMatch(/days are set|reserved in July|on our way/)
     expect(text).toContain("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
     expect(html).toContain("/account/sign-in?email=andrea%40example.com")
-    expect(html).toContain("Season Pass TH-2027-0004")
+    expect(html).toContain("Season Pass TH-2027-0014")
   })
   it("purchase-confirmation with every visit dated says so, shows what Ryan does, and says when a day filled up", () => {
     const { html, text } = renderEmail("purchase-confirmation", TWO_DAYS)!
