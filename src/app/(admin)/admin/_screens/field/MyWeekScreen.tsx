@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from "react"
 import { FieldHeader, HeaderButtons, useFieldColumn } from "@/components/blocks/field"
 import type { FieldStop, WeekDay } from "./field-model"
-import { todayRowOf } from "./field-view"
+import { todayRowOf, type Whose } from "./field-view"
 import type { AreaGroup } from "@/lib/admin/types"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import type { Person } from "@/lib/admin/types"
@@ -33,13 +33,15 @@ export interface MyWeekScreenProps {
   controls?: ReactNode
   /** the visits waiting for a day (marked Not done, then Later): the office's Unscheduled list, first, each with its reason */
   unscheduled?: FieldStop[]
+  /** more than one person's visits are on the list: each row's person (colour edge and name); left out, one person and no coloured edge */
+  whose?: Whose
   /** a row opens its visit (the gate code and the access note for tomorrow) */
   onOpen?: (id: string) => void
   /** Place on an Unscheduled row: the sheet that gives the visit a day (and a person) */
   onPlace?: (id: string) => void
 }
 
-export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [], controls, onPlace }: MyWeekScreenProps) {
+export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [], controls, onPlace, whose }: MyWeekScreenProps) {
   const { inShell, column } = useFieldColumn()
   return (
     <FieldShell
@@ -59,7 +61,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
         <TodayGroup heading="Unscheduled" group="ahead" count={unscheduled.length}>
           {unscheduled.map((s) => (
             <Fragment key={s.id}>
-              <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson onOpen={(id) => onOpen?.(id)} />
+              <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not done"} pills={{ work: true }} hidePerson edge={whose?.(s.id)?.edge ?? null} personLine={whose?.(s.id)?.name} onOpen={(id) => onOpen?.(id)} />
               {onPlace && (
                 <li className="bg-card px-4 py-2">
                   <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => onPlace(s.id)}>
@@ -77,7 +79,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, o
         .map((d) => (
           <TodayGroup key={d.day} heading={d.dayWords} group="ahead" count={d.rows.length}>
             {d.rows.map((r) => (
-              <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} route={undefined} hidePerson onOpen={(id) => onOpen?.(id)} />
+              <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} route={undefined} hidePerson edge={whose?.(r.id)?.edge ?? null} personLine={whose?.(r.id)?.name} onOpen={(id) => onOpen?.(id)} />
             ))}
           </TodayGroup>
         ))}

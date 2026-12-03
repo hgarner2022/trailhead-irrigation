@@ -125,7 +125,7 @@ Back is always the header's "‹ Parent" (the parent list or the place it belong
 Header on every screen: search (his own customers, then New customer), "+" (New job, New quote, New customer) and his account (who is signed in, Notifications, Sign out).
 
 ```
-Schedule  (lands here; badge: none)       [tabs: Schedule, Needs action]   his own only: no people control, no totals (he sees prices and Paid / Unpaid on his stops)
+Schedule  (lands here; badge: none)       [tabs: Home, Schedule, Needs action]   his own only: no people control, no totals (he sees prices and Paid / Unpaid on his stops)
 ├─ day strip: Today + 6 days; view: Day | Week
 ├─ today: next stop hero, Ahead, Done (folded) → The stop → Paid? → Paid → next stop
 └─ Unscheduled (1): only his own Not done, Later → Place
@@ -153,14 +153,15 @@ One number per thing: the Needs action count appears on the Needs action tab and
 
 Format: **job** (number) · who · first screenful, in order · primary · secondary · states · words · built from. Every "Words" line names where the words come from; the full source table, and which words are new, is section 12. Every element's column in the real database is section 13.
 
-### 3.1 Home (Ryan only)
-- **Job:** A3, R1, R2, R7. The whole business today.
-- **First screenful, in order:** 1 title "Today" over the date. 2 **Revenue today**: one total (Today), then Done, Ahead, Unpaid beneath, and a slim done-of-total bar. 3 **Team**: one summary line ("4 people out, 62 of 110 done, 2 late"), the 3 people who most need him (late first, then least done), "See everyone". 4 **Needs you**: the top 3 items, "See all (10)". 5 **My next stop**: a compact card (time, street, customer and service) with its action. 6 **Today's visits** as three counts: Late, Ahead, Done.
-- **Primary:** none pinned. On my way is on the "My next stop" card (it texts, shows the Undo line and opens the stop: the same press as on Schedule).
-- **Secondary:** "+", search; every block is one press into its place.
-- **States:** nothing booked ("Nothing booked today. Jobs with no day wait on the Schedule." with Open Schedule, the office Home's words); every visit done ("Every visit is done." in the next-stop card's place); "Nothing needs you."; nobody else on the schedule: no Team block; Ryan has no stops himself: no "My next stop" block; loading, offline (the figures carry the phone's copy and the banner), error.
-- **Words:** Today, Done, Ahead, Unpaid (`HomeScreen.tsx`, `TodayMoney`, figures from `todayMoney` in `home-model.ts`); the group words (`groupHeading` in `TodayGroup.tsx`, `LATE_WORD` in `src/lib/admin/jobs.ts`); "Nothing booked today. Jobs with no day wait on the Schedule." (`TodayVisits.tsx`); "Needs action", "Nothing needs you." and every item's sentence (`NeedsAttention.tsx`). NEW: "Revenue today", "Team", the summary line, "See everyone", "See all", "My next stop", "Every visit is done.".
-- **Built from:** `HomeScreen`, `TodayMoney` and `todayMoney`, `today-model.ts`, `NeedsAttention` and `attentionRecord`, `NextStopCard` (compact).
+### 3.1 Home (both roles, one component; rebuilt Dec 3 2026 on Jobber's Home)
+- **Reference.** Jobber's help article "Home in the Jobber app" (help.getjobber.com/en/articles/home-in-the-jobber-app/, updated Dec 2 2026), the saved screenshot `docs/review/2026-12-01-field-teardown/jobber/web-monitorbusiness.jpg`, and the owner's screenshot of Jobber's current Home, `docs/review/2026-12-03-polish/jobber-home-current.png` ("like this is cool"). Jobber's sections mapped to ours: date and greeting at the top (ours: the date and "Good morning, Ryan", the greeting by the hour, one helper `greetingFor`); the map of today's visits behind the title (ours: the office's own `DayMap`, OpenFreeMap Positron, only the signed-in person's visits, each pin the start time); "5 visits worth $10.7k" and "1 visit complete" over the map's foot with a "View all" pill (ours: "10 visits", "1 of 10 complete", "1 late" and, for Ryan only, the whole business's money; the pill says "View schedule"); the swipeable cards, status first (ours: `VisitCards`, Complete / Active / Late / Ahead, the exact start time, never a range); "Up next" and "Today's appointments" by team member (ours: People, Ryan first); "To do" by workflow state with counts (ours: Needs action, one line per section with its count, urgent first, each opening the Needs action tab on that section); business health (not on the phone: Reports are desktop only).
+- **Ryan, in three lines.** Must know in 5 seconds: how the whole day is going (visits, money, complete, late) and which visit is his next. Does next: On my way (pinned), or opens a person who is late. Must never see: a total that mixes in a number he cannot explain: the business's numbers and his own cards are labelled apart (the day line is the business, "Next visit · Ryan Garner" is his).
+- **A tech, in three lines.** Must know in 5 seconds: where he goes next, and how many visits are left. Does next: On my way (pinned), or a card to open the stop. Must never see: another person's visit, pin, name or count, or any total of money (he sees a visit's price and Paid / Unpaid on his own cards only). No People section; "View schedule" opens his own day; Needs action shows his own lines.
+- **First screenful (375 x 812):** the header (greeting over the date, search, "+"); the map with the day line and the "View schedule" pill over its foot; "Next visit · Ryan Garner" over the swipeable cards (the next one centred, completed ones to its left); then, for Ryan, Done / Ahead / Unpaid, People (Ryan first, a status filter from four people up, Everyone beyond three, "No one yet" last for visits with no one), Needs action lines.
+- **Primary:** On my way, pinned, for the signed-in person's next visit; once pressed it reads Open visit (the stop shows Active). **Secondary:** "+", search, every card and line is one press into its place.
+- **States:** nothing booked today ("Nothing booked today.", no map, no cards); every visit done (the map and cards stay, "5 of 5 complete", no pinned bar); "Nothing needs you."
+- **Words (all existing):** Good morning / afternoon / evening (the owner's word, Dec 3 2026), Next visit, View schedule, visits, complete, late, Done, Ahead, Unpaid, People, Needs action, Complete, Active, Late, Ahead, No one yet, Everyone. No time is ever a range: a visit has a day and an exact start ("Any time" when it has none).
+- **Built from:** `FieldHome`, `FieldHomeParts` (`HomeMap`, `VisitCards`, `PeopleList`, `NeedsLines`), `FieldHomeTab`, `DayMap` (`pinLabel`), `needLines`, `teamCounts`, `TeamRow`.
 
 ### 3.2 Schedule, today
 - **Job:** A1, A2 (Ryan); T1, T2, T3, T12 (both).
@@ -351,7 +352,7 @@ Same record means: "206 Coal Creek Dr" on Ryan's Home, on Aaron's Schedule, in t
 One recipe. Root screens: the title at the left (Barlow Condensed, navy), then search, "+" and, for a tech, the account button. No logo row inside the app (it costs 56 px on every screen; the logo is on sign-in). Drill-in screens: "‹ Parent" above the title, the state pill beside the title, More at the right when the record has one. Both roles get the same header; today Ryan's has "+" only and a tech's has "+", search and an avatar.
 
 ### 5.2 Tab bar
-Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. Ryan: Home, Schedule, Jobs, Needs action, More. Tech: Schedule, Needs action. Both bars are drawn from one spec. It is on every screen, under the pinned bar. Limit: five tabs; a sixth place goes in More.
+Every tab is an icon AND a label, always. One active style (the filled pill behind the icon, the label in white); no tab is ever drawn as a button or an outlined box. A badge is a navy-on-white count at the icon's top right, the same on every tab. Ryan: Home, Schedule, Jobs, Needs action, More. Tech: Home, Schedule, Needs action. Both bars are drawn from one spec. It is on every screen, under the pinned bar. Limit: five tabs; a sixth place goes in More.
 
 ### 5.3 Pinned action bar
 One full-width primary, 48 high (56 where a wet thumb is likely), safe-area padding, the content fading out above it. At most one quiet secondary beside it (Not done), and More at the right on a record. Never a navigation word ("Open visit", "Close").
@@ -561,7 +562,7 @@ None open. P1 (Running late), P2 (Ask Ryan), P3 (Move the rest of the day) and P
 4. **Schedule on the phone:** Day and Week only. Day is the list of today's jobs. No List.
 5. **No running-late text, no mass or bulk text, no rain-out.** P1, P3 and P4 are deleted.
 6. **A tech sees prices and the normal Paid / Unpaid words on his stops.** No totals.
-7. **The fourth tab is Needs action** (the office's own word), with **Messages** as a section inside it. Tabs: Ryan = Home, Schedule, Jobs, Needs action, More. A tech = Schedule, Needs action. Header search and "+" (New job, New quote, New customer) for both.
+7. **The fourth tab is Needs action** (the office's own word), with **Messages** as a section inside it. Tabs: Ryan = Home, Schedule, Jobs, Needs action, More. A tech = Home, Schedule, Needs action. Header search and "+" (New job, New quote, New customer) for both.
 
 Schema gaps (quotes, requests, checklist, Active, inbound replies, push settings) are fine in the prototype: they are drawn only from the office prototype's own data and marked in the story as not in the database yet. Section 13 stays the real build's database backlog. Inbound customer replies are never faked.
 

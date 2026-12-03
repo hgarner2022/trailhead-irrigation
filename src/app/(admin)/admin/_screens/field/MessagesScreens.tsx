@@ -39,6 +39,8 @@ export interface MessagesScreenProps {
   /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
   needRows?: Attention[]
   onOpenNeed?: (href: string) => void
+  /** the section the list opens on (Home's Needs action line for it) */
+  initialKind?: string
   /** whose row it is (a visit's person), for Ryan's person filter */
   personOf?: (row: Attention) => string | undefined
   loading?: boolean
@@ -62,9 +64,9 @@ function ConversationRow({ id, title, line, when, onOpen }: { id: string; title:
 
 // The Inbox is one list in two groups (decided Dec 2 2026): "Waiting on you" (what needs a person: the office's Needs action rows, and a conversation whose last message had trouble) and "Earlier" (every other conversation). Ryan's
 // rows name the person and the stop (the street); a tech's own rows name the person.
-export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {}, personOf }: MessagesScreenProps) {
+export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Needs action", needRows = [], onOpenNeed = () => {}, personOf, initialKind }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
-  const [kind, setKind] = useState("all")
+  const [kind, setKind] = useState(initialKind ?? "all")
   const [who, setWho] = useState("everyone")
   const named = viewer.role === "admin"
   const convs = conversationsOf(messages, people, viewer, query)

@@ -1,6 +1,8 @@
 "use client"
 
 import { ChevronRight } from "lucide-react"
+import { createPortal } from "react-dom"
+import { useAdminBar } from "@/components/blocks/admin-bar"
 import { NeedsAttention } from "@/components/blocks/NeedsAttention"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { SectionCard } from "@/components/blocks/SectionCard"
@@ -17,6 +19,8 @@ export function NeedsCard({ rows, onOpen, title, label, readOnly = true }: { row
   return (
     <div
       data-slot="field-needs"
+      // a phone row is one group (Dec 3 2026): the words, their age, and the one action with Dismiss under them, level with the words, 48 px targets kept
+      className="[&_li]:gap-1 [&_li]:py-2 [&_li>div]:ml-11 [&_li>div]:items-start"
       role="region"
       aria-label={label ?? "Needs action"}
       onClickCapture={(e) => {
@@ -47,9 +51,14 @@ export interface ScheduleControlsProps {
 
 /** Under the Schedule's title: the day strip (Today, the next six days, Week), and for an admin the people switch (Me, each person, Everyone) with one line per person. */
 export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden }: ScheduleControlsProps) {
+  // inside the app the strip is pinned in the frame's header, under its row, and stays fully in view while the list scrolls; alone (a story of one screen) it sits in the page
+  const slot = useAdminBar()?.controls ?? null
+  const strip = (
+    <DayStrip value={picked} onChange={onPick} items={[{ value: TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
+  )
   return (
     <div className="mt-1 flex flex-col gap-1.5">
-      <DayStrip value={picked} onChange={onPick} items={[{ value: TODAY, label: "Today" }, ...Array.from({ length: 6 }, (_, i) => addDays(day, i + 1)).map((d) => ({ value: d, label: stripLabel(d) })), { value: WEEK, label: "Week" }]} />
+      {slot ? createPortal(strip, slot) : strip}
       {people && <PeopleMenu people={people} hidden={hidden} me="me" onToggle={(id: string) => onHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} onSet={onHidden} className="min-h-11 w-full justify-start" />}
     </div>
   )

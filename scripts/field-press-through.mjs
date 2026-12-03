@@ -40,7 +40,7 @@ const has = async (re) => re.test(await body())
 await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`)
 await page.waitForTimeout(3500)
 if (role === "ryan") {
-  await step("home", "Open the app (Ryan)", async () => { await must(has(/Today/), "no Today"); await must(has(/Unpaid/), "no money"); await must(has(/Ahead today|Late/), "no next card"); return "Home: Today's money, the next-visit card with On my way inside it, People, Needs action" })
+  await step("home", "Open the app (Ryan)", async () => { await must(has(/Today/), "no Today"); await must(has(/Unpaid/), "no money"); await must(has(/Next visit/), "no next card"); return "Home: the whole business, the next-visit card with On my way inside it, People, Needs action" })
   await step("on-my-way", "On my way (in the card)", async () => { await click(R().getByRole("button", { name: "On my way" })); await must(has(/Active/), "no Active pill"); await must(has(/Mark done/), "no Mark done"); return "The stop opened with the Active pill and Mark done" })
 } else {
   await step("schedule", "Open the app (tech)", async () => { await must(has(/Schedule/), "no Schedule"); await must(has(/Next visit/), "no next visit"); return "Schedule: next visit card, day strip" })

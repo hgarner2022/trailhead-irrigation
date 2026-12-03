@@ -6,7 +6,7 @@ import type { VisitActions } from "../visit-actions-types"
 import type { FieldStop } from "./field-model"
 import { money } from "@/lib/admin/format"
 import { notDoneTag } from "@/lib/admin/not-done-flow"
-import { windowLabel } from "@/lib/admin/jobs"
+import { startWords } from "./field-model"
 
 export interface FieldActionHooks {
   stop: FieldStop
@@ -18,12 +18,12 @@ export interface FieldActionHooks {
   log?: (...what: unknown[]) => void
 }
 
-/** the window a moved visit reads: the office's own time words ("9 to 11 am"), Any time with no time */
-const windowOf = (time?: string | null): Pick<FieldStop, "window" | "opens" | "ends"> => {
+/** the start a moved visit reads ("9 am"), Any time with no time; it ends when the service's own length (the visit's minutes, from the catalogue) is up */
+const windowOf = (time: string | null | undefined, minutes: number): Pick<FieldStop, "window" | "opens" | "ends"> => {
   if (!time) return { window: "Any time", opens: null, ends: null }
   const [h, m] = time.split(":").map(Number)
   const opens = h! * 60 + (m ?? 0)
-  return { window: windowLabel(time, 120), opens, ends: opens + 120 }
+  return { window: startWords(time), opens, ends: opens + minutes }
 }
 
 const ok = <T,>(data?: T): Outcome<T> => ({ ok: true, data: data as T })
@@ -38,7 +38,7 @@ export function fieldActions({ stop, update, drop, leave, log = console.info }: 
     move: async (id, day, time, options) => {
       const reassigned = Boolean(options?.personId && options.personId !== stop.visit?.personId)
       log("move", id, day, time, options?.personId ?? "", options?.notify === false ? "quiet" : "text")
-      update({ day, notDone: undefined, ...windowOf(time), ...(reassigned && stop.visit ? { visit: { ...stop.visit, personId: options!.personId!, personName: options!.personId === "me" ? "Ryan Garner" : stop.visit.personName } } : {}) })
+      update({ day, notDone: undefined, ...windowOf(time, stop.visit?.minutes ?? (stop.opens !== null && stop.ends !== null ? stop.ends - stop.opens : 0)), ...(reassigned && stop.visit ? { visit: { ...stop.visit, personId: options!.personId!, personName: options!.personId === "me" ? "Ryan Garner" : stop.visit.personName } } : {}) })
       // a stop that goes to another person or another day leaves this person's day
       if (day !== stop.day || reassigned) leave?.()
       return ok({ day: stop.day, personId: null, startTime: null })

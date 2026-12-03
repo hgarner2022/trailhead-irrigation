@@ -7,7 +7,7 @@ import { STOPS, TODAY } from "./field-fixture"
 
 describe("the Dec 2 2026 field build, pure parts", () => {
   it("names the stop in one line for a thread's header", () => {
-    expect(stopLine({ day: TODAY, window: "10 am to 12 pm", street: "206 Coal Creek Dr" }, TODAY)).toBe("Today, 10 am to 12 pm, 206 Coal Creek Dr")
+    expect(stopLine({ day: TODAY, window: "10 am", street: "206 Coal Creek Dr" }, TODAY)).toBe("Today, 10 am, 206 Coal Creek Dr")
     expect(stopLine({ day: "2026-11-13", window: "Any time", street: "418 Aspen Ct" }, TODAY)).toBe("Friday, November 13, any time, 418 Aspen Ct")
   })
 

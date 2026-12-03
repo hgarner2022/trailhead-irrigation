@@ -418,19 +418,21 @@ const stripCheck = (id: string): Story => ({
 export const StripMarcus: Story = stripCheck("marcus")
 export const StripAndrea: Story = stripCheck("andrea")
 
-/** Ryan's Home (Dec 2 2026): today's money first, My next stop second with On my way on the card, each person's day, the top three Needs action rows with See all, and the day's counts. */
+/** Ryan's Home (Jobber's Home, Dec 3 2026): the whole business in one card (visits, money, "1 of 10 complete", "1 late"), "Next visit" with Ryan's name and On my way on the card, People (Ryan first), one Needs action line per section. */
 export const Home: Story = {
   ...phone,
   args: { role: "admin", stops: RYAN_STOPS },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
     await expect(canvas.getByText("Unpaid")).toBeInTheDocument()
+    await expect(canvas.getByText("10 visits")).toBeInTheDocument()
+    await expect(canvas.getByText("1 of 10 complete")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: /^See all \(/ })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "People" })).toBeInTheDocument()
-    // My next stop is second: it comes after the money and before People
-    const next = canvas.getByText("Ahead today")
-    await expect(canvas.getByLabelText("Today's money").compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await expect(canvas.getByRole("heading", { name: "Needs action" })).toBeInTheDocument()
+    // the next visit is second: after the top card, before People
+    const next = canvas.getByText("Next visit · Ryan Garner")
+    await expect(canvas.getByLabelText("Today").compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await expect(next.compareDocumentPosition(canvas.getByRole("heading", { name: "People" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   },
 }

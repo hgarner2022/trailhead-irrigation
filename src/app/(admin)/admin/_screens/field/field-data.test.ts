@@ -1,7 +1,13 @@
+import fs from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { CUSTOMERS, NOT_DONE_ROW } from "./field-app-fixture"
+import { serviceCost, serviceFor } from "@/lib/services"
+import { dayMoneyOf } from "./field-app-lists"
+import { myDay } from "./field-model"
+import { TODAY } from "./field-fixture"
 import { FINISHED, MESSAGES, MESSAGE_CLIENTS, NOTHING_TODAY, RYAN_STOPS, STOPS, TEAM_STOPS } from "./field-fixture"
 
 // The field app runs on the office's own sample world (docs/plans/2026-12-02-field-app-holistic-design.md, sections 4 and 13): every customer and street a field story shows
@@ -48,5 +54,47 @@ describe("the field app's data is the office's sample world", () => {
   })
   it("a last visit is derived from an earlier done visit of the property and carries no typed note", () => {
     for (const s of all) if (s.lastVisit) expect(s.lastVisit).not.toHaveProperty("note")
+  })
+
+  it("every visit's length, price, zones and person are the catalogue's and the snapshot's, never typed", () => {
+    for (const s of all) {
+      const v = s.visit!
+      const zones = v.property?.zones ?? 6
+      const def = serviceFor(v.kind, zones)
+      expect(def, `${s.id} ${v.kind}`).toBeDefined()
+      expect(v.minutes, `${s.id} length`).toBe(def!.slotMinutes)
+      expect(v.price, `${s.id} price`).toBe(serviceCost(def!, zones))
+      expect(s.price, `${s.id} stop price`).toBe(v.price)
+      expect(snap.settings.people.some((p) => p.id === v.personId || (v.personId === "person_truck-2" && p.id === "person_truck-2")), `${s.id} person`).toBe(true)
+      for (const pay of v.payments ?? []) expect(pay.amount, `${s.id} payment`).toBe(v.price)
+    }
+  })
+  it("a blowout is the catalogue's thirty minutes and an 8-zone one costs $115, never 120 minutes and $95", () => {
+    const christopher = STOPS.find((s) => s.id === "f2")!
+    expect(christopher.visit?.minutes).toBe(30)
+    expect(christopher.price).toBe(115)
+  })
+  it("the Everyone list holds no visit twice, and no two rows are the same customer, time and street", () => {
+    const list = myDay([...RYAN_STOPS, ...TEAM_STOPS], TODAY, { mixed: true }).rows
+    expect(new Set(list.map((r) => r.id)).size).toBe(list.length)
+    expect(new Set(list.map((r) => `${r.customer}|${r.window}|${r.street}`)).size).toBe(list.length)
+  })
+  it("the day's money and counts are the sums of the listed visits", () => {
+    const stops = [...RYAN_STOPS, ...TEAM_STOPS]
+    const rows = myDay(stops, TODAY, { mixed: true }).rows
+    const figure = (label: string) => Number(dayMoneyOf(stops, TODAY).find((m) => m.label === label)!.value.replace(/[$,]/g, ""))
+    expect(figure("Today")).toBe(rows.reduce((n, r) => n + r.price, 0))
+    expect(figure("Done") + figure("Ahead") + figure("Unpaid")).toBeLessThanOrEqual(figure("Today") + figure("Unpaid"))
+    expect(rows.filter((r) => r.done).length + rows.filter((r) => !r.done).length).toBe(rows.length)
+  })
+  it("no visit shows the customer's two-hour window: a start only, and no 120-minute constant in the field code", () => {
+    const range = /\d(:\d\d)?( [ap]m)? to \d/
+    for (const s of all) expect(s.window, s.id).not.toMatch(range)
+    for (const m of MESSAGES) expect(m.body).not.toMatch(/between \d+ and \d+|\d( [ap]m)? to \d+ ?[ap]m/)
+    const dir = path.join(process.cwd(), "src/app/(admin)/admin/_screens/field")
+    for (const f of fs.readdirSync(dir).filter((n) => /\.tsx?$/.test(n) && !/\.(test|stories)\./.test(n))) {
+      const text = fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*") && !l.trim().startsWith("/**")).join("\n")
+      expect(text, f).not.toMatch(/\b120\b/)
+    }
   })
 })

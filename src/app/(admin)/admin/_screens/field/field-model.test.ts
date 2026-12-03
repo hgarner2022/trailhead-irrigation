@@ -78,14 +78,14 @@ describe("the day", () => {
 describe("reading the admin's data", () => {
   it("names the street, the customer, the service and the window", () => {
     const s = byId("f2")
-    expect(s).toMatchObject({ street: "206 Coal Creek Dr", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", isPass: true })
+    expect(s).toMatchObject({ street: "206 Coal Creek Dr", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "11:30 am", isPass: true })
     expect(s.card?.last4).toBe("4242")
     expect(s.included).toMatch(/^Blow out every zone/)
   })
 
   it("gives a done visit its money word and a repair its booked window", () => {
     expect(byId("f1")).toMatchObject({ done: true, money: "paid", moneyWord: "Paid, Venmo" })
-    expect(byId("f3")).toMatchObject({ opens: 11 * 60 + 30, price: 145 })
+    expect(byId("f3")).toMatchObject({ opens: 13 * 60, price: 145 })
     expect(byId("f3").window).not.toBe("Any time")
     expect(byId("f3", FINISHED).moneyWord).toBe("$145 unpaid")
   })

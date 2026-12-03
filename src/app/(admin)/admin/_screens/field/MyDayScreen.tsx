@@ -8,7 +8,7 @@ import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
 import { Notice } from "@/components/blocks/Notice"
 import { isPastWindow, type MyDay } from "./field-model"
-import { cardOf, todayRowOf } from "./field-view"
+import { cardOf, todayRowOf, type Whose } from "./field-view"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { FieldShell } from "./FieldShell"
 
@@ -56,11 +56,13 @@ export interface MyDayScreenProps {
   needsCount?: number
   /** Needs action, the office's own list (what a push maps to): under the day's visits */
   needs?: ReactNode
+  /** more than one person's visits are on the list: each row's person (colour edge and name) and the next-visit card's owner; left out, one person and no coloured edge */
+  whose?: Whose
   /** no signal: the banner, and how many writes wait */
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo, whose }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [gone, setGone] = useState<string[]>(sent)
   const toast = useUndoToast()
@@ -96,9 +98,14 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
       header={
         <FieldHeader
           title={title}
-          line={day.rows.length > 0 ? `${day.dayWords}, ${doneCount} of ${day.rows.length} complete` : day.dayWords}
+          line={day.dayWords}
           door={inShell ? needsChip : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
         >
+          {day.rows.length > 0 && (
+            <p data-slot="field-day-count" className="type-admin-meta text-muted-foreground tabular-nums">
+              {`${doneCount} of ${day.rows.length} complete`}
+            </p>
+          )}
           {money && money.length > 0 && (
             <p data-slot="field-day-money" className="flex gap-x-3 type-admin-meta text-muted-foreground tabular-nums">
               {money.filter((m) => m.label !== "Today").map((m) => (
@@ -121,14 +128,14 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
       {askNotifications && <PermissionAsk kind="notifications" title={NOTIFICATIONS_ASK.title} line={NOTIFICATIONS_ASK.line} onAllow={askNotifications.onAllow} onLater={askNotifications.onLater} />}
       {day.empty && <FieldEmpty icon={Sun} title="Nothing booked today." />}
       {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
-      {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} onOpen={() => onOpen?.(next.id)} {...(onText ? { onText: () => onText(next.id) } : {})} />}
+      {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} person={whose?.(next.id)?.name} onOpen={() => onOpen?.(next.id)} {...(onText ? { onText: () => onText(next.id) } : {})} />}
       {rows.length > 0 && (
         <div className="flex flex-col gap-5">
           <h2 className="sr-only">Today&apos;s visits</h2>
           {groups.filter((g) => g.rows.length > 0).map((g) => (
             <TodayGroup key={g.key} group={g.key} count={g.rows.length}>
               {g.rows.map((r) => (
-                <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} hidePerson onOpen={(id) => onOpen?.(id)} />
+                <TodayVisitRow key={r.id} {...todayRowOf(r, areas)} hidePerson edge={whose?.(r.id)?.edge ?? null} personLine={whose?.(r.id)?.name} {...(whose ? { route: undefined } : {})} onOpen={(id) => onOpen?.(id)} />
               ))}
             </TodayGroup>
           ))}

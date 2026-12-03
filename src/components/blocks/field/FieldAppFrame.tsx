@@ -47,12 +47,14 @@ const ICON_BUTTON = "shrink-0 text-navy"
 export function FieldAppFrame({ role, tab, onTab, needs, onCreate, search, user, more, accountExtras, children }: FieldAppFrameProps) {
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
+  const [controlsSlot, setControlsSlot] = useState<HTMLElement | null>(null)
   const [searching, setSearching] = useState(search.defaultOpen ?? false)
   const [moreOpen, setMoreOpen] = useState(false)
-  const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true }), [titleSlot, actionsSlot])
+  const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true, controls: controlsSlot }), [titleSlot, actionsSlot, controlsSlot])
   return (
     <div data-slot="field-app" className="mx-auto min-h-dvh w-full max-w-[430px] bg-cream text-foreground shadow-[0_0_0_1px_var(--border)] [--admin-tabbar-h:calc(3.5rem+env(safe-area-inset-bottom))]">
-      <header data-slot="field-app-header" className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-cream px-4">
+      <header data-slot="field-app-header" className="sticky top-0 z-30 border-b border-border bg-cream">
+        <div className="flex min-h-16 items-center gap-2 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
         <div ref={setTitleSlot} data-slot="field-app-title" className="peer flex min-w-0 flex-1 flex-col justify-center py-1 empty:hidden" />
         <Image src="/images/logo-badge.png" alt="Trailhead" width={51} height={36} className="hidden h-9 w-auto shrink-0 peer-empty:block" />
         <div className="hidden flex-1 peer-empty:block" />
@@ -64,6 +66,8 @@ export function FieldAppFrame({ role, tab, onTab, needs, onCreate, search, user,
           <Plus className="size-5" aria-hidden />
         </Button>
         {role === "tech" && <AdminAccountMenu user={user} compact extras={accountExtras} />}
+        </div>
+        <div ref={setControlsSlot} data-slot="field-app-controls" className="px-4 empty:hidden" />
       </header>
       <AdminBarContext.Provider value={bar}>
         <UndoToastProvider>

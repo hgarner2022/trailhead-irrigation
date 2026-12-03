@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, GateCodeCallout, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
+import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
 import { Sun } from "lucide-react"
 
-const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am to 12 pm", gateCode: "4512", accessNote: "Side gate sticks.", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103" }
+const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103" }
 
 describe("field blocks, the core", () => {
   it("ActionBar: one primary that does what it says, a quiet secondary", async () => {
@@ -37,17 +37,6 @@ describe("field blocks, the core", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Walk the zones" }))
     expect(on).toHaveBeenCalledWith(true)
   })
-  it("GateCodeCallout: shows the code and copies it; draws nothing with no way in", async () => {
-    const write = vi.fn(async () => undefined)
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: write }, configurable: true })
-    const { container, rerender } = render(<GateCodeCallout code="4512" note="Must be home." />)
-    expect(screen.getByText("4512")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: /Copy/ }))
-    expect(write).toHaveBeenCalledWith("4512")
-    expect(await screen.findByText("Copied")).toBeInTheDocument()
-    rerender(<GateCodeCallout />)
-    expect(container).toBeEmptyDOMElement()
-  })
   it("ContactActions: Directions always, Call and Text only with a number; nothing is a link out of the app, and Text opens the in-app thread", async () => {
     const text = vi.fn()
     const { container, rerender } = render(<ContactActions directionsHref="https://m" street="206 Coal Creek Dr" firstName="Amy" callHref="tel:1" onText={text} />)
@@ -67,11 +56,11 @@ describe("field blocks, the core", () => {
     expect(screen.getByRole("link", { name: "Directions to 206 Coal Creek Dr" })).toHaveAttribute("href", "https://m")
     expect(screen.getByRole("link", { name: "Call Amy" })).toHaveAttribute("href", "tel:1")
   })
-  it("NextStopCard: street, customer, gate code, a window that has passed says so, and no button of its own but the street", () => {
+  it("NextStopCard: street, customer, no gate code (it is a Property fact), a window that has passed says so, and no button of its own but the street", () => {
     render(<NextStopCard stop={stop} pastWindow />)
     expect(screen.getByText("206 Coal Creek Dr")).toBeInTheDocument()
     expect(screen.getByText("Late")).toBeInTheDocument()
-    expect(screen.getByText("4512")).toBeInTheDocument()
+    expect(screen.queryByText("4512")).toBeNull()
     expect(screen.queryByRole("button", { name: "On my way" })).toBeNull()
   })
   it("FieldStopRow: a done row carries its money word in a chip, not only a colour", async () => {

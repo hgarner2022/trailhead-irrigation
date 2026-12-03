@@ -5,13 +5,13 @@ import { ChevronDown } from "lucide-react"
 import { longDay } from "@/lib/admin/format"
 import { cn } from "@/lib/utils"
 import type { FieldStop, LastVisit } from "./field-model"
-import { yardFacts } from "./field-view"
+import { accessFacts } from "./field-model"
 
 // What the person at the curb needs after the way in (decided Dec 2 2026): "This yard" (the property's own facts) and "Last visit" (the date, the service, who and the newest note). Both headings are NEW words for Hannah.
 // `FoldCard` is the folded section under the checklist (photos, a note, what's included, history): one 56 px row that opens in place.
 
 export function StopYard({ stop, last, action }: { stop: Pick<FieldStop, "yard">; last?: LastVisit; action?: ReactNode }) {
-  const facts = yardFacts(stop).filter((f) => f.label !== "Contact")
+  const facts = accessFacts(stop.yard).filter((f) => f.label !== "Contact")
   if (facts.length === 0 && !last) return null
   return (
     <section aria-label="Property" data-slot="field-yard" className="flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3">

@@ -10,7 +10,7 @@ import { rankTeam, type TeamRow } from "./team-model"
 export function FieldTeam({ team, onPerson, onBack }: { team: TeamRow[]; onPerson: (id: string) => void; onBack?: () => void }) {
   return (
     <FieldShell header={<FieldHeader title="Everyone" line={`${team.length} people`} back={onBack ? { label: "Today", onBack } : undefined} />}>
-      <ul data-slot="field-team" className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+      <ul data-slot="field-team" className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {rankTeam(team).map((t) => (
           <li key={t.id}>
             <button type="button" onClick={() => onPerson(t.id)} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 px-4 py-2 text-left outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">

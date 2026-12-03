@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
-import { ActionBar, ChecklistRow, ChoiceRows, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, GateCodeCallout, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { ActionBar, ChecklistRow, ChoiceRows, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -61,10 +61,6 @@ export function FieldComponents() {
         </Spec>
       </DsGroup>
       <DsGroup title="Containers and choices">
-        <Spec name="Card + Callout" use="The next stop card with the gate code as one calm callout, Copy beside it." never="A grey box of stacked labels; a second card inside." rn="View with border and radius; expo-clipboard for Copy.">
-          <State label="Gate code" wide><GateCodeCallout code="4512" note="Must be home. Side gate sticks." /></State>
-          <State label="Note only" wide><GateCodeCallout note="Ring the bell; the dog is friendly." /></State>
-        </Spec>
         <Spec name="Sheet (detents) and Dialog" use="Every choice that is not the screen's one action: Not done, Book a job, Send a quote. Medium detent first, large to expand, one primary in a pinned footer. A Dialog only for a yes or no that moves no money." never="A sheet over a sheet; a dialog for a form." rn="Expo UI BottomSheet (native detents) or @gorhom/bottom-sheet; Alert.alert for a dialog.">
           <State label="Create" wide><div className="rounded-t-xl border border-border bg-background p-4"><p className="type-admin-title text-navy">Create</p><QuickCreate onPick={() => undefined} className="mt-3" /></div></State>
         </Spec>

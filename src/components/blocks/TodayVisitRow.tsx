@@ -29,6 +29,10 @@ export interface TodayVisitRowProps {
   route?: number
   /** the field app's day is one person's: no initials circle */
   hidePerson?: boolean
+  /** the field app's left edge: the person's colour (`personStyle(i).bar`) when more than one person is on the list; `null` draws none (one person, no colour to explain). Left out, the area's colour as the office draws it. */
+  edge?: string | null
+  /** the person's name under the line, beside the edge: the colour is never the only signal */
+  personLine?: string
   /** the field's row: the street first, then the customer, service and town; a pill only when the state is not the expected one (`pills` says which) */
   street?: string
   pills?: { work?: boolean }
@@ -36,10 +40,10 @@ export interface TodayVisitRowProps {
   className?: string
 }
 
-export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, hidePerson, street, pills, onOpen, className }: TodayVisitRowProps) {
+export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, hidePerson, edge, personLine, street, pills, onOpen, className }: TodayVisitRowProps) {
   const done = work === "done"
   return (
-    <li data-slot="today-visit-row" data-work={work} className={cn("border-l-4 bg-card", areaBorder(areaIndex), className)}>
+    <li data-slot="today-visit-row" data-work={work} className={cn("bg-card", edge === null ? "" : cn("border-l-4", edge ?? areaBorder(areaIndex)), className)}>
       <button
         type="button"
         onClick={() => onOpen(id)}
@@ -58,6 +62,7 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
             <span className="block truncate type-admin-meta text-muted-foreground">
               {firstName} · {service} · {town}
             </span>
+            {personLine && <span data-slot="row-person" className="block type-admin-meta font-medium text-navy">{personLine}</span>}
           </span>
         ) : (
         <span className="min-w-0 flex-1 basis-40 type-admin-body">

@@ -24,9 +24,6 @@ export interface StopCardData {
   /** "10 am to 12 pm" or "Any time" */
   window: string
   phone?: string
-  gateCode?: string
-  accessNote?: string
-  mustBeHome?: boolean
   directionsHref: string
   callHref?: string
 }

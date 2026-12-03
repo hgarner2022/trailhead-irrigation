@@ -1,50 +1,49 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { FieldEmpty, FieldHeader, NextStopCard } from "@/components/blocks/field"
-import { groupHeading } from "@/components/blocks/TodayGroup"
+import { Sun } from "lucide-react"
+import { ActionBar, FieldEmpty, FieldHeader } from "@/components/blocks/field"
 import { useUndoToast } from "@/components/blocks/UndoToast"
-import { SectionCard } from "@/components/blocks/SectionCard"
 import type { Attention } from "@/lib/admin/types"
-import { CalendarCheck } from "lucide-react"
-import { isPastWindow, type MyDay } from "./field-model"
-import { cardOf } from "./field-view"
+import { type MyDay } from "./field-model"
 import { FieldShell } from "./FieldShell"
-import { rankTeam, teamSummary, type TeamRow } from "./team-model"
-export type { TeamRow }
-import { NeedsCard } from "./FieldAppParts"
+import { type PeopleFilter, type TeamRow } from "./team-model"
+import { HomeMap, NeedsLines, PeopleList, VisitCards } from "./FieldHomeParts"
 
-// Home, Ryan's first tab (docs/plans/2026-12-02-field-app-holistic-design.md, 3.1; Hannah's order, Dec 2 2026): the whole business today. Today's money first (the office's four figures, Today as the hero), then My next stop with
-// its action on the card, then each person's day (a summary that scales: one line and the three who most need him, then Everyone), the top three Needs action rows with See all, and the day's three counts. Nothing is pinned.
-
+// Home, ONE screen for both roles (docs/plans/2026-12-02-field-app-holistic-design.md, 3.1; Jobber's Home, Dec 3 2026): the greeting and the date, a map of the signed-in person's OWN visits for today with the day line over its foot
+// ("10 visits", "1 of 10 complete", "1 late" and, for Ryan, the whole business's money), the swipeable cards of those visits in start order, and ONE pinned On my way for the next. Ryan adds Done / Ahead / Unpaid, People and Needs action;
+// a tech has his own counts and his own Needs action lines only: no money total, no one else's visit, pin, name or count.
 
 export interface FieldHomeProps {
+  role: "admin" | "tech"
+  /** "Good morning, Ryan" (`greetingFor`) */
+  title: string
   /** the signed-in person's own day */
   day: MyDay
   now: number
-  money: { label: string; value: string }[]
-  team: TeamRow[]
+  /** Ryan's: Today, Done, Ahead, Unpaid over everyone's visits; a tech is given none */
+  money?: { label: string; value: string }[]
+  /** Ryan's People rows (himself first); a tech is given none */
+  team?: TeamRow[]
   needRows: Attention[]
+  /** the visits of the day counted: Ryan's are the whole business's, a tech's his own */
   counts: { late: number; ahead: number; done: number }
   sent: string[]
   who: string
   onOpen: (id: string) => void
   onMyWay: (id: string) => Promise<{ ok: true } | { ok: false; message: string }>
   onMyWayUndo?: (id: string) => void
-  onPerson: (id: string) => void
-  onEveryone: () => void
-  onNeeds: () => void
-  onOpenNeed: (href: string) => void
+  onPerson?: (id: string) => void
+  onEveryone?: () => void
+  onNeeds: (section?: string) => void
+  /** "View schedule": Ryan's opens everyone's day, a tech's his own */
   onSchedule: () => void
 }
 
-const THREE = 3
-
-export function FieldHome({ day, now, money, team, needRows, counts, sent, who, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onOpenNeed, onSchedule }: FieldHomeProps) {
+export function FieldHome({ role, title, day, now, money, team = [], needRows, counts, sent, onOpen, onMyWay, onMyWayUndo, onPerson, onEveryone, onNeeds, onSchedule }: FieldHomeProps) {
   const toast = useUndoToast()
   const [gone, setGone] = useState<string[]>(sent)
+  const [filter, setFilter] = useState<PeopleFilter>("all")
   const next = day.next
   const sentNext = Boolean(next && gone.includes(next.id))
   const send = async () => {
@@ -55,87 +54,52 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
     onOpen(next.id)
     toast(`Texted ${next.firstName}. `, async () => (setGone((g) => g.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
   }
-  const hero = money.find((m) => m.label === "Today")
-  const rest = money.filter((m) => m.label !== "Today")
-  const ranked = rankTeam(team)
-  const out = team.length
-  const mineToday = { done: day.rows.filter((r) => r.done).length, total: day.rows.length }
-  const nothing = day.empty && team.every((t) => t.total === 0)
+  const visits = counts.late + counts.ahead + counts.done
+  const total = money?.find((m) => m.label === "Today")
+  const rest = (money ?? []).filter((m) => m.label !== "Today")
+  const meName = team.find((t) => t.me)?.name
+  const own = day.rows
   return (
-    <FieldShell header={<FieldHeader title="Today" line={day.dayWords} />}>
-      {hero && (
-        <section data-slot="field-home-money" aria-label="Today's money" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
-          <p className="flex items-baseline justify-between gap-3">
-            <span className="type-admin-meta text-muted-foreground">{hero.label}</span>
-            <span className="type-admin-title text-navy tabular-nums">{hero.value}</span>
-          </p>
-          <dl className="grid grid-cols-3 gap-2 border-t border-border pt-3">
-            {rest.map((m) => (
-              <div key={m.label} className="flex flex-col">
-                <dt className="type-admin-meta text-muted-foreground">{m.label}</dt>
-                <dd className="type-admin-label text-foreground tabular-nums">{m.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      {nothing && <FieldEmpty icon={CalendarCheck} title="Nothing booked today. Jobs with no day wait on the Schedule." action={<Button variant="outline" size="touch" onClick={onSchedule}>Open Schedule</Button>} />}
-      {next && (
-        <div data-slot="field-home-next">
-          <NextStopCard
-            stop={cardOf(next)}
-            state={sentNext ? "sent" : "next"}
-            pastWindow={isPastWindow(next, now)}
-            onOpen={() => onOpen(next.id)}
-            heading={isPastWindow(next, now) ? "Late" : "Ahead today"}
-            action={
-              <Button size="touch" className="w-full" onClick={() => (sentNext ? onOpen(next.id) : void send())}>
-                {sentNext ? "Open visit" : "On my way"}
-              </Button>
-            }
-          />
-        </div>
-      )}
-      {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
-      {out > 0 && (
-        <section data-slot="field-home-people" aria-labelledby="home-people" className="flex flex-col gap-2">
-          <h2 id="home-people" className="type-admin-section text-navy">People</h2>
-          <p className="type-admin-meta text-muted-foreground tabular-nums">{teamSummary(team, mineToday)}</p>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
-            {ranked.slice(0, THREE).map((t) => (
-              <li key={t.id}>
-                <button type="button" onClick={() => onPerson(t.id)} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 px-4 text-left outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-                  <span className="type-admin-label text-navy">{t.name}</span>
-                  <span className="flex items-center gap-1 type-admin-meta text-muted-foreground tabular-nums">
-                    {t.done} of {t.total} complete{t.late > 0 ? `, ${groupHeading("past", t.late)}` : ""}
-                    <ChevronRight className="size-4" aria-hidden />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {ranked.length > THREE && (
-            <Button variant="outline" size="touch" onClick={onEveryone}>
-              Everyone
-            </Button>
-          )}
-        </section>
-      )}
-      <div data-slot="field-home-needs" className="flex flex-col gap-2">
-        <NeedsCard rows={needRows.slice(0, THREE)} onOpen={onOpenNeed} title="Needs action" label="Top three" readOnly={false} />
-        {needRows.length > 0 && (
-          <Button variant="outline" size="touch" onClick={onNeeds}>
-            {`See all (${needRows.length})`}
-          </Button>
+    <FieldShell header={<FieldHeader title={title} line={day.dayWords} />} bar={next && <ActionBar primary={sentNext ? { label: "Open visit", onClick: () => onOpen(next.id) } : { label: "On my way", onClick: () => void send() }} />}>
+      <section data-slot="field-home-day" aria-label="Today" className="-mx-4 -mt-2 flex flex-col">
+        {own.length > 0 && (
+          <div data-slot="field-home-map" className="relative h-56 overflow-hidden">
+            <HomeMap rows={own} />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-cream to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pb-2">
+              <p className="flex flex-col type-admin-label text-navy tabular-nums">
+                <span>{total ? `${visits} visits · ${total.value}` : `${visits} visits`}</span>
+                <span className="type-admin-meta font-normal">
+                  {`${counts.done} of ${visits} complete`}
+                  {counts.late > 0 && <span className="font-medium text-warning-ink">{`, ${counts.late} late`}</span>}
+                </span>
+              </p>
+              <button type="button" onClick={onSchedule} className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-border bg-background px-4 type-admin-label text-navy shadow-xs outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+                View schedule
+              </button>
+            </div>
+          </div>
         )}
-      </div>
-      <SectionCard title="Today" id="home-counts">
-        <button type="button" onClick={onSchedule} data-slot="field-home-counts" className="flex w-full cursor-pointer flex-wrap gap-x-4 gap-y-1 text-left type-admin-label text-navy outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-          <span>{groupHeading("past", counts.late)}</span>
-          <span>{groupHeading("ahead", counts.ahead)}</span>
-          <span>{groupHeading("done", counts.done)}</span>
-        </button>
-      </SectionCard>
+      </section>
+      {own.length === 0 && <FieldEmpty icon={Sun} title="Nothing booked today." />}
+      {own.length > 0 && (
+        <section data-slot="field-home-visits" aria-labelledby="home-visits" className="-mt-2 flex flex-col gap-2">
+          <h2 id="home-visits" className="type-admin-section text-navy">{meName ? `Next visit · ${meName}` : "Next visit"}</h2>
+          <VisitCards rows={own} now={now} active={gone} centreId={next?.id ?? own.at(-1)?.id} onOpen={onOpen} />
+        </section>
+      )}
+      {role === "admin" && rest.length > 0 && (
+        <dl data-slot="field-home-money" className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-card p-4">
+          {rest.map((m) => (
+            <div key={m.label} className="flex flex-col">
+              <dt className="type-admin-meta text-muted-foreground">{m.label}</dt>
+              <dd className="type-admin-label text-foreground tabular-nums">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {role === "admin" && team.length > 0 && <PeopleList team={team} onPerson={(id) => onPerson?.(id)} onEveryone={() => onEveryone?.()} filter={filter} setFilter={setFilter} />}
+      <NeedsLines rows={needRows} role={role} onNeeds={onNeeds} />
     </FieldShell>
   )
 }

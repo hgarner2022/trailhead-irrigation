@@ -28,3 +28,12 @@ export function needSections(rows: readonly Attention[], role: "admin" | "tech")
     .map((section) => ({ section, rows: rows.filter((r) => SECTION[r.kind] === section).sort((a, b) => a.since.localeCompare(b.since)) }))
     .filter((g) => g.rows.length > 0)
 }
+
+const URGENT: ReadonlySet<Attention["kind"]> = new Set(["charge-failed", "overdue", "not-closed", "text-undelivered"])
+
+/** Home's Needs action: one line per section with its count and its oldest row's own words, the sections holding something urgent (a failed card, a past due invoice, a visit not closed, a text not delivered) first. */
+export function needLines(rows: readonly Attention[], role: "admin" | "tech"): { section: NeedSection; count: number; urgent: boolean; line: string }[] {
+  return needSections(rows, role)
+    .map((g) => ({ section: g.section, count: g.rows.length, urgent: g.rows.some((r) => URGENT.has(r.kind)), line: g.rows[0]?.message ?? "" }))
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
+}
