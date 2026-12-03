@@ -23,9 +23,9 @@ const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as
 export const CardOnFile: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("$95")).toBeInTheDocument()
+    await expect(canvas.getByText("$115")).toBeInTheDocument()
     await expect(canvas.getByRole("radio", { name: "Charge the card as agreed" })).toBeChecked()
-    await expect(await canvas.findByRole("button", { name: "Charge $95" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Charge $115" })).toBeInTheDocument()
   },
 }
 
@@ -87,8 +87,8 @@ export const CardFailed: Story = {
 export const Paid: Story = {
   ...phone,
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Charge $95" }))
-    await expect(await canvas.findByText("$95 paid")).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "Charge $115" }))
+    await expect(await canvas.findByText("$115 paid")).toBeInTheDocument()
     await expect(canvas.getByText("Card. Receipt texted to Christopher.")).toBeInTheDocument()
     await expect(canvas.getByRole("region", { name: "Next visit" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /^Next visit: / })).toBeInTheDocument()
@@ -111,10 +111,10 @@ export const Offline: Story = {
   ...phone,
   args: { offline: { waiting: 0 } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("button", { name: "Charge $95" })).toBeDisabled()
+    await expect(await canvas.findByRole("button", { name: "Charge $115" })).toBeDisabled()
     await expect(canvas.getByRole("alert")).toHaveTextContent("Needs signal.")
     await expect(canvas.queryByRole("button", { name: "Pay later" })).toBeNull()
     await userEvent.click(canvas.getByRole("radio", { name: "Check" }))
-    await expect(await canvas.findByRole("button", { name: "Record $95 paid" })).toBeEnabled()
+    await expect(await canvas.findByRole("button", { name: "Record $115 paid" })).toBeEnabled()
   },
 }

@@ -25,8 +25,8 @@ export const NextStop: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
-    await expect(canvas.getByText("4512")).toBeInTheDocument()
-    await expect(canvas.getByText("Side gate sticks. Lift the latch and push.")).toBeInTheDocument()
+    await expect(canvas.queryByText("4512")).toBeNull()
+    await expect(canvas.queryByText("Side gate sticks. Lift the latch and push.")).toBeNull()
     // Directions never leaves the app in the prototype: a button that opens a stand-in note, no link out; Text is a button too (the thread), never an sms: link
     await expect(canvas.getByRole("button", { name: "Directions to 206 Coal Creek Dr" })).toBeInTheDocument()
     await expect(canvasElement.querySelector("a[href^='sms:'], a[href*='google.com/maps']")).toBeNull()

@@ -52,7 +52,7 @@ export function VisitCards({ rows, now, active, centreId, onOpen }: { rows: Rout
               <span className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 type-admin-label text-navy">
                   {r.done && <Check className="size-4 text-positive" aria-hidden />}
-                  {r.window}
+                  {r.span ?? r.window}
                 </span>
                 <FieldChip tone={state.tone}>{state.label}</FieldChip>
               </span>

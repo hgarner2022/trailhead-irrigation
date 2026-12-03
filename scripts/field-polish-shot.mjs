@@ -72,6 +72,9 @@ for (const [name, spec] of Object.entries(SCREENS)) {
     await R.locator(`button:text-is("${step}"), [role=radio]:has-text("${step}"), [role=tab]:has-text("${step}")`).last().click({ timeout: 5000 }).catch((e) => console.log("step fail", name, step))
     await p.waitForTimeout(700)
   }
+  const seen = await R.locator("body").innerText({ timeout: 3000 }).catch(() => "")
+  const range = seen.match(/\b(between \d{1,2}(:\d\d)? ?(am|pm)? ?(and|to)|\d{1,2}(:\d\d)? ?(am|pm)? ?(to|-|\u2013) ?\d{1,2}(:\d\d)? ?(am|pm))\b/i)
+  if (range) console.log("TIME RANGE rendered in", name, ":", range[0])
   await p.screenshot({ path: `${out}/${name}.png`, fullPage: false })
   console.log("shot", name)
 }

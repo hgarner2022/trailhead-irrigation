@@ -18,7 +18,7 @@ export function cardOf(stop: FieldStop): StopCardData {
     customer: stop.customer,
     firstName: stop.firstName,
     service: stop.service,
-    window: stop.window,
+    window: stop.span ?? stop.window,
     ...(stop.phone ? { phone: stop.phone, callHref: telHref(stop.phone) } : {}),
     directionsHref: directionsUrl(stop),
   }

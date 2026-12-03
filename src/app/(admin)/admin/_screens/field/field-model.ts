@@ -11,9 +11,10 @@ import { dayOf } from "@/lib/admin/calendar"
 import { visitJob, type MoneyState } from "@/lib/admin/jobs"
 import { firstNameOf } from "@/lib/admin/people"
 import type { AdminData, ClientCard, Town, Visit, Yard } from "@/lib/admin/types"
-import { clockMinutes, moneyWordOf, windowEnd } from "../today-model"
+import { clockMinutes, moneyWordOf } from "../today-model"
 import { dayOfVisit, kindLabel, visitLine, visitPrice } from "../visit-panel-model"
-import { clockWords } from "@/components/blocks/time-grid-model"
+import { clockToMinutes, clockWords, rangeWords } from "@/components/blocks/time-grid-model"
+import { serviceFor } from "@/lib/services"
 
 /** "10 am", "9:30 am": a visit's start as the Schedule writes it, the minutes only when there are some; "Any time" with no start. The customer's window is never shown to the team. */
 export const startWords = (startTime: string | null | undefined): string => {
@@ -46,6 +47,8 @@ export interface FieldStop {
   /** minutes after midnight the visit starts and ends (the start plus the service's length from the catalogue); null for Any time */
   opens: number | null
   ends: number | null
+  /** the start and the end by the visit's real length ("11:30 am to 12:00 pm" as the Schedule writes it); absent when no length is known: then the start alone */
+  span?: string
   /** the Schedule's stop order, when it has one */
   stopOrder?: number
   /** Mountain calendar day the stop is on */
@@ -201,7 +204,10 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
       const price = visitPrice(data, v)
       const done = job.work === "done"
       const customer = client ? fullName(client.firstName, client.lastName) : v.clientName
-      const end = windowEnd(v)
+      // the visit's real length: its own, else the catalogue's for its kind and zones; with neither there is no length, no span and no Late (never a two-hour default)
+      const opensAt = clockToMinutes(v.startTime)
+      const length = v.minutes ?? serviceFor(v.kind, v.property?.zones ?? 6)?.slotMinutes
+      const end = opensAt !== null && length ? opensAt + length : null
       return {
         id: v.id,
         street: client?.address ?? v.town,
@@ -213,6 +219,7 @@ export function fieldStopsFor(data: AdminData, personId: string, now: string): F
         window: startWords(v.startTime),
         opens: v.startTime ? Number(v.startTime.slice(0, 2)) * 60 + Number(v.startTime.slice(3, 5)) : null,
         ends: end,
+        ...(opensAt !== null && length ? { span: rangeWords(opensAt, length) } : {}),
         ...(v.stopOrder ? { stopOrder: v.stopOrder } : {}),
         day: dayOfVisit(v)!,
         done,

@@ -7,6 +7,7 @@ import type { FieldStop } from "./field-model"
 import { money } from "@/lib/admin/format"
 import { notDoneTag } from "@/lib/admin/not-done-flow"
 import { startWords } from "./field-model"
+import { rangeWords } from "@/components/blocks/time-grid-model"
 
 export interface FieldActionHooks {
   stop: FieldStop
@@ -19,11 +20,11 @@ export interface FieldActionHooks {
 }
 
 /** the start a moved visit reads ("9 am"), Any time with no time; it ends when the service's own length (the visit's minutes, from the catalogue) is up */
-const windowOf = (time: string | null | undefined, minutes: number): Pick<FieldStop, "window" | "opens" | "ends"> => {
+const windowOf = (time: string | null | undefined, minutes: number): Pick<FieldStop, "window" | "opens" | "ends" | "span"> => {
   if (!time) return { window: "Any time", opens: null, ends: null }
   const [h, m] = time.split(":").map(Number)
   const opens = h! * 60 + (m ?? 0)
-  return { window: startWords(time), opens, ends: opens + minutes }
+  return { window: startWords(time), opens, ends: opens + minutes, ...(minutes > 0 ? { span: rangeWords(opens, minutes) } : {}) }
 }
 
 const ok = <T,>(data?: T): Outcome<T> => ({ ok: true, data: data as T })

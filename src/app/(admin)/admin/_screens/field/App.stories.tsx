@@ -152,7 +152,7 @@ export const BarForATech: Story = {
   ...phone,
   play: async ({ canvas }) => {
     const bar = within(canvas.getByRole("navigation", { name: "Main" }))
-    await expect(bar.getAllByRole("button").map((a) => a.textContent?.replace(/\d+ waiting\d+/, ""))).toEqual(["Schedule", "Needs action"])
+    await expect(bar.getAllByRole("button").map((a) => a.textContent?.replace(/\d+ waiting\d+/, ""))).toEqual(["Home", "Schedule", "Needs action"])
     await expect(canvas.getByRole("button", { name: "Create" })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Search" })).toBeInTheDocument()
   },
@@ -374,7 +374,8 @@ export const TeamLine: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /People/ }))
     await userEvent.click(await body(canvasElement).findByRole("button", { name: "Everyone" }))
     await expect(canvas.queryByText("Back to my day")).toBeNull()
-    await expect((await canvas.findAllByText("365 Pine St")).length).toBeGreaterThan(1)
+    await expect((await canvas.findAllByText("365 Pine St")).length).toBe(1)
+    await expect((await canvas.findAllByText("524 Sunset Way")).length).toBe(1)
   },
 }
 export const NoTeamForATech: Story = { ...phone, play: async ({ canvas }) => expect(canvas.queryByRole("button", { name: /People/ })).toBeNull() }
@@ -423,9 +424,9 @@ export const Home: Story = {
   ...phone,
   args: { role: "admin", stops: RYAN_STOPS },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Good morning, Ryan" })).toBeInTheDocument()
     await expect(canvas.getByText("Unpaid")).toBeInTheDocument()
-    await expect(canvas.getByText("10 visits")).toBeInTheDocument()
+    await expect(canvas.getByText(/^10 visits/)).toBeInTheDocument()
     await expect(canvas.getByText("1 of 10 complete")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "On my way" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "People" })).toBeInTheDocument()

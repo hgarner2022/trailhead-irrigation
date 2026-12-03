@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { CUSTOMERS, NOT_DONE_ROW } from "./field-app-fixture"
+import { TIME_RANGE } from "@/emails/messages/voice"
+import { rangeWords } from "@/components/blocks/time-grid-model"
 import { serviceCost, serviceFor } from "@/lib/services"
 import { dayMoneyOf } from "./field-app-lists"
 import { myDay } from "./field-model"
@@ -87,10 +89,14 @@ describe("the field app's data is the office's sample world", () => {
     expect(figure("Done") + figure("Ahead") + figure("Unpaid")).toBeLessThanOrEqual(figure("Today") + figure("Unpaid"))
     expect(rows.filter((r) => r.done).length + rows.filter((r) => !r.done).length).toBe(rows.length)
   })
-  it("no visit shows the customer's two-hour window: a start only, and no 120-minute constant in the field code", () => {
-    const range = /\d(:\d\d)?( [ap]m)? to \d/
-    for (const s of all) expect(s.window, s.id).not.toMatch(range)
-    for (const m of MESSAGES) expect(m.body).not.toMatch(/between \d+ and \d+|\d( [ap]m)? to \d+ ?[ap]m/)
+  it("a stop shows its start, and its span is that start plus the catalogue minutes for its service, never a two-hour default; no 120-minute constant in the field code", () => {
+    for (const s of all) {
+      expect(s.window, s.id).not.toMatch(TIME_RANGE)
+      const def = serviceFor(s.visit!.kind, s.visit!.property?.zones ?? 6)!
+      expect(s.span, s.id).toBe(s.opens === null ? undefined : rangeWords(s.opens, def.slotMinutes))
+      expect(s.ends, s.id).toBe(s.opens === null ? null : s.opens + def.slotMinutes)
+    }
+    for (const m of MESSAGES) expect(m.body).not.toMatch(TIME_RANGE)
     const dir = path.join(process.cwd(), "src/app/(admin)/admin/_screens/field")
     for (const f of fs.readdirSync(dir).filter((n) => /\.tsx?$/.test(n) && !/\.(test|stories)\./.test(n))) {
       const text = fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*") && !l.trim().startsWith("/**")).join("\n")
