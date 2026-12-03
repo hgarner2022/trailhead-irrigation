@@ -1,5 +1,6 @@
 // What one person may find and open in the field (docs/ROLES.md, Dec 1 2026). A tech sees only the customers and jobs tied to their own visits, plus search to find or add a customer; an admin sees everything.
 // Pure, like `quote-access.ts`: the caller says whose customers they are, and the lists, the search and the pages ask here. Nothing checks a role anywhere else.
+import { formatPhone } from "@/lib/format/contact"
 import { recordHref } from "@/components/blocks/record-preview-model"
 import { telHref } from "@/components/blocks/CustomerCard"
 import type { SearchHit } from "@/lib/admin/search-hit"
@@ -36,7 +37,7 @@ export function fieldHits(world: { customers: readonly SearchCustomer[]; jobs: r
   const phone = digits(q)
   const customers = ownRows(world.customers, (c) => c.id, v)
     .filter((c) => `${c.name} ${c.street}`.toLowerCase().includes(q) || (phone.length >= 3 && digits(c.phone ?? "").includes(phone)))
-    .map((c): SearchHit => ({ kind: "customer", id: c.id, title: c.name, detail: c.street, href: recordHref.customer(c.id), ...(c.phone ? { contact: c.phone, callHref: telHref(c.phone) } : {}) }))
+    .map((c): SearchHit => ({ kind: "customer", id: c.id, title: c.name, detail: c.street, href: recordHref.customer(c.id), ...(c.phone ? { contact: formatPhone(c.phone), callHref: telHref(c.phone) } : {}) }))
   const jobs = ownRows(world.jobs, (j) => j.customerId, v)
     .filter((j) => `${j.name} ${j.title} ${j.property}`.toLowerCase().includes(q))
     .map((j): SearchHit => ({ kind: "job", id: j.id, title: j.title, detail: `${j.name}, ${j.property}`, href: recordHref.job(j.id) }))

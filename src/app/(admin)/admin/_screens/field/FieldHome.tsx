@@ -58,7 +58,7 @@ export function FieldHome({ day, now, money, team, needRows, counts, sent, who, 
     if (!out.ok) return
     setGone((g) => [...g, next.id])
     onOpen(next.id)
-    toast(`Texted ${next.firstName}: ${who} is on the way. `, async () => (setGone((g) => g.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
+    toast(`Texted ${next.firstName}. `, async () => (setGone((g) => g.filter((x) => x !== next.id)), onMyWayUndo?.(next.id)))
   }
   const hero = money.find((m) => m.label === "Today")
   const rest = money.filter((m) => m.label !== "Today")
