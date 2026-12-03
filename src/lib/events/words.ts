@@ -156,7 +156,7 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const at = timeTail(d.startTime)
       // an office move says whether the customer was texted, and asked to reply YES; a move with no `texted` fact (an older row, the customer's own) says nothing
       const told = d.quiet === true ? ", not texted" : d.asked === true ? ", customer asked to confirm" : ""
-      // the same day with a time Ryan gave: "Repair given a time, Mon, Nov 23, 9 to 11 am"
+      // the same day with a time Ryan gave: "Repair given a time, Mon, Nov 23 at 9:00 am"
       if (d.sameDay === true && at && weekdayDay(d.day)) return `${name} given a time, ${weekdayDay(d.day)}${at}${told}`
       return `${from && to ? `${name} moved from ${from} to ${to}${at}` : to ? `${name} moved to ${to}${at}` : `${name} moved`}${by}${told}`
     }

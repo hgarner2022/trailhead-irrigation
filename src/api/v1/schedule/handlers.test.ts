@@ -118,7 +118,7 @@ describe("schedule.offerDays", () => {
   const offer = (over: Partial<{ town: "Erie" | "Longmont" | "Lafayette"; kind: "turn-on" | "blowout" | "inspection" }> = {}) =>
     callApi(ctxFor(db, readKey), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8, ...over })
 
-  it("offers the three best of the soonest five open days inside the dates, each with a two-hour window, and the offers carry the labels and open starts", async () => {
+  it("offers the three best of the soonest five open days inside the dates, each with its exact start, and the offers carry the labels and open starts", async () => {
     const { days, offers } = await offer()
     expect(days).toHaveLength(3)
     expect(days.map((d) => d.day)).toEqual([...days.map((d) => d.day)].sort())

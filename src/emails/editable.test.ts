@@ -75,6 +75,14 @@ describe("saved templates", () => {
     expect(migratePlaceholders("Your {truck} comes {date}.")).toBe("Your comes {day}.")
     expect(migratePlaceholders("See you soon {nextVisit}.")).toBe("See you soon.")
   })
+  it("keep an older saved {window} working: it renders the exact start, and the day alone when there is no time", () => {
+    expect(migratePlaceholders("your {service} is {day}, {window}. {who} will be there.")).toBe("your {service} is {day} at {time}. {who} will be there.")
+    expect(migratePlaceholders("{who} is coming tomorrow at {window} for your {service}.")).toBe("{who} is coming tomorrow at {time} for your {service}.")
+    const saved = [{ key: "date-set", channel: "sms" as const, body: "your {service} is {day}, {window}. {who} will be there." }]
+    const body = bodyOf(overridesOf(saved), "date-set", "sms")
+    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: "8:00 am", who: "Ryan" })).toBe("your spring turn-on is Friday, May 7 at 8:00 am. Ryan will be there.")
+    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: null, who: "Ryan" })).toBe("your spring turn-on is Friday, May 7. Ryan will be there.")
+  })
   it("apply only where they pass the rules, so a bad save never breaks a send", () => {
     const overrides = overridesOf([
       { key: "day-before", channel: "sms", body: "{who} is on the way tomorrow, {day}." },

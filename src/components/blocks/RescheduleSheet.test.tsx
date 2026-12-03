@@ -67,7 +67,7 @@ describe("RescheduleSheet", () => {
   it("says so and offers Text Ryan when no day is open", async () => {
     render(<RescheduleSheet {...props} days={[]} />)
     await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
-    expect(screen.getByText("No open days left in this window. Text Ryan.")).toBeInTheDocument()
+    expect(screen.getByText("No open days left. Text Ryan.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Text Ryan" })).toBeInTheDocument()
     expect(screen.queryByRole("radio")).toBeNull()
     expect(screen.queryByRole("grid")).toBeNull()

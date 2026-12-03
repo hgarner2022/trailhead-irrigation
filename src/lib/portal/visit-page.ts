@@ -26,7 +26,7 @@ export interface VisitPageModel {
   label: string | null
   pill: VisitPill
   dayLine: string
-  /** the day as a card heading, and the line under it: the window promise, or the window with who is coming */
+  /** the day as a card heading, and the line under it: the time promise, or the exact time with who is coming */
   dayHeading: string
   dayDetail: string | null
   /** the first name of who is coming, once the customer has been told (with the time); null before */

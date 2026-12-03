@@ -34,12 +34,3 @@ export function crewSummary(input: CrewSummaryInput): string {
   if (input.notMarkedDone > 0) parts.push(`${plural(input.notMarkedDone, "visit")} from yesterday ${input.notMarkedDone === 1 ? "is" : "are"} late.`)
   return parts.join(" ")
 }
-
-/** "8 to 10 am" for a visit that starts at 08:00: the two-hour window the day-before text gives. */
-export function twoHourWindow(startTime: string): string {
-  const hour = Number(startTime.slice(0, 2))
-  const end = hour + 2
-  const word = (h: number) => `${h % 12 === 0 ? 12 : h % 12}`
-  const ampm = (h: number) => (h >= 12 ? "pm" : "am")
-  return ampm(hour) === ampm(end) ? `${word(hour)} to ${word(end)} ${ampm(end)}` : `${word(hour)} ${ampm(hour)} to ${word(end)} ${ampm(end)}`
-}
