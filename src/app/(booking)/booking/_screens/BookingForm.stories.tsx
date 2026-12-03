@@ -495,7 +495,7 @@ export const AddressOnFileTest: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
     await userEvent.click(await canvas.findByRole("button", { name: /^Spring turn-on/ }))
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
-    await expect(await canvas.findByRole("button", { name: "10 zones" })).toHaveAttribute("aria-pressed", "true")
+    await expect(await canvas.findByRole("button", { name: "8 zones" })).toHaveAttribute("aria-pressed", "true")
     await expect(canvas.queryByText(/Andrea|Dalton|4242/)).toBeNull()
   },
 }

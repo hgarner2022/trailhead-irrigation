@@ -41,7 +41,7 @@ describe("the shipped templates never say a span of hours", () => {
   })
 
   it.each(EDITABLE_MESSAGES)("the Settings default for $key $channel, filled with a timed visit", (m) => {
-    range(m.key, fillTemplate(m.body, { firstName: "Andrea", service: "spring turn-on", address: "412 Briggs Street", day: "Friday, May 7", time: "8:00 am", who: "Ryan" }))
+    range(m.key, fillTemplate(m.body, { firstName: "Andrea", service: "spring turn-on", address: "480 Briggs St", day: "Friday, May 7", time: "8:00 am", who: "Ryan" }))
   })
 
   it("the calendar entry says the exact start in its words and runs its own minutes", () => {

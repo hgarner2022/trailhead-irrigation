@@ -10,7 +10,7 @@ const base: VisitPageModel = {
   dayLine: "Wednesday, April 28. We'll text you the time the day before.",
   dayHeading: "Wednesday, April 28",
   dayDetail: "We'll text you the time the day before.",
-  where: "412 Briggs Street, Erie",
+  where: "480 Briggs St, Erie",
   mustBeHome: true,
   included: "8 zones, start up, check each head",
   priceLine: "$120, charged to the Visa ending 4242 after the visit",
@@ -45,7 +45,7 @@ describe("VisitPage", () => {
     expect(screen.getByText("Booked")).toBeInTheDocument()
     expect(screen.getByText("Wednesday, April 28")).toBeInTheDocument()
     expect(screen.getByText("We'll text you the time the day before.")).toBeInTheDocument()
-    expect(screen.getByText("412 Briggs Street, Erie")).toBeInTheDocument()
+    expect(screen.getByText("480 Briggs St, Erie")).toBeInTheDocument()
     expect(screen.getByText("Someone must be home")).toBeInTheDocument()
     expect(screen.getByText("8 zones, start up, check each head")).toBeInTheDocument()
     expect(screen.getByText("$120, charged to the Visa ending 4242 after the visit")).toBeInTheDocument()

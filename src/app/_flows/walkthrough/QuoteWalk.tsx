@@ -13,7 +13,11 @@ import { PhoneInbox } from "./PhoneInbox"
 // you were sent, one with a $300 deposit and one with none, so both ways to Approve can be walked. What the customer gets after deciding shows in the inbox. Nothing
 // is sent or charged. Client component.
 
-const FIRST = { deposit: WITH_DEPOSIT, none: NO_DEPOSIT } as const
+/** The quotes in the walk are sent to the walk's one customer, Andrea Dalton at 480 Briggs St (the quote screens' own stories keep their own sample customers). */
+const toAndrea = (q: QuoteView, number: string): QuoteView => ({ ...q, number, firstName: "Andrea", email: "andrea.dalton@example.com", address: "480 Briggs St", channel: "both" })
+export const WALK_DEPOSIT = toAndrea(WITH_DEPOSIT, "Q-2027-0007")
+export const WALK_NO_DEPOSIT = toAndrea(NO_DEPOSIT, "Q-2027-0008")
+const FIRST = { deposit: WALK_DEPOSIT, none: WALK_NO_DEPOSIT } as const
 type Which = keyof typeof FIRST
 const LINK = (q: QuoteView) => `https://www.trailheadirrigation.com/quote/${q.number}`
 const facts = (q: QuoteView) => ({ first: q.firstName, service: q.service, address: q.address, total: money(q.total), ...(q.deposit ? { deposit: money(q.deposit) } : {}), number: q.number, link: LINK(q) })

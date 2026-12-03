@@ -8,7 +8,7 @@ const booked: NextVisitProps = {
   heading: "Wednesday, April 28 at 10:30 am",
   detail: "",
   service: "Spring turn-on",
-  where: "412 Briggs Street, Erie",
+  where: "480 Briggs St, Erie",
   label: "Season Pass 2027",
   mustBeHome: true,
   href: "/account/visits/v1",

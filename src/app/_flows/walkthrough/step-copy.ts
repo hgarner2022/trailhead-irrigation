@@ -5,13 +5,13 @@ import type { StepKey } from "./routes"
 
 export const STEP_COPY: Record<StepKey, { line: string }> = {
   signin: { line: "You are Andrea Dalton. Enter your email to get a sign-in link." },
-  empty: { line: "You have nothing booked yet. Home shows what Ryan offers. Tap Book a visit." },
-  book: { line: "You are signed in, so we know your address, yard and card. Pick a service, then a time, and confirm." },
+  empty: { line: "This is Home for a customer with nothing booked yet. It shows what Ryan offers. Tap Book a visit." },
+  book: { line: "You are signed in, so we know your address, yard and card. Pick a service, then a day and time, and confirm." },
   again: { line: "Book again. Type the same street and it says On file." },
   texts: { line: "You just booked. This is the text you get the moment the day is booked. Tap the link in it, or switch to Mail." },
   account: { line: "This is your Trailhead account: your next visit, an invoice to pay and your Season Pass. Tap anything." },
   list: { line: "These are all your visits, coming up and past. Tap one." },
-  visits: { line: "This is a visit of yours. Tap Reschedule to pick another day and time, then confirm." },
+  visits: { line: "This is a visit of yours. Tap Pick another day and time, choose both, then confirm." },
   pay: { line: "Ryan sent you an invoice. It comes by text or email, not in your account. Tap the link, then Pay by card. Then View the receipt." },
   receipts: { line: "You paid. This is the receipt you get: a text, an email and a page. Tap a chip to see another way of paying." },
   buypass: { line: "Buy a Season Pass. Pick Season Pass on the Service step." },

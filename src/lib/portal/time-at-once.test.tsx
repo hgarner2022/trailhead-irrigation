@@ -31,7 +31,7 @@ describe("a visit with a chosen time", () => {
   })
   it("the Visits list says it on the row", () => {
     render(<VisitsScreen customer={andrea} jobs={[passJob, repairJob]} today={TODAY} />)
-    expect(document.body.textContent).toContain("Wed, Apr 28, 10:30 am")
+    expect(document.body.textContent).toContain("Wed, Apr 28 at 10:30 am")
     expect(document.body.textContent).not.toContain(LATER)
   })
   it("a one-off says its exact time on the row and the page", () => {

@@ -10,18 +10,18 @@ import type { PayBill } from "./pay-model"
 // How an invoice is paid, screen by screen (Hannah, Nov 21 2026: "On the invoice, how do they collect payment? Did you not show the Stripe setup here?"). The customer opens the
 // invoice from Home's Pay now, the invoice email's button or the text's link: the pay page (what it is for, the lines, "What we did", the total and the due day), then Stripe's card
 // page (drawn: card number, expiry and CVC, the unticked save box, the Pay button), Stripe's processing moment, then our Paid page with the receipt link. A customer with a card on
-// file sees "Pay $115 with Visa ending 4242" as one tap and "Use a different card" for the card page. Every state is a still at 375 and 1280; the hidden twins walk it.
+// file sees "Pay $145 with Visa ending 4242" as one tap and "Use a different card" for the card page. Every state is a still at 375 and 1280; the hidden twins walk it.
 
 const bill: PayBill = {
   id: "inv_1",
   number: "INV-2027-0001",
   firstName: "Andrea",
   serviceName: "repair",
-  address: "412 Briggs Street",
-  lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 115 }],
+  address: "480 Briggs St",
+  lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 145 }],
   tax: 0,
-  total: 115,
-  dueOn: "2027-12-01",
+  total: 145,
+  dueOn: "2027-04-22",
   paidOn: null,
   status: "sent",
   receiptUrl: null,
@@ -45,7 +45,7 @@ type Story = StoryObj<typeof meta>
 export const InvoiceLaptop: Story = { ...laptop }
 export const InvoicePhone: Story = { ...phone }
 
-/** 1b. A customer with a card on file: "Pay $115 with Visa ending 4242" is the one filled button; "Use a different card" opens the card page. */
+/** 1b. A customer with a card on file: "Pay $145 with Visa ending 4242" is the one filled button; "Use a different card" opens the card page. */
 export const SavedCardLaptop: Story = { ...laptop, args: { bill: saved } }
 export const SavedCardPhone: Story = { ...phone, args: { bill: saved } }
 
@@ -71,10 +71,10 @@ export const CardPath: StoryObj<typeof PayFlow> = {
   render: () => <PayFlow bill={bill} email="andrea.dalton@example.com" processingMs={0} onPaid={paidSpy} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    await userEvent.click(await c.findByRole("button", { name: "Pay $115 by card" }))
+    await userEvent.click(await c.findByRole("button", { name: "Pay $145 by card" }))
     await expect(await c.findByText("Save my payment method for future use")).toBeInTheDocument()
     await expect(c.getByRole("checkbox", { name: "Save my payment method for future use" })).not.toBeChecked()
-    await userEvent.click(c.getByRole("button", { name: "Pay $115" }))
+    await userEvent.click(c.getByRole("button", { name: "Pay $145" }))
     await waitFor(() => expect(paidSpy).toHaveBeenCalledWith({ saveCard: false, withSaved: false }))
   },
 }
@@ -86,7 +86,7 @@ export const SavedCardPath: StoryObj<typeof PayFlow> = {
   render: () => <PayFlow bill={saved} email="andrea.dalton@example.com" processingMs={0} onPaid={savedSpy} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    await userEvent.click(await c.findByRole("button", { name: "Pay $115 with Visa ending 4242" }))
+    await userEvent.click(await c.findByRole("button", { name: "Pay $145 with Visa ending 4242" }))
     await waitFor(() => expect(savedSpy).toHaveBeenCalledWith({ saveCard: false, withSaved: true }))
   },
 }

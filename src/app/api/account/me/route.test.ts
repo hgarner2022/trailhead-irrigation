@@ -22,7 +22,7 @@ describe("GET /api/account/me", () => {
     expect(res.headers.get("Cache-Control")).toBe("private, no-store")
   })
   it("answers signedIn true for a customer, with no name, email or id in the body", async () => {
-    authMock.mockResolvedValue({ principal: { type: "customer", customerId: "c1", email: "andrea@example.com", organizationId: "o1" } })
+    authMock.mockResolvedValue({ principal: { type: "customer", customerId: "c1", email: "andrea.dalton@example.com", organizationId: "o1" } })
     const body = await (await GET()).json()
     expect(body).toEqual({ signedIn: true })
     expect(JSON.stringify(body)).not.toMatch(/andrea|c1|o1/)

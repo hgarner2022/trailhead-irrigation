@@ -24,7 +24,7 @@ const local = (html: string) => html.replaceAll(`${ORIGIN}/images/`, "/images/")
 /** `@media (prefers-color-scheme:dark)` made always-on, so the dark palette can be looked at without changing the computer's setting. */
 const forceDark = (html: string) => html.replace("@media (prefers-color-scheme:dark)", "@media all")
 
-export function MailFrame({ subject, html, text, width, label, dark = false, to = "andrea@example.com" }: MailFrameProps) {
+export function MailFrame({ subject, html, text, width, label, dark = false, to = "andrea.dalton@example.com" }: MailFrameProps) {
   const [tab, setTab] = useState<"email" | "text">("email")
   const [night, setNight] = useState(false)
   const [height, setHeight] = useState(900)

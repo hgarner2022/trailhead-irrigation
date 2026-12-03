@@ -27,7 +27,7 @@ import { BookingContact, TermsLine } from "./booking-contact"
 import { CalendarGroups } from "./booking-day"
 import { PassAddOn, QuoteDetails, ServiceDetails } from "./booking-details"
 import { dayGroups, heldPicksOf, heldPrefsOf, type OffersFor } from "./booking-groups"
-import { bookedPassOf, upsellPrices } from "./booking-pass-model"
+import { bookedPassOf, passSummaryOf, upsellPrices } from "./booking-pass-model"
 import { PreferenceGroups, preferenceQuestion } from "./booking-preference"
 import { LeaveDialog } from "./booking-leave"
 import { StepField } from "@/components/blocks/StepField"
@@ -42,14 +42,14 @@ import { ACTIONS, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, QUOTE_QUESTI
 // included, zones, questions, access, a note and photos, and on a single turn-on or blowout "Upgrade to a Season Pass". Then the day as a calendar, who we reach, a card (the card on file only to the email on
 // file), a review, the booked card. A service we quote is address, services, "Details" and contact with no day. Back is the browser's Back; Close asks only once something is entered. Nothing is kept before contact.
 
-export type { Booked, BookingFormProps, BookingProgress, Requested } from "./booking-form-types"
+export type { Booked, BookedPassSummary, BookedPassVisit, BookingFormProps, BookingProgress, Requested } from "./booking-form-types"
 
 const TYPING = new Set(["text", "email", "tel", "radio"])
 const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep }: BookingFormProps) {
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
@@ -146,7 +146,8 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
   useEffect(() => {
-    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: service.kind !== "pass" && !signedIn, card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: givenConsent("booking", termsAt ?? new Date().toISOString(), { pass: service.kind === "pass" || Boolean(signedIn) }) })
+    if (step === "done" && !quote && !callback && service && pick?.day && pick.start) onBooked?.({ service: service.name, zones: fields.zones, day: pick.day, start: pick.start, street: street || "480 Briggs St", town: town ?? "Erie", firstName: fields.firstName || "Andrea", email: fields.email, phone: fields.phone, channel, photos: photos.length, marketing: service.kind !== "pass" && !signedIn, card: cardWords(cardNow, offered), onFile: Boolean(property), emailDiffers: emailDiffers(property, fields.email), consent: givenConsent("booking", termsAt ?? new Date().toISOString(), { pass: service.kind === "pass" || Boolean(signedIn) }) })
+    if (step === "done" && !quote && !callback && service?.kind === "pass" && plan) onPassBooked?.(passSummaryOf(plan, heldPicks, heldPrefs, { zones: fields.zones, street: street || "", town: town ?? "Erie", firstName: fields.firstName, email: fields.email, phone: fields.phone, channel, card: cardWords(cardNow, offered) }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
   const next = () => {

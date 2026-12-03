@@ -79,7 +79,7 @@ export const MESSAGES: MessageDef[] = [
   { id: "canceled-by-us", name: "Visit canceled by us", journey: "Booking and visits", kind: "none", channels: ["text", "email"], klass: "transactional", renderer: "not built", prototype: ["text", "email"], exportName: "CanceledByUs",
     when: "When the office cancels a visit. Today nothing is sent: the customer finds out by phone or not at all. Prototype: the fact, what was and was not charged, and the phone.", text: (first) => canceledByUsText(f.CANCELED_BY_US, { optOut: first }), proposed: () => proposed.canceledByUsEmail(f.CANCELED_BY_US) },
   { id: "note-paused", name: "A text sent as an email", journey: "Booking and visits", kind: "any text kind", channels: ["email"], klass: "transactional", renderer: "src/emails/plain.ts", exportName: "TextSentAsEmail",
-    when: "While texts are paused (Twilio error 30034): the text's own words go as an email in the same frame, so nothing is dropped.", current: live("on-the-way", f.PAUSED_TEXT), proposed: () => proposed.plainEmail(f.PAUSED_TEXT, "Ryan is on the way to 412 Briggs Street for your repair") },
+    when: "While texts are paused (Twilio error 30034): the text's own words go as an email in the same frame, so nothing is dropped.", current: live("on-the-way", f.PAUSED_TEXT), proposed: () => proposed.plainEmail(f.PAUSED_TEXT, "Ryan is on the way to 480 Briggs St for your repair") },
 
   // ---- Billing
   { id: "invoice", name: "Invoice", journey: "Billing", kind: "invoice", channels: ["text", "email"], klass: "transactional", renderer: "src/sms/texts.ts, src/emails/invoice.ts", exportName: "Invoice",

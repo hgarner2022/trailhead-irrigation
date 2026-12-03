@@ -5,8 +5,8 @@ import type { VisitPageModel } from "@/lib/portal/visit-page"
 
 export type BookedTimes = Record<string, string>
 
-/** The day line with the time: a row's "Tue, Apr 20" becomes "Tue, Apr 20, 10:30 am". */
-export const rowDayWithTime = (dayWords: string, start: string | undefined): string => (start ? `${dayWords}, ${clock12(start)}` : dayWords)
+/** The day line with the time: a row's "Tue, Apr 20" becomes "Tue, Apr 20 at 10:30 am". */
+export const rowDayWithTime = (dayWords: string, start: string | undefined): string => (start ? `${dayWords} at ${clock12(start)}` : dayWords)
 
 /** The visit page's day heading, line and detail with the booked time; a done, canceled or untimed visit is returned as it is. */
 export function withBookedTime(model: VisitPageModel, start: string | undefined, facts: { scheduled: boolean; who?: string | null; told: boolean }): VisitPageModel {

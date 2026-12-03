@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { NextVisitCard, type NextVisitProps } from "./NextVisitCard"
 
-const booked: NextVisitProps = { heading: "Wednesday, April 28 at 10:30 am", detail: "Ryan is coming.", service: "Spring turn-on", where: "412 Briggs Street, Erie", label: "Season Pass 2027", mustBeHome: true, href: "/account/visits/v1" }
+const booked: NextVisitProps = { heading: "Wednesday, April 28 at 10:30 am", detail: "Ryan is coming.", service: "Spring turn-on", where: "480 Briggs St, Erie", label: "Season Pass 2027", mustBeHome: true, href: "/account/visits/v1" }
 
 describe("NextVisitCard", () => {
   it("shows the day with its exact time once, who is coming, what and where, the pass label and Someone must be home", () => {
@@ -10,7 +10,7 @@ describe("NextVisitCard", () => {
     expect(screen.getByRole("heading", { name: "Wednesday, April 28 at 10:30 am" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Wednesday, April 28 at 10:30 am" })).toHaveAttribute("href", "/account/visits/v1")
     expect(screen.getByText("Ryan is coming.")).toBeInTheDocument()
-    expect(screen.getByText("Spring turn-on · 412 Briggs Street, Erie")).toBeInTheDocument()
+    expect(screen.getByText("Spring turn-on · 480 Briggs St, Erie")).toBeInTheDocument()
     expect(screen.getByText("Season Pass 2027")).toBeInTheDocument()
     expect(screen.getByText("Someone must be home")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Pick another day" })).toBeInTheDocument()

@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vitest"
 import { RescheduleSheet } from "./RescheduleSheet"
 
 const days = ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"]
-const props = { service: "Spring turn-on", address: "412 Briggs Street", currentDay: "2027-04-28", days, textHref: "sms:+19706927270?&body=Hi" }
+const props = { service: "Spring turn-on", address: "480 Briggs St", currentDay: "2027-04-28", days, textHref: "sms:+19706927270?&body=Hi" }
 
 describe("RescheduleSheet", () => {
   it("is the one calendar: the soonest open day selected and marked, the visit's own day marked Your day, one button that names the day and a way to keep the old one", async () => {
     render(<RescheduleSheet {...props} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
-    expect(screen.getByRole("heading", { name: "Pick another day" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
+    expect(screen.getByRole("heading", { name: /^Pick another day/ })).toBeInTheDocument()
     expect(screen.getByRole("grid", { name: "Open days, April 2027" })).toBeInTheDocument()
     // a day only is asked for: no start times, no radios, no list of days with a button for more
     expect(screen.queryByRole("radio")).toBeNull()
@@ -25,7 +25,7 @@ describe("RescheduleSheet", () => {
 
   it("reaches a day in the next month with the arrow", async () => {
     render(<RescheduleSheet {...props} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     await userEvent.click(screen.getByRole("button", { name: "Next month" }))
     await userEvent.click(screen.getByRole("button", { name: "Wednesday, May 5" }))
     expect(screen.getByRole("button", { name: "Move it to Wednesday, May 5" })).toBeInTheDocument()
@@ -34,7 +34,7 @@ describe("RescheduleSheet", () => {
   it("moves the visit to the chosen day through the action and says it did, with the new day texted", async () => {
     const onPick = vi.fn(async () => ({ ok: true as const }))
     render(<RescheduleSheet {...props} onPick={onPick} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     await userEvent.click(screen.getByRole("button", { name: "Friday, April 30" }))
     await userEvent.click(screen.getByRole("button", { name: "Move it to Friday, Apr 30" }))
     expect(onPick).toHaveBeenCalledWith("2027-04-30")
@@ -44,14 +44,14 @@ describe("RescheduleSheet", () => {
 
   it("shows the handler's own words when the move is refused, and stays open", async () => {
     render(<RescheduleSheet {...props} onPick={async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." })} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
     expect(await screen.findByRole("alert")).toHaveTextContent(/^That day is not one of the days on offer; pick another\.$/)
   })
 
   it("adds Try again, or text Ryan only to its own fallback, when the move failed without a reason", async () => {
     render(<RescheduleSheet {...props} onPick={async () => ({ ok: false as const })} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't save that day. Try again, or text Ryan.")
   })
@@ -59,14 +59,14 @@ describe("RescheduleSheet", () => {
   it("says Pick a day for a visit with no day, and books the day", async () => {
     const onPick = vi.fn(async () => ({ ok: true as const }))
     render(<RescheduleSheet {...props} currentDay={null} onPick={onPick} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick a day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick a day/ }))
     await userEvent.click(screen.getByRole("button", { name: "Book Thursday, Apr 29" }))
     expect(await screen.findByRole("heading", { name: "You're booked for Thursday, April 29." })).toBeInTheDocument()
   })
 
   it("says so and offers Text Ryan when no day is open", async () => {
     render(<RescheduleSheet {...props} days={[]} />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     expect(screen.getByText("No open days left. Text Ryan.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Text Ryan" })).toBeInTheDocument()
     expect(screen.queryByRole("radio")).toBeNull()
@@ -77,7 +77,7 @@ describe("RescheduleSheet", () => {
     const onPickTime = vi.fn(async () => ({ ok: true as const }))
     const offers = [{ day: "2027-04-29", times: [{ start: "09:00" }, { start: "10:30" }] }, { day: "2027-04-30", times: [{ start: "13:00" }] }]
     render(<RescheduleSheet {...props} offers={offers} onPickTime={onPickTime} currentStart="10:30" />)
-    await userEvent.click(screen.getByRole("button", { name: "Pick another day" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     expect(screen.getByRole("heading", { name: "Pick another day and time" })).toBeInTheDocument()
     expect(screen.getByText("Your own time, 10:30 am, is offered again.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Tap a time" })).toBeDisabled()

@@ -32,7 +32,7 @@ export const money = (n: number) => (n < 0 ? `-$${(-n).toLocaleString("en-US")}`
 /** A line's total: quantity times price. */
 export const lineTotal = (l: PayBill["lines"][number]) => l.quantity * l.unitPrice
 
-/** The line under the total: "Due Dec 1", or "Past due since Dec 1" once the day has passed. */
+/** The line under the total: "Due Apr 22", or "Past due since Apr 22" once the day has passed. */
 export const dueWords = (bill: Pick<PayBill, "dueOn" | "status">) => `${bill.status === "overdue" ? "Past due since" : "Due"} ${monthDay(bill.dueOn)}`
 
 /** "Paid Nov 20, thank you". */
@@ -45,7 +45,7 @@ export const payLabel = (bill: Pick<PayBill, "total">) => `Pay ${money(bill.tota
 export const introWords = (bill: Pick<PayBill, "firstName" | "number" | "serviceName" | "address">) =>
   `Hi ${bill.firstName}, here is invoice ${bill.number}${bill.serviceName ? ` for your ${bill.serviceName}` : ""}${bill.address ? ` at ${bill.address}` : ""}.`
 
-/** The one-tap button for a customer with a card on file: "Pay $115 with Visa ending 4242". */
+/** The one-tap button for a customer with a card on file: "Pay $145 with Visa ending 4242". */
 export const payWithLabel = (bill: Pick<PayBill, "total">, card: string) => `Pay ${money(bill.total)} with ${card}`
 
 /** Where "View the receipt" goes once paid: our printable receipt page (the one receipt address, with the card receipt link inside it), through the invoice while the payment is not known yet. */

@@ -17,10 +17,10 @@ const base: VisitPageModel = {
   dayLine: "Wednesday, April 28 at 10:30 am.",
   dayHeading: "Wednesday, April 28 at 10:30 am",
   dayDetail: null,
-  where: "412 Briggs Street, Erie",
+  where: "480 Briggs St, Erie",
   mustBeHome: true,
   included: "8 zones, start up, check each head",
-  priceLine: "$120, charged to the Visa ending 4242 after the visit",
+  priceLine: "$145, charged to the Visa ending 4242 after the visit",
   money: { tone: "none", label: "" },
   receipts: [],
   invoice: null,
@@ -28,12 +28,12 @@ const base: VisitPageModel = {
   cancel: "yes",
   canCalendar: true,
   changeLine: "You can change this until Monday, April 26, 11:59 pm.",
-  textBody: "Hi Ryan, it's Andrea Lopez at 412 Briggs Street about my spring turn-on on Wednesday, April 28.",
+  textBody: "Hi Ryan, it's Andrea Dalton at 480 Briggs St about my spring turn-on on Wednesday, April 28.",
   textHref: "sms:+19706927270?&body=Hi%20Ryan",
 }
 const offers = fixtureCalendarDays(60, "2027-04-15", "2027-05-14")
 const slots = {
-  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="412 Briggs Street" currentDay="2027-04-28" days={[]} offers={offers} currentStart="10:30" onPickTime={async () => ({ ok: true })} textHref={base.textHref} />,
+  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="480 Briggs St" currentDay="2027-04-28" days={[]} offers={offers} currentStart="10:30" onPickTime={async () => ({ ok: true })} textHref={base.textHref} />,
   cancelSlot: <CancelVisitSheet service="Spring turn-on" dayWords="Wednesday, April 28" consequence="Nothing is charged. Your Season Pass stays and this visit comes off it." textHref={base.textHref} />,
   calendarSlot: <AddToCalendarLinks googleHref="https://calendar.google.com/calendar/render?action=TEMPLATE" icsHref="/api/visits/v1/calendar.ics?token=t" />,
 }
@@ -88,10 +88,10 @@ export const PaidLaptop: Story = {
 }
 export const InvoiceSentPhone: Story = {
   ...phone,
-  args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
+  args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Apr 22" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
   // the state is said once, in the banner: no Money item with "Invoice sent" under it
   play: async ({ canvas }) => {
-    await expect(canvas.queryByText("Invoice sent, due Dec 1")).toBeNull()
+    await expect(canvas.queryByText("Invoice sent, due Apr 22")).toBeNull()
     await expect(canvas.queryByText("Money")).toBeNull()
   },
 }

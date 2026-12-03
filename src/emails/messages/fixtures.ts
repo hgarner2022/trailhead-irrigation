@@ -1,4 +1,4 @@
-// One story, told in every message: Andrea Dalton, 412 Briggs Street, Erie. A repair on Wednesday, April 28 at 10:30 am with Ryan, invoice INV-2026-0042 for it,
+// One story, told in every message: Andrea Dalton, 480 Briggs St, Erie. A repair on Wednesday, April 28 at 10:30 am with Ryan, invoice INV-2026-0042 for it,
 // a Season Pass for the year. The same people and numbers as the walkthroughs, so the messages read as one customer's weeks. Made up; nothing is sent.
 import type { PlainData } from "../plain"
 import { receiptNumber } from "../format"
@@ -12,7 +12,7 @@ import type { NewRequestStaffData, QuoteDecidedStaffData, QuoteEmailData, Reques
 import type { PreferenceRequestData } from "../design/preference-request"
 
 export const ORIGIN = "https://www.trailheadirrigation.com"
-export const STREET = "412 Briggs Street"
+export const STREET = "480 Briggs St"
 export const CARD = "Visa ending 4242"
 export const CHECK_NUMBER = "2210"
 
@@ -73,7 +73,7 @@ export const VISIT_CANCELLED: VisitCancelledData = { ...base, serviceName: "repa
 export const CANCELED_BY_US: CanceledByUsData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
 export const TIPS: TipsData = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, unsubscribeUrl: `${ORIGIN}/account/unsubscribe` }
 export const SIGN_IN: SignInData = { origin: ORIGIN, url: `${ORIGIN}/account/sign-in/verify?token=abc123`, host: "www.trailheadirrigation.com" }
-export const PAUSED_TEXT: PlainData = { origin: ORIGIN, firstName: "Andrea", plainBody: "Trailhead: Ryan is on the way to 412 Briggs Street for your repair." }
+export const PAUSED_TEXT: PlainData = { origin: ORIGIN, firstName: "Andrea", plainBody: "Trailhead: Ryan is on the way to 480 Briggs St for your repair." }
 
 export const NOT_CLOSED: NotClosedCrewData = { origin: ORIGIN, visits: [{ customer: "Andrea Dalton", name: "repair", day: "2027-04-28", town: "Erie" }, { customer: "Marcus Bell", name: "fall blowout", day: "2027-04-28", town: "Lafayette" }] }
 export const ADMIN_ALERT: AdminAlertData = { origin: ORIGIN, title: "New Season Pass: Andrea, Erie, 8 zones", detail: "Andrea in Erie bought a 2027 Season Pass.", path: "/admin/jobs" }

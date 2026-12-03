@@ -20,7 +20,7 @@ export interface NextVisitProps {
   detail?: string | null
   /** "Spring turn-on" */
   service: string
-  /** "412 Briggs Street, Erie" */
+  /** "480 Briggs St, Erie" */
   where: string
   /** "Season Pass 2027" */
   label?: string | null

@@ -5,15 +5,16 @@
 import type { ReviewRow } from "@/components/blocks/BookingReview"
 import type { BookedVisitLine } from "@/components/blocks/BookedCard"
 import type { TimingPreference } from "@/lib/admin/types"
-import { clock12, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
+import { dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import { exactVisits, passPlanFor, type PassPlan, type PassVisitPlan, type PlanKind } from "@/lib/booking/pass-visits"
 import { RENEWAL_NOTE, SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { money } from "@/lib/booking/services"
 import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/season-pass"
 import { timingLine } from "@/lib/portal/preference-words"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
-import { longDay, shortDay } from "@/lib/portal/words"
+import { longDay } from "@/lib/portal/words"
 import type { FormStep } from "./booking-form-model"
+import type { BookedPassSummary } from "./booking-form-types"
 
 export const VISIT_NAMES: Record<PlanKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 /** "Spring turn-on", or "Spring turn-on 2028" for a visit that belongs to next season. */
@@ -54,17 +55,23 @@ export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: 
   return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits, ...renewal]
 }
 
+/** What a Season Pass bought in the form holds, for the host (`onPassBooked`): each visit open now with the day and time picked, every other with its timing preference. */
+export function passSummaryOf(plan: PassPlan, picks: Picks, prefs: Prefs, who: Omit<BookedPassSummary, "season" | "visits">): BookedPassSummary {
+  const exact = (v: PassPlan["visits"][number]) => v.mode === "exact"
+  return { ...who, season: plan.season, visits: plan.visits.map((v) => ({ kind: v.kind, day: exact(v) ? picks[v.kind]?.day ?? null : null, start: exact(v) ? picks[v.kind]?.start ?? null : null, preference: exact(v) ? null : prefs[v.kind] ?? "recommended" })) }
+}
+
 /** The booked card's lines and the visits with an exact day, from what the customer chose. */
-export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string }[] } {
+export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string; start: string | null }[] } {
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
-    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? `${shortDay(p.day)}${p.start ? `, ${clock12(p.start)}` : ""}` : "No day yet" }
+    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet" }
     return { name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: SCHEDULE_NOTE }
   })
   const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: RENEWAL_NOTE }))
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]
-    return p?.day ? [{ name: visitName(v), day: p.day }] : []
+    return p?.day ? [{ name: visitName(v), day: p.day, start: p.start }] : []
   })
   return { name, lines: [...lines, ...carried], exact }
 }

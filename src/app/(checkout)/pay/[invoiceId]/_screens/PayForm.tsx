@@ -28,7 +28,7 @@ export interface SavedCardPay {
 /**
  * The pay button. It runs the action (a server action in the live page, a stub in stories), which redirects to Stripe's card form
  * on success; a problem comes back as one sentence under the button. Pressed once, it waits: a second press cannot open a second form.
- * A customer with a card on file (`saved`) gets that as the one filled button, "Pay $115 with Visa ending 4242", and the card form
+ * A customer with a card on file (`saved`) gets that as the one filled button, "Pay $145 with Visa ending 4242", and the card form
  * as a plain outline button under it, "Use a different card" (Hannah, Nov 21 2026).
  */
 export function PayForm({ label, action, saved }: { label: string; action: PayAction; saved?: SavedCardPay }) {

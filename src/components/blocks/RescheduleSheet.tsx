@@ -11,7 +11,7 @@ import { TextRyan } from "./TextRyan"
 import { clock12, dayAtTime, startDay, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 
-// Reschedule (or Pick a day): the open days on the one calendar (`DayCalendar`), the soonest preselected and marked, the visit's own day marked "Your day", one button that names the day,
+// Reschedule (or Pick a day; the button and the sheet's title read alike, "Pick another day and time" when it picks a time): the open days on the one calendar (`DayCalendar`), the soonest preselected and marked, the visit's own day marked "Your day", one button that names the day,
 // and "None of these? Text Ryan" (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4; "the calendar is everywhere", Nov 23 2026). It never offers a typed day; the server accepts only a day it
 // offered. The sheet scrolls inside: the title and the button stay in view on a phone. The answer
 // stays in the sheet: "Moved to Thursday, April 30. We sent you the new day." `onPick` is the server action; `{ ok: false, message }` keeps the sheet
@@ -23,7 +23,7 @@ export type SheetResult = { ok: boolean; message?: string } | void
 export interface RescheduleSheetProps {
   /** "Spring turn-on" */
   service: string
-  /** "412 Briggs Street" */
+  /** "480 Briggs St" */
   address: string
   /** the day the visit has now; absent for a visit with no day yet ("Pick a day") */
   currentDay?: string | null
@@ -77,7 +77,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
     // Once it said Moved, closing it refreshes the page so the new day shows behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
       <DialogTrigger asChild>
-        <Button className={className} variant={quiet ? "outline" : "default"}>{moving ? "Pick another day" : "Pick a day"}</Button>
+        <Button className={className} variant={quiet ? "outline" : "default"}>{title}</Button>
       </DialogTrigger>
       <DialogContent data-slot="reschedule-sheet" data-done={done !== null} className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0">
         {done ? (

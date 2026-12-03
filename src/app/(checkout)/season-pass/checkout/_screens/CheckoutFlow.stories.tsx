@@ -26,8 +26,8 @@ const answers: Partial<CheckoutFields> = {
   turnOnPreference: "earlier",
   blowoutPreference: "recommended",
   firstName: "Andrea",
-  lastName: "Anderson",
-  email: "andrea@example.com",
+  lastName: "Dalton",
+  email: "andrea.dalton@example.com",
   phone: "(970) 555-0123",
 }
 
@@ -116,7 +116,7 @@ export const Renewal: Story = {
     season: 2028,
     today: "2027-11-02",
     initialStep: 4,
-    renewal: { passId: "p-last", season: 2028, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123", place: { id: "property-1", label: "123 Trailhead Way, Erie, CO", line1: "123 Trailhead Way", town: "Erie", state: "CO", zip: "80516" }, zones: 8, inspection: false, needsCustomerHome: false, accessNote: "", card: { last4: "4242", expires: "2029-08" } },
+    renewal: { passId: "p-last", season: 2028, firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123", place: { id: "property-1", label: "123 Trailhead Way, Erie, CO", line1: "123 Trailhead Way", town: "Erie", state: "CO", zip: "80516" }, zones: 8, inspection: false, needsCustomerHome: false, accessNote: "", card: { last4: "4242", expires: "2029-08" } },
   },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas }) => {
@@ -255,8 +255,8 @@ export const WalkthroughTest: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
 
     await userEvent.type(await canvas.findByLabelText("First name"), "Andrea")
-    await userEvent.type(canvas.getByLabelText("Last name"), "Anderson")
-    await userEvent.type(canvas.getByLabelText("Email"), "andrea@example.com")
+    await userEvent.type(canvas.getByLabelText("Last name"), "Dalton")
+    await userEvent.type(canvas.getByLabelText("Email"), "andrea.dalton@example.com")
     await userEvent.type(canvas.getByLabelText("Phone"), "9705550123")
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
 

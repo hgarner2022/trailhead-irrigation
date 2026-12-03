@@ -57,7 +57,7 @@ export const accessOf = (known: KnownProperty): "yes" | "no" => (known.mustBeHom
 export const emailDiffers = (known: KnownProperty | null, email: string): boolean => known !== null && email.trim() !== "" && !sameEmail(email, known.email)
 
 /** The prototype's stand-in: one property, 480 Briggs St in Erie (80516), Andrea Dalton's. The live form asks the server, which answers the same way for every visitor. */
-export const FIXTURE_KNOWN: KnownProperty = { key: "480 briggs st|80516", zones: 10, controller: "Hunter", mustBeHome: false, contact: { firstName: "Andrea", lastName: "Dalton" }, email: "andrea.dalton@example.com", card: "Visa ending 4242" }
+export const FIXTURE_KNOWN: KnownProperty = { key: "480 briggs st|80516", zones: 8, controller: "Rachio 3", mustBeHome: true, contact: { firstName: "Andrea", lastName: "Dalton" }, email: "andrea.dalton@example.com", card: "Visa ending 4242" }
 export const fixtureKnown = (place: Pick<PlaceSuggestion, "line1" | "zip"> | null): KnownProperty | null => (place && addressKey(place) === FIXTURE_KNOWN.key ? FIXTURE_KNOWN : null)
 
 /** The words the form uses for it. The mark sits on the review's address row, beside nothing personal. */
