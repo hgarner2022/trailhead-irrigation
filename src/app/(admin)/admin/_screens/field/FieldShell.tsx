@@ -25,7 +25,7 @@ export function FieldShell({ banner, header, bar, children, className }: FieldSh
       {banner}
       {header}
       {inShell ? <div className={cn(column, "flex flex-1 flex-col gap-5 pt-2 pb-4")}>{children}</div> : <main className={cn(column, "flex flex-1 flex-col gap-5 pt-4 pb-6")}>{children}</main>}
-      {bar && <div className={cn("z-30", inShell ? "fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-[430px] before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:to-transparent" : "sticky bottom-0")}>{bar}</div>}
+      {bar && <div className={cn("z-30", inShell ? "fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-[430px] before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:via-cream/80 before:to-transparent" : "sticky bottom-0")}>{bar}</div>}
       {bar && inShell && <div aria-hidden className="h-20" />}
     </div>
   )

@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite"
 import "./storybook.css"
+import { unnamedControls } from "../src/lib/a11y/unnamed-controls"
 import { FieldFrameGate } from "../src/app/(admin)/admin/_screens/field/field-frame"
 
 const preview: Preview = {
@@ -87,6 +88,13 @@ const preview: Preview = {
     a11y: { test: "error" },
   },
   tags: ["autodocs"],
+  // Every control of the team phone app has an accessible name (Dec 3 2026: a screen reader and an AI agent drive the app by its accessibility tree). Each "Admin/Tech view" story fails on an unnamed button, link or input.
+  afterEach: async ({ title, canvasElement }) => {
+    if (!title.startsWith("Admin/Tech view")) return
+    const root = canvasElement.ownerDocument.body
+    const found = unnamedControls(root).filter((d) => !d.includes("sb-"))
+    if (found.length > 0) throw new Error(`Unnamed controls in the field app: ${found.join(", ")}`)
+  },
   // The team phone app is a phone: in a wide window it sits in a centred phone frame, labelled (story chrome; see field-frame.tsx). `parameters.fieldFrame: false` opts a story out.
   decorators: [
     (Story, ctx) => (

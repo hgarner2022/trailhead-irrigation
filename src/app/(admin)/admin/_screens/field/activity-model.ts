@@ -40,6 +40,8 @@ export interface ActivityRow {
   visitId: string
   customerId: string
   group: "Today" | "Earlier"
+  /** the Mountain day it happened on, "2026-11-11" */
+  day: string
 }
 
 /** The feed: the events this person may read, as the office's words, newest first, grouped by Mountain day. `ownVisitIds` is the visits a tech has had (an admin passes none and reads all). */
@@ -49,7 +51,7 @@ export function activityFor(role: "admin" | "tech", ownVisitIds: ReadonlySet<str
   const rows = timelineOf(allowed, []).map((l): ActivityRow => {
     const e = by.get(l.id)!
     // a photo's line is the actor beside "added a photo"; every other line is the sentence alone with its actor in front
-    return { id: l.id, at: l.at, text: `${l.actor}: ${l.what}`, visitId: e.visitId, customerId: e.customerId, group: dayOf(l.at, TIME_ZONE) === today ? "Today" : "Earlier" }
+    return { id: l.id, at: l.at, text: `${l.actor}: ${l.what}`, visitId: e.visitId, customerId: e.customerId, group: dayOf(l.at, TIME_ZONE) === today ? "Today" : "Earlier", day: dayOf(l.at, TIME_ZONE) }
   })
   return { today: rows.filter((r) => r.group === "Today"), earlier: rows.filter((r) => r.group === "Earlier") }
 }

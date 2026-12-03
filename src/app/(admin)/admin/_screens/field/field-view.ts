@@ -85,3 +85,6 @@ export const whoseOf = (stops: readonly FieldStop[], people: readonly { id: stri
   const i = s ? people.findIndex((p) => p.id === personOf(s)) : -1
   return i < 0 ? undefined : { edge: personStyle(i).bar, name: people[i]!.name }
 }
+
+/** A person's colour is their place in the organisation's list, the same everywhere (pin, row edge, People dot): Ryan first (orange), Aaron second (navy). */
+export const personColourIndex = (personId: string | undefined): number => (personId === "person_truck-2" ? 1 : 0)

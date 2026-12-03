@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import type { Person, Visit } from "@/lib/admin/types"
 import { routeFeatures, shadeFeatures, styleOrBlank, webglSupported } from "./day-map-style"
 import { EmptyState } from "./EmptyState"
-import { fillMarker, focusMarker, hereElement, type MarkerMode } from "./day-map-markers"
+import { fillMarker, focusMarker, hereElement, placeMarkerLabels, type MarkerMode } from "./day-map-markers"
 import { hasPoint, personClass, routeNumbers, stopLine, stopsDescription, townBounds, type HollowStop } from "./day-map-helpers"
 
 // One day's stops on real geography: open tiles from OpenFreeMap (no key),
@@ -38,6 +38,8 @@ export interface DayMapProps {
   onHover?: (id: string | undefined) => void
   /** what each pin says (Home: the start); left out, the stop's route number */
   pinLabel?: (stop: Visit) => string
+  /** Home's markers: what a screen reader and an agent hear for a pin ("Visit 3, 11:45 am, 792 Cherry Ave"); left out, the pins stay hidden from them (the office's list beside the map is the accessible path) */
+  pinName?: (stop: Visit, number: number | string) => string
   /** Home's markers (opt-in, the office's map leaves it out): a numbered pin with its start time beside it, the next one emphasised, the person's own dot, no route lines or patches; the selected one is centred */
   markers?: MarkerMode
   className?: string
@@ -55,12 +57,12 @@ interface Pin {
 }
 
 /** the room the Home map keeps clear of its day line and the cards that overlap its foot, and of the labels at the right of a pin */
-const MARKER_PADDING = { top: 28, bottom: 100, left: 36, right: 84 }
+const MARKER_PADDING = { top: 28, bottom: 128, left: 36, right: 84 }
 const SELECTED_PIN = "ring-4 ring-primary/50"
 const HOVER_PIN = ["ring-4", "ring-primary", "scale-125", "z-10"]
 const HOLLOW_PIN = "flex size-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-navy bg-background shadow-md transition-transform"
 
-export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hoverId, onHover, pinLabel, markers, className }: DayMapProps) {
+export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hoverId, onHover, pinLabel, pinName, markers, className }: DayMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const MarkerCtor = useRef<typeof Marker | null>(null)
@@ -69,6 +71,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
   const popup = useRef<Popup | null>(null)
   const hereDot = useRef<Marker | null>(null)
   const eased = useRef<string | undefined>(undefined)
+  const layout = useRef<() => void>(() => undefined)
   const mode = useRef(markers)
   const hover = useRef(onHover)
   const select = useRef(onSelect)
@@ -119,6 +122,12 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
         map.addSource(ROUTES, { type: "geojson", data: { type: "FeatureCollection", features: [] } })
         map.addLayer({ id: `${ROUTES}-line`, type: "line", source: ROUTES, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "colour"], "line-width": 3, "line-opacity": 0.8 } })
         }
+        // Home's labels: each time sits on the free side of its pin, or is left off when two pins are closer than a label is wide
+        layout.current = () => {
+          const m = mode.current
+          if (m && map) placeMarkerLabels(pins.current, (at) => map!.project(at), el.getBoundingClientRect(), m.stateOf, selected.current)
+        }
+        map.on("moveend", () => layout.current())
         popup.current = new MapPopup({ closeButton: false, closeOnClick: false, offset: 18 })
         MarkerCtor.current = MapMarker
         mapRef.current = map
@@ -159,9 +168,12 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
       const colour = personClass(Math.max(0, people.findIndex((p) => p.id === stop.personId)))
       const label = pinLabel?.(stop) ?? String(numbers.get(stop.id))
       const state = m?.stateOf(stop.id)
-      const key = `${stop.lng},${stop.lat},${colour},${label},${state ?? ""}`
+      const key = `${stop.lng},${stop.lat},${colour},${label},${state ?? ""},${stop.id === selected.current}`
+      const name = m && pinName ? pinName(stop, numbers.get(stop.id) ?? "") : ""
       // a pin is drawn one way in the office's map and another in Home's markers (a number and its time, a check once done)
       const paint = (pinEl: HTMLElement) => {
+        // a pin is a real button for a screen reader and an agent only where the screen names it; the office's map keeps its pins hidden
+        if (name) (pinEl.setAttribute("role", "button"), pinEl.setAttribute("tabindex", "0"), pinEl.setAttribute("aria-label", name), pinEl.removeAttribute("aria-hidden"))
         if (m) return fillMarker(pinEl, { number: numbers.get(stop.id) ?? "", time: label, state: state!, colour, focused: stop.id === selected.current })
         pinEl.className = cn(PIN, colour, stop.id === selected.current && SELECTED_PIN)
         pinEl.textContent = label
@@ -178,6 +190,9 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
       pin.dataset.visit = stop.id
       pin.setAttribute("aria-hidden", "true")
       paint(pin)
+      pin.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") (event.preventDefault(), select.current(stop.id))
+      })
       pin.addEventListener("click", (event) => {
         event.stopPropagation()
         select.current(!mode.current && stop.id === selected.current ? undefined : stop.id)
@@ -197,6 +212,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
       const lats = [...placed.map((s) => s.lat), ...(m?.here ? [m.here[1]] : [])]
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: m ? MARKER_PADDING : 60, maxZoom: 14, duration: 0 })
     }
+    layout.current()
   }, [state, stops, people])
 
   // The selection only toggles a class on the pins that exist and moves the popup.
@@ -207,6 +223,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     if (mode.current) {
       // Home's markers: the chosen one is emphasised and moved to the middle of the map (no popup: the card under the map says the rest)
       for (const [id, pin] of pins.current) focusMarker(pin.el, id === selectedId)
+      layout.current()
       // the first selection is the next visit and the view stays on the whole day; a later one (a card swiped, a marker pressed) moves the map to it
       if (chosen && eased.current !== undefined && eased.current !== selectedId) map.easeTo({ center: [chosen.lng, chosen.lat], padding: MARKER_PADDING, duration: 350 })
       eased.current = selectedId

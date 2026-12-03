@@ -360,6 +360,15 @@ One full-width primary, 48 high (56 where a wet thumb is likely), safe-area padd
 ### 5.5 Status pills: the one vocabulary
 `StatusPill` only; a state is never colour alone.
 
+### 5.5a A person's colour (Dec 3 2026, fix round 3)
+**One rule, everywhere:** a person's colour is their place in the organisation's list, the office Schedule's own `personStyle(index)` (Ryan first, orange; Aaron second, navy; then green, lake blue, plum). It is the same on a map pin, a Schedule row's left edge and the People dot. **A card's or row's coloured left edge appears only on a screen whose list holds more than one person** (Schedule: Everyone, Week); a screen that lists one person's visits (Home's cards, a tech's whole app) has no coloured edge at all, because the colour would say nothing there, and the pill says the state (the old Home edge was a STATE colour, navy for Ahead, which read as Aaron's colour on Ryan's cards). Home's pins stay in the person's own colour, so Aaron's pins are navy and Ryan's orange wherever either appears. Code: `personColourIndex` in `field-view.ts` for Home, `whoseOf` for lists.
+
+### 5.5b Accessible names (Dec 3 2026)
+Every control in the field app has an accessible name that says what it is and what it is about ("Bryan Foster, 792 Cherry Ave, Repair, 11:45 am to 1:45 pm, Ahead"; a map pin "Visit 3, 11:45 am, 792 Cherry Ave", a real button, not hidden). A screen reader and an AI agent drive the app by its accessibility tree. `unnamedControls` (`src/lib/a11y/unnamed-controls.ts`) is run after every `Admin/Tech view` story by the Storybook preview's `afterEach`, which fails the story on any unnamed button, link or input.
+
+### 5.5c The "+" and the end of a list (Dec 3 2026)
+The round "+" never covers a row. On a screen with a pinned action bar it sits in that bar's row at the right; on every other screen it sits in a reserved strip (`field-fab-strip`, the pinned bar's height and look) above the tab bar, so a list scrolls under the strip and ends above it. The day line on Home's map has a solid scrim (`field-home-scrim`), the map's labels are placed by `placeLabels` (a time goes on the free side of its pin, or is left off when two pins are closer than a label is wide; the focused and the next pin always keep theirs).
+
 | About | Words (the office's) |
 |---|---|
 | A visit or job | Unscheduled, Scheduled, Today, Active, Late, Complete, Canceled; Not done as a visit's outcome |

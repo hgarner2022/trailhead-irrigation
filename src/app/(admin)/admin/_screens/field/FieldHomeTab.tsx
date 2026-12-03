@@ -5,7 +5,7 @@ import type { Attention } from "@/lib/admin/types"
 import { FieldTeam } from "./FieldTeam"
 import { dayMoneyOf } from "./field-app-lists"
 import { isPastWindow, myDay, type FieldStop } from "./field-model"
-import { greetingFor } from "./field-view"
+import { greetingFor, personColourIndex } from "./field-view"
 import { HERE } from "./field-fixture"
 import { FieldHome, type FieldHomeProps } from "./FieldHome"
 import type { TeamRow } from "./team-model"
@@ -29,5 +29,5 @@ export function FieldHomeTab({ role, mine, team, teamName, meName, day, now, nee
   const all = [...mineToday.rows, ...teamToday.rows]
   const counts = { late: all.filter((r) => isPastWindow(r, now)).length, ahead: all.filter((r) => !r.done && !isPastWindow(r, now)).length, done: all.filter((r) => r.done).length }
   if (everyone) return <FieldTeam team={people} onPerson={rest.onPerson ?? (() => undefined)} onBack={() => setEveryone(false)} />
-  return <FieldHome role={role} title={greetingFor(now, who)} day={mineToday} now={now} here={HERE[mineToday.rows[0]?.visit?.personId ?? ""]} {...(admin ? { money: dayMoneyOf([...mine, ...team], day) } : {})} team={people} needRows={needRows} counts={counts} sent={sent} who={who} {...rest} onEveryone={() => setEveryone(true)} />
+  return <FieldHome role={role} title={greetingFor(now, who)} day={mineToday} now={now} here={HERE[mineToday.rows[0]?.visit?.personId ?? ""]} colour={personColourIndex(mineToday.rows[0]?.visit?.personId)} {...(admin ? { money: dayMoneyOf([...mine, ...team], day) } : {})} team={people} needRows={needRows} counts={counts} sent={sent} who={who} {...rest} onEveryone={() => setEveryone(true)} />
 }

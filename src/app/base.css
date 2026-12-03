@@ -149,6 +149,11 @@ h1, h2, h3 {
   :root[data-field-type] [data-slot="split-button"] {
     gap: 0.5rem;
   }
+  /* an office sheet's footer is a wrapping row; its one action (New quote) is the sheet's full-width pinned button on a phone, with its line under it */
+  :root[data-field-type] [data-slot="sheet-footer"] > div:only-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
   :root[data-field-type] [data-slot="split-button"] > [data-slot="button"] {
     border-radius: var(--radius-lg);
   }
