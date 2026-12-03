@@ -7,7 +7,7 @@ import type { FieldStop } from "./field-model"
 import { money } from "@/lib/admin/format"
 import { notDoneTag } from "@/lib/admin/not-done-flow"
 import { startWords } from "./field-model"
-import { rangeWords } from "@/components/blocks/time-grid-model"
+import { hoursSpan } from "@/components/blocks/time-grid-model"
 
 export interface FieldActionHooks {
   stop: FieldStop
@@ -24,7 +24,7 @@ const windowOf = (time: string | null | undefined, minutes: number): Pick<FieldS
   if (!time) return { window: "Any time", opens: null, ends: null }
   const [h, m] = time.split(":").map(Number)
   const opens = h! * 60 + (m ?? 0)
-  return { window: startWords(time), opens, ends: opens + minutes, ...(minutes > 0 ? { span: rangeWords(opens, minutes) } : {}) }
+  return { window: startWords(time), opens, ends: opens + minutes, ...(minutes > 0 ? { span: hoursSpan(opens, opens + minutes) } : {}) }
 }
 
 const ok = <T,>(data?: T): Outcome<T> => ({ ok: true, data: data as T })
