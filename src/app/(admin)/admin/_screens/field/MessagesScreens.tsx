@@ -90,7 +90,7 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
           {sections.map(({ section, rows }) => (
             <section key={section} aria-labelledby={`need-${section}`} data-slot="need-section" className="flex flex-col gap-2">
               <SectionHeading id={`need-${section}`} level={2} size="section">{`${section} (${rows.length})`}</SectionHeading>
-              <NeedsCard rows={rows} onOpen={onOpenNeed} label={section} />
+              <NeedsCard rows={rows} onOpen={onOpenNeed} label={section} readOnly={viewer.role !== "admin"} />
             </section>
           ))}
           {needRows.length === 0 && <Notice tone="neutral">Nothing needs you.</Notice>}
