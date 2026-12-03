@@ -206,6 +206,26 @@ export const SearchChipsForATech: Story = {
     await expect(chips.getAllByRole("button").map((c) => c.textContent)).toEqual(["Customers", "Jobs"])
   },
 }
+/** ONE Schedule: it opens on today; the day strip goes to another day or the Week, and Today snaps back. Ryan has ONE people control (no "X's day" mode). */
+export const OneSchedule: Story = {
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "tab", tab: "day" } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Schedule" })).toBeInTheDocument()
+    await expect(canvas.getByText("Next visit")).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /People/ })).toBeInTheDocument()
+    await expect(canvas.queryByText("Back to my day")).toBeNull()
+    const strip = () => within(canvas.getByRole("group", { name: "Day" }))
+    await userEvent.click(strip().getByRole("button", { name: "Fri 13" }))
+    await expect(await canvas.findByText("105 Weld County Rd 5")).toBeInTheDocument()
+    await expect(canvas.queryByText("Next visit")).toBeNull()
+    await userEvent.click(strip().getByRole("button", { name: "Week" }))
+    await expect(await canvas.findByText("736 Briggs St")).toBeInTheDocument()
+    await userEvent.click(within(canvas.getByRole("group", { name: "Day" })).getByRole("button", { name: "Today" }))
+    await expect(await canvas.findByText("Next visit")).toBeInTheDocument()
+  },
+}
+
 /** Messages: one row per customer with the last message and how it went; a tech reads their own customers' only. A row opens the thread; Send a message is the office's dialog. */
 export const Messages: Story = {
   ...phone,

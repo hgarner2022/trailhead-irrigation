@@ -23,7 +23,7 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const NextStop: Story = {
   ...phone,
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("heading", { level: 1, name: /^Today/ })).toBeInTheDocument()
+    await expect(canvas.getByRole("heading", { level: 1, name: /^Schedule/ })).toBeInTheDocument()
     await expect(canvas.getByText("206 Coal Creek Dr")).toBeInTheDocument()
     await expect(canvas.queryByText("4512")).toBeNull()
     await expect(canvas.queryByText("Side gate sticks. Lift the latch and push.")).toBeNull()

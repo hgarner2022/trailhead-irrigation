@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment, type ReactNode } from "react"
-import { FieldHeader, HeaderButtons, useFieldColumn } from "@/components/blocks/field"
+import { FieldHeader, useFieldColumn } from "@/components/blocks/field"
 import type { FieldStop, WeekDay } from "./field-model"
 import { todayRowOf, type Whose } from "./field-view"
 import type { AreaGroup } from "@/lib/admin/types"
@@ -26,7 +26,6 @@ export interface MyWeekScreenProps {
   me?: string
   onToggle?: (id: string) => void
   onSet?: (hidden: string[]) => void
-  onCreate?: () => void
   onInbox?: () => void
   areas?: AreaGroup[]
   /** under the title: the Schedule's day strip and an admin's people switch */
@@ -41,16 +40,13 @@ export interface MyWeekScreenProps {
   onPlace?: (id: string) => void
 }
 
-export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, onCreate, onInbox, areas = [], onOpen, unscheduled = [], controls, onPlace, whose }: MyWeekScreenProps) {
+export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, areas = [], onOpen, unscheduled = [], controls, onPlace, whose }: MyWeekScreenProps) {
   const { inShell, column } = useFieldColumn()
   return (
     <FieldShell
       header={
         <>
-          <FieldHeader
-            title="Schedule"
-            door={inShell ? undefined : <HeaderButtons onInbox={onInbox} unread={false} onCreate={onCreate} />}
-          />
+          <FieldHeader title="Schedule" />
           {controls && <div className={cn(column, "pt-2")}>{controls}</div>}
           {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
         </>

@@ -45,7 +45,7 @@ export const Offline: Story = {
 export const Failed: Story = {
   ...phone,
   render: () => (
-    <FieldShell header={<FieldHeader title="Today" />}>
+    <FieldShell header={<FieldHeader title="Schedule" />}>
       <FieldError title="Couldn't load your day." line="Your changes are safe on this phone." onRetry={fn()} />
     </FieldShell>
   ),
@@ -56,7 +56,7 @@ export const Failed: Story = {
 export const Loading: Story = {
   ...phone,
   render: () => (
-    <FieldShell header={<FieldHeader title="Today" />}>
+    <FieldShell header={<FieldHeader title="Schedule" />}>
       <FieldLoading />
     </FieldShell>
   ),
@@ -64,7 +64,7 @@ export const Loading: Story = {
 export const EmptyDay: Story = {
   ...phone,
   render: () => (
-    <FieldShell header={<FieldHeader title="Today" line="Thursday, November 12" />}>
+    <FieldShell header={<FieldHeader title="Schedule" line="Thursday, November 12" />}>
       <FieldEmpty icon={Sun} title="Nothing booked today." />
       <OfflineBanner />
       <FieldEmpty icon={WifiOff} title="No signal." />

@@ -7,7 +7,7 @@ import { useFieldColumn } from "./field-column"
 // outline secondary beside it. Order of the primary through a visit: On my way, Mark done, Collect. A `note` is one line above the buttons.
 
 /** the round "+" sits in the bar's row at the right while the frame shows it */
-const FAB_ROOM = "[[data-slot=field-app]:has([data-slot=field-fab])_&]:pr-[5rem]"
+const FAB_ROOM = "[[data-slot=field-app]:has([data-slot=field-fab])_&]:pr-[5.5rem]"
 
 export interface BarAction {
   label: ReactNode

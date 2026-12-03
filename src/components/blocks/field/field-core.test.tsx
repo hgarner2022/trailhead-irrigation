@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
+import { ActionBar, ChecklistRow, ChoiceRows, ContactActions, FieldChip, FieldEmpty, FieldError, FieldHeader, NextStopCard, OfflineBanner, PhotoStrip, FieldStopRow, FieldStopList, type StopCardData } from "."
 import { Sun } from "lucide-react"
 
 const stop: StopCardData = { id: "s", street: "206 Coal Creek Dr", town: "Erie", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "10 am", directionsHref: "https://maps.example/x", callHref: "tel:+13035550103" }
@@ -87,7 +87,7 @@ describe("field blocks, the core", () => {
         <FieldError title="Couldn't load your day." onRetry={retry} />
         <OfflineBanner waiting={2} />
         <FieldChip tone="warn">Unpaid</FieldChip>
-        <FieldHeader title="Today" line="Thursday" door={<HeaderButtons />} />
+        <FieldHeader title="Today" line="Thursday" />
       </>,
     )
     expect(screen.getByText("Nothing booked today.")).toBeInTheDocument()
@@ -96,6 +96,6 @@ describe("field blocks, the core", () => {
     expect(screen.getByRole("status")).toHaveTextContent("No signal. 2 waiting to send.")
     expect(screen.getByText("Unpaid")).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Create" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Create" })).toBeNull()
   })
 })

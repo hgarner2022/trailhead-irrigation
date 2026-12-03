@@ -36,7 +36,7 @@ function Group({ title, rows, about, onOpen }: { title: string; rows: ActivityRo
             <button type="button" onClick={() => onOpen(r)} className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-admin-body text-foreground [overflow-wrap:anywhere]">{r.text}</span>
-                <span className="type-admin-meta text-muted-foreground">{about(r)} <span className="whitespace-nowrap">{`· ${clockWords(clockMinutes(r.at))}`}</span></span>
+                <span className="type-admin-meta text-muted-foreground"><span className="whitespace-nowrap">{clockWords(clockMinutes(r.at))}</span> · {about(r)}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
             </button>

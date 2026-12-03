@@ -77,7 +77,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const teamStart = team ?? (role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? TEAM_STOPS : [])
   const [teamIds] = useState(() => new Set(teamStart.map((t) => t.id)))
   const [stops, setStops] = useState<FieldStop[]>(() => [...initial, ...teamStart])
-  const [mineIds] = useState(() => joinWorld(initial, day))
+  // the whole world's customers and jobs are joined for Ryan (he reads everyone's); a tech's are his own
+  const [mineIds] = useState(() => joinWorld([...initial, ...teamStart], day))
   const viewer: FieldViewer = useMemo(() => ({ role, me: "me", customerIds: [...mineIds, ...quoteCustomerIds] }), [role, mineIds, quoteCustomerIds])
   const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
@@ -240,7 +241,8 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
   // a count is conversations whose last message had trouble: replies are not modelled, so there is no unread
   const waitingMessages = conversationsOf(messages, people, viewer, "").filter((c) => c.trouble).length
-  const hasOwnBar = screen.at === "visit" || screen.at === "paid" || screen.at === "thread" || screen.at === "notifications"
+  // no "+" where a screen pins its own bar of actions (the stop, Paid, a thread) or is a record page with its own footer (Jobber replaces it on the visit page too)
+  const hasOwnBar = screen.at === "visit" || screen.at === "paid" || screen.at === "thread" || screen.at === "notifications" || (screen.at === "office" && "id" in screen.route && Boolean(screen.route.id))
   return (
     <FieldAppFrame
       role={role}

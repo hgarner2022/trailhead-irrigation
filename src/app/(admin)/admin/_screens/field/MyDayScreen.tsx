@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { CalendarCheck, Sun } from "lucide-react"
-import { ActionBar, FieldEmpty, FieldHeader, HeaderButtons, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
+import { ActionBar, FieldEmpty, FieldHeader, NextStopCard, OfflineBanner, PermissionAsk, useFieldColumn } from "@/components/blocks/field"
 import type { AreaGroup } from "@/lib/admin/types"
 import { TodayGroup } from "@/components/blocks/TodayGroup"
 import { TodayVisitRow } from "@/components/blocks/TodayVisitRow"
@@ -36,9 +36,6 @@ export interface MyDayScreenProps {
   onMyWayUndo?: (id: string) => void
   /** the signed-in person's first name: who is coming, in the text */
   who?: string
-  onCreate?: () => void
-  onInbox?: () => void
-  unread?: boolean
   notice?: ReactNode
   /** the admin's areas, for the town colour bar on each row */
   areas?: AreaGroup[]
@@ -62,7 +59,7 @@ export interface MyDayScreenProps {
   offline?: { waiting: number }
 }
 
-export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who = "Ryan", onCreate, onInbox, unread, notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Today", controls, onNeeds, onMyWayUndo, whose }: MyDayScreenProps) {
+export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who = "Ryan", notice, areas = [], offline, askNotifications, needs, money, needsCount = 0, title = "Schedule", controls, onNeeds, onMyWayUndo, whose }: MyDayScreenProps) {
   const { inShell } = useFieldColumn()
   const [gone, setGone] = useState<string[]>(sent)
   const toast = useUndoToast()
@@ -99,7 +96,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
         <FieldHeader
           title={title}
           line={day.dayWords}
-          door={inShell ? needsChip : <HeaderButtons onInbox={onInbox} onCreate={onCreate} />}
+          door={inShell ? needsChip : undefined}
         >
           {day.rows.length > 0 && (
             <p data-slot="field-day-count" className="type-admin-meta text-muted-foreground tabular-nums">

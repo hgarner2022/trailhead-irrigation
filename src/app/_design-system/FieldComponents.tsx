@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Camera, Sun } from "lucide-react"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { PEOPLE } from "@/app/(admin)/admin/_screens/field/field-app-fixture"
-import { ActionBar, ChecklistRow, ChoiceRows, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, HeaderButton, HeaderButtons, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
+import { ActionBar, ChecklistRow, ChoiceRows, FieldChip, FieldEmpty, FieldError, FieldHeader, FieldLoading, FieldStopList, FieldStopRow, HeaderButton, InboxList, OfflineBanner, PermissionAsk, PhotoStrip, QuickCreate } from "@/components/blocks/field"
 import { Notice } from "@/components/blocks/Notice"
 import { PhoneList } from "@/components/blocks/PhoneList"
 import { Button } from "@/components/ui/button"
@@ -90,7 +90,7 @@ export function FieldComponents() {
       </DsGroup>
       <DsGroup title="Chrome and feedback">
         <Spec name="Nav header (large title)" use="The screen's title and its line. Inside the app the header is the title and nothing else; Home alone adds More (left) and the Activity bell with its count (right). Create is the round button (FloatingCreate) at the bottom right, Search is a tab." never="A title and a second page header; actions in the tab bar." rn="Expo Router Stack with headerLargeTitle; headerRight for the bell and plus.">
-          <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" door={<HeaderButtons unread />} /></State>
+          <State label="Root" wide><FieldHeader level={2} title="Today" line="Thursday, November 12 · 5 visits" /></State>
           <State label="Drill-in" wide><FieldHeader level={2} title="206 Coal Creek Dr" line="Christopher Bishop · Fall blowout" back={{ label: "Today", onBack: () => undefined }} /></State>
         </Spec>
         <Spec name="Tab bar" use="Jobber's four, the same for both roles: Home, Schedule, Search, Messages (`fieldTabSpec`); an icon and a label on each, one active style, a count only on Messages." never="A second bar of the field's own; an action as a tab." rn="Expo Router native tabs (UITabBarController), same four places.">
