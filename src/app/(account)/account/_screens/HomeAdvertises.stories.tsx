@@ -6,7 +6,7 @@ import { AccountNav } from "@/components/blocks/AccountNav"
 import type { Pass } from "@/lib/admin/types"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
-import { andrea, dana, invoicedJob, passJobAllDone, repairJob } from "./account-fixtures"
+import { andrea, dana, invoicedJob, passJobAllDone, repairJob, passOf } from "./account-fixtures"
 import { filledButtons } from "./filled-buttons"
 import { HomeScreen } from "./HomeScreen"
 
@@ -14,7 +14,6 @@ import { HomeScreen } from "./HomeScreen"
 // `homeOffers` on the catalogue and the day: the season's visit (the turn-on March to May, the blowout September to November) and repair all year, up to three cards, each whole
 // card a link to its service page; Book a visit is the one filled button; the Season Pass sell card follows for someone holding no pass, its button an outline. An unpaid invoice
 // still comes first, and then Pay now is the one filled button and Book a visit an outline. Each at 375 and 1280.
-const pass = snapshot.passes[0] as Pass
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 const nothingOnOffer = bookingCatalogue(SERVICE_LIST, { repair: "off", "spring-turn-on": "off", "fall-blowout": "off" })
@@ -59,7 +58,7 @@ export const ReturningOneOffPhone: Story = { ...phone, render: returning, play: 
 export const ReturningOneOffLaptop: Story = { ...laptop, render: returning }
 
 /** A Season Pass holder in November with both visits done: repair beside the pass card, no blowout, no sell card (the pass renews by itself). */
-const passDone = home({ customer: andrea, jobs: [passJobAllDone], today: "2027-11-20", pass })
+const passDone = home({ customer: andrea, jobs: [passJobAllDone], today: "2027-11-20", pass: passOf(passJobAllDone) })
 export const PassHolderAllDonePhone: Story = {
   ...phone,
   args: { firstName: "Andrea" },

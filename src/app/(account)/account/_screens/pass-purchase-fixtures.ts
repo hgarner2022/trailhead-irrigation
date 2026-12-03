@@ -3,21 +3,13 @@
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { Pass } from "@/lib/admin/types"
 import type { BookedTimes } from "@/lib/portal/booked-time"
+import { passJob, passOf } from "./account-fixtures"
 
 const base = snapshot.passes[0] as Pass
-const NO_DAY = { payments: undefined, scheduledAt: undefined, scheduledOn: undefined, completedAt: undefined }
+void base
 
-/** April 14 2027: the turn-on is Wednesday, April 28 at 10:30 am; the blowout is "Preference: Early October". The July inspection is not on the pass. */
-export const aprilPass: Pass = {
-  ...base,
-  zones: 8,
-  turnOnPreference: "recommended",
-  blowoutPreference: "earlier",
-  visits: [
-    { ...base.visits[0]!, ...NO_DAY, id: "v1", window: "May", scheduledAt: "2027-04-28T16:30:00Z", scheduledOn: "2027-04-28", startTime: "10:30", amount: 165 },
-    { ...base.visits[2]!, ...NO_DAY, id: "v2", amount: 115 },
-  ],
-}
+/** April 14 2027: the turn-on is Wednesday, April 28 at 10:30 am; the blowout is "Preference: Our recommended, mid October". Read off `passJob`, so the pass card, the next visit and the plan agree. */
+export const aprilPass: Pass = passOf(passJob)
 export const aprilTimes: BookedTimes = { v1: "10:30" }
 
 /** January 12 2027: two preferences, no day for either. */

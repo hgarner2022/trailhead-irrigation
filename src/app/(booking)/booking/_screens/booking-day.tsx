@@ -13,7 +13,7 @@ export interface DayGroup {
   offers: readonly DayTimeOffer[]
   /** the service's length, so the start times fit it */
   minutes: number
-  /** false: a day only, no time (a Season Pass visit, as the checkout asks) */
+  /** false: a day only, no time. Nothing the customer books uses it: a visit with a day always has the exact time the customer tapped (Hannah, Dec 3 2026). */
   timed?: boolean
 }
 

@@ -1,5 +1,8 @@
 // Fixtures for the account stories and tests: customer-safe jobs as `jobs.list` sends them. Andrea holds a Season Pass and had a repair; Dana has only
 // one-off jobs. Days are in the 2027 season; `TODAY` sits two weeks before the turn-on (Wednesday, April 28).
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import { instantOf } from "@/lib/admin/shape"
+import type { Pass, PassVisit } from "@/lib/admin/types"
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
 
 export const TODAY = "2027-04-14"
@@ -127,4 +130,51 @@ export const blowoutDoneJob: PortalJobType = {
   ...repairJob,
   id: "job_blowout", name: "Fall blowout", kind: "other",
   visits: [visit({ id: "v9", jobId: "job_blowout", kind: "blowout", name: "Fall blowout", status: "completed", scheduledOn: "2027-10-08", completedOn: "2027-10-08", price: 95 })],
+}
+
+/** "10:30 am" gives "10:30"; "1:00 pm" gives "13:00": the start a visit's `window` carries, as a 24-hour clock. */
+const startOf = (words: string): string => {
+  const [, h, m, ap] = /^(\d+):(\d+) (am|pm)$/.exec(words)!
+  return `${String((Number(h) % 12) + (ap === "pm" ? 12 : 0)).padStart(2, "0")}:${m}`
+}
+
+/**
+ * The Season Pass the account's pass card and Season Pass tab show, read off the pass JOB so the two never disagree (Hannah, Dec 3 2026: the card said "May 3" while the next visit said April 28): the same
+ * visits, days, chosen times, preferences, zones and number. A visit whose `window` carries a start was booked at that exact time (`timeChosen`); one with none and a day reads the day only.
+ */
+export function passOf(job: PortalJobType, customer: PortalCustomerType = andrea): Pass {
+  const base = snapshot.passes[0] as Pass
+  const visits: PassVisit[] = job.visits
+    .filter((v) => v.kind === "turn-on" || v.kind === "inspection" || v.kind === "blowout")
+    .map((v) => {
+      const start = v.window ? startOf(v.window) : null
+      return {
+        kind: v.kind as PassVisit["kind"],
+        window: v.month ?? "",
+        id: v.id,
+        amount: v.price,
+        ...(v.scheduledOn ? { scheduledOn: v.scheduledOn, scheduledAt: instantOf(v.scheduledOn, start), ...(start ? { startTime: start, timeChosen: true } : {}) } : {}),
+        ...(v.completedOn ? { completedAt: instantOf(v.completedOn, "17:10") } : {}),
+      }
+    })
+  const preference = (kind: string) => job.visits.find((v) => v.kind === kind)?.preference ?? "recommended"
+  return {
+    id: job.id,
+    number: job.passNumber ?? base.number,
+    season: job.season ?? 2027,
+    clientId: customer.id,
+    firstName: customer.firstName,
+    ...(customer.lastName ? { lastName: customer.lastName } : {}),
+    town: "Erie",
+    zones: customer.properties[0]?.zones ?? 8,
+    turnOnPreference: preference("turn-on"),
+    blowoutPreference: preference("blowout"),
+    status: job.canceled ? "cancelled" : "active",
+    visits,
+    stripeUrl: base.stripeUrl,
+    jobberUrl: base.jobberUrl,
+    cardLast4: customer.card?.last4 ?? undefined,
+    cardExpires: customer.card?.expires ?? undefined,
+    consent: base.consent,
+  }
 }

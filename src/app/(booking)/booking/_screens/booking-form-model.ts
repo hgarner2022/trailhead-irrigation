@@ -93,8 +93,7 @@ export interface FormAnswers {
   when: string
   /** a Season Pass: Our recommended, Early season or Late season for each visit that is months away */
   prefs?: Record<string, TimingPreference>
-  /** a Season Pass's days: a day only, no time (as the checkout asks) */
-}
+  }
 
 /** Whether the day step ends in a call or a text from Ryan: no open day at all. */
 export function callbackMode(a: Pick<FormAnswers, "picks" | "offers" | "when">): boolean {

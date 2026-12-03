@@ -200,8 +200,9 @@ export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<
   const offers: Offers = {}
   for (const v of visitsOnSale(q.inspection, q.today)) {
     try {
-      const { days } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
-      offers[v.key] = days.map(({ day, personId, start, window }) => ({ day, personId, start, window }))
+      const { days, offers: full } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
+      // every start still open that day for the person offered, so the customer taps their own time (`times`, "HH:MM", soonest first)
+      offers[v.key] = days.map(({ day, personId, start, window }) => ({ day, personId, start, window, times: (full.find((o) => o.day === day)?.slots ?? []).filter((slot) => slot.personId === personId).map((slot) => slot.start).sort() }))
     } catch (error) {
       logCheckoutFailure("offerDays", "contact", undefined, error)
     }
