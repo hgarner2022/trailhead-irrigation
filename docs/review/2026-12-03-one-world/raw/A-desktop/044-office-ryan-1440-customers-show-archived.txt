@@ -1,0 +1,196 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Customers
+
+37 customers
+
+Show archived
+Search
+⌘K
+Prototype
+·
+Customers
+Start over
+Status
+Columns
+Customer
+	Status
+	Property
+	Next visit
+	Unpaid
+	Season Pass
+	
+Actions
+
+Andrea Dalton	
+Active	480 Briggs St, Erie	None	—
+Nothing due
+		New job
+Marcus Bell	
+Active	91 Main St, Longmont	None	
+$145
+		New job
+Dale Whitaker	
+Active	212 Main St, Lafayette	Mon, May 3	—
+Nothing due
+	
+Season Pass 2027	New job
+Priya Nair	
+New	77 Aspen Way, Firestone	None	—
+Nothing due
+		New job
+Hal Reed	
+Active	41 Cottonwood Dr, Erie	None	
+$145
+		New job
+Ivy Lund
+Do not service
+	
+Past customer	9 Meadow Ln, Louisville	None	—
+Nothing due
+		New job
+Gus Pratt	
+Archived	70 Ridge Rd, Lafayette	None	—
+Nothing due
+		New job
+Chris Dawson	
+Active	154 Aspen Ct, Louisville	None	—
+Nothing due
+		New job
+Christopher Hayes	
+Active	208 Briggs St, Longmont	None	
+$95
+		New job
+Bryan Foster	
+Active	792 Cherry Ave, Firestone	Today	—
+Nothing due
+		New job
+Megan Grant	
+Active	419 Cottonwood Cir, Erie	Today	—
+Nothing due
+		New job
+Josh Keller	
+Active	422 Coal Creek Dr, Broomfield	Today	—
+Nothing due
+		New job
+Lindsey Coleman	
+Active	105 Weld County Rd 5, Longmont	Nov 13	—
+Nothing due
+		New job
+Andy Larson	
+Active	845 Pine St, Longmont	Nov 13	—
+Nothing due
+		New job
+Ricky Keller	
+Active	103 Main St, Firestone	Nov 16	—
+Nothing due
+		New job
+Kelly Nolan	
+Active	852 Cherry Ave, Broomfield	Nov 16	—
+Nothing due
+		New job
+Ryan Zimmer	
+Active	736 Briggs St, Broomfield	Nov 18	—
+Nothing due
+		New job
+Amy Dawson	
+Active	100 Briggs St, Erie	Nov 18	—
+Nothing due
+		New job
+Christopher Bishop	
+Active	206 Coal Creek Dr, Erie	Today	—
+Nothing due
+		New job
+Nick Larson	
+Active	153 Weld County Rd 5, Broomfield	Today	—
+Nothing due
+		New job
+Paul Anderson	
+Active	312 Cherry Ave, Lafayette	Today	—
+Nothing due
+		New job
+Cory Hayes	
+Active	365 Pine St, Erie	Today	—
+Nothing due
+		New job
+Jair Owens	
+Active	418 Aspen Ct, Erie	Nov 13	—
+Nothing due
+		New job
+Paul Vance	
+Active	471 Meadowlark Ln, Erie	Nov 13	—
+Nothing due
+		New job
+Reese Holloway	
+Active	51 Shadow Ln, Firestone	None	
+$95
+		New job
+Joe Alvarez	
+Active	22 Pine St, Louisville	None	
+$145
+		New job
+Lena Park	
+Active	7 Oak Ct, Lafayette	Unscheduled	
+$145
+		New job
+Greg Olsen	
+Active	5 Birch Ln, Erie	None	
+$115
+		New job
+Sam Ortiz	
+Active	14 Aspen Dr, Firestone	None	—
+Nothing due
+		New job
+Dana Cho	
+Active	18 Cedar Way, Erie	None	—
+Nothing due
+		New job
+Priya Shah	
+Active	330 Elm Dr, Lafayette	None	—
+Nothing due
+		New job
+Tom Becker
+Do not service
+	
+New	600 Hill Rd, Broomfield	None	—
+Nothing due
+		New job
+Ana Ruiz	
+Active	9 Laurel St, Louisville	Unscheduled	
+$145
+		New job
+Beth Orr	
+New	33 Aspen Ct, Lafayette	None	—
+Nothing due
+		New job
+Nora Quinn	
+Active	12 Elk Ct, Louisville	Unscheduled	—
+Nothing due
+		New job
+Owen Pratt	
+New	40 Hill St, Erie	None	—
+Nothing due
+		New job
+Ravi Shah	
+Active	8 Willow Dr, Firestone	None	—
+Nothing due
+		New job

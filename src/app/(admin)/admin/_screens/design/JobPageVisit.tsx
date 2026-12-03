@@ -18,9 +18,9 @@ import { linesRule, visitPagePlan, type PageLine, type VisitPageInput } from "./
 // panel's OWN dialogs (`EditDialog`, `NotDoneDialog`) over a stand-in for the live actions. A technician (`readOnly`) has the `collect` scope (the shipped bar):
 // Mark done, On my way on the day and Collect payment. The lines are the live editing (`PageLines`). Nothing is sent.
 
-const TODAY = "2026-11-18"
+const TODAY = "2026-11-12"
 const PEOPLE = (snapshot as unknown as AdminData).settings.people
-const DAY: Partial<Record<JobState, string>> = { scheduled: "2026-11-24", today: TODAY, "on-the-way": TODAY, late: "2026-11-16", "done-unpaid": TODAY, "done-paid": TODAY }
+const DAY: Partial<Record<JobState, string>> = { scheduled: "2026-11-18", today: TODAY, "on-the-way": TODAY, late: "2026-11-10", "done-unpaid": TODAY, "done-paid": TODAY }
 const WORK: Partial<Record<JobState, VisitPageInput["work"]>> = { unscheduled: "needs-a-day", scheduled: "scheduled", today: "scheduled", "on-the-way": "scheduled", late: "scheduled", "done-unpaid": "done", "done-paid": "done", canceled: "cancelled" }
 const PAID: Partial<Record<JobState, number>> = { "done-paid": 145 }
 export const ANDREA_LINES: PageLine[] = [{ id: "line-1", name: "Repair", description: "A visit to find the problem and fix what we can that day.", quantity: 1, unitPrice: 145 }]

@@ -23,7 +23,7 @@ describe("job page, one trip", () => {
     it(`renders ${state} titled with the service, the customer under it`, () => {
       render(<JobPage job={jobPageOf(state)} />)
       expect(screen.getByRole("heading", { level: 1, name: "Sprinkler repair" })).toBeInTheDocument()
-      expect(screen.getByText("for Andrea Dalton · Added Nov 18")).toBeInTheDocument()
+      expect(screen.getByText("for Andrea Dalton · Added Nov 12")).toBeInTheDocument()
       expect(screen.getByRole("heading", { name: "Billing" })).toBeInTheDocument()
       const first = document.querySelector("[data-slot=record-footer] button")
       if (state in PRIMARY && PRIMARY[state]) expect(first).toHaveTextContent(PRIMARY[state] as string)
@@ -48,7 +48,7 @@ describe("job page, one trip", () => {
     render(<JobPage job={jobPageOf("invoice-sent")} />)
     expect(screen.getByRole("button", { name: "Collect payment" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Record the payment" })).toBeNull()
-    expect(document.querySelector("[data-slot=settled-line]")).toHaveTextContent(/\$145 unpaid\. Invoice INV-2026-0001 sent Nov 18, due Dec 2\./)
+    expect(document.querySelector("[data-slot=settled-line]")).toHaveTextContent(/\$145 unpaid\. Invoice INV-2026-0001 sent Nov 12, due Nov 26\./)
     const table = document.querySelector("[data-slot=invoice-table]") as HTMLElement
     expect(within(table).getByText("INV-2026-0001")).toBeInTheDocument()
     expect(within(table).getByText("Invoice sent")).toBeInTheDocument()
@@ -78,7 +78,7 @@ describe("job page, one trip", () => {
     expect(document.querySelector("[data-slot=payment-table]")).toBeNull()
     expect(within(table).getAllByRole("row")).toHaveLength(2)
     expect(within(table).getByText("INV-2026-0001")).toBeInTheDocument()
-    expect(within(table).getByText("Paid by Visa ending 4242 on Nov 18 · Ryan")).toBeInTheDocument()
+    expect(within(table).getByText("Paid by Visa ending 4242 on Nov 12 · Ryan")).toBeInTheDocument()
     expect(within(table).getByRole("link", { name: "View receipt" })).toBeInTheDocument()
     expect(within(table).getByRole("button", { name: /More for the \$145 payment/ })).toBeInTheDocument()
     expect(document.querySelector("[data-slot=billing-figures]")).toBeNull()
@@ -171,7 +171,7 @@ describe("job page, one trip", () => {
   })
 
   it("lets the reminder go by text, email or both, with the subject and the invoice's own pay link, and greys a channel with no address", () => {
-    render(<ReminderDialog who={{ first: "Marcus", channel: "text", phone: "(970) 555-0123", email: "" }} invoice={{ number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 12" }} onClose={() => undefined} onSend={() => undefined} />)
+    render(<ReminderDialog who={{ first: "Marcus", channel: "text", phone: "(970) 555-0123", email: "" }} invoice={{ number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 6" }} onClose={() => undefined} onSend={() => undefined} />)
     const email = screen.getByRole("radio", { name: "Email" })
     expect(email).toHaveAttribute("aria-disabled", "true")
     expect(screen.getByRole("radio", { name: "Text" })).toHaveAttribute("aria-checked", "true")
@@ -180,8 +180,8 @@ describe("job page, one trip", () => {
   })
 
   it("shows the email's subject over its first lines when Email is chosen", () => {
-    render(<ReminderDialog who={{ first: "Marcus", channel: "email", phone: "(970) 555-0123", email: "marcus@example.com" }} invoice={{ number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 12" }} onClose={() => undefined} onSend={() => undefined} />)
-    expect(screen.getByText("Reminder: $145 invoice for your sprinkler repair, due Nov 12")).toBeInTheDocument()
+    render(<ReminderDialog who={{ first: "Marcus", channel: "email", phone: "(970) 555-0123", email: "marcus@example.com" }} invoice={{ number: "INV-2026-0035", amount: "$145", service: "sprinkler repair", dueOn: "Nov 6" }} onClose={() => undefined} onSend={() => undefined} />)
+    expect(screen.getByText("Reminder: $145 invoice for your sprinkler repair, due Nov 6")).toBeInTheDocument()
     expect(document.body.textContent).toContain("by email at marcus@example.com")
     fireEvent.click(screen.getByRole("radio", { name: "Both" }))
     expect(document.body.textContent).toContain("by text and email")
@@ -340,7 +340,7 @@ describe("Schedule dialog crew options", () => {
     dlg({ initialPeople: ["Tech Two"] })
     const box = screen.getByRole("checkbox", { name: "Text Tech Two that it's assigned" })
     expect(box).not.toBeChecked()
-    expect(document.querySelector("[data-slot=crew-text]")).toHaveTextContent("Trailhead: you're on 480 Briggs St, Tue Nov 24, Sprinkler repair.")
+    expect(document.querySelector("[data-slot=crew-text]")).toHaveTextContent("Trailhead: you're on 480 Briggs St, Wed Nov 18, Sprinkler repair.")
     fireEvent.click(box)
     expect(document.querySelector("[data-slot=schedule-sentence]")).toHaveTextContent("Andrea gets a text with the day and time. Tech Two gets a text that it's assigned.")
     fireEvent.change(screen.getByLabelText(/Instructions for the crew/), { target: { value: "Gate code is 4417." } })

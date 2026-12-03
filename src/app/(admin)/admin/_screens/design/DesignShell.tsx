@@ -17,7 +17,7 @@ import { searchRequests } from "./requests/request-search"
 // belongs to (an invoice lights Invoices, a quote Quotes), and has the Search button: Cmd+K finds a request by name, and a quote or an invoice
 // by its number. A story passes the records it shows when they differ from the fixtures, so the counts and the search agree with the page.
 
-export const SHELL_USER = { initials: "HG", name: "Hannah" }
+export const SHELL_USER = { initials: "RG", name: "Ryan" }
 
 export interface DesignShellProps {
   current: AdminSection

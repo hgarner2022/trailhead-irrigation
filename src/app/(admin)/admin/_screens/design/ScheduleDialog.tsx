@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { hoursWords } from "@/lib/admin/day-fill"
+import { serviceFor, type ServiceKind } from "@/lib/services"
 import { shortDay as dayLabel } from "@/emails/format"
 import { clockLabel } from "../visit-panel-model"
 import { recommendedId } from "@/components/blocks/find-a-time-model"
@@ -54,15 +55,22 @@ export interface ScheduleDialogProps {
   bestFor?: (minutes: number) => BestTimes
 }
 
+/** The catalogue's length for the service a dialog names ("Repair", "Sprinkler repair", "Fall blowout", "Spring turn-on", a six zone yard), so the title and the start times it offers say the same length; 60 for a service it does not know. */
+export function minutesOfService(service: string): number {
+  const kind: ServiceKind | null = /repair/i.test(service) ? "repair" : /blowout/i.test(service) ? "blowout" : /turn-on/i.test(service) ? "turn-on" : /inspection/i.test(service) ? "inspection" : null
+  return (kind && serviceFor(kind, 6)?.slotMinutes) || 60
+}
+
 export function ScheduleDialog({ verb, first, channel = "text", address, service, signedIn = "Ryan Garner", onClose, onConfirm: confirmed, initialPeople = ["Ryan Garner"], initialCrewText = false, minutes, best: bestProp, title, lengthField, bestFor }: ScheduleDialogProps) {
   const ctx = useBestTimesContext()
-  const [length, setLength] = useState(minutes ?? 60)
+  const fromCatalogue = minutes ?? minutesOfService(service ?? "")
+  const [length, setLength] = useState(fromCatalogue)
   const best = lengthField && bestFor ? bestFor(length) : (bestProp ?? ctx?.best)
   const onConfirm = (r: ScheduleResult) => (ctx && !bestProp ? ctx.record(r, verb) : undefined, confirmed(r))
   const start = best ? [...best.rows, ...(best.forced ?? [])].find((r) => r.id === (best.initialPickId ?? (best.current ? undefined : recommendedId(best.rows)))) : undefined
   const own = best?.current && !start ? best.current : undefined
   const people0 = best && start ? [start.personName] : own ? [own.personName] : initialPeople
-  const [pick, setPick] = useState<Pick>({ dayIso: start?.day ?? own?.day, day: start ? dayLabel(start.day) : own ? dayLabel(own.day) : "Tue, Nov 24", time: start ? clockLabel(start.start) : own?.start ? clockLabel(own.start) : "Any time", person: people0[0]!, people: people0, crewText: initialCrewText && people0.some((p) => p !== signedIn), instructions: "" })
+  const [pick, setPick] = useState<Pick>({ dayIso: start?.day ?? own?.day, day: start ? dayLabel(start.day) : own ? dayLabel(own.day) : "Wed, Nov 18", time: start ? clockLabel(start.start) : own?.start ? clockLabel(own.start) : "Any time", person: people0[0]!, people: people0, crewText: initialCrewText && people0.some((p) => p !== signedIn), instructions: "" })
   return (
     <ConfirmDialog
       open
@@ -88,7 +96,7 @@ export function ScheduleDialog({ verb, first, channel = "text", address, service
           </Button>
         </div>
       )}
-      <SchedulePicker firstName={first} channel={channel} signedIn={signedIn} address={address} service={service} minutes={lengthField ? length : minutes} initialPeople={initialPeople} initialCrewText={initialCrewText} onChange={setPick} best={best} />
+      <SchedulePicker firstName={first} channel={channel} signedIn={signedIn} address={address} service={service} minutes={lengthField ? length : fromCatalogue} initialPeople={initialPeople} initialCrewText={initialCrewText} onChange={setPick} best={best} />
     </ConfirmDialog>
   )
 }

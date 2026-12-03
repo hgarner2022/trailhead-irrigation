@@ -29,10 +29,10 @@ export const QUOTE_FIXTURES: QuoteRecord[] = [
     requestId: "rq-dana",
     words: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line.",
     lines: [ln("d1", "Larger sprinkler repair", 0)],
-    createdOn: "2026-11-13T17:00:00Z",
+    createdOn: "2026-11-07T17:00:00Z",
     history: [
-      { at: "2026-11-13T15:20:00Z", actor: "Dana", what: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line.", note: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line." },
-      { at: "2026-11-13T17:00:00Z", actor: "Ryan", what: "Created from a request on Nov 13" },
+      { at: "2026-11-07T15:20:00Z", actor: "Dana", what: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line.", note: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line." },
+      { at: "2026-11-07T17:00:00Z", actor: "Ryan", what: "Created from a request on Nov 7" },
     ],
   }),
   base({
@@ -52,13 +52,13 @@ export const QUOTE_FIXTURES: QuoteRecord[] = [
     total: 1200,
     deposit: { amount: 300, percent: 25 },
     state: "sent",
-    createdOn: "2026-11-10T15:00:00Z",
-    sentOn: "2026-11-09T21:00:00Z",
+    createdOn: "2026-11-04T15:00:00Z",
+    sentOn: "2026-11-03T21:00:00Z",
     sentVia: "email",
     history: [
-      { at: "2026-11-09T19:45:00Z", actor: "Beth", what: "Front of the house and the porch columns, please. We are away until the 20th of December.", note: "Front of the house and the porch columns, please. We are away until the 20th of December." },
-      { at: "2026-11-10T15:00:00Z", actor: "Ryan", what: "Created from a request on Nov 10" },
-      { at: "2026-11-09T21:00:00Z", actor: "Ryan", what: `Sent quote ${num(7)} by email` },
+      { at: "2026-11-03T19:45:00Z", actor: "Beth", what: "Front of the house and the porch columns, please. We are away until the 20th of December.", note: "Front of the house and the porch columns, please. We are away until the 20th of December." },
+      { at: "2026-11-04T15:00:00Z", actor: "Ryan", what: "Created from a request on Nov 4" },
+      { at: "2026-11-03T21:00:00Z", actor: "Ryan", what: `Sent quote ${num(7)} by email` },
     ],
   }),
   base({
@@ -66,7 +66,7 @@ export const QUOTE_FIXTURES: QuoteRecord[] = [
     customerId: "other-greg-olsen",
     customer: "Greg Olsen",
     first: "Greg",
-    phone: "(970) 555-0123",
+    phone: "(970) 555-0165",
     email: "greg.olsen@example.com",
     contact: "text",
     service: "Larger sprinkler repair",
@@ -75,14 +75,14 @@ export const QUOTE_FIXTURES: QuoteRecord[] = [
     lines: GREG_LINES,
     total: 860,
     state: "sent",
-    createdOn: "2026-11-14T16:00:00Z",
-    sentOn: "2026-11-14T17:00:00Z",
+    createdOn: "2026-11-08T16:00:00Z",
+    sentOn: "2026-11-08T17:00:00Z",
     sentVia: "text",
-    reminders: [{ at: "2026-11-16T17:00:00Z", via: "text" }],
+    reminders: [{ at: "2026-11-10T17:00:00Z", via: "text" }],
     history: [
-      { at: "2026-11-14T16:00:00Z", actor: "Ryan", what: "Quote created by the office" },
-      { at: "2026-11-14T17:00:00Z", actor: "Ryan", what: `Sent quote ${num(8)} by text` },
-      { at: "2026-11-16T17:00:00Z", actor: "Ryan", what: `Sent a reminder for quote ${num(8)} by text` },
+      { at: "2026-11-08T16:00:00Z", actor: "Ryan", what: "Quote created by the office" },
+      { at: "2026-11-08T17:00:00Z", actor: "Ryan", what: `Sent quote ${num(8)} by text` },
+      { at: "2026-11-10T17:00:00Z", actor: "Ryan", what: `Sent a reminder for quote ${num(8)} by text` },
     ],
   }),
 ]
@@ -105,17 +105,17 @@ export const HISTORY_QUOTES: QuoteRecord[] = [
     town: "Louisville",
     lines: NORA_LINES,
     total: 750,
-    deposit: { amount: 200, paid: { how: "card", on: "2026-11-12T16:30:00Z" } },
+    deposit: { amount: 200, paid: { how: "card", on: "2026-11-06T16:30:00Z" } },
     state: "approved",
-    createdOn: "2026-11-10T19:00:00Z",
-    sentOn: "2026-11-10T20:00:00Z",
+    createdOn: "2026-11-04T19:00:00Z",
+    sentOn: "2026-11-04T20:00:00Z",
     sentVia: "text",
-    decidedOn: "2026-11-12T16:30:00Z",
+    decidedOn: "2026-11-06T16:30:00Z",
     decidedBy: "customer",
     jobId: jobIdOf(num(5)),
     history: [
-      { at: "2026-11-10T20:00:00Z", actor: "Ryan", what: `Sent quote ${num(5)} by text` },
-      { at: "2026-11-12T16:30:00Z", actor: "Nora", what: `Approved quote ${num(5)}` },
+      { at: "2026-11-04T20:00:00Z", actor: "Ryan", what: `Sent quote ${num(5)} by text` },
+      { at: "2026-11-06T16:30:00Z", actor: "Nora", what: `Approved quote ${num(5)}` },
     ],
   }),
   base({
@@ -132,14 +132,14 @@ export const HISTORY_QUOTES: QuoteRecord[] = [
     lines: OWEN_LINES,
     total: 1150,
     state: "declined",
-    createdOn: "2026-11-11T17:00:00Z",
-    sentOn: "2026-11-11T18:00:00Z",
+    createdOn: "2026-11-05T17:00:00Z",
+    sentOn: "2026-11-05T18:00:00Z",
     sentVia: "email",
-    decidedOn: "2026-11-14T15:00:00Z",
+    decidedOn: "2026-11-08T15:00:00Z",
     decidedBy: "customer",
     history: [
-      { at: "2026-11-11T18:00:00Z", actor: "Ryan", what: `Sent quote ${num(6)} by email` },
-      { at: "2026-11-14T15:00:00Z", actor: "Owen", what: `Declined quote ${num(6)}` },
+      { at: "2026-11-05T18:00:00Z", actor: "Ryan", what: `Sent quote ${num(6)} by email` },
+      { at: "2026-11-08T15:00:00Z", actor: "Owen", what: `Declined quote ${num(6)}` },
     ],
   }),
   base({
@@ -156,13 +156,13 @@ export const HISTORY_QUOTES: QuoteRecord[] = [
     lines: RAVI_LINES,
     total: 620,
     state: "replaced",
-    createdOn: "2026-11-05T16:00:00Z",
-    sentOn: "2026-11-05T17:00:00Z",
+    createdOn: "2026-10-30T16:00:00Z",
+    sentOn: "2026-10-30T17:00:00Z",
     sentVia: "text",
     replacedBy: num(3),
     history: [
-      { at: "2026-11-05T17:00:00Z", actor: "Ryan", what: `Sent quote ${num(2)} by text` },
-      { at: "2026-11-06T16:00:00Z", actor: "Ryan", what: `Revised quote ${num(2)}: it is now Replaced by ${num(3)}` },
+      { at: "2026-10-30T17:00:00Z", actor: "Ryan", what: `Sent quote ${num(2)} by text` },
+      { at: "2026-10-31T16:00:00Z", actor: "Ryan", what: `Revised quote ${num(2)}: it is now Replaced by ${num(3)}` },
     ],
   }),
   base({
@@ -178,8 +178,8 @@ export const HISTORY_QUOTES: QuoteRecord[] = [
     town: "Firestone",
     lines: RAVI_LINES,
     replaces: num(2),
-    createdOn: "2026-11-06T16:00:00Z",
-    history: [{ at: "2026-11-06T16:00:00Z", actor: "Ryan", what: `Revision of quote ${num(2)}` }],
+    createdOn: "2026-10-31T16:00:00Z",
+    history: [{ at: "2026-10-31T16:00:00Z", actor: "Ryan", what: `Revision of quote ${num(2)}` }],
   }),
 ]
 
@@ -187,28 +187,28 @@ export const ALL_QUOTE_FIXTURES: QuoteRecord[] = [...QUOTE_FIXTURES, ...HISTORY_
 export const fixtureQuote = (id: string): QuoteRecord => structuredClone(ALL_QUOTE_FIXTURES.find((q) => q.id === id)!)
 
 /** The job made from Nora Quinn's approved quote: her $750 with the $200 deposit paid by card. */
-export const JOB_FIXTURES: ApprovedJob[] = [jobFromQuote(HISTORY_QUOTES[0]!, { by: "customer", at: "2026-11-12T16:30:00Z", deposit: { how: "card" } })]
+export const JOB_FIXTURES: ApprovedJob[] = [jobFromQuote(HISTORY_QUOTES[0]!, { by: "customer", at: "2026-11-06T16:30:00Z", deposit: { how: "card" } })]
 export const fixtureJob = (id: string): ApprovedJob => structuredClone(JOB_FIXTURES.find((j) => j.jobId === id)!)
 
-/** Priya Nair's new system: booked online as a design visit, which Ryan did on Nov 12. The price is set at the visit, so the quote is a Draft with the line unpriced; he prices it and sends it from the quote's page. */
+/** Priya Nair's new system: booked online as a design visit, which Ryan did on Nov 6. The price is set at the visit, so the quote is a Draft with the line unpriced; he prices it and sends it from the quote's page. */
 export const DESIGN_VISIT_QUOTE: QuoteRecord = base({
   id: num(1),
   customerId: "priya",
   customer: "Priya Nair",
   first: "Priya",
-  phone: "(970) 555-0123",
+  phone: "(970) 555-0161",
   email: "priya.nair@example.com",
   contact: "text",
   service: "New sprinkler system installation",
   street: "77 Aspen Way",
   town: "Firestone",
-  visit: { name: "Design visit", day: "2026-11-12T17:00:00Z", done: true, who: "Ryan Garner" },
+  visit: { name: "Design visit", day: "2026-11-06T17:00:00Z", done: true, who: "Ryan Garner" },
   lines: [ln("i1", "New sprinkler system installation", 0)],
-  createdOn: "2026-11-12T19:05:00Z",
+  createdOn: "2026-11-06T19:05:00Z",
   history: [
-    { at: "2026-11-05T16:00:00Z", actor: "Priya", what: "Booked a design visit for a new sprinkler system online" },
-    { at: "2026-11-12T19:00:00Z", actor: "Ryan", what: "Design visit marked done" },
-    { at: "2026-11-12T19:05:00Z", actor: "Ryan", what: "Quote created by the office" },
+    { at: "2026-10-30T16:00:00Z", actor: "Priya", what: "Booked a design visit for a new sprinkler system online" },
+    { at: "2026-11-06T19:00:00Z", actor: "Ryan", what: "Design visit marked done" },
+    { at: "2026-11-06T19:05:00Z", actor: "Ryan", what: "Quote created by the office" },
   ],
 })
 

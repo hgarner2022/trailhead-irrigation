@@ -307,7 +307,7 @@ describe("request store", () => {
     expect(openRequests(requestStore.getSnapshot()).some((r) => r.id === "rq-kevin")).toBe(true)
   })
   it("turns what the booking form sent into a New request outside Customers", () => {
-    const r = fromSent({ id: "rq-sent", at: "2026-11-18T17:00:00Z", first: "Sam", last: "Ito", phone: "(970) 555-0100", email: "sam@example.com", contact: "text", street: "1 Oak St", town: "Erie", serviceKey: "lights", serviceName: "Christmas lights", words: "Roofline.", photos: [{ name: "a.jpg", src: "data:image/svg+xml;utf8,x" }] })
+    const r = fromSent({ id: "rq-sent", at: "2026-11-12T17:00:00Z", first: "Sam", last: "Ito", phone: "(970) 555-0100", email: "sam@example.com", contact: "text", street: "1 Oak St", town: "Erie", serviceKey: "lights", serviceName: "Christmas lights", words: "Roofline.", photos: [{ name: "a.jpg", src: "data:image/svg+xml;utf8,x" }] })
     expect(stateOf(r)).toBe("new")
     expect(r.service).toBe("Christmas lights")
     expect(r.photos).toHaveLength(1)

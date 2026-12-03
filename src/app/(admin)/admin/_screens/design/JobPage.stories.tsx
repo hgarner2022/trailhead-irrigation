@@ -83,7 +83,7 @@ export const DonePaidPhone: Story = { ...story("done-paid", phone), name: "Done 
 export const PaidByCheck: Story = { ...billingStory("paid-check", laptop), name: "Paid by check" }
 export const PaidByCheckPhone: Story = { ...story("paid-check", phone), name: "Paid by check, phone" }
 
-/** Paid by card: the invoice and the card payment that settled it are ONE row of Invoices and payments ("Paid by Visa ending 4242 on Nov 18 · Ryan"), with View receipt, Open in Stripe and Open invoice as labelled icons and Refund under More. The headline says Paid in full and nothing repeats the $145. */
+/** Paid by card: the invoice and the card payment that settled it are ONE row of Invoices and payments ("Paid by Visa ending 4242 on Nov 12 · Ryan"), with View receipt, Open in Stripe and Open invoice as labelled icons and Refund under More. The headline says Paid in full and nothing repeats the $145. */
 export const PaidByCard: Story = { ...billingStory("paid-card", laptop), name: "Paid by card" }
 export const PaidByCardPhone: Story = { ...story("paid-card", phone), name: "Paid by card, phone" }
 
@@ -91,7 +91,7 @@ export const PaidByCardPhone: Story = { ...story("paid-card", phone), name: "Pai
 export const PaidWithDeposit: Story = { ...billingStory("paid-deposit", laptop), name: "Paid with a deposit" }
 export const PaidWithDepositPhone: Story = { ...billingStory("paid-deposit", phone), name: "Paid with a deposit, phone" }
 
-/** Refunded: a grey Refunded pill, the grey headline "Refunded" and the refund as its own negative grey row under the payment ("Refunded to Visa ending 4242 on Nov 19 · Ryan"). The job reads Refunded, never Unpaid; Collect payment is under More, not a primary. */
+/** Refunded: a grey Refunded pill, the grey headline "Refunded" and the refund as its own negative grey row under the payment ("Refunded to Visa ending 4242 on Nov 13 · Ryan"). The job reads Refunded, never Unpaid; Collect payment is under More, not a primary. */
 export const Refunded: Story = { ...billingStory("refunded", laptop), name: "Refunded" }
 export const RefundedPhone: Story = { ...story("refunded", phone), name: "Refunded, phone" }
 
@@ -99,11 +99,11 @@ export const RefundedPhone: Story = { ...story("refunded", phone), name: "Refund
 export const PartRefunded: Story = { ...billingStory("part-refunded", laptop), name: "Part refunded" }
 export const PartRefundedPhone: Story = { ...story("part-refunded", phone), name: "Part refunded, phone" }
 
-/** Ryan sees "$145 unpaid. Invoice INV-2026-0001 sent Nov 18, due Dec 2." and the invoice as one row of Invoices and payments, Invoice sent, with Remind and Open invoice beside it, and the card on file because it is unpaid. The primary is Send a payment reminder, with Collect payment beside it. */
+/** Ryan sees "$145 unpaid. Invoice INV-2026-0001 sent Nov 12, due Nov 26." and the invoice as one row of Invoices and payments, Invoice sent, with Remind and Open invoice beside it, and the card on file because it is unpaid. The primary is Send a payment reminder, with Collect payment beside it. */
 export const InvoiceSent: Story = { ...billingStory("invoice-sent", laptop), name: "Invoice sent" }
 export const InvoiceSentPhone: Story = { ...story("invoice-sent", phone), name: "Invoice sent, phone" }
 
-/** Ryan sees Past due since Nov 17 in red on one row. The one primary action is Remind. */
+/** Ryan sees Past due since Nov 11 in red on one row. The one primary action is Remind. */
 export const PastDue: Story = { ...billingStory("past-due", laptop), name: "Past due" }
 export const PastDuePhone: Story = { ...story("past-due", phone), name: "Past due, phone" }
 

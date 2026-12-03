@@ -21,9 +21,7 @@ const ev = (id: string, at: string, kind: EventKind, visitId: string, customerId
 export const ACTIVITY_EVENTS: readonly ActivityEvent[] = [
   ev("ev-a1", "2026-11-12T15:38:00Z", "visit.photo_added", "f1", "c1", AARON),
   ev("ev-a2", "2026-11-12T15:40:00Z", "visit.done", "f1", "c1", AARON, { name: "Fall blowout", paidBy: "venmo" }),
-  ev("ev-a3", "2026-11-12T15:41:00Z", "payment.succeeded", "f1", "c1", AARON, { amount: 95, method: "venmo", name: "Fall blowout" }),
   ev("ev-y1", "2026-11-12T16:05:00Z", "visit.done", "r1", "c19", RYAN, { name: "Fall blowout", paidBy: "venmo" }),
-  ev("ev-y2", "2026-11-12T16:06:00Z", "payment.succeeded", "r1", "c19", RYAN, { amount: 95, method: "venmo", name: "Fall blowout" }),
   ev("ev-y3", "2026-11-12T17:15:00Z", "visit.done", "r2", "c37", RYAN, { name: "Fall blowout" }),
   ev("ev-a4", "2026-11-10T16:05:00Z", "note", "f3", "c2", RYAN, { text: "Dog in the yard, ring the bell first." }),
   ev("ev-a5", "2026-11-09T15:00:00Z", "visit.scheduled", "f2", "c3", RYAN, { name: "Fall blowout", day: "2026-11-12" }),

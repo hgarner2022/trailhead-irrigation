@@ -160,7 +160,7 @@ describe("the Quotes list", () => {
     expect(within(first).getByText("Sent", { selector: "[data-slot=status-pill]" })).toBeInTheDocument()
     expect(within(first).getByText("$1,200")).toBeInTheDocument()
     expect(within(first).getByText("$300")).toBeInTheDocument()
-    expect(within(first).getByText("Nov 9")).toBeInTheDocument()
+    expect(within(first).getByText("Nov 3")).toBeInTheDocument()
     expect(within(first).getByText("8 days ago")).toBeInTheDocument()
   })
   it("says Not sent for a Draft, shows a dash for no deposit and every status pill", () => {

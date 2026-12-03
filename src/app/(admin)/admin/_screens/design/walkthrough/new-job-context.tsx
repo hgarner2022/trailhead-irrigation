@@ -19,13 +19,13 @@ export interface CustomerFacts {
   access: string
   gate: string
   contactBy: string
-  /** "Sprinkler repair, Oct 29. $145 unpaid." */
+  /** "Sprinkler repair, Oct 23. $145 unpaid." */
   lastJob: string
 }
 
 export const CUSTOMER_FACTS: CustomerFacts[] = [
-  { name: "Andrea Dalton", street: "480 Briggs St, Erie", zones: 8, access: "Side gate by the garage, dog is friendly.", gate: "4417", contactBy: "Text", lastJob: "Sprinkler repair, Nov 12. $145 unpaid." },
-  { name: "Marcus Bell", street: "91 Main St, Longmont", zones: 6, access: "Gate is never locked.", gate: "None", contactBy: "Text", lastJob: "Sprinkler repair, Oct 29. $145 unpaid." },
+  { name: "Andrea Dalton", street: "480 Briggs St, Erie", zones: 8, access: "Side gate by the garage, dog is friendly.", gate: "4417", contactBy: "Text", lastJob: "Sprinkler repair, Nov 6. $145 unpaid." },
+  { name: "Marcus Bell", street: "91 Main St, Longmont", zones: 6, access: "Gate is never locked.", gate: "None", contactBy: "Text", lastJob: "Sprinkler repair, Oct 23. $145 unpaid." },
   { name: "Dale Whitaker", street: "212 Main St, Lafayette", zones: 6, access: "Call before coming, he works from home.", gate: "None", contactBy: "Email", lastJob: "Season Pass 2026, Oct 14. Paid." },
 ]
 

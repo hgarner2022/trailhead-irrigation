@@ -13,7 +13,8 @@ import { WALK_SCHEDULE_WORLD, walkSchedule } from "./walk-schedule"
 // Time off lives in the same store as the calendar, so adding it here shows on the Schedule and a visit inside it is left where it is.
 
 const LIVE = snapshot as AdminData
-const DATA: AdminData = { ...LIVE, settings: { ...LIVE.settings, people: WALK_PEOPLE } }
+// the people are the one sample world's (Ryan, Aaron, Hannah), and the change log names them, never a truck
+const DATA: AdminData = { ...LIVE, settings: { ...LIVE.settings, people: WALK_PEOPLE }, settingsChanges: LIVE.settingsChanges.map((c) => ({ ...c, field: c.field.replace(/^Truck 2 /, "Aaron ").replace(/^Truck 1 /, "Ryan ") })) }
 const LIVE_TODAY = "2026-11-12T19:56:30Z"
 
 export function WalkSettings() {

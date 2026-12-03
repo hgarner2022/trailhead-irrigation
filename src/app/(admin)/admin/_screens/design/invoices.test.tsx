@@ -13,9 +13,9 @@ beforeAll(() => {
 describe("Invoices page", () => {
   it("reads the four tiles from the rows", () => {
     const t = invoiceTotals(INVOICE_ROWS)
-    expect(t.unpaid).toEqual({ total: 759, count: 5 })
-    expect(t.pastDue).toEqual({ total: 269, count: 2 })
-    expect(t.sent.count).toBe(6)
+    expect(t.unpaid).toEqual({ total: 645, count: 5 })
+    expect(t.pastDue).toEqual({ total: 240, count: 2 })
+    expect(t.sent.count).toBe(4)
     expect(t.paid).toEqual({ total: 260, count: 2 })
   })
 
@@ -82,7 +82,7 @@ describe("Invoices page", () => {
     render(<InvoicesPage rows={INVOICE_ROWS} />)
     fireEvent.click(within(screen.getAllByRole("row")[1]!).getByRole("button", { name: "Remind" }))
     const dialog = screen.getByRole("dialog")
-    expect(within(dialog).getByText(/Trailhead: a reminder that your \$145 invoice for the sprinkler repair was due Nov 12/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Trailhead: a reminder that your \$145 invoice for the sprinkler repair was due Nov 6/)).toBeInTheDocument()
     expect(within(dialog).queryByRole("button", { name: "More ways" })).toBeNull()
     expect(within(dialog).getByRole("link", { name: "Edit the wording in Settings" })).toBeInTheDocument()
   })

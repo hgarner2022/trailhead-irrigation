@@ -127,11 +127,11 @@ export const cameIn = (r: RequestData, now: string) => relativeTime(r.receivedAt
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })
 const CLOCK = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" })
-/** "Nov 18 at 4:02 pm". */
+/** "Nov 12 at 4:02 pm". */
 export const cameInOn = (iso: string) => `${DAY.format(new Date(iso))} at ${CLOCK.format(new Date(iso)).replace(" AM", " am").replace(" PM", " pm")}`
 
 /** Today of the fixtures, the same moment as the job page's (Wed Nov 18 2026, 11:00 am Mountain). */
-export const REQUESTS_NOW = "2026-11-18T18:00:00Z"
+export const REQUESTS_NOW = "2026-11-12T18:00:00Z"
 
 /** The number badge on the rail and in More: the requests that are New. */
 export const newCount = (list: readonly RequestData[]) => openRequests(list).filter((r) => stateOf(r) === "new").length
@@ -154,7 +154,7 @@ const theirs = (n: number, at: string): PhotoItem => photo(n, { ...FROM_ANDREA, 
 export const REQUEST_FIXTURES: RequestData[] = [
   {
     id: "rq-rosa",
-    receivedAt: "2026-11-18T16:02:00Z",
+    receivedAt: "2026-11-12T16:02:00Z",
     source: "booking-quote",
     first: "Rosa",
     last: "Delgado",
@@ -165,12 +165,12 @@ export const REQUEST_FIXTURES: RequestData[] = [
     town: "Louisville",
     service: "Christmas lights",
     words: "We would like the roofline and the two front trees done for the first weekend of December. The house is two stories. Pictures are of the front.",
-    photos: [theirs(1, "2026-11-18T16:02:00Z"), theirs(2, "2026-11-18T16:02:00Z")],
+    photos: [theirs(1, "2026-11-12T16:02:00Z"), theirs(2, "2026-11-12T16:02:00Z")],
     seen: false,
   },
   {
     id: "rq-andrea",
-    receivedAt: "2026-11-18T13:12:00Z",
+    receivedAt: "2026-11-12T13:12:00Z",
     source: "contact-form",
     first: "Andrea",
     last: "Dalton",
@@ -186,7 +186,7 @@ export const REQUEST_FIXTURES: RequestData[] = [
   },
   {
     id: "rq-kevin",
-    receivedAt: "2026-11-17T21:30:00Z",
+    receivedAt: "2026-11-11T21:30:00Z",
     source: "booking-quote",
     first: "Kevin",
     last: "Marsh",
@@ -197,12 +197,12 @@ export const REQUEST_FIXTURES: RequestData[] = [
     town: "Firestone",
     service: "Larger sprinkler repair",
     words: "Two zones in the front yard come on and the pressure is very low. A neighbor said it might be the valves. We have had it for six years.",
-    photos: [theirs(3, "2026-11-17T21:30:00Z")],
+    photos: [theirs(3, "2026-11-11T21:30:00Z")],
     seen: true,
   },
   {
     id: "rq-tom",
-    receivedAt: "2026-11-17T15:00:00Z",
+    receivedAt: "2026-11-11T15:00:00Z",
     source: "contact-form",
     first: "Tom",
     last: "Ellis",
@@ -218,7 +218,7 @@ export const REQUEST_FIXTURES: RequestData[] = [
   },
   {
     id: "rq-beth",
-    receivedAt: "2026-11-09T19:45:00Z",
+    receivedAt: "2026-11-03T19:45:00Z",
     source: "booking-quote",
     first: "Beth",
     last: "Orr",
@@ -229,13 +229,13 @@ export const REQUEST_FIXTURES: RequestData[] = [
     town: "Lafayette",
     service: "Christmas lights",
     words: "Front of the house and the porch columns, please. We are away until the 20th of December.",
-    photos: [theirs(4, "2026-11-09T19:45:00Z")],
+    photos: [theirs(4, "2026-11-03T19:45:00Z")],
     seen: true,
-    becameQuote: { quoteId: "Q-2026-0007", customerId: "other-beth-orr", at: "2026-11-10T15:00:00Z" },
+    becameQuote: { quoteId: "Q-2026-0007", customerId: "other-beth-orr", at: "2026-11-04T15:00:00Z" },
   },
   {
     id: "rq-dana",
-    receivedAt: "2026-11-13T15:20:00Z",
+    receivedAt: "2026-11-07T15:20:00Z",
     source: "contact-form",
     first: "Dana",
     last: "Cho",
@@ -248,11 +248,11 @@ export const REQUEST_FIXTURES: RequestData[] = [
     words: "Zone 3 has a geyser by the driveway after the blowout. I would like a price to redo that line.",
     photos: [],
     seen: true,
-    becameQuote: { quoteId: "Q-2026-0004", customerId: "other-dana-cho", at: "2026-11-13T17:00:00Z" },
+    becameQuote: { quoteId: "Q-2026-0004", customerId: "other-dana-cho", at: "2026-11-07T17:00:00Z" },
   },
   {
     id: "rq-ben",
-    receivedAt: "2026-11-16T09:10:00Z",
+    receivedAt: "2026-11-10T09:10:00Z",
     source: "contact-form",
     first: "Ben",
     last: "Harlan",
@@ -265,11 +265,11 @@ export const REQUEST_FIXTURES: RequestData[] = [
     words: "Hello, we can put your website at the top of Google in 7 days. Reply for a free report.",
     photos: [],
     seen: true,
-    archived: { reason: "Spam", at: "2026-11-16T13:00:00Z" },
+    archived: { reason: "Spam", at: "2026-11-10T13:00:00Z" },
   },
   {
     id: "rq-june",
-    receivedAt: "2026-11-12T22:05:00Z",
+    receivedAt: "2026-11-06T22:05:00Z",
     source: "contact-form",
     first: "June",
     last: "Whitlow",
@@ -282,6 +282,6 @@ export const REQUEST_FIXTURES: RequestData[] = [
     words: "Do you also mow lawns?",
     photos: [],
     seen: true,
-    archived: { reason: "Not a fit", at: "2026-11-13T14:00:00Z" },
+    archived: { reason: "Not a fit", at: "2026-11-07T14:00:00Z" },
   },
 ]

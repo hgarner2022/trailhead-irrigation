@@ -10,6 +10,7 @@ import { serviceCost, serviceFor } from "@/lib/services"
 import { dayMoneyOf } from "./field-app-lists"
 import { myDay } from "./field-model"
 import { TODAY } from "./field-fixture"
+import { ANDREA } from "@/lib/admin/fixtures/world"
 import { FINISHED, MESSAGES, MESSAGE_CLIENTS, NOTHING_TODAY, RYAN_FINISHED, RYAN_NOTHING_TODAY, RYAN_STOPS, SAMPLE_POINTS, STOPS, TEAM_STOPS, WORLD_VISITS } from "./field-fixture"
 import { driveMinutes, gap } from "@/lib/scheduling/offer"
 import { customerIdOf } from "../design/walkthrough/jobs-data"
@@ -33,7 +34,8 @@ describe("the field app's data is the office's sample world", () => {
   it("every customer in a list, a thread or a search is the snapshot's, at the snapshot's street", () => {
     for (const c of MESSAGE_CLIENTS) {
       const real = snap.clients.find((x) => x.id === c.id)
-      expect(real?.address, c.id).toBe(c.address)
+      // Andrea Dalton is set to the customer story (480 Briggs St, Erie), one person in the office, the phone and the customer walkthrough
+      expect(c.id === "c100" ? ANDREA.street : real?.address, c.id).toBe(c.address)
       expect(real?.lastName, c.id).toBe(c.lastName)
     }
     for (const c of CUSTOMERS) expect(fullNames.has(c.name), c.name).toBe(true)

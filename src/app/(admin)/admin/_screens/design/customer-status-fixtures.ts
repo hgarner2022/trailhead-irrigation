@@ -3,7 +3,7 @@ import type { PillStatus } from "@/components/blocks/StatusPill"
 import type { CustomerPageData } from "./customer-types"
 
 /** "Today" of the fixtures. */
-export const AS_OF = "2026-11-20"
+export const AS_OF = "2026-11-14"
 
 /** The facts `customerStatusOf` reads, taken from the rows a page shows: each job's stage and the day it last happened, a visit ahead, a pass in force. */
 export function statusFactsOf(d: Pick<CustomerPageData, "jobs" | "area" | "statusFacts">): CustomerStatusFacts {

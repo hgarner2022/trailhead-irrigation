@@ -80,7 +80,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
   const turnOff = (channel: Channel) => {
     const before = state[channel]
     const row = record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Office", "Ryan")
-    change(channel, { on: false, note: "Opted out Nov 18, asked by the office, Ryan" }, row)
+    change(channel, { on: false, note: "Opted out Nov 12, asked by the office, Ryan" }, row)
     undoToast(`Marketing ${channel === "email" ? "email" : "texts"} turned off for ${firstName}`, () => setState((s) => ({ ...s, [channel]: before, history: s.history.filter((h) => h.id !== row.id) })))
   }
   const [optingOut, setOptingOut] = useState(false)
@@ -90,12 +90,12 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
     const ok = await onOptOut?.()
     setOptingOut(false)
     if (ok === false) return
-    for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out Nov 18, asked by phone, Ryan" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Phone, by the office", "Ryan"))
+    for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out Nov 12, asked by phone, Ryan" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Phone, by the office", "Ryan"))
   }
   const close = () => (setOpen(null), setSource(""), setNote(""))
   const turnOn = (channel: Channel) => {
     const how = source.toLowerCase().replace("they asked me by phone", "asked by phone").replace("website form", "on the website form")
-    change(channel, { on: true, note: `Opted in Nov 18 by the customer, ${how}, Ryan` }, record(`Opted in to marketing ${channel === "email" ? "email" : "texts"}`, source, "Ryan"))
+    change(channel, { on: true, note: `Opted in Nov 12 by the customer, ${how}, Ryan` }, record(`Opted in to marketing ${channel === "email" ? "email" : "texts"}`, source, "Ryan"))
     toast(`Marketing ${channel === "email" ? "email" : "texts"} turned on for ${firstName}`)
   }
 

@@ -11,7 +11,7 @@ export const PLACEHOLDERS = [
   { name: "firstName", about: "the customer's first name" },
   { name: "service", about: 'what is being done: "fall blowout"' },
   { name: "address", about: "the street address" },
-  { name: "day", about: 'the day: "Fri, Oct 14" in a text, "Friday, October 14" in an email' },
+  { name: "day", about: 'the day: "Fri, Nov 13" in a text, "Friday, November 13" in an email' },
   { name: "time", about: 'the exact start: "8:00 am"' },
   { name: "who", about: 'the person coming: "Ryan"' },
   { name: "amount", about: 'what is unpaid: "$145"' },

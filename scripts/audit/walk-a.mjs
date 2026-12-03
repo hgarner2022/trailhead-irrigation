@@ -57,7 +57,7 @@ const RECORDS = [
   ["Requests", "Rosa Delgado", "request"],
   ["Quotes", "Q-2026-0007", "quote"],
   ["Jobs", "Sprinkler repair", "job, one-off"],
-  ["Jobs", "Season Pass TH-2026-0021", "job, Season Pass"],
+  ["Jobs", "Season Pass TH-2026-0003", "job, Season Pass"],
   ["Invoices", "INV-2026-0003", "invoice"],
 ]
 for (const [list, text, kind] of RECORDS) {

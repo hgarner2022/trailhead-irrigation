@@ -7,23 +7,18 @@ import type { Meta, Place, ProtoJob, ProtoWorld } from "../schedule-prototype-mo
 import type { GridJob } from "../JobsGridDesign"
 import { allRows, contactOf, jobView, rowOf } from "./jobs-data"
 import { WEEK_VISITS, weekVisitOf } from "./week-visits"
+import { AARON_ID, HANNAH_ID, RYAN_ID, SAMPLE_POINTS, SAMPLE_TODAY, STAFF } from "@/lib/admin/fixtures/world"
 import { serviceMinutes } from "./walk-settings"
 
-// The walkthrough's calendar: every dated visit is read from the job's own page, so the Schedule and the job pages cannot disagree (the Day, Time and Who the page
-// shows are parsed back into a place on the clock). "Today" is Wednesday, Nov 18 2026, the day the job pages are written for. A visit the page calls "Done at 9:40 am" is
-// done and has no start on the clock: the page gives when it was finished, not when it was booked. Andrea's and Dale's Season Pass visits come from their rows (Mon, May 3, 2027).
-// Hannah Garner is a person of the walkthrough (Who on the Jobs grid) and has no visit because every job page names Ryan Garner. Pure functions over the walkthrough's rows.
+// The walkthrough's calendar: every dated visit is read from the week's one source (`week-visits.ts`, the team app's own visits for today and the days after), so the Schedule, the Jobs grid and the job pages cannot disagree.
+// "Today" is Thursday, Nov 12 2026 (`src/lib/admin/fixtures/world.ts`). A visit that has a day has an exact start time and the catalogue's length (Hannah, Dec 3 2026); "Any time" belongs only to a job with no day.
+// Andrea's and Dale's Season Pass visits come from their rows (Mon, May 3, 2027). Pure functions over the walkthrough's rows.
 
-export const WALK_SCHEDULE_TODAY = "2026-11-18"
-export const RYAN_ID = "person_ryan"
-export const HANNAH_ID = "person_hannah"
+export const WALK_SCHEDULE_TODAY = SAMPLE_TODAY
+export { RYAN_ID, HANNAH_ID }
 
-const WEEK = ["mon", "tue", "wed", "thu", "fri"] as const
-const CAPACITY = { "turn-on": 6, inspection: 6, blowout: 10, repair: 4, other: 4 }
-export const WALK_PEOPLE: Person[] = [
-  { id: RYAN_ID, name: "Ryan Garner", initials: "RG", role: "admin", truck: "Ryan Garner", workingDays: [...WEEK], capacityByKind: CAPACITY, hoursStart: "08:00", hoursEnd: "17:00" },
-  { id: HANNAH_ID, name: "Hannah Garner", initials: "HG", role: "admin", truck: "Hannah Garner", workingDays: [...WEEK], capacityByKind: CAPACITY, hoursStart: "08:00", hoursEnd: "17:00" },
-]
+/** The people of the one sample world: Ryan and Aaron take visits; Hannah does the office and has no schedule label, so she is on no calendar (`routePeople`). */
+export const WALK_PEOPLE: Person[] = STAFF.map((p) => ({ ...p, capacityByKind: { ...p.capacityByKind }, workingDays: [...p.workingDays] }))
 /**
  * What the Schedule reads from Settings, People, in the walkthrough: the people who take visits (the schedule label), their working days, hours and Most per day by kind. Saving Settings writes the
  * edit into these same people, so the Schedule, the best times and the checks on a drop read it in the same session (`applyWalkPeople`). Time off already lives in the Schedule's own store.
@@ -47,7 +42,7 @@ export function walkRoutePeople(): Person[] {
 const personIdOf = (who: string) => WALK_PEOPLE.find((p) => p.name === who)?.id
 
 const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" }
-/** "Today, Wed Nov 18", "Tue, Nov 24", "Mon, May 3" to an ISO day; the year is the caller's. Null for "None", "No day yet". */
+/** "Today, Thu Nov 12", "Wed, Nov 18", "Mon, May 3" to an ISO day; the year is the caller's. Null for "None", "No day yet". */
 export function isoFromWords(text: string, year: string): string | null {
   const m = /([A-Z][a-z]{2}) (\d{1,2})\b/.exec(text.replace(/^[A-Za-z]+, /, ""))
   const month = m && MONTHS[m[1]!]
@@ -95,7 +90,8 @@ function weekBlocks(): { visits: GridBlock[]; was: Record<string, Place>; meta: 
     const kind = w.service === "Fall blowout" ? "blowout" : "repair"
     visits.push({ id: w.id, day: w.day, personId, start: w.start, minutes: w.minutes, title: streetOf(row), name: firstOf(row), kind, town: townOf(row), service: w.service === "Fall blowout" ? "Fall blowout" : "Repair", done: w.done || undefined, waiting: w.waiting || undefined })
     if (w.was) was[w.id] = { day: w.was.day, personId, start: w.was.start, minutes: w.minutes }
-    meta[w.id] = metaOf(row)
+    const point = w.clientId ? SAMPLE_POINTS[w.clientId] : undefined
+    meta[w.id] = { ...metaOf(row), ...(point ? { lat: point[0], lng: point[1] } : {}) }
   }
   return { visits, was, meta }
 }
@@ -115,7 +111,8 @@ export function buildWalkWorld(): ProtoWorld {
     if (view.kind === "trips" && row.stage === "scheduled") {
       const day = isoFromWords(row.next, row.season || "2027")
       const personId = personIdOf(row.who)
-      if (day && personId) visits.push(blockOf(row, { day, personId, start: null, done: false }))
+      // a pass visit with a day has its usual first time, 9:00 am, like every other visit that has a day
+      if (day && personId) visits.push(blockOf(row, { day, personId, start: 9 * 60, done: false }))
       continue
     }
     // a job with no day, and a Season Pass sold with no day for its visits, wait for one
@@ -124,14 +121,14 @@ export function buildWalkWorld(): ProtoWorld {
       const minutes = serviceMinutes(kind)
       const pin = pointNear(townOf(row), row.property)
       const c = contactOf(row.name)
-      unscheduled.push({ id: row.id, customer: row.name, town: townOf(row), service: SERVICE_NAME[row.service] ?? row.service, length: hoursWords(minutes), minutes, kind, street: streetOf(row), addedOn: row.id === "andrea-repair" ? "2026-11-18" : "2026-11-12", phone: c.text, email: c.email, ...pin })
+      unscheduled.push({ id: row.id, customer: row.name, town: townOf(row), service: SERVICE_NAME[row.service] ?? row.service, length: hoursWords(minutes), minutes, kind, street: streetOf(row), addedOn: row.id === "flow-repair" ? "2026-11-12" : "2026-11-06", phone: c.text, email: c.email, ...pin })
     }
   }
   const timeOff: TimeOff[] = [
-    { id: "off-hannah-1", personId: HANNAH_ID, day: "2026-11-20", start: 12 * 60, end: 14 * 60 },
-    { id: "off-ryan-1", personId: RYAN_ID, day: "2026-11-30", start: null, end: null },
+    { id: "off-aaron-1", personId: AARON_ID, day: "2026-11-16", start: 14 * 60, end: 16 * 60 },
+    { id: "off-ryan-1", personId: RYAN_ID, day: "2026-11-24", start: null, end: null },
   ]
-  return { today: WALK_SCHEDULE_TODAY, now: { day: WALK_SCHEDULE_TODAY, minutes: 10 * 60 + 20 }, people: WALK_PEOPLE, visits, meta, unscheduled, timeOff, was: week.was }
+  return { today: WALK_SCHEDULE_TODAY, now: { day: WALK_SCHEDULE_TODAY, minutes: 10 * 60 + 20 }, people: walkRoutePeople(), visits, meta, unscheduled, timeOff, was: week.was }
 }
 
 /** What a job the calendar does not hold would be if it were placed (a pass, an old job): its town, its length from Services and its service, read from its row. Null for an id with no row. */

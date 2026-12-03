@@ -34,7 +34,7 @@ export const BookAJob: Story = {
   args: { startSheet: "book", startCustomer: "andrea" },
   play: async ({ canvasElement }) => {
     const b = body(canvasElement)
-    await expect(await b.findByRole("heading", { name: "Book a job" })).toBeInTheDocument()
+    await expect(await b.findByRole("heading", { name: "New job" })).toBeInTheDocument()
     // the services are rows with their prices; the pinned primary names the customer
     await userEvent.click(await b.findByRole("radio", { name: /blowout/i }))
     await expect(await b.findByRole("button", { name: /^Book and text Andrea$/ })).toBeEnabled()
@@ -240,7 +240,7 @@ export const Messages: Story = {
     await expect(rows[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
     await expect(canvas.queryByText(/Reyes/)).toBeNull()
     await expect(canvas.queryByRole("region", { name: "Visits" })).toBeNull()
-    await userEvent.click(canvas.getByText("Nick Larson"))
+    await userEvent.click(canvas.getByText(/^Nick Larson/))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Nick Larson" })).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "Send a message" }))
     const b = body(canvasElement)
@@ -425,7 +425,7 @@ const foldCheck = (route: { screen: "customer" | "job" | "invoice"; id: string }
   },
 })
 export const FoldCustomer: Story = foldCheck({ screen: "customer", id: "marcus" })
-export const FoldJob: Story = foldCheck({ screen: "job", id: "g-ana" })
+export const FoldJob: Story = foldCheck({ screen: "job", id: "job-r3" })
 export const FoldInvoice: Story = foldCheck({ screen: "invoice", id: "inv-42" })
 
 // Every customer page in the app has Call, Text and Directions right under its title (a route opened directly included, where the page mounts after the strip).
@@ -521,7 +521,8 @@ export const ActivityForAnAdmin: Story = {
     await expect(canvas.getByRole("heading", { name: "Tuesday, November 10" })).toBeInTheDocument()
     await expect(canvas.getByText("Ryan: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
     await expect(canvas.getByText("Aaron: Fall blowout marked done, paid by Venmo")).toBeInTheDocument()
-    await expect(canvas.getByText("Ryan: $95 paid by Venmo, Fall blowout")).toBeInTheDocument()
+    // one payment is one row: the done line carries how it was paid, and no second "$95 paid" row follows it
+    await expect(canvas.queryByText(/\$95 paid by Venmo/)).toBeNull()
   },
 }
 export const ActivityRowOpensItsVisit: Story = {

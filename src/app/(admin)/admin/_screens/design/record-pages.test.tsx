@@ -23,7 +23,7 @@ const UNBUILT_WORDS = [/^Archive/, /^Merge$/, /^Delete/, /^New quote$/, /Do not 
 
 describe("the pages as they ship (unbuilt off)", () => {
   it("draws no Archive, Merge, Delete, New quote, Do not service, Quotes, Photos or Collect payment on a customer", () => {
-    render(<ToastProvider><CustomerPage customer={{ ...customerPageOf("pass-holder"), doNotService: { reason: "Gate locked" }, statusFacts: { ...customerPageOf("pass-holder").statusFacts, archivedAt: "2026-11-20" } }} /></ToastProvider>)
+    render(<ToastProvider><CustomerPage customer={{ ...customerPageOf("pass-holder"), doNotService: { reason: "Gate locked" }, statusFacts: { ...customerPageOf("pass-holder").statusFacts, archivedAt: "2026-11-14" } }} /></ToastProvider>)
     openMore()
     for (const word of UNBUILT_WORDS) expect(screen.queryAllByText(word)).toHaveLength(0)
     expect(screen.queryByRole("heading", { name: "Quotes" })).toBeNull()

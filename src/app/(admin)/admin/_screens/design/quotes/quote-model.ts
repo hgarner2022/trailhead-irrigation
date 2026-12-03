@@ -3,7 +3,7 @@ import { relativeTime } from "@/components/blocks/needs-attention-time"
 import { depositOf, type DepositInput } from "./quote-deposit"
 import type { QuoteArchiveReason } from "../requests/request-model"
 
-// A quote is its own record, and a job is made only when the quote is approved (Hannah, Nov 22 2026, superseding the Nov 20 "job first" model:
+// A quote is its own record, and a job is made only when the quote is approved (Hannah, Nov 22 2026, superseding the Nov 14 "job first" model:
 // "I don't want jobs that will never be that we will have to archive"). A quote has its own number, page and list (docs/plans/2026-11-20-requests-and-quotes-research.md,
 // "Deposits and card on file at approval"; docs/plans/2026-11-20-quote-job-relationship-research.md, where every pitfall sits on a copy step: so the quote is FROZEN when it is
 // sent and the job is built once from it, at approval). Statuses are read from facts: Draft (lines being priced, not sent), Sent, Approved, Declined, Replaced (revised, and the
@@ -173,7 +173,7 @@ export const ago = (iso: string, now: string) => relativeTime(iso, now)
 export const VIA_WORDS: Record<Channel | "none", string> = { text: "text", email: "email", both: "text and email", none: "no message" }
 
 /** The fixtures' today, the same as the job page's (Wed Nov 18 2026). */
-export const QUOTES_NOW = "2026-11-18T18:00:00Z"
+export const QUOTES_NOW = "2026-11-12T18:00:00Z"
 
 /** The next quote number: the numbers are Q-2026-0001 up, one per quote ever made. */
 export function nextNumber(quotes: readonly QuoteRecord[]): string {

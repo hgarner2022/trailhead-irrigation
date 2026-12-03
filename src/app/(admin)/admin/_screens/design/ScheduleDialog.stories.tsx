@@ -10,7 +10,7 @@ const LAPTOP = { viewport: { value: "laptop", isRotated: false } }
 const PHONE = { viewport: { value: "phone", isRotated: false } }
 
 const best = (over: Partial<BestTimes> = {}): BestTimes => ({
-  today: "2026-11-30",
+  today: "2026-11-24",
   people: ["Ryan Garner", "Tech Two"],
   rows: OPENINGS,
   forced: FORCED,

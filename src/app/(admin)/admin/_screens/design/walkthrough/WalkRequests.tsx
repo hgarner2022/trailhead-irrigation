@@ -41,7 +41,7 @@ export function createJobFromRequest(request: RequestData, o: { asNew: boolean; 
   const customer = known ? match.customer.name : name
   const service = o.service.name
   const { price } = o.service
-  if (!known) registerWorldCustomer(customerId, { name, phone: request.phone, email: request.email, channel: request.email && !request.phone ? "email" : "text", street: request.street, town: request.town, since: "2026-11-18" })
+  if (!known) registerWorldCustomer(customerId, { name, phone: request.phone, email: request.email, channel: request.email && !request.phone ? "email" : "text", street: request.street, town: request.town, since: "2026-11-12" })
   if (o.mode === "quote") {
     const id = walkQuotes.createFromRequest({ requestId: request.id, customerId, customer, first: request.first, phone: request.phone, email: request.email, contact: request.contact === "email" ? "email" : "text", service, street: request.street, town: request.town, words: request.words, receivedAt: request.receivedAt, at: REQUESTS_NOW, price })
     setLanding(id, price ? "send" : "price")

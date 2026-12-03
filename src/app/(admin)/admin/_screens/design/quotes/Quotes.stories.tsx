@@ -87,23 +87,23 @@ const justSent = () => {
 const serviceChanged = () => {
   const s = fresh()
   s.addLine(DANA, { name: "Zone 3 line", amount: 0 })
-  s.changeService(DANA, { name: "Sprinkler repair", price: 145, at: "2026-11-18T17:30:00Z" })
+  s.changeService(DANA, { name: "Sprinkler repair", price: 145, at: "2026-11-12T17:30:00Z" })
   return s
 }
 /** Beth's quote approved by the customer with the $300 deposit paid by card: the job is made now. */
 const approvedByCard = () => {
   const s = fresh()
-  s.approve(BETH, { by: "customer", deposit: { how: "card" }, at: "2026-11-12T16:30:00Z" })
+  s.approve(BETH, { by: "customer", deposit: { how: "card" }, at: "2026-11-06T16:30:00Z" })
   return s
 }
 const approvedByHand = () => {
   const s = fresh()
-  s.approve(GREG, { by: "Ryan", at: "2026-11-17T20:00:00Z" })
+  s.approve(GREG, { by: "Ryan", at: "2026-11-11T20:00:00Z" })
   return s
 }
 const declined = () => {
   const s = fresh()
-  s.decline(GREG, "2026-11-17T15:00:00Z")
+  s.decline(GREG, "2026-11-11T15:00:00Z")
   return s
 }
 const archivedDraft = () => {
@@ -120,13 +120,13 @@ const byHand = () => {
 /** Beth's job after Ryan raised the roofline from $900 to $1,200: built by the store, so the history is the store's own line ("Price changed from $1,200 to $1,500") and the total follows the lines. `told` adds the step after. */
 const afterPriceChange = (told?: "email" | "none") => () => {
   const s = approvedByCard()
-  s.updateJobLine("qj-0007", "b1", { amount: 1200 }, "2026-11-18T18:20:00Z")
-  if (told) s.tellPrice("qj-0007", { via: told, at: "2026-11-18T18:22:00Z" })
+  s.updateJobLine("qj-0007", "b1", { amount: 1200 }, "2026-11-12T18:20:00Z")
+  if (told) s.tellPrice("qj-0007", { via: told, at: "2026-11-12T18:22:00Z" })
   return s
 }
 const canceledLine = () => {
   const s = approvedByCard()
-  s.cancelJobLine("qj-0007", "b2", "2026-11-18T18:20:00Z")
+  s.cancelJobLine("qj-0007", "b2", "2026-11-12T18:20:00Z")
   return s
 }
 
@@ -199,7 +199,7 @@ export const ReviseDialog: Story = { ...q(fresh, GREG, laptop, { initialDialog: 
 /** A revision: the quote that was out is Replaced and this is the new Draft made from it, with its lines, and the $300 deposit (25%) where the next quote starts. */
 const revision = () => {
   const s = fresh()
-  const next = s.revise(BETH, "2026-11-17T18:00:00Z")
+  const next = s.revise(BETH, "2026-11-11T18:00:00Z")
   s.updateLine(next, "b1", { amount: 1000 })
   return s
 }
@@ -261,7 +261,7 @@ export const FinalInvoiceAfterChange: Story = {
   globals: laptop,
   render: () => (
     <DesignShell current="invoices">
-      <InvoicePage invoice={finalInvoiceOf(afterPriceChange("email")().getSnapshot().jobs["qj-0007"]!, { number: "INV-2026-0045", sentOn: "2026-11-24", dueOn: "2026-12-08" })} />
+      <InvoicePage invoice={finalInvoiceOf(afterPriceChange("email")().getSnapshot().jobs["qj-0007"]!, { number: "INV-2026-0045", sentOn: "2026-11-18", dueOn: "2026-12-02" })} />
     </DesignShell>
   ),
 }

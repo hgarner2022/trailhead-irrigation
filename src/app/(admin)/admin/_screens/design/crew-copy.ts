@@ -3,7 +3,7 @@
 
 export const CREW_LINE_MAX = 140
 
-/** What the assigned person reads: "Trailhead: you're on 480 Briggs St, Tue Nov 24 at 12:00 pm, Sprinkler repair. Gate code in the note." */
+/** What the assigned person reads: "Trailhead: you're on 480 Briggs St, Wed Nov 18 at 12:00 pm, Sprinkler repair. Gate code in the note." */
 export const crewText = (o: { day: string; time: string; address: string; service: string; instructions?: string }): string => {
   const when = `${o.day.replace(",", "")}${o.time === "Any time" ? "" : ` at ${o.time}`}`
   const extra = o.instructions?.trim() ? ` ${o.instructions.trim()}` : ""

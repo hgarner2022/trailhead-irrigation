@@ -11,8 +11,8 @@ export type Screen =
   | { at: "needs"; kind?: string }
   | { at: "thread"; id: string; from?: string }
   | { at: "tab"; tab: Tab }
-  | { at: "visit"; id: string }
-  | { at: "paid"; id: string }
+  | { at: "visit"; id: string; back?: Screen }
+  | { at: "paid"; id: string; back?: Screen }
   | { at: "office"; route: Route }
 
 export const FRAME_TAB: Record<Tab, FieldTabId> = { home: "home", day: "schedule", schedule: "schedule", messages: "messages", search: "search" }
@@ -47,4 +47,17 @@ export function recentCustomers(stops: readonly FieldStop[], day: string): { id:
     seen.add(id)
     return [{ id, name: s.customer, line: `${s.street}, ${s.town}` }]
   }).slice(0, 6)
+}
+
+/** The name of the place a visit page was opened from, as that place's own title says it: the back link reads it (Home, Schedule, Activity, Search, Messages); "Schedule" when the visit was opened with no place before it. */
+export function backWords(from: Screen | undefined): string {
+  if (!from) return "Schedule"
+  switch (from.at) {
+    case "tab": return from.tab === "home" ? "Home" : from.tab === "search" ? "Search" : from.tab === "messages" ? "Messages" : "Schedule"
+    case "activity": return "Activity"
+    case "needs": return "Home"
+    case "thread": return "Messages"
+    case "office": return "Search"
+    default: return "Schedule"
+  }
 }

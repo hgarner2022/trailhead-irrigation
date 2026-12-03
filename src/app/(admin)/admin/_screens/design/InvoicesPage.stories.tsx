@@ -28,7 +28,7 @@ export const ListPhone: Story = { name: "List, phone", globals: phone, render: (
 /** Ryan sees no invoices yet and is told how one gets made. */
 export const ListEmpty: Story = { name: "List empty", globals: laptop, render: () => shell(<InvoicesPage rows={[]} />) }
 /** The filters hide every row: "No invoices match." with Clear filters. */
-export const ListNoMatch: Story = { name: "List no match", globals: laptop, render: () => shell(<InvoicesPage rows={INVOICE_ROWS} initialFilters={[{ column: "status", values: ["canceled"] }, { column: "who", values: ["Hannah Garner"] }]} />) }
+export const ListNoMatch: Story = { name: "List no match", globals: laptop, render: () => shell(<InvoicesPage rows={INVOICE_ROWS} initialFilters={[{ column: "status", values: ["canceled"] }, { column: "who", values: ["Aaron Lee"] }]} />) }
 
 /** Cmd+K by number (Hannah, Nov 25 2026, as Jobber's search does): the invoice's number, whole or just its last digits, finds the invoice, titled with the number as its page is, and Invoices is the lit item. */
 export const SearchByNumber: Story = {

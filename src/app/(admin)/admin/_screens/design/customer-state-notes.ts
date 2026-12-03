@@ -10,6 +10,6 @@ export const STATE_NOTES: Record<CustomerState, string> = {
   deposit: "Ryan sees a job paid with a deposit: the $50 check is a payment with no invoice (Payments), the final invoice credits it and is one row with the card payment that settled it (Invoices and payments). Total, Paid and Unpaid show because two payments need explaining.",
   "active-recent": "Ryan sees a customer whose last job was 20 months ago: still Active, because any job in the last 24 months is. A past due invoice is a fact in the band and Billing, never a pill in the header; Archive here asks about the balance.",
   "past-customer": "Ryan sees a customer whose last job was 30 months ago, with nothing ahead: Past customer. Do not service is marked, with a red tag beside the status; it blocks nothing.",
-  archived: "Ryan sees an archived customer: the grey Archived status, a quiet banner \"Archived Nov 20. New work brings them back\" with Unarchive, and the page otherwise as before.",
+  archived: "Ryan sees an archived customer: the grey Archived status, a quiet banner \"Archived Nov 14. New work brings them back\" with Unarchive, and the page otherwise as before.",
   "nothing-yet": "Ryan sees a customer with no work yet. Every empty card invites the first job, a tile with nothing behind it is not a link, and Delete is offered under More because nothing has happened.",
 }

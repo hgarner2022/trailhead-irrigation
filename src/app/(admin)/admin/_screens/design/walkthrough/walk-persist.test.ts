@@ -9,7 +9,7 @@ const memory = () => {
 describe("the walk keeps its place between Desktop and Phone", () => {
   it("round-trips who, step, stack and the extra screen", () => {
     const s = memory()
-    const place: WalkPlace = { who: "ryan", step: "jobs", stack: [{ screen: "jobs" }, { screen: "job", id: "andrea-repair" }], extra: null }
+    const place: WalkPlace = { who: "ryan", step: "jobs", stack: [{ screen: "jobs" }, { screen: "job", id: "flow-repair" }], extra: null }
     savePlace(place, s)
     expect(loadPlace(s)).toEqual(place)
   })

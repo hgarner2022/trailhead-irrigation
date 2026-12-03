@@ -39,7 +39,7 @@ export interface ConfirmFacts {
   address: string
   /** "Visa ending 4242" */
   cardWords?: string
-  /** "Dec 2": when the open invoice is or was due */
+  /** "Nov 26": when the open invoice is or was due */
   dueOn: string
   /** the open invoice is past its due day */
   pastDue?: boolean
@@ -111,7 +111,7 @@ export const reminderBody = (c: Reach, o: { amount: string; service: string; due
   return c.channel === "email" ? `Hi ${c.first}, ${sentence}${extra} Pay online: ${payLink(o.number)}\n\nThe Trailhead crew` : `Trailhead: ${sentence}${extra} Pay here: ${payLink(o.number)}`
 }
 
-/** The email's subject line: "Reminder: $145 invoice for your sprinkler repair, due Nov 12". */
+/** The email's subject line: "Reminder: $145 invoice for your sprinkler repair, due Nov 6". */
 export const reminderSubject = (o: { amount: string; service: string; dueOn: string; pastDue?: boolean }): string => `Reminder: ${o.amount} invoice for your ${o.service}, ${o.pastDue ? "past due since" : "due"} ${o.dueOn}`
 
 export const reminderCopy = (c: Reach, o: { number: string }): ConfirmCopy => ({
@@ -147,10 +147,10 @@ export const mergeCopy = (name: string, other: string): ConfirmCopy => ({ title:
 /** The confirmation behind each footer button that reaches the customer or their money, by the button's label. */
 export function footerConfirms(f: ConfirmFacts): Record<string, ConfirmCopy> {
   return {
-    Move: { title: "Move the visit", message: `Move the ${f.service} to Wed, Nov 25 at 9:00 am and text ${f.first} the new day.`, confirmLabel: "Move the visit" },
+    Move: { title: "Move the visit", message: `Move the ${f.service} to Thu, Nov 19 at 9:00 am and text ${f.first} the new day.`, confirmLabel: "Move the visit" },
     "On my way": { title: "On my way", message: `Notify ${f.first} that ${f.who ?? "Ryan"} is on the way to ${f.address}, by text, and mark the job Active.`, confirmLabel: "Send and start", quiet: "Start without notifying" },
     "Mark done": f.late
-      ? { title: "Mark done", message: `When was the ${f.service} at ${f.address} done? Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done", doneOn: { today: "2026-11-18" } }
+      ? { title: "Mark done", message: `When was the ${f.service} at ${f.address} done? Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done", doneOn: { today: "2026-11-12" } }
       : { title: "Mark done", message: `Mark the ${f.service} done at ${f.address}? Done now, 10:05 am. Nothing is charged and no one is notified; next you choose how it is paid.`, confirmLabel: "Mark done" },
     "Send a payment reminder": {
       title: "Send a payment reminder",

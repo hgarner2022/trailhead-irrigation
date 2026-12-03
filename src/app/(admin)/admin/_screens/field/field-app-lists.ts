@@ -13,11 +13,7 @@ import { MESSAGE_CLIENTS } from "./field-fixture"
 import type { MessagePerson } from "./messages-model"
 import { money } from "@/lib/admin/format"
 import { todayMoney } from "../home-model"
-import snapshot from "@/lib/admin/fixtures/snapshot.json"
-import type { AdminData } from "@/lib/admin/types"
-import { shortDate } from "@/lib/admin/format"
-import { undeliveredMessage } from "@/lib/messaging/delivery-report"
-import { LATE_VISITS, MESSAGES } from "./field-fixture"
+import { worldAttention } from "./world-attention"
 
 /**
  * The Needs action rows this person reads, all from the app's one sample world (Hannah, Dec 3 2026): the admin snapshot's own `attention` rows (the card that did not go through, a cancelled pass, a card about to expire, dated on the
@@ -28,10 +24,8 @@ export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[],
   const at = (hh: string) => `${day}T${hh}:00Z`
   const first = (s: FieldStop) => firstNameOf(s.visit?.personName) ?? "Aaron"
   const own = (r: Attention) => role === "admin" || stops.some((s) => s.id === r.visitId)
-  const snapshotRows: Attention[] = (snapshot as unknown as AdminData).attention.map((a, i) => ({ ...a, since: at(`1${i}`) }))
-  const late: Attention[] = LATE_VISITS.map((v, i) => ({ kind: "not-closed", key: v.id, visitId: v.id, message: `${v.clientName}'s ${v.kind} on ${shortDate(v.scheduledOn!)} is late`, since: at(`0${5 + i}`) }))
+  const { late, unsent, snapshot: snapshotRows } = worldAttention(day)
   const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not done, /, "")}.` }))
-  const unsent: Attention[] = MESSAGES.filter((m) => m.deliveryStatus === "undelivered" && m.visitId).map((m) => ({ kind: "text-undelivered", key: m.id, visitId: m.visitId, since: m.at, message: undeliveredMessage(MESSAGE_CLIENTS.find((c) => c.id === m.clientId)?.firstName ?? "", m.kind, m.deliveryError) }))
   return [...late, ...notDone, ...unsent, ...(role === "admin" ? snapshotRows : [])].filter(own)
 }
 

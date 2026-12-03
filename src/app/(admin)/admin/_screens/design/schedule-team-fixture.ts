@@ -1,5 +1,5 @@
 import type { Person } from "@/lib/admin/types"
-import { buildWalkWorld } from "./walkthrough/visits-data"
+import { STANDALONE_WORLD } from "./schedule-standalone-world"
 import type { ProtoWorld } from "./schedule-prototype-model"
 
 // A bigger team for the stories that show the Schedule scaling (docs/plans/2026-11-26-scheduler-review-research.md, point 1): the walkthrough's Ryan and Hannah plus up to 13 more people, each
@@ -8,7 +8,7 @@ import type { ProtoWorld } from "./schedule-prototype-model"
 const FIRST = ["Sam", "Ola", "Wes", "Cora", "Ivy", "Gus", "Mina", "Tom", "Ana", "Dev", "Eli", "Fay", "Jo"]
 
 export function teamWorld(count: number): ProtoWorld {
-  const world = buildWalkWorld()
+  const world = STANDALONE_WORLD
   const [ryan, hannah] = world.people as [Person, Person]
   const extra: Person[] = FIRST.slice(0, Math.max(0, count - 2)).map((first): Person => ({ ...hannah, id: `person_${first.toLowerCase()}`, name: `${first} Garner`, initials: first.slice(0, 2).toUpperCase(), truck: `${first} Garner`, role: "tech" }))
   const mine = world.visits.filter((v) => v.personId === ryan.id && v.start !== null && !v.done)

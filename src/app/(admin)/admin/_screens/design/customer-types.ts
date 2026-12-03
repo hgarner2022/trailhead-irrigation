@@ -16,7 +16,7 @@ export interface MoneyWord {
   /** the word, from `words.ts`: "Paid, card", "$145 unpaid", "Invoice sent", "Past due" */
   word: string
   tone?: "past-due" | "failed" | "plain"
-  /** the quiet second line: "due Dec 2", "Charged after each visit" */
+  /** the quiet second line: "due Nov 26", "Charged after each visit" */
   note?: string
 }
 
@@ -77,7 +77,7 @@ export interface ConsentEventRow {
 
 export interface MarketingChannel {
   on: boolean
-  /** the source and date once it has changed: "Opted in Nov 2 by the customer on the website", "Opted out Nov 9, asked by phone, Ryan" */
+  /** the source and date once it has changed: "Opted in Oct 27 by the customer on the website", "Opted out Nov 3, asked by phone, Ryan" */
   note?: string
 }
 
@@ -144,7 +144,7 @@ export interface BandCell {
 }
 
 export interface CustomerBillingData {
-  /** "Paid in full", "$145 unpaid", "Nothing billed yet", "$145 refunded to the card on Nov 19, by Ryan" */
+  /** "Paid in full", "$145 unpaid", "Nothing billed yet", "$145 refunded to the card on Nov 13, by Ryan" */
   line: string
   /** a settled line draws green (paid) or grey (refunded) */
   settled?: "paid" | "refunded"

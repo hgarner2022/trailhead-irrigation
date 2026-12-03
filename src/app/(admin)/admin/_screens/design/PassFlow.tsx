@@ -46,7 +46,7 @@ export function PassFlow() {
   const [collecting, setCollecting] = useState<"t1" | "t2" | null>(null)
   const [crew, setCrew] = useState<Record<string, Crew>>({})
   const [crewMessages, setCrewMessages] = useState<Message[]>([])
-  const trips = [tripOf(SPRING, "t1", st.t1, { day: st.t1 === "scheduled" ? undefined : "Today, Wed Nov 18", ...crew.t1 }), tripOf(FALL, "t2", st.t2, crew.t2)]
+  const trips = [tripOf(SPRING, "t1", st.t1, { day: st.t1 === "scheduled" ? undefined : "Today, Thu Nov 12", ...crew.t1 }), tripOf(FALL, "t2", st.t2, crew.t2)]
   const data = passPageFromTrips(trips)
   data.messages = [...crewMessages, ...data.messages]
   // Schedule or Move: the trip takes its people and instructions; a crew text is a Messages row to that person, never to the customer

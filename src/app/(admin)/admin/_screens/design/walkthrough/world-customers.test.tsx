@@ -91,10 +91,10 @@ describe("every customer resolves to a page", () => {
 describe("a customer built from their records", () => {
   it("Reese: one done job and the past-due invoice for it, no card, an email contact", () => {
     const p = customerPage("other-reese-holloway")!
-    expect(p).toMatchObject({ name: "Reese Holloway", status: "active", unpaid: "$124", contact: { channel: "email" } })
+    expect(p).toMatchObject({ name: "Reese Holloway", status: "active", unpaid: "$95", contact: { channel: "email" } })
     expect(p.jobs).toHaveLength(1)
-    expect(p.jobs[0]).toMatchObject({ id: "g-reese", name: "Fall blowout", statusLabel: "Complete", money: { word: "Past due since Nov 17", tone: "past-due" } })
-    expect(p.billing).toMatchObject({ line: "Past due since Nov 17", tone: "past-due", total: "$124", paid: "$0", unpaid: "$124" })
+    expect(p.jobs[0]).toMatchObject({ id: "g-reese", name: "Fall blowout", statusLabel: "Complete", money: { word: "Past due since Nov 11", tone: "past-due" } })
+    expect(p.billing).toMatchObject({ line: "Past due since Nov 11", tone: "past-due", total: "$95", paid: "$0", unpaid: "$95" })
     expect(p.billing.invoices).toHaveLength(1)
     expect(p.billing.payments).toHaveLength(0)
     expect(p.band.card).toEqual({ value: "No card", sub: "Add one when you collect" })
@@ -150,8 +150,8 @@ describe("a customer built from their records", () => {
   it("Lena: two jobs, an invoice that is out, a card and marketing email on", () => {
     const p = customerPage("other-lena-park")!
     expect(p.jobs).toHaveLength(2)
-    expect(p.unpaid).toBe("$230")
-    expect(p.band.unpaid).toMatchObject({ value: "$230", invoiceId: "inv-41" })
+    expect(p.unpaid).toBe("$145")
+    expect(p.band.unpaid).toMatchObject({ value: "$145", invoiceId: "inv-41" })
     expect(p.consent.email.on).toBe(true)
     expect(p.band.card).toEqual({ value: "Visa 3355", sub: "Expires 09/28" })
   })

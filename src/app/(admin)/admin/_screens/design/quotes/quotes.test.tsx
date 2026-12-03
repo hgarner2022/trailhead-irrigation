@@ -61,7 +61,7 @@ describe("a quote is its own record (Hannah, Nov 22 2026)", () => {
     expect(canSend(fixtureQuote(BETH))).toBe(false)
   })
   it("makes a quote from a request, a Draft: the customer's words are the first note and the history says where it came from; no job exists", () => {
-    const q = quoteFromRequest({ id: "Q-2026-0009", requestId: "rq-x", customerId: "c", customer: "X Y", first: "X", phone: "", email: "", contact: "text", service: "Christmas lights", street: "1 A St", town: "Erie", words: "Roofline please.", receivedAt: "2026-11-18T16:00:00Z", at: QUOTES_NOW })
+    const q = quoteFromRequest({ id: "Q-2026-0009", requestId: "rq-x", customerId: "c", customer: "X Y", first: "X", phone: "", email: "", contact: "text", service: "Christmas lights", street: "1 A St", town: "Erie", words: "Roofline please.", receivedAt: "2026-11-12T16:00:00Z", at: QUOTES_NOW })
     expect(q.state).toBe("draft")
     expect(q.history[0]).toMatchObject({ actor: "X", note: "Roofline please." })
     expect(q.history[1]!.what).toMatch(/^Created from a request on Nov \d+$/)
@@ -408,7 +408,7 @@ describe("the quote's own page", () => {
     s.approve(BETH, { by: "customer", deposit: { how: "card" }, at: QUOTES_NOW })
     render(<QuotePage store={s} quoteId={BETH} now={QUOTES_NOW} />)
     expect(screen.getByText(/These are the lines of quote Q-2026-0007\. The job has its own copy\./)).toBeInTheDocument()
-    expect(document.querySelector("[data-slot=job-created]")).toHaveTextContent(/Job created Nov 18/)
+    expect(document.querySelector("[data-slot=job-created]")).toHaveTextContent(/Job created Nov 12/)
     expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=qj-0007")
     expect(screen.getByText("$300 (25%), paid by card")).toBeInTheDocument()
   })
@@ -428,7 +428,7 @@ describe("the job made from an approved quote", () => {
     expect(screen.queryByText("Needs a quote")).toBeNull()
     expect(screen.queryByText("Quote sent")).toBeNull()
     expect(screen.queryByRole("list", { name: "Steps" })).toBeNull()
-    expect(document.querySelector("[data-slot=from-quote]")).toHaveTextContent(/Approved by Beth on Nov 18/)
+    expect(document.querySelector("[data-slot=from-quote]")).toHaveTextContent(/Approved by Beth on Nov 12/)
     expect(screen.getAllByRole("link", { name: "Quote: Q-2026-0007" }).length).toBeGreaterThan(0)
     expect(screen.getByRole("button", { name: "Schedule" })).toBeInTheDocument()
   })
@@ -444,7 +444,7 @@ describe("the job made from an approved quote", () => {
   it("changes the total with the lines, and writes the history line with who and when; the quote stays as it was approved", () => {
     const s = approved()
     expect(currentTotal(s.getSnapshot().jobs[JOB]!)).toBe(1200)
-    const moved = s.updateJobLine(JOB, "b1", { amount: 1200 }, "2026-11-18T18:20:00Z")
+    const moved = s.updateJobLine(JOB, "b1", { amount: 1200 }, "2026-11-12T18:20:00Z")
     expect(moved).toEqual({ from: 1200, to: 1500 })
     const job = s.getSnapshot().jobs[JOB]!
     expect(currentTotal(job)).toBe(1500)
@@ -452,7 +452,7 @@ describe("the job made from an approved quote", () => {
     expect(s.getSnapshot().quotes[BETH]).toMatchObject({ total: 1200, state: "approved" })
     expect(quoteTotal(s.getSnapshot().quotes[BETH]!)).toBe(1200)
     expect(Object.keys(s.getSnapshot().quotes)).toHaveLength(Object.keys(createQuoteStore().getSnapshot().quotes).length)
-    expect(job.history[job.history.length - 1]).toMatchObject({ at: "2026-11-18T18:20:00Z", actor: "Ryan", what: "Price changed from $1,200 to $1,500", kind: "price-changed" })
+    expect(job.history[job.history.length - 1]).toMatchObject({ at: "2026-11-12T18:20:00Z", actor: "Ryan", what: "Price changed from $1,200 to $1,500", kind: "price-changed" })
     expect(approvedTotal(job)).toBe(1200)
   })
 
@@ -529,9 +529,9 @@ describe("the job made from an approved quote", () => {
     const s = approved()
     s.updateJobLine(JOB, "b1", { amount: 1200 })
     s.cancelJobLine(JOB, "b2")
-    const inv = finalInvoiceOf(s.getSnapshot().jobs[JOB]!, { number: "INV-2026-0045", sentOn: "2026-11-24", dueOn: "2026-12-08" })
+    const inv = finalInvoiceOf(s.getSnapshot().jobs[JOB]!, { number: "INV-2026-0045", sentOn: "2026-11-18", dueOn: "2026-12-02" })
     expect(inv.lines.map((l) => [l.name, l.amount])).toEqual([["Roofline lights", "$1,200"]])
-    expect(inv.totals).toEqual([["Subtotal", "$1,200"], ["Tax", "$0"], ["Total", "$1,200", "strong"], ["Deposit paid Nov 18", "-$300"], ["Paid", "$0"], ["Unpaid", "$900", "alert"]])
+    expect(inv.totals).toEqual([["Subtotal", "$1,200"], ["Tax", "$0"], ["Total", "$1,200", "strong"], ["Deposit paid Nov 12", "-$300"], ["Paid", "$0"], ["Unpaid", "$900", "alert"]])
     expect(inv.amount).toBe("$900")
   })
 

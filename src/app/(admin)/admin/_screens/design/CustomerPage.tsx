@@ -177,7 +177,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         notice={
           unbuilt && archivedAt ? (
             <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 text-sm shadow-sm">
-              <span>Archived Nov 20. New work brings them back.</span>
+              <span>Archived Nov 14. New work brings them back.</span>
               <Button size="touch" type="button" variant="outline" onClick={() => (setArchivedAt(null), toast(`${d.firstName} is back on the Customers list`))}>
                 Unarchive
               </Button>
@@ -235,7 +235,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           dnsField={unbuilt}
           onClose={close}
           onDone={(v) => {
-            if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-20T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])
+            if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-14T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])
             setDns(v.dns)
             toast("Details saved")
           }}
