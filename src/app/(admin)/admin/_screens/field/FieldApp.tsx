@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useFieldType } from "./use-field-type"
 import { type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -8,53 +8,43 @@ import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { myDay, myWeek, unscheduledStops, type FieldStop } from "./field-model"
-import { canSeeCustomer, ownRows, type FieldViewer } from "./field-search"
+import { canSeeCustomer, type FieldViewer } from "./field-search"
 import { jobIdOfStop, joinWorld } from "./field-world"
 import { RecordNotFound } from "../design/RecordStates"
+import { FieldOffice } from "./FieldOffice"
+import { ActivityScreen } from "./ActivityScreen"
+import { activityFor } from "./activity-model"
+import { SearchScreen } from "./SearchScreen"
+import { chipsFor, FRAME_TAB, frameTabOf, recentCustomers, type Screen, type Tab } from "./field-app-nav"
+import { conversationsOf } from "./messages-model"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
 import { PEOPLE } from "./field-app-fixture"
 import { dayMoneyOf, messagePeople, needRowsFor, searchField } from "./field-app-lists"
 import { FieldSheets } from "./FieldSheets"
-import { CustomerStrip } from "./CustomerStrip"
-import { useOfficeFold } from "./OfficeFold"
 import { AREAS, HISTORY, TEAM_STOPS } from "./field-fixture"
-import { canSeeQuote } from "./quote-access"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { fieldActions } from "./field-actions"
-import { MessagesScreen, MessageThreadScreen } from "./MessagesScreens"
+import { MessagesScreen, MessageThreadScreen, NeedsListScreen } from "./MessagesScreens"
 import { ALL_MESSAGES } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
-import { FileText, Inbox, Receipt, Users } from "lucide-react"
-import { newCount, REQUEST_FIXTURES } from "../design/requests/request-model"
-import { waitingCount } from "../design/quotes/quote-list-model"
-import { ALL_QUOTE_FIXTURES } from "../design/quotes/quote-fixtures"
-import { pastDueCount } from "../design/invoice-search"
-import { INVOICE_ROWS } from "../design/invoice-fixtures"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { ScheduleControls } from "./FieldAppParts"
 import { stopLine, whoseOf, type Whose } from "./field-view"
-import { FieldCustomersList, FieldInvoicesList, FieldQuotesList, FieldRequestsList } from "./FieldOfficeLists"
 import { FieldHomeTab } from "./FieldHomeTab"
 import { needSections } from "./needs-sections"
 import { NotificationSettingsScreen } from "./PushScreens"
 import type { PushId } from "./push-model"
 import { Bell } from "lucide-react"
-import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { MyDayScreen } from "./MyDayScreen"
 import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
 import { FieldAppFrame, type FieldTabId } from "@/components/blocks/field"
-import { RouteScreen } from "../design/walkthrough/WalkScreens"
 import { parseHref, type Route } from "../design/walkthrough/routes"
-import { allRows, customerIdOf } from "../design/walkthrough/jobs-data"
+import { customerIdOf } from "../design/walkthrough/jobs-data"
 
-// The team's whole phone app on sample data (Storybook only; nothing is sent or saved). Tabs come from one spec (`fieldTabSpec`): Ryan Home, Schedule, Jobs, Needs action, More; a tech Schedule, Needs action. See docs/plans/2026-12-02-field-app-holistic-design.md.
-type Tab = "home" | "day" | "schedule" | "messages"
-const FRAME_TAB: Record<Tab, FieldTabId> = { home: "home", day: "schedule", schedule: "schedule", messages: "needs" }
-type Screen = { at: "notifications" } | { at: "thread"; id: string; from?: string } | { at: "tab"; tab: Tab } | { at: "visit"; id: string } | { at: "paid"; id: string } | { at: "office"; route: Route }
-
+// The team's whole phone app on sample data (Storybook only; nothing is sent or saved). Tabs come from one spec (`fieldTabSpec`), the same for both roles: Home, Schedule, Search, Messages. See docs/plans/2026-12-02-field-app-holistic-design.md.
 export interface FieldAppProps {
   stops: FieldStop[]
   day: string
@@ -91,12 +81,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const viewer: FieldViewer = useMemo(() => ({ role, me: "me", customerIds: [...mineIds, ...quoteCustomerIds] }), [role, mineIds, quoteCustomerIds])
   const who = whoProp ?? (role === "admin" ? "Ryan" : firstNameOf(initial[0]?.visit?.personName) ?? "Ryan")
   const [screen, setScreen] = useState<Screen>(start.at === "day" ? { at: "tab", tab: "day" } : start.at === "week" ? { at: "tab", tab: "schedule" } : (start as Screen))
-  const recordRef = useRef<HTMLDivElement>(null)
   const [queued, setQueued] = useState<string[]>([])
   const wait = offline ? { waiting: 2 + queued.length } : undefined
   const [placing, setPlacing] = useState<string | null>(null)
   const [sent, setSent] = useState<string[]>([])
-  const [needFilter, setNeedFilter] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState("")
   const [sheet, setSheet] = useState<CreateKind | "menu" | null>(startSheet ?? null)
   const teamOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "person_truck-2" : "me"
@@ -120,51 +108,21 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const find = (id: string) => stops.find((s) => s.id === id)
   const update = (id: string, over: Partial<FieldStop>) => setStops((all) => all.map((s) => (s.id === id ? { ...s, ...over } : s)))
   const [picked, setPicked] = useState<string>(start.at === "week" || (start.at === "tab" && (start as { tab: Tab }).tab === "schedule") ? WEEK : STRIP_TODAY)
-  const tab = (t: Tab) => (t !== "messages" && t !== "home" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
+  const tab = (t: Tab) => (t !== "messages" && t !== "home" && t !== "search" && setPicked(t === "schedule" ? WEEK : STRIP_TODAY), setScreen({ at: "tab", tab: t === "schedule" ? "day" : t }))
   const open = (id: string) => (setNotice(""), setScreen({ at: "visit", id }))
   const closeSheet = () => (setSheet(null), setCustomerId(undefined))
   const stopsOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "me" : "person_truck-2"
   const whoDays = myWeek(shownStops, day, 7, multi)
   const waiting = unscheduledStops(shownStops)
+  const feed = activityFor(role, new Set(mineStops.map((x) => x.id)), day)
 
   const go = (r: Route): void => {
     const stop = r.screen === "job" ? stops.find((s) => jobIdOfStop(s) === r.id) : undefined
     if (stop) return open(stop.id)
     setScreen({ at: "office", route: r })
   }
-  const jobCustomer = (jobId: string) => { const r = allRows().find((x) => x.id === jobId); return r ? customerIdOf(r.name) : undefined }
-  const jobRows = () => ownRows(allRows(), (r) => customerIdOf(r.name), viewer)
-  const notMine = (route: Route) => role === "tech" && ((route.screen === "customer" && !canSeeCustomer(route.id ?? "", viewer)) || (route.screen === "job" && !jobRows().some((r) => r.id === route.id)))
   const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} stop={screen.at === "visit" || screen.at === "paid" ? find(screen.id) : undefined} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
-  useOfficeFold(recordRef, screen.at === "office")
-  const office = (route: Route) => {
-    const gated = route.screen === "reports" || route.screen === "settings"
-    const open1 = (screen: Route["screen"]) => (id: string) => go({ screen, id } as Route)
-    if (role === "admin" && !("id" in route && route.id)) {
-      if (route.screen === "quotes") return <FieldQuotesList onOpen={open1("quote")} />
-      if (route.screen === "invoices") return <FieldInvoicesList onOpen={open1("invoice")} />
-      if (route.screen === "requests") return <FieldRequestsList onOpen={open1("request")} />
-      if (route.screen === "customers") return <FieldCustomersList onOpen={open1("customer")} />
-    }
-    return (
-      <div
-        ref={recordRef}
-        data-slot="field-record"
-        className="[&_article]:mx-[-1rem] [&_article]:w-[calc(100%+2rem)] [&_article]:mt-[-0.75rem] [&_article]:max-w-none"
-        onClickCapture={(e) => {
-          // the office's own links (a job title, a customer name) move inside the field's shell, as the walkthrough does
-          const a = (e.target as HTMLElement).closest("a[href]")
-          const to = a ? parseHref(a.getAttribute("href") ?? "") : null
-          if (a && to) (e.preventDefault(), e.stopPropagation(), go(to))
-        }}
-      >
-        {route.screen === "job" && route.id && !gated && !notMine(route) && jobCustomer(route.id) && <CustomerStrip customerId={jobCustomer(route.id)!} within={recordRef} onText={() => { const p = people.find((x) => x.customerId === jobCustomer(route.id!)); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
-        {route.screen === "customer" && route.id && !gated && !notMine(route) && <CustomerStrip customerId={route.id} within={recordRef} onText={() => { const p = people.find((x) => x.customerId === route.id); if (p) setScreen({ at: "thread", id: p.clientId }) }} />}
-        {/* a record's page has its own crumb to its list: one way back, never two */}
-        {gated ? <AdminErrorState kind="not-found" /> : notMine(route) ? <RecordNotFound section={route.screen === "customer" ? "customers" : "jobs"} /> : <RouteScreen route={route} rows={jobRows()} canSeeCustomer={(id) => canSeeCustomer(id, viewer)} onBack={() => tab("day")} onOpenJob={(id, visit) => go(visit ? { screen: "job", id, visit } : { screen: "job", id })} onOpenCustomer={(id) => go({ screen: "customer", id })} onOpenRequest={(id) => go({ screen: "request", id })} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} canSeeQuote={(q) => canSeeQuote(q, viewer)} jobStates={false} />}
-      </div>
-    )
-  }
+  const office = (route: Route) => <FieldOffice route={route} role={role} viewer={viewer} people={people} go={go} onText={(id) => setScreen({ at: "thread", id })} onBack={() => tab("search")} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} />
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
   const needRows = needRowsFor(role, mineStops, day)
@@ -178,9 +136,18 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const controls = <ScheduleControls day={day} picked={picked} onPick={setPicked} people={role === "admin" ? PEOPLE : undefined} hidden={hiddenIds} onHidden={setHidden} />
   // Undo on Mark done takes the stop back to the stop screen: a payment screen for a visit that is no longer done is the stop
   const shown: Screen = screen.at === "paid" && find(screen.id) && !find(screen.id)!.done ? { at: "visit", id: screen.id } : screen
+  const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
+  const openHit = (hit: SearchHit) => {
+    if (hit.kind === "visit" && find(hit.id)) return open(hit.id)
+    const to = parseHref(hit.href)
+    if (to) go(to)
+  }
   const screenEl = (() => {
     const screen = shown
-    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("day")} backLabel="Schedule" />
+    if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("home")} backLabel="Home" />
+    if (screen.at === "activity") return <ActivityScreen today={feed.today} earlier={feed.earlier} about={(r) => { const st = find(r.visitId); return st ? `${st.customer}, ${st.street}` : r.customerId }} onBack={() => tab("home")} onOpen={(r) => (find(r.visitId) ? open(r.visitId) : go({ screen: "customer", id: r.customerId }))} offline={wait} />
+    if (screen.at === "needs") return <NeedsListScreen key={screen.kind ?? "all"} viewer={viewer} needRows={needRows} onOpenNeed={onOpenNeed} initialKind={screen.kind} personOf={(r) => (r.visitId ? find(r.visitId)?.visit?.personName ?? undefined : undefined)} onBack={() => tab("home")} offline={wait} />
+    if (screen.at === "tab" && screen.tab === "search") return <SearchScreen recent={recentCustomers(role === "admin" ? stops : mineStops, day)} chips={chipsFor(role)} onSearch={onSearch} onOpenHit={openHit} onOpenRecent={(id) => go({ screen: "customer", id })} onList={(id) => go({ screen: id } as Route)} defaultQuery={startSearch} offline={wait} />
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
       if (!person || !canSeeCustomer(person.customerId, viewer)) return <RecordNotFound section="customers" />
@@ -191,7 +158,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           person={person}
           messages={messages}
           onBack={() => (screen.from && find(screen.from) ? open(screen.from) : tab("messages"))}
-          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Needs action"}
+          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Messages"}
           visitLine={about?.visitId ? stopLine(find(about.visitId)!, day) : undefined}
           onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
           onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
@@ -263,34 +230,27 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       )
     }
     if (screen.at !== "tab") return null
-    if (screen.tab === "home") return <FieldHomeTab role={role} mine={mineStops} team={teamStops} teamName={teamName} meName={PEOPLE[0]!.name} day={day} now={now} needRows={needRows} sent={sent} who={who} onOpen={open} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))} onPerson={(id) => (setHidden(PEOPLE.map((p) => p.id).filter((x) => x !== id)), tab("day"))} onEveryone={() => (setHidden([]), tab("day"))} onNeeds={(kind) => (setNeedFilter(kind), tab("messages"))} onSchedule={() => tab("day")} />
-    if (screen.tab === "messages") return <MessagesScreen key={needFilter ?? "all"} initialKind={needFilter} needRows={needRows} onOpenNeed={onOpenNeed} personOf={(r) => (r.visitId ? find(r.visitId)?.visit?.personName ?? undefined : undefined)} messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} />
+    if (screen.tab === "home") return <FieldHomeTab role={role} mine={mineStops} team={teamStops} teamName={teamName} meName={PEOPLE[0]!.name} day={day} now={now} needRows={needRows} sent={sent} who={who} onOpen={open} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))} onPerson={(id) => (setHidden(PEOPLE.map((p) => p.id).filter((x) => x !== id)), tab("day"))} onEveryone={() => (setHidden([]), tab("day"))} onNeeds={(kind) => setScreen({ at: "needs", kind })} onSchedule={() => tab("day")} />
+    if (screen.tab === "messages") return <MessagesScreen messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} offline={wait} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen whose={whose} onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
     return <MyDayScreen whose={whose} title="Schedule" controls={controls} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onText={(id) => { const c = find(id)?.visit?.clientId; if (c) setScreen({ at: "thread", id: c, from: id }) }} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
   })()
 
-  const onSearch = useCallback((q: string) => searchField(viewer, stops, day, q), [viewer, stops, day])
-  const openHit = (hit: SearchHit) => {
-    if (hit.kind === "visit" && find(hit.id)) return open(hit.id)
-    const to = parseHref(hit.href)
-    if (to) go(to)
-  }
-  const OFFICE_LISTS = ["customers", "quotes", "invoices", "requests", "customer", "quote", "invoice", "request"]
-  const frameTab: FieldTabId | null = screen.at === "tab" ? FRAME_TAB[screen.tab] : screen.at === "thread" ? "needs" : screen.at === "notifications" ? null : screen.at === "office" ? (screen.route.screen === "jobs" || screen.route.screen === "job" ? "jobs" : OFFICE_LISTS.includes(screen.route.screen) ? null : "schedule") : "schedule"
-  const onTab = (id: FieldTabId) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "needs" ? (setNeedFilter(undefined), tab("messages")) : id === "jobs" ? setScreen({ at: "office", route: { screen: "jobs" } }) : undefined)
+  const [seen, setSeen] = useState(false)
   const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
-  const list = (id: Route["screen"], label: string, icon: typeof Users, count?: number) => ({ id, label, icon, count, onSelect: () => setScreen({ at: "office", route: { screen: id } as Route }) })
+  // a count is conversations whose last message had trouble: replies are not modelled, so there is no unread
+  const waitingMessages = conversationsOf(messages, people, viewer, "").filter((c) => c.trouble).length
+  const hasOwnBar = screen.at === "visit" || screen.at === "paid" || screen.at === "thread" || screen.at === "notifications"
   return (
     <FieldAppFrame
       role={role}
-      tab={frameTab}
-      onTab={onTab}
-      needs={needSections(needRows, role).reduce((n, g) => n + g.rows.length, 0)}
-      onCreate={() => setSheet("menu")}
+      tab={frameTabOf(shown)}
+      onTab={(id) => (id === "home" ? tab("home") : id === "schedule" ? tab("day") : id === "search" ? tab("search") : tab("messages"))}
+      messages={waitingMessages}
+      onCreate={hasOwnBar ? undefined : () => setSheet("menu")}
+      activity={{ count: seen ? 0 : feed.today.length, onOpen: () => (setSeen(true), setScreen({ at: "activity" })) }}
       user={{ name: who, initials: (role === "admin" ? "Ryan Garner" : (initial[0]?.visit?.personName ?? who)).split(" ").map((w) => w[0]).join("") }}
-      search={{ onSearch, onOpen: openHit, action: { label: "New customer", onSelect: () => setSheet("customer") }, order: ["customer", "visit", "job", "request", "quote", "invoice"], defaultOpen: startSearch !== undefined, defaultQuery: startSearch }}
-      more={role === "admin" ? { rows: [list("customers", "Customers", Users), list("quotes", "Quotes", FileText, waitingCount(ALL_QUOTE_FIXTURES)), list("invoices", "Invoices", Receipt, pastDueCount(INVOICE_ROWS)), list("requests", "Requests", Inbox, newCount(REQUEST_FIXTURES)), notifications] } : undefined}
-      accountExtras={role === "tech" ? [notifications] : undefined}
+      more={{ rows: [notifications] }}
     >
       {screenEl}
       {sheets}

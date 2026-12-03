@@ -5,20 +5,20 @@ import { cn } from "@/lib/utils"
 import { useKeyboardFocus } from "../keyboard-focus"
 import { fieldTabSpec, type FieldRole, type FieldTabId } from "./field-tabs"
 
-// The phone app's bottom bar, drawn from `fieldTabSpec` (one spec for both roles): the navy bar, an icon over a label on every tab, ONE active style (a filled orange pill behind the icon, the label in white), and a count only on Needs action.
+// The phone app's bottom bar, drawn from `fieldTabSpec` (one spec for both roles): the navy bar, an icon over a label on every tab, ONE active style (a filled orange pill behind the icon, the label in white), and a count only on Messages.
 // It is fixed to the bottom of the phone column (never wider than the phone, whatever the viewport) and pads for the safe area.
 
 export interface FieldTabBarProps {
   role: FieldRole
   /** the lit tab; none while one of More's lists is the screen (one active style: a tab is lit only when it is the place) */
   active: FieldTabId | null
-  /** open rows waiting on this person; the only count in the bar */
-  needs?: number
+  /** conversations waiting on this person (the last message had trouble); the only count in the bar. Replies are not modelled, so there is no unread count. */
+  messages?: number
   onSelect: (id: FieldTabId) => void
   className?: string
 }
 
-export function FieldTabBar({ role, active, needs = 0, onSelect, className }: FieldTabBarProps) {
+export function FieldTabBar({ role, active, messages = 0, onSelect, className }: FieldTabBarProps) {
   const tabs = fieldTabSpec(role)
   return (
     <nav aria-label="Main" data-slot="field-tabbar" className={cn("fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[430px] border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground", className)}>
@@ -30,10 +30,10 @@ export function FieldTabBar({ role, active, needs = 0, onSelect, className }: Fi
               <TabButton here={here} onClick={() => onSelect(id)}>
                 <span className={cn("relative flex h-7 w-12 items-center justify-center rounded-full group-data-[kbd]:ring-2 group-data-[kbd]:ring-sidebar-ring group-data-[kbd]:ring-offset-1 group-data-[kbd]:ring-offset-sidebar", here && "bg-sidebar-primary")}>
                   <Icon className="size-5" aria-hidden />
-                  {id === "needs" && needs > 0 && (
+                  {id === "messages" && messages > 0 && (
                     <span data-slot="tab-count" className="absolute -top-1 right-0 inline-flex min-w-4 items-center justify-center rounded-full bg-cream px-1 type-admin-dense font-semibold text-navy tabular-nums">
-                      <span className="sr-only">{`${needs} waiting`}</span>
-                      <span aria-hidden>{needs}</span>
+                      <span className="sr-only">{`${messages} waiting`}</span>
+                      <span aria-hidden>{messages}</span>
                     </span>
                   )}
                 </span>

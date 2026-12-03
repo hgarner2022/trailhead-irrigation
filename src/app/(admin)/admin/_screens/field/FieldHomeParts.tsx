@@ -20,11 +20,12 @@ import { money } from "@/lib/admin/format"
 
 // The pieces of Home (docs/plans/2026-12-02-field-app-holistic-design.md, 3.1): the map of the signed-in person's own visits, the swipeable cards of them, People and Needs action as one line per section.
 
-/** The map under the greeting: only this person's visits, each pin the start ("11:30 am"). Blank background when the tiles cannot load; nothing when no visit has a place. */
-export function HomeMap({ rows }: { rows: RouteStop[] }) {
+/** The map under the greeting: only this person's visits, each a small numbered pin (its place in his day) in his colour with its start time beside it, a quiet check once done, the next one emphasised, his own dot; no route lines. Pressing a pin selects its card; the selected pin is centred. Blank background when the tiles cannot load. */
+export function HomeMap({ rows, nextId, selectedId, onSelect, here }: { rows: RouteStop[]; nextId?: string; selectedId?: string; onSelect: (id: string) => void; here?: readonly [number, number] }) {
   const stops = useMemo(() => mapStops(rows.flatMap((r) => (r.visit ? [r.visit] : []))), [rows])
   const people = useMemo(() => [{ id: rows[0]?.visit?.personId ?? "me" } as Person], [rows])
-  return <ScheduleDayMap className="h-full min-h-0 w-full [&_.maplibregl-ctrl-bottom-right]:hidden [&_.maplibregl-ctrl-bottom-left]:hidden" stops={stops} people={people} onSelect={() => undefined} pinLabel={(v) => rows.find((r) => r.id === v.id)?.window ?? ""} />
+  const markers = useMemo(() => ({ stateOf: (id: string) => (rows.find((r) => r.id === id)?.done ? ("done" as const) : id === nextId ? ("next" as const) : ("ahead" as const)), ...(here ? { here } : {}) }), [rows, nextId, here])
+  return <ScheduleDayMap className="h-full min-h-0 w-full rounded-none border-0 [&_.maplibregl-ctrl-bottom-right]:hidden [&_.maplibregl-ctrl-bottom-left]:hidden" stops={stops} people={people} selectedId={selectedId} onSelect={(id) => id && onSelect(id)} markers={markers} pinLabel={(v) => rows.find((r) => r.id === v.id)?.window ?? ""} />
 }
 
 const STATE: Record<"done" | "active" | "late" | "ahead", { label: string; tone: FieldTone; edge: string }> = {
@@ -34,23 +35,39 @@ const STATE: Record<"done" | "active" | "late" | "ahead", { label: string; tone:
   ahead: { label: "Ahead", tone: "quiet", edge: "border-l-navy" },
 }
 
-/** One row of cards, in start order, swiped sideways: completed ones to the left, the next one (or the Active one) centred. Pressing a card opens the stop. */
-export function VisitCards({ rows, now, active, centreId, onOpen }: { rows: RouteStop[]; now: number; active: string[]; centreId?: string; onOpen: (id: string) => void }) {
+/** One row of cards, in start order, swiped sideways: completed ones to the left, the next one (or the Active one) centred. Pressing a card opens the stop. The card in the middle is the focused one (`onFocus`, after the swipe settles); a focus set from outside (a pin pressed) scrolls its card to the middle. */
+export function VisitCards({ rows, now, active, centreId, focusId, onFocus, onOpen }: { rows: RouteStop[]; now: number; active: string[]; centreId?: string; focusId?: string; onFocus?: (id: string) => void; onOpen: (id: string) => void }) {
   const row = useRef<HTMLUListElement>(null)
-  useEffect(() => {
+  const reported = useRef(centreId)
+  const centre = (id: string | undefined, smooth: boolean) => {
     const list = row.current
-    const card = centreId ? list?.querySelector<HTMLElement>(`[data-card="${centreId}"]`) : null
-    if (list && card) list.scrollTo?.({ left: Math.max(0, card.offsetLeft - (list.clientWidth - card.offsetWidth) / 2), behavior: "auto" })
-  }, [centreId, rows.length])
+    const card = id ? list?.querySelector<HTMLElement>(`[data-card="${id}"]`) : null
+    if (list && card) list.scrollTo?.({ left: Math.max(0, card.offsetLeft - (list.clientWidth - card.offsetWidth) / 2), behavior: smooth ? "smooth" : "auto" })
+  }
+  useEffect(() => centre(centreId, false), [centreId, rows.length])
+  useEffect(() => {
+    if (focusId && focusId !== reported.current) (reported.current = focusId, centre(focusId, true))
+  }, [focusId])
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const settle = () => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      const list = row.current
+      if (!list) return
+      const mid = list.scrollLeft + list.clientWidth / 2
+      const nearest = [...list.querySelectorAll<HTMLElement>("[data-card]")].map((c) => ({ id: c.dataset.card!, d: Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) })).sort((a, b) => a.d - b.d)[0]
+      if (nearest && nearest.id !== reported.current) (reported.current = nearest.id, onFocus?.(nearest.id))
+    }, 150)
+  }
   return (
-    <ul ref={row} data-slot="field-home-cards" aria-label="Your visits" className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+    <ul ref={row} onScroll={settle} data-slot="field-home-cards" aria-label="Your visits" className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
       {rows.map((r) => {
         const state = STATE[r.done ? "done" : active.includes(r.id) ? "active" : isPastWindow(r, now) ? "late" : "ahead"]
         return (
-          <li key={r.id} data-card={r.id} className="w-[76%] shrink-0 snap-center">
-            <button type="button" onClick={() => onOpen(r.id)} className={cn("flex min-h-36 w-full cursor-pointer flex-col gap-1 rounded-lg border border-l-4 border-border bg-card p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring", state.edge)}>
-              <span className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 type-admin-label text-navy">
+          <li key={r.id} data-card={r.id} className="w-[80%] shrink-0 snap-center">
+            <button type="button" onClick={() => onOpen(r.id)} className={cn("flex min-h-32 w-full cursor-pointer flex-col gap-1 rounded-lg border border-l-4 border-border bg-card p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring", state.edge)}>
+              <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <span className="flex items-center gap-1.5 whitespace-nowrap type-admin-label text-navy">
                   {r.done && <Check className="size-4 text-positive" aria-hidden />}
                   {r.span ?? r.window}
                 </span>

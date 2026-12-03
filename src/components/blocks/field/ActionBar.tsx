@@ -6,6 +6,9 @@ import { useFieldColumn } from "./field-column"
 // The ONE pinned bar (docs/DESIGN.md, "Field app"): at the bottom, in thumb reach, the admin's filled orange button at 48, full width, saying exactly what it does, with the phone's safe-area padding under the tab bar's. At most one
 // outline secondary beside it. Order of the primary through a visit: On my way, Mark done, Collect. A `note` is one line above the buttons.
 
+/** the round "+" sits in the bar's row at the right while the frame shows it */
+const FAB_ROOM = "[[data-slot=field-app]:has([data-slot=field-fab])_&]:pr-[5rem]"
+
 export interface BarAction {
   label: ReactNode
   onClick?: () => void
@@ -23,7 +26,7 @@ export function ActionBar({ primary, secondary, note, className }: ActionBarProp
   const { bar } = useFieldColumn()
   return (
     <div data-slot="field-action-bar" className={cn("border-t border-border bg-background py-3", className)}>
-      <div className={cn(bar, "flex flex-col gap-2")}>
+      <div className={cn(bar, "flex flex-col gap-2", FAB_ROOM)}>
         {note && <p className="type-admin-meta text-muted-foreground">{note}</p>}
         <div className={cn("grid gap-2", secondary ? "grid-cols-[1fr_2fr]" : "grid-cols-1")}>
           {secondary && (
@@ -45,7 +48,7 @@ export function PinnedBar({ children, className }: { children: ReactNode; classN
   const { bar } = useFieldColumn()
   return (
     <div data-slot="field-action-bar" className={cn("border-t border-border bg-background py-3 [&_[data-slot=record-footer-slot]>div]:w-full [&_a]:min-h-12 [&_button]:min-h-12", className)}>
-      <div className={bar}>{children}</div>
+      <div className={cn(bar, FAB_ROOM)}>{children}</div>
     </div>
   )
 }
