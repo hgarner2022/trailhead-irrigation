@@ -35,7 +35,7 @@ Repo: `.../.claude/worktrees/review-view`. Contract: `docs/UX_WRITING.md`, CLAUD
 | 3 | PassActions.tsx:116-161 vs CancelVisitSheet.tsx | "Skip a visit" / "skipped" vs "Cancel visit" / "Canceled" | One verb (rule 2); pill already says Canceled | High |
 | 4 | checkout-done.tsx:66, checkout-days-step.tsx:51 | "your pass page" | "your Trailhead account" (`ACCOUNT_NAME`) | High |
 | 5 | RescheduleSheet.tsx:82, CancelVisitSheet "Canceled. We texted you a note." (words.ts:193) | "We texted you..." always | Booking form uses `channelWords`; email-only customers and `TEXTS_PAUSED` get an email. Say "We sent you..." (PROPOSAL) | High |
-| 6 | TimingChoice.tsx:16,20; PreferenceDialog.tsx | "Earlier / Recommended / Later"; "We'll set the day in that window and email you the date." | Early season / Our recommended / Late season; "We'll schedule it about two weeks before and tell you the day." (`SCHEDULE_NOTE`) | High |
+| 6 | TimingChoice.tsx:16,20; PreferenceDialog.tsx | "Earlier / Recommended / Later"; "We'll set the day in that window and email you the date." | Early season / Our recommended / Late season; "We'll schedule it about two weeks before and tell you the day and time." (`SCHEDULE_NOTE`) | High |
 | 7 | TimingChoice.tsx:20 | "Mid May means the first two weeks of May." / "Mid October means the second week of October." | Remove. CLAUDE.md: day mapping is scheduler-only, never shown. The two definitions also disagree in shape | High |
 | 8 | pass-page-model.ts:103 | "We'll text your date in June." (inspection) | Invented timeframe. Use `SCHEDULE_NOTE` or ask Hannah | Med |
 | 9 | account/layout.tsx:7 | Default tab title "Your Season Pass" for Home, Visits, Details | "Your account" (page.tsx:9 already uses it) | Med |

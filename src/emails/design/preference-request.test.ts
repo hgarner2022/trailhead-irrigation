@@ -8,7 +8,7 @@ const d = PREFERENCE_REQUEST
 
 describe("the preference request text", () => {
   it("says what is asked and the one sentence Hannah allowed, then one link, and nothing else", () => {
-    expect(preferenceRequestText(d, { optOut: false })).toBe("Trailhead: tell us when you'd like your fall blowout at 480 Briggs St. We'll schedule it about two weeks before and tell you the day. We'll still set a time for you, and you can change it later. Pick when: https://www.trailheadirrigation.com/account/visits/v3?t=def")
+    expect(preferenceRequestText(d, { optOut: false })).toBe("Trailhead: tell us when you'd like your fall blowout at 480 Briggs St. We'll schedule it about two weeks before and tell you the day and time. We'll still set a time for you, and you can change it later. Pick when: https://www.trailheadirrigation.com/account/visits/v3?t=def")
   })
   it("says what happens with no answer once, in Hannah's words (Nov 30 2026)", () => {
     expect(preferenceRequestText(d, { optOut: false }).split("We'll still set a time for you, and you can change it later.")).toHaveLength(2)
@@ -27,7 +27,7 @@ describe("the preference request email", () => {
   const email = preferenceRequestEmail(d)
   it("names the visit and the street, lists the three choices with their months, and has one button to the visit's page", () => {
     expect(email.subject).toBe("Tell us when you'd like your fall blowout")
-    for (const w of ["Early season", "Early October", "Our recommended", "Mid October", "Late season", "Late October", "We'll schedule it about two weeks before and tell you the day."]) expect(email.text).toContain(w)
+    for (const w of ["Early season", "Early October", "Our recommended", "Mid October", "Late season", "Late October", "We'll schedule it about two weeks before and tell you the day and time."]) expect(email.text).toContain(w)
     expect(email.html.match(/class="cta"/g)).toHaveLength(1)
     expect(email.html).toContain(d.chooseUrl)
   })

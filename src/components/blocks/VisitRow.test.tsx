@@ -34,9 +34,9 @@ describe("VisitRow", () => {
   })
 
   it("says its preference for a visit with no day, without the long scheduling line, never a prompt to pick one", () => {
-    inList(<VisitRow {...booked} dayWords="Our recommended, mid October" note="We'll schedule it about two weeks before and tell you the day." pill={{ status: "needs-a-day", label: "Not scheduled yet" }} />)
+    inList(<VisitRow {...booked} dayWords="Our recommended, mid October" note="We'll schedule it about two weeks before and tell you the day and time." pill={{ status: "needs-a-day", label: "Not scheduled yet" }} />)
     expect(screen.getByText("Our recommended, mid October")).toBeInTheDocument()
-    expect(screen.queryByText("We'll schedule it about two weeks before and tell you the day.")).toBeNull()
+    expect(screen.queryByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeNull()
     expect(screen.queryByText(/pick a day|coming soon/i)).toBeNull()
   })
 })

@@ -40,7 +40,7 @@ describe("Home", () => {
 
   it("says each thing once while we are asking: the card names the visit, the sentence is not repeated, no default timing is a headline", () => {
     render(<HomeScreen customer={andrea} jobs={[passJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={vi.fn()} />)
-    expect(screen.getAllByText(/We'll schedule it about two weeks before and tell you the day\./)).toHaveLength(1)
+    expect(screen.getAllByText(/We'll schedule it about two weeks before and tell you the day and time\./)).toHaveLength(1)
     expect(screen.getAllByText(/We'll still set a time for you, and you can change it later\./)).toHaveLength(1)
     const card = document.querySelector('[data-slot="next-visit"]')!
     expect(within(card as HTMLElement).getByRole("heading", { level: 2 })).toHaveTextContent("Fall blowout")

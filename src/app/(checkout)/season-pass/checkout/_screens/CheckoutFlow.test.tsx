@@ -204,7 +204,7 @@ describe("CheckoutFlow", () => {
     const inspection = screen.getByRole("region", { name: "Your July inspection" })
     expect(within(inspection).getAllByRole("button", { pressed: false }).length + within(inspection).getAllByRole("button", { pressed: true }).length).toBe(3)
     expect(within(screen.getByRole("region", { name: "Your fall blowout" })).getByRole("button", { name: /Our recommended/, pressed: true })).toBeInTheDocument()
-    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(2)
+    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(2)
     expect(screen.queryByText(/the time the day before/)).toBeNull()
     expect(screen.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
     // Continue with no time tapped says what is missing and stays

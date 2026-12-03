@@ -105,7 +105,7 @@ export const Days: Story = {
     await expect(await canvas.findAllByRole("grid")).toHaveLength(1)
     await expect(canvas.getAllByRole("button", { name: /, soonest$/ })).toHaveLength(1)
     await expect(canvas.getAllByRole("radio").length).toBeGreaterThan(3)
-    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(2)
+    await expect(canvas.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(2)
     await expect(canvas.getByText("Change it later from your Trailhead account.")).toBeInTheDocument()
   },
 }

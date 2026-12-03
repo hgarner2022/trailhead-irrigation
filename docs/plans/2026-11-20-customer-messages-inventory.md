@@ -286,7 +286,7 @@ Hannah, Nov 22 2026: "I would like them to opt in anytime we need their preferen
 | Subject and heading | "Tell us when you'd like your fall blowout" / "Choose when for your fall blowout" | the visit's service, the voice rules (a verb, the fact) |
 | Lead and text | "Tell us when you'd like your fall blowout at 412 Briggs Street." | the visit and the property's street |
 | The three choices | Early season, Our recommended, Late season, each with its month (Early, Mid or Late October) | `TimingPreference` (earlier, recommended, later) and `preferenceLabel` |
-| What happens next | "We'll schedule it about two weeks before and tell you the day." | Hannah's sentence (`SCHEDULE_NOTE`), the only promise in the message |
+| What happens next | "We'll schedule it about two weeks before and tell you the day and time." | Hannah's sentence (`SCHEDULE_NOTE`), the only promise in the message |
 | Button and link | "Choose when", the signed one-visit link (`visitLinkUrl`) | the same link every visit text carries |
 | Why line | "You are getting this because we are scheduling your fall blowout." | the visit |
 | Opt-out line | "Reply STOP to opt out." only when it is the first text the number gets | `isFirstText` |

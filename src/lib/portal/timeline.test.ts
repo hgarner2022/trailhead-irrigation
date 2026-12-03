@@ -64,7 +64,7 @@ describe("portalTimeline", () => {
 
   it("never asks a customer to pick a day for a visit with none: a pass visit reads its preference and that we schedule it, any other says it is not scheduled yet", () => {
     const waiting = portalTimeline(andrea, [passJob], TODAY).upcoming[1]!
-    expect(waiting).toMatchObject({ dayWords: "Our recommended, mid October", note: "We'll schedule it about two weeks before and tell you the day.", pill: { label: "Not scheduled yet" } })
+    expect(waiting).toMatchObject({ dayWords: "Our recommended, mid October", note: "We'll schedule it about two weeks before and tell you the day and time.", pill: { label: "Not scheduled yet" } })
     const early = { ...passJob, visits: passJob.visits.map((v) => (v.id === "v2" ? { ...v, preference: "earlier" as const } : v)) }
     expect(portalTimeline(andrea, [early], TODAY).upcoming[1]!.dayWords).toBe("Early season, early October")
     const oneOff = { ...passJob, season: null, visits: passJob.visits.map((v) => (v.id === "v2" ? { ...v, preference: null } : v)) }

@@ -68,7 +68,7 @@ export const PassPageAprilPlay: Story = {
     await expect(rows.getByText("Preference: Our recommended, mid October")).toBeInTheDocument()
     await expect(rows.getByText(/Wednesday, April 28 at 10:30 am/)).toBeInTheDocument()
     await expect(rows.getByRole("button", { name: /Change: your fall blowout/ })).toBeInTheDocument()
-    await expect(within(canvasElement).getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)
+    await expect(within(canvasElement).getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(1)
   },
 }
 /** The Season Pass tab after the January purchase: two timings, each with Change, no day yet. */

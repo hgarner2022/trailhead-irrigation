@@ -178,7 +178,7 @@ Hannah: "Their details should also have what they prefer for spring turn-ons: ou
 **The flow, as a prototype.**
 1. **Details › Preferences** holds the standing choice for each kind, for a customer who holds a pass.
 2. **Whenever we need it** (before a visit's window), the customer is asked, three ways that write the same value: the new **Preference request** message (a text or an email by their contact preference; its link opens that visit's page), a quiet banner on **Home** and on the **Season Pass** tab ("When would you like your fall blowout?" with one outline button, "Choose when"), and the same banner on that visit's page. The button opens a dialog with the three choices and Save.
-3. **We schedule the visit about two weeks before and tell them the day.** That is Hannah's existing sentence ("We'll schedule it about two weeks before and tell you the day.") and the only promise on any of these screens or in the message.
+3. **We schedule the visit about two weeks before and tell them the day.** That is Hannah's existing sentence ("We'll schedule it about two weeks before and tell you the day and time.") and the only promise on any of these screens or in the message.
 4. **They get reminders:** the messages that already exist, the two-weeks-out and day-before texts. The Preference request promises none of them.
 
 The words are in `src/lib/portal/preference-words.ts`; the blocks are `PreferencePicker` and `PreferenceAsk` (with `TimingDialog`); the message is in `src/emails/design/preference-request.ts` and the Messages section ("Preference request", a prototype in both channels). Nothing is wired: the page has no action behind Details' Save yet, and nothing decides when the request goes out (question 3).
@@ -192,7 +192,7 @@ The words are in `src/lib/portal/preference-words.ts`; the blocks are `Preferenc
 | Home | The sell card for a customer with no pass | Sold once, on its own tab |
 | Season Pass | The big headline when the pass is simply on its way ("Next up: ...", "Your 2027 season is reserved.") | The card and the plan lines say it; a headline stays only for a card that failed, a day to pick, next season, a canceled pass |
 | Season Pass | The season line and its caption | The plan lines say it |
-| Season Pass | "We'll schedule it about two weeks before and tell you the day." on every line | Said once under the list |
+| Season Pass | "We'll schedule it about two weeks before and tell you the day and time." on every line | Said once under the list |
 | Season Pass | The "Card on file" card with its Update card button | Details has the card; one line says how it is paid, and a pass with no card keeps an Add a card button |
 | Season Pass | The "Need to change something?" card and its paragraph ("Change a day from the link on a visit above. Skip a visit or add the July inspection here. To change your address, reply to any of our emails or call Ryan. You can end the pass here too.") | The buttons say it; the day is changed on the visit |
 | Season Pass | The "Change your day" and "Call or text Ryan" block for a booked visit | A day is changed on the visit (Reschedule), once |

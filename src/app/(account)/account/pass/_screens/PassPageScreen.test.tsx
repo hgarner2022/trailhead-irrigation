@@ -19,7 +19,7 @@ describe("PassPageScreen", () => {
       "Fall blowout · $95Preference: Our recommended, mid October Change",
     ])
     // the sentence about when we schedule is said once under the list, not on every line
-    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day.")).toHaveLength(1)
+    expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(1)
     expect(screen.getByText("You pay after each visit, to your Visa ending 4242.")).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/Not scheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
     // the card is changed on Details, once; this page keeps no Update card button while the card is good
@@ -52,7 +52,7 @@ describe("PassPageScreen", () => {
     render(<PassPageScreen pass={pass} today="2027-09-10" ask="blowout" onChangePreference={onChangePreference} />)
     const banner = screen.getByRole("region", { name: "Timing for your next visit" })
     expect(banner).toHaveTextContent("When would you like your fall blowout?")
-    expect(banner).toHaveTextContent("We'll schedule it about two weeks before and tell you the day.")
+    expect(banner).toHaveTextContent("We'll schedule it about two weeks before and tell you the day and time.")
     fireEvent.click(within(banner).getByRole("button", { name: /Pick when/ }))
     fireEvent.click(screen.getByRole("radio", { name: /Late season/ }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
