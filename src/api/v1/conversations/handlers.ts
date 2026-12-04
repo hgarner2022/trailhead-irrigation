@@ -10,7 +10,7 @@ import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Iso, canSeeContact, Id } from "../shared"
-import { isTech } from "../photos/access"
+import { canSee, isTech } from "../visible"
 
 const SCAN = 5000
 
@@ -49,17 +49,8 @@ interface Thread {
   outbound: Out[]
 }
 
-/** The customers a tech has had a visit with, by their email (the same rule as a tech's photos). Null for everyone else, who sees all. */
-async function techCustomerIds(ctx: Ctx): Promise<Set<string> | null> {
-  const p = ctx.principal
-  if (!isTech(ctx) || p.kind !== "person") return null
-  const rows = await ctx.db
-    .selectDistinct({ customerId: s.visit.customerId })
-    .from(s.visit)
-    .innerJoin(s.person, eq(s.person.id, s.visit.personId))
-    .where(and(eq(s.visit.organizationId, ctx.organizationId), sql`lower(${s.person.email}) = lower(${p.email})`))
-  return new Set(rows.map((r) => r.customerId))
-}
+/** Everyone but a tech sees every conversation; a tech only those of customers inside their scope (`visible.ts`), never an unknown number. */
+const seenBy = (ctx: Ctx, t: Thread) => !isTech(ctx) || (t.customerId !== null && canSee(ctx, "customer", t.customerId))
 
 const atOf = (m: { kind: "in"; row: Row } | { kind: "out"; row: Out }) => (m.kind === "in" ? m.row.receivedAt : (m.row.sentAt ?? m.row.createdAt))
 
@@ -117,7 +108,8 @@ function summaryOf(ctx: Ctx, t: Thread, who: { name: string; phone: string | nul
   const all = timeline(t)
   const last = all[all.length - 1]!
   const unread = t.inbound.filter((r) => r.readAt === null)
-  const contact = canSeeContact(ctx)
+  // a tech reads a customer's conversation by name only, never the phone or street (the office's contact details), whatever scope they carry
+  const contact = canSeeContact(ctx) && !isTech(ctx)
   return {
     id: t.id, customerId: t.customerId, name: who?.name ?? "Unknown", unknown: !t.customerId,
     phone: contact ? (who?.phone ?? t.phone) : null, street: contact ? (who?.street ?? null) : null,
@@ -130,7 +122,7 @@ const digits = (v: string) => v.replace(/\D/g, "")
 const cursorOf = (c: { last: { at: string }; id: string }) => `${c.last.at}|${c.id}`
 
 export const conversationsList = defineHandler({
-  name: "conversations.list", method: "GET", path: "/conversations", scope: "read",
+  name: "conversations.list", tech: "filtered", method: "GET", path: "/conversations", scope: "read",
   summary: "The team's text inbox: one row per customer (or per number no customer has) who has texted us or been texted by a person, newest first, with the newest text as a preview and whether the customer wrote and nobody has opened it. Filter to unread, or search by name, street or phone. A tech reads only the conversations of customers they have had a visit with, without phone or street.",
   input: z.object({
     unread: z.coerce.boolean().optional().describe("Only conversations where the customer wrote and nobody has opened it."),
@@ -140,8 +132,7 @@ export const conversationsList = defineHandler({
   }),
   output: z.object({ data: z.array(Summary), next_cursor: z.string().nullable(), unreadCount: z.number().int().describe("Conversations with an unread reply, before the filters.") }),
   async run(ctx, input) {
-    const mine = await techCustomerIds(ctx)
-    const threads = [...(await loadThreads(ctx)).values()].filter((t) => (mine ? t.customerId !== null && mine.has(t.customerId) : true))
+    const threads = [...(await loadThreads(ctx)).values()].filter((t) => seenBy(ctx, t))
     const people = await customersOf(ctx, [...new Set(threads.flatMap((t) => (t.customerId ? [t.customerId] : [])))])
     const all = threads.map((t) => summaryOfWithSearch(ctx, t, people.get(t.customerId ?? "")))
     const unreadCount = all.filter((c) => c.unread).length
@@ -169,15 +160,14 @@ async function loadThread(ctx: Ctx, id: string): Promise<Thread> {
   if (!ref) throw notFound("Conversation")
   const thread = (await loadThreads(ctx)).get(id)
   if (!thread) throw notFound("Conversation")
-  const mine = await techCustomerIds(ctx)
-  if (mine && (thread.customerId === null || !mine.has(thread.customerId))) throw notFound("Conversation")
+  if (!seenBy(ctx, thread)) throw notFound("Conversation")
   return thread
 }
 
 const idInput = z.object({ id: z.string().min(1).describe("A conversation id: `customer:<customer id>` or `phone:<number>`.") })
 
 export const conversationsGet = defineHandler({
-  name: "conversations.get", method: "GET", path: "/conversations/{id}", scope: "read",
+  name: "conversations.get", tech: "filtered", method: "GET", path: "/conversations/{id}", scope: "read",
   summary: "One conversation: the texts both ways, oldest first, each with who sent it (a person's first name, the customer, or Trailhead for an automatic text), its delivery in words and the visit or invoice it is about. Emails are not in it. Reading it does not mark it read: call conversations.markRead. A tech sees their customers' conversations, without receipts, invoices or card texts.",
   input: idInput.extend({ limit: z.coerce.number().int().min(1).max(500).default(100).describe("The newest texts to return, 1 to 500.") }),
   output: z.object({ conversation: Summary, messages: z.array(Message), truncated: z.boolean().describe("There are older texts than the ones returned.") }),
@@ -212,7 +202,7 @@ export const conversationsGet = defineHandler({
 const Marked = z.object({ id: z.string(), unread: z.boolean(), unreadCount: z.number().int() })
 
 export const conversationsMarkRead = defineHandler({
-  name: "conversations.markRead", method: "POST", path: "/conversations/{id}/read", scope: "write",
+  name: "conversations.markRead", tech: "deny", method: "POST", path: "/conversations/{id}/read", scope: "write",
   summary: "Mark a conversation read for the whole team (opening it does this) and clear its Home row. Safe to call twice.",
   input: idInput, output: Marked,
   async run(ctx, input) {
@@ -223,7 +213,7 @@ export const conversationsMarkRead = defineHandler({
 })
 
 export const conversationsMarkUnread = defineHandler({
-  name: "conversations.markUnread", method: "POST", path: "/conversations/{id}/unread", scope: "write",
+  name: "conversations.markUnread", tech: "deny", method: "POST", path: "/conversations/{id}/unread", scope: "write",
   summary: "Put a conversation back to unread for the whole team: its newest reply is marked unread and its Home row comes back. A conversation with no reply from the customer cannot be unread.",
   input: idInput, output: Marked,
   async run(ctx, input) {

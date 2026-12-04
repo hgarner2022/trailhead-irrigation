@@ -160,7 +160,7 @@ describe("the gate", () => {
       "settings.update", "settings.changes.list", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.run",
       "areas.create", "areas.update", "areas.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
-      "bookings.create", "bookings.cancel", "visits.linkRequest", "visits.cancelSelf", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
+      "bookings.create", "bookings.cancel", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
@@ -548,6 +548,9 @@ const attempts = (): Record<string, Attempt[]> => ({
   "apiKeys.list": [one({})], "apiKeys.create": [one({ name: "x", scopes: ["read"] })], "apiKeys.revoke": [one({ id: "any" })],
   "areas.list": [one({})], "areas.create": [one({ name: "Z", towns: ["Erie"] })], "areas.update": [one({ id: "any", name: "Z" })], "areas.delete": [one({ id: "any" })],
   "bookings.create": [one({})], "bookings.cancel": [one({ id: f.job })],
+  "conversations.list": [one({ limit: 100 }), one({ q: SECRET.lastName, limit: 100 }), one({ unread: true, limit: 100 })],
+  "conversations.get": [one({ id: `customer:${f.customer}` })],
+  "conversations.markRead": [one({ id: `customer:${f.customer}` })], "conversations.markUnread": [one({ id: `customer:${f.customer}` })],
   "customers.list": [one({ limit: 100 }), one({ q: SECRET.lastName, limit: 100 }), one({ q: SECRET.email, limit: 100 })],
   "customers.get": [one({ id: f.customer })],
   "customers.create": [one({ firstName: "Sweep", lastName: "Newperson", email: "sweep-new@example.com" })],

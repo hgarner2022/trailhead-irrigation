@@ -28,6 +28,7 @@ beforeAll(async () => {
   await db.insert(s.customer).values({ id: "c-bob", organizationId: ORG, firstName: "Bob", lastName: "Brown", phone: "+13035550333" })
   await db.insert(s.person).values([
     { id: "person_tech_x", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
+    { id: "person_tech_y", organizationId: ORG, name: "Yan Tech", initials: "YT", email: "other.tech@example.com", role: "tech" },
   ])
   await db.update(s.person).set({ name: "Ryan Garner" }).where(eq(s.person.email, "owner@example.com"))
   const [v] = await db.select().from(s.visit).where(eq(s.visit.id, "p1-turn-on"))
