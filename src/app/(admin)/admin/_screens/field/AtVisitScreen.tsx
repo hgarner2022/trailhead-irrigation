@@ -141,7 +141,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   return (
     <FieldShell
       banner={offline && <OfflineBanner waiting={offline.waiting} />}
-      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={<span className="flex items-center gap-2"><span className="type-admin-meta text-muted-foreground">{stop.span ?? stop.window}</span>{state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : stop.day === day ? "Today" : "Scheduled"}</FieldChip>}</span>} />}
+      header={<FieldHeader title={stop.street} line={<>{ownedBy && <strong className="font-semibold text-foreground">{`${ownedBy} · `}</strong>}{`${stop.customer} · ${stop.isPass ? `${jobName} · ` : ""}${stop.service}`}</>} back={onBack ? { label: backLabel, onBack } : undefined} status={<span className="flex items-center gap-2"><span className="type-admin-meta text-muted-foreground">{stop.span ?? stop.window}</span>{state ? <FieldChip tone={state.tone}>{state.label}</FieldChip> : <FieldChip tone="info">{phase !== "before" ? "Active" : "Scheduled"}</FieldChip>}</span>} />}
       bar={
         (bar.primary || bar.secondary.length > 0 || bar.more.length > 0 || bar.destructive) && (
           <PinnedBar>
