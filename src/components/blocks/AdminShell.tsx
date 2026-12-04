@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Plus, Search } from "lucide-react"
+import { MessageSquare, Plus, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -93,6 +93,8 @@ export interface AdminShellProps {
   moreExtras?: MoreExtra[]
   /** ONE create control in the top bar, on every screen (the field app's "+": Book a job, Send a quote, New customer); a page's own primary is then not drawn */
   create?: { label: string; onClick: () => void }
+  /** Messages in the top bar, next to Search (Jobber's web app): the count of conversations waiting for a reply, and what opens the drawer; not drawn on a phone, where the team app has its own Messages tab */
+  messages?: { count: number; onOpen: () => void }
   /** one action under the search results (the field's "New customer": find or add a customer) */
   searchAction?: { label: string; onSelect: () => void }
   /** the search box starts open (a story that shows Cmd+K without a script) */
@@ -124,6 +126,20 @@ function SearchButton({ onClick, className, iconOnly = false }: { onClick: () =>
           <span>Search</span>
           <kbd className="ml-1 hidden rounded border border-border px-1 type-admin-dense lg:inline">⌘K</kbd>
         </>
+      )}
+    </Button>
+  )
+}
+
+/** The Messages icon in the top bar with the count of conversations that wait for a reply (a red dot's number, as the phone's Messages tab counts them). */
+function MessagesButton({ count, onOpen }: { count: number; onOpen: () => void }) {
+  return (
+    <Button type="button" variant="outline" size="touch-icon" aria-label={count > 0 ? `Messages, ${count} unread` : "Messages"} onClick={onOpen} className="relative shrink-0 text-navy">
+      <MessageSquare className="size-4" aria-hidden />
+      {count > 0 && (
+        <span data-slot="messages-count" aria-hidden className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 type-admin-dense font-semibold leading-5 text-white tabular-nums">
+          {count}
+        </span>
       )}
     </Button>
   )
@@ -192,7 +208,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, searchOrder, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, messages, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, searchOrder, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -251,6 +267,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
                   <Plus className="size-5" aria-hidden />
                 </Button>
               )}
+              {messages && !phone && <MessagesButton {...messages} />}
               {/* ONE search: when the phone's bar has a Search place, the top bar draws no second button */}
               {onSearch && !(phone && tabs?.some((t) => t.id === "search")) ? <SearchButton onClick={() => setSearching(true)} iconOnly={phone} /> : null}
             </>

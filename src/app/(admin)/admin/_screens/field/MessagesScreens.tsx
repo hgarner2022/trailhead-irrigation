@@ -1,22 +1,14 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
-import { FieldHeader, FieldLoading, HeaderButton, OfflineBanner } from "@/components/blocks/field"
-import { Search, SquarePen, TriangleAlert } from "lucide-react"
-import { statusWords } from "@/components/blocks/MessageThread"
+import { FieldHeader, FieldLoading, OfflineBanner } from "@/components/blocks/field"
+import { ConversationList } from "@/components/blocks/messages/ConversationList"
 import { Notice } from "@/components/blocks/Notice"
-import { EmptyState } from "@/components/blocks/EmptyState"
-import { Input } from "@/components/ui/input"
-import { TIME_ZONE, shortDate } from "@/lib/admin/format"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import type { Message } from "@/lib/admin/types"
-import { formatPhone } from "@/lib/format/contact"
 import { FieldShell } from "./FieldShell"
-import { conversationsOf, type Conversation, type MessagePerson } from "./messages-model"
-import { timeOf } from "./ThreadBubbles"
-import { dayOf } from "@/lib/admin/calendar"
-import { cn } from "@/lib/utils"
+import type { MessagePerson } from "./messages-model"
 import type { FieldViewer } from "./field-search"
 import { needSections } from "./needs-sections"
 import { FieldChips } from "./FieldChips"
@@ -45,43 +37,9 @@ export interface MessagesScreenProps {
   offline?: { waiting: number }
 }
 
-/** One conversation (Jobber's message centre row): the customer's name with the time at the right, the street and number, the newest text's first line, a red dot when the customer wrote last and nobody has opened it, and the office's delivery words when the newest of ours did not arrive. */
-function ConversationRow({ c, when, onOpen }: { c: Conversation; when: string; onOpen?: (id: string) => void }) {
-  const { person, latest, trouble, unread } = c
-  const number = person.phone ? formatPhone(person.phone) : ""
-  const place = [person.street, number === person.name ? "" : number].filter(Boolean).join(" · ")
-  return (
-    <li>
-      <button type="button" onClick={() => onOpen?.(person.clientId)} aria-label={`${person.name}${unread ? ", unread" : ""}, ${latest.body}, ${when}`} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="flex min-w-0 items-center gap-2">
-            {unread && <span data-slot="unread-dot" aria-hidden className="size-2.5 shrink-0 rounded-full bg-destructive" />}
-            <span className={cn("type-admin-section text-navy [overflow-wrap:anywhere]", unread && "font-semibold")}>{person.name}</span>
-          </span>
-          <span className="shrink-0 type-admin-meta text-muted-foreground">{when}</span>
-        </span>
-        {place && <span className="type-admin-meta text-muted-foreground [overflow-wrap:anywhere]">{place}</span>}
-        <span className={cn("line-clamp-1 type-admin-body", unread ? "font-medium text-foreground" : "text-muted-foreground")}>{latest.body}</span>
-        {trouble && (
-          <span className="flex items-center gap-1.5 type-admin-meta font-medium text-warning">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            {statusWords(latest)}
-          </span>
-        )}
-      </button>
-    </li>
-  )
-}
-
 // Messages is Jobber's message centre: ONE row per customer conversation, newest first, a red dot on a conversation the customer wrote last that nobody has opened, search under the title (name, street or number) and one chip, Unread.
 // The Messages tab's count is the number of red dots this person may see. Needs action is its own screen (below), reached from Home's To do section.
 export function MessagesScreen({ messages, people, viewer, unread = new Set(), onOpen, onCompose, today = "2026-11-12", loading, failed, offline, title = "Messages" }: MessagesScreenProps) {
-  const [query, setQuery] = useState("")
-  const [only, setOnly] = useState("all")
-  const all = conversationsOf(messages, people, viewer, query, unread)
-  const convs = only === "unread" ? all.filter((c) => c.unread) : all
-  const search = "Search by name or street"
-  const waiting = conversationsOf(messages, people, viewer, "", unread, true).length
   return (
     <FieldShell banner={offline && <OfflineBanner waiting={offline.waiting} />} header={<FieldHeader title={title} />}>
       {failed ? (
@@ -89,25 +47,7 @@ export function MessagesScreen({ messages, people, viewer, unread = new Set(), o
       ) : loading ? (
         <FieldLoading />
       ) : (
-        <div data-slot="conversations" className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input type="search" aria-label={search} placeholder={search} value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 pl-9" />
-            </div>
-            {onCompose && <HeaderButton label="Send a message" onClick={onCompose}><SquarePen className="size-5" aria-hidden /></HeaderButton>}
-          </div>
-          <FieldChips label="Messages" value={only} onChange={setOnly} items={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: waiting }]} />
-          {convs.length === 0 ? (
-            <EmptyState title={query ? "No customers match." : only === "unread" ? "Nothing needs you." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
-          ) : (
-            <ul aria-label="Conversations" className="flex flex-col gap-2">
-              {convs.map((c) => (
-                <ConversationRow key={c.person.clientId} c={c} when={dayOf(c.latest.at, TIME_ZONE) === today ? timeOf(c.latest.at) : shortDate(c.latest.at, TIME_ZONE)} onOpen={onOpen} />
-              ))}
-            </ul>
-          )}
-        </div>
+        <ConversationList messages={messages} people={people} viewer={viewer} unread={unread} onOpen={onOpen} onCompose={onCompose} today={today} />
       )}
     </FieldShell>
   )

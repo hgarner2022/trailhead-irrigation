@@ -27,6 +27,7 @@ export const ACTION_LABELS: Record<Attention["kind"], string> = {
   "customer-changed": "Open job",
   "texts-paused": "Open Settings",
   "text-undelivered": "Open",
+  "text-reply": "Open",
   "quote-request": "Open customer",
   scheduled: "Open Schedule",
   unplaced: "Open visit",
@@ -96,9 +97,9 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
         <Button size="touch-sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
           {label}
         </Button>
-        <Button size="touch-sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
+        {item.kind !== "text-reply" && <Button size="touch-sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
           Dismiss
-        </Button>
+        </Button>}
       </div>
       <p role="status" className="max-w-48 text-right type-admin-meta text-muted-foreground empty:hidden">
         {note}

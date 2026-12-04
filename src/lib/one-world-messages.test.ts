@@ -6,7 +6,7 @@ import { ANDREA_REPAIR, MESSAGE_VISITS, UNKNOWN_ID, WORLD_MESSAGES, INITIALLY_RE
 import { worldClient } from "@/lib/admin/fixtures/world"
 import { customerPage, customerIdOf } from "@/app/(admin)/admin/_screens/design/walkthrough/data"
 import { messagePeople } from "@/app/(admin)/admin/_screens/field/field-app-lists"
-import { initialUnread, threadOf, unreadCount } from "@/app/(admin)/admin/_screens/field/messages-model"
+import { initialUnread, optedOut, OPTED_OUT_LINE, blockedFor, readableBody, replyRows, threadOf, unreadCount } from "@/app/(admin)/admin/_screens/field/messages-model"
 import { STOPS } from "@/app/(admin)/admin/_screens/field/field-fixture"
 
 const visit = (id: string) => MESSAGE_VISITS.find((v) => v.id === id)
@@ -107,5 +107,41 @@ describe("what waits for an answer", () => {
     const aaron = unreadCount(WORLD_MESSAGES, people, { role: "tech", me: "aaron", customerIds: own }, unread)
     expect(aaron).toBeLessThan(ryan)
     expect(aaron).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe("one count: the Messages tab, Home's Needs action and the Activity bell", () => {
+  const people = messagePeople()
+  const unread = initialUnread(WORLD_MESSAGES, people, INITIALLY_READ)
+  const own = [...new Set(STOPS.map((s) => customerIdOf(s.customer)))]
+  const viewers = { ryan: { role: "admin" as const, me: "ryan", customerIds: [] as string[] }, aaron: { role: "tech" as const, me: "aaron", customerIds: own } }
+  it("every red dot a person may see is one Home row in the backend's words, so the rows and the tab count the same, for both roles", () => {
+    for (const v of [viewers.ryan, viewers.aaron]) {
+      const rows = replyRows(WORLD_MESSAGES, people, v, unread)
+      expect(rows.length).toBe(unreadCount(WORLD_MESSAGES, people, v, unread))
+      for (const r of rows) expect(r.message).toMatch(/^.+ texted: .+/)
+    }
+    expect(replyRows(WORLD_MESSAGES, people, viewers.aaron, unread).map((r) => r.message)).toEqual(["Nick Larson texted: Gate will be unlocked."])
+  })
+  it("opening a thread clears its row and its dot together", () => {
+    const after = new Set([...unread].filter((id) => id !== "c2"))
+    expect(replyRows(WORLD_MESSAGES, people, viewers.aaron, after)).toHaveLength(0)
+    expect(unreadCount(WORLD_MESSAGES, people, viewers.aaron, after)).toBe(0)
+  })
+  it("the office's customer page shows each reply in Messages and, in the event's own words, in Notes and history", () => {
+    const nick = customerPage(customerIdOf("Nick Larson"))!
+    expect(nick.messages.some((m) => m.direction === "in" && m.body === "Gate will be unlocked.")).toBe(true)
+    expect(nick.notes.some((n) => n.what === "Replied by text: Gate will be unlocked.")).toBe(true)
+  })
+  it("the customer who texted STOP has no reply box, and the refusal is the one messages.send gives", () => {
+    expect(optedOut(WORLD_MESSAGES, "c65")).toBe(true)
+    expect(optedOut(WORLD_MESSAGES, "c2")).toBe(false)
+    expect(blockedFor(WORLD_MESSAGES, { clientId: "c65", phone: "+19705550100" })).toBe(OPTED_OUT_LINE)
+    expect(OPTED_OUT_LINE).toBe("This customer replied STOP, so no texts can go until they reply START.")
+    expect(blockedFor(WORLD_MESSAGES, { clientId: UNKNOWN_ID, phone: "+19705550177" })).toBeUndefined()
+  })
+  it("a link in our text is never printed; the words are the text without it", () => {
+    for (const m of WORLD_MESSAGES.filter((x) => x.channel === "sms" && !x.direction)) expect(readableBody(m.body), m.id).not.toMatch(/https?:/)
+    expect(readableBody("Trailhead: Ryan is on the way to 480 Briggs St for your repair. See your visit: https://www.trailheadirrigation.com/account/visits/x?t=sample")).toBe("Trailhead: Ryan is on the way to 480 Briggs St for your repair.")
   })
 })

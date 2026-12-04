@@ -27,9 +27,11 @@ export interface FieldThreadProps {
   go: (r: Route) => void
   onList: () => void
   offline?: { waiting: number }
+  /** a number no customer has: open the New customer sheet with the number filled in */
+  onNewCustomer?: () => void
 }
 
-export function FieldThread({ person, focus, from, messages, setMessages, setUnread, drafts, setDrafts, day, now, who, find, open, go, onList, offline }: FieldThreadProps) {
+export function FieldThread({ person, focus, from, messages, setMessages, setUnread, drafts, setDrafts, day, now, who, find, open, go, onList, offline, onNewCustomer }: FieldThreadProps) {
   const id = person.clientId
   return (
     <MessageThreadScreen
@@ -46,6 +48,7 @@ export function FieldThread({ person, focus, from, messages, setMessages, setUnr
       onDraft={(v) => setDrafts((d) => ({ ...d, [id]: v }))}
       onRead={() => setUnread((u) => (u.has(id) ? new Set([...u].filter((x) => x !== id)) : u))}
       onMarkUnread={() => (setUnread((u) => new Set([...u, id])), onList())}
+      onNewCustomer={onNewCustomer}
       focusComposer={focus}
       offline={offline}
       onSend={(text) => (console.info("send message", id), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: id, channel: "sms", kind: "note", body: text, at: new Date(Date.parse(`${day}T00:00:00Z`) + (now + 420) * 60_000).toISOString(), status: "sent", sentBy: who }]))}

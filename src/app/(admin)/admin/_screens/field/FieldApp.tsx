@@ -12,6 +12,7 @@ import { type CreateKind, type NewCustomerValue } from "@/components/blocks/fiel
 import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { money } from "@/lib/admin/format"
+import { formatPhone } from "@/lib/format/contact"
 import { firstNameOf } from "@/lib/admin/people"
 import { myDay, myWeek, unscheduledStops, type FieldStop } from "./field-model"
 import { canSeeCustomer, type FieldViewer } from "./field-search"
@@ -19,10 +20,11 @@ import { jobIdOfStop, joinWorld } from "./field-world"
 import { RecordNotFound } from "../design/RecordStates"
 import { FieldOffice } from "./FieldOffice"
 import { ActivityScreen } from "./ActivityScreen"
-import { activityFor } from "./activity-model"
+import { activityFor, type ActivityRow } from "./activity-model"
 import { SearchScreen } from "./SearchScreen"
 import { backWords, chipsFor, FRAME_TAB, frameTabOf, recentCustomers, type Screen, type Tab } from "./field-app-nav"
-import { initialUnread, unreadCount } from "./messages-model"
+import { replyRows, unreadCount } from "./messages-model"
+import { useConversations } from "@/components/blocks/messages/use-conversations"
 import { INITIALLY_READ } from "@/lib/admin/fixtures/world-messages"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
@@ -36,7 +38,6 @@ import { MessagesScreen, NeedsListScreen } from "./MessagesScreens"
 import { FieldThread } from "./FieldThread"
 import { MessageRedirectProvider } from "../message-redirect"
 import { ALL_MESSAGES } from "./field-fixture"
-import type { Message } from "@/lib/admin/types"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
 import { isPastWindow } from "./field-model"
 import { ScheduleControls } from "./FieldAppParts"
@@ -101,11 +102,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const teamOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "person_truck-2" : "me"
   const [hiddenIds, setHidden] = useState<string[]>(() => (role === "admin" && team !== undefined ? [] : role === "admin" && teamStart.length ? [teamOwner] : []))
   const [pushOff, setPushOff] = useState<PushId[]>([])
-  const [messages, setMessages] = useState<Message[]>(ALL_MESSAGES)
   const [people] = useState(messagePeople)
   // the red dots are shared by everyone: a thread opened by one person is read for all; a draft is kept per customer while the app is open
-  const [unread, setUnread] = useState<ReadonlySet<string>>(() => initialUnread(ALL_MESSAGES, messagePeople(), INITIALLY_READ))
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const { messages, setMessages, unread, setUnread, drafts, setDrafts } = useConversations(ALL_MESSAGES, people, INITIALLY_READ)
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   const direct = start.at === "visit" ? start.id : undefined
@@ -128,7 +127,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const stopsOwner = role === "admin" && initial[0]?.visit?.personId !== "person_truck-2" ? "me" : "person_truck-2"
   const whoDays = myWeek(shownStops, day, 7, multi)
   const waiting = unscheduledStops(shownStops)
-  const feed = activityFor(role, new Set(mineStops.map((x) => x.id)), day)
+  const baseFeed = activityFor(role, new Set(mineStops.map((x) => x.id)), day)
+  // a customer's text that waits is a row of Today, in the same words as Home's: opening the thread clears it there too
+  const waitingReplies = replyRows(messages, people, viewer, unread)
+  const feed = { ...baseFeed, today: [...waitingReplies.map((r): ActivityRow => ({ id: `reply-${r.key}`, at: r.since, text: r.message, visitId: "", customerId: people.find((p) => p.clientId === r.key)?.customerId ?? "", group: "Today", day })), ...baseFeed.today].sort((a, b) => b.at.localeCompare(a.at)) }
 
   const go = (r: Route): void => {
     const stop = r.screen === "job" ? stops.find((s) => jobIdOfStop(s) === r.id) : undefined
@@ -145,14 +147,15 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [cardLink, setCardLink] = useState<Attention | null>(null)
   const needKey = (a: Attention) => `${a.kind}-${a.key ?? a.passId ?? a.visitId ?? ""}`
   // a late visit that was marked complete leaves the list; a row that was retried is gone until its Undo
-  const needRows = needRowsFor(role, mineStops, day).filter((r) => !goneNeeds.includes(needKey(r)) && !(r.kind === "not-closed" && find(r.visitId ?? "")?.done))
+  const needRows = [...needRowsFor(role, mineStops, day), ...replyRows(messages, people, viewer, unread)].filter((r) => !goneNeeds.includes(needKey(r)) && !(r.kind === "not-closed" && find(r.visitId ?? "")?.done))
   // Round 5 (Dec 4 2026): each button does what the same control does elsewhere in the app: the Open buttons open that record, Mark complete marks the stop complete and turns to "How is this paid?", Send card link opens the office's
   // confirmation, Retry takes the row off the list with the standard Undo toast.
   const reachOf = (a: Attention) => { const stop = a.visitId ? find(a.visitId) : undefined; const name = stop?.customer ?? (a.customerId ? customerPage(a.customerId)?.name : undefined) ?? rowOf(a.jobId ?? a.passId ?? "")?.name ?? ""; return { first: name.split(" ")[0] ?? name, channel: "text" as const, phone: contactOf(name).text, email: contactOf(name).email } }
   const onNeedAction = async (a: Attention) => {
     const label = attentionLabel(a)
     const stop = a.visitId ? find(a.visitId) : undefined
-    if (label === "Mark complete" && stop) {
+    if (a.kind === "text-reply") setScreen({ at: "thread", id: a.key! })
+    else if (label === "Mark complete" && stop) {
       update(stop.id, { done: true, money: "owed", moneyWord: `${money(stop.price)} unpaid` })
       setScreen({ at: "paid", id: stop.id, back: screen })
     } else if (label === "Send card link") setCardLink(a)
@@ -165,7 +168,10 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     else if (a.customerId) go({ screen: "customer", id: a.customerId })
   }
   const onOpenNeed = (href: string) => {
-    const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
+    const url = new URL(href, "http://prototype.local")
+    const conversation = url.pathname === "/admin/messages" ? url.searchParams.get("conversation") : null
+    if (conversation) return setScreen({ at: "thread", id: conversation })
+    const visit = url.searchParams.get("visit")
     const to = parseHref(href)
     if (visit && find(visit)) open(visit)
     else if (to) go(to)
@@ -183,13 +189,13 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const screenEl = (() => {
     const screen = shown
     if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("home")} backLabel="Home" />
-    if (screen.at === "activity") return <ActivityScreen today={feed.today} earlier={feed.earlier} about={(r) => { const st = find(r.visitId); return st ? `${st.customer}, ${st.street}` : r.customerId }} onBack={() => tab("home")} onOpen={(r) => (find(r.visitId) ? open(r.visitId) : go({ screen: "customer", id: r.customerId }))} offline={wait} />
+    if (screen.at === "activity") return <ActivityScreen today={feed.today} earlier={feed.earlier} about={(r) => { const st = find(r.visitId); return st ? `${st.customer}, ${st.street}` : ((() => { const p = people.find((x) => x.customerId === r.customerId); return p?.street ?? (p?.phone ? formatPhone(p.phone) : r.customerId) })()) }} onBack={() => tab("home")} onOpen={(r) => (r.id.startsWith("reply-") ? setScreen({ at: "thread", id: r.id.slice(6) }) : find(r.visitId) ? open(r.visitId) : go({ screen: "customer", id: r.customerId }))} offline={wait} />
     if (screen.at === "needs") return <NeedsListScreen key={screen.kind ?? "all"} viewer={viewer} needRows={needRows} onOpenNeed={onOpenNeed} onNeedAction={onNeedAction} initialKind={screen.kind} personOf={(r) => (r.visitId ? find(r.visitId)?.visit?.personName ?? undefined : undefined)} onBack={() => tab("home")} offline={wait} />
     if (screen.at === "tab" && screen.tab === "search") return <SearchScreen recent={recentCustomers(role === "admin" ? stops : mineStops, day)} chips={chipsFor(role)} onSearch={onSearch} onOpenHit={openHit} onOpenRecent={(id) => go({ screen: "customer", id })} onList={(id) => go({ screen: id } as Route)} defaultQuery={startSearch} offline={wait} />
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
       if (!person || !canSeeCustomer(person.customerId, viewer)) return <RecordNotFound section="customers" />
-      return <FieldThread key={person.clientId} person={person} focus={screen.focus} from={screen.from && find(screen.from) ? find(screen.from)! : undefined} messages={messages} setMessages={setMessages} setUnread={setUnread} drafts={drafts} setDrafts={setDrafts} day={day} now={now} who={who} find={find} open={open} go={go} onList={() => tab("messages")} offline={wait} />
+      return <FieldThread key={person.clientId} person={person} focus={screen.focus} from={screen.from && find(screen.from) ? find(screen.from)! : undefined} messages={messages} setMessages={setMessages} setUnread={setUnread} drafts={drafts} setDrafts={setDrafts} day={day} now={now} who={who} find={find} open={open} go={go} onList={() => tab("messages")} offline={wait} onNewCustomer={() => (setFresh({ name: "", mobile: formatPhone(person.phone ?? ""), street: "" }), setSheet("customer"))} />
     }
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {

@@ -48,6 +48,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "pass-cancelled": { icon: Ban, tone: "bg-warning/10 text-warning", name: "Pass canceled" },
   "customer-changed": { icon: UserRound, tone: "bg-warning/10 text-warning", name: "Customer change" },
   "text-undelivered": { icon: MessageSquare, tone: "bg-warning/10 text-warning", name: "Text problem" },
+  "text-reply": { icon: MessageSquare, tone: "bg-primary/10 text-primary-dark", name: "Customer text" },
   "texts-paused": { icon: MessageSquareOff, tone: "bg-warning/10 text-warning", name: "Texts paused" },
   "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
@@ -68,6 +69,8 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
 export function attentionHref(item: Attention): string | undefined {
   const record = attentionRecord(item)
   if (record) return record.href
+  // a customer's text opens its conversation (the Messages drawer or tab); the host takes the press
+  if (item.kind === "text-reply") return `/admin/messages?conversation=${encodeURIComponent(item.key ?? "")}`
   if (item.passId) return "/admin/jobs"
   if (item.kind === "unplaced" || item.kind === "not-closed" || item.kind === "scheduled") return "/admin/schedule"
   return undefined

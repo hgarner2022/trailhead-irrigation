@@ -19,11 +19,12 @@ export function MessageDialog({ facts, onClose, onSend, initialBody = "" }: { fa
   const kbd = useKeyboardFocus()
   // inside the phone app the conversation is the place to write: open it and draw no dialog
   const redirect = useMessageRedirect()
+  const toConversation = redirect !== null && redirect.handles(facts) && !(redirect.keepEmail && facts.channel === "email")
   useEffect(() => {
-    if (redirect) (redirect(facts), onClose())
+    if (toConversation) (redirect.open(facts), onClose())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  if (redirect) return null
+  if (toConversation) return null
   const isText = channel === "text"
   const sent = sentWords(channel, body, Boolean(facts.firstText))
   const count = countOf(channel, body, Boolean(facts.firstText))

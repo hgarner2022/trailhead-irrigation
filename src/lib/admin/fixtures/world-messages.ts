@@ -77,11 +77,13 @@ const CONVERSATIONS: Message[] = [
   reply("wm-chris-reply", "c19", "2026-11-12T16:20:00Z", "Thanks, looks great.", "r1"),
   // Andrea, after her repair
   reply("wm-andrea-reply", "c100", "2026-11-03T20:10:00Z", "Thank you, it is working great now.", "andrea-repair"),
+  // a customer who opted out: the day-before text came, STOP went back (Ryan's repair customer; the backend stores the consent and the office's refusal says so)
+  reply("wm-stop", "c65", "2026-11-11T23:40:00Z", "STOP"),
   // a number that is not a customer
   reply("wm-unknown-1", UNKNOWN_ID, "2026-11-12T15:30:00Z", "Hi, do you do fall blowouts in Niwot?"),
 ]
 /** The customers whose newest message has been opened already: Chris's "Thanks" and Andrea's need no answer. The others are unread. */
-export const INITIALLY_READ: readonly string[] = ["c19", "c100"]
+export const INITIALLY_READ: readonly string[] = ["c19", "c100", "c65"]
 
 /** Every message of the world, oldest first. The day-before text to Paul is the one the carrier filtered (the carrier filtered it). */
 export function worldMessages(now = SAMPLE_NOW): Message[] {
