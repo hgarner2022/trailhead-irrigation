@@ -1,0 +1,147 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Nora Quinn
+Start over
+‹ 
+Customers
+Nora Quinn
+Active
+
+Customer since Nov 2026 · 12 Elk Ct, Louisville
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+Unscheduled
+
+Needs a day
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+Visa 4242
+
+Expires 08/28
+
+Jobs
+Job	Day	Who	Status	Billing
+Christmas lights	No day yet	No one yet	
+Unscheduled	
+$550 unpaid
+Quotes
+New quote
+Quote:
+Q-2026-0005
+Christmas lights, $750
+Approved
+Billing
+
+$200 deposit paid
+
+Card on file
+Visa ending 4242, expires 08/28
+Update card
+Open in Stripe
+(opens in a new tab)
+Payments
+Method	Amount	Status	
+Buttons
+
+
+Visa ending 4242
+Nov 6 · Deposit · Ryan
+Christmas lights
+	$200	
+Paid	
+View receipt
+Messages
+Check delivery
+Date	Message	Channel	Status
+
+
+No messages yet
+
+Every email and text the app sends this customer shows here.
+
+Notes and history
+Add a note
+Add note
+Nov 6 · Nora · Approved quote Q-2026-0005
+Nov 6 · Nora · Created from quote Q-2026-0005
+Nov 4 · Ryan · Sent quote Q-2026-0005 by text
+Contact
+Edit
+(970) 555-0148
+nora.quinn@example.com
+Property
+Edit
+Address
+12 Elk Ct, Louisville, CO
+Zones
+Not set
+Controller
+Not set
+Gate code
+None
+Must be home
+Not set
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Nov 4, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

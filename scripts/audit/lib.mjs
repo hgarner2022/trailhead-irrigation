@@ -79,7 +79,7 @@ export function newCollector(proto, dir) {
       const slug = step.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 50)
       const base = `${String(seq).padStart(3, "0")}-${role.replace(/[^a-z0-9]+/gi, "-").toLowerCase().replace(/-$/, "")}-${width}-${slug}`
       const target = frame ?? page
-      await page.waitForTimeout(450)
+      await page.waitForTimeout(1300)
       const text = await target.evaluate((s) => (s && document.querySelector(s) || document.body).innerText, rootSel ?? null).catch(() => "")
       const m = await target.evaluate(MEASURE, { rootSel: rootSel ?? null, phone: phone ?? width <= 600, frameW: null }).catch((e) => ({ error: String(e) }))
       const png = await page.screenshot({ fullPage }).catch(() => null)

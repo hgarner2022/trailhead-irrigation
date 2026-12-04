@@ -1,0 +1,119 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Invoices
+›
+INV-2026-0044
+Start over
+‹ 
+Invoices
+INV-2026-0044
+Invoice sent
+
+Fall blowout for Greg Olsen · Sent Nov 10
+
+Send a payment reminder
+Collect payment
+More
+
+Amount
+
+$115
+
+No tax
+
+Sent
+
+Nov 10
+
+Text to Greg
+
+Due
+
+Nov 24
+
+Not yet due
+
+Paid on
+
+Not paid
+
+$115 unpaid
+
+Lines
+Fall blowout
+Compressor hookup and a blowout of every zone to clear water from the lines, valves and heads, and the backflow and controller readied for winter. We need access to the system, the controller and the backflow.
+$115
+Subtotal
+$115
+Tax
+$0
+Total
+$115
+Paid
+$0
+Unpaid
+$115
+Payments
+
+No payments yet. A payment shows here with its receipt, and settles the invoice.
+
+Reminders
+
+Next reminder: Nov 21, 3 days before due
+
+Pause
+
+No reminders sent yet. They show here with how they went out.
+
+Messages
+Date	Message	Channel	Status
+Nov 10	
+Invoice
+Trailhead: invoice INV-2026-0044 for your fall blowout, $115, due Nov 24.
+	
+Text	
+Delivered
+Customer
+
+GO
+Customer:
+Greg Olsen
+
+(970) 555-0165
+5 Birch Ln
+Erie, CO
+
+Contact by text
+
+Job
+Job:
+Fall blowout
+Complete
+None ahead
+Notes and history
+Add a note
+Add note
+Nov 10 · Ryan · Sent invoice INV-2026-0044, $115, due Nov 24

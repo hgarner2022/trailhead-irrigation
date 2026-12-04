@@ -9,7 +9,7 @@ import { NewJobSheet, RouteScreen } from "./WalkScreens"
 import { NewQuoteHost } from "./WalkQuotes"
 import { pickOf, type ServicePick } from "../requests/request-catalogue"
 import type { CustomerChoice } from "../../CustomerPicker"
-import { MessageView, ReceiptOwner, ReceiptToast, newestPayment, paidFrom, useReceiptToast, type Paid } from "./receipts"
+import { MessageView, ReceiptOwner, ReceiptOwnerId, ReceiptToast, newestPayment, paidFrom, useReceiptToast, type Paid } from "./receipts"
 import { navigate, parseHref, type Route } from "./routes"
 import { ScheduleOverlays } from "../ScheduleOverlays"
 import { WALK_PEOPLE } from "./visits-data"
@@ -157,7 +157,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
       if (href === FIELD_DAY) return (setWho("ryanField"), setStep("day"), setExtra(null))
       const route = parseHref(href)
       if (route) go(route)
-      else if (/^\/account\/receipts\//.test(href)) openReceipt(paidFrom(a.closest("tr, li")?.textContent ?? ""))
+      else if (/^\/account\/receipts\//.test(href)) openReceipt({ ...paidFrom(a.closest("tr, li")?.textContent ?? ""), id: decodeURIComponent(href.replace(/^\/account\/receipts\//, "")) })
       else outside(href)
       return
     }
@@ -192,7 +192,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
 
   const openReceipt = (paid: Paid) => {
     setSheet(null)
-    setStack((s) => navigate(s, { screen: "receipt", id: `${paid.way}|${paid.ref ?? ""}` }))
+    setStack((s) => navigate(s, { screen: "receipt", id: `${paid.way}|${paid.ref ?? ""}|${paid.id ?? ""}` }))
   }
   const startOver = () => {
     setSheet(null)
@@ -251,6 +251,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
 
   return (
     <ReceiptOwner.Provider value={ownerFirst}>
+    <ReceiptOwnerId.Provider value={ownerId}>
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
       <AdminShell mine key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
         <ToastBridge toastRef={toastRef} laterRef={laterToast} />
@@ -267,6 +268,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
       {receiptToast.toast && <ReceiptToast text={receiptToast.toast.text} onView={() => (openReceipt(receiptToast.toast!.paid), receiptToast.clear())} />}
       {message && <MessageView channel={message.channel} paid={message.paid} onClose={() => setMessage(null)} />}
     </div>
+    </ReceiptOwnerId.Provider>
     </ReceiptOwner.Provider>
   )
 }

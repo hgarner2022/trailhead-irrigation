@@ -1,0 +1,39 @@
+{
+ "cap": 2000,
+ "tested": 4,
+ "dead": [],
+ "all": [
+  {
+   "screen": "Home",
+   "i": 0,
+   "name": "Decorators documentation",
+   "tag": "a",
+   "href": "https://storybook.js.org/docs/writing-stories/decorators",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "Home",
+   "i": 1,
+   "name": "Webpack",
+   "tag": "a",
+   "href": "https://storybook.js.org/docs/builders/webpack",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "Home",
+   "i": 2,
+   "name": "Vite",
+   "tag": "a",
+   "href": "https://storybook.js.org/docs/builders/vite",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "Home",
+   "i": 3,
+   "name": "Environment Variables documentation",
+   "tag": "a",
+   "href": "https://storybook.js.org/docs/configure/environment-variables",
+   "result": "external/excluded"
+  }
+ ]
+}

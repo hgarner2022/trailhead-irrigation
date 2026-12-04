@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ReceiptScreen } from "@/app/(account)/account/_screens/ReceiptScreen"
 import { BUSINESS, receiptNumber } from "@/emails/format"
 import { fullDay } from "@/lib/portal/words"
-import { CARD, PAYMENT_ID, receiptEmailOf, receiptOf, receiptText, type Way } from "./receipt-data"
+import { CARD, PAYMENT_ID, receiptEmailOf, receiptOf, receiptText, type ReceiptFacts, type Way } from "./receipt-data"
 
 // The receipt as the customer meets it (Hannah, Nov 19 2026): the text bubble, the email rendered in a frame, and the receipt page (the account's own
 // ReceiptScreen; a refund's page is the same card with the refund's words). Shared by the customer walkthrough's Receipts step and the admin
@@ -20,8 +20,8 @@ export function TextBubble({ body }: { body: string }) {
   )
 }
 
-export function EmailFrame({ way, reference, height = 560, photos }: { way: Way; reference?: string; height?: number; photos?: number }) {
-  const e = receiptEmailOf(way, reference, photos)
+export function EmailFrame({ way, reference, height = 560, photos, facts }: { way: Way; reference?: string; height?: number; photos?: number; facts?: ReceiptFacts }) {
+  const e = receiptEmailOf(way, reference, photos, facts)
   return (
     <div data-slot="receipt-email" className="overflow-hidden rounded-lg border border-border bg-card">
       <p className="border-b border-border px-4 py-2 text-sm font-semibold text-navy">{e.subject}</p>
@@ -31,7 +31,7 @@ export function EmailFrame({ way, reference, height = 560, photos }: { way: Way;
 }
 
 /** A refund's page: the receipt's card with the money going the other way. */
-export function RefundPage() {
+export function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
   return (
     <main data-slot="account-receipt" data-refund className="mx-auto max-w-xl space-y-4 container-padding-x py-8">
       <Card>
@@ -39,23 +39,23 @@ export function RefundPage() {
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <h1 className="font-display text-3xl leading-none text-navy">Refund</h1>
-              <p className="text-base text-muted-foreground">{`Refunded ${fullDay("2026-11-18")}`}</p>
+              <p className="text-base text-muted-foreground">{`Refunded ${fullDay(facts?.paidOn ?? "2026-11-18")}`}</p>
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[8rem_1fr]">
             <dt className="text-sm font-medium text-muted-foreground">Receipt number</dt>
-            <dd className="text-base text-foreground">{receiptNumber(PAYMENT_ID)}</dd>
+            <dd className="text-base text-foreground">{receiptNumber(facts?.id ?? PAYMENT_ID)}</dd>
             <dt className="text-sm font-medium text-muted-foreground">From</dt>
             <dd className="text-base text-foreground">{`${BUSINESS.name}, ${BUSINESS.phone}`}</dd>
             <dt className="text-sm font-medium text-muted-foreground">Refunded to</dt>
-            <dd className="text-base text-foreground">{CARD}</dd>
+            <dd className="text-base text-foreground">{facts?.customerName && !facts.customerName.startsWith("Andrea") ? "Card" : CARD}</dd>
             <dt className="text-sm font-medium text-muted-foreground">For</dt>
-            <dd className="text-base text-foreground">Sprinkler repair, 480 Briggs St, Erie</dd>
+            <dd className="text-base text-foreground">{`${facts?.jobName ?? "Sprinkler repair"}, ${facts?.address ?? "480 Briggs St, Erie"}`}</dd>
           </dl>
           <p className="flex items-baseline justify-between gap-4 text-xl font-semibold text-foreground">
             <span>Amount refunded</span>
-            <span>${priceOf("repair")}</span>
+            <span>${facts?.amount ?? priceOf("repair")}</span>
           </p>
           <p className="text-base text-muted-foreground">It can take 5 to 10 days to show on your statement.</p>
         </CardContent>
@@ -65,7 +65,7 @@ export function RefundPage() {
 }
 
 /** The receipt page inside another page: its own <main> becomes a plain div, so the prototype never holds one landmark inside another. */
-export function ReceiptPage({ way, reference, photos }: { way: Way; reference?: string; photos?: number }) {
+export function ReceiptPage({ way, reference, photos, facts }: { way: Way; reference?: string; photos?: number; facts?: ReceiptFacts }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     box.current?.querySelectorAll("main").forEach((m) => {
@@ -76,7 +76,7 @@ export function ReceiptPage({ way, reference, photos }: { way: Way; reference?: 
       m.replaceWith(plain)
     })
   }, [way])
-  return <div ref={box}>{way === "refund" ? <RefundPage /> : <ReceiptScreen receipt={receiptOf(way, reference, photos)} />}</div>
+  return <div ref={box}>{way === "refund" ? <RefundPage facts={facts} /> : <ReceiptScreen receipt={receiptOf(way, reference, photos, facts)} />}</div>
 }
 
 const H = "mb-2 text-xs font-semibold uppercase tracking-wide text-primary-dark"

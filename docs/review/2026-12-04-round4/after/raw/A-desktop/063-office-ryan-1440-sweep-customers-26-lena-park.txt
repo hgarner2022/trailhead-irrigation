@@ -1,0 +1,148 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Lena Park
+Start over
+‹ 
+Customers
+Lena Park
+Active
+
+Customer since Jun 2026 · 7 Oak Ct, Lafayette
+
+New job
+Send a message
+Collect payment
+More
+
+Next visit
+
+Unscheduled
+
+Needs a day
+
+Unpaid
+
+$145
+
+Invoice sent, due Nov 19
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+Visa 3355
+
+Expires 09/28
+
+Jobs
+Job	Day	Who	Status	Billing
+Christmas lights	No day yet	No one yet	
+Unscheduled	
+—
+Nothing due
+
+Sprinkler repair	
+Nov 5, 2026
+9:00 am
+	Ryan	
+Complete	
+Invoice sent
+due Nov 19
+Billing
+
+$145 unpaid. Invoice INV-2026-0041 sent Nov 5, due Nov 19.
+
+Card on file
+Visa ending 3355, expires 09/28
+Update card
+Open in Stripe
+(opens in a new tab)
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0041
+Sent Nov 5, due Nov 19
+Sprinkler repair
+	$145	
+Invoice sent	
+Remind
+Messages
+Check delivery
+Date	Message	Channel	Status
+Nov 5	
+Invoice
+Trailhead: invoice INV-2026-0041 for your sprinkler repair, $145, due Nov 19.
+	
+Text	
+Sent
+Notes and history
+Add a note
+Add note
+Nov 5 · Ryan · Sent invoice INV-2026-0041, $145, due Nov 19
+Contact
+Edit
+(970) 555-0127
+lena.park@example.com
+Property
+Edit
+Address
+7 Oak Ct, Lafayette, CO
+Zones
+7
+Controller
+Rachio 3, garage
+Gate code
+2290
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Jun 9, 2026 on the website, terms v3
+
+Marketing
+Email
+Opted in Jun 9 by the customer on the website
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

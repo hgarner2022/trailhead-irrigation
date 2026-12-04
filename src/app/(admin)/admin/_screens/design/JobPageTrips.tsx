@@ -28,6 +28,9 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 
 const isOpen = (t: TripData) => (t.trip ? t.trip.state !== "charged" && t.trip.state !== "canceled" : !t.pills.some((p) => p.status === "done" || p.status === "cancelled"))
 
+const sumOf = (data: MultiTripData, ...keys: string[]) => data.billing.summary.find(([k]) => keys.includes(k))?.[1] ?? "$0"
+const paidInFull = (data: MultiTripData) => { const total = sumOf(data, "Total", "Season total"); return total !== "$0" && sumOf(data, "Paid", "Paid so far") === total && sumOf(data, "Unpaid") === "$0" }
+
 function bandOf(data: MultiTripData) {
   const next = data.trips.find(isOpen)
   const [day, , time] = (next?.detail ?? "").split(" · ")
@@ -39,7 +42,8 @@ function bandOf(data: MultiTripData) {
     address: where,
     total: data.billing.summary[0]?.[1] ?? "$0",
     pills: [...data.pills, ...(data.billing.summary.some(([k, v]) => k === "Unpaid" && v !== "$0") ? [{ status: "owed" as const }] : [])],
-    statusText: undefined,
+    // a pass every visit of which is charged says so, never "Not billed yet" over visits that read Paid
+    statusText: paidInFull(data) ? "Paid in full" : undefined,
     canceled,
   })
 }

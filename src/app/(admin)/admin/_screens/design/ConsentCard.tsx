@@ -26,6 +26,7 @@ import { SelectField } from "@/components/blocks/SelectField"
 
 type Channel = "email" | "text"
 const CHANNEL_WORDS: Record<Channel, string> = { email: "Email", text: "Text" }
+const CONTACT_WORDS: Record<ConsentData["contactBy"], string> = { text: "Text", email: "Email", both: "Both" }
 const SOURCES = ["They asked me by phone", "In person", "Website form"] as const
 
 function Switch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (next: boolean) => void }) {
@@ -60,9 +61,11 @@ export interface ConsentCardProps {
   initial?: "opt-in" | "history" | null
   /** Record phone opt-out (the shipped panel's More item, `recordMarketingOptOut`): shown while a marketing channel is on; the page says how it went */
   onOptOut?: () => Promise<boolean>
+  /** A tech reads the consent as facts: no switch, no opt-out button, no Contact by select (Dec 4 2026: a tech does not change what a customer agreed to) */
+  readOnly?: boolean
 }
 
-export function ConsentCard({ consent, firstName, initial = null, onOptOut }: ConsentCardProps) {
+export function ConsentCard({ consent, firstName, initial = null, onOptOut, readOnly = false }: ConsentCardProps) {
   const toast = useToast()
   const undoToast = useUndoToast()
   const [state, setState] = useState(consent)
@@ -107,7 +110,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
           <span className="block font-medium">{CHANNEL_WORDS[channel]}</span>
           <span className="block text-muted-foreground">{c.note ?? (c.on ? "On" : "Off, never asked")}</span>
         </span>
-        <Switch checked={c.on} label={`Marketing ${channel === "email" ? "email" : "text"}`} onChange={(next) => (next ? setOpen(channel) : turnOff(channel))} />
+        {!readOnly && <Switch checked={c.on} label={`Marketing ${channel === "email" ? "email" : "text"}`} onChange={(next) => (next ? setOpen(channel) : turnOff(channel))} />}
       </li>
     )
   }
@@ -129,13 +132,16 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
               {!anyOn && <StatusPill status="cancelled" label="Not in marketing" />}
             </div>
             <ul className="mt-1 flex flex-col">{(["email", "text"] as const).map(row)}</ul>
-            {onOptOut && anyOn && (
+            {!readOnly && onOptOut && anyOn && (
               <Button type="button" variant="outline" size="touch-sm" className="mt-2" disabled={optingOut} onClick={optOutByPhone}>
                 Record phone opt-out
               </Button>
             )}
           </section>
           <section>
+            {readOnly ? (
+              <p data-slot="contact-by" className="flex flex-wrap justify-between gap-2"><span className="text-muted-foreground">Contact by</span><span className="font-medium">{CONTACT_WORDS[state.contactBy]}</span></p>
+            ) : (
             <FormRow label="Contact by" hint="The channel for receipts, invoices and visit texts.">
               <SelectField value={state.contactBy} onChange={(e) => (setState((s) => ({ ...s, contactBy: e.target.value as ConsentData["contactBy"] })), toast(`${firstName} will be contacted by ${e.target.value}`))}>
                 <option value="text">Text</option>
@@ -143,6 +149,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut }: Co
                 <option value="both">Both</option>
               </SelectField>
             </FormRow>
+            )}
           </section>
         </div>
       </SectionCard>

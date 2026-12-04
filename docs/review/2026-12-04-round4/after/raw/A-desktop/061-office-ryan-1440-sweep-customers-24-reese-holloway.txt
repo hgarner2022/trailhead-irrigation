@@ -1,0 +1,142 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Reese Holloway
+Start over
+‹ 
+Customers
+Reese Holloway
+Active
+
+Customer since Oct 2026 · 51 Shadow Ln, Firestone
+
+New job
+Send a message
+Collect payment
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$95
+
+Past due since Nov 11
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Fall blowout	
+Oct 28, 2026
+9:00 am
+	Ryan	
+Complete	
+Past due since Nov 11
+$95 unpaid
+Billing
+
+Past due since Nov 11. $95 unpaid. Invoice INV-2026-0038 sent Oct 28.
+
+Card on file
+No card yet
+Send card link
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0038
+Sent Oct 28, due Nov 11
+Fall blowout
+	$95	
+Past due	
+Remind
+Messages
+Check delivery
+Date	Message	Channel	Status
+Oct 28	
+Invoice
+Invoice INV-2026-0038: $95 for your fall blowout at 51 Shadow Ln
+	
+Email	
+Sent
+Notes and history
+Add a note
+Add note
+Oct 28 · Ryan · Sent invoice INV-2026-0038, $95, due Nov 11
+Contact
+Edit
+(970) 555-0152
+reese.holloway@example.com
+Property
+Edit
+Address
+51 Shadow Ln, Firestone, CO
+Zones
+6
+Controller
+Hunter Pro-C, garage
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Oct 24, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

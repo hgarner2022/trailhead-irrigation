@@ -1,0 +1,146 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Marcus Bell
+Start over
+‹ 
+Customers
+Marcus Bell
+Active
+
+Customer since Jun 2026 · 91 Main St, Longmont
+
+New job
+Send a message
+Collect payment
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$145
+
+Past due since Nov 6
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Sprinkler repair	
+Oct 29, 2026
+1:00 pm
+	Ryan	
+Complete	
+Past due since Nov 6
+$145 unpaid
+Billing
+
+Past due since Nov 6. $145 unpaid. Invoice INV-2026-0035 sent Oct 23.
+
+Card on file
+No card yet
+Send card link
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0035
+Sent Oct 23, due Nov 6
+Sprinkler repair
+	$145	
+Past due	
+Remind
+Messages
+Check delivery
+Date	Message	Channel	Status
+Oct 23	
+Invoice
+Invoice INV-2026-0035: $145 for your repair at 91 Main St
+	
+Text	
+Delivered
+Notes and history
+Add a note
+Add note
+Oct 23 · Ryan · Sent invoice INV-2026-0035, $145, due Nov 6
+Contact
+Edit
+(970) 555-0188
+marcus.bell@example.com
+Property
+Edit
+Address
+91 Main St, Longmont, CO
+Zones
+8
+Controller
+Rachio 3, garage
+Backflow
+Front yard, green box
+Gate code
+4417
+Must be home
+No
+Access note
+Side gate by the garage, dog is friendly.
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Apr 14, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

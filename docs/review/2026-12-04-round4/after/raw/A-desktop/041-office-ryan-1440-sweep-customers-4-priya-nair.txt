@@ -1,0 +1,129 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Priya Nair
+Start over
+‹ 
+Customers
+Priya Nair
+New
+
+Added today · 77 Aspen Way, Firestone
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+
+No jobs yet
+
+Start with a repair, a spring turn-on or a Season Pass. The job and its days show here.
+
+New job
+Billing
+
+Nothing billed yet
+
+Card on file
+No card yet
+Send card link
+
+No invoice or payment yet. They show here when a job is done.
+
+Messages
+Check delivery
+Date	Message	Channel	Status
+
+
+No messages yet
+
+Every email and text the app sends this customer shows here.
+
+Notes and history
+Add a note
+Add note
+Nov 12 · Ryan · Added Priya Nair as a customer
+Contact
+Edit
+(970) 555-0161
+priya.nair@example.com
+Property
+Edit
+Address
+77 Aspen Way, Firestone, CO
+Zones
+Not set
+Controller
+Not set
+Gate code
+None
+Must be home
+Not set
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Not asked yet
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

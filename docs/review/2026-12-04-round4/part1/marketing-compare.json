@@ -1,0 +1,228 @@
+{
+ "branch": [
+  {
+   "label": " @12",
+   "text": "",
+   "w": 129.1,
+   "h": 40,
+   "minH": "auto",
+   "padding": "0px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "16px 400"
+  },
+  {
+   "label": "Sign in @10",
+   "text": "Sign in",
+   "w": 56.1,
+   "h": 44,
+   "minH": "44px",
+   "padding": "0px 8px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "14px 500"
+  },
+  {
+   "label": " @12",
+   "text": "",
+   "w": 40,
+   "h": 40,
+   "minH": "auto",
+   "padding": "0px",
+   "radius": "8px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "16px 400"
+  },
+  {
+   "label": "Book Online @5756",
+   "text": "Book Online",
+   "w": 131,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(43, 53, 68)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @9108",
+   "text": "Book Online",
+   "w": 120.6,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(180, 83, 9)",
+   "font": "14px 500"
+  },
+  {
+   "label": "Call @756",
+   "text": "Call",
+   "w": 147.1,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(255, 255, 255)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @756",
+   "text": "Book Online",
+   "w": 183.9,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(180, 83, 9)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @10549",
+   "text": "Book Online",
+   "w": 71.7,
+   "h": 44,
+   "minH": "44px",
+   "padding": "0px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "14px 400"
+  }
+ ],
+ "branchCta": [
+  {
+   "text": "Book Online",
+   "w": 131,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px"
+  },
+  {
+   "text": "Book Online",
+   "w": 120.6,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px"
+  },
+  {
+   "text": "or call (970) 692-72",
+   "w": 127.8,
+   "h": 20,
+   "minH": "auto",
+   "padding": "0px"
+  }
+ ],
+ "main": [
+  {
+   "label": " @12",
+   "text": "",
+   "w": 129.1,
+   "h": 40,
+   "minH": "auto",
+   "padding": "0px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "16px 400"
+  },
+  {
+   "label": "Sign in @10",
+   "text": "Sign in",
+   "w": 56.1,
+   "h": 44,
+   "minH": "44px",
+   "padding": "0px 8px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "14px 500"
+  },
+  {
+   "label": " @12",
+   "text": "",
+   "w": 40,
+   "h": 40,
+   "minH": "auto",
+   "padding": "0px",
+   "radius": "8px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "16px 400"
+  },
+  {
+   "label": "Book Online @5807",
+   "text": "Book Online",
+   "w": 131,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(43, 53, 68)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @9160",
+   "text": "Book Online",
+   "w": 120.6,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(180, 83, 9)",
+   "font": "14px 500"
+  },
+  {
+   "label": "Call @756",
+   "text": "Call",
+   "w": 147.1,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(255, 255, 255)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @756",
+   "text": "Book Online",
+   "w": 183.9,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px",
+   "radius": "8px",
+   "bg": "rgb(180, 83, 9)",
+   "font": "16px 500"
+  },
+  {
+   "label": "Book Online @10601",
+   "text": "Book Online",
+   "w": 71.7,
+   "h": 44,
+   "minH": "44px",
+   "padding": "0px",
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "font": "14px 400"
+  }
+ ],
+ "mainCta": [
+  {
+   "text": "Book Online",
+   "w": 131,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px"
+  },
+  {
+   "text": "Book Online",
+   "w": 120.6,
+   "h": 48,
+   "minH": "auto",
+   "padding": "0px 24px"
+  },
+  {
+   "text": "or call (970) 692-72",
+   "w": 127.8,
+   "h": 20,
+   "minH": "auto",
+   "padding": "0px"
+  }
+ ]
+}

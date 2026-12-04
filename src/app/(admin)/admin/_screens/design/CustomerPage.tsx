@@ -195,7 +195,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
               <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
             </SectionCard>
-            {!readOnly && <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} />}
+            {!readOnly && <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} />}
           </>
         }
       >

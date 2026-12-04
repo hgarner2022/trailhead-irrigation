@@ -1,0 +1,917 @@
+{
+ "tested": 112,
+ "dead": [
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": ""
+  }
+ ],
+ "all": [
+  {
+   "screen": "nav Schedule",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 10,
+   "name": "RG Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 15,
+   "name": "Previous week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 16,
+   "name": "Next week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 19,
+   "name": "Day",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 20,
+   "name": "Month",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 21,
+   "name": "List",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 22,
+   "name": "People: Everyone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 23,
+   "name": "Unscheduled (3)",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 24,
+   "name": "Map",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 25,
+   "name": "9 Mon 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 26,
+   "name": "10 Tue 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 27,
+   "name": "11 Wed 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 28,
+   "name": "12 Thu , today 10 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 29,
+   "name": "13 Fri 4 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 30,
+   "name": "9:00 Weld County Rd 5 Repair Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 31,
+   "name": "11:45 Cherry Ave Repair Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 32,
+   "name": "2:30 Cottonwood Cir",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 33,
+   "name": "4:00 Coal Creek Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 34,
+   "name": "11:30 Coal Creek Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 35,
+   "name": "12:30 Weld County Rd 5 Repair Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 36,
+   "name": "2:45 Cherry Ave",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 37,
+   "name": "3:45 Pine St",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 38,
+   "name": "9:30 Weld County Rd 5",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 39,
+   "name": "12:00 Pine St Repair Longmont",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 40,
+   "name": "9:00 Aspen Ct",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 41,
+   "name": "11:00 Meadowlark Ln Repair Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 42,
+   "name": "Legend",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 10,
+   "name": "RG Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 15,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 16,
+   "name": "Who",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 17,
+   "name": "Billing",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 18,
+   "name": "Job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 19,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 20,
+   "name": "Export 41 rows",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 21,
+   "name": "Job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 22,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 23,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 24,
+   "name": "Visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 25,
+   "name": "Total",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 26,
+   "name": "Billing",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 27,
+   "name": "Next",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 28,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=andrea-repair",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 29,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=flow-repair",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 30,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=ana-repair-earlier",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 31,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=marcus-repair",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 32,
+   "name": "Season Pass TH-2027-0011",
+   "tag": "a",
+   "href": "/admin/jobs?job=dale-pass-2027",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 33,
+   "name": "Season Pass TH-2026-0003",
+   "tag": "a",
+   "href": "/admin/jobs?job=dale-pass-2026",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 34,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-reese",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 35,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-joe",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 36,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-lena",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 37,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-greg",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 38,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-sam",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 39,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-dana",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 40,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-priya",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 41,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-tom",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 42,
+   "name": "Christmas lights",
+   "tag": "a",
+   "href": "/admin/jobs?job=g-lena-lights",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 43,
+   "name": "Spring turn-on",
+   "tag": "a",
+   "href": "/admin/jobs?job=hal-turn-on",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 44,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=ivy-repair",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 45,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=gus-blowout",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 46,
+   "name": "Christmas lights",
+   "tag": "a",
+   "href": "/admin/jobs?job=qj-0005",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 47,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=w-ravi",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 48,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-r1",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 49,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-r2",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 50,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-r3",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 51,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-r4",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 52,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-r5",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 53,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-rw1",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 54,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-rw2",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 55,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-rw3",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 56,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-rw4",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 57,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-rw5",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 58,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-f1",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 59,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-f2",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 60,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-f3",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 61,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-f4",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 62,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-f5",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 63,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-w1",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 64,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-w2",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 65,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-w3",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 66,
+   "name": "Fall blowout",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-w4",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 67,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-w5",
+   "result": "same label as two pressed already"
+  },
+  {
+   "screen": "nav Jobs",
+   "i": 68,
+   "name": "Sprinkler repair",
+   "tag": "a",
+   "href": "/admin/jobs?job=job-l1",
+   "result": "same label as two pressed already"
+  }
+ ]
+}

@@ -171,7 +171,7 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
     >
       <ContactActions directionsHref={card.directionsHref} callHref={card.callHref} onText={() => (onOpenThread ? onOpenThread() : setMessaging(true))} street={card.street} firstName={card.firstName} />
       {stop.included && <p data-slot="field-included" className="type-admin-meta text-muted-foreground">{stop.included}</p>}
-      <StopYard stop={stop} last={stop.lastVisit} action={<TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink>} />
+      <StopYard stop={stop} last={stop.lastVisit} action={canReassign ? <TextLink onClick={() => setProperty(true)} weight="medium" aria-label="Edit property" className="min-h-12">Edit</TextLink> : undefined} />
       {steps.length > 0 && (
         <SectionCard title={`Checklist · ${steps.filter((x) => x.done).length} of ${steps.length}`} id="field-steps" flush>
           <ChecklistRows bare label="Checklist" items={steps} onChange={(id, done) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, done } : s)))} />

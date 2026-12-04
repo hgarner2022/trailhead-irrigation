@@ -5,6 +5,8 @@ import type { PageCustomer } from "../JobPageTrips"
 import { jobGridRow } from "../quotes/quote-grid"
 import { walkQuotes } from "../quotes/quote-store"
 import { clearWorldCustomers, worldCustomer } from "./world-customers"
+import type { InvoiceListRow } from "../invoice-fixtures"
+import { alignJobPage } from "./job-align"
 import { WEEK_TODAY, WEEK_VISITS, weekDayShort, weekFacts, weekNext, weekVisitOf } from "./week-visits"
 
 // The Schedule's calendar is the one place a visit's day, time and person live in the walkthrough: while it is open (`bindLive`, called by walk-schedule.ts once its store exists) the Jobs grid's
@@ -13,6 +15,9 @@ import { WEEK_TODAY, WEEK_VISITS, weekDayShort, weekFacts, weekNext, weekVisitOf
 export interface LiveVisit { day: string | null; personName: string; start: number | null; done: boolean }
 let live: ((id: string) => LiveVisit | undefined) | null = null
 export const bindLive = (read: ((id: string) => LiveVisit | undefined) | null) => void (live = read)
+/** The invoice of a job, bound by data.ts once INVOICES exists (data.ts imports this file, so this file cannot import it). */
+let invoiceOfJob: (jobId: string) => InvoiceListRow | undefined = () => undefined
+export const bindInvoices = (read: (jobId: string) => InvoiceListRow | undefined) => void (invoiceOfJob = read)
 export const liveOf = (id: string): LiveVisit | undefined => live?.(id)
 
 /** A row as the calendar has it: Unscheduled with no person, or its day (Today, or "Wed, Nov 18") and who has it, with the stage that day gives; done and canceled rows stay as they are. */
@@ -71,7 +76,7 @@ const BASE_ROWS: GridJob[] = [
 ]
 
 /** The day a done job that is not on this week's calendar was finished: its page says so, never "Today". */
-export const DONE_ON: Record<string, string> = { "andrea-repair": "2026-11-03", "g-dana": "2026-10-26", "g-reese": "2026-10-27", "g-joe": "2026-10-22", "g-lena": "2026-11-04", "g-priya": "2026-11-03", "g-sam": "2026-10-14", "marcus-repair": "2026-10-22", "ana-repair-earlier": "2026-11-04" }
+export const DONE_ON: Record<string, string> = { "hal-turn-on": "2026-04-16", "ivy-repair": "2024-05-10", "gus-blowout": "2023-10-12", "andrea-repair": "2026-11-03", "g-dana": "2026-10-26", "g-reese": "2026-10-27", "g-joe": "2026-10-22", "g-lena": "2026-11-04", "g-priya": "2026-11-03", "g-sam": "2026-10-14", "marcus-repair": "2026-10-22", "ana-repair-earlier": "2026-11-04" }
 
 // The week's visits (week-visits.ts) are the one source: an existing row takes its who and next from its record, and each new record is a new scheduled job for a customer who already exists.
 const weekRow = (r: GridJob): GridJob => { const w = weekVisitOf(r.id); return w ? { ...r, who: w.who, next: weekNext(w) } : r }
@@ -97,6 +102,7 @@ export const INVOICE_OF_JOB: Record<string, { id: string; number: string }> = {
   "g-dana": { id: "inv-33", number: "INV-2026-0033" },
   "g-sam": { id: "inv-29", number: "INV-2026-0029" },
   "g-tom": { id: "inv-21", number: "INV-2026-0021" },
+  "hal-turn-on": { id: "inv-hal", number: "INV-2026-0003" },
 }
 const OLD = "INV-2026-0001"
 /** Jobs made in the prototype (New job, Sell pass): they join the grid until Start over. */
@@ -121,8 +127,12 @@ export const customerOfJob = (id: string) => customerIdOf(rowOf(id)?.name ?? "")
 export type Situation = { state?: JobState; pass?: PassState; back?: boolean }
 export type JobView = { kind: "flow" } | { kind: "quote-job" } | { kind: "page"; data: JobPageData } | { kind: "trips"; data: MultiTripData; customer?: PageCustomer; back?: boolean } | { kind: "none" }
 
+/** A day of another year says it ("Fri, May 10, 2024"), so a weekday is never read against 2026. */
+const yearIfOld = (words: string, iso?: string) => (iso && !iso.startsWith("2026") ? `${words}, ${iso.slice(0, 4)}` : words)
+
 const STATE_OF = (r: GridJob): JobState => {
-  if (r.stage === "done") return r.billingState === "paid" ? "done-paid" : r.billingState === "overdue" ? "past-due" : r.billingState === "bill-sent" ? "invoice-sent" : "done-unpaid"
+  // a paid job reads how it was paid (the canned "done-paid" page is a Venmo payment)
+  if (r.stage === "done") return r.billingState === "paid" ? (/check/i.test(r.billing) ? "paid-check" : /card/i.test(r.billing) ? "paid-card" : /deposit/i.test(r.billing) ? "paid-deposit" : "done-paid") : r.billingState === "overdue" ? "past-due" : r.billingState === "bill-sent" ? "invoice-sent" : "done-unpaid"
   if (r.stage === "cancelled") return "canceled"
   if (r.stage === "active") return "active"
   return r.stage as JobState
@@ -154,7 +164,7 @@ function dalePass(next: boolean, base?: MultiTripData): MultiTripData {
 /** Every string of the pass page said for Dale and his season: his name, the catalogue prices, and for the finished 2026 pass the days of 2026 (Tue Apr 28 and Mon Oct 12), a paid pass reading paid. */
 function tidyDale(d: MultiTripData, next: boolean): MultiTripData {
   let t = JSON.stringify(d).replaceAll("Andrea", "Dale").replaceAll("$260", "$240").replaceAll("$115", "$95")
-  if (!next) t = t.replaceAll("Mon, May 3", "Tue, Apr 28").replaceAll("May 3, 2027", "Apr 28, 2026").replaceAll("May 3", "Apr 28").replaceAll("Tue, Oct 12", "Mon, Oct 12").replaceAll("Not billed yet", "Paid in full")
+  if (!next) t = t.replaceAll("Mon, May 3", "Tue, Apr 28").replaceAll("May 3, 2027", "Apr 28, 2026").replaceAll("May 3", "Apr 28").replaceAll("Tue, Oct 12", "Mon, Oct 12").replaceAll("2027-05-03T", "2026-04-28T").replaceAll("2027-10-12T", "2026-10-12T").replaceAll("Not billed yet", "Paid in full")
   return JSON.parse(t) as MultiTripData
 }
 function dalePassRaw(next: boolean, base?: MultiTripData): MultiTripData {
@@ -215,7 +225,7 @@ export function jobView(id: string, sit: Situation = {}): JobView {
   const wk = withWeek(id, jobPageOf(sit.state ?? STATE_OF(row)))
   // a done job that is not on this week's calendar says the day it was finished, never "Today"
   const doneOn = DONE_ON[id]
-  const data = doneOn && !weekVisitOf(id) ? { ...wk, when: [["Day", weekDayShort(doneOn)], wk.when[1] ?? ["Time", ""], ["Who", row.who]] as JobPageData["when"] } : wk
+  const data = doneOn && !weekVisitOf(id) ? { ...wk, when: [["Day", yearIfOld(weekDayShort(doneOn), doneOn)], wk.when[1] ?? ["Time", ""], ["Who", row.who]] as JobPageData["when"] } : wk
   const [street, town] = row.property.split(", ")
   const where: JobPageData["where"] = data.where.map((f) => (f[0] === "Address" ? ["Address", `${street}, ${town}`] : f))
   const isAndrea = row.name === "Andrea Dalton"
@@ -235,7 +245,7 @@ export function jobView(id: string, sit: Situation = {}): JobView {
     : data.billing
   return {
     kind: "page",
-    data: {
+    data: alignJobPage({
       ...data,
       customer: row.name,
       customerId: customerIdOf(row.name),
@@ -243,14 +253,14 @@ export function jobView(id: string, sit: Situation = {}): JobView {
       where,
       billing,
       service: row.title,
-      added: `Added ${weekDayShort(doneOn ?? weekVisitOf(id)?.day ?? WEEK_TODAY).replace(/^[A-Za-z]+, /, "")}`,
+      added: `Added ${yearIfOld(weekDayShort(doneOn ?? weekVisitOf(id)?.day ?? WEEK_TODAY).replace(/^[A-Za-z]+, /, ""), doneOn)}`,
       pastVisits: isAndrea ? data.pastVisits : [],
       pastTotal: isAndrea ? data.pastTotal : 0,
       contact: { channel: "text", email: c.email },
       notes: data.notes.map((n) => ({ ...n, what: swap(n.what) })),
       messages: data.messages.map((m) => ({ ...m, body: swap(m.body) })),
       lines: data.lines.map((l) => (row.service === "Fall blowout" ? { ...l, name: "Fall blowout", amount: money(row.total) } : l)),
-    },
+    }, row, invoiceOfJob(id), doneOn),
   }
 }
 

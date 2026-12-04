@@ -1,0 +1,137 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Ricky Keller
+Start over
+‹ 
+Customers
+Ricky Keller
+Active
+
+Customer since Sep 2026 · 103 Main St, Firestone
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+Nov 16
+
+10:30 am, Ryan Garner
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Fall blowout	
+Nov 16, 2026
+10:30 am
+	Ryan	
+Scheduled	
+—
+Nothing due
+Billing
+
+Nothing billed yet
+
+Card on file
+No card yet
+Send card link
+
+No invoice or payment yet. They show here when a job is done.
+
+Messages
+Check delivery
+Date	Message	Channel	Status
+
+
+No messages yet
+
+Every email and text the app sends this customer shows here.
+
+Notes and history
+Add a note
+Add note
+
+No notes or history yet.
+
+Add a note and it shows here.
+
+Contact
+Edit
+(970) 555-2887
+ricky.keller@example.com
+Property
+Edit
+Address
+103 Main St, Firestone, CO
+Zones
+6
+Controller
+Not set
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Sep 15, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

@@ -1,0 +1,133 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Invoices
+›
+INV-2026-0038
+Start over
+‹ 
+Invoices
+INV-2026-0038
+Past due
+
+Fall blowout for Reese Holloway · Sent Oct 28
+
+Send a payment reminder
+Collect payment
+More
+
+Amount
+
+$95
+
+No tax
+
+Sent
+
+Oct 28
+
+Text to Reese
+
+Due
+
+Nov 11
+
+Past due
+
+Paid on
+
+Not paid
+
+$95 unpaid
+
+Lines
+Fall blowout
+Compressor hookup and a blowout of every zone to clear water from the lines, valves and heads, and the backflow and controller readied for winter. We need access to the system, the controller and the backflow.
+$95
+Subtotal
+$95
+Tax
+$0
+Total
+$95
+Paid
+$0
+Unpaid
+$95
+Payments
+
+No payments yet. A payment shows here with its receipt, and settles the invoice.
+
+Reminders
+
+Next reminder: Nov 18, 7 days after due
+
+Pause
+Sent	How	To	Status
+Nov 11	Scheduled, on the due date	(970) 555-0152	Delivered
+Nov 8	Scheduled, 3 days before due	(970) 555-0152	Delivered
+Messages
+Date	Message	Channel	Status
+Nov 11	
+Invoice reminder
+Trailhead: a reminder that your $95 invoice for the fall blowout was due Nov 11. Pay here: trailheadirrigation.com/pay/0038
+	
+Text	
+Delivered
+Nov 8	
+Invoice reminder
+Trailhead: a reminder that your $95 invoice for the fall blowout was due Nov 11. Pay here: trailheadirrigation.com/pay/0038
+	
+Text	
+Delivered
+Oct 28	
+Invoice
+Trailhead: invoice INV-2026-0038 for your fall blowout, $95, due Nov 11.
+	
+Text	
+Delivered
+Customer
+
+RH
+Customer:
+Reese Holloway
+
+(970) 555-0152
+51 Shadow Ln
+Firestone, CO
+
+Contact by text
+
+Job
+Job:
+Fall blowout
+Complete
+None ahead
+Notes and history
+Add a note
+Add note
+Nov 11 · Trailhead · Reminder texted, on the due date
+Nov 8 · Trailhead · Reminder texted, 3 days before due
+Oct 28 · Ryan · Sent invoice INV-2026-0038, $95, due Nov 11
