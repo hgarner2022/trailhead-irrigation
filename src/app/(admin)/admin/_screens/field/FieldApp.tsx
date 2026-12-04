@@ -153,7 +153,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     else if (label === "Retry") {
       const key = needKey(a)
       setGoneNeeds((g) => [...g, key])
-      undoToast("Retried.", () => setGoneNeeds((g) => g.filter((k) => k !== key)))
+      undoToast("Retrying that task.", () => setGoneNeeds((g) => g.filter((k) => k !== key)))
     } else if (stop) open(stop.id)
     else if (a.jobId || a.passId) go({ screen: "job", id: (a.jobId ?? a.passId)! })
     else if (a.customerId) go({ screen: "customer", id: a.customerId })

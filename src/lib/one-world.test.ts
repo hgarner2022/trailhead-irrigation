@@ -20,6 +20,7 @@ import { TODAY as INVOICE_TODAY } from "@/app/(admin)/admin/_screens/design/invo
 import { QUOTES_NOW } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
 import { REQUESTS_NOW } from "@/app/(admin)/admin/_screens/design/requests/request-model"
 import { HOME_NOW } from "@/app/(admin)/admin/_screens/design/walkthrough/walk-home"
+import { PASS_TURN_ON } from "@/app/(admin)/admin/_screens/design/walkthrough/jobs-data"
 import { jobTiles, tileModels } from "@/app/(admin)/admin/_screens/home-model"
 import { WALK_TODAY } from "@/app/(admin)/admin/_screens/design/walkthrough/walk-new-job"
 
@@ -68,7 +69,7 @@ describe("one day", () => {
       .filter((b) => b.day === SAMPLE_TODAY)
       .map((b) => {
         const row = allRows().find((r) => r.id === b.id)!
-        return { customer: row.name, address: row.property, start: b.start, minutes: b.minutes, who: world.people.find((p) => p.id === b.personId)!.name, price: row.total }
+        return { customer: row.name, address: row.property, start: b.start, minutes: b.minutes, who: world.people.find((p) => p.id === b.personId)!.name, price: row.service === "Season Pass" ? row.total - PASS_TURN_ON : row.total }
       })
   }
   const phone = () => [...STOPS, ...RYAN_STOPS].filter((s) => s.day === SAMPLE_TODAY).map((s) => ({ customer: s.customer, address: `${s.street}, ${s.town}`, start: s.opens, minutes: s.ends! - s.opens!, who: s.visit!.personName!, price: s.price }))

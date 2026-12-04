@@ -78,7 +78,7 @@ describe("the day", () => {
 describe("reading the admin's data", () => {
   it("names the street, the customer, the service and the window", () => {
     const s = byId("f2")
-    expect(s).toMatchObject({ street: "206 Coal Creek Dr", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "11:30 am", isPass: false })
+    expect(s).toMatchObject({ street: "206 Coal Creek Dr", customer: "Christopher Bishop", firstName: "Christopher", service: "Fall blowout", window: "11:30 am", isPass: true })
     expect(s.card?.last4).toBe("4242")
     expect(s.included).toMatch(/^Blow out every zone/)
   })

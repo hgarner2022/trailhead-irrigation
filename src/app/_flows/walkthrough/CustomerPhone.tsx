@@ -126,6 +126,8 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
     if (!href || href.startsWith("#")) return
     e.preventDefault()
     e.stopPropagation()
+    // the website's front page ("Leave" on the booking form, the logo): the prototype has no website, so it goes back to the walk's first step
+    if (href === "/") return jump(STEPS[0]!.key)
     open(href)
   }
 

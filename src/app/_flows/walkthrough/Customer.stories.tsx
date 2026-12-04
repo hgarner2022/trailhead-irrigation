@@ -291,3 +291,16 @@ export const FromTheWebsite: StoryObj<typeof CustomerPhone> = {
     await expect(c.getByText("Season total")).toBeInTheDocument()
   },
 }
+
+/** The way out of the booking form (the logo, or Leave): the prototype has no website, so it goes back to the walk's first step, Sign in. */
+export const LeaveBookingForm: StoryObj<typeof CustomerPhone> = {
+  name: "Leave the booking form",
+  tags: ["!dev", "!autodocs"],
+  globals: phone,
+  render: () => <CustomerPhone start="book" />,
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement)
+    await userEvent.click(await ui.findByRole("link", { name: /back to the website/ }))
+    await waitFor(() => expect(where(canvasElement)).toBe("sign-in"))
+  },
+}

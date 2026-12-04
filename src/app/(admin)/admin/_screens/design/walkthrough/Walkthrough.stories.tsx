@@ -573,7 +573,7 @@ export const NeedsActionRetry: Story = { name: "Needs action, Retry", args: { st
     const before = rowCount(canvasElement)
     await userEvent.click(await needsButton(canvasElement, "Retry"))
     await waitFor(() => expect(rowCount(canvasElement)).toBe(before - 1))
-    await expect(await within(document.body).findByText("Retried.")).toBeInTheDocument()
+    await expect(await within(document.body).findByText("Retrying that task.")).toBeInTheDocument()
   } }
 export const NeedsActionSendCardLink: Story = { name: "Needs action, Send card link", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
   play: async ({ canvasElement }) => {

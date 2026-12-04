@@ -12,7 +12,7 @@ import type { FieldStop } from "./field-model"
 // Finishing a visit with the office's own pieces (Dec 1 2026, parity matrix V4 to V9, V16, V19, V21, C1, C2, T1): the footer is `visitBar` through `VisitFooter` (Undo complete, Move, Not complete, Edit, Cancel visit, Refund), the lines are
 // the office's `PageLines`, the message is the office's `MessageDialog`, Edit property is the customer panel's fields. The actions answer in memory the way the API would, in the API's own words.
 
-function Harness({ initial, started = true, who = "Ryan" }: { initial: FieldStop; started?: boolean; /** the signed-in person's first name */ who?: string }) {
+function Harness({ initial, started = true, who = "Ryan", admin = false }: { initial: FieldStop; started?: boolean; /** the signed-in person's first name */ who?: string; /** Ryan, an admin: he may edit the property and reassign; a tech may not */ admin?: boolean }) {
   const [stop, setStop] = useState(initial)
   const [gone, setGone] = useState(false)
   if (gone) return <p className="p-4">The visit left today.</p>
@@ -25,6 +25,7 @@ function Harness({ initial, started = true, who = "Ryan" }: { initial: FieldStop
           who={who}
           history={HISTORY[stop.id]}
           initialPhase={started ? "working" : "before"}
+          canReassign={admin}
           actions={fieldActions({ stop, update: (over) => setStop((s) => ({ ...s, ...over })), drop: () => setGone(true) })}
           onPrice={(price) => setStop((s) => ({ ...s, price }))}
         />
@@ -109,10 +110,20 @@ export const EditThePrice: Story = {
   },
 }
 
-/** Edit property from the visit: a new gate code found at the gate is saved and the callout shows it. */
-export const EditProperty: Story = {
+/** Edit property is Ryan's (an admin's): a tech has no Edit on the yard (owner decision, Dec 4 2026). */
+export const TechHasNoEditProperty: Story = {
   ...phone,
   args: { initial: byId("f2") },
+  play: async ({ canvas }) => {
+    await canvas.findByText("4512")
+    await expect(canvas.queryByRole("button", { name: "Edit property" })).not.toBeInTheDocument()
+  },
+}
+
+/** Edit property from the visit, as Ryan: a new gate code found at the gate is saved and the callout shows it. */
+export const EditProperty: Story = {
+  ...phone,
+  args: { initial: byId("f2"), admin: true },
   play: async ({ canvasElement, canvas }) => {
     const ui = body(canvasElement)
     await userEvent.click(await canvas.findByRole("button", { name: "Edit property" }))

@@ -23,9 +23,17 @@ describe("the walkthrough's week", () => {
   it("every block's job page and Jobs row say the same day, time and who", () => {
     for (const w of WEEK_VISITS) {
       const v = jobView(w.id)
+      const f = weekFacts(w)
+      if (w.pass) {
+        // a Season Pass visit is a visit of the pass: its page is the pass's, and the visit of the week is the pass's second row
+        expect(v.kind, w.id).toBe("trips")
+        if (v.kind !== "trips") continue
+        expect(v.data.trips[1]!.detail, w.id).toBe(`${f.day} · ${f.who.split(" ")[0]} · ${f.time}`)
+        expect(rowOf(w.id)!.who).toBe(w.who)
+        continue
+      }
       expect(v.kind, w.id).toBe("page")
       if (v.kind !== "page") continue
-      const f = weekFacts(w)
       expect(v.data.when, w.id).toEqual([["Day", f.day], ["Time", f.time], ["Who", f.who]])
       expect(rowOf(w.id)!.who).toBe(w.who)
     }
