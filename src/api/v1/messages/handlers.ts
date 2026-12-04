@@ -7,6 +7,8 @@ import { readAppUrl } from "@/lib/env"
 import { refreshDelivery } from "@/lib/messaging/delivery-refresh"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { NOTE_MAX, queueMessage, queueNote } from "@/lib/messaging/queue"
+import { markConversationRead } from "@/lib/messaging/conversations"
+import { whoOf } from "@/lib/events/record"
 import { textsPaused } from "@/lib/messaging/paused"
 import { renewUrl } from "@/lib/messaging/tokens"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
@@ -81,8 +83,10 @@ export const messagesSend = defineHandler({
         const [v] = await ctx.db.select({ customerId: s.visit.customerId }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
         if (!v || v.customerId !== customer.id) throw new ApiError("not_found", "Visit not found")
       }
-      const note = await queueNote(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: input.visitId, text: input.text, key })
+      const note = await queueNote(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: input.visitId, text: input.text, key, sentBy: whoOf(ctx) })
       if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no mobile number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")
+      // Answering a customer reads their conversation for the whole team and clears its Home row.
+      await markConversationRead(ctx.db, ctx.organizationId, { customerId: customer.id }, whoOf(ctx), ctx.now)
       queued = true
     } else if (input.kind === "date-set" || input.kind === "date-moved" || input.kind === "day-before" || input.kind === "on-the-way") {
       if (!input.visitId) throw new ApiError("invalid", "A visit is needed for this message")
