@@ -197,6 +197,13 @@
       "when": 1795053677241,
       "tag": "0027_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796411534806,
+      "tag": "0028_two_way_texting",
+      "breakpoints": true
     }
   ]
 }

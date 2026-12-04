@@ -125,7 +125,7 @@ export const NOTE_MAX = 320
  * A one-off text from the office: free text, transactional, to the customer's mobile only (never by email), through the same
  * consent check as every text. Answers why it was refused instead of falling back to email.
  */
-export async function queueNote(db: Database, req: { organizationId: string; customerId: string; visitId?: string | null; text: string; key: string }): Promise<{ ok: true; id: string; channel?: "sms" | "email" } | { ok: false; reason: "no-phone" | "stopped" | "no-customer" | "paused-no-email" }> {
+export async function queueNote(db: Database, req: { organizationId: string; customerId: string; visitId?: string | null; text: string; key: string; sentBy?: string | null }): Promise<{ ok: true; id: string; channel?: "sms" | "email" } | { ok: false; reason: "no-phone" | "stopped" | "no-customer" | "paused-no-email" }> {
   const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, req.customerId))
   if (!customer || customer.organizationId !== req.organizationId) return { ok: false, reason: "no-customer" }
   const consent = await currentConsent(db, customer.id)
@@ -137,7 +137,7 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
     const rendered = renderEmail("note", data)!
     const [sent] = await db
       .insert(s.messageLog)
-      .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "email", kind: "note", key: req.key, to: customer.email, subject: rendered.subject, body: rendered.text, data, status: "queued" })
+      .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "email", kind: "note", key: req.key, to: customer.email, subject: rendered.subject, body: rendered.text, data, status: "queued", sentBy: req.sentBy ?? null })
       .returning({ id: s.messageLog.id })
     await enqueue(db, req.organizationId, "message", sent!.id, { messageId: sent!.id })
     return { ok: true, id: sent!.id, channel: "email" }
@@ -147,7 +147,7 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
   const body = `Trailhead: ${req.text.trim()}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
   const [added] = await db
     .insert(s.messageLog)
-    .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "sms", kind: "note", key: req.key, to: customer.phone, subject: null, body, data: null, status: "queued" })
+    .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "sms", kind: "note", key: req.key, to: customer.phone, subject: null, body, data: null, status: "queued", sentBy: req.sentBy ?? null })
     .returning({ id: s.messageLog.id })
   await enqueue(db, req.organizationId, "message", added!.id, { messageId: added!.id })
   return { ok: true, id: added!.id }

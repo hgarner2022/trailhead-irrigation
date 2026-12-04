@@ -115,6 +115,12 @@ describe("eventWords: one sentence per kind", () => {
     const text = "Gate sticks.\nLift the latch, then pull."
     expect(words("note", { text })).toBe(text)
   })
+  it("message.received is the reply's first words, and a tech never reads it", () => {
+    expect(words("message.received", { preview: "Can you come Tuesday instead?" })).toBe("Replied by text: Can you come Tuesday instead?")
+    expect(words("message.received", {})).toBe("Replied by text")
+    expect(eventWords({ kind: "message.received", detail: { preview: "hi" }, who: "customer" }).text).toBe("the customer: Replied by text: hi")
+    expect(techEvent({ kind: "message.received", detail: { preview: "hi" } })).toBeNull()
+  })
   it("job.line-added, job.line-edited, job.line-cancelled", () => {
     expect(words("job.line-added", { name: "Rotors, 12", quantity: 12, unitPrice: 38 })).toBe("Rotors, 12 added, 12 × $38")
     expect(words("job.line-added", { name: "Controller", quantity: 1, unitPrice: 300 })).toBe("Controller added, $300")
