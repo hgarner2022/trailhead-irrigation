@@ -20,4 +20,15 @@ export const walkMoney: MoneyOf = (id) => {
 /** The Needs action rows of the one sample world: the same ones the team app's Home lists. */
 const homeAttention = () => { const w = worldAttention(WALK_SCHEDULE_TODAY); return [...w.late, ...w.unsent, ...w.snapshot] }
 
-export const homeData = (state: Pick<ProtoState, "visits" | "meta">): AdminData => adminDataOf(state, WALK_PEOPLE, walkMoney, homeAttention())
+/**
+ * The rows, pointed at the Schedule's own world: a visit the sample world calls `l1` is `job-l1` here (the id the Schedule, the Jobs list and the job page use), so a row's buttons open a record that exists, and a late visit that is
+ * marked complete (on Home, on the Schedule or from its job page) leaves the list.
+ */
+const rowsOf = (state: Pick<ProtoState, "visits">): ReturnType<typeof homeAttention> =>
+  homeAttention().flatMap((a) => {
+    const id = a.visitId && state.visits.some((v) => v.id === `job-${a.visitId}`) ? `job-${a.visitId}` : a.visitId
+    if (a.kind === "not-closed" && state.visits.find((v) => v.id === id)?.done) return []
+    return [id === a.visitId ? a : { ...a, visitId: id }]
+  })
+
+export const homeData = (state: Pick<ProtoState, "visits" | "meta">): AdminData => adminDataOf(state, WALK_PEOPLE, walkMoney, rowsOf(state))

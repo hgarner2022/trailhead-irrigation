@@ -1,0 +1,51 @@
+ok   Jobs list | Move Customer down
+ok   Jobs list | Move Status up
+ok   Jobs list | Move Status down
+ok   Jobs list | Move Visits up
+ok   Jobs list | Move Visits down
+ok   Jobs list | Move Total up
+ok   Jobs list | Move Total down
+ok   Jobs list | Move Billing up
+ok   Jobs list | Move Billing down
+ok   Jobs list | Move Next up
+ok   Customers list | Move Status down
+ok   Customers list | Move Property up
+ok   Customers list | Move Property down
+ok   Customers list | Move Next visit up
+ok   Customers list | Move Next visit down
+ok   Customers list | Move Unpaid up
+ok   Customers list | Move Unpaid down
+ok   Customers list | Move Season Pass up
+ok   Customers list | Move Season Pass down
+ok   Customers list | Move newjob up
+ok   Requests list | Move Customer down
+ok   Requests list | Move Asked for up
+ok   Requests list | Move Asked for down
+ok   Requests list | Move Town up
+ok   Requests list | Move Town down
+ok   Requests list | Move Came in up
+ok   Requests list | Move Came in down
+ok   Requests list | Move Status up
+ok   Quotes list | Move Customer down
+ok   Quotes list | Move For up
+ok   Quotes list | Move For down
+ok   Quotes list | Move Amount up
+ok   Quotes list | Move Amount down
+ok   Quotes list | Move Deposit up
+ok   Quotes list | Move Deposit down
+ok   Quotes list | Move Sent up
+ok   Quotes list | Move Sent down
+ok   Quotes list | Move Status up
+ok   Quotes list | Move Status down
+ok   Quotes list | Move Next action up
+ok   Invoices list | Move Customer down
+ok   Invoices list | Move Job up
+ok   Invoices list | Move Job down
+ok   Invoices list | Move Amount up
+ok   Invoices list | Move Amount down
+ok   Invoices list | Move Due up
+ok   Invoices list | Move Due down
+ok   Invoices list | Move Status up
+ok   Invoices list | Move Status down
+ok   Invoices list | Move actions up
+ok   Invoices list | Collect payment

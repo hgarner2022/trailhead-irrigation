@@ -1,0 +1,1838 @@
+{
+ "tested": 217,
+ "totals": {
+  "Home": 24,
+  "tab Schedule": 23,
+  "tab Search": 16,
+  "tab Messages": 15,
+  "Activity (bell)": 15,
+  "More sheet": 27,
+  "Needs action list": 18,
+  "The stop (On my way)": 23,
+  "How is this paid?": 7,
+  "Create (+) menu": 20,
+  "Search, typed": 9,
+  "Schedule week": 19
+ },
+ "dead": [
+  {
+   "screen": "Home",
+   "i": 2,
+   "name": "8:30 am",
+   "tag": "div",
+   "href": ""
+  },
+  {
+   "screen": "Home",
+   "i": 3,
+   "name": "10 am",
+   "tag": "div",
+   "href": ""
+  },
+  {
+   "screen": "Home",
+   "i": 4,
+   "name": "3 11:45 am",
+   "tag": "div",
+   "href": ""
+  },
+  {
+   "screen": "Home",
+   "i": 6,
+   "name": "5 4 pm",
+   "tag": "div",
+   "href": ""
+  },
+  {
+   "screen": "Home",
+   "i": 20,
+   "name": "Home",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 0,
+   "name": "Today",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 20,
+   "name": "Schedule",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "tab Search",
+   "i": 14,
+   "name": "Search",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "tab Messages",
+   "i": 14,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "Needs action list",
+   "i": 14,
+   "name": "Home",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "Search, typed",
+   "i": 7,
+   "name": "Search",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "Schedule week",
+   "i": 7,
+   "name": "Week",
+   "tag": "button",
+   "href": ""
+  }
+ ],
+ "all": [
+  {
+   "screen": "Home",
+   "i": 0,
+   "name": "More",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 1,
+   "name": "4",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 2,
+   "name": "8:30 am",
+   "tag": "div",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Home",
+   "i": 3,
+   "name": "10 am",
+   "tag": "div",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Home",
+   "i": 4,
+   "name": "3 11:45 am",
+   "tag": "div",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Home",
+   "i": 5,
+   "name": "4",
+   "tag": "div",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 6,
+   "name": "5 4 pm",
+   "tag": "div",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Home",
+   "i": 7,
+   "name": "View schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 8,
+   "name": "8:30 to 9 am Complete Chris Dawson 154 Aspen Ct Fa",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 9,
+   "name": "10 to 10:30 am Complete Christopher Hayes 208 Brig",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 10,
+   "name": "11:45 am to 1:45 pm Scheduled Bryan Foster 792 Che",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 11,
+   "name": "2:30 to 3 pm Scheduled Megan Grant 419 Cottonwood ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 12,
+   "name": "4 to 4:30 pm Scheduled Josh Keller 422 Coal Creek ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 13,
+   "name": "Ryan Garner 11:45 am · 792 Cherry Ave 2 of 5 compl",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 14,
+   "name": "Aaron Lee 11:30 am · 206 Coal Creek Dr 1 of 5 comp",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 15,
+   "name": "Visits Nick's repair on Nov 11 is late 1",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 16,
+   "name": "Customers Text not delivered: Paul, date set. Filt",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 17,
+   "name": "Money The card didn't go through for the spring tu",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 18,
+   "name": "On my way",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 19,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 20,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Home",
+   "i": 21,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 22,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Home",
+   "i": 23,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 0,
+   "name": "Today",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 1,
+   "name": "Fri 13",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 2,
+   "name": "Sat 14",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 3,
+   "name": "Sun 15",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 4,
+   "name": "Mon 16",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 5,
+   "name": "Tue 17",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 6,
+   "name": "Wed 18",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 7,
+   "name": "Week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 8,
+   "name": "People: Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 9,
+   "name": "792 Cherry Ave Bryan Foster · Repair · Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 10,
+   "name": "Directions",
+   "tag": "button",
+   "href": "",
+   "result": "external"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 11,
+   "name": "Call",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 12,
+   "name": "Text",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 13,
+   "name": "Stop 4 2:30 pm 419 Cottonwood Cir Megan · Fall blo",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 14,
+   "name": "Stop 5 4 pm 422 Coal Creek Dr Josh · Fall blowout ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 15,
+   "name": "Stop 1 8:30 am 154 Aspen Ct Chris · Fall blowout ·",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 16,
+   "name": "Stop 2 10 am 208 Briggs St Christopher · Fall blow",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 17,
+   "name": "On my way",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 18,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 19,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 20,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 21,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Schedule",
+   "i": 22,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 0,
+   "name": "Customers",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 1,
+   "name": "Requests",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 2,
+   "name": "Quotes",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 3,
+   "name": "Jobs",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 4,
+   "name": "Invoices",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 5,
+   "name": "Amy Dawson 100 Briggs St, Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 6,
+   "name": "Christopher Hayes 208 Briggs St, Longmont",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 7,
+   "name": "Chris Dawson 154 Aspen Ct, Louisville",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 8,
+   "name": "Bryan Foster 792 Cherry Ave, Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 9,
+   "name": "Megan Grant 419 Cottonwood Cir, Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 10,
+   "name": "Josh Keller 422 Coal Creek Dr, Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 11,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 12,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 13,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Search",
+   "i": 14,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "tab Search",
+   "i": 15,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 0,
+   "name": "Abby Reed, 267 Meadowlark Ln Nov 9 Your 2027 Seaso",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 1,
+   "name": "Paul Anderson, 312 Cherry Ave Nov 5 Your fall blow",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 2,
+   "name": "Andrea Dalton, 480 Briggs St May 3 Your turn-on is",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 3,
+   "name": "Amy Dawson, 100 Briggs St Nov 12 Receipt: $95 for ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 4,
+   "name": "Chris Dawson, 154 Aspen Ct Nov 12 Receipt: $95 for",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 5,
+   "name": "Christopher Bishop, 206 Coal Creek Dr Nov 11 Trail",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 6,
+   "name": "Josh Keller, 422 Coal Creek Dr Nov 11 Trailhead: R",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 7,
+   "name": "Katie Baker, 588 Cherry Ave Nov 11 Your 2027 Seaso",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 8,
+   "name": "Nick Larson, 153 Weld County Rd 5 Nov 10 Trailhead",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 9,
+   "name": "Bryan Foster, 792 Cherry Ave Nov 9 Your repair is ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 10,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 11,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 12,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 13,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "tab Messages",
+   "i": 14,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 0,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 1,
+   "name": "Ryan: Fall blowout marked complete 10:15 am · Chri",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 2,
+   "name": "Ryan: Fall blowout marked complete, paid by Venmo ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 3,
+   "name": "Aaron: Fall blowout marked complete, paid by Venmo",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 4,
+   "name": "Aaron: added a photo 8:38 am · Amy Dawson, 100 Bri",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 5,
+   "name": "Ryan: Fall blowout moved from Nov 11 to Nov 12 at ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 6,
+   "name": "Trailhead: Fall blowout booked online 10:00 am · M",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 7,
+   "name": "Ryan: Dog in the yard, ring the bell first. 9:05 a",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 8,
+   "name": "Ryan: Repair scheduled for Nov 12 10:30 am · Bryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 9,
+   "name": "Ryan: Fall blowout scheduled for Nov 12 8:00 am · ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 10,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 11,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 12,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 13,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Activity (bell)",
+   "i": 14,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "More sheet",
+   "i": 0,
+   "name": "More",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 1,
+   "name": "4",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 2,
+   "name": "8:30 am",
+   "tag": "div",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 3,
+   "name": "10 am",
+   "tag": "div",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 4,
+   "name": "3 11:45 am",
+   "tag": "div",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 5,
+   "name": "4",
+   "tag": "div",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 6,
+   "name": "5 4 pm",
+   "tag": "div",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 7,
+   "name": "View schedule",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 8,
+   "name": "8:30 to 9 am Complete Chris Dawson 154 Aspen Ct Fa",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 9,
+   "name": "10 to 10:30 am Complete Christopher Hayes 208 Brig",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 10,
+   "name": "11:45 am to 1:45 pm Scheduled Bryan Foster 792 Che",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 11,
+   "name": "2:30 to 3 pm Scheduled Megan Grant 419 Cottonwood ",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 12,
+   "name": "4 to 4:30 pm Scheduled Josh Keller 422 Coal Creek ",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 13,
+   "name": "Ryan Garner 11:45 am · 792 Cherry Ave 2 of 5 compl",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 14,
+   "name": "Aaron Lee 11:30 am · 206 Coal Creek Dr 1 of 5 comp",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 15,
+   "name": "Visits Nick's repair on Nov 11 is late 1",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 16,
+   "name": "Customers Text not delivered: Paul, date set. Filt",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 17,
+   "name": "Money The card didn't go through for the spring tu",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 18,
+   "name": "On my way",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 19,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 20,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 21,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 22,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 23,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "More sheet",
+   "i": 24,
+   "name": "Notifications",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "More sheet",
+   "i": 25,
+   "name": "Sign out",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "More sheet",
+   "i": 26,
+   "name": "Close",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 0,
+   "name": "More",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 1,
+   "name": "4",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 2,
+   "name": "8:30 to 9 am Complete Chris Dawson 154 Aspen Ct Fa",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 3,
+   "name": "10 to 10:30 am Complete Christopher Hayes 208 Brig",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 4,
+   "name": "11:45 am to 1:45 pm Scheduled Bryan Foster 792 Che",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 5,
+   "name": "2:30 to 3 pm Scheduled Megan Grant 419 Cottonwood ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 6,
+   "name": "4 to 4:30 pm Scheduled Josh Keller 422 Coal Creek ",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 7,
+   "name": "Ryan Garner 11:45 am · 792 Cherry Ave 2 of 5 compl",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 8,
+   "name": "Aaron Lee 11:30 am · 206 Coal Creek Dr 1 of 5 comp",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 9,
+   "name": "Visits Nick's repair on Nov 11 is late 1",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 10,
+   "name": "Customers Text not delivered: Paul, date set. Filt",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 11,
+   "name": "Money The card didn't go through for the spring tu",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 12,
+   "name": "On my way",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 13,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 14,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 15,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 16,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Needs action list",
+   "i": 17,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 0,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 1,
+   "name": "Directions",
+   "tag": "button",
+   "href": "",
+   "result": "external"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 2,
+   "name": "Call",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 3,
+   "name": "Text",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 4,
+   "name": "Edit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 5,
+   "name": "Run every zone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 6,
+   "name": "Find the problem",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 7,
+   "name": "Fix small problems where we can",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 8,
+   "name": "Price anything bigger first",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 9,
+   "name": "Show you what we did",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 10,
+   "name": "",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 11,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 12,
+   "name": "New quote",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 13,
+   "name": "",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 14,
+   "name": "Edit Repair",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 15,
+   "name": "Mark complete",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 16,
+   "name": "Not complete",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 17,
+   "name": "More",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 18,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 19,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 20,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 21,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "The stop (On my way)",
+   "i": 22,
+   "name": "Undo",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 0,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 1,
+   "name": "Record $145 paid",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 2,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 3,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 4,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 5,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "How is this paid?",
+   "i": 6,
+   "name": "Undo",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 0,
+   "name": "Customers",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 1,
+   "name": "Requests",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 2,
+   "name": "Quotes",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 3,
+   "name": "Jobs",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 4,
+   "name": "Invoices",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 5,
+   "name": "Amy Dawson 100 Briggs St, Erie",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 6,
+   "name": "Christopher Hayes 208 Briggs St, Longmont",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 7,
+   "name": "Chris Dawson 154 Aspen Ct, Louisville",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 8,
+   "name": "Bryan Foster 792 Cherry Ave, Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 9,
+   "name": "Megan Grant 419 Cottonwood Cir, Erie",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 10,
+   "name": "Josh Keller 422 Coal Creek Dr, Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 11,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 12,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 13,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 14,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 15,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "not clickable"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 16,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 17,
+   "name": "New quote",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 18,
+   "name": "New customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Create (+) menu",
+   "i": 19,
+   "name": "Cancel",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 0,
+   "name": "Andrea Dalton 480 Briggs St, Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 1,
+   "name": "Call Andrea",
+   "tag": "a",
+   "href": "tel:+19705550123",
+   "result": "external"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 2,
+   "name": "Sprinkler repair Andrea Dalton, 480 Briggs St, Eri",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 3,
+   "name": "Andrea Dalton Larger sprinkler repair · Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 4,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 5,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 6,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 7,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Search, typed",
+   "i": 8,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Messages thread",
+   "name": "(screen did not open)",
+   "result": "go failed"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 0,
+   "name": "Today",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 1,
+   "name": "Fri 13",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 2,
+   "name": "Sat 14",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 3,
+   "name": "Sun 15",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 4,
+   "name": "Mon 16",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 5,
+   "name": "Tue 17",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 6,
+   "name": "Wed 18",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 7,
+   "name": "Week",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 8,
+   "name": "People: Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 9,
+   "name": "9:30 am 105 Weld County Rd 5 Lindsey · Fall blowou",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 10,
+   "name": "12 pm 845 Pine St Andy · Repair · Longmont",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 11,
+   "name": "10:30 am 103 Main St Ricky · Fall blowout · Firest",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 12,
+   "name": "1 pm 852 Cherry Ave Kelly · Fall blowout · Broomfi",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 13,
+   "name": "8 am 736 Briggs St Ryan · Repair · Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 14,
+   "name": "Create",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 15,
+   "name": "Home",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 16,
+   "name": "Schedule",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 17,
+   "name": "Search",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "Schedule week",
+   "i": 18,
+   "name": "2 waiting 2 Messages",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  }
+ ]
+}

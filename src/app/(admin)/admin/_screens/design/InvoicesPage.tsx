@@ -99,7 +99,7 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
   const band = [
     tile("Unpaid", money(t.unpaid.total), `${plural(t.unpaid.count)} out`, Receipt, "unpaid", ["sent", "past-due"], t.unpaid.count > 0),
     tile("Past due", money(t.pastDue.total), t.pastDue.count ? plural(t.pastDue.count) : "Nothing past due", Clock, "past-due", ["past-due"], t.pastDue.count > 0, true),
-    tile("Sent this month", money(t.sent.total), `${plural(t.sent.count)} in November`, Send, "sent-month", null, t.sent.count > 0),
+    tile("Sent this month", money(t.sent.total), `${plural(t.sent.count)} in November`, Send, "sent-month", null, false),  // no filter answers it (the list has no month filter), so the tile is plain: round 5, Dec 4 2026
     tile("Paid this month", money(t.paid.total), `${plural(t.paid.count)} paid`, CircleDollarSign, "paid", ["paid"], t.paid.count > 0),
   ]
 

@@ -137,7 +137,7 @@ export function TripsPage({ data, customer, onTripDo, tripHandlers, onDo, onTrip
 }
 
 /** The Season Pass job: one job titled with its number, its two trips as rows. */
-export const JobPagePass = ({ data, defaultOpen, customer }: { data: MultiTripData; defaultOpen?: string; customer?: PageCustomer }) => <TripsPage data={data} defaultOpen={defaultOpen} customer={customer} />
+export const JobPagePass = ({ data, defaultOpen, customer, onDo }: { data: MultiTripData; defaultOpen?: string; customer?: PageCustomer; onDo?: TripsPageProps["onDo"] }) => <TripsPage data={data} defaultOpen={defaultOpen} customer={customer} onDo={onDo} />
 
 /** A repair whose first trip is done and whose return trip is scheduled. */
 export const JobPageReturnTrip = ({ data }: { data: MultiTripData }) => <TripsPage data={data} />
