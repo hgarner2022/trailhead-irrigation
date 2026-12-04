@@ -110,6 +110,19 @@ Hannah's question: "Do we need an MCP where agents can query and ask questions a
 ### E. What the backend needs (adds to `docs/plans/2026-12-03-exact-time-backend-changes.md`)
 `bookings.create` built; a stored booked time; a booking code for look-up and change; a `source` value for agent bookings; the public caller limited to the tools in B; the confirm-or-release timer.
 
+## Hannah's decision, Dec 4 2026: an agent can do everything a person can
+
+Her words: "These are really questions for the user, not for me. We should be able to do everything. They should then have their agents. It's up to them and what their agents can do."
+
+What that settles (Claude's reading, to be confirmed in the design):
+- The public endpoint and the form offer the same things: ask questions, see open days and exact times, book a visit outright, buy a Season Pass, change or cancel a booking. There is no agent-only limit and no agent-only hold.
+- The rules are the form's rules, not special ones: the same catalogue, the same open times, the same card step and terms the form has. Whether a customer lets their agent hand over a card or accept terms is the customer's choice.
+- The customer still gets the same confirmation text and email at once, and the office still sees the booking's source.
+- Abuse limits (section D: rate limits, blocking a caller) stay, because they protect the schedule and apply to people and agents alike.
+- This replaces questions 2 to 5 below and the "no card from an agent in the first version" line in section D. The customer account stays out of the public endpoint (her Dec 3 decision) except what the booking code allows: look up, change or cancel that booking.
+
+Still open: question 1 (Ora's scan).
+
 ## Questions for Hannah (one at a time, before any design)
 
 1. May I run Ora's free scan on trailheadirrigation.com to get a baseline score and their list of fixes? (It sends only the public web address.)
