@@ -26,6 +26,19 @@ describe("recordOf", () => {
   })
 })
 
+describe("the Messages drawer in the address", () => {
+  it("reads ?messages=1 as the list and ?conversation= as a thread (a thread wins), and a record opened from a thread keeps the thread as its crumb", () => {
+    expect(recordOf("?messages=1")).toEqual({ key: "messages", id: "1" })
+    expect(recordOf("?conversation=customer%3Ac1")).toEqual({ key: "conversation", id: "customer:c1" })
+    expect(recordOf("?messages=1&conversation=phone%3A%2B1720")).toEqual({ key: "conversation", id: "phone:+1720" })
+    window.history.replaceState(null, "", "/admin?messages=1")
+    openRecordInAddress({ key: "conversation", id: "customer:c1" })
+    openRecordInAddress({ key: "customer", id: "c1" })
+    expect(window.location.search).toBe("?customer=c1")
+    expect(fromOfAddress()).toEqual({ key: "conversation", id: "customer:c1" })
+  })
+})
+
 describe("openRecordInAddress", () => {
   it("puts the record in the address and keeps every other parameter", () => {
     window.history.replaceState(null, "", "/admin/schedule?view=list&money=owed")

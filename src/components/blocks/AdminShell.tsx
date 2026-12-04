@@ -29,6 +29,8 @@ import { sectionOf } from "./admin-section"
 import { AdminTabBar } from "./AdminTabBar"
 import { useMedia } from "./use-media"
 import { CommandSearch } from "./CommandSearch"
+import { MessagesButton } from "./MessagesButton"
+import { MessagesProvider, type MessageActions } from "./messages-context"
 import { UndoToastProvider } from "./UndoToast"
 
 // The frame every admin screen sits in (docs/DESIGN.md, Spacing): the navy
@@ -54,6 +56,8 @@ export interface AdminShellProps {
   onSignOut?: () => void | Promise<void>
   /** Cmd or Ctrl+K and the Search button: finds customers, jobs and days by name, street, phone or pass number; the search is off without it (the catalog) */
   onSearch?: (query: string) => Promise<SearchHit[]>
+  /** the Messages icon, its unread badge and the drawer's actions (docs/plans/2026-12-04-two-way-texting-backend.md); the icon and the drawer are off without it (the catalog) */
+  messages?: { actions: MessageActions; unread: number; readOnly?: boolean }
   /** whether the rail starts expanded on a laptop; under 1024px it starts collapsed either way */
   defaultOpen?: boolean
   children: ReactNode
@@ -129,7 +133,7 @@ function Rail({ current, user, switcher, onSignOut }: Pick<AdminShellProps, "cur
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, messages, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -159,6 +163,19 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
     },
     [router],
   )
+  // The badge follows the server's count (the layout re-reads it after every action) and the drawer's own reads in between.
+  const [unread, setUnread] = useState(messages?.unread ?? 0)
+  const [seenUnread, setSeenUnread] = useState(messages?.unread ?? 0)
+  if ((messages?.unread ?? 0) !== seenUnread) {
+    setSeenUnread(messages?.unread ?? 0)
+    setUnread(messages?.unread ?? 0)
+  }
+  const messagesValue = useMemo(() => (messages ? { actions: messages.actions, unread, setUnread, readOnly: Boolean(messages.readOnly) } : null), [messages, unread])
+  // The drawer is the address's `?messages=1`; Reports and Settings have no record host, so the icon goes to Home with it open.
+  const openMessages = useCallback(() => {
+    if (document.querySelector("[data-record-host]")) openRecordInAddress({ key: "messages", id: "1" }, { fresh: true })
+    else router.push("/admin?messages=1")
+  }, [router])
   const belowLg = useMedia("(max-width: 1023px)")
   // Until the trigger is used the rail follows the width: icons under 1024px, the default above. A toggle is kept across resizes.
   const [choice, setChoice] = useState<boolean | null>(null)
@@ -168,6 +185,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const bar = useMemo(() => ({ mode: phone ? ("inline" as const) : ("bar" as const), title: titleSlot, actions: actionsSlot }), [phone, titleSlot, actionsSlot])
   return (
+    <MessagesProvider value={messagesValue}>
     <SidebarProvider data-slot="admin-shell" data-phone={phone || undefined} open={open} onOpenChange={setChoice} style={RAIL_WIDTH}>
       {phone ? null : <Rail current={current} user={user} switcher={switcher} onSignOut={onSignOut} />}
       <SidebarInset className="min-h-svh min-w-0 bg-cream">
@@ -177,6 +195,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
               <Image src={LOGO} alt="Trailhead" width={51} height={36} className="h-9 w-auto shrink-0" />
               {switcher !== undefined && <div data-slot="admin-switcher">{switcher}</div>}
               {onSearch && <SearchButton onClick={() => setSearching(true)} className="ml-auto" iconOnly />}
+              {messages && <MessagesButton unread={unread} onClick={openMessages} className={onSearch ? undefined : "ml-auto"} />}
             </>
           ) : (
             <>
@@ -184,6 +203,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
               <div ref={setTitleSlot} data-slot="admin-bar-title" className="flex min-w-0 flex-1 items-baseline gap-3" />
               <div ref={setActionsSlot} data-slot="admin-bar-actions" className="flex shrink-0 items-center gap-2" />
               {onSearch && <SearchButton onClick={() => setSearching(true)} />}
+              {messages && <MessagesButton unread={unread} onClick={openMessages} />}
             </>
           )}
         </div>
@@ -196,5 +216,6 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
       {phone && <AdminTabBar current={current} user={user} onSignOut={onSignOut} />}
       {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={openHit} />}
     </SidebarProvider>
+    </MessagesProvider>
   )
 }
