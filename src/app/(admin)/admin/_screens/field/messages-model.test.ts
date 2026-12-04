@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Message } from "@/lib/admin/types"
-import { conversationsOf, isWritten, threadOf, type MessagePerson } from "./messages-model"
+import { conversationsOf, initialUnread, needsAnswer, senderOf, threadOf, unreadCount, type MessagePerson } from "./messages-model"
 import type { FieldViewer } from "./field-search"
 
 const m = (id: string, clientId: string, at: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind: "date-set", body: `b-${id}`, at, status: "sent", deliveryStatus: "delivered", ...over })
@@ -21,14 +21,14 @@ const admin: FieldViewer = { role: "admin", me: "a", customerIds: [] }
 
 describe("conversations", () => {
   it("a tech reads only their own customers' conversations; an admin everyone's", () => {
-    expect(conversationsOf(messages, people, tech).map((c) => c.person.customerId)).toEqual(["nick", "amy"])
-    expect(conversationsOf(messages, people, admin).map((c) => c.person.customerId)).toEqual(["nick", "marcus", "amy"])
+    expect(conversationsOf(messages, people, tech).map((c) => c.person.customerId)).toEqual(["amy", "nick"])
+    expect(conversationsOf(messages, people, admin).map((c) => c.person.customerId)).toEqual(["marcus", "amy", "nick"])
   })
 
-  it("puts a conversation whose last message was not delivered first, then the newest", () => {
-    const [first, second] = conversationsOf(messages, people, admin)
-    expect(first!.trouble).toBe(true)
-    expect(second!.latest.id).toBe("4")
+  it("lists the newest conversation first and flags one whose last text was not delivered", () => {
+    const rows = conversationsOf(messages, people, admin)
+    expect(rows[0]!.latest.id).toBe("4")
+    expect(rows.find((c) => c.person.customerId === "nick")!.trouble).toBe(true)
   })
 
   it("the latest is the newest message to the customer, never a text to the crew", () => {
@@ -44,9 +44,26 @@ describe("conversations", () => {
     expect(conversationsOf([], people, admin)).toEqual([])
   })
 
-  it("a text a person wrote is a bubble; the app's own messages are quiet rows", () => {
-    expect(isWritten({ kind: "note" })).toBe(true)
-    expect(isWritten({ kind: "on-the-way" })).toBe(true)
-    expect(isWritten({ kind: "receipt" })).toBe(false)
+  it("the thread is texts only, both ways: an email is not in it", () => {
+    const mixed = [...messages, m("6", "c1", "2026-11-12T20:00:00Z", { channel: "email", kind: "receipt" }), m("7", "c1", "2026-11-12T21:00:00Z", { direction: "in", kind: "note" })]
+    expect(threadOf(mixed, "c1").map((x) => x.id)).toEqual(["1", "2", "7"])
+  })
+
+  it("a conversation the customer wrote last is unread until someone opens it, and the tab counts the red dots this person may see", () => {
+    const withReply = [...messages, m("8", "c2", "2026-11-12T20:00:00Z", { direction: "in", kind: "note" }), m("9", "c9", "2026-11-12T20:30:00Z", { direction: "in", kind: "note" })]
+    expect(needsAnswer(withReply, "c2")).toBe(true)
+    expect(needsAnswer(withReply, "c1")).toBe(false)
+    const unread = initialUnread(withReply, people, ["c9"])
+    expect([...unread]).toEqual(["c2"])
+    expect(unreadCount(withReply, people, tech, unread)).toBe(1)
+    expect(unreadCount(withReply, people, admin, new Set(["c2", "c9"]))).toBe(2)
+    // a tech's count never includes a customer who is not on their visits
+    expect(unreadCount(withReply, people, tech, new Set(["c2", "c9"]))).toBe(1)
+    expect(conversationsOf(withReply, people, admin, "", unread, true).map((c) => c.person.clientId)).toEqual(["c2"])
+  })
+
+  it("under each of our messages it says who sent it: the person who pressed it, else Trailhead", () => {
+    expect(senderOf({ sentBy: "Ryan" })).toBe("Ryan")
+    expect(senderOf({})).toBe("Trailhead")
   })
 })

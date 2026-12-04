@@ -9,7 +9,7 @@ export type Screen =
   | { at: "notifications" }
   | { at: "activity" }
   | { at: "needs"; kind?: string }
-  | { at: "thread"; id: string; from?: string }
+  | { at: "thread"; id: string; from?: string; /** the reply box takes the focus (the Text button of a stop, a customer or a job) */ focus?: boolean }
   | { at: "tab"; tab: Tab }
   | { at: "visit"; id: string; back?: Screen }
   | { at: "paid"; id: string; back?: Screen }

@@ -226,39 +226,51 @@ export const OneSchedule: Story = {
   },
 }
 
-/** Messages: one row per customer with the last message and how it went; a tech reads their own customers' only. A row opens the thread; Send a message is the office's dialog. */
+/** Messages (Jobber's two-way message centre): one row per customer conversation, newest first, a red dot where the customer wrote last; a tech reads their own customers' only and the tab counts only their dots. A row opens the thread, and the reply box is already there. */
 export const Messages: Story = {
   ...phone,
   args: { start: { at: "tab", tab: "messages" } },
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument()
-    await expect(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: /Messages/ })).toHaveTextContent(/waiting/)
-    // the conversation whose last text was not delivered is first
+    // Nick's reply is the one conversation of Aaron's customers that waits: one red dot, one on the tab
+    await expect(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: /Messages/ })).toHaveTextContent("1 waiting")
     await expect(canvas.getByRole("searchbox", { name: "Search by name or street" })).toBeInTheDocument()
-    const rows = within(canvas.getByRole("list", { name: "Conversations" })).getAllByRole("button")
-    await expect(rows[0]!).toHaveTextContent("Paul Anderson")
-    await expect(rows[0]!).toHaveTextContent("Not delivered: Filtered by the carrier")
+    const list = within(canvas.getByRole("list", { name: "Conversations" }))
+    await expect(list.getAllByRole("button").filter((r) => r.querySelector("[data-slot=unread-dot]"))).toHaveLength(1)
+    await expect(list.getByRole("button", { name: /Paul Anderson/ })).toHaveTextContent("Not delivered: Filtered by the carrier")
     await expect(canvas.queryByText(/Reyes/)).toBeNull()
-    await expect(canvas.queryByRole("region", { name: "Visits" })).toBeNull()
     await userEvent.click(canvas.getByText(/^Nick Larson/))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Nick Larson" })).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: "Send a message" }))
-    const b = body(canvasElement)
-    await userEvent.type(await b.findByRole("textbox"), "Running ten minutes late.")
-    await userEvent.click(b.getByRole("button", { name: "Send the text" }))
+    // opening it read it: the tab lowers, and the reply box is the thread's own, never a dialog
+    await expect(within(canvas.getByRole("navigation", { name: "Main" })).getByRole("button", { name: /Messages/ })).not.toHaveTextContent("waiting")
+    await expect(canvas.queryByRole("button", { name: "Send a message" })).toBeNull()
+    await userEvent.type(canvas.getByRole("textbox", { name: "Text to Nick" }), "Running ten minutes late.")
+    await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
     await expect(await canvas.findByText("Trailhead: Running ten minutes late.")).toBeInTheDocument()
+  },
+}
+/** Text on a customer's page opens that customer's conversation with the reply box focused; the office's message dialog is never drawn in the app. */
+export const TextFromACustomer: Story = {
+  ...phone,
+  args: { role: "admin", stops: RYAN_STOPS, start: { at: "office", route: { screen: "customer", id: "andrea" } } },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Text Andrea" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Andrea Dalton" })).toBeInTheDocument()
+    await expect(canvas.getByRole("textbox", { name: "Text to Andrea" })).toHaveFocus()
+    await expect(canvasElement.ownerDocument.querySelector("[data-slot=message-dialog]")).toBeNull()
+    await expect(canvas.getByText("Thank you, it is working great now.")).toBeInTheDocument()
   },
 }
 /** An admin reads everyone's conversations. */
 export const MessagesForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "tab", tab: "messages" } }, play: async ({ canvas }) => expect((await canvas.findAllByText(/Dawson|Garcia|Amy|Bryan/)).length).toBeGreaterThan(0) }
-/** A thread: the app's own messages as quiet rows, a text a person wrote as a bubble, each with its kind, channel, day and how it went; links to the customer and the visit. */
+/** A thread: texts both ways as bubbles, who sent each of ours with the time and how it went, a button under a message about a visit that opens it. */
 export const MessageThread: Story = {
   ...phone,
   args: { start: { at: "thread", id: "c1" } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText("Trailhead: Aaron is on the way to 100 Briggs St.")).toBeInTheDocument()
-    await expect(canvas.getByText(/On the way · text · Nov 12 · Delivered/)).toBeInTheDocument()
-    await userEvent.click(canvas.getByRole("button", { name: /100 Briggs St/ }))
+    await expect(await canvas.findByText(/Trailhead: Aaron is on the way to 100 Briggs St/)).toBeInTheDocument()
+    await expect(canvas.getByText(/Aaron · 7:45 am · Delivered/)).toBeInTheDocument()
+    await userEvent.click(canvas.getAllByRole("button", { name: "Open visit" }).at(-1)!)
     await expect(await canvas.findByRole("heading", { level: 1, name: "100 Briggs St" })).toBeInTheDocument()
   },
 }

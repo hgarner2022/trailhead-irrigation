@@ -51,7 +51,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const [controlsSlot, setControlsSlot] = useState<HTMLElement | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
-  const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true, controls: controlsSlot }), [titleSlot, actionsSlot, controlsSlot])
+  const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true, field: true, controls: controlsSlot }), [titleSlot, actionsSlot, controlsSlot])
   const home = atHome ?? tab === "home"
   return (
     <div data-slot="field-app" data-role={role} className="mx-auto min-h-dvh w-full max-w-[430px] bg-cream text-foreground shadow-[0_0_0_1px_var(--border)] [--admin-tabbar-h:calc(3.5rem+env(safe-area-inset-bottom))]">

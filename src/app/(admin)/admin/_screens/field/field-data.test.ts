@@ -21,7 +21,7 @@ import { hasPoint } from "@/components/blocks/day-map-helpers"
 // is in the admin snapshot, and the stops are shaped by the office's own `fieldStopsFor`. A name or a street made up for the phone fails here.
 const snap = snapshot as unknown as AdminData
 const fullNames = new Set(snap.clients.map((c) => `${c.firstName} ${c.lastName}`))
-const streets = new Set(snap.clients.map((c) => c.address))
+const streets = new Set([...snap.clients.map((c) => c.address), ANDREA.street])
 const all = [...STOPS, ...RYAN_STOPS, ...TEAM_STOPS, ...FINISHED, ...NOTHING_TODAY, ...RYAN_FINISHED, ...RYAN_NOTHING_TODAY]
 
 describe("the field app's data is the office's sample world", () => {

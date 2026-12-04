@@ -35,7 +35,7 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, pr
           tabIndex={-1}
           // the sheet itself takes the focus when it opens: its first row or its primary never opens with a ring round it (the ring is for the keyboard)
           onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())}
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-xl bg-background shadow-[0_-12px_40px_-12px_rgb(30_41_59/0.35)] outline-hidden data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[430px] flex-col rounded-t-xl bg-background shadow-[0_-12px_40px_-12px_rgb(30_41_59/0.35)] outline-hidden data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300"
         >
           <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border" />
           <div className="flex flex-col gap-1 px-4 pt-3 pb-3 text-left">

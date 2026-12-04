@@ -1,0 +1,17 @@
+// The rules of "Send a message", one place: the office's dialog (`MessageDialog`) and the phone's composer both read them, so a text is counted, opened and closed the same on both.
+export const OPENER = "Trailhead: "
+export const STOP = " Reply STOP to opt out."
+
+export type Channel = "text" | "email"
+
+/** What goes out: a text opens with "Trailhead:" and, as the first text a number gets, ends with the opt-out line; an email is the words alone. */
+export const sentWords = (channel: Channel, body: string, firstText: boolean): string => (channel === "text" ? `${OPENER}${body}${firstText ? STOP : ""}` : body)
+
+/** An empty box counts nothing: the fixed opener alone is not a message the customer will get. */
+export const countOf = (channel: Channel, body: string, firstText: boolean): number => (channel === "text" && body.trim() ? sentWords(channel, body, firstText).length : 0)
+
+/** "42 of 160, one text" */
+export const countLine = (count: number): string => `${count} of 160, ${count <= 160 ? "one text" : `${Math.ceil(count / 153)} texts`}`
+
+/** The box's words before anyone types: "What do you want to tell Abby?" for a text, "Write the email" for an email. */
+export const placeholderOf = (channel: Channel, first: string): string => (channel === "text" ? `What do you want to tell ${first}?` : "Write the email")

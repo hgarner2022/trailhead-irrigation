@@ -243,7 +243,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
       <ToastProvider>
         <div data-slot="walkthrough" data-route="tech" className="mx-auto max-w-6xl px-4 py-4">
           {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
-          <TechView who={who} step={(TECH_STEPS.find((s) => s.key === step)?.key ?? "day") as TechKey} onOffice={() => onWho("ryan")} />
+          <TechView who={who} step={(TECH_STEPS.find((s) => s.key === step)?.key ?? "day") as TechKey} />
         </div>
       </ToastProvider>
     )

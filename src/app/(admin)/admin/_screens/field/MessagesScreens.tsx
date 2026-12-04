@@ -2,24 +2,21 @@
 
 import { useState, type ReactNode } from "react"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
-import { Button } from "@/components/ui/button"
-import { FieldHeader, FieldLoading, HeaderButton, OfflineBanner, PinnedBar } from "@/components/blocks/field"
-import { telHref } from "@/components/blocks/CustomerCard"
-import { ChevronRight, Phone, Search, TriangleAlert } from "lucide-react"
-import { MessageThread, statusWords } from "@/components/blocks/MessageThread"
+import { FieldHeader, FieldLoading, HeaderButton, OfflineBanner } from "@/components/blocks/field"
+import { Search, SquarePen, TriangleAlert } from "lucide-react"
+import { statusWords } from "@/components/blocks/MessageThread"
 import { Notice } from "@/components/blocks/Notice"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { Input } from "@/components/ui/input"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
-import { SectionCard } from "@/components/blocks/SectionCard"
-import { TextLink } from "@/components/blocks/TextLink"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import type { Message } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
-import { MessageDialog } from "../design/MessageDialog"
-import { pausedLine } from "../texts-paused"
 import { FieldShell } from "./FieldShell"
-import { conversationsOf, threadOf, type MessagePerson } from "./messages-model"
+import { conversationsOf, type Conversation, type MessagePerson } from "./messages-model"
+import { timeOf } from "./ThreadBubbles"
+import { dayOf } from "@/lib/admin/calendar"
+import { cn } from "@/lib/utils"
 import type { FieldViewer } from "./field-search"
 import { needSections } from "./needs-sections"
 import { FieldChips } from "./FieldChips"
@@ -34,7 +31,13 @@ export interface MessagesScreenProps {
   messages: readonly Message[]
   people: readonly MessagePerson[]
   viewer: FieldViewer
+  /** the conversations nobody has opened since the customer wrote (the red dots; the app keeps the set, shared by everyone) */
+  unread?: ReadonlySet<string>
   onOpen?: (clientId: string) => void
+  /** the compose control: find a customer to write to */
+  onCompose?: () => void
+  /** the sample world's today, ISO */
+  today?: string
   title?: string
   loading?: boolean
   failed?: { onRetry?: () => void }
@@ -42,20 +45,27 @@ export interface MessagesScreenProps {
   offline?: { waiting: number }
 }
 
-/** One conversation: the customer (for Ryan, with the stop's street), the newest message's first line, when, and a mark when that message was not delivered, in the office's own words (`statusWords`). */
-function ConversationRow({ id, title, line, when, trouble, onOpen }: { id: string; title: string; line: string; when: string; trouble?: string; onOpen?: (id: string) => void }) {
+/** One conversation (Jobber's message centre row): the customer's name with the time at the right, the street and number, the newest text's first line, a red dot when the customer wrote last and nobody has opened it, and the office's delivery words when the newest of ours did not arrive. */
+function ConversationRow({ c, when, onOpen }: { c: Conversation; when: string; onOpen?: (id: string) => void }) {
+  const { person, latest, trouble, unread } = c
+  const number = person.phone ? formatPhone(person.phone) : ""
+  const place = [person.street, number === person.name ? "" : number].filter(Boolean).join(" · ")
   return (
     <li>
-      <button type="button" onClick={() => onOpen?.(id)} aria-label={`${title}, ${trouble ?? line}, ${when}`} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" onClick={() => onOpen?.(person.clientId)} aria-label={`${person.name}${unread ? ", unread" : ""}, ${latest.body}, ${when}`} className="flex min-h-16 w-full cursor-pointer flex-col gap-1 rounded-lg border border-border bg-background p-4 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="type-admin-section text-navy [overflow-wrap:anywhere]">{title}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {unread && <span data-slot="unread-dot" aria-hidden className="size-2.5 shrink-0 rounded-full bg-destructive" />}
+            <span className={cn("type-admin-section text-navy [overflow-wrap:anywhere]", unread && "font-semibold")}>{person.name}</span>
+          </span>
           <span className="shrink-0 type-admin-meta text-muted-foreground">{when}</span>
         </span>
-        <span className="line-clamp-1 type-admin-body text-foreground">{line}</span>
+        {place && <span className="type-admin-meta text-muted-foreground [overflow-wrap:anywhere]">{place}</span>}
+        <span className={cn("line-clamp-1 type-admin-body", unread ? "font-medium text-foreground" : "text-muted-foreground")}>{latest.body}</span>
         {trouble && (
           <span className="flex items-center gap-1.5 type-admin-meta font-medium text-warning">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            {trouble}
+            {statusWords(latest)}
           </span>
         )}
       </button>
@@ -63,12 +73,15 @@ function ConversationRow({ id, title, line, when, trouble, onOpen }: { id: strin
   )
 }
 
-// Messages is Jobber's message center: ONE row per customer conversation, newest first, a conversation whose newest message was not delivered pinned first with that message's own delivery words. The search box sits under the title.
-// Every row names the person and the stop (the street), for Ryan and for a tech alike. Needs action is its own screen (below), reached from Home's To do section.
-export function MessagesScreen({ messages, people, viewer, onOpen, loading, failed, offline, title = "Messages" }: MessagesScreenProps) {
+// Messages is Jobber's message centre: ONE row per customer conversation, newest first, a red dot on a conversation the customer wrote last that nobody has opened, search under the title (name, street or number) and one chip, Unread.
+// The Messages tab's count is the number of red dots this person may see. Needs action is its own screen (below), reached from Home's To do section.
+export function MessagesScreen({ messages, people, viewer, unread = new Set(), onOpen, onCompose, today = "2026-11-12", loading, failed, offline, title = "Messages" }: MessagesScreenProps) {
   const [query, setQuery] = useState("")
-  const convs = conversationsOf(messages, people, viewer, query)
+  const [only, setOnly] = useState("all")
+  const all = conversationsOf(messages, people, viewer, query, unread)
+  const convs = only === "unread" ? all.filter((c) => c.unread) : all
   const search = "Search by name or street"
+  const waiting = conversationsOf(messages, people, viewer, "", unread, true).length
   return (
     <FieldShell banner={offline && <OfflineBanner waiting={offline.waiting} />} header={<FieldHeader title={title} />}>
       {failed ? (
@@ -77,24 +90,20 @@ export function MessagesScreen({ messages, people, viewer, onOpen, loading, fail
         <FieldLoading />
       ) : (
         <div data-slot="conversations" className="flex flex-col gap-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input type="search" aria-label={search} placeholder={search} value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 pl-9" />
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input type="search" aria-label={search} placeholder={search} value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 pl-9" />
+            </div>
+            {onCompose && <HeaderButton label="Send a message" onClick={onCompose}><SquarePen className="size-5" aria-hidden /></HeaderButton>}
           </div>
+          <FieldChips label="Messages" value={only} onChange={setOnly} items={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: waiting }]} />
           {convs.length === 0 ? (
-            <EmptyState title={query ? "No customers match." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
+            <EmptyState title={query ? "No customers match." : only === "unread" ? "Nothing needs you." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
           ) : (
             <ul aria-label="Conversations" className="flex flex-col gap-2">
               {convs.map((c) => (
-                <ConversationRow
-                  key={c.person.clientId}
-                  id={c.person.clientId}
-                  title={c.person.street ? `${c.person.name}, ${c.person.street}` : c.person.name}
-                  line={c.latest.body}
-                  when={shortDate(c.latest.at, TIME_ZONE)}
-                  trouble={c.trouble ? statusWords(c.latest) : undefined}
-                  onOpen={onOpen}
-                />
+                <ConversationRow key={c.person.clientId} c={c} when={dayOf(c.latest.at, TIME_ZONE) === today ? timeOf(c.latest.at) : shortDate(c.latest.at, TIME_ZONE)} onOpen={onOpen} />
               ))}
             </ul>
           )}
@@ -153,66 +162,5 @@ export function NeedsListScreen({ viewer, needRows, onOpenNeed, onNeedAction, in
   )
 }
 
-export interface MessageThreadScreenProps {
-  person: MessagePerson
-  messages: readonly Message[]
-  onBack?: () => void
-  /** where Back goes, in that screen's name */
-  backLabel?: string
-  onOpenCustomer?: () => void
-  /** the visit the newest message was about, when it is one this person can open */
-  onOpenVisit?: () => void
-  /** the stop the thread is about in the app's words ("Today, 10 am to 12 pm, 206 Coal Creek Dr"); pressing it opens the stop */
-  visitLine?: string
-  onSend?: (m: { channel: "text" | "email"; body: string }) => void
-  /** texts are paused (`TEXTS_PAUSED`): the office's own line says where the message goes */
-  paused?: boolean
-  /** no signal: reading is the phone's copy; sending needs signal */
-  offline?: { waiting: number }
-}
-
-export function MessageThreadScreen({ person, messages, onBack, backLabel = "Messages", onOpenCustomer, onOpenVisit, visitLine, onSend, paused, offline }: MessageThreadScreenProps) {
-  const [writing, setWriting] = useState(false)
-  const thread = threadOf(messages, person.clientId)
-  const phone = person.phone ? formatPhone(person.phone) : ""
-  const cannot = paused && !person.email
-  return (
-    <FieldShell
-      banner={offline && <OfflineBanner waiting={offline.waiting} />}
-      header={
-        <FieldHeader
-          title={person.name}
-          back={onBack ? { label: backLabel, onBack } : undefined}
-          line={onOpenCustomer ? <TextLink touch="inline" underline="hover" weight="medium" onClick={onOpenCustomer} className="-my-3.5 inline-flex min-h-12 items-center">{phone || person.email || "Open customer"}</TextLink> : phone || person.email}
-          door={person.phone ? <HeaderButton label={`Call ${person.firstName}`} href={telHref(person.phone)}><Phone className="size-5" aria-hidden /></HeaderButton> : undefined}
-        >
-          {onOpenVisit && visitLine && (
-            <button type="button" onClick={onOpenVisit} data-slot="thread-stop" className="mt-1 flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-left type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
-              <span className="[overflow-wrap:anywhere]">{visitLine}</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-            </button>
-          )}
-        </FieldHeader>
-      }
-      bar={
-        <PinnedBar>
-          <Button type="button" size="field-primary" className="w-full" disabled={Boolean(offline) || cannot} onClick={() => setWriting(true)}>
-            Send a message
-          </Button>
-        </PinnedBar>
-      }
-    >
-      {paused && <Notice tone="warning">{pausedLine(person)}</Notice>}
-      <SectionCard>
-        <MessageThread messages={thread} quietAutomatic />
-      </SectionCard>
-      {writing && (
-        <MessageDialog
-          facts={{ first: person.firstName, customer: person.name, channel: paused || !phone ? "email" : "text", phone, ...(person.email ? { email: person.email } : {}), firstText: !thread.some((m) => m.channel === "sms"), service: "", amount: "", address: person.street ?? "", dueOn: "" }}
-          onClose={() => setWriting(false)}
-          onSend={(m) => onSend?.(m)}
-        />
-      )}
-    </FieldShell>
-  )
-}
+export { MessageThreadScreen } from "./MessageThreadScreen"
+export type { MessageThreadScreenProps } from "./MessageThreadScreen"
