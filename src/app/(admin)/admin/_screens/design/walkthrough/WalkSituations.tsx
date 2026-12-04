@@ -8,6 +8,8 @@ import { PASS_STATES, type PassState } from "../trip-fixtures"
 import { useToast } from "@/components/blocks/Toast"
 import { Chips } from "./WalkChips"
 import { jobView, type Situation } from "./jobs-data"
+import { ChangePassDialog } from "../../PassPanel"
+import { passForJob } from "./walk-reports"
 
 // Prototype only (Dec 1 2026): the job pages the Jobs list cannot reach by its rows. A row of chips above a job page shows the same job in each state the design pages draw
 // (the one-visit page's sixteen states, the Season Pass in four, the repair with a return visit). "As the list has it" is the page the row opens.
@@ -25,6 +27,7 @@ const pick = (v: string): Situation => (v === OWN ? {} : v === "back" ? { back: 
 export function JobSituations({ id, kind, defaultOpen, picker = true }: { id: string; kind: "page" | "trips"; defaultOpen?: string; picker?: boolean }) {
   const toast = useToast()
   const [value, setValue] = useState(OWN)
+  const [changing, setChanging] = useState(false)
   const v = jobView(id, pick(value))
   const pass = kind === "trips"
   const options = [
@@ -38,7 +41,8 @@ export function JobSituations({ id, kind, defaultOpen, picker = true }: { id: st
         <Chips label="Job state" value={value} onChange={setValue} options={options} />
       </div>}
       {v.kind === "page" && <JobPage unbuilt job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />}
-      {v.kind === "trips" && (v.back ? <JobPageReturnTrip data={v.data} /> : <JobPagePass key={value} data={v.data} customer={v.customer} defaultOpen={defaultOpen} />)}
+      {v.kind === "trips" && (v.back ? <JobPageReturnTrip data={v.data} /> : <JobPagePass key={value} data={v.data} customer={v.customer} defaultOpen={defaultOpen} onDo={(label) => label === "Change the pass" && setChanging(true)} />)}
+      {changing && passForJob(id) && <ChangePassDialog pass={passForJob(id)!} run={(call) => void call} open onOpenChange={(o) => !o && setChanging(false)} />}
     </div>
   )
 }

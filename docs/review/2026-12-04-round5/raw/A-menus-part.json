@@ -1,0 +1,242 @@
+[
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Send a message",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Call",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Edit",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "New quote",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Sell a Season Pass",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Send card link",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Merge",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 0,
+  "item": "Archive customer",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Andrea Dalton)",
+  "menu": 1,
+  "item": "(menu would not open)",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Send a message",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Call",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Edit",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "New quote",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Send card link",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Merge",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 0,
+  "item": "Archive customer",
+  "result": "acts"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 1,
+  "item": "(menu would not open)",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Customer page (Dale Whitaker)",
+  "menu": 2,
+  "item": "(menu would not open)",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Request page",
+  "menu": 0,
+  "item": "(menu would not open)",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Quote page",
+  "menu": 0,
+  "item": "Mark approved",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Quote page",
+  "menu": 0,
+  "item": "Revise",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Quote page",
+  "menu": 0,
+  "item": "Archive",
+  "result": "acts"
+ },
+ {
+  "screen": "One-off job (Andrea repair)",
+  "menu": 0,
+  "item": "Refund $145",
+  "result": "acts"
+ },
+ {
+  "screen": "One-off job (Andrea repair)",
+  "menu": 0,
+  "item": "Send a message",
+  "result": "acts"
+ },
+ {
+  "screen": "One-off job (Andrea repair)",
+  "menu": 0,
+  "item": "Undo complete",
+  "result": "acts"
+ },
+ {
+  "screen": "One-off job (Andrea repair)",
+  "menu": 1,
+  "item": "Open in Stripe (opens in a new tab)",
+  "result": "acts"
+ },
+ {
+  "screen": "One-off job (Andrea repair)",
+  "menu": 1,
+  "item": "Refund $145",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Change the pass",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Add July",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Skip a visit",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Send a message",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Send card link",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Resend confirmation",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Open in Stripe (opens in a new tab)",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 0,
+  "item": "Cancel pass",
+  "result": "acts"
+ },
+ {
+  "screen": "Season Pass job (Dale)",
+  "menu": 1,
+  "item": "(menu would not open)",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Invoice page",
+  "menu": 0,
+  "item": "Collect payment",
+  "result": "not clickable"
+ },
+ {
+  "screen": "Invoice page",
+  "menu": 0,
+  "item": "Resend the invoice",
+  "result": "acts"
+ },
+ {
+  "screen": "Invoice page",
+  "menu": 0,
+  "item": "Open pay page (opens in a new tab)",
+  "result": "acts"
+ },
+ {
+  "screen": "Invoice page",
+  "menu": 0,
+  "item": "Cancel invoice",
+  "result": "acts"
+ }
+]

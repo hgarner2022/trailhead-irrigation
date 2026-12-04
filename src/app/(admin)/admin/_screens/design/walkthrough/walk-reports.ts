@@ -7,7 +7,7 @@ import type { AdminData, Pass, Quote, SoldJob, Visit } from "@/lib/admin/types"
 import { quoteRowsOf, waitingCount } from "../quotes/quote-list-model"
 import { QUOTES_NOW } from "../quotes/quote-model"
 import { walkQuotes } from "../quotes/quote-store"
-import { INVOICES, allRows } from "./data"
+import { INVOICES, allRows, customerPage, customerRows } from "./data"
 import { DONE_ON } from "./jobs-data"
 import { buildWalkWorld } from "./visits-data"
 import { WEEK_TODAY, WEEK_VISITS } from "./week-visits"
@@ -15,7 +15,7 @@ import { WEEK_TODAY, WEEK_VISITS } from "./week-visits"
 const LIVE = snapshot as unknown as AdminData
 
 /** The Season Passes of the walkthrough's Jobs list, as the Reports screen reads a pass: Dale Whitaker's, six zones, the turn-on and the blowout at the catalogue's price. */
-function passesOf(): Pass[] {
+export function passesOf(): Pass[] {
   const template = LIVE.passes.find((p) => p.status === "active" && p.visits.length === 2)!
   return allRows()
     .filter((r) => r.service === "Season Pass" && r.season === "2027")
@@ -42,16 +42,21 @@ function passesOf(): Pass[] {
 }
 
 /**
- * This month's figures, from the world's own payments (round 2, Dec 3 2026): the invoices paid this month, the repair paid at the visit, and every paid visit of the calendar's week; its visits are the jobs finished this
- * month. The snapshot's old November row ($3,245 over 38 visits) belongs to a world nobody sees.
+ * This month's figures, from the one world's payments (round 5, Dec 4 2026): "Revenue this month" is the sum of every payment the customer pages list with a day in the month (the rows a receipt is made from; a payment that was refunded is
+ * not revenue), so the tile, the sparkline's last point and the customers' own Billing cards cannot disagree. Its visits are the jobs finished this month. The snapshot's old November row ($3,245 over 38 visits) belongs to a world nobody sees.
  */
+export function monthPayments(month = WEEK_TODAY.slice(0, 7)): { customer: string; day: string; amount: number }[] {
+  return customerRows().flatMap((c) =>
+    (customerPage(c.id)?.billing.payments ?? [])
+      .filter((p) => p.sortDay?.startsWith(month) && !p.refunded)
+      .map((p) => ({ customer: c.name, day: p.sortDay!, amount: Number(p.amount.replace(/[^0-9.]/g, "")) })),
+  )
+}
+
 export function monthFigures(): { revenue: number; visits: number } {
   const month = WEEK_TODAY.slice(0, 7)
-  const invoiced = INVOICES.filter((i) => i.paidOn?.startsWith(month)).reduce((n, i) => n + i.amount, 0)
-  const atVisit = allRows().filter((r) => r.id === "andrea-repair" && r.billingState === "paid").reduce((n, r) => n + r.total, 0)
-  const week = WEEK_VISITS.filter((w) => w.done && w.paidBy && w.day.startsWith(month))
   const finished = Object.entries(DONE_ON).filter(([, day]) => day.startsWith(month)).length + WEEK_VISITS.filter((w) => w.done && w.day.startsWith(month)).length
-  return { revenue: invoiced + atVisit + week.reduce((n, w) => n + w.price, 0), visits: finished }
+  return { revenue: monthPayments(month).reduce((n, p) => n + p.amount, 0), visits: finished }
 }
 
 /** The AdminData the Reports screen reads. */
@@ -85,4 +90,10 @@ export function reportsFigures() {
     passes: rows.filter((r) => r.service === "Season Pass" && r.season === "2027").length,
     today: WEEK_TODAY,
   }
+}
+
+/** The Pass behind a Season Pass job of the Jobs list (Dale's 2027 pass), for the dialogs that take a `Pass`: Change the pass. */
+export const passForJob = (jobId: string): Pass | undefined => {
+  const row = allRows().find((r) => r.id === jobId)
+  return row ? passesOf().find((p) => p.number === row.title.replace("Season Pass ", "")) : undefined
 }

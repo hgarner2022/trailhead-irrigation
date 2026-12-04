@@ -1,6 +1,12 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
+import { attentionLabel } from "@/components/blocks/needs-attention-action"
+import { useToast } from "@/components/blocks/Toast"
+import { useUndoToast } from "@/components/blocks/UndoToast"
+import type { Attention } from "@/lib/admin/types"
+import { CopyDialog } from "../design/CustomerDialogs"
+import { cardLinkCopy } from "../design/confirm-copy"
 import { useFieldType } from "./use-field-type"
 import { type CreateKind, type NewCustomerValue } from "@/components/blocks/field"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -42,7 +48,8 @@ import { MyWeekScreen } from "./MyWeekScreen"
 import { PaidScreen } from "./PaidScreen"
 import { FieldAppFrame, type FieldTabId } from "@/components/blocks/field"
 import { parseHref, type Route } from "../design/walkthrough/routes"
-import { customerIdOf } from "../design/walkthrough/jobs-data"
+import { contactOf, customerIdOf, rowOf } from "../design/walkthrough/jobs-data"
+import { customerPage } from "../design/walkthrough/data"
 
 // The team's whole phone app on sample data (Storybook only; nothing is sent or saved). Tabs come from one spec (`fieldTabSpec`), the same for both roles: Home, Schedule, Search, Messages. See docs/plans/2026-12-02-field-app-holistic-design.md.
 export interface FieldAppProps {
@@ -126,7 +133,31 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const office = (route: Route) => <FieldOffice route={route} role={role} viewer={viewer} people={people} go={go} onText={(id) => setScreen({ at: "thread", id })} onBack={() => tab("search")} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} />
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
-  const needRows = needRowsFor(role, mineStops, day)
+  const toast = useToast()
+  const undoToast = useUndoToast()
+  const [goneNeeds, setGoneNeeds] = useState<readonly string[]>([])
+  const [cardLink, setCardLink] = useState<Attention | null>(null)
+  const needKey = (a: Attention) => `${a.kind}-${a.key ?? a.passId ?? a.visitId ?? ""}`
+  // a late visit that was marked complete leaves the list; a row that was retried is gone until its Undo
+  const needRows = needRowsFor(role, mineStops, day).filter((r) => !goneNeeds.includes(needKey(r)) && !(r.kind === "not-closed" && find(r.visitId ?? "")?.done))
+  // Round 5 (Dec 4 2026): each button does what the same control does elsewhere in the app: the Open buttons open that record, Mark complete marks the stop complete and turns to "How is this paid?", Send card link opens the office's
+  // confirmation, Retry takes the row off the list with the standard Undo toast.
+  const reachOf = (a: Attention) => { const stop = a.visitId ? find(a.visitId) : undefined; const name = stop?.customer ?? (a.customerId ? customerPage(a.customerId)?.name : undefined) ?? rowOf(a.jobId ?? a.passId ?? "")?.name ?? ""; return { first: name.split(" ")[0] ?? name, channel: "text" as const, phone: contactOf(name).text, email: contactOf(name).email } }
+  const onNeedAction = async (a: Attention) => {
+    const label = attentionLabel(a)
+    const stop = a.visitId ? find(a.visitId) : undefined
+    if (label === "Mark complete" && stop) {
+      update(stop.id, { done: true, money: "owed", moneyWord: `${money(stop.price)} unpaid` })
+      setScreen({ at: "paid", id: stop.id, back: screen })
+    } else if (label === "Send card link") setCardLink(a)
+    else if (label === "Retry") {
+      const key = needKey(a)
+      setGoneNeeds((g) => [...g, key])
+      undoToast("Retried.", () => setGoneNeeds((g) => g.filter((k) => k !== key)))
+    } else if (stop) open(stop.id)
+    else if (a.jobId || a.passId) go({ screen: "job", id: (a.jobId ?? a.passId)! })
+    else if (a.customerId) go({ screen: "customer", id: a.customerId })
+  }
   const onOpenNeed = (href: string) => {
     const visit = new URL(href, "http://prototype.local").searchParams.get("visit")
     const to = parseHref(href)
@@ -147,7 +178,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     const screen = shown
     if (screen.at === "notifications") return <NotificationSettingsScreen role={role} off={pushOff} onToggle={(id, on) => setPushOff((o) => (on ? o.filter((x) => x !== id) : [...o, id]))} onBack={() => tab("home")} backLabel="Home" />
     if (screen.at === "activity") return <ActivityScreen today={feed.today} earlier={feed.earlier} about={(r) => { const st = find(r.visitId); return st ? `${st.customer}, ${st.street}` : r.customerId }} onBack={() => tab("home")} onOpen={(r) => (find(r.visitId) ? open(r.visitId) : go({ screen: "customer", id: r.customerId }))} offline={wait} />
-    if (screen.at === "needs") return <NeedsListScreen key={screen.kind ?? "all"} viewer={viewer} needRows={needRows} onOpenNeed={onOpenNeed} initialKind={screen.kind} personOf={(r) => (r.visitId ? find(r.visitId)?.visit?.personName ?? undefined : undefined)} onBack={() => tab("home")} offline={wait} />
+    if (screen.at === "needs") return <NeedsListScreen key={screen.kind ?? "all"} viewer={viewer} needRows={needRows} onOpenNeed={onOpenNeed} onNeedAction={onNeedAction} initialKind={screen.kind} personOf={(r) => (r.visitId ? find(r.visitId)?.visit?.personName ?? undefined : undefined)} onBack={() => tab("home")} offline={wait} />
     if (screen.at === "tab" && screen.tab === "search") return <SearchScreen recent={recentCustomers(role === "admin" ? stops : mineStops, day)} chips={chipsFor(role)} onSearch={onSearch} onOpenHit={openHit} onOpenRecent={(id) => go({ screen: "customer", id })} onList={(id) => go({ screen: id } as Route)} defaultQuery={startSearch} offline={wait} />
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
@@ -257,6 +288,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     >
       {screenEl}
       {sheets}
+      {cardLink && <CopyDialog copy={cardLinkCopy(reachOf(cardLink))} onClose={() => setCardLink(null)} onDone={() => toast(`Card link texted to ${reachOf(cardLink).first}`)} />}
     </FieldAppFrame>
   )
 }

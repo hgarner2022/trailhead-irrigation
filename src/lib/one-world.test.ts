@@ -214,6 +214,14 @@ describe("Reports reads the lists", () => {
     expect(tiles["Passes sold"]!.value).toBe(String(f.passes))
     expect(f.today).toBe(SAMPLE_TODAY)
   })
+  it("reads Revenue this month, and the chart's last point, as the sum of the payments the customers' pages list in November 2026 (round 5, Dec 4 2026)", () => {
+    const data = reportsData()
+    const sum = customerRows().reduce((n, c) => n + (customerPage(c.id)?.billing.payments ?? []).filter((p) => p.sortDay?.startsWith("2026-11") && !p.refunded).reduce((m, p) => m + Number(p.amount.replace(/[^0-9.]/g, "")), 0), 0)
+    expect(sum).toBeGreaterThan(0)
+    const tile = tileModels(data, "2026-11-12T19:56:30Z").find((t) => t.label === "Revenue this month")!
+    expect(tile.value).toBe(`$${sum.toLocaleString("en-US")}`)
+    expect(data.monthTotals.find((m) => m.year === 2026 && m.month === 11)!.revenue).toBe(sum)
+  })
 })
 
 describe("no dated visit anywhere is at Any time (the owner, Dec 3 2026: a visit with a day has an exact time)", () => {

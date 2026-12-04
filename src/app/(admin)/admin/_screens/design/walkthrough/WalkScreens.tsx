@@ -192,7 +192,7 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "receipt":
       return <ReceiptRoute id={route.id ?? "card"} onBack={onBack} />
     case "home":
-      return <WalkHome onOpenJob={onOpenJob} />
+      return <WalkHome onOpenJob={onOpenJob} onOpenCustomer={onOpenCustomer} />
     case "schedule":
       return <WalkSchedule day={route.id} onOpenJob={(jobId, visitId) => onOpenJob(jobId, jobId === visitId ? undefined : visitId)} onNewJob={onNew} onOpenSettings={() => onOpenSettings?.()} />
     case "reports":

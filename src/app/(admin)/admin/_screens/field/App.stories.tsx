@@ -288,6 +288,13 @@ export const MyDayForATech: Story = {
 /** An admin reads every row. */
 export const NeedsActionForAnAdmin: Story = { ...phone, args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas }) => expect(await within(await canvas.findByRole("region", { name: "Money" })).findByText(/didn't go through/)).toBeInTheDocument() }
 
+/** Round 5 (Dec 4 2026): each Needs action button on the Inbox list does something. */
+const needsPress = async (canvas: ReturnType<typeof within>, label: string) => userEvent.click((await canvas.findAllByRole("button", { name: new RegExp(`^${label}: `) }))[0]!)
+export const NeedsActionMarkComplete: Story = { ...phone, tags: ["!dev", "!autodocs"], args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas }) => { await needsPress(canvas, "Mark complete"); await expect((await canvas.findAllByText(/How is this paid\?/))[0]).toBeInTheDocument() } }
+export const NeedsActionOpenVisit: Story = { ...phone, tags: ["!dev", "!autodocs"], args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas }) => { await needsPress(canvas, "Open visit"); await expect(await canvas.findByRole("heading", { level: 1, name: "312 Cherry Ave" })).toBeInTheDocument() } }
+export const NeedsActionOpenCustomer: Story = { ...phone, tags: ["!dev", "!autodocs"], args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas }) => { await needsPress(canvas, "Open customer"); await expect(await canvas.findByRole("heading", { name: "Christopher Bishop" })).toBeInTheDocument() } }
+export const NeedsActionSendCardLink: Story = { ...phone, tags: ["!dev", "!autodocs"], args: { role: "admin", stops: RYAN_STOPS, start: { at: "needs" } }, play: async ({ canvas, canvasElement }) => { await needsPress(canvas, "Send card link"); await expect(await body(canvasElement).findByRole("dialog", { name: "Send the card link" })).toBeInTheDocument() } }
+
 /** Not complete, then Later: the visit leaves My day and waits first on the Schedule's Unscheduled list with its reason. */
 export const NotDoneLater: Story = {
   ...phone,

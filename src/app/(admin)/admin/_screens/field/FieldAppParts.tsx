@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react"
 import { createPortal } from "react-dom"
 import { useAdminBar } from "@/components/blocks/admin-bar"
-import { NeedsAttention } from "@/components/blocks/NeedsAttention"
+import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
 import { PeopleMenu } from "@/components/blocks/PeopleMenu"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { groupHeading } from "@/components/blocks/TodayGroup"
@@ -15,7 +15,7 @@ import { PUSH_NOW } from "./push-fixture"
 // Two pieces of the field app's screens (Storybook only), kept out of FieldApp so it stays one readable file.
 
 /** Needs action in the Inbox: the office's own block and rows in a card ("Nothing needs you." at zero). A row is a link to its record; the app takes the press and opens the record in place. */
-export function NeedsCard({ rows, onOpen, title, label, readOnly = true }: { rows: Attention[]; onOpen: (href: string) => void; /** the card's own title; none under a section heading */ title?: string; /** the region's name when it is not Needs action (a section) */ label?: string; readOnly?: boolean }) {
+export function NeedsCard({ rows, onOpen, onAction, title, label, readOnly = true }: { /** a row's one button; the app answers it (round 5, Dec 4 2026) */ onAction?: NeedsAttentionProps["onAction"]; rows: Attention[]; onOpen: (href: string) => void; /** the card's own title; none under a section heading */ title?: string; /** the region's name when it is not Needs action (a section) */ label?: string; readOnly?: boolean }) {
   return (
     <div
       data-slot="field-needs"
@@ -32,7 +32,7 @@ export function NeedsCard({ rows, onOpen, title, label, readOnly = true }: { row
       }}
     >
       <SectionCard title={title} id="field-needs-h">
-        <NeedsAttention items={rows} now={PUSH_NOW} readOnly={readOnly} />
+        <NeedsAttention items={rows} now={PUSH_NOW} readOnly={readOnly} onAction={readOnly ? undefined : onAction} onDismiss={readOnly || !onAction ? undefined : async () => ({ ok: true })} />
       </SectionCard>
     </div>
   )

@@ -109,6 +109,8 @@ export interface NeedsListScreenProps {
   /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
   needRows: Attention[]
   onOpenNeed: (href: string) => void
+  /** a row's one button (Mark complete, Retry, Send card link, the Open buttons) */
+  onNeedAction?: (row: Attention) => Promise<void>
   /** the section the list opens on (the Home line that was pressed) */
   initialKind?: string
   /** whose row it is (a visit's person), for Ryan's person filter */
@@ -120,7 +122,7 @@ export interface NeedsListScreenProps {
 }
 
 /** The Needs action list (Jobber's To do, opened from a line on Home): the office's own rows in sections, the chosen section first, a chip row to narrow, the row actions as built, "‹ Home" to go back. */
-export function NeedsListScreen({ viewer, needRows, onOpenNeed, initialKind, personOf, onBack, loading, failed, offline }: NeedsListScreenProps) {
+export function NeedsListScreen({ viewer, needRows, onOpenNeed, onNeedAction, initialKind, personOf, onBack, loading, failed, offline }: NeedsListScreenProps) {
   const [kind, setKind] = useState(initialKind ?? "all")
   const [who, setWho] = useState("everyone")
   const byWho = needRows.filter((r) => who === "everyone" || personOf?.(r) === who)
@@ -141,7 +143,7 @@ export function NeedsListScreen({ viewer, needRows, onOpenNeed, initialKind, per
           {sections.map(({ section, rows }) => (
             <section key={section} aria-labelledby={`need-${section}`} data-slot="need-section" className="flex flex-col gap-2">
               <SectionHeading id={`need-${section}`} level={2} size="section">{`${section} (${rows.length})`}</SectionHeading>
-              <NeedsCard rows={rows} onOpen={onOpenNeed} label={section} readOnly={viewer.role !== "admin"} />
+              <NeedsCard rows={rows} onOpen={onOpenNeed} onAction={onNeedAction} label={section} readOnly={viewer.role !== "admin"} />
             </section>
           ))}
           {needRows.length === 0 && <Notice tone="neutral">Nothing needs you.</Notice>}

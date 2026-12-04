@@ -543,3 +543,68 @@ export const SettingsPeopleTimeOffTest: Story = {
     await expect((await c.findAllByText(/, all day$/)).length).toBeGreaterThan(1)
   },
 }
+
+/** Round 5 (Dec 4 2026): every Needs action button on Home does something. */
+const needsButton = async (canvasElement: HTMLElement, label: string) => {
+  const c = within(canvasElement)
+  return (await c.findAllByRole("button", { name: new RegExp(`^${label}: `) }, { timeout: 8000 }))[0]!
+}
+const rowCount = (canvasElement: HTMLElement) => canvasElement.querySelectorAll("[data-slot=needs-attention] li:not([data-dismissed])").length
+
+export const NeedsActionMarkComplete: Story = { name: "Needs action, Mark complete", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+  play: async ({ canvasElement }) => {
+    const before = rowCount(canvasElement)
+    await userEvent.click(await needsButton(canvasElement, "Mark complete"))
+    await expect(await within(document.body).findByRole("dialog", { name: "How is this paid?" })).toBeInTheDocument()
+    await waitFor(() => expect(rowCount(canvasElement)).toBe(before - 1))
+  } }
+export const NeedsActionOpenVisit: Story = { name: "Needs action, Open visit", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await needsButton(canvasElement, "Open visit"))
+    await waitFor(() => expect(route(canvasElement)).toMatch(/^job:job-f4/))
+  } }
+export const NeedsActionOpenCustomer: Story = { name: "Needs action, Open customer", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await needsButton(canvasElement, "Open customer"))
+    await waitFor(() => expect(route(canvasElement)).toBe("customer:other-christopher-bishop"))
+  } }
+export const NeedsActionRetry: Story = { name: "Needs action, Retry", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+  play: async ({ canvasElement }) => {
+    const before = rowCount(canvasElement)
+    await userEvent.click(await needsButton(canvasElement, "Retry"))
+    await waitFor(() => expect(rowCount(canvasElement)).toBe(before - 1))
+    await expect(await within(document.body).findByText("Retried.")).toBeInTheDocument()
+  } }
+export const NeedsActionSendCardLink: Story = { name: "Needs action, Send card link", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await needsButton(canvasElement, "Send card link"))
+    await userEvent.click(await within(await within(document.body).findByRole("dialog", { name: "Send the card link" })).findByRole("button", { name: "Send the link" }))
+    await expect(await within(document.body).findByText(/^Card link texted to /)).toBeInTheDocument()
+  } }
+
+/** Round 5: "Change the pass" on a Season Pass job opens the pass's own dialog (add July, change a timing preference, cancel a visit). */
+export const ChangeThePassTest: Story = {
+  name: "Change the pass (test)",
+  globals: laptop,
+  tags: HIDDEN,
+  args: { start: { screen: "job", id: "dale-pass-2027" } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await userEvent.click(await c.findByRole("button", { name: "Change the pass" }))
+    await expect(await within(document.body).findByRole("dialog", { name: "Change the pass" })).toBeInTheDocument()
+  },
+}
+
+/** Round 5: the Invoices page's "Sent this month" tile has no filter to apply, so it is a plain tile, not a button. */
+export const InvoicesSentTilePlainTest: Story = {
+  name: "Invoices, Sent this month is plain (test)",
+  globals: laptop,
+  tags: HIDDEN,
+  args: { start: { screen: "invoices" } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await expect(await c.findByText("Sent this month")).toBeInTheDocument()
+    await expect(c.queryByRole("button", { name: /Sent this month/ })).toBeNull()
+    await expect(await c.findByRole("button", { name: /Past due/ })).toBeInTheDocument()
+  },
+}
