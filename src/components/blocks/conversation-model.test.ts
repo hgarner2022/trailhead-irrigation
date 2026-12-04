@@ -4,7 +4,7 @@ import { byDay, metaOf, optedOut, rowTime, separatorOf, wordsOf } from "./conver
 
 describe("the conversation helpers", () => {
   it("shows the time for today and the short date for any other day, in the business's zone", () => {
-    expect(rowTime("2026-12-04T18:41:00Z", NOW)).toBe("11:41 AM")
+    expect(rowTime("2026-12-04T18:41:00Z", NOW)).toBe("11:41 am")
     expect(rowTime("2026-12-03T22:10:00Z", NOW)).toBe("Dec 3")
     expect(separatorOf("2026-12-04T15:20:00Z", NOW)).toBe("Today")
     expect(separatorOf("2026-12-03T23:30:00Z", NOW)).toBe("Dec 3")
@@ -28,7 +28,7 @@ describe("the conversation helpers", () => {
     expect(optedOut([{ keyword: null }])).toBe(false)
   })
   it("words the sender line with the delivery words, reason included", () => {
-    expect(metaOf(THREADS["customer:c-sam"]![1]!)).toBe("Ryan · 10:00 AM · Not delivered: Filtered by the carrier")
-    expect(metaOf(THREADS["customer:c-andrea"]![2]!)).toBe("Ryan · 9:05 AM · Delivered")
+    expect(metaOf(THREADS["customer:c-sam"]![1]!)).toBe("Ryan · 10:00 am · Not delivered: Filtered by the carrier")
+    expect(metaOf(THREADS["customer:c-andrea"]![2]!)).toBe("Ryan · 9:05 am · Delivered")
   })
 })

@@ -43,8 +43,8 @@ export interface ConversationRead {
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" })
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" })
 
-/** "9:30 AM". */
-export const timeOf = (iso: string): string => clock.format(new Date(iso))
+/** "9:30 am", the way every other time in the admin reads. */
+export const timeOf = (iso: string): string => clock.format(new Date(iso)).replace(/\u202f|\s/g, " ").replace("AM", "am").replace("PM", "pm")
 
 /** The calendar day of an instant in the business's zone, "2026-12-04". */
 export const dayOf = (iso: string): string => dayKey.format(new Date(iso))
