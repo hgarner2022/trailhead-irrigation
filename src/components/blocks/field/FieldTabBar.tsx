@@ -12,7 +12,7 @@ export interface FieldTabBarProps {
   role: FieldRole
   /** the lit tab; none while one of More's lists is the screen (one active style: a tab is lit only when it is the place) */
   active: FieldTabId | null
-  /** conversations waiting on this person (the last message had trouble); the only count in the bar. Replies are not modelled, so there is no unread count. */
+  /** conversations waiting on this person (the customer wrote last and nobody has opened it: the red dots); the only count in the bar. */
   messages?: number
   onSelect: (id: FieldTabId) => void
   className?: string

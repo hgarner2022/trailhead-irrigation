@@ -10,6 +10,8 @@ import type { FieldStop } from "./field-model"
 import { fieldHits, type FieldViewer } from "./field-search"
 import { stopLine } from "./field-view"
 import { MESSAGE_CLIENTS } from "./field-fixture"
+import { UNKNOWN_ID, UNKNOWN_NUMBER } from "@/lib/admin/fixtures/world-messages"
+import { formatPhone } from "@/lib/format/contact"
 import type { MessagePerson } from "./messages-model"
 import { money } from "@/lib/admin/format"
 import { todayMoney } from "../home-model"
@@ -47,4 +49,8 @@ export function dayMoneyOf(stops: readonly FieldStop[], day: string): { label: s
 }
 
 /** The customers messages are about, as the Inbox and the threads read them. */
-export const messagePeople = (): MessagePerson[] => MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } })
+export const messagePeople = (): MessagePerson[] => [
+  ...MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } }),
+  // a text from a number that is no customer's: titled with the number until someone makes it a customer (Jobber's "Unknown")
+  { clientId: UNKNOWN_ID, customerId: UNKNOWN_ID, name: formatPhone(UNKNOWN_NUMBER), firstName: "", phone: UNKNOWN_NUMBER },
+]

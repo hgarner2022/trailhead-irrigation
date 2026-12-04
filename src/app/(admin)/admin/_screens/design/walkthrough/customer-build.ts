@@ -13,6 +13,8 @@ import { WEEK_TODAY, weekVisitOf } from "./week-visits"
 import { money as quoteMoney, quoteTotal, QUOTE_PILL, type ApprovedJob, type QuoteRecord } from "../quotes/quote-model"
 import { worldCustomer, type WorldCustomer } from "./world-customers"
 import { shortDate, money } from "@/lib/admin/format"
+import { WORLD_MESSAGES } from "@/lib/admin/fixtures/world-messages"
+import { clientName, worldClient } from "@/lib/admin/fixtures/world"
 
 // The customer page of every person in the walkthrough's world who has no hand-shaped one (docs/plans/2026-11-20-handoff.md, gap 2), worked out from
 // their jobs (the Jobs grid's rows), their invoices, their quotes and the small fixture that says who they are (`world-customers.ts`). Nothing here is
@@ -134,6 +136,9 @@ function billingOf(invoices: readonly InvoiceListRow[], payments: readonly Custo
 
 const msg = (id: string, at: string, w: WorldCustomer, kind: Message["kind"], email: string, text: string): Message => ({ id, clientId: "c-1", channel: w.channel === "email" ? "email" : "sms", kind, body: w.channel === "email" ? email : text, at, status: "sent" })
 
+/** What the one world sent this customer, texts and emails, made from their own visits (`world-messages.ts`); the customer's replies are the phone's thread only (the desktop shows them when two-way texting is built). */
+export const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filter((m) => !m.direction && worldClient(m.clientId) && clientName(worldClient(m.clientId)!) === name)
+
 function messagesOf(w: WorldCustomer, invoices: readonly InvoiceListRow[]): Message[] {
   return invoices.flatMap((i): Message[] => {
     const out = [msg(`m-${i.id}`, `${i.sentOn}T17:00:00Z`, w, "invoice", `Invoice ${i.number}: ${money(i.amount)} for your ${i.jobName.toLowerCase()} at ${i.street}`, `Trailhead: invoice ${i.number} for your ${i.jobName.toLowerCase()}, ${money(i.amount)}, due ${shortDate(i.dueOn)}.`)]
@@ -226,7 +231,7 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
     jobs,
     quotes: quoteRowsFor(quotes),
     billing,
-    messages: messagesOf(w, invoices).sort((a, b) => b.at.localeCompare(a.at)),
+    messages: [...worldMessagesOf(w.name), ...messagesOf(w, invoices)].sort((a, b) => b.at.localeCompare(a.at)),
     photos: [],
     notes: notesOf(invoices, payments, quotes, made),
     property: zones ? [["Zones", zones], ["Controller", controller!], ["Gate code", gate!], ["Must be home", "No"]] : NO_YARD,

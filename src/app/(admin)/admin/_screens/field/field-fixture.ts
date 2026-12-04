@@ -9,6 +9,7 @@ import {
   WORLD_VISITS as THE_WORLD_VISITS,
 } from "@/lib/admin/fixtures/world"
 import type { Message } from "@/lib/admin/types"
+import { WORLD_MESSAGES } from "@/lib/admin/fixtures/world-messages"
 import type { AdminData, Client, SoldJob, Visit } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { TimelineLine } from "@/lib/events/timeline"
@@ -111,23 +112,9 @@ export const HISTORY: Record<string, TimelineLine[]> = {
   f2: [{ id: "h-f2-1", at: "2026-10-29T15:00:00Z", actor: "Trailhead", what: "Text sent: day set", kind: "message" }],
 }
 
-/** What the stops' customers were sent, in the office's own kinds and words (the day-set text, the day-before reminder, On my way, a text from the office, a receipt); Paul's day-set text was filtered by the carrier. */
-const msg = (id: string, clientId: string, at: string, kind: Message["kind"], body: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind, body, at, status: "sent", deliveryStatus: "delivered", ...over })
-export const MESSAGES: Message[] = [
-  msg("fm1", "c3", "2026-10-29T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f2" }),
-  msg("fm2", "c3", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Aaron is coming tomorrow at 11:30 am for your fall blowout.", { visitId: "f2" }),
-  msg("fm3", "c1", "2026-10-28T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f1" }),
-  msg("fm4", "c1", "2026-11-12T14:52:00Z", "on-the-way", "Trailhead: Aaron is on the way to 100 Briggs St.", { visitId: "f1" }),
-  msg("fm5", "c1", "2026-11-12T16:05:00Z", "receipt", "Receipt: $95 for your fall blowout at 100 Briggs St", { channel: "email", status: "delivered", deliveryStatus: undefined, visitId: "f1" }),
-  msg("fm6", "c2", "2026-11-09T17:00:00Z", "date-set", "Your repair is set for Thursday, November 12", { visitId: "f3" }),
-  msg("fm7", "c2", "2026-11-10T18:30:00Z", "note", "Trailhead: Please leave the side gate unlocked on Thursday.", { visitId: "f3" }),
-  msg("rm1", "c65", "2026-11-09T17:30:00Z", "date-set", "Your repair is set for Thursday, November 12", { visitId: "r3" }),
-  msg("rm2", "c19", "2026-11-12T15:10:00Z", "on-the-way", "Trailhead: Ryan is on the way to 154 Aspen Ct.", { visitId: "r1" }),
-  msg("rm3", "c19", "2026-11-12T16:05:00Z", "receipt", "Receipt: $95 for your fall blowout at 154 Aspen Ct", { channel: "email", status: "delivered", deliveryStatus: undefined, visitId: "r1" }),
-  msg("rm4", "c75", "2026-11-11T23:00:00Z", "day-before", "Trailhead: Ryan is coming tomorrow at 4 pm for your fall blowout.", { visitId: "r5" }),
-  msg("fm8", "c5", "2026-11-05T16:00:00Z", "date-set", "Your fall blowout is set for Thursday, November 12", { visitId: "f4", deliveryStatus: "undelivered", deliveryError: "30007" }),
-]
-/** Everything the office has sent anyone: the field's, then the snapshot's (an admin reads all of it). */
-export const ALL_MESSAGES: Message[] = [...MESSAGES, ...snap.messages]
+/** Every message of the one sample world (`src/lib/admin/fixtures/world-messages.ts`): made from each customer's own visits by the real text and email renderers, with a few sample replies. The office's snapshot rows are not used here: they were about other customers' stories. */
+export const MESSAGES: Message[] = WORLD_MESSAGES
+/** Everything the office has sent anyone, and what customers wrote back. */
+export const ALL_MESSAGES: Message[] = WORLD_MESSAGES
 /** Everyone a message went to, as the Messages tab reads them. */
 export const MESSAGE_CLIENTS: Client[] = clients

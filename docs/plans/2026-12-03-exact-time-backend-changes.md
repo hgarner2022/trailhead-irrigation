@@ -111,3 +111,16 @@ Size: S is under a day, M is a few days, L is a week or more. "Breaks" says what
 - The live account page still uses the day-only Reschedule (`src/app/(account)/account/page.tsx`, `visits/[visitId]/page.tsx`, `pass/page.tsx` pass `days` and `onReschedule`); only the stories pass `offers` and `onRescheduleTime`. Changing the live page before item 3 would show a time the server throws away.
 - The checkout sends the tapped time in `days[].start` (the field already exists), but until items 1, 4 and 5 it can be restacked.
 - `inspectionPreference` in the checkout is browser-only until item 4.
+
+## Two-way texting (Dec 4 2026, from `2026-12-04-messages-two-way-research.md`; not built)
+
+The phone app's Messages tab is a back-and-forth thread per customer, as Jobber's is. The prototype's replies are sample data. What the backend needs:
+
+- **Store inbound texts.** `src/lib/messaging/inbound.ts` today acts only on STOP and START and drops everything else. Every inbound text becomes a `message_log` row (direction in, the body, Twilio's message id, the time), written by the Twilio webhook after its signature check.
+- **Match by phone.** The sender's number is matched to a customer (and so to the customer's property and open visit); more than one match is the customer with the newest visit.
+- **Unknown numbers.** A number with no customer is a thread of its own, titled with the number, until someone makes it a customer.
+- **Unread, shared per organization.** One read marker per thread, set when anyone opens it and cleared by a new inbound text; "Mark as unread" sets it again. The Messages tab count is the number of unread threads the signed-in person may see (a tech: threads of customers on their own visits).
+- **Sender on outbound texts typed by a person.** `message_log` records who typed it (the person), so the thread can say "Ryan"; automatic messages say Trailhead.
+- **Push.** A notification for each new customer text with the customer's name and the words, opening that thread (the Push kinds in `push-model.ts`).
+- **The office (desktop) gets the same conversation view**, so a reply Ryan reads in the field is read in the office.
+- **STOP** keeps its handling and shows in the thread's composer area as the office's own sentence.

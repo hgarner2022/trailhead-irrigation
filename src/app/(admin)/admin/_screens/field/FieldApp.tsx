@@ -22,7 +22,8 @@ import { ActivityScreen } from "./ActivityScreen"
 import { activityFor } from "./activity-model"
 import { SearchScreen } from "./SearchScreen"
 import { backWords, chipsFor, FRAME_TAB, frameTabOf, recentCustomers, type Screen, type Tab } from "./field-app-nav"
-import { conversationsOf } from "./messages-model"
+import { initialUnread, unreadCount } from "./messages-model"
+import { INITIALLY_READ } from "@/lib/admin/fixtures/world-messages"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import { settledWords } from "./field-pay"
 import { PEOPLE } from "./field-app-fixture"
@@ -31,7 +32,9 @@ import { FieldSheets } from "./FieldSheets"
 import { AREAS, HISTORY, TEAM_STOPS } from "./field-fixture"
 import { AtVisitScreen } from "./AtVisitScreen"
 import { fieldActions } from "./field-actions"
-import { MessagesScreen, MessageThreadScreen, NeedsListScreen } from "./MessagesScreens"
+import { MessagesScreen, NeedsListScreen } from "./MessagesScreens"
+import { FieldThread } from "./FieldThread"
+import { MessageRedirectProvider } from "../message-redirect"
 import { ALL_MESSAGES } from "./field-fixture"
 import type { Message } from "@/lib/admin/types"
 import { TODAY as STRIP_TODAY, WEEK } from "./DayStrip"
@@ -100,6 +103,9 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
   const [pushOff, setPushOff] = useState<PushId[]>([])
   const [messages, setMessages] = useState<Message[]>(ALL_MESSAGES)
   const [people] = useState(messagePeople)
+  // the red dots are shared by everyone: a thread opened by one person is read for all; a draft is kept per customer while the app is open
+  const [unread, setUnread] = useState<ReadonlySet<string>>(() => initialUnread(ALL_MESSAGES, messagePeople(), INITIALLY_READ))
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [customerId, setCustomerId] = useState<string | undefined>(startCustomer)
   const [fresh, setFresh] = useState<NewCustomerValue>({ name: "", mobile: "", street: "" })
   const direct = start.at === "visit" ? start.id : undefined
@@ -130,7 +136,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     setScreen({ at: "office", route: r })
   }
   const sheets = <FieldSheets sheet={sheet} setSheet={setSheet} closeSheet={closeSheet} customerId={customerId} stop={screen.at === "visit" || screen.at === "paid" ? find(screen.id) : undefined} role={role} viewer={viewer} fresh={fresh} setFresh={setFresh} placing={placing && find(placing) ? find(placing)! : undefined} stopPlaced={(d) => (update(placing!, { day: d, notDone: undefined }), setPlacing(null), tab("day"))} onClosePlace={() => setPlacing(null)} day={day} onOpenJob={(id) => go({ screen: "job", id })} onQuoteCreated={(id) => setScreen({ at: "office", route: { screen: "quote", id } })} />
-  const office = (route: Route) => <FieldOffice route={route} role={role} viewer={viewer} people={people} go={go} onText={(id) => setScreen({ at: "thread", id })} onBack={() => tab("search")} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} />
+  const office = (route: Route) => <FieldOffice route={route} role={role} viewer={viewer} people={people} go={go} onText={(id) => setScreen({ at: "thread", id, focus: true })} onBack={() => tab("search")} onNew={() => setSheet("book")} onNewQuote={() => setSheet("quote")} />
 
   // Needs action on My day (the office's own block and rows; a push is one of these): an admin reads every row, a tech the rows about their own visits. A row opens its record in place.
   const toast = useToast()
@@ -183,20 +189,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     if (screen.at === "thread") {
       const person = people.find((x) => x.clientId === screen.id)
       if (!person || !canSeeCustomer(person.customerId, viewer)) return <RecordNotFound section="customers" />
-      const about = [...messages].reverse().find((m) => m.clientId === person.clientId && m.visitId && find(m.visitId))
-      return (
-        <MessageThreadScreen
-          key={person.clientId}
-          person={person}
-          messages={messages}
-          onBack={() => (screen.from && find(screen.from) ? open(screen.from) : tab("messages"))}
-          backLabel={screen.from && find(screen.from) ? find(screen.from)!.street : "Messages"}
-          visitLine={about?.visitId ? stopLine(find(about.visitId)!, day) : undefined}
-          onOpenCustomer={() => go({ screen: "customer", id: person.customerId })}
-          onOpenVisit={about?.visitId ? () => open(about.visitId!) : undefined}
-          onSend={(m) => (console.info("send message", person.clientId, m.channel), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: person.clientId, channel: m.channel === "text" ? "sms" : "email", kind: "note", body: m.body, at: `${day}T19:00:00Z`, status: "sent" }]))}
-        />
-      )
+      return <FieldThread key={person.clientId} person={person} focus={screen.focus} from={screen.from && find(screen.from) ? find(screen.from)! : undefined} messages={messages} setMessages={setMessages} setUnread={setUnread} drafts={drafts} setDrafts={setDrafts} day={day} now={now} who={who} find={find} open={open} go={go} onList={() => tab("messages")} offline={wait} />
     }
     if (screen.at === "office") return office(screen.route)
     if (screen.at === "visit") {
@@ -217,7 +210,7 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
           backLabel={backWords(screen.back)}
           actions={fieldActions({ stop, update: (over) => update(stop.id, over), drop: () => (setStops((all) => all.filter((s) => s.id !== stop.id)), tab("day")), leave: () => tab("day") })}
           onNotDoneLater={() => tab("day")}
-          onOpenThread={() => stop.visit?.clientId && setScreen({ at: "thread", id: stop.visit.clientId, from: stop.id })}
+          onOpenThread={() => stop.visit?.clientId && setScreen({ at: "thread", id: stop.visit.clientId, from: stop.id, focus: true })}
           onMyWay={async (notify) => (console.info("on my way", stop.id, notify ? "text" : "quiet", offline ? "queued" : "sent"), setSent((s) => [...s, stop.id]), offline && notify && setQueued((q) => [...q, stop.id]), { ok: true as const })}
           onMyWayUndo={() => (console.info("on my way undone", stop.id), setSent((s) => s.filter((x) => x !== stop.id)), setQueued((q) => q.filter((x) => x !== stop.id)))}
           offline={wait}
@@ -263,18 +256,19 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
     }
     if (screen.at !== "tab") return null
     if (screen.tab === "home") return <FieldHomeTab role={role} mine={mineStops} team={teamStops} teamName={teamName} meName={PEOPLE[0]!.name} day={day} now={now} needRows={needRows} sent={sent} who={who} onOpen={open} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => setSent((s) => s.filter((x) => x !== id))} onPerson={(id) => (setHidden(PEOPLE.map((p) => p.id).filter((x) => x !== id)), tab("day"))} onEveryone={() => (setHidden([]), tab("day"))} onNeeds={(kind) => setScreen({ at: "needs", kind })} onSchedule={() => tab("day")} />
-    if (screen.tab === "messages") return <MessagesScreen messages={messages} people={people} viewer={viewer} onOpen={(id) => setScreen({ at: "thread", id })} offline={wait} />
+    if (screen.tab === "messages") return <MessagesScreen messages={messages} people={people} viewer={viewer} unread={unread} today={day} onOpen={(id) => setScreen({ at: "thread", id })} onCompose={() => tab("search")} offline={wait} />
     if (picked !== STRIP_TODAY) return <MyWeekScreen whose={whose} onPlace={setPlacing} areas={AREAS} days={picked === WEEK ? whoDays : whoDays.filter((d) => d.day === picked)} unscheduled={waiting} onOpen={open} controls={controls} />
-    return <MyDayScreen whose={whose} title="Schedule" controls={controls} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onText={(id) => { const c = find(id)?.visit?.clientId; if (c) setScreen({ at: "thread", id: c, from: id }) }} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
+    return <MyDayScreen whose={whose} title="Schedule" controls={controls} areas={AREAS} day={today} now={now} sent={sent} notice={notice || undefined} onText={(id) => { const c = find(id)?.visit?.clientId; if (c) setScreen({ at: "thread", id: c, from: id, focus: true }) }} onOpen={open} who={who} onMyWay={async (id) => (console.info("on my way", id, offline ? "queued" : "sent"), setSent((s) => [...s, id]), offline && setQueued((q) => [...q, id]), { ok: true as const })} onMyWayUndo={(id) => (console.info("on my way undone", id), setSent((s) => s.filter((x) => x !== id)), setQueued((q) => q.filter((x) => x !== id)))} offline={wait} />
   })()
 
   const [seen, setSeen] = useState(false)
   const notifications = { id: "notifications", label: "Notifications", icon: Bell, onSelect: () => setScreen({ at: "notifications" }) }
-  // a count is conversations whose last message had trouble: replies are not modelled, so there is no unread
-  const waitingMessages = conversationsOf(messages, people, viewer, "").filter((c) => c.trouble).length
+  // the count on the tab is the red dots this person may see (Jobber's)
+  const waitingMessages = unreadCount(messages, people, viewer, unread)
   // no "+" where a screen pins its own bar of actions (the stop, Paid, a thread) or is a record page with its own footer (Jobber replaces it on the visit page too)
   const hasOwnBar = screen.at === "visit" || screen.at === "paid" || screen.at === "thread" || screen.at === "notifications" || (screen.at === "office" && "id" in screen.route && Boolean(screen.route.id))
   return (
+    <MessageRedirectProvider value={(f) => { const p = people.find((x) => x.name === (f.customer ?? "")); if (p) setScreen({ at: "thread", id: p.clientId, focus: true }) }}>
     <FieldAppFrame
       role={role}
       tab={frameTabOf(shown)}
@@ -290,5 +284,6 @@ export function FieldApp({ stops: initial, day, now, photos = [], addPhoto, role
       {sheets}
       {cardLink && <CopyDialog copy={cardLinkCopy(reachOf(cardLink))} onClose={() => setCardLink(null)} onDone={() => toast(`Card link texted to ${reachOf(cardLink).first}`)} />}
     </FieldAppFrame>
+    </MessageRedirectProvider>
   )
 }

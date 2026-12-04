@@ -486,6 +486,10 @@ export interface Message {
   deliveryError?: string
   /** a text to a crew member, not the customer ("Tech Two"): the Messages table's To column names them */
   toName?: string
+  /** "in": the customer wrote it (a reply to our number); absent: we sent it. Sample data only until two-way texting is built (docs/plans/2026-12-04-messages-two-way-research.md) */
+  direction?: "in"
+  /** who typed or pressed it, "Ryan"; absent for a message the app sent by itself ("Trailhead" in the thread) */
+  sentBy?: string
 }
 
 /** How invoices are due and taxed (Settings › Billing). With the switch on, sales tax is part of every job's total, its visits' prices and its invoice. */
