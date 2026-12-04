@@ -1,0 +1,320 @@
+[
+ {
+  "n": 1,
+  "prototype": "A",
+  "role": "Ryan (admin)",
+  "width": 375,
+  "step": "Home",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "001-ryan-admin-375-home.jpg",
+  "text": "001-ryan-admin-375-home.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "button[data-slot=button]",
+    "text": "4",
+    "scrollW": 48,
+    "clientW": 42
+   },
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "8:30 am 10 am 3 11:45 am 4 5 4 pm 10 visits · $1,090 3 of 10",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "8:30 am 10 am 3 11:45 am 4 5 4 pm 10 visits · $1,090 3 of 10",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 11:45 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "4",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 4 pm",
+    "scrollW": 84,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit · Ryan Garner 8:30 to 9 am Complete Chris Dawson ",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 7,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": [
+   "requestfailed: http://localhost:6014/src/app/(admin)/admin/_screens/design/walkthrough/Walkthrough.stories.tsx?t=1796397560089"
+  ]
+ },
+ {
+  "n": 2,
+  "prototype": "A",
+  "role": "Ryan (admin)",
+  "width": 375,
+  "step": "Schedule",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "002-ryan-admin-375-schedule.jpg",
+  "text": "002-ryan-admin-375-schedule.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 3,
+  "prototype": "A",
+  "role": "Ryan (admin)",
+  "width": 375,
+  "step": "Search",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "003-ryan-admin-375-search.jpg",
+  "text": "003-ryan-admin-375-search.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Customers Requests Quotes Jobs Invoices Recent Amy Dawson 10",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "Customers Requests Quotes Jobs Invoices Recent Amy Dawson 10",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 4,
+  "prototype": "A",
+  "role": "Ryan (admin)",
+  "width": 375,
+  "step": "Messages",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "004-ryan-admin-375-messages.jpg",
+  "text": "004-ryan-admin-375-messages.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 5,
+  "prototype": "A",
+  "role": "Tech (Aaron)",
+  "width": 375,
+  "step": "Home",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "005-tech-aaron-375-home.jpg",
+  "text": "005-tech-aaron-375-home.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "button[data-slot=button]",
+    "text": "2",
+    "scrollW": 48,
+    "clientW": 42
+   },
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "8 am 2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "8 am 2 11:30 am 3 12:30 pm 4 2:45 pm 5 3:45 pm 5 visits 1 of",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "2 11:30 am",
+    "scrollW": 94,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "3 12:30 pm",
+    "scrollW": 108,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "div.group.relative",
+    "text": "5 3:45 pm",
+    "scrollW": 101,
+    "clientW": 45
+   },
+   {
+    "kind": "spill",
+    "sel": "section[data-slot=field-home-visits]",
+    "text": "Next visit 8 to 8:30 am Complete Amy Dawson 100 Briggs St Fa",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 7,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": [
+   "requestfailed: http://localhost:6014/index.json"
+  ]
+ },
+ {
+  "n": 6,
+  "prototype": "A",
+  "role": "Tech (Aaron)",
+  "width": 375,
+  "step": "Schedule",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "006-tech-aaron-375-schedule.jpg",
+  "text": "006-tech-aaron-375-schedule.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 7,
+  "prototype": "A",
+  "role": "Tech (Aaron)",
+  "width": 375,
+  "step": "Search",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "007-tech-aaron-375-search.jpg",
+  "text": "007-tech-aaron-375-search.txt",
+  "overflowX": [
+   {
+    "kind": "spill",
+    "sel": "div[data-slot=field-shell]",
+    "text": "Customers Jobs Recent Amy Dawson 100 Briggs St, Erie Christo",
+    "scrollW": 359,
+    "clientW": 343
+   },
+   {
+    "kind": "spill",
+    "sel": "div.w-full.px-0",
+    "text": "Customers Jobs Recent Amy Dawson 100 Briggs St, Erie Christo",
+    "scrollW": 359,
+    "clientW": 343
+   }
+  ],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 2,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ },
+ {
+  "n": 8,
+  "prototype": "A",
+  "role": "Tech (Aaron)",
+  "width": 375,
+  "step": "Messages",
+  "story": "admin-walkthrough-clickable--laptop",
+  "image": "008-tech-aaron-375-messages.jpg",
+  "text": "008-tech-aaron-375-messages.txt",
+  "overflowX": [],
+  "clipped": [],
+  "smallTargets": [],
+  "unnamed": [],
+  "emptyHeadings": [],
+  "dupHeadings": [],
+  "counts": {
+   "overflowX": 0,
+   "clipped": 0,
+   "smallTargets": 0,
+   "unnamed": 0
+  },
+  "consoleErrors": []
+ }
+]

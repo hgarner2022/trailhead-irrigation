@@ -1,0 +1,137 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Jair Owens
+Start over
+‹ 
+Customers
+Jair Owens
+Active
+
+Customer since Oct 2026 · 418 Aspen Ct, Erie
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+Nov 13
+
+9:00 am, Aaron Lee
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Fall blowout	
+Nov 13, 2026
+9:00 am
+	Aaron	
+Scheduled	
+—
+Nothing due
+Billing
+
+Nothing billed yet
+
+Card on file
+No card yet
+Send card link
+
+No invoice or payment yet. They show here when a job is done.
+
+Messages
+Check delivery
+Date	Message	Channel	Status
+
+
+No messages yet
+
+Every email and text the app sends this customer shows here.
+
+Notes and history
+Add a note
+Add note
+
+No notes or history yet.
+
+Add a note and it shows here.
+
+Contact
+Edit
+(970) 555-1222
+jair.owens@example.com
+Property
+Edit
+Address
+418 Aspen Ct, Erie, CO
+Zones
+6
+Controller
+Not set
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Oct 20, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

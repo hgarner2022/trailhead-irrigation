@@ -1,0 +1,45 @@
+Your receipt
+
+You get a text, an email and a receipt page for one payment. Pick how it was paid to read each wording.
+
+Card
+Check
+Cash
+Venmo
+Refunded
+THE TEXT
+
+Trailhead: receipt for $145, your repair at 480 Briggs St.
+
+THE EMAIL
+
+Receipt: $145 for your repair at 480 Briggs St, Erie
+
+THE RECEIPT PAGE
+Receipt
+
+Paid April 14, 2027
+
+Receipt number
+R-PAY_P1
+From
+Trailhead Lawn & Irrigation, (970) 692-7270
+Paid by
+Andrea Dalton
+Property
+480 Briggs St, Erie
+How
+Card, Visa ending 4242
+Repair
+$145
+
+Amount paid
+$145
+
+What we did
+Run every zone
+Find the problem
+Fix small problems where we can
+Price anything bigger first
+Print
+View the card receipt

@@ -1,0 +1,146 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Ivy Lund
+Start over
+‹ 
+Customers
+Ivy Lund
+Past customer
+Do not service
+
+Customer since Apr 2024 · 9 Meadow Ln, Louisville
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Sprinkler repair	
+May 10, 2024
+10:00 am
+	Ryan	
+Complete	
+Paid, check
+Billing
+
+Paid in full
+
+Card on file
+No card yet
+Send card link
+Payments
+Method	Amount	Status	
+Buttons
+
+
+Check #1180
+May 10 · Ryan
+Sprinkler repair
+	$145	
+Paid	
+View receipt
+Messages
+Check delivery
+Date	Message	Channel	Status
+
+
+No messages yet
+
+Every email and text the app sends this customer shows here.
+
+Notes and history
+Add a note
+Add note
+Sep 2 · Ryan · Marked Do not service: Would not let us in the gate twice.
+May 10, 2024 · Ryan · Marked the repair done
+Contact
+Edit
+(970) 555-0163
+ivy.lund@example.com
+Property
+Edit
+Address
+9 Meadow Ln, Louisville, CO
+Zones
+8
+Controller
+Rachio 3, garage
+Backflow
+Front yard, green box
+Gate code
+4417
+Must be home
+No
+Access note
+Side gate by the garage, dog is friendly.
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Apr 14, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

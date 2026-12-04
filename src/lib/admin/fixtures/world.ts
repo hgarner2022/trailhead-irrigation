@@ -73,7 +73,7 @@ const v = worldVisit
 export const AARON_TODAY: Visit[] = [
   v("f1", { clientId: "c1", clientName: "Amy", startTime: "08:00", stopOrder: 1, status: "completed", completedOn: SAMPLE_TODAY, payments: [venmo("f1", 95)], property: { mustBeHome: false, zones: 6 } }),
   v("f2", {
-    clientId: "c3", clientName: "Christopher", startTime: "11:30", stopOrder: 2, isPass: true, passId: "pass-f2",
+    clientId: "c3", clientName: "Christopher", startTime: "11:30", stopOrder: 2,
     property: { zones: 8, gateCode: "4512", mustBeHome: false, accessNote: "Side gate sticks. Lift the latch and push.", controller: "Garage, left of the door", backflowLocation: "South side, by the hose bib" },
   }),
   v("f3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", startTime: "12:30", stopOrder: 3, property: { mustBeHome: true, zones: 5 } }),

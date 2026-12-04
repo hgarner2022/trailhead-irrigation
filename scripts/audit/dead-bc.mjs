@@ -5,7 +5,7 @@ import fs from "node:fs"
 import { OUT, storyUrl, CONTROLS } from "./lib.mjs"
 
 const [proto, arg] = process.argv.slice(2)
-const CAP = 400
+const CAP = Number(process.env.CAP ?? 2000)
 const b = await chromium.launch()
 let page, ctx, rootOf, screens, fresh, dir, label
 const sleep = (ms) => page.waitForTimeout(ms)

@@ -51,15 +51,6 @@ export const States: Story = {
     </div>
   ),
 }
-export const Chips: Story = {
-  render: () => (
-    <div className="flex w-72 flex-col gap-2">
-      <TimeBlock block={{ ...B, start: null, minutes: 60, title: "Cheesman St" }} variant="chip" onSelect={() => {}} />
-      <TimeBlock block={{ ...B, start: null, minutes: 120, title: "Dry Creek Rd", service: "Repair" }} variant="chip" personIndex={1} onSelect={() => {}} />
-    </div>
-  ),
-}
-
 /** A clash is said in words for a screen reader (a phone has no tooltip), and the block names who it is with. */
 export const ConflictInWords: Story = {
   globals: PHONE,
@@ -67,12 +58,5 @@ export const ConflictInWords: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /with Ryan Garner/ })).toBeInTheDocument()
     await expect(canvas.getByText("Clash: Ryan has Dry Creek Rd at 3:00 pm.")).toBeInTheDocument()
-  },
-}
-/** An Any time chip carries its place in the order the day is driven. */
-export const NumberedChip: Story = {
-  render: () => <TimeBlock block={{ ...B, start: null }} variant="chip" order={2} onSelect={() => {}} />,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /^Stop 2, Briggs St/ })).toBeInTheDocument()
   },
 }

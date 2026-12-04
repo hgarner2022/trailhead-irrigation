@@ -3,8 +3,9 @@ import { byId } from "./field-fixture"
 import { fieldPlan, settledWords } from "./field-pay"
 
 describe("Paid? in the field", () => {
+  // no visit of the sample day is a Season Pass any more (Dec 4 2026: the office has no pass for Christopher Bishop), so the stop is made one here
   it("offers a Season Pass with a card the card as agreed, the cash ways held back", () => {
-    const plan = fieldPlan(byId("f2"))
+    const plan = fieldPlan({ ...byId("f2"), isPass: true })
     expect(plan.options.map((o) => o.label)).toEqual(["Charge the card as agreed"])
     expect(plan.anotherWay.map((o) => o.value)).toEqual(["check", "venmo", "cash"])
     expect(plan.initial).toBe("card")

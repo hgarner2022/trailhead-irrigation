@@ -218,7 +218,7 @@ export function passPageFromTrips(trips: TripData[], o: { canceled?: boolean; re
     notes: passNotes,
     messages: passMsgs,
     // the pass's own actions stay in the header: Change the pass, Add July, Skip a visit, Cancel pass
-    footer: canceled ? {} : allDone ? { more: MORE } : { secondary: [act("Change the pass"), act("Add July")], more: MORE, destructive: act("Cancel pass") },
+    footer: canceled ? {} : allDone ? { more: MORE.filter((a) => a.label !== "Skip a visit") } : { secondary: [act("Change the pass"), act("Add July")], more: MORE, destructive: act("Cancel pass") },
     pass: canceled ? { ...pass, status: "cancelled" } : pass,
     renewal: o.renewal,
   }

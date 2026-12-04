@@ -1,0 +1,150 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Sam Ortiz
+Start over
+‹ 
+Customers
+Sam Ortiz
+Active
+
+Customer since Jul 2026 · 14 Aspen Dr, Firestone
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+Visa 8821
+
+Expires 03/29
+
+Jobs
+Job	Day	Who	Status	Billing
+Sprinkler repair	
+Oct 14, 2026
+9:00 am
+	Ryan	
+Complete	
+Paid, card
+Billing
+
+Paid in full
+
+Card on file
+Visa ending 8821, expires 03/29
+Update card
+Open in Stripe
+(opens in a new tab)
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0029
+Paid by Visa ending 8821 on Oct 22 · online
+Sprinkler repair
+	$145	
+Paid	
+View receipt
+Messages
+Check delivery
+Date	Message	Channel	Status
+Oct 22	
+Receipt
+Trailhead: receipt for $145, your sprinkler repair at 14 Aspen Dr.
+	
+Text	
+Sent
+Oct 14	
+Invoice
+Trailhead: invoice INV-2026-0029 for your sprinkler repair, $145, due Oct 28.
+	
+Text	
+Sent
+Notes and history
+Add a note
+Add note
+Oct 22 · Ryan · Recorded a $145 card payment
+Oct 14 · Ryan · Sent invoice INV-2026-0029, $145, due Oct 28
+Contact
+Edit
+(970) 555-0119
+sam.ortiz@example.com
+Property
+Edit
+Address
+14 Aspen Dr, Firestone, CO
+Zones
+6
+Controller
+Rachio 3, garage
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Jul 2, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

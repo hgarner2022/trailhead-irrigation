@@ -1,0 +1,139 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Tom Becker
+Start over
+‹ 
+Customers
+Tom Becker
+New
+Do not service
+
+Customer since Aug 2026 · 600 Hill Rd, Broomfield
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Sprinkler repair	No day yet	No one yet	
+Canceled	
+—
+Nothing due
+Billing
+
+Nothing billed yet
+
+Card on file
+No card yet
+Send card link
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0021
+Sent Oct 12, due Oct 20
+Sprinkler repair
+	$145	
+Canceled	
+Messages
+Check delivery
+Date	Message	Channel	Status
+Oct 12	
+Invoice
+Trailhead: invoice INV-2026-0021 for your sprinkler repair, $145, due Oct 20.
+	
+Text	
+Sent
+Notes and history
+Add a note
+Add note
+Oct 12 · Ryan · Sent invoice INV-2026-0021, $145, due Oct 20
+Contact
+Edit
+(970) 555-0135
+tom.becker@example.com
+Property
+Edit
+Address
+600 Hill Rd, Broomfield, CO
+Zones
+10
+Controller
+Not set
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Aug 22, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

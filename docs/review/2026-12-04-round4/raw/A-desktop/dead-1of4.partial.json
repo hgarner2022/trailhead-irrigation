@@ -1,0 +1,365 @@
+{
+ "tested": 43,
+ "dead": [
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": ""
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": ""
+  }
+ ],
+ "all": [
+  {
+   "screen": "nav Schedule",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 10,
+   "name": "RG Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 12,
+   "name": "New job",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 13,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 14,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 15,
+   "name": "Previous week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 16,
+   "name": "Next week",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 17,
+   "name": "Today",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 18,
+   "name": "Week",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 19,
+   "name": "Day",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 20,
+   "name": "Month",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 21,
+   "name": "List",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 22,
+   "name": "People: Everyone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 23,
+   "name": "Unscheduled (3)",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 24,
+   "name": "Map",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 25,
+   "name": "9 Mon 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 26,
+   "name": "10 Tue 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 27,
+   "name": "11 Wed 1 visit",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 28,
+   "name": "12 Thu , today 10 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 29,
+   "name": "13 Fri 4 visits",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 30,
+   "name": "9:00 Weld County Rd 5 Repair Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 31,
+   "name": "11:45 Cherry Ave Repair Firestone",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 32,
+   "name": "2:30 Cottonwood Cir",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 33,
+   "name": "4:00 Coal Creek Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 34,
+   "name": "11:30 Coal Creek Dr",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 35,
+   "name": "12:30 Weld County Rd 5 Repair Broomfield",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 36,
+   "name": "2:45 Cherry Ave",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 37,
+   "name": "3:45 Pine St",
+   "tag": "button",
+   "href": "",
+   "result": "DOM-only change"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 38,
+   "name": "9:30 Weld County Rd 5",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 39,
+   "name": "12:00 Pine St Repair Longmont",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 40,
+   "name": "9:00 Aspen Ct",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 41,
+   "name": "11:00 Meadowlark Ln Repair Erie",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Schedule",
+   "i": 42,
+   "name": "Legend",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  }
+ ]
+}

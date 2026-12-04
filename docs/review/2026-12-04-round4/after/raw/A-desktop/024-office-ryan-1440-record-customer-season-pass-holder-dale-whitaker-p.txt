@@ -1,0 +1,218 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Dale Whitaker
+Start over
+‹ 
+Customers
+Dale Whitaker
+Active
+Season Pass 2027
+
+Customer since Mar 2026 · 212 Main St, Lafayette
+
+New job
+Send a message
+Call
+More
+
+Next visit
+
+Mon, May 3
+
+9:00 am, Ryan
+
+Unpaid
+
+$0
+
+Nothing unpaid
+
+Season Pass
+
+Season Pass 2027
+
+TH-2027-0011, renewed
+
+Card on file
+
+Visa 1881
+
+Expires 02/29
+
+Jobs
+Job	Day	Who	Status	Billing
+Season Pass 2027	
+May 3, 2027
+9:00 am
+	Ryan	
+Scheduled	
+—
+Nothing due
+Charged after each visit
+
+Season Pass 2026	
+Oct 12, 2026
+Complete at 9:40 am
+	Ryan	
+Complete	
+Paid, card
+Season Pass
+
+Dale
+
+2027
+
+Zones
+6
+Status
+Active
+Money
+$0 of $240 paid
+Before the season
+Turn-on
+Inspection
+Blowout
+APR
+MAY
+JUN
+JUL
+AUG
+SEP
+OCT
+NOV
+
+Renewed from
+Job:
+Season Pass 2026, TH-2026-0003
+
+Earlier seasons (1)
+Billing
+
+Paid in full
+
+Total
+$240
+Paid
+$240
+Unpaid
+$0
+Card on file
+Visa ending 1881, expires 02/29
+Update card
+Open in Stripe
+(opens in a new tab)
+Payments
+Method	Amount	Status	
+Buttons
+
+
+Visa ending 1881
+Oct 12 · Online
+Season Pass 2026
+	$95	
+Paid	
+View receipt
+
+
+Visa ending 1881
+Apr 28 · Online
+Season Pass 2026
+	$145	
+Paid	
+View receipt
+Messages
+Check delivery
+Date	Message	Channel	Status
+Oct 28	
+Confirmation
+Your Season Pass is reserved: TH-2027-0011
+	
+Email	
+Delivered
+Notes and history
+Add a note
+Add note
+Oct 28 · Ryan · Renewed Season Pass 2026 as TH-2027-0011
+Mar 2 · Ryan · Sold the Season Pass online, TH-2026-0003
+Contact
+Edit
+(970) 555-0140
+dale.whitaker@example.com
+Property
+Edit
+Address
+212 Main St, Lafayette, CO
+Zones
+6
+Controller
+Rachio 3, garage
+Backflow
+Front yard, green box
+Gate code
+4417
+Must be home
+No
+Access note
+Side gate by the garage, dog is friendly.
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Mar 2, 2026 on the website, terms v3
+
+Stopped by reply STOP on Oct 3. Every text goes as an email.
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.
+
+Send a message
+
+Send a message
+
+Text to (970) 555-0140
+Email to dale.whitaker@example.com
+Message
+
+What Dale will see
+
+Your message appears here.
+
+Cancel
+Send the email

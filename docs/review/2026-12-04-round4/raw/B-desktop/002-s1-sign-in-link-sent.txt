@@ -1,0 +1,16 @@
+‹ Your account
+Sign in, the live screen
+Sign in
+Link sent
+Email not on file
+Not sent
+Check your email
+
+We sent a sign-in link to a***@example.com.
+
+If you don't see it in a minute, look in your spam folder.
+
+The link works one time and expires in 10 minutes.
+
+Send it again
+Use a different email

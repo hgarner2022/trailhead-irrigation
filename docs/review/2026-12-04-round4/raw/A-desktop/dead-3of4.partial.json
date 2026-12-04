@@ -1,0 +1,254 @@
+{
+ "tested": 30,
+ "dead": [
+  {
+   "screen": "nav Requests",
+   "i": 17,
+   "name": "Export 6 rows",
+   "tag": "button",
+   "href": ""
+  }
+ ],
+ "all": [
+  {
+   "screen": "nav Requests",
+   "i": 0,
+   "name": "Skip to content",
+   "tag": "a",
+   "href": "#admin-main",
+   "result": "not clickable"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 1,
+   "name": "Home",
+   "tag": "a",
+   "href": "/admin",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 2,
+   "name": "Schedule",
+   "tag": "a",
+   "href": "/admin/schedule",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 3,
+   "name": "Customers",
+   "tag": "a",
+   "href": "/admin/customers",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 4,
+   "name": "Requests 2 new 2",
+   "tag": "a",
+   "href": "/admin/requests",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 5,
+   "name": "Quotes 2 waiting 2",
+   "tag": "a",
+   "href": "/admin/quotes",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 6,
+   "name": "Jobs",
+   "tag": "a",
+   "href": "/admin/jobs",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 7,
+   "name": "Invoices 4 past due 4",
+   "tag": "a",
+   "href": "/admin/invoices",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 8,
+   "name": "Reports",
+   "tag": "a",
+   "href": "/admin/reports",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 9,
+   "name": "Settings",
+   "tag": "a",
+   "href": "/admin/settings",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 10,
+   "name": "RG Ryan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 11,
+   "name": "Toggle Sidebar",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 12,
+   "name": "Search ⌘K",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 13,
+   "name": "Start over",
+   "tag": "button",
+   "href": "",
+   "result": "external/excluded"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 14,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 15,
+   "name": "Asked for",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 16,
+   "name": "Columns",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 17,
+   "name": "Export 6 rows",
+   "tag": "button",
+   "href": "",
+   "result": "NOTHING"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 18,
+   "name": "Request",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 19,
+   "name": "Customer",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 20,
+   "name": "Asked for",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 21,
+   "name": "Town",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 22,
+   "name": "Came in",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 23,
+   "name": "Status",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 24,
+   "name": "Rosa Delgado",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 25,
+   "name": "Andrea Dalton",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 26,
+   "name": "Kevin Marsh",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 27,
+   "name": "Tom Ellis",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 28,
+   "name": "Ben Harlan",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  },
+  {
+   "screen": "nav Requests",
+   "i": 29,
+   "name": "June Whitlow",
+   "tag": "button",
+   "href": "",
+   "result": "acts"
+  }
+ ]
+}

@@ -181,7 +181,9 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
   const billing = billingOf(invoices, payments, w.card, owedNow)
   const out = invoices.filter((i) => i.balance > 0).sort((a, b) => (a.status === "past-due" ? 0 : 1) - (b.status === "past-due" ? 0 : 1) || a.dueOn.localeCompare(b.dueOn))[0]
   const unpaid = invoices.reduce((n, i) => n + i.balance, 0) + owedNow
-  const next = jobs.filter((j) => j.open).sort((a, b) => a.sortDay.localeCompare(b.sortDay))[0]
+  // the next visit is the soonest one from today on; a late one (its day has passed and it is not complete) is next only when nothing is ahead of it
+  const openJobs = jobs.filter((j) => j.open).sort((a, b) => a.sortDay.localeCompare(b.sortDay))
+  const next = openJobs.find((j) => !j.day || j.day.iso >= WEEK_TODAY) ?? openJobs[0]
   const first = w.name.split(" ")[0]!
   const [zones, controller, gate] = w.yard ?? []
   const marketing = w.marketingEmail ? `Opted in ${shortDate(w.since)} by the customer on the website` : undefined

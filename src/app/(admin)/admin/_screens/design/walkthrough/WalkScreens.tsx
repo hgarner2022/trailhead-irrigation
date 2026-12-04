@@ -47,11 +47,11 @@ import { money } from "@/lib/admin/format"
 const LIVE_TODAY = "2026-11-12T19:56:30Z"
 
 /** The Jobs grid of the design with New job wired: it opens the sheet, and Add job opens the flow at Schedule. */
-export function WalkJobsGrid({ rows, onOpen, onNew }: { rows: GridJob[]; onOpen: (id: string) => void; onNew: () => void }) {
+export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: GridJob[]; onOpen: (id: string) => void; onNew: () => void; tech?: boolean }) {
   const out = rows.filter((r) => r.billingState === "bill-sent" || r.billingState === "overdue").length
   return (
     <div data-slot="jobs-grid-design">
-      <PageHeader title="Jobs" context={`${rows.length} jobs. ${out} invoices out.`} primary={<Button size="touch" type="button" onClick={onNew}>New job</Button>} />
+      <PageHeader title="Jobs" context={tech ? `${rows.length} jobs.` : `${rows.length} jobs. ${out} invoices out.`} primary={<Button size="touch" type="button" onClick={onNew}>New job</Button>} />
       <DataGrid
         columns={jobGridColumns}
         card={jobGridCard}
@@ -167,7 +167,7 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "quote":
       return <QuoteRoute id={route.id ?? ""} canSee={canSeeQuote} />
     case "jobs":
-      return <WalkJobsGrid rows={rows} onOpen={onOpenJob} onNew={() => onNew()} />
+      return <WalkJobsGrid rows={rows} onOpen={onOpenJob} onNew={() => onNew()} tech={tech} />
     case "customers":
       return <CustomersList onOpen={onOpenCustomer} canSee={canSeeCustomer} />
     case "invoices":

@@ -1,0 +1,22 @@
+Stripe's own page, drawn here as a placeholder. No card is entered and nothing is charged.
+
+Trailhead Lawn & Irrigation
+Pay Trailhead Lawn & Irrigation
+
+$145
+
+Invoice INV-2027-0001 for your repair at 480 Briggs St
+
+Email
+
+andrea.dalton@example.com
+
+Card information
+
+1234 1234 1234 1234
+MM / YY
+CVC
+Save my payment method for future use
+Processing
+
+Powered by Stripe

@@ -2,7 +2,8 @@ import type { SearchHit } from "@/lib/admin/search-hit"
 import { CUSTOMER_STATUS_WORDS } from "@/lib/customers/status"
 import { type CustomerPageData, customerPageOf, withStatus } from "../customer-fixtures"
 import { INVOICE_ROWS, invoicePageOf, type InvoiceFixture, type InvoiceListRow, type InvoicePageData } from "../invoice-fixtures"
-import { allRows, GRID_ROWS, contactOf, customerIdOf, customerOfJob, isActiveAgain, isRealCustomer, rowOf } from "./jobs-data"
+import { daleAtSixZones } from "./dale-page"
+import { allRows, bindInvoices, GRID_ROWS, contactOf, customerIdOf, customerOfJob, isActiveAgain, isRealCustomer, rowOf } from "./jobs-data"
 import type { Route } from "./routes"
 import { readChoice } from "@/app/_flows/walkthrough/marketing-choice"
 import { fullName, serviceWords, stateOf } from "../requests/request-model"
@@ -85,7 +86,7 @@ function customerPageBase(id: string): CustomerPageData | null {
   if (id === "dale") {
     const d = customerPageOf("two-seasons")
     // the number his pass page, the New job sheet and a request's match all use
-    return swapContact(d, { id: "dale", contact: { ...d.contact, phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } })
+    return daleAtSixZones(swapContact(d, { id: "dale", contact: { ...d.contact, phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } }))
   }
   // the four of the customer-status design, as built in `customerPageOf`: their status is read from their jobs, never typed here
   // each of the four has their own number (the fixtures all carry Andrea's)
@@ -123,8 +124,8 @@ export function customerRows(): CustomerListRow[] {
   const others = ids.flatMap((id): CustomerListRow[] => {
     const p = customerPage(id)
     if (!p) return []
-    const open = p.jobs.find((j) => j.open)
-    return [{ id, name: p.name, street: p.address.join(", ").replace(", CO", ""), next: open ? (open.day ? (open.day.iso === WEEK_TODAY ? "Today" : shortDate(open.day.iso)) : "Unscheduled") : "None", unpaid: Number((p.unpaid ?? "$0").replace(/\D/g, "")), pass: "" }]
+    // the list reads the customer page's own Next tile, so the two never disagree
+    return [{ id, name: p.name, street: p.address.join(", ").replace(", CO", ""), next: p.band.next.value, unpaid: Number((p.unpaid ?? "$0").replace(/\D/g, "")), pass: "" }]
   })
   return [...CUSTOMER_ROWS, ...others]
 }
@@ -143,6 +144,7 @@ export const INVOICES: InvoiceListRow[] = [
   row("inv-hal", "0003", "Hal Reed", "41 Cottonwood Dr", "Spring turn-on", 145, "2026-04-20", "2026-05-04", "past-due", RYAN, { jobId: "hal-turn-on" }),
   { ...INVOICE_ROWS.find((r) => r.id === "i35")!, id: "inv-35-joe", number: "INV-2026-0036", customerId: "other-joe-alvarez", jobId: "g-joe", dueOn: "2026-11-06", sentOn: "2026-10-23", who: AARON },
 ]
+bindInvoices((jobId) => INVOICES.find((i) => i.jobId === jobId))
 
 const swapAll = (text: string, pairs: readonly (readonly [string, string])[]) => pairs.reduce((s, [a, b]) => (a && s.includes(a) ? s.replaceAll(a, b) : s), text)
 const FIXTURE_OF: Record<InvoiceListRow["status"], InvoiceFixture> = { sent: "sent", "past-due": "past-due", paid: "paid-card", refunded: "refunded", canceled: "canceled" }

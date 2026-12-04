@@ -1,0 +1,151 @@
+Skip to content
+Trailhead
+Lawn & Irrigation
+Home
+Schedule
+Customers
+Requests
+2 new
+2
+Quotes
+2 waiting
+2
+Jobs
+Invoices
+4 past due
+4
+Reports
+Settings
+RG
+Ryan
+Toggle Sidebar
+Search
+⌘K
+Prototype
+·
+Customers
+›
+Greg Olsen
+Start over
+‹ 
+Customers
+Greg Olsen
+Active
+
+Customer since Sep 2026 · 5 Birch Ln, Erie
+
+New job
+Send a message
+Collect payment
+More
+
+Next visit
+
+None
+
+Nothing scheduled
+
+Unpaid
+
+$115
+
+Invoice sent, due Nov 24
+
+Season Pass
+
+None
+
+No Season Pass
+
+Card on file
+
+No card
+
+Add one when you collect
+
+Jobs
+Job	Day	Who	Status	Billing
+Fall blowout	
+Nov 10, 2026
+8:30 am
+	Aaron	
+Complete	
+Invoice sent
+due Nov 24
+Quotes
+New quote
+Quote:
+Q-2026-0008
+Larger sprinkler repair, $860
+Sent
+Billing
+
+$115 unpaid. Invoice INV-2026-0044 sent Nov 10, due Nov 24.
+
+Card on file
+No card yet
+Send card link
+Invoices and payments
+Invoice	Amount	Status	
+Buttons
+
+
+Invoice:
+INV-2026-0044
+Sent Nov 10, due Nov 24
+Fall blowout
+	$115	
+Invoice sent	
+Remind
+Messages
+Check delivery
+Date	Message	Channel	Status
+Nov 10	
+Invoice
+Trailhead: invoice INV-2026-0044 for your fall blowout, $115, due Nov 24.
+	
+Text	
+Sent
+Notes and history
+Add a note
+Add note
+Nov 10 · Ryan · Sent invoice INV-2026-0044, $115, due Nov 24
+Nov 10 · Ryan · Sent a reminder for quote Q-2026-0008 by text
+Nov 8 · Ryan · Sent quote Q-2026-0008 by text
+Nov 8 · Ryan · Quote created by the office
+Contact
+Edit
+(970) 555-0165
+greg.olsen@example.com
+Property
+Edit
+Address
+5 Birch Ln, Erie, CO
+Zones
+8
+Controller
+Hunter Pro-C, garage
+Gate code
+None
+Must be home
+No
+Consent
+Consent history
+Texts and email about your visits and billing
+
+Allowed
+
+Agreed Sep 21, 2026 on the website, terms v3
+
+Marketing
+Not in marketing
+Email
+Off, never asked
+Text
+Off, never asked
+Contact by
+Text
+Email
+Both
+
+The channel for receipts, invoices and visit texts.

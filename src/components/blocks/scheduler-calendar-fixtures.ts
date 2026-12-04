@@ -6,7 +6,7 @@ import type { GridColumn } from "./time-grid-types"
 
 // The calendar's fixtures: Ryan Garner and Tech Two, the week of Monday Nov 23 2026 (today is Wednesday the 25th, 10:20 am) and the month of
 // November. Real `Visit` and `Person` shapes; first names and street addresses only. The week holds a full Tuesday in Erie, an overlap that is a
-// conflict (Thursday), a 30 minute blowout beside a 2 hour repair, three Any time visits, Ryan off Wednesday 12 to 2, Tech Two off all Thursday,
+// conflict (Thursday), a 30 minute blowout beside a 2 hour repair, Ryan off Wednesday 12 to 2, Tech Two off all Thursday,
 // two visits the customer has not been told about, one Waiting on customer and done visits on Monday.
 
 export const RYAN = "person_truck-1"
@@ -57,10 +57,10 @@ const ROWS: Row[] = [
   R("v22", FRI, RYAN, "08:30", 60, "turn-on", "Rock Creek Cir", "Dina", "Broomfield"),
   R("v23", FRI, RYAN, "10:00", 60, "inspection", "Aspen Ct", "Kit", "Broomfield"),
   R("v24", FRI, TECH, "09:00", 90, "inspection", "Maple St", "Joel", "Longmont"),
-  // Any time: a day and no start
-  R("a1", TUE, RYAN, null, 60, "turn-on", "Larkspur Dr", "Mia"),
-  R("a2", WED, TECH, null, 60, "turn-on", "Ash Ct", "Ben", "Lafayette"),
-  R("a3", FRI, RYAN, null, 90, "inspection", "Willow Ln", "Ada", "Broomfield"),
+  // A visit with a day has a start time (Hannah, Dec 3 2026); the three that used to be "Any time" took the first free half hour of their person's day
+  R("a1", TUE, TECH, "10:00", 30, "blowout", "Larkspur Dr", "Mia"),
+  R("a2", WED, TECH, "13:00", 60, "turn-on", "Ash Ct", "Ben", "Lafayette"),
+  R("a3", FRI, RYAN, "13:00", 90, "inspection", "Willow Ln", "Ada", "Broomfield"),
 ]
 
 const visitOf = (r: Row): Visit => ({
@@ -71,7 +71,7 @@ const blocksOf = (rows: Row[]): GridBlock[] => rows.flatMap((r) => { const b = b
 
 /** Every visit of the week with a time. */
 export const WEEK_BLOCKS: GridBlock[] = blocksOf(ROWS.filter((r) => r.at))
-/** The three Any time visits. */
+/** Nothing here: every visit of the week with a day has a start (the Any time lane is drawn only when something is in it). */
 export const WEEK_ANYTIME: GridBlock[] = blocksOf(ROWS.filter((r) => !r.at))
 export const WEEK_VISITS: Visit[] = ROWS.map(visitOf)
 
