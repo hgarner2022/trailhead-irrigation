@@ -50,7 +50,7 @@ export function WalkHome({ onOpenJob, onOpenCustomer }: { onOpenJob: (id: string
     else if (label === "Retry") {
       const key = rowKey(a)
       setGone((g) => [...g, key])
-      undoToast("Retried.", () => setGone((g) => g.filter((k) => k !== key)))
+      undoToast("Retrying that task.", () => setGone((g) => g.filter((k) => k !== key)))
     } else if (label === "Open customer") {
       const id = customerOf(a)
       if (id) onOpenCustomer?.(id)

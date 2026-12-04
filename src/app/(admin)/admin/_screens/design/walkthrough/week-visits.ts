@@ -29,6 +29,8 @@ export interface WeekVisit {
   /** the day was left open on an earlier day and never marked complete */
   late?: boolean
   waiting?: boolean
+  /** a visit of a Season Pass (its job is the pass, "Season Pass 2026") */
+  pass?: boolean
   /** moved and the customer has not been notified: where it was */
   was?: { day: string; start: number }
 }
@@ -61,6 +63,7 @@ function fromWorld(v: Visit): WeekVisit {
     minutes: v.minutes ?? 30,
     who,
     price: v.price ?? 0,
+    ...(v.isPass ? { pass: true } : {}),
     ...(v.status === "completed" ? { done: true, ...(paid === "venmo" || paid === "check" || paid === "card" ? { paidBy: paid } : {}) } : {}),
     ...(v.status !== "completed" && v.scheduledOn! < SAMPLE_TODAY ? { late: true } : {}),
   }

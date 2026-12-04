@@ -1,6 +1,6 @@
 import type { GridJob, GridStatus, BillingState } from "../JobsGridDesign"
 import { type JobPageData, type JobState, jobPageOf } from "../job-fixtures"
-import { passPageOf, returnTripOf, type MultiTripData, type PassState } from "../trip-fixtures"
+import { FALL, SPRING, passPageFromTrips, passPageOf, returnTripOf, tripOf, type MultiTripData, type PassState } from "../trip-fixtures"
 import type { PageCustomer } from "../JobPageTrips"
 import { jobGridRow } from "../quotes/quote-grid"
 import { walkQuotes } from "../quotes/quote-store"
@@ -85,8 +85,14 @@ const PAID_WORD = { venmo: "Venmo", check: "Check", card: "card" } as const
 const newWeekRow = (w: (typeof WEEK_VISITS)[number]): GridJob => {
   const stage: GridStatus = w.done ? "done" : w.late ? "late" : w.day === WEEK_TODAY ? "today" : "scheduled"
   const money: Pick<GridJob, "billingState" | "billing"> = w.done ? (w.paidBy ? { billingState: "paid", billing: `Paid, ${PAID_WORD[w.paidBy]}` } : { billingState: "owed", billing: `$${w.price} unpaid` }) : { billingState: null, billing: "" }
+  // a Season Pass visit is a visit of the pass: the job is the pass, its turn-on done in April and its blowout the visit of the week
+  if (w.pass) return { ...g(w.id, w.name, "Season Pass", `Season Pass ${PASS_NUMBER[w.id] ?? "TH-2026-0012"}`, w.property, stage, w.done ? "2 of 2 complete" : "1 of 2 complete", w.price + PASS_TURN_ON, money.billingState, money.billing, weekNext(w), w.who), season: "2026" }
   return { ...g(w.id, w.name, w.service, w.service, w.property, stage, w.done ? "1 of 1 complete" : "0 of 1 complete", w.price, money.billingState, money.billing, weekNext(w), w.who), season: w.done ? "2026" : "" }
 }
+/** The pass number of a Season Pass visit of the week. */
+const PASS_NUMBER: Record<string, string> = { "job-f2": "TH-2026-0012" }
+/** The spring turn-on of a pass at eight zones, done and charged in April. */
+export const PASS_TURN_ON = 145
 const newWeekRows: GridJob[] = WEEK_VISITS.filter((w) => w.isNew).map(newWeekRow)
 export const GRID_ROWS: GridJob[] = [...BASE_ROWS.map(weekRow), ...newWeekRows]
 
@@ -188,6 +194,32 @@ function dalePassRaw(next: boolean, base?: MultiTripData): MultiTripData {
   }
 }
 
+/**
+ * The Season Pass page of a pass visit of the week (Christopher Bishop's, round 6): the pass fixture with his number, street, gate, card and eight zones, its spring turn-on done and charged on Thu Apr 30 ($145) and its fall blowout
+ * the visit of the week ($115, charged to the card as agreed). Every string is written for him and for those days, as Dale's pages are.
+ */
+function weekPassPage(row: GridJob): MultiTripData {
+  const w = weekVisitOf(row.id)!
+  const number = PASS_NUMBER[row.id] ?? "TH-2026-0012"
+  const spring = tripOf(SPRING, "t1", "charged", { day: "Thu, Apr 30", people: ["Ryan Garner"] })
+  const fall = tripOf(FALL, "t2", w.done ? "done" : "today", { day: w.day === WEEK_TODAY ? `Today, ${weekDayShort(w.day).replace(",", "")}` : weekDayShort(w.day), time: weekFacts(w).time, people: [w.who] })
+  const d = passPageFromTrips([spring, fall])
+  const [street] = row.property.split(", ")
+  const t = JSON.stringify({ ...d, columns: d.columns.map((c) => (c.heading === "Season Pass" ? { ...c, rows: c.rows.filter(([k]) => k !== "Timing") } : c)) })
+    .replaceAll("Andrea", row.name.split(" ")[0]!)
+    .replaceAll("TH-2027-0008", number)
+    .replaceAll("480 Briggs St", street!)
+    .replaceAll("4417", "4512")
+    .replaceAll("Side gate by the garage, dog is friendly.", "Side gate sticks. Lift the latch and push.")
+    .replaceAll("Sold Oct 27, website", "Sold Mar 9, website")
+    .replaceAll("2026-10-27", "2026-03-09")
+    .replaceAll("2027-05-03T", "2026-04-30T")
+    .replaceAll("Mon, May 3", "Thu, Apr 30")
+    .replaceAll("Tue, Oct 12", weekDayShort(w.day))
+  const out = JSON.parse(t) as MultiTripData
+  return { ...out, pass: out.pass && { ...out.pass, season: 2026, number, firstName: row.name.split(" ")[0]!, lastName: row.name.split(" ").slice(1).join(" "), zones: 8 } }
+}
+
 /** A job in the week reads its Day, Time and Who (and Waiting on customer) from its visit record, and the day and time the fixture words repeat in its messages and history. */
 function withWeek(id: string, data: JobPageData): JobPageData {
   const w = weekVisitOf(id)
@@ -222,6 +254,7 @@ export function jobView(id: string, sit: Situation = {}): JobView {
   if (sit.pass && id.startsWith("dale-pass")) return { kind: "trips", data: dalePass(id === "dale-pass-2027", passPageOf(sit.pass)), customer: dale }
   if (id.startsWith("dale-pass")) return { kind: "trips", data: dalePass(id === "dale-pass-2027"), customer: { id: "dale", name: "Dale Whitaker", phone: { text: "(970) 555-0140", href: "tel:+19705550140" } } }
   const c = contactOf(row.name)
+  if (row.service === "Season Pass" && weekVisitOf(id)) return { kind: "trips", data: weekPassPage(row), customer: { id: customerIdOf(row.name), name: row.name, phone: { text: c.text, href: c.href } } }
   const wk = withWeek(id, jobPageOf(sit.state ?? STATE_OF(row)))
   // a done job that is not on this week's calendar says the day it was finished, never "Today"
   const doneOn = DONE_ON[id]
