@@ -14,6 +14,7 @@ import { money as quoteMoney, quoteTotal, QUOTE_PILL, type ApprovedJob, type Quo
 import { worldCustomer, type WorldCustomer } from "./world-customers"
 import { shortDate, money } from "@/lib/admin/format"
 import { WORLD_MESSAGES } from "@/lib/admin/fixtures/world-messages"
+import { eventWords } from "@/lib/events/words"
 import { clientName, worldClient } from "@/lib/admin/fixtures/world"
 
 // The customer page of every person in the walkthrough's world who has no hand-shaped one (docs/plans/2026-11-20-handoff.md, gap 2), worked out from
@@ -136,8 +137,8 @@ function billingOf(invoices: readonly InvoiceListRow[], payments: readonly Custo
 
 const msg = (id: string, at: string, w: WorldCustomer, kind: Message["kind"], email: string, text: string): Message => ({ id, clientId: "c-1", channel: w.channel === "email" ? "email" : "sms", kind, body: w.channel === "email" ? email : text, at, status: "sent" })
 
-/** What the one world sent this customer, texts and emails, made from their own visits (`world-messages.ts`); the customer's replies are the phone's thread only (the desktop shows them when two-way texting is built). */
-export const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filter((m) => !m.direction && worldClient(m.clientId) && clientName(worldClient(m.clientId)!) === name)
+/** What the one world sent this customer, texts and emails, made from their own visits (`world-messages.ts`), and the customer's replies by text (the backend stores them, `inbound_message`). A reply is a row of the Messages block and a line of Notes and history, "Replied by text: ...". */
+export const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filter((m) => worldClient(m.clientId) && clientName(worldClient(m.clientId)!) === name)
 
 function messagesOf(w: WorldCustomer, invoices: readonly InvoiceListRow[]): Message[] {
   return invoices.flatMap((i): Message[] => {
@@ -155,6 +156,13 @@ function notesOf(invoices: readonly InvoiceListRow[], payments: readonly Custome
   const fromJobs = made.flatMap((j) => j.history.map((h, k) => ev(`n-${j.jobId}-${k}`, h.at, h.actor, h.what, h.note)))
   return [...sent, ...paid, ...fromQuotes, ...fromJobs].sort((a, b) => b.at.localeCompare(a.at))
 }
+
+/** A customer's replies by text as lines of Notes and history, in the event's own words (`message.received`: "Replied by text: Gate will be unlocked."). */
+const repliesOf = (name: string): TimelineLine[] =>
+  worldMessagesOf(name).filter((m) => m.direction === "in").map((m) => {
+    const said = eventWords({ kind: "message.received", who: "customer", detail: { preview: m.body.slice(0, 120) } })
+    return { id: `n-${m.id}`, at: m.at, actor: said.actor, what: said.what, kind: "event" }
+  })
 
 /** The identity of someone with no fixture: a person made in the prototype, or one a request became. Read from the job's quote when it has one. */
 export function identityOf(id: string, rows: readonly GridJob[], quotes: readonly QuoteRecord[]): WorldCustomer | null {
@@ -233,7 +241,7 @@ export function buildWorldCustomer(id: string, input: WorldInput): CustomerPageD
     billing,
     messages: [...worldMessagesOf(w.name), ...messagesOf(w, invoices)].sort((a, b) => b.at.localeCompare(a.at)),
     photos: [],
-    notes: notesOf(invoices, payments, quotes, made),
+    notes: [...repliesOf(w.name), ...notesOf(invoices, payments, quotes, made)].sort((a, b) => b.at.localeCompare(a.at)),
     property: zones ? [["Zones", zones], ["Controller", controller!], ["Gate code", gate!], ["Must be home", "No"]] : NO_YARD,
     consent: {
       agreed: `Agreed ${dayLong(w.since)} ${source === "Website" ? "on the website" : "by phone, with the office"}, terms v3`,

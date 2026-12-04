@@ -29,6 +29,8 @@ import { WalkPhone } from "./WalkPhone"
 import { isEmbedded, loadPlace, savePlace, type Device } from "./walk-persist"
 import { FIELD_DAY } from "@/components/blocks/admin-nav"
 import { OFFICE_STEPS, TECH_STEPS, type ExtraKey, type TechKey, type Who } from "./walk-guide"
+import { WalkMessagesProvider, useWalkMessagesHost } from "./walk-messages"
+import { MessageRedirectProvider } from "../../message-redirect"
 
 // The one clickable admin prototype (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2): the real AdminShell around a screen chosen by
 // an in-memory route stack, no Next router and no address changes (Storybook owns the URL). Navigation is by intercepting the links the pages
@@ -77,7 +79,7 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
   const [device, setDevice] = useState<Device>("desktop")
   const [stack, setStack] = useState<Route[]>(() => resumed?.stack ?? startStack ?? [start])
   const [epoch, setEpoch] = useState(0)
-  const [sheet, setSheet] = useState<{ customer?: string; day?: string; key: number } | null>(startSheet ? { customer: startSheet.customer, key: 1 } : null)
+  const [sheet, setSheet] = useState<{ customer?: string; day?: string; phone?: string; key: number } | null>(startSheet ? { customer: startSheet.customer, key: 1 } : null)
   const [quoteSheet, setQuoteSheet] = useState<{ customer?: string; choice?: CustomerChoice; pick?: ServicePick; key: number } | null>(null)
   const [made, setMade] = useState(0)
   // The guide (Dec 1 2026): who you are, the step you are on, and a screen that is not a route (Messages, the empty states); the tech's view is its own screen
@@ -132,6 +134,9 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
     })
   }, [])
 
+  // Messages: the conversations' state and the drawer (the top bar's icon, Home's rows, a customer's Send a message); a number no customer has goes to New job's New customer with the number filled in
+  const host = useWalkMessagesHost({ go, onNewCustomer: (phone) => (setQuoteSheet(null), setSheet({ phone, key: Date.now() })) })
+
   // A Cmd+K hit: a customer, a job, a request, a quote or an invoice (by its number) opens its own page
   const goHit = (kind: string, id: string) => go({ screen: kind as "customer" | "job" | "request" | "quote" | "invoice", id })
 
@@ -153,6 +158,8 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
       const href = a.getAttribute("href") ?? ""
       if (href.startsWith("#")) return
       stop()
+      // a customer's text on Home opens its conversation in the drawer
+      if (href.startsWith("/admin/messages")) { const id = new URL(href, "http://prototype.local").searchParams.get("conversation"); if (id) host.value.open(id); return }
       // the phone bar's My day (a person who takes visits): the field view with their own visits
       if (href === FIELD_DAY) return (setWho("ryanField"), setStep("day"), setExtra(null))
       const route = parseHref(href)
@@ -252,8 +259,10 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
   return (
     <ReceiptOwner.Provider value={ownerFirst}>
     <ReceiptOwnerId.Provider value={ownerId}>
+    <WalkMessagesProvider value={host.value}>
+    <MessageRedirectProvider value={host.redirect.value} handles={host.redirect.handles} keepEmail>
     <div data-slot="walkthrough" data-route={`${top.screen}${top.id ? `:${top.id}` : ""}`} style={{ display: "contents" }} onClickCapture={onClickCapture} onKeyDownCapture={onKeyDownCapture}>
-      <AdminShell mine key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
+      <AdminShell mine messages={{ count: host.count, onOpen: host.openList }} key={`${top.screen}:${top.id ?? ""}`} current={SECTION_OF[top.screen]} user={USER} defaultSearchOpen={startSearch} requests={{ count: newCount(requests) }} quotes={{ count: waitingCount(Object.values(quoteWorld.quotes)) }} invoices={{ count: pastDueCount(INVOICES) }} onSearch={async (q) => [...searchWorld(q), ...searchDays(q)]} profileHref="/admin/profile" helpHref="/admin/help">
         <ToastBridge toastRef={toastRef} laterRef={laterToast} />
         {!embedded && <WalkGuide who={who} step={step} onWho={onWho} onStep={onStep} device={embedded ? undefined : device} onDevice={onDevice} />}
         <Strip stack={stack} onJump={jump} onStartOver={startOver} owner={ownerFirst} />
@@ -265,9 +274,12 @@ function OfficeWalk({ start = START, startStack, startSearch = false, startSheet
         <NewQuoteHost sheet={quoteSheet} onClose={() => setQuoteSheet(null)} onCreated={(id) => (setQuoteSheet(null), go({ screen: "quote", id }))} />
       </AdminShell>
       <ScheduleOverlays store={walkSchedule()} people={WALK_PEOPLE} />
+      {host.drawer}
       {receiptToast.toast && <ReceiptToast text={receiptToast.toast.text} onView={() => (openReceipt(receiptToast.toast!.paid), receiptToast.clear())} />}
       {message && <MessageView channel={message.channel} paid={message.paid} onClose={() => setMessage(null)} />}
     </div>
+    </MessageRedirectProvider>
+    </WalkMessagesProvider>
     </ReceiptOwnerId.Provider>
     </ReceiptOwner.Provider>
   )

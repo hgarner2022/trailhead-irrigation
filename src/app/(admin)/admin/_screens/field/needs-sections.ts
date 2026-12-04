@@ -12,6 +12,7 @@ const SECTION: Partial<Record<Attention["kind"], NeedSection>> = {
   "customer-changed": "Customers",
   "pass-cancelled": "Customers",
   "text-undelivered": "Customers",
+  "text-reply": "Customers",
   "charge-failed": "Money",
   owed: "Money",
   "charge-not-pressed": "Money",

@@ -559,10 +559,49 @@ export const messageLog = pgTable(
     /** Twilio's error code on an undelivered or failed report ("30007"), null otherwise */
     deliveryError: text("delivery_error"),
     sentAt: ts("sent_at"),
+    /** the signed-in person's email who typed an office text (kind `note`); null for every automatic message and for rows from before two-way texting */
+    sentBy: text("sent_by"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [unique("message_log_kind_customer_key_unique").on(t.kind, t.customerId, t.key), index("message_log_provider_id_idx").on(t.providerId)],
+)
+
+/**
+ * A text a customer (or anyone) sent to the company number (docs/DATA_MODEL.md, inbound_message). Kept apart from `message_log`, which is
+ * one row per message we sent and needs a customer: an unknown number has none. One row per Twilio message sid, so a repeated webhook stores nothing twice.
+ * The conversation is the customer, or the phone when no customer has that number. Read state is shared by the whole team.
+ */
+export const inboundMessage = pgTable(
+  "inbound_message",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `in_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    /** the customer whose phone it came from; null for a number no customer has */
+    customerId: text("customer_id").references(() => customer.id),
+    /** the sender's number as E.164 when it is a US number, else as Twilio sent it */
+    fromPhone: text("from_phone").notNull(),
+    body: text("body").notNull(),
+    /** Twilio's MessageSid */
+    twilioSid: text("twilio_sid").notNull(),
+    /** how many pictures came with it (the pictures themselves are not kept yet) */
+    mediaCount: integer("media_count").notNull().default(0),
+    /** more than one customer had this number and the text was given to the most recently active one */
+    ambiguous: boolean("ambiguous").notNull().default(false),
+    /** `stop` or `start` when the whole text was an opt-out or opt-in word; null for any other text */
+    keyword: text("keyword"),
+    receivedAt: ts("received_at").notNull().defaultNow(),
+    /** when a team member opened the conversation; null while nobody has. A STOP or START is stored already read */
+    readAt: ts("read_at"),
+    /** who opened it: the person's email, or `system` for an opt-out word */
+    readBy: text("read_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("inbound_message_sid_unique").on(t.organizationId, t.twilioSid),
+    index("inbound_message_customer_idx").on(t.organizationId, t.customerId, t.receivedAt),
+    index("inbound_message_phone_idx").on(t.organizationId, t.fromPhone, t.receivedAt),
+  ],
 )
 
 export const apiKey = pgTable(

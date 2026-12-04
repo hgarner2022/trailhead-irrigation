@@ -17,6 +17,7 @@ import { HomeRequestRows } from "./WalkRequests"
 import { CollectDialog, CopyDialog } from "../CustomerDialogs"
 import { cardLinkCopy } from "../confirm-copy"
 import { contactOf, customerIdOf, rowOf } from "./jobs-data"
+import { useWalkMessages } from "./walk-messages"
 
 // Home over the Schedule's own calendar (docs/plans/2026-11-30-panels-to-pages-plan.md, decision 3): a stop on Home is a visit, so it PEEKS, the same
 // slim `VisitPeek` the Schedule opens (Edit, Mark complete for today or earlier, Open job), and the page stays under it. Open job, and Edit (which lives on the
@@ -35,7 +36,10 @@ export function WalkHome({ onOpenJob, onOpenCustomer }: { onOpenJob: (id: string
   const [gone, setGone] = useState<readonly string[]>([])
   const [collect, setCollect] = useState<string | null>(null)
   const [cardLink, setCardLink] = useState<Attention | null>(null)
-  const data = useMemo(() => { const d = homeData(state); return { ...d, attention: d.attention.filter((a) => !gone.includes(rowKey(a))) } }, [state, gone])
+  // a customer's text that waits is a Customers row, in the backend's words; it opens that conversation in the Messages drawer and goes when the thread is read
+  const messages = useWalkMessages()
+  const replies = messages?.rows
+  const data = useMemo(() => { const d = homeData(state); return { ...d, attention: [...(replies ?? []), ...d.attention].filter((a) => !gone.includes(rowKey(a))) } }, [state, gone, replies])
   const [open, setOpen] = useState<string | null>(null)
   const visit = open ? state.visits.find((v) => v.id === open) : undefined
   // in this world a one-visit job's id is its visit's id, as the Schedule's Open job reads it
@@ -43,7 +47,8 @@ export function WalkHome({ onOpenJob, onOpenCustomer }: { onOpenJob: (id: string
   const customerOf = (a: Attention) => a.customerId ?? (a.visitId ? customerIdOf(state.meta[a.visitId]?.customer ?? "") : a.jobId ? customerIdOf(rowOf(a.jobId)?.name ?? "") : undefined)
   const onAttentionAction = async (a: Attention) => {
     const label = attentionLabel(a)
-    if (label === "Mark complete" && a.visitId) {
+    if (a.kind === "text-reply") messages?.open(a.key!)
+    else if (label === "Mark complete" && a.visitId) {
       store.dispatch({ type: "mark-done", id: a.visitId })
       setCollect(a.visitId)
     } else if (label === "Send card link") setCardLink(a)

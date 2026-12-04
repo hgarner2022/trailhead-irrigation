@@ -246,6 +246,7 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const fields = fieldList(d.changed)
       return fields.length ? `Property details changed: ${fields.join(", ")}` : "Property details changed"
     }
+    case "message.received": return str(d.preview) ? `Replied by text: ${str(d.preview)}` : "Replied by text"
     case "note": return str(d.text) ?? "Note"
     default: return "Something changed"
   }

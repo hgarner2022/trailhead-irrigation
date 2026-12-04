@@ -19,6 +19,7 @@ import { BILLING_WORDS, GRID_WORDS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTION
 import { allRows, customerRows, customerIdOf, INVOICES, customerPage, invoicePage, jobView, type CustomerListRow } from "./data"
 import { NewJob } from "../../NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../../CustomerPicker"
+import { formatPhone } from "@/lib/format/contact"
 import { NewJobContext } from "./new-job-context"
 import { ReportsScreen } from "../../ReportsScreen"
 import { WalkSettings } from "./WalkSettings"
@@ -81,11 +82,11 @@ export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: Grid
 const bestTimes = (town: Parameters<typeof bestTimesFor>[0]["town"], minutes: number, kind?: string) => bestTimesFor({ state: walkSchedule().getSnapshot(), people: walkRoutePeople(), today: WALK_SCHEDULE_WORLD.today, town, minutes, kind })
 
 /** The real New job sheet (`_screens/NewJob.tsx`) over the walkthrough's customers and catalogue; Add job makes a row and opens its page. */
-export function NewJobSheet({ sheet, onClose, onCreated, onMade, onActiveAgain, onNewQuote }: { sheet: { customer?: string; day?: string; key: number } | null; onClose: () => void; onCreated: (jobId: string) => void; onMade: () => void; onActiveAgain?: (name: string) => void; onNewQuote: (o: { customer: CustomerChoice; serviceName: string }) => void }) {
+export function NewJobSheet({ sheet, onClose, onCreated, onMade, onActiveAgain, onNewQuote }: { sheet: { customer?: string; day?: string; phone?: string; key: number } | null; onClose: () => void; onCreated: (jobId: string) => void; onMade: () => void; onActiveAgain?: (name: string) => void; onNewQuote: (o: { customer: CustomerChoice; serviceName: string }) => void }) {
   const actions = useMemo(() => makeNewJobActions(onMade, onActiveAgain), [onMade, onActiveAgain])
   if (!sheet) return null
   // Started from a customer: the customer is already chosen (with Change), as if picked from the list. Opened empty from the Jobs grid, the header or search.
-  const initial = sheet.customer ? { customer: { chosen: sheet.customer, isNew: false, person: EMPTY_PERSON, query: "", email: "" } } : undefined
+  const initial = sheet.customer ? { customer: { chosen: sheet.customer, isNew: false, person: EMPTY_PERSON, query: "", email: "" } } : sheet.phone ? { customer: { chosen: undefined, isNew: true, person: { ...EMPTY_PERSON, phone: formatPhone(sheet.phone) }, query: "", email: "" } } : undefined
   return (
     <>
       <NewJob key={sheet.key} data={WALK_DATA} today={WALK_TODAY} day={sheet.day} open onOpenChange={(o) => !o && onClose()} actions={actions} initial={initial} quotes onNewQuote={onNewQuote} onCreated={(made) => onCreated(made.jobId)} bestTimes={bestTimes} />

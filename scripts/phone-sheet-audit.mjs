@@ -2,7 +2,7 @@
 // A sheet passes when its left >= 0, its right <= the viewport, it is no wider than the 430 px frame and it is anchored to the bottom (not vertically centred).
 import { chromium } from "playwright"
 import { writeFileSync } from "node:fs"
-const BASE = "http://localhost:6017/iframe.html?viewMode=story&id="
+const BASE = `http://localhost:${process.env.PORT ?? 6017}/iframe.html?viewMode=story&id=`
 // [label, story id, presses (button names or "role:name" ...), selector of what opens]
 const CASES = [
   ["Create (+)", "admin-tech-view-app--quick-create", []],
@@ -12,9 +12,9 @@ const CASES = [
   ["Send the card link", "admin-tech-view-app--needs-action-send-card-link", []],
   ["Not complete", "admin-tech-view-at-the-visit--not-done", []],
   ["Move the visit", "admin-tech-view-finish-a-visit--move-the-visit", []],
-  ["Edit property", "admin-tech-view-at-the-visit--at-the-visit", ["Edit property"]],
+  ["Edit property", "admin-tech-view-at-the-visit--at-the-visit", ["Edit property"]] // the control is Ryan's (canReassign); no story opens it for an admin without playing a move first: not measured in the Dec 4 messages-finish pass,
   ["More (frame)", "admin-tech-view-app--more-for-an-admin", []],
-  ["People", "admin-tech-view-app--ryan-schedule", []],
+  ["People", "admin-tech-view-app--ryan-schedule", ["People: Everyone"]],
   ["More on a thread", "admin-tech-view-messages--thread", ["More"]],
 ]
 const pick = process.env.CASES ? process.env.CASES.split('|') : null
@@ -29,7 +29,7 @@ for (const width of only) {
       await p.goto(BASE + id, { timeout: 45000, waitUntil: 'domcontentloaded' })
       await p.waitForTimeout(1500)
       if (!presses.length) await p.waitForSelector('[role="dialog"], [data-slot="field-sheet"], [data-slot="sheet-content"]', { timeout: 25000 }).catch(() => {})
-      for (const name of presses) { await p.getByRole("button", { name }).first().click({ timeout: 3000 }); await p.waitForTimeout(600) }
+      for (const name of presses) { await p.getByRole("button", { name }).first().click({ timeout: 10000 }); await p.waitForTimeout(600) }
       row = { ...row, ...(await p.evaluate(() => {
         const els = [...document.querySelectorAll('[role="dialog"], [data-slot="field-sheet"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-radix-popper-content-wrapper] > *')]
         const el = els.map((e) => ({ e, r: e.getBoundingClientRect() })).filter((x) => x.r.width > 0).sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0]

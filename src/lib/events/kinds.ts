@@ -41,6 +41,7 @@ export const EVENT_KINDS = [
   "card.removed",
   "customer.edited",
   "property.edited",
+  "message.received",
   "note",
 ] as const
 export type EventKind = (typeof EVENT_KINDS)[number]

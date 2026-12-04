@@ -37,6 +37,8 @@ interface Row {
   to: string
   status: PillStatus
   statusLabel: string
+  /** the customer wrote it ("Replied by text"): no delivery state, and it came from the number, not to it */
+  inbound: boolean
   message: Message
 }
 
@@ -72,7 +74,7 @@ const COLUMNS: GridColumnDef<Row>[] = [
     },
   },
   { id: "to", accessorKey: "to", header: "To" },
-  { id: "status", accessorKey: "statusLabel", header: "Status", cell: ({ row }) => <StatusPill status={row.original.status} label={row.original.statusLabel} /> },
+  { id: "status", accessorKey: "statusLabel", header: "Status", cell: ({ row }) => (row.original.inbound ? null : <StatusPill status={row.original.status} label={row.original.statusLabel} />) },
 ]
 
 /** On a phone: the day, the kind, the first line, the channel, and the status. */
@@ -88,12 +90,13 @@ export function MessageTable({ messages, to, compact, toolbar = true }: MessageT
           id: m.id,
           at: m.at,
           date: shortDate(m.at, TIME_ZONE),
-          title: KIND_NAMES[m.kind],
+          title: m.direction === "in" ? "Replied by text" : KIND_NAMES[m.kind],
           preview: firstLine(m.body),
           channel: m.channel,
           to: m.toName ?? (m.channel === "sms" ? to.sms : to.email),
           status: pillOf(m),
-          statusLabel: statusWords(m),
+          statusLabel: m.direction === "in" ? "" : statusWords(m),
+          inbound: m.direction === "in",
           message: m,
         })),
     [messages, to.sms, to.email],
@@ -126,7 +129,7 @@ export function MessageTable({ messages, to, compact, toolbar = true }: MessageT
         {open && (
           <div className="flex flex-col gap-3 type-admin-body">
             <p className="text-muted-foreground">
-              {open.channel === "sms" ? "Text" : "Email"} to {open.to} · {open.date} · {open.statusLabel}
+              {open.inbound ? `Text from ${open.to}` : `${open.channel === "sms" ? "Text" : "Email"} to ${open.to}`} · {open.date}{open.statusLabel ? ` · ${open.statusLabel}` : ""}
             </p>
             <p className="whitespace-pre-wrap rounded-lg bg-stone p-3">{open.message.body}</p>
           </div>

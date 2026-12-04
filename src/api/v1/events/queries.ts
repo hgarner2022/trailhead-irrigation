@@ -61,6 +61,8 @@ export async function loadEvents(ctx: Ctx, filter: EventFilter, page: { limit: n
         filter.about ? eq(s.event.about, filter.about) : undefined,
         filter.aboutId ? eq(s.event.aboutId, filter.aboutId) : undefined,
         canSeeContact(ctx) ? undefined : techKinds,
+        // a customer's reply is read in the conversation (`conversations.get`), which a tech opens only for their own customers: the story of a record never carries it for them
+        isTech(ctx) ? sql`${s.event.kind} <> 'message.received'` : undefined,
         // a tech reads the story of their own visits only: an event on their visit, on their visit's job with no visit named, or about
         // their visit's customer or property with neither named (a note about the customer)
         rowInScope(ctx, s.event.visitId, s.event.jobId, s.event.customerId),
