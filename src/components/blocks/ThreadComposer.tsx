@@ -33,7 +33,7 @@ export function ThreadComposer({ note, notice, replacedBy, sendLabel, canSend, o
   const [problem, setProblem] = useState("")
   if (replacedBy) {
     return (
-      <p data-slot="thread-composer-replaced" className="w-full text-sm text-muted-foreground">
+      <p data-slot="thread-composer-replaced" className="w-full type-admin-body text-muted-foreground">
         {replacedBy}
       </p>
     )
@@ -57,12 +57,12 @@ export function ThreadComposer({ note, notice, replacedBy, sendLabel, canSend, o
         void send()
       }}
     >
-      {notice && <p className="text-xs text-warning">{notice}</p>}
-      <p className="text-xs text-muted-foreground">{note}</p>
+      {notice && <p className="type-admin-caption text-warning">{notice}</p>}
+      <p className="type-admin-caption text-muted-foreground">{note}</p>
       <FormRow label="Text to send" hideLabel hint={`${text.length}/${COMPOSER_MAX}`}>
         <Textarea value={text} maxLength={COMPOSER_MAX} rows={2} className="min-h-0 resize-none" onChange={(e) => setText(e.target.value)} placeholder="Running 20 minutes late." />
       </FormRow>
-      <p role="alert" className="text-sm text-destructive empty:hidden">
+      <p role="alert" className="type-admin-body text-destructive empty:hidden">
         {problem}
       </p>
       <Button type="submit" disabled={!text.trim() || !canSend || busy} className="min-h-11 self-end">

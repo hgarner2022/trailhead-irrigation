@@ -75,7 +75,7 @@ export function FieldTokens() {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-sm text-muted-foreground">Spacing is the 4 pt grid; 16 between two controls. One corner radius, 8 (rounded-lg), circles for avatars and header buttons. Elevation: a sheet is a 1 px border and the system's shadow in the app; the web draws none.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Spacing is the 4 pt grid; 16 between two controls. One corner radius, 8 (rounded-lg), circles for avatars and header buttons. Elevation: a sheet is a 1 px border and the system&apos;s shadow in the app; the web draws none.</p>
         </DsItem>
         <DsItem name="Motion" use="Short, ease-out, off under Reduce Motion.">
           <ul className="text-sm">

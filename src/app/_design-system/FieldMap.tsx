@@ -101,7 +101,7 @@ export function FieldMap() {
               <li>Navy ground (#2B3544), white peaks, the orange sun on a short flat horizon.</li>
               <li>Splash: the same badge centred on navy, nothing else, so the launch screen never needs updating.</li>
               <li>Dark mode icon: the same artwork; tinted variant uses the white peaks alone.</li>
-              <li>Final art: Hannah's logo file redrawn at 1024 by a designer; this sketch is for direction only.</li>
+              <li>Final art: Hannah&apos;s logo file redrawn at 1024 by a designer; this sketch is for direction only.</li>
             </ul>
           </div>
         </DsItem>

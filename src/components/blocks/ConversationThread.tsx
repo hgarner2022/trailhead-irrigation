@@ -31,8 +31,8 @@ function Bubble({ message, onOpenAbout }: { message: ThreadMessage; onOpenAbout?
   const words = wordsOf(message) || (message.mediaCount > 0 ? "(picture)" : "")
   return (
     <li data-slot="thread-message" data-direction={message.direction} className={cn("flex max-w-[85%] flex-col gap-1", ours ? "items-end self-end" : "items-start self-start")}>
-      <p className={cn("whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm", ours ? "bg-navy text-white" : "bg-stone text-foreground")}>{words}</p>
-      <p className={cn("text-xs", trouble ? "font-medium text-warning" : "text-muted-foreground")}>{ours ? metaOf(message) : timeOf(message.at)}</p>
+      <p className={cn("whitespace-pre-wrap break-words rounded-lg px-3 py-2 type-admin-body", ours ? "bg-navy text-white" : "bg-stone text-foreground")}>{words}</p>
+      <p className={cn("type-admin-caption", trouble ? "font-medium text-warning" : "text-muted-foreground")}>{ours ? metaOf(message) : timeOf(message.at)}</p>
       {message.about && onOpenAbout && (
         <Button type="button" variant="link" size="sm" className="h-auto min-h-11 px-0 text-primary-dark" onClick={() => onOpenAbout(message.about!)}>
           {aboutLabel(message.about)}
@@ -51,7 +51,7 @@ export function ConversationThread({ messages, now, onOpenAbout, loading, error,
   }, [newest])
   if (error) {
     return (
-      <div role="alert" className={cn("flex flex-col items-start gap-2 text-sm text-destructive", className)}>
+      <div role="alert" className={cn("flex flex-col items-start gap-2 type-admin-body text-destructive", className)}>
         <p>{error}</p>
         {onRetry && (
           <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onRetry}>
@@ -74,7 +74,7 @@ export function ConversationThread({ messages, now, onOpenAbout, loading, error,
     <div data-slot="conversation-thread" className={cn("flex flex-col gap-4", className)}>
       {byDay(messages).map((group) => (
         <section key={group.day} aria-label={separatorOf(group.at, now)} className="flex flex-col gap-3">
-          <h3 className="self-center text-xs font-medium text-muted-foreground">{separatorOf(group.at, now)}</h3>
+          <h3 className="self-center type-admin-caption font-medium text-muted-foreground">{separatorOf(group.at, now)}</h3>
           <ol className="flex flex-col gap-3">
             {group.messages.map((m) => (
               <Bubble key={m.id} message={m} onOpenAbout={onOpenAbout} />

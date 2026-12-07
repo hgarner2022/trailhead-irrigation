@@ -123,8 +123,9 @@ export function useGridDnd(o: DndOptions) {
 
   // The library reports a move with the pointer's PREVIOUS position, so a preview drawn from the event trails the pointer by one move (the ghost sat 15 minutes behind the label). Instead one frame
   // loop runs while a drag is in flight and reads the live position, scrolls the grid when the pointer nears an edge, and draws the place under it.
+  const tickRef = useRef<() => void>(() => {})
   const tick = useCallback(() => {
-    frame.current = requestAnimationFrame(tick)
+    frame.current = requestAnimationFrame(() => tickRef.current())
     const op = manager?.dragOperation
     if (!op?.source) return
     const { x, y } = op.position.current
@@ -133,6 +134,7 @@ export function useGridDnd(o: DndOptions) {
     const next = place({ operation: op } as unknown as Ev)
     setPreview((prev) => (same(prev, next) ? prev : next))
   }, [manager, place])
+  useEffect(() => { tickRef.current = tick }, [tick])
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   const titleOf = (id: string | number) => opts.current.blocks.find((b) => b.id === String(id))?.title

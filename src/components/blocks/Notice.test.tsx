@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { render, screen } from "@testing-library/react"
 import { AlertCircle } from "lucide-react"
 import { describe, expect, it } from "vitest"
@@ -22,7 +23,7 @@ describe("Notice", () => {
 
   it("draws an icon without announcing it and puts the action beside the words", () => {
     const { container } = render(
-      <Notice tone="error" icon={AlertCircle} action={<a href="/pay">Pay now</a>}>
+      <Notice tone="error" icon={AlertCircle} action={<Link href="/pay">Pay now</Link>}>
         $115 unpaid
       </Notice>,
     )

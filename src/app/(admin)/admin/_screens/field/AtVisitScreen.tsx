@@ -97,7 +97,11 @@ export function AtVisitScreen({ stop, who = "Ryan", today, people = [], history,
   const [moveOpen, setMoveOpen] = useState(false)
   const toast = useUndoToast()
   // Undo on the On my way line (or anything that takes the text back) puts the stop back before it started
-  useEffect(() => void (!onMyWaySent && !initialPhase && setPhase((p) => (p === "sent" ? "before" : p))), [onMyWaySent, initialPhase])
+  const [wasSent, setWasSent] = useState(onMyWaySent)
+  if (wasSent !== onMyWaySent) {
+    setWasSent(onMyWaySent)
+    if (!onMyWaySent && !initialPhase) setPhase((p) => (p === "sent" ? "before" : p))
+  }
   const [messaging, setMessaging] = useState(false)
   const [property, setProperty] = useState(false)
   const [mine, setMine] = useState<TimelineLine[]>([])
