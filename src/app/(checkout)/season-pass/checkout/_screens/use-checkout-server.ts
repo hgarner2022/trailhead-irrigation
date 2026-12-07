@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch } from "react"
+import { useCallback, useLayoutEffect, useRef, useState, type Dispatch } from "react"
 import type { Pass } from "@/lib/admin/types"
 import { SESSION_MAX_AGE_MS, toPass, type CheckoutAction, type CheckoutState } from "./checkout-state"
 import { toSubmission, type BeginCheckout, type BeginResult, type FinishResult, type FinishCheckout, type RenewCheckout, type RenewalPrefill } from "./checkout-submit"
@@ -24,9 +24,9 @@ export const NO_CONNECTION = "Try again."
 export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComplete, onRenew, renewal, season, moved }: Options) {
   // The server round trip; the buttons wait for it.
   const [busy, setBusy] = useState(false)
-  // Stripe's `onComplete` fires from inside its form, so it reads the answers through a ref.
+  // Stripe's `onComplete` fires from inside its form, so it reads the answers through a ref. Updated in the layout phase, not a passive effect: a passive effect can still be waiting when the card form's button first appears, and a completion in that gap would read the state before the pass and card session were in it and silently do nothing.
   const latest = useRef(state)
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = state
   })
   // Stripe's `onComplete` can fire more than once; the activation runs once at a time, and never again after it succeeded.
