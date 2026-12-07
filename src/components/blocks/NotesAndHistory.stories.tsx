@@ -84,3 +84,12 @@ export const Phone: Story = {
     </div>
   ),
 }
+
+/** A customer's reply to one of our texts (two-way texting) is a line of their story: "the customer: Replied by text: ..." with a preview only. */
+export const CustomerReplied: Story = {
+  args: { lines: timelineOf([{ id: "r1", at: "2026-12-04T18:41:00Z", kind: "message.received", who: "customer", whoName: "", detail: { preview: "Yes, Thursday works. Can you text when you are close?" } }, ...events], messages) },
+  render: (args) => narrow(<NotesAndHistory {...args} />),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/Replied by text: Yes, Thursday works/)).toBeInTheDocument()
+  },
+}
