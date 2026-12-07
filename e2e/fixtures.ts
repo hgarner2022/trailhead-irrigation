@@ -89,8 +89,8 @@ export async function drainQueue(): Promise<void> {
 
 /**
  * Checks what an office button should have put on screen and, when the open screen still shows the old state, reads the page fresh and checks again.
- * In a small share of runs (about one in five on a CI runner) a server action in the office answers correctly and carries the new data in its
- * response, and the screen that pressed the button keeps showing the old state for good (a closed New job sheet with no job panel, a visit still
+ * In a share of runs (roughly one in five to one in three) a server action in the office answers correctly and carries the new data in its
+ * response, and the screen that pressed the button keeps showing the old state for five seconds or more, sometimes past ten (a closed New job sheet with no job panel, a visit still
  * "Scheduled" after Mark done). The data is saved; only the open page is stale. The pull request that added this suite describes the trace. So a walk-through
  * is not made flaky by it and is not made blind to it either: every use is recorded on the test as a `stale-screen` annotation, which the report shows.
  */
