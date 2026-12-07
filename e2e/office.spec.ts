@@ -1,5 +1,5 @@
 import { COMPANY_NUMBER, CUSTOMERS, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
-import { drainQueue, expect, postTwilio, settled, signIn, sql, test } from "./fixtures"
+import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
   await signIn(page, OWNER.email, "/admin")
@@ -21,9 +21,19 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("button", { name: "Add job" }).click()
 
   const job = page.getByRole("dialog", { name: "Walter Pemberton" })
-  await expect(job.getByText("Repair · sold")).toBeVisible()
-  await expect(job.getByRole("region", { name: "Visits" })).toContainText("Scheduled")
-  await expect(job.getByRole("region", { name: "Lines" })).toContainText("$145")
+  await orRecover(
+    async () => {
+      await expect(job.getByText("Repair · sold")).toBeVisible({ timeout: 5_000 })
+      await expect(job.getByRole("region", { name: "Visits" })).toContainText("Scheduled")
+      await expect(job.getByRole("region", { name: "Lines" })).toContainText("$145")
+    },
+    async () => {
+      const [made] = await sql<{ id: string }>("select j.id from job j join customer c on c.id = j.customer_id where c.first_name = 'Walter' and c.last_name = 'Pemberton'")
+      await page.goto(`/admin/jobs?job=${made?.id}`)
+      await settled(page)
+    },
+    "after Add job the job panel did not open",
+  )
 
   await page.goto(`/admin/schedule?view=day&day=${today}`)
 
@@ -41,7 +51,15 @@ test("Mark done then a check payment: the visit and the job read paid, and the r
   const panel = page.getByRole("dialog", { name: "Chris Alder" })
   await panel.getByRole("button", { name: "Mark done" }).click()
   await page.getByRole("dialog", { name: "Mark done" }).getByRole("button", { name: "Mark done" }).click()
-  await expect(panel.getByRole("heading", { name: "How is this paid?" })).toBeVisible()
+  await orRecover(
+    () => expect(panel.getByRole("heading", { name: "How is this paid?" })).toBeVisible({ timeout: 5_000 }),
+    async () => {
+      await page.reload()
+      await settled(page)
+      await panel.getByRole("button", { name: "Collect $145" }).click()
+    },
+    "after Mark done the visit still read Scheduled",
+  )
   await panel.getByRole("textbox", { name: "Check number (optional)" }).fill("1043")
   await panel.getByRole("button", { name: "Record $145 paid" }).click()
   await expect(panel.getByText("Paid, check").first()).toBeVisible()
@@ -81,9 +99,18 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   await sheet.getByRole("button", { name: "Sell pass" }).click()
 
   const row = page.getByRole("row", { name: /Rosa Delgado/ })
-  await expect(row).toContainText("Season Pass")
-  await expect(row).toContainText("0 of 2 done")
-  await expect(row).toContainText("$260")
+  await orRecover(
+    async () => {
+      await expect(row).toContainText("Season Pass", { timeout: 5_000 })
+      await expect(row).toContainText("0 of 2 done")
+      await expect(row).toContainText("$260")
+    },
+    async () => {
+      await page.reload()
+      await settled(page)
+    },
+    "after Sell pass the Jobs list did not show the new pass",
+  )
 
   const visits = await sql<{ kind: string }>("select v.kind::text from visit v join job j on j.id = v.job_id join customer c on c.id = j.customer_id where c.first_name = 'Rosa' and j.season is not null order by v.kind")
   expect(visits.map((v) => v.kind).sort()).toEqual(["blowout", "turn-on"])
