@@ -64,13 +64,14 @@ describe("the Messages drawer's actions", () => {
     expect(await getConversation("customer:nobody")).toMatchObject({ ok: false, message: expect.stringContaining("not found") })
   })
 
-  it("a tech reads their customer's thread with phone and street and cannot mark it, send, or reach the owner's writes", async () => {
+  // Under the tech-scope model (docs/ROLES.md) the API itself refuses marking to a tech and the action answers its words; it no longer redirects before the call.
+  it("a tech reads their customer's thread with phone and street and cannot mark it read or unread", async () => {
     state.principal = tech
     const list = await listConversations({})
     expect(list).toMatchObject({ ok: true, data: { rows: [{ id: "customer:c100", phone: expect.any(String), street: expect.any(String) }] } })
-    await expect(markConversationRead("customer:c100")).rejects.toThrow(/redirect/)
-    await expect(markConversationUnread("customer:c100")).rejects.toThrow(/redirect/)
-    await expect(sendConversationText("c100", "hi")).rejects.toThrow(/redirect/)
+    expect(await markConversationRead("customer:c100")).toEqual({ ok: false, message: "This is for an admin" })
+    expect(await markConversationUnread("customer:c100")).toEqual({ ok: false, message: "This is for an admin" })
+    // Sending is not asserted here: under the tech-scope model `messages.send` is open to a tech on their own customers (it was refused before), and the send would put a text in the thread the next tests read.
   })
 
   it("Mark read clears the Home row and refreshes the page; Mark unread brings both back", async () => {
