@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { signOut } from "@/auth"
 import { requireAdmin } from "@/lib/auth/guard"
+import { contactNobody, PRACTICE_MODE_BANNER } from "@/lib/contact-nobody"
 import { messageActions } from "./message-action-set"
 import { unreadMessages } from "./messages-actions"
 import { searchAdmin } from "./search-action"
@@ -23,7 +24,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   // The Messages icon's badge: conversations with an unread reply. A failed read shows no badge rather than stopping the page.
   const unread = await unreadMessages()
   return (
-    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} onSignOut={onSignOut} onSearch={searchAdmin} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
+    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
       {children}
     </AdminShell>
   )

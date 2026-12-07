@@ -58,6 +58,8 @@ export interface AdminShellProps {
   onSearch?: (query: string) => Promise<SearchHit[]>
   /** the Messages icon, its unread badge and the drawer's actions (docs/plans/2026-12-04-two-way-texting-backend.md); the icon and the drawer are off without it (the catalog) */
   messages?: { actions: MessageActions; unread: number; readOnly?: boolean }
+  /** the practice-mode sentence (`CONTACT_NOBODY` is on); a strip across the top of every screen while set, nothing when undefined */
+  banner?: string
   /** whether the rail starts expanded on a laptop; under 1024px it starts collapsed either way */
   defaultOpen?: boolean
   children: ReactNode
@@ -133,7 +135,7 @@ function Rail({ current, user, switcher, onSignOut }: Pick<AdminShellProps, "cur
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, messages, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, messages, banner, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -189,6 +191,11 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
     <SidebarProvider data-slot="admin-shell" data-phone={phone || undefined} open={open} onOpenChange={setChoice} style={RAIL_WIDTH}>
       {phone ? null : <Rail current={current} user={user} switcher={switcher} onSignOut={onSignOut} />}
       <SidebarInset className="min-h-svh min-w-0 bg-cream">
+        {banner && (
+          <p role="status" data-slot="practice-banner" className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-foreground md:px-6">
+            {banner}
+          </p>
+        )}
         <div data-slot="admin-bar" className={cn(GUTTER, "sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-cream")}>
           {phone ? (
             <>
