@@ -1,4 +1,5 @@
 import "server-only"
+import { reportStep, reporting } from "@/lib/sentry/report"
 import { timingSafeEqual } from "node:crypto"
 import { db } from "@/db"
 import { readCronSecret } from "@/lib/env"
@@ -22,10 +23,12 @@ function authorised(request: Request): boolean {
  * each, so `vercel.json` schedules only `/api/cron/daily`, which runs this at 11:00 UTC (5 am in Colorado); this route
  * can also be hit by hand with the secret.
  */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
-  const result = await daily(database)
-  const drained = await drain(database, handlers)
+  const result = await reportStep("cron-schedule", "daily-scheduling", () => daily(database))
+  const drained = await reportStep("cron-schedule", "drain-queue", () => drain(database, handlers))
   return Response.json({ ...result, ...drained })
 }
+
+export const GET = reporting("cron-schedule", run)

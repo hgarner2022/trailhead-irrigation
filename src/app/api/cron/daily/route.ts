@@ -9,6 +9,7 @@ import { peopleWithFeed } from "@/lib/jobber-feed"
 import { expirePendingPasses } from "@/lib/pass/server/create"
 import { drain, enqueue } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
+import { reportError, reportStep, reporting } from "@/lib/sentry/report"
 import { daily } from "@/lib/scheduling/server/daily"
 
 export const dynamic = "force-dynamic"
@@ -29,23 +30,29 @@ function authorised(request: Request): boolean {
  * touches invoices: an overdue invoice sits on Home until someone presses Remind (`invoices.remind`), so no reminder goes out on its own. The three routes stay for running one part by hand with the
  * secret. `vercel.json` runs this at 11:00 UTC, 5 am in Colorado.
  */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
   const slot = Math.floor(Date.now() / 300_000)
-  const people = await peopleWithFeed(database)
-  for (const p of people) await enqueue(database, p.organizationId, "jobber-feed-sync", `${p.id}:${slot}`, { personId: p.id })
-  const feed = await drain(database, handlers)
-  const schedule = await daily(database)
+  const people = await reportStep("cron-daily", "read-feeds", () => peopleWithFeed(database))
+  await reportStep("cron-daily", "queue-feed-sync", async () => {
+    for (const p of people) await enqueue(database, p.organizationId, "jobber-feed-sync", `${p.id}:${slot}`, { personId: p.id })
+  })
+  const feed = await reportStep("cron-daily", "drain-feed", () => drain(database, handlers))
+  const schedule = await reportStep("cron-daily", "daily-scheduling", () => daily(database))
   // A purge error must never stop the queue work after it (a constant line only: no customer data in the log).
   let expired = 0
   try {
     expired = await expirePendingPasses(database, new Date())
-  } catch {
+  } catch (error) {
     console.error("cron: purge of unpaid checkouts failed")
+    reportError(error, "cron-daily", { step: "purge-unpaid-checkouts" })
   }
   const origin = readAppUrl()
-  const cardExpiring = await queueCardExpiryMessages(database, async ({ passId, stripeCustomerId }) => (await createCardUpdateSession(getStripe(), { passId, customerId: stripeCustomerId, origin })).url, origin)
-  const drained = await drain(database, handlers)
+  const cardExpiring = await reportStep("cron-daily", "card-expiry-messages", () => queueCardExpiryMessages(database, async ({ passId, stripeCustomerId }) => (await createCardUpdateSession(getStripe(), { passId, customerId: stripeCustomerId, origin })).url, origin))
+  const drained = await reportStep("cron-daily", "drain-queue", () => drain(database, handlers))
   return Response.json({ feedPeople: people.length, feed, ...schedule, expired, cardExpiring, ...drained })
 }
+
+/** A failed step raises an error event naming the step (read-feeds, daily-scheduling, drain-queue, ...), then the request fails as before. */
+export const GET = reporting("cron-daily", run)

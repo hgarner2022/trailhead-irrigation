@@ -105,7 +105,8 @@ describe("NotesAndHistory", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add note" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("That didn't go through. Try again.")
     expect(screen.getByLabelText("Add a note")).toHaveValue("Back gate sticks")
-    expect(screen.getByRole("button", { name: "Add note" })).toBeEnabled()
+    // The message shows a render before the transition ends and the button stops reading "Adding": wait for it instead of asking once.
+    expect(await screen.findByRole("button", { name: "Add note" })).toBeEnabled()
     expect(items()).toHaveLength(4)
   })
 

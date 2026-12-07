@@ -30,7 +30,6 @@ beforeAll(() => {
 beforeEach(() => window.history.replaceState(null, "", "/admin"))
 afterEach(() => window.history.replaceState(null, "", "/admin"))
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 150))
 const params = () => new URLSearchParams(window.location.search)
 const dialog = () => within(screen.getByRole("dialog"))
 const wrap = (node: React.ReactNode) => render(<UndoToastProvider>{node}</UndoToastProvider>)
@@ -126,8 +125,8 @@ describe("the address never goes stale", () => {
     expect(params().get("money")).toBe("owed")
     expect(params().get("view")).toBe("list")
     window.history.back()
-    await settle()
-    expect(window.location.search).toBe("?view=list&money=owed")
+    // history.back() is asynchronous in jsdom; wait for the address rather than a fixed 150 ms, which a busy machine overruns.
+    await waitFor(() => expect(window.location.search).toBe("?view=list&money=owed"))
   })
 })
 
