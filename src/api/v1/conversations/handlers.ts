@@ -117,7 +117,8 @@ function summaryOf(ctx: Ctx, t: Thread, who: { name: string; phone: string | nul
   const all = timeline(t)
   const last = all[all.length - 1]!
   const unread = t.inbound.filter((r) => r.readAt === null)
-  const contact = canSeeContact(ctx)
+  // a tech sees the phone and street of the customers on their own visits, as an admin does (`docs/plans/2026-12-02-tech-scope.md`); `techCustomerIds` already holds them to those customers and never to an unknown number
+  const contact = canSeeContact(ctx) || isTech(ctx)
   return {
     id: t.id, customerId: t.customerId, name: who?.name ?? "Unknown", unknown: !t.customerId,
     phone: contact ? (who?.phone ?? t.phone) : null, street: contact ? (who?.street ?? null) : null,
@@ -131,7 +132,7 @@ const cursorOf = (c: { last: { at: string }; id: string }) => `${c.last.at}|${c.
 
 export const conversationsList = defineHandler({
   name: "conversations.list", method: "GET", path: "/conversations", scope: "read",
-  summary: "The team's text inbox: one row per customer (or per number no customer has) who has texted us or been texted by a person, newest first, with the newest text as a preview and whether the customer wrote and nobody has opened it. Filter to unread, or search by name, street or phone. A tech reads only the conversations of customers they have had a visit with, without phone or street.",
+  summary: "The team's text inbox: one row per customer (or per number no customer has) who has texted us or been texted by a person, newest first, with the newest text as a preview and whether the customer wrote and nobody has opened it. Filter to unread, or search by name, street or phone. A tech reads only the conversations of customers they have had a visit with, with their phone and street.",
   input: z.object({
     unread: z.coerce.boolean().optional().describe("Only conversations where the customer wrote and nobody has opened it."),
     q: z.string().trim().max(100).optional().describe("Name, street or phone."),
@@ -148,7 +149,6 @@ export const conversationsList = defineHandler({
     const q = input.q?.toLowerCase()
     const found = all
       .filter((c) => !input.unread || c.unread)
-      // The search reads the full contact details even for a tech, whose own output leaves phone and street out: the tech sees only their customers, and a hit shows a name.
       .filter((c) => !q || c.name.toLowerCase().includes(q) || c.search.street.toLowerCase().includes(q) || (digits(q) !== "" && digits(c.search.phone).includes(digits(q))))
       .sort((a, b) => (a.last.at < b.last.at ? 1 : a.last.at > b.last.at ? -1 : a.id < b.id ? 1 : -1))
     const after = input.cursor ? found.findIndex((c) => cursorOf(c) === input.cursor) : -1
@@ -158,7 +158,7 @@ export const conversationsList = defineHandler({
   },
 })
 
-/** A summary that also keeps the contact details the search reads, which a tech's output omits. */
+/** A summary that also keeps the contact details the search reads. */
 function summaryOfWithSearch(ctx: Ctx, t: Thread, who: Parameters<typeof summaryOf>[2]) {
   return { ...summaryOf(ctx, t, who), search: { phone: who?.phone ?? t.phone ?? "", street: who?.street ?? "" } }
 }

@@ -39,9 +39,6 @@ export const Unread: Story = {
   },
 }
 
-/** A manager's rows carry the street and phone; a tech's rows (no phone, no street) do not. */
-export const Tech: Story = { args: { rows: CONVERSATIONS.map((c) => ({ ...c, phone: null, street: null })) }, globals: { viewport: { value: "laptop", isRotated: false } } }
-
 export const Loading: Story = { args: { rows: [], loading: true }, globals: { viewport: { value: "laptop", isRotated: false } } }
 
 /** A read that failed says so in the API's words, with Try again. */

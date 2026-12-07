@@ -9,7 +9,7 @@ import { formatPhone } from "@/lib/format/contact"
 import { rowTime, type ConversationSummary } from "./conversation-model"
 
 // The Messages drawer's list (docs/plans/2026-12-04-two-way-texting-backend.md, Jobber's shared inbox): a search, an Unread filter and one row per
-// conversation, newest first: the customer's name (Unknown for a number no customer has), the street and phone for a manager, the newest text's first line,
+// conversation, newest first: the customer's name (Unknown for a number no customer has), the street and phone, the newest text's first line,
 // its time (the time today, the short date after) and a red dot while the customer wrote last and nobody has opened it. A row is one button that opens the
 // thread. Nothing is shown for an empty inbox beyond the search. Presentational: the panel owns the fetching. Client component.
 

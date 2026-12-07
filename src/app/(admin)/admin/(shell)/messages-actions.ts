@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/auth/guard"
 import { act, failure, nothing, type ActionOutcome } from "./act"
 
 // The Messages drawer's server actions (docs/plans/2026-12-04-two-way-texting-backend.md). The reads are for every signed-in admin, a tech too (the API
-// shows a tech only the conversations of customers they have had, without phone or street) and do not refresh the page, so the drawer can poll them;
+// shows a tech only the conversations of customers they have had, with their phone and street) and do not refresh the page, so the drawer can poll them;
 // marking read or unread and sending are a manager's, run through `act` like every write, which refreshes Home so its row clears or returns.
 
 /** A read: the guard, the signed-in person's context, the handler call. No page refresh, so a poll costs the page nothing. */

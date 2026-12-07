@@ -64,10 +64,10 @@ describe("the Messages drawer's actions", () => {
     expect(await getConversation("customer:nobody")).toMatchObject({ ok: false, message: expect.stringContaining("not found") })
   })
 
-  it("a tech reads their customer's thread without phone or street and cannot mark it, send, or reach the owner's writes", async () => {
+  it("a tech reads their customer's thread with phone and street and cannot mark it, send, or reach the owner's writes", async () => {
     state.principal = tech
     const list = await listConversations({})
-    expect(list).toMatchObject({ ok: true, data: { rows: [{ id: "customer:c100", phone: null, street: null }] } })
+    expect(list).toMatchObject({ ok: true, data: { rows: [{ id: "customer:c100", phone: expect.any(String), street: expect.any(String) }] } })
     await expect(markConversationRead("customer:c100")).rejects.toThrow(/redirect/)
     await expect(markConversationUnread("customer:c100")).rejects.toThrow(/redirect/)
     await expect(sendConversationText("c100", "hi")).rejects.toThrow(/redirect/)
