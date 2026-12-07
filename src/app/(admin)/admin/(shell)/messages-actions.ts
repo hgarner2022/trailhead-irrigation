@@ -11,7 +11,7 @@ import { act, failure, nothing, type ActionOutcome } from "./act"
 
 // The Messages drawer's server actions (docs/plans/2026-12-04-two-way-texting-backend.md). The reads are for every signed-in admin, a tech too (the API
 // shows a tech only the conversations of customers they have had, with their phone and street) and do not refresh the page, so the drawer can poll them;
-// marking read or unread and sending are a manager's, run through `act` like every write, which refreshes Home so its row clears or returns.
+// marking read or unread is a manager's; sending is a tech's too (the API holds a tech to the customers on their own visits), run through `act` like every write, which refreshes Home so its row clears or returns.
 
 /** A read: the guard, the signed-in person's context, the handler call. No page refresh, so a poll costs the page nothing. */
 async function read<T>(run: (ctx: Awaited<ReturnType<typeof ctxFromSession>>) => Promise<T>): Promise<ActionOutcome<T>> {
@@ -42,5 +42,5 @@ export const markConversationRead = async (id: string): Promise<ActionOutcome> =
 /** `conversations.markUnread`: the newest reply unread; Home's row comes back. */
 export const markConversationUnread = async (id: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, conversationsMarkUnread, { id })))
 
-/** The composer's send: the same `messages.send` kind note the Send a text dialog makes, so the count rule, the opt-out line, the STOP refusal and the paused switch are the same. Answering reads the thread. */
-export const sendConversationText = async (customerId: string, text: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, messagesSend, { customerId, kind: "note", text })))
+/** The composer's send: the same `messages.send` kind note the Send a text dialog makes, so the count rule, the opt-out line, the STOP refusal and the paused switch are the same. Answering reads the thread. A tech may send; the API refuses a customer who is not theirs. */
+export const sendConversationText = async (customerId: string, text: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, messagesSend, { customerId, kind: "note", text })), "tech")

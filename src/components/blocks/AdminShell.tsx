@@ -107,6 +107,8 @@ export interface AdminShellProps {
   /** the order of the search's groups (the field app); the rail's order when left out */
   searchOrder?: CommandSearchProps["order"]
   /* the live variant of `messages` (`actions`) is the admin's shared inbox: the icon, its unread badge and the docked drawer (docs/plans/2026-12-04-two-way-texting-backend.md); the other is the prototypes' own drawer */
+  /** the practice-mode sentence (`CONTACT_NOBODY` is on); a strip across the top of every screen while set, nothing when undefined */
+  banner?: string
   /** whether the rail starts expanded on a laptop; under 1024px it starts collapsed either way */
   defaultOpen?: boolean
   children: ReactNode
@@ -198,7 +200,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
   )
 }
 
-export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, messages, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, searchOrder, defaultOpen = true, children }: AdminShellProps) {
+export function AdminShell({ current: initial, user, switcher, onSignOut, onSearch, profileHref, helpHref, customerHref, requests, quotes, invoices, mine = false, onNavigate, tech, onOpenHit, searchAction, create, messages, banner, moreExtras, tabs, without, accountInMore, noMore, tabCounts, defaultSearchOpen = false, defaultSearchQuery, searchOrder, defaultOpen = true, children }: AdminShellProps) {
   // The rail follows the address, not the server's first render: the layout stays mounted while the reader moves between
   // pages, so a section chosen once on the server would stay lit (Home on every page). Outside the app, in the catalog, `current` is used.
   const pathname = usePathname()
@@ -259,6 +261,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-navy focus:shadow-lg focus:ring-2 focus:ring-ring">Skip to content</a>
       {phone ? null : <Rail current={current} tech={tech} without={without} switcher={switcher} requests={requests} quotes={quotes} invoices={invoices} user={user} profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} />}
       <SidebarInset className="min-h-svh min-w-0 bg-cream">
+        {banner && <p role="status" data-slot="practice-banner" className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-foreground md:px-6">{banner}</p>}
         <TopBar
           phone={phone}
           leading={<SidebarTrigger className="-ml-2 shrink-0 text-navy" />}

@@ -8,6 +8,7 @@ import { enqueue, MAX_ATTEMPTS } from "@/lib/queue"
 import { currentConsent, mayMessage } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { savedTemplates } from "./saved"
+import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
 import { sendEmailLogged, type LoggedEmailSender } from "./resend"
 import { recordTwilioHealth } from "./health"
 import { readTwilioEnv, sendTextNow, TwilioRejectedError, type TextSender } from "./twilio"
@@ -83,6 +84,11 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
     await db.update(s.messageLog).set({ status: "sent", providerId, error: null, sentAt: now, updatedAt: now }).where(eq(s.messageLog.id, row.id))
     return "sent"
   } catch (error) {
+    // Practice mode (docs/PRACTICE_MODE.md): the guard in the sender stopped it before the provider. Kept as not sent, with the reason, and no email takes its place.
+    if (isContactBlocked(error)) {
+      await skip(db, row, CONTACT_NOBODY_REASON)
+      return "skipped"
+    }
     // Twilio refusing the account is a setup problem, not a blip: skip the text, send the same message by email, say why once.
     if (row.channel === "sms" && error instanceof TwilioRejectedError) {
       console.warn("Twilio rejected the account credentials (401 or error 20003). Texts go by email until TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN are fixed in Vercel.")
@@ -101,12 +107,12 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
 export async function sendStaffMessage(payload: { kind: string; to: string; data: Record<string, unknown>; channel?: "sms"; body?: string }, deps: SendDeps = defaultDeps): Promise<void> {
   // A text to the office (`queueStaffText`): straight through the text sender, skipped quietly while none is set up (the Home row and the email remain).
   if (payload.channel === "sms") {
-    if (deps.smsConfigured()) await deps.sms({ to: payload.to, body: payload.body ?? "" })
+    if (deps.smsConfigured()) await deps.sms({ to: payload.to, body: payload.body ?? "" }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
     return
   }
   const rendered = renderEmail(payload.kind, payload.data)
   if (!rendered) throw new Error(`No email template for ${payload.kind}`)
-  await deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html })
+  await deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
 }
 
 export { MAX_ATTEMPTS }

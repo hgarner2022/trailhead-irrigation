@@ -7,6 +7,7 @@ import * as s from "@/db/schema"
 import { visitName } from "@/lib/events/names"
 import { recordEventSafe } from "@/lib/events/record"
 import type { Database } from "@/db/types"
+import { stripeMoneyBlockedNow } from "@/lib/stripe/client"
 import { chargeOffSession } from "@/lib/stripe/charge"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { baseData, cardWords, jobAddress, receiptLines, receiptNumber, visitWhoDay } from "@/lib/messaging/data"
@@ -17,7 +18,7 @@ import { enqueue } from "@/lib/queue"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { dollars, kindName, nextVisitLine } from "./messages"
 
-export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "no-card" | "nothing-owed" | "invoice-open"
+export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "no-card" | "nothing-owed" | "invoice-open" | "blocked"
 
 /** A failed first attempt is tried once more this many days later, then it stops (a new card retries again on its own). */
 export const RETRY_AFTER_DAYS = 3
@@ -76,6 +77,9 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
       .onConflictDoNothing()
     return "no-card"
   }
+
+  // Practice mode with a live Stripe key: nothing is charged and no payment row is written (docs/PRACTICE_MODE.md).
+  if (stripeMoneyBlockedNow()) return "blocked"
 
   const [last] = await db.select().from(s.charge).where(eq(s.charge.visitId, visit.id)).orderBy(desc(s.charge.attempt)).limit(1)
   if (last?.status === "succeeded") return "already-charged"

@@ -69,16 +69,16 @@ export function EditDialog({ visit, people, actions, open, onOpenChange }: { vis
 }
 
 /** The consent line the text shows before it goes: where it goes, what it says at the end. */
-export function textConsentLine(client: Pick<Client, "phone"> | undefined): string {
-  return client?.phone ? `Goes by text to ${formatPhone(client.phone)}, with the opt-out line added. Replies of STOP are honored.` : "This customer has no mobile number, so a text cannot go."
+export function textConsentLine(client: Pick<Client, "phone"> | undefined, contactHidden = false): string {
+  return client?.phone || contactHidden ? `Goes by text to ${client?.phone ? formatPhone(client.phone) : "the customer's mobile"}, with the opt-out line added. Replies of STOP are honored.` : "This customer has no mobile number, so a text cannot go."
 }
 
-export function TextDialog({ client, visitId, actions, open, onOpenChange }: { client: Pick<Client, "id" | "phone" | "email"> | undefined; visitId?: string; actions?: VisitActions } & Shown) {
+export function TextDialog({ client, visitId, actions, contactHidden, open, onOpenChange }: { client: Pick<Client, "id" | "phone" | "email"> | undefined; visitId?: string; actions?: VisitActions; contactHidden?: boolean } & Shown) {
   const [text, setText] = useState("")
   const paused = useTextsPaused()
   const blocked = useNumberBlocked() && !paused
   // While texts are paused the words go by email, so what matters is the address, not the mobile.
-  const canSend = paused ? Boolean(client?.email) : Boolean(client?.phone)
+  const canSend = contactHidden ? Boolean(client) : paused ? Boolean(client?.email) : Boolean(client?.phone)
   const send = async () => {
     if (!client) return { ok: false as const, message: paused ? pausedLine(undefined) : "This customer has no mobile number, so a text cannot go." }
     if (!actions) return (console.info("send text", client.id, text), { ok: true as const })
@@ -87,7 +87,7 @@ export function TextDialog({ client, visitId, actions, open, onOpenChange }: { c
     return out
   }
   return (
-    <ConfirmDialog slot="visit-text" title="Send a text" message={paused ? pausedLine(client) : blocked ? `${BLOCKED_LINE} ${textConsentLine(client)}` : textConsentLine(client)} confirmLabel={paused ? "Send email" : "Send text"} confirmDisabled={!text.trim() || !canSend} open={open} onOpenChange={onOpenChange} onConfirm={send}>
+    <ConfirmDialog slot="visit-text" title="Send a text" message={paused ? pausedLine(client) : blocked ? `${BLOCKED_LINE} ${textConsentLine(client, contactHidden)}` : textConsentLine(client, contactHidden)} confirmLabel={paused ? "Send email" : "Send text"} confirmDisabled={!text.trim() || !canSend} open={open} onOpenChange={onOpenChange} onConfirm={send}>
       <FormRow label="Text to send" hideLabel hint={`${text.length}/${TEXT_MAX}`}>
         <Textarea value={text} maxLength={TEXT_MAX} rows={3} onChange={(e) => setText(e.target.value)} placeholder="Running 20 minutes late." />
       </FormRow>

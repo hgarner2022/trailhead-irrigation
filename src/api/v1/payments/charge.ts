@@ -10,6 +10,7 @@ import { getStripe } from "@/lib/stripe/client"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Id } from "../shared"
+import { CONTACT_NOBODY_REASON } from "@/lib/contact-nobody"
 import { openInvoiceOf } from "../invoices/queries"
 import { loadVisit } from "../visits/queries"
 import { assertNoCardChargeInFlight } from "./record"
@@ -43,6 +44,7 @@ export const paymentsChargeCard = defineHandler({
     if (await openInvoiceOf(ctx.db, ctx.organizationId, visit.jobId)) throw new ApiError("conflict", "An invoice is out for this job. The customer pays it there, or cancel the invoice first.")
     await assertNoCardChargeInFlight(ctx, visit.id)
     const outcome = await chargeVisit(ctx.db, getStripe(), visit.id, { origin: readAppUrl(), now: ctx.now })
+    if (outcome === "blocked") throw new ApiError("conflict", CONTACT_NOBODY_REASON)
     if (outcome === "waiting-for-card") throw new ApiError("conflict", DECLINED)
     if (outcome === "invoice-open") throw new ApiError("conflict", "An invoice is out for this job. The customer pays it there, or cancel the invoice first.")
     if (outcome === "cancelled-pass") throw new ApiError("unprocessable", "This job is canceled")

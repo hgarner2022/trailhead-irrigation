@@ -135,14 +135,14 @@ export const UnknownNumber: Story = {
 /** Texts are paused: the box says the words go by email. */
 export const Paused: Story = { args: { initial: { key: "conversation", id: "customer:c-andrea" }, textsPaused: true }, ...wide }
 
-/** A tech reads a thread of a customer they had: no box, no Mark as unread. */
+/** A tech answers a thread of a customer they had: the box is there, there is no Mark as unread. */
 export const TechReadOnly: Story = {
   args: { initial: { key: "conversation", id: "customer:c-andrea" }, tech: true },
   ...wide,
   play: async () => {
     const canvas = within(document.body)
     await expect(await canvas.findByText("Hi! Can you come Thursday instead?", { selector: "p" })).toBeInTheDocument()
-    await expect(canvas.queryByRole("textbox", { name: "Text to send" })).toBeNull()
+    await expect(canvas.getByRole("textbox", { name: "Text to send" })).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: "Mark as unread" })).toBeNull()
   },
 }

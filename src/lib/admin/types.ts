@@ -479,7 +479,7 @@ export interface Message {
   /** the subject for an email, the text itself for an SMS */
   body: string
   at: string
-  status: "queued" | "sent" | "delivered" | "failed" | "bounced"
+  status: "queued" | "sent" | "delivered" | "failed" | "bounced" | "skipped"
   /** Twilio's last delivery report for a text; absent until one arrives (the words are `deliveryWords`) */
   deliveryStatus?: string
   /** Twilio's error code on an undelivered or failed report */

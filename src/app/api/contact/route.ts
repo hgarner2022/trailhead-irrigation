@@ -1,11 +1,10 @@
-import { Resend } from "resend"
+import { sendContactFormEmail } from "@/lib/messaging/resend"
 import { NextResponse } from "next/server"
 
 const TO_EMAIL = "ryan@trailheadirrigation.com"
 
 export async function POST(request: Request) {
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
     const formData = await request.formData()
 
     const name = formData.get("name") as string
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendContactFormEmail({
       from: "Trailhead Website <contact@trailheadirrigation.com>",
       to: TO_EMAIL,
       subject: `New Contact: ${service} — ${name}`,

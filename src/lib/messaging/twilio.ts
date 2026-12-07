@@ -1,5 +1,6 @@
 import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
+import { guardRecipient } from "@/lib/contact-nobody"
 import { readAppUrl, readOptionalEnv } from "@/lib/env"
 
 export interface OutgoingText {
@@ -39,6 +40,8 @@ export const statusCallbackUrl = (): string | null => (readOptionalEnv("APP_URL"
 
 /** One text through Twilio's REST API (basic auth, form body): no SDK. */
 export const sendTextNow: TextSender = async ({ to, body }) => {
+  // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Twilio unless `to` is on the allow list.
+  guardRecipient("text", to)
   const env = readTwilioEnv()
   if (!env) throw new Error("Twilio is not configured")
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.accountSid}/Messages.json`, {
