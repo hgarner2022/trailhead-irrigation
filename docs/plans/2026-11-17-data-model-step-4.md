@@ -8,7 +8,7 @@
 
 **Tech Stack:** as step 3 (`docs/plans/2026-11-17-data-model-step-3.md` header), plus Stripe Checkout Sessions in payment mode (`stripe.checkout.sessions.create({ mode: "payment" })`) through the existing `getStripe()` and `stubStripe` test double.
 
-Design: `docs/plans/2026-11-16-data-model-design.md`, sections "Lifecycles: read from facts, never typed", "Collecting payment", "Open question for Ryan". Then `docs/DATA_MODEL.md` (the money rows: Done, Charged, Charge failed, `charge.*`, `visit.charged_at`, `visit.amount`), `docs/DESIGN.md`, `docs/UX_WRITING.md`, and `src/lib/admin/jobs.ts` (the two pills and `statesOf`).
+Design: `docs/plans/archive/2026-11-16-data-model-design.md`, sections "Lifecycles: read from facts, never typed", "Collecting payment", "Open question for Ryan". Then `docs/DATA_MODEL.md` (the money rows: Done, Charged, Charge failed, `charge.*`, `visit.charged_at`, `visit.amount`), `docs/DESIGN.md`, `docs/UX_WRITING.md`, and `src/lib/admin/jobs.ts` (the two pills and `statesOf`).
 
 **Rules that hold for every task** are the step 3 header's (a push migrates production, so the branch `step-4-payments-invoice` is pushed only when the step is done; backfills idempotent; seeds safe on real rows; old columns written as aliases; every field in `docs/DATA_MODEL.md` in the same commit; commit trailer; tsc and unit before every commit; sentence case, no em dashes). Money on screen uses the design's words: **Paid** (with how: "Paid, card", "Paid, check", "Paid, Venmo", "Paid, cash"), **Owed** (with the number on a job: "$115 owed"), **Bill sent**, **Failed**. "Unpaid" goes away.
 

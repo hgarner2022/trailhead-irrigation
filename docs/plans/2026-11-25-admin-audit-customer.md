@@ -334,4 +334,4 @@ From general knowledge, not re-read this session (treat as pointers, not quotes)
 - Hick's law: https://lawsofux.com/hicks-law/
 - Attio and Linear record chips and hover cards: recalled from use, as the Nov 19 research already marked them.
 
-Internal: `docs/DESIGN.md` line 148 (the first column is the one link in a row), `docs/plans/2026-11-19-record-links-research.md`, `docs/plans/2026-11-19-navigation-audit.md`.
+Internal: `docs/DESIGN.md` line 148 (the first column is the one link in a row), `docs/plans/2026-11-19-record-links-research.md`, `docs/plans/archive/2026-11-19-navigation-audit.md`.

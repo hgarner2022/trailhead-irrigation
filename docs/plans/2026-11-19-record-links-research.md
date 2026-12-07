@@ -19,7 +19,7 @@ Most of these apps are signed-in and not public, so much of this is K. Someone s
 | Linear | K: an issue mention is a chip with the status icon, identifier and title | K: a card with status, assignee and title | K: opens the issue | K: browser Back and `Esc` |
 | Mailchimp | K: a "Back to Campaigns" link above the title; related records as plain links in a details card | K: none | K: full page | K: the link above the title, plus the browser |
 
-Our own navigation audit (`2026-11-19-navigation-audit.md`, sections 5 and 6) already settled the back route: a panel opened from a record shows "‹ Andrea Reyes" above its title, Close returns to the page.
+Our own navigation audit (`archive/2026-11-19-navigation-audit.md`, sections 5 and 6) already settled the back route: a panel opened from a record shows "‹ Andrea Reyes" above its title, Close returns to the page.
 
 Accessibility, read:
 - [WCAG 1.4.13 Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus) (V): anything that appears on hover must also appear on keyboard focus, be dismissible without moving the pointer (`Esc`), be hoverable (the pointer can move onto it) and stay until dismissed.

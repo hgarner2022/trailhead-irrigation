@@ -1,6 +1,6 @@
 # How modern CRMs structure navigation, record pages and actions (Nov 19 2026)
 
-Research only, nothing built. Hannah: "go look at other modern CRMs to see how they're doing it", then "research those that are ranked for really beautiful UX" and "how they display information". Follows `docs/plans/2026-11-19-navigation-audit.md` (Mailchimp). `docs/plans/2026-11-19-admin-page-layout-research.md` does not exist on main or any local branch.
+Research only, nothing built. Hannah: "go look at other modern CRMs to see how they're doing it", then "research those that are ranked for really beautiful UX" and "how they display information". Follows `docs/plans/archive/2026-11-19-navigation-audit.md` (Mailchimp). `docs/plans/2026-11-19-admin-page-layout-research.md` does not exist on main or any local branch.
 
 ## 0. Who, and how sure
 

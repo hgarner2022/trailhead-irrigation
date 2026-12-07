@@ -2,7 +2,7 @@
 
 Nov 18 2026, after step 6 and the status words shipped. Done by using the live admin in Hannah's signed-in browser, not by reading code: a test Repair job was made for the Hannah Garner customer record, scheduled, moved through Done and paid, and followed across every screen. Each row below is one thing Ryan has to get done. The columns are what is good, what needs to improve, and the bugs met on the way. The comparison is to Jobber, Housecall Pro and ServiceTitan, checked against their help centres, and to NN/g.
 
-Words used here follow `docs/plans/2026-11-18-status-words-audit.md`. "Bug" means it does the wrong thing; "improve" means it does the right thing in a confusing or slow way; "not built" means the job cannot be done at all yet.
+Words used here follow `docs/plans/archive/2026-11-18-status-words-audit.md`. "Bug" means it does the wrong thing; "improve" means it does the right thing in a confusing or slow way; "not built" means the job cannot be done at all yet.
 
 ## The checklist
 

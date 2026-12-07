@@ -1,6 +1,6 @@
 # Navigation design (Nov 19 2026)
 
-Prototype in Storybook under "Design / Navigation", stories only. It builds on `docs/plans/2026-11-19-navigation-audit.md` (findings 1 to 7) and Hannah's three answers.
+Prototype in Storybook under "Design / Navigation", stories only. It builds on `docs/plans/archive/2026-11-19-navigation-audit.md` (findings 1 to 7) and Hannah's three answers.
 
 ## Decisions
 
