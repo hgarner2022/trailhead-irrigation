@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { randomUUID } from "node:crypto"
@@ -12,10 +12,14 @@ import { whoOf } from "@/lib/events/record"
 import { textsPaused } from "@/lib/messaging/paused"
 import { renewUrl } from "@/lib/messaging/tokens"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
+import { hasScope } from "@/lib/auth/principal"
+import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
+import { techCustomerIds } from "../conversations/handlers"
+import { isTech } from "../photos/access"
 
 export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
 
@@ -65,14 +69,27 @@ export const messagesRefreshDelivery = defineHandler({
   },
 })
 
+/** Whether the signed-in tech is the person on this visit (matched by email, like a tech's other records). */
+async function techOwnsVisit(ctx: Ctx, visitId: string): Promise<boolean> {
+  const p = ctx.principal
+  if (p.kind !== "person") return false
+  const [row] = await ctx.db.select({ id: s.visit.id }).from(s.visit).innerJoin(s.person, eq(s.person.id, s.visit.personId)).where(and(eq(s.visit.id, visitId), eq(s.visit.organizationId, ctx.organizationId), sql`lower(${s.person.email}) = lower(${p.email})`))
+  return Boolean(row)
+}
+
 export const messagesSend = defineHandler({
-  name: "messages.send", method: "POST", path: "/messages", scope: "write", status: 201,
-  summary: "Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
+  name: "messages.send", method: "POST", path: "/messages", scope: "collect", status: 201,
+  summary: "A tech (the `collect` scope) may send only On my way and a free-text text, and only to a customer they have had a visit with; every other kind, and every other caller without the write scope, is refused. Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
   input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
+    // The scope is `collect` so a tech can reach it; everything beyond a tech's two kinds stays a manager's.
+    const manager = hasScope(ctx.principal, "write")
+    if (!manager && !(isTech(ctx) && (input.kind === "note" || input.kind === "on-the-way"))) throw new ApiError("forbidden", "This call needs the write scope")
     const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId), eq(s.customer.organizationId, ctx.organizationId)))
     if (!customer) throw new ApiError("not_found", "Customer not found")
+    // A tech texts only customers on a visit assigned to them, and is told "not found" for anyone else, as for a customer that does not exist.
+    if (!manager && !(await techCustomerIds(ctx))?.has(customer.id)) throw new ApiError("not_found", "Customer not found")
     const origin = readAppUrl()
     const key = `admin-${randomUUID()}`
     const base = { organizationId: ctx.organizationId, customerId: customer.id, key }
@@ -92,6 +109,7 @@ export const messagesSend = defineHandler({
       if (!input.visitId) throw new ApiError("invalid", "A visit is needed for this message")
       const [visit] = await ctx.db.select({ id: s.visit.id, customerId: s.visit.customerId, status: s.visit.status }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
       if (!visit || visit.customerId !== customer.id) throw new ApiError("not_found", "Visit not found")
+      if (!manager && !(await techOwnsVisit(ctx, visit.id))) throw new ApiError("not_found", "Visit not found")
       // On my way names the person (and any window) itself: it is the moment Ryan tells the customer who is coming.
       const facts = await loadVisitFacts(ctx.db, visit.id, origin, undefined, { told: input.kind === "on-the-way" })
       if (!facts) throw new ApiError("unprocessable", "That visit has no day yet")

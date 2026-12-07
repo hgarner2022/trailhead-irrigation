@@ -50,7 +50,7 @@ interface Thread {
 }
 
 /** The customers a tech has had a visit with, by their email (the same rule as a tech's photos). Null for everyone else, who sees all. */
-async function techCustomerIds(ctx: Ctx): Promise<Set<string> | null> {
+export async function techCustomerIds(ctx: Ctx): Promise<Set<string> | null> {
   const p = ctx.principal
   if (!isTech(ctx) || p.kind !== "person") return null
   const rows = await ctx.db

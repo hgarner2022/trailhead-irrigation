@@ -80,6 +80,8 @@ export interface VisitFooterProps {
   people: AdminData["settings"]["people"]
   plan: VisitFooterPlan
   bar: VisitBar
+  /** a tech's data carries no phone or email: the dialog trusts the API to refuse a customer with no mobile */
+  contactHidden?: boolean
   /** today as a Mountain calendar day */
   today: string
   visitDay?: string
@@ -96,7 +98,7 @@ export interface VisitFooterProps {
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, contactHidden, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect }: VisitFooterProps) {
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
   const shown = (which: NonNullable<typeof open>) => ({ open: open === which, onOpenChange: (o: boolean) => setOpen(o ? which : null) })
@@ -151,7 +153,7 @@ export function VisitFooter({ facts, people, plan, bar, today, visitDay, pass, a
       <MoveDialog key={`move-${visit.id}-${visit.scheduledOn ?? ""}`} visit={visit} today={today} actions={actions} {...shown("move")} />
       <NotDoneDialog visit={visit} actions={actions} {...shown("not-done")} />
       <EditDialog key={`edit-${visit.id}`} visit={visit} people={people} actions={actions} {...shown("edit")} />
-      <TextDialog client={client} visitId={visit.id} actions={actions} {...shown("text")} />
+      <TextDialog client={client} visitId={visit.id} actions={actions} contactHidden={contactHidden} {...shown("text")} />
       <OnMyWay visit={visit} actions={actions} {...shown("on-my-way")} />
       <CancelVisitDialog visit={visit} pass={pass} actions={actions} {...shown("cancel")} />
       {refund && (
