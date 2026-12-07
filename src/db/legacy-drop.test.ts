@@ -135,7 +135,8 @@ const rowsOf = async (client: PGlite) => ({
   event: (await client.query(`SELECT id, kind, job_id, visit_id, detail FROM event ORDER BY id`)).rows,
 })
 
-describe("migration 0022: the drops", () => {
+// Every test here migrates one or two fresh in-memory databases through 0021, which takes minutes of CPU when the whole suite (or two copies of it) runs at once; the default 30 s timed out under load.
+describe("migration 0022: the drops", { timeout: 600_000 }, () => {
   it("repairs, then guards, then drops the triggers, and only then every foreign key, index, column, table and enum", async () => {
     const { drop } = await through0021()
     const kinds = drop.map(kindOf)

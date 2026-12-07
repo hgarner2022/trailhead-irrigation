@@ -1,9 +1,12 @@
 import "@testing-library/jest-dom/vitest"
 import { afterEach, vi } from "vitest"
-import { cleanup } from "@testing-library/react"
+import { cleanup, configure } from "@testing-library/react"
 import { createElement, type ReactNode } from "react"
 
 afterEach(cleanup)
+
+// findBy* and waitFor give up after 1 s by default, which a busy machine (a CI runner, two test runs at once) overruns while the screen is still rendering. A passing test never waits this long.
+configure({ asyncUtilTimeout: 10_000 })
 
 // The sheets refresh the page when they are closed (`useRouter().refresh()`); jsdom has no mounted app router, so unit tests get one that does nothing. The real router runs in Storybook and the app.
 vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ refresh: () => {}, push: () => {}, replace: () => {}, back: () => {}, forward: () => {}, prefetch: () => {} }) }))

@@ -5,6 +5,7 @@ import * as s from "@/db/schema"
 import { currentPrincipal } from "@/lib/auth/current"
 import { hasScope, logApiCall } from "@/lib/auth/principal"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
+import { reportError } from "@/lib/sentry/report"
 import type { Ctx } from "./context"
 import { SYSTEM_ID } from "./context"
 import { ApiError } from "./errors"
@@ -122,6 +123,8 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     return await run()
   } catch (error) {
     status = error instanceof ApiError ? error.status : 500
+    // Only a fault is reported (a 5xx); validation, not found, unauthorized and the like are the handler answering as designed.
+    if (status >= 500) reportError(error, "callApi", { handler: handler.name, requestId: ctx.requestId })
     throw error
   } finally {
     await logApiCall(ctx.db, ctx.principal, {

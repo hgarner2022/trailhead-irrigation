@@ -10,6 +10,7 @@ import type { CustomersActions } from "./CustomersScreen"
 import { CustomerPanelHost } from "./CustomerPanelHost"
 import type { JobActions } from "./job-actions-types"
 import { JobPanel } from "./JobPanel"
+import { MessagesPanel } from "./MessagesPanel"
 import { recordLabel } from "./record-label"
 import { NumberBlockedProvider, TextsPausedProvider } from "./texts-paused"
 import { useRecordInAddress, type OpenRecord } from "./use-record"
@@ -69,7 +70,20 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, jo
     if (!o) close()
   }
   const isOpen = (key: RecordKey) => Boolean(record) && shown?.key === key
-  const panel =
+  const inbox = shown?.key === "messages" || shown?.key === "conversation"
+  const panel = inbox ? (
+    <MessagesPanel
+      open={Boolean(record)}
+      onOpenChange={onOpenChange}
+      conversationId={shown?.key === "conversation" ? shown.id : undefined}
+      data={data}
+      onOpenConversation={(id) => open("conversation", id)}
+      onOpenList={() => open("messages", "1")}
+      onOpenRecord={open}
+      fromList={from?.key === "messages"}
+      onBack={backInAddress}
+    />
+  ) :
     shown?.key === "visit" ? (
       <VisitPanel data={data} today={today} visitId={shown.id} open={isOpen("visit")} onOpenChange={onOpenChange} onOpenVisit={(id) => open("visit", id)} readOnly={readOnly} canCollect={canCollect} actions={visitActions} back={back} />
     ) : shown?.key === "job" ? (

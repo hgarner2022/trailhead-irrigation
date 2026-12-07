@@ -14,6 +14,9 @@ export function recordLabel(data: Pick<AdminData, "clients" | "jobs" | "visits">
     // a customer the fixtures never listed is still named on their visits
     return c ? [c.firstName, c.lastName].filter(Boolean).join(" ") : (data.visits.find((v) => v.clientId === id)?.clientName ?? "")
   }
+  if (ref.key === "messages") return ""
+  // a record opened from a thread says so: "‹ Messages"
+  if (ref.key === "conversation") return "Messages"
   if (ref.key === "customer") return name(ref.id)
   if (ref.key === "job") {
     const job = data.jobs?.find((j) => j.id === ref.id)

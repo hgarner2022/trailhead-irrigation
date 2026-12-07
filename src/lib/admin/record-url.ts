@@ -7,7 +7,7 @@
  * patched pushState and replaceState copy their internals in and tell the router the new address (a server action's refresh then keeps it). It tells the page's
  * panels with one event, so a screen reads the open record from here and never keeps a second copy. Does nothing on the server.
  */
-export type RecordKey = "customer" | "job" | "visit"
+export type RecordKey = "customer" | "job" | "visit" | "messages" | "conversation"
 export interface RecordRef {
   key: RecordKey
   id: string
@@ -16,9 +16,10 @@ export interface RecordRef {
 /** The event the address functions fire after they change the record in the address, for the panels on the page. */
 export const RECORD_EVENT = "trailhead:record"
 
-const KEYS: RecordKey[] = ["customer", "job", "visit"]
-// A visit is the innermost record, so a stale link that names two opens the visit.
-const NEWEST_FIRST: RecordKey[] = ["visit", "job", "customer"]
+// `?messages=1` is the Messages drawer's list and `?conversation=<id>` one thread in it (`customer:<id>` or `phone:<number>`): the drawer is the same one panel, so it is handled like a record.
+const KEYS: RecordKey[] = ["customer", "job", "visit", "messages", "conversation"]
+// A visit is the innermost record, so a stale link that names two opens the visit; a thread is inside the drawer.
+const NEWEST_FIRST: RecordKey[] = ["conversation", "visit", "job", "customer", "messages"]
 
 /** The record a query string names (`?job=j1`), or nothing. */
 export function recordOf(search: string): RecordRef | undefined {

@@ -161,7 +161,8 @@ describe("expirePendingPasses", () => {
   it("removes unsold pass jobs older than an hour with their lines, visits, events and alerts, and never a sold pass or a recent one", async () => {
     reachable.mockResolvedValue(true)
     const old = await create({ customer: { firstName: "Old", lastName: "Tester", email: "old@example.com", phone: "3035550108" } })
-    const fresh = await create({ customer: { firstName: "Fresh", lastName: "Tester", email: "fresh@example.com", phone: "3035550109" } })
+    // `create` stamps the job with the clock it is given, and the purge below runs on the real one: a fresh pass must be made now, not at the fixed NOW (which drifts further past the one-hour cutoff every day).
+    const fresh = await create({ customer: { firstName: "Fresh", lastName: "Tester", email: "fresh@example.com", phone: "3035550109" } }, visitor(), new Date().toISOString())
     const oldRow = { jobId: old.id }
     // The purge keys on the job's age and sold day.
     await db.update(s.job).set({ createdAt: new Date(Date.now() - 61 * 60_000) }).where(eq(s.job.id, oldRow.jobId))
