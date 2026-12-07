@@ -2,6 +2,7 @@ import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
 import Link from "next/link"
 import { Phone, Mail, MapPin } from "lucide-react"
+import { AccountLink } from "@/components/sections/AccountLink"
 import { CITY_LINKS, PRIMARY_LINKS, RESOURCE_LINKS, SERVICES, PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 
 // Every link the header keeps inside a dropdown is rendered here as plain
@@ -15,7 +16,7 @@ const COMPANY_LINKS = [
   { label: "Contact", href: "/contact" },
 ]
 
-function FooterLinks({ heading, links }: { heading: string; links: { label: string; href: string }[] }) {
+function FooterLinks({ heading, links, account }: { heading: string; links: { label: string; href: string }[]; account?: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="font-semibold text-sm uppercase tracking-wider text-white/50">{heading}</h3>
@@ -29,6 +30,7 @@ function FooterLinks({ heading, links }: { heading: string; links: { label: stri
             {link.label}
           </Link>
         ))}
+        {account && <AccountLink className="flex min-h-11 w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
       </nav>
     </div>
   )
@@ -67,7 +69,7 @@ export function Footer() {
 
             <FooterLinks heading="Services" links={SERVICES} />
             <FooterLinks heading="Service areas" links={CITY_LINKS} />
-            <FooterLinks heading="Company" links={COMPANY_LINKS} />
+            <FooterLinks heading="Company" links={COMPANY_LINKS} account />
           </div>
 
           <Separator className="bg-white/10" />

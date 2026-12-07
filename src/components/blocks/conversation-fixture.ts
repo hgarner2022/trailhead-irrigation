@@ -75,7 +75,6 @@ export function fakeActions(opts: { failSend?: string; delay?: number; failList?
       const rows = rowsNow()
         .filter((r) => !only || r.unread)
         .filter((r) => !needle || r.name.toLowerCase().includes(needle) || (r.street ?? "").toLowerCase().includes(needle) || (r.phone ?? "").includes(needle))
-        .map((r) => (opts.tech ? { ...r, phone: null, street: null } : r))
       return { ok: true, data: { rows, unreadCount: unread.size } }
     },
     async get(id) {

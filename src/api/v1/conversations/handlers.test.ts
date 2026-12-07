@@ -175,17 +175,16 @@ describe("read state, shared by the team", () => {
 })
 
 describe("a tech", () => {
-  it("sees only the conversations of customers they have had a visit with, without phone or street or receipt texts", async () => {
+  it("sees only the conversations of customers they have had a visit with, with their phone and street, without receipt texts", async () => {
     const r = await list(tech)
     expect(r.data.map((c) => c.id)).toEqual(["customer:c100"])
-    expect(r.data[0]).toMatchObject({ phone: null, street: null })
+    expect(r.data[0]).toMatchObject({ phone: expect.any(String), street: expect.any(String) })
     const t = await get(tech, "customer:c100")
-    expect(t.conversation).toMatchObject({ phone: null, street: null })
+    expect(t.conversation).toMatchObject({ phone: expect.any(String), street: expect.any(String) })
     expect(t.messages.some((m) => m.kind === "receipt")).toBe(false)
     expect(t.messages.length).toBeGreaterThan(0)
     await expect(get(tech, `phone:${UNKNOWN}`)).rejects.toMatchObject({ code: "not_found" })
     await expect(get(tech, "customer:c-bob")).rejects.toMatchObject({ code: "not_found" })
-    // the search reads names and numbers they cannot see: a hit shows only a name
     expect((await list(tech, { q: "555-0142" })).data.map((c) => c.id)).toEqual(["customer:c100"])
   })
 
