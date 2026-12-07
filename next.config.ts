@@ -1,5 +1,6 @@
 import type { NextConfig } from "next"
 import { withSentryConfig } from "@sentry/nextjs/config"
+import { sentryBuildPlan } from "./src/lib/sentry/build"
 
 const nextConfig: NextConfig = {
   // The site has several root layouts (route groups), so a URL that matches no
@@ -91,18 +92,27 @@ const nextConfig: NextConfig = {
 }
 
 // Error reporting (docs/ERROR_REPORTING.md). The build needs no Sentry settings at all: source maps are uploaded only when the Vercel
-// integration's SENTRY_AUTH_TOKEN is present, and the upload is silent otherwise. Storybook and Vitest also read this file (the Next
-// framework preset loads it) and must not run the Sentry build wrapper, which only Next itself (NEXT_PHASE is set) can host.
-const uploading = Boolean(process.env.SENTRY_AUTH_TOKEN)
+// integration's SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are all present, and the upload is silent otherwise. Storybook and Vitest also
+// read this file (the Next framework preset loads it) and must not run the Sentry build wrapper, which only Next itself (NEXT_PHASE is set) can host.
+// The release is the commit SHA, named here so it is the same string the SDK reports (src/sentry.*.config.ts). The build log says in one line
+// whether maps will upload and for which release; the same line never contains a secret.
+const sentryPlan = sentryBuildPlan({
+  SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+  SENTRY_ORG: process.env.SENTRY_ORG,
+  SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+  VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
+})
+if (process.env.NEXT_PHASE === "phase-production-build") console.log(sentryPlan.line)
 
 export default process.env.NEXT_PHASE
   ? withSentryConfig(nextConfig, {
-      org: process.env.SENTRY_ORG,
-      project: process.env.SENTRY_PROJECT,
+      org: sentryPlan.org,
+      project: sentryPlan.project,
       authToken: process.env.SENTRY_AUTH_TOKEN,
-      silent: !uploading || !process.env.CI,
+      silent: !sentryPlan.upload || !process.env.CI,
       telemetry: false,
-      sourcemaps: { disable: !uploading },
+      sourcemaps: { disable: !sentryPlan.upload },
+      ...(sentryPlan.release ? { release: { name: sentryPlan.release } } : {}),
       widenClientFileUpload: true,
     })
   : nextConfig
