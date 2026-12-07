@@ -14,6 +14,9 @@ out/
 /pro-blocks/
 /ui/
 
+# review evidence (screenshots, raw captures) lives outside the repo: save it to the archive/scratch folder, never to git
+/docs/review/
+
 # misc
 .DS_Store
 *.tsbuildinfo

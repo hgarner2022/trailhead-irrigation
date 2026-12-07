@@ -426,6 +426,8 @@ Provides 14 composable skills for structured software development:
 
 ## Research notes
 
+**Review evidence is not kept in git (Dec 7 2026).** Screenshots, press-through captures and raw page text from a review round are saved OUTSIDE the repo (the archive folder `~/Documents/Trailhead archive <date>/` or the session scratch folder), never under `docs/review/` (that path is in `.gitignore`). The README of a round is a decision record: if a rule from it matters, write the rule into this file, `docs/DESIGN.md` or `docs/DATA_MODEL.md`. Mentions of `docs/review/...` paths below point at the archived `review-screenshots.zip` of 2026-12-07.
+
 `.local-data/research/2026-11-04-layout-ux-brief.md` — the layout research the city template is built on (NN/g, Baymard, Refactoring UI): one text axis, lists over cards for like items, one navy band per page, icons only when nameable in five seconds, stats only for counted numbers, 50–75 characters per line.
 
 `.local-data/research/2026-11-01-trust-and-copy-best-practices.md` — what competitor sites and best-practice sources agree makes a home-service site trustworthy, what has been applied, and the facts still needed from Hannah/Ryan (year founded, written guarantee, response time, license number, brands, real job photos). Check copy decisions against it.
