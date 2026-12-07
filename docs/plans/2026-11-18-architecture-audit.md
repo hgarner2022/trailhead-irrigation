@@ -161,7 +161,7 @@ Statuses are my judgment from each file's first lines and the linked-session lis
 | Plan files (`docs/plans/`) | Status | Superseded by |
 |---|---|---|
 | `2026-03-07` implementation-plan (1,940 lines), website-design; `2026-03-11` content-updates; `2026-03-21` water-rebates implementation and page-design; `2026-03-22` water-efficiency; `2026-03-30` jobber-booking-flow design and implementation (8 files, 4,117 lines) | history | the shipped marketing site |
-| `2026-11-12` admin-dashboard-design-system-design, admin-dashboard-prototype-implementation, hannah-todo, scheduling-flow, season-pass-wiring-implementation (817), status-sync-schedule-review, trailhead-system-information-architecture (7 files, 2,396 lines) | history | `DESIGN.md`, `DATA_MODEL.md`, `2026-11-13-scheduling-design.md` |
+| `2026-11-12` admin-dashboard-design-system-design, admin-dashboard-prototype-implementation, hannah-todo, scheduling-flow, season-pass-wiring-implementation (817), status-sync-schedule-review, trailhead-system-information-architecture (7 files, 2,396 lines) | history | `DESIGN.md`, `DATA_MODEL.md`, `archive/2026-11-13-scheduling-design.md` |
 | `2026-11-13` copy-audit, live-readiness-audit; `2026-11-14` build-1-office-acts-on-a-job | history (done) | the code |
 | `2026-11-16` full-audit, data-model-steps-1-2, office-sells-a-pass; `2026-11-17` step-3, step-4; `2026-11-18` step-5, step-6, status-words-audit (PR #59) | history (built) | `DATA_MODEL.md`, `CLAUDE.md` |
 | `2026-11-12` season-pass-checkout-prd | current requirements, partly revised in its own "System of record" section | n/a |

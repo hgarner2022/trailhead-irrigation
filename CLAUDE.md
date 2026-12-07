@@ -36,7 +36,7 @@ src/
   lib/nav.ts                    # ONE source of truth for navigation: SERVICE_GROUPS, CITY_LINKS, PRIMARY_LINKS, getSeasonalPromo()
   lib/season-pass.ts            # Season Pass per-zone pricing (must match /pricing + public/pricing.md)
   components/
-    ui/                         # Small primitives — usually re-exported from /ui library
+    ui/                         # Small primitives (shadcn/Radix based; add new ones with `npx shadcn@latest add`)
     sections/                   # Page sections (Hero, ServicesOverview, StatsStrip, …)
     ConversionTracking.tsx      # GA4 click delegation for tel: + /book + form events
     blocks/                     # Composed app pieces (StatTile, SeasonLine, PassCard, DataGrid, SidePanel, AdminShell, AddressSearch, TimingChoice, and the admin recipe: RecordPanel, RecordFooter, ConfirmDialog, SplitButton, SegmentedControl, StatusPill, MoneyCell, FormRow, SectionHeading, …), each with a story; never imported by marketing
@@ -54,10 +54,6 @@ src/
     seo.ts                      # All schema generators
     admin/                      # App data layer: screen-facing types, Jobber-shaped fixtures, getAdminData(), metrics, format helpers
 
-# REFERENCE LIBRARIES (read-only, copy patterns from these):
-ui/                             # 72+ UI primitives — shadcn/Radix based
-pro-blocks/                     # Pre-built landing page sections (FROM Appy.AI — adapt, don't copy verbatim)
-
 scripts/design-gate/            # The design gate's rules (colours, stories, imports, marketing CSS, file size); run by npm run check:design
 .storybook/                     # Storybook (nextjs-vite): brand fonts, the four viewports, axe violations as errors
 
@@ -70,147 +66,26 @@ public/
 
 ---
 
-## ⚡ Library-First Rule (READ THIS FIRST)
+## Library-First Rule (READ THIS FIRST)
 
-**Before creating ANY new component or page section, you MUST:**
+Before creating ANY new component or page section, look in this order and use what exists:
 
-1. **Search `src/components/sections/` first** — Trailhead's own shared sections (StatsStrip, FaqList, DefinitionList, ServicePriceCard, SectionHeader, HowItWorks, CompatibleBrands, etc.). Use these directly.
-2. **Search `src/components/ui/` second** — Trailhead's primitive layer. Re-exports of shadcn-style primitives that match Trailhead's tokens.
-3. **For a NEW primitive that's not in `src/components/ui/`** — choose one:
-   - **Preferred: `npx shadcn@latest add <name>`** — generates a fresh primitive that uses `@/lib/utils` and Tailwind tokens out of the box. Minimal adapt work.
-   - **Alternative: copy from `ui/` and adapt.** See the workflow below. Use only when you need the Appy.AI-specific variants (e.g. compound loading states, card-aware buttons).
-4. **For a NEW section** — search `pro-blocks/landing-page/` for a similar pattern, then build a Trailhead-native version using our tokens. **Don't import or copy `pro-blocks/` files verbatim** — they use Appy.AI's design tokens and import paths.
-5. **Only build truly from scratch when nothing exists** — and follow the existing patterns (`cn()`, semantic tokens, native HTML or Radix, CVA variants when needed).
+1. **`src/components/sections/`**: Trailhead's shared page sections (SectionHeader, FaqList, DefinitionList, ServicePriceCard, StatsStrip, HowItWorks, CompatibleBrands, PageBanner, CTAStrip, SplitSection, CheckList, StepList and the rest; the table "Trailhead's own shared sections" below lists them).
+2. **`src/components/blocks/`**: composed app pieces (StatTile, PassCard, DataGrid, SidePanel, AdminShell, DayCalendar, RecordPanel, SettingsList and the rest), each with a story; never imported by marketing.
+3. **`src/components/ui/`**: the primitive layer, shadcn/Radix based and wired to Trailhead's tokens (badge, button, card, carousel, checkbox, command, dialog, dropdown-menu, input, select, textarea and so on; `ls` it).
+4. **A new primitive:** `npx shadcn@latest add <name>` (it writes to `src/components/ui/` with the `@/lib/utils` import), then adapt the styling to Trailhead's tokens (`bg-primary`, `text-foreground`, `border-border`, `bg-cream`) and run `npx tsc --noEmit`.
+5. **A new section:** build a Trailhead-native one in `src/components/sections/<Name>.tsx` with our tokens, the `bg-cream section-padding-y` wrapper pattern, primitives from `@/components/ui/...` and `SectionHeader` for the tagline, title and description block. Only build from scratch when nothing above fits, and follow the existing patterns.
 
-**Why:** consistency, maintainability, faster shipping, accessibility encoded by default.
+The Appy.AI reference libraries (`ui/` and `pro-blocks/`) are not part of this repository (they are in `.gitignore`); nothing here may import from them. If you need an Appy.AI pattern, ask Hannah for it, do not recreate those folders.
 
-### Important: `ui/` and `pro-blocks/` are NOT importable
-
-Both directories are **excluded from TypeScript** (see `tsconfig.json`'s `exclude` array) and import from `@/app/lib/utils` (Appy.AI's path) — they will not compile if imported directly. They exist as **reference libraries**: open them, read the pattern, then either:
-- Run `npx shadcn add <name>` and get the same primitive cleanly, OR
-- Copy the file into `src/components/ui/`, replace `@/app/lib/utils` → `@/lib/utils`, follow the transitive deps, and adapt styling to Trailhead's tokens.
-
-### What's available in `ui/` (the source library)
-
-If you need a primitive that's not yet in `src/components/ui/`, look first to see if `ui/` has it (most do). High-likelihood future needs for Trailhead, mapped to whether they're already adopted:
-
-**Already in `src/components/ui/`** — import these directly:
-`badge` · `button` · `card` · `carousel` · `input` · `separator` · `textarea`
-
-**Likely-useful future additions (in `ui/` waiting):**
-- **Forms**: `select` · `checkbox` · `radio-group` · `field` · `label` · `switch` · `slider` · `combobox` · `country-select` · `native-select` · `input-group` · `input-otp` · `datePicker` · `calendar`
-- **Feedback / state**: `alert` (8 variants) · `alert-dialog` · `progress` · `skeleton` · `spinner` · `toggle` · `toggle-group` · `loading` · `animated-ellipsis`
-- **Layout / navigation**: `accordion` · `collapsible` · `breadcrumb` · `pagination` · `tabs` · `navigation-menu` · `sidebar` · `sheet` · `drawer` · `dialog` · `popover` · `hover-card` · `tooltip` · `dropdownMenu` · `context-menu` · `menubar` · `command` · `kbd`
-- **Display / data**: `avatar` · `aspect-ratio` · `table` · `dataTable` · `chart` · `scrollArea` · `resizable` · `responsive` · `segmented-control` · `relativeTime`
-- **Utility**: `icons` · `empty` · `field` · `grid` · `common` (Row / Column primitives) · `portalContainer` · `sonner` (toasts)
-
-**App-specific — skip these (not relevant to a marketing site):**
-`MicrophoneVoiceToTextInput` · `chat-ask-survey` · `browserPreview` · `documentPreviewModal` · `imageModal` · `lockedByPlanBadge` · `ace` · `textEditor` · `video-player` · `typewriterTitle`
-
-### Workflow: adopting a new primitive
-
-**Option A — `npx shadcn add` (preferred, 30 seconds):**
-```bash
-npx shadcn@latest add accordion
-# auto-installs to src/components/ui/accordion.tsx with @/lib/utils import
-```
-Then `import { Accordion } from "@/components/ui/accordion"` and use.
-
-**Option B — Adapt from `ui/`** (use only when shadcn's version is missing the variant you need):
-1. Copy the file: `cp ui/<name>.tsx src/components/ui/<name>.tsx`
-2. Replace `from "@/app/lib/utils"` → `from "@/lib/utils"` (and any other `@/app/...` paths)
-3. Check internal imports — many ui/ files depend on `./skeleton`, `./tooltip`, `./icons`, etc. Copy each transitive dep with the same fix.
-4. Verify it uses Trailhead's semantic tokens (`bg-primary`, `text-foreground`, `border-border`). The `ui/` library uses similar tokens but occasionally references Appy.AI-specific ones — replace those with Trailhead equivalents (see Design Tokens section).
-5. `npx tsc --noEmit` to confirm it compiles.
-
-### Workflow: adopting a section pattern from `pro-blocks/`
-
-**Always Option B** (pro-blocks isn't on shadcn). 70+ landing-page section variants exist:
-
-| Variants | Path | Count |
-|---|---|---|
-| Hero sections | `pro-blocks/landing-page/hero-sections/` | 22 |
-| Feature sections | `pro-blocks/landing-page/feature-sections/` | 20 |
-| Header sections | `pro-blocks/landing-page/header-sections/` | 20 |
-| FAQ sections | `pro-blocks/landing-page/faq-sections/` | 5 |
-| Pricing sections | `pro-blocks/landing-page/pricing-sections/` | 5 |
-| Footers | `pro-blocks/landing-page/footers/` | 9 |
-
-When you need a new section pattern:
-1. Browse the relevant directory; pick the variant that's closest visually
-2. Open that variant + `*.stories.tsx` for context
-3. Build the Trailhead-native version in `src/components/sections/<NewSection>.tsx`:
-   - Use Trailhead semantic tokens (navy / primary orange / cream)
-   - Import primitives from `@/components/ui/...`
-   - Match the Trailhead section pattern (`bg-cream section-padding-y` wrapper, etc.)
-   - Use `SectionHeader` for the tagline → title → description block
-
----
-
-## Reference Libraries — ALWAYS CONSULT BEFORE BUILDING
-
-### `ui/` — Component Library (72+ components)
-
-**RULE: Before building ANY UI component, check `ui/` first.** Read the existing component to match its patterns. If a primitive exists here, use its approach — don't reinvent it.
-
-#### What's in there
-- **Layout**: `common.tsx` (Row, Column), `card.tsx`, `grid.tsx`, `sidebar.tsx`, `container.tsx`
-- **Forms**: `input.tsx`, `textarea.tsx`, `button.tsx`, `checkbox.tsx`, `select.tsx`, `switch.tsx`, `slider.tsx`, `field.tsx`, `label.tsx`
-- **Dialogs**: `dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`
-- **Feedback**: `alert.tsx` (8 variants), `badge.tsx`, `skeleton.tsx`, `spinner.tsx`, `progress.tsx`
-- **Navigation**: `breadcrumb.tsx`, `tabs.tsx`, `navigation-menu.tsx`, `pagination.tsx`
-- **Data**: `table.tsx`, `dataTable.tsx`, `accordion.tsx`, `chart.tsx`
-- **Display**: `avatar.tsx`, `tooltip.tsx`, `popover.tsx`, `hover-card.tsx`, `carousel.tsx`
-- **Utilities**: `separator.tsx`, `scrollArea.tsx`, `aspect-ratio.tsx`, `icons.tsx`
-
-#### Patterns to follow
-1. **Radix UI + Tailwind + CVA**: Components wrap Radix primitives, style with Tailwind, manage variants with `class-variance-authority`
-2. **`cn()` utility**: Always use `cn()` from `lib/utils` for conditional class merging
-3. **CVA variants**: Define variants like this:
-   ```typescript
-   const buttonVariants = cva("base-classes", {
-     variants: { variant: { default: "...", destructive: "..." }, size: { default: "...", sm: "..." } },
-     defaultVariants: { variant: "default", size: "default" }
-   })
-   ```
-4. **Compound components**: Card = Card + CardHeader + CardTitle + CardContent + CardFooter
-5. **React Context**: Parent components cascade state (loading, disabled) to children via context
-6. **Props pattern**: Extend native HTML props + CVA VariantProps, support `asChild` via Radix Slot
-7. **`data-slot` attributes**: All components use `data-slot="component-name"` for identification
-8. **Semantic color tokens**: Use `bg-card`, `text-foreground`, `border-border` — never hardcoded hex
-9. **Loading states**: Components support `isLoading` prop with Skeleton placeholders
-10. **Accessibility**: ARIA attributes, keyboard nav, focus rings via Radix
-
-### `pro-blocks/` — Pre-built Page Sections
-
-**RULE: Before building ANY page section, check `pro-blocks/landing-page/` first.** Pick the closest variant, read it, adapt it for Trailhead's content.
-
-#### What's in there
-| Section Type | Count | Path |
-|-------------|-------|------|
-| **Header Sections** | 20 variants | `pro-blocks/landing-page/header-sections/` |
-| **Hero Sections** | 22 variants | `pro-blocks/landing-page/hero-sections/` |
-| **Feature Sections** | 20 variants | `pro-blocks/landing-page/feature-sections/` |
-| **Pricing Sections** | 5 variants | `pro-blocks/landing-page/pricing-sections/` |
-| **FAQ Sections** | 5 variants | `pro-blocks/landing-page/faq-sections/` |
-| **Footers** | 9 variants | `pro-blocks/landing-page/footers/` |
-| **Utilities** | `blockSpacing.tsx`, `tagline.tsx` | `pro-blocks/landing-page/` |
-
-#### How blocks are structured
-- Each block type has a **registry file** (e.g., `HeroSectionBlock.tsx`) defining all variants with a discriminated union type system
-- Each variant is a **separate file** (e.g., `hero-section-1.tsx`) with its own layout
-- Blocks import from `ui/` for primitives (Button, AspectRatio, Breadcrumb, etc.)
-- All blocks wrap in `<BlockSpacingWrapper spacing={props.spacing}>` for consistent vertical rhythm
-- Spacing options: `"none" | "xs" | "sm" | "md" | "lg" | "xl" | "full"`
-- Blocks use the **Tagline** component (CVA: "default", "outline", "link" variants)
-
-#### Block patterns to follow
-1. **Slot system**: Each variant declares required/optional content slots (title, description, buttons, images, etc.)
-2. **Type-safe variants**: Discriminated unions ensure correct props per variant
-3. **MaxItems constraints**: Arrays (features, links) are tuple-constrained per variant
-4. **Props pattern**: Blocks accept typed props for each slot — title text, button labels, image sources, etc.
-
----
+### Component patterns to follow
+1. **Radix UI + Tailwind + CVA**: components wrap Radix primitives, style with Tailwind and manage variants with `class-variance-authority`.
+2. **`cn()`** from `@/lib/utils` for every class merge, never string concatenation.
+3. **Props pattern**: extend native HTML props plus CVA `VariantProps`; support `asChild` through Radix Slot where it fits.
+4. **Compound components**: Card = Card + CardHeader + CardTitle + CardContent + CardFooter.
+5. **`data-slot` attributes** on primitives for identification.
+6. **Semantic colour tokens** (`bg-card`, `text-foreground`, `border-border`), never hardcoded hex.
+7. **Accessibility** is in the component: ARIA attributes, keyboard navigation, focus rings (Radix gives most of it).
 
 ## Coding Rules
 - Prefer server components by default; add `"use client"` only when needed
@@ -221,7 +96,7 @@ When you need a new section pattern:
 - Mobile-first responsive design
 - **Always use `cn()` for class merging** — never string concatenation
 - **Always use semantic color tokens** — never hardcode hex in components
-- **Check `ui/` and `pro-blocks/` before building** — adapt existing patterns, don't start from scratch
+- **Check `src/components/sections`, `blocks` and `ui` before building** — reuse and adapt existing patterns, don't start from scratch
 
 ## Design Tokens
 
@@ -257,9 +132,7 @@ App surfaces (admin dashboard, Season Pass checkout, customer pass page) follow 
 - Border radius: `rounded-lg` (8px) for cards, photos AND buttons (Hannah chose slightly rounded corners over pills, Nov 5 2026); `rounded-full` only for icon circles and chips like `SeasonalPill`
 
 ### Logo Files
-- `Assets/Logo.jpg` — Full badge logo on white (primary use)
-- `Assets/Logo2.png` — Compact badge version
-- `Assets/Logo3.png` — Horizontal layout variant
+The site serves its logos from `public/images` (the header uses `logo-horizontal-trim.png`). The root `Assets/` folder of source originals (logos, Ryan's family photos, stock) was removed from git on Dec 7 2026 and is kept in `~/Documents/Trailhead archive 2026-12-07/Assets-originals/`.
 
 ## Tone & Content Guidelines
 - Professional but not corporate — approachable expert
@@ -353,7 +226,7 @@ Provides 14 composable skills for structured software development:
 - **A visit with a day has an exact time the customer picked, on every customer screen (Dec 3 2026, `docs/review/2026-12-03-customer-time/README.md`; the backend list is `docs/plans/2026-12-03-exact-time-backend-changes.md`).** The Season Pass checkout's "Your days" asks the visit open now (`exactKindsOf`, the booking form's `nextVisitPlan` rule) for a day AND a time on the one `DayCalendar` with `TimeChips`, and a far visit only for its timing (`TimingChoice`), sending the tapped start in `passes.create`'s `days[].start` (`offerDaysWith` hands the screen every open start as `times`); every account story's Reschedule is the timed sheet; the pass card, Season Pass tab and walkthrough read the pass JOB (`passOf`, `passFor`) so one customer never disagrees with herself; `DayAtTime` breaks a heading between the day and "at 10:30 am". The live account pages stay day-only until `visits.pick` takes a start. `src/lib/portal/customer-time.test.tsx` holds the rule.
 - **Design system patterns (Nov 30 2026).** `docs/DESIGN.md` "Patterns" names the ONE component for each agreed pattern (errors under the field with `StepField`/`FormRow`, Recommended on one time, the zero/loading/error family, known customer, one language, the field view, customer rows, reach and consent defaults, options, dismiss and toasts) and lists the type-role and button debt with counts; `scripts/design-gate/pattern-rules.mjs` enforces the cheap ones (`PATTERN_ALLOW` only shrinks).
 - **What a tech may do (Dec 2 2026, `docs/plans/2026-12-02-tech-scope.md`, the rule in `docs/ROLES.md`).** A tech holds `read`, `collect` and `write` and does every action an admin does, but only on the records they see (their own visits, those visits' jobs, customers and properties, and what they made themselves, read from `event.who`). For a tech the scope is not the gate: every handler declares `tech` (`"deny"`, `"open"`, `"filtered"` or `{ refs }`, `src/api/core/handler.ts`), a handler with none is refused, and `callApi` runs `assertWithinTechScope` (`src/api/v1/visible.ts`) on every record the input names before the handler runs, answering `not_found` for one outside the scope, the same as a missing one. **Every new handler adds its `tech` policy, its row in that doc's table and its attempt in the sweep of `src/api/v1/tech-scope.test.ts`** (the sweep fails without it). Who the caller is is re-read on every request (`currentPrincipal`, `src/lib/auth/current.ts`): a person out of service is refused everywhere and a changed role applies at once, whatever the session says. Settings, People, API keys, Reports and `photos.update` stay an admin's; the admin pages pass no `readOnly` for a tech and the server actions (`act.ts`) rely on the API's answer. Earlier bullets that say a tech only reads and collects describe the rule before this one.
-- **The customer walk is one person on one day (Dec 3 2026, `docs/review/2026-12-03-customer-run-through/README.md`).** Andrea Dalton, 480 Briggs St, Erie, 8 zones, Visa 4242, (970) 555-0123, andrea.dalton@example.com; today is Wednesday, April 14, 2027 (`TODAY` in `account-fixtures.ts`; each Prototype-only situation states its own day in that README). Every fixture amount comes from `priceOf` (the catalogue: turn-on $145, repair $145, fall blowout $115 at 8 zones) and `account-fixtures.test.ts` holds them to it. A booking or Season Pass made in the walk is a job in the account (`walk-jobs.ts`, `CustomerPhone.tsx` dispatches `add`) and a Reschedule changes the visit's `window` (its exact time) with its day, so Home, Your visits, A visit and the pass read the same (`walk-continuity.test.tsx`). The booking form tells its host a Season Pass through `onPassBooked`. `npm run`-less tools: `scripts/customer-press-through.mjs` presses the whole walk in a browser and `scripts/customer-montage.mjs` lays the screenshots side by side.
+- **The customer walk is one person on one day (Dec 3 2026, `docs/review/2026-12-03-customer-run-through/README.md`).** Andrea Dalton, 480 Briggs St, Erie, 8 zones, Visa 4242, (970) 555-0123, andrea.dalton@example.com; today is Wednesday, April 14, 2027 (`TODAY` in `account-fixtures.ts`; each Prototype-only situation states its own day in that README). Every fixture amount comes from `priceOf` (the catalogue: turn-on $145, repair $145, fall blowout $115 at 8 zones) and `account-fixtures.test.ts` holds them to it. A booking or Season Pass made in the walk is a job in the account (`walk-jobs.ts`, `CustomerPhone.tsx` dispatches `add`) and a Reschedule changes the visit's `window` (its exact time) with its day, so Home, Your visits, A visit and the pass read the same (`walk-continuity.test.tsx`). The booking form tells its host a Season Pass through `onPassBooked`. `npm run`-less tools: `scripts/customer-press-through.mjs` presses the whole walk in a browser and `scripts/customer-montage.mjs` lays the screenshots side by side. These two are the repo's only capture tooling (the one-off audit, field and phone capture scripts were removed Dec 7 2026 with the review screenshots); write their output outside the repo.
 - Scripts: `npm run storybook` (the catalog and approval surface), `npm test` (unit), `npm run test:stories` (every story in headless Chromium with axe), `npm run test:gate` (the gate's own tests), `npm run check:design` (the design gate; also runs inside `npm run lint`).
 
 ---
@@ -422,9 +295,11 @@ Provides 14 composable skills for structured software development:
 - **Warm and positive, always (Hannah, Nov 1, 2026).** No fear framing in headings or taglines: not "finds what winter broke", "what freeze damage costs", "missed your blowout?", "late is better than never". Say what the visit does for the yard. Facts about freeze repair costs can live in body copy and FAQs, stated plainly, never as the headline.
 - **Copy rules (Nov 2026, from the copywriting + offers skills in `~/.claude/skills/`):** no fragment drumbeats ("On time. Fixed in one visit."), no "not X, it's Y" contrasts, no negation lists ("no fees, no surprises"), no em dashes, no "Yes!", no stock lines a competitor could run. Never lead the Season Pass with "no discount"; sell the reserved blowout date, kept schedule and repair priority, and state price parity once as reassurance. Never publish a number (days, steps, prices) that isn't on the service page or in Jobber.
 - **Review count:** never hard-code it in copy (it changes weekly). "5.0 on Google" only. The `aggregateRating.reviewCount` in `seo.ts` is the one place it lives, and must be re-verified against GBP when touched.
-- **Photos:** `logo-horizontal-trim.png` (header; the untrimmed `logo-horizontal.png` has empty padding baked in and renders small), `trail-mountain-meadow.jpg` (hero), `rachio-3-controller.jpg` + `rachio-3-studio.jpg` (Rachio press kit product shots), `garden-lettuce-bed.jpg` (water efficiency tile), `new-system-sprinklers-running.jpg` (install tile), `boulder-foothills-fence.jpg`, `welcome-to-colorado-sign.jpg` (service area), `sprinkler-spray-head-lawn.jpg`, `sprinkler-golden-hour.jpg`, `micro-spray-garden-bed.jpg`, `new-lawn-home.jpg`, `rachio-app-usage.png` (Rachio press kit; confirm dealer usage rights), `mp-rotator-nozzle.jpg`. City page town photos (Hannah's picks, Nov 4 2026, shown in the "Ryan on {City}" block): `erie-old-town-briggs-street.jpg`, `longmont-main-street-aerial.jpg`, `louisville-flatirons-fall.jpg`, `lafayette-town.jpg` (Waneka Lake), `firestone-fall-pond.jpg`, `broomfield-town.jpg`; `erie-aerial-fall-front-range.jpg` is in the repo but unused since the city banner went navy. Still wanted: a real blowout photo, the dusk-rotors shot (WateringExplained), and Ryan with the boys on the park lawn (OwnerSection / hero candidate).
+- **Photos:** `logo-horizontal-trim.png` (header; the untrimmed `logo-horizontal.png` has empty padding baked in and renders small), `trail-mountain-meadow.jpg` (hero), `rachio-3-controller.jpg` + `rachio-3-studio.jpg` (Rachio press kit product shots), `garden-lettuce-bed.jpg` (water efficiency tile), `welcome-to-colorado-sign.jpg` (service area), `sprinkler-spray-head-lawn.jpg`, `sprinkler-golden-hour.jpg`, `micro-spray-garden-bed.jpg`, `new-lawn-home.jpg`, `rachio-app-usage.png` (Rachio press kit; confirm dealer usage rights). City page town photos (Hannah's picks, Nov 4 2026, shown in the "Ryan on {City}" block): `erie-old-town-briggs-street.jpg`, `longmont-main-street-aerial.jpg`, `louisville-flatirons-fall.jpg`, `lafayette-town.jpg` (Waneka Lake), `firestone-fall-pond.jpg`, `broomfield-town.jpg`; `erie-aerial-fall-front-range.jpg` is in the repo but unused since the city banner went navy. Removed Dec 7 2026 as unreferenced (still in git history until the squash): `new-system-sprinklers-running.jpg`, `boulder-foothills-fence.jpg`, `mp-rotator-nozzle.jpg`, `garden-drip-rows.jpg`, `home-lawn-fall.jpg`, the old logo files, two alternate pass card art files. Still wanted: a real blowout photo, the dusk-rotors shot (WateringExplained), and Ryan with the boys on the park lawn (OwnerSection / hero candidate).
 
 ## Research notes
+
+**Review evidence is not kept in git (Dec 7 2026).** Screenshots, press-through captures and raw page text from a review round are saved OUTSIDE the repo (the archive folder `~/Documents/Trailhead archive <date>/` or the session scratch folder), never under `docs/review/` (that path is in `.gitignore`). The README of a round is a decision record: if a rule from it matters, write the rule into this file, `docs/DESIGN.md` or `docs/DATA_MODEL.md`. Mentions of `docs/review/...` paths below point at the archived `review-screenshots.zip` of 2026-12-07.
 
 `.local-data/research/2026-11-04-layout-ux-brief.md` — the layout research the city template is built on (NN/g, Baymard, Refactoring UI): one text axis, lists over cards for like items, one navy band per page, icons only when nameable in five seconds, stats only for counted numbers, 50–75 characters per line.
 
@@ -435,8 +310,8 @@ Provides 14 composable skills for structured software development:
 1. **Library check (REQUIRED)**:
    - Search `src/components/sections/` — does FaqList / DefinitionList / ServicePriceCard / SectionHeader / StatsStrip / HowItWorks / CompatibleBrands cover this?
    - Search `src/components/ui/` for the primitive (Card / Badge / Button / Input / Separator / etc.)
-   - For new primitives: `npx shadcn@latest add <name>` first; copy from `ui/` only as a fallback
-   - For new section patterns: browse `pro-blocks/landing-page/` for the closest variant and adapt
+   - For new primitives: `npx shadcn@latest add <name>`
+   - For new section patterns: look at the closest existing section in `src/components/sections/` and build the Trailhead-native version from it
 2. **Tokens**: All colors via semantic tokens (`bg-cream`, `text-navy`, `bg-primary/10`, `text-foreground`). NEVER hardcode hex.
 3. **Spacing**: Use `section-padding-y` and `container-padding-x` for consistent rhythm.
 4. **Background rhythm**: Alternate `bg-background` ↔ `bg-cream` between sections; `bg-navy` for high-impact breaks. Never two same-bg sections back-to-back.
@@ -499,10 +374,10 @@ Always use these instead of building from scratch:
 
 These don't break anything but should be addressed in a future refactor pass:
 
-- **9 pages use native `<details>` for FAQs** instead of the `ui/accordion.tsx` primitive. Native `<details>` is zero-JS and accessible by default, so this is partially intentional, but the markup is duplicated 9 times — could be extracted into a shared `<FaqList faqs={...}/>` section component for consistency.
+- **9 pages use native `<details>` for FAQs** instead of an accordion primitive. Native `<details>` is zero-JS and accessible by default, so this is partially intentional, but the markup is duplicated 9 times — could be extracted into a shared `<FaqList faqs={...}/>` section component for consistency.
 - **`<dl>` / `<dt>` / `<dd>` pattern** in `/services` "Sprinkler Services Explained" is hand-rolled. If we add more definition lists, lift it into a `<DefinitionList>` section component.
 - **Three near-identical price card patterns** in `/pricing` (Spring Turn-On / Inspection / Winterization) — already use `Card`, but the inner structure could be a `<ServicePriceCard>` to make adding a 4th service trivial.
-- **No shared `<SectionHeader>` component** — the "tagline → title → description" stacked block appears in 6+ places with copy-pasted markup. Lift into `pro-blocks/landing-page/header-sections/HeaderSectionBlock` style.
+- **No shared `<SectionHeader>` component** — the "tagline → title → description" stacked block appears in 6+ places with copy-pasted markup. Lift into one section component (done since: `SectionHeader`).
 
 ## Adding a new service page
 

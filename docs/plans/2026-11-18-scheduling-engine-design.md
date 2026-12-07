@@ -1,6 +1,6 @@
 # The scheduling engine
 
-Nov 18 2026. Design only; no code is built until Hannah and the architect have read this. It replaces the area groups behind `openSlots`, `offeredDays`, `spreadDays` and the straight-line `orderStops` with one engine that works from where the customer lives. It builds on `2026-11-18-week-planning-design.md` (the Jev seam), `2026-11-18-online-booking-design.md` (the flow that shows the days) and `2026-11-18-routes-and-seasons-answers.md` (PR #72, Jobber's 2026 numbers). Section 3 lists every rule already settled; sections 4 to 11 are built on them.
+Nov 18 2026. Design only; no code is built until Hannah and the architect have read this. It replaces the area groups behind `openSlots`, `offeredDays`, `spreadDays` and the straight-line `orderStops` with one engine that works from where the customer lives. It builds on `2026-11-18-week-planning-design.md` (the Jev seam), `archive/2026-11-18-online-booking-design.md` (the flow that shows the days) and `2026-11-18-routes-and-seasons-answers.md` (PR #72, Jobber's 2026 numbers). Section 3 lists every rule already settled; sections 4 to 11 are built on them.
 
 Hannah, Nov 18: "A customer comes online, they book, we should allow them to book automatically by optimizing our schedule so we surface times that work for where their address is... We need to be best in class here. And then we do need the ability to potentially move customers or add customers."
 

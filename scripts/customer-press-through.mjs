@@ -1,11 +1,11 @@
 // Presses through the customer walkthrough in a real browser, saving a screenshot of the frame and the screen's text for every screen:
-//   node scripts/customer-press-through.mjs <phone|desktop> <outDir> [port] [from] [to]
+//   node scripts/customer-press-through.mjs <phone|desktop> <outDir> [port] [from] [to]   (the default outDir is outside the repo; review evidence is never committed)
 // The walkthrough story is the steps rail with the phone frame (or, switched, the Desktop window). Every action is a real click, key or typed word inside the frame. Each screen's text is checked against the
 // owner's rules (an exact time, never a range, never "we'll text you the time" for a time that was picked) and written beside its PNG, and a failed action is logged as a FAIL, not skipped.
 import { chromium } from "playwright"
 import fs from "node:fs"
 
-const [mode = "phone", out = "docs/review/2026-12-03-customer-run-through", port = "6022", from = "1", to = "99"] = process.argv.slice(2)
+const [mode = "phone", out = "../press-through-out", port = "6022", from = "1", to = "99"] = process.argv.slice(2)
 const dir = `${out}/${mode}`
 fs.mkdirSync(dir, { recursive: true })
 const URL = `http://localhost:${port}/iframe.html?id=customer-walkthrough-clickable--walkthrough&viewMode=story`

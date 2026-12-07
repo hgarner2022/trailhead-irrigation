@@ -462,5 +462,5 @@ Each is small and has a default; say "default" to any.
 - Baymard Institute: list-item hit areas (make the whole item clickable rather than only its title).
 - W3C, WCAG 2.2: 1.4.11 Non-text Contrast (3:1 for focus indicators), 2.4.1 Bypass Blocks (skip link), 2.5.8 Target Size (24px minimum).
 - Apple Human Interface Guidelines: 44pt minimum touch target.
-- Jobber (Hannah's reference), Linear, Attio: record as a page with one primary action, rows as the target, a command palette with actions, dense 13 to 14px body. Carried from `docs/plans/2026-11-19-crm-patterns-research.md` and `2026-11-19-navigation-audit.md`; not re-fetched today.
+- Jobber (Hannah's reference), Linear, Attio: record as a page with one primary action, rows as the target, a command palette with actions, dense 13 to 14px body. Carried from `docs/plans/2026-11-19-crm-patterns-research.md` and `archive/2026-11-19-navigation-audit.md`; not re-fetched today.
 - This repo: `docs/DESIGN.md` (Tables, Uniformity, The recipe, Navigation, Status colours, The customer type scale), `docs/plans/2026-11-20-handoff.md`, `scripts/design-gate/admin-rules.mjs`.
