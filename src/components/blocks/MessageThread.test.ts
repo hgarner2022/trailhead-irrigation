@@ -23,6 +23,11 @@ describe("the Messages block labels", () => {
     expect(messageMeta({ ...text, deliveryStatus: "delivered" })).toMatch(/ · Delivered$/)
     expect(messageMeta({ ...text, deliveryStatus: "undelivered", deliveryError: "30007" })).toMatch(/ · Not delivered: Filtered by the carrier$/)
   })
+  it("reads a message kept as not sent (practice mode, paused texts) as Not sent, never undefined", () => {
+    for (const channel of ["email", "sms"] as const) {
+      expect(messageMeta({ id: "m", clientId: "c", channel, kind: "receipt", body: "x", at: "2026-11-10T19:00:00Z", status: "skipped" })).toMatch(/ · Not sent$/)
+    }
+  })
   it("never puts a delivery word on an email", () => {
     expect(messageMeta({ id: "m", clientId: "c", channel: "email", kind: "receipt", body: "x", at: "2026-11-10T19:00:00Z", status: "sent", deliveryStatus: "delivered" })).toMatch(/ · Sent$/)
   })

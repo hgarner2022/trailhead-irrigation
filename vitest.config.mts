@@ -22,7 +22,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "jsdom",
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["src/**/*.test.{ts,tsx}", "e2e/harness/**/*.test.ts"],
           setupFiles: ["./vitest.setup.ts"],
           // Each database test migrates a fresh in-memory Postgres; with the whole suite running at once (or on a shared, busy machine) that takes a while.
           // A timeout here only ever means "the machine was slow": a test that really hangs still fails, two minutes later.

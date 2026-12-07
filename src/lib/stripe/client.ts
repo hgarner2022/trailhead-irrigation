@@ -1,5 +1,6 @@
 import "server-only"
 import Stripe from "stripe"
+import { e2eEndpoint } from "@/lib/e2e-endpoints"
 import { ContactBlockedError, stripeMoneyBlocked } from "@/lib/contact-nobody"
 import { readOptionalEnv, readStripeSecretKey } from "@/lib/env"
 
@@ -54,9 +55,16 @@ export function guardStripe(stripe: Stripe): Stripe {
   })
 }
 
+/** End-to-end runs only (src/lib/e2e-endpoints.ts): Stripe's API address is a pretend Stripe on this machine. Unset everywhere else, and then the SDK's own address is used. */
+function stripeEndpoint(): Stripe.StripeConfig | undefined {
+  const local = e2eEndpoint("E2E_STRIPE_API_URL")
+  if (!local) return undefined
+  return { protocol: local.protocol === "https:" ? "https" : "http", host: local.hostname, port: Number(local.port || (local.protocol === "https:" ? 443 : 80)) }
+}
+
 /** The Stripe client, built on first use from `STRIPE_SECRET_KEY` so importing this module never needs the environment. Everything else takes `stripe` as an argument, and tests pass a stub. */
 export function getStripe(): Stripe {
-  client ??= guardStripe(new Stripe(readStripeSecretKey()))
+  client ??= guardStripe(new Stripe(readStripeSecretKey(), stripeEndpoint()))
   return client
 }
 
