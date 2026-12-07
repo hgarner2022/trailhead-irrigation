@@ -257,9 +257,7 @@ App surfaces (admin dashboard, Season Pass checkout, customer pass page) follow 
 - Border radius: `rounded-lg` (8px) for cards, photos AND buttons (Hannah chose slightly rounded corners over pills, Nov 5 2026); `rounded-full` only for icon circles and chips like `SeasonalPill`
 
 ### Logo Files
-- `Assets/Logo.jpg` — Full badge logo on white (primary use)
-- `Assets/Logo2.png` — Compact badge version
-- `Assets/Logo3.png` — Horizontal layout variant
+The site serves its logos from `public/images` (the header uses `logo-horizontal-trim.png`). The root `Assets/` folder of source originals (logos, Ryan's family photos, stock) was removed from git on Dec 7 2026 and is kept in `~/Documents/Trailhead archive 2026-12-07/Assets-originals/`.
 
 ## Tone & Content Guidelines
 - Professional but not corporate — approachable expert
