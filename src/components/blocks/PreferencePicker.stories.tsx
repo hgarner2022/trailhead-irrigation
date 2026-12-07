@@ -10,7 +10,7 @@ const meta = {
   component: PreferencePicker,
   parameters: { layout: "padded" },
   args: { kind: "blowout", value: "recommended", onChange: () => {} },
-  render: (args) => {
+  render: function Render(args) {
     const [value, setValue] = useState<TimingPreference>(args.value)
     return <PreferencePicker {...args} value={value} onChange={setValue} />
   },

@@ -291,3 +291,45 @@ describe("AdminShell search (Cmd+K)", () => {
     expect(await screen.findByText(/Nothing found/)).toBeInTheDocument()
   })
 })
+
+describe("the Messages icon", () => {
+  const actions = { list: vi.fn(), get: vi.fn(), markRead: vi.fn(), markUnread: vi.fn(), send: vi.fn(), unreadCount: vi.fn() }
+  const shell = (unread: number) => (
+    <AdminShell current="home" user={{ initials: "HG", name: "Hannah" }} messages={{ actions, unread }}>
+      <p>screen</p>
+    </AdminShell>
+  )
+
+  it("sits beside Search with the unread count, on a laptop and on a phone, and has no badge at zero", () => {
+    stubViewport(1280)
+    const { rerender, unmount } = render(shell(3))
+    expect(screen.getByRole("button", { name: "Messages, 3 unread" })).toHaveTextContent("3")
+    rerender(shell(0))
+    expect(screen.getByRole("button", { name: "Messages" })).not.toHaveTextContent(/\d/)
+    unmount()
+    stubViewport(375)
+    render(shell(2))
+    const bar = within(document.querySelector<HTMLElement>('[data-slot="admin-bar"]')!)
+    expect(bar.getByRole("button", { name: "Messages, 2 unread" })).toBeInTheDocument()
+  })
+
+  it("opens the drawer in the address where a record host is, and goes to Home with it open where there is none (Reports, Settings)", async () => {
+    stubViewport(1280)
+    render(shell(1))
+    await userEvent.click(screen.getByRole("button", { name: "Messages, 1 unread" }))
+    expect(path.push).toHaveBeenCalledWith("/admin?messages=1")
+    const host = document.createElement("div")
+    host.setAttribute("data-record-host", "")
+    document.body.append(host)
+    window.history.replaceState(null, "", "/admin/schedule")
+    await userEvent.click(screen.getByRole("button", { name: "Messages, 1 unread" }))
+    expect(window.location.search).toBe("?messages=1")
+    window.history.replaceState(null, "", "/")
+  })
+
+  it("is not drawn without the messages prop (the catalog)", () => {
+    stubViewport(1280)
+    render(<AdminShell current="home" user={{ initials: "HG", name: "Hannah" }}><p>screen</p></AdminShell>)
+    expect(screen.queryByRole("button", { name: /Messages/ })).toBeNull()
+  })
+})

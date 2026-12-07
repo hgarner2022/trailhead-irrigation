@@ -1,4 +1,5 @@
 import "server-only"
+import { reportError, reporting } from "@/lib/sentry/report"
 import { db } from "@/db"
 import { readAppUrl } from "@/lib/env"
 import { receiveInboundText } from "@/lib/messaging/inbound-store"
@@ -15,7 +16,7 @@ const xml = (status: number) => new Response(EMPTY, { status, headers: { "conten
  * 503 while Twilio is not configured. A payload with no sender is answered 200 and stored nowhere. The reply is always empty (no automatic answer goes to
  * the customer): Twilio's Advanced Opt-Out answers STOP and HELP itself. A database error answers 500 so Twilio retries; the sid makes the retry safe.
  */
-export async function POST(request: Request) {
+async function run(request: Request) {
   const env = readTwilioEnv()
   if (!env) return xml(503)
   const form = await request.formData()
@@ -27,7 +28,10 @@ export async function POST(request: Request) {
     await receiveInboundText(db(), { from: params.From, body: params.Body ?? "", sid: params.MessageSid, numMedia: params.NumMedia })
   } catch (error) {
     console.error(`inbound text was not stored: ${error instanceof Error ? error.message : String(error)}`)
+    reportError(error, "webhook-twilio-inbound", { step: "store-inbound-text" })
     return xml(500)
   }
   return xml(200)
 }
+
+export const POST = reporting("webhook-twilio-inbound", run)

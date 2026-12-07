@@ -1,4 +1,5 @@
 import "server-only"
+import { reporting } from "@/lib/sentry/report"
 import { after } from "next/server"
 import { db } from "@/db"
 import { readStripeWebhookSecret } from "@/lib/env"
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic"
  * Stripe's webhook endpoint. Verifies the signature on the raw body, queues the event on its id (a replay queues
  * nothing), answers 200 inside the request and drains the queue after the response; the cron drains it again if that fails.
  */
-export async function POST(request: Request) {
+async function run(request: Request) {
   // No secret yet (a deploy before the endpoint exists in Stripe): answer 503 so Stripe retries, before touching Stripe or the database.
   if (!readStripeWebhookSecret()) return Response.json({ error: WEBHOOK_NOT_CONFIGURED }, { status: 503 })
   const database = db()
@@ -22,3 +23,5 @@ export async function POST(request: Request) {
   if (result.queued) after(() => drain(database, handlers))
   return Response.json({ received: true })
 }
+
+export const POST = reporting("webhook-stripe", run)

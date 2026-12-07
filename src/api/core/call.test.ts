@@ -1,8 +1,11 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
+const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
+vi.mock("@sentry/nextjs", () => ({ captureException, flush: async () => true, withScope: (fn: (scope: { setTag: () => void }) => void) => fn({ setTag: () => {} }) }))
+
 import { apiDb, ctxFor, owner, readKey, writeKey, ORG } from "../test-helpers"
 import { callApi, RATE_LIMIT_PER_MINUTE } from "./call"
 import { ApiError } from "./errors"
@@ -134,5 +137,27 @@ describe("callApi", () => {
       await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), ownPass, { id: "job_p2" })).rejects.toMatchObject({ code: "forbidden" })
       await expect(callApi(ctxFor(db, visitor({ passId: "no-such-pass" })), ownPass, { id: "no-such-pass" })).rejects.toMatchObject({ code: "forbidden" })
     })
+  })
+})
+
+describe("callApi error reporting", () => {
+  beforeEach(() => captureException.mockClear())
+  const boom = defineHandler({
+    name: "test.boom", method: "GET", path: "/boom", scope: "read", summary: "Fails",
+    input: z.object({ kind: z.string() }), output: z.object({}),
+    async run(_ctx, input) {
+      if (input.kind === "missing") throw new ApiError("not_found", "Job not found")
+      throw new Error("database is down")
+    },
+  })
+  it("reports an unexpected failure (a 500)", async () => {
+    await expect(callApi(ctxFor(db, owner), boom, { kind: "crash" })).rejects.toThrow("database is down")
+    expect(captureException).toHaveBeenCalledTimes(1)
+  })
+  it("does not report a refusal: not found, bad input or a missing scope", async () => {
+    await expect(callApi(ctxFor(db, owner), boom, { kind: "missing" })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(ctxFor(db, owner), boom, {})).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(ctxFor(db, readKey), write, { n: 1 })).rejects.toMatchObject({ code: "forbidden" })
+    expect(captureException).not.toHaveBeenCalled()
   })
 })

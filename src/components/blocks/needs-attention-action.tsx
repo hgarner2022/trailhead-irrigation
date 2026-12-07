@@ -12,7 +12,7 @@ import { useUndoToast } from "./UndoToast"
 // offers Undo for ten seconds; Undo runs the same handler with `undo`. A refusal puts the row back and shows
 // the API's words under the buttons. Client because of the clicks; the list itself stays a server component.
 
-export const ACTION_LABELS: Record<Attention["kind"], string> = {
+export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, string> = {
   "new-pass": "Open",
   "pending-pass": "Open",
   owed: "Collect payment",
@@ -27,7 +27,6 @@ export const ACTION_LABELS: Record<Attention["kind"], string> = {
   "customer-changed": "Open job",
   "texts-paused": "Open Settings",
   "text-undelivered": "Open",
-  "text-reply": "Open",
   "quote-request": "Open customer",
   scheduled: "Open Schedule",
   unplaced: "Open visit",
@@ -48,6 +47,8 @@ export const attentionLabel = (item: Attention): string => {
   // The one row about the sending number (many texts, one cause) opens Settings, where Messages explains it.
   if (item.kind === "text-undelivered" && item.key === NUMBER_ROW_KEY) return "Open Settings"
   if (item.kind === "charge-not-pressed" && item.amount) return `Charge $${item.amount.toLocaleString("en-US")}`
+  // a reply has no button: the whole row opens its thread
+  if (item.kind === "text-reply") return "Open customer"
   const base = item.kind === "charge-failed" && !item.passId ? "Open" : ACTION_LABELS[item.kind]
   // a button names what it opens: the visit, the job or the customer the row is about (the choice `attentionRecord` makes in NeedsAttention.tsx)
   if (base === "Open" || base === "Open job") {
@@ -94,12 +95,12 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
     <div className="flex shrink-0 flex-col items-end gap-1">
       {gone && <span data-dismissed hidden />}
       <div className="flex items-center gap-1">
-        <Button size="touch-sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
+        {item.kind !== "text-reply" && <Button size="touch-sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
           {label}
-        </Button>
-        {item.kind !== "text-reply" && <Button size="touch-sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
-          Dismiss
         </Button>}
+        <Button size="touch-sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
+          Dismiss
+        </Button>
       </div>
       <p role="status" className="max-w-48 text-right type-admin-meta text-muted-foreground empty:hidden">
         {note}

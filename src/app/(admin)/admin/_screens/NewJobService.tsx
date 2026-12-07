@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { useUndoToast } from "@/components/blocks/UndoToast"
@@ -99,13 +99,18 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   const [otherDays, setOtherDays] = useState(false)
   const [pickedId, setPickedId] = useState<string | null>(null)
   const town = ready && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.town : undefined
-  const best = useMemo(() => (bestTimes && town && !quoteFirst ? bestTimes(town, Number(shownMinutes) || service.slotMinutes, service.kind) : null), [bestTimes, town, quoteFirst, shownMinutes, service.slotMinutes])
+  const best = useMemo(() => (bestTimes && town && !quoteFirst ? bestTimes(town, Number(shownMinutes) || service.slotMinutes, service.kind) : null), [bestTimes, town, quoteFirst, shownMinutes, service.slotMinutes, service.kind])
   // the recommended row is the one preselected, the same opening the Unscheduled row suggests and the Schedule dialog marks
-  const preselected = useRef<unknown>(null)
-  useEffect(() => {
-    const top = best?.rows.find((r) => r.id === recommendedId(best.rows))
-    if (top && preselected.current !== best && !day && !pickedId) (preselected.current = best, setPickedId(top.id), setDay(top.day), setTime(top.start), setPersonId(top.personId))
-  }, [best, day, pickedId])
+  // set while rendering (React's "adjust state when a value changes"), once per opening list, never over a day the person chose
+  const [preselectedFor, setPreselectedFor] = useState<unknown>(null)
+  const top = best?.rows.find((r) => r.id === recommendedId(best.rows))
+  if (top && preselectedFor !== best && !day && !pickedId) {
+    setPreselectedFor(best)
+    setPickedId(top.id)
+    setDay(top.day)
+    setTime(top.start)
+    setPersonId(top.personId)
+  }
 
   const submit = () => {
     const accessLine = choice.isNew && choice.person.access.trim() ? `Access: ${choice.person.access.trim()}` : ""

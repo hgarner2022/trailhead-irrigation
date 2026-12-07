@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { AlertCircle, CheckCircle2, Clock, Undo2 } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Notice } from "./Notice"
 
@@ -43,10 +44,10 @@ export const WithAction: Story = {
   args: { children: "" },
   render: () => (
     <div className="flex max-w-2xl flex-col gap-3">
-      <Notice as="section" aria-label="Invoice sent" tone="info" className="text-base font-semibold" action={<Button asChild variant="outline" size="touch" className="bg-background"><a href="/pay">Pay now</a></Button>}>
+      <Notice as="section" aria-label="Invoice sent" tone="info" className="text-base font-semibold" action={<Button asChild variant="outline" size="touch" className="bg-background"><Link href="/pay">Pay now</Link></Button>}>
         Repair: $115 unpaid, due Dec 1
       </Notice>
-      <Notice as="section" aria-label="Past due invoice" tone="error" className="text-base font-semibold" action={<Button asChild variant="outline" size="touch" className="bg-background"><a href="/pay">Pay now</a></Button>}>
+      <Notice as="section" aria-label="Past due invoice" tone="error" className="text-base font-semibold" action={<Button asChild variant="outline" size="touch" className="bg-background"><Link href="/pay">Pay now</Link></Button>}>
         Repair: $115 unpaid, past due since Dec 1
       </Notice>
     </div>

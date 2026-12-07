@@ -25,6 +25,13 @@ const pass = { id: "p-1", number: "TH-2027-0042", season: 2027, clientId: "c1", 
 const begun = (n: number): BeginResult => ({ ok: true, passId: "p-1", sessionId: `cs_${n}`, clientSecret: `secret_${n}` })
 const failed = (problem: "unavailable" | "expired", message: string): FinishResult => ({ ok: false, problem, message })
 
+// "Try again" shows while the failed call is still winding down and is disabled until it ends (`disabled={busy}`); a click on a disabled button does nothing, so wait for it to be enabled (a busy machine otherwise clicks too early and the test waits for a heading that never comes).
+async function findTryAgain() {
+  const button = await screen.findByRole("button", { name: "Try again" })
+  await waitFor(() => expect(button).toBeEnabled())
+  return button
+}
+
 async function openCard(over: { begin?: BeginResult[]; finish?: FinishResult[]; fields?: Partial<CheckoutFields> } = {}) {
   const begins = [...(over.begin ?? [begun(1), begun(2)])]
   const finishes = [...(over.finish ?? [{ ok: true, pass } as FinishResult])]
@@ -71,7 +78,7 @@ describe("the card step", () => {
   it("offers Try again after a failed activation and runs it on the same card form", async () => {
     const { onFinish, onBegin } = await openCard({ finish: [failed("unavailable", "We couldn't reach the card form just now."), { ok: true, pass }] })
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }))
+    fireEvent.click(await findTryAgain())
     await screen.findByRole("heading", { name: "Your season is reserved" })
     expect(onFinish).toHaveBeenCalledTimes(2)
     expect(onFinish.mock.calls[1]?.[1]).toBe("cs_1")
@@ -80,7 +87,7 @@ describe("the card step", () => {
   it("opens a new card form when the old one expired", async () => {
     const { onBegin, onFinish } = await openCard({ finish: [failed("expired", "That card form timed out.")] })
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }))
+    fireEvent.click(await findTryAgain())
     await waitFor(() => expect(screen.getByRole("button", { name: "Stripe card saved" })).toHaveAttribute("data-secret", "secret_2"))
     expect(onBegin).toHaveBeenCalledTimes(2)
     expect(onFinish).toHaveBeenCalledTimes(1)
@@ -89,7 +96,7 @@ describe("the card step", () => {
   it("opens a new card form on Try again when the old one is past 45 minutes", async () => {
     const { onBegin } = await openCard({ finish: [failed("unavailable", "We couldn't reach the card form just now.")] })
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
-    const button = await screen.findByRole("button", { name: "Try again" })
+    const button = await findTryAgain()
     const now = Date.now()
     vi.spyOn(Date, "now").mockReturnValue(now + 46 * 60 * 1000)
     fireEvent.click(button)
@@ -104,7 +111,7 @@ describe("leaving the contact step", () => {
     onBegin.mockResolvedValueOnce({ ok: false, problem: "unavailable", message: "We couldn't reach the card form just now." }).mockResolvedValueOnce(begun(1))
     render(<CheckoutFlow season={2027} initialStep={5} prefill={answers} stripeKey="pk_test_x" onBegin={onBegin} onFinish={vi.fn()} />)
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }))
+    fireEvent.click(await findTryAgain())
     await screen.findByRole("heading", { name: /Save a card for after each visit/ })
     expect(onBegin).toHaveBeenCalledTimes(2)
   })

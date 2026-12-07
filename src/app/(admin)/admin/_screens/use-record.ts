@@ -50,6 +50,14 @@ export function useRecordInAddress(initial?: RecordRef): OpenRecord {
       window.removeEventListener(RECORD_EVENT, read)
     }
   }, [read])
+  // A link that arrives with `?messages=1` or `?conversation=` is read on the client: the pages read only the customer, job and visit ids they pass down.
+  useEffect(() => {
+    if (initial) return
+    const next = recordFromAddress()
+    if (next && (next.key === "messages" || next.key === "conversation")) setRecord(next)
+    // once, on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const open = useCallback((key: RecordKey, id: string) => openRecordInAddress({ key, id }), [])
   const close = useCallback(() => {
     closeRecordInAddress()

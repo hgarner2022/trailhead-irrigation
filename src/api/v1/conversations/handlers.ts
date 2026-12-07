@@ -148,7 +148,7 @@ export const conversationsList = defineHandler({
   },
 })
 
-/** A summary that also keeps the contact details the search reads, which a tech's output omits. */
+/** A summary that also keeps the contact details the search reads. */
 function summaryOfWithSearch(ctx: Ctx, t: Thread, who: Parameters<typeof summaryOf>[2]) {
   return { ...summaryOf(ctx, t, who), search: { phone: who?.phone ?? t.phone ?? "", street: who?.street ?? "" } }
 }

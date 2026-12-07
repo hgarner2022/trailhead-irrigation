@@ -76,7 +76,9 @@ export function FieldComponents() {
           <State label="Error" wide><Input className="h-14" aria-label="Mobile" aria-invalid defaultValue="303" /><p role="alert" className="mt-1 text-sm font-semibold text-destructive">Enter a mobile number.</p></State>
         </Spec>
         <Spec name="DayCalendar + TimeChips" use="The one day picker of the product, inside a sheet; times are chips." never="A native date picker wheel for a booking (it hides open days)." rn="A custom View grid (no native equivalent); TimeChips are Pressable chips. Built once, shared with the web's logic in src/lib/booking." built>
-          <State label="See the Book a job story" wide><a className="inline-flex min-h-12 items-center text-sm font-semibold underline" href="/?path=/story/admin-tech-view-app--book-a-job" target="_top">Admin / Tech view / App, Book a job</a></State>
+          <State label="See the Book a job story" wide>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Storybook's own address, not a page of this app */}
+            <a className="inline-flex min-h-12 items-center text-sm font-semibold underline" href="/?path=/story/admin-tech-view-app--book-a-job" target="_top">Admin / Tech view / App, Book a job</a></State>
         </Spec>
         <Spec name="PhotoStrip + camera" use="Photos of a visit; Add photo is the first tile and opens the camera." never="Upload with no queue; asking for the camera at launch." rn="FlatList horizontal; expo-image-picker (camera) after the in-context permission; the upload goes to the outbox.">
           <State label="With photos" wide><PhotoStrip photos={[{ id: "1", url: PHOTO, alt: "Visit photo" }]} /></State>
@@ -99,7 +101,7 @@ export function FieldComponents() {
         <Spec name="Banner, toast, notice" use="Offline with what waits; a success line after a payment; an error with a way on." never="A toast that hides the primary; a code." rn="A View above the header (offline); Reanimated for toasts; expo-network for the state.">
           <State label="Offline" wide><OfflineBanner waiting={2} /></State>
           <State label="Success" wide><Notice tone="success" role="status" className="type-admin-body">Paid, card. Receipt emailed to Christopher.</Notice></State>
-          <State label="Error" wide><Notice tone="error" role="alert" className="type-admin-body">The card didn't go through. Pick another way.</Notice></State>
+          <State label="Error" wide><Notice tone="error" role="alert" className="type-admin-body">The card didn&apos;t go through. Pick another way.</Notice></State>
         </Spec>
         <Spec name="Empty, error, loading" use="Nothing booked; a failed load with Try again; skeleton rows while loading." never="A spinner with no frame; a blank screen." rn="View with SF Symbol; Reanimated pulse for the skeleton.">
           <State label="Empty" wide><FieldEmpty icon={Sun} title="Nothing booked today." /></State>

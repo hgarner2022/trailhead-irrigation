@@ -11,7 +11,7 @@ export function ScheduleStartHere() {
     <div className="mx-auto max-w-3xl space-y-8 px-6 py-8 text-base leading-7 text-foreground">
       <header>
         <h1 className="font-display text-3xl font-semibold text-navy">Start here: Scheduler (Nov 26)</h1>
-        <p className="mt-2">Open the clickable walkthrough and press Schedule in the left column. It is the Schedule over the walkthrough's own jobs. Nothing is saved and nothing is sent to anyone.</p>
+        <p className="mt-2">Open the clickable walkthrough and press Schedule in the left column. It is the Schedule over the walkthrough&apos;s own jobs. Nothing is saved and nothing is sent to anyone.</p>
       </header>
       <section aria-labelledby="changed">
         <h2 id="changed" className="font-display text-2xl font-semibold text-navy">What changed since your last review</h2>

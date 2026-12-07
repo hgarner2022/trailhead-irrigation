@@ -280,7 +280,8 @@ describe("a time somebody chose is shown at once; a stacked estimate waits for t
     expect(await read()).toMatchObject({ windowTold: false, window: null })
     expect(JSON.stringify(await read())).not.toContain("08:00")
     // the office placed it at 10:00: the newest placement event records the time, and the stored time still equals it
-    await callApi(office("2027-04-20T15:00:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00" })
+    // a later minute than the create: the newest placement event is picked by time, and two events at the same instant fall back to a random id
+    await callApi(office("2027-04-20T15:05:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00" })
     expect(await read()).toMatchObject({ windowTold: false, window: "10:00 am" })
     // another visit placed on the same person and day restacked it: the stored time no longer matches what was chosen, so it is an estimate again
     await db.update(s.visit).set({ startTime: "09:00" }).where(eq(s.visit.id, v.id))

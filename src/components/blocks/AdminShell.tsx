@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { MessageSquare, Plus, Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,6 +31,9 @@ import type { MoreExtra } from "./MoreMenu"
 import { useMedia } from "./use-media"
 import { CommandSearch, type CommandSearchProps } from "./CommandSearch"
 import { ToastProvider } from "./Toast"
+import { MessagesButton } from "./MessagesButton"
+import { ProtoMessagesButton } from "./ProtoMessagesButton"
+import { MessagesProvider, type MessageActions } from "./messages-context"
 import { UndoToastProvider } from "./UndoToast"
 import { AdminAccountMenu } from "./AdminAccountMenu"
 import { TopBar } from "./TopBar"
@@ -94,7 +97,7 @@ export interface AdminShellProps {
   /** ONE create control in the top bar, on every screen (the field app's "+": Book a job, Send a quote, New customer); a page's own primary is then not drawn */
   create?: { label: string; onClick: () => void }
   /** Messages in the top bar, next to Search (Jobber's web app): the count of conversations waiting for a reply, and what opens the drawer; not drawn on a phone, where the team app has its own Messages tab */
-  messages?: { count: number; onOpen: () => void }
+  messages?: { count: number; onOpen: () => void } | { actions: MessageActions; unread: number; readOnly?: boolean }
   /** one action under the search results (the field's "New customer": find or add a customer) */
   searchAction?: { label: string; onSelect: () => void }
   /** the search box starts open (a story that shows Cmd+K without a script) */
@@ -103,6 +106,7 @@ export interface AdminShellProps {
   defaultSearchQuery?: string
   /** the order of the search's groups (the field app); the rail's order when left out */
   searchOrder?: CommandSearchProps["order"]
+  /* the live variant of `messages` (`actions`) is the admin's shared inbox: the icon, its unread badge and the docked drawer (docs/plans/2026-12-04-two-way-texting-backend.md); the other is the prototypes' own drawer */
   /** whether the rail starts expanded on a laptop; under 1024px it starts collapsed either way */
   defaultOpen?: boolean
   children: ReactNode
@@ -126,20 +130,6 @@ function SearchButton({ onClick, className, iconOnly = false }: { onClick: () =>
           <span>Search</span>
           <kbd className="ml-1 hidden rounded border border-border px-1 type-admin-dense lg:inline">⌘K</kbd>
         </>
-      )}
-    </Button>
-  )
-}
-
-/** The Messages icon in the top bar with the count of conversations that wait for a reply (a red dot's number, as the phone's Messages tab counts them). */
-function MessagesButton({ count, onOpen }: { count: number; onOpen: () => void }) {
-  return (
-    <Button type="button" variant="outline" size="touch-icon" aria-label={count > 0 ? `Messages, ${count} unread` : "Messages"} onClick={onOpen} className="relative shrink-0 text-navy">
-      <MessageSquare className="size-4" aria-hidden />
-      {count > 0 && (
-        <span data-slot="messages-count" aria-hidden className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 type-admin-dense font-semibold leading-5 text-white tabular-nums">
-          {count}
-        </span>
       )}
     </Button>
   )
@@ -238,6 +228,21 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
     },
     [router],
   )
+  // The badge follows the server's count (the layout re-reads it after every action) and the drawer's own reads in between.
+  const liveMessages = messages && "actions" in messages ? messages : undefined
+  const protoMessages = messages && !("actions" in messages) ? messages : undefined
+  const [unread, setUnread] = useState(liveMessages?.unread ?? 0)
+  const [seenUnread, setSeenUnread] = useState(liveMessages?.unread ?? 0)
+  if ((liveMessages?.unread ?? 0) !== seenUnread) {
+    setSeenUnread(liveMessages?.unread ?? 0)
+    setUnread(liveMessages?.unread ?? 0)
+  }
+  const messagesValue = useMemo(() => (liveMessages ? { actions: liveMessages.actions, unread, setUnread, readOnly: Boolean(liveMessages.readOnly) } : null), [liveMessages, unread])
+  // The drawer is the address's `?messages=1`; Reports and Settings have no record host, so the icon goes to Home with it open.
+  const openMessages = useCallback(() => {
+    if (document.querySelector("[data-record-host]")) openRecordInAddress({ key: "messages", id: "1" }, { fresh: true })
+    else router.push("/admin?messages=1")
+  }, [router])
   const belowLg = useMedia("(max-width: 1023px)")
   // Until the trigger is used the rail follows the width: icons under 1024px, the default above. A toggle is kept across resizes.
   const [choice, setChoice] = useState<boolean | null>(null)
@@ -249,6 +254,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
   const ownCreate = Boolean(create)
   const bar = useMemo(() => ({ mode: phone ? ("inline" as const) : ("bar" as const), title: titleSlot, actions: actionsSlot, primary: primarySlot, ownCreate }), [phone, titleSlot, actionsSlot, primarySlot, ownCreate])
   return (
+    <MessagesProvider value={messagesValue}>
     <SidebarProvider data-slot="admin-shell" data-phone={phone || undefined} open={open} onOpenChange={setChoice} style={phone ? PHONE_STYLE : RAIL_WIDTH}>
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-navy focus:shadow-lg focus:ring-2 focus:ring-ring">Skip to content</a>
       {phone ? null : <Rail current={current} tech={tech} without={without} switcher={switcher} requests={requests} quotes={quotes} invoices={invoices} user={user} profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} />}
@@ -267,7 +273,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
                   <Plus className="size-5" aria-hidden />
                 </Button>
               )}
-              {messages && !phone && <MessagesButton {...messages} />}
+              {liveMessages ? <MessagesButton unread={unread} onClick={openMessages} /> : protoMessages && !phone && <ProtoMessagesButton {...protoMessages} />}
               {/* ONE search: when the phone's bar has a Search place, the top bar draws no second button */}
               {onSearch && !(phone && tabs?.some((t) => t.id === "search")) ? <SearchButton onClick={() => setSearching(true)} iconOnly={phone} /> : null}
             </>
@@ -283,5 +289,6 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
       {phone && <AdminTabBar current={current} requests={requests} quotes={quotes} invoices={invoices} mine={mine} onNavigate={onNavigate} tech={tech} moreExtras={moreExtras} tabs={tabs} more={!noMore} counts={tabCounts} onSearch={onSearch ? () => setSearching(true) : undefined} without={without} account={accountInMore ? { name: user.name, onSignOut } : undefined} />}
       {onSearch && <CommandSearch open={searching} onOpenChange={setSearching} onSearch={onSearch} onOpen={onOpenHit ?? openHit} action={searchAction} defaultQuery={defaultSearchQuery} order={searchOrder} />}
     </SidebarProvider>
+    </MessagesProvider>
   )
 }

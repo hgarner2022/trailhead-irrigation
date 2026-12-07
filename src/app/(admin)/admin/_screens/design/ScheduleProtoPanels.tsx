@@ -40,6 +40,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
   const [mode, setMode] = useState<"pending" | "anchored" | "float">("pending")
   useLayoutEffect(() => {
     if (!peekFloats || !id) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measuring the page: the block exists only after commit, and the layout effect runs before paint
     setMode(findBlock(id) ? "anchored" : "float")
   }, [id, peekFloats, p.view])
   if (!visit) return null

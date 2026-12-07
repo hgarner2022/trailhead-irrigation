@@ -37,6 +37,7 @@
     "@dnd-kit/react": "^0.5.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@neondatabase/serverless": "1.2.0",
+    "@sentry/nextjs": "11.21.0",
     "@stripe/react-stripe-js": "^7.0.1",
     "@stripe/stripe-js": "^10.3.0",
     "@tanstack/react-table": "^9.3.1",

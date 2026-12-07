@@ -31,3 +31,15 @@ describe("Home's row for a text that was not delivered", () => {
     expect(attention(input([alert("-:c100:m2")]), [])).toEqual([{ key: "-:c100:m2", kind: "text-undelivered", customerId: "c100", message: "Text not delivered: Hannah, date set. Filtered by the carrier.", since: "2027-04-10T15:00:00Z" }])
   })
 })
+
+describe("Home's row for a customer's unread reply", () => {
+  const reply = (key: string, message: string) => ({ kind: "text-reply", key, message, passId: null, createdAt: new Date("2027-04-10T15:00:00Z") })
+  it("reads \"{Name} texted: {preview}\" and names the conversation it opens, for a customer and for a number no customer has", () => {
+    expect(attention(input([reply("customer:c100", "Andrea Dalton texted: Can you come Tuesday?")]), [])).toEqual([{ key: "customer:c100", kind: "text-reply", conversationId: "customer:c100", message: "Andrea Dalton texted: Can you come Tuesday?", since: "2027-04-10T15:00:00Z" }])
+    expect(attention(input([reply("phone:+17205550999", "Unknown texted: Hi")]), [])[0]).toMatchObject({ kind: "text-reply", conversationId: "phone:+17205550999" })
+  })
+  it("is not a failed-task row, and stays off Home once dismissed", () => {
+    const i = { ...input([reply("customer:c100", "m")]), dismissed: [{ kind: "text-reply", key: "customer:c100" }] } as unknown as ShapeInput
+    expect(attention(i, [])).toEqual([])
+  })
+})
