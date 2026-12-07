@@ -86,3 +86,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vitest run --project storybook --shard=${{ matrix.shard }}/3
+
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The real app, built, against a throwaway database inside the test process and a pretend Stripe, driven in a real browser (docs/CHECKS.md, "End to end").
+    # No secrets, no services, no outside network the app needs: practice mode is on and every address is on this machine. The image is the same one the
+    # Story tests use, so its tag must stay equal to the playwright version in package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.65.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e
+      # Traces and screenshots of a failed test (and the HTML report). They hold only the suite's fake people.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure
+          path: |
+            test-results
+            playwright-report
+          retention-days: 7

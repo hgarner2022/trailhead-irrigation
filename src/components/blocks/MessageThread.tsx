@@ -43,6 +43,8 @@ const STATUS_WORDS: Record<Message["status"], string> = {
   delivered: "Delivered",
   failed: "Failed",
   bounced: "Not delivered",
+  // Practice mode, texts paused, no number or no email: the row is kept so the history is honest, and it never left.
+  skipped: "Not sent",
 }
 
 const TROUBLE: Message["status"][] = ["failed", "bounced"]

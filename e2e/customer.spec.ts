@@ -1,0 +1,93 @@
+import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS } from "./harness/data"
+import { expect, payLink, postStripe, signIn, sql, stripeCalls, test } from "./fixtures"
+
+// 1. A customer signs in by emailed link and reads their account.
+test("a customer asks for a sign-in link, signs in, reads Home and Visits and opens a visit", async ({ page }) => {
+  const maya = CUSTOMERS.maya
+  await page.goto("/account/sign-in")
+  await page.getByRole("textbox", { name: "Email" }).fill(maya.email)
+  await page.getByRole("button", { name: "Email me a link" }).click()
+  // The page says the link was sent whatever practice mode did with it; the proof that nothing went out is the guard spec and the log below.
+  await page.waitForURL("**/account/sign-in/sent**")
+
+  await signIn(page, maya.email)
+  await expect(page.getByRole("heading", { level: 1, name: "Your Trailhead account" })).toBeVisible()
+  await expect(page.getByText("Repair · 412 Briggs St, Erie")).toBeVisible()
+  await expect(page.getByRole("region", { name: "Recent" }).getByText("$145 · Paid")).toBeVisible()
+
+  await page.getByRole("navigation", { name: "Your account" }).getByRole("link", { name: "Visits" }).click()
+  await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Repair")
+  await expect(page.getByRole("region", { name: "Past" })).toContainText("$145 · Paid")
+
+  await page.getByRole("region", { name: "Coming up" }).getByRole("link").first().click()
+  await expect(page).toHaveURL(new RegExp(`/account/visits/${VISIT_IDS.mayaComing}`))
+  await expect(page.getByRole("heading", { level: 1, name: "Repair" })).toBeVisible()
+  await expect(page.getByText("412 Briggs St, Erie")).toBeVisible()
+
+  // The sign-in email was asked for and never sent: practice mode dropped it before Resend.
+  const mail = await sql<{ n: string }>("select count(*)::text as n from message_log where status = 'sent'")
+  expect(mail[0]?.n).toBe("0")
+})
+
+// 2. A customer changes a visit's day and cancels another; the office sees the change.
+test("a customer picks another day for a visit", async ({ page }) => {
+  await signIn(page, CUSTOMERS.dana.email)
+  await page.goto(`/account/visits/${VISIT_IDS.danaComing}`)
+  const [before] = await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing])
+
+  await page.getByRole("button", { name: "Reschedule" }).click()
+  const dialog = page.getByRole("dialog", { name: "Pick a new day" })
+  await dialog.getByRole("radio").nth(1).check()
+  await dialog.getByRole("button", { name: /^Move it to / }).click()
+
+  await expect.poll(async () => (await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing]))[0]?.scheduled_on).not.toBe(before?.scheduled_on)
+})
+
+test("a customer cancels a visit and the office sees the change on Home", async ({ page, browser }) => {
+  await signIn(page, CUSTOMERS.leo.email)
+  await page.goto(`/account/visits/${VISIT_IDS.leoComing}`)
+  await page.getByRole("button", { name: "Cancel visit" }).click()
+  await page.getByRole("dialog", { name: "Cancel your repair?" }).getByRole("button", { name: "Cancel visit" }).click()
+  await expect(page.getByRole("dialog", { name: "Canceled. We texted you a note." })).toBeVisible()
+  await expect.poll(async () => (await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.leoComing]))[0]?.status).toBe("cancelled")
+
+  const office = await (await browser.newContext()).newPage()
+  await signIn(office, OWNER.email, "/admin")
+  await expect(office.getByRole("link", { name: /Customer change: Leo Brandt canceled Repair/ })).toBeVisible()
+  await office.context().close()
+})
+
+// 3. A customer opens an invoice's pay link and pays; the money arrives as a signed webhook.
+test("a customer opens the pay link, is handed to Stripe, and the signed webhook marks the invoice paid", async ({ page }) => {
+  await page.goto(payLink(INVOICE.id))
+  await expect(page.getByRole("heading", { level: 1, name: "Your invoice" })).toBeVisible()
+  await expect(page.getByText(`invoice ${INVOICE.number}`)).toBeVisible()
+  await expect(page.getByText("$145").first()).toBeVisible()
+
+  await page.getByRole("button", { name: "Pay $145 by card" }).click()
+  await page.waitForURL(/checkout\.stripe\.com\/c\/pay\/(cs_test_e2e_\d+)/)
+  const sessionId = page.url().match(/cs_test_e2e_\d+/)?.[0]
+  expect(sessionId).toBeTruthy()
+
+  const session = (await stripeCalls()).filter((c) => c.path === "/v1/checkout/sessions").at(-1)
+  expect(session?.form["line_items[0][price_data][unit_amount]"]).toBe("14500")
+  expect(session?.form["metadata[invoiceId]"]).toBe(INVOICE.id)
+  expect(session?.form["success_url"]).toContain(`/pay/${INVOICE.id}/paid`)
+
+  const response = await postStripe({
+    id: "evt_e2e_priya_paid", object: "event", type: "checkout.session.completed", api_version: "2025-01-01", created: Math.floor(Date.now() / 1000),
+    data: { object: { id: sessionId, object: "checkout.session", mode: "payment", payment_status: "paid", payment_intent: "pi_e2e_priya", customer: "cus_e2e_stripe", metadata: { purpose: "invoice", invoiceId: INVOICE.id } } },
+  })
+  expect(response.status).toBe(200)
+  await expect.poll(async () => (await sql<{ paid_on: string | null }>("select paid_on::text from invoice where id = $1", [INVOICE.id]))[0]?.paid_on, { timeout: 20_000 }).not.toBeNull()
+  const payments = await sql<{ amount: number; method: string }>("select amount, method from charge where job_id = (select job_id from invoice where id = $1)", [INVOICE.id])
+  expect(payments).toEqual([{ amount: 145, method: "card_now" }])
+
+  // The same link now says it is paid, and the customer finds the receipt in their account.
+  await page.goto(payLink(INVOICE.id))
+  await expect(page.getByText(/paid/i).first()).toBeVisible()
+  await signIn(page, CUSTOMERS.priya.email)
+  await page.getByRole("region", { name: "Recent" }).getByRole("link", { name: "Receipt" }).click()
+  await expect(page).toHaveURL(/\/account\/receipts\//)
+  await expect(page.getByText("$145").first()).toBeVisible()
+})
