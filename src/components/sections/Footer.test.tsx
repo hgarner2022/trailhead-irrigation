@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { Footer } from "./Footer"
 
@@ -22,5 +24,13 @@ describe("Footer tap targets", () => {
       expect(link.className).toContain("min-h-11")
       expect(link.className).toContain("md:min-h-0")
     }
+  })
+  it("the account link (Sign in for a guest) is in the Company column at 44px, and the header no longer has it", () => {
+    render(<Footer />)
+    const link = within(screen.getByRole("navigation", { name: "Company" })).getByRole("link", { name: "Sign in" })
+    expect(link).toHaveAttribute("href", "/account/sign-in")
+    expect(link.className).toContain("min-h-11")
+    expect(link.className).toContain("md:min-h-0")
+    expect(readFileSync(join(__dirname, "Header.tsx"), "utf8")).not.toContain("AccountLink")
   })
 })
