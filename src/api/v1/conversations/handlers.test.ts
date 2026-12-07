@@ -225,6 +225,57 @@ describe("replying", () => {
   })
 })
 
+describe("a tech sending texts", () => {
+  const asTech = (at = "2027-05-05T18:00:00Z") => ctxFor(db, tech, at)
+  it("may text a customer on their own visit, and the thread shows their first name and reads it", async () => {
+    await inbound(PHONE, "Gate is open", "SM-t1", "2027-05-05T15:00:00Z")
+    expect((await get(owner, "customer:c100")).conversation.unread).toBe(true)
+    const sent = await callApi(asTech(), messagesSend, { customerId: "c100", kind: "note", text: "Thanks, on my way soon" })
+    const [row] = await db.select().from(s.messageLog).where(eq(s.messageLog.id, sent.id))
+    expect(row).toMatchObject({ channel: "sms", kind: "note", sentBy: tech.email, status: "queued" })
+    expect(sent).not.toHaveProperty("to")
+    const thread = await get(tech, "customer:c100")
+    expect(thread.messages.find((m) => m.id === sent.id)!.sender).toBe("Tess")
+    expect(thread.conversation.unread).toBe(false)
+  })
+
+  it("keeps the STOP refusal, the paused switch and the first-text rules", async () => {
+    await inbound(PHONE, "STOP", "SM-t2", "2027-05-05T16:00:00Z")
+    await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "unprocessable", message: "This customer replied STOP, so no texts can go until they reply START." })
+    await inbound(PHONE, "START", "SM-t3", "2027-05-05T16:01:00Z")
+    vi.stubEnv("TEXTS_PAUSED", "on")
+    expect((await callApi(asTech(), messagesSend, { customerId: "c100", kind: "note", text: "by email then" })).channel).toBe("email")
+    vi.stubEnv("TEXTS_PAUSED", "")
+  })
+
+  it("sends On my way for their own visit today, once a day, and may not for another person's visit", async () => {
+    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-05", startTime: "08:00" }).where(eq(s.visit.id, "p1-turn-on"))
+    const sent = await callApi(asTech(), messagesSend, { customerId: "c100", kind: "on-the-way", visitId: "p1-turn-on" })
+    expect(sent).toMatchObject({ channel: "sms", kind: "on-the-way", status: "queued" })
+    await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind: "on-the-way", visitId: "p1-turn-on" })).rejects.toMatchObject({ code: "conflict" })
+    await db.update(s.visit).set({ personId: "person_truck-1" }).where(eq(s.visit.id, "p1-turn-on"))
+    await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind: "on-the-way", visitId: "p1-turn-on" })).rejects.toMatchObject({ code: "not_found" })
+    // with no visit of theirs left, the customer is not theirs either, and it answers as for a customer that does not exist
+    await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "not_found", message: "Customer not found" })
+    await db.update(s.visit).set({ personId: "person_tech_x" }).where(eq(s.visit.id, "p1-turn-on"))
+  })
+
+  it("cannot message a customer who is not theirs, nor send any other kind, nor mark a thread read or unread", async () => {
+    await expect(callApi(asTech(), messagesSend, { customerId: "c-bob", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "not_found", message: "Customer not found" })
+    await expect(callApi(asTech(), messagesSend, { customerId: "nope", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "not_found", message: "Customer not found" })
+    for (const kind of ["date-set", "date-moved", "day-before", "receipt", "cancelled", "renewal", "purchase-confirmation"] as const) {
+      await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind })).rejects.toMatchObject({ code: "forbidden" })
+    }
+    await expect(callApi(asTech(), messagesSend, { customerId: `phone:${UNKNOWN}`, kind: "note", text: "hi" })).rejects.toMatchObject({ code: "not_found" })
+    await expect(read(tech, "customer:c100")).rejects.toMatchObject({ code: "forbidden" })
+    await expect(unread(tech, "customer:c100")).rejects.toMatchObject({ code: "forbidden" })
+  })
+
+  it("a read key still cannot send", async () => {
+    await expect(callApi(ctxFor(db, readKey), messagesSend, { customerId: "c100", kind: "note", text: "hi" })).rejects.toMatchObject({ code: "forbidden" })
+  })
+})
+
 describe("events", () => {
   it("a reply is one message.received event on the customer, in the customer's story and never a tech's", async () => {
     const ev = await eventsOf(db, { kind: "message.received", customerId: "c100" })

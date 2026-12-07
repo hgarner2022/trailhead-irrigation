@@ -6,7 +6,7 @@ import type { ConversationRead, ConversationSummary } from "./conversation-model
 
 // What the Messages drawer needs from the app, handed down by the admin shell so the page under it never has to carry it: the five server actions
 // (`conversations.list|get|markRead|markUnread` and the free-text send), the number of unread conversations the top bar's badge shows, and whether the
-// caller may only read (a tech: the API gives them the thread and no box, no Mark as unread). Without a provider (a bare screen) there is no drawer.
+// caller may not mark threads (a tech: they answer a thread, and the API gives them no Mark as unread). Without a provider (a bare screen) there is no drawer.
 
 export interface MessageActions {
   /** `conversations.list`: one row per conversation, newest first, with the count of unread ones before the filters */
@@ -27,7 +27,7 @@ export interface MessagesContextValue {
   actions: MessageActions
   unread: number
   setUnread: (next: number | ((now: number) => number)) => void
-  /** a tech reads the thread and cannot answer or mark it */
+  /** a tech answers a thread but cannot mark it read or unread */
   readOnly: boolean
 }
 

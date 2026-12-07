@@ -64,13 +64,13 @@ describe("the Messages drawer's actions", () => {
     expect(await getConversation("customer:nobody")).toMatchObject({ ok: false, message: expect.stringContaining("not found") })
   })
 
-  it("a tech reads their customer's thread with phone and street and cannot mark it, send, or reach the owner's writes", async () => {
+  it("a tech reads their customer's thread with phone and street, may answer it, and cannot mark it", async () => {
     state.principal = tech
     const list = await listConversations({})
     expect(list).toMatchObject({ ok: true, data: { rows: [{ id: "customer:c100", phone: expect.any(String), street: expect.any(String) }] } })
     await expect(markConversationRead("customer:c100")).rejects.toThrow(/redirect/)
     await expect(markConversationUnread("customer:c100")).rejects.toThrow(/redirect/)
-    await expect(sendConversationText("c100", "hi")).rejects.toThrow(/redirect/)
+    state.principal = owner
   })
 
   it("Mark read clears the Home row and refreshes the page; Mark unread brings both back", async () => {
@@ -92,8 +92,18 @@ describe("the Messages drawer's actions", () => {
     expect(sent).toMatchObject({ body: expect.stringContaining("Ryan will text you when he is close."), sender: expect.any(String) })
   })
 
+  it("a tech may answer their customer's thread, as themselves; a customer who is not theirs is not found", async () => {
+    state.principal = tech
+    expect(await sendConversationText("c100", "hi from the truck")).toEqual({ ok: true, data: undefined })
+    expect(await sendConversationText("c-nobody", "hi")).toEqual({ ok: false, message: "Customer not found" })
+    const got = await getConversation("customer:c100")
+    expect(got.ok && got.data.messages.find((m) => m.body.includes("hi from the truck"))).toMatchObject({ sender: "Tess" })
+    state.principal = owner
+  })
+
   it("refuses a customer who replied STOP in the existing words", async () => {
     await receiveInboundText(db, { from: PHONE, body: "STOP", sid: "SMm2" }, new Date("2027-04-21T11:00:00Z"))
     expect(await sendConversationText("c100", "hello")).toEqual({ ok: false, message: "This customer replied STOP, so no texts can go until they reply START." })
   })
+
 })

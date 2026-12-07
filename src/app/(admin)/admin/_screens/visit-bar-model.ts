@@ -2,7 +2,7 @@
  * Which buttons the visit panel's footer draws, by state (docs/plans/2026-11-18-admin-holistic-design.md, section 7): one primary, up to two
  * outlines, the More menu and one destructive ghost. Pure; read from the visit's facts and the plan `visitFooter` already makes
  * (Mark done, Collect, Undo done, Refund), never typed. A tech who collects (`access` "collect") keeps Mark done, Collect and Undo done and
- * no other button; `access` "none" has no footer.
+ * Send a text and On my way on a scheduled visit (the API holds them to their own visits) and no other button; `access` "none" has no footer.
  */
 import type { VisitFacts } from "./visit-panel-model"
 import { dayOfVisit } from "./visit-panel-model"
@@ -25,7 +25,7 @@ export function visitBar(facts: Pick<VisitFacts, "visit" | "states">, plan: Visi
   const manager = access === "all"
   const day = dayOfVisit(visit)
   if (states.work === "scheduled") {
-    if (!manager) return { ...EMPTY, primary: "mark-done" }
+    if (!manager) return { ...EMPTY, primary: "mark-done", more: ["text", ...(day === today ? (["on-my-way"] as BarId[]) : [])] }
     // a moved day the customer was asked to confirm (Waiting on customer) is cleared from More once they have said yes
     const confirmed: BarId[] = visit.waiting ? ["confirmed"] : []
     // before its day the visit is moved first; Mark done stays one menu away
