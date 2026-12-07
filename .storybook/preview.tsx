@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite"
 import "./storybook.css"
+import { configure } from "storybook/test"
 import { unnamedControls } from "../src/lib/a11y/unnamed-controls"
 import { FieldFrameGate } from "../src/app/(admin)/admin/_screens/field/field-frame"
 
@@ -88,6 +89,10 @@ const preview: Preview = {
     a11y: { test: "error" },
   },
   tags: ["autodocs"],
+  // A story that waits for a dialog or a row (`findBy...`, `waitFor`) gets 10 seconds, as the unit tests do (vitest.setup.ts): the default is 1 second, and a busy CI machine needs longer than that to open a dialog. A real failure still fails, a few seconds later.
+  beforeAll: () => {
+    configure({ asyncUtilTimeout: 10_000 })
+  },
   // Every control of the team phone app has an accessible name (Dec 3 2026: a screen reader and an AI agent drive the app by its accessibility tree). Each "Admin/Tech view" story fails on an unnamed button, link or input.
   afterEach: async ({ title, canvasElement }) => {
     if (!title.startsWith("Admin/Tech view")) return
