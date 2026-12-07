@@ -1,7 +1,12 @@
 import type { Preview } from "@storybook/nextjs-vite"
+import { configure } from "storybook/test"
 import "./storybook.css"
 
 const preview: Preview = {
+  // The same patience the unit tests have (vitest.setup.ts): a dialog or row may take longer than the 1 s default on a busy machine.
+  beforeAll: () => {
+    configure({ asyncUtilTimeout: 10_000 })
+  },
   parameters: {
     nextjs: { appDirectory: true },
     backgrounds: {
