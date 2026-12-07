@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
       - run: npm ci
       - run: npm run lint
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
       - run: npm ci
       - run: npx vitest run --project unit --shard=${{ matrix.shard }}/4
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
       - run: npm ci
       - name: Cache Playwright browsers
