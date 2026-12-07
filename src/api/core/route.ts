@@ -5,6 +5,7 @@ import { drainAfter } from "@/lib/queue/drain-after"
 import type { PersonPrincipal } from "@/lib/auth/types"
 import { callApi } from "./call"
 import { makeCtx } from "./context"
+import { reportError } from "@/lib/sentry/report"
 import { ApiError } from "./errors"
 import type { AnyHandler } from "./handler"
 
@@ -60,6 +61,7 @@ export function route(handler: AnyHandler, deps: RouteDeps = {}) {
       if (error instanceof ApiError)
         return json({ error: { code: error.code, message: error.message, ...(error.issues ? { issues: error.issues } : {}) } }, error.status, requestId)
       console.error("api error", requestId, error)
+      reportError(error, "api-route", { requestId })
       return json({ error: { code: "internal", message: "Something went wrong" } }, 500, requestId)
     }
   }

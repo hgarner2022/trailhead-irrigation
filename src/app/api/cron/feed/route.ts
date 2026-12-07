@@ -1,4 +1,5 @@
 import "server-only"
+import { reportStep, reporting } from "@/lib/sentry/report"
 import { timingSafeEqual } from "node:crypto"
 import { db } from "@/db"
 import { readCronSecret } from "@/lib/env"
@@ -22,12 +23,14 @@ function authorised(request: Request): boolean {
  * runs this first (early morning in
  * Colorado); on a Pro plan set it to every five minutes. The route can also be hit by hand with the secret.
  */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
   const slot = Math.floor(Date.now() / 300_000)
-  const people = await peopleWithFeed(database)
+  const people = await reportStep("cron-feed", "read-feeds", () => peopleWithFeed(database))
   for (const p of people) await enqueue(database, p.organizationId, "jobber-feed-sync", `${p.id}:${slot}`, { personId: p.id })
-  const result = await drain(database, handlers)
+  const result = await reportStep("cron-feed", "drain-queue", () => drain(database, handlers))
   return Response.json({ people: people.length, ...result })
 }
+
+export const GET = reporting("cron-feed", run)

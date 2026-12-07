@@ -1,4 +1,5 @@
 import "server-only"
+import { reportError, reportStep, reporting } from "@/lib/sentry/report"
 import { timingSafeEqual } from "node:crypto"
 import { db } from "@/db"
 import { readCronSecret } from "@/lib/env"
@@ -20,36 +21,42 @@ function authorised(request: Request): boolean {
 }
 
 /** Drains the queue again (the `after()` drain after a webhook can fail) and first removes checkouts nobody paid for within the hour. */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
   // A purge error must never stop the drain (a constant line only: no customer data in the log).
   let expired = 0
   try {
     expired = await expirePendingPasses(database, new Date())
-  } catch {
+  } catch (error) {
     console.error("cron: purge of unpaid checkouts failed")
+    reportError(error, "cron-drain", { step: "purge-unpaid-checkouts" })
   }
   // Home's row about paused texts follows the switch: raised while it is on, removed when it is off. Never stops the drain.
   try {
     await syncTextsPausedAlert(database, new Date())
-  } catch {
+  } catch (error) {
     console.error("cron: texts-paused row failed")
+    reportError(error, "cron-drain", { step: "texts-paused-row" })
   }
   // Properties with no point yet get a lookup queued (50 a pass); a failure here never stops the drain either.
   let geocoding = 0
   try {
     geocoding = await enqueueMissingGeocodes(database, new Date())
-  } catch {
+  } catch (error) {
     console.error("cron: queuing property lookups failed")
+    reportError(error, "cron-drain", { step: "queue-geocodes" })
   }
-  const result = await drain(database, handlers)
+  const result = await reportStep("cron-drain", "drain-queue", () => drain(database, handlers))
   // Ask Twilio about texts with no final delivery report once a pass; an error here never fails the drain.
   let deliveryChecked = 0
   try {
     deliveryChecked = await refreshDeliveryAll(database)
-  } catch {
+  } catch (error) {
     console.error("cron: delivery check failed")
+    reportError(error, "cron-drain", { step: "delivery-check" })
   }
   return Response.json({ expired, geocoding, deliveryChecked, ...result })
 }
+
+export const GET = reporting("cron-drain", run)

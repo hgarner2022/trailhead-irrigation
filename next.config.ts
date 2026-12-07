@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { withSentryConfig } from "@sentry/nextjs/config"
 
 const nextConfig: NextConfig = {
   // The site has several root layouts (route groups), so a URL that matches no
@@ -89,4 +90,19 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+// Error reporting (docs/ERROR_REPORTING.md). The build needs no Sentry settings at all: source maps are uploaded only when the Vercel
+// integration's SENTRY_AUTH_TOKEN is present, and the upload is silent otherwise. Storybook and Vitest also read this file (the Next
+// framework preset loads it) and must not run the Sentry build wrapper, which only Next itself (NEXT_PHASE is set) can host.
+const uploading = Boolean(process.env.SENTRY_AUTH_TOKEN)
+
+export default process.env.NEXT_PHASE
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: !uploading || !process.env.CI,
+      telemetry: false,
+      sourcemaps: { disable: !uploading },
+      widenClientFileUpload: true,
+    })
+  : nextConfig
