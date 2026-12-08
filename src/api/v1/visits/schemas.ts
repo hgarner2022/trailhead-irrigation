@@ -42,6 +42,7 @@ export const VisitOut = z.object({
   truckName: z.string().nullable().describe("Alias of personName, kept for one season: the same name."),
   scheduledOn: Day.nullable(),
   startTime: z.string().nullable(),
+  startChosenBy: z.enum(["customer", "office"]).nullable().describe("Who chose the start time: the customer (from the offered times) or the office. Null when there is no time or it is only the stack the day was ordered in. A time with this set is never moved by anything automatic."),
   durationMinutes: z.number().int().nullable(),
   notes: z.string().nullable().describe("The text of the newest note about this visit (its story holds every note); null for a signed-in customer."),
   notDoneReason: z.string().nullable().describe("Why the last attempt did not happen; set by Not done, cleared when the visit gets a day."),

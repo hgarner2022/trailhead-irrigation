@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { timeIsChosen, type PlacementEvent } from "./time-chosen"
@@ -39,14 +39,20 @@ export interface PlacedVisit {
 export async function timeChosen(db: Database, organizationId: string, visits: readonly PlacedVisit[]): Promise<Set<string>> {
   const timed = visits.filter((v) => v.scheduledOn && v.startTime)
   if (!timed.length) return new Set()
+  // The stored fact first (`visit.start_chosen_by`, written with the time by `bookVisitTime`): a visit that has it is chosen, whatever else happened to its day.
+  // Only a visit with no fact (a time written before the fact existed) falls back to reading the newest placement event.
+  const stored = await db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.organizationId, organizationId), inArray(s.visit.id, timed.map((v) => v.id)), isNotNull(s.visit.startChosenBy)))
+  const fact = new Set(stored.map((r) => r.id))
+  const legacy = timed.filter((v) => !fact.has(v.id))
+  if (!legacy.length) return fact
   const rows = await db
     .select({ visitId: s.event.visitId, detail: s.event.detail })
     .from(s.event)
-    .where(and(eq(s.event.organizationId, organizationId), inArray(s.event.kind, ["visit.scheduled", "visit.moved"]), inArray(s.event.visitId, timed.map((v) => v.id))))
+    .where(and(eq(s.event.organizationId, organizationId), inArray(s.event.kind, ["visit.scheduled", "visit.moved"]), inArray(s.event.visitId, legacy.map((v) => v.id))))
     .orderBy(desc(s.event.at), desc(s.event.id))
   const newest = new Map<string, PlacementEvent>()
   for (const r of rows) if (r.visitId && !newest.has(r.visitId)) newest.set(r.visitId, { detail: r.detail })
-  return new Set(timed.filter((v) => timeIsChosen({ isPass: v.isPass ?? true, startTime: v.startTime }, newest.get(v.id))).map((v) => v.id))
+  return new Set([...fact, ...legacy.filter((v) => timeIsChosen({ isPass: v.isPass ?? true, startTime: v.startTime }, newest.get(v.id))).map((v) => v.id)])
 }
 
 /** The visits whose start time a customer may see: the day-before text told it, or it was chosen. (Who is coming stays with `windowTold`.) */

@@ -290,7 +290,7 @@ export const passesCancel = defineHandler({
     await ctx.db.update(s.job).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(eq(s.job.id, row.pass.id))
     const cancelled = await ctx.db
       .update(s.visit)
-      .set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, stopOrder: null, awaitingPick: false })
+      .set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false })
       .where(and(eq(s.visit.jobId, row.pass.id), notInArray(s.visit.status, ["completed", "cancelled"])))
       .returning({ id: s.visit.id })
     await cancelVisitLines(ctx.db, cancelled.map((v) => v.id), ctx.now)
@@ -439,7 +439,7 @@ export const passesSkipVisit = defineHandler({
     if (visit.status === "skipped") return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
     if (!(["unscheduled", "scheduled"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
     assertBeforeCutoff(ctx, visit)
-    await ctx.db.update(s.visit).set({ status: "skipped", personId: null, scheduledOn: null, startTime: null, stopOrder: null }).where(eq(s.visit.id, visit.id))
+    await ctx.db.update(s.visit).set({ status: "skipped", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
     await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit.id, kind: "skipped", detail: { name: visitName(visit.kind), visit: input.kind, ...(input.reason ? { reason: input.reason } : {}) } })
     return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }

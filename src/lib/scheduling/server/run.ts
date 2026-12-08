@@ -53,7 +53,7 @@ export async function runSchedule(db: Database, input: { organizationId: string;
     .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
     .innerJoin(s.customer, eq(s.customer.id, s.visit.customerId))
     .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
-    .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.kind, window), eq(s.visit.status, "unscheduled"), eq(s.job.season, season), isNotNull(s.job.soldOn), isNull(s.job.cancelledAt)))
+    .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.kind, window), eq(s.visit.status, "unscheduled"), isNull(s.visit.startChosenBy), eq(s.job.season, season), isNotNull(s.job.soldOn), isNull(s.job.cancelledAt)))
   const world = await loadWorld(db, organizationId, today, closes)
   const taken = await loadTaken(db, organizationId, today, closes)
   const visits: SchedVisit[] = rows.map((r) => ({ id: r.visit.id, kind: r.visit.kind, town: r.town, preference: r.visit.preference, needsCustomerHome: r.visit.awaitingPick, durationMinutes: r.visit.durationMinutes }))
@@ -64,8 +64,8 @@ export async function runSchedule(db: Database, input: { organizationId: string;
   for (const p of result.placed) {
     await db
       .update(s.visit)
-      .set({ status: "scheduled", personId: p.personId, scheduledOn: p.day, durationMinutes: p.durationMinutes, awaitingPick: false, startTime: null, stopOrder: null })
-      .where(and(eq(s.visit.id, p.visitId), eq(s.visit.status, "unscheduled")))
+      .set({ status: "scheduled", personId: p.personId, scheduledOn: p.day, durationMinutes: p.durationMinutes, awaitingPick: false, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null })
+      .where(and(eq(s.visit.id, p.visitId), eq(s.visit.status, "unscheduled"), isNull(s.visit.startChosenBy)))
   }
   const touched = new Map(result.placed.map((p) => [`${p.personId}|${p.day}`, p]))
   for (const p of touched.values()) await orderDay(db, { personId: p.personId, day: p.day })

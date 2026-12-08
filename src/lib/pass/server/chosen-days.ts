@@ -8,6 +8,9 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { visitName } from "@/lib/events/names"
 import { orderDay } from "@/lib/scheduling/server/order-day"
+import { bookedTimeColumns, hasBookedTime } from "@/lib/scheduling/server/book-time"
+import { loadOpenDays } from "@/lib/scheduling/server/offers"
+import type { Town } from "@/lib/scheduling/types"
 import { openSlots, personFor, type Slot } from "./area-days"
 
 export interface ChosenDayInput {
@@ -52,9 +55,11 @@ export async function holdChosenDays(db: Database, jobId: string, days: ChosenDa
     if (!chosen) continue
     const personId = await knownPersonId(db, v.organizationId, chosen.personId)
     if (!personId) continue
-    const slots = await openSlots(db, pickable(v, town), today, season)
-    if (!slots.some((x) => x.day === chosen.day && x.personId === personId)) continue
-    await db.update(s.visit).set({ personId, scheduledOn: chosen.day, startTime: chosen.start, awaitingPick: false }).where(eq(s.visit.id, v.id))
+    // The day AND the start the customer tapped must still be an open slot of that person (the one offer rule); one that is not is not stored, the same as a day that is gone.
+    const { open } = await loadOpenDays(db, { organizationId: v.organizationId, kind: v.kind, town: town as Town, visitId: v.id, season, today })
+    if (!open.some((o) => o.day === chosen.day && o.slots.some((x) => x.personId === personId && x.start === chosen.start))) continue
+    // saved as a booked time the customer chose: the scheduler and the ordering of the day never move it
+    await db.update(s.visit).set({ personId, scheduledOn: chosen.day, ...bookedTimeColumns(chosen.start, "customer"), awaitingPick: false }).where(eq(s.visit.id, v.id))
     held++
   }
   return held
@@ -100,15 +105,25 @@ export async function scheduleChosenDays(db: Database, jobId: string, town: stri
   const touched = new Map<string, { personId: string; day: string }>()
   for (const v of visits) {
     if (!v.scheduledOn || !v.personId) continue
+    // A booked time is never moved by the scheduler: it goes onto its person and day as chosen (two buyers could not both hold it, `holdChosenDays` checked it).
+    if (hasBookedTime(v)) {
+      await db.update(s.visit).set({ status: "scheduled", stopOrder: null }).where(eq(s.visit.id, v.id))
+      touched.set(`${v.personId}|${v.scheduledOn}`, { personId: v.personId, day: v.scheduledOn })
+      await emitEvent(db, v.organizationId, "visit.scheduled", { visitId: v.id, ...who(v.personId), scheduledOn: v.scheduledOn, from: null }, {
+        about: "visit", aboutId: v.id, customerId: v.customerId, jobId: v.jobId, visitId: v.id, who: "system", at: now,
+        detail: { name: visitName(v.kind), day: v.scheduledOn, from: null, personId: v.personId },
+      })
+      continue
+    }
     const slots = await openSlots(db, pickable(v, town), today, season)
     const stillOpen = slots.some((x) => x.day === v.scheduledOn && x.personId === v.personId)
     const slot = stillOpen ? { personId: v.personId, day: v.scheduledOn } : nextOpen(slots, v.scheduledOn)
     if (!slot) {
-      await db.update(s.visit).set({ personId: null, scheduledOn: null, startTime: null }).where(eq(s.visit.id, v.id))
+      await db.update(s.visit).set({ personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, v.id))
       shifted.push({ visitId: v.id, kind: v.kind, from: v.scheduledOn, to: "" })
       continue
     }
-    await db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: slot.day, stopOrder: null, ...(stillOpen ? {} : { startTime: null }) }).where(eq(s.visit.id, v.id))
+    await db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: slot.day, stopOrder: null, ...(stillOpen ? {} : { startTime: null, startChosenBy: null, startChosenAt: null }) }).where(eq(s.visit.id, v.id))
     touched.set(`${slot.personId}|${slot.day}`, { personId: slot.personId, day: slot.day })
     if (!stillOpen) shifted.push({ visitId: v.id, kind: v.kind, from: v.scheduledOn, to: slot.day })
     await emitEvent(db, v.organizationId, "visit.scheduled", { visitId: v.id, ...who(slot.personId), scheduledOn: slot.day, from: null }, {

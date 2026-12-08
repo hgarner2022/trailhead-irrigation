@@ -49,15 +49,18 @@ describe("schedule.day", () => {
 describe("schedule.slots", () => {
   it("offers each person's open starts for a day: a booked hour is not offered, and `remaining` counts the starts", async () => {
     const out = await callApi(ctxFor(db, readKey), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-05-05", days: 3 })
-    // Wed May 5: Ryan has two pass visits there (their 8:00 and 9:00 are only the stack the day was ordered in: busy time with no place), so he is still offered starts.
+    // Wed May 5: Ryan has two pass visits there, placed by the office at 8:00 and 9:00. A time somebody chose is a place in the day (`start_chosen_by`), so the first start is after them and the drive cushion.
     const ryan = out.data.find((d) => d.day === "2027-05-05" && d.personId === "person_truck-1")
     expect(ryan?.starts.length ?? 0).toBeGreaterThan(0)
     expect(ryan?.remaining).toBe(ryan?.starts.length)
     expect(ryan).toMatchObject({ slotMinutes: 60 })
-    expect(ryan!.starts[0]).toBe("09:00")
+    expect(ryan!.starts[0]).toBe("10:30")
     expect(ryan!.starts).toEqual([...ryan!.starts].sort())
-    // One person per start, the one already working that day: the second truck has the same starts but is not listed beside him on May 5.
-    expect(out.data.some((d) => d.day === "2027-05-05" && d.personId === "person_truck-2")).toBe(false)  })
+    // One person per start, the one already working that day first: the second truck is listed only for the starts Ryan cannot take (his booked 8:00 and 9:00).
+    const tech2 = out.data.find((d) => d.day === "2027-05-05" && d.personId === "person_truck-2")
+    expect(tech2?.starts.every((x) => !ryan!.starts.includes(x))).toBe(true)
+    expect(tech2?.starts[0]).toBe("09:00")
+  })
   it("starts tomorrow by default, skips Saturdays for a person who does not work them, and rejects bad input", async () => {
     // The service opens Apr 15 (its dates) and the test's today is Apr 20, so tomorrow, Apr 21, is the first day offered; May 1 is a Saturday.
     const out = await callApi(ctxFor(db, readKey), scheduleSlots, { service: "turn-on-8", town: "Erie", days: 7 })

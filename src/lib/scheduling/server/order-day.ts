@@ -37,6 +37,12 @@ export async function orderDay(db: Database, { personId, day }: { personId: stri
   const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
   let minute = toMinutes(start)
   const chosen = await timeChosen(db, rows[0]!.visit.organizationId, rows.filter((r) => r.season !== null).map((r) => ({ id: r.visit.id, scheduledOn: day, startTime: r.visit.startTime })))
+  // A booked time is a fixed place in the day: the visits that are stacked go around it, never onto it.
+  const fixed = rows.filter((r) => chosen.has(r.visit.id)).map((r) => ({ from: toMinutes(r.visit.startTime!), to: toMinutes(r.visit.startTime!) + (r.visit.durationMinutes ?? defaultMinutes(r.visit.kind)) }))
+  const clear = (at: number, length: number) => {
+    for (const f of [...fixed].sort((a, b) => a.from - b.from)) if (at < f.to && f.from < at + length) at = f.to
+    return at
+  }
   for (const [i, id] of order.entries()) {
     const { visit, season } = rows.find((r) => r.visit.id === id)!
     // A job with a season is a Season Pass: the app times its visits. Any other job's visit keeps its own time, or none.
@@ -49,8 +55,10 @@ export async function orderDay(db: Database, { personId, day }: { personId: stri
       minute = Math.max(minute, toMinutes(visit.startTime!) + (visit.durationMinutes ?? defaultMinutes(visit.kind)))
       continue
     }
-    await db.update(s.visit).set({ stopOrder: i + 1, startTime: clock(minute) }).where(eq(s.visit.id, id))
-    minute += visit.durationMinutes ?? defaultMinutes(visit.kind)
+    const length = visit.durationMinutes ?? defaultMinutes(visit.kind)
+    minute = clear(minute, length)
+    await db.update(s.visit).set({ stopOrder: i + 1, startTime: clock(minute), startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, id))
+    minute += length
   }
   return order
 }

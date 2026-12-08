@@ -25,7 +25,7 @@ import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
 import { customersMe, customersStartCardUpdate, customersUpdateSelf, propertiesUpdateSelf } from "./portal/me"
 import { paymentsReceipt } from "./portal/receipt"
-import { scheduleRun, scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays } from "./schedule/handlers"
+import { scheduleRun, scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold } from "./schedule/handlers"
 import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate } from "./services/handlers"
 import { settingsGet, settingsUpdate, settingsChangesList } from "./settings/handlers"
 import { visitsList, visitsGet, visitsMove, visitsConfirm, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick } from "./visits/handlers"
@@ -53,7 +53,7 @@ export const handlers: AnyHandler[] = [
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
-  scheduleRun, scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays,
+  scheduleRun, scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
   settingsGet, settingsUpdate, settingsChangesList,
   visitsList, visitsGet, visitsMove, visitsConfirm, visitsMarkClosed, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick,

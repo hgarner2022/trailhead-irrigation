@@ -21,6 +21,8 @@ import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
 import { loadBlocks } from "@/lib/jobber-feed"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
+import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
+import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
 import { OfferOut } from "../schedule/offers"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -117,7 +119,7 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     const notify = input.notify ?? true
     if (input.note && !notify) throw new ApiError("invalid", "The note goes in the text. Leave it out when you do not text the customer.")
     // A booked time (a told window, or a time on a one-off) always texts the customer when it moves: nothing promised moves silently.
-    const booked = timeBooked({ isPass: row.isPassVisit, startTime: visit.startTime, windowTold: visit.scheduledOn ? (await windowTold(ctx.db, ctx.organizationId, [{ id: visit.id, scheduledOn: visit.scheduledOn }])).has(visit.id) : false })
+    const booked = timeBooked({ isPass: row.isPassVisit, startTime: visit.startTime, startChosenBy: visit.startChosenBy, windowTold: visit.scheduledOn ? (await windowTold(ctx.db, ctx.organizationId, [{ id: visit.id, scheduledOn: visit.scheduledOn }])).has(visit.id) : false })
     if (!notify && visit.status === "scheduled" && booked) throw new ApiError("unprocessable", "This visit has a booked time, so the customer is always texted. Move it and text them.")
     if (!notify && visit.status === "scheduled" && input.startTime && input.startTime !== visit.startTime) throw new ApiError("unprocessable", "A time you choose is always told to the customer. Move it and text them.")
     if ((FINAL as readonly string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit cannot be moved`)
@@ -142,13 +144,11 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     if (others.some((o) => areaOf(o.town) !== areaOf(row.town)))
       throw new ApiError("unprocessable", `${person.name} already works a different area on ${input.scheduledOn}`)
     const moved = visit.status === "scheduled"
-    await ctx.db
-      .update(s.visit)
-      .set({ status: "scheduled", personId: person.id, scheduledOn: input.scheduledOn, startTime: null, awaitingPick: false, stopOrder: null, exception: null, notDoneReason: null })
-      .where(eq(s.visit.id, visit.id))
+    // The one writer of a booked time (`bookVisitTime`): the day, the person and the time go in one update, with the fact that the office chose it. A move with no time gives a day only,
+    // which clears any time the visit had. The office may double book on purpose, so no race guard here.
+    await bookVisitTime(ctx.db, { visitId: visit.id, personId: person.id, day: input.scheduledOn, start: input.startTime ?? null, by: "office", guardRace: false })
     await orderDay(ctx.db, { personId: person.id, day: input.scheduledOn })
     if (moved && visit.personId && visit.scheduledOn && (visit.personId !== person.id || visit.scheduledOn !== input.scheduledOn)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
-    if (input.startTime) await ctx.db.update(s.visit).set({ startTime: input.startTime }).where(eq(s.visit.id, visit.id))
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
     // The text: a new day, or a new time on a booked visit. A property that must be home is asked "Reply YES or pick another day" and reads Waiting on customer until they answer.
     // A time Ryan chooses is a promise the customer hears (the text carries the window and who is coming), on any kind, booked or not.
@@ -308,23 +308,30 @@ export const visitsPick = defineHandler({
   scope: "write",
   customerSelf: true,
   visitLink: true,
-  summary: "A customer picks one of the offered days for their visit (a pass visit or a one-off job's turn-on or blowout), to set it or to change it. The visit lands on that day with the person who works the area, and the customer is texted the date (emailed when there is no mobile number). A day that was not offered is refused.",
-  input: z.object({ id: Id, day: Day }),
+  summary: "A customer picks one of the offered days, and one of that day's open start times, for their visit (a pass visit or a one-off job's turn-on or blowout), to set it or to change it. The visit lands on that day and time with the person whose slot it is, the time is saved as chosen (nothing automatic moves it) and the customer is texted the date and time (emailed when there is no mobile number). A day or time that is not on offer, or was taken a moment ago, is refused. A `start` left out books the day only, as before; the caller's own hold on the slot (schedule.hold) is used up.",
+  input: z.object({ id: Id, day: Day, start: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("HH:MM, Mountain: one of the open start times offered for that day.") }),
   output: VisitOut,
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    // a tech picks only among their own open starts, so the visit stays theirs
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
-    // The person is the one whose slot adds the least drive that day; no time is written in this step (a day is the promise).
-    const best = offers.find((o) => o.day === input.day)?.slots[0]
-    if (!best) throw new ApiError("unprocessable", "That day is not one of the days on offer; pick another.")
+    // a tech picks only among their own open starts, so the visit stays theirs; the caller's own holds are not busy to them
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [], holder: holderOf(ctx), now: ctx.now })))
+    // With a start the slot is that start's (the person whose slot it is); without one the person whose slot adds the least drive that day, and no time is written (a day is the promise).
+    const offer = offers.find((o) => o.day === input.day)
+    const best = input.start ? offer?.slots.find((x) => x.start === input.start) : offer?.slots[0]
+    if (!best) throw new ApiError("unprocessable", SLOT_REFUSAL)
     const slot = { personId: best.personId, personName: best.personName }
     const moved = visit.status === "scheduled"
-    await ctx.db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: input.day, startTime: null, stopOrder: null, awaitingPick: false, exception: null, notDoneReason: null }).where(eq(s.visit.id, visit.id))
-    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null } })
+    // the one writer of a booked time: the same call the office's move makes, with the race guard so two customers who tap the same time at once cannot both have it
+    await bookVisitTime(ctx.db, { visitId: visit.id, personId: slot.personId, day: input.day, start: input.start ?? null, by: isCustomerCaller(ctx) ? "customer" : "office", guardRace: true })
+    if (input.start) {
+      await consumeHold(ctx.db, ctx, { personId: slot.personId, day: input.day, start: input.start })
+      await orderDay(ctx.db, { personId: slot.personId, day: input.day })
+      if (moved && visit.personId && visit.scheduledOn && (visit.personId !== slot.personId || visit.scheduledOn !== input.day)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+    }
+    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null, ...(input.start ? { startTime: input.start } : {}) } })
     // `recordChange` above writes the event (who is the customer); the outbound webhook does not record it a second time.
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(slot.personId), scheduledOn: input.day, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null })
-    await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day)
+    await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day, input.start ? { told: true } : {})
     // A customer moving their own day is news for Home; Ryan finds it as a row, with who has the visit now.
     if (moved && isCustomerCaller(ctx)) await alertCustomerChange(ctx, visit, { change: "moved", from: visit.scheduledOn, to: input.day, who: slot.personName })
     return visitOut(ctx, await loadVisit(ctx, visit.id))

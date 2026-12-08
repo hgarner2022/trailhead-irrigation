@@ -78,7 +78,7 @@ describe("the days picked at checkout", () => {
   })
 
   it("still makes the pass when the chosen day names a person it does not know, and leaves that visit with no day", async () => {
-    const ryan = (await offer("turn-on")).days.find((d) => d.personId === "person_truck-1")!
+    const ryan = (await offer("turn-on")).days[0]!
     const pass = await start("days-unknown@example.com", [{ kind: "turn-on", day: ryan.day, truckId: "nope", start: ryan.start }])
     expect(pass.id).toBeTruthy()
     const rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
@@ -91,12 +91,25 @@ describe("the days picked at checkout", () => {
     expect(rows.find((v) => v.kind === "turn-on")).toMatchObject({ scheduledOn: null, personId: null })
   })
 
-  it("move to the next open day when theirs filled up in between, and the change is recorded", async () => {
+  it("keeps the exact time the customer tapped even when the day was blocked afterward: a booked time is never moved", async () => {
     const pick = (await offer("turn-on")).days[0]!
     const pass = await start("days3@example.com", [{ kind: "turn-on", day: pick.day, personId: pick.personId, start: pick.start }])
+    const held = (await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))).find((v) => v.kind === "turn-on")!
+    expect(held).toMatchObject({ scheduledOn: pick.day, startTime: pick.start, startChosenBy: "customer" })
     const trucks = (await db.select().from(s.person)).filter((p) => p.truck !== null)
     await db.insert(s.jobberVisit).values(trucks.map((t, i) => ({ id: `feed:${t.id}:gone-${i}`, organizationId: ORG, isBlock: true, title: "Out", startAt: new Date(`${pick.day}T06:00:00Z`), endAt: new Date(`${pick.day}T23:59:00Z`) })))
     const active = await activate(pass.id, "cs_d3")
+    expect(active.visits.find((v) => v.kind === "turn-on")).toMatchObject({ status: "scheduled", scheduledOn: pick.day, startTime: pick.start })
+    expect(await eventsOf(db, { kind: "visit.day-filled", visitId: held.id })).toHaveLength(0)
+  })
+
+  it("moves a held day with no booked time (a hold from before the fact existed) to the next open day when theirs filled up in between, and the change is recorded", async () => {
+    const pick = (await offer("turn-on")).days[0]!
+    const pass = await start("days4@example.com", [{ kind: "turn-on", day: pick.day, personId: pick.personId, start: pick.start }])
+    await db.update(s.visit).set({ startChosenBy: null, startChosenAt: null }).where(eq(s.visit.jobId, pass.id))
+    const trucks = (await db.select().from(s.person)).filter((p) => p.truck !== null)
+    await db.insert(s.jobberVisit).values(trucks.map((t, i) => ({ id: `feed:${t.id}:gone4-${i}`, organizationId: ORG, isBlock: true, title: "Out", startAt: new Date(`${pick.day}T06:00:00Z`), endAt: new Date(`${pick.day}T23:59:00Z`) })))
+    const active = await activate(pass.id, "cs_d4")
     const visit = active.visits.find((v) => v.kind === "turn-on")!
     expect(visit.status).toBe("scheduled")
     expect(visit.scheduledOn! > pick.day).toBe(true)
