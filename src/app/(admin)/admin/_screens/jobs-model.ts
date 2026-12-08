@@ -234,7 +234,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  */
 export function jobsContext(rows: JobRow[], today: string): string {
   if (rows.length === 0) return "No jobs yet."
-  const year = Number(today.slice(0, 4))
+  const year = Number(dayOf(today, TIME_ZONE).slice(0, 4))
   const parts = [`${plural(rows.filter((r) => r.season >= year).length, "job", "jobs")} this season.`]
   const owed = owedJobs(rows)
   if (owed) parts.push(`${owed} unpaid.`)

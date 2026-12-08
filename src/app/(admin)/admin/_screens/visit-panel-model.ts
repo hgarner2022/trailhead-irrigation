@@ -99,7 +99,7 @@ export function customerChangeLine(visit: Pick<Visit, "scheduledOn" | "startAt">
   const day = dayOfVisit(visit as Visit)
   if (!booked || !day) return null
   // Noon on the Mountain day `today` falls on the same Mountain day in both daylight and standard time.
-  const now = new Date(`${today.slice(0, 10)}T19:00:00Z`)
+  const now = new Date(`${dayOf(today, TIME_ZONE)}T19:00:00Z`)
   return withinCutoff({ scheduledOn: day }, now) ? "Closed, texts only" : `Customer can ${selfServeDays ? "change" : "cancel"} online until ${cutoffShortWords({ scheduledOn: day })}`
 }
 
