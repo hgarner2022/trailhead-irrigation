@@ -48,6 +48,8 @@ export interface SavedCard {
   /** our customer's id, set by a card update opened from the account page (it names no pass) */
   appCustomerId?: string | null
   purpose: string | null
+  /** a booking's card step names the booking it was made for */
+  bookingKey?: string | null
 }
 
 /** The card a completed setup session saved. Throws when the session is not complete or saved no card. */
@@ -69,5 +71,37 @@ export async function paymentMethodFromSession(stripe: Stripe, sessionId: string
     passId: session.metadata?.passId ?? null,
     appCustomerId: session.metadata?.customerId ?? null,
     purpose: session.metadata?.purpose ?? null,
+    bookingKey: session.metadata?.bookingKey ?? null,
   }
+}
+
+export interface BookingSetupInput {
+  /** the booking's own key (`bookings.create`'s `clientKey`): the saved card is taken only by the booking that holds it */
+  bookingKey: string
+  email: string
+  name: string
+  /** unix seconds; Stripe allows 30 minutes to 24 hours */
+  expiresAt: number
+}
+
+/**
+ * The booking form's card step: the same embedded Checkout Session in setup mode as the pass checkout's (it saves a card, charges nothing), before the booking exists.
+ * It carries `purpose: "booking-setup"` and the booking's key and no pass id, so the webhook leaves it alone and only `bookings.create` with the same key takes the card.
+ */
+export async function createBookingSetupSession(stripe: Stripe, input: BookingSetupInput): Promise<{ id: string; clientSecret: string }> {
+  const session = await stripe.checkout.sessions.create(
+    {
+      mode: "setup",
+      currency: "usd",
+      allowed_payment_method_types: ["card"],
+      ui_mode: "embedded_page",
+      redirect_on_completion: "never",
+      expires_at: input.expiresAt,
+      customer_email: input.email,
+      customer_creation: "always",
+      metadata: { purpose: "booking-setup", bookingKey: input.bookingKey, name: input.name },
+    },
+  )
+  if (!session.client_secret) throw new Error("Stripe returned no client secret for the setup session")
+  return { id: session.id, clientSecret: session.client_secret }
 }

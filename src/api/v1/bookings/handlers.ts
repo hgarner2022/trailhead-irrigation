@@ -11,32 +11,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 
-export const bookingsCreate = defineHandler({
-  name: "bookings.create",
-  tech: "deny",
-  method: "POST",
-  path: "/bookings",
-  scope: "write",
-  checkout: true,
-  status: 201,
-  summary: "Book a service into an open slot: the booking form's write. Needs the slot model and messaging (Phase 13); not implemented yet.",
-  input: z.object({
-    serviceKey: z.string().min(1),
-    day: Day,
-    personId: Id.optional().describe("Who takes the visit, from the slot."),
-    truckId: Id.optional().describe("Alias of personId, kept for one season: the same id."),
-    customer: z.object({ ...customerFields, email: z.email() }),
-    property: propertyInput,
-    zones: z.number().int().min(1).max(16).optional(),
-    accessConfirmed: z.boolean().default(false),
-    notes: z.string().max(1000).optional(),
-    consent: consentInput.extend({ termsAccepted: z.literal(true) }),
-  }),
-  output: z.object({ id: Id, status: z.enum(["booked", "cancelled"]), visitId: Id }),
-  async run() {
-    throw notImplemented("bookings.create")
-  },
-})
+export { bookingsCardSession, bookingsCreate } from "./create"
 
 export const bookingsCancel = defineHandler({
   name: "bookings.cancel",

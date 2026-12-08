@@ -6,7 +6,7 @@ import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
 import { apiDb, ctxFor, eventsOf, linesOfJob, ORG, readKey, writeKey } from "../../test-helpers"
 import { visitsCreate } from "../visits/office"
-import { bookingsCancel, bookingsCreate } from "./handlers"
+import { bookingsCancel } from "./handlers"
 
 let db: TestDb
 beforeAll(async () => {
@@ -20,16 +20,6 @@ beforeAll(async () => {
 afterAll(() => db.close())
 
 describe("bookings", () => {
-  it("is a stub for create, with the scope and the schema still enforced", async () => {
-    const input = {
-      serviceKey: "turn-on-8", day: "2027-05-05", personId: "person_truck-1",
-      customer: { firstName: "A", lastName: "Tester", email: "a@example.com" }, property: { address: "1 Main St", town: "Erie" },
-      consent: { termsAccepted: true, source: "booking" },
-    }
-    await expect(callApi(ctxFor(db, writeKey), bookingsCreate, input)).rejects.toMatchObject({ code: "not_implemented" })
-    await expect(callApi(ctxFor(db, readKey), bookingsCreate, input)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(ctxFor(db, writeKey), bookingsCreate, { ...input, consent: { termsAccepted: false, source: "booking" } })).rejects.toMatchObject({ code: "invalid" })
-  })
   it("cancels a booking and its unfinished visits", async () => {
     await expect(callApi(ctxFor(db, readKey), bookingsCancel, { id: "b1" })).rejects.toMatchObject({ code: "forbidden" })
     expect(await eventsOf(db, { jobId: "b1" })).toEqual([])

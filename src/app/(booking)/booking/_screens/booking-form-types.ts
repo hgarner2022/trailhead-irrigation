@@ -11,6 +11,7 @@ import type { PlanKind } from "@/lib/booking/pass-visits"
 import type { PlaceProvider, PlaceSuggestion } from "@/lib/places"
 import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import type { CardChoice, Extras, FormStep } from "./booking-form-model"
+import type { ReactNode } from "react"
 import type { OffersFor } from "./booking-groups"
 
 // The booking form's public shapes: what it tells its host when a day is booked (`Booked`), what it reports on every step (`BookingProgress`) and the props a story or the walkthrough gives it.
@@ -79,6 +80,33 @@ export interface Requested {
   photos: PickedPhoto[]
 }
 
+/** What the live form hands its host when Book is pressed on the review step: the answers as plain values, not screen state; the host turns them into the `bookings.create` call. */
+export interface BookRequest {
+  serviceKey: string
+  zones: number | undefined
+  street: string
+  zip: string
+  city: string
+  day: string
+  start: string
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  channel: ContactChannel
+  /** someone needs to be home */
+  mustBeHome: boolean
+  controller: string
+  /** the note for the crew */
+  note: string
+  /** the card choice the customer made: saved on the card step, or "Not now" */
+  card: "saved" | "skipped" | "file" | null
+  consent: GivenConsent
+}
+
+/** The host's answer: booked, or the sentence to show on the review step. */
+export type BookResult = { ok: true } | { ok: false; message: string }
+
 export interface BookingProgress {
   step: FormStep
   steps: FormStep[]
@@ -86,6 +114,7 @@ export interface BookingProgress {
   service: ServiceEntry | null
   address: string
   town: string | null
+  zones: number
   firstName: string
   email: string
   pick: DayTimePick | undefined
@@ -120,5 +149,11 @@ export interface BookingFormProps {
   onOpenAccount?: () => void
   /** told on every step change with where the form is; the clickable flow story reads it */
   onStep?: (info: BookingProgress) => void
+  /** the live form: makes the booking when Book is pressed on the review step, and answers whether it went through; a refusal stays on the review step with its sentence. Absent in Storybook, where nothing is saved. */
+  onBook?: (request: BookRequest) => Promise<BookResult>
+  /** the live form: Stripe's card form for the card step, given what the host needs to make the session; absent in Storybook, where the card form is drawn */
+  cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: () => void }) => ReactNode
+  /** the live form takes no photos yet */
+  photosOff?: boolean
 }
 

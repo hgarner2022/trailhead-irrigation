@@ -34,9 +34,10 @@ function allowed(ctx: Ctx, handler: Handler): boolean {
   return Boolean(handler.customerSelf && p.kind === "person" && p.type === "customer" && p.customerId)
 }
 
-/** The email a checkout call names, if any (`passes.create` carries it under `customer`). */
+/** The email a checkout call names, if any (`passes.create` carries it under `customer`, the booking calls under `contact`). */
 function emailIn(input: unknown): string | undefined {
-  const email = (input as { customer?: { email?: unknown } } | null)?.customer?.email
+  const given = input as { customer?: { email?: unknown }; contact?: { email?: unknown } } | null
+  const email = given?.customer?.email ?? given?.contact?.email
   return typeof email === "string" ? email : undefined
 }
 

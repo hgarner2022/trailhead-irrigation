@@ -26,12 +26,14 @@ export interface BookingCardProps {
   onOther?: (other: boolean) => void
   /** Storybook only: the dashed note that says the card form is drawn. Never in the customer screen. */
   prototype?: boolean
+  /** the live form: Stripe's own card form, in place of the drawn one */
+  slot?: React.ReactNode
 }
 
 /** A text action beside the form ("Use a different card", "Not now"): the button set's `link` variant, underlined, 44px tall. */
 const TEXT_ACTION = "h-auto min-h-11 px-0 text-base font-semibold text-primary-deep underline underline-offset-2"
 
-export function BookingCard({ saved, pass, onSkip, onFile, other = false, onOther, prototype = false }: BookingCardProps) {
+export function BookingCard({ saved, pass, onSkip, onFile, other = false, onOther, prototype = false, slot }: BookingCardProps) {
   const useFile = Boolean(onFile) && !other
   return (
     <div data-slot="booking-card" className="space-y-6">
@@ -48,6 +50,8 @@ export function BookingCard({ saved, pass, onSkip, onFile, other = false, onOthe
           <Tick className="size-5" />
           {CARD_SAVED}
         </p>
+      ) : slot ? (
+        <div data-slot="card-form">{slot}</div>
       ) : (
         <div data-slot="card-form" className="space-y-3">
           <p className="text-sm font-medium text-foreground">Card information</p>
