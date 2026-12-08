@@ -333,3 +333,13 @@ describe("the Messages icon", () => {
     expect(screen.queryByRole("button", { name: /Messages/ })).toBeNull()
   })
 })
+
+describe("AdminShell practice-mode banner", () => {
+  it("shows the sentence it is given on every screen, and nothing without it", () => {
+    stubViewport(1280)
+    const { rerender } = render(<AdminShell current="home" user={{ initials: "HG", name: "Hannah" }}><p>screen</p></AdminShell>)
+    expect(document.querySelector('[data-slot="practice-banner"]')).toBeNull()
+    rerender(<AdminShell current="home" user={{ initials: "HG", name: "Hannah" }} banner="Practice mode: no texts, emails or charges go out, except to the allowed list."><p>screen</p></AdminShell>)
+    expect(screen.getByRole("status")).toHaveTextContent("Practice mode: no texts, emails or charges go out, except to the allowed list.")
+  })
+})

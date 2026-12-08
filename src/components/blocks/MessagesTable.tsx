@@ -33,6 +33,7 @@ const STATUS: Record<Message["status"], { pill: PillStatus; label: string }> = {
   delivered: { pill: "done", label: "Delivered" },
   failed: { pill: "failed", label: "Failed" },
   bounced: { pill: "failed", label: "Bounced" },
+  skipped: { pill: "skipped", label: "Not sent" },
 }
 
 const date = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })

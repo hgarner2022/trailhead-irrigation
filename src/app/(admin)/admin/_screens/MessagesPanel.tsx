@@ -18,7 +18,7 @@ import { textConsentLine } from "./VisitEditText"
 // the address (`?messages=1` is the list, `?conversation=<id>` one thread). The list is `ConversationList`; a thread is `ConversationThread` with the
 // composer pinned in the panel's footer, the way the Send a text dialog sends. Opening a thread marks it read for the whole team (a manager's), More has
 // Mark as unread and Open customer. Nothing is loaded with the page: the list and the thread are read through the server actions when the panel opens, again
-// after a send or a mark, and every 30 seconds while it is open (no websockets). A tech reads a thread and has no box and no Mark as unread. Client component.
+// after a send or a mark, and every 30 seconds while it is open (no websockets). A tech answers a thread of their own customers (the API shows them no others) and has no Mark as unread and does not mark it read by opening it. Client component.
 
 export const POLL_MS = 30_000
 
@@ -143,7 +143,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
   const out = optedOut(bubbles)
   const consent = textConsentLine(asClient)
   const note = paused ? pausedLine(asClient) : blocked ? `${BLOCKED_LINE} ${consent}` : consent
-  const canCompose = !readOnly && Boolean(summary?.customerId) && threadState === "ok"
+  const canCompose = Boolean(summary?.customerId) && threadState === "ok"
   const markUnread = async () => {
     if (!summary) return
     setMark(undefined)

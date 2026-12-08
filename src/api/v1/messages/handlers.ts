@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { randomUUID } from "node:crypto"
@@ -12,12 +12,13 @@ import { whoOf } from "@/lib/events/record"
 import { textsPaused } from "@/lib/messaging/paused"
 import { renewUrl } from "@/lib/messaging/tokens"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
+import { hasScope } from "@/lib/auth/principal"
+import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
-import { hasScope } from "@/lib/auth/principal"
-import { assertSees, inScope } from "../visible"
+import { assertSees, inScope, isTech } from "../visible"
 
 export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
 
@@ -73,13 +74,14 @@ export const messagesRefreshDelivery = defineHandler({
 export const messagesSend = defineHandler({
   name: "messages.send",
   tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "POST", path: "/messages", scope: "collect", status: 201,
-  summary: "Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
+  summary: "A tech may send only On my way and a free-text text, and only to a customer and about a visit they see; every other kind needs a manager. Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
   input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
-    // Every message needs the write scope (a key made only to collect sends none). A tech holds it, and sends only to a customer and about a
-    // visit they see: `callApi` has checked both ids, and they are asked again here.
+    // A key made only to collect sends none. A tech holds write too, but sends only On my way and a note, to a customer and about a visit they see
+    // (`callApi` has checked both ids through the scope model, and they are asked again here).
     if (!hasScope(ctx.principal, "write")) throw new ApiError("forbidden", "This call needs the write scope")
+    if (isTech(ctx) && input.kind !== "note" && input.kind !== "on-the-way") throw new ApiError("forbidden", "A tech may send only On my way and a text")
     assertSees(ctx, "customer", input.customerId)
     if (input.visitId) assertSees(ctx, "visit", input.visitId)
     const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId), eq(s.customer.organizationId, ctx.organizationId)))

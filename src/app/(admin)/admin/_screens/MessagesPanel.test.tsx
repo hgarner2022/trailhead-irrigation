@@ -142,13 +142,13 @@ describe("the Messages drawer", () => {
     expect(screen.getByRole("button", { name: "Send email" })).toBeInTheDocument()
   })
 
-  it("a tech reads the thread: no box, no Mark as unread, and the thread is not marked read", async () => {
+  it("a tech answers their customer's thread: the box is there, no Mark as unread, and opening it does not mark it read", async () => {
     open("?conversation=customer%3Ac-andrea")
     const actions = fakeActions({ tech: true })
     const read = vi.spyOn(actions, "markRead")
     render(<Unread actions={actions} readOnly><p>page</p></Unread>)
     expect(await screen.findByText("Hi! Can you come Thursday instead?")).toBeInTheDocument()
-    expect(screen.queryByRole("textbox", { name: "Text to send" })).toBeNull()
+    expect(screen.getByRole("textbox", { name: "Text to send" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Mark as unread" })).toBeNull()
     expect(read).not.toHaveBeenCalled()
     expect(badge()).toBe("2")

@@ -1,11 +1,13 @@
 import * as Sentry from "@sentry/nextjs"
 import { ApiError } from "@/api/core/errors"
+import { isContactBlocked } from "@/lib/contact-nobody"
 
 /** Errors already sent, so a failure seen by `callApi` and again by the route wrapper is one event. */
 const sent = new WeakSet<object>()
 
 /** An expected refusal (validation, not found, unauthorized, a conflict, rate limit, not implemented) is not a fault. Only a 5xx is. */
 export function isReportable(error: unknown): boolean {
+  if (isContactBlocked(error)) return false
   if (error instanceof ApiError) return error.status >= 500 && error.code !== "not_implemented"
   return true
 }

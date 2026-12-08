@@ -199,6 +199,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
             people={routePeople(data.settings.people)}
             plan={plan}
             bar={bar}
+            contactHidden={readOnly}
             today={day}
             visitDay={visitDay}
             pass={pass}

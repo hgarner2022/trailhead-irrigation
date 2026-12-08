@@ -4,6 +4,7 @@ import type { z } from "zod"
 import * as s from "@/db/schema"
 import { currentPrincipal } from "@/lib/auth/current"
 import { hasScope, logApiCall } from "@/lib/auth/principal"
+import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import { reportError } from "@/lib/sentry/report"
 import type { Ctx } from "./context"
@@ -121,7 +122,9 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     if (ctx.idempotencyKey && WRITES.has(handler.method))
       return await withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, ctx.idempotencyKey, hashRequest(handler.name, parsed.data), run, handler.returnsSecret)
     return await run()
-  } catch (error) {
+  } catch (caught) {
+    // Practice mode refused a charge or a checkout: the office sees why, and it is not a fault.
+    const error = isContactBlocked(caught) ? new ApiError("conflict", CONTACT_NOBODY_REASON) : caught
     status = error instanceof ApiError ? error.status : 500
     // Only a fault is reported (a 5xx); validation, not found, unauthorized and the like are the handler answering as designed.
     if (status >= 500) reportError(error, "callApi", { handler: handler.name, requestId: ctx.requestId })
