@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, lte, or } from "drizzle-orm"
+import { and, eq, gt, inArray, like, lte, or, sql } from "drizzle-orm"
 import { ApiError } from "@/api/core/errors"
 import type { Ctx } from "@/api/core/context"
 import * as s from "@/db/schema"
@@ -16,6 +16,9 @@ export const HOLD_MINUTES = 10
 export const HOLD_LIFETIME_MINUTES = 30
 /** The most slots one caller may hold at once (two Season Pass visits, twice over): a caller past it is refused until a hold runs out. */
 export const MAX_HELD_SLOTS = 4
+
+/** The most slots that may be held at once by every anonymous caller together, so a flood of callers cannot take the schedule's open times (a caller with a hold of its own may still renew it). */
+export const MAX_PUBLIC_HOLDS = 30
 
 const MS = 60_000
 
@@ -62,6 +65,11 @@ export async function holdSlots(ctx: Ctx, bookingKey: string, slots: HoldRequest
   const sameBooking = mine.filter((h) => h.bookingKey === bookingKey)
   const others = mine.length - sameBooking.length
   if (others + slots.length > MAX_HELD_SLOTS) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])
+
+  if (ctx.principal.kind === "public") {
+    const [all] = await db.select({ n: sql<number>`count(*)::int` }).from(s.slotHold).where(and(eq(s.slotHold.organizationId, organizationId), gt(s.slotHold.expiresAt, now), like(s.slotHold.holder, "ip:%")))
+    if ((all?.n ?? 0) - sameBooking.length + slots.length > MAX_PUBLIC_HOLDS) throw new ApiError("rate_limited", "Too many times are being held right now. Try again in a few minutes.", [{ path: "reason", message: "holds-full" }])
+  }
 
   const resolved: { req: HoldRequest; personId: string; minutes: number; kind: string }[] = []
   for (const req of slots) {

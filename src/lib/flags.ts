@@ -19,3 +19,11 @@ export function bookingEnabled(): boolean {
 export function bookingFormEnabled(): boolean {
   return process.env.APP_BOOKING_FORM === "on"
 }
+
+/**
+ * APP_PUBLIC_API=on opens the public endpoint for agents (/api/public/*): the booking form's own calls as a small MCP server and a matching REST subset. Off by default
+ * and not-found otherwise; nothing on the website links to it. Its booking calls also need APP_BOOKING_FORM. Read per request.
+ */
+export function publicApiEnabled(): boolean {
+  return process.env.APP_PUBLIC_API === "on"
+}
