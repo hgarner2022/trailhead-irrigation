@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useTransition, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { usePending } from "@/lib/client/use-pending"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -43,7 +44,7 @@ export interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ title, message, blocked, children, confirmLabel, destructive = false, confirmDisabled, dismissLabel, open, onOpenChange, onConfirm, renderConfirm, log, actions = "confirm", size = "sm", slot }: ConfirmDialogProps) {
-  const [pending, start] = useTransition()
+  const [pending, start] = usePending()
   const [problem, setProblem] = useState("")
   const confirm = (variant?: string) => {
     if (!onConfirm) {

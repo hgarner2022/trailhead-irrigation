@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitFacts } from "./visit-panel-model"
 import type { VisitFooterPlan } from "./visit-collect-model"
-import { visitBar } from "./visit-bar-model"
+import { visitBar, withoutTextsForOthers } from "./visit-bar-model"
 
 const TODAY = "2026-11-12"
 const noPlan: VisitFooterPlan = { primary: null, unpaid: 0, canUndo: false }
@@ -39,6 +39,19 @@ describe("visitBar", () => {
       const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
       expect(visitBar(f, plan, "collect", TODAY)).toEqual(visitBar(f, plan, "all", TODAY))
     }
+  })
+
+  it("leaves Send a text and On my way out for a tech on a customer who is not on one of their own visits, and changes nothing else", () => {
+    const bar = visitBar(facts("scheduled"), noPlan, "collect", TODAY)
+    expect(withoutTextsForOthers(bar, true)).toEqual({ primary: "mark-done", secondary: [], more: [] })
+    expect(withoutTextsForOthers(bar, false)).toEqual(bar)
+  })
+
+  it("gives a tech who collects Mark done, Collect, Undo done and, on a scheduled visit, Send a text and On my way (today only)", () => {
+    expect(visitBar(facts("scheduled"), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: [], more: ["text", "on-my-way"] })
+    const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
+    expect(visitBar(facts("done"), plan, "collect", TODAY)).toEqual({ primary: "collect", secondary: [], more: ["undo-done"] })
+    expect(visitBar(facts("needs-a-day", { scheduledOn: undefined }), noPlan, "collect", TODAY)).toEqual({ secondary: [], more: [] })
   })
 
   it("draws nothing for a canceled visit or a reader", () => {

@@ -147,6 +147,17 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
 
   await expect.poll(async () => (await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'note'", [tom.id]))[0]).toEqual({ status: "skipped", error: "contact nobody" })
 
+  // The thread keeps the reply as it is stored, "Not sent", on the next read too; it never reads "Sent" and it does not go away.
+  const reply = thread.getByRole("listitem").filter({ hasText: "Thursday works, see you then." })
+  await expect(reply).toContainText("Not sent")
+  await expect(reply).not.toContainText("Sent ·")
+  await page.waitForTimeout(1_500)
+  await page.reload()
+  await settled(page)
+  await page.getByRole("button", { name: /^Messages/ }).click()
+  await page.getByRole("dialog", { name: "Messages" }).getByRole("button", { name: /Tom Okafor/ }).click()
+  await expect(page.getByRole("dialog", { name: "Tom Okafor" }).getByRole("listitem").filter({ hasText: "Thursday works, see you then." })).toContainText("Not sent")
+
   // The customer's own panel lists it as not sent.
   await page.goto(`/admin?customer=${tom.id}`)
   await settled(page)

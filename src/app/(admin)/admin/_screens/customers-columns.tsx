@@ -4,6 +4,7 @@ import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
 import { formatPhone } from "@/lib/format/contact"
 import { MARKETING_WORDS, SCHEDULED_WORDS, type CustomerRow } from "./customers-model"
+import { dayOf } from "@/lib/admin/calendar"
 
 // The Customers grid's columns, in the order Hannah reads them: the full
 // name (opens the customer), street, town, email, phone, the pass (season
@@ -71,7 +72,7 @@ export const customerColumns: GridColumnDef<CustomerRow>[] = [
       const at = getValue() as string | undefined
       return at ? shortDate(at, TIME_ZONE) : muted("None")
     },
-    meta: { csv: (row) => (row as CustomerRow).lastVisitAt?.slice(0, 10) ?? "" },
+    meta: { csv: (row) => { const at = (row as CustomerRow).lastVisitAt; return at ? dayOf(at, TIME_ZONE) : "" } },
   },
   { id: "marketing", accessorKey: "marketing", header: "Marketing", cell: ({ getValue }) => MARKETING_WORDS[getValue() as CustomerRow["marketing"]], meta: { csv: (row) => MARKETING_WORDS[(row as CustomerRow).marketing] } },
 ]

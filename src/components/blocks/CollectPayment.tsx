@@ -1,6 +1,7 @@
 "use client"
 
-import { useId, useState, useTransition, type ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
+import { usePending } from "@/lib/client/use-pending"
 import { createPortal } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -106,7 +107,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const [amount, setAmount] = useState("")
   const [problem, setProblem] = useState(plan.declined ? "The card didn't go through. Pick another way." : "")
   const [result, setResult] = useState<{ title: string; line: string } | null>(null)
-  const [pending, start] = useTransition()
+  const [pending, start] = usePending()
   const [report, setReport] = useState(true)
   const shown = [...plan.options, ...(more ? plan.anotherWay : [])]
   const picked = shown.find((o) => o.value === choice) ?? shown[0]!

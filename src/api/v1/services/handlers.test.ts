@@ -110,6 +110,17 @@ describe("services", () => {
     expect(mine).toEqual(expect.arrayContaining([["Logged check price", "$95", "$105"], ["Logged check bookable from", "All year", "09-28"], ["Logged check online", "Book a day", "We quote"]]))
     expect(mine.filter(([f]) => f === "Logged check price")).toHaveLength(1)
   })
+  it("dates a window that has no year from the Mountain day, not the UTC day", async () => {
+    const [org] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ORG))
+    const windows = org!.settings.windows.map((w) => (w.kind === "blowout" ? { ...w, opensOn: "10-01", closesOn: "11-15" } : w))
+    await db.update(s.organization).set({ settings: { ...org!.settings, windows } }).where(eq(s.organization.id, ORG))
+    const blowout = (await callApi(ctxFor(db, adminKey), servicesList, {})).data.find((x) => x.key === "blowout")!
+    // 2027-01-01T03:00Z is Dec 31, 2026 at 8 pm Mountain: Dec 31 is still ahead this year.
+    await callApi(ctxFor(db, adminKey, "2027-01-01T03:00:00Z"), servicesUpdate, { id: blowout.id, bookableFrom: "12-31", bookableTo: "12-31" })
+    const [after] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ORG))
+    expect(after!.settings.windows.find((w) => w.kind === "blowout")).toMatchObject({ opensOn: "2026-12-31", closesOn: "2026-12-31" })
+    await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
+  })
   it("mirrors a seasonal service's dates into settings.windows for its kind, keeps the window's year and logs only the service's lines", async () => {
     const windows = async () => (await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ORG)))[0]!.settings.windows
     const was = (await windows()).find((w) => w.kind === "blowout")!

@@ -40,3 +40,10 @@ export function visitBar(facts: Pick<VisitFacts, "visit" | "states">, plan: Visi
   if (plan.primary === "collect") return { primary: "collect", secondary: manager && hasJob ? ["open-job"] : [], more }
   return { primary: manager && hasJob ? "open-job" : undefined, secondary: [], more }
 }
+
+/** A tech's bar on a visit whose customer is not on one of their own visits: Send a text and On my way are left out, as the API would refuse them. */
+export function withoutTextsForOthers(bar: VisitBar, notMine: boolean): VisitBar {
+  if (!notMine) return bar
+  const keep = (id: BarId) => id !== "text" && id !== "on-my-way"
+  return { ...bar, secondary: bar.secondary.filter(keep), more: bar.more.filter(keep) }
+}

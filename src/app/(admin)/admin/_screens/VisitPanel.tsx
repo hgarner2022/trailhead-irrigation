@@ -24,7 +24,7 @@ import { BillBlock } from "./VisitBill"
 import { VisitFooter } from "./VisitFooter"
 import { Included, JobLines } from "./VisitLines"
 import type { VisitActions } from "./visit-actions-types"
-import { visitBar } from "./visit-bar-model"
+import { visitBar, withoutTextsForOthers } from "./visit-bar-model"
 import { visitFooter } from "./visit-collect-model"
 import { wasScheduledDay } from "@/lib/admin/visit-day"
 import { dayLabel, dayOfVisit, kindLabel, priceWords, timeWords, visitFacts, whenCanceled, type VisitFacts } from "./visit-panel-model"
@@ -160,7 +160,8 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
   const { visit, states, client, pass } = facts
   const day = dayOf(today, TIME_ZONE)
   const visitDay = dayOfVisit(visit)
-  const bar = visitBar(facts, plan, access, day)
+  // A tech texts only the customers on their own visits (the API refuses the rest), so those two buttons are not drawn for anyone else's.
+  const bar = withoutTextsForOthers(visitBar(facts, plan, access, day), access === "collect" && data.ownCustomerIds !== undefined && !data.ownCustomerIds.includes(visit.clientId))
   const hasFooter = Boolean(collectPlan || bar.primary || bar.secondary.length || bar.more.length || bar.destructive)
   const first = visit.clientName.split(" ")[0] ?? visit.clientName
   const startCollect = () => {

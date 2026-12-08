@@ -92,6 +92,19 @@ describe("conversations.list", () => {
 })
 
 describe("conversations.get", () => {
+  it("keeps a typed text that practice mode did not send, read as Not sent, and leaves automatic skipped texts out", async () => {
+    const sent = await callApi(ctxFor(db, owner, "2027-04-20T13:00:00Z"), messagesSend, { customerId: "c100", kind: "note", text: "Yes, Tuesday works." })
+    await db.update(s.messageLog).set({ createdAt: new Date("2027-04-20T13:00:00Z"), status: "skipped", error: "contact nobody" }).where(eq(s.messageLog.id, sent.id))
+    const [receipt] = await db.select({ id: s.messageLog.id, status: s.messageLog.status }).from(s.messageLog).where(eq(s.messageLog.kind, "receipt"))
+    await db.update(s.messageLog).set({ status: "skipped" }).where(eq(s.messageLog.id, receipt!.id))
+    const t = await get(owner, "customer:c100")
+    expect(t.messages.at(-1)).toMatchObject({ direction: "out", kind: "note", delivery: { label: "Not sent", trouble: false } })
+    expect(t.messages.map((m) => m.kind)).not.toContain("receipt")
+    // put the shared rows back for the tests after this one
+    await db.update(s.messageLog).set({ status: receipt!.status }).where(eq(s.messageLog.id, receipt!.id))
+    await db.delete(s.messageLog).where(eq(s.messageLog.id, sent.id))
+  })
+
   it("returns the thread oldest first with who sent each text, delivery in words and what it is about, and no emails", async () => {
     const sent = await callApi(ctxFor(db, owner, "2027-04-20T13:00:00Z"), messagesSend, { customerId: "c100", kind: "note", text: "Yes, Tuesday works." })
     // the send stamps the real clock; the test fixes it to the day it pretends to be
@@ -105,7 +118,7 @@ describe("conversations.get", () => {
     ])
     expect(t.messages[0]).toMatchObject({ direction: "out", sender: "Trailhead", kind: "date-set", delivery: { label: "Delivered" }, about: { type: "visit", id: "p1-turn-on" } })
     expect(t.messages[2]).toMatchObject({ direction: "in", sender: "Andrea", kind: null, delivery: null, mediaCount: 0, keyword: null })
-    expect(t.messages[3]).toMatchObject({ direction: "out", sender: "Ryan", kind: "note", delivery: { label: "Sent" } })
+    expect(t.messages[3]).toMatchObject({ direction: "out", sender: "Ryan", kind: "note", delivery: { label: "Queued" } })
     expect(t.truncated).toBe(false)
     expect(t.conversation).toMatchObject({ id: "customer:c100", count: 4 })
   })

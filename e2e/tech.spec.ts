@@ -67,6 +67,22 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await expect(page.getByText("5 Vista Ridge Cir")).toHaveCount(0)
 })
 
+// A tech may text only the customers on their own visits, so Send a text is not offered on anyone else's visit.
+test("a tech is offered Send a text on their own visit and not on another person's", async ({ page }) => {
+  await signIn(page, TECH.email, "/admin")
+  await page.goto(`/admin/schedule?visit=${VISIT_IDS.graceToday}`)
+  await settled(page)
+  const own = page.getByRole("dialog", { name: "Grace Lindqvist" })
+  await own.getByRole("button", { name: "More" }).click()
+  await expect(page.getByRole("menuitem", { name: "Send a text" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await page.goto(`/admin/schedule?visit=${VISIT_IDS.henryToday}`)
+  await settled(page)
+  const other = page.getByRole("dialog", { name: "Henry Ostrom" })
+  await expect(other.getByRole("button", { name: "Mark done" })).toBeVisible()
+  await expect(other.getByRole("button", { name: "More" })).toHaveCount(0)
+})
+
 test("a tech answers their own customer's text and practice mode keeps it from going out", async ({ page }) => {
   const grace = CUSTOMERS.grace
   const r = await postTwilio("/api/webhooks/twilio", { From: grace.phone, To: COMPANY_NUMBER, Body: "The gate is open", MessageSid: `SMe2eGraceReply${Date.now()}`, NumMedia: "0" })

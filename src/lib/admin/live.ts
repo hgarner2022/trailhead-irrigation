@@ -175,7 +175,9 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     blocks: scope ? blocks.filter((b) => scope.personIds.has(b.personId)) : blocks,
     services: serviceRows.data.map(serviceItem),
   })
-  return { ...shaped, ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
+  // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope
+  const own = scope ? scope.customerIds : null
+  return { ...shaped, ...(own ? { ownCustomerIds: [...own] } : {}), ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
 }
 
 /** The live branch of `getAdminData`: the signed-in person's own context. */

@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, ne, or, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { whoOf } from "@/lib/events/record"
@@ -31,7 +31,7 @@ const Message = z.object({
   id: Id, direction: Direction, body: z.string(), at: Iso,
   sender: z.string().describe("The first name of the person who typed an office text, the customer's first name (Unknown for a number no customer has) for a reply, and Trailhead for every automatic text."),
   kind: z.string().nullable().describe("What an outbound text is (`note` is one a person typed); null for a reply."),
-  delivery: z.object({ label: z.enum(["Sent", "Delivered", "Not delivered"]), reason: z.string().nullable(), trouble: z.boolean() }).nullable().describe("Outbound texts only, in the words of the delivery report."),
+  delivery: z.object({ label: z.enum(["Sent", "Delivered", "Not delivered", "Queued", "Not sent"]), reason: z.string().nullable(), trouble: z.boolean() }).nullable().describe("Outbound texts only, in the words of the delivery report."),
   about: z.object({ type: z.enum(["visit", "invoice"]), id: Id }).nullable().describe("The visit or invoice an outbound text is about, when the row knows it."),
   mediaCount: z.number().int().describe("Pictures sent with a reply (not kept yet)."),
   keyword: z.enum(["stop", "start"]).nullable().describe("Set when the reply was an opt-out or opt-in word."),
@@ -61,7 +61,8 @@ async function loadThreads(ctx: Ctx): Promise<Map<string, Thread>> {
   const outbound = await ctx.db
     .select()
     .from(s.messageLog)
-    .where(and(eq(s.messageLog.organizationId, org), eq(s.messageLog.channel, "sms"), ne(s.messageLog.status, "skipped")))
+    // A skipped text is kept as the history of what was not sent; only the office's own typed texts (kind note) are shown in a thread, so automatic skipped texts stay out of it.
+    .where(and(eq(s.messageLog.organizationId, org), eq(s.messageLog.channel, "sms"), or(ne(s.messageLog.status, "skipped"), eq(s.messageLog.kind, "note"))))
     .orderBy(desc(s.messageLog.createdAt))
     .limit(SCAN)
   const byPhone = new Map<string, string>()
@@ -190,7 +191,7 @@ export const conversationsGet = defineHandler({
       const failed = o.status === "failed" || o.status === "bounced"
       return {
         id: o.id, direction: "out", body: o.body, at: atOf(m).toISOString(), sender: first ?? "Trailhead", kind: o.kind,
-        delivery: deliveryWords(failed && !o.deliveryStatus ? "failed" : o.deliveryStatus, o.deliveryError),
+        delivery: o.status === "skipped" ? { label: "Not sent", reason: null, trouble: false } : o.status === "queued" ? { label: "Queued", reason: null, trouble: false } : deliveryWords(failed && !o.deliveryStatus ? "failed" : o.deliveryStatus, o.deliveryError),
         about: o.visitId ? { type: "visit", id: o.visitId } : invoice ? { type: "invoice", id: invoice.id } : null, mediaCount: 0, keyword: null,
       }
     })

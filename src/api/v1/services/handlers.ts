@@ -6,7 +6,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { isMonthDay, windowDatesFor } from "@/lib/services-window"
 import { DEFAULT_LEAD_WEEKS } from "@/lib/settings/defaults"
-import { Id, idInput, VisitKind } from "../shared"
+import { Id, idInput, mountainDay, VisitKind } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { serviceLeaves } from "./log"
 
@@ -61,7 +61,7 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
   if (!org) return
   const windows = org.settings.windows ?? []
   const existing = windows.find((w) => w.kind === kind)
-  const dates = windowDatesFor(service, existing, ctx.now.toISOString().slice(0, 10))
+  const dates = windowDatesFor(service, existing, mountainDay(ctx.now))
   const next = existing ? windows.map((w) => (w.kind === kind ? { ...w, ...dates } : w)) : [...windows, { kind, ...dates, leadWeeks: DEFAULT_LEAD_WEEKS[kind] }]
   await ctx.db.update(s.organization).set({ settings: { ...org.settings, windows: next } }).where(eq(s.organization.id, ctx.organizationId))
 }

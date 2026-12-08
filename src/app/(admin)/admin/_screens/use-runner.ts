@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState } from "react"
+import { usePending } from "@/lib/client/use-pending"
 import type { Outcome } from "./action-types"
 
 /**
@@ -8,7 +9,7 @@ import type { Outcome } from "./action-types"
  * words to show inline next to the thing refused (principle 5). `run` answers whether it went through.
  */
 export function useRunner() {
-  const [pending, start] = useTransition()
+  const [pending, start] = usePending()
   const [error, setError] = useState("")
   const [done, setDone] = useState("")
   function run<T>(call: () => Promise<Outcome<T>>, onOk?: (data: T) => void, said = ""): void {
