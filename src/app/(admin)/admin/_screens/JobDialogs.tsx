@@ -1,5 +1,7 @@
 "use client"
 
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { DayField } from "@/components/blocks/DayField"
@@ -62,7 +64,7 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
           ))}
         </SelectField>
       </FormRow>
-      <DayField label="Day, or leave it for later" value={day} onChange={(d) => setDay(d)} from={today.slice(0, 10)} clearable />
+      <DayField label="Day, or leave it for later" value={day} onChange={(d) => setDay(d)} from={dayOf(today, TIME_ZONE)} clearable />
     </ConfirmDialog>
   )
 }

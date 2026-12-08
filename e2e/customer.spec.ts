@@ -13,7 +13,7 @@ test("a customer asks for a sign-in link, signs in, reads Home and Visits and op
   await signIn(page, maya.email)
   await expect(page.getByRole("heading", { level: 1, name: "Your Trailhead account" })).toBeVisible()
   await expect(page.getByText("Repair · 412 Briggs St, Erie")).toBeVisible()
-  await expect(page.getByRole("region", { name: "Recent" }).getByText("$145 · Paid")).toBeVisible()
+  await expect(page.getByRole("region", { name: "Visits" }).getByText("$145 · Paid")).toBeVisible()
 
   await page.getByRole("navigation", { name: "Your account" }).getByRole("link", { name: "Visits" }).click()
   await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Repair")
@@ -35,9 +35,10 @@ test("a customer picks another day for a visit", async ({ page }) => {
   await page.goto(`/account/visits/${VISIT_IDS.danaComing}`)
   const [before] = await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing])
 
-  await page.getByRole("button", { name: "Reschedule" }).click()
-  const dialog = page.getByRole("dialog", { name: "Pick a new day" })
-  await dialog.getByRole("radio").nth(1).check()
+  // The button and the sheet are "Pick another day"; the days are the one calendar, each open day a button.
+  await page.getByRole("button", { name: "Pick another day" }).click()
+  const dialog = page.getByRole("dialog", { name: "Pick another day" })
+  await dialog.getByRole("grid").getByRole("button", { disabled: false }).nth(1).click()
   await dialog.getByRole("button", { name: /^Move it to / }).click()
 
   await expect.poll(async () => (await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing]))[0]?.scheduled_on).not.toBe(before?.scheduled_on)
@@ -48,7 +49,7 @@ test("a customer cancels a visit and the office sees the change on Home", async 
   await page.goto(`/account/visits/${VISIT_IDS.leoComing}`)
   await page.getByRole("button", { name: "Cancel visit" }).click()
   await page.getByRole("dialog", { name: "Cancel your repair?" }).getByRole("button", { name: "Cancel visit" }).click()
-  await expect(page.getByRole("dialog", { name: "Canceled. We texted you a note." })).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "Canceled. We sent you a note." })).toBeVisible()
   await expect.poll(async () => (await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.leoComing]))[0]?.status).toBe("cancelled")
 
   const office = await (await browser.newContext()).newPage()
@@ -87,7 +88,7 @@ test("a customer opens the pay link, is handed to Stripe, and the signed webhook
   await page.goto(payLink(INVOICE.id))
   await expect(page.getByText(/paid/i).first()).toBeVisible()
   await signIn(page, CUSTOMERS.priya.email)
-  await page.getByRole("region", { name: "Recent" }).getByRole("link", { name: "Receipt" }).click()
+  await page.getByRole("region", { name: "Visits" }).getByRole("link", { name: "Receipt" }).click()
   await expect(page).toHaveURL(/\/account\/receipts\//)
   await expect(page.getByText("$145").first()).toBeVisible()
 })
