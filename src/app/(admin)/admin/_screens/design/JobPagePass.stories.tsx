@@ -119,10 +119,13 @@ export const SeasonPassFlowTest: Story = {
     await confirm("Send and start")
     await waitFor(() => expect(c.getAllByRole("button", { name: "Mark complete" }).length).toBeGreaterThan(0))
     await userEvent.click(c.getAllByRole("button", { name: "Mark complete" })[0]!)
-    // Mark complete opens "How is this paid?" at once, so there is no moment with no dialog to wait for.
-    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Mark complete" }))
-    await waitFor(() => expect(within(body.getByRole("dialog")).getByText(/Andrea gets a receipt by text\./)).toBeInTheDocument())
-    await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: /^Charge \$145/ }))
+    // Mark complete asks for its confirmation, and its button opens "How is this paid?" while the first dialog is still closing, so two dialogs are on the page for a moment.
+    // Take the second by its name and wait for the first to be gone, instead of reading "the dialog" while there may be two (a busy machine makes that moment long enough to land in).
+    await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark complete" }))
+    const paid = await body.findByRole("dialog", { name: "How is this paid?" })
+    await waitFor(() => expect(body.getAllByRole("dialog")).toHaveLength(1))
+    await expect(await within(paid).findByText(/Andrea gets a receipt by text\./)).toBeInTheDocument()
+    await userEvent.click(await within(paid).findByRole("button", { name: /^Charge \$145/ }))
     await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=trip-row]")[0]).toHaveTextContent("Paid, card"))
     await expect(canvasElement.querySelectorAll("[data-slot=trip-row]")[1]).toHaveAttribute("data-open", "true")
   },
