@@ -1,0 +1,94 @@
+// @vitest-environment node
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { eq } from "drizzle-orm"
+import * as s from "@/db/schema"
+import type { TestDb } from "@/db/test-db"
+import { makeCtx } from "@/api/core/context"
+import { ApiError } from "@/api/core/errors"
+import { resetPublicRate } from "@/api/core/public-rate"
+import { apiDb, ORG } from "@/api/test-helpers"
+import type { BookRequest } from "@/app/(booking)/booking/_screens/booking-form-types"
+import { givenConsent } from "@/lib/consent/given"
+import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
+import { beginBookingCard, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, makeBooking, problemWords, zipOf } from "./actions"
+
+const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
+vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
+vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
+
+let db: TestDb
+beforeAll(async () => {
+  vi.stubEnv("APP_URL", "https://site.test")
+  db = await apiDb()
+})
+afterAll(() => db.close())
+beforeEach(() => {
+  resetPublicRate()
+  reachable.mockResolvedValue(true)
+})
+const ctx = (ip = "203.0.113.20") => makeCtx(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }, { now: new Date("2027-04-20T15:00:00Z"), clientIp: ip })
+
+const request = (over: Partial<BookRequest> = {}): BookRequest => ({
+  serviceKey: "repair", zones: undefined, street: "31 Action Ave", zip: "80516", city: "Erie", day: "2027-04-22", start: "09:00", firstName: "Ann", lastName: "Actor", email: "ann.actor@example.com", phone: "(303) 555-0170",
+  channel: "both", mustBeHome: false, controller: "", note: "", card: "skipped", consent: givenConsent("booking", "2027-04-20T15:00:00Z", { pass: false }), ...over,
+})
+
+describe("the booking page's server logic", () => {
+  it("offers each open day once, with every start a person has, soonest day first", async () => {
+    const offers = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
+    expect(offers.length).toBeGreaterThan(3)
+    expect(offers.map((o) => o.day)).toEqual([...offers.map((o) => o.day)].sort())
+    expect(new Set(offers.map((o) => o.day)).size).toBe(offers.length)
+    expect(offers[0]!.times.length).toBeGreaterThan(0)
+    // a service sold by zone: the band for the count is picked from the catalogue key
+    expect((await bookingOffers(ctx(), { serviceKey: "turn-on-8", zones: 14, town: "Erie", from: "2027-04-22", until: "2027-05-10" })).length).toBeGreaterThan(0)
+    // nothing on offer is an empty list, never an error
+    expect(await bookingOffers(ctx(), { serviceKey: "lights", town: "Erie" })).toEqual([])
+  })
+
+  it("holds a time for the booking and says nothing about a time it could not hold", async () => {
+    const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
+    const pick = { day: first!.day, start: first!.times[0]!.start }
+    expect(await holdBookingSlot(ctx("198.51.100.30"), { clientKey: "page-hold-key-1", serviceKey: "repair", town: "Erie", ...pick })).toBe(true)
+    expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, "page-hold-key-1"))).toHaveLength(1)
+    // two people work the day, so a second visitor may hold the same time with the other person; a third finds none left
+    expect(await holdBookingSlot(ctx("198.51.100.31"), { clientKey: "page-hold-key-2", serviceKey: "repair", town: "Erie", ...pick })).toBe(true)
+    expect(await holdBookingSlot(ctx("198.51.100.32"), { clientKey: "page-hold-key-3", serviceKey: "repair", town: "Erie", ...pick })).toBe(false)
+  })
+
+  it("books from the form's request, and a refusal is a sentence", async () => {
+    const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
+    const pick = { day: first!.day, start: first!.times.at(-1)!.start }
+    await expect(makeBooking(ctx(), request(pick), "page-book-key-1", null)).resolves.toEqual({ ok: true })
+    const [customer] = await db.select().from(s.customer).where(eq(s.customer.email, "ann.actor@example.com"))
+    expect(customer).toMatchObject({ firstName: "Ann", lastName: "Actor" })
+    // the same time again by a second customer takes the other person; a third finds none left and is refused in the app's own words
+    await expect(makeBooking(ctx(), request({ ...pick, email: "other.actor@example.com", street: "32 Action Ave" }), "page-book-key-2", null)).resolves.toEqual({ ok: true })
+    await expect(makeBooking(ctx(), request({ ...pick, email: "third.actor@example.com", street: "34 Action Ave" }), "page-book-key-4", null)).resolves.toEqual({ ok: false, message: "That day is not one of the days on offer; pick another." })
+    // an address out of the area
+    await expect(makeBooking(ctx(), request({ ...pick, street: "1 Pearl St", zip: "80301", city: "Boulder" }), "page-book-key-3", null)).resolves.toMatchObject({ ok: false, message: expect.stringContaining("We don't serve Boulder yet.") })
+  })
+
+  it("makes the card step's session and passes the finished session to the booking", async () => {
+    const stub = stubStripe({ sessions: { cs_page: completeSession("cs_page", { purpose: "booking-setup", bookingKey: "page-card-key-1" }, { last4: "1111", customer: "cus_page" }) } })
+    getStripe.mockReturnValue(stub.stripe)
+    expect(await beginBookingCard(ctx(), { clientKey: "page-card-key-1", email: "card.page@example.com", firstName: "Cara", lastName: "Page" })).toMatchObject({ ok: true, clientSecret: "cs_secret" })
+    const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-23", until: "2027-05-05" })
+    const out = await makeBooking(ctx(), request({ day: first!.day, start: first!.times[1]!.start, email: "card.page@example.com", street: "33 Action Ave", card: "saved" }), "page-card-key-1", "cs_page")
+    expect(out).toEqual({ ok: true })
+    expect((await db.select().from(s.customer).where(eq(s.customer.email, "card.page@example.com")))[0]).toMatchObject({ cardLast4: "1111" })
+  })
+
+  it("turns the form's answers into the clean booking input, and words refusals", () => {
+    expect(bookingInputOf(request({ zones: 8, controller: "Rachio 3", note: "Gate left", mustBeHome: true, card: "saved" }), "key-1234567", "cs_1")).toMatchObject({
+      clientKey: "key-1234567", service: "repair", zones: 8, property: { address: "31 Action Ave", zip: "80516", city: "Erie" }, contact: { email: "ann.actor@example.com" }, reach: "both", mustBeHome: true, controller: "Rachio 3", note: "Gate left",
+      card: { choice: "saved", setupSessionId: "cs_1" }, consent: { termsAccepted: true, marketingEmail: true },
+    })
+    // a card said to be saved with no session is no card
+    expect(bookingInputOf(request({ card: "saved" }), "key-1234567", null).card).toEqual({ choice: "none" })
+    expect(zipOf({ zip: "", town: "Longmont" })).toMatch(/^805/)
+    expect(problemWords(new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us."))).toContain("Too many bookings")
+    expect(problemWords(new ApiError("invalid", "The input did not match the schema"))).toBe(GENERIC)
+    expect(problemWords(new Error("boom"))).toBe(GENERIC)
+  })
+})

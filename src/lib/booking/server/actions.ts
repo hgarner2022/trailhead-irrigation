@@ -1,0 +1,97 @@
+import "server-only"
+import { and, eq } from "drizzle-orm"
+import * as s from "@/db/schema"
+import { callApi } from "@/api/core/call"
+import type { Ctx } from "@/api/core/context"
+import { ApiError } from "@/api/core/errors"
+import { bookingsCardSession, bookingsCreate } from "@/api/v1/bookings/handlers"
+import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
+import type { DayTimeOffer } from "@/lib/booking/day-time"
+import { PHONE_DISPLAY } from "@/lib/nav"
+import { SERVICE_ZIPS, serviceability } from "@/lib/places"
+import type { BookRequest, BookResult } from "@/app/(booking)/booking/_screens/booking-form-types"
+
+// What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
+
+export const GENERIC = `Something went wrong. Call Ryan at ${PHONE_DISPLAY}.`
+
+/** The sentence for a refusal: the app's own sentence when the handler gave one the customer can act on, else the generic line with Ryan's number. */
+export function problemWords(error: unknown): string {
+  if (error instanceof ApiError && ["unprocessable", "rate_limited", "conflict"].includes(error.code)) return error.message
+  return GENERIC
+}
+
+/** The five digit ZIP of a place, or the first ZIP of its town when a picked address has no ZIP yet (the town is then the ZIP's own). */
+export function zipOf(place: { zip: string; town: string }): string {
+  if (/^\d{5}$/.test(place.zip.trim())) return place.zip.trim()
+  const town = serviceability({ town: place.town, state: "CO", zip: "" })
+  return town.ok ? (Object.entries(SERVICE_ZIPS).find(([, t]) => t === town.town)?.[0] ?? "") : ""
+}
+
+/** The open days for a service at an address, from the one offer rule (`schedule.slots`), one list: each day with every start a person has open, soonest day first. */
+export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[]> {
+  const first = q.from ?? undefined
+  const days = first && q.until ? Math.min(60, Math.max(1, Math.round((Date.parse(q.until) - Date.parse(first)) / 86_400_000) + 1)) : 28
+  try {
+    const out = await callApi(ctx, scheduleSlots, { service: await bandKey(ctx, q.serviceKey, q.zones), zones: q.zones, town: q.town as never, ...(first ? { from: first } : {}), days })
+    const byDay = new Map<string, Set<string>>()
+    for (const d of out.data) for (const start of d.starts) byDay.set(d.day, (byDay.get(d.day) ?? new Set()).add(start))
+    return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, starts]) => ({ day, times: [...starts].sort().map((start) => ({ start })) }))
+  } catch {
+    return []
+  }
+}
+
+/** The zone band's own key for a service sold by zone (`turn-on-8` for a turn-on of 8 zones), the one `schedule.slots` takes. */
+async function bandKey(ctx: Ctx, key: string, zones: number | undefined): Promise<string> {
+  const { resolveBookableService } = await import("@/api/v1/bookings/create")
+  return (await resolveBookableService(ctx, key, zones)).key
+}
+
+/** Holds the time the customer tapped for the minutes it takes to finish booking; a refusal is told nothing (the booking itself refuses a time that is gone). */
+export async function holdBookingSlot(ctx: Ctx, q: { clientKey: string; serviceKey: string; zones?: number; town: string; day: string; start: string }): Promise<boolean> {
+  try {
+    const [row] = await ctx.db.select({ kind: s.service.kind, key: s.service.key }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, await bandKey(ctx, q.serviceKey, q.zones))))
+    if (!row) return false
+    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, slots: [{ kind: row.kind, service: row.key, town: q.town as never, zones: q.zones, day: q.day, start: q.start }] })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Stripe's card form for the card step, made for this booking's key. */
+export async function beginBookingCard(ctx: Ctx, q: { clientKey: string; email: string; firstName: string; lastName: string }): Promise<{ ok: true; sessionId: string; clientSecret: string } | { ok: false; message: string }> {
+  try {
+    const out = await callApi(ctx, bookingsCardSession, { clientKey: q.clientKey, contact: { email: q.email, firstName: q.firstName, lastName: q.lastName } })
+    return { ok: true, ...out }
+  } catch (error) {
+    return { ok: false, message: problemWords(error) }
+  }
+}
+
+/** The booking form's request, made as the `bookings.create` call. */
+export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: string | null) => ({
+  clientKey,
+  service: r.serviceKey,
+  ...(r.zones !== undefined ? { zones: r.zones } : {}),
+  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }), city: r.city },
+  day: r.day,
+  start: r.start,
+  contact: { firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone },
+  reach: r.channel,
+  mustBeHome: r.mustBeHome,
+  ...(r.controller ? { controller: r.controller } : {}),
+  ...(r.note ? { note: r.note } : {}),
+  card: r.card === "saved" && sessionId ? { choice: "saved" as const, setupSessionId: sessionId } : { choice: "none" as const },
+  consent: { termsAccepted: true as const, termsVersion: r.consent.termsVersion, marketingEmail: r.consent.marketingEmail },
+})
+
+export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+  try {
+    await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, message: problemWords(error) }
+  }
+}

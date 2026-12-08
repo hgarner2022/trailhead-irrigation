@@ -1,0 +1,23 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { loadCatalogue } from "@/lib/catalogue/load"
+import { readOptionalEnv } from "@/lib/env"
+import { bookingFormEnabled } from "@/lib/flags"
+import { BOOKING_KEYS } from "@/lib/nav"
+import { mountainDay } from "@/api/v1/shared"
+import { BookingClient } from "./BookingClient"
+
+// The new booking form, on its own address and served only while APP_BOOKING_FORM=on (not-found otherwise). Nothing on the website links here, it is not in the sitemap, llms.txt or robots.txt,
+// and it asks search engines to keep away. The website's Book Online still goes to /book, the Jobber embed. Dynamic so the flag and the open days are read on every request.
+export const dynamic = "force-dynamic"
+export const metadata: Metadata = { title: "Book Online", robots: { index: false, follow: false } }
+
+export default async function BookingPage({ searchParams }: { searchParams: Promise<{ service?: string; zones?: string }> }) {
+  if (!bookingFormEnabled()) notFound()
+  const { service, zones } = await searchParams
+  
+  const services = await loadCatalogue()
+  const wanted = (BOOKING_KEYS as readonly string[]).includes(service ?? "") && service !== "season-pass" ? service : undefined
+  const parsed = Number(zones)
+  return <BookingClient services={services} today={mountainDay(new Date())} stripeKey={readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") ?? undefined} initialService={wanted} initialZones={Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : undefined} />
+}
