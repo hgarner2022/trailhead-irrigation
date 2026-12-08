@@ -51,6 +51,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "text-reply": { icon: MessageSquare, tone: "bg-primary/10 text-primary-dark", name: "Customer text" },
   "texts-paused": { icon: MessageSquareOff, tone: "bg-warning/10 text-warning", name: "Texts paused" },
   "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
+  "quote-decided": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote decided" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
 }
@@ -59,7 +60,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
 export function attentionRecord(item: Attention): { kind: RecordKey; id: string; href: string } | undefined {
   // a customer's reply opens its thread in the Messages drawer (the whole row is the link: no button repeats it)
   if (item.kind === "text-reply" && item.conversationId) return { kind: "conversation", id: item.conversationId, href: `/admin?conversation=${encodeURIComponent(item.conversationId)}` }
-  if (item.kind === "overdue" && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
+  if ((item.kind === "overdue" || item.kind === "quote-decided") && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
   if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered" || item.kind === "quote-request") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
   if (item.visitId) return { kind: "visit", id: item.visitId, href: `/admin/schedule?visit=${encodeURIComponent(item.visitId)}` }
   // A pass is a job: its row opens that job (HomeScreen puts the job on a row that names only a pass).

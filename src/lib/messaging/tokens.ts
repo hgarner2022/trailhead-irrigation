@@ -2,7 +2,7 @@ import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { readEnv } from "@/lib/env"
 
-type Purpose = "pass-image" | "visit-calendar" | "renew-pass" | "invoice-pay"
+type Purpose = "pass-image" | "visit-calendar" | "renew-pass" | "invoice-pay" | "quote-view"
 
 /**
  * The signed token on a link in a message: an HMAC of the purpose and the row id with `API_KEY_PEPPER`, so a pass image or a
@@ -30,6 +30,12 @@ export const renewUrl = (origin: string, passId: string) => `${origin}/season-pa
 
 /** The pay link in an invoice: the pay page for that one invoice, with the token that stands in for signing in. It opens that invoice and nothing else. */
 export const payUrl = (origin: string, invoiceId: string) => `${origin}/pay/${invoiceId}?token=${signToken("invoice-pay", invoiceId)}`
+
+/**
+ * The link in a quote message: the quote page, `/quote/<number>?token=`, with the token signed over the quote's id so it opens that one quote and nothing else. Like the
+ * pay link it does not expire; a Replaced or Archived quote opens a page that says so.
+ */
+export const quoteUrl = (origin: string, quoteId: string, number: string) => `${origin}/quote/${number}?token=${signToken("quote-view", quoteId)}`
 
 /** How long the link in a text about a visit keeps opening that visit's page. */
 export const VISIT_LINK_DAYS = 30

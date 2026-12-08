@@ -2,7 +2,7 @@
 // the webhook names where one exists. Adding a kind here does not make it an outbound webhook name (`EVENTS` in
 // `src/api/v1/webhooks/deliver.ts` is a separate decision).
 
-export const EVENT_ABOUT = ["customer", "property", "job", "visit", "payment", "invoice"] as const
+export const EVENT_ABOUT = ["customer", "property", "job", "visit", "payment", "invoice", "request", "quote"] as const
 export type EventAbout = (typeof EVENT_ABOUT)[number]
 
 export const EVENT_KINDS = [
@@ -36,6 +36,18 @@ export const EVENT_KINDS = [
   "invoice.reminded",
   "invoice.paid",
   "invoice.cancelled",
+  "request.received",
+  "request.seen",
+  "request.archived",
+  "request.became-job",
+  "request.became-quote",
+  "quote.created",
+  "quote.sent",
+  "quote.reminded",
+  "quote.revised",
+  "quote.approved",
+  "quote.declined",
+  "quote.archived",
   "card.saved",
   "card.failed",
   "card.removed",

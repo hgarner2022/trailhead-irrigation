@@ -26,8 +26,8 @@ export const bookingCreateInput = z.object({
   service: z.string().min(1).max(60).describe("A service key (`services.list`), e.g. `turn-on-8`; the band for the zone count is picked from the same kind."),
   zones: z.number().int().min(1).max(16).optional().describe("The zone count, for a service priced by zone."),
   property: BookingProperty,
-  day: Day,
-  start: z.string().regex(/^\d{2}:\d{2}$/).describe("HH:MM, Mountain: one of the open start times for that day (`schedule.slots`). The time is saved as chosen by the customer."),
+  day: Day.optional().describe("The day chosen. Leave `day` and `start` out when no day is open: the booking then lands as a request for the office to answer. A service that is quoted (not booked online) lands as a request whatever is sent."),
+  start: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("HH:MM, Mountain: one of the open start times for that day (`schedule.slots`). The time is saved as chosen by the customer."),
   contact: BookingContact,
   reach: z.enum(["text", "email", "both"]).default("both").describe("How the customer wants to be reached about this booking."),
   mustBeHome: z.boolean().optional().describe("Someone needs to be home for the visit."),
@@ -42,7 +42,7 @@ export const bookingCreateInput = z.object({
 })
 export type BookingCreateInput = z.infer<typeof bookingCreateInput>
 
-export const bookingCreateOutput = z.object({
+const bookedOutput = z.object({
   id: Id.describe("The job's id."),
   jobId: Id,
   visitId: Id,
@@ -56,7 +56,15 @@ export const bookingCreateOutput = z.object({
   card: z.object({ brand: z.string().nullable(), last4: z.string() }).nullable().describe("The card this booking saved; null when none was."),
   reach: z.enum(["text", "email", "both"]),
 })
+/** A quoted service, or a day that is not open, lands as a request: held outside Customers and Jobs until a person acts. Nothing is sent to the person. */
+const requestedOutput = z.object({
+  status: z.literal("requested"),
+  requestId: Id,
+  service: z.object({ key: z.string(), name: z.string() }),
+})
+export const bookingCreateOutput = z.discriminatedUnion("status", [bookedOutput, requestedOutput])
 export type BookingCreateOutput = z.infer<typeof bookingCreateOutput>
+export type BookedOutput = z.infer<typeof bookedOutput>
 
 export const bookingCardSessionInput = z.object({
   clientKey: z.string().min(8).max(64),

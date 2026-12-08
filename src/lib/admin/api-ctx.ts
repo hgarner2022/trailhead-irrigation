@@ -76,6 +76,17 @@ export async function ctxForCheckout(passId?: string, deps: CtxDeps = {}): Promi
 }
 
 /**
+ * The context for the quote page: the `public` principal in the organization the quote belongs to, carrying the quote's id. `callApi` lets it call only the handlers
+ * marked `own-quote`, and only for that quote. The caller verifies the token first; this never does. Null when no such quote exists.
+ */
+export async function ctxForQuote(quoteId: string, deps: CtxDeps = {}): Promise<Ctx | null> {
+  const database = await db(deps)
+  const [row] = await database.select({ org: s.quote.organizationId }).from(s.quote).where(eq(s.quote.id, quoteId))
+  if (!row) return null
+  return makeCtx(database, { kind: "public", id: "checkout", organizationId: row.org, scopes: ["checkout"], quoteId }, { now: deps.now?.(), clientIp: deps.clientIp })
+}
+
+/**
  * The context for the pay page: the `public` principal in the organization the invoice belongs to (read off the invoice itself, since
  * the signed link has already proved the id is real), carrying the invoice's id. `callApi` lets it call only the handlers marked
  * `own-invoice`, and only for that invoice. The caller verifies the token first; this never does. Null when no such invoice exists.

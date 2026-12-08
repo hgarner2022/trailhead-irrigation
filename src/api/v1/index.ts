@@ -21,6 +21,8 @@ import { paymentsChargeCard } from "./payments/charge"
 import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate } from "./people/handlers"
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { propertiesUpdate } from "./properties/handlers"
+import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./quotes/handlers"
+import { requestsArchive, requestsCreate, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
 import { customersMe, customersStartCardUpdate, customersUpdateSelf, propertiesUpdateSelf } from "./portal/me"
@@ -53,6 +55,8 @@ export const handlers: AnyHandler[] = [
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
+  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsArchive,
+  quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline,
   scheduleRun, scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
   settingsGet, settingsUpdate, settingsChangesList,

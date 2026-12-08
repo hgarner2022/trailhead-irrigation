@@ -55,7 +55,7 @@ describe("timelineOf", () => {
     expect(timelineOf([], [message("m1", "receipt", "email", { status: "bounced" })])[0]!.what).toBe("Email not delivered: receipt")
   })
   it("lists the message kinds a tech never reads", () => {
-    expect([...TECH_HIDDEN_MESSAGE_KINDS].sort()).toEqual(["card-expiring", "card-failed", "invoice", "invoice-reminder", "receipt"])
+    expect([...TECH_HIDDEN_MESSAGE_KINDS].sort()).toEqual(["card-expiring", "card-failed", "invoice", "invoice-reminder", "quote", "quote-approved", "quote-reminder", "receipt"])
   })
   it("is empty with nothing in it", () => {
     expect(timelineOf([], [])).toEqual([])

@@ -1,0 +1,124 @@
+import "server-only"
+import { and, desc, eq, isNull } from "drizzle-orm"
+import { z } from "zod"
+import * as s from "@/db/schema"
+import { recordEvent, whoOf } from "@/lib/events/record"
+import { requestOnList, requestStateOf } from "@/lib/quotes/rules"
+import { ApiError } from "../../core/errors"
+import { defineHandler } from "../../core/handler"
+import { idInput } from "../shared"
+import { QuoteOut } from "../quotes/schemas"
+import { quoteOut } from "../quotes/queries"
+import { createRequest } from "./create"
+import { startQuoteFromRequest } from "./convert"
+import { loadRequest, requestOut, type RequestRow } from "./queries"
+import { ArchiveReason, RequestOut, requestCreateInput, requestCreated } from "./schemas"
+
+/** The request's Home row is done with once someone has opened it, made a quote of it or archived it. */
+export const resolveRequestAlert = (ctx: Parameters<typeof requestOut>[0], requestId: string) =>
+  ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "quote-request"), eq(s.adminAlert.key, requestId), isNull(s.adminAlert.resolvedAt)))
+
+export const requestsCreate = defineHandler({
+  name: "requests.create",
+  tech: "deny",
+  method: "POST",
+  path: "/requests",
+  scope: "write",
+  checkout: true,
+  status: 201,
+  summary:
+    "Save a request: a message from someone who is not yet a customer (the website's contact form, the booking form's quote path, an agent). It is kept exactly as sent and held outside Customers, Jobs and the schedule until a person acts: no customer, job or visit is made, and nothing is sent to the person. The office gets one Home row and one email. A phone or an email is needed. The anonymous caller is also held to a mail server for the email and to three requests per email and three per address an hour; it learns only the new request's id and can never read one back.",
+  input: requestCreateInput,
+  output: requestCreated,
+  async run(ctx, input) {
+    const row = await createRequest(ctx, input)
+    return { id: row.id, received: true as const }
+  },
+})
+
+export const requestsList = defineHandler({
+  name: "requests.list",
+  tech: "deny",
+  method: "GET",
+  path: "/requests",
+  scope: "read",
+  summary: "The requests on the Requests list, newest first: New and Seen ones, and archived ones. A request that became a quote leaves the list (the quote holds its words) unless that quote was archived, which brings it back as archived. Filter by `state`.",
+  input: z.object({ state: z.enum(["new", "seen", "archived"]).optional() }),
+  output: z.object({ data: z.array(RequestOut) }),
+  async run(ctx, input) {
+    const rows = await ctx.db.select().from(s.request).where(eq(s.request.organizationId, ctx.organizationId)).orderBy(desc(s.request.receivedAt), desc(s.request.id)).limit(500)
+    return { data: rows.filter((r) => requestOnList(r) && (!input.state || requestStateOf(r) === input.state)).map((r) => requestOut(ctx, r)) }
+  },
+})
+
+export const requestsGet = defineHandler({
+  name: "requests.get",
+  tech: "deny",
+  method: "GET",
+  path: "/requests/{id}",
+  scope: "read",
+  summary: "One request with what the person wrote. The phone and email go only to a key or person that may write.",
+  input: idInput,
+  output: RequestOut,
+  async run(ctx, input) {
+    return requestOut(ctx, await loadRequest(ctx, input.id))
+  },
+})
+
+export const requestsMarkSeen = defineHandler({
+  name: "requests.markSeen",
+  tech: "deny",
+  method: "POST",
+  path: "/requests/{id}/seen",
+  scope: "write",
+  summary: "Mark a request seen (it reads New until someone opens it). Done once: a second call changes nothing and writes no second event.",
+  input: idInput,
+  output: RequestOut,
+  async run(ctx, input) {
+    const row = await loadRequest(ctx, input.id)
+    if (row.seenAt) return requestOut(ctx, row)
+    const [seen] = await ctx.db.update(s.request).set({ seenAt: ctx.now, updatedAt: ctx.now }).where(and(eq(s.request.id, row.id), isNull(s.request.seenAt))).returning()
+    if (seen) await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "request", aboutId: row.id, kind: "request.seen", who: whoOf(ctx), at: ctx.now })
+    await resolveRequestAlert(ctx, row.id)
+    return requestOut(ctx, seen ?? (await loadRequest(ctx, input.id)))
+  },
+})
+
+export const requestsSendQuote = defineHandler({
+  name: "requests.sendQuote",
+  tech: "deny",
+  method: "POST",
+  path: "/requests/{id}/quote",
+  scope: "write",
+  status: 201,
+  summary:
+    "Start a quote from a request: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one Draft quote is made with the service's line. Nothing is sent to the customer; the quote is priced and sent from `quotes.send`. The request leaves the Requests list and keeps its words. Called twice for one request it answers the same quote. An archived request, or one that became a job, is refused.",
+  input: idInput,
+  output: QuoteOut,
+  async run(ctx, input) {
+    const quote = await startQuoteFromRequest(ctx, input.id)
+    return quoteOut(ctx, quote)
+  },
+})
+
+export const requestsArchive = defineHandler({
+  name: "requests.archive",
+  tech: "deny",
+  method: "POST",
+  path: "/requests/{id}/archive",
+  scope: "write",
+  summary: "Archive a request with a reason (spam, question-answered, not-a-fit, duplicate or no-answer). A request that became a quote is archived by archiving the quote. Archiving again with the same reason changes nothing.",
+  input: z.object({ id: idInput.shape.id, reason: ArchiveReason }),
+  output: RequestOut,
+  async run(ctx, input) {
+    const row: RequestRow = await loadRequest(ctx, input.id)
+    if (row.archivedAt) return requestOut(ctx, row)
+    if (row.becameQuoteId) throw new ApiError("conflict", "This request became a quote. Archive the quote instead.")
+    if (row.becameJobId) throw new ApiError("conflict", "This request already became a job")
+    const [archived] = await ctx.db.update(s.request).set({ archivedAt: ctx.now, archiveReason: input.reason, seenAt: row.seenAt ?? ctx.now, updatedAt: ctx.now }).where(and(eq(s.request.id, row.id), isNull(s.request.archivedAt), isNull(s.request.becameQuoteId))).returning()
+    if (!archived) return requestOut(ctx, await loadRequest(ctx, input.id))
+    await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "request", aboutId: row.id, kind: "request.archived", detail: { reason: input.reason }, who: whoOf(ctx), at: ctx.now })
+    await resolveRequestAlert(ctx, row.id)
+    return requestOut(ctx, archived)
+  },
+})

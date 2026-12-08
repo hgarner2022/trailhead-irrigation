@@ -53,7 +53,10 @@ export async function loadVisibleScope(ctx: Ctx): Promise<VisibleScope | null> {
     : []
   const firstWho = new Map<string, string>()
   for (const f of firsts) if (!firstWho.has(f.jobId)) firstWho.set(f.jobId, f.who.toLowerCase())
-  const madeIds = candidates.filter((id) => firstWho.get(id) === email)
+  // A job made at the approval of a quote they created is theirs too (the customer's approval names no tech on the job's own event).
+  const myQuotes = await ctx.db.select({ id: s.quote.id }).from(s.quote).where(and(eq(s.quote.organizationId, org), sql`lower(${s.quote.createdBy}) = ${email}`))
+  const fromQuote = myQuotes.length ? await ctx.db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.quoteId, myQuotes.map((q) => q.id)))) : []
+  const madeIds = [...new Set([...candidates.filter((id) => firstWho.get(id) === email), ...fromQuote.map((j) => j.id)])]
   const madeJobs = madeIds.length ? await ctx.db.select({ id: s.job.id, customerId: s.job.customerId, propertyId: s.job.propertyId }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.id, madeIds))) : []
   const madeVisits = madeJobs.length ? await ctx.db.select({ ...visitCols, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, madeJobs.map((j) => j.id)))) : []
   // The tie ends when the work is handed on: a job they made stays theirs while it has no visit yet, or a visit that is theirs or nobody's.
@@ -170,7 +173,7 @@ export function rowInScope(ctx: Pick<Ctx, "principal">, visitColumn: Column, job
   return sql`((${visitColumn} is not null and ${among(visitColumn, visits)}) or (${visitColumn} is null and ${among(jobColumn, jobs)})${byCustomer})`
 }
 
-const RECORD_LABEL: Record<TechRecord, string> = { ...LABEL, pass: "Pass", payment: "Payment", invoice: "Invoice", line: "Line", photo: "Photo", person: "Person" }
+const RECORD_LABEL: Record<TechRecord, string> = { ...LABEL, pass: "Pass", payment: "Payment", invoice: "Invoice", line: "Line", photo: "Photo", person: "Person", request: "Request", quote: "Quote" }
 
 /**
  * THE check a tech's call passes before its handler runs: the record is inside what they see, or the call answers not found, the same
@@ -186,6 +189,14 @@ export async function assertWithinTechScope(ctx: Ctx, kind: TechRecord, id: stri
   const org = ctx.organizationId
   if (kind === "visit" || kind === "job" || kind === "customer" || kind === "property") {
     if (!sees(scope, kind, id)) throw gone
+  } else if (kind === "request") {
+    // a tech sees no request: it is not a customer, a job or one of their visits
+    throw gone
+  } else if (kind === "quote") {
+    // a tech sees only the quotes they made (`quote.created_by` is their email)
+    const email = ctx.principal.kind === "person" ? ctx.principal.email.toLowerCase() : ""
+    const [row] = await ctx.db.select({ createdBy: s.quote.createdBy }).from(s.quote).where(and(eq(s.quote.id, id), eq(s.quote.organizationId, org)))
+    if (!row || row.createdBy.toLowerCase() !== email) throw gone
   } else if (kind === "pass") {
     const job = await resolvePassJob(ctx.db, org, id)
     if (!job || !sees(scope, "job", job.id)) throw gone

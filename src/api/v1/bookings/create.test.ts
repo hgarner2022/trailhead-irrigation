@@ -11,6 +11,7 @@ import { resetPublicRate } from "../../core/public-rate"
 import { apiDb, ctxFor, eventsOf, linesOfJob, ORG, readKey, writeKey } from "../../test-helpers"
 import { scheduleHold, scheduleSlots } from "../schedule/handlers"
 import { bookingsCardSession, bookingsCreate } from "./handlers"
+import type { BookedOutput } from "./schemas"
 import { MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./create"
 
 const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
@@ -29,6 +30,9 @@ beforeEach(() => {
   resetPublicRate()
   reachable.mockResolvedValue(true)
 })
+
+/** A booking call that is expected to book: the answer is narrowed to the booked shape (a request answer is tested on its own). */
+const callBooking = async (ctx: Parameters<typeof callApi>[0], input: unknown) => (await callApi(ctx, bookingsCreate, input)) as BookedOutput
 
 const visitor = (): PublicPrincipal => ({ kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] })
 const asVisitor = (ip = "203.0.113.5") => makeCtx(db, visitor(), { now: new Date(NOW), clientIp: ip })
@@ -56,13 +60,13 @@ const onDifferentDays = (open: Awaited<ReturnType<typeof slots>>, n: number, fro
 const book = async (over: Record<string, unknown> = {}, ctx = asVisitor(), pick = 0) => {
   const open = await slots(typeof over.service === "string" ? over.service : "repair", over.zones as number | undefined)
   const { day, start } = (over.day && over.start ? { day: over.day as string, start: over.start as string } : open[pick])!
-  return callApi(ctx, bookingsCreate, { ...fresh(over), day, start, ...over })
+  return callBooking(ctx, { ...fresh(over), day, start, ...over })
 }
 
 describe("bookings.create from the public booking form", () => {
   it("makes the customer, property, job, line and a visit with its exact time saved as chosen by the customer", async () => {
     const input = { ...fresh({ note: "Gate is on the left", mustBeHome: false, reach: "both" }), ...(await slots())[0]! }
-    const out = await callApi(asVisitor(), bookingsCreate, { ...input, day: input.day, start: input.start })
+    const out = await callBooking(asVisitor(), { ...input, day: input.day, start: input.start })
     expect(out).toMatchObject({ status: "booked", day: input.day, start: input.start, address: { line1: input.property.address, town: "Erie" }, price: 145, card: null })
 
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
@@ -111,13 +115,13 @@ describe("bookings.create from the public booking form", () => {
 
   it("is idempotent on the client key: a repeat answers the booking already made", async () => {
     const input = { ...fresh(), ...(await slots())[4]! }
-    const a = await callApi(asVisitor(), bookingsCreate, input)
-    const b = await callApi(asVisitor(), bookingsCreate, input)
+    const a = await callBooking(asVisitor(), input)
+    const b = await callBooking(asVisitor(), input)
     expect(b).toEqual(a)
     expect(await db.select().from(s.job).where(eq(s.job.propertyId, (await db.select().from(s.job).where(eq(s.job.id, a.jobId)))[0]!.propertyId))).toHaveLength(1)
     expect(await db.select().from(s.visit).where(eq(s.visit.jobId, a.jobId))).toHaveLength(1)
     // the same key for a different booking is refused, not merged
-    await expect(callApi(asVisitor(), bookingsCreate, { ...input, contact: { ...input.contact, firstName: "Other" } })).rejects.toMatchObject({ code: "conflict" })
+    await expect(callBooking(asVisitor(), { ...input, contact: { ...input.contact, firstName: "Other" } })).rejects.toMatchObject({ code: "conflict" })
   })
 
   it("uses up the hold this caller made on the slot", async () => {
@@ -125,7 +129,7 @@ describe("bookings.create from the public booking form", () => {
     const key = "hold-key-for-booking-1"
     await callApi(asVisitor("198.51.100.9"), scheduleHold, { bookingKey: key, slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })
     expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, key))).toHaveLength(1)
-    const out = await callApi(asVisitor("198.51.100.9"), bookingsCreate, { ...fresh({ clientKey: key }), day: pick.day, start: pick.start })
+    const out = await callBooking(asVisitor("198.51.100.9"), { ...fresh({ clientKey: key }), day: pick.day, start: pick.start })
     expect(out.start).toBe(pick.start)
     expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, key))).toHaveLength(0)
   })
@@ -133,7 +137,7 @@ describe("bookings.create from the public booking form", () => {
   it("refuses a slot another caller holds", async () => {
     const pick = (await slots())[6]!
     await callApi(asVisitor("198.51.100.10"), scheduleHold, { bookingKey: "hold-key-other-person", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })
-    await expect(callApi(asVisitor("198.51.100.11"), bookingsCreate, { ...fresh(), day: pick.day, start: pick.start })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
+    await expect(callBooking(asVisitor("198.51.100.11"), { ...fresh(), day: pick.day, start: pick.start })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
   })
 })
 
@@ -147,29 +151,29 @@ describe("what bookings.create refuses, leaving nothing behind", () => {
   it("a time that is not open, a day with no time, a read key, and bad input", async () => {
     const before = await counts()
     const pick = (await slots())[0]!
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: pick.day, start: "03:15" })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: "2027-04-25", start: pick.start })).rejects.toMatchObject({ code: "unprocessable" })
-    await expect(callApi(ctxFor(db, readKey), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick, consent: { termsAccepted: false } })).rejects.toMatchObject({ code: "invalid" })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: pick.day })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callBooking(asVisitor(), { ...fresh(), day: pick.day, start: "03:15" })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
+    await expect(callBooking(asVisitor(), { ...fresh(), day: "2027-04-25", start: pick.start })).rejects.toMatchObject({ code: "unprocessable" })
+    await expect(callBooking(ctxFor(db, readKey), { ...fresh(), ...pick })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callBooking(asVisitor(), { ...fresh(), ...pick, consent: { termsAccepted: false } })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callBooking(asVisitor(), { ...fresh(), day: pick.day })).rejects.toMatchObject({ code: "invalid" })
     await nothingNew(before)
   })
 
   it("an address outside the six towns, and an email with no mail server", async () => {
     const before = await counts()
     const pick = (await slots())[0]!
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ property: { address: "9 Far Rd", zip: "80301", city: "Boulder" } }), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "out-of-area" }] })
+    await expect(callBooking(asVisitor(), { ...fresh({ property: { address: "9 Far Rd", zip: "80301", city: "Boulder" } }), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "out-of-area" }] })
     reachable.mockResolvedValue(false)
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "email-unreachable" }] })
+    await expect(callBooking(asVisitor(), { ...fresh(), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "email-unreachable" }] })
     await nothingNew(before)
   })
 
-  it("a service we only quote, one that is off, one that needs zones, and zones it does not cover", async () => {
+  it("a service that is not booked online, one that is off, one that needs zones, and zones it does not cover (a quoted service lands as a request, tested below)", async () => {
     const pick = (await slots())[0]!
-    for (const service of ["lights", "repair-large", "consult"]) await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service }), ...pick })).rejects.toBeInstanceOf(Error)
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "no-such-service" }), ...pick })).rejects.toMatchObject({ code: "invalid" })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "turn-on-8" }), ...pick })).rejects.toMatchObject({ code: "invalid", issues: [{ path: "zones" }] })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "turn-on-8", zones: 99 }), ...pick })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callBooking(asVisitor(), { ...fresh({ service: "consult" }), ...pick })).rejects.toBeInstanceOf(Error)
+    await expect(callBooking(asVisitor(), { ...fresh({ service: "no-such-service" }), ...pick })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callBooking(asVisitor(), { ...fresh({ service: "turn-on-8" }), ...pick })).rejects.toMatchObject({ code: "invalid", issues: [{ path: "zones" }] })
+    await expect(callBooking(asVisitor(), { ...fresh({ service: "turn-on-8", zones: 99 }), ...pick })).rejects.toMatchObject({ code: "invalid" })
   })
 })
 
@@ -251,22 +255,22 @@ describe("the limits", () => {
   it(`stops a fourth booking for one email in an hour (${MAX_BOOKINGS_PER_EMAIL_PER_HOUR} are allowed)`, async () => {
     const contact = { firstName: "Busy", lastName: "Booker", email: "busy.booker@example.com", phone: "3035550150" }
     const open = onDifferentDays(await slots(), 5)
-    for (let i = 0; i < MAX_BOOKINGS_PER_EMAIL_PER_HOUR; i++) await callApi(asVisitor(), bookingsCreate, { ...fresh({ contact, property: { address: `${5 + i} Busy St`, zip: "80516" } }), ...open[i]! })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ contact, property: { address: "50 Busy St", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited", issues: [{ message: "too-many" }] })
+    for (let i = 0; i < MAX_BOOKINGS_PER_EMAIL_PER_HOUR; i++) await callBooking(asVisitor(), { ...fresh({ contact, property: { address: `${5 + i} Busy St`, zip: "80516" } }), ...open[i]! })
+    await expect(callBooking(asVisitor(), { ...fresh({ contact, property: { address: "50 Busy St", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited", issues: [{ message: "too-many" }] })
     // a different email at a different address is not held back
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...open[4]! })).resolves.toMatchObject({ status: "booked" })
+    await expect(callBooking(asVisitor(), { ...fresh(), ...open[4]! })).resolves.toMatchObject({ status: "booked" })
   })
 
   it("stops more than three bookings at one address in an hour, whoever's email", async () => {
     const open = onDifferentDays(await slots(), 4)
-    for (let i = 0; i < 3; i++) await callApi(asVisitor(), bookingsCreate, { ...fresh({ contact: { firstName: "P", lastName: `Q${i}`, email: `addr${i}@example.com`, phone: "3035550151" }, property: { address: "9 Addr Ave", zip: "80516" } }), ...open[i]! })
-    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ contact: { firstName: "P", lastName: "Q4", email: "addr4@example.com", phone: "3035550151" }, property: { address: "9 addr ave", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited" })
+    for (let i = 0; i < 3; i++) await callBooking(asVisitor(), { ...fresh({ contact: { firstName: "P", lastName: `Q${i}`, email: `addr${i}@example.com`, phone: "3035550151" }, property: { address: "9 Addr Ave", zip: "80516" } }), ...open[i]! })
+    await expect(callBooking(asVisitor(), { ...fresh({ contact: { firstName: "P", lastName: "Q4", email: "addr4@example.com", phone: "3035550151" }, property: { address: "9 addr ave", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited" })
   })
 
   it("holds the public caller to its per-minute brake", async () => {
     const pick = (await slots())[50]!
     let last: unknown
-    for (let i = 0; i < 12; i++) last = await callApi(asVisitor("203.0.113.77"), bookingsCreate, { ...fresh({ contact: { firstName: "Same", lastName: "Mail", email: "same.mail@example.com", phone: "3035550152" } }), ...pick, service: "no-such-service" }).catch((e: unknown) => e)
+    for (let i = 0; i < 12; i++) last = await callBooking(asVisitor("203.0.113.77"), { ...fresh({ contact: { firstName: "Same", lastName: "Mail", email: "same.mail@example.com", phone: "3035550152" } }), ...pick, service: "no-such-service" }).catch((e: unknown) => e)
     expect(last).toMatchObject({ code: "rate_limited" })
   })
 })
@@ -277,7 +281,7 @@ describe("two bookings for one time", () => {
     const before = (await db.select().from(s.job)).length
     const a = { ...fresh({ contact: { firstName: "Race", lastName: "One", email: "race.one@example.com", phone: "3035550160" }, property: { address: "1 Race Rd", zip: "80516" } }), day: pick.day, start: pick.start }
     const b = { ...fresh({ contact: { firstName: "Race", lastName: "Two", email: "race.two@example.com", phone: "3035550161" }, property: { address: "2 Race Rd", zip: "80516" } }), day: pick.day, start: pick.start }
-    const results = await Promise.allSettled([callApi(asVisitor("203.0.113.1"), bookingsCreate, a), callApi(asVisitor("203.0.113.2"), bookingsCreate, b)])
+    const results = await Promise.allSettled([callBooking(asVisitor("203.0.113.1"), a), callBooking(asVisitor("203.0.113.2"), b)])
     const won = results.filter((r) => r.status === "fulfilled")
     expect(won).toHaveLength(1)
     const lost = results.find((r) => r.status === "rejected") as PromiseRejectedResult
@@ -293,10 +297,59 @@ describe("two bookings for one time", () => {
   })
 })
 
+describe("a quoted service, or no day open, lands as a request", () => {
+  const requests = () => db.select().from(s.request)
+  const noDay = (over: Record<string, unknown> = {}) => ({ ...fresh(over), note: "Two stories, front only." })
+
+  it("a service we only quote becomes a request held outside Customers and Jobs, with nothing sent to the person and the office told", async () => {
+    const before = { customers: (await db.select().from(s.customer)).length, jobs: (await db.select().from(s.job)).length, messages: (await db.select().from(s.messageLog)).length }
+    const pick = (await slots())[0]!
+    for (const [i, service] of ["lights", "repair-large"].entries()) {
+      // a day sent along with a quoted service is ignored: it is never booked
+      const out = await callApi(asVisitor(), bookingsCreate, { ...fresh({ service, contact: { firstName: "Quinn", lastName: "Quoted", email: `quinn${i}@example.com`, phone: "3035550150" } }), ...pick, note: "Two stories." })
+      expect(out).toMatchObject({ status: "requested", service: { key: service } })
+      const [row] = await db.select().from(s.request).where(eq(s.request.id, (out as { requestId: string }).requestId))
+      expect(row).toMatchObject({ firstName: "Quinn", serviceKey: service, source: "booking-quote", zip: "80516", words: "Two stories.", customerId: null, becameQuoteId: null, becameJobId: null })
+      expect(await db.select().from(s.adminAlert).where(and(eq(s.adminAlert.kind, "quote-request"), eq(s.adminAlert.key, row!.id)))).toHaveLength(1)
+    }
+    expect({ customers: (await db.select().from(s.customer)).length, jobs: (await db.select().from(s.job)).length, messages: (await db.select().from(s.messageLog)).length }).toEqual(before)
+  })
+
+  it("a booking that names no day because none is open lands as a request; one that skips the day while days are open is refused", async () => {
+    // nobody is working: no day is open
+    const crew = (await db.select().from(s.person)).map((r) => ({ id: r.id, active: r.active }))
+    await db.update(s.person).set({ active: false })
+    try {
+      const out = await callApi(asVisitor("203.0.113.77"), bookingsCreate, noDay({ service: "turn-on-8", zones: 8 }))
+      expect(out).toMatchObject({ status: "requested", service: { key: expect.stringContaining("turn-on") } })
+      expect((await requests()).some((r) => r.id === (out as { requestId: string }).requestId && r.source === "booking-quote")).toBe(true)
+    } finally {
+      for (const r of crew) await db.update(s.person).set({ active: r.active }).where(eq(s.person.id, r.id))
+    }
+    // with days open, leaving the day out is not a way round the open days
+    await expect(callApi(asVisitor(), bookingsCreate, noDay())).rejects.toMatchObject({ code: "invalid", issues: [{ path: "day" }] })
+  })
+
+  it("the same brakes hold: three requests an hour for one email, and the idempotent key answers the first", async () => {
+    const contact = { firstName: "Cap", lastName: "Test", email: "request.cap@example.com", phone: "3035550151" }
+    const key = `req-key-${Math.random().toString(36).slice(2, 10)}`
+    const same = { ...fresh({ service: "lights", contact, clientKey: key }), note: "a" }
+    const first = await callApi(asVisitor("203.0.113.60"), bookingsCreate, same)
+    expect(await callApi(asVisitor("203.0.113.60"), bookingsCreate, same)).toEqual(first)
+    for (let i = 0; i < 2; i++) await callApi(asVisitor(`203.0.113.${61 + i}`), bookingsCreate, { ...fresh({ service: "lights", contact }), note: "b" })
+    await expect(callApi(asVisitor("203.0.113.70"), bookingsCreate, { ...fresh({ service: "lights", contact }), note: "c" })).rejects.toMatchObject({ code: "rate_limited" })
+    expect((await requests()).filter((r) => r.email === "request.cap@example.com")).toHaveLength(3)
+  })
+
+  it("an address outside the six towns is still refused, as before", async () => {
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "lights", property: { address: "1 Far Away Rd", zip: "80202" } }), note: "x" })).rejects.toMatchObject({ code: "unprocessable" })
+  })
+})
+
 describe("staff", () => {
   it("a key with the write scope books the same way", async () => {
     const pick = (await slots())[70]!
-    const out = await callApi(ctxFor(db, writeKey, NOW), bookingsCreate, { ...fresh(), ...pick })
+    const out = await callBooking(ctxFor(db, writeKey, NOW), { ...fresh(), ...pick })
     expect(out).toMatchObject({ status: "booked", start: pick.start })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
     expect(visit).toMatchObject({ startChosenBy: "customer" })
@@ -312,7 +365,7 @@ describe("with the booking form off", () => {
     const before = await counts()
     for (const off of ["", "true", "off"]) {
       vi.stubEnv("APP_BOOKING_FORM", off)
-      await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "not_found" })
+      await expect(callBooking(asVisitor(), { ...fresh(), ...pick })).rejects.toMatchObject({ code: "not_found" })
       await expect(callApi(asVisitor(), bookingsCardSession, { clientKey: "closed-key-12345", contact: { email: "x@example.com", firstName: "X" } })).rejects.toMatchObject({ code: "not_found" })
       await expect(callApi(asVisitor(), scheduleHold, { bookingKey: "closed-key-12345", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })).rejects.toMatchObject({ code: "not_found" })
     }
@@ -323,7 +376,7 @@ describe("with the booking form off", () => {
   it("leaves staff and keys alone, and the open-days read the Season Pass checkout uses", async () => {
     vi.stubEnv("APP_BOOKING_FORM", "")
     const pick = (await slots())[2]!
-    await expect(callApi(ctxFor(db, writeKey, NOW), bookingsCreate, { ...fresh(), ...pick })).resolves.toMatchObject({ status: "booked" })
+    await expect(callBooking(ctxFor(db, writeKey, NOW), { ...fresh(), ...pick })).resolves.toMatchObject({ status: "booked" })
     await expect(callApi(ctxFor(db, writeKey, NOW), scheduleHold, { bookingKey: "staff-hold-key-1", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: "16:00" }] }).catch((e) => e)).resolves.not.toMatchObject({ code: "not_found" })
     await expect(callApi(asVisitor(), scheduleSlots, { service: "repair", town: "Erie", from: "2027-04-22", days: 3 })).resolves.toHaveProperty("data")
     vi.stubEnv("APP_BOOKING_FORM", "on")

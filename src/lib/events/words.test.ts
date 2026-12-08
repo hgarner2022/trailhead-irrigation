@@ -100,6 +100,15 @@ describe("eventWords: one sentence per kind", () => {
     expect(words("invoice.cancelled", { number: "INV-2026-0001", total: 290 })).toBe("Invoice INV-2026-0001 voided")
     expect(words("invoice.sent", {})).toBe("Invoice sent")
   })
+  it("request and quote events say the step and the number", () => {
+    expect(words("request.received", {})).toBe("Request received")
+    expect(words("request.archived", { reason: "spam" })).toBe("Request archived, spam")
+    expect(words("request.became-quote", { number: "Q-2027-0007" })).toBe("Request became quote Q-2027-0007")
+    expect(words("quote.sent", { number: "Q-2027-0007", total: 1200 })).toBe("Quote Q-2027-0007 sent, $1,200")
+    expect(words("quote.approved", { number: "Q-2027-0007", total: 1200 })).toBe("Quote Q-2027-0007 approved, $1,200")
+    expect(words("quote.declined", { number: "Q-2027-0007" })).toBe("Quote Q-2027-0007 declined")
+    expect(words("quote.archived", { number: "Q-2027-0007", reason: "no-answer" })).toBe("Quote Q-2027-0007 archived, no answer")
+  })
   it("card.saved, card.failed, card.removed", () => {
     expect(words("card.saved", { brand: "visa", last4: "4242" })).toBe("Card saved, Visa ending 4242")
     expect(words("card.failed", { brand: "visa", last4: "4242" })).toBe("Visa ending 4242 didn't go through")
