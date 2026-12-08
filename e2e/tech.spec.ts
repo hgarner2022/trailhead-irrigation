@@ -12,6 +12,9 @@ test("a tech sees only their own conversations and visits, with the same visit b
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner, OWNER.email, "/admin")
   await expect(owner.getByRole("button", { name: "New job" })).toBeVisible()
+  // The owner's rail has Reports and Settings (a tech's does not, below).
+  await expect(owner.getByRole("link", { name: "Reports" })).toBeVisible()
+  await expect(owner.getByRole("link", { name: "Settings" })).toBeVisible()
   await owner.goto(`/admin?visit=${VISIT_IDS.graceToday}`)
   await settled(owner)
   await expect(owner.getByRole("dialog", { name: "Grace Lindqvist" }).getByRole("button", { name: "Mark complete" })).toBeVisible()
@@ -21,6 +24,20 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible()
   // A tech books jobs like the owner does (docs/ROLES.md); what a tech does not get is Settings, which sends them Home.
   await expect(page.getByRole("button", { name: "New job" })).toBeVisible()
+  // The office rail leaves out Reports and Settings for a tech (docs/ROLES.md), at laptop width and on the phone, where the bar has no More left to open.
+  await expect(page.getByRole("link", { name: "Customers" }).first()).toBeVisible()
+  await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto("/admin")
+  await settled(page)
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Jobs" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /^More/ })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
+  await page.screenshot({ path: "test-results/tech-375.png" })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.screenshot({ path: "test-results/tech-1280.png" })
   await page.goto("/admin/settings")
   await expect(page).toHaveURL(/\/admin$/)
 

@@ -21,10 +21,11 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     await signOut({ redirectTo: "/admin/sign-in" })
   }
 
+  // A tech has no Reports or Settings, and the live shell has no Requests, Quotes or Invoices, so More would open an empty sheet: a tech's bar has no More.
   // The Messages icon's badge: conversations with an unread reply. A failed read shows no badge rather than stopping the page.
   const unread = await unreadMessages()
   return (
-    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
+    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={principal.role === "tech"} noMore={principal.role === "tech"} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
       {children}
     </AdminShell>
   )
