@@ -5,6 +5,7 @@ import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { hashRequest, withIdempotency } from "../../core/idempotency"
+import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { alertBooked } from "@/lib/booking/server/alert"
 import { addressKey, normalizeStreet, sameEmail } from "@/lib/booking/known-address"
 import { cardColumns } from "@/lib/customer/card"
@@ -255,6 +256,7 @@ export const bookingsCreate = defineHandler({
   input: bookingCreateInput,
   output: bookingCreateOutput,
   async run(ctx, input) {
+    assertBookingOpen(ctx)
     return withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, `booking:${input.clientKey}`, hashRequest("bookings.create", input), () => create(ctx, input))
   },
 })
@@ -271,6 +273,7 @@ export const bookingsCardSession = defineHandler({
   input: bookingCardSessionInput,
   output: bookingCardSessionOutput,
   async run(ctx, input) {
+    assertBookingOpen(ctx)
     const bucket = Math.floor(ctx.now.getTime() / 1_800_000) * 1_800
     const session = await createBookingSetupSession(getStripe(), { bookingKey: input.clientKey, email: cleanEmail(input.contact.email), name: [input.contact.firstName, input.contact.lastName].filter(Boolean).join(" "), expiresAt: bucket + 3600 })
     return { sessionId: session.id, clientSecret: session.clientSecret }

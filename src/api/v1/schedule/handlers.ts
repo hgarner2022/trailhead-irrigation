@@ -7,6 +7,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
 import { runSchedule } from "@/lib/scheduling/server/run"
+import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { OfferOut } from "./offers"
@@ -206,6 +207,8 @@ export const scheduleHold = defineHandler({
   }),
   output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), ...slotPerson, expiresAt: z.string() })) }),
   async run(ctx, input) {
+    // Only the booking form holds slots as the anonymous caller, so a hold is closed to it while that form is off.
+    assertBookingOpen(ctx)
     const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x) => ({ kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
     return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds }
   },

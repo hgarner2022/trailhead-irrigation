@@ -19,6 +19,7 @@ vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<ty
 let db: TestDb
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
+  vi.stubEnv("APP_BOOKING_FORM", "on")
   db = await apiDb()
 })
 afterAll(() => db.close())

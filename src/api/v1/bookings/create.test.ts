@@ -21,6 +21,7 @@ let db: TestDb
 const NOW = "2027-04-20T15:00:00Z"
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
+  vi.stubEnv("APP_BOOKING_FORM", "on")
   db = await apiDb()
 })
 afterAll(() => db.close())
@@ -299,5 +300,32 @@ describe("staff", () => {
     expect(out).toMatchObject({ status: "booked", start: pick.start })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
     expect(visit).toMatchObject({ startChosenBy: "customer" })
+  })
+})
+
+describe("with the booking form off", () => {
+  const tables = { job: s.job, visit: s.visit, slot_hold: s.slotHold, customer: s.customer, property: s.property, message_log: s.messageLog, admin_alert: s.adminAlert, consent: s.consent, event: s.event, line_item: s.lineItem, idempotency: s.idempotency, queue_item: s.queueItem }
+  const counts = async () => Object.fromEntries(await Promise.all(Object.entries(tables).map(async ([k, t]) => [k, (await db.select().from(t)).length])))
+
+  it("refuses the public caller on every booking call and writes nothing", async () => {
+    const pick = (await slots())[0]!
+    const before = await counts()
+    for (const off of ["", "true", "off"]) {
+      vi.stubEnv("APP_BOOKING_FORM", off)
+      await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "not_found" })
+      await expect(callApi(asVisitor(), bookingsCardSession, { clientKey: "closed-key-12345", contact: { email: "x@example.com", firstName: "X" } })).rejects.toMatchObject({ code: "not_found" })
+      await expect(callApi(asVisitor(), scheduleHold, { bookingKey: "closed-key-12345", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })).rejects.toMatchObject({ code: "not_found" })
+    }
+    expect(await counts()).toEqual(before)
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+  })
+
+  it("leaves staff and keys alone, and the open-days read the Season Pass checkout uses", async () => {
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    const pick = (await slots())[2]!
+    await expect(callApi(ctxFor(db, writeKey, NOW), bookingsCreate, { ...fresh(), ...pick })).resolves.toMatchObject({ status: "booked" })
+    await expect(callApi(ctxFor(db, writeKey, NOW), scheduleHold, { bookingKey: "staff-hold-key-1", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: "16:00" }] }).catch((e) => e)).resolves.not.toMatchObject({ code: "not_found" })
+    await expect(callApi(asVisitor(), scheduleSlots, { service: "repair", town: "Erie", from: "2027-04-22", days: 3 })).resolves.toHaveProperty("data")
+    vi.stubEnv("APP_BOOKING_FORM", "on")
   })
 })

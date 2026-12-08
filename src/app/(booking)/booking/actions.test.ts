@@ -1,11 +1,14 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const m = vi.hoisted(() => ({
   after: vi.fn((fn: () => unknown) => void fn()),
   drain: vi.fn(async () => ({ done: 0, failed: 0 })),
   make: vi.fn(),
   ctxFor: vi.fn(async () => "context"),
+  offers: vi.fn(async () => ["open"]),
+  hold: vi.fn(async () => true),
+  card: vi.fn(async () => ({ ok: true })),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/server", () => ({ after: m.after }))
@@ -14,11 +17,15 @@ vi.mock("@/db", () => ({ db: () => "database" }))
 vi.mock("@/lib/admin/api-ctx", () => ({ ctxForCheckout: m.ctxFor }))
 vi.mock("@/lib/queue", () => ({ drain: m.drain }))
 vi.mock("@/lib/queue/handlers", () => ({ handlers: { handlers: true } }))
-vi.mock("@/lib/booking/server/actions", () => ({ makeBooking: m.make, bookingOffers: vi.fn(), holdBookingSlot: vi.fn(), beginBookingCard: vi.fn() }))
+vi.mock("@/lib/booking/server/actions", () => ({ GENERIC: "generic", makeBooking: m.make, bookingOffers: m.offers, holdBookingSlot: m.hold, beginBookingCard: m.card }))
 
-import { createBooking } from "./actions"
+import { beginBookingCard, createBooking, holdSlot, loadOffers } from "./actions"
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.stubEnv("APP_BOOKING_FORM", "on")
+})
+afterEach(() => vi.unstubAllEnvs())
 
 describe("the booking server actions", () => {
   it("run as the anonymous checkout caller with the visitor's address for the rate limit", async () => {
@@ -35,5 +42,27 @@ describe("the booking server actions", () => {
     await expect(createBooking({} as never, "key-12345678", "cs_1")).resolves.toEqual({ ok: true })
     expect(m.after).toHaveBeenCalledTimes(1)
     expect(m.drain).toHaveBeenCalledWith("database", { handlers: true })
+  })
+})
+
+describe("with the booking form off", () => {
+  it("every action refuses first: no context, no logic, nothing drained", async () => {
+    for (const off of ["", "true", "off"]) {
+      vi.stubEnv("APP_BOOKING_FORM", off)
+      await expect(loadOffers({ serviceKey: "repair", town: "Erie" })).resolves.toEqual([])
+      await expect(holdSlot({ clientKey: "key-12345678", serviceKey: "repair", town: "Erie", day: "2027-05-05", start: "09:00" })).resolves.toBe(false)
+      await expect(beginBookingCard({ clientKey: "key-12345678", email: "a@example.com", firstName: "A", lastName: "B" })).resolves.toMatchObject({ ok: false })
+      await expect(createBooking({} as never, "key-12345678", null)).resolves.toEqual({ ok: false, message: "generic" })
+    }
+    expect(m.ctxFor).not.toHaveBeenCalled()
+    expect(m.make).not.toHaveBeenCalled()
+    expect(m.offers).not.toHaveBeenCalled()
+    expect(m.hold).not.toHaveBeenCalled()
+    expect(m.card).not.toHaveBeenCalled()
+    expect(m.after).not.toHaveBeenCalled()
+  })
+  it("with it on they reach the logic as before", async () => {
+    await expect(loadOffers({ serviceKey: "repair", town: "Erie" })).resolves.toEqual(["open"])
+    await expect(holdSlot({ clientKey: "key-12345678", serviceKey: "repair", town: "Erie", day: "2027-05-05", start: "09:00" })).resolves.toBe(true)
   })
 })

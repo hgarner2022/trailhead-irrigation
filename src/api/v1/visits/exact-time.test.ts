@@ -22,6 +22,7 @@ let customerId: string
 const NOW = "2027-04-20T15:00:00Z"
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
+  vi.stubEnv("APP_BOOKING_FORM", "on")
   db = await apiDb()
   customerId = (await passJobOf(db, "p3")).customerId
   await setPass(db, "p3", { needsCustomerHome: true })
