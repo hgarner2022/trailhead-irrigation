@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitFacts } from "./visit-panel-model"
 import type { VisitFooterPlan } from "./visit-collect-model"
-import { visitBar } from "./visit-bar-model"
+import { visitBar, withoutTextsForOthers } from "./visit-bar-model"
 
 const TODAY = "2026-11-12"
 const noPlan: VisitFooterPlan = { primary: null, unpaid: 0, canUndo: false }
@@ -32,6 +32,12 @@ describe("visitBar", () => {
   it("leads with Open job for a done and paid visit, with no destructive button", () => {
     const bar = visitBar(facts("done"), noPlan, "all", TODAY)
     expect(bar).toEqual({ primary: "open-job", secondary: [], more: ["text"] })
+  })
+
+  it("leaves Send a text and On my way out for a tech on a customer who is not on one of their own visits, and changes nothing else", () => {
+    const bar = visitBar(facts("scheduled"), noPlan, "collect", TODAY)
+    expect(withoutTextsForOthers(bar, true)).toEqual({ primary: "mark-done", secondary: [], more: [] })
+    expect(withoutTextsForOthers(bar, false)).toEqual(bar)
   })
 
   it("gives a tech who collects Mark done, Collect, Undo done and, on a scheduled visit, Send a text and On my way (today only)", () => {

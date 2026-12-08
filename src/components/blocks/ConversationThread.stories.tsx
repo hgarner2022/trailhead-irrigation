@@ -46,3 +46,12 @@ export const UnknownNumber: Story = { args: { messages: THREADS["phone:+17205550
 
 export const Loading: Story = { args: { messages: [], loading: true }, globals: { viewport: { value: "laptop", isRotated: false } } }
 export const Failed: Story = { args: { messages: [], error: THREAD_ERROR, onRetry: fn() }, globals: { viewport: { value: "laptop", isRotated: false } } }
+
+/** An office reply that practice mode kept from going out reads "Not sent", in the ordinary tone, and stays in the thread. */
+export const NotSent: Story = {
+  args: { messages: THREADS["customer:c-sam"]!.map((m) => (m.direction === "out" ? { ...m, delivery: { label: "Not sent" as const, reason: null, trouble: false } } : m)) },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByText(/Not sent/).length).toBeGreaterThan(0)
+  },
+}

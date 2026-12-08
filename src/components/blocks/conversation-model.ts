@@ -28,7 +28,7 @@ export interface ThreadMessage {
   /** a person's first name, the customer's first name (Unknown) for a reply, and Trailhead for every automatic text */
   sender: string
   kind: string | null
-  delivery: { label: "Sent" | "Delivered" | "Not delivered"; reason: string | null; trouble: boolean } | null
+  delivery: { label: "Sent" | "Delivered" | "Not delivered" | "Queued" | "Not sent"; reason: string | null; trouble: boolean } | null
   about: { type: "visit" | "invoice"; id: string } | null
   mediaCount: number
   keyword: "stop" | "start" | null

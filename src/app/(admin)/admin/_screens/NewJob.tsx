@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { SERVICE_LIST } from "@/lib/services"
@@ -22,6 +22,8 @@ import { useOpenRecord } from "./RecordHost"
 export { findCustomers } from "./CustomerPicker"
 
 export const SEASON_PASS = "season-pass"
+/** How long the new job's panel waits for the screen's data to hold the job before it opens anyway. */
+const OPEN_FALLBACK_MS = 5000
 const PASS_LINE = "The spring turn-on and the fall blowout at standard per-zone rates, invoiced after each visit. The July inspection is an add-on."
 
 export interface NewJobInitial {
@@ -74,6 +76,35 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
     onOpenChange(next)
   }
   const done = () => change(false)
+
+  // The new job's panel opens by writing `?job=` in the address, and Next treats that write as a navigation: if it lands while the
+  // server action that made the job is still being applied, Next throws that action's fresh page away and the screen stays on the old data
+  // for seconds. So the panel is opened only once the screen's own data holds the job (the action's refresh has landed), with a short
+  // fallback so a refresh that never comes still opens it.
+  const waitingFor = useRef<string | null>(null)
+  const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const dataNow = useRef(data)
+  const openJob = useCallback(
+    (jobId: string) => {
+      if (waitingFor.current !== jobId) return
+      waitingFor.current = null
+      clearTimeout(fallback.current)
+      host?.open("job", jobId)
+    },
+    [host],
+  )
+  useEffect(() => {
+    dataNow.current = data
+    const id = waitingFor.current
+    if (id && data.visits.some((v) => v.jobId === id)) openJob(id)
+  }, [data, openJob])
+  useEffect(() => () => clearTimeout(fallback.current), [])
+  const openWhenKnown = (jobId: string) => {
+    waitingFor.current = jobId
+    if (dataNow.current.visits.some((v) => v.jobId === jobId)) return openJob(jobId)
+    clearTimeout(fallback.current)
+    fallback.current = setTimeout(() => openJob(jobId), OPEN_FALLBACK_MS)
+  }
 
   return (
     <Sheet open={open} onOpenChange={change}>
@@ -137,7 +168,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
               onDone={(made) => {
                 done()
                 if (onCreated) onCreated({ visitId: made.id, jobId: made.jobId })
-                else host?.open("job", made.jobId)
+                else openWhenKnown(made.jobId)
               }}
             />
           )}
