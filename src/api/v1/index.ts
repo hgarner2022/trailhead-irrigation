@@ -10,7 +10,7 @@ import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesUpdate, linesCancel } from "./lines/handlers"
 import { eventsList, eventsNote } from "./events/handlers"
-import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView } from "./invoices/handlers"
+import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows } from "./invoices/handlers"
 import { mirrorUpsert } from "./mirror/handlers"
 import { messagesList, messagesRefreshDelivery, messagesSend } from "./messages/handlers"
 import { organizationGet } from "./organization/handlers"
@@ -44,7 +44,7 @@ export const handlers: AnyHandler[] = [
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
   customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord, customersMe, customersUpdateSelf, customersStartCardUpdate,
   eventsList, eventsNote,
-  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView,
+  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,
   linesAdd, linesUpdate, linesCancel,
   messagesList, messagesRefreshDelivery, messagesSend,

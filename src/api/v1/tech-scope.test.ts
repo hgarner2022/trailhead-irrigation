@@ -572,6 +572,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "events.note": [one({ about: "customer", aboutId: f.customer, text: "x" }), one({ about: "property", aboutId: f.property, text: "x" }), one({ about: "job", aboutId: f.job, text: "x" }), one({ about: "visit", aboutId: f.visit, text: "x" })],
   "invoices.send": [one({ jobId: f.job })],
   "invoices.list": [one({ jobId: f.job }), one({ customerId: f.customer }), one({ status: "sent" }), one({ status: "overdue" })],
+  "invoices.rows": [one({}), one({ customerId: f.customer }), one({ jobId: f.job }), one({ search: SECRET.lastName })],
   "invoices.get": [one({ id: f.invoice })], "invoices.payView": [one({ id: f.invoice })], "invoices.remind": [one({ id: f.invoice })], "invoices.cancel": [one({ id: f.invoice })],
   "jobs.create": [one({ customerId: f.customer, serviceKey }), one({ customerId: mine.customerId, propertyId: f.property, serviceKey })],
   "jobs.cancel": [one({ id: f.job })], "jobs.list": [one({ customerId: f.customer })], "jobs.get": [one({ id: f.job })],

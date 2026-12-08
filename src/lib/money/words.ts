@@ -176,3 +176,20 @@ export function visitMoney(
   if (invoice && !invoice.paidOn && !invoice.cancelledAt) return { state: "bill-sent", label: "Invoice sent" }
   return { state: "owed", label: "Unpaid" }
 }
+
+/** An invoice as the Invoices list reads it: sent, past due, paid, refunded or canceled (`invoiceListStatus` below picks one). */
+export type InvoiceListStatus = "sent" | "past-due" | "paid" | "refunded" | "canceled"
+
+/** The words each invoice state is shown as, in the list, its filter and Cmd+K. */
+export const INVOICE_LIST_WORDS: Record<InvoiceListStatus, string> = { sent: "Invoice sent", "past-due": "Past due", paid: "Paid", refunded: "Refunded", canceled: "Canceled" }
+
+/**
+ * Where an invoice stands: canceled first, then a paid one whose payment was all refunded reads Refunded (a part refund stays Paid),
+ * then Paid, Past due once the day after its due day has come, else Invoice sent. `settled` is what the invoice's own payment row
+ * and the refund rows that name it add up to; null while the invoice has no payment.
+ */
+export function invoiceListStatus(invoice: { dueOn: string; paidOn?: string | null; cancelledAt?: Date | string | null }, today: string, settled: number | null): InvoiceListStatus {
+  if (invoice.cancelledAt) return "canceled"
+  if (invoice.paidOn) return settled !== null && settled <= 0 ? "refunded" : "paid"
+  return today > invoice.dueOn ? "past-due" : "sent"
+}
