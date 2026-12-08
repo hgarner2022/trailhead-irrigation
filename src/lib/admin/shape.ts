@@ -31,7 +31,7 @@ const DAY_MS = 86_400_000
 export interface ApiVisit {
   id: string; jobId?: string; notes?: string | null; passId: string | null; customerId: string; firstName: string; town: Town; kind: string; status: string
   window: string | null; amount: number; preference: string | null; awaitingPick: boolean; personId: string | null; personName?: string | null; scheduledOn: string | null
-  notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
+  notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
   /** the visit's own payment rows as `visits.list` sends them; `ShapeInput.paymentRows` (the whole organization's) wins when given */
   payments?: { id: string; jobId: string | null; visitId: string | null; amount: number; method: string; status: string; paidOn: string | null; refundsPaymentId: string | null; createdAt?: string }[]
   exception: { kind: "moved-in-jobber"; at: string; note: string } | null; lat: number | null; lng: number | null
@@ -253,7 +253,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       ...(v.personName ? { personName: v.personName } : {}),
       ...(v.personId ? { personId: v.personId } : {}),
       ...(v.awaitingPick ? { awaitingPick: true } : {}),
-      ...(timeBooked({ isPass: v.passId !== null, startTime: v.startTime, windowTold: told.has(v.id) }) ? { timeBooked: true } : {}),
+      ...(timeBooked({ isPass: v.passId !== null, startTime: v.startTime, startChosenBy: v.startChosenBy, windowTold: told.has(v.id) }) ? { timeBooked: true } : {}),
       ...(waiting.has(v.id) && v.status === "scheduled" ? { waiting: true } : {}),
       ...(v.status === "cancelled" && wasDay.has(v.id) ? { cancelledWas: wasDay.get(v.id) } : {}),
       ...(v.property ? { property: yardOf(v.property) } : {}),

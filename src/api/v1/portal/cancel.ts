@@ -57,7 +57,7 @@ export const visitsCancelSelf = defineHandler({
     const held = here.reduce((sum, r) => sum + r.amount, 0)
     const status = (isPassVisit ? "skipped" : "cancelled") as (typeof FINAL)[number]
     // The update is conditional on the visit still being open and says whether it won: a second tab or a double submit finds it already canceled and writes nothing more.
-    const won = await ctx.db.update(s.visit).set({ status, personId: null, scheduledOn: null, startTime: null, stopOrder: null, awaitingPick: false }).where(and(eq(s.visit.id, visit.id), inArray(s.visit.status, ["unscheduled", "scheduled"]))).returning({ id: s.visit.id })
+    const won = await ctx.db.update(s.visit).set({ status, personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false }).where(and(eq(s.visit.id, visit.id), inArray(s.visit.status, ["unscheduled", "scheduled"]))).returning({ id: s.visit.id })
     if (won.length === 0) {
       const [now] = await ctx.db.select({ status: s.visit.status }).from(s.visit).where(eq(s.visit.id, visit.id))
       const [j] = await ctx.db.select({ cancelledAt: s.job.cancelledAt }).from(s.job).where(eq(s.job.id, job.id))

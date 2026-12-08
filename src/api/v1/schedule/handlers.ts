@@ -7,6 +7,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
 import { runSchedule } from "@/lib/scheduling/server/run"
+import { holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { OfferOut } from "./offers"
 import { timeText } from "@/emails/format"
@@ -178,5 +179,34 @@ export const scheduleOfferDays = defineHandler({
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
     const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED })))
     return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: timeText(o.slots[0]!.start) })), offers }
+  },
+})
+
+export const scheduleHold = defineHandler({
+  name: "schedule.hold",
+  tech: "deny",
+  method: "POST",
+  path: "/schedule/hold",
+  scope: "read",
+  checkout: true,
+  customerSelf: true,
+  summary: `Hold the start times a customer tapped for ${HOLD_MINUTES} minutes while they finish booking, so nobody else is offered them (a Season Pass holds both visits' times in one call: every slot or none). Each slot must be open by the one offer rule. A second call with the same bookingKey renews the slots it names (never past 30 minutes in all) and lets go of the ones it leaves out; a hold that has run out is simply gone. A caller holds at most ${MAX_HELD_SLOTS} slots at once; past that the call answers rate_limited. Booking the slot (visits.pick, bookings.create) uses the hold up.`,
+  input: z.object({
+    bookingKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking; a repeat call with it renews."),
+    slots: z.array(z.object({
+      kind: VisitKind,
+      service: z.string().min(1).optional().describe("A service key, e.g. `turn-on-8`; the kind's own service when left out."),
+      town: Town,
+      zones: z.number().int().min(1).max(16).optional(),
+      season: z.number().int().min(2026).max(2100).optional(),
+      day: Day,
+      start: z.string().regex(/^\d{2}:\d{2}$/),
+      personId: Id.optional().describe("The person the offered slot belongs to; any open person at that start when left out."),
+    })).min(1).max(MAX_HELD_SLOTS),
+  }),
+  output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), ...slotPerson, expiresAt: z.string() })) }),
+  async run(ctx, input) {
+    const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x) => ({ kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
+    return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds }
   },
 })

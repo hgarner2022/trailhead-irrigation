@@ -283,8 +283,8 @@ describe("a time somebody chose is shown at once; a stacked estimate waits for t
     // a later minute than the create: the newest placement event is picked by time, and two events at the same instant fall back to a random id
     await callApi(office("2027-04-20T15:05:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00" })
     expect(await read()).toMatchObject({ windowTold: false, window: "10:00 am" })
-    // another visit placed on the same person and day restacked it: the stored time no longer matches what was chosen, so it is an estimate again
-    await db.update(s.visit).set({ startTime: "09:00" }).where(eq(s.visit.id, v.id))
+    // the office's move stored the fact, so ordering the day cannot restack it; a stack (the app's own estimate, as `orderDay` writes it) carries no fact and is hidden again
+    await db.update(s.visit).set({ startTime: "09:00", startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, v.id))
     expect(await read()).toMatchObject({ window: null })
   })
 })

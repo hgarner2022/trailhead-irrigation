@@ -65,7 +65,7 @@ export const bookingsCancel = defineHandler({
     await ctx.db.update(s.lineItem).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(and(eq(s.lineItem.jobId, row.id), isNull(s.lineItem.cancelledAt)))
     const cancelled = await ctx
       .db.update(s.visit)
-      .set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, stopOrder: null })
+      .set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null })
       .where(and(eq(s.visit.jobId, row.id), notInArray(s.visit.status, ["completed", "cancelled"])))
       .returning({ id: s.visit.id })
     for (const v of open.filter((o) => cancelled.some((c) => c.id === o.id)))

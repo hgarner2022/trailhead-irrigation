@@ -6,8 +6,9 @@
  * has told (`windowTold`), or a time on a one-off visit (the office or the customer picked it: a Season Pass visit's `start_time` is only
  * the stack the day was ordered in, which promises nothing until it is told). A booked time always texts the customer when it moves.
  */
-export function timeBooked(v: { isPass: boolean; startTime?: string | null; windowTold?: boolean }): boolean {
-  return v.windowTold === true || (!v.isPass && Boolean(v.startTime))
+export function timeBooked(v: { isPass: boolean; startTime?: string | null; windowTold?: boolean; startChosenBy?: string | null }): boolean {
+  // the stored fact (`visit.start_chosen_by`) is the promise; the other two are how it was read before the fact existed
+  return Boolean(v.startTime) && v.startChosenBy != null ? true : v.windowTold === true || (!v.isPass && Boolean(v.startTime))
 }
 
 /** The slice of an event this needs: newest first in every list handed in. */

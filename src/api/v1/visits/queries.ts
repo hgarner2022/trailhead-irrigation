@@ -128,6 +128,7 @@ export function visitOut(ctx: Ctx, row: VisitJoined): VisitOutType {
     truckName: row.personName,
     scheduledOn: v.scheduledOn,
     startTime: v.startTime,
+    startChosenBy: v.startChosenBy === "customer" || v.startChosenBy === "office" ? v.startChosenBy : null,
     durationMinutes: v.durationMinutes,
     // the text of the newest note event about the visit (a tech's note too); a signed-in customer never reads them
     notes: newestNoteText(events),

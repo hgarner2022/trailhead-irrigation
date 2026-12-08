@@ -1,5 +1,5 @@
 import "server-only"
-import { and, asc, eq, gte, lte, notInArray } from "drizzle-orm"
+import { and, asc, eq, gt, gte, lte, ne, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { routePeople } from "@/api/v1/people/handlers"
@@ -28,6 +28,12 @@ export interface OfferRequest {
   excludeDays?: string[]
   count?: number
   page?: number
+  /**
+   * who is asking (`holderOf`): a slot another caller is holding (`slot_hold`, not expired at `now`) is busy time in the offer, the caller's own holds are not. Left out, every live hold counts as busy.
+   */
+  holder?: string
+  /** the instant holds are read at; the clock when left out */
+  now?: Date
 }
 
 const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
@@ -79,16 +85,22 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
 
   const people = await routePeople({ db, organizationId: org })
   const rows = await db
-    .select({ id: s.visit.id, personId: s.visit.personId, day: s.visit.scheduledOn, start: s.visit.startTime, minutes: s.visit.durationMinutes, kind: s.visit.kind, town: s.property.town, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
+    .select({ id: s.visit.id, personId: s.visit.personId, day: s.visit.scheduledOn, start: s.visit.startTime, chosenBy: s.visit.startChosenBy, minutes: s.visit.durationMinutes, kind: s.visit.kind, town: s.property.town, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
     .from(s.visit)
     .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
     .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
     .where(and(eq(s.visit.organizationId, org), gte(s.visit.scheduledOn, first), lte(s.visit.scheduledOn, last), notInArray(s.visit.status, ["cancelled", "skipped"])))
   const booked: BookedVisit[] = rows
     .filter((r) => r.personId && r.day && r.id !== req.visitId)
-    // A Season Pass visit's start time is only the stack its day was ordered in (`timeBooked`, src/lib/admin/move-rules.ts): it is busy
-    // time with no place in the day until a booked time is written (engine row 2). A one-off's start time is a time someone picked.
-    .map((r) => ({ personId: r.personId!, day: r.day!, start: r.season === null ? r.start : null, minutes: r.minutes ?? defaultMinutes(r.kind), kind: r.kind, town: r.town, point: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null }))
+    // A Season Pass visit's start time is only the stack its day was ordered in unless somebody chose it (`start_chosen_by`, the stored fact): that is busy
+    // time with no place in the day. A time somebody chose is a place in the day on any job; a one-off's start time is a time someone picked.
+    .map((r) => ({ personId: r.personId!, day: r.day!, start: r.season === null || r.chosenBy !== null ? r.start : null, minutes: r.minutes ?? defaultMinutes(r.kind), kind: r.kind, town: r.town, point: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null }))
+  // A slot someone else is holding while they finish booking is busy until the hold runs out (read-time expiry: no job removes it).
+  const holds = await db
+    .select()
+    .from(s.slotHold)
+    .where(and(eq(s.slotHold.organizationId, org), gt(s.slotHold.expiresAt, req.now ?? new Date()), gte(s.slotHold.day, first), lte(s.slotHold.day, last), req.holder ? ne(s.slotHold.holder, req.holder) : undefined))
+  for (const h of holds) booked.push({ personId: h.personId, day: h.day, start: h.startTime, minutes: h.minutes, kind: h.kind, town: req.town, point: null })
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
 
   const offerPeople: OfferPerson[] = people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))

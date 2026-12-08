@@ -41,7 +41,7 @@ export async function cancelJobRows(ctx: Ctx, job: typeof s.job.$inferSelect, re
   if (live.length) await ctx.db.update(s.lineItem).set({ cancelledAt: ctx.now }).where(inArray(s.lineItem.id, live.map((l) => l.id)))
   const ids = visits.map((v) => v.id)
   if (ids.length) {
-    await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, stopOrder: null, awaitingPick: false }).where(inArray(s.visit.id, ids))
+    await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false }).where(inArray(s.visit.id, ids))
     // The "Needs a day" alert of a visit that is gone resolves with it.
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, org), eq(s.adminAlert.kind, "unplaced"), inArray(s.adminAlert.key, ids)))
   }

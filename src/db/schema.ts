@@ -324,6 +324,10 @@ export const visit = pgTable(
     personId: text("person_id").references(() => person.id),
     scheduledOn: day("scheduled_on"),
     startTime: text("start_time"),
+    /** who chose the start time: `customer` (picked it from the offered slots) or `office` (a person gave it); null when `start_time` is only the stack the day was ordered in, or empty. Never set by the scheduler, and nothing automatic changes a visit that has it. */
+    startChosenBy: text("start_chosen_by"),
+    /** the database clock at the moment the time was booked; it orders two bookings that raced for one slot */
+    startChosenAt: ts("start_chosen_at"),
     durationMinutes: integer("duration_minutes"),
     /** why the last attempt did not happen (could-not-get-in, no-water, customer-asked-to-wait, other); cleared when the visit is given a day */
     notDoneReason: text("not_done_reason"),
@@ -565,6 +569,36 @@ export const messageLog = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [unique("message_log_kind_customer_key_unique").on(t.kind, t.customerId, t.key), index("message_log_provider_id_idx").on(t.providerId)],
+)
+
+/**
+ * A start time held for a few minutes while someone finishes booking (docs/plans/2026-12-03-exact-time-backend-changes.md item 9). While a hold has not expired
+ * the slot is busy time for everyone except its holder. A hold expires on its own (it is read as gone once `expires_at` has passed; no job removes it), is used up
+ * when the booking is saved, and is never a visit. One row per person, day and start, so two callers cannot hold the same slot.
+ */
+export const slotHold = pgTable(
+  "slot_hold",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `hold_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    personId: text("person_id").notNull().references(() => person.id),
+    day: day("day").notNull(),
+    /** "HH:MM", Mountain */
+    startTime: text("start_time").notNull(),
+    minutes: integer("minutes").notNull(),
+    /** who holds it: the signed-in customer, the checkout's client address, or the key's id */
+    holder: text("holder").notNull(),
+    /** the holder's own name for the one booking this slot belongs to; a second call with the same key renews the hold */
+    bookingKey: text("booking_key").notNull(),
+    /** the visit kind the slot is for, to read the right service length back */
+    kind: text("kind").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("slot_hold_slot_unique").on(t.organizationId, t.personId, t.day, t.startTime),
+    index("slot_hold_holder_idx").on(t.organizationId, t.holder, t.bookingKey),
+  ],
 )
 
 /**
