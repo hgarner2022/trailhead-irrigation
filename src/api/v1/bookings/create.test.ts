@@ -1,0 +1,303 @@
+// @vitest-environment node
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { and, eq } from "drizzle-orm"
+import * as s from "@/db/schema"
+import type { TestDb } from "@/db/test-db"
+import type { PublicPrincipal } from "@/lib/auth/types"
+import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
+import { callApi } from "../../core/call"
+import { makeCtx } from "../../core/context"
+import { resetPublicRate } from "../../core/public-rate"
+import { apiDb, ctxFor, eventsOf, linesOfJob, ORG, readKey, writeKey } from "../../test-helpers"
+import { scheduleHold, scheduleSlots } from "../schedule/handlers"
+import { bookingsCardSession, bookingsCreate } from "./handlers"
+import { MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./create"
+
+const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
+vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
+vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
+
+let db: TestDb
+const NOW = "2027-04-20T15:00:00Z"
+beforeAll(async () => {
+  vi.stubEnv("APP_URL", "https://site.test")
+  db = await apiDb()
+})
+afterAll(() => db.close())
+beforeEach(() => {
+  resetPublicRate()
+  reachable.mockResolvedValue(true)
+})
+
+const visitor = (): PublicPrincipal => ({ kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] })
+const asVisitor = (ip = "203.0.113.5") => makeCtx(db, visitor(), { now: new Date(NOW), clientIp: ip })
+
+let n = 0
+const fresh = (over: Record<string, unknown> = {}) => {
+  n++
+  return {
+    clientKey: `client-key-${n}-${Math.random().toString(36).slice(2, 8)}`,
+    service: "repair",
+    property: { address: `${100 + n} Test Lane`, zip: "80516", city: "Erie" },
+    contact: { firstName: "dana", lastName: "tester", email: `dana${n}@example.com`, phone: "(303) 555-0101" },
+    consent: { termsAccepted: true as const, marketingEmail: true },
+    ...over,
+  }
+}
+
+/** The open slots for a service in Erie, soonest first, as a visitor sees them. */
+async function slots(service = "repair", zones?: number) {
+  const out = await callApi(asVisitor(), scheduleSlots, { service, town: "Erie", zones, from: "2027-04-22", days: 14 })
+  return out.data.flatMap((d) => d.starts.map((start) => ({ day: d.day, start, personId: d.personId })))
+}
+/** `n` open times on different days, so none overlaps another. */
+const onDifferentDays = (open: Awaited<ReturnType<typeof slots>>, n: number, from = 0) => [...new Map(open.map((o) => [o.day, o])).values()].slice(from, from + n)
+const book = async (over: Record<string, unknown> = {}, ctx = asVisitor(), pick = 0) => {
+  const open = await slots(typeof over.service === "string" ? over.service : "repair", over.zones as number | undefined)
+  const { day, start } = (over.day && over.start ? { day: over.day as string, start: over.start as string } : open[pick])!
+  return callApi(ctx, bookingsCreate, { ...fresh(over), day, start, ...over })
+}
+
+describe("bookings.create from the public booking form", () => {
+  it("makes the customer, property, job, line and a visit with its exact time saved as chosen by the customer", async () => {
+    const input = { ...fresh({ note: "Gate is on the left", mustBeHome: false, reach: "both" }), ...(await slots())[0]! }
+    const out = await callApi(asVisitor(), bookingsCreate, { ...input, day: input.day, start: input.start })
+    expect(out).toMatchObject({ status: "booked", day: input.day, start: input.start, address: { line1: input.property.address, town: "Erie" }, price: 145, card: null })
+
+    const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
+    expect(visit).toMatchObject({ status: "scheduled", scheduledOn: input.day, startTime: input.start, startChosenBy: "customer", kind: "repair", personId: input.personId })
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, out.jobId))
+    expect(job).toMatchObject({ source: "site", soldOn: "2027-04-20", season: null })
+    const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, job!.customerId))
+    // stored the way it prints
+    expect(customer).toMatchObject({ firstName: "Dana", lastName: "Tester", email: input.contact.email, phone: "+13035550101" })
+    const lines = await linesOfJob(db, out.jobId)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ unitPrice: 145, visitId: out.visitId, serviceKey: "repair" })
+
+    // the story: sold, scheduled by the customer with the time, consent, the note
+    expect((await eventsOf(db, { jobId: out.jobId })).map((e) => [e.kind, e.who])).toEqual(expect.arrayContaining([["job.sold", "customer"], ["visit.scheduled", "customer"], ["consent", "customer"], ["note", "customer"]]))
+    expect((await eventsOf(db, { kind: "visit.scheduled", visitId: out.visitId }))[0]!.detail).toMatchObject({ startTime: input.start, day: input.day })
+    // consent: terms and the one-off's email opt-in, source "booking"
+    const [consent] = await db.select().from(s.consent).where(eq(s.consent.customerId, customer!.id))
+    expect(consent).toMatchObject({ source: "booking", marketingOptIn: true, marketingChannels: ["email"] })
+    expect(consent!.termsAcceptedAt).not.toBeNull()
+    // the address will be geocoded
+    expect(await db.select().from(s.queueItem).where(and(eq(s.queueItem.kind, "geocode"), eq(s.queueItem.key, job!.propertyId)))).toHaveLength(1)
+  })
+
+  it("tells the customer with the confirmation email and the date text, and the office with one Home row and one email", async () => {
+    const out = await book({ reach: "both" }, asVisitor(), 1)
+    const rows = await db.select().from(s.messageLog).where(eq(s.messageLog.visitId, out.visitId))
+    expect(rows.map((r) => `${r.kind}:${r.channel}`).sort()).toEqual(["booking-confirmation:email", "date-set:sms"])
+    // the exact time is in both, at once
+    for (const r of rows) expect(r.body).toContain(out.start.startsWith("0") ? out.start.slice(1, 2) : out.start.slice(0, 2))
+    const alerts = await db.select().from(s.adminAlert).where(eq(s.adminAlert.jobId, out.jobId))
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0]).toMatchObject({ kind: "customer-changed" })
+    expect(alerts[0]!.message).toMatch(/booked Repair/)
+    expect(alerts[0]!.key.startsWith(`${out.visitId}:`)).toBe(true)
+    const staff = (await db.select().from(s.queueItem).where(eq(s.queueItem.kind, "message"))).filter((q) => q.key.startsWith(`admin-alert:new-booking:${out.visitId}`))
+    expect(staff.length).toBeGreaterThan(0)
+  })
+
+  it("sends only the channel the customer chose", async () => {
+    const email = await book({ reach: "email" }, asVisitor(), 2)
+    expect((await db.select().from(s.messageLog).where(eq(s.messageLog.visitId, email.visitId))).map((r) => r.kind)).toEqual(["booking-confirmation"])
+    const text = await book({ reach: "text" }, asVisitor(), 3)
+    expect((await db.select().from(s.messageLog).where(eq(s.messageLog.visitId, text.visitId))).map((r) => r.kind)).toEqual(["date-set"])
+  })
+
+  it("is idempotent on the client key: a repeat answers the booking already made", async () => {
+    const input = { ...fresh(), ...(await slots())[4]! }
+    const a = await callApi(asVisitor(), bookingsCreate, input)
+    const b = await callApi(asVisitor(), bookingsCreate, input)
+    expect(b).toEqual(a)
+    expect(await db.select().from(s.job).where(eq(s.job.propertyId, (await db.select().from(s.job).where(eq(s.job.id, a.jobId)))[0]!.propertyId))).toHaveLength(1)
+    expect(await db.select().from(s.visit).where(eq(s.visit.jobId, a.jobId))).toHaveLength(1)
+    // the same key for a different booking is refused, not merged
+    await expect(callApi(asVisitor(), bookingsCreate, { ...input, contact: { ...input.contact, firstName: "Other" } })).rejects.toMatchObject({ code: "conflict" })
+  })
+
+  it("uses up the hold this caller made on the slot", async () => {
+    const pick = (await slots())[5]!
+    const key = "hold-key-for-booking-1"
+    await callApi(asVisitor("198.51.100.9"), scheduleHold, { bookingKey: key, slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })
+    expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, key))).toHaveLength(1)
+    const out = await callApi(asVisitor("198.51.100.9"), bookingsCreate, { ...fresh({ clientKey: key }), day: pick.day, start: pick.start })
+    expect(out.start).toBe(pick.start)
+    expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, key))).toHaveLength(0)
+  })
+
+  it("refuses a slot another caller holds", async () => {
+    const pick = (await slots())[6]!
+    await callApi(asVisitor("198.51.100.10"), scheduleHold, { bookingKey: "hold-key-other-person", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })
+    await expect(callApi(asVisitor("198.51.100.11"), bookingsCreate, { ...fresh(), day: pick.day, start: pick.start })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
+  })
+})
+
+describe("what bookings.create refuses, leaving nothing behind", () => {
+  const nothingNew = async (before: { jobs: number; customers: number }) => {
+    expect((await db.select().from(s.job)).length).toBe(before.jobs)
+    expect((await db.select().from(s.customer)).length).toBe(before.customers)
+  }
+  const counts = async () => ({ jobs: (await db.select().from(s.job)).length, customers: (await db.select().from(s.customer)).length })
+
+  it("a time that is not open, a day with no time, a read key, and bad input", async () => {
+    const before = await counts()
+    const pick = (await slots())[0]!
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: pick.day, start: "03:15" })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: "2027-04-25", start: pick.start })).rejects.toMatchObject({ code: "unprocessable" })
+    await expect(callApi(ctxFor(db, readKey), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick, consent: { termsAccepted: false } })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), day: pick.day })).rejects.toMatchObject({ code: "invalid" })
+    await nothingNew(before)
+  })
+
+  it("an address outside the six towns, and an email with no mail server", async () => {
+    const before = await counts()
+    const pick = (await slots())[0]!
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ property: { address: "9 Far Rd", zip: "80301", city: "Boulder" } }), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "out-of-area" }] })
+    reachable.mockResolvedValue(false)
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "email-unreachable" }] })
+    await nothingNew(before)
+  })
+
+  it("a service we only quote, one that is off, one that needs zones, and zones it does not cover", async () => {
+    const pick = (await slots())[0]!
+    for (const service of ["lights", "repair-large", "consult"]) await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service }), ...pick })).rejects.toBeInstanceOf(Error)
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "no-such-service" }), ...pick })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "turn-on-8" }), ...pick })).rejects.toMatchObject({ code: "invalid", issues: [{ path: "zones" }] })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "turn-on-8", zones: 99 }), ...pick })).rejects.toMatchObject({ code: "invalid" })
+  })
+})
+
+describe("who the booking is for", () => {
+  it("the same email at the same address is the same customer and property, and the yard answers update it", async () => {
+    const first = await book({ contact: { firstName: "Rae", lastName: "Known", email: "rae.known@example.com", phone: "3035550142" }, property: { address: "777 Known Way", zip: "80516" }, zones: undefined, mustBeHome: false }, asVisitor(), 7)
+    const again = await book({ contact: { firstName: "Rae", lastName: "Known", email: "RAE.known@example.com", phone: "3035550142" }, property: { address: "777 known way.", zip: "80516" }, mustBeHome: true }, asVisitor(), 8)
+    const [a] = await db.select().from(s.job).where(eq(s.job.id, first.jobId))
+    const [b] = await db.select().from(s.job).where(eq(s.job.id, again.jobId))
+    expect(b).toMatchObject({ customerId: a!.customerId, propertyId: a!.propertyId })
+    expect((await db.select().from(s.property).where(eq(s.property.id, a!.propertyId)))[0]!.mustBeHome).toBe(true)
+    expect(await db.select().from(s.customer).where(eq(s.customer.email, "rae.known@example.com"))).toHaveLength(1)
+  })
+
+  it("a different email at an address we know books as the same property, is flagged for the office, and changes nothing the customer holds", async () => {
+    const mine = await book({ contact: { firstName: "Owner", lastName: "Person", email: "owner.person@example.com", phone: "3035550143" }, property: { address: "888 Owner Ct", zip: "80516" }, mustBeHome: false }, asVisitor(), 9)
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, mine.jobId))
+    const stranger = await book({ contact: { firstName: "Someone", lastName: "Else", email: "someone.else@example.com", phone: "3035550144" }, property: { address: "888 owner ct", zip: "80516" }, mustBeHome: true, card: { choice: "none" } }, asVisitor(), 10)
+    const [other] = await db.select().from(s.job).where(eq(s.job.id, stranger.jobId))
+    expect(other).toMatchObject({ customerId: job!.customerId, propertyId: job!.propertyId })
+    // not changed by someone who is not the customer
+    expect((await db.select().from(s.property).where(eq(s.property.id, job!.propertyId)))[0]!.mustBeHome).toBe(false)
+    const [cust] = await db.select().from(s.customer).where(eq(s.customer.id, job!.customerId))
+    expect(cust).toMatchObject({ firstName: "Owner", email: "owner.person@example.com" })
+    // no consent is recorded for the person on file; the office is told
+    expect(await db.select().from(s.consent).where(eq(s.consent.customerId, cust!.id))).toHaveLength(1)
+    expect((await eventsOf(db, { kind: "note", jobId: stranger.jobId })).some((e) => (e.detail as { text?: string }).text === "Email differs from the one on file.")).toBe(true)
+    const [alert] = await db.select().from(s.adminAlert).where(eq(s.adminAlert.jobId, stranger.jobId))
+    expect(alert!.message).toContain("Email differs from the one on file.")
+  })
+
+  it("an email we know at a new address adds a property to that customer and fills blanks only", async () => {
+    const first = await book({ contact: { firstName: "Lee", lastName: "Two", email: "lee.two@example.com", phone: "3035550145" }, property: { address: "11 First St", zip: "80516" } }, asVisitor(), 11)
+    const second = await book({ contact: { firstName: "Leigh", lastName: "Changed", email: "lee.two@example.com", phone: "3035550199" }, property: { address: "12 Second St", zip: "80516" } }, asVisitor(), 12)
+    const [a] = await db.select().from(s.job).where(eq(s.job.id, first.jobId))
+    const [b] = await db.select().from(s.job).where(eq(s.job.id, second.jobId))
+    expect(b!.customerId).toBe(a!.customerId)
+    expect(b!.propertyId).not.toBe(a!.propertyId)
+    expect((await db.select().from(s.customer).where(eq(s.customer.id, a!.customerId)))[0]).toMatchObject({ firstName: "Lee", lastName: "Two", phone: "+13035550145" })
+  })
+})
+
+describe("the card", () => {
+  it("saves a finished setup session's card on the customer and charges nothing; Not now keeps none", async () => {
+    const key = "card-booking-key-1"
+    const stub = stubStripe({ sessions: { cs_book: completeSession("cs_book", { purpose: "booking-setup", bookingKey: key }, { last4: "4242", customer: "cus_book" }) } })
+    getStripe.mockReturnValue(stub.stripe)
+    const out = await book({ clientKey: key, card: { choice: "saved", setupSessionId: "cs_book" } }, asVisitor(), 13)
+    expect(out.card).toEqual({ brand: "visa", last4: "4242" })
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, out.jobId))
+    expect((await db.select().from(s.customer).where(eq(s.customer.id, job!.customerId)))[0]).toMatchObject({ stripeCustomerId: "cus_book", cardLast4: "4242", stripePaymentMethodId: "pm_new" })
+    expect(stub.calls.paymentIntentsCreate).not.toHaveBeenCalled()
+    expect((await eventsOf(db, { kind: "card.saved", customerId: job!.customerId })).length).toBe(1)
+    const none = await book({ card: { choice: "none" } }, asVisitor(), 14)
+    expect(none.card).toBeNull()
+  })
+
+  it("refuses a card step made for another booking, or one that did not finish, and books nothing", async () => {
+    const stub = stubStripe({ sessions: { cs_other: completeSession("cs_other", { purpose: "booking-setup", bookingKey: "someone-elses-key" }), cs_pass: completeSession("cs_pass", { purpose: "pass-setup", passId: "p1", bookingKey: "my-own-key-12345" }) } })
+    getStripe.mockReturnValue(stub.stripe)
+    const before = (await db.select().from(s.job)).length
+    await expect(book({ clientKey: "my-own-key-12345", card: { choice: "saved", setupSessionId: "cs_other" } }, asVisitor(), 15)).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "card-not-this-booking" }] })
+    await expect(book({ clientKey: "my-own-key-12345", card: { choice: "saved", setupSessionId: "cs_pass" } }, asVisitor(), 15)).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "card-not-this-booking" }] })
+    await expect(book({ clientKey: "my-own-key-67890", card: { choice: "saved", setupSessionId: "cs_missing" } }, asVisitor(), 15)).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "card-not-saved" }] })
+    expect((await db.select().from(s.job)).length).toBe(before)
+  })
+
+  it("makes the card step's session for the booking's key, saving a card and charging nothing", async () => {
+    const stub = stubStripe()
+    getStripe.mockReturnValue(stub.stripe)
+    const out = await callApi(asVisitor(), bookingsCardSession, { clientKey: "session-key-12345", contact: { email: "Card@Example.com", firstName: "Card", lastName: "Person" } })
+    expect(out).toMatchObject({ sessionId: expect.any(String), clientSecret: "cs_secret" })
+    expect(stub.calls.sessionCreate.mock.calls[0]![0]).toMatchObject({ mode: "setup", customer_email: "card@example.com", metadata: { purpose: "booking-setup", bookingKey: "session-key-12345" } })
+    expect(stub.calls.sessionCreate.mock.calls[0]![0]).not.toHaveProperty("metadata.passId")
+  })
+})
+
+describe("the limits", () => {
+  it(`stops a fourth booking for one email in an hour (${MAX_BOOKINGS_PER_EMAIL_PER_HOUR} are allowed)`, async () => {
+    const contact = { firstName: "Busy", lastName: "Booker", email: "busy.booker@example.com", phone: "3035550150" }
+    const open = onDifferentDays(await slots(), 5)
+    for (let i = 0; i < MAX_BOOKINGS_PER_EMAIL_PER_HOUR; i++) await callApi(asVisitor(), bookingsCreate, { ...fresh({ contact, property: { address: `${5 + i} Busy St`, zip: "80516" } }), ...open[i]! })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ contact, property: { address: "50 Busy St", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited", issues: [{ message: "too-many" }] })
+    // a different email at a different address is not held back
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh(), ...open[4]! })).resolves.toMatchObject({ status: "booked" })
+  })
+
+  it("stops more than three bookings at one address in an hour, whoever's email", async () => {
+    const open = onDifferentDays(await slots(), 4)
+    for (let i = 0; i < 3; i++) await callApi(asVisitor(), bookingsCreate, { ...fresh({ contact: { firstName: "P", lastName: `Q${i}`, email: `addr${i}@example.com`, phone: "3035550151" }, property: { address: "9 Addr Ave", zip: "80516" } }), ...open[i]! })
+    await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ contact: { firstName: "P", lastName: "Q4", email: "addr4@example.com", phone: "3035550151" }, property: { address: "9 addr ave", zip: "80516" } }), ...open[3]! })).rejects.toMatchObject({ code: "rate_limited" })
+  })
+
+  it("holds the public caller to its per-minute brake", async () => {
+    const pick = (await slots())[50]!
+    let last: unknown
+    for (let i = 0; i < 12; i++) last = await callApi(asVisitor("203.0.113.77"), bookingsCreate, { ...fresh({ contact: { firstName: "Same", lastName: "Mail", email: "same.mail@example.com", phone: "3035550152" } }), ...pick, service: "no-such-service" }).catch((e: unknown) => e)
+    expect(last).toMatchObject({ code: "rate_limited" })
+  })
+})
+
+describe("two bookings for one time", () => {
+  it("lets one win and refuses the other, leaving nothing of the loser", async () => {
+    const pick = (await slots())[60]!
+    const before = (await db.select().from(s.job)).length
+    const a = { ...fresh({ contact: { firstName: "Race", lastName: "One", email: "race.one@example.com", phone: "3035550160" }, property: { address: "1 Race Rd", zip: "80516" } }), day: pick.day, start: pick.start }
+    const b = { ...fresh({ contact: { firstName: "Race", lastName: "Two", email: "race.two@example.com", phone: "3035550161" }, property: { address: "2 Race Rd", zip: "80516" } }), day: pick.day, start: pick.start }
+    const results = await Promise.allSettled([callApi(asVisitor("203.0.113.1"), bookingsCreate, a), callApi(asVisitor("203.0.113.2"), bookingsCreate, b)])
+    const won = results.filter((r) => r.status === "fulfilled")
+    expect(won).toHaveLength(1)
+    const lost = results.find((r) => r.status === "rejected") as PromiseRejectedResult
+    expect(lost.reason).toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
+    expect((await db.select().from(s.job)).length).toBe(before + 1)
+    const at = await db.select().from(s.visit).where(and(eq(s.visit.scheduledOn, pick.day), eq(s.visit.startTime, pick.start), eq(s.visit.personId, pick.personId)))
+    expect(at).toHaveLength(1)
+    // the loser's customer, property and messages did not stay
+    const loserEmail = (won[0] as PromiseFulfilledResult<{ jobId: string }>).value.jobId && (a.contact.email === "race.one@example.com" && results[0]!.status === "rejected" ? a.contact.email : b.contact.email)
+    const loser = results[0]!.status === "rejected" ? a.contact.email : b.contact.email
+    expect(loserEmail).toBe(loser)
+    expect(await db.select().from(s.customer).where(eq(s.customer.email, loser))).toHaveLength(0)
+  })
+})
+
+describe("staff", () => {
+  it("a key with the write scope books the same way", async () => {
+    const pick = (await slots())[70]!
+    const out = await callApi(ctxFor(db, writeKey, NOW), bookingsCreate, { ...fresh(), ...pick })
+    expect(out).toMatchObject({ status: "booked", start: pick.start })
+    const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
+    expect(visit).toMatchObject({ startChosenBy: "customer" })
+  })
+})
