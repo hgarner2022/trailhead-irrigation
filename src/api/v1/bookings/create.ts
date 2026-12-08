@@ -29,9 +29,10 @@ import { inBookableWindow } from "@/lib/services-window"
 import { getStripe } from "@/lib/stripe/client"
 import { createBookingSetupSession, paymentMethodFromSession } from "@/lib/stripe/checkout"
 import { today } from "../shared"
+import { createRequest } from "../requests/create"
 import { servicePriceFor } from "../visits/office"
 import { emitEvent } from "../webhooks/deliver"
-import { bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
+import { bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
 
 /** The limits on top of the public caller's per-address (20 a minute) and per-email (10 a minute) brakes in `callApi`, counted in the database: bookings the site has made for one email, and for one address, in the last hour. */
 export const MAX_BOOKINGS_PER_EMAIL_PER_HOUR = 3
@@ -93,7 +94,10 @@ async function takeBack(ctx: Ctx, made: { jobId: string; visitId: string; custom
   if (made.customerId) await ctx.db.delete(s.customer).where(eq(s.customer.id, made.customerId))
 }
 
-async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreateOutput> {
+/** A booking that names a day and a start time: the one `book` makes. */
+type BookedInput = BookingCreateInput & { day: string; start: string }
+
+async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   const org = ctx.organizationId
   const day = today(ctx)
   const visitor = ctx.principal.kind === "public"
@@ -206,7 +210,7 @@ async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreat
   }
 
   // The card: saved on the customer, never charged now.
-  let saved: BookingCreateOutput["card"] = null
+  let saved: BookedOutput["card"] = null
   if (card && trusted) {
     await ctx.db.update(s.customer).set({ stripeCustomerId: card.customerId, ...cardColumns(card), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
     await getStripe().customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
@@ -243,6 +247,34 @@ async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreat
   }
 }
 
+/**
+ * Where a booking goes: a service that is booked online and a day and time given is booked (`book`). A quoted service, or a booking that names no day because none was open, lands as a
+ * request instead (Hannah, Dec 8 2026): held outside Customers and Jobs until a person acts, nothing sent to the person, one Home row and one email to the office. A booking with no day while
+ * days are open is refused, so a caller cannot skip the day by leaving it out.
+ */
+async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreateOutput> {
+  const rows = await ctx.db.select().from(s.service).where(eq(s.service.organizationId, ctx.organizationId))
+  const asked = rows.find((r) => r.key === input.service)
+  const quoted = Boolean(asked && asked.active && asked.quoteOnly)
+  if (!quoted && input.day && input.start) return book(ctx, input as BookedInput)
+
+  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip })
+  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where), [{ path: "reason", message: "out-of-area" }])
+  const line1 = cleanText(input.property.address)
+  if (!addressKey({ line1, zip: input.property.zip })) throw new ApiError("invalid", "Give the street address", [{ path: "property.address", message: "An address is needed" }])
+  let service = asked
+  if (!quoted) {
+    service = await resolveBookableService(ctx, input.service, input.zones)
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: where.town, zones: input.zones, today: today(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
+    if (open.length > 0) throw new ApiError("invalid", "Pick a day and a time", [{ path: "day", message: "A day and a start time are needed" }])
+  }
+  const row = await createRequest(ctx, {
+    firstName: input.contact.firstName, lastName: input.contact.lastName, phone: input.contact.phone, email: input.contact.email, contact: input.reach,
+    street: line1, town: where.town, zip: input.property.zip, serviceKey: service!.key, words: input.note, source: "booking-quote",
+  })
+  return { status: "requested" as const, requestId: row.id, service: { key: service!.key, name: service!.name } }
+}
+
 export const bookingsCreate = defineHandler({
   name: "bookings.create",
   tech: "deny",
@@ -252,7 +284,7 @@ export const bookingsCreate = defineHandler({
   checkout: true,
   status: 201,
   summary:
-    "Book one service into an open day and exact time: the booking form's write, and the same call an agent will make. Checks the address is in the six towns (the ZIP decides), the service is booked online and the day and start are one of the open times by the one offer rule (the caller's own hold on it, from schedule.hold, is used up). Makes the same rows an office-made job makes: the customer (the address alone finds a property already held and its customer; a different email books as the same property and the office is told), the property, a job with source site, its line, and the visit booked through the one writer of a booked time, saved as chosen by the customer. Records the consent the terms line gave, saves the card of a finished setup session (never charged now) or none, queues the booking confirmation email and the date text as the customer chose to be reached, and puts one row on Home and one email to the office. A repeat call with the same `clientKey` answers the booking already made. A time taken a moment ago is refused. The anonymous caller is also held to a mail server for the email, three bookings per email and three per address an hour, and four held slots.",
+    "Book one service into an open day and exact time: the booking form's write, and the same call an agent will make. Checks the address is in the six towns (the ZIP decides), the service is booked online and the day and start are one of the open times by the one offer rule (the caller's own hold on it, from schedule.hold, is used up). A quoted service, or no day sent because none is open, lands as a request instead of a booking (nothing is made but the request; it answers `status: requested` and the request's id). Otherwise makes the same rows an office-made job makes: the customer (the address alone finds a property already held and its customer; a different email books as the same property and the office is told), the property, a job with source site, its line, and the visit booked through the one writer of a booked time, saved as chosen by the customer. Records the consent the terms line gave, saves the card of a finished setup session (never charged now) or none, queues the booking confirmation email and the date text as the customer chose to be reached, and puts one row on Home and one email to the office. A repeat call with the same `clientKey` answers the booking already made. A time taken a moment ago is refused. The anonymous caller is also held to a mail server for the email, three bookings per email and three per address an hour, and four held slots.",
   input: bookingCreateInput,
   output: bookingCreateOutput,
   async run(ctx, input) {

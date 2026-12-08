@@ -35,6 +35,8 @@ export interface PublicPrincipal {
   passId?: string
   /** the invoice this visitor is paying: set only by server code that checked the signed pay link. With it the visitor may call `own-invoice` handlers for this one invoice and nothing else */
   invoiceId?: string
+  /** the quote this visitor is reading: set only by server code that checked the signed quote link. With it the visitor may call `own-quote` handlers for this one quote and nothing else */
+  quoteId?: string
   /** the pass this visitor may renew (job id or old pass id, resolved the same way): set only by server code that checked the signed link or the signed-in customer, never from a request */
   renewPassId?: string
 }

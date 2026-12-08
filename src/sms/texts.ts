@@ -8,7 +8,8 @@ import { visitCancelledMoney } from "@/emails/account-messages"
 import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"
 import { ACCOUNT_NAME, TEXT_RYAN_LINE, monthDay, noteLine, shortDay, timeText } from "@/emails/format"
 import { bodyOf, fillTemplate, type EditableMessage, type Overrides } from "@/emails/editable"
-import type { InvoiceData, VisitCancelledData, VisitData } from "@/emails/types"
+import type { InvoiceData, QuoteData, VisitCancelledData, VisitData } from "@/emails/types"
+import { quoteApprovedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
 
 export const OPT_OUT = "Reply STOP to opt out."
 
@@ -70,7 +71,17 @@ export const visitCancelledText = (d: VisitCancelledData, o?: TextOptions) => `T
 
 const dollarsOf = (n: number) => `$${n.toLocaleString("en-US")}`
 
-export const SMS_TEMPLATES = { "date-set": dateSetText, "date-moved": dateMovedText, "day-before": dayBeforeText, "date-confirm": dateConfirmText, "on-the-way": onTheWayText, invoice: invoiceText, "invoice-reminder": invoiceReminderText, "visit-cancelled": visitCancelledText }
+/** The facts a quote text is built from (`src/lib/portal/quote-words.ts`, Hannah's words); the data row is the quote email's. A quote has no deposit yet, so none is named. */
+const quoteFacts = (d: QuoteData): QuoteFacts => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollarsOf(d.total), number: d.number, link: d.quoteUrl })
+
+/** The text that carries a quote's link, sent only when a person presses Send. Not edited by the office. */
+export const quoteSendText = (d: QuoteData, o?: TextOptions) => `${quoteText(quoteFacts(d))}${tail(o)}`
+/** Sent only when a person presses Remind. */
+export const quoteRemindText = (d: QuoteData, o?: TextOptions) => `${quoteReminderText(quoteFacts(d))}${tail(o)}`
+/** The confirmation after the customer approves from the link. */
+export const quoteApprovedSendText = (d: QuoteData, o?: TextOptions) => `${quoteApprovedText(quoteFacts(d))}${tail(o)}`
+
+export const SMS_TEMPLATES = { "date-set": dateSetText, "date-moved": dateMovedText, "day-before": dayBeforeText, "date-confirm": dateConfirmText, "on-the-way": onTheWayText, invoice: invoiceText, "invoice-reminder": invoiceReminderText, "visit-cancelled": visitCancelledText, quote: quoteSendText, "quote-reminder": quoteRemindText, "quote-approved": quoteApprovedSendText }
 export type SmsKind = keyof typeof SMS_TEMPLATES
 
 /** Kinds with no email twin: a text or nothing (on my way means nothing a day later). */

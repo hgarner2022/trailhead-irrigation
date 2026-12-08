@@ -14,6 +14,8 @@ const lines = [
 ]
 const invoice = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "480 Briggs St", who: "Ryan", day: "2027-05-04", lines, amount: 165, subtotal: 165, tax: 13, total: 178, dueOn: "2027-05-21", payUrl: `${ORIGIN}/pay/inv1?token=abc` }
 
+const quote = { ...base, number: "Q-2027-0007", serviceName: "Christmas lights", address: "480 Briggs St", lines: [{ name: "Roofline lights", amount: 900 }, { name: "Porch columns", amount: 300 }], total: 1200, quoteUrl: `${ORIGIN}/quote/Q-2027-0007?token=abc` }
+
 /** The data each kind renders from. */
 export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "purchase-confirmation": {
@@ -32,6 +34,9 @@ export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_1" },
   invoice,
   "invoice-reminder": invoice,
+  quote,
+  "quote-reminder": quote,
+  "quote-approved": quote,
   "card-failed": { ...base, amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", address: "480 Briggs St", updateUrl: "https://billing.stripe.com/s/1" },
   "card-expiring": { ...base, card: "Visa ending 4242", cardState: "expires in July 2027", left: 190, updateUrl: "https://billing.stripe.com/s/2" },
   cancelled: { ...base, season: 2027 },
@@ -55,6 +60,9 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
   receipt: "Receipt",
   invoice: "Invoice",
   "invoice-reminder": "Invoice reminder",
+  quote: "Quote",
+  "quote-reminder": "Quote reminder",
+  "quote-approved": "Quote approved",
   "card-failed": "Card failed",
   "card-expiring": "Card expiring",
   cancelled: "Season Pass canceled",

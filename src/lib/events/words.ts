@@ -71,6 +71,10 @@ function cardWords(detail: Record<string, unknown>): string {
 const visitWords = (d: Record<string, unknown>) => str(d.name) ?? (str(d.visit) ? visitName(str(d.visit)!) : "The visit")
 /** "invoice INV-2026-0001", or just "invoice" when the number was not recorded. */
 const invoiceName = (d: Record<string, unknown>) => (str(d.number) ? `invoice ${str(d.number)}` : "invoice")
+/** "quote Q-2027-0007", or just "quote" when the number was not recorded. */
+const quoteName = (d: Record<string, unknown>) => (str(d.number) ? `quote ${str(d.number)}` : "quote")
+const ARCHIVE_WORDS: Record<string, string> = { "no-answer": "no answer", "not-a-fit": "not a fit", duplicate: "duplicate", spam: "spam", "question-answered": "question answered" }
+const archiveWords = (d: Record<string, unknown>) => (str(d.reason) && ARCHIVE_WORDS[str(d.reason)!] ? `, ${ARCHIVE_WORDS[str(d.reason)!]}` : "")
 const lower = (s: string) => (s === "The visit" ? "the visit" : s)
 
 const EDIT_LABEL: Record<string, string> = {
@@ -234,6 +238,18 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
     case "invoice.reminded": return `Reminder sent for ${str(d.number) ? invoiceName(d) : "the invoice"}${dayWords(d.dueOn) ? `, due ${dayWords(d.dueOn)}` : ""}`
     case "invoice.paid": return `${cap(invoiceName(d))} paid${methodWords(d.how) ? `, ${methodWords(d.how)}` : ""}`
     case "invoice.cancelled": return `${cap(invoiceName(d))} voided`
+    case "request.received": return "Request received"
+    case "request.seen": return "Request opened"
+    case "request.archived": return `Request archived${archiveWords(d)}`
+    case "request.became-job": return "Request became a job"
+    case "request.became-quote": return `Request became ${quoteName(d)}`
+    case "quote.created": return `${cap(quoteName(d))} started`
+    case "quote.sent": return `${cap(quoteName(d))} sent${money(num(d.total)) ? `, ${money(num(d.total))}` : ""}`
+    case "quote.reminded": return `Reminder sent for ${quoteName(d)}`
+    case "quote.revised": return `${cap(quoteName(d))} revised`
+    case "quote.approved": return `${cap(quoteName(d))} approved${money(num(d.total)) ? `, ${money(num(d.total))}` : ""}`
+    case "quote.declined": return `${cap(quoteName(d))} declined`
+    case "quote.archived": return `${cap(quoteName(d))} archived${archiveWords(d)}`
     case "card.saved": return `Card saved, ${cardWords(d)}`
     case "card.failed": return `${cap(cardWords(d))} didn't go through`
     case "card.removed": return `Card removed, ${cardWords(d)}`

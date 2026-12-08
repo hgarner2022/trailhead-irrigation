@@ -67,7 +67,7 @@ const notFound = { code: "not_found", status: 404 }
 const forbidden = { code: "forbidden", status: 403 }
 
 /** What is theirs: every id a tech might name to reach a colleague's record. */
-let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; person: string; pass: string; legacyPass: string | null }
+let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; quote: string; person: string; pass: string; legacyPass: string | null }
 let myPay: string
 let serviceKey: string
 // A person's row is dated before every moment these tests act at (the test clock is April 2027): "what a tech made" counts only the events from the day their row began, and a row
@@ -106,10 +106,12 @@ beforeAll(async () => {
   const [line] = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, theirs.jobId)).limit(1)
   const [photo] = await db.insert(s.photo).values({ organizationId: ORG, visitId: theirs.id, jobId: theirs.jobId, customerId: theirs.customerId, blobKey: `photos/${theirs.id}/theirs.png`, contentType: "image/png", bytes: 10, addedBy: tech2.email }).returning()
   await db.insert(s.messageLog).values({ organizationId: ORG, customerId: theirs.customerId, visitId: theirs.id, channel: "sms", kind: "note", key: "theirs-1", to: SECRET.phone, body: "For Uma's customer only", status: "sent" })
+  // a quote the colleague made for their own customer: a tech sees only the quotes they made (decision 8, Dec 8 2026)
+  const [theirQuote] = await db.insert(s.quote).values({ organizationId: ORG, customerId: theirs.customerId, propertyId: theirs.propertyId, number: "Q-2027-0901", createdBy: tech2.email, serviceName: "Christmas lights", lines: [], createdOn: TODAY }).returning()
   const [theirJob] = await db.select().from(s.job).where(eq(s.job.id, theirs.jobId))
   const [service] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "repair"), eq(s.service.active, true))).limit(1)
   serviceKey = service!.key
-  f = { visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
+  f = { visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, quote: theirQuote!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
 })
 afterAll(() => db.close())
 beforeEach(() => {
@@ -129,6 +131,8 @@ async function fingerprint() {
     db.select().from(s.charge).where(byCustomer(s.charge)).orderBy(asc(s.charge.id)),
     db.select().from(s.invoice).where(byCustomer(s.invoice)).orderBy(asc(s.invoice.id)),
     db.select().from(s.photo).where(byCustomer(s.photo)).orderBy(asc(s.photo.id)),
+    db.select().from(s.quote).orderBy(asc(s.quote.id)),
+    db.select().from(s.request).orderBy(asc(s.request.id)),
     db.select().from(s.consent).where(byCustomer(s.consent)).orderBy(asc(s.consent.id)),
     db.select({ id: s.event.id }).from(s.event).where(byCustomer(s.event)).orderBy(asc(s.event.id)),
     db.select().from(s.messageLog).where(byCustomer(s.messageLog)).orderBy(asc(s.messageLog.id)),
@@ -163,7 +167,7 @@ describe("the gate", () => {
       "settings.update", "settings.changes.list", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.run", "schedule.hold",
       "areas.create", "areas.update", "areas.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
-      "bookings.create", "bookings.cardSession", "bookings.cancel", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
+      "bookings.create", "bookings.cardSession", "bookings.cancel", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
@@ -590,6 +594,12 @@ const attempts = (): Record<string, Attempt[]> => ({
   "people.list": [one({})], "people.create": [one({ name: "New Admin", role: "admin", email: "evil@example.com" })], "people.update": [one({ id: ME, role: "admin" })], "people.deactivate": [one({ id: f.person })],
   "photos.add": [one({ id: f.visit, blobKey: `photos/${f.visit}/x.png` })], "photos.list": [one({ id: f.visit })], "photos.listForJob": [one({ id: f.job })],
   "photos.update": [one({ id: f.photo, shownToCustomer: true })], "photos.remove": [one({ id: f.photo })],
+  "requests.create": [one({})], "requests.list": [one({})], "requests.get": [one({ id: "any" })], "requests.markSeen": [one({ id: "any" })], "requests.sendQuote": [one({ id: "any" })], "requests.archive": [one({ id: "any" })],
+  "quotes.create": [one({ customerId: f.customer, serviceName: "Christmas lights" }), one({ customerId: mine.customerId, propertyId: f.property, serviceName: "Christmas lights" })],
+  "quotes.createFromJob": [one({ jobId: f.job })], "quotes.list": [one({}), one({ customerId: f.customer }), one({ search: SECRET.lastName })],
+  "quotes.get": [one({ id: f.quote })], "quotes.updateLines": [one({ id: f.quote, lines: [{ name: "x", quantity: 1, unitPrice: 1 }] })], "quotes.changeService": [one({ id: f.quote, serviceName: "Hack" })],
+  "quotes.send": [one({ id: f.quote })], "quotes.remind": [one({ id: f.quote })], "quotes.revise": [one({ id: f.quote })], "quotes.markApproved": [one({ id: f.quote })], "quotes.archive": [one({ id: f.quote, reason: "spam" })],
+  "quotes.view": [one({ id: f.quote })], "quotes.approve": [one({ id: f.quote })], "quotes.decline": [one({ id: f.quote })],
   "properties.update": [one({ id: f.property, gateCode: "0000" })], "properties.updateSelf": [one({ id: f.property, gateCode: "0000" })],
   "schedule.hold": [one({ bookingKey: "booking-key-0123456789", slots: [{ kind: "turn-on", town: "Erie", day: "2027-05-05", start: "09:00" }] })],
   "schedule.run": [one({ window: "turn-on" })], "schedule.week": [one({ from: TODAY })],

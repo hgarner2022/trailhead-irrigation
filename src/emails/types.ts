@@ -100,6 +100,22 @@ export interface InvoiceData extends Base {
   /** the visit report (checklist, notes, photos), present when the invoice's `include_report` is on */
   report?: import("./visit-report").VisitReportData
 }
+/** A quote the office sent (or sent a reminder of, or the customer approved): the frozen lines, the total, the number and the signed quote link. A quote has no deposit yet. */
+export interface QuoteData extends Base {
+  /** "Q-2027-0007" */
+  number: string
+  /** what it is for, as a phrase: "Christmas lights" */
+  serviceName: string
+  /** the street address of the property */
+  address: string
+  /** one row per frozen line; `amount` is the line's total in whole dollars */
+  lines: EmailLine[]
+  /** the sales tax; its row shows only above zero (0 while no sales tax is collected) */
+  tax?: number
+  total: number
+  /** the signed quote link */
+  quoteUrl: string
+}
 export interface CardFailedData extends Base {
   amount: number | null
   /** null for a link request with no visit behind it */

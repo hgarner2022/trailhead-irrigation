@@ -26,7 +26,12 @@ function allowed(ctx: Ctx, handler: Handler): boolean {
   // (`hasScope` still has to know the role: a person with no role holds nothing.)
   if (isTechPrincipal(visitor)) return hasScope(visitor, "read") && handler.tech !== undefined && handler.tech !== "deny"
   // The pay page's visitor holds one invoice's signed link: it reaches the handlers marked for that invoice and nothing else, not even the checkout's.
-  if (visitor.kind === "public") return visitor.invoiceId ? handler.checkout === "own-invoice" : Boolean(handler.checkout)
+  if (visitor.kind === "public") {
+    if (visitor.invoiceId) return handler.checkout === "own-invoice"
+    if (visitor.quoteId) return handler.checkout === "own-quote"
+    // the anonymous checkout reaches the handlers marked for it, never the ones bound to one invoice or one quote
+    return handler.checkout === true || handler.checkout === "own-pass"
+  }
   if (hasScope(ctx.principal, handler.scope)) return true
   const p = ctx.principal
   // A customer who came in by one visit's link reaches only the handlers marked for that, and `callApi` checks the id below.
@@ -34,10 +39,10 @@ function allowed(ctx: Ctx, handler: Handler): boolean {
   return Boolean(handler.customerSelf && p.kind === "person" && p.type === "customer" && p.customerId)
 }
 
-/** The email a checkout call names, if any (`passes.create` carries it under `customer`, the booking calls under `contact`). */
+/** The email a checkout call names, if any (`passes.create` carries it under `customer`, the booking calls under `contact`, `requests.create` at the top). */
 function emailIn(input: unknown): string | undefined {
-  const given = input as { customer?: { email?: unknown }; contact?: { email?: unknown } } | null
-  const email = given?.customer?.email ?? given?.contact?.email
+  const given = input as { customer?: { email?: unknown }; contact?: { email?: unknown }; email?: unknown } | null
+  const email = given?.customer?.email ?? given?.contact?.email ?? given?.email
   return typeof email === "string" ? email : undefined
 }
 
@@ -111,6 +116,8 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     }
     if (visitor.kind === "public" && handler.checkout === "own-invoice" && (!visitor.invoiceId || (parsed.data as { id?: string }).id !== visitor.invoiceId))
       throw new ApiError("forbidden", "This call is only for the invoice being paid")
+    if (visitor.kind === "public" && handler.checkout === "own-quote" && (!visitor.quoteId || (parsed.data as { id?: string }).id !== visitor.quoteId))
+      throw new ApiError("forbidden", "This call is only for the quote being read")
     if (visitor.kind === "person" && visitor.onlyVisitId && (parsed.data as { id?: string }).id !== visitor.onlyVisitId) throw new ApiError("forbidden", "This link opens one visit only")
     await checkRate(ctx, parsed.data)
     // A tech sees only the visits assigned to them and what belongs to those visits: read their scope fresh before the handler (`visible.ts`).

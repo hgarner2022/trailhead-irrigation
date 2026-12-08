@@ -163,3 +163,18 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
   await settled(page)
   await expect(page.getByRole("dialog", { name: "Tom Okafor" }).getByRole("region", { name: "Messages" })).toContainText("Not sent")
 })
+
+// 11. A post on the website's contact form is kept as a request (Hannah, Dec 8 2026): no customer and no job until a person acts, and Home shows it. The quote steps after it
+// (make, send, open by the signed link, approve, the job) have no screen yet, so the handler tests in src/api/v1/quotes/handlers.test.ts walk them.
+test("A contact form post is kept as a request that makes no customer or job and shows on Home", async ({ page }) => {
+  const email = "gwen.alder.e2e@gmail.com"
+  const before = await sql<{ customers: number; jobs: number }>("select (select count(*) from customer)::int as customers, (select count(*) from job)::int as jobs")
+  const answer = await page.request.post("/api/contact", { multipart: { name: "Gwen Alder", email, phone: "970-555-0143", address: "5 Elk Way, Erie", service: "Christmas lights", message: "The roofline, two stories." } })
+  expect(answer.ok()).toBe(true)
+  const [saved] = await sql<{ id: string; first_name: string; source: string; customer_id: string | null; became_quote_id: string | null }>("select id, first_name, source, customer_id, became_quote_id from request where email = $1", [email])
+  expect(saved).toMatchObject({ first_name: "Gwen", source: "contact-form", customer_id: null, became_quote_id: null })
+  expect(await sql<{ customers: number; jobs: number }>("select (select count(*) from customer)::int as customers, (select count(*) from job)::int as jobs")).toEqual(before)
+  await page.goto("/admin")
+  await settled(page)
+  await expect(page.getByText("New request from Gwen Alder, Christmas lights.")).toBeVisible()
+})

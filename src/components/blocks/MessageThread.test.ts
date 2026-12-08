@@ -6,7 +6,7 @@ import { KIND_NAMES, messageMeta } from "./MessageThread"
 // Every kind the app can queue has a label on the Messages block: an unlabeled kind once read "undefined".
 const QUEUED: Record<QueuedKind, true> = {
   "purchase-confirmation": true, "booking-confirmation": true, "date-set": true, "date-moved": true, "day-before": true, "date-confirm": true, "on-the-way": true, receipt: true,
-  "card-failed": true, "card-expiring": true, cancelled: true, "visit-cancelled": true, renewal: true, note: true, invoice: true, "invoice-reminder": true,
+  "card-failed": true, "card-expiring": true, cancelled: true, "visit-cancelled": true, renewal: true, note: true, invoice: true, "invoice-reminder": true, quote: true, "quote-reminder": true, "quote-approved": true,
 }
 
 describe("the Messages block labels", () => {

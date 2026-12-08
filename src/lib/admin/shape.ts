@@ -482,6 +482,15 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
       out.push({ key: a.key, kind: "customer-changed", visitId: (a.key ?? "").split(":")[0]!, message: a.message, since: iso(a.createdAt) })
       continue
     }
+    // A request nobody has acted on (key: the request's id), and a quote a customer decided (key: the quote's id; an approval carries the job it made).
+    if (a.kind === "quote-request") {
+      out.push({ key: a.key, kind: "quote-request", message: a.message, since: iso(a.createdAt) })
+      continue
+    }
+    if (a.kind === "quote-decided") {
+      out.push({ key: a.key, kind: "quote-decided", ...(a.passId ? { jobId: a.passId } : {}), message: a.message, since: iso(a.createdAt) })
+      continue
+    }
     // A text Twilio reported undelivered: the key is `<visit id or "->:<customer id>:<message id>`, so the row opens that visit, or the customer when the message had none.
     if (a.kind === "text-undelivered") {
       const [visitId, customerId] = (a.key ?? "").split(":")

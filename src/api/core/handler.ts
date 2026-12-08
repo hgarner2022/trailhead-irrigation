@@ -3,7 +3,7 @@ import type { Scope } from "@/lib/auth/types"
 import type { Ctx } from "./context"
 
 /** The kinds of record a tech's call may name; each is resolved to the visit, job or customer it belongs to (`assertWithinTechScope`). */
-export type TechRecord = "visit" | "job" | "customer" | "property" | "pass" | "payment" | "invoice" | "line" | "photo" | "person"
+export type TechRecord = "request" | "quote" | "visit" | "job" | "customer" | "property" | "pass" | "payment" | "invoice" | "line" | "photo" | "person"
 /** One record an input names: its kind and its id. `undefined` (an optional field left out) is skipped; `null` is refused. */
 export type TechRef = readonly [TechRecord, string | null | undefined]
 
@@ -31,9 +31,9 @@ export interface Handler<I extends z.ZodObject = z.ZodObject, O extends z.ZodTyp
   visitLink?: true
   /**
    * the anonymous checkout visitor (`public` principal) may call it; "own-pass" also needs `input.id` to be the pass the visitor is buying;
-   * "own-invoice" is for the pay page: it needs `input.id` to be the invoice the visitor's signed link opened, and a visitor with such a link may call nothing else
+   * "own-invoice" is for the pay page: it needs `input.id` to be the invoice the visitor's signed link opened, and a visitor with such a link may call nothing else; "own-quote" is the same for the quote page and one quote
    */
-  checkout?: true | "own-pass" | "own-invoice"
+  checkout?: true | "own-pass" | "own-invoice" | "own-quote"
   /** what a signed-in tech may do with this call; left out, a tech is refused */
   tech?: TechPolicy<z.infer<I>>
   /** the output carries a secret shown once: an Idempotency-Key replay is refused instead of storing it */

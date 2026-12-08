@@ -15,6 +15,7 @@ const blowoutVisit: VisitFacts = { ...visit, id: "v2", name: "fall blowout", day
 const TWO_DAYS = { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
 
 const INVOICE = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
+const QUOTE = { ...base, number: "Q-2027-0007", serviceName: "Christmas lights", address: "412 Ash St", lines: [{ name: "Roofline lights", amount: 900 }, { name: "Porch columns", amount: 300 }], total: 1200, quoteUrl: `${origin}/quote/Q-2027-0007?token=abc` }
 const RECEIPT = { ...base, amount: 145, serviceName: "spring turn-on", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" }
 
 const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
@@ -27,6 +28,9 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   receipt: RECEIPT,
   invoice: INVOICE,
   "invoice-reminder": INVOICE,
+  quote: QUOTE,
+  "quote-reminder": QUOTE,
+  "quote-approved": QUOTE,
   "card-failed": { ...base, amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", address: "412 Ash St", updateUrl: "https://billing.stripe.com/s/1" },
   "card-expiring": { ...base, card: "Visa ending 4242", cardState: "expires in July 2027", left: 190, updateUrl: "https://billing.stripe.com/s/2" },
   cancelled: { ...base, season: 2027 },

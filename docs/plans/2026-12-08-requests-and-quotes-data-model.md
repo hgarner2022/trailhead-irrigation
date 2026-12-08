@@ -1,6 +1,6 @@
-# Requests and quotes: the data model, for the owner's yes (Dec 8 2026)
+# Requests and quotes: the data model and the backend (Dec 8 2026)
 
-Writing only. No code, no migration and no schema change comes with this document. It is Stage 2, step 3 of `docs/plans/2026-12-07-build-plan.md` ("Requests and quotes exist"). The rule is that the data model is checked with Hannah before anything is built, and that Jobber is the reference.
+The owner answered the eight questions on Dec 8 2026 (section 6, "Decisions"); this document now agrees with them and the backend is built on it (PR 320). The first version was writing only. It is Stage 2, step 3 of `docs/plans/2026-12-07-build-plan.md` ("Requests and quotes exist"). The rule is that the data model is checked with Hannah before anything is built, and that Jobber is the reference.
 
 **What this document is built from.** The reviewed prototype (the Requests, Request page, Quotes, Quote page and customer quote page under `src/app/(admin)/admin/_screens/design/{requests,quotes}` and `src/app/(checkout)/quote/`), the existing research (`docs/plans/2026-11-20-requests-and-quotes-research.md`, `2026-11-21-request-conversion-research.md`, `2026-11-20-quote-job-relationship-research.md`), `docs/DATA_MODEL.md`, `docs/DESIGN.md`, `src/db/schema.ts`, the invoice code and the booking handler. Where the older research and the prototype disagree, **the prototype wins**, because Hannah reviewed it later (Nov 22 2026 changed the model: a quote is its own record and a job is made only when the quote is approved). Section 2 lists the one thing that changed.
 
@@ -63,18 +63,18 @@ Reads **Requests**; opens one; Creates a job, Sends a quote or Archives. Prices 
 
 ### What is sent to the customer, and when
 
-Every message is named below. **NEW** means no automatic message of that kind exists today, and each NEW one that goes out on its own needs your yes. Messages Ryan sends by pressing a button are marked **button**.
+Every message is named below. **NEW** means no automatic message of that kind exists today. Messages Ryan sends by pressing a button are marked **button**.
 
 | # | Message | When | Automatic? | NEW? |
 |---|---|---|---|---|
-| 1 | **Request received** (email only) | right after a request is made from a form | automatic | **NEW, needs your yes.** Prototype line: "Thanks. We've got your request." and states no time. Alternative: show it on the thank-you screen only and send nothing. |
+| 1 | **Request received** | **No message.** The thank-you screen says "Thanks. We've got your request." and nothing is sent (decision 2). | none | not built |
 | 2 | **Quote** (text or email, with the link) | when Ryan presses Send the quote | button | NEW kind |
 | 3 | **Quote reminder** | when Ryan presses Remind | button | NEW kind |
-| 4 | **Quote approved** (confirmation; says the deposit was received when there was one, then how the day comes) | the moment the customer approves; or after Mark approved, if Ryan chose "tell Beth" | **automatic** after the customer's own tap | **NEW, needs your yes** |
-| 5 | **Quote declined** (confirmation it was received) | the moment the customer declines | **automatic** | **NEW, needs your yes** |
+| 4 | **Quote approved** (one short text or email by the customer's preference, facts only; says the deposit was received when there was one, then how the day comes) | the moment the customer approves; or after Mark approved, if Ryan chose "tell Beth" | **automatic** after the customer's own tap, through the existing queue (consent, practice mode and `TEXTS_PAUSED` apply) | NEW, **yes** (decision 3) |
+| 5 | **Quote declined** | **No message** to the customer (decision 3). Ryan is told. | none | not built |
 | 6 | **Receipt for a deposit** | when the deposit is paid | automatic | existing `receipt` kind, not new |
 | 7 | **New total** (job price changed after approval) | when Ryan presses Tell | button | NEW kind |
-| 8 | **To you:** a request came in; a quote was approved or declined | at once | automatic, staff only | email to Ryan exists today for the contact form; a text to owner and admins is NEW (staff, not customers) |
+| 8 | **To you:** a request came in; a quote was approved or declined | at once | automatic, staff only: **a Home row and an email** to owners and admins (decision 4). **No text** to staff; a phone notification comes later with the native app. | the contact form's email to Ryan exists today and stays |
 
 The text words already exist in `src/lib/portal/quote-words.ts` (not wired). Nothing promises a time, a refund or a guarantee.
 
@@ -102,7 +102,7 @@ Staying on the job (two dates and the job's own lines) is rejected: it needs a j
 All changes are additive; nothing is deleted or rewritten.
 1. First a **read-only count** on the practice copy and on production: how many jobs read `needs-a-quote` or `quoted`. Because nothing writes `quote_sent_on`, I expect "Quote sent" to be zero and "Needs a quote" to be only jobs the office made with `needsQuote`. This is **unverified** until the count is run.
 2. The migration adds an **optional `quote.job_id`**. For each such job a backfill makes **one Draft quote** (lines copied, customer and property carried, `job_id` set to the existing job, a note "Created from an existing job"). The job is left as it is.
-3. When a quote has a `job_id` already, approval **attaches to that job** (sets `sold_on`, `quote_accepted_on`, copies nothing) instead of making a new one. Until then the job keeps reading Needs a quote, so no screen changes for it.
+3. When a quote has a `job_id` already, approval **attaches to that job** (sets `sold_on`, `quote_accepted_on`, `quote_id`) instead of making a new one. It also cancels the job's old unpriced lines and copies the quote's frozen lines onto it, so the job carries the prices the customer agreed to (the first draft of this document said it copies nothing, which would have lost the price). Until then the job keeps reading Needs a quote, so no screen changes for it.
 4. New jobs never enter those two stages. `stageOf` keeps its two branches for old rows until none remain, then they are removed in a later cleanup. (`stageOf` also needs the existing defect fixed: it returns Done for a job whose only visit is a finished consultation before it reads the unsold stages. That is only relevant to old rows.)
 5. `jobs.create` with `needsQuote` stays working for the office until the Quotes screens go live, then the New job sheet's "Add and send a quote" calls `quotes.create` instead and `needsQuote` is retired in a later push.
 
@@ -198,7 +198,7 @@ Registered in `src/api/v1` so OpenAPI and MCP get them. Scope names are the exis
 | `requests.create` | public (booking/contact visitor) or `write` | the anonymous checkout visitor, an API key (future agent), staff | the only public write. Brakes below. |
 | `requests.list`, `requests.get` | `read` | office, admin keys | `read` keys see contact fields; tech: deny |
 | `requests.markSeen` | `write` | staff | idempotent; a failed write never blocks opening (`recordEventSafe`) |
-| `requests.createJob` | `write` | staff | needs a catalogue service with a price (or "Something else" with a name and no price is refused here: use quote); makes/finds customer, property, job, lines, one `request.became-job` |
+| `requests.createJob` | `write` | staff | **not built in the first backend pull request** (a priced catalogue service can start a quote the same way). Needs a catalogue service with a price (or "Something else" with a name and no price is refused here: use quote); makes/finds customer, property, job, lines, one `request.became-job` |
 | `requests.sendQuote` | `write` | staff | makes/finds customer and property and a Draft quote with the service line; one `request.became-quote`; nothing is sent |
 | `requests.archive` | `write` | staff | reason from the four |
 | `quotes.create` | `write` | staff, tech for their own | by hand (New quote sheet, New job "Add and send a quote"); no request |
@@ -250,22 +250,24 @@ Approve, Decline or Remind on anything but Sent; editing lines on anything but D
 
 ## 5. The contact form
 
-Recommendation: **keep the email to Ryan exactly as it is, and also write a request row.** A request is held outside Customers and Jobs, so it keeps your Nov 18 rule (a form post is unknown until a person reads it; spam never makes a customer) and gives Ryan a place Home and Cmd+K can show, which an email cannot. The email stays as the alert so a failed write loses nothing. Honeypot, MX and per-email caps apply. If you would rather the contact form write nothing, then only the booking form feeds Requests and the contact form stays an email. This is open question 1.
+**Decided (decision 1):** the contact form keeps emailing Ryan exactly as it does and also saves a request. A request is held outside Customers and Jobs, so it keeps your Nov 18 rule (a form post is unknown until a person reads it; spam never makes a customer) and gives Ryan a place Home and Cmd+K can show. The email stays as the alert, and a failure to save never stops it. The same brakes as the form has today apply (the required fields), plus a hidden field that must stay empty, a mail-server check on the email, and a count in the database: **3 requests per email and 3 per street address in any hour** (the same numbers as bookings). A form post over a cap still emails Ryan and is not saved.
 
 ---
 
-## 6. Open questions for the owner
+## 6. Decisions (Hannah, Dec 8 2026)
 
-At most eight. Each is a short choice. The prototype already settles: the six states, Create job and Send a quote, one quote per Draft with a number, a job made only at approval, no expiry, no signature, no Request Changes, reminders by button, a deposit that is optional and empty by default, the optional Add a card after approval, no refund words.
+The prototype already settles: the six states, Create job and Send a quote, one quote per Draft with a number, a job made only at approval, no expiry, no signature, no Request Changes, reminders by button, a deposit that is optional and empty by default, the optional Add a card after approval, no refund words.
 
-1. **Should the contact form also write a request (it keeps emailing Ryan), or stay an email only?** Recommend: write the request too (Jobber creates a lead for every submitter; yours stays held outside Customers). Jobber: submitters are added to the client list as leads.
-2. **Should the person who sends a request get an automatic "we've got your request" email?** Recommend: yes, one email, no time promised, capped per email per hour; the thank-you screen says the same either way. Jobber: shows a confirmation and emails a copy.
-3. **Should the customer get an automatic confirmation when they approve or decline a quote?** Recommend: yes, both (one short text or email, facts only). Jobber: an automatic confirmation email on approval.
-4. **Should Ryan and the other admins get a text, as well as the email, when a request comes in or a quote is approved or declined?** Recommend: yes for approved, declined and new requests, to owner and admins with a mobile number. Jobber: activity feed and push notification to admins.
-5. **When Ryan presses Send a quote from a request, may the person be added as a customer right then (as the prototype does), even though the quote may never be approved?** Recommend: yes (a Draft needs a customer for the page, the link and the history; the customer reads New and a later Archive leaves them as a customer with no job). Alternative: keep the person only on the request until the quote is Sent. Jobber: adds the submitter as a client immediately.
-6. **Quote numbers: Q-2026-0007 (year, then count), as drawn?** Recommend: yes. Jobber: digits only.
-7. **If a customer pays a deposit on a quote Ryan has already revised or archived, is a refund by hand, with a Home row telling Ryan, the right way?** Recommend: yes, never automatic. Jobber's pages do not say.
-8. **May a tech create a quote for a job they are standing at, and see only their own quotes?** Recommend: yes (the prototype's `createdBy` rule, and it matches how a tech sees jobs they made). Jobber: permissions are per user role.
+1. **The website contact form keeps emailing Ryan and also saves a request.** The request is held in Requests, outside Customers, until a person acts.
+2. **No automatic "we've got your request" email.** The thank-you screen only.
+3. **An automatic confirmation when the customer approves a quote:** one short text or email by their preference, facts only, through the existing queue (consent, practice mode and `TEXTS_PAUSED` apply). **No message on decline.**
+4. **Staff are not texted about requests or quotes.** A Home row and an email to owners and admins now; a phone notification later, when the native app exists. (The existing staff text when a customer cancels or moves a visit is not touched.)
+5. **Starting a quote from a request adds the person to Customers right then** (a Draft needs a customer for its page, link and history).
+6. **Quote numbers are Q-2026-0007:** the year, then a running count per organization per year.
+7. **A deposit paid on a quote already revised or archived is refunded by hand,** with a Home row telling Ryan. Nothing refunds automatically.
+8. **A tech may create a quote and sees only the quotes they made** (the tech-scope model).
+
+**What the first backend pull request builds, and what it leaves out.** It builds requests, quotes, the signed customer link, approval making the job, the messages and Home rows above, the contact form and booking fallbacks, search by number and the tech scope. **Deposits are left out of it** (the Stripe deposit page, its webhook, `quotes.startDeposit`, `quotes.startCardSave`, the by-hand deposit and the "deposit paid after revise" Home row from decision 7): they need money movement and are their own pull request (build step 6). Until then a quote has no deposit field and the customer's page never offers one. **Request photos** are stored in the table but the upload (the token route) is also left for the screens pull request; the `request_photo` table is empty.
 
 ---
 
@@ -279,8 +281,8 @@ Each PR carries its tests and its `docs/DATA_MODEL.md` rows, is additive, and sh
 4. **Quote editing and send.** `quotes.create/list/get/updateLines/setDeposit/changeService/send/revise/archive`, the freeze, tax per line, numbering race. Tests: frozen lines never change, revise numbers, archive also archives the request.
 5. **Customer link and approval.** Token, `own-quote` gate, `quotes.view/approve/decline`, approval creating the job and lines atomically, `markApproved`, events, tech scope change in `loadVisibleScope`. Tests: double approve makes one job, replaced and archived links, customer words only, a tech's scope.
 6. **Deposit.** `startDeposit`, `startCardSave`, webhook branch `purpose: "quote"`, payment row on the job, invoice credit via existing "Payments received". Tests: closed card page approves nothing, replay is idempotent, paid-after-revise becomes a row plus a Home alert.
-7. **Messages and alerts.** The new kinds, rendered from `quote-words.ts`, Home rows, staff email and text, Remind once a day; each one still off until you say yes (questions 2, 3, 4). Tests: words contain no "job", "line" or "stage", no promised time, one question mark rule, transactional kinds.
-8. **Backfill.** The read-only count, then the backfill of Needs a quote jobs into Draft quotes. Tests: no row deleted, job unchanged, approval attaches to the existing job.
+7. **Messages and alerts.** The new kinds, rendered from `quote-words.ts`, Home rows, the staff email, Remind once a day (decisions 2, 3 and 4: no request-received email, no decline message, no staff text). Tests: words contain no "job", "line" or "stage", no promised time, one question mark rule, transactional kinds.
+8. **Backfill, done lazily in code, not in the migration** (the migration is additive only, and a number cannot be chosen in plain SQL without a race): `quotes.createFromJob` makes the one Draft quote for an existing Needs a quote job when the office asks for it, once (a second call answers the same quote). The read-only count is still run first. Tests: no row deleted, job unchanged, approval attaches to the existing job.
 9. **Screens** (Stage 3 and 4 of the build plan): Requests, Request page, Quotes, Quote page, Home rows, Cmd+K groups, the customer's quote page, the price-change "Tell" dialog and `quotes.tellPrice`; the booking form's quote path and the contact form wired last.
 
-**Stays off until you say:** the whole flag; the automatic customer messages (1, 4, 5 above); the staff texts; the contact form writing a request; the booking form's request path; the backfill; the "Tell the customer" message. **Never built without your words:** refund terms, a quote expiry, how a saved card may be used (the sentence is yours to write and goes in the Terms).
+**Stays off until you say:** the customer-facing screens and links (the quote page is not wired in the backend pull request); the backfill; the "Tell the customer" message. The contact form saving a request and the booking handler's request path are on in the backend pull request (decision 1), the booking form itself staying behind its own off flag. **Never built without your words:** refund terms, a quote expiry, how a saved card may be used (the sentence is yours to write and goes in the Terms).

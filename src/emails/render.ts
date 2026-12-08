@@ -3,6 +3,7 @@
 import { cancelledEmail, cardExpiringEmail, cardFailedEmail, receiptEmail, renewalEmail, visitCancelledEmail } from "./account-messages"
 import { adminAlertEmail, bookingConfirmationEmail, notClosedCrewEmail } from "./booking-and-staff"
 import { dateConfirmEmail, dateMovedEmail, dateSetEmail, dayBeforeEmail } from "./date-messages"
+import { quoteApprovedEmail, quoteEmail, quoteReminderEmail } from "./quote"
 import { invoiceEmail, invoiceReminderEmail } from "./invoice"
 import type { Overrides } from "./editable"
 import { purchaseConfirmationEmail } from "./purchase-confirmation"
@@ -23,6 +24,9 @@ export const EMAIL_TEMPLATES = {
   receipt: receiptEmail,
   invoice: invoiceEmail,
   "invoice-reminder": invoiceReminderEmail,
+  quote: quoteEmail,
+  "quote-reminder": quoteReminderEmail,
+  "quote-approved": quoteApprovedEmail,
   "card-failed": cardFailedEmail,
   "card-expiring": cardExpiringEmail,
   cancelled: cancelledEmail,

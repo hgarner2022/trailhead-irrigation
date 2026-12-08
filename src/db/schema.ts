@@ -293,6 +293,8 @@ export const job = pgTable(
     /** the Mountain day a quote was sent and the day it was accepted (the quote step builds on them) */
     quoteSentOn: day("quote_sent_on"),
     quoteAcceptedOn: day("quote_accepted_on"),
+    /** the quote this job was made from at approval (no foreign key: like `event`, a purge of a quote never trips on it) */
+    quoteId: text("quote_id"),
     createdAt: createdAt(),
     cancelledAt: ts("cancelled_at"),
     updatedAt: updatedAt(),
@@ -455,6 +457,122 @@ export const invoice = pgTable(
     uniqueIndex("invoice_job_open_unique").on(t.jobId).where(sql`paid_on is null and cancelled_at is null`),
     index("invoice_org_due_idx").on(t.organizationId, t.dueOn),
     index("invoice_job_idx").on(t.jobId),
+  ],
+)
+
+/**
+ * A request: a message from someone who is not yet a customer (the contact form, or the booking form when the service is quoted or no day is open).
+ * Held outside Customers, Jobs and the schedule until a person acts. Its state (New, Seen, Archived) is read from `seen_at` and `archived_at`, never stored.
+ * `became_job_id`, `became_quote_id` and `customer_id` are plain text with no foreign key, like `event`.
+ */
+export const request = pgTable(
+  "request",
+  {
+    id: id(),
+    organizationId: orgId(),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name"),
+    phone: text("phone"),
+    email: text("email"),
+    /** how the person asked to be reached */
+    contact: text("contact", { enum: ["text", "email", "both"] }).notNull().default("both"),
+    street: text("street"),
+    town: text("town"),
+    zip: text("zip"),
+    /** the catalogue service asked for; empty for a plain question */
+    serviceKey: text("service_key"),
+    serviceName: text("service_name"),
+    /** what they wrote, kept exactly (at most 2,000 characters) */
+    words: text("words"),
+    source: text("source", { enum: ["booking-quote", "contact-form"] }).notNull(),
+    receivedAt: ts("received_at").notNull().defaultNow(),
+    seenAt: ts("seen_at"),
+    archivedAt: ts("archived_at"),
+    archiveReason: text("archive_reason", { enum: ["spam", "question-answered", "not-a-fit", "duplicate", "no-answer"] }),
+    becameJobId: text("became_job_id"),
+    becameQuoteId: text("became_quote_id"),
+    customerId: text("customer_id"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("request_org_received_idx").on(t.organizationId, t.receivedAt)],
+)
+
+/** A file a request carries, in the private Blob store (same shape as `photo`, without a visit). The upload is a later step: the table is empty until then. */
+export const requestPhoto = pgTable(
+  "request_photo",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `rphoto_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    requestId: text("request_id").notNull().references(() => request.id),
+    blobKey: text("blob_key").notNull(),
+    contentType: text("content_type").notNull(),
+    bytes: integer("bytes").notNull(),
+    addedBy: text("added_by").notNull(),
+    createdAt: createdAt(),
+    deletedAt: ts("deleted_at"),
+  },
+  (t) => [index("request_photo_request_idx").on(t.organizationId, t.requestId), uniqueIndex("request_photo_blob_key_unique").on(t.blobKey)],
+)
+
+/** A line on a quote: a copy of a service line, editable while the quote is a Draft and frozen when it is sent (as `InvoiceLineRow`). */
+export interface QuoteLineRow {
+  name: string
+  description: string | null
+  quantity: number
+  /** whole dollars */
+  unitPrice: number
+  taxable: boolean
+  /** the catalogue service the line is for, when it has one (copied onto the job's line at approval) */
+  serviceKey?: string | null
+}
+
+/**
+ * A quote (docs/plans/2026-12-08-requests-and-quotes-data-model.md): its own record with a number (Q-2026-0007, unique per organization), its lines and what they come to.
+ * A job is made only when the customer approves it. The state (Draft, Sent, Approved, Declined, Replaced, Archived) is read from the dates and ids, never stored.
+ * Deposits are a later step: there is no deposit column yet.
+ */
+export const quote = pgTable(
+  "quote",
+  {
+    id: id(),
+    organizationId: orgId(),
+    customerId: text("customer_id").notNull().references(() => customer.id),
+    propertyId: text("property_id").notNull().references(() => property.id),
+    number: text("number").notNull(),
+    /** the request it came from; none for a quote made by hand (no foreign key) */
+    requestId: text("request_id"),
+    /** the job made at approval; set at the start only for a quote made from a job that already existed (`quotes.createFromJob`) (no foreign key) */
+    jobId: text("job_id"),
+    /** the email of the person who made it (the tech-scope rule reads it) */
+    createdBy: text("created_by").notNull(),
+    serviceName: text("service_name").notNull(),
+    /** what the customer asked, copied from the request */
+    words: text("words"),
+    lines: jsonb("lines").$type<QuoteLineRow[]>().notNull().default(sql`'[]'::jsonb`),
+    /** whole dollars: the lines added up, before tax (a Draft is read from its lines; sending fixes the three) */
+    amount: integer("amount").notNull().default(0),
+    tax: integer("tax").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    /** Mountain calendar days */
+    createdOn: day("created_on").notNull(),
+    sentOn: day("sent_on"),
+    sentVia: text("sent_via", { enum: ["text", "email", "both", "none"] }),
+    decidedOn: day("decided_on"),
+    outcome: text("outcome", { enum: ["approved", "declined"] }),
+    /** `customer` or the email of the person who marked it */
+    decidedBy: text("decided_by"),
+    replacedByQuoteId: text("replaced_by_quote_id"),
+    replacesQuoteId: text("replaces_quote_id"),
+    archivedAt: ts("archived_at"),
+    archiveReason: text("archive_reason", { enum: ["no-answer", "not-a-fit", "duplicate", "spam", "question-answered"] }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("quote_org_number_unique").on(t.organizationId, t.number),
+    index("quote_org_customer_idx").on(t.organizationId, t.customerId),
+    index("quote_request_idx").on(t.requestId),
   ],
 )
 

@@ -28,6 +28,7 @@ export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, str
   "texts-paused": "Open Settings",
   "text-undelivered": "Open",
   "quote-request": "Open customer",
+  "quote-decided": "Open job",
   scheduled: "Open Schedule",
   unplaced: "Open visit",
 }
