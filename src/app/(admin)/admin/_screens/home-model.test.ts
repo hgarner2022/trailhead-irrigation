@@ -178,7 +178,7 @@ describe("upcomingWindow", () => {
     const both = { windows: [{ ...blowout, opensOn: "2027-06-10" }, { ...blowout, kind: "inspection" as const, opensOn: "2027-06-01" }] }
     expect(upcomingWindow(both, "2027-05-20T18:00:00Z")?.kind).toBe("inspection")
     expect(windowTitle(blowout)).toBe("Fall blowouts open Oct 1")
-    expect(windowTitle(data.settings.windows[0])).toBe("Spring turn-ons open Apr 26")
+    expect(windowTitle(data.settings.windows[0])).toBe("Spring turn-ons open Apr 15")
   })
 })
 
@@ -193,7 +193,7 @@ describe("tileModels without quotes", () => {
 describe("jobTiles", () => {
   it("counts the four things from the same derivations the screens use", () => {
     const [needsDay, chargeFailed, notClosed, pending] = jobTiles(data, TODAY)
-    expect([needsDay.label, chargeFailed.label, notClosed.label, pending.label]).toEqual(["Unscheduled jobs", "Charges that didn't go through", "Jobs not marked done", "Passes not yet paid"])
+    expect([needsDay.label, chargeFailed.label, notClosed.label, pending.label]).toEqual(["Unscheduled jobs", "Charges that didn't go through", "Late jobs", "Passes not yet paid"])
     // Jobs of active passes with no day; the pending pass's jobs are not among them.
     const active = data.passes.filter((p) => p.status === "active")
     expect(needsDay.value).toBe(String(active.flatMap((p) => p.visits).filter((v) => !v.scheduledAt && !v.completedAt).length))
@@ -203,7 +203,7 @@ describe("jobTiles", () => {
 
   it("counts a done job whose pass card failed, and leaves a pending pass's jobs out", () => {
     const pass = data.passes.find((p) => p.status === "active" && p.visits[0].completedAt)!
-    // Marked done and not charged, on a pass whose card failed.
+    // Marked complete and not charged, on a pass whose card failed.
     const failed = { ...data, visits: [], passes: [{ ...pass, cardFailedAt: "2026-11-10T15:04:00Z", visits: pass.visits.map((v, i) => (i === 0 ? { ...v, payments: [] } : v)) }] }
     expect(jobTiles(failed, TODAY)[1].value).toBe("1")
     // A failed payment row on the done visit counts too, and a row that went through does not.
@@ -246,8 +246,8 @@ describe("notClosedCount", () => {
   it("makes an attention row waiting since the oldest, or none", () => {
     expect(notClosedAttention([], now, TIME_ZONE)).toBeNull()
     const row = notClosedAttention([visit("b", "2026-11-11T23:00:00Z"), visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)
-    expect(row).toEqual({ kind: "not-closed", message: "2 jobs from the last two weeks are not marked done yet.", since: "2026-11-09T17:00:00Z" })
-    expect(notClosedAttention([visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)?.message).toBe("1 job from the last two weeks is not marked done yet.")
+    expect(row).toEqual({ kind: "not-closed", message: "2 jobs are late.", since: "2026-11-09T17:00:00Z" })
+    expect(notClosedAttention([visit("a", "2026-11-09T17:00:00Z")], now, TIME_ZONE)?.message).toBe("1 job is late.")
   })
 })
 

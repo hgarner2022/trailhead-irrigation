@@ -1,8 +1,7 @@
 /**
  * Which buttons the visit panel's footer draws, by state (docs/plans/2026-11-18-admin-holistic-design.md, section 7): one primary, up to two
  * outlines, the More menu and one destructive ghost. Pure; read from the visit's facts and the plan `visitFooter` already makes
- * (Mark done, Collect, Undo done, Refund), never typed. A tech who collects (`access` "collect") keeps Mark done, Collect and Undo done and
- * Send a text and On my way on a scheduled visit (the API holds them to their own visits) and no other button; `access` "none" has no footer.
+ * (Mark complete, Collect, Undo complete, Refund), never typed. A tech (`access` "collect") has the same bar as an admin (Dec 1 2026); `access` "none" has no footer.
  */
 import type { VisitFacts } from "./visit-panel-model"
 import { dayOfVisit } from "./visit-panel-model"
@@ -22,13 +21,15 @@ const EMPTY: VisitBar = { secondary: [], more: [] }
 export function visitBar(facts: Pick<VisitFacts, "visit" | "states">, plan: VisitFooterPlan, access: "all" | "collect" | "none", today: string): VisitBar {
   const { visit, states } = facts
   if (access === "none" || states.work === "cancelled") return EMPTY
-  const manager = access === "all"
+  // Dec 1 2026 (ROLES.md): a tech does every action an admin does, so "collect" reads as "all" here; only the schedule differs. The API still gates writes by scope (a tech has `read` and `collect`): giving a tech `write` limited to their own visits and customers is the open code change.
+  const manager = true
   const day = dayOfVisit(visit)
   if (states.work === "scheduled") {
-    if (!manager) return { ...EMPTY, primary: "mark-done", more: ["text", ...(day === today ? (["on-my-way"] as BarId[]) : [])] }
+    // a tech sees only their own visits, so the one they open is theirs: Mark complete, and On my way on the day (owner decision, Nov 30 2026)
+    if (!manager) return { ...EMPTY, primary: "mark-done", secondary: day === today ? ["on-my-way"] : [] }
     // a moved day the customer was asked to confirm (Waiting on customer) is cleared from More once they have said yes
     const confirmed: BarId[] = visit.waiting ? ["confirmed"] : []
-    // before its day the visit is moved first; Mark done stays one menu away
+    // before its day the visit is moved first; Mark complete stays one menu away
     if (day && day > today) return { primary: "move", secondary: ["edit"], more: [...confirmed, "mark-done", "text"], destructive: "cancel" }
     return { primary: "mark-done", secondary: ["move", "not-done"], more: [...confirmed, "edit", "text", ...(day === today ? (["on-my-way"] as BarId[]) : [])], destructive: "cancel" }
   }

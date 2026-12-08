@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { SeasonPassCalculator } from "./SeasonPassCalculator"
+import { SEASON_PASS_VISITS } from "@/lib/season-pass"
 
 const cta = () => screen.getByRole("link", { name: "Reserve my season" })
 
@@ -16,5 +17,18 @@ describe("SeasonPassCalculator button", () => {
     expect(cta()).toHaveAttribute("href", "/season-pass/checkout?zones=6")
     fireEvent.change(screen.getByLabelText(/How many zones/), { target: { value: "12" } })
     expect(cta()).toHaveAttribute("href", "/season-pass/checkout?zones=12")
+  })
+})
+
+describe("SeasonPassCalculator prices", () => {
+  it("adds up the default visits, and the rates the page loaded when it passes them", () => {
+    const { unmount } = render(<SeasonPassCalculator />)
+    expect(screen.getByText("$240")).toBeInTheDocument()
+    unmount()
+    const visits = SEASON_PASS_VISITS.map((v) => (v.key === "turn-on" ? { ...v, base: 155 } : v))
+    render(<SeasonPassCalculator visits={visits} />)
+    expect(screen.getByText("$250")).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/How many zones/), { target: { value: "10" } })
+    expect(screen.getByText("$310")).toBeInTheDocument()
   })
 })

@@ -3,15 +3,16 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { DIALOG_TITLE } from "./dialog-styles"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { ADD_IT_BACK, CANCEL_CHANGED_MIND, CANCELED_DONE } from "@/lib/portal/words"
 import type { SheetResult } from "./RescheduleSheet"
 
 // Cancel visit: one confirm step that states the consequence before the tap (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4), an optional line
-// for Ryan only, one red button and "Keep my visit" as the way back. After it: "Canceled. We texted you a note. Changed your mind? Text Ryan to add it back." `onCancel` is the
+// for Ryan only, one red button and "Keep my visit" as the way back. After it: "Canceled. We sent you a note. Changed your mind? Text Ryan to add it back." `onCancel` is the
 // server action (`visits.cancelSelf`); `{ ok: false, message }` keeps the sheet open with the handler's own words. Until our own booking is live the done step
-// says "Text Ryan to add it back" (architecture section 8, question 1), with Text Ryan opening the customer's messages; once it is, it says Book Online.
+// says "Text Ryan to add it back" (architecture section 8, question 1), with Text Ryan opening the customer's messages; once it is, it says Book a visit.
 
 export interface CancelVisitSheetProps {
   /** "Spring turn-on" */
@@ -53,7 +54,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
     // Once it said Canceled, closing it refreshes the page so the visit reads Canceled behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
       <DialogTrigger asChild>
-        <Button variant="link" className={className ?? "h-auto px-0 py-2 text-destructive"}>
+        <Button variant="link" className={className ?? "h-auto min-h-11 px-0 py-2 text-destructive"}>
           Cancel visit
         </Button>
       </DialogTrigger>
@@ -61,7 +62,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
         {done ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl text-navy">{CANCELED_DONE}</DialogTitle>
+              <DialogTitle className={DIALOG_TITLE}>{CANCELED_DONE}</DialogTitle>
               <DialogDescription className="text-base">
                 {`${CANCEL_CHANGED_MIND} `}
                 <a href={textHref} className="font-semibold text-primary-deep underline underline-offset-2">
@@ -72,33 +73,34 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Done</Button>
+                <Button size="touch" variant="outline">Done</Button>
               </DialogClose>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl text-navy">{`Cancel your ${service.toLowerCase()}?`}</DialogTitle>
+              <DialogTitle className={DIALOG_TITLE}>{`Cancel your ${service.toLowerCase()}?`}</DialogTitle>
               <DialogDescription className="text-base">{dayWords}</DialogDescription>
             </DialogHeader>
             <p className="text-base text-foreground">{consequence}</p>
-            <label className="block space-y-1 text-base text-foreground">
-              <span>Tell Ryan why (optional)</span>
-              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} />
+            <label className="block space-y-1 type-body text-foreground">
+              <span>Tell Ryan why</span>
+              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} aria-describedby="cancel-why-hint" />
             </label>
+            <p id="cancel-why-hint" className="-mt-2 type-meta text-muted-foreground">Optional.</p>
             {error && (
               <p role="alert" className="text-sm text-destructive">
-                {`${error} Try again, or text Ryan.`}
+                {error === FAILED ? `${error} Try again, or text Ryan.` : error}
               </p>
             )}
-            <DialogFooter className="gap-2 sm:flex-col sm:space-x-0">
-              <Button onClick={confirm} disabled={busy} className="bg-destructive text-white hover:bg-destructive/90">
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button size="touch" variant="outline">Keep my visit</Button>
+              </DialogClose>
+              <Button onClick={confirm} disabled={busy} variant="destructive" size="touch">
                 Cancel visit
               </Button>
-              <DialogClose asChild>
-                <Button variant="ghost">Keep my visit</Button>
-              </DialogClose>
             </DialogFooter>
           </>
         )}

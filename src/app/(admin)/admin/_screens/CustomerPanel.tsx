@@ -1,4 +1,5 @@
 import { RecordList, RecordPanel, type RecordFact } from "@/components/blocks/RecordPanel"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { StatusPill, statusLabel } from "@/components/blocks/StatusPill"
 import { RecordLink } from "./RecordHost"
@@ -62,7 +63,7 @@ function PassSeasons({ passes, today }: { passes: Pass[]; today: string }) {
       </div>
       {earlier.map((p) => (
         <details key={p.id} className="mt-4 border-t border-border pt-2" data-slot="customer-pass-earlier">
-          <summary className="flex min-h-11 cursor-pointer items-center font-display text-lg text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">{`${p.season} season`}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-display text-lg text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{`${p.season} season`}</summary>
           <div className="mt-2">
             <PassSeasonView pass={p} today={today} idPrefix={`cust-pass-${p.id}`} withAccess={false} withConsent={false} variant="customer" />
           </div>
@@ -74,7 +75,7 @@ function PassSeasons({ passes, today }: { passes: Pass[]; today: string }) {
 
 function ConsentHistory({ client }: { client: Pick<Client, "consent" | "consentHistory"> | undefined }) {
   const entries = client ? consentEntries(client) : []
-  if (entries.length === 0) return <p className="mt-2 text-sm text-muted-foreground">No consent recorded.</p>
+  if (entries.length === 0) return <EmptyState size="sm" className="mt-2" title="No consent yet." />
   return (
     <RecordList data-slot="consent-history">
       {entries.map((e, i) => (
@@ -130,7 +131,7 @@ export function CustomerPanel({ open, onOpenChange, row, client, data, today, re
       pills={row.pass !== "none" ? <StatusPill status={row.pass} /> : undefined}
       facts={factsOf(row, card, jobId, readOnly, actions)}
       slot="customer-panel"
-      notice={notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : undefined}
+      notice={notice ? <p role="status" className="type-admin-body text-muted-foreground">{notice}</p> : undefined}
       footer={hasFooter ? <CustomerFooter row={row} client={client} data={data} today={today} readOnly={readOnly} actions={actions} jobHref={jobId ? jobUrl(jobId) : undefined} jobId={jobId} offers={offers} onOptOut={onOptOut} optOutPending={optOutPending} /> : undefined}
     >
       <PassSeasons passes={passes} today={day} />

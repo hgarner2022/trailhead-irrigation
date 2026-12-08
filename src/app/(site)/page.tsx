@@ -6,7 +6,8 @@ import { SeasonPassSection } from "@/components/sections/SeasonPassSection"
 import { OwnerSection } from "@/components/sections/OwnerSection"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { ServiceAreaSection } from "@/components/sections/ServiceAreaSection"
-import { HomeFAQ, HOME_FAQS } from "@/components/sections/HomeFAQ"
+import { HomeFAQ, homeFaqs } from "@/components/sections/HomeFAQ"
+import { sitePrices } from "@/lib/catalogue/site"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import {
   serviceJsonLd,
@@ -33,10 +34,12 @@ const HOME_REVIEWS = pickReviews(
   "Ed K",
 )
 
-// Re-rendered once a day so the seasonal hero reads the calendar.
+// Re-rendered once a day so the seasonal hero reads the calendar and the prices follow the service rows Settings edits (`sitePrices`).
 export const revalidate = 86400
 
-export default function HomePage() {
+export default async function HomePage() {
+  const prices = await sitePrices()
+  const faqs = homeFaqs(prices)
   // Single JSON-LD @graph payload combining:
   //  - 4 individual Service entities (installation / repair / blowout / turn-on)
   //  - Person schema for Ryan (E-E-A-T)
@@ -45,10 +48,10 @@ export default function HomePage() {
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
-      ...serviceJsonLd(),
+      ...serviceJsonLd(prices),
       personJsonLd(),
       ...reviewsJsonLd(HOME_REVIEWS),
-      faqJsonLd(HOME_FAQS),
+      faqJsonLd(faqs),
     ],
   }
 
@@ -73,7 +76,7 @@ export default function HomePage() {
       <TrustStrip />
       <ProblemTiles />
       <InstallationBand />
-      <SeasonPassSection />
+      <SeasonPassSection visits={prices.passVisits} />
       <OwnerSection />
       <Testimonials
         reviews={HOME_REVIEWS}
@@ -82,7 +85,7 @@ export default function HomePage() {
         bg="cream"
       />
       <ServiceAreaSection />
-      <HomeFAQ />
+      <HomeFAQ faqs={faqs} />
       <CTAStrip />
     </main>
   )

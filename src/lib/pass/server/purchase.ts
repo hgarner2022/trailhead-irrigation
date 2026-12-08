@@ -10,6 +10,7 @@ import { baseData, emailLine, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { passImageUrl } from "@/lib/messaging/tokens"
 import { filledLine } from "@/emails/format"
+import { channelOf, ryanSetsDayLine } from "@/lib/portal/channel-words"
 import { kindName } from "./messages"
 import { loadPassRecord } from "./record"
 
@@ -96,7 +97,7 @@ export async function queuePurchaseConfirmation(db: Database, passId: string, or
   for (const v of ordered) {
     const facts = v.scheduledOn ? await loadVisitFacts(db, v.id, origin) : null
     const moved = filled.find((c) => c.visitId === v.id)?.detail as { from?: string; to?: string } | undefined
-    held.push({ kind: v.kind, name: kindName(v.kind), amount: visitPrice(linesOfVisit(lineRows, v.id), rule), visit: facts, fallback: "Ryan sets the day and we text it to you.", ...(moved?.from && v.scheduledOn ? { note: filledLine(moved.from, v.scheduledOn) } : {}) })
+    held.push({ kind: v.kind, name: kindName(v.kind), amount: visitPrice(linesOfVisit(lineRows, v.id), rule), visit: facts, fallback: ryanSetsDayLine(channelOf(customer)), ...(moved?.from && v.scheduledOn ? { note: filledLine(moved.from, v.scheduledOn) } : {}) })
   }
   const lines = lineRows.map(emailLine)
   return queueMessage(db, {

@@ -3,19 +3,19 @@
  * the contact fields, the role, whether the person takes visits (the schedule
  * label), the working days, the hours, the most of each kind per day, and a
  * person joining or leaving the list. The season reducer stays for the engine
- * step; the screen no longer shows it. The last owner can
+ * step; the screen no longer shows it. The last admin can
  * neither leave nor stop being an owner, the same rule the API keeps.
  */
 import type { CapacityKind, OrganizationSettings, Person, PersonRole, Weekday } from "@/lib/admin/types"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { emailProblem } from "@/lib/email-check"
-import { HHMM, ROLE_WORDS, TEXT_MAX, hasAnotherOwner, hoursInOrder, hoursOf, hoursWords, initialsOf } from "@/lib/admin/people"
+import { HHMM, ROLE_WORDS, TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf, hoursWords, initialsOf } from "@/lib/admin/people"
 import { KIND_PLURALS, MAX_CAPACITY, daysWords, isRealDate, record, type Actor, type SettingsState } from "./settings-model"
 
 const replacePerson = (s: OrganizationSettings, person: Person) => ({ ...s, people: s.people.map((p) => (p.id === person.id ? person : p)) })
 const personOf = (state: SettingsState, id: string) => state.settings.people.find((p) => p.id === id)
 /** Someone else is an owner, so this person may stop being one or leave. */
-const anotherOwner = (state: SettingsState, id: string) => hasAnotherOwner(state.settings.people, id)
+const anotherAdmin = (state: SettingsState, id: string) => hasAnotherAdmin(state.settings.people, id)
 
 /** The initials follow the name. */
 export function setPersonName(state: SettingsState, personId: string, raw: string, actor: Actor): SettingsState {
@@ -42,11 +42,11 @@ export function setPersonText(state: SettingsState, personId: string, field: Per
   return record(state, actor, `${person.name} ${TEXT_WORDS[field]}`, person[field] || "None", value || "None", replacePerson(state.settings, next))
 }
 
-/** The last owner stays an owner: a change that would leave none is refused. */
+/** The last admin stays an admin: a change that would leave none is refused. */
 export function setPersonRole(state: SettingsState, personId: string, role: PersonRole, actor: Actor): SettingsState {
   const person = personOf(state, personId)
   if (!person || !ROLE_WORDS[role]) return state
-  if (person.role === "owner" && role !== "owner" && !anotherOwner(state, personId)) return state
+  if (person.role === "admin" && role !== "admin" && !anotherAdmin(state, personId)) return state
   return record(state, actor, `${person.name} role`, ROLE_WORDS[person.role], ROLE_WORDS[role], replacePerson(state.settings, { ...person, role }))
 }
 
@@ -118,7 +118,7 @@ export function setCapacity(state: SettingsState, personId: string, kind: Capaci
 export function removePerson(state: SettingsState, personId: string, actor: Actor): SettingsState {
   const person = personOf(state, personId)
   if (!person) return state
-  if (person.role === "owner" && !anotherOwner(state, personId)) return state
+  if (person.role === "admin" && !anotherAdmin(state, personId)) return state
   const people = state.settings.people.filter((p) => p.id !== personId)
   return record(state, actor, "People", `${state.settings.people.length} (${person.name} included)`, `${people.length} (${person.name} removed)`, { ...state.settings, people })
 }

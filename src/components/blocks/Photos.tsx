@@ -8,6 +8,7 @@ import type { PhotoItem } from "@/lib/photos/types"
 import type { AddPhotoResult } from "@/lib/photos/upload"
 import { cn } from "@/lib/utils"
 import { ConfirmDialog } from "./ConfirmDialog"
+import { EmptyState } from "./EmptyState"
 import { SectionHeading } from "./SectionHeading"
 
 // Photos: the pictures on one visit, for the visit panel, the job panel and the customer's visit page (docs/DATA_MODEL.md, photo). A grid
@@ -45,6 +46,8 @@ export interface PhotosProps {
   /** open the camera on a phone rather than the library; staff in the field want it, a customer picking an old photo does not */
   camera?: boolean
   heading?: string
+  /** the customer's first name, for the staff caption of their own photos ("Andrea · Nov 17"); "Customer" when left out */
+  customerName?: string
   /** no heading of its own: the job panel puts one heading over a group per visit, and this block is labelled by `heading` for a reader of the screen */
   bare?: boolean
   /** staff who may show a photo to the customer (a manager); a tech sees the photos and has no box. Default true */
@@ -56,13 +59,14 @@ export interface PhotosProps {
   className?: string
 }
 
-const caption = (p: PhotoItem, audience: "staff" | "customer") => {
+const caption = (p: PhotoItem, audience: "staff" | "customer", customerName = "Customer") => {
+  if (p.addedAtBooking) return `${audience === "customer" ? "You" : customerName} · Added when booked`
   const first = (p.addedByName ?? p.addedBy.split("@")[0] ?? "Staff").split(/\s+/)[0] ?? "Staff"
-  const who = audience === "customer" ? (p.byCustomer ? "You" : "Trailhead") : p.byCustomer ? "Customer" : `${first.charAt(0).toUpperCase()}${first.slice(1)}`
+  const who = audience === "customer" ? (p.byCustomer ? "You" : "Trailhead") : p.byCustomer ? customerName : `${first.charAt(0).toUpperCase()}${first.slice(1)}`
   return `${who} · ${shortDate(p.createdAt, TIME_ZONE)}`
 }
 
-function Tile({ photo, audience, canShow, onShow, onRemove, onAsk }: { photo: PhotoItem; audience: "staff" | "customer"; canShow: boolean; onShow?: PhotosProps["onShow"]; onRemove?: PhotosProps["onRemove"]; onAsk: (p: PhotoItem) => void }) {
+function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk }: { photo: PhotoItem; audience: "staff" | "customer"; customerName?: string; canShow: boolean; onShow?: PhotosProps["onShow"]; onRemove?: PhotosProps["onRemove"]; onAsk: (p: PhotoItem) => void }) {
   const box = useId()
   const [problem, setProblem] = useState("")
   const [shown, setShown] = useState(photo.shownToCustomer)
@@ -84,21 +88,20 @@ function Tile({ photo, audience, canShow, onShow, onRemove, onAsk }: { photo: Ph
   }
   return (
     <li data-slot="photo" data-photo-id={photo.id} className="flex min-w-0 flex-col gap-1.5">
-      <a href={photo.url} target="_blank" rel="noopener" aria-label={`Open photo, ${caption(photo, audience)}`} className="block overflow-hidden rounded-lg border border-border bg-stone">
+      <a href={photo.url} target="_blank" rel="noopener" aria-label={`Open photo, ${caption(photo, audience, customerName)}`} className="block overflow-hidden rounded-lg border border-border bg-stone">
         {/* A plain img on purpose: the picture is behind a sign-in, and next/image's optimizer fetches without the visitor's cookie. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.url} alt={`Photo added ${caption(photo, audience)}`} loading="lazy" className="aspect-square w-full object-cover" />
+        <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" className="aspect-square w-full object-cover" />
       </a>
-      <p className="text-xs text-muted-foreground">{caption(photo, audience)}</p>
+      <p className="text-xs text-muted-foreground">{caption(photo, audience, customerName)}</p>
       {staffOwn && (
         <div className="flex min-h-11 items-center gap-2 text-sm">
           <input id={box} type="checkbox" checked={shown} onChange={(e) => void toggle(e.target.checked)} aria-labelledby={`${box}-text`} className="size-5 shrink-0 accent-primary" />
           <span id={`${box}-text`}>Show to customer</span>
         </div>
       )}
-      {audience === "staff" && photo.byCustomer && <p className="text-xs text-muted-foreground">Added by the customer</p>}
       {photo.canRemove && onRemove && (
-        <Button type="button" variant="ghost" size="sm" className="min-h-11 self-start px-2 text-muted-foreground" onClick={() => onAsk(photo)}>
+        <Button type="button" variant="ghost" size="touch-sm" className="self-start px-2 text-muted-foreground" onClick={() => onAsk(photo)}>
           Remove
         </Button>
       )}
@@ -128,11 +131,11 @@ function PendingTile({ item, onRetry, onDismiss }: { item: PendingPhoto; onRetry
       {failed && (
         <div className="flex gap-1">
           {item.file && item.message === PHOTO_WORDS.uploadFailed && (
-            <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => onRetry(item)}>
+            <Button type="button" variant="outline" size="touch-sm" onClick={() => onRetry(item)}>
               Try again
             </Button>
           )}
-          <Button type="button" variant="ghost" size="sm" className="min-h-11 px-2" onClick={() => onDismiss(item.key)}>
+          <Button type="button" variant="ghost" size="touch-sm" className="px-2" onClick={() => onDismiss(item.key)}>
             Dismiss
           </Button>
         </div>
@@ -141,7 +144,7 @@ function PendingTile({ item, onRetry, onDismiss }: { item: PendingPhoto; onRetry
   )
 }
 
-export function Photos({ photos, audience = "staff", configured = true, onAdd, onShow, onRemove, camera = audience === "staff", heading = "Photos", bare = false, canShow = true, visitDone, initialPending = [], className }: PhotosProps) {
+export function Photos({ photos, audience = "staff", configured = true, onAdd, onShow, onRemove, camera = audience === "staff", heading = "Photos", customerName, bare = false, canShow = true, visitDone, initialPending = [], className }: PhotosProps) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<PendingPhoto[]>(initialPending)
@@ -196,14 +199,18 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
       ) : (
         <>
           {audience === "staff" && canShow && shown.some((p) => !p.byCustomer) && (
-            <p className="mt-2 text-sm text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Done."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Complete."}</p>
           )}
           {empty ? (
-            <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
+            audience === "customer" ? (
+              <EmptyState scene="photo" size="sm" title={PHOTO_WORDS.empty} className="mt-3" />
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
+            )
           ) : (
             <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
               {shown.map((p) => (
-                <Tile key={p.id} photo={p} audience={audience} canShow={canShow} onShow={onShow} onRemove={onRemove} onAsk={setAsked} />
+                <Tile key={p.id} photo={p} audience={audience} customerName={customerName} canShow={canShow} onShow={onShow} onRemove={onRemove} onAsk={setAsked} />
               ))}
               {pending.map((item) => (
                 <PendingTile key={item.key} item={item} onRetry={retry} onDismiss={(key) => setPending((rows) => rows.filter((r) => r.key !== key))} />
@@ -212,8 +219,8 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
           )}
           {onAdd && (
             <>
-              <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple {...(camera ? { capture: "environment" as const } : {})} onChange={onPick} aria-label="Choose photos" className="sr-only" tabIndex={-1} />
-              <Button type="button" variant="outline" className="mt-3 min-h-11" onClick={() => input.current?.click()}>
+              <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple {...(camera ? { capture: "environment" as const } : {})} onChange={onPick} aria-label="Pick photos" className="sr-only" tabIndex={-1} />
+              <Button size="touch" type="button" variant="outline" className="mt-3" onClick={() => input.current?.click()}>
                 Add photo
               </Button>
             </>

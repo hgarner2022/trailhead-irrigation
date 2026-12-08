@@ -12,7 +12,7 @@ beforeAll(() => {
 afterAll(() => vi.useRealTimers())
 
 const lines: TimelineLine[] = [
-  { id: "e3", at: "2026-11-17T18:00:00Z", actor: "Ryan", what: "Spring turn-on marked done, paid by Venmo", kind: "event" },
+  { id: "e3", at: "2026-11-17T18:00:00Z", actor: "Ryan", what: "Spring turn-on marked complete, paid by Venmo", kind: "event" },
   { id: "e2", at: "2026-11-16T15:00:00Z", actor: "Ryan", what: "Gate is open.\nDog stays inside.", kind: "event", note: "Gate is open.\nDog stays inside." },
   { id: "m1", at: "2026-11-15T16:00:00Z", actor: "Trailhead", what: "Text sent: day-before reminder", kind: "message" },
   { id: "e1", at: "2026-11-10T20:00:00Z", actor: "the customer", what: "Spring turn-on moved from Apr 20 to Apr 22", kind: "event" },
@@ -26,7 +26,7 @@ describe("NotesAndHistory", () => {
     render(<NotesAndHistory lines={lines} onAddNote={never} />)
     expect(screen.getByRole("heading", { name: "Notes and history" })).toBeInTheDocument()
     expect(items().map((li) => li.textContent)).toEqual([
-      "Nov 17 · Ryan · Spring turn-on marked done, paid by Venmo",
+      "Nov 17 · Ryan · Spring turn-on marked complete, paid by Venmo",
       "Nov 16 · Ryan · Gate is open.\nDog stays inside.",
       "Nov 15 · Trailhead · Text sent: day-before reminder",
       "Nov 10 · the customer · Spring turn-on moved from Apr 20 to Apr 22",
@@ -44,7 +44,7 @@ describe("NotesAndHistory", () => {
 
   it("says so when there is nothing yet, and still offers the add box", () => {
     render(<NotesAndHistory lines={[]} onAddNote={never} />)
-    expect(screen.getByText("No notes or history yet. Add a note and it shows here.")).toBeInTheDocument()
+    expect(screen.getByText("No notes or history yet.")).toBeInTheDocument()
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
     expect(screen.getByLabelText("Add a note")).toBeInTheDocument()
   })
@@ -110,20 +110,20 @@ describe("NotesAndHistory", () => {
     expect(items()).toHaveLength(4)
   })
 
-  it("announces a note that went in, quietly, and clears the announcement on the next edit", async () => {
+  it("leaves no result message in the section: a note that went in is a toast and the box clears", async () => {
     render(<NotesAndHistory lines={lines} onAddNote={never} />)
     await userEvent.type(screen.getByLabelText("Add a note"), "Back gate sticks")
     await userEvent.click(screen.getByRole("button", { name: "Add note" }))
-    expect(await screen.findByRole("status")).toHaveTextContent("Note added")
-    await userEvent.type(screen.getByLabelText("Add a note"), "x")
-    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+    await waitFor(() => expect(screen.getByLabelText("Add a note")).toHaveValue(""))
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(screen.queryByText("Note added")).toBeNull()
   })
 
   it("writes the year on a line that is not from this year, and only then", () => {
-    const old: TimelineLine = { id: "e0", at: "2025-11-09T20:00:00Z", actor: "Ryan", what: "Spring turn-on marked done", kind: "event" }
+    const old: TimelineLine = { id: "e0", at: "2025-11-09T20:00:00Z", actor: "Ryan", what: "Spring turn-on marked complete", kind: "event" }
     render(<NotesAndHistory lines={[...lines, old]} now={new Date("2026-11-20T12:00:00Z")} onAddNote={never} />)
-    expect(items()[0]!.textContent).toBe("Nov 17 · Ryan · Spring turn-on marked done, paid by Venmo")
-    expect(items().at(-1)!.textContent).toBe("Nov 9, 2025 · Ryan · Spring turn-on marked done")
+    expect(items()[0]!.textContent).toBe("Nov 17 · Ryan · Spring turn-on marked complete, paid by Venmo")
+    expect(items().at(-1)!.textContent).toBe("Nov 9, 2025 · Ryan · Spring turn-on marked complete")
     expect(lineDate("2026-12-31T23:30:00Z", new Date("2026-01-02T12:00:00Z"))).toBe("Dec 31")
     expect(lineDate("2027-01-02T12:00:00Z", new Date("2026-12-31T12:00:00Z"))).toBe("Jan 2, 2027")
   })

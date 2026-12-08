@@ -1,11 +1,13 @@
 import Image from "next/image"
-import { CheckCircle2 } from "lucide-react"
+import { Tick } from "@/components/blocks/Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { BUSINESS } from "@/emails/format"
 import { textRyanHref } from "@/lib/portal/words"
+import { VisitReport } from "@/components/blocks/VisitReport"
 import { PayForm, type PayAction } from "./PayForm"
-import { dueWords, lineTotal, money, paidWords, payLabel, type PayBill } from "./pay-model"
+import { dueWords, introWords, lineTotal, money, paidWords, payLabel, payWithLabel, receiptHref, type PayBill } from "./pay-model"
+import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 
 // The pay page: one invoice, as the customer sees it, on a phone first. The Trailhead badge, "Your invoice", the frozen lines, the tax
 // line only when there is tax, the total, the due day and one button that opens Stripe's card form. A paid invoice says when and
@@ -16,50 +18,29 @@ export interface PayScreenProps {
   bill: PayBill
   /** opens Stripe's card form (redirects); a stub in stories */
   payAction: PayAction
+  /** pays with the card on file in one tap, for a bill that carries `savedCard`; left out where the page cannot (the live page today) */
+  payWithSavedAction?: PayAction
 }
 
 function Lines({ bill }: { bill: PayBill }) {
-  return (
-    <dl data-slot="pay-lines" className="divide-y divide-border border-y border-border">
-      {bill.lines.map((line, i) => (
-        // One wrapper per line with the dt and every dd as its direct children (a dl's groups may not nest a second div), laid out on a grid: the name and the price on the first row, the description and "N at $X" under the name.
-        <div key={`${line.name}-${i}`} className="grid grid-cols-[1fr_auto] gap-x-4 py-3">
-          <dt className="col-start-1 row-start-1 min-w-0 text-base font-medium text-foreground">{line.name}</dt>
-          <dd className="col-start-2 row-start-1 text-base text-foreground tabular-nums">{money(lineTotal(line))}</dd>
-          {line.description && <dd className="col-start-1 mt-0.5 text-sm text-muted-foreground">{line.description}</dd>}
-          {line.quantity > 1 && <dd className="col-start-1 mt-0.5 text-sm text-muted-foreground">{line.quantity} at {money(line.unitPrice)}</dd>}
-        </div>
-      ))}
-      {bill.tax > 0 && (
-        <div className="flex items-baseline justify-between gap-4 py-3">
-          <dt className="text-base text-foreground">Tax</dt>
-          <dd className="text-base text-foreground tabular-nums">{money(bill.tax)}</dd>
-        </div>
-      )}
-    </dl>
-  )
+  const lines = bill.lines.map((line) => ({ name: line.name, value: money(lineTotal(line)), notes: [line.description, line.quantity > 1 && `${line.quantity} at ${money(line.unitPrice)}`] }))
+  return <PriceLines data-slot="pay-lines" lines={bill.tax > 0 ? [...lines, { name: "Tax", value: money(bill.tax) }] : lines} />
 }
 
-function Total({ bill }: { bill: PayBill }) {
-  return (
-    <div data-slot="pay-total" className="mt-4 flex items-baseline justify-between gap-4">
-      <p className="text-base font-medium text-foreground">Total</p>
-      <p className="font-display text-4xl leading-none text-navy tabular-nums">{money(bill.total)}</p>
-    </div>
-  )
-}
-
-function Open({ bill, payAction }: PayScreenProps) {
+function Open({ bill, payAction, payWithSavedAction }: PayScreenProps) {
+  const saved = bill.savedCard && payWithSavedAction ? { label: payWithLabel(bill, bill.savedCard), action: payWithSavedAction } : undefined
   return (
     <>
       <Lines bill={bill} />
-      <Total bill={bill} />
-      <p data-slot="pay-due" className={bill.status === "overdue" ? "mt-1 text-right text-sm font-medium text-warning" : "mt-1 text-right text-sm text-muted-foreground"}>
-        {dueWords(bill)}
-      </p>
-      <p className="mt-6 text-sm text-foreground">You can keep the card for future visits on the next page.</p>
-      <div className="mt-3">
-        <PayForm label={payLabel(bill)} action={payAction} />
+      {bill.report && <VisitReport report={bill.report} className="mt-6" />}
+      <PriceTotal
+        data-slot="pay-total"
+        value={money(bill.total)}
+        note={<p data-slot="pay-due" className={bill.status === "overdue" ? "mt-1 text-right type-meta font-medium text-warning" : "mt-1 text-right type-meta text-muted-foreground"}>{dueWords(bill)}</p>}
+      />
+      {!saved && <p className="mt-6 text-sm text-foreground">To keep this card for future visits, tick “Save my payment method for future use” on the next page.</p>}
+      <div className={saved ? "mt-6" : "mt-3"}>
+        <PayForm label={payLabel(bill)} action={payAction} saved={saved} />
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Paid by check, Venmo or cash already? Nothing to do.</p>
     </>
@@ -70,16 +51,17 @@ function Paid({ bill }: { bill: PayBill }) {
   return (
     <>
       <Lines bill={bill} />
-      <Total bill={bill} />
+      {bill.report && <VisitReport report={bill.report} className="mt-6" />}
+      <PriceTotal data-slot="pay-total" value={money(bill.total)} />
       <p data-slot="pay-paid" className="mt-6 flex items-center gap-2 text-base font-medium text-positive-deep">
-        <CheckCircle2 className="size-5 shrink-0 text-positive" aria-hidden />
+        <Tick className="size-5 text-current" />
         {paidWords(bill)}
       </p>
-      {/* The receipt right here (UX audit row 13): the card receipt once Stripe has one, else the customer's visits, where every receipt is. */}
+      {/* The receipt right here (UX audit row 13): our printable receipt page, the one receipt address, which carries the card receipt link inside it. */}
       <Button asChild variant="outline" size="lg" className="mt-4 w-full">
-        <a href={bill.receiptUrl ?? "/account/visits"}>View the receipt</a>
+        <a href={receiptHref(bill)}>View the receipt</a>
       </Button>
-      <Button asChild variant="ghost" size="lg" className="mt-2 w-full">
+      <Button asChild variant="link" size="lg" className="mt-2 w-full font-semibold text-primary-deep underline underline-offset-2">
         <a href="/account">Open your Trailhead account</a>
       </Button>
     </>
@@ -90,10 +72,10 @@ function Canceled() {
   const link = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
     <div data-slot="pay-cancelled" className="border-y border-border py-6">
-      <p className="text-base font-medium text-foreground">This invoice was voided.</p>
+      <p className="text-base font-medium text-foreground">This invoice was canceled.</p>
       <p className="mt-1 text-sm text-muted-foreground">
         {"Nothing is due. "}
-        <a href={textRyanHref("Hi Ryan, I have a question about a voided invoice.")} className={link}>
+        <a href={textRyanHref("Hi Ryan, I have a question about a canceled invoice.")} className={link}>
           Text Ryan
         </a>
         {" if you have a question, at "}
@@ -106,17 +88,17 @@ function Canceled() {
   )
 }
 
-export function PayScreen({ bill, payAction }: PayScreenProps) {
+export function PayScreen({ bill, payAction, payWithSavedAction }: PayScreenProps) {
   return (
     <main data-slot="pay-screen" className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
       <Card className="h-fit w-full max-w-md">
         <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8">
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
-          <h1 className="mt-5 font-display text-4xl leading-none text-navy">Your invoice</h1>
+          <h1 className="mt-5 type-title text-navy">Your invoice</h1>
           <p className="mt-2 mb-6 text-base text-muted-foreground">
-            Hi {bill.firstName}, here is invoice {bill.number}.
+            {introWords(bill)}
           </p>
-          {bill.status === "cancelled" ? <Canceled /> : bill.status === "paid" ? <Paid bill={bill} /> : <Open bill={bill} payAction={payAction} />}
+          {bill.status === "cancelled" ? <Canceled /> : bill.status === "paid" ? <Paid bill={bill} /> : <Open bill={bill} payAction={payAction} payWithSavedAction={payWithSavedAction} />}
         </CardContent>
       </Card>
     </main>

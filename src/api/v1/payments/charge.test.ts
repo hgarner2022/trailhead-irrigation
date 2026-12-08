@@ -92,7 +92,7 @@ describe("payments.chargeCard", () => {
   it("refuses a customer with no card Stripe holds and a charge that is still going through", async () => {
     const v = await doneRepair()
     await db.update(s.customer).set({ stripePaymentMethodId: null }).where(eq(s.customer.id, "c100"))
-    await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no card on file. Choose another way." })
+    await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no card on file. Pick another way." })
     await db.update(s.customer).set({ stripePaymentMethodId: "pm_dana" }).where(eq(s.customer.id, "c100"))
     await db.insert(s.charge).values({ organizationId: (await db.select().from(s.visit).where(eq(s.visit.id, v.id)))[0]!.organizationId, jobId: v.jobId, visitId: v.id, customerId: "c100", attempt: 1, amount: 145, status: "pending", method: "card_on_file", paidOn: "2027-05-07" })
     await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/still going through/) })
@@ -117,7 +117,7 @@ describe("payments.chargeCard", () => {
     const [retry] = await db.select().from(s.queueItem).where(eq(s.queueItem.key, `${v.id}:retry`))
     expect(retry).toMatchObject({ kind: "pass-charge", status: "pending", payload: { visitId: v.id, retry: true } })
     expect(retry!.runAfter.toISOString()).toBe("2027-05-10T20:00:00.000Z")
-    await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "conflict", message: "The card didn't go through. Choose another way." })
+    await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "conflict", message: "The card didn't go through. Pick another way." })
     expect(await rows(v.id)).toHaveLength(1)
     expect(await eventsOf(db, { kind: "payment.failed", visitId: v.id })).toHaveLength(1)
   })
@@ -175,27 +175,49 @@ describe("what the review found", () => {
   })
 })
 
-describe("a tech collects and changes nothing else", () => {
+describe("a tech collects, and refunds, cancels and edits, on their own visits only", () => {
   const asTech = () => ctxFor(db, tech, "2027-05-07T20:00:00Z")
-  it("may Mark done, undo it, charge the card, record a payment and send an invoice", async () => {
+  // a tech sees and acts on only the visits assigned to them (src/api/v1/visible.ts), so each visit here is given to the tech first
+  const TECH_PERSON = "person_tech_charge"
+  const giveTech = async (id: string) => {
+    const [org] = await db.select({ id: s.organization.id }).from(s.organization)
+    await db.insert(s.person).values({ id: TECH_PERSON, organizationId: org!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+    await db.update(s.visit).set({ personId: TECH_PERSON }).where(eq(s.visit.id, id))
+  }
+  it("may Mark done, undo it, charge the card, record a payment and send an invoice, on a visit of their own", async () => {
     const a = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
+    await giveTech(a.id)
     expect(await callApi(asTech(), visitsMarkClosed, { id: a.id })).toMatchObject({ status: "completed" })
     expect(await callApi(asTech(), visitsMarkClosed, { id: a.id, undo: true })).toMatchObject({ status: "scheduled" })
     await callApi(asTech(), visitsMarkClosed, { id: a.id })
     expect(await callApi(asTech(), paymentsChargeCard, { visitId: a.id })).toMatchObject({ status: "succeeded", method: "card_on_file" })
     const b = await doneRepair()
+    await giveTech(b.id)
     expect(await callApi(asTech(), paymentsRecord, { jobId: b.jobId, visitId: b.id, amount: 145, method: "check" })).toMatchObject({ amount: 145, method: "check", reference: null })
     const c = await doneRepair()
+    await giveTech(c.id)
     expect(await callApi(asTech(), invoicesSend, { jobId: c.jobId })).toMatchObject({ total: 145 })
   })
 
-  it("may not refund, cancel, edit a visit or change a price", async () => {
+  it("may not refund, cancel, edit or reprice a visit that is someone else's: it answers not found, like a missing one", async () => {
     const v = await doneRepair()
     const paid = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "cash" })
-    await expect(callApi(asTech(), paymentsRefund, { paymentId: paid.id })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(asTech(), paymentsRefund, { paymentId: paid.id })).rejects.toMatchObject({ code: "not_found" })
     const open = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
-    await expect(callApi(asTech(), visitsCancel, { id: open.id })).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30 })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(asTech(), visitsCancel, { id: open.id })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30 })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(asTech(), visitsUpdate, { id: open.id, price: 1 })).rejects.toMatchObject({ code: "not_found" })
+  })
+
+  it("may refund, edit, reprice and cancel on a visit of their own (Hannah, Dec 1 2026)", async () => {
+    const v = await doneRepair()
+    await giveTech(v.id)
+    const paid = await callApi(asTech(), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "cash" })
+    expect(await callApi(asTech(), paymentsRefund, { paymentId: paid.id })).toMatchObject({ amount: -145, refundsPaymentId: paid.id })
+    const open = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
+    await giveTech(open.id)
+    expect(await callApi(asTech(), visitsUpdate, { id: open.id, durationMinutes: 30, price: 160 })).toMatchObject({ durationMinutes: 30, amount: 160 })
+    expect(await callApi(asTech(), visitsCancel, { id: open.id })).toMatchObject({ status: "cancelled" })
   })
 })
 

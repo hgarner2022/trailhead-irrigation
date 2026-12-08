@@ -13,12 +13,19 @@ import { buttonVariants } from "@/components/ui/button"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
-export const metadata: Metadata = {
-  title: "Sprinkler Repair in Erie, CO",
-  description:
-    "Sprinkler repair for $145 a visit. We come out, diagnose the problem and take care of small fixes where we can. Heads, valves, leaks and controllers. Erie and the Front Range.",
-  alternates: { canonical: `${siteConfig.url}/sprinkler-repair` },
+// The visit price is the repair row Settings edits; no visit length is published (nobody has said how long a repair takes, Hannah Nov 30 2026), the hourly rate is REPAIR_HOURLY_RATE (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await sitePrices()
+  return {
+    title: "Sprinkler Repair in Erie, CO",
+    description: `Sprinkler repair for ${dollars(p.repair.visit)} a visit. We come out, diagnose the problem and take care of small fixes where we can. Heads, valves, leaks and controllers. Erie and the Front Range.`,
+    alternates: { canonical: `${siteConfig.url}/sprinkler-repair` },
+  }
 }
 
 /**
@@ -27,9 +34,9 @@ export const metadata: Metadata = {
  * earner in Search Console, so the page answers price and what the visit
  * covers first.
  *
- * Facts: the $145 visit and what it covers come from Jobber's "Sprinkler
- * Repair Assessment" service. The $145/hour labor rate is Hannah's number
- * (Nov 2026). The problem list comes from
+ * Facts: the visit price is the `repair` service row (Settings > Services) and what it covers comes from Jobber's "Sprinkler
+ * Repair Assessment" service. The hourly labor rate is Hannah's number (Nov 2026), kept once in
+ * REPAIR_HOURLY_RATE (src/lib/catalogue/prices.ts). The problem list comes from
  * /blog/signs-irrigation-system-needs-repair, without the cost ranges
  * (parts change). The "no PVC to spray heads" rule comes from the /services
  * definition block. House style: warm, plain, no em dashes.
@@ -62,11 +69,11 @@ const PROBLEMS = [
   },
 ]
 
-const STEPS = [
+const steps = (p: Prices) => [
   { title: "We run every zone", body: "Not just the one you called about, so you know the state of the whole system." },
   {
     title: "We take care of small fixes where we can",
-    body: "A head, a nozzle, an adjustment or a small leak at a visible fitting is part of the $145 when it can be done in the visit.",
+    body: `A head, a nozzle, an adjustment or a small leak at a visible fitting is part of the ${dollars(p.repair.visit)} when it can be done in the visit.`,
   },
   {
     title: "Anything bigger gets a price first",
@@ -75,11 +82,11 @@ const STEPS = [
   { title: "We show you what we did", body: "Which zone, which head, what to watch. If something we fixed gives you trouble, call us." },
 ]
 
-const REPAIR_FAQS = [
+const repairFaqs = (p: Prices) => [
   {
     question: "How much does sprinkler repair cost?",
     answer:
-      "A repair visit is $145 and takes about 45 minutes to an hour. That covers the diagnosis, and we take care of small fixes where we can, like a head, a nozzle or an adjustment. Anything bigger is priced before we start, at $145 an hour plus parts.",
+      `A repair visit is ${dollars(p.repair.visit)}. That covers the diagnosis, and we take care of small fixes where we can, like a head, a nozzle or an adjustment. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
   },
   {
     question: "What happens on a repair visit?",
@@ -108,7 +115,7 @@ const REPAIR_FAQS = [
   },
   {
     question: "Is there a trip fee or a separate diagnostic fee?",
-    answer: "The $145 visit is the diagnosis, and small fixes we can do during it are included. That is the whole charge for the visit.",
+    answer: `The ${dollars(p.repair.visit)} visit is the diagnosis, and small fixes we can do during it are included. That is the whole charge for the visit.`,
   },
   {
     question: "Which cities do you serve for sprinkler repair?",
@@ -119,7 +126,10 @@ const REPAIR_FAQS = [
 
 const REPAIR_REVIEWS = reviewsFor("repair", 3)
 
-export default function SprinklerRepairPage() {
+export default async function SprinklerRepairPage() {
+  const p = await sitePrices()
+  const REPAIR_FAQS = repairFaqs(p)
+  const STEPS = steps(p)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(REPAIR_FAQS)) }} />
@@ -159,7 +169,7 @@ export default function SprinklerRepairPage() {
                 valves are on the truck, and we work on every residential brand.
               </p>
               <p className="text-muted-foreground">
-                If it needs more than the visit covers, you get a price before we start, at $145 an hour plus parts.
+                If it needs more than the visit covers, you get a price before we start, at {dollars(p.repair.hourly)} an hour plus parts.
                 You decide what to do with it. If the system is past patching, we say so, and a{" "}
                 <Link href="/sprinkler-installation" className="text-primary hover:underline font-medium">
                   new system
@@ -172,13 +182,12 @@ export default function SprinklerRepairPage() {
               <CardContent className="p-8 flex flex-col h-full">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
                 <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">$145</span>
+                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.repair.visit)}</span>
                   <span className="text-muted-foreground">per visit, small fixes included</span>
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["Bigger repairs", "$145 an hour plus parts, priced first"],
-                    ["The visit", "About 45 minutes to an hour"],
+                    ["Bigger repairs", `${dollars(p.repair.hourly)} an hour plus parts, priced first`],
                     ["Brands", "Hunter, Rain Bird, Toro, Orbit and more"],
                     ["When", "Any time the water is on, spring through fall"],
                   ].map(([k, v]) => (

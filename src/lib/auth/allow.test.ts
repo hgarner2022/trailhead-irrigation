@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { classify } from "./allow"
 
-const admins = [{ email: "Ryan@Example.com", role: "owner" as const }]
+const admins = [{ email: "Ryan@Example.com", role: "admin" as const }]
 const customers = [{ email: "andrea@example.com", customerId: "c1" }]
 
 describe("classify", () => {
   it("finds an admin with their role, ignoring case and spaces", () => {
-    expect(classify(" ryan@example.com ", admins, customers)).toEqual({ kind: "admin", role: "owner" })
+    expect(classify(" ryan@example.com ", admins, customers)).toEqual({ kind: "admin", role: "admin" })
   })
   it("finds a customer", () => {
     expect(classify("ANDREA@example.com", admins, customers)).toEqual({ kind: "customer", customerId: "c1" })

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import type { RowData } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ChevronDown, Download, Search, SlidersHorizontal, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { downloadCsv, rowsToCsv } from "./data-grid-csv"
+import { PhoneFilterButton, PhoneFilterSheet } from "./PhoneList"
 import { SELECT_COLUMN, headerText, type GridTable } from "./data-grid-table"
 
 // The row of controls above a DataGrid (search, filter chips, the Columns menu,
@@ -37,6 +39,8 @@ interface ToolbarProps<T extends RowData> {
   filters: GridFilter[]
   exportName?: string
   disabled?: boolean
+  /** a phone (the grid is drawn as cards): ONE search box and ONE Filter button that opens a sheet with every filter; no Columns and no Export (Hannah, Dec 1 2026: the row of menus took half the screen) */
+  phone?: boolean
 }
 
 // Radix closes the menu after a select; these menus stay open so several
@@ -74,7 +78,7 @@ function FilterChip<T extends RowData>({ table, filter, disabled }: { table: Gri
     <span
       data-slot="data-grid-chip"
       className={cn(
-        "inline-flex h-9 items-center rounded-lg border text-sm font-medium",
+        "inline-flex h-9 items-center rounded-lg border type-admin-label",
         active ? "border-primary/40 bg-primary/10 text-primary-deep" : "border-border bg-background text-foreground",
       )}
     >
@@ -84,7 +88,7 @@ function FilterChip<T extends RowData>({ table, filter, disabled }: { table: Gri
             type="button"
             data-active={active}
             disabled={disabled}
-            className="inline-flex h-full cursor-pointer items-center gap-1 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-full cursor-pointer items-center gap-1 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             {active ? `${filter.label}: ${summary}` : filter.label}
             <ChevronDown className="size-3.5" aria-hidden />
@@ -111,7 +115,7 @@ function FilterChip<T extends RowData>({ table, filter, disabled }: { table: Gri
           aria-label={`Clear ${filter.label} filter`}
           disabled={disabled}
           onClick={() => column?.setFilterValue(undefined)}
-          className="flex h-full cursor-pointer items-center pr-2 pl-1 hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="flex h-full cursor-pointer items-center pr-2 pl-1 hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-3.5" aria-hidden />
         </button>
@@ -140,7 +144,7 @@ function ColumnsMenu<T extends RowData>({ table, nameId, disabled }: Pick<Toolba
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="h-9 text-sm" disabled={disabled}>
+        <Button variant="outline" size="compact" disabled={disabled}>
           <SlidersHorizontal className="size-3.5" aria-hidden />
           Columns
         </Button>
@@ -191,17 +195,40 @@ function ExportButton<T extends RowData>({ table, exportName, disabled }: Pick<T
     downloadCsv(exportName, rowsToCsv(header, records))
   }
   return (
-    <Button variant="outline" size="sm" className="h-9 text-sm" disabled={disabled || rows.length === 0} onClick={save}>
+    <Button variant="outline" size="compact" disabled={disabled || rows.length === 0} onClick={save}>
       <Download className="size-3.5" aria-hidden />
       Export {rows.length} {rows.length === 1 ? "row" : "rows"}
     </Button>
   )
 }
 
-export function DataGridToolbar<T extends RowData>({ table, nameId, search, filters, exportName, disabled }: ToolbarProps<T>) {
+/** The phone's toolbar: the search box at the row's width and the one Filter button (`PhoneList`'s own button and sheet). */
+function PhoneToolbar<T extends RowData>({ table, search, filters, disabled }: Pick<ToolbarProps<T>, "table" | "search" | "filters" | "disabled">) {
+  const [open, setOpen] = useState(false)
+  const column = search ? table.getColumn(search.column) : undefined
+  const valueOf = (id: string) => (table.getColumn(id)?.getFilterValue() as string[] | undefined) ?? []
+  const shown = filters.map((f) => ({ id: f.column, label: f.label, options: f.options, value: valueOf(f.column) }))
+  const active = shown.reduce((n, f) => n + f.value.length, 0)
+  if (!column && filters.length === 0) return null
+  return (
+    <div data-slot="data-grid-toolbar" data-phone className="flex gap-2">
+      {search && column && (
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-12 pl-9" />
+        </div>
+      )}
+      {filters.length > 0 && <PhoneFilterButton active={active} disabled={disabled} onClick={() => setOpen(true)} />}
+      <PhoneFilterSheet open={open} onOpenChange={setOpen} filters={shown} onFilter={(id, value) => table.getColumn(id)?.setFilterValue(value.length ? value : undefined)} />
+    </div>
+  )
+}
+
+export function DataGridToolbar<T extends RowData>({ table, nameId, search, filters, exportName, disabled, phone }: ToolbarProps<T>) {
   const chipIds = filters.map((f) => f.column)
   const anyActive = table.state.columnFilters.some((f) => chipIds.includes(f.id))
   const clear = () => table.setColumnFilters((current) => current.filter((f) => !chipIds.includes(f.id)))
+  if (phone) return <PhoneToolbar table={table} search={search} filters={filters} disabled={disabled} />
   return (
     <div data-slot="data-grid-toolbar" className="flex flex-wrap items-center gap-2">
       <SearchBox table={table} search={search} disabled={disabled} />
@@ -209,7 +236,7 @@ export function DataGridToolbar<T extends RowData>({ table, nameId, search, filt
         <FilterChip key={filter.column} table={table} filter={filter} disabled={disabled} />
       ))}
       {anyActive && (
-        <Button variant="ghost" size="sm" className="h-9" onClick={clear} disabled={disabled}>
+        <Button variant="ghost" size="compact" onClick={clear} disabled={disabled}>
           Clear filters
         </Button>
       )}
@@ -235,7 +262,7 @@ export function DataGridBulkBar<T extends RowData>({ table, actions }: { table: 
         {text}
       </div>
       {selected > 0 && (
-        <div data-slot="data-grid-bulk" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-stone px-4 py-2 text-sm">
+        <div data-slot="data-grid-bulk" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-stone px-4 py-2 type-admin-body">
           <span className="font-medium">{text}</span>
           {actions.map((action) => (
             <Button key={action.label} size="sm" variant="outline" disabled={present.length === 0} onClick={() => action.onClick(present.map((r) => r.original))}>

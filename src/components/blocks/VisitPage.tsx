@@ -1,17 +1,19 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { Check, Home, MapPin } from "lucide-react"
+import { Home } from "lucide-react"
+import { Tick } from "./Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ADD_IT_BACK, CANCEL_CHANGED_MIND } from "@/lib/portal/words"
 import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { InvoiceBanner } from "./InvoiceBanner"
-import { StatusPill } from "./StatusPill"
+import { StatusPill, type PillStatus } from "./StatusPill"
+import { SummaryBand } from "./SummaryBand"
 import { TextRyan } from "./TextRyan"
 
-// One visit's page (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4): the invoice waiting if there is one, the service with its pill, the day sentence (the
-// day alone until the day-before text told the window), where, someone must be home, what is included, what it costs or what was paid with each receipt, and then what the
-// customer may do: Reschedule, Cancel visit and Add to calendar before the 24-hour cut-off with the last minute said in words, Text Ryan and Call Ryan after it. The
+// One visit's page, laid out like a record page (docs/plans/2026-11-19-customer-side-polish-research.md, section 1e): the invoice waiting if there is one, the title with its status
+// badge and Reschedule as the one primary action at the top right, a summary band of the key facts (when with its exact time, who, where, the money badge), one white card for
+// what is included, what it costs and the receipts, then Cancel visit and Add to calendar before the 24-hour cut-off with the last minute said in words, Text Ryan and Call Ryan after it. The
 // buttons that act are slots the screen fills (they carry the server actions); everything else is text from the model. Pure props, server-safe.
 
 export interface VisitPageProps {
@@ -21,7 +23,11 @@ export interface VisitPageProps {
   calendarSlot?: ReactNode
   /** the Photos section (a client block that carries the upload and the server actions); left out where photos are not offered */
   photosSlot?: ReactNode
+  /** above everything: the quiet timing banner when this visit has no day and we are asking for a preference (the Preference request's link opens here) */
+  topSlot?: ReactNode
 }
+
+const moneyStatus: Record<VisitPageModel["money"]["tone"], PillStatus> = { paid: "paid", unpaid: "owed", "invoice-sent": "bill-sent", "past-due": "overdue", none: "not-yet" }
 
 function Fact({ icon: Icon, children }: { icon: typeof Home; children: ReactNode }) {
   return (
@@ -32,65 +38,84 @@ function Fact({ icon: Icon, children }: { icon: typeof Home; children: ReactNode
   )
 }
 
-export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, photosSlot }: VisitPageProps) {
+export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, photosSlot, topSlot }: VisitPageProps) {
   const inside = m.reschedule === "text" && m.cancel === "text"
+  // the card holds what is included, the price and the receipts; with none of them it is not drawn at all (an empty white card under the band was "too much going on")
+  const hasDetails = Boolean(m.mustBeHome || m.included || m.priceLine || m.receipts.length > 0)
   return (
-    <main data-slot="account-visit" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
-      <Link href="/account/visits" className="inline-flex min-h-11 items-center text-base font-semibold text-primary-deep underline underline-offset-2">
-        Visits
-      </Link>
+    <main data-slot="account-visit" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8 sm:py-12">
+      {topSlot}
       {m.invoice && <InvoiceBanner jobName={m.service} total={m.invoice.total} dueOn={m.invoice.dueOn} status={m.invoice.status} payHref={m.invoice.payHref} />}
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-display text-[1.75rem] font-semibold leading-none text-navy">{m.service}</h1>
-          {m.label && <span className="rounded-full border border-border bg-stone px-2 py-0.5 text-xs font-semibold text-navy-light">{m.label}</span>}
-          <StatusPill status={m.pill.status} label={m.pill.label} />
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="type-title text-navy">{m.service}</h1>
+            <StatusPill status={m.pill.status} label={m.pill.label} />
+          </div>
+          {m.label && <p className="text-sm font-semibold text-navy-light">{m.label}</p>}
         </div>
-        <p data-slot="day-line" className="text-lg text-foreground">
-          {m.dayLine}
-        </p>
+        {m.reschedule === "yes" && <div data-slot="visit-primary">{rescheduleSlot}</div>}
       </header>
-      <Card>
-        <CardContent className="space-y-3 p-5">
-          <Fact icon={MapPin}>{m.where}</Fact>
-          {m.mustBeHome && <Fact icon={Home}>Someone must be home</Fact>}
-          {m.included && (
-            <div className="space-y-1 pt-1">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{"What's included"}</h2>
-              <p className="text-base text-foreground">{m.included}</p>
-            </div>
-          )}
-          {m.priceLine && <p className="pt-1 text-base text-foreground">{m.priceLine}</p>}
-          {m.money.label && <p className="pt-1 text-base font-semibold text-foreground">{m.money.label}</p>}
-          {m.receipts.length > 0 && (
-            <ul className="space-y-1 pt-1">
-              {m.receipts.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 text-base text-foreground">
-                  <span className="inline-flex items-center gap-2">
-                    <Check aria-hidden className="size-4 text-positive" />
-                    {r.words}
-                  </span>
-                  <Link href={r.href} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
-                    Receipt
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <SummaryBand
+        items={[
+          { label: "When", value: m.dayHeading },
+          ...(m.who ? [{ label: "Who", value: m.who }] : []),
+          { label: "Where", value: m.where },
+          // the invoice banner above already says what is owed and when; the Money item would say it a second time
+          ...(m.money.label && !m.invoice ? [{ label: "Money", value: <StatusPill status={moneyStatus[m.money.tone]} label={m.money.label} /> }] : []),
+        ]}
+      />
+      {m.dayDetail && !m.who && (
+        <p data-slot="day-line" className="text-base text-foreground">
+          {m.dayDetail}
+        </p>
+      )}
+      {hasDetails && (
+        <Card>
+          <CardContent className="space-y-3 p-4 sm:p-6">
+            {m.mustBeHome && <Fact icon={Home}>Someone must be home</Fact>}
+            {m.included && (
+              <div className="space-y-1">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{"What's included"}</h2>
+                <p className="text-base text-foreground">{m.included}</p>
+              </div>
+            )}
+            {m.priceLine && <p className="text-base text-foreground">{m.priceLine}</p>}
+            {m.receipts.length > 0 && (
+              <ul className="space-y-1">
+                {m.receipts.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 text-base text-foreground">
+                    <span className="inline-flex items-center gap-2">
+                      <Tick />
+                      {r.words}
+                    </span>
+                    <Link href={r.href} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
+                      Receipt
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
       {photosSlot}
       {(m.reschedule !== "no" || m.cancel !== "no") && (
         <section aria-label="Change this visit" data-slot="visit-actions" data-state={inside ? "text" : "online"} className="space-y-3">
-          {m.reschedule === "yes" && <div className="flex flex-wrap items-center gap-x-6 gap-y-2">{rescheduleSlot}{m.cancel === "yes" && cancelSlot}</div>}
+          {m.reschedule === "yes" && m.cancel === "yes" && <div>{cancelSlot}</div>}
           {m.reschedule !== "yes" && m.cancel === "yes" && (
             <div className="space-y-3">
               <div>{cancelSlot}</div>
-              <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
-              <TextRyan textHref={m.textHref} why={false} />
+              {/* only a visit whose day is changed by text; a visit with no day yet is never told to pick another day */}
+              {m.reschedule === "text" && (
+                <>
+                  <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
+                  <TextRyan textHref={m.textHref} why={false} quiet={Boolean(m.invoice)} />
+                </>
+              )}
             </div>
           )}
-          {m.cancel === "text" && <TextRyan textHref={m.textHref} why />}
+          {m.cancel === "text" && <TextRyan textHref={m.textHref} why quiet={Boolean(m.invoice)} />}
           {m.canCalendar && m.cancel !== "text" && <div>{calendarSlot}</div>}
           {m.changeLine && <p className="text-sm text-muted-foreground">{m.changeLine}</p>}
           {inside && m.canCalendar && <div>{calendarSlot}</div>}
@@ -107,8 +132,9 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
             </a>
             {` ${ADD_IT_BACK}`}
           </p>
-          <Button asChild>
-            <a href="/book">Book Online</a>
+          {/* with an invoice to pay, Pay now is the one filled button */}
+          <Button asChild variant={m.invoice ? "outline" : "default"}>
+            <a href="/book">Book a visit</a>
           </Button>
         </section>
       )}

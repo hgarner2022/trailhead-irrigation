@@ -3,21 +3,24 @@ import Link from "next/link"
 import { CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Stack } from "@/components/ui/grid"
+import { DayAtTime } from "./DayAtTime"
+import { EmptyState } from "./EmptyState"
 import { cn } from "@/lib/utils"
 
-// The first thing on an account's Home: what is coming (docs/plans/2026-11-18-customer-portal-v2-design.md, section 3). The day as the heading, then one sentence that is
-// either "We'll text your window the day before." or the window and who is coming once it was told, then the service and the street, and "Someone must be home" when the
-// property says so. The two actions (Reschedule and Cancel visit, or Text Ryan and Call Ryan inside 24 hours) are slots the screen fills. With no visit the card says
-// "Nothing booked right now." and offers Book Online. Pure props, server-safe; top-aligned so it is never stretched to its neighbour's height.
+// The first thing on an account's Home: what is coming (docs/plans/2026-11-19-customer-side-polish-research.md, section 1a). The day with its exact time is the one headline
+// ("Wednesday, April 28 at 10:30 am"), read once; under it who is coming, then the service and the street, and "Someone must be home" when the property says so. The two
+// actions (Reschedule as the one filled button and Cancel visit as a quiet link, or Text Ryan and Call Ryan inside 24 hours) are a slot the screen fills. With no visit the card
+// is the shared EmptyState: the trail drawing, "Nothing booked right now." and Book a visit. Spacing is the 8-point scale: 8 inside a group, 16 between groups. Pure props, server-safe.
 
 export interface NextVisitProps {
-  /** "Wednesday, April 28", "Pick a day" or "Day coming soon" */
+  /** "Wednesday, April 28 at 10:30 am"; "Wednesday, April 28" while the time is not set; "Pick a day" or "Day coming soon" */
   heading: string
-  /** the sentence under it: the window promise, or the window with who is coming */
-  detail: string
+  /** the line under it: who is coming, or what happens next ("We'll text you the time the day before."); omitted when there is nothing to add */
+  detail?: string | null
   /** "Spring turn-on" */
   service: string
-  /** "412 Briggs Street, Erie" */
+  /** "480 Briggs St, Erie" */
   where: string
   /** "Season Pass 2027" */
   label?: string | null
@@ -29,43 +32,58 @@ export interface NextVisitProps {
   className?: string
 }
 
+const FRAME = "p-4 sm:p-6"
+
 function Label() {
   return <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
 }
 
-export function NextVisitCard({ visit, className }: { visit: NextVisitProps | null; className?: string }) {
+/** `quiet`: Book a visit as an outline, for a Home whose one filled button is Pay now. */
+export function NextVisitCard({ visit, className, quiet = false }: { visit: NextVisitProps | null; className?: string; quiet?: boolean }) {
   if (!visit) {
     return (
-      <Card data-slot="next-visit" data-state="none" className={cn("self-start", className)}>
-        <CardContent className="space-y-3 p-5">
-          <Label />
-          <h2 className="font-display text-3xl leading-tight text-navy">Nothing booked right now.</h2>
-          <Button asChild variant="outline">
-            <a href="/book">Book Online</a>
-          </Button>
+      <Card data-slot="next-visit" data-state="none" className={className}>
+        <CardContent className={FRAME}>
+          <EmptyState
+            scene="trail"
+            titleAs="h2"
+            title="Nothing booked right now."
+            className="py-4"
+            action={
+              <Button asChild variant={quiet ? "outline" : "default"}>
+                <a href="/book">Book a visit</a>
+              </Button>
+            }
+          />
         </CardContent>
       </Card>
     )
   }
   return (
-    <Card data-slot="next-visit" data-state="booked" className={cn("self-start", className)}>
-      <CardContent className="space-y-3 p-5">
-        <Label />
-        <h2 className="font-display text-3xl leading-tight text-navy">
-          <Link href={visit.href} className="hover:underline">
-            {visit.heading}
-          </Link>
-        </h2>
-        <p className="text-base text-foreground">{visit.detail}</p>
-        <p className="text-base text-muted-foreground">{[visit.service, visit.where].filter(Boolean).join(" · ")}</p>
-        {visit.label && <p className="text-sm font-semibold text-navy-light">{visit.label}</p>}
-        {visit.mustBeHome && (
-          <p className="inline-flex items-center gap-2 text-base font-semibold text-foreground">
-            <CalendarDays className="size-4" aria-hidden />
-            Someone must be home
-          </p>
-        )}
-        {visit.actions && <div className="pt-1">{visit.actions}</div>}
+    <Card data-slot="next-visit" data-state="booked" className={className}>
+      <CardContent className={cn(FRAME)}>
+        <Stack gap="md">
+          <Stack gap="sm">
+            <Label />
+            <h2 className="type-title text-navy">
+              <Link href={visit.href} className="inline-block min-h-11 hover:underline">
+                <DayAtTime>{visit.heading}</DayAtTime>
+              </Link>
+            </h2>
+          </Stack>
+          <Stack gap="sm">
+            {visit.detail && <p className="text-base text-foreground">{visit.detail}</p>}
+            <p className="text-base text-muted-foreground">{[visit.service, visit.where].filter(Boolean).join(" · ")}</p>
+            {visit.label && <p className="text-sm font-semibold text-navy-light">{visit.label}</p>}
+            {visit.mustBeHome && (
+              <p className="inline-flex items-center gap-2 text-base font-semibold text-foreground">
+                <CalendarDays className="size-4" aria-hidden />
+                Someone must be home
+              </p>
+            )}
+          </Stack>
+          {visit.actions && <div>{visit.actions}</div>}
+        </Stack>
       </CardContent>
     </Card>
   )

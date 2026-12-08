@@ -7,7 +7,7 @@ import type { PhotoItem } from "@/lib/photos/types"
 import { lastVisitAt } from "./last-visit"
 import { zonedToUtc } from "./calendar"
 import type { YardWire } from "./yard"
-import { fullName } from "./format"
+import { fullName, shortDate } from "./format"
 import { causeOf, groupAttention, type QueueAttention } from "./attention-groups"
 import { jobTotal, visitPrice } from "@/lib/jobs/lines"
 import { taxRuleOf, type TaxRule } from "@/lib/jobs/tax"
@@ -17,6 +17,7 @@ import { allocateJobPayments, jobMoney as moneyOfJob, jobOwed } from "@/lib/mone
 import { NOT_CLOSED_LOOKBACK_DAYS, visitJob, visitPaid, visitPaidTotal } from "./jobs"
 import { timeBooked, waitingVisitIds } from "./move-rules"
 import { newestNote, storiesOf, type StoryEvent } from "./story"
+import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows"
 import { groupUndelivered, NUMBER_CODES, type UndeliveredAttention } from "./undelivered"
 import type {
   AdminInvoice, AdminPayment, SoldJob, AdminData, Attention, BusyBlock, Client, Consent, Invoice, Message, MessageKind, MonthTotal, Pass, PassVisit, Quote, SettingsChange,
@@ -174,7 +175,7 @@ const consentOf = (c: ConsentRow): Consent => ({
 })
 
 /** The month a pass visit's window names, as in `PassVisit.window`. */
-const WINDOWS: Record<string, string> = { "turn-on": "May", inspection: "July", blowout: "October" }
+const windowWord = (kind: string) => timingMonthName(kind as SeasonKind)
 
 export function shapeAdminData(i: ShapeInput): AdminData {
   // The one sales tax rule every total in this shaping carries (Settings › Billing); off while nothing is collected.
@@ -313,7 +314,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       .filter((v) => order.includes(v.kind))
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
       .map((v) => ({
-        kind: v.kind as PassVisit["kind"], window: v.window ?? WINDOWS[v.kind]!, amount: v.amount, id: v.id,
+        kind: v.kind as PassVisit["kind"], window: v.window ?? windowWord(v.kind), amount: v.amount, id: v.id,
         ...(v.scheduledOn ? { scheduledAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
         ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.durationMinutes ? { windowMinutes: v.durationMinutes } : {}),
         ...(failed.has(v.id) ? { chargeFailed: true } : {}),
@@ -395,12 +396,10 @@ export function monthTotals(i: Pick<ShapeInput, "visits" | "mirror" | "paymentRo
 const FOURTEEN_DAYS = 14 * DAY_MS
 
 const KIND_WORDS: Record<string, string> = { "turn-on": "spring turn-on", inspection: "inspection", blowout: "fall blowout", repair: "repair", install: "installation" }
-const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const shortDay = (day: string) => `${SHORT_MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`
 const possessive = (name: string) => `${name}'s`
 
 /**
- * The rows Home works out from the visits themselves, one per visit: a visit whose day has passed and nobody marked done
+ * The rows Home works out from the visits themselves, one per visit: a visit whose day has passed and nobody marked complete
  * (the last two weeks; the key is the visit), and a one-off visit the office took that still has no day. A pass's own
  * visits without a day are placed by the schedule run, which leaves its own row when it cannot.
  */
@@ -410,7 +409,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const v of all) {
     const job = visitJob(v, i.today, ZONE)
     if (job.notClosed && job.day && job.day >= earliest)
-      out.push({ kind: "not-closed", key: v.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} on ${shortDay(job.day)} is not marked done`, since: instantOf(job.day, v.startTime ?? null) })
+      out.push({ kind: "not-closed", key: v.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} on ${shortDate(job.day)} is late`, since: instantOf(job.day, v.startTime ?? null) })
   }
   const appIds = new Set(app.map((v) => v.id))
   const cardOf = new Map(i.customers.filter((c) => c.card?.last4).map((c) => [c.id, c.card!]))
@@ -419,7 +418,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   // Done and owed, one row per JOB: booked work whose visits are all done (or canceled) with money still to come, read from the lines and the payment rows
   // (`jobMoney`). A pass is charged to its card on its own, and a failed charge has its own row. The row opens the job's latest done visit that is itself owed (not paid up), else its latest done visit.
   // A job with an open invoice has no owed row: it reads Invoice sent, and its invoice has its own row once it is overdue (below).
-  // A customer with a card on file has no "Done, unpaid" row: the card is charged by a press, and the next morning a visit nobody pressed Charge for gets its own row (below).
+  // A customer with a card on file has no "Complete, unpaid" row: the card is charged by a press, and the next morning a visit nobody pressed Charge for gets its own row (below).
   // A Season Pass is paid visit by visit, so its done unpaid visits each have a row of their own (the key is the visit); other work has one row per job.
   for (const v of all) {
     const j = jobOfVisit(v)
@@ -449,7 +448,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const j of jobs) {
     const bill = j.money && j.money.owed <= 0 ? undefined : j.invoice
     if (!bill || bill.dueOn >= i.today) continue
-    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} bill of $${bill.total} was due ${shortDay(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
+    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} bill of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
   }
   for (const v of all)
     if (appIds.has(v.id) && !v.isPass && v.status === "unscheduled")

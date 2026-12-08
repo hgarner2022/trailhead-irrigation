@@ -11,19 +11,20 @@ import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/se
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 import { checkoutEnabled } from "@/lib/flags"
-import {
-  EXTRA_ZONE_PRICE,
-  INSPECTION_FROM,
-  SEASON_PASS_ADD_ON,
-  SEASON_PASS_FROM,
-  SEASON_PASS_TABLE,
-  SEASON_PASS_VISITS,
-} from "@/lib/season-pass"
+import { seasonPassTable } from "@/lib/season-pass"
+import { type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
-export const metadata: Metadata = {
-  title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
-  description: `Spring turn-on and fall blowout on one schedule, from $${SEASON_PASS_FROM} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
-  alternates: { canonical: `${siteConfig.url}/season-pass` },
+// Every price is the turn-on, inspection and blowout rows Settings edits (`sitePrices`), the same the checkout charges; revalidated daily.
+export const revalidate = 86400
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await sitePrices()
+  return {
+    title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
+    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
+    alternates: { canonical: `${siteConfig.url}/season-pass` },
+  }
 }
 
 const VISIT_ICONS = [Sun, Search, Snowflake]
@@ -33,10 +34,10 @@ const VISIT_DETAILS = [
   "Compressed-air blowout of every zone before the first hard freeze. You pick your date when you reserve.",
 ]
 
-const FAQS: FaqItem[] = [
+const faqs = (p: Prices): FaqItem[] => [
   {
     question: "How much is the Trailhead Season Pass?",
-    answer: `From $${SEASON_PASS_FROM} per season for up to 6 zones: the spring turn-on is $145 and the fall blowout is $95, each billed after the visit. A mid-season inspection in July can be added for $${INSPECTION_FROM}. Each zone beyond the included count adds $${EXTRA_ZONE_PRICE} per visit.`,
+    answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is $${p.turnOn.price} and the fall blowout is $${p.blowout.price}, each billed after the visit. A mid-season inspection in July can be added for $${p.inspectionFrom}. Each zone beyond the included count adds $${p.turnOn.extraZonePrice} per visit.`,
   },
   {
     question: "What do I get that I wouldn't get booking each visit on its own?",
@@ -72,7 +73,9 @@ const FAQS: FaqItem[] = [
 
 const PASS_REVIEWS = reviewsFor("value", 3)
 
-export default function SeasonPassPage() {
+export default async function SeasonPassPage() {
+  const p = await sitePrices()
+  const FAQS = faqs(p)
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -92,12 +95,12 @@ export default function SeasonPassPage() {
         offers: {
           "@type": "Offer",
           priceCurrency: "USD",
-          price: SEASON_PASS_FROM,
+          price: p.seasonPassFrom,
           priceSpecification: {
             "@type": "UnitPriceSpecification",
-            price: SEASON_PASS_FROM,
+            price: p.seasonPassFrom,
             priceCurrency: "USD",
-            description: `Up to 6 zones; $${EXTRA_ZONE_PRICE} per additional zone per visit`,
+            description: `Up to 6 zones; $${p.turnOn.extraZonePrice} per additional zone per visit`,
           },
           url: `${siteConfig.url}/season-pass`,
           availability: "https://schema.org/InStock",
@@ -139,7 +142,7 @@ export default function SeasonPassPage() {
                 Blowouts bunch up in the weeks before the first freeze. Pass customers pick their October date when they reserve, ahead of that rush. You pay after each visit.
               </p>
             </div>
-            <SeasonPassCalculator ctaHref={checkoutEnabled() ? "/season-pass/checkout" : "/contact"} carryZones={checkoutEnabled()} ctaLabel="Reserve my season" />
+            <SeasonPassCalculator ctaHref={checkoutEnabled() ? "/season-pass/checkout" : "/contact"} carryZones={checkoutEnabled()} ctaLabel="Reserve my season" visits={p.passVisits} />
           </div>
         </div>
       </section>
@@ -155,7 +158,7 @@ export default function SeasonPassPage() {
             align="left"
           />
           <ol className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {SEASON_PASS_VISITS.map((v, i) => {
+            {p.passVisits.map((v, i) => {
               const Icon = VISIT_ICONS[i]
               return (
                 <li key={v.key} className="flex flex-col gap-4 rounded-lg border border-border bg-cream p-6">
@@ -166,12 +169,12 @@ export default function SeasonPassPage() {
                     <span className="font-display text-4xl font-bold text-border">{i + 1}</span>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === SEASON_PASS_ADD_ON.key ? `${v.when} · Optional add-on` : v.when}</p>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
                     <h3 className="font-display text-2xl font-semibold text-navy mt-1">{v.name}</h3>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
                   <p className="mt-auto text-sm font-semibold text-primary-dark tabular-nums">
-                    ${v.base} up to {v.includedZones} zones, +${EXTRA_ZONE_PRICE} per zone beyond
+                    ${v.base} up to {v.includedZones} zones, +${v.extraZonePrice} per zone beyond
                   </p>
                 </li>
               )
@@ -210,7 +213,7 @@ export default function SeasonPassPage() {
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
-                  {SEASON_PASS_TABLE.map((row) => (
+                  {seasonPassTable(p.passVisits).map((row) => (
                     <tr key={row.zones} className="border-t border-border">
                       <th scope="row" className="px-4 py-3 font-medium text-foreground text-left">
                         {row.zones === 6 ? "Up to 6" : row.zones}

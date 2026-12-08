@@ -315,6 +315,8 @@ export interface PassVisit {
   /** the Mountain day and start time behind `scheduledAt`, for the calendar links */
   scheduledOn?: string
   startTime?: string
+  /** `startTime` is a time the customer (or the office) chose, not the stack the day was ordered in: the customer's screens state it at once (docs/review/2026-12-03-time-at-once). Absent means unknown, so a screen states the day only. */
+  timeChosen?: boolean
   /** how long the window runs from `startTime`, in minutes; two hours when the row says nothing */
   windowMinutes?: number
   /** the newest charge attempt for this visit did not go through */
@@ -349,6 +351,8 @@ export interface Pass {
   zones: number
   turnOnPreference: TimingPreference
   blowoutPreference: TimingPreference
+  /** the July inspection's timing, when it was added with a preference (the add-on rule: a day only within 14 days of July) */
+  inspectionPreference?: TimingPreference
   status: PassStatus
   visits: PassVisit[]
   stripeUrl: string
@@ -381,8 +385,8 @@ export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
 /** The visit kinds a person's capacity is counted in; install rides under "other". */
 export type CapacityKind = "turn-on" | "inspection" | "blowout" | "repair" | "other"
 
-/** What a person is here: the owner, a manager (admin) or a tech. */
-export type PersonRole = "owner" | "admin" | "tech"
+/** What a person is here: an admin or a tech (`docs/ROLES.md`). A legacy stored "owner" is read as admin by `normalizeRole`. */
+export type PersonRole = "admin" | "tech"
 
 /**
  * A person who works here: a row on the schedule when they have a truck to drive, with the days they work and how
@@ -480,6 +484,12 @@ export interface Message {
   deliveryStatus?: string
   /** Twilio's error code on an undelivered or failed report */
   deliveryError?: string
+  /** a text to a crew member, not the customer ("Tech Two"): the Messages table's To column names them */
+  toName?: string
+  /** "in": the customer wrote it (a reply to our number); absent: we sent it. Sample data only until two-way texting is built (docs/plans/2026-12-04-messages-two-way-research.md) */
+  direction?: "in"
+  /** who typed or pressed it, "Ryan"; absent for a message the app sent by itself ("Trailhead" in the thread) */
+  sentBy?: string
 }
 
 /** How invoices are due and taxed (Settings › Billing). With the switch on, sales tax is part of every job's total, its visits' prices and its invoice. */
@@ -508,6 +518,15 @@ export interface OrganizationSettings {
   springTownOrder: Town[]
   messages: MessageTemplate[]
   billing: BillingSettings
+  /** Season Pass timing (Settings › Services); absent in a row that never saved it, which reads the defaults (`seasonTiming`) */
+  seasonPass?: SeasonPassSettings
+}
+
+/** How the Season Pass books a visit: a visit whose window opens within this many days takes an exact day, and the turn-on's "Our recommended" part of its window ("MM-DD", repeating every year). */
+export interface SeasonPassSettings {
+  exactWithinDays: number
+  recommendedFrom: string
+  recommendedTo: string
 }
 
 /** One edit to the settings: who, when, which field, and the value before and after, as words. */
@@ -532,7 +551,7 @@ export interface BusyBlock {
 export interface Attention {
   /** what Dismiss records with `kind`: a stored alert's key, or the pass, visit or task the row is worked out from */
   key?: string
-  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "texts-paused" | "text-reply"
+  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "text-reply" | "texts-paused" | "quote-request"
   passId?: string
   /** a customer's unread reply: the conversation the row opens in the Messages drawer (`customer:<id>` or `phone:<number>`) */
   conversationId?: string
@@ -579,6 +598,8 @@ export interface ServiceItem {
   /** the span of the year a visit's day may fall in, "MM-DD" each, repeating yearly; both empty is all year (`src/lib/services-window.ts`) */
   bookableFrom?: string | null
   bookableTo?: string | null
+  /** the visit's checklist template (design, not migrated: Settings keeps it in typed state only); each visit copies it when made */
+  checklist?: readonly string[]
 }
 
 export interface AdminData {

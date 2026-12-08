@@ -12,6 +12,7 @@
 import type { CapacityKind, OrganizationSettings, ServiceItem, SettingsChange, Weekday } from "@/lib/admin/types"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { isMonthDay } from "@/lib/services-window"
+import { onlineModeOf } from "@/lib/services"
 
 /** One API key as the list shows it; the secret is shown once at creation and never kept. */
 export interface ApiKey {
@@ -129,7 +130,8 @@ export const SERVICE_WORDS: Record<ServiceField, string> = {
 /** How a service is offered online: a day to book, a quote, or off. The two flags behind it are `bookable` and `quoteOnly`. */
 export type Online = "book" | "quote" | "off"
 export const ONLINE_WORDS: Record<Online, string> = { book: "Book a day", quote: "We quote", off: "Off" }
-export const onlineOf = (s: ServiceItem): Online => (s.quoteOnly ? "quote" : s.bookable === false ? "off" : "book")
+/** The one reading of the two flags (`onlineModeOf`, src/lib/services.ts), the same the booking form uses: We quote first. The select shows Off for a deactivated service only through its own Active switch. */
+export const onlineOf = (s: ServiceItem): Online => onlineModeOf({ bookable: s.bookable, quoteOnly: s.quoteOnly })
 /** A service with a per-zone rule carries a price for each zone past the included ones; one without has no zone cells. */
 export const hasZoneRule = (s: ServiceItem) => s.extraZonePrice !== undefined
 /** A quote-only service with no price stays without one. */

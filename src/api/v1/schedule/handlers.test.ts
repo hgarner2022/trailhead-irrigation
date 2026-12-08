@@ -34,7 +34,8 @@ describe("schedule.day", () => {
   it("orders a person's stops and carries the points", async () => {
     const out = await callApi(ctxFor(db, readKey), scheduleDay, { day: "2027-05-05", personId: "person_truck-1" })
     expect(out.stops.map((s2) => [s2.visitId, s2.order])).toEqual([["p3-turn-on", 1], ["p4-turn-on", 2]])
-    expect(out.stops[0]).toMatchObject({ town: "Broomfield", startTime: "09:00" })
+    // the office placed p3 at 08:00: that chosen time is kept (the stack used to restack it to 09:00 when p4 was placed after it)
+    expect(out.stops[0]).toMatchObject({ town: "Broomfield", startTime: "08:00" })
     expect((await callApi(ctxFor(db, readKey), scheduleDay, { day: "2027-05-06" })).stops).toEqual([])
   })
   it("takes `truckId` as the legacy truck id for one season", async () => {
@@ -58,9 +59,9 @@ describe("schedule.slots", () => {
     // One person per start, the one already working that day: the second truck has the same starts but is not listed beside him on May 5.
     expect(out.data.some((d) => d.day === "2027-05-05" && d.personId === "person_truck-2")).toBe(false)  })
   it("starts tomorrow by default, skips Saturdays for a person who does not work them, and rejects bad input", async () => {
-    // The service opens Apr 26 (its dates), so that is the first day offered from tomorrow's start; May 1 is a Saturday.
+    // The service opens Apr 15 (its dates) and the test's today is Apr 20, so tomorrow, Apr 21, is the first day offered; May 1 is a Saturday.
     const out = await callApi(ctxFor(db, readKey), scheduleSlots, { service: "turn-on-8", town: "Erie", days: 7 })
-    expect(out.data.map((d) => d.day).sort()[0]).toBe("2027-04-26")
+    expect(out.data.map((d) => d.day).sort()[0]).toBe("2027-04-21")
     const saturday = await callApi(ctxFor(db, readKey), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-05-01", days: 1 })
     expect(saturday.data.some((d) => d.personId === "person_truck-1")).toBe(false)
     expect(saturday.data.some((d) => d.personId === "person_truck-2")).toBe(true)
@@ -118,13 +119,13 @@ describe("schedule.offerDays", () => {
   const offer = (over: Partial<{ town: "Erie" | "Longmont" | "Lafayette"; kind: "turn-on" | "blowout" | "inspection" }> = {}) =>
     callApi(ctxFor(db, readKey), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8, ...over })
 
-  it("offers the three best of the soonest five open days inside the dates, each with a two-hour window, and the offers carry the labels and open starts", async () => {
+  it("offers the three best of the soonest five open days inside the dates, each with its exact start, and the offers carry the labels and open starts", async () => {
     const { days, offers } = await offer()
     expect(days).toHaveLength(3)
     expect(days.map((d) => d.day)).toEqual([...days.map((d) => d.day)].sort())
     for (const d of days) {
-      expect(d.day >= "2027-04-26" && d.day <= "2027-05-31").toBe(true)
-      expect(d.window).toMatch(/^\d+ (am )?to \d+ (am|pm)$/)
+      expect(d.day >= "2027-04-15" && d.day <= "2027-05-31").toBe(true)
+      expect(d.window).toMatch(/^\d+:\d{2} (am|pm)$/)
     }
     // soonest first: all three sit inside the first five working days that have room
     expect(days[2]!.day <= "2027-05-07").toBe(true)

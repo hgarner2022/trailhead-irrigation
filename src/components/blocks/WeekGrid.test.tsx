@@ -33,7 +33,7 @@ const cell = (person: string, day: string) => document.querySelector<HTMLElement
 const blocksIn = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('[data-slot="week-grid-visit"]'))
 
 describe("WeekGrid", () => {
-  it("draws a done visit with a check, lighter, and says Done early when it was done before its day", () => {
+  it("draws a done visit with a check, lighter, and says Complete early when it was done before its day", () => {
     const one = (id: string, completedOn: string) => ({ id, clientId: id, clientName: id, town: "Erie" as const, kind: "repair" as const, status: "completed" as const, startAt: "2026-11-13T16:00:00Z", scheduledOn: "2026-11-13", completedOn, isPass: false, jobberUrl: "", personId: "person_truck-1", stopOrder: 1 })
     const early = one("early", "2026-11-12")
     const same = one("same-day", "2026-11-13")
@@ -41,7 +41,7 @@ describe("WeekGrid", () => {
     const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="week-grid-visit"]'))
     expect(blocks.filter((b) => b.querySelector('[data-slot="done-mark"]'))).toHaveLength(2)
     expect(blocks.every((b) => b.className.includes("bg-stone/60"))).toBe(true)
-    expect(Array.from(document.querySelectorAll('[data-slot="done-note"]')).map((n) => n.textContent)).toEqual(["Done early"])
+    expect(Array.from(document.querySelectorAll('[data-slot="done-note"]')).map((n) => n.textContent)).toEqual(["Complete early"])
   })
 
   it("lets a block's name wrap instead of cutting it off", () => {
@@ -184,7 +184,7 @@ describe("WeekGrid", () => {
     expect(dots[0]).toHaveClass("bg-primary")
     expect(dots[1]).toHaveClass("bg-navy")
     const thursday = within(table()).getByRole("columnheader", { name: /Thu 12/ })
-    expect(thursday.querySelector('[data-slot="day-fill"]')?.textContent).toMatch(/^4 stops, \d+ h( \d+ min)? open$/)
+    expect(thursday.querySelector('[data-slot="day-fill"]')?.textContent).toMatch(/^4 visits, \d+ h( \d+ min)? open$/)
     expect(thursday.querySelector('[data-slot="day-towns"]')?.textContent).toMatch(/\w+ \d/)
     expect(within(table()).getByRole("columnheader", { name: /Sun 15/ }).querySelector('[data-slot="day-fill"]')).toHaveTextContent("Day off")
   })

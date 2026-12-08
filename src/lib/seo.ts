@@ -1,3 +1,5 @@
+import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
+
 const SITE_URL = "https://www.trailheadirrigation.com"
 
 // Public profiles used as `sameAs` authority signals for SEO + AI citation.
@@ -34,7 +36,8 @@ export const siteConfig = {
   serviceArea: ["Weld County", "Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield", "Northern Colorado"],
 }
 
-export function localBusinessJsonLd() {
+/** The business, with its price range from the cheapest published visit (the blowout) to the top of the installation range. */
+export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -71,7 +74,7 @@ export function localBusinessJsonLd() {
       { "@type": "City", name: "Firestone", containedInPlace: { "@type": "State", name: "Colorado" } },
       { "@type": "City", name: "Broomfield", containedInPlace: { "@type": "State", name: "Colorado" } },
     ],
-    priceRange: "$95 - $6,000",
+    priceRange: `${dollars(Math.min(p.blowout.price, p.turnOn.price, p.repair.visit))} - $6,000`,
     // Must match the Google Business Profile exactly. Mismatched hours across
     // listings is a local-trust negative, and "open at search time" is a
     // top-five local pack ranking factor, so these are worth keeping accurate.
@@ -160,7 +163,8 @@ type ServiceDef = {
   }
 }
 
-const SERVICES: ServiceDef[] = [
+/** The Service entities at the prices given (`sitePrices`, from the service rows); every number is read, none typed. */
+const servicesFor = (p: Prices): ServiceDef[] => [
   {
     id: "sprinkler-installation",
     name: "Irrigation System Installation",
@@ -181,6 +185,11 @@ const SERVICES: ServiceDef[] = [
       "Sprinkler head replacement, valve repair, leak detection, broken pipe repair, controller troubleshooting, and wiring repair.",
     serviceType: "Sprinkler Repair",
     url: `${SITE_URL}/sprinkler-repair`,
+    priceSpecification: {
+      price: String(p.repair.visit),
+      priceCurrency: "USD",
+      description: `${dollars(p.repair.visit)} per visit, diagnosis and small fixes included; larger repairs ${dollars(p.repair.hourly)} per hour plus parts, priced before work starts`,
+    },
   },
   {
     id: "sprinkler-winterization",
@@ -190,9 +199,9 @@ const SERVICES: ServiceDef[] = [
     serviceType: "Sprinkler Winterization",
     url: `${SITE_URL}/sprinkler-blowout`,
     priceSpecification: {
-      price: "95",
+      price: String(p.blowout.price),
       priceCurrency: "USD",
-      description: "$95 for up to 6 zones, +$10 per additional zone",
+      description: zoneRuleWords(p.blowout),
     },
   },
   {
@@ -214,9 +223,9 @@ const SERVICES: ServiceDef[] = [
     serviceType: "Spring Sprinkler Activation",
     url: `${SITE_URL}/spring-turn-on`,
     priceSpecification: {
-      price: "145",
+      price: String(p.turnOn.price),
       priceCurrency: "USD",
-      description: "$145 for up to 8 zones, +$10 per additional zone",
+      description: zoneRuleWords(p.turnOn),
     },
   },
 ]
@@ -253,13 +262,13 @@ function buildService(s: ServiceDef) {
  * Wrap each in its own <script> tag, OR pass the array as a single
  * @graph payload — both are valid for Google.
  */
-export function serviceJsonLd() {
-  return SERVICES.map(buildService)
+export function serviceJsonLd(p: Prices = DEFAULT_PRICES) {
+  return servicesFor(p).map(buildService)
 }
 
 /** Individual service lookup — useful for service-specific landing pages. */
-export function singleServiceJsonLd(id: string) {
-  const svc = SERVICES.find((s) => s.id === id)
+export function singleServiceJsonLd(id: string, p: Prices = DEFAULT_PRICES) {
+  const svc = servicesFor(p).find((s) => s.id === id)
   return svc ? buildService(svc) : null
 }
 

@@ -1,22 +1,28 @@
 "use client"
 
-import { useId } from "react"
-import { cn } from "@/lib/utils"
+import { DayCalendar } from "@/components/blocks/DayCalendar"
+import { TimingChoice } from "@/components/blocks/TimingChoice"
+import { DAY_PROBLEM } from "@/app/(booking)/booking/_screens/booking-form-model"
+import type { TimingPreference } from "@/lib/admin/types"
+import { ryanSetsDayLine } from "@/lib/portal/channel-words"
+import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { visitsOnSale } from "@/lib/season-pass"
-import { DAY_HEADINGS, dayWords, withChoice, type DayKind, type Offers } from "./checkout-days"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { DAY_HEADINGS, exactKindsOf, withChoice, type DayKind, type Offers } from "./checkout-days"
 import { RenewalExtras } from "./checkout-renewal"
 import type { RenewalPrefill } from "./checkout-submit"
 import type { StepProps } from "./checkout-steps"
 
-// The "Your days" step: for each visit the pass holds, a short heading and three day cards (the day only: a window is told the day before, never promised here),
-// the first preselected. Each visit is a native radio group, so the arrow keys, Tab and Space work without any code
-// here, and Enter moves on like every other step. Under the cards, one line: it can be changed later.
+// The "Your days" step. A visit whose window is open or near (`exactKindsOf`, the booking form's pass-path rule) is booked on a DAY AND A TIME: the one calendar (`DayCalendar`, times under the grid), the
+// soonest open day selected and marked, the time left for the customer to tap, and it reads "{day} at {time}" at once everywhere after. A visit that is months away takes only a timing preference
+// (`TimingChoice`: Early season, Our recommended, Late season) and is given its day and exact time about two weeks before (Hannah, Dec 3 2026). A day is chosen by pressing it; the calendar is a real grid,
+// so the arrow keys, Tab and Enter work, and Enter moves on like every other step.
 
-const CARD = "flex min-h-20 cursor-pointer flex-col justify-center rounded-lg border px-4 py-3 text-left transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary/50 peer-focus-visible:ring-offset-2"
+const PREFERENCE_FIELD = { "turn-on": "turnOnPreference", blowout: "blowoutPreference", inspection: "inspectionPreference" } as const
 
-export function DaysStep({ state, offers: loaded, set, renewal, attempted = false }: StepProps & { offers: Offers | null; renewal?: RenewalPrefill; attempted?: boolean }) {
-  const id = useId()
+export function DaysStep({ state, offers: loaded, set, renewal, attempted = false, timing }: StepProps & { offers: Offers | null; renewal?: RenewalPrefill; attempted?: boolean; timing?: SeasonTiming }) {
   const kinds = visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind)
+  const exact = exactKindsOf(state.inspection, state.today, timing)
   if (loaded === null)
     return (
       <p role="status" data-slot="days-loading" className="text-base text-muted-foreground">
@@ -24,45 +30,53 @@ export function DaysStep({ state, offers: loaded, set, renewal, attempted = fals
       </p>
     )
   const offers = loaded
+  const firstExact = kinds.find((k) => exact.includes(k))
   return (
     <div className="space-y-10">
-      {kinds.map((kind, k) => {
+      {kinds.map((kind) => {
+        const heading = DAY_HEADINGS[kind]
+        if (!exact.includes(kind)) {
+          const labelId = `days-${kind}`
+          const field = PREFERENCE_FIELD[kind]
+          return (
+            <section key={kind} aria-labelledby={labelId} data-slot="days-group" data-kind={kind} data-mode="preference" className="min-w-0">
+              <h2 id={labelId} className="type-heading text-navy">{heading}</h2>
+              <TimingChoice plain kind={kind} labelledBy={labelId} className="mt-4" value={state[field] ?? "recommended"} onChange={(value: TimingPreference) => set(field, value)} timing={timing} />
+              <p className="mt-3 text-base text-muted-foreground">{SCHEDULE_NOTE}</p>
+            </section>
+          )
+        }
         const list = offers[kind] ?? []
         const held = state.days.find((d) => d.kind === kind)
+        const timed = list.some((o) => o.times && o.times.length > 0)
+        const missing = attempted && timed && !held?.picked
         return (
-          <fieldset key={kind} data-slot="days-group" data-kind={kind} className="min-w-0">
-            <legend className="font-display text-3xl leading-[1.05] text-navy">{DAY_HEADINGS[kind]}</legend>
+          <section key={kind} aria-label={heading} data-slot="days-group" data-kind={kind} data-mode="exact" className="min-w-0">
+            <h2 className="type-heading text-navy">{heading}</h2>
             {list.length === 0 ? (
-              <p className="mt-3 text-base text-muted-foreground">We don&apos;t have an open day to show yet. Ryan sets this one and we text it to you.</p>
+              <p className="mt-3 text-base text-muted-foreground">We don&apos;t have an open day to show yet. {ryanSetsDayLine()}</p>
             ) : (
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {list.map((offer, i) => {
-                  const checked = held?.day === offer.day && held.personId === offer.personId
-                  return (
-                    <label key={`${offer.day}-${offer.personId}`} className="relative block">
-                      <input
-                        type="radio"
-                        name={`${id}-${kind}`}
-                        checked={checked}
-                        data-autofocus={(k === 0 && checked) || undefined}
-                        onChange={() => set("days", withChoice(state.days, offer, kind))}
-                        className="peer sr-only"
-                      />
-                      <span data-slot="day-card" className={cn(CARD, checked ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40")}>
-                        <span className="font-display text-2xl leading-none">{dayWords(offer.day)}</span>
-                        {i === 0 && <span className="sr-only">, the earliest</span>}
-                      </span>
-                    </label>
-                  )
-                })}
-              </div>
+              <DayCalendar
+                className="mt-4"
+                headingLevel={3}
+                timed={timed}
+                markBest={timed}
+                autoFocusDay={kind === firstExact}
+                offers={list.map((o) => ({ day: o.day, times: (o.times ?? []).map((start) => ({ start })) }))}
+                value={{ day: held?.day ?? null, start: held?.picked ? held.start : null }}
+                onChange={(next) => {
+                  const offer = list.find((o) => o.day === next.day)
+                  if (offer) set("days", withChoice(state.days, offer, kind, next.start ?? undefined))
+                }}
+                legend={heading}
+                error={missing ? DAY_PROBLEM : undefined}
+              />
             )}
-          </fieldset>
+          </section>
         )
       })}
-      <p className="text-base text-muted-foreground">Change it later from your pass page.</p>
-      <p className="text-base text-muted-foreground">{"We'll text your window the day before."}</p>
-      {renewal && <RenewalExtras state={state} set={set} renewal={renewal} attempted={attempted} />}
+      <p className="text-base text-muted-foreground">Change it later from your Trailhead account.</p>
+      {renewal && <RenewalExtras renewal={renewal} />}
     </div>
   )
 }

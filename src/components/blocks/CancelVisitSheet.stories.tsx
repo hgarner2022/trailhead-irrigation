@@ -25,8 +25,8 @@ export const OpenPassLaptop: Story = { ...laptop, play: open }
 export const OpenOneOffPhone: Story = { ...phone, args: { service: "Repair", consequence: "Nothing is charged." }, play: open }
 /** A one-off with other visits on its job. */
 export const OpenOtherVisitsPhone: Story = { ...phone, args: { service: "Repair", consequence: "Nothing is charged for this visit. Your other visits stay." }, play: open }
-/** A job that already holds a payment: a cancel never moves money, and Ryan will contact the customer. */
-export const OpenHasPaymentPhone: Story = { ...phone, args: { service: "Repair", consequence: "Nothing more is charged. The $145 you already paid stays as it is, and Ryan will contact you about it." }, play: open }
+/** A job that already holds a payment: a cancel never moves money, and nothing is refunded here. */
+export const OpenHasPaymentPhone: Story = { ...phone, args: { service: "Repair", consequence: "Nothing more is charged. The $145 you already paid stays as it is." }, play: open }
 /** A visit with no day yet. */
 export const OpenNoDayPhone: Story = { ...phone, args: { dayWords: "No day yet" }, play: open }
 export const CanceledPhone: Story = {
@@ -34,7 +34,7 @@ export const CanceledPhone: Story = {
   play: async (ctx) => {
     await open(ctx)
     await userEvent.click(within(document.body).getAllByRole("button", { name: "Cancel visit" }).at(-1)!)
-    await expect(await within(document.body).findByText("Canceled. We texted you a note.")).toBeInTheDocument()
+    await expect(await within(document.body).findByText("Canceled. We sent you a note.")).toBeInTheDocument()
   },
 }
 export const RefusedPhone: Story = {
@@ -43,6 +43,7 @@ export const RefusedPhone: Story = {
   play: async (ctx) => {
     await open(ctx)
     await userEvent.click(within(document.body).getAllByRole("button", { name: "Cancel visit" }).at(-1)!)
-    await expect(await within(document.body).findByRole("alert")).toBeInTheDocument()
+    // the cutoff refusal already names Ryan's number: it is not followed by "Try again, or text Ryan."
+    await expect(await within(document.body).findByRole("alert")).toHaveTextContent(/^This visit is within 24 hours, so it can't be changed online\. Text or call Ryan at \(970\) 692-7270\.$/)
   },
 }

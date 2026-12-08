@@ -61,6 +61,7 @@ function Grid({ rows, services, defaultFilters }: { rows: JobRow[]; services: Ad
       search={{ column: "name", placeholder: "Search by name, street or pass number" }}
       filters={filters}
       onOpen={(row) => host?.open("job", row.id)}
+      rowOpens
       exportName="jobs"
       defaultFilters={defaultFilters}
       pageSize={25}
@@ -92,7 +93,7 @@ export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly
           actions={
             <>
               {out > 0 && (
-                <Button type="button" variant="outline" className="min-h-11" aria-pressed={billsOn} onClick={toggleBills}>
+                <Button size="touch" type="button" variant="outline" aria-pressed={billsOn} onClick={toggleBills}>
                   {billsChip(out)}
                 </Button>
               )}

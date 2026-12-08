@@ -8,11 +8,13 @@ const BOOKING_WHY = "You are getting this because you booked a visit with Trailh
 export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEmail {
   const v = d.visit
   const subject = `Your ${d.serviceName} is booked for ${longDay(v.day)}`
-  const intro = `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}. We text you the day before.`
+  // a visit with its time already in the sentence needs no promise of a later one: the reminder line is only for a day with no time yet
+  const reminder = v.startTime ? "" : " We text you a reminder the day before."
+  const intro = `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}.${reminder}`
   return {
     subject,
     text: plainText([`Your ${v.name} is booked.`, "", ...greetingText(d.firstName), ...visitLines(d, v, intro)], SIGN_OFF, BOOKING_WHY),
-    html: emailLayout({ origin: d.origin, preheader: "We text you the day before. Add it to your calendar below.", title: `Your ${v.name} is booked`, greet: { firstName: d.firstName }, lead: intro, body: visitBody(d, v), why: BOOKING_WHY, signOff: SIGN_OFF }),
+    html: emailLayout({ origin: d.origin, preheader: v.startTime ? "Add it to your calendar below." : "We text you a reminder the day before. Add it to your calendar below.", title: `Your ${v.name} is booked`, greet: { firstName: d.firstName }, lead: intro, body: visitBody(d, v), why: BOOKING_WHY, signOff: SIGN_OFF }),
   }
 }
 
@@ -22,13 +24,13 @@ const OFFICE_WHY = "A note for the Trailhead office."
 /** The crew's morning note about visits nobody marked done; goes to the office, not a customer. */
 export function notClosedCrewEmail(d: NotClosedCrewData): RenderedEmail {
   const n = d.visits.length
-  const subject = n === 1 ? "1 visit still needs to be marked done" : `${n} visits still need to be marked done`
+  const subject = n === 1 ? "1 visit is late" : `${n} visits are late`
   const lines = d.visits.map((v) => `${v.customer}, ${v.town}: ${v.name} on ${longDay(v.day)}`)
-  const intro = n === 1 ? "One visit had its day and was not marked done. Nothing charges until it is." : `${n} visits had their day and were not marked done. Nothing charges until they are.`
+  const intro = n === 1 ? "One visit is late. It had its day and was not marked done. Nothing charges until it is." : `${n} visits are late. They had their day and were not marked done. Nothing charges until they are.`
   const html = emailLayout({
     origin: d.origin,
     preheader: n === 1 ? "Open Home to mark it done." : "Open Home to mark them done.",
-    title: "Not marked done",
+    title: "Late",
     lead: intro,
     body: facts(d.visits.map((v) => [v.name, `${v.customer}, ${v.town}, ${longDay(v.day)}`])) + button(`${d.origin}/admin`, "Open Home"),
     why: CREW_WHY,

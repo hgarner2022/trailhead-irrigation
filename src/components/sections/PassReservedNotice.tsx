@@ -12,7 +12,7 @@ export function PassReservedNotice() {
   if (!show) return null
   return (
     <p role="status" data-slot="pass-reserved-notice" className="bg-navy py-3 text-center text-sm font-semibold text-white container-padding-x">
-      Your season is reserved. Your pass and a link to your pass page are in your email.
+      Your season is reserved. Your pass and a link to your Trailhead account are in your email.
     </p>
   )
 }

@@ -7,7 +7,7 @@ import type { JobLine } from "@/lib/admin/types"
 /** The job's lines, the one for this visit in bold; a canceled line is struck through and says so. */
 export function JobLines({ lines, visitId }: { lines: JobLine[]; visitId: string }) {
   return (
-    <ul className="mt-2 text-sm" data-slot="visit-lines" aria-label="What was sold">
+    <ul className="mt-2 type-admin-body" data-slot="visit-lines" aria-label="What was sold">
       {lines.map((line) => (
         <li key={line.id} className={`py-0.5 ${line.visitId === visitId ? "font-semibold" : ""} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
           {lineWords(line)}
@@ -24,7 +24,7 @@ export function Included({ text }: { text: string }) {
       <h3 id="visit-included" className="font-display text-lg leading-tight text-navy">
         What&apos;s included
       </h3>
-      <p className="mt-2 text-sm">{text}</p>
+      <p className="mt-2 type-admin-body">{text}</p>
     </section>
   )
 }

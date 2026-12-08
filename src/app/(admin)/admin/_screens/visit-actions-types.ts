@@ -82,9 +82,9 @@ export interface VisitActions {
   move: (visitId: string, day: string, time: string | null, options?: MoveOptions) => Promise<Outcome<Where>>
   /** `visits.confirm`: the customer said yes to the moved day (by phone or in person), which ends Waiting on customer */
   confirmDay: (visitId: string) => Promise<Outcome>
-  /** the undo of a move or a not done */
+  /** the undo of a move or a not complete */
   putBack: (visitId: string, was: Where) => Promise<Outcome>
-  /** Mark done, and nothing else: how it is paid is the next step (`chargeCard`, `recordPayment`, `sendBill`, or nothing yet) */
+  /** Mark complete, and nothing else: how it is paid is the next step (`chargeCard`, `recordPayment`, `sendBill`, or nothing yet) */
   markDone: (visitId: string, opts?: { completedOn?: string }) => Promise<Outcome>
   undoDone: (visitId: string) => Promise<Outcome>
   /** `payments.chargeCard`: charges the card on file for what is unpaid on the visit, because the button was pressed; a decline answers the refusal "The card didn't go through. Choose another way." */

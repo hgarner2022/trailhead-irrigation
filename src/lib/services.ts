@@ -1,6 +1,7 @@
 import type { VisitKind } from "@/lib/admin/types"
 import { EXTRA_ZONE_PRICE, SEASON_PASS_VISITS, visitPrice } from "@/lib/season-pass"
 import { RACHIO_PRICING } from "@/lib/rachio-data"
+import { checklistFor } from "@/lib/checklists"
 
 /**
  * The services Trailhead sells, as data. Prices come from the site's own
@@ -33,6 +34,27 @@ export interface ServiceDef {
   extraZonePrice?: number
   slotMinutes: number
   quoteOnly: boolean
+  /** the row's taxable flag; the defaults leave it out (false) */
+  taxable?: boolean
+  /** false once deactivated in Settings; the defaults leave it out (true). `loadCatalogue` drops inactive rows. */
+  active?: boolean
+  /** the span of the year a visit may fall in, "MM-DD" (src/lib/services-window.ts); the defaults leave it out (all year, or the kind's scheduling window) */
+  bookableFrom?: string | null
+  bookableTo?: string | null
+  /** the visit's checklist template, item labels in order (src/lib/checklists.ts); copied to each visit when it is made. Empty or absent: no template */
+  checklist?: readonly string[]
+}
+
+/**
+ * How a service is offered online, the ONE reading of the two flags behind Settings > Services' Online select (Book a day, We quote, Off), used by
+ * Settings and the booking form alike. `quoteOnly` wins (a row with both flags on reads We quote everywhere; services.create and services.update now
+ * refuse that state), then a deactivated or not-bookable row is Off.
+ */
+export type OnlineMode = "book" | "quote" | "off"
+export function onlineModeOf(row: { bookable?: boolean; quoteOnly?: boolean; active?: boolean }): OnlineMode {
+  if (row.active === false) return "off"
+  if (row.quoteOnly) return "quote"
+  return row.bookable === false ? "off" : "book"
 }
 
 const [TURN_ON, INSPECTION, BLOWOUT] = SEASON_PASS_VISITS
@@ -55,6 +77,8 @@ const DESCRIPTION: Record<Exclude<ServiceKind, "other"> | "repair-large", string
   lights: "C9 bulbs on socket wire, cut to length for each run of the house and hung along the rooflines and peaks, with trees, bushes, walkways and railings lit if you want them. We supply the lights, and the takedown in January is included.",
 }
 const REPAIR_VISIT_PRICE = 145
+const WATER_EFFICIENCY_PRICE = 145
+const WATER_EFFICIENCY_DESCRIPTION = "A visit to look at your yard and what you want to improve."
 const REPAIR_SLOT_MINUTES = 120
 const BANDS = [
   { suffix: "8", minZones: 1, maxZones: 8, slotMinutes: 60 },
@@ -79,7 +103,7 @@ function seasonal(visit: typeof TURN_ON | typeof INSPECTION, slot: (band: (typeo
   }))
 }
 
-const LIST: ServiceDef[] = [
+const RAW: ServiceDef[] = [
   ...seasonal(TURN_ON, (b) => b.slotMinutes),
   // The inspection is 90 minutes at every size (audit median).
   ...seasonal(INSPECTION, () => 90),
@@ -98,8 +122,11 @@ const LIST: ServiceDef[] = [
     quoteOnly: false,
   },
   { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_VISIT_PRICE, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
-  // The site offers a free consultation; the audit's $75 assessment was a Jobber test value.
-  { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: true, price: 0, slotMinutes: 30, quoteOnly: false },
+  // Off for the web form (Hannah, Nov 22 2026: "get rid of the free consultation"); the office can still make one. The audit's $75 assessment was a Jobber test value.
+  { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
+  // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:
+  // "Water efficiency is 145"). It still shares kind `consult` with the free consultation: its own kind needs a `visit_kind` enum value, which is a migration.
+  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: false, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: true },
   {
     key: "rachio-install-8",
     name: "Rachio smart controller install, up to 8 zones",
@@ -124,13 +151,16 @@ const LIST: ServiceDef[] = [
     slotMinutes: 120,
     quoteOnly: false,
   },
-  // Quoted, never booked online.
+  // Quoted, never booked online. (Hannah, Nov 20 2026, wanted the installation bookable as a design visit with no price; Settings > Services cannot yet show a bookable service with no price, so it stays
+  // quoted until it can. The booking form reads this row: `bookingCatalogue({ install: "bookable" })` is what it looks like flipped.)
   { key: "install", name: "New sprinkler system installation", description: DESCRIPTION.install, kind: "install", bookable: false, slotMinutes: 120, quoteOnly: true },
   { key: "repair-large", name: "Larger sprinkler repair", description: DESCRIPTION["repair-large"], kind: "repair", bookable: false, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: true },
   // Not offered for the 2026 season (/pricing); listed so the catalogue is whole.
   { key: "aeration", name: "Core aeration", description: DESCRIPTION.aeration, kind: "aeration", bookable: false, slotMinutes: 60, quoteOnly: false },
   { key: "lights", name: "Christmas lights", description: DESCRIPTION.lights, kind: "lights", bookable: false, slotMinutes: 120, quoteOnly: true },
 ]
+
+const LIST: ServiceDef[] = RAW.map((s) => ({ ...s, checklist: checklistFor(s) }))
 
 export const SERVICES = Object.fromEntries(LIST.map((s) => [s.key, s])) as Record<string, ServiceDef> & {
   blowout: ServiceDef
@@ -145,9 +175,9 @@ export function serviceCost(service: Pick<ServiceDef, "price" | "includedZones" 
   return service.price + extra
 }
 
-/** The bookable service for a kind and zone count (the band that fits). */
-export function serviceFor(kind: ServiceKind, zones: number): ServiceDef | undefined {
-  return LIST.find(
+/** The bookable service for a kind and zone count (the band that fits), from the list given (the loaded rows), else the defaults. */
+export function serviceFor(kind: ServiceKind, zones: number, list: readonly ServiceDef[] = LIST): ServiceDef | undefined {
+  return list.find(
     (s) => s.kind === kind && s.bookable && (s.minZones === undefined || zones >= s.minZones) && (s.maxZones === undefined || zones <= s.maxZones),
   )
 }

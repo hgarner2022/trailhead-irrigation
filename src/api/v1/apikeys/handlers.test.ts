@@ -30,7 +30,7 @@ describe("apiKeys", () => {
     await expect(callApi(ctxFor(db, key("admin")), apiKeysCreate, { name: "x", scopes: ["read"] })).rejects.toMatchObject({ code: "forbidden" })
   })
   it("lets only an owner grant the admin scope", async () => {
-    await expect(callApi(ctxFor(db, adminKey), apiKeysCreate, { name: "x", scopes: ["admin"] })).rejects.toThrow(/only an owner/)
+    await expect(callApi(ctxFor(db, adminKey), apiKeysCreate, { name: "x", scopes: ["admin"] })).rejects.toThrow(/only an admin/)
     await expect(callApi(ctxFor(db, owner), apiKeysCreate, { name: "boss", scopes: ["admin"] })).resolves.toMatchObject({ key: expect.stringMatching(/^th_live_/) })
   })
   it("rejects an unknown scope and an empty list", async () => {

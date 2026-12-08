@@ -8,15 +8,16 @@ import { SaveBar } from "@/components/blocks/SaveBar"
 import { cn } from "@/lib/utils"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
-import { DEFAULT_BILLING } from "@/lib/settings/defaults"
+import { DEFAULT_BILLING, DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
 import { SERVICE_LIST } from "@/lib/services"
+import { checklistFor } from "@/lib/checklists"
 import type { Outcome } from "./action-types"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
 import { ApiKeys } from "./settings-tabs/ApiKeys"
 import { messageProblems } from "./settings-messages"
 import { Messages } from "./settings-tabs/Messages"
-import { People } from "./settings-tabs/People"
+import { People, type PeopleTimeOff } from "./settings-tabs/People"
 import { peopleProblems } from "./settings-people"
 import { Services } from "./settings-tabs/Services"
 import type { Apply } from "./settings-tabs/fields"
@@ -48,6 +49,8 @@ export interface SettingsScreenProps {
   readOnly?: boolean
   /** Save and the key buttons; server actions in the app. Without them the screen only edits locally, as in the catalog. */
   actions?: SettingsActions
+  /** People's Time off rows (the prototype passes it: the Schedule only draws the band); the live admin leaves it off for now */
+  timeOff?: PeopleTimeOff
 }
 
 export interface SettingsActions {
@@ -64,9 +67,11 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "keys", label: "API keys" },
 ]
 
-export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions }: SettingsScreenProps) {
+export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
-  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS, services: [...(data.services ?? SERVICE_LIST)] })
+  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
+    // the database has no checklist column yet (design, not migrated), so a row with none carries the default template
+    services: (data.services ?? SERVICE_LIST).map((s) => ({ ...s, checklist: s.checklist ?? checklistFor(s) })) })
   const [state, setState] = useState<SettingsState>(fresh)
   // How many log lines were there when the screen last matched the server: the lines after them are the unsaved changes.
   const [baseline, setBaseline] = useState(data.settingsChanges.length)
@@ -143,7 +148,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
 
   return (
     <div data-slot="settings-screen" className="space-y-6">
-      <PageHeader title="Settings" context={readOnly ? "You can read the settings. A manager changes them." : "Changes apply from the next schedule run."} />
+      <PageHeader title="Settings" context={readOnly ? "You can read the settings. A manager changes them." : "Applies to new openings only. Booked visits don't move."} />
       <Tabs value={open} onValueChange={(v) => setTab(v as SettingsTab)} orientation="vertical" className="flex-col gap-6 md:flex-row md:items-start md:gap-8">
         <TabsList
           variant="line"
@@ -164,13 +169,13 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           ))}
         </TabsList>
         <div className={cn("min-w-0 flex-1 space-y-4", tab === null && "max-md:hidden")}>
-          <Button variant="ghost" size="sm" className="-ml-2 min-h-11 md:hidden" onClick={() => setTab(null)} aria-label={`Back to Settings from ${label}`}>
+          <Button variant="ghost" size="touch-sm" className="-ml-2 md:hidden" onClick={() => setTab(null)} aria-label={`Back to Settings from ${label}`}>
             <ChevronLeft className="size-4" aria-hidden />
             Settings
           </Button>
           <TabsContent value="people">
             <fieldset disabled={readOnly} className="min-w-0">
-              <People state={shown} apply={apply} />
+              <People state={shown} apply={apply} timeOff={timeOff} />
             </fieldset>
           </TabsContent>
           <TabsContent value="services">

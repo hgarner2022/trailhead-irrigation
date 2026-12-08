@@ -6,7 +6,7 @@ const job = (over: Partial<StageFacts> = {}): StageFacts => ({ kind: "repair", s
 
 describe("the job stage words", () => {
   it("are the five Hannah chose and no request word", () => {
-    expect(Object.values(STAGE_WORDS)).toEqual(["Needs a quote", "Quote sent", "Open", "Done", "Canceled"])
+    expect(Object.values(STAGE_WORDS)).toEqual(["Needs a quote", "Quote sent", "Open", "Complete", "Canceled"])
     expect(JSON.stringify(STAGE_WORDS).toLowerCase()).not.toContain("request")
   })
 })

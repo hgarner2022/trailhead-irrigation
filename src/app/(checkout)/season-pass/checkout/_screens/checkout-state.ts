@@ -1,17 +1,16 @@
 /**
- * The state behind the six-screen Season Pass checkout: which step is on
- * screen and what the customer has answered so far. The reducer is pure and
- * `canContinue` holds every step's rule, so the flow can be tested without
- * rendering; `toPass` turns the answers into the `Pass` the last screen
+ * The state behind the six-screen Season Pass checkout: which step is on screen and what the customer has answered so far. The reducer is
+ * pure and `canContinue` holds every step's rule, so the flow can be tested without rendering; `toPass` turns the answers into the `Pass` the last screen
  * shows. It imports no React, so the server runs the same `canContinue` over what the browser sent (src/lib/pass/server/create.ts);
  * `useCheckoutState`, the thin hook the screen calls, lives in use-checkout-state.ts.
  */
 import type { Consent, Pass, PassVisit, TimingPreference, Town } from "@/lib/admin/types"
 import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
-import { outOfAreaMessage, serviceability, type PlaceSuggestion } from "@/lib/places"
-import { daysComplete, choicesAfterOffer, type DayChoice, type Offers } from "./checkout-days"
-import { MAX_ZONES, MIN_ZONES, TERMS_VERSION, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
+import { daysComplete, choicesAfterOffer, exactKindsOf, type DayChoice, type Offers } from "./checkout-days"
+import { consentForApi, givenConsent } from "@/lib/consent/given"
+import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
 export type StepKey = "address" | "zones" | "inspection" | "days" | "contact" | "card" | "done"
 
@@ -27,7 +26,7 @@ export const STEPS: readonly Step[] = [
   { key: "address", question: "Where is the yard?", action: "Continue" },
   { key: "zones", question: "How many zones does your system have?", action: "Continue" },
   { key: "inspection", question: "Add a mid-season inspection?", action: "Continue" },
-  { key: "days", question: "Pick your days", action: "Continue" },
+  { key: "days", question: "Day and time", action: "Continue" },
   { key: "contact", question: "Who should we reach?", action: "Continue" },
   { key: "card", question: "Save a card for after each visit.", action: "Save card and reserve" },
   { key: "done", question: "Your season is reserved" },
@@ -55,23 +54,21 @@ export interface CheckoutFields {
   accessNote: string
   /** YYYY-MM-DD in Mountain time; decides which visits are still on sale this season */
   today: string
+  passVisits?: readonly SeasonPassVisit[] // priced from the service rows (`loadPassVisits`), the defaults when absent; the page's, never stored
   zones: number
   /** the July inspection, an add-on; off unless the customer adds it */
   inspection: boolean
   /** kept at the recommendation: the checkout no longer asks for a timing, it offers days (`days`) */
   turnOnPreference: TimingPreference
   blowoutPreference: TimingPreference
-  /** the day held for each visit on the "Your days" step, the first offer unless the customer chose another */
+  /** the July inspection's timing when it is months away: asked on the days step, held in the browser (`passes.create` takes no inspection preference yet) */
+  inspectionPreference?: TimingPreference
+  /** the day and time held for each visit that takes a day now (the soonest day is selected, the time is the customer's tap); a visit months away holds only its timing preference */
   days: DayChoice[]
   firstName: string
   lastName: string
   email: string
   phone: string
-  /** the required box that ends the contact step: the Season Pass terms and the terms of service */
-  termsAccepted: boolean
-  /** the optional boxes under it: seasonal tips and offers by email, and by text */
-  marketingEmail: boolean
-  marketingSms: boolean
   cardSaved: boolean
 }
 
@@ -140,9 +137,6 @@ export function initialState(prefill: Partial<CheckoutState> = {}): CheckoutStat
     lastName: "",
     email: "",
     phone: "",
-    termsAccepted: false,
-    marketingEmail: false,
-    marketingSms: false,
     cardSaved: false,
     ...prefill,
     ...(prefill.step !== undefined ? { step: clampStep(prefill.step) } : {}),
@@ -153,19 +147,19 @@ export const digits = (phone: string) => phone.replace(/\D/g, "")
 
 /** Why a contact field cannot pass yet, in the words the screen shows; null when it can. */
 export function contactProblem(field: "firstName" | "lastName" | "email" | "phone", value: string): string | null {
-  if (field === "firstName" || field === "lastName") return value.trim() ? null : field === "firstName" ? "We need a first name for the visit notes." : "We need a last name so Ryan knows who to ask for."
+  if (field === "firstName" || field === "lastName") return value.trim() ? null : field === "firstName" ? "Add your first name." : "Add your last name."
   if (field === "email") return emailProblem(value)
   return digits(value).length === 10 ? null : "We need a ten-digit phone number for the day-of text."
 }
 
 export const ACCESS_PROBLEM = "Tell us whether we can get to the system without you."
-export const PICK_ADDRESS = "Pick your address from the list so we have it right."
+export const PICK_ADDRESS = "Pick your address from the list."
 
 /** The line under the address box: outside the six towns, or nothing picked after Enter; null when the step can pass. */
 export function addressProblem(state: Pick<CheckoutFields, "place">, attempted: boolean): string | null {
   if (state.place) {
     const check = serviceability(state.place)
-    return check.ok ? null : outOfAreaMessage(check)
+    return check.ok ? zipCityMismatch(state.place) : outOfAreaMessage(check)
   }
   return attempted ? PICK_ADDRESS : null
 }
@@ -177,9 +171,7 @@ export function stepProblems(state: CheckoutState): string[] {
     case "address":
       return [...(addressProblem(state, true) ? ["Address"] : []), ...(state.place && state.access === null ? ["Access"] : [])]
     case "contact":
-      return [...(["firstName", "lastName", "email", "phone"] as const).filter((f) => contactProblem(f, state[f]) !== null).map((f) => label[f]), ...(state.termsAccepted ? [] : ["Terms"])]
-    case "days":
-      return state.skipCard && !state.termsAccepted ? ["Terms"] : []
+      return (["firstName", "lastName", "email", "phone"] as const).filter((f) => contactProblem(f, state[f]) !== null).map((f) => label[f])
     default:
       return []
   }
@@ -189,7 +181,7 @@ export function stepProblems(state: CheckoutState): string[] {
 export function canContinue(state: CheckoutState): boolean {
   switch (STEPS[state.step - 1]?.key) {
     case "address":
-      return state.place !== null && serviceability(state.place).ok && state.access !== null
+      return state.place !== null && serviceability(state.place).ok && zipCityMismatch(state.place) === null && state.access !== null
     case "zones":
       return Number.isInteger(state.zones) && state.zones >= MIN_ZONES && state.zones <= MAX_ZONES
     // The add-on starts answered (off), and both preferences start on the recommendation.
@@ -197,10 +189,10 @@ export function canContinue(state: CheckoutState): boolean {
       return true
     // Every visit with days on offer holds one (the first is preselected); with none on offer Ryan sets that day.
     case "days":
-      return daysComplete(state.offers, state.days) && (!state.skipCard || state.termsAccepted)
-    // The terms are accepted here, so Continue on the contact step is the moment of acceptance.
+      return daysComplete(state.offers, state.days, exactKindsOf(state.inspection, state.today))
+    // Continue on the contact step is the moment the terms are agreed (`TermsLine` above it); there is no box to tick.
     case "contact":
-      return state.termsAccepted && (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
+      return (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
     case "card":
       return true
     default:
@@ -223,7 +215,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
       return { ...state, address: action.place.label, place: action.place, town: check.ok ? check.town : null, offers: null }
     }
     case "offered":
-      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days) }
+      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days, exactKindsOf(state.inspection, state.today)) }
     case "next": {
       if (!canContinue(state)) return state
       const saved = STEPS[state.step - 1].key === "card" ? true : state.cardSaved
@@ -255,24 +247,18 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
   }
 }
 
-/** The consent the purchase records: the terms as accepted now, and the marketing channels whose boxes were ticked. */
-export function toConsent(state: Pick<CheckoutFields, "marketingEmail" | "marketingSms">, at: string): Consent {
-  const marketingChannels: Consent["marketingChannels"] = [...(state.marketingEmail ? ["email" as const] : []), ...(state.marketingSms ? ["sms" as const] : [])]
-  return {
-    termsAcceptedAt: at,
-    termsVersion: TERMS_VERSION,
-    marketingOptIn: marketingChannels.length > 0,
-    marketingChannels,
-    source: "checkout",
-    recordedAt: at,
-  }
+/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the Season Pass terms (which hold the renewal) as agreed at Continue, with their version and time; no marketing, no texts. */
+export function toConsent(at: string): Consent {
+  const given = givenConsent("checkout", at, { pass: true })
+  const api = consentForApi()
+  return { termsAcceptedAt: given.at, termsVersion: given.termsVersion, marketingOptIn: api.marketingOptIn, marketingChannels: api.marketingChannels, source: "checkout", recordedAt: given.at }
 }
 
-const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { scheduledAt: instantOf(d.day, d.start), scheduledOn: d.day, startTime: d.start } : {})
+const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { scheduledAt: instantOf(d.day, d.start), scheduledOn: d.day, startTime: d.start, ...(d.picked ? { timeChosen: true } : {}) } : {})
 
 /** The pass the last screen shows, built from the answers. Ids and links are placeholders until the wiring phase; `at` is when the terms were accepted. */
 export function toPass(state: CheckoutState, season: number, at = new Date().toISOString()): Pass {
-  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today).map((v) => ({
+  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today, state.passVisits).map((v) => ({
     kind: v.key,
     window: VISIT_WINDOWS[v.key],
     amount: visitPrice(v, state.zones),
@@ -288,12 +274,13 @@ export function toPass(state: CheckoutState, season: number, at = new Date().toI
     zones: state.zones,
     turnOnPreference: state.turnOnPreference,
     blowoutPreference: state.blowoutPreference,
+    ...(state.inspectionPreference ? { inspectionPreference: state.inspectionPreference } : {}),
     status: "active",
     visits,
     stripeUrl: "https://dashboard.stripe.com/customers/cus_new",
     jobberUrl: "https://secure.getjobber.com/clients/new",
     cardLast4: state.cardSaved ? "4242" : undefined,
-    consent: toConsent(state, at),
+    consent: toConsent(at),
     needsCustomerHome: state.access === "no" || undefined,
     accessNote: state.access === "yes" && state.accessNote.trim() ? state.accessNote.trim() : undefined,
   }

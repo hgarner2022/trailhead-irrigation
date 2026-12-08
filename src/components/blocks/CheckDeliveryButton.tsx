@@ -21,10 +21,10 @@ export function CheckDeliveryButton({ onCheck }: { onCheck?: () => Promise<Check
   }
   return (
     <span className="inline-flex items-center gap-2">
-      <span role="status" className="text-xs text-muted-foreground empty:hidden">
+      <span role="status" className="type-admin-meta text-muted-foreground empty:hidden">
         {note}
       </span>
-      <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={pending} onClick={run}>
+      <Button type="button" variant="outline" size="touch-sm" disabled={pending} onClick={run}>
         {pending ? "Checking" : "Check delivery"}
       </Button>
     </span>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { gateFor } from "./gate"
 import type { Principal } from "./types"
 
-const admin: Principal = { kind: "person", id: "u", email: "a@x.com", organizationId: "o", type: "admin", role: "owner" }
+const admin: Principal = { kind: "person", id: "u", email: "a@x.com", organizationId: "o", type: "admin", role: "admin" }
 const customer: Principal = { kind: "person", id: "u", email: "c@x.com", organizationId: "o", type: "customer", customerId: "c" }
 const key: Principal = { kind: "api-key", id: "k", organizationId: "o", scopes: ["read"] }
 const toSignIn = (to: string) => ({ action: "redirect", to })

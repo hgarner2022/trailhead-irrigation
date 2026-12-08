@@ -9,6 +9,7 @@ import type { Ctx } from "../../core/context"
 import { notFound } from "../../core/errors"
 import { canSeeContact, today } from "../shared"
 import type { InvoiceOutType } from "./schemas"
+import { canSee } from "../visible"
 
 export type InvoiceRow = typeof s.invoice.$inferSelect
 
@@ -36,7 +37,8 @@ export function invoiceOut(ctx: Ctx, r: InvoiceRow): InvoiceOutType {
 /** One of the organization's invoices; another organization's is not found. */
 export async function loadInvoice(ctx: Ctx, id: string): Promise<InvoiceRow> {
   const [row] = await ctx.db.select().from(s.invoice).where(and(eq(s.invoice.id, id), eq(s.invoice.organizationId, ctx.organizationId)))
-  if (!row) throw notFound("Invoice")
+  // a tech reads only the invoices of jobs of their own visits; another answers not found, like a missing one
+  if (!row || !canSee(ctx, "job", row.jobId)) throw notFound("Invoice")
   return row
 }
 

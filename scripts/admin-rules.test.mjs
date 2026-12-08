@@ -89,7 +89,7 @@ test("banned words on their own JSX lines are found", () => {
 // "visit" names a trip and is fine on any screen (Today's visits, Last visit, the Visits column); only a Visits nav item or page is not
 
 test("the word visit is allowed on a screen: a trip is called a visit", () => {
-  for (const name of ["HomeThing", "ScheduleThing", "RevenueScreen", "JobsScreen"]) {
+  for (const name of ["HomeThing", "ScheduleThing", "RevenueThing", "JobsScreen"]) {
     const r = run(screen(name, `export const T = () => <h2>Today's visits, Last visit</h2>\n`))
     assert.equal(r.status, 0, `${name}: ${r.out}`)
   }

@@ -57,7 +57,7 @@ const expiry = (yearMonth: string) => `${yearMonth.slice(5, 7)}/${yearMonth.slic
 /**
  * The panel's card line: "Card ending 4242, expires 08/28"; "No card yet, collect at the visit" on an active pass sold by the
  * office with none (the money is asked for at Done, and Send card link turns it into a card pass); "No card yet" on a pending
- * pass, whose card step is not done.
+ * pass, whose card step is not complete.
  */
 export function cardWords(pass: Pick<Pass, "status" | "cardLast4" | "cardExpires">): string {
   if (!pass.cardLast4) return pass.status === "active" ? "No card yet, collect at the visit" : "No card yet"

@@ -4,6 +4,7 @@ import { PayScreen } from "./PayScreen"
 import { dueWords, paidWords, payLabel, type PayBill } from "./pay-model"
 
 const sent: PayBill = {
+  id: "inv_1",
   number: "INV-2026-0001",
   firstName: "Andrea",
   lines: [{ name: "Repair", description: "One hour on site.", quantity: 1, unitPrice: 145 }],
@@ -24,16 +25,16 @@ describe("PayScreen", () => {
     expect(screen.getByText("Repair")).toBeInTheDocument()
     expect(screen.getByText("One hour on site.")).toBeInTheDocument()
     expect(screen.getByText("Due Dec 1")).toBeInTheDocument()
-    expect(screen.getByText("You can keep the card for future visits on the next page.")).toBeInTheDocument()
+    expect(screen.getByText("To keep this card for future visits, tick “Save my payment method for future use” on the next page.")).toBeInTheDocument()
     expect(screen.getByText("Paid by check, Venmo or cash already? Nothing to do.")).toBeInTheDocument()
     expect(screen.getAllByRole("button")).toHaveLength(1)
     expect(screen.getByRole("button", { name: "Pay $145 by card" })).toBeInTheDocument()
     expect(screen.queryByText("Tax")).toBeNull()
   })
 
-  it("says Was due for an overdue invoice and keeps the button", () => {
+  it("says Past due since for an overdue invoice and keeps the button", () => {
     render(<PayScreen bill={{ ...sent, status: "overdue" }} payAction={ok} />)
-    expect(screen.getByText("Was due Dec 1")).toBeInTheDocument()
+    expect(screen.getByText("Past due since Dec 1")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Pay $145 by card" })).toBeInTheDocument()
   })
 
@@ -73,20 +74,21 @@ describe("PayScreen", () => {
   })
 
   it("shows a paid invoice with the date and the receipt, and no button", () => {
-    render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.test/r/1" }} payAction={ok} />)
+    render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: "https://pay.stripe.test/r/1", receiptId: "pay_1" }} payAction={ok} />)
     expect(screen.getByText("Paid Nov 20, thank you")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "https://pay.stripe.test/r/1")
+    // the one receipt address: our printable receipt page, never Stripe's card receipt
+    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
     expect(screen.queryByRole("button")).toBeNull()
     expect(screen.queryByText(/keep the card/)).toBeNull()
   })
 
-  it("a paid invoice always offers the receipt and the account, even before Stripe has a card receipt", () => {
+  it("a paid invoice always offers the receipt and the account, even before the payment is known: the receipt page through the invoice", () => {
     render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", receiptUrl: null }} payAction={ok} />)
-    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/visits")
+    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", `/account/receipts/invoice/${sent.id}`)
     expect(screen.getByRole("link", { name: "Open your Trailhead account" })).toHaveAttribute("href", "/account")
   })
 
-  it("a voided invoice says Text Ryan if you have a question, with the phone", () => {
+  it("a canceled invoice says Text Ryan if you have a question, with the phone", () => {
     render(<PayScreen bill={{ ...sent, status: "cancelled" }} payAction={ok} />)
     expect(screen.getByText(/if you have a question, at/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Text Ryan" }).getAttribute("href")).toMatch(/^sms:\+19706927270/)
@@ -95,7 +97,7 @@ describe("PayScreen", () => {
 
   it("shows a canceled invoice with one sentence and no button", () => {
     render(<PayScreen bill={{ ...sent, status: "cancelled" }} payAction={ok} />)
-    expect(screen.getByText("This invoice was voided.")).toBeInTheDocument()
+    expect(screen.getByText("This invoice was canceled.")).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
     expect(screen.getByRole("link", { name: "(970) 692-7270" })).toHaveAttribute("href", "tel:9706927270")
   })
@@ -117,7 +119,7 @@ describe("PayScreen", () => {
 describe("pay-model words", () => {
   it("words the due day, the paid day and the button", () => {
     expect(dueWords({ dueOn: "2026-12-01", status: "sent" })).toBe("Due Dec 1")
-    expect(dueWords({ dueOn: "2026-12-01", status: "overdue" })).toBe("Was due Dec 1")
+    expect(dueWords({ dueOn: "2026-12-01", status: "overdue" })).toBe("Past due since Dec 1")
     expect(paidWords({ paidOn: "2026-11-20" })).toBe("Paid Nov 20, thank you")
     expect(payLabel({ total: 1234 })).toBe("Pay $1,234 by card")
   })

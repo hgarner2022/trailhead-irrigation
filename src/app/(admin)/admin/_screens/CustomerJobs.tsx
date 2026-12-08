@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { RECORD_ROW, RecordList, RecordRowEnd, RecordRowText } from "@/components/blocks/RecordPanel"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { StatusPills } from "@/components/blocks/StatusPill"
@@ -19,7 +20,7 @@ import { dayLabel, dayOfVisit, kindLabel } from "./visit-panel-model"
 
 export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick<AdminData, "visits" | "passes">; today: string }) {
   const day = dayOf(today, TIME_ZONE)
-  if (rows.length === 0) return <p className="mt-2 text-sm text-muted-foreground">No jobs on record.</p>
+  if (rows.length === 0) return <EmptyState size="sm" className="mt-2" title="No jobs yet." />
   return (
     <RecordList data-slot="customer-jobs-list">
       {rows.map((row) => {
@@ -28,7 +29,7 @@ export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick
         return (
           <li key={row.id}>
             <details className="group py-1.5">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 <RecordRowText title={row.title} detail={[row.passId ? String(row.season) : "", row.soldText].filter(Boolean).join(" · ") || undefined} />
                 <RecordRowEnd>
                   <span className="inline-flex flex-wrap items-center justify-end gap-1">
@@ -39,7 +40,7 @@ export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick
               </summary>
               <div className="pb-2 pl-3">
                 {visits.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No visits yet.</p>
+                  <EmptyState size="sm" title="No visits yet." />
                 ) : (
                   <ul className="divide-y divide-border">
                     {visits.map((v) => {
@@ -57,7 +58,7 @@ export function CustomerJobs({ rows, data, today }: { rows: JobRow[]; data: Pick
                     })}
                   </ul>
                 )}
-                <RecordLink kind="job" id={row.id} href={jobUrl(row.id)} className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-dark underline underline-offset-2">
+                <RecordLink kind="job" id={row.id} href={jobUrl(row.id)} className="mt-1 inline-flex min-h-11 items-center type-admin-body text-primary-dark underline underline-offset-2">
                   Open job
                 </RecordLink>
               </div>

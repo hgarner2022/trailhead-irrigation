@@ -1,6 +1,7 @@
 import type { SettingsChange } from "@/lib/admin/types"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { monthDayOfDate, monthDayWords } from "@/lib/services-window"
+import { SEASON_PASS_WORDS } from "@/lib/settings/season-windows"
 
 /**
  * The change log's words. The reducers write their lines in the screen's own words, but a line the API logged from `settings.update` keeps
@@ -29,6 +30,7 @@ export function changeWords(c: SettingsChange): SettingsChange {
     const name = LINE_NAMES[parts[1] as keyof typeof LINE_NAMES] ?? sentence(spaced(parts[1]!))
     return { ...c, field: `${name} ${window}`, from: dayWords(c.from), to: dayWords(c.to) }
   }
+  if (parts[0] === "seasonPass" && parts.length === 2 && parts[1]! in SEASON_PASS_WORDS) return { ...c, field: SEASON_PASS_WORDS[parts[1] as keyof typeof SEASON_PASS_WORDS] }
   return { ...c, field: sentence(parts.map(spaced).join(" ")), from: dayWords(c.from), to: dayWords(c.to) }
 }
 

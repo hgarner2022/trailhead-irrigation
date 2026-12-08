@@ -16,6 +16,18 @@ import { getLiveAdminData } from "./live"
 import type { AdminData } from "./types"
 import { routePeople } from "./people"
 
+/** A tech's live data, read while the visit is theirs: a tech sees only the visits assigned to them (`src/api/v1/visible.ts`). The visit's person is put back after. */
+async function techDataOn(db: TestDb, visitId: string): Promise<AdminData> {
+  await db.insert(s.person).values({ id: "person_tech_live", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+  const [before] = await db.select({ personId: s.visit.personId }).from(s.visit).where(eq(s.visit.id, visitId))
+  await db.update(s.visit).set({ personId: "person_tech_live" }).where(eq(s.visit.id, visitId))
+  try {
+    return await getLiveAdminData(ctxFor(db, tech))
+  } finally {
+    await db.update(s.visit).set({ personId: before!.personId }).where(eq(s.visit.id, visitId))
+  }
+}
+
 const fixture = snapshot as AdminData
 let db: TestDb
 let data: AdminData
@@ -75,7 +87,7 @@ describe("getLiveAdminData", () => {
   })
   it("reads people, areas, settings and the change log through the handlers", () => {
     // owners first: the seeded admin (no truck, so not on the schedule), Ryan Garner, then Tech Two
-    expect(data.settings.people.map((p) => [p.name, p.role, p.truck ?? null])).toEqual([["Owner", "owner", null], ["Ryan Garner", "owner", "Truck 1"], ["Tech Two", "tech", "Truck 2"]])
+    expect(data.settings.people.map((p) => [p.name, p.role, p.truck ?? null])).toEqual([["Owner", "admin", null], ["Ryan Garner", "admin", "Truck 1"], ["Tech Two", "tech", "Truck 2"]])
     expect(routePeople(data.settings.people).map((p) => p.id)).toEqual(["person_truck-1", "person_truck-2"])
     expect(data.settings.areas).toHaveLength(fixture.settings.areas.length)
     expect(data.settings.windows).toHaveLength(fixture.settings.windows.length)
@@ -150,10 +162,11 @@ describe("the story of a customer, a job and a visit", () => {
     // a client read from the Jobber mirror has no customer row to attach a note to, so it has no story and its panel no block
     expect(live.clients.find((c) => !c.app)?.timeline).toBeUndefined()
 
-    const asTech = await getLiveAdminData(ctxFor(db, tech))
+    const asTech = await techDataOn(db, v!.id)
     const techVisit = asTech.visits.find((x) => x.id === v!.id)!
     expect(techVisit.timeline!.map((l) => l.what)).toContain("Gate was open.\nDog inside.")
-    expect(techVisit.timeline!.map((l) => l.what)).not.toContain("$145 paid by cash")
+    // a tech takes and refunds the money on their own visits (Hannah, Dec 1 2026), so their own visit's story carries it
+    expect(techVisit.timeline!.map((l) => l.what)).toContain("$145 paid by cash")
   })
 })
 
@@ -168,7 +181,7 @@ describe("a charge with no card to charge", () => {
   })
 })
 
-describe("a visit marked done before its scheduled day", () => {
+describe("a visit marked complete before its scheduled day", () => {
   it("makes the customer's Last visit the day it was done, never the day it was scheduled for", async () => {
     const customerId = (await passViewOf(db, "p3")).customerId
     await db.update(s.visit).set({ status: "completed", scheduledOn: "2027-05-04", completedOn: "2027-04-19" }).where(eq(s.visit.id, "p3-turn-on"))
@@ -198,7 +211,7 @@ describe("Move's two facts on a visit (step 4)", () => {
     await callApi(at(3), visitsConfirm, { id: "p9-blowout" })
     expect(await read()).not.toHaveProperty("waiting")
     // a tech's read has the same facts (the events they may read include visit.*)
-    expect((await getLiveAdminData(ctxFor(db, tech))).visits.find((x) => x.id === "p9-blowout")).toMatchObject({ timeBooked: true })
+    expect((await techDataOn(db, "p9-blowout")).visits.find((x) => x.id === "p9-blowout")).toMatchObject({ timeBooked: true })
   })
 })
 

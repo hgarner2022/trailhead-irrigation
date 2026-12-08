@@ -2,7 +2,8 @@
 // or what was paid with its receipts, the invoice waiting, and the buttons the 24-hour rule allows. Every line reads the customer-safe `PortalJob`
 // the API sends; the words come from `./words`.
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
-import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, visitPill, type MoneyTone, type VisitPill } from "./words"
+import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, usd, visitPill, type MoneyTone, type VisitPill } from "./words"
+import { channelOf } from "./channel-words"
 
 export interface VisitPageReceipt {
   id: string
@@ -25,9 +26,11 @@ export interface VisitPageModel {
   label: string | null
   pill: VisitPill
   dayLine: string
-  /** the day as a card heading, and the line under it: the window promise, or the window with who is coming */
+  /** the day as a card heading, and the line under it: the time promise, or the exact time with who is coming */
   dayHeading: string
   dayDetail: string | null
+  /** the first name of who is coming, once the customer has been told (with the time); null before */
+  who?: string | null
   /** "12 Elm St, Erie" */
   where: string
   mustBeHome: boolean
@@ -58,17 +61,18 @@ export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer
   const upcoming = visit.status === "scheduled" || visit.status === "unscheduled"
   const open = job.invoices.find((i) => i.status !== "paid" && i.payUrl)
   const card = cardWords(customer.card)
-  const priceLine = upcoming && visit.price > 0 ? (card ? `$${visit.price}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
+  const priceLine = upcoming && visit.price > 0 ? (card ? `${usd(visit.price)}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
   const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn })
-  const day = dayParts({ ...visit, canPick: visit.reschedule === "yes" }, today, Boolean(customer.phone || customer.email))
+  const day = dayParts(visit, today, channelOf(customer))
   const owes = visit.status === "completed" || visit.money.tone === "invoice-sent" || visit.money.tone === "past-due"
   return {
     service: visit.name,
     label: job.season !== null ? job.name : null,
-    pill: visitPill({ status: visit.status, notDoneReason: visit.notDoneReason, canPick: visit.reschedule === "yes" }),
+    pill: visitPill({ status: visit.status, notDoneReason: visit.notDoneReason }),
     dayLine: day.sentence,
     dayHeading: day.heading,
     dayDetail: day.detail,
+    who: visit.windowTold && visit.window ? visit.personFirstName : null,
     where: [job.address, job.town].filter(Boolean).join(", "),
     mustBeHome: visit.mustBeHome,
     included: descriptions.length ? descriptions.join(", ") : null,

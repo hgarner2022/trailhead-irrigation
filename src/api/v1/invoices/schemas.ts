@@ -48,5 +48,6 @@ export const PayViewOut = z.object({
   paidOn: Day.nullable(),
   status: z.enum(["sent", "paid", "overdue", "cancelled"]),
   receiptUrl: z.string().nullable().describe("The card receipt of the payment that settled the invoice, once there is one."),
+  receiptId: Id.nullable().describe("The payment that settled the invoice, whose printable receipt page is the one receipt the customer is sent to, once there is one."),
 })
 export type PayViewOutType = z.infer<typeof PayViewOut>

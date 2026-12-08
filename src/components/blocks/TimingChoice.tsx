@@ -1,38 +1,44 @@
 "use client"
 
-import { useId } from "react"
 import { cn } from "@/lib/utils"
+import { optionClass, optionDetailClass } from "./option-styles"
 import type { TimingPreference } from "@/lib/admin/types"
-import { TIMING_PREFERENCES, preferenceLabel, preferenceReason } from "@/lib/admin/format"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
+import { TIMING_LABEL } from "@/lib/portal/preference-words"
 
-// The three timing choices for a turn-on or a blowout, Earlier, Recommended
-// and Later, as large buttons with the customer's words under each and the
-// one-line reason for the recommendation under the group. The checkout asks
-// it at purchase; the pass page asks it again when the customer changes a
-// preference before the day is set. No capacity sits behind any choice.
+// The three timing choices for a turn-on or a blowout, Early season, Our recommended
+// and Late season, as large buttons with the month under each (Hannah, Nov 22 2026).
+// The booking form asks it at purchase; the account asks it again when the customer
+// changes a preference before the day is set. No capacity sits behind any choice, and
+// nothing here says what a choice means in days: that mapping is the scheduler's.
 
-const CHOICE_NAMES: Record<TimingPreference, string> = { earlier: "Earlier", recommended: "Recommended", later: "Later" }
-/** The only place the recommendation's detail is spelled out; everywhere else says Mid. */
-const MID_MEANS: Record<"turn-on" | "blowout", string> = { "turn-on": "Mid May means the first two weeks of May.", blowout: "Mid October means the second week of October." }
+/** The booking form's names for the three answers: names only, no dates and no month (Hannah, Nov 22 2026). "Our recommended" is the stored "recommended", which the rest of the app calls Mid. */
+export const PLAIN_NAMES: Record<TimingPreference, string> = TIMING_LABEL
+/** The plain names in the order the booking form shows them: the preselected one first. */
+export const PLAIN_ORDER: readonly TimingPreference[] = ["recommended", "earlier", "later"]
 
 export interface TimingChoiceProps {
-  kind: "turn-on" | "blowout"
+  kind: "turn-on" | "blowout" | "inspection"
   /** the heading element that names the group, already on screen; or `label` when there is none to point at */
   labelledBy?: string
   label?: string
   value: TimingPreference
   onChange: (value: TimingPreference) => void
+  /** the booking form: the preselected choice, Our recommended, is listed first; the account lists the three in calendar order */
+  plain?: boolean
   /** the pressed button takes the step's focus (the checkout shell reads `data-autofocus`) */
   autofocus?: boolean
   className?: string
+  /** the season dates the month words come from (`seasonTiming`); absent reads the defaults */
+  timing?: SeasonTiming
 }
 
-export function TimingChoice({ kind, labelledBy, label, value, onChange, autofocus, className }: TimingChoiceProps) {
-  const id = useId()
+export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, autofocus, className, timing }: TimingChoiceProps) {
   return (
     <div className={className}>
-      <div role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} aria-describedby={`${id}-reason`} className="grid gap-3 sm:grid-cols-3">
-        {TIMING_PREFERENCES.map((preference) => {
+      <div role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} className="grid gap-3 sm:grid-cols-3">
+        {(plain ? PLAIN_ORDER : TIMING_PREFERENCES).map((preference) => {
           const pressed = value === preference
           return (
             <button
@@ -44,20 +50,14 @@ export function TimingChoice({ kind, labelledBy, label, value, onChange, autofoc
               data-preference={preference}
               data-autofocus={(autofocus && pressed) || undefined}
               onClick={() => onChange(preference)}
-              className={cn(
-                "flex min-h-20 cursor-pointer flex-col items-start justify-center rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2",
-                pressed ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40",
-              )}
+              className={cn(optionClass({ selected: pressed }), "flex min-h-20 flex-col items-start justify-center px-4 py-3 text-left")}
             >
-              <span className="font-display text-2xl leading-none">{CHOICE_NAMES[preference]}</span>
-              <span className={cn("mt-1.5 text-sm", pressed ? "text-white/80" : "text-muted-foreground")}>{preferenceLabel(kind, preference)}</span>
+              <span className="type-option">{PLAIN_NAMES[preference]}</span>
+              <span className={cn("mt-1.5 text-sm", optionDetailClass(pressed))}>{preferenceLabel(kind, preference, timing)}</span>
             </button>
           )
         })}
       </div>
-      <p id={`${id}-reason`} className="mt-3 text-base text-muted-foreground">
-        {`${MID_MEANS[kind]} ${preferenceReason(kind)}`}
-      </p>
     </div>
   )
 }

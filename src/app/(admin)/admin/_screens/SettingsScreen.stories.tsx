@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect } from "storybook/test"
+import { expect, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, SettingsChange } from "@/lib/admin/types"
+import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { SettingsScreen } from "./SettingsScreen"
 
@@ -41,6 +42,19 @@ export const People: Story = {
 export const Services: Story = {
   args: { defaultTab: "services" },
   globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+/** Settings › Services with each service's Checklist: rename, move, remove or add items; a service with none (Larger sprinkler repair) says "No checklist yet." with one Add item. */
+export const ServicesChecklist: Story = {
+  args: { defaultTab: "services" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const first = (await canvas.findAllByRole("textbox", { name: "Sprinkler repair visit checklist item 1" }))[0]!
+    await expect(first).toHaveValue("Run every zone")
+    await userEvent.type(canvas.getByRole("textbox", { name: "New Sprinkler repair visit checklist item" }), "Check the rain sensor{Enter}")
+    await expect(await canvas.findByRole("textbox", { name: "Sprinkler repair visit checklist item 6" })).toHaveValue("Check the rain sensor")
+    await expect(canvas.getAllByText("No checklist yet.").length).toBeGreaterThan(0)
+  },
 }
 
 /** On a phone the Services table scrolls inside its card, the description box keeping its width. */
@@ -112,13 +126,12 @@ export const PhonePeopleOpens: Story = {
   },
 }
 
-/** A day that ends before it starts is named at once under the count, and Save is off. */
+/** A day that ends before it starts is named at once under the count, and Save is off. The hours are chosen on the one chip style, in a popover. */
 export const HoursProblem: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    const start = await canvas.findByLabelText("Tech Two day starts")
-    await userEvent.clear(start)
-    await userEvent.type(start, "18:00{Enter}")
+    await userEvent.click(await canvas.findByRole("button", { name: /^Tech Two day starts/ }))
+    await userEvent.click(await within(document.body).findByRole("radio", { name: "6:00 pm" }))
     await expect(await canvas.findByText("Tech Two: End must be after the start")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled()
   },
@@ -156,4 +169,18 @@ export const MessagesPaused: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("status")).toHaveTextContent("Texts are paused until the number is registered with the carriers (Twilio error 30034). Every text goes by email instead.")
   },
+}
+
+// Nothing set up yet: no people, no catalogue, no keys, no changes.
+const nothingSet: AdminData = { ...data, settings: EMPTY_SETTINGS, settingsChanges: [], services: [] }
+
+/** A new account: the People entry with nobody in it, each list showing its own empty block. */
+export const Empty: Story = {
+  args: { data: nothingSet },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+export const EmptyServices: Story = {
+  args: { data: nothingSet, defaultTab: "services" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
 }

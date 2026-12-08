@@ -10,8 +10,9 @@ import { currentSeason } from "@/lib/pass/season"
 import { kindName } from "@/lib/pass/server/messages"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
+import { DAY_MESSAGE_KINDS, dayToldRecently } from "@/lib/messaging/two-weeks-rule"
 import { enqueue } from "@/lib/queue"
-import { crewSummary, twoHourWindow } from "../summary"
+import { crewSummary } from "../summary"
 import { TIME_ZONE } from "../types"
 
 export interface DailyResult {
@@ -22,7 +23,7 @@ export interface DailyResult {
   summaries: number
 }
 
-/** Visits whose day has passed with no completion become `not-closed`, which Home shows as "not closed yet". Nothing charges on its own. Returns how many. */
+/** Visits whose day has passed with no completion become `not-closed`, which Home shows as "Late". Nothing charges on its own. Returns how many. */
 export async function notClosedCheck(db: Database, organizationId: string, today: string): Promise<number> {
   const rows = await db
     .update(s.visit)
@@ -32,7 +33,7 @@ export async function notClosedCheck(db: Database, organizationId: string, today
   return rows.length
 }
 
-/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with the two-hour window once the stops are ordered. */
+/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with its exact start time when it has one. */
 export async function dayBeforeMessages(db: Database, organizationId: string, tomorrow: string): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
@@ -49,8 +50,11 @@ export async function dayBeforeMessages(db: Database, organizationId: string, to
   return queued
 }
 
-/** The two-weeks-before text (email with no mobile number) for every scheduled visit 14 days out, once per visit. */
-export async function dateConfirmMessages(db: Database, organizationId: string, inTwoWeeks: string): Promise<number> {
+/**
+ * The two-weeks-before text (email with no mobile number) for every scheduled visit 14 days out, once per visit, unless the customer was sent the day (Day set or Day moved) less than
+ * seven days before `now`: that message already said it (`dayToldRecently`).
+ */
+export async function dateConfirmMessages(db: Database, organizationId: string, inTwoWeeks: string, now: Date = new Date()): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
     .from(s.visit)
@@ -59,6 +63,8 @@ export async function dateConfirmMessages(db: Database, organizationId: string, 
   let queued = 0
   for (const { visit, customer } of rows) {
     const origin = readAppUrl()
+    const told = await db.select({ kind: s.messageLog.kind, status: s.messageLog.status, createdAt: s.messageLog.createdAt }).from(s.messageLog).where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.visitId, visit.id), inArray(s.messageLog.kind, [...DAY_MESSAGE_KINDS])))
+    if (dayToldRecently(told, now)) continue
     const facts = await loadVisitFacts(db, visit.id, origin)
     if (!facts) continue
     if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "date-confirm", key: `date-confirm:${visit.id}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
@@ -122,7 +128,7 @@ export async function daily(db: Database, now: Date = new Date()): Promise<Daily
   for (const { id } of orgs) {
     total.notClosed += await notClosedCheck(db, id, today)
     total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1))
-    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, 14))
+    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, 14), now)
     total.runsQueued += await queueDueRuns(db, id, today)
     total.summaries += await crewSummaryEmails(db, id, today)
   }

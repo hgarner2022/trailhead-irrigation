@@ -4,6 +4,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { hoursOf } from "@/lib/admin/people"
 import { mapPoint } from "@/lib/geocode"
+import { timeChosen } from "@/lib/portal/window-told"
 import { orderStops } from "../order"
 import { defaultMinutes } from "../types"
 
@@ -13,7 +14,8 @@ const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(
  * Orders one person's day and stores it: `stop_order` from 1, and `start_time` from the person's day start (9:00 unless their hours say otherwise), each Season Pass visit starting when
  * the one before it ends (its own length, or the kind's usual one). A one-off job's visit gets its stop order and keeps the
  * time it was given: none means "Any time", and ordering the day never turns that into 8:00 (the office picks a time or the
- * customer is told a day only). App-computed from the visits' geocoded points; a visit with no point goes last. The person
+ * customer is told a day only). A time somebody CHOSE (`timeChosen`: the office gave it when it placed the visit) is never restacked: the visit keeps its time and only takes its stop order; the visits
+ * stacked after it start no earlier than it ends. App-computed from the visits' geocoded points; a visit with no point goes last. The person
  * starts at the centre of the day's most common town. Returns the visit ids in order.
  */
 export async function orderDay(db: Database, { personId, day }: { personId: string; day: string }): Promise<string[]> {
@@ -32,12 +34,19 @@ export async function orderDay(db: Database, { personId, day }: { personId: stri
   // The day starts when the person's day starts (`hoursOf`: their saved hours, else 9 to 5), the one truth for hours.
   const [person] = await db.select({ hoursStart: s.person.hoursStart, hoursEnd: s.person.hoursEnd }).from(s.person).where(eq(s.person.id, personId))
   const start = hoursOf(person ?? {}).start
-  let minute = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5))
+  const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+  let minute = toMinutes(start)
+  const chosen = await timeChosen(db, rows[0]!.visit.organizationId, rows.filter((r) => r.season !== null).map((r) => ({ id: r.visit.id, scheduledOn: day, startTime: r.visit.startTime })))
   for (const [i, id] of order.entries()) {
     const { visit, season } = rows.find((r) => r.visit.id === id)!
     // A job with a season is a Season Pass: the app times its visits. Any other job's visit keeps its own time, or none.
     if (season === null) {
       await db.update(s.visit).set({ stopOrder: i + 1 }).where(eq(s.visit.id, id))
+      continue
+    }
+    if (chosen.has(id)) {
+      await db.update(s.visit).set({ stopOrder: i + 1 }).where(eq(s.visit.id, id))
+      minute = Math.max(minute, toMinutes(visit.startTime!) + (visit.durationMinutes ?? defaultMinutes(visit.kind)))
       continue
     }
     await db.update(s.visit).set({ stopOrder: i + 1, startTime: clock(minute) }).where(eq(s.visit.id, id))

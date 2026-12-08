@@ -8,7 +8,7 @@ export interface AddToCalendarLinksProps {
   icsHref: string
 }
 
-const link = "font-semibold text-primary-deep underline underline-offset-2 hover:text-primary-dark"
+const link = "-my-3 inline-block min-h-11 min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2 hover:text-primary-dark"
 
 export function AddToCalendarLinks({ googleHref, icsHref }: AddToCalendarLinksProps) {
   return (

@@ -27,4 +27,4 @@ export function useRunner() {
 }
 
 /** The one line under a form: the API's refusal, or what just happened. */
-export const FORM_STATUS = "text-sm empty:hidden"
+export const FORM_STATUS = "type-admin-body empty:hidden"

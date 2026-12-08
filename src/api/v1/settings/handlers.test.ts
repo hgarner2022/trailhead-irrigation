@@ -66,6 +66,20 @@ describe("settings", () => {
     await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "billing", value: { dueDays: 14, collectsSalesTax: true, salesTaxPercent: 90 } })).rejects.toMatchObject({ code: "invalid" })
     await fresh.close()
   })
+  it("reads the Season Pass timing defaults before anyone saves them, keeps what is saved, logs one row per changed leaf and refuses a bad value", async () => {
+    const fresh = await apiDb()
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).seasonPass).toEqual({ exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15" })
+    const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "seasonPass", value: { exactWithinDays: 21, recommendedFrom: "05-01", recommendedTo: "05-20" } })
+    expect(out.seasonPass).toEqual({ exactWithinDays: 21, recommendedFrom: "05-01", recommendedTo: "05-20" })
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).seasonPass.exactWithinDays).toBe(21)
+    const log = (await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data
+    expect(log.map((c) => c.field).sort()).toEqual(["seasonPass.exactWithinDays", "seasonPass.recommendedTo"])
+    expect(log.find((c) => c.field === "seasonPass.exactWithinDays")).toMatchObject({ from: "14 days", to: "21 days" })
+    expect(log.find((c) => c.field === "seasonPass.recommendedTo")).toMatchObject({ from: "May 15", to: "May 20" })
+    for (const value of [{ exactWithinDays: 0, recommendedFrom: "05-01", recommendedTo: "05-15" }, { exactWithinDays: 61, recommendedFrom: "05-01", recommendedTo: "05-15" }, { exactWithinDays: 14, recommendedFrom: "05-15", recommendedTo: "05-01" }, { exactWithinDays: 14, recommendedFrom: "13-01", recommendedTo: "05-15" }])
+      await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "seasonPass", value })).rejects.toMatchObject({ code: "invalid" })
+    await fresh.close()
+  })
   it("lists the ten messages the office edits before anyone saves one, then logs a changed message by name and refuses words that break a rule", async () => {
     const fresh = await apiDb()
     const before = (await callApi(ctxFor(fresh, readKey), settingsGet, {})).messages

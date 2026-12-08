@@ -15876,7 +15876,7 @@
         "id": "person_truck-1",
         "name": "Ryan Garner",
         "initials": "RG",
-        "role": "owner",
+        "role": "admin",
         "truck": "Truck 1",
         "jobberUserId": "jobber-user-1",
         "workingDays": [
@@ -15947,7 +15947,7 @@
     "windows": [
       {
         "kind": "turn-on",
-        "opensOn": "2027-04-26",
+        "opensOn": "2027-04-15",
         "closesOn": "2027-05-31",
         "leadWeeks": 4
       },
@@ -15986,7 +15986,7 @@
       {
         "key": "date-set",
         "channel": "sms",
-        "body": "your {service} is {day}, {window}. {who} will be there.",
+        "body": "your {service} is {day} at {time}. {who} will be there.",
         "enabled": true
       },
       {
@@ -15998,7 +15998,7 @@
       {
         "key": "date-moved",
         "channel": "sms",
-        "body": "your {service} moved to {day}, {window}. Another day?",
+        "body": "your {service} moved to {day} at {time}. Another day?",
         "enabled": true
       },
       {
@@ -16010,7 +16010,7 @@
       {
         "key": "date-confirm",
         "channel": "sms",
-        "body": "your {service} is still {day}, {window}. Need another day?",
+        "body": "your {service} is still {day} at {time}. Need another day?",
         "enabled": true
       },
       {
@@ -16022,7 +16022,7 @@
       {
         "key": "day-before",
         "channel": "sms",
-        "body": "{who} is coming tomorrow, {day}, {window}, for your {service}.",
+        "body": "{who} is coming tomorrow at {time} for your {service}.",
         "enabled": true
       },
       {
@@ -16106,7 +16106,7 @@
       "passId": "p1",
       "channel": "sms",
       "kind": "day-before",
-      "body": "Trailhead: Ryan is coming tomorrow, Mon May 3, between 9 and 11 for your turn-on. Reply if that no longer works.",
+      "body": "Trailhead: Ryan is coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
       "at": "2027-05-02T23:00:00Z",
       "status": "delivered"
     },

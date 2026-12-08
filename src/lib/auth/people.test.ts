@@ -16,9 +16,9 @@ beforeAll(async () => {
   ;({ customerId } = await seedAuth(db))
   // People with no admin_user row: the person table is the one source of who may sign in.
   await db.insert(s.person).values([
-    { organizationId: ORG, name: "Hannah Garner", initials: "HG", email: HANNAH, role: "owner" },
+    { organizationId: ORG, name: "Hannah Garner", initials: "HG", email: HANNAH, role: "admin" },
     { organizationId: ORG, name: "Sam Tech", initials: "ST", email: TECH, role: "tech" },
-    { organizationId: ORG, name: "Gone Owner", initials: "GO", email: GONE, role: "owner", active: false },
+    { organizationId: ORG, name: "Gone Owner", initials: "GO", email: GONE, role: "admin", active: false },
     { organizationId: ORG, name: "No Email", initials: "NE", email: null, role: "admin" },
     // The customer's email on a person who has left: the person row no longer counts.
     { organizationId: ORG, name: "Andrea Was Staff", initials: "AW", email: CUSTOMER, role: "admin", active: false },
@@ -28,8 +28,8 @@ afterAll(() => db.close())
 
 describe("findPerson reads the person table", () => {
   it("classifies a person with an email by their role, whatever the case typed", async () => {
-    expect(await findPerson(db, HANNAH)).toEqual({ organizationId: ORG, classification: { kind: "admin", role: "owner" } })
-    expect((await findPerson(db, "Hannah@Example.com"))?.classification).toEqual({ kind: "admin", role: "owner" })
+    expect(await findPerson(db, HANNAH)).toEqual({ organizationId: ORG, classification: { kind: "admin", role: "admin" } })
+    expect((await findPerson(db, "Hannah@Example.com"))?.classification).toEqual({ kind: "admin", role: "admin" })
     expect((await findPerson(db, TECH))?.classification).toEqual({ kind: "admin", role: "tech" })
   })
   it("treats an inactive person as a stranger", async () => {

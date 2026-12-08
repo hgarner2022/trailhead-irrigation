@@ -33,7 +33,7 @@ describe("nextVisit", () => {
   })
 
   it("reads done when every visit is charged", () => {
-    expect(nextVisit({ ...andrea, visits: andrea.visits.map((v) => ({ ...v, ...paid(v) })) })).toBe("Done")
+    expect(nextVisit({ ...andrea, visits: andrea.visits.map((v) => ({ ...v, ...paid(v) })) })).toBe("Complete")
   })
 })
 

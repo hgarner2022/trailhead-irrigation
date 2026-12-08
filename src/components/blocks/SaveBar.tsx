@@ -41,24 +41,24 @@ export function SaveBar({ count, lines = [], problems = [], pending = false, mes
   return (
     <div data-slot="save-bar" className={cn("sticky bottom-[4.5rem] z-30 rounded-lg border border-border bg-background px-4 py-3 shadow-md md:bottom-4", className)}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p role="status" className={cn("min-w-0 flex-1 text-sm", failed ? "text-destructive" : "text-foreground")}>
+        <p role="status" className={cn("min-w-0 flex-1 type-admin-body", failed ? "text-destructive" : "text-foreground")}>
           {count > 0 ? <span className="font-medium">{`${count} unsaved ${count === 1 ? "change" : "changes"}`}</span> : null}
           {count > 0 && message ? " " : null}
           {message}
         </p>
         {count > 0 && (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onDiscard} disabled={pending} className="min-h-11 md:min-h-9">
+            <Button size="adaptive" variant="outline" onClick={onDiscard} disabled={pending}>
               Discard
             </Button>
-            <Button onClick={onSave} disabled={pending || problems.length > 0} className="min-h-11 md:min-h-9">
+            <Button size="adaptive" onClick={onSave} disabled={pending || problems.length > 0}>
               Save
             </Button>
           </div>
         )}
       </div>
       {count > 0 && lines.length > 0 && (
-        <ul data-slot="save-bar-lines" aria-label="Unsaved changes" className="mt-2 space-y-0.5 text-sm text-muted-foreground">
+        <ul data-slot="save-bar-lines" aria-label="Unsaved changes" className="mt-2 space-y-0.5 type-admin-body text-muted-foreground">
           {lines.slice(0, MAX_LINES).map((l) => (
             <li key={l}>{l}</li>
           ))}
@@ -66,7 +66,7 @@ export function SaveBar({ count, lines = [], problems = [], pending = false, mes
         </ul>
       )}
       {problems.length > 0 && (
-        <ul className="mt-2 space-y-0.5 text-sm text-destructive">
+        <ul className="mt-2 space-y-0.5 type-admin-body text-destructive">
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}

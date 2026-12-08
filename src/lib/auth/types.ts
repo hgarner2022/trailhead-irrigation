@@ -41,5 +41,5 @@ export interface PublicPrincipal {
 
 export type Principal = PersonPrincipal | ApiKeyPrincipal | PublicPrincipal
 
-/** `collect` is the day-to-day money work (Mark done, the Charge button, recording a payment, sending an invoice): a tech holds it, and `write` and `admin` imply it. Refund, cancel, edits and price changes stay `write` and `admin`. */
+/** `collect` is the day-to-day money work (Mark done, the Charge button, recording a payment, sending an invoice): `write` and `admin` imply it, and a key may hold it alone. A tech holds `read`, `collect` and `write`, limited to the records they see (`src/api/v1/visible.ts`). */
 export type Scope = "read" | "write" | "admin" | "collect"

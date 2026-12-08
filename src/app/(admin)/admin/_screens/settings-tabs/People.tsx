@@ -1,16 +1,21 @@
 "use client"
 
+import { useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SettingsList } from "@/components/blocks/SettingsList"
+import { TimeField } from "@/components/blocks/TimeField"
+import { TimeOffDialog, type TimeOffValue } from "@/components/blocks/TimeOffDialog"
+import type { TimeOff } from "@/components/blocks/time-grid-model"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
 import type { CapacityKind, Person, PersonRole, Weekday } from "@/lib/admin/types"
 import { KIND_PLURALS, MAX_CAPACITY, type SettingsState } from "../settings-model"
 import { addPerson, removePerson, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setTakesVisits, toggleWorkingDay } from "../settings-people"
 import { CommitInput, ConfirmButton, TAP_TARGET, type Apply } from "./fields"
+import { SelectField } from "@/components/blocks/SelectField"
 
 // People are rows of a SettingsList: who works here, how to reach them, what they are (owner, admin, tech), whether they take visits
 // (a person who does is a row on the Schedule; one who does not, an office admin, is here and nowhere else), the days and hours they
@@ -21,9 +26,53 @@ import { CommitInput, ConfirmButton, TAP_TARGET, type Apply } from "./fields"
 const DAY_WORDS: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" }
 const PER_DAY: CapacityKind[] = ["turn-on", "inspection", "blowout", "repair"]
 /** The native select, styled like `Input`. */
-const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9"
 
-function PersonFacts({ person, apply }: { person: Person; apply: Apply }) {
+/** Time off per person (the prototype's Settings, People; the live admin does not pass it yet): the list, one words line per block, and what Add and Remove do. */
+export interface PeopleTimeOff {
+  list: readonly TimeOff[]
+  words: (o: TimeOff) => string
+  today: string
+  onAdd: (v: TimeOffValue) => void
+  onRemove: (id: string) => void
+}
+
+function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
+  const [open, setOpen] = useState(false)
+  const mine = t.list.filter((o) => o.personId === person.id).sort((a, b) => a.day.localeCompare(b.day) || (a.start ?? 0) - (b.start ?? 0))
+  return (
+    <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
+      <div className="flex flex-col items-start gap-1">
+        {mine.length === 0 && <p className="py-2 type-admin-body text-muted-foreground">None</p>}
+        <ul className="w-full divide-y divide-border">
+          {mine.map((o) => (
+            <li key={o.id} className="flex min-h-11 items-center justify-between gap-2 type-admin-body">
+              <span>{t.words(o)}</span>
+              <Button type="button" variant="ghost" size="sm" className="min-h-11" aria-label={`Remove time off ${t.words(o)} for ${person.name}`} onClick={() => t.onRemove(o.id)}>
+                Remove
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <Button id={`${person.id}-time-off-add`} type="button" variant="outline" className="min-h-11" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
+          <Plus className="size-4" aria-hidden />
+          Add time off
+        </Button>
+        {open && (
+          <TimeOffDialog
+            open
+            hidePerson
+            onOpenChange={setOpen}
+            people={[{ id: person.id, name: person.name }]}
+            initial={{ personId: person.id, allDay: true, from: t.today, to: t.today, startTime: "12:00", endTime: "14:00", note: "" }}
+            onSave={t.onAdd}
+          />
+        )}
+      </div>
+    </FormRow>
+  )
+}
+
+function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply; timeOff?: PeopleTimeOff }) {
   const { name } = person
   const hours = hoursOf(person)
   return (
@@ -38,15 +87,15 @@ function PersonFacts({ person, apply }: { person: Person; apply: Apply }) {
         <CommitInput label={`${name} phone`} value={person.phone ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "phone", v, a))} />
       </FormRow>
       <FormRow label="Role" inline>
-        <select aria-label={`${name} role`} value={person.role} onChange={(e) => apply((s, a) => setPersonRole(s, person.id, e.target.value as PersonRole, a))} className={FIELD}>
+        <SelectField density="compact" aria-label={`${name} role`} value={person.role} onChange={(e) => apply((s, a) => setPersonRole(s, person.id, e.target.value as PersonRole, a))}>
           {ROLES.map((role) => (
             <option key={role} value={role}>
               {ROLE_WORDS[role]}
             </option>
           ))}
-        </select>
+        </SelectField>
       </FormRow>
-      <FormRow label="Takes visits" inline hint="On the Schedule, with a row of their own">
+      <FormRow label="Takes visits" inline hint="On the Schedule">
         <Checkbox className={`mt-2.5 ${TAP_TARGET}`} aria-label={`${name} takes visits`} checked={Boolean(person.truck)} onCheckedChange={(v) => apply((s, a) => setTakesVisits(s, person.id, v === true, a))} />
       </FormRow>
       <FormRow label="Working days" inline htmlFor={`${person.id}-mon`}>
@@ -54,25 +103,26 @@ function PersonFacts({ person, apply }: { person: Person; apply: Apply }) {
           {WEEKDAYS.map((day) => (
             <div key={day} className="flex flex-col items-center gap-1.5">
               <Checkbox id={`${person.id}-${day}`} className={TAP_TARGET} aria-label={`${DAY_WORDS[day]} for ${name}`} checked={person.workingDays.includes(day)} onCheckedChange={() => apply((s, a) => toggleWorkingDay(s, person.id, day, a))} />
-              <span aria-hidden className="text-xs font-normal text-muted-foreground">
+              <span aria-hidden className="type-admin-meta font-normal text-muted-foreground">
                 {DAY_WORDS[day]}
               </span>
             </div>
           ))}
         </div>
       </FormRow>
-      <FormRow label="Hours" inline htmlFor={`${person.id}-hours-start`} hint="The weekly rule. A day off or a dentist visit is Block time on the Schedule.">
+      <FormRow label="Hours" inline className="lg:col-span-2" htmlFor={`${person.id}-hours-start`} hint={timeOff ? "The weekly rule. A day off or a dentist visit goes under Time off." : "The weekly rule."}>
         <div className="flex items-center gap-2">
-          <CommitInput id={`${person.id}-hours-start`} type="time" label={`${name} day starts`} value={hours.start} className="w-32" onCommit={(v) => apply((s, a) => setHours(s, person.id, "hoursStart", v, a))} />
-          <span className="text-sm text-muted-foreground">to</span>
-          <CommitInput type="time" label={`${name} day ends`} value={hours.end} className="w-32" onCommit={(v) => apply((s, a) => setHours(s, person.id, "hoursEnd", v, a))} />
+          <TimeField id={`${person.id}-hours-start`} label={`${name} day starts`} value={hours.start} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursStart", v, a))} />
+          <span className="type-admin-body text-muted-foreground">to</span>
+          <TimeField label={`${name} day ends`} value={hours.end} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursEnd", v, a))} />
         </div>
       </FormRow>
-      <FormRow label="Most per day, by kind" inline htmlFor={`${person.id}-most-turn-on`} hint="The most of each kind in one day. 0 means this person takes none of that kind.">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {timeOff && <TimeOffRow person={person} t={timeOff} />}
+      <FormRow label="Most per day, by kind" inline className="lg:col-span-2" htmlFor={`${person.id}-most-turn-on`} hint="The most of each kind in one day. 0 means this person takes none of that kind.">
+        <div className="grid max-w-md grid-cols-2 gap-3 sm:grid-cols-4">
           {PER_DAY.map((kind) => (
             <div key={kind} className="min-w-0 space-y-1">
-              <span aria-hidden className="block text-xs text-muted-foreground">
+              <span aria-hidden className="block type-admin-meta text-muted-foreground">
                 {KIND_PLURALS[kind].replace(/^./, (c) => c.toUpperCase())}
               </span>
               <CommitInput
@@ -89,7 +139,7 @@ function PersonFacts({ person, apply }: { person: Person; apply: Apply }) {
         </div>
       </FormRow>
       <details className="lg:col-span-2">
-        <summary className="min-h-11 cursor-pointer text-sm font-medium text-foreground md:min-h-0">Advanced</summary>
+        <summary className="min-h-11 cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
         <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />
@@ -103,7 +153,7 @@ function PersonFacts({ person, apply }: { person: Person; apply: Apply }) {
   )
 }
 
-export function People({ state, apply }: { state: SettingsState; apply: Apply }) {
+export function People({ state, apply, timeOff }: { state: SettingsState; apply: Apply; timeOff?: PeopleTimeOff }) {
   const { people } = state.settings
   return (
     <SettingsList
@@ -125,12 +175,12 @@ export function People({ state, apply }: { state: SettingsState; apply: Apply })
           <ConfirmButton
             label={`Remove ${person.name}`}
             title={`Remove ${person.name}?`}
-            description="They can no longer sign in and the next schedule run stops giving them visits. Visits already theirs keep their day until you move them."
+            description="They can no longer sign in and new visits are no longer offered to them. Visits already theirs keep their day until you move them."
             confirm="Remove person"
             onConfirm={() => apply((s, a) => removePerson(s, person.id, a))}
           />
         ),
-        children: <PersonFacts person={person} apply={apply} />,
+        children: <PersonFacts person={person} apply={apply} timeOff={timeOff} />,
       }))}
     />
   )

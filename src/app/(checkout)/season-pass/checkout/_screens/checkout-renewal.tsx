@@ -1,9 +1,7 @@
 "use client"
 
-import { ConsentBoxes } from "./checkout-consent"
 import type { CheckoutState } from "./checkout-state"
 import type { RenewalPrefill } from "./checkout-submit"
-import type { StepProps } from "./checkout-steps"
 
 /** The answers a renewal starts with, read off the last pass: the address, access note, zones, add-on and contact. The customer sees and can change each. */
 export function renewalAnswers(r: RenewalPrefill): Partial<CheckoutState> {
@@ -23,8 +21,8 @@ export function renewalAnswers(r: RenewalPrefill): Partial<CheckoutState> {
   }
 }
 
-/** Under the days of a renewal: the card on file with a way to change it, and the terms, since there is no contact step to accept them on. */
-export function RenewalExtras({ state, set, renewal, attempted }: StepProps & { renewal: RenewalPrefill; attempted: boolean }) {
+/** Under the days of a renewal: the card on file with a way to change it. The terms are agreed by pressing Reserve, said in the line above it (`TermsLine`). */
+export function RenewalExtras({ renewal }: { renewal: RenewalPrefill }) {
   return (
     <div data-slot="renewal-extras">
       {renewal.card && (
@@ -32,12 +30,11 @@ export function RenewalExtras({ state, set, renewal, attempted }: StepProps & { 
           {`Card ending ${renewal.card.last4} on file, `}
           <a href="/account/pass" target="_blank" rel="noreferrer" className="font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep">
             change it
-            <span className="sr-only"> (opens your pass page in a new tab)</span>
+            <span className="sr-only"> (opens your Trailhead account in a new tab)</span>
           </a>
           .
         </p>
       )}
-      <ConsentBoxes state={state} set={set} attempted={attempted} />
     </div>
   )
 }

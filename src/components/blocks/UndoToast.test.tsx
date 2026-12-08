@@ -6,8 +6,8 @@ import { UndoToastProvider, useUndoToast } from "./UndoToast"
 function Demo({ undo }: { undo: () => void }) {
   const toast = useUndoToast()
   return (
-    <button type="button" onClick={() => toast("Marked done.", undo)}>
-      Mark done
+    <button type="button" onClick={() => toast("Marked complete.", undo)}>
+      Mark complete
     </button>
   )
 }
@@ -19,7 +19,7 @@ describe("UndoToast", () => {
         <Demo undo={() => undefined} />
       </UndoToastProvider>,
     )
-    await userEvent.click(screen.getByRole("button", { name: "Mark done" }))
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }))
     const toast = document.querySelector('[data-slot="undo-toast"]')!
     expect(toast.className).toMatch(/\btop-/)
     expect(toast.className).not.toMatch(/\bbottom-/)
@@ -33,7 +33,7 @@ describe("UndoToast", () => {
         <Demo undo={undo} />
       </UndoToastProvider>,
     )
-    await userEvent.click(screen.getByRole("button", { name: "Mark done" }))
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }))
     await userEvent.click(screen.getByRole("button", { name: "Undo" }))
     expect(undo).toHaveBeenCalledOnce()
     expect(document.querySelector('[data-slot="undo-toast"]')).toBeNull()

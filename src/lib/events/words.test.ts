@@ -32,21 +32,21 @@ describe("eventWords: one sentence per kind", () => {
     expect(words("visit.confirmed", { name: "Spring turn-on", day: "2027-04-22" }, "customer", null)).toBe("Spring turn-on confirmed by the customer")
     expect(words("visit.confirmed", { name: "Repair", day: "2027-04-22" }, "hannah@example.com", "Hannah Garner")).toBe("Customer confirmed, marked by Hannah Garner")
     expect(words("visit.confirmed", { name: "Repair", day: "2027-04-22" }, "hannah@example.com", null)).toBe("Customer confirmed, marked by the office")
-    expect(words("visit.moved", { name: "Repair", day: "2026-11-23", from: "2026-11-23", startTime: "09:00", sameDay: true })).toBe("Repair given a time, Mon, Nov 23, 9 to 11 am")
-    expect(words("visit.moved", { name: "Repair", day: "2026-11-24", from: "2026-11-23", startTime: "09:00" })).toBe("Repair moved from Nov 23 to Nov 24, 9 to 11 am")
+    expect(words("visit.moved", { name: "Repair", day: "2026-11-23", from: "2026-11-23", startTime: "09:00", sameDay: true })).toBe("Repair given a time, Mon, Nov 23 at 9:00 am")
+    expect(words("visit.moved", { name: "Repair", day: "2026-11-24", from: "2026-11-23", startTime: "09:00" })).toBe("Repair moved from Nov 23 to Nov 24 at 9:00 am")
   })
   it("visit.day-filled and visit.move-requested", () => {
     expect(words("visit.day-filled", { visit: "turn-on", from: "2027-04-20", to: "2027-04-22" })).toBe("Spring turn-on set for Apr 22, the next open day after Apr 20")
     expect(words("visit.move-requested", { preferredWeek: "2027-05-10", note: "Away until then" })).toBe("Move requested for the visit, week of May 10: Away until then")
   })
   it("visit.done, with how it was paid, and visit.undone", () => {
-    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22", paidBy: "venmo" })).toBe("Spring turn-on marked done, paid by Venmo")
-    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22" })).toBe("Spring turn-on marked done")
-    expect(words("visit.done", { name: "Fall blowout", paidBy: "bill" })).toBe("Fall blowout marked done, invoice sent")
-    expect(words("visit.undone", { name: "Spring turn-on" })).toBe("Spring turn-on put back to not done")
+    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22", paidBy: "venmo" })).toBe("Spring turn-on marked complete, paid by Venmo")
+    expect(words("visit.done", { name: "Spring turn-on", completedOn: "2027-04-22" })).toBe("Spring turn-on marked complete")
+    expect(words("visit.done", { name: "Fall blowout", paidBy: "bill" })).toBe("Fall blowout marked complete, invoice sent")
+    expect(words("visit.undone", { name: "Spring turn-on" })).toBe("Spring turn-on put back to not complete")
   })
   it("visit.not-done, visit.cancelled and visit.skipped", () => {
-    expect(words("visit.not-done", { name: "Spring turn-on", reason: "no-water", note: "Main valve off" })).toBe("Spring turn-on marked not done, no water on: Main valve off")
+    expect(words("visit.not-done", { name: "Spring turn-on", reason: "no-water", note: "Main valve off" })).toBe("Spring turn-on marked not complete, no water on: Main valve off")
     expect(words("visit.cancelled", { name: "Spring turn-on", reason: "Customer called" })).toBe("Spring turn-on canceled, Customer called")
     expect(words("visit.cancelled", { name: "Spring turn-on", reason: null })).toBe("Spring turn-on canceled")
     // a customer's own cancel and move say they came from the account, and the actor is the customer

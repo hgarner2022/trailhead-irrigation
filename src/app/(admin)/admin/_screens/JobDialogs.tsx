@@ -1,19 +1,19 @@
 "use client"
 
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
+import { DayField } from "@/components/blocks/DayField"
 import { FormRow } from "@/components/blocks/FormRow"
-import { Input } from "@/components/ui/input"
 import { SERVICE_LIST } from "@/lib/services"
 import { OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
-import { FIELD } from "./CustomerPicker"
 import type { Outcome } from "./action-types"
 import type { JobActions } from "./job-actions-types"
 import { servicePriceLine } from "./NewJobService"
 import { useOpenVisit } from "./RecordHost"
-import { dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE } from "@/lib/admin/format"
+import { SelectField } from "@/components/blocks/SelectField"
 
 // The small dialogs the job panel's footer opens, each the one `ConfirmDialog`: Cancel job (the pass's Cancel pass uses it too) and
 // New visit (another visit on this job, from the active catalogue). Each says the API's refusal in place and closes when it goes through.
@@ -46,14 +46,14 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
       slot="new-visit"
       title="New visit"
       message="Another visit on this job. With a day, the customer is told the date."
-      confirmLabel="Add visit"
+      confirmLabel="New visit"
       confirmDisabled={!service}
       open={open}
       onOpenChange={onOpenChange}
       onConfirm={add}
     >
       <FormRow label="What is the visit for?" hint={service ? servicePriceLine(service) : undefined}>
-        <select value={what} onChange={(e) => setWhat(e.target.value)} className={FIELD}>
+        <SelectField value={what} onChange={(e) => setWhat(e.target.value)}>
           <option value="" disabled>
             Choose one
           </option>
@@ -62,11 +62,9 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
               {s.name}
             </option>
           ))}
-        </select>
+        </SelectField>
       </FormRow>
-      <FormRow label="Day, or leave it for later">
-        <Input type="date" value={day} min={dayOf(today, TIME_ZONE)} onChange={(e) => setDay(e.target.value)} className="min-h-11" />
-      </FormRow>
+      <DayField label="Day, or leave it for later" value={day} onChange={(d) => setDay(d)} from={dayOf(today, TIME_ZONE)} clearable />
     </ConfirmDialog>
   )
 }
@@ -76,7 +74,7 @@ export function CancelJobDialog({ jobId, held, open, onOpenChange, onCancel }: {
   return (
     <ConfirmDialog
       title="Cancel this job?"
-      message="Its lines are canceled and its visits not done come off the schedule. The customer is not told. Nothing is deleted."
+      message="Its lines are canceled and its visits not complete come off the schedule. The customer is not told. Nothing is deleted."
       blocked={held > 0 ? "This job has a payment. Refund it first." : undefined}
       destructive
       confirmLabel="Cancel job"

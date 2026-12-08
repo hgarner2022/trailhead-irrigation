@@ -5,10 +5,11 @@ import { ApiError } from "@/api/core/errors"
 import { areasCreate, areasDelete, areasList, areasUpdate } from "@/api/v1/areas/handlers"
 import { settingsGet, settingsUpdate } from "@/api/v1/settings/handlers"
 import { servicesList, servicesUpdate } from "@/api/v1/services/handlers"
-import { LAST_OWNER, peopleCreate, peopleDeactivate, peopleList, peopleUpdate, type PersonOut } from "@/api/v1/people/handlers"
+import { LAST_ADMIN, peopleCreate, peopleDeactivate, peopleList, peopleUpdate, type PersonOut } from "@/api/v1/people/handlers"
 import { emailProblem } from "@/lib/email-check"
-import { TEXT_MAX, hasAnotherOwner, hoursInOrder, hoursOf } from "@/lib/admin/people"
+import { TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf } from "@/lib/admin/people"
 import type { AreaGroup, OrganizationSettings, Person, ServiceItem } from "@/lib/admin/types"
+import { seasonPassProblem } from "@/lib/settings/season-windows"
 import { messageProblems } from "../_screens/settings-messages"
 
 // Settings Save: the screen holds the whole `OrganizationSettings` and sends it once. This turns the difference
@@ -17,12 +18,12 @@ import { messageProblems } from "../_screens/settings-messages"
 // themselves (settings.update for a section, people.* for a person), so a save logs exactly what it changed.
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-const SECTIONS = ["windows", "bufferPercentEarly", "bufferPercentLate", "fallTownOrder", "springTownOrder", "messages", "billing"] as const
+const SECTIONS = ["windows", "bufferPercentEarly", "bufferPercentLate", "fallTownOrder", "springTownOrder", "messages", "billing", "seasonPass"] as const
 
 /** What would stop a save: said before anything is written, so a half-made area or a bad person row never half-saves. The same rules the reducers keep, run once more here. */
 export function settingsProblems(after: OrganizationSettings): string[] {
   const problems: string[] = []
-  if (after.people.length && !hasAnotherOwner(after.people)) problems.push(LAST_OWNER)
+  if (after.people.length && !hasAnotherAdmin(after.people)) problems.push(LAST_ADMIN)
   for (const p of after.people) {
     const who = p.name.trim() || "the new person"
     if (!p.name.trim()) problems.push("Give every person a name before saving.")
@@ -33,6 +34,8 @@ export function settingsProblems(after: OrganizationSettings): string[] {
       if ((p[field] ?? "").length > max) problems.push(`${who}'s ${field === "jobberUserId" ? "Jobber user" : field} is longer than ${max} characters.`)
   }
   problems.push(...messageProblems(after))
+  const season = after.seasonPass ? seasonPassProblem(after.seasonPass) : null
+  if (season) problems.push(season)
   for (const a of after.areas) if (a.towns.length === 0) problems.push(`Pick at least one town for ${a.name} before saving.`)
   const seen = new Map<string, string>()
   for (const a of after.areas)
@@ -67,7 +70,8 @@ const SERVICE_FIELDS = ["name", "description", "price", "includedZones", "extraZ
 const CLEARABLE = new Set<string>(["description", "bookableFrom", "bookableTo"])
 
 /**
- * The catalogue's edits, one services.update per changed service with only the fields that changed. The rows to
+ * The catalogue's edits, one services.update per changed service with only the fields that changed. A service's `checklist` is not among them: the template is design, not
+ * migrated (docs/DATA_MODEL.md), so Settings keeps it in typed state and Save does not send it until the column exists. The rows to
  * compare with are the API's own, found by id (a row the API does not hold is ignored). A field the screen can
  * leave empty (a description, a price) is only sent when the screen holds a value for it: the API cannot clear a
  * price, and a cleared description goes as null.
@@ -101,12 +105,12 @@ export async function saveSettings(ctx: Ctx, after: OrganizationSettings, servic
   const havePeople = new Map(people.data.map((p) => [p.id, p]))
   const created = after.people.filter((x) => !havePeople.has(x.id))
   const edited = after.people.filter((p) => havePeople.has(p.id) && !same(apiFields(havePeople.get(p.id)!), personFields(p)))
-  const isOwner = (p: Person) => p.role === "owner"
-  const promoted = (p: Person) => isOwner(p) && havePeople.get(p.id)!.role !== "owner"
-  for (const p of created.filter(isOwner)) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  const isAdmin = (p: Person) => p.role === "admin"
+  const promoted = (p: Person) => isAdmin(p) && havePeople.get(p.id)!.role !== "admin"
+  for (const p of created.filter(isAdmin)) await callApi(ctx, peopleCreate, defined(personFields(p)))
   for (const p of edited.filter(promoted)) await updateOnePerson(ctx, p)
   for (const p of edited.filter((x) => !promoted(x))) await updateOnePerson(ctx, p)
-  for (const p of created.filter((x) => !isOwner(x))) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  for (const p of created.filter((x) => !isAdmin(x))) await callApi(ctx, peopleCreate, defined(personFields(p)))
   for (const id of havePeople.keys()) if (!after.people.some((p) => p.id === id)) await callApi(ctx, peopleDeactivate, { id })
 
   // A town can belong to one area at a time, so areas that give towns up are written before the ones that take them.

@@ -44,9 +44,9 @@ describe("jobRows", () => {
   })
 
   it("counts the visits done of the visits still live", () => {
-    expect(row("job-d").visitsText).toBe("1 of 1 done")
-    expect(row("job-a").visitsText).toBe("0 of 1 done")
-    expect(rows.find((r) => r.id === "job_p-office")!.visitsText).toBe("0 of 2 done")
+    expect(row("job-d").visitsText).toBe("1 of 1 complete")
+    expect(row("job-a").visitsText).toBe("0 of 1 complete")
+    expect(rows.find((r) => r.id === "job_p-office")!.visitsText).toBe("0 of 2 complete")
     expect(row("job-h").visitsText).toBe("No visits")
   })
 
@@ -121,7 +121,7 @@ describe("the Money cell, in the words of money/words.ts", () => {
 describe("filters and the header line", () => {
   it("offers the Money, Stage and Kind words and the seasons present", () => {
     expect(MONEY_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
-    expect(STAGE_OPTIONS.map((o) => o.label)).toEqual(["Needs a quote", "Quote sent", "Open", "Done", "Canceled"])
+    expect(STAGE_OPTIONS.map((o) => o.label)).toEqual(["Needs a quote", "Quote sent", "Open", "Complete", "Canceled"])
     expect(seasonOptions(rows).map((o) => o.value)).toEqual([...new Set(rows.map((r) => String(r.season)))].sort().reverse())
   })
   it("counts the invoices out as the two bill states and offers them as the chip's filter", () => {

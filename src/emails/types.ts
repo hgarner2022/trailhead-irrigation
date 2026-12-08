@@ -73,6 +73,8 @@ export interface ReceiptData extends Base {
   /** the line that names the next visit */
   nextLine: string
   receiptUrl: string | null
+  /** "What we did": the visit's checklist and the photos shared with the customer; left out when the invoice this paid left the report out, or the payment has no visit */
+  report?: import("./visit-report").VisitReportData
 }
 /** An invoice the office sent: what it is for, the frozen lines, the tax, the total, the due day and the pay link. */
 export interface InvoiceData extends Base {
@@ -95,6 +97,8 @@ export interface InvoiceData extends Base {
   dueOn: string
   /** the signed pay link */
   payUrl: string
+  /** the visit report (checklist, notes, photos), present when the invoice's `include_report` is on */
+  report?: import("./visit-report").VisitReportData
 }
 export interface CardFailedData extends Base {
   amount: number | null

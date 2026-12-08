@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect } from "storybook/test"
+import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { AddToCalendarLinks } from "./AddToCalendarLinks"
 import { CancelVisitSheet } from "./CancelVisitSheet"
@@ -11,13 +13,14 @@ const base: VisitPageModel = {
   service: "Spring turn-on",
   label: "Season Pass 2027",
   pill: { status: "scheduled", label: "Booked" },
-  dayLine: "Wednesday, April 28. We'll text your window the day before.",
-  dayHeading: "Wednesday, April 28",
-  dayDetail: "We'll text your window the day before.",
-  where: "412 Briggs Street, Erie",
+  // booked with a day and a time: the exact time shows at once (Hannah, Dec 3 2026)
+  dayLine: "Wednesday, April 28 at 10:30 am.",
+  dayHeading: "Wednesday, April 28 at 10:30 am",
+  dayDetail: null,
+  where: "480 Briggs St, Erie",
   mustBeHome: true,
   included: "8 zones, start up, check each head",
-  priceLine: "$120, charged to the Visa ending 4242 after the visit",
+  priceLine: "$145, charged to the Visa ending 4242 after the visit",
   money: { tone: "none", label: "" },
   receipts: [],
   invoice: null,
@@ -25,12 +28,12 @@ const base: VisitPageModel = {
   cancel: "yes",
   canCalendar: true,
   changeLine: "You can change this until Monday, April 26, 11:59 pm.",
-  textBody: "Hi Ryan, it's Andrea Lopez at 412 Briggs Street about my spring turn-on on Wednesday, April 28.",
+  textBody: "Hi Ryan, it's Andrea Dalton at 480 Briggs St about my spring turn-on on Wednesday, April 28.",
   textHref: "sms:+19706927270?&body=Hi%20Ryan",
 }
-const days = ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"]
+const offers = fixtureCalendarDays(60, "2027-04-15", "2027-05-14")
 const slots = {
-  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="412 Briggs Street" currentDay="2027-04-28" days={days} textHref={base.textHref} />,
+  rescheduleSlot: <RescheduleSheet service="Spring turn-on" address="480 Briggs St" currentDay="2027-04-28" days={[]} offers={offers} currentStart="10:30" onPickTime={async () => ({ ok: true })} textHref={base.textHref} />,
   cancelSlot: <CancelVisitSheet service="Spring turn-on" dayWords="Wednesday, April 28" consequence="Nothing is charged. Your Season Pass stays and this visit comes off it." textHref={base.textHref} />,
   calendarSlot: <AddToCalendarLinks googleHref="https://calendar.google.com/calendar/render?action=TEMPLATE" icsHref="/api/visits/v1/calendar.ics?token=t" />,
 }
@@ -53,7 +56,10 @@ const done = { pill: { status: "done" as const, label: "Done" }, reschedule: "no
 export const BookedPhone: Story = { ...phone }
 export const BookedLaptop: Story = { ...laptop }
 /** The day-before text went out: the window and who is coming. */
-export const WindowToldPhone: Story = { ...phone, args: { model: { ...base, dayLine: "Wednesday, April 28, between 8 and 10 am, with Ryan.", dayDetail: "Between 8 and 10 am, with Ryan." } } }
+/** A day with no chosen time (Ryan set the day): the only state that still says the time is texted the day before. */
+export const DayOnlyPhone: Story = { ...phone, args: { model: { ...base, dayLine: "Wednesday, April 28. We'll text you the time the day before.", dayHeading: "Wednesday, April 28", dayDetail: "We'll text you the time the day before." } } }
+
+export const WindowToldPhone: Story = { ...phone, args: { model: { ...base, dayLine: "Wednesday, April 28 at 8:00 am. Ryan is coming.", dayDetail: "Ryan is coming." } } }
 /** Inside 24 hours: Text Ryan and Call Ryan, with why. */
 export const InsideCutoffPhone: Story = { ...phone, args: { model: { ...base, reschedule: "text", cancel: "text", changeLine: null } } }
 export const InsideCutoffLaptop: Story = { ...laptop, args: { model: { ...base, reschedule: "text", cancel: "text", changeLine: null } } }
@@ -62,7 +68,16 @@ export const OneOffNoCardPhone: Story = { ...phone, args: { model: { ...base, la
 /** Work whose days are set with Ryan: cancel online, change the day by text. */
 export const InstallPhone: Story = { ...phone, args: { model: { ...base, label: null, service: "Sprinkler installation", reschedule: "text", included: null, priceLine: "" } } }
 /** No day yet. */
-export const NoDayPhone: Story = { ...phone, args: { model: { ...base, dayLine: "Pick a day.", canCalendar: false, changeLine: null } } }
+/** A visit with no day yet: the model's own words (waitingDay), no Pick another day and no Text Ryan line; Cancel visit stays. */
+export const NoDayPhone: Story = {
+  ...phone,
+  args: { model: { ...base, pill: { status: "needs-a-day", label: "Not scheduled yet" }, dayLine: "Not scheduled yet. We'll text you when Ryan has one.", dayHeading: "Not scheduled yet", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("To pick another day, text Ryan.")).toBeNull()
+    await expect(canvas.queryByRole("link", { name: /Text Ryan/ })).toBeNull()
+    await expect(canvas.getByRole("button", { name: "Cancel visit" })).toBeInTheDocument()
+  },
+}
 export const PaidPhone: Story = {
   ...phone,
   args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Tuesday, November 3, 2026.", money: { tone: "paid", label: "Paid" }, receipts: [{ id: "pay_1", words: "Paid Nov 3, card $145", href: "/account/receipts/pay_1" }] } },
@@ -73,7 +88,12 @@ export const PaidLaptop: Story = {
 }
 export const InvoiceSentPhone: Story = {
   ...phone,
-  args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
+  args: { model: { ...base, ...done, service: "Repair", dayLine: "Done Saturday, March 20.", money: { tone: "invoice-sent", label: "Invoice sent, due Apr 22" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } } },
+  // the state is said once, in the banner: no Money item with "Invoice sent" under it
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByText("Invoice sent, due Apr 22")).toBeNull()
+    await expect(canvas.queryByText("Money")).toBeNull()
+  },
 }
 export const PastDueLaptop: Story = {
   ...laptop,

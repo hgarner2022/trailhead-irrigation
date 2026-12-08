@@ -36,18 +36,30 @@ const dated = {
 
 describe("nextLines", () => {
   it("gives each visit its day, the window promise and what Ryan does, then the confirmation timeline and the money line with the card", () => {
-    const lines = nextLines(dated)
-    expect(lines.map((l) => [l.key, l.lead])).toEqual([["turn-on", "Tuesday, May 4"], ["blowout", "Tuesday, October 5"], ["confirm", "Before each visit"], ["charge", "What you pay"]])
-    expect(lines[0]!.text).toBe("Spring turn-on. We'll text your window the day before. Ryan turns the water on, runs every zone and checks the heads.")
+    const lines = nextLines(dated, [], "text")
+    expect(lines.map((l) => [l.key, l.lead])).toEqual([["turn-on", "Tuesday, May 4"], ["blowout", "Tuesday, October 5"], ["charge", "What you pay"]])
+    expect(lines[0]!.text).toBe("Spring turn-on. We'll text you the time the day before. Ryan turns the water on, runs every zone and checks the heads.")
     expect(lines[0]!.calendar?.google).toMatch(/^https:\/\/calendar\.google\.com\//)
     expect(lines[0]!.calendar?.ics).toBe("https://site.test/cal/1.ics")
     expect(lines[1]!.calendar?.ics).toBeUndefined()
-    expect(lines[2]!.text).toBe("We confirm it by text two weeks before and remind you the day before. If it has to move, we tell you first and you can pick another day.")
-    expect(lines[3]!.text).toBe("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
+    expect(lines[2]!.text).toBe("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
+  })
+  it("states a time the customer chose at once, with its day, and never promises it later; the far visit with only a day still does", () => {
+    const booked = { ...dated, visits: [{ ...dated.visits[0]!, startTime: "10:00", timeChosen: true }, dated.visits[1]!] } as Pass
+    const lines = nextLines(booked, [], "text")
+    expect(lines[0]!.lead).toBe("Tuesday, May 4 at 10:00 am")
+    expect(lines[0]!.text).toBe("Spring turn-on. Ryan turns the water on, runs every zone and checks the heads.")
+    expect(lines[0]!.text).not.toContain("the day before")
+    expect(decodeURIComponent(lines[0]!.calendar!.google)).toContain("20270504T100000")
+    // a start that is only the stack the day was ordered in is not a promise: the day alone, and the existing line
+    expect(lines[1]!.lead).toBe("Tuesday, October 5")
+    expect(lines[1]!.text).toContain("We'll text you the time the day before.")
   })
   it("never says a visit has a day when it has none: Ryan sets it", () => {
-    const lines = nextLines(pass)
+    const lines = nextLines(pass, [], "text")
     expect(lines[0]).toEqual({ key: "turn-on", lead: "May", text: "Spring turn-on. Ryan sets the day and we text it to you." })
+    // by the customer's channel (journeys finding 26)
+    expect(nextLines(pass, [], "email")[0]!.text).toBe("Spring turn-on. Ryan sets the day and we email it to you.")
     expect(lines.some((l) => l.calendar)).toBe(false)
     expect(JSON.stringify(lines)).not.toMatch(/days are set|reserved in July|on our way/)
   })
@@ -58,10 +70,10 @@ describe("nextLines", () => {
   })
   it("adds July when the inspection is on the pass and drops a visit the pass does not hold", () => {
     const withJuly = { ...pass, visits: [pass.visits[0], { kind: "inspection", window: "July", amount: 145 }, pass.visits[1]] } as Pass
-    expect(nextLines(withJuly).map((l) => l.lead)).toEqual(["May", "July", "October", "Before each visit", "What you pay"])
+    expect(nextLines(withJuly).map((l) => l.lead)).toEqual(["May", "July", "October", "What you pay"])
     const late = { ...pass, visits: [pass.visits[1]] } as Pass
-    expect(nextLines(late).map((l) => l.key)).toEqual(["blowout", "confirm", "charge"])
-    expect(nextLines(late)[2].text).toBe("You pay $0 today. We charge $95 after the fall blowout.")
+    expect(nextLines(late).map((l) => l.key)).toEqual(["blowout", "charge"])
+    expect(nextLines(late)[1].text).toBe("You pay $0 today. We charge $95 after the fall blowout.")
   })
 })
 
@@ -71,13 +83,13 @@ describe("DoneStep", () => {
     const onSaveImage = vi.fn()
     render(<DoneStep pass={dated} email="andrea+pass@example.com" onSaveImage={onSaveImage} onDone={onDone} />)
     const next = screen.getByRole("region", { name: "What happens next" })
-    expect(within(next).getAllByRole("listitem")).toHaveLength(4)
+    expect(within(next).getAllByRole("listitem")).toHaveLength(3)
     expect(within(next).getByText("Tuesday, October 5")).toBeInTheDocument()
     expect(within(next).getAllByRole("link", { name: "Add to Google Calendar" })).toHaveLength(2)
     expect(within(next).getByRole("link", { name: "Add to Apple or Outlook calendar" })).toHaveAttribute("href", "https://site.test/cal/1.ics")
-    const link = screen.getByRole("link", { name: "your pass page" })
+    const link = screen.getByRole("link", { name: "your Trailhead account" })
     expect(link).toHaveAttribute("href", "/account/sign-in?email=andrea%2Bpass%40example.com")
-    expect(link.closest("p")).toHaveTextContent("We emailed your pass and a link to your pass page to andrea+pass@example.com.")
+    expect(link.closest("p")).toHaveTextContent("We emailed your pass and a link to your Trailhead account to andrea+pass@example.com.")
     fireEvent.click(screen.getByRole("button", { name: "Save as image" }))
     fireEvent.click(screen.getByRole("button", { name: "Done" }))
     expect(onSaveImage).toHaveBeenCalledTimes(1)

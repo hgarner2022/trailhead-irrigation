@@ -11,7 +11,8 @@ import { defineHandler } from "../../core/handler"
 import { ApiError, notFound } from "../../core/errors"
 import type { Ctx } from "../../core/context"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
-import { canSeeContact, idInput, iso, today } from "../shared"
+import { canSeeContact, canSeeYard, idInput, iso, today } from "../shared"
+import { admitCreated, assertSees, canSeeRow, inScope, isTech } from "../visible"
 import { hasScope } from "@/lib/auth/principal"
 import { customerHasCard } from "@/lib/customer/card"
 import { ConsentOut, consentInput, CustomerDetail, CustomerListItem, CustomerOut, customerFields, propertyInput } from "./schemas"
@@ -49,10 +50,9 @@ export const customerOut = (ctx: Ctx, row: CustomerRow) => ({
 
 type PropertyRow = typeof s.property.$inferSelect
 
-/** The yard's nine facts as the API serves them: the gate code, access note and on-site phone only with the write scope. */
-/** The yard facts only a write-scope caller may see; the one gate for the API and the admin's live data. Absent keys for anyone else. */
-export const gateYard = (ctx: Ctx, p: Pick<PropertyRow, "gateCode" | "accessNote" | "contactPhone">) =>
-  canSeeContact(ctx) ? { gateCode: p.gateCode, accessNote: p.accessNote, contactPhone: p.contactPhone } : {}
+/** The yard facts only a write-scope caller, or a tech on their own visit's property, may see (`canSeeYard`); the one gate for the API and the admin's live data. Absent keys for anyone else. */
+export const gateYard = (ctx: Ctx, p: Pick<PropertyRow, "id" | "gateCode" | "accessNote" | "contactPhone">) =>
+  canSeeYard(ctx, p.id) ? { gateCode: p.gateCode, accessNote: p.accessNote, contactPhone: p.contactPhone } : {}
 
 export const yardOut = (ctx: Ctx, p: PropertyRow) => ({
   zones: p.zones,
@@ -65,7 +65,7 @@ export const yardOut = (ctx: Ctx, p: PropertyRow) => ({
   ...gateYard(ctx, p),
 })
 
-/** A property as the API serves it: the street line too, only with the write scope. */
+/** A property as the API serves it: the street line too, only with the write scope or for a tech's own visit (`canSeeYard`). */
 export const propertyOut = (ctx: Ctx, p: PropertyRow) => ({
   id: p.id,
   customerId: p.customerId,
@@ -73,7 +73,7 @@ export const propertyOut = (ctx: Ctx, p: PropertyRow) => ({
   lat: p.lat,
   lng: p.lng,
   ...yardOut(ctx, p),
-  ...(canSeeContact(ctx) ? { address: p.address } : {}),
+  ...(canSeeYard(ctx, p.id) ? { address: p.address } : {}),
 })
 
 type YardInput = Partial<Record<"zones" | "controller" | "backflowLocation" | "gateCode" | "accessNote" | "contactName" | "contactPhone" | "notes", string | number | null>> & { mustBeHome?: boolean }
@@ -110,6 +110,8 @@ export async function latestConsent(db: Database, customerId: string) {
 export async function getCustomerRow(ctx: Ctx, id: string) {
   const [row] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, id), eq(s.customer.organizationId, ctx.organizationId)))
   if (!row) throw notFound("Customer")
+  // a tech reads only the customers of their own visits; another answers not found, like a missing one
+  assertSees(ctx, "customer", row.id)
   return row
 }
 
@@ -120,11 +122,12 @@ async function nextFor(ctx: Ctx, rows: CustomerRow[]) {
     ? await ctx.db
         .select({ customerId: s.visit.customerId, kind: s.visit.kind, on: s.visit.scheduledOn, status: s.visit.status })
         .from(s.visit)
-        .where(and(inArray(s.visit.customerId, ids), inArray(s.visit.status, ["scheduled", "unscheduled"])))
+        .where(and(inArray(s.visit.customerId, ids), inArray(s.visit.status, ["scheduled", "unscheduled"]), inScope(ctx, s.visit.id, "visit")))
         .orderBy(asc(s.visit.scheduledOn))
     : []
   const jobberIds = rows.flatMap((r) => (r.jobberClientId ? [r.jobberClientId] : []))
-  const jobs = jobberIds.length
+  // the Jobber mirror is the office's: a tech reads none of it
+  const jobs = jobberIds.length && !isTech(ctx)
     ? await ctx.db
         .select({ clientId: s.jobberJob.clientId, title: s.jobberJob.title })
         .from(s.jobberJob)
@@ -150,6 +153,7 @@ async function nextFor(ctx: Ctx, rows: CustomerRow[]) {
 
 export const customersList = defineHandler({
   name: "customers.list",
+  tech: "filtered",
   method: "GET",
   path: "/customers",
   scope: "read",
@@ -169,22 +173,25 @@ export const customersList = defineHandler({
     const rows = await ctx.db
       .select()
       .from(s.customer)
-      .where(and(eq(s.customer.organizationId, ctx.organizationId), search, afterTimeCursor(s.customer.createdAt, s.customer.id, input.cursor)))
+      .where(and(eq(s.customer.organizationId, ctx.organizationId), search, inScope(ctx, s.customer.id, "customer"), afterTimeCursor(s.customer.createdAt, s.customer.id, input.cursor)))
       .orderBy(desc(s.customer.createdAt), desc(s.customer.id))
       .limit(input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
     const ids = result.data.map((r) => r.id)
     const next = await nextFor(ctx, result.data)
-    const towns = ids.length ? await ctx.db.select({ customerId: s.property.customerId, town: s.property.town, address: s.property.address }).from(s.property).where(inArray(s.property.customerId, ids)).orderBy(asc(s.property.createdAt)) : []
+    const towns = ids.length ? await ctx.db.select({ id: s.property.id, customerId: s.property.customerId, town: s.property.town, address: s.property.address }).from(s.property).where(and(inArray(s.property.customerId, ids), inScope(ctx, s.property.id, "property"))).orderBy(asc(s.property.createdAt)) : []
     const passes = ids.length
-      ? await ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(inArray(s.job.customerId, ids), eq(s.job.organizationId, ctx.organizationId), isNotNull(s.job.season), isNull(s.job.cancelledAt)))
+      ? await ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(inArray(s.job.customerId, ids), eq(s.job.organizationId, ctx.organizationId), isNotNull(s.job.season), isNull(s.job.cancelledAt), inScope(ctx, s.job.id, "job")))
       : []
     return {
       next_cursor: result.next_cursor,
       data: result.data.map((r) => ({
         ...customerOut(ctx, r),
         town: towns.find((t) => t.customerId === r.id)?.town ?? null,
-        ...(canSeeContact(ctx) ? { address: towns.find((t) => t.customerId === r.id)?.address ?? null } : {}),
+        ...(() => {
+          const own = towns.find((t) => t.customerId === r.id)
+          return canSeeContact(ctx) ? { address: own?.address ?? null } : own && canSeeYard(ctx, own.id) ? { address: own.address } : {}
+        })(),
         hasPass: passes.some((p) => p.customerId === r.id),
         next: next.get(r.id)!,
       })),
@@ -194,6 +201,7 @@ export const customersList = defineHandler({
 
 export const customersGet = defineHandler({
   name: "customers.get",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "GET",
   path: "/customers/{id}",
   scope: "read",
@@ -202,7 +210,7 @@ export const customersGet = defineHandler({
   output: CustomerDetail,
   async run(ctx, input) {
     const row = await getCustomerRow(ctx, input.id)
-    const props = await ctx.db.select().from(s.property).where(eq(s.property.customerId, row.id))
+    const props = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, row.id), inScope(ctx, s.property.id, "property")))
     const consent = await latestConsent(ctx.db, row.id)
     return {
       ...customerOut(ctx, row),
@@ -218,11 +226,12 @@ export const customersGet = defineHandler({
 async function jobsOf(ctx: Ctx, customerId: string) {
   const db = ctx.db
   const org = ctx.organizationId
-  const jobs = await db.select().from(s.job).where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org))).orderBy(desc(s.job.createdAt), desc(s.job.id))
+  // a tech reads only the jobs of their own visits, and of each job only their visits and the lines and payments that belong to them
+  const jobs = await db.select().from(s.job).where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), inScope(ctx, s.job.id, "job"))).orderBy(desc(s.job.createdAt), desc(s.job.id))
   if (!jobs.length) return []
-  const visits = await db.select().from(s.visit).where(and(inArray(s.visit.jobId, jobs.map((j) => j.id)), eq(s.visit.organizationId, org))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt))
-  const lineRows = await db.select().from(s.lineItem).where(and(inArray(s.lineItem.jobId, jobs.map((j) => j.id)), eq(s.lineItem.organizationId, org))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id))
-  const paymentRows = await db.select().from(s.charge).where(and(inArray(s.charge.jobId, jobs.map((j) => j.id)), eq(s.charge.organizationId, org))).orderBy(asc(s.charge.createdAt), asc(s.charge.id))
+  const visits = await db.select().from(s.visit).where(and(inArray(s.visit.jobId, jobs.map((j) => j.id)), eq(s.visit.organizationId, org), inScope(ctx, s.visit.id, "visit"))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt))
+  const lineRows = (await db.select().from(s.lineItem).where(and(inArray(s.lineItem.jobId, jobs.map((j) => j.id)), eq(s.lineItem.organizationId, org))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id))).filter((l) => canSeeRow(ctx, l))
+  const paymentRows = (await db.select().from(s.charge).where(and(inArray(s.charge.jobId, jobs.map((j) => j.id)), eq(s.charge.organizationId, org))).orderBy(asc(s.charge.createdAt), asc(s.charge.id))).filter((p) => canSeeRow(ctx, p))
   const bills = await db.select().from(s.invoice).where(and(inArray(s.invoice.jobId, jobs.map((j) => j.id)), eq(s.invoice.organizationId, org), isNull(s.invoice.cancelledAt))).orderBy(asc(s.invoice.paidOn), asc(s.invoice.id))
   const openBills = bills.filter((b) => !b.paidOn)
   // Each job's newest 10 events (a customer has a few jobs, so one small query each).
@@ -261,6 +270,7 @@ async function jobsOf(ctx: Ctx, customerId: string) {
 
 export const customersCreate = defineHandler({
   name: "customers.create",
+  tech: "filtered",
   method: "POST",
   path: "/customers",
   scope: "write",
@@ -273,6 +283,9 @@ export const customersCreate = defineHandler({
     const [row] = await ctx.db.insert(s.customer).values({ organizationId: ctx.organizationId, ...fields, ...cleanContact(fields) }).returning()
     const props = property ? await ctx.db.insert(s.property).values({ organizationId: ctx.organizationId, customerId: row!.id, address: property.address, town: property.town, ...cleanYard(property) }).returning() : []
     for (const p of props) await enqueueGeocode(ctx.db, ctx.organizationId, p.id, ctx.now)
+    // a tech sees the customer they have just added (the event below is what says so from the next call on)
+    admitCreated(ctx, { customerId: row!.id })
+    for (const p of props) admitCreated(ctx, { propertyId: p.id })
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "customer", aboutId: row!.id, customerId: row!.id, kind: "customer.edited", detail: { created: true, changed: changedFields({}, { firstName: row!.firstName, lastName: row!.lastName, email: row!.email, phone: row!.phone, leadSource: row!.leadSource }) }, who: whoOf(ctx), at: ctx.now })
     return {
       ...customerOut(ctx, row!),
@@ -286,6 +299,7 @@ export const customersCreate = defineHandler({
 
 export const customersUpdate = defineHandler({
   name: "customers.update",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "PATCH",
   path: "/customers/{id}",
   scope: "write",
@@ -306,6 +320,7 @@ export const customersUpdate = defineHandler({
 
 export const consentsList = defineHandler({
   name: "customers.consents.list",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "GET",
   path: "/customers/{id}/consents",
   scope: "read",
@@ -321,6 +336,7 @@ export const consentsList = defineHandler({
 
 export const consentsRecord = defineHandler({
   name: "customers.consents.record",
+  tech: { refs: (i) => [["customer", i.id]] },
   method: "POST",
   path: "/customers/{id}/consents",
   scope: "write",

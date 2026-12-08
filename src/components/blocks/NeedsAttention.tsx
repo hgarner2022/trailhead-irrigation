@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, CreditCard, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
+import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Attention } from "@/lib/admin/types"
 import { jobUrl } from "@/lib/admin/links"
@@ -10,7 +10,7 @@ import { AttentionAction, type ActionResult } from "./needs-attention-action"
 import { relativeTime } from "./needs-attention-time"
 
 // The short list on Home of what needs a person: a failed charge, a task that
-// did not finish, a card about to expire, jobs from earlier days nobody has marked done, a pass canceled. One row per item with an icon coloured by how urgent the kind
+// did not finish, a card about to expire, late jobs, a pass canceled. One row per item with an icon coloured by how urgent the kind
 // is, the message, how long it has been waiting, and ONE action (Retry, Send
 // card link, Reply, ...) so the list can be cleared like an inbox (the
 // review, 2026-11-12). A row about a job, a customer or one stop opens that record in the one panel over the screen (the address updated, Back returns); with no
@@ -40,16 +40,17 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "charge-not-pressed": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "Card not charged" },
   "no-card": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "No card" },
   "jobs-failed": { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Task needs a retry" },
-  owed: { icon: Banknote, tone: "bg-warning/10 text-warning", name: "Done, unpaid" },
+  owed: { icon: Banknote, tone: "bg-warning/10 text-warning", name: "Complete, unpaid" },
   overdue: { icon: ReceiptText, tone: "bg-warning/10 text-warning", name: "Invoice past due" },
   "pending-pass": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Pass not paid" },
   "card-expiring": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Card expiring" },
-  "not-closed": { icon: CircleDashed, tone: "bg-stone text-muted-foreground", name: "Jobs not marked done" },
+  "not-closed": { icon: CircleDashed, tone: "bg-stone text-muted-foreground", name: "Late jobs" },
   "pass-cancelled": { icon: Ban, tone: "bg-warning/10 text-warning", name: "Pass canceled" },
   "customer-changed": { icon: UserRound, tone: "bg-warning/10 text-warning", name: "Customer change" },
   "text-undelivered": { icon: MessageSquare, tone: "bg-warning/10 text-warning", name: "Text problem" },
+  "text-reply": { icon: MessageSquare, tone: "bg-primary/10 text-primary-dark", name: "Customer text" },
   "texts-paused": { icon: MessageSquareOff, tone: "bg-warning/10 text-warning", name: "Texts paused" },
-  "text-reply": { icon: MessageSquare, tone: "bg-primary/10 text-primary-dark", name: "Text reply" },
+  "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
 }
@@ -59,7 +60,7 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
   // a customer's reply opens its thread in the Messages drawer (the whole row is the link: no button repeats it)
   if (item.kind === "text-reply" && item.conversationId) return { kind: "conversation", id: item.conversationId, href: `/admin?conversation=${encodeURIComponent(item.conversationId)}` }
   if (item.kind === "overdue" && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
-  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
+  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered" || item.kind === "quote-request") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
   if (item.visitId) return { kind: "visit", id: item.visitId, href: `/admin/schedule?visit=${encodeURIComponent(item.visitId)}` }
   // A pass is a job: its row opens that job (HomeScreen puts the job on a row that names only a pass).
   if (item.passId && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
@@ -70,6 +71,8 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
 export function attentionHref(item: Attention): string | undefined {
   const record = attentionRecord(item)
   if (record) return record.href
+  // a customer's text opens its conversation (the Messages drawer or tab); the host takes the press
+  if (item.kind === "text-reply") return `/admin/messages?conversation=${encodeURIComponent(item.key ?? "")}`
   if (item.passId) return "/admin/jobs"
   if (item.kind === "unplaced" || item.kind === "not-closed" || item.kind === "scheduled") return "/admin/schedule"
   return undefined
@@ -83,11 +86,11 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm text-foreground">
+        <span className="type-admin-body text-foreground">
           <span className="sr-only">{`${name}: `}</span>
           {item.message}
         </span>
-        <time dateTime={item.since} className="text-xs text-muted-foreground">
+        <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
           {relativeTime(item.since, now)}
         </time>
       </span>
@@ -96,7 +99,7 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
   const href = attentionHref(item)
   const record = attentionRecord(item)
   const layout = "flex min-w-0 flex-1 items-start gap-3"
-  const link = cn(layout, "-mx-2 min-h-11 rounded-lg px-2 py-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50")
+  const link = cn(layout, "-mx-2 min-h-11 rounded-lg px-2 py-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")
   return (
     <li data-kind={item.kind} className="flex flex-col gap-2 py-3 has-[[data-dismissed]]:hidden sm:flex-row sm:items-center sm:gap-3">
       {record ? (
@@ -117,7 +120,7 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
 
 export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, className }: NeedsAttentionProps) {
   if (items.length === 0) {
-    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and work nobody marked done show up here." />
+    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and late jobs show up here." />
   }
   const at = now ?? new Date().toISOString()
   return (

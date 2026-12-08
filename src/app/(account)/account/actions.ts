@@ -22,7 +22,7 @@ import { drainAfter } from "@/lib/queue/drain-after"
 type Result = { ok: true } | { ok: false; message: string }
 
 const failure = (error: unknown, fallback: string): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : fallback })
-const SAVE_FAILED = "We couldn't save that. Try again, or call or text Ryan at (970) 692-7270."
+const SAVE_FAILED = "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270."
 
 /** Moves a visit to one of the offered days (or gives a waiting visit its day): the customer is texted the date. */
 export async function changeMyDay(visitId: string, day: string): Promise<Result> {

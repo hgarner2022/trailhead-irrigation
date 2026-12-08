@@ -6,6 +6,7 @@ import { StickyBar } from "@/components/sections/StickyBar"
 import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
+import { sitePrices } from "@/lib/catalogue/site"
 import { Analytics } from "@vercel/analytics/react"
 import { fontClassName } from "@/lib/fonts"
 
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -71,7 +72,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(await sitePrices())) }}
         />
         <script
           type="application/ld+json"

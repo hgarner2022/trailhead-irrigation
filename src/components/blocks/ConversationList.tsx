@@ -45,16 +45,16 @@ function Row({ row, now, onOpen }: { row: ConversationSummary; now: string; onOp
         <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", row.unread ? "bg-destructive" : "bg-transparent")} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-baseline justify-between gap-3">
-            <span className={cn("truncate text-sm text-foreground", row.unread ? "font-semibold" : "font-medium")}>
+            <span className={cn("truncate type-admin-body text-foreground", row.unread ? "font-semibold" : "font-medium")}>
               {row.unread && <span className="sr-only">Unread: </span>}
               {row.name}
             </span>
-            <time dateTime={row.last.at} className="shrink-0 text-xs text-muted-foreground">
+            <time dateTime={row.last.at} className="shrink-0 type-admin-caption text-muted-foreground">
               {rowTime(row.last.at, now)}
             </time>
           </span>
-          {detail && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
-          <span className={cn("line-clamp-1 break-words text-sm", row.unread ? "text-foreground" : "text-muted-foreground")}>{row.last.preview}</span>
+          {detail && <span className="truncate type-admin-caption text-muted-foreground">{detail}</span>}
+          <span className={cn("line-clamp-1 break-words type-admin-body", row.unread ? "text-foreground" : "text-muted-foreground")}>{row.last.preview}</span>
         </span>
       </button>
     </li>
@@ -74,7 +74,7 @@ export function ConversationList({ rows, now, q, onQ, unreadOnly, onUnreadOnly, 
         </Button>
       </div>
       {error ? (
-        <div role="alert" className="flex flex-col items-start gap-2 text-sm text-destructive">
+        <div role="alert" className="flex flex-col items-start gap-2 type-admin-body text-destructive">
           <p>{error}</p>
           {onRetry && (
             <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onRetry}>

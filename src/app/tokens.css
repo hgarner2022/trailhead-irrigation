@@ -36,11 +36,12 @@
   --color-popover-foreground: #1E293B;
   --color-destructive: #B91C1C;
   --color-destructive-foreground: #FFFFFF;
-  --color-warning: #B45309;              /* = primary-dark */
+  --color-warning: #A16207;              /* gold, a different hue from the brand orange: waiting on a person (Unpaid, Needs a day, Invoice sent); never the brand */
+  --color-warning-ink: #854D0E;          /* ink for 12px text on the warning tint (bg-warning/14): 5.70 over white, 5.49 over cream, 5.24 over stone */
   --color-positive: #15803D;             /* readable green, about 5:1 on white; used as text */
   --color-positive-deep: #166534;        /* ink for text on the positive tint; 6.2:1 on bg-positive/10 */
   --color-input: #E7E5E4;                /* = border */
-  --color-ring: #D97706;                 /* = primary */
+  --color-ring: #B45309;                 /* = primary-dark: the one focus ring (`ring-ring`), 5.0:1 on white and 4.7:1 on cream, over the 3:1 WCAG 1.4.11 asks; the old ring-primary/50 was 1.75:1 */
 
   --color-sidebar: #2B3544;              /* navy rail */
   --color-sidebar-foreground: #FAFAF8;
@@ -50,12 +51,18 @@
   --color-sidebar-accent-foreground: #FFFFFF;
   --color-sidebar-border: #3D4F63;
   --color-sidebar-ring: #F59E0B;
+  --color-sidebar-muted: #A8B3C2;        /* quiet second lines in the rail: 5.9:1 on the navy */
 
   --color-chart-1: #D97706;              /* this year */
   --color-chart-2: #2B3544;              /* last year */
   --color-chart-3: #16A34A;
   --color-chart-4: #78716C;
   --color-chart-5: #F59E0B;
+
+  /* The fourth and fifth person on the Schedule (the first three are primary, navy and positive; `PERSON_CLASSES`). Each is 5:1 or better on white as an
+     edge or a dot, and navy text on its 14 percent tint is over 9:1. A sixth person wraps. */
+  --color-person-4: #0369A1;             /* lake blue */
+  --color-person-5: #7E22CE;             /* plum */
 
   --color-row-hover: #FAFAF8;            /* = cream */
   --color-row-selected: #FEF3C7;         /* pale amber tint */

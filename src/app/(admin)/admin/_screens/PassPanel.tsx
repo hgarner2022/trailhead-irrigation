@@ -13,7 +13,7 @@ import { useOpenVisit } from "./RecordHost"
 
 // What the Jobs panel and the Customers panel show for a Season Pass. `PassSeasonView` is the season (the PassSeason block) with
 // the visit rows opening the visit panel of the screen it is on; `ChangePassDialog` is the pass's own buttons (add the July
-// inspection, change a timing preference, skip a visit; Open in Stripe is in the job footer's More), which only a manager of the Jobs panel gets, and
+// inspection, change a timing preference, cancel a visit with the one cancel flow's words and a reason; Open in Stripe is in the job footer's More), which only a manager of the Jobs panel gets, and
 // `CancelDialog` is Cancel pass. Client for the dialogs and for the open-visit context.
 
 /** The season view of one pass: the card, the visits with their pills, the season line and the charges; "Send card link" beside the card line for a pass with no card. */
@@ -60,18 +60,18 @@ export function CancelDialog({ pass, open, onOpenChange, onCancel }: { pass: Pas
 
 /**
  * "Change the pass", the job footer's outline button: one dialog that holds the pass's own actions (add the July inspection, change a timing
- * preference while the visit has no day, skip a visit), each of which asks its own question. Nothing for a pending pass.
+ * preference while the visit has no day, cancel a visit), each of which asks its own question. Nothing for a pending pass.
  */
 export function ChangePassDialog({ pass, actions, run, open, onOpenChange }: { pass: Pass; actions?: Omit<PassesActions, "addNote">; run: (call: () => Promise<Outcome>, done?: string) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
   if (pass.status === "pending") return null
   return (
-    <ConfirmDialog slot="change-pass" size="md" title="Change the pass" message="Add the July inspection, change a timing preference, or skip a visit." actions="none" open={open} onOpenChange={onOpenChange}>
+    <ConfirmDialog slot="change-pass" size="md" title="Change the pass" message="Add the July inspection, change a timing preference, or cancel a visit." actions="none" open={open} onOpenChange={onOpenChange}>
       <PassActions
         pass={pass}
         voice="admin"
         onAddInspection={(id) => (actions ? run(() => actions.addInspection(id)) : console.info("add inspection", [id]))}
         onChangePreference={(kind, preference) => (actions ? run(() => actions.changePreference(pass.id, kind, preference)) : console.info("change preference", [pass.number, kind, preference]))}
-        onSkip={(id, kind) => (actions ? run(() => actions.skip(id, kind)) : console.info("skip visit", [id, kind]))}
+        onSkip={(id, kind, reason) => (actions ? run(() => actions.skip(id, kind, reason)) : console.info("cancel visit", [id, kind, reason]))}
       />
     </ConfirmDialog>
   )

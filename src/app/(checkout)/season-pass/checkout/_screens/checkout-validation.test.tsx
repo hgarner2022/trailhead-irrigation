@@ -11,7 +11,7 @@ beforeAll(() => {
 })
 beforeEach(() => sessionStorage.clear())
 
-const answers: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", today: "2026-11-12", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123", termsAccepted: true }
+const answers: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", today: "2026-11-12", zones: 8, firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123" }
 const press = () => fireEvent.click(screen.getByRole("button", { name: "Continue" }))
 
 describe("validation that helps", () => {
@@ -28,8 +28,7 @@ describe("validation that helps", () => {
       expect(field).toHaveAttribute("aria-invalid", "true")
       expect(field).toHaveAccessibleDescription(/\w/)
     }
-    const summary = screen.getByRole("alert")
-    expect(summary).toHaveTextContent("Check these before you continue: First name, Last name, Email, Phone.")
+    expect(screen.queryByText(/Check these before you continue/)).toBeNull()
   })
   it("asks a last name beside the first, as its own required field", () => {
     render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, lastName: " " }} />)
@@ -37,7 +36,7 @@ describe("validation that helps", () => {
     expect(screen.getByLabelText("Last name")).toHaveAttribute("autocomplete", "family-name")
     press()
     expect(screen.getByLabelText("Last name")).toHaveFocus()
-    expect(screen.getByLabelText("Last name")).toHaveAccessibleDescription("We need a last name so Ryan knows who to ask for.")
+    expect(screen.getByLabelText("Last name")).toHaveAccessibleDescription("Add your last name.")
   })
   it("skips the summary for one problem and focuses that field", () => {
     render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, phone: "12" }} />)
@@ -46,18 +45,18 @@ describe("validation that helps", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
     expect(screen.getByLabelText("Phone")).toHaveAccessibleDescription("We need a ten-digit phone number for the day-of text.")
   })
-  it("counts the terms box among the problems, names it in the summary and focuses it when it is the only one", () => {
-    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, termsAccepted: false }} />)
+  it("never counts the terms among the problems: there is no box, and Continue with every field filled moves on", () => {
+    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers }} />)
     press()
-    expect(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ })).toHaveFocus()
-    expect(screen.getByText("Accept the terms to continue.")).toHaveClass("text-destructive")
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.queryByText("Accept the terms to continue.")).not.toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: /Save a card for after each visit/ })).toBeInTheDocument()
   })
   it("tells the address step what is missing: the address, then the access answer", () => {
     render(<CheckoutFlow season={2027} />)
     press()
     expect(screen.getByRole("combobox", { name: "Street address" })).toHaveFocus()
-    expect(screen.getByText("Pick your address from the list so we have it right.", { selector: "p[id]" })).toBeInTheDocument()
+    expect(screen.getByText("Pick your address from the list.", { selector: "p[id]" })).toBeInTheDocument()
   })
   it("focuses the access question when only that is missing, and wires its message", () => {
     render(<CheckoutFlow season={2027} prefill={{ ...answers, access: null }} />)

@@ -42,7 +42,7 @@ export function ToScheduleTray({ items, onPlace, onPlaceAll, onAnotherDay, noRoo
     <div className={className}>
       {onPlaceAll && !readOnly && placeable > 0 && (
         <div className="mb-2 flex justify-end">
-          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={onPlaceAll}>
+          <Button type="button" size="touch-sm" variant="outline" onClick={onPlaceAll}>
             {`Schedule all ${placeable}`}
           </Button>
         </div>

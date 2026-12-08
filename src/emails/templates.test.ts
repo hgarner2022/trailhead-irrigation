@@ -12,13 +12,13 @@ const base = { origin, firstName: "Andrea", accountUrl: `${origin}/account`, sig
 const visit: VisitFacts = { id: "v1", name: "spring turn-on", day: "2027-05-05", startTime: "08:00", who: null, address: "412 Ash St", location: "412 Ash St, Erie", icsUrl: `${origin}/api/visits/v1/calendar.ics?token=abc` }
 
 const blowoutVisit: VisitFacts = { ...visit, id: "v2", name: "fall blowout", day: "2027-10-05", icsUrl: `${origin}/api/visits/v2/calendar.ics?token=def` }
-const TWO_DAYS = { ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
+const TWO_DAYS = { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
 
 const INVOICE = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
 const RECEIPT = { ...base, amount: 145, serviceName: "spring turn-on", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" }
 
 const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
-  "purchase-confirmation": { ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: null, fallback: "Ryan sets the day and we text it to you." }] },
+  "purchase-confirmation": { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: null, fallback: "Ryan sets the day and we text it to you." }] },
   "booking-confirmation": { ...base, serviceName: "sprinkler repair", visit },
   "date-set": { ...base, visit },
   "date-moved": { ...base, visit },
@@ -33,7 +33,7 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   "visit-cancelled": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0 },
   renewal: { ...base, season: 2028, town: "Erie", buyUrl: `${origin}/season-pass` },
   "not-closed-crew": { origin, visits: [{ customer: "Andrea", name: "spring turn-on", day: "2027-05-04", town: "Erie" }, { customer: "Ben", name: "fall blowout", day: "2027-10-04", town: "Lafayette" }] },
-  "admin-alert": { origin, title: "Season Pass TH-2027-0004 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
+  "admin-alert": { origin, title: "Season Pass TH-2027-0014 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
 }
 
 const CUSTOMER_KINDS = (Object.keys(DATA) as (keyof typeof DATA)[]).filter((k) => k !== "not-closed-crew" && k !== "admin-alert")
@@ -83,11 +83,11 @@ describe("every customer email", () => {
     expect(renderEmail("admin-alert", DATA["admin-alert"])!.html).not.toContain("The Trailhead crew")
   })
   it("rows queued before this wording still render: a receipt with a visit name and no address, a cancel with no season, a purchase with no address", () => {
-    const receipt = renderEmail("receipt", { ...base, passNumber: "TH-2027-0004", amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", nextLine: "", receiptUrl: null })!
+    const receipt = renderEmail("receipt", { ...base, passNumber: "TH-2027-0014", amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", nextLine: "", receiptUrl: null })!
     expect(receipt.subject).toBe("Receipt: $145 for your spring turn-on")
     expect(receipt.text).toContain("Your spring turn-on is paid.")
     expect(receipt.text).not.toMatch(/undefined|Where:|Paid on:/)
-    const cancelled = renderEmail("cancelled", { ...base, passNumber: "TH-2027-0004" })!
+    const cancelled = renderEmail("cancelled", { ...base, passNumber: "TH-2027-0014" })!
     expect(cancelled.subject).toBe("Your Season Pass is canceled")
     const { address: _address, ...noAddress } = DATA["purchase-confirmation"] as Record<string, unknown>
     expect(renderEmail("purchase-confirmation", noAddress)!.text).not.toMatch(/undefined|Where:/)
@@ -106,25 +106,24 @@ describe("wording per kind", () => {
     const { html, text, subject } = get("purchase-confirmation")
     expect(subject).toBe("Your 2027 Season Pass is reserved")
     expect(html).toContain("Welcome to the 2027 season")
-    expect(html.indexOf("/api/pass-image/p1?token=t")).toBeLessThan(html.indexOf("Wednesday, May 5, between 8 and 10 am"))
+    expect(html.indexOf("/api/pass-image/p1?token=t")).toBeLessThan(html.indexOf("Wednesday, May 5 at 8:00 am"))
     expect(html.indexOf("Add to Google Calendar")).toBeLessThan(html.indexOf("Open your Trailhead account"))
-    expect(html.indexOf("Wednesday, May 5, between 8 and 10 am")).toBeLessThan(html.indexOf(">Where<"))
+    expect(html.indexOf("Wednesday, May 5 at 8:00 am")).toBeLessThan(html.indexOf(">Where<"))
     expect(html).toContain("Add to Apple or Outlook calendar")
     expect(html).toContain("/api/visits/v1/calendar.ics?token=abc")
-    expect(text).toContain("Spring turn-on: Wednesday, May 5, between 8 and 10 am")
+    expect(text).toContain("Spring turn-on: Wednesday, May 5 at 8:00 am")
     expect(text).toContain("Where: 412 Ash St")
     expect(text).toContain("Fall blowout: Ryan sets the day and we text it to you.")
     expect(text).toContain("Ryan sets the days that are missing and we text them to you.")
     expect(text).not.toMatch(/days are set|reserved in July|on our way/)
-    expect(text).toContain("We confirm it by text two weeks before and remind you the day before. If it has to move, we tell you first and you can pick another day.")
     expect(text).toContain("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
     expect(html).toContain("/account/sign-in?email=andrea%40example.com")
-    expect(html).toContain("Season Pass TH-2027-0004")
+    expect(html).toContain("Season Pass TH-2027-0014")
   })
   it("purchase-confirmation with every visit dated says so, shows what Ryan does, and says when a day filled up", () => {
     const { html, text } = renderEmail("purchase-confirmation", TWO_DAYS)!
     expect(text).toContain("Here are your days.")
-    expect(text).toContain("Fall blowout: Tuesday, October 5, between 8 and 10 am")
+    expect(text).toContain("Fall blowout: Tuesday, October 5 at 8:00 am")
     expect(text).toContain("Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5.")
     expect(text).toContain("Ryan blows the water out of every line before the first hard freeze.")
     expect(html.match(/Add to Google Calendar/g)).toHaveLength(2)
@@ -140,11 +139,11 @@ describe("wording per kind", () => {
     expect(html.indexOf("Season total")).toBeLessThan(html.indexOf("Open your Trailhead account"))
     expect(renderEmail("purchase-confirmation", TWO_DAYS)!.text).not.toContain("Season total")
   })
-  it.each(["date-set", "date-moved", "day-before", "date-confirm", "booking-confirmation"] as const)("%s has the day, the two-hour window, who is coming, where, both calendar links and a button to the account", (kind) => {
+  it.each(["date-set", "date-moved", "day-before", "date-confirm", "booking-confirmation"] as const)("%s has the day, the exact time, who is coming, where, both calendar links and a button to the account", (kind) => {
     const { html, text } = get(kind)
     for (const part of [html, text]) {
       expect(part).toContain("Wednesday, May 5")
-      expect(part).toContain("between 8 and 10 am")
+      expect(part).toContain("8:00 am")
       expect(part).toContain("Ryan")
       expect(part).toContain("412 Ash St, Erie")
       expect(part).not.toMatch(/truck/i)
@@ -190,11 +189,11 @@ describe("wording per kind", () => {
   })
   it("day-before names who is coming when the visit has a person, and leaves the sentence out when it has none", () => {
     const named = renderEmail("day-before", { ...base, visit: { ...visit, who: "Ryan" } })!
-    expect(named.text).toContain("Hi Andrea,\n\nRyan is coming tomorrow, Wednesday, May 5, for your spring turn-on.")
+    expect(named.text).toContain("Hi Andrea,\n\nRyan is coming tomorrow at 8:00 am for your spring turn-on.")
     expect(named.text).not.toContain("A reminder that")
-    expect(named.html).toContain("Ryan is coming tomorrow, Wednesday, May 5, for your spring turn-on.")
+    expect(named.html).toContain("Ryan is coming tomorrow at 8:00 am for your spring turn-on.")
     const nobody = renderEmail("day-before", { ...base, visit: { ...visit, who: null } })!
-    expect(nobody.text).toContain("We're coming tomorrow, Wednesday, May 5, for your spring turn-on.")
+    expect(nobody.text).toContain("We're coming tomorrow at 8:00 am for your spring turn-on.")
     expect(nobody.text).not.toMatch(/will be there|\.\s*\. |  /)
   })
   it("ignores a stored `crew` key in message data queued before the label went: nothing says a truck", () => {
@@ -212,7 +211,7 @@ describe("wording per kind", () => {
   })
   it("date-set, date-moved, date-confirm and day-before say their event in subject and headline", () => {
     expect(get("date-set").subject).toBe("Your spring turn-on is Wednesday, May 5")
-    expect(get("date-set").html).toContain("Your spring turn-on has a day")
+    expect(get("date-set").html).toContain("Your spring turn-on is booked")
     expect(get("date-moved").subject).toBe("Your spring turn-on moved to Wednesday, May 5")
     expect(get("date-confirm").html).toContain("Your spring turn-on is in two weeks")
     expect(get("day-before").subject).toBe("Tomorrow: your spring turn-on")
@@ -222,15 +221,20 @@ describe("wording per kind", () => {
     const saved = renderEmail("date-set", { ...base, visit: { ...visit, who: "Ryan" } }, { "date-set:email": "Hi {firstName}, {who} will be at {address} on {day} for your {service}." })!
     expect(saved.text).toContain("Hi Andrea,\n\nRyan will be at 412 Ash St on Wednesday, May 5 for your spring turn-on.")
     expect(saved.text.match(/Hi Andrea/g)).toHaveLength(1)
-    expect(renderEmail("date-set", { ...base, visit })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is set for Wednesday, May 5.")
+    expect(renderEmail("date-set", { ...base, visit })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is booked for Wednesday, May 5.")
   })
   it("the booking confirmation says who is coming, when, and what happens next", () => {
     const repair = { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: "Ryan" } }
     const { subject, text, html } = renderEmail("booking-confirmation", repair)!
     expect(subject).toBe("Your sprinkler repair is booked for Wednesday, May 5")
     expect(html).toContain("Your repair is booked")
-    expect(text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5, between 8 and 10 am. We text you the day before.")
-    expect(get("booking-confirmation").text).toContain("Ryan and the crew will be there Wednesday, May 5, between 8 and 10 am")
+    // a time that is in the sentence is not followed by a promise of a later one; only a day with no time yet says a reminder comes the day before
+    expect(text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5 at 8:00 am.\n")
+    expect(text).not.toContain("reminder the day before")
+    expect(html).not.toContain("reminder the day before")
+    const dayOnly = renderEmail("booking-confirmation", { ...repair, visit: { ...repair.visit, startTime: null } })!
+    expect(dayOnly.text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5. We text you a reminder the day before.")
+    expect(get("booking-confirmation").text).toContain("Ryan and the crew will be there Wednesday, May 5 at 8:00 am")
     for (const label of ["Day", "Who is coming", "Where"]) expect(text).toContain(`${label}: `)
   })
   it("the receipt for a visit carries what was bought: where, who did it and when, the receipt number, each line, the totals, what was paid and one link to the account", () => {
@@ -307,6 +311,9 @@ describe("wording per kind", () => {
     const { subject, text, html } = renderEmail("invoice", invoice)!
     expect(subject).toBe("Your Trailhead invoice for the repair at 412 Ash St: $145")
     expect(html).toContain("Your invoice is ready")
+    // the preheader names no "job": the customer's words are invoice and visit (docs/UX_WRITING.md glossary)
+    expect(html).toContain("Pay online, or see it in your account.")
+    expect(html).not.toContain("see the job")
     expect(text.split("\n").slice(0, 17).join("\n")).toBe([
       "Hi Andrea,",
       "",
@@ -367,8 +374,8 @@ describe("wording per kind", () => {
     const { subject, text, html } = get("cancelled")
     expect(subject).toBe("Your 2027 Season Pass is canceled")
     expect(text).toContain("Hi Andrea,\n\nYour 2027 Season Pass is canceled and your remaining visits are off the schedule. We won't charge you again.")
-    expect(text).toContain("If you want a visit later, book online or call (970) 692-7270.")
-    expect(html).toContain(">Book a visit<")
+    expect(text).toContain("If you want a visit later, Book Online or call (970) 692-7270.")
+    expect(html).toContain(">Book Online<")
     expect(html).toContain(`${origin}/book`)
   })
   it("renewal names the season, the town and the two visits, with a way to stop", () => {
@@ -381,7 +388,7 @@ describe("wording per kind", () => {
     expect(html).toContain("Reply to stop these emails.")
   })
   it("the crew note counts the visits and the office alert opens the admin", () => {
-    expect(get("not-closed-crew").subject).toBe("2 visits still need to be marked done")
+    expect(get("not-closed-crew").subject).toBe("2 visits are late")
     expect(get("not-closed-crew").text).toContain("Ben, Lafayette: fall blowout on Monday, October 4")
     expect(get("admin-alert").html).toContain(`${origin}/admin/passes`)
   })
@@ -464,7 +471,7 @@ describe("the greeting", () => {
       expect(out.text).toContain("Hi Andrea,\n\nRyan will be at 412 Ash St on Wednesday, May 5.")
       expect(out.text.match(/Andrea/g)).toHaveLength(1)
     }
-    expect(renderEmail("date-set", { ...base, visit }, { "date-set:email": "Hi {firstName}," })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is set for Wednesday, May 5.")
+    expect(renderEmail("date-set", { ...base, visit }, { "date-set:email": "Hi {firstName}," })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is booked for Wednesday, May 5.")
     expect(withoutGreeting("Hi {firstName}, your {service} is {day}.")).toBe("your {service} is {day}.")
     expect(capitalFirst("your spring turn-on")).toBe("Your spring turn-on")
   })
@@ -607,12 +614,18 @@ describe("the branches of each email keep to the template", () => {
 })
 
 describe("calendar links", () => {
-  it("Google's link carries the Mountain time, a two-hour span, the title and the place", () => {
+  it("Google's link carries the Mountain time, the visit's own minutes (two hours only when none are known), the title and the place", () => {
     const u = new URL(googleCalendarUrl(visit))
     expect(u.searchParams.get("dates")).toBe("20270505T080000/20270505T100000")
     expect(u.searchParams.get("ctz")).toBe("America/Denver")
     expect(u.searchParams.get("text")).toBe("Trailhead: your spring turn-on")
     expect(u.searchParams.get("location")).toBe("412 Ash St, Erie")
+  })
+  it("runs the visit's catalogue minutes from its start, and into the next day at midnight", () => {
+    expect(new URL(googleCalendarUrl({ ...visit, minutes: 60 })).searchParams.get("dates")).toBe("20270505T080000/20270505T090000")
+    expect(new URL(googleCalendarUrl({ ...visit, minutes: 90 })).searchParams.get("dates")).toBe("20270505T080000/20270505T093000")
+    expect(icsFile({ ...visit, minutes: 90 }, new Date("2027-04-20T15:00:00Z"), "u")).toContain("DTEND:20270505T153000Z")
+    expect(new URL(googleCalendarUrl({ ...visit, startTime: "23:00", minutes: 120 })).searchParams.get("dates")).toBe("20270505T230000/20270506T010000")
   })
   it("a visit with no time is an all-day event", () => {
     const u = new URL(googleCalendarUrl({ ...visit, startTime: null }))

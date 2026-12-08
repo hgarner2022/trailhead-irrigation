@@ -12,6 +12,7 @@ import { defineHandler } from "../../core/handler"
 import { Id } from "../shared"
 import { assertCanAdd, assertCanRead, customerSees, isOwnCustomer, loadVisitRow, mayRemove, photoRowsOf, shapePhotos, type PhotoRow, type VisitRow } from "./access"
 import { PhotoList, PhotoOut } from "./schemas"
+import { canSee, isTech } from "../visible"
 
 const visitInput = z.object({ id: Id.describe("The visit's id.") })
 
@@ -33,7 +34,8 @@ export async function loadForCaller(ctx: Parameters<typeof loadVisitRow>[0], id:
 }
 
 export const photosAdd = defineHandler({
-  name: "photos.add", method: "POST", path: "/visits/{id}/photos", scope: "read", customerSelf: true, visitLink: true, status: 201,
+  name: "photos.add",
+  tech: { refs: (i) => [["visit", i.id]] }, method: "POST", path: "/visits/{id}/photos", scope: "read", customerSelf: true, visitLink: true, status: 201,
   summary: "Record a photo on a visit once the browser has sent the file straight to the private store (a client upload: the server first issues a token for this one visit's folder at `POST /api/photos/upload`, so a 10 MB photo never passes through a function). Give the visit's id and the `blobKey` the upload answered. The server asks the store what it holds, refuses a file over 10 MB or not a JPEG, PNG, HEIC or WebP (and removes it), and writes the photo and one `visit.photo_added` event; nothing is sent to anyone. Staff with the write scope may add to any visit, a tech to a visit they have had, a customer to their own visit that is not canceled (their photo is always theirs to see; a staff photo is shown to the customer only when marked and the visit is Done, and starts shown when added to a Done visit). A read key may not.",
   input: visitInput.extend({ blobKey: z.string().min(1).max(300).describe("The pathname the upload answered, `photos/<visit id>/<name>`.") }),
   output: PhotoOut,
@@ -82,7 +84,8 @@ export const photosAdd = defineHandler({
 })
 
 export const photosList = defineHandler({
-  name: "photos.list", method: "GET", path: "/visits/{id}/photos", scope: "read", customerSelf: true, visitLink: true,
+  name: "photos.list",
+  tech: { refs: (i) => [["visit", i.id]] }, method: "GET", path: "/visits/{id}/photos", scope: "read", customerSelf: true, visitLink: true,
   summary: "The photos on one visit, oldest first. Staff see all of them; a tech only for a visit they have had; a customer sees their own and the staff photos marked shown-to-customer once the visit is Done. `url` is `/api/photos/<id>`, which checks the caller again.",
   input: visitInput,
   output: PhotoList,
@@ -94,13 +97,15 @@ export const photosList = defineHandler({
 })
 
 export const photosListForJob = defineHandler({
-  name: "photos.listForJob", method: "GET", path: "/jobs/{id}/photos", scope: "read",
+  name: "photos.listForJob",
+  tech: { refs: (i) => [["job", i.id]] }, method: "GET", path: "/jobs/{id}/photos", scope: "read",
   summary: "Every photo on a job's visits, oldest first, each with its `visitId` (the job panel groups them by visit). Staff only: a tech gets the photos of the visits they have had, never the rest.",
   input: z.object({ id: Id.describe("The job's id.") }),
   output: PhotoList,
   async run(ctx, input) {
     const [job] = await ctx.db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.id, input.id), eq(s.job.organizationId, ctx.organizationId)))
-    if (!job) throw notFound("Job")
+    // a tech asks only about a job of their own visits; another answers not found (`visible.ts`)
+    if (!job || !canSee(ctx, "job", job.id)) throw notFound("Job")
     const visits = await ctx.db
       .select({ id: s.visit.id, organizationId: s.visit.organizationId, jobId: s.visit.jobId, customerId: s.visit.customerId, personId: s.visit.personId, status: s.visit.status, kind: s.visit.kind })
       .from(s.visit)
@@ -115,13 +120,15 @@ export const photosListForJob = defineHandler({
         if (!(error instanceof ApiError)) throw error
       }
     }
-    if (allowed.length === 0 && visits.length > 0 && !hasScope(ctx.principal, "write")) await assertCanRead(ctx, visits[0]!)
+    if (allowed.length === 0 && visits.length > 0 && (isTech(ctx) || !hasScope(ctx.principal, "write"))) await assertCanRead(ctx, visits[0]!)
     return { data: await shapePhotos(ctx, await photoRowsOf(ctx, { visitIds: allowed.map((v) => v.id) }), new Map(allowed.map((v) => [v.id, v]))) }
   },
 })
 
 export const photosUpdate = defineHandler({
-  name: "photos.update", method: "PATCH", path: "/photos/{id}", scope: "write",
+  name: "photos.update",
+  // showing a photo to the customer stays the office's (Hannah's rule in `access.ts`; the Dec 1 2026 decision left it as it was)
+  tech: "deny", method: "PATCH", path: "/photos/{id}", scope: "write",
   summary: "Show a staff photo to the customer or stop showing it. The customer sees it only while this is on and the visit is Done. A customer's own photo is theirs and cannot be turned off here.",
   input: z.object({ id: Id.describe("The photo's id."), shownToCustomer: z.boolean() }),
   output: PhotoOut,
@@ -134,7 +141,8 @@ export const photosUpdate = defineHandler({
 })
 
 export const photosRemove = defineHandler({
-  name: "photos.remove", method: "DELETE", path: "/photos/{id}", scope: "read", customerSelf: true,
+  name: "photos.remove",
+  tech: { refs: (i) => [["photo", i.id]] }, method: "DELETE", path: "/photos/{id}", scope: "read", customerSelf: true,
   summary: "Remove a photo (a soft delete: the row keeps `deleted_at`, the file leaves the store, one `visit.photo_removed` event is written). Only the person who added it, an owner (or a key with the admin scope), or the customer for their own photo.",
   input: z.object({ id: Id.describe("The photo's id.") }),
   output: z.object({ id: Id, removed: z.literal(true) }),

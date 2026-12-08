@@ -17,7 +17,9 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("textbox", { name: "Phone" }).fill("303-555-0177")
   await sheet.getByRole("textbox", { name: "Email" }).fill("walter.pemberton@e2e-customers.test")
   await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
-  await sheet.getByLabel("Day (optional)").fill(today)
+  // The day is the one calendar behind the Day field; pick today on it.
+  await sheet.getByRole("button", { name: /^Day, / }).click()
+  await sheet.getByRole("grid").getByRole("button", { name: new RegExp(`^${new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}(,|$)`) }).click()
   await sheet.getByRole("button", { name: "Add job" }).click()
 
   const job = page.getByRole("dialog", { name: "Walter Pemberton" })
@@ -49,8 +51,8 @@ test("Mark done then a check payment: the visit and the job read paid, and the r
   await page.goto(`/admin?visit=${VISIT_IDS.chrisToday}`)
   await settled(page)
   const panel = page.getByRole("dialog", { name: "Chris Alder" })
-  await panel.getByRole("button", { name: "Mark done" }).click()
-  await page.getByRole("dialog", { name: "Mark done" }).getByRole("button", { name: "Mark done" }).click()
+  await panel.getByRole("button", { name: "Mark complete" }).click()
+  await page.getByRole("dialog", { name: "Mark complete" }).getByRole("button", { name: "Mark complete" }).click()
   await orRecover(
     () => expect(panel.getByRole("heading", { name: "How is this paid?" })).toBeVisible({ timeout: 5_000 }),
     async () => {
@@ -60,7 +62,7 @@ test("Mark done then a check payment: the visit and the job read paid, and the r
     },
     "after Mark done the visit still read Scheduled",
   )
-  await panel.getByRole("textbox", { name: "Check number (optional)" }).fill("1043")
+  await panel.getByRole("textbox", { name: "Check number" }).fill("1043")
   await panel.getByRole("button", { name: "Record $145 paid" }).click()
   await expect(panel.getByText("Paid, check").first()).toBeVisible()
 
@@ -102,7 +104,7 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   await orRecover(
     async () => {
       await expect(row).toContainText("Season Pass", { timeout: 5_000 })
-      await expect(row).toContainText("0 of 2 done")
+      await expect(row).toContainText("0 of 2 complete")
       await expect(row).toContainText("$260")
     },
     async () => {
@@ -133,7 +135,7 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
 
   await settled(page)
   await expect(page.getByRole("button", { name: /^Messages, \d+ unread$/ })).toBeVisible()
-  await expect(page.getByRole("link", { name: /Text reply: Tom Okafor texted: Can you come Thursday instead\?/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: /Customer text: Tom Okafor texted: Can you come Thursday instead\?/ })).toBeVisible()
 
   await page.getByRole("button", { name: /^Messages/ }).click()
   const inbox = page.getByRole("dialog", { name: "Messages" })

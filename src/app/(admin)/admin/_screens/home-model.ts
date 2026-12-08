@@ -179,7 +179,7 @@ export function windowTitle(season: SeasonWindow): string {
 /** How far back Home looks for jobs nobody closed; older ones are a cleanup, not a morning prompt. */
 export { NOT_CLOSED_LOOKBACK_DAYS }
 
-/** Jobs from the last `NOT_CLOSED_LOOKBACK_DAYS` Mountain-time days before today (today excluded) whose day passed and nobody marked done, oldest first. The flag is `jobOf`'s, the one derivation. */
+/** Jobs from the last `NOT_CLOSED_LOOKBACK_DAYS` Mountain-time days before today (today excluded) whose day passed and nobody marked complete, oldest first. The flag is `jobOf`'s, the one derivation. */
 export function notClosedVisits(visits: Visit[], today: string, timeZone: string): Visit[] {
   const todayDay = dayOf(today, timeZone)
   const earliest = addDays(todayDay, -NOT_CLOSED_LOOKBACK_DAYS)
@@ -199,16 +199,16 @@ export function notClosedAttention(visits: Visit[], today: string, timeZone: str
   const open = notClosedVisits(visits, today, timeZone)
   if (open.length === 0) return null
   const n = open.length
-  return { kind: "not-closed", message: `${n} ${n === 1 ? "job" : "jobs"} from the last two weeks ${n === 1 ? "is" : "are"} not marked done yet.`, since: open[0].startAt! }
+  return { kind: "not-closed", message: `${n} ${n === 1 ? "job is" : "jobs are"} late.`, since: open[0].startAt! }
 }
 
-/** The second row of tiles on Reports: jobs needing a day, charges that did not go through, jobs not marked done and pending passes, all counted by `jobCounts`. */
+/** The second row of tiles on Reports: jobs needing a day, charges that did not go through, late jobs and pending passes, all counted by `jobCounts`. */
 export function jobTiles(data: Pick<AdminData, "passes" | "visits">, today: string): StatTileProps[] {
   const c = jobCounts(data, dayOf(today, TIME_ZONE), TIME_ZONE)
   return [
     { label: "Unscheduled jobs", value: String(c.needsDay), href: "/admin/schedule" },
     { label: "Charges that didn't go through", value: String(c.chargeFailed), href: "/admin/schedule?view=list&money=failed" },
-    { label: "Jobs not marked done", value: String(c.notClosed), href: "/admin/schedule" },
+    { label: "Late jobs", value: String(c.notClosed), href: "/admin/schedule" },
     { label: "Passes not yet paid", value: String(c.pendingPasses), href: "/admin/customers" },
   ]
 }

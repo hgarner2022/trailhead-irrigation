@@ -1,10 +1,11 @@
-import { ChevronDown } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { DetailsPill } from "@/components/blocks/DetailsPill"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { visitPaid } from "@/lib/admin/jobs"
 import type { Pass } from "@/lib/admin/types"
 import { writtenDate } from "@/lib/admin/format"
 import { seasonSummary, visitRow } from "./pass-page-model"
+import { usd } from "@/lib/portal/words"
 
 // A returning customer's earlier seasons under the current one (Hannah,
 // 2026-11-12: "if a customer has multiple years, you are only showing one
@@ -17,7 +18,7 @@ export interface EarlierSeasonsProps {
 }
 
 function Title({ children }: { children: string }) {
-  return <h2 className="font-display text-2xl font-semibold leading-none text-navy">{children}</h2>
+  return <h2 className="type-heading text-navy">{children}</h2>
 }
 
 export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
@@ -32,13 +33,13 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
           {passes.map((pass) => (
             <li key={pass.id}>
               <details className="group py-3">
-                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-semibold text-foreground">{`${pass.season} season`}</span>
                     <span className="block text-sm text-muted-foreground">{seasonSummary(pass)}</span>
                   </span>
                   <StatusPill status={pass.status} label={pass.status === "active" ? "Done" : undefined} />
-                  <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                  <DetailsPill />
                 </summary>
                 <ul className="mt-2 divide-y divide-border pl-1">
                   {pass.visits.map((visit) => {
@@ -50,7 +51,7 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
                           <span className="block text-muted-foreground">{visit.completedAt ? writtenDate(visit.completedAt) : row.when}</span>
                         </span>
                         <span className="text-right tabular-nums">
-                          <span className="block">{`$${visit.amount}`}</span>
+                          <span className="block">{usd(visit.amount)}</span>
                           <span className="block text-muted-foreground">{visitPaid(visit) ? "Paid" : visit.completedAt ? "Unpaid" : "Not charged"}</span>
                         </span>
                       </li>

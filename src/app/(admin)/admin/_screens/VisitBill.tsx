@@ -15,17 +15,15 @@ import { FORM_STATUS, useRunner } from "./use-runner"
 export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?: VisitActions }) {
   const { pending, error, done, run } = useRunner()
   return (
-    <div data-slot="bill-sent" className="text-sm">
+    <div data-slot="bill-sent" className="type-admin-body">
       <p className="font-medium">{billWords(invoice)}</p>
       <p className="mt-1 text-muted-foreground">{`${invoice.number}, $${invoice.total.toLocaleString("en-US")}`}</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Button
+        <Button size="touch"
           type="button"
           variant="outline"
-          className="min-h-11"
           disabled={pending}
-          onClick={() => (actions ? run(() => actions.remindBill(invoice.id), undefined, "Reminder sent.") : console.info("remind", invoice.id))}
-        >
+          onClick={() => (actions ? run(() => actions.remindBill(invoice.id), undefined, "Reminder sent.") : console.info("remind", invoice.id))}>
           Remind
         </Button>
         {invoice.payUrl && (
@@ -46,16 +44,14 @@ export function SendBill({ jobId, actions }: { jobId: string; actions?: VisitAct
   const { pending, error, done, run } = useRunner()
   return (
     <div data-slot="send-bill">
-      <Button
+      <Button size="touch"
         type="button"
         variant="outline"
-        className="min-h-11"
         disabled={pending}
-        onClick={() => (actions ? run(() => actions.sendBill(jobId), undefined, "Invoice sent.") : console.info("send an invoice", jobId))}
-      >
+        onClick={() => (actions ? run(() => actions.sendBill(jobId), undefined, "Invoice sent.") : console.info("send an invoice", jobId))}>
         Send an invoice
       </Button>
-      <p className="mt-1 text-sm text-muted-foreground">Texts a pay link, or emails it when there is no mobile.</p>
+      <p className="mt-1 type-admin-body text-muted-foreground">Texts a pay link, or emails it when there is no mobile.</p>
       <p role="alert" className={`${FORM_STATUS} mt-1 ${error ? "text-destructive" : "text-muted-foreground"}`}>
         {error || done}
       </p>
@@ -87,7 +83,7 @@ export function CustomerBills({ jobs, data, actions }: { jobs: SoldJob[]; data: 
       <ul className="mt-2 divide-y divide-border">
         {rows.map(({ job, state }) => (
           <li key={job.id} className="py-3">
-            <p className="mb-2 text-sm font-medium">{`${jobTitle(job)}${job.money?.words ? `, ${job.money.words.toLowerCase()}` : ""}`}</p>
+            <p className="mb-2 type-admin-label">{`${jobTitle(job)}${job.money?.words ? `, ${job.money.words.toLowerCase()}` : ""}`}</p>
             {state.invoice ? <BillSent invoice={state.invoice} actions={actions} /> : <SendBill jobId={job.id} actions={actions} />}
           </li>
         ))}

@@ -30,7 +30,7 @@ describe("daily", () => {
     expect((await db.select().from(s.visit).where(eq(s.visit.id, "p4-turn-on")))[0]!.status).toBe("scheduled")
   })
 
-  it("texts tomorrow's customers the day before with their window, and emails the one with no phone", async () => {
+  it("texts tomorrow's customers the day before with their time, and emails the one with no phone", async () => {
     const [p4] = await db.select().from(s.visit).where(eq(s.visit.id, "p4-turn-on"))
     const [p7] = await db.select().from(s.visit).where(eq(s.visit.id, "p7-turn-on"))
     await db.update(s.customer).set({ phone: "303-555-0104", email: "a@example.com" }).where(eq(s.customer.id, p4!.customerId))
@@ -40,8 +40,8 @@ describe("daily", () => {
     const rows = await messages("day-before")
     const four = rows.find((m) => m.visitId === "p4-turn-on")!
     expect(four).toMatchObject({ channel: "sms", to: "303-555-0104" })
-    expect(four.body).toContain("Thu, May 6")
-    expect(four.body).toContain("8 to 10 am")
+    expect(four.body).toContain("tomorrow at ")
+    expect(four.body).toContain("8:00 am")
     expect(rows.find((m) => m.visitId === "p7-turn-on")).toMatchObject({ channel: "email", to: "b@example.com" })
     expect(rows.every((m) => m.visitId !== "p3-turn-on")).toBe(true)
   })
@@ -51,7 +51,7 @@ describe("daily", () => {
     expect(item).toBeDefined()
     const body = (item!.payload as { data: { detail: string } }).data.detail
     expect(body).toMatch(/^Tomorrow: 2 visits, Ryan Garner in .+ \(1\), Tech Two in .+ \(1\)\./)
-    expect(body).toMatch(/2 visits from yesterday not marked done\.$/)
+    expect(body).toMatch(/2 visits from yesterday are late\.$/)
     expect(body).not.toMatch(/approv|propos/i)
     expect((item!.payload as { to: string }).to).toBe("owner@example.com")
   })
@@ -92,9 +92,21 @@ describe("two weeks before", () => {
     expect(rows[0]).toMatchObject({ visitId: "p1-turn-on", channel: "sms", key: "date-confirm:p1-turn-on" })
     // a window is a message told the day before: two weeks out the text states the day only
     expect(rows[0]!.body).toContain("Wed, May 19")
-    expect(rows[0]!.body).not.toContain("8 to 10 am")
+    expect(rows[0]!.body).not.toContain("8:00 am")
     expect(rows[0]!.body).toContain("Last day to change online: ")
     expect(rows[0]!.body).toContain("Reply STOP to opt out.")
+  })
+
+  it("skips a visit whose day was sent less than seven days before, and keeps one sent earlier (finding 21)", async () => {
+    await db.delete(s.messageLog)
+    await setDay("p2-turn-on", "2027-05-19")
+    await setDay("p5-turn-on", "2027-05-19")
+    const customerOf = async (id: string) => (await db.select().from(s.visit).where(eq(s.visit.id, id)))[0]!.customerId
+    const told = (visitId: string, customerId: string, at: Date) => ({ organizationId: ORG, customerId, visitId, channel: "sms" as const, kind: "date-set", key: `date-set:${visitId}`, to: "303-555-0000", body: "Trailhead: day set.", status: "sent" as const, createdAt: at })
+    await db.insert(s.messageLog).values([told("p2-turn-on", await customerOf("p2-turn-on"), new Date("2027-05-02T15:00:00Z")), told("p5-turn-on", await customerOf("p5-turn-on"), new Date("2027-04-20T15:00:00Z"))])
+    await daily(db, NOW)
+    const rows = await messages("date-confirm")
+    expect(rows.map((m) => m.visitId).sort()).toEqual(["p1-turn-on", "p5-turn-on"])
   })
 })
 

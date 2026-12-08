@@ -34,7 +34,7 @@ export function Billing({ state, apply }: { state: SettingsState; apply: Apply }
                 <FormRow label="Percent" inline htmlFor="billing-percent" hint="Up to two decimals, like 8.8. The tax is rounded to the dollar on each line.">
                   <div className="flex items-center gap-2">
                     <CommitInput id="billing-percent" label="Sales tax percent" className="w-28" value={String(salesTaxPercent)} onCommit={(v) => apply((s, a) => setBilling(s, "salesTaxPercent", v, a))} />
-                    <span className="text-sm text-muted-foreground">%</span>
+                    <span className="type-admin-body text-muted-foreground">%</span>
                   </div>
                 </FormRow>
               )}

@@ -5,10 +5,11 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import type { Pass } from "@/lib/admin/types"
-import { STEPS, STEP_COUNT, canContinue, stepProblems, toPass, type CheckoutFields, type CheckoutState } from "./checkout-state"
+import type { SeasonPassVisit } from "@/lib/season-pass"
+import { STEPS, STEP_COUNT, canContinue, toPass, type CheckoutFields, type CheckoutState } from "./checkout-state"
 import type { PlaceProvider } from "@/lib/places"
 import { AddressStep } from "./checkout-address"
-import { CONSENT_PROBLEM_ID } from "./checkout-consent"
+import { TermsLine } from "./checkout-consent"
 import { DoneStep } from "./checkout-done"
 import { ContactStep, ZonesStep, useReveal } from "./checkout-steps"
 import { useCheckoutState } from "./use-checkout-state"
@@ -16,12 +17,12 @@ import { renewalAnswers } from "./checkout-renewal"
 import { useCheckoutServer } from "./use-checkout-server"
 import { useCheckoutStorage } from "./use-checkout-storage"
 import { CardStep } from "./checkout-card"
-import { ErrorSummary } from "./checkout-errors"
 import type { BeginCheckout, FinishCheckout, OfferQuery, RenewCheckout, RenewalPrefill } from "./checkout-submit"
 import { savePassImage } from "@/lib/pass-card-image"
 import { InspectionStep } from "./checkout-inspection"
+import { visitsOnSale } from "@/lib/season-pass"
 import { DaysStep } from "./checkout-days-step"
-import type { Offers } from "./checkout-days"
+import { exactKindsOf, type DayKind, type Offers } from "./checkout-days"
 import { useCheckoutOffers } from "./use-checkout-offers"
 import { ownsKeys } from "./checkout-keys"
 
@@ -48,6 +49,8 @@ export interface CheckoutFlowProps {
   places?: PlaceProvider
   /** YYYY-MM-DD in Mountain time; which visits are still on sale this season. Defaults to the day the page opens. */
   today?: string
+  /** the pass's visits priced from the service rows (`loadPassVisits`); the defaults when left out */
+  passVisits?: readonly SeasonPassVisit[]
   /** finds the days to offer for each visit; the fixture days until the server is wired */
   onOffer?: (query: OfferQuery) => Promise<Offers>
   /** a renewal: the checkout opens filled in from the last pass (address, zones, add-on, contact) */
@@ -78,8 +81,8 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish }: CheckoutFlowProps) {
-  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish }: CheckoutFlowProps) {
+  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
   const section = useRef<HTMLElement>(null)
@@ -147,7 +150,8 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
     const target = event.target as HTMLElement
     if (done || event.nativeEvent.isComposing || ownsKeys(target) || event.altKey || event.metaKey || event.ctrlKey) return
     const nav = target.closest("[data-nav]")
-    const typing = target.tagName === "INPUT"
+    // the arrows (and Page Up and Down) of a day calendar move its focus: they never skip a step
+    const typing = target.tagName === "INPUT" || Boolean(target.closest('[data-slot="day-calendar"]'))
     if (event.key === "Enter") {
       // A button answers Enter itself; a pressed pill or timing choice already holds its answer, so Enter moves on.
       if (nav || (target.tagName === "BUTTON" && target.getAttribute("aria-pressed") !== "true")) return
@@ -193,7 +197,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       break
     default: {
       const pass = state.pass ?? toPass(state, season)
-      body = <DoneStep pass={pass} email={state.email} chosen={state.days} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
+      body = <DoneStep pass={pass} email={state.email} phone={state.phone} chosen={state.days} preferred={visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind).filter((k) => !exactKindsOf(state.inspection, state.today).includes(k))} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
     }
   }
 
@@ -231,14 +235,13 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
               id={questionId}
               className={cn(
                 done
-                  ? "text-xs font-semibold uppercase tracking-wide text-primary-dark"
-                  : "font-display text-4xl leading-[1.05] text-navy lg:text-5xl",
+                  ? "type-caption text-primary-dark"
+                  : "type-title text-navy",
               )}
             >
               {current.question}
             </h1>
             <div className={done ? "mt-5" : "mt-8"}>{body}</div>
-            {attempted && <ErrorSummary problems={stepProblems(state)} />}
             {state.notice && (
               <p role="status" data-slot="checkout-notice" className="mt-6 text-base text-muted-foreground">
                 {state.notice}
@@ -259,7 +262,9 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
         {!done && (
           // Sticky, so Continue is always on screen however tall the step is at 375px; the padding clears the phone's home indicator.
           <div data-slot="checkout-actions" className="sticky bottom-0 z-10 max-sm:border-t max-sm:border-border/60 max-sm:bg-cream/95 max-sm:backdrop-blur-sm">
-            <div className={cn(COLUMN, "flex items-center justify-between pb-8 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]", current.key === "days" && "lg:max-w-3xl")}>
+            <div className={cn(COLUMN, "flex flex-wrap items-center justify-between gap-y-3 pb-8 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]", current.key === "days" && "lg:max-w-3xl")}>
+              {/* Pressing Continue on the contact step (or Reserve on a renewal's days) agrees to the terms, said in one line above the buttons; there is no box (Nov 25 2026, kept Nov 30 2026). */}
+              {(current.key === "contact" || (state.skipCard && onDays)) && <TermsLine terms="season-pass" />}
               {step > 1 ? (
                 <Button variant="ghost" data-nav onClick={back}>
                   Back
@@ -268,7 +273,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
                 <span />
               )}
               {!(wired && current.key === "card") && (
-                <Button size="lg" data-nav disabled={busy} aria-busy={busy || undefined} aria-describedby={current.key === "contact" && attempted && !state.termsAccepted ? CONSENT_PROBLEM_ID : undefined} onClick={next}>
+                <Button size="lg" data-nav disabled={busy} aria-busy={busy || undefined} onClick={next}>
                   {busy ? "One moment" : state.skipCard && onDays ? `Reserve ${season}` : current.action}
                 </Button>
               )}

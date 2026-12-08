@@ -2,12 +2,12 @@
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { optionClass } from "@/components/blocks/option-styles"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatMoney } from "@/lib/admin/metrics"
-import { MAX_ZONES, MIN_ZONES, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { MAX_ZONES, MIN_ZONES, TURN_ON_PASSED, priceOnSale, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { emailSuggestion } from "@/lib/email-check"
-import { ConsentBoxes } from "./checkout-consent"
 import { contactProblem, type CheckoutFields } from "./checkout-state"
 
 // The body of each checkout step: the one input under the question, and the
@@ -22,7 +22,7 @@ export interface StepProps {
 }
 
 /** A tall input in the body size, so the one field on screen reads as the thing to do. */
-const FIELD = "h-14 rounded-lg bg-background px-4 text-lg shadow-sm"
+const FIELD = "h-14 rounded-lg bg-background px-4 text-base shadow-sm"
 const VISIT_SHORT = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" } as const
 const ZONE_OPTIONS = Array.from({ length: MAX_ZONES - MIN_ZONES + 1 }, (_, i) => MIN_ZONES + i)
 
@@ -49,7 +49,8 @@ export function Helper({ children }: { children: ReactNode }) {
   return <p className="mt-6 text-base text-muted-foreground">{children}</p>
 }
 
-export function ZonesStep({ state, set }: StepProps) {
+/** `summary` replaces the Season Pass price block under the chips: the booking flow shows one service's price and says when it is charged. */
+export function ZonesStep({ state, set, summary }: StepProps & { summary?: ReactNode }) {
   return (
     <>
       <div role="group" aria-label="Zones" className="flex flex-wrap gap-2">
@@ -64,25 +65,26 @@ export function ZonesStep({ state, set }: StepProps) {
               aria-label={`${upTo ? "Up to " : ""}${zones} zones`}
               data-autofocus={pressed || undefined}
               onClick={() => set("zones", zones)}
-              className={cn(
-                "size-12 cursor-pointer rounded-lg border font-display text-xl tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2",
-                pressed ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40",
-              )}
+              className={cn(optionClass({ selected: pressed }), "size-12 type-option tabular-nums")}
             >
               {zones}
             </button>
           )
         })}
       </div>
-      <p data-slot="checkout-price" className="mt-10 font-display text-5xl leading-none text-navy tabular-nums">
-        {formatMoney(priceOnSale(state.zones, state.inspection, state.today))}
+      {summary ?? (
+        <>
+      <p data-slot="checkout-price" className="mt-10 type-figure text-navy">
+        {formatMoney(priceOnSale(state.zones, state.inspection, state.today, state.passVisits))}
       </p>
       <p className="mt-2 text-base text-muted-foreground">per season, paid after each visit</p>
       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-        {visitsOnSale(state.inspection, state.today).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
+        {visitsOnSale(state.inspection, state.today, state.passVisits).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
       </p>
-      {!visitsOnSale(state.inspection, state.today).some((v) => v.key === "turn-on") && (
-        <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">The spring turn-on has passed for this year. Your pass covers the visits still ahead.</p>
+      {!visitsOnSale(state.inspection, state.today, state.passVisits).some((v) => v.key === "turn-on") && (
+        <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>
+      )}
+        </>
       )}
       <Helper>The price starts at six zones or fewer. Not sure how many you have? Count the stations on your controller, or we&apos;ll confirm on the first visit.</Helper>
     </>
@@ -102,7 +104,6 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
   const id = useId()
   const [touched, setTouched] = useState<Set<string>>(() => new Set())
   return (
-    <>
     <div className="grid gap-5">
       {CONTACT.map((field, i) => {
         const problem = contactProblem(field.key, state[field.key])
@@ -147,7 +148,5 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
         )
       })}
     </div>
-    <ConsentBoxes state={state} set={set} attempted={attempted} />
-    </>
   )
 }

@@ -3,14 +3,19 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { hasScope } from "@/lib/auth/principal"
 import { whoOf } from "@/lib/events/record"
+import { isAdminRole } from "@/lib/roles"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { selfCustomerId } from "../portal/self"
+import { isTech } from "../visible"
 import type { PhotoOutType } from "./schemas"
 
 // Who may see, add and delete a photo. One place, read by `photos.*`, the upload-token route and the serving route, so they never disagree:
-//   staff with the write scope (an owner, a manager, a write key): every photo of the organization;
-//   a tech: the visits they have had (the visit's person is them), their own uploads and nothing else;
+//   an admin and a write key: every photo of the organization;
+//   a tech (asked BEFORE the write scope, which a tech holds too): the visits they have had (the visit's person is them), where they see
+//   every photo, add, and remove their own uploads (showing one to the customer, `photos.update`, stays the office's); another visit answers not found, as every other record outside their own
+//   visits does (`src/api/v1/visible.ts`: `callApi` has already refused a visit or photo outside their scope, and this is stricter still,
+//   since a visit they made that nobody has yet is in their scope but has no photos of theirs);
 //   a read key: reads every photo, adds nothing;
 //   a customer (signed in, or by a text's link for that one visit): their own visits; their own uploads, and the staff photos marked
 //   shown-to-customer once the visit is Done.
@@ -18,10 +23,10 @@ import type { PhotoOutType } from "./schemas"
 export type PhotoRow = typeof s.photo.$inferSelect
 export type VisitRow = Pick<typeof s.visit.$inferSelect, "id" | "organizationId" | "jobId" | "customerId" | "personId" | "status" | "kind">
 
-export const isTech = (ctx: Ctx) => ctx.principal.kind === "person" && ctx.principal.type === "admin" && ctx.principal.role === "tech"
+export { isTech }
 const isOwnerLike = (ctx: Ctx) => {
   const p = ctx.principal
-  if (p.kind === "person") return p.type === "admin" && p.role === "owner"
+  if (p.kind === "person") return p.type === "admin" && isAdminRole(p.role)
   return p.kind === "api-key" && p.scopes.includes("admin")
 }
 
@@ -56,8 +61,12 @@ export async function assertCanRead(ctx: Ctx, visit: VisitRow): Promise<void> {
     if (!isOwnCustomer(ctx, visit)) throw new ApiError("forbidden", "That visit belongs to another customer")
     return
   }
+  // the tech's rule is asked first: a tech holds the write scope now, and it must never open a colleague's visit
+  if (isTech(ctx)) {
+    if (await techHadVisit(ctx, visit)) return
+    throw notFound("Visit")
+  }
   if (hasScope(p, "write") || (p.kind === "api-key" && hasScope(p, "read"))) return
-  if (isTech(ctx) && (await techHadVisit(ctx, visit))) return
   throw new ApiError("forbidden", "Photos are for the person who had the visit")
 }
 
@@ -70,8 +79,11 @@ export async function assertCanAdd(ctx: Ctx, visit: VisitRow): Promise<void> {
     if (visit.status === "cancelled" || visit.status === "skipped") throw new ApiError("unprocessable", "This visit was canceled")
     return
   }
+  if (isTech(ctx)) {
+    if (await techHadVisit(ctx, visit)) return
+    throw notFound("Visit")
+  }
   if (hasScope(p, "write")) return
-  if (isTech(ctx) && (await techHadVisit(ctx, visit))) return
   if (p.kind === "api-key") throw new ApiError("forbidden", "A read key cannot add photos")
   throw new ApiError("forbidden", "Photos are for the person who had the visit")
 }
@@ -80,7 +92,7 @@ export async function assertCanAdd(ctx: Ctx, visit: VisitRow): Promise<void> {
 export const customerSees = (photo: Pick<PhotoRow, "addedBy" | "shownToCustomer">, visit: Pick<VisitRow, "status">) =>
   photo.addedBy === "customer" || (photo.shownToCustomer && visit.status === "completed")
 
-/** Whether the caller may delete this photo: the person who added it, an owner (or a key with the admin scope), the customer for their own. */
+/** Whether the caller may delete this photo: the person who added it, an admin (or a key with the admin scope), the customer for their own. */
 export function mayRemove(ctx: Ctx, photo: Pick<PhotoRow, "addedBy" | "customerId">): boolean {
   const p = ctx.principal
   if (p.kind === "person" && p.type === "customer") return photo.addedBy === "customer" && photo.customerId === p.customerId
@@ -151,7 +163,7 @@ export async function shapePhotos(ctx: Ctx, rows: PhotoRow[], visits: Map<string
     contentType: r.contentType,
     bytes: r.bytes,
     // a customer is told `staff`, and a caller without the write scope (a tech) never reads a colleague's email, as `techEvent` does for the story
-    addedBy: customer ? (r.addedBy === "customer" ? "customer" : "staff") : !hasScope(ctx.principal, "write") && r.addedBy.includes("@") ? "staff" : r.addedBy,
+    addedBy: customer ? (r.addedBy === "customer" ? "customer" : "staff") : (isTech(ctx) || !hasScope(ctx.principal, "write")) && r.addedBy.includes("@") ? "staff" : r.addedBy,
     addedByName: customer ? null : (names.get(r.addedBy.toLowerCase()) ?? null),
     byCustomer: r.addedBy === "customer",
     shownToCustomer: r.shownToCustomer,

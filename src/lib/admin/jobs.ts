@@ -10,24 +10,24 @@
  *   Unscheduled      unscheduled
  *   Scheduled       a day, no start time yet
  *   Routed          a start time is set
- *   Done            marked done, no payment row yet (money: Unpaid)
+ *   Done            marked complete, no payment row yet (money: Unpaid)
  *   Charged         the visit's payments add up above zero (money: Paid)
  *   Charge failed   the visit's newest payment did not go through, or it is
  *                   done and the customer's card failed (money: Failed)
  *   Canceled, Skipped
  *
- * "Not closed" is a flag on a job that has a day that has passed and is not
- * marked done. It is shown as a badge beside the state, never as a state.
+ * "Late" is a flag on a job that has a day that has passed and is not
+ * marked complete. It is shown as a badge beside the state, never as a state.
  *
  * The screens show two pills instead of that one state (owner, 14 Nov: "it needs to be very obvious that money
- * was collected"): WORK (Unscheduled, Scheduled, Done, Not done with its reason, Canceled) and MONEY (nothing
- * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "day passed"
+ * was collected"): WORK (Unscheduled, Scheduled, Done, Not complete with its reason, Canceled) and MONEY (nothing
+ * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "Late"
  * note; Routed is a start time in the Time column, not a state. `statesOf` derives both from the same row.
  */
 import type { TaxRule } from "@/lib/jobs/tax"
 import { isPaid, jobMoney as jobMoneyWords, METHOD_WORDS, paidTotal, visitMoney, type MoneyInvoice, type MoneyPayment } from "@/lib/money/words"
 import { addDays, dayOf } from "./calendar"
-import { TIME_ZONE } from "./format"
+import { TIME_ZONE, shortDate } from "./format"
 import type { AdminData, AdminInvoice, AdminPayment, JobLine, Pass, PassVisit, SoldJob, Visit, VisitStatus } from "./types"
 
 export type JobState = "needs-a-day" | "scheduled" | "routed" | "done" | "charged" | "charge-failed" | "cancelled" | "skipped"
@@ -36,19 +36,19 @@ export const JOB_WORDS: Record<JobState, string> = {
   "needs-a-day": "Unscheduled",
   scheduled: "Scheduled",
   routed: "Routed",
-  done: "Done",
+  done: "Complete",
   charged: "Charged",
   "charge-failed": "Charge failed",
   cancelled: "Canceled",
   skipped: "Skipped",
 }
 
-export const NOT_CLOSED_WORD = "Not closed"
+export const LATE_WORD = "Late"
 
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
 export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
 
-export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Done", "not-done": "Not done", cancelled: "Canceled" }
+export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not complete", cancelled: "Canceled" }
 export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed" }
 export { METHOD_WORDS }
 export const REASON_WORDS: Record<string, string> = { "could-not-get-in": "could not get in", "no-water": "no water on", "customer-asked-to-wait": "customer asked to wait", other: "something else" }
@@ -59,14 +59,14 @@ export interface VisitStates {
   money: MoneyState
   /** "Paid, check" for a paid visit, else the money word */
   moneyLabel: string
-  /** "Not done, no water on" for a not-done visit, else the work word */
+  /** "Not complete, no water on" for a not-done visit, else the work word */
   workLabel: string
   /** the visit is Scheduled and its day has passed: a note under the pill, never a state */
   dayPassed: boolean
   reason?: string
 }
 
-/** How far back "not closed" looks: older days are a cleanup, not a morning prompt. */
+/** How far back "Late" looks: older days are a cleanup, not a morning prompt. */
 export const NOT_CLOSED_LOOKBACK_DAYS = 14
 
 /** The row facts a job's state is read from. Dates are Mountain calendar days (YYYY-MM-DD). */
@@ -146,7 +146,7 @@ export function statesOf(row: JobRow, today: string): VisitStates {
     work,
     money: money.state,
     moneyLabel: money.label,
-    workLabel: reason ? `Not done, ${REASON_WORDS[reason] ?? reason}` : WORK_WORDS[work],
+    workLabel: reason ? `Not complete, ${REASON_WORDS[reason] ?? reason}` : WORK_WORDS[work],
     dayPassed: work === "scheduled" && Boolean(row.scheduledOn) && row.scheduledOn! < today,
     ...(reason ? { reason } : {}),
   }
@@ -165,7 +165,7 @@ export function jobMoney(job: (Pick<SoldJob, "lines" | "payments" | "invoice"> &
     : live.map((v) => ({ quantity: 1, unitPrice: v.price ?? 0, taxable: false, cancelledAt: null }))
   const payments = job?.payments ?? visits.flatMap((v) => paymentsOf(v))
   const prices = visits.map((v) => ({ id: v.id, cancelled: v.status === "cancelled", price: v.price }))
-  // a Season Pass is charged after each visit: its words are not "unpaid" until a visit is done and unpaid
+  // a Season Pass is charged after each visit: its words are not "unpaid" until a visit is complete and unpaid
   const pass = job?.passId ? { doneVisitIds: visits.filter((v) => v.status === "completed").map((v) => v.id) } : undefined
   return jobMoneyWords(lines, payments, prices, rule, job?.invoice ? {} : undefined, [], pass).words
 }
@@ -249,13 +249,11 @@ export function windowLabel(startTime: string, minutes = 120): string {
   return a.am === b.am ? `${clock(a)} to ${clock(b)} ${meridiem(b)}` : `${clock(a)} ${meridiem(a)} to ${clock(b)} ${meridiem(b)}`
 }
 
-const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
 /** The day a pass visit has, "Apr 26", with its window when a start time is set: "Apr 26, 8 to 10 am". Empty before a day is set; never a preference. */
 export function dayWords(visit: PassVisit | undefined): string {
   const day = visit?.scheduledOn ?? (visit?.scheduledAt ? dayOf(visit.scheduledAt, TIME_ZONE) : undefined)
   if (!visit || !day) return ""
-  const short = `${SHORT_MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`
+  const short = shortDate(day)
   return visit.startTime ? `${short}, ${windowLabel(visit.startTime, visit.windowMinutes)}` : short
 }
 
@@ -264,7 +262,7 @@ export interface JobCounts {
   needsDay: number
   /** done jobs whose charge did not go through */
   chargeFailed: number
-  /** jobs with a day that has passed, not marked done */
+  /** jobs with a day that has passed, not marked complete */
   notClosed: number
   /** pending passes: unpaid attempts that expire after an hour */
   pendingPasses: number

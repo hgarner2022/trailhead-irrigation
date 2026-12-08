@@ -15,14 +15,15 @@ export const PortalVisit = z.object({
   scheduledOn: Day.nullable(),
   completedOn: Day.nullable().describe("The day the visit was marked done; a done visit is read by this day, not the day it was scheduled for."),
   canceledOn: Day.nullable().describe("The day a canceled or skipped visit was canceled: the day of its `visit.cancelled` event (a visit has no cancelled_at). Null for any other visit."),
-  windowTold: z.boolean().describe("The day-before message for this visit on its present day exists: only then does the customer see a window. A day is a promise, a window is a message."),
-  window: z.string().nullable().describe('"between 8 and 10 am", only when `windowTold`; never the office\'s estimated start time before the customer was told.'),
+  windowTold: z.boolean().describe("The day-before message for this visit on its present day exists: only then does the customer see the time of a Season Pass visit."),
+  window: z.string().nullable().describe('The exact start, "10:30 am", only when `windowTold` or the visit was booked at a time; never the office\'s estimated start time before the customer was told.'),
   month: z.string().nullable().describe('The month the visit lands in: "May".'),
   personFirstName: z.string().nullable().describe("The first name of whoever has the visit."),
   price: z.number().int().describe("Whole dollars with sales tax: what the visit's live lines come to; 0 when it is unpriced or canceled."),
   money: z.object({ tone: z.enum(["paid", "unpaid", "invoice-sent", "past-due", "none"]), label: z.string(), paymentIds: z.array(Id) }).describe("The customer's word for the visit's money (Paid, $115 unpaid, Invoice sent, due Dec 1, Past due since Dec 1, or empty) and the payments that paid it."),
   mustBeHome: z.boolean().describe("The property says someone must be home."),
   notDoneReason: z.string().nullable().describe("Why the last try did not happen, until the visit has a day again."),
+  preference: z.enum(["earlier", "recommended", "later"]).nullable().describe("When in its window a Season Pass turn-on or blowout with no day yet is wanted; null for every other visit. A visit with no day is scheduled by us, never picked by the customer."),
   reschedule: z.enum(["yes", "text", "no"]).describe("yes: the customer may pick or change the day online; text: it is inside 24 hours (or a kind whose days are set with Ryan), so Text Ryan; no: nothing to do online."),
   cancel: z.enum(["yes", "text", "no"]).describe("yes: the customer may cancel online; text: inside 24 hours, so Text Ryan; no: nothing to cancel."),
   cancelsBy: z.string().nullable().describe('The last minute the customer may change it online: "Sunday, April 26, 11:59 pm"; null with no day.'),
@@ -114,5 +115,7 @@ export const ReceiptOut = z.object({
   reference: z.string().nullable(),
   paidOn: Day.nullable(),
   receiptUrl: z.string().nullable(),
+  /** "What we did": the visit's checklist and the photos Ryan shared with the customer (`shown_to_customer`, the visit done); absent when the invoice this paid left the report out, or the payment has no visit */
+  report: z.object({ items: z.array(z.object({ label: z.string(), done: z.boolean() })), photos: z.array(z.object({ url: z.string() })) }).optional(),
 })
 export type ReceiptOutType = z.infer<typeof ReceiptOut>

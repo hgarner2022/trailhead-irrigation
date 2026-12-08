@@ -55,10 +55,13 @@ beforeAll(async () => {
   await db.insert(s.person).values([
     { id: "person_tech_t", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
     { id: "person_tech_u", organizationId: ORG, name: "Uma Tech", initials: "UT", email: otherTech.email, role: "tech", truck: "Truck 8" },
+    // every signed-in person is re-read from `person` on each call (`currentPrincipal`), so the test's office admin has a row
+    { id: "person_manager", organizationId: ORG, name: "Mona Manager", initials: "MM", email: manager.email, role: "admin" },
   ])
   await db.update(s.visit).set({ personId: "person_tech_t", status: "scheduled" }).where(eq(s.visit.id, visitA))
   await db.update(s.visit).set({ personId: "person_tech_u" }).where(eq(s.visit.id, visitB))
   await db.insert(s.organization).values({ id: OTHER, name: "Other", termsVersion: "1", settings: { windows: [], bufferPercentEarly: 0, bufferPercentLate: 0, fallTownOrder: [], springTownOrder: [], messages: [] } })
+  await db.insert(s.person).values({ id: "person_other_org", organizationId: OTHER, name: "Other Owner", initials: "OO", email: owner.email, role: "admin" })
 })
 afterAll(() => db.close())
 beforeEach(() => {
@@ -87,8 +90,9 @@ describe("photos.add", () => {
     expect(await add(tech, visitA)).toMatchObject({ addedBy: "staff", canRemove: true })
     const [row] = await db.select().from(s.photo).where(eq(s.photo.addedBy, tech.email))
     expect(row).toBeDefined()
-    await expect(add(tech, visitB)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(add(otherTech, visitA)).rejects.toMatchObject({ code: "forbidden" })
+    // another person's visit is not found to a tech, like every record outside their own visits (src/api/v1/visible.ts)
+    await expect(add(tech, visitB)).rejects.toMatchObject({ code: "not_found" })
+    await expect(add(otherTech, visitA)).rejects.toMatchObject({ code: "not_found" })
   })
 
   it("starts a staff photo shown when the visit is already Done", async () => {
@@ -207,8 +211,8 @@ describe("photos.list and photos.listForJob", () => {
 
   it("gives a tech the photos of a visit they had and refuses another's", async () => {
     expect((await list(tech, visitA)).data).toHaveLength(3)
-    await expect(list(tech, visitB)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(list(otherTech, visitA)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(list(tech, visitB)).rejects.toMatchObject({ code: "not_found" })
+    await expect(list(otherTech, visitA)).rejects.toMatchObject({ code: "not_found" })
   })
 
   it("refuses another customer, a link for another visit, the anonymous visitor and another organization", async () => {
@@ -262,17 +266,18 @@ describe("photos.remove", () => {
     expect(await remove(owner, p.id).catch((e: { code: string }) => e.code)).toBe("not_found")
     expect((await eventsOf(db, { visitId: visitA })).length).toBe(events)
   })
-  it("lets an owner remove anyone's photo, and a key with the admin scope; a manager and a write key only their own", async () => {
+  it("lets an admin (a legacy owner or manager too) remove anyone's photo, and a key with the admin scope; a write key only its own", async () => {
     const a = await add(tech, visitA)
     const b = await add(tech, visitA)
-    await expect(remove(manager, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(writeKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
     await expect(remove(readKey, a.id)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(remove(otherTech, a.id)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(remove(otherTech, a.id)).rejects.toMatchObject({ code: "not_found" })
     expect((await remove(owner, a.id)).removed).toBe(true)
     expect((await remove(adminKey, b.id)).removed).toBe(true)
     const mgr = await add(manager, visitA)
     expect((await remove(manager, mgr.id)).removed).toBe(true)
+    const c = await add(tech, visitA)
+    expect((await remove(manager, c.id)).removed).toBe(true)
   })
   it("lets a customer remove their own photo only, and never learns of a staff photo that is not shown to them", async () => {
     const mine = await add(customerPerson(customerId), visitA)
@@ -316,7 +321,7 @@ describe("the upload token rule (authorizeUpload)", () => {
     await expect(ask(visitA, owner)).resolves.toBeDefined()
     await expect(ask(visitA, tech)).resolves.toBeDefined()
     await expect(ask(visitA, customerPerson(customerId))).resolves.toBeDefined()
-    await expect(ask(visitA, otherTech)).rejects.toMatchObject({ code: "forbidden" })
+    await expect(ask(visitA, otherTech)).rejects.toMatchObject({ code: "not_found" })
     await expect(ask(visitA, readKey)).rejects.toMatchObject({ code: "forbidden" })
     await expect(ask(visitA, customerPerson(otherCustomerId))).rejects.toMatchObject({ code: "forbidden" })
     await expect(ask(visitA)).rejects.toMatchObject({ code: "unauthorized" })

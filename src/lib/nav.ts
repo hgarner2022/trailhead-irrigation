@@ -55,6 +55,8 @@ export const PRIMARY_LINKS: NavLink[] = [
 
 export const PHONE_DISPLAY = "(970) 692-7270"
 export const PHONE_TEL = "tel:9706927270"
+/** The one line that sends a customer to Ryan by phone, used wherever a customer is told to call or text. */
+export const CALL_LINE = `Text or call Ryan at ${PHONE_DISPLAY}.`
 
 /**
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and
@@ -68,4 +70,27 @@ export function getSeasonalPromo(date: Date): NavLink {
   if (m <= 4) return { label: "Now booking: spring turn-ons", href: "/book" }
   if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
   return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }
+}
+
+/**
+ * Where the app booking form will live, once it replaces the Jobber iframe on /book. Nothing links here yet: `bookHref` is ready for the
+ * service pages to adopt when the route exists, and every live Book Online button still goes to /book.
+ */
+export const BOOKING_PATH = "/booking"
+/** The booking form's entry keys (`CATALOGUE` in src/lib/booking/services.ts; a test holds the two lists together). Kept here so nav.ts pulls no catalogue code into the header. */
+export const BOOKING_KEYS = ["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency", "install", "big-repair", "lights", "aeration"] as const
+export type BookingKey = (typeof BOOKING_KEYS)[number]
+/** Old names a page may still use for an entry: the blowout page's "winterization". */
+const BOOKING_ALIASES: Record<string, BookingKey> = { winterization: "fall-blowout", blowout: "fall-blowout", "turn-on": "spring-turn-on" }
+
+/**
+ * The booking form opened on one service: `/booking?service=fall-blowout`, with `&zones=8` when a zone count is known. An unknown key opens the
+ * form's list. Pure; not yet used by any live link (the route does not exist).
+ */
+export function bookHref(key: string, zones?: number): string {
+  const service = (BOOKING_KEYS as readonly string[]).includes(key) ? key : BOOKING_ALIASES[key]
+  if (!service) return BOOKING_PATH
+  const params = new URLSearchParams({ service })
+  if (zones !== undefined && Number.isInteger(zones) && zones > 0) params.set("zones", String(zones))
+  return `${BOOKING_PATH}?${params}`
 }

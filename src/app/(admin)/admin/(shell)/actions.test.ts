@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { eq } from "drizzle-orm"
+import { eq, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { apiDb, ctxFor, ORG, owner, passViewOf, tech } from "@/api/test-helpers"
@@ -38,6 +38,10 @@ vi.mock("@/lib/auth/guard", () => ({
     return p
   },
 }))
+// These tests are about what each action does, and several demote the signed-in admin on purpose (the Settings saves). Who a session is
+// today is read fresh on every request in the real app (`currentPrincipal`: tested in src/api/v1/tech-scope.test.ts, api-ctx.test.ts and
+// guard.test.ts); here the session is taken at its word, so a save that demotes the person making it does not end the test's own sign-in.
+vi.mock("@/lib/auth/current", () => ({ currentPrincipal: async (_db: unknown, p: unknown) => p }))
 vi.mock("@/lib/admin/api-ctx", async () => {
   const { ctxFor } = await import("@/api/test-helpers")
   return { ctxFromSession: async () => ctxFor(state.db as never, state.principal as never) }
@@ -74,13 +78,20 @@ beforeEach(() => {
 const live = () => getLiveAdminData(ctxFor(db, owner))
 const settingsOf = async () => (await live()).settings
 
-describe("every action is a manager's", () => {
-  it("sends a tech to sign in and changes nothing", async () => {
+describe("what a tech's press may do is the API's to say, never the screen's", () => {
+  it("answers a tech in the API's words and changes nothing: a pass that is not theirs is not found, the scheduler and Settings are an admin's", async () => {
+    const before = JSON.stringify(await settingsOf())
     state.principal = tech
-    await expect(actions.cancelPass("p1")).rejects.toThrow("redirect:/admin/sign-in")
-    await expect(actions.runSchedule("turn-on")).rejects.toThrow("redirect:/admin/sign-in")
-    await expect(actions.saveSettings(await settingsOf())).rejects.toThrow("redirect:/admin/sign-in")
+    expect(await actions.cancelPass("p1")).toEqual({ ok: false, message: "Pass not found" })
+    expect(await actions.runSchedule("turn-on")).toEqual({ ok: false, message: "This is for an admin" })
+    expect(await actions.createApiKey("mine", ["read"])).toEqual({ ok: false, message: "This is for an admin" })
+    expect(await actions.createPerson({ name: "Me Again", role: "admin", email: "again@example.com" })).toEqual({ ok: false, message: "This is for an admin" })
+    expect(await actions.updateService("any", { price: 1 })).toEqual({ ok: false, message: "This is for an admin" })
+    const changed = JSON.parse(before) as Awaited<ReturnType<typeof settingsOf>>
+    expect((await actions.saveSettings({ ...changed, billing: { ...changed.billing, dueDays: changed.billing.dueDays + 7 } })).ok).toBe(false)
+    state.principal = owner
     expect((await passViewOf(db, "p1")).status).not.toBe("cancelled")
+    expect(JSON.stringify(await settingsOf())).toBe(before)
   })
 })
 
@@ -115,7 +126,12 @@ describe("notes", () => {
     const [row] = await db.select().from(s.event).where(eq(s.event.kind, "note"))
     expect(row).toMatchObject({ about: "visit", aboutId: "p4-turn-on", who: owner.email, detail: { text: "Gate was open, dog inside" } })
   })
-  it("lets a tech add a note, the one action a tech may take", async () => {
+  it("lets a tech add a note on a customer of their own visit", async () => {
+    // a tech sees only the visits assigned to them and what belongs to those (`src/api/v1/visible.ts`), so one of c100's visits is theirs
+    const [org] = await db.select({ id: s.organization.id }).from(s.organization)
+    await db.insert(s.person).values({ id: "person_tech_note", organizationId: org!.id, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" }).onConflictDoNothing()
+    const [own] = await db.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.customerId, "c100")).limit(1)
+    await db.update(s.visit).set({ personId: "person_tech_note" }).where(eq(s.visit.id, own!.id))
     state.principal = tech
     const out = await actions.addNote("customer", "c100", "Prefers a call before noon")
     expect(out).toMatchObject({ ok: true, data: { what: "Prefers a call before noon" } })
@@ -142,10 +158,17 @@ describe("property", () => {
     const client = (await live()).clients.find((c) => c.id === "c100")!
     expect(client.properties?.[0]).toMatchObject({ id: prop!.id, zones: 10, controller: "Hunter in the garage", gateCode: "4471", mustBeHome: true, contactName: "Dana", contactPhone: "+19705550123" })
   })
-  it("answers the API's words for a property that is not there, and sends a tech to sign in", async () => {
+  it("answers the API's words for a property that is not there, and the same words to a tech for a property that is not theirs", async () => {
     expect(await actions.updateProperty("nope", { zones: 8 })).toMatchObject({ ok: false })
+    // c100 is the tech's own customer in this file (the note test gives them one of its visits): another customer's yard is not theirs
+    const [prop] = await db.select().from(s.property).where(ne(s.property.customerId, "c100"))
     state.principal = tech
-    await expect(actions.updateProperty("nope", { zones: 8 })).rejects.toThrow("redirect:/admin/sign-in")
+    expect(await actions.updateProperty("nope", { zones: 8 })).toEqual({ ok: false, message: "Property not found" })
+    expect(await actions.updateProperty(prop!.id, { zones: 3 })).toEqual({ ok: false, message: "Property not found" })
+    expect((await db.select().from(s.property).where(eq(s.property.id, prop!.id)))[0]!.zones).not.toBe(3)
+    // and their own customer's yard is theirs to edit, as it is the office's
+    const [own] = await db.select().from(s.property).where(eq(s.property.customerId, "c100"))
+    expect(await actions.updateProperty(own!.id, { controller: "Rachio by the side door" })).toEqual({ ok: true, data: undefined })
   })
 })
 
@@ -222,13 +245,13 @@ describe("settings", () => {
     expect(bad).toMatchObject({ ok: false, message: "Third Tech's day ends after it starts." })
     expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === third.id ? { ...p, hoursStart: undefined, hoursEnd: undefined } : p)) })).ok).toBe(true)
   })
-  it("takes a removed person out of service and leaves them out of the data, and keeps the last owner", async () => {
+  it("takes a removed person out of service and leaves them out of the data, and keeps the last admin", async () => {
     const now = await settingsOf()
     const gone = now.people.find((p) => p.name === "Third Tech")!
     expect((await actions.saveSettings({ ...now, people: now.people.filter((p) => p.id !== gone.id) })).ok).toBe(true)
     expect((await settingsOf()).people.map((p) => p.id)).not.toContain(gone.id)
-    const noOwner = await actions.saveSettings({ ...now, people: now.people.map((p) => ({ ...p, role: "tech" as const })) })
-    expect(noOwner).toMatchObject({ ok: false, message: "Keep at least one owner." })
+    const noAdmin = await actions.saveSettings({ ...now, people: now.people.map((p) => ({ ...p, role: "tech" as const })) })
+    expect(noAdmin).toMatchObject({ ok: false, message: "Keep at least one admin." })
   })
   it("a rename alone is one people.update carrying the new initials, and no create", async () => {
     const now = await settingsOf()
@@ -265,34 +288,34 @@ describe("settings", () => {
     expect(after.find((p) => p.id === b!.id)!.name).toBe(b!.name)
     expect(after.find((p) => p.id === a!.id)!.name).toBe(a!.name)
   })
-  it("promotes B to owner and demotes A in one save, in that order", async () => {
+  it("promotes B to admin and demotes A in one save, in that order", async () => {
     const now = await settingsOf()
-    const owners = now.people.filter((p) => p.role === "owner")
-    expect(owners.length).toBeGreaterThanOrEqual(2)
-    const [a, b] = owners
-    // First one owner only: B steps down while A stays.
-    expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === b!.id ? { ...p, role: "admin" as const } : p)) })).ok).toBe(true)
+    const admins = now.people.filter((p) => p.role === "admin")
+    expect(admins.length).toBeGreaterThanOrEqual(2)
+    const [a, b] = admins
+    // First one admin only: B steps down while A stays.
+    expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === b!.id ? { ...p, role: "tech" as const } : p)) })).ok).toBe(true)
     vi.mocked(callApi).mockClear()
-    const swapped = await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === a!.id ? { ...p, role: "tech" as const } : p.id === b!.id ? { ...p, role: "owner" as const } : p)) })
+    const swapped = await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === a!.id ? { ...p, role: "tech" as const } : p.id === b!.id ? { ...p, role: "admin" as const } : p)) })
     expect(swapped).toEqual({ ok: true, data: undefined })
     const updates = vi.mocked(callApi).mock.calls.filter(([, h]) => (h as { name: string }).name === "people.update").map(([, , input]) => (input as { id: string }).id)
     expect(updates).toEqual([b!.id, a!.id])
-    expect((await settingsOf()).people.filter((p) => p.role === "owner").map((p) => p.id)).toEqual([b!.id])
+    expect((await settingsOf()).people.filter((p) => p.role === "admin").map((p) => p.id)).toEqual([b!.id])
     expect((await actions.saveSettings(now)).ok).toBe(true)
   })
-  it("a brand-new owner and every old owner's demotion in one save: the new owner is created first", async () => {
+  it("a brand-new admin and every old admin's demotion in one save: the new admin is created first", async () => {
     const now = await settingsOf()
-    const owners = now.people.filter((p) => p.role === "owner").map((p) => p.id)
-    expect(owners.length).toBeGreaterThanOrEqual(1)
-    const fresh = { id: "person-fresh", name: "Fresh Owner", initials: "FO", role: "owner" as const, workingDays: ["mon" as const], capacityByKind: now.people[0]!.capacityByKind }
+    const admins = now.people.filter((p) => p.role === "admin").map((p) => p.id)
+    expect(admins.length).toBeGreaterThanOrEqual(1)
+    const fresh = { id: "person-fresh", name: "Fresh Admin", initials: "FO", role: "admin" as const, workingDays: ["mon" as const], capacityByKind: now.people[0]!.capacityByKind }
     vi.mocked(callApi).mockClear()
-    const out = await actions.saveSettings({ ...now, people: [...now.people.map((p) => (p.role === "owner" ? { ...p, role: "tech" as const } : p)), fresh] })
+    const out = await actions.saveSettings({ ...now, people: [...now.people.map((p) => (p.role === "admin" ? { ...p, role: "tech" as const } : p)), fresh] })
     expect(out).toEqual({ ok: true, data: undefined })
-    expect(calls("people.")).toEqual(["people.list", "people.create", ...owners.map(() => "people.update")])
+    expect(calls("people.")).toEqual(["people.list", "people.create", ...admins.map(() => "people.update")])
     const after = await settingsOf()
-    expect(after.people.filter((p) => p.role === "owner").map((p) => p.name)).toEqual(["Fresh Owner"])
+    expect(after.people.filter((p) => p.role === "admin").map((p) => p.name)).toEqual(["Fresh Admin"])
     expect((await actions.saveSettings(now)).ok).toBe(true)
-    expect((await settingsOf()).people.filter((p) => p.role === "owner").map((p) => p.id)).toEqual(owners)
+    expect((await settingsOf()).people.filter((p) => p.role === "admin").map((p) => p.id)).toEqual(admins)
   })
   it("writes nothing when a person's email is not shaped like one", async () => {
     const now = await settingsOf()
@@ -390,11 +413,11 @@ describe("Needs attention", () => {
     await expect(actions.attentionAction({ kind: "new-pass", passId: "p1", jobId: "job_p1", message: "x", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/jobs?job=job_p1")
   })
 
-  it("takes a job that is done and unpaid to its done visit, where the panel records the payment", async () => {
+  it("takes a job that is complete and unpaid to its done visit, where the panel records the payment", async () => {
     await expect(actions.attentionAction({ kind: "owed", key: "job-1", jobId: "job-1", visitId: "v9", message: "Andrea's repair is done, $145 unpaid", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/schedule?visit=v9")
   })
 
-  it("Remind on an overdue invoice calls invoices.remind; two presses in a day still send one message; a tech cannot press it", async () => {
+  it("Remind on an overdue invoice calls invoices.remind; two presses in a day still send one message; a tech cannot press it for a job that is not theirs", async () => {
     await db.update(s.customer).set({ email: "dana@example.com" }).where(eq(s.customer.id, "c100"))
     const ctx = ctxFor(db, owner)
     const made = await callApi(ctx, visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-28", price: 145 })
@@ -409,8 +432,9 @@ describe("Needs attention", () => {
     const reminders = (await db.select().from(s.messageLog)).filter((m) => m.kind === "invoice-reminder" && m.key === `invoice-${bill.id}-2027-04-20`)
     expect(reminders).toHaveLength(1)
 
+    // a tech's press reaches the API, which answers not found for an invoice on a job that is not theirs
     state.principal = tech
-    await expect(actions.attentionAction(row)).rejects.toThrow("redirect:/admin/sign-in")
+    expect(await actions.attentionAction(row)).toEqual({ ok: false, message: "Invoice not found" })
     expect((await db.select().from(s.messageLog)).filter((m) => m.kind === "invoice-reminder" && m.key?.startsWith(`invoice-${bill.id}`))).toHaveLength(1)
   })
 

@@ -43,13 +43,17 @@ export interface HomeScreenProps {
   jobActions?: JobActions
   /** the customer panel's marketing opt-out */
   customerActions?: CustomersActions
+  /** rows drawn above the Needs action list (the prototype's request and quote rows, `RequestRows`); nothing in the app passes it yet */
+  needsActionLead?: React.ReactNode
   /** the record open on first render, from `?customer=`, `?job=` or `?visit=` in the address */
   defaultCustomerId?: string
   defaultJobId?: string
   defaultVisitId?: string
+  /** a stop opens somewhere else (the prototype's job page) instead of the panel */
+  onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, visitActions, jobActions, customerActions, defaultCustomerId, defaultJobId, defaultVisitId }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, visitActions, jobActions, customerActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -58,13 +62,13 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
   const attention = data.attention.map((a) => (a.passId && !a.jobId ? { ...a, jobId: jobIdOfPass(data, a.passId) } : a))
   return (
     <div data-slot="home-screen" className="space-y-6">
-      <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} customerActions={customerActions} initial={initialRecord({ customerId: defaultCustomerId, jobId: defaultJobId, visitId: defaultVisitId })}>
+      <RecordHost onOpenVisit={onOpenVisit} data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} customerActions={customerActions} initial={initialRecord({ customerId: defaultCustomerId, jobId: defaultJobId, visitId: defaultVisitId })}>
         <PageHeader title="Today" context={longDate(today)} actions={!readOnly && <NewJobButton data={data} today={today} actions={visitActions} />} />
 
         <TodayMoney
           figures={[
             { label: "Today", value: formatMoney(money.today) },
-            { label: "Done", value: formatMoney(money.done) },
+            { label: "Complete", value: formatMoney(money.done) },
             { label: "Ahead", value: formatMoney(money.ahead) },
             { label: "Unpaid", value: formatMoney(money.owed) },
           ]}
@@ -78,7 +82,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
               <SectionHeading level={2}>Today&rsquo;s jobs</SectionHeading>
             </CardHeader>
             <CardContent>
-              <TodayVisits view={view} areas={data.settings.areas} next={week?.day ? { day: week.day, heading: week.heading } : undefined} />
+              <TodayVisits view={view} people={routePeople(data.settings.people)} next={week?.day ? { day: week.day, heading: week.heading } : undefined} />
             </CardContent>
           </Card>
           <HomeMap visits={view.stops} people={routePeople(data.settings.people)} className="lg:col-span-2 lg:col-start-4 lg:row-start-1" />
@@ -87,6 +91,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
               <SectionHeading level={2}>Needs action</SectionHeading>
             </CardHeader>
             <CardContent>
+              {needsActionLead}
               <NeedsAttention items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} />
             </CardContent>
           </Card>

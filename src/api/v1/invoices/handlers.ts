@@ -11,9 +11,11 @@ import { cancelOpenBill } from "./cancel"
 import { invoiceOut, loadInvoice } from "./queries"
 import { InvoiceOut, PayViewOut } from "./schemas"
 import { remindBill, sendBill } from "./send"
+import { assertSees, inScope } from "../visible"
 
 export const invoicesSend = defineHandler({
   name: "invoices.send",
+  tech: { refs: (i) => [["job", i.jobId]] },
   method: "POST",
   path: "/invoices",
   scope: "collect",
@@ -23,12 +25,14 @@ export const invoicesSend = defineHandler({
   input: z.object({ jobId: Id }),
   output: InvoiceOut,
   async run(ctx, input) {
+    assertSees(ctx, "job", input.jobId)
     return invoiceOut(ctx, await sendBill(ctx, { jobId: input.jobId, requireAllDone: true }))
   },
 })
 
 export const invoicesList = defineHandler({
   name: "invoices.list",
+  tech: { refs: (i) => [["job", i.jobId], ["customer", i.customerId]] },
   method: "GET",
   path: "/invoices",
   scope: "read",
@@ -52,6 +56,7 @@ export const invoicesList = defineHandler({
           input.jobId ? eq(s.invoice.jobId, input.jobId) : undefined,
           customerId ? eq(s.invoice.customerId, customerId) : undefined,
           own ? isNull(s.invoice.cancelledAt) : undefined,
+          inScope(ctx, s.invoice.jobId, "job"),
           input.status === "overdue" ? and(isNull(s.invoice.paidOn), isNull(s.invoice.cancelledAt), lt(s.invoice.dueOn, day)) : undefined,
         ),
       )
@@ -62,6 +67,7 @@ export const invoicesList = defineHandler({
 
 export const invoicesGet = defineHandler({
   name: "invoices.get",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "GET",
   path: "/invoices/{id}",
   scope: "read",
@@ -79,6 +85,7 @@ export const invoicesGet = defineHandler({
 
 export const invoicesPayView = defineHandler({
   name: "invoices.payView",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "GET",
   path: "/invoices/{id}/pay-view",
   scope: "read",
@@ -93,13 +100,14 @@ export const invoicesPayView = defineHandler({
     const [payment] = row.paymentId && ctx.principal.kind === "public" ? await ctx.db.select({ receiptUrl: s.charge.receiptUrl }).from(s.charge).where(and(eq(s.charge.id, row.paymentId), eq(s.charge.organizationId, ctx.organizationId))) : []
     return {
       id: row.id, number: row.number, firstName: customer?.firstName ?? "", lines: row.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice })),
-      amount: row.amount, tax: row.tax, total: row.total, dueOn: row.dueOn, paidOn: row.paidOn, status: invoiceStatus(row, today(ctx)), receiptUrl: payment?.receiptUrl ?? null,
+      amount: row.amount, tax: row.tax, total: row.total, dueOn: row.dueOn, paidOn: row.paidOn, status: invoiceStatus(row, today(ctx)), receiptUrl: payment?.receiptUrl ?? null, receiptId: payment ? row.paymentId : null,
     }
   },
 })
 
 export const invoicesRemind = defineHandler({
   name: "invoices.remind",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "POST",
   path: "/invoices/{id}/remind",
   scope: "write",
@@ -113,6 +121,7 @@ export const invoicesRemind = defineHandler({
 
 export const invoicesCancel = defineHandler({
   name: "invoices.cancel",
+  tech: { refs: (i) => [["invoice", i.id]] },
   method: "POST",
   path: "/invoices/{id}/cancel",
   scope: "admin",

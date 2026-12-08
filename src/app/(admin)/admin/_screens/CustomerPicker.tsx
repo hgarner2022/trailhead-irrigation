@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
 import type { AdminData, Client, Town } from "@/lib/admin/types"
+import { SelectField } from "@/components/blocks/SelectField"
 
 // The customer block New visit and New pass share: find one of the app's customers by name, street or phone, or add a new
 // one (name, street, town, phone, email, access note). The email gets the same slip check as the checkout ("gmail.con"
@@ -13,8 +14,8 @@ import type { AdminData, Client, Town } from "@/lib/admin/types"
 // by email) says so, and asks it of an existing customer who has none on file. Pure render over `CustomerChoice`.
 
 export const TOWNS: Town[] = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
-export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"
-export const LABEL = "mb-1 block text-sm font-medium text-foreground"
+export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 type-admin-body"
+export const LABEL = "mb-1 block type-admin-label text-foreground"
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 
 export interface Person {
@@ -85,11 +86,11 @@ function EmailField({ id, value, onChange, required, className }: { id: string; 
     <div className={className}>
       <Input id={id} aria-label="Email" type="email" placeholder={required ? "Email, for the confirmation" : "Email"} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-11" aria-invalid={problem ? true : undefined} />
       {suggestion && (
-        <Button type="button" variant="ghost" className="mt-1 min-h-11 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange(suggestion)}>
+        <Button size="touch" type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange(suggestion)}>
           {`Did you mean ${suggestion}?`}
         </Button>
       )}
-      <p className="mt-1 text-sm text-destructive empty:hidden">{problem ?? ""}</p>
+      <p className="mt-1 type-admin-body text-destructive empty:hidden">{problem ?? ""}</p>
     </div>
   )
 }
@@ -116,13 +117,13 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
       <legend className={LABEL}>Customer</legend>
       {client && !isNew ? (
         <>
-          <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+          <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 type-admin-body">
             <span>
               <span className="block font-medium">{fullName(client)}</span>
               <span className="block text-muted-foreground">{[client.address, client.town].filter(Boolean).join(", ")}</span>
             </span>
             {!customerId && (
-              <Button type="button" variant="ghost" className="min-h-11" onClick={() => onChange({ ...value, chosen: undefined })}>
+              <Button size="touch" type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined })}>
                 Change
               </Button>
             )}
@@ -133,7 +134,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
                 Email
               </label>
               <EmailField id={`${idPrefix}-email`} value={value.email} onChange={(email) => onChange({ ...value, email })} required />
-              <p className="mt-1 text-sm text-muted-foreground">{`${client.firstName} has no email on file. The confirmation goes by email.`}</p>
+              <p className="mt-1 type-admin-body text-muted-foreground">{`${client.firstName} has no email on file. The confirmation goes by email.`}</p>
             </div>
           )}
         </>
@@ -145,11 +146,11 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <div className="col-span-2">
             <Input aria-label="Street" placeholder="Street" value={person.address} onChange={(e) => setPerson({ address: e.target.value })} className="min-h-11" />
           </div>
-          <select aria-label="Town" value={person.town} onChange={(e) => setPerson({ town: e.target.value as Town })} className={FIELD}>
+          <SelectField aria-label="Town" value={person.town} onChange={(e) => setPerson({ town: e.target.value as Town })}>
             {TOWNS.map((t) => (
               <option key={t}>{t}</option>
             ))}
-          </select>
+          </SelectField>
           <Input aria-label="Phone" inputMode="tel" placeholder="Phone" value={person.phone} onChange={(e) => setPerson({ phone: e.target.value })} className="min-h-11" />
           <EmailField id={`${idPrefix}-new-email`} value={person.email} onChange={(email) => setPerson({ email })} required={emailRequired} className="col-span-2" />
           <div className="col-span-2">
@@ -162,18 +163,18 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <ul className="mt-1 divide-y divide-border">
             {matches.map((c) => (
               <li key={c.id}>
-                <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left text-sm" onClick={() => onChange({ ...value, chosen: c.id })}>
+                <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left type-admin-body" onClick={() => onChange({ ...value, chosen: c.id })}>
                   <span className="font-medium">{fullName(c)}</span>
                   <span className="text-muted-foreground">{[c.address, c.town, c.phone ? formatPhone(c.phone) : ""].filter(Boolean).join(" · ")}</span>
                 </button>
               </li>
             ))}
           </ul>
-          {query.trim().length >= 2 && matches.length === 0 && <p className="mt-1 text-sm text-muted-foreground">No one found. Add them as a new customer.</p>}
+          {query.trim().length >= 2 && matches.length === 0 && <p className="mt-1 type-admin-body text-muted-foreground">No one found. Add them as a new customer.</p>}
         </>
       )}
       {!customerId && (
-        <Button type="button" variant="ghost" className="mt-1 min-h-11 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange({ ...value, isNew: !isNew })}>
+        <Button size="touch" type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange({ ...value, isNew: !isNew })}>
           {isNew ? "Find an existing customer" : "New customer"}
         </Button>
       )}

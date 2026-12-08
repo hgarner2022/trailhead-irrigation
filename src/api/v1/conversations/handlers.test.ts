@@ -28,6 +28,7 @@ beforeAll(async () => {
   await db.insert(s.customer).values({ id: "c-bob", organizationId: ORG, firstName: "Bob", lastName: "Brown", phone: "+13035550333" })
   await db.insert(s.person).values([
     { id: "person_tech_x", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
+    { id: "person_tech_y", organizationId: ORG, name: "Yan Tech", initials: "YT", email: "other.tech@example.com", role: "tech" },
   ])
   await db.update(s.person).set({ name: "Ryan Garner" }).where(eq(s.person.email, "owner@example.com"))
   const [v] = await db.select().from(s.visit).where(eq(s.visit.id, "p1-turn-on"))
@@ -246,7 +247,8 @@ describe("a tech sending texts", () => {
     const sent = await callApi(asTech(), messagesSend, { customerId: "c100", kind: "note", text: "Thanks, on my way soon" })
     const [row] = await db.select().from(s.messageLog).where(eq(s.messageLog.id, sent.id))
     expect(row).toMatchObject({ channel: "sms", kind: "note", sentBy: tech.email, status: "queued" })
-    expect(sent).not.toHaveProperty("to")
+    // Under the tech-scope model a tech holds write and sees the number of a customer they may text (docs/ROLES.md), so the answer carries it.
+    expect(sent).toHaveProperty("to")
     const thread = await get(tech, "customer:c100")
     expect(thread.messages.find((m) => m.id === sent.id)!.sender).toBe("Tess")
     expect(thread.conversation.unread).toBe(false)

@@ -8,6 +8,7 @@ import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { passesActivate, passesConsent, passesCreate } from "@/api/v1/passes/handlers"
 import { scheduleOfferDays } from "@/api/v1/schedule/handlers"
+import { consentForApi } from "@/lib/consent/given"
 import { visitsOnSale } from "@/lib/season-pass"
 import type { PassDetail } from "@/api/v1/passes/schemas"
 import * as s from "@/db/schema"
@@ -37,7 +38,7 @@ export interface CheckoutDeps {
   stripe: () => Stripe
 }
 
-/** The one line for the terms box, said wherever the terms are missing. */
+/** The one line said wherever a submission arrives without the terms agreed (the screen always sends them at Continue). */
 export const TERMS_MESSAGE = "Accept the terms to continue."
 
 const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
@@ -46,7 +47,7 @@ const MESSAGE: Record<CheckoutProblem, string> = {
   "out-of-area": "We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
   "email-unreachable": "We can't find that email's mail server. Check the spelling.",
   "slow-down": "That was a lot of requests at once. Wait a minute and try again.",
-  "too-many": "We've started a few passes for that email this hour. Try again in an hour, or call Ryan at (970) 692-7270.",
+  "too-many": "We've started a few passes for that email this hour. Try again in an hour. Text or call Ryan at (970) 692-7270.",
   invalid: "One of your answers didn't save. Go back a step and check each one.",
   unavailable: "We couldn't open the card form. We haven't charged you. Try again.",
   expired: "That card form timed out. We haven't charged you. Press Try again for a fresh one.",
@@ -150,14 +151,13 @@ export function passForDone(d: z.infer<typeof PassDetail>, firstName: string): P
 
 /**
  * The card step finished: activate the pass from the finished session (the card is read from Stripe, never from the browser),
- * with the consent the customer ticked. The caller drains the queue afterwards.
+ * with the terms agreed at Continue (no marketing, `consentForApi`). The caller drains the queue afterwards.
  */
 export async function finishCheckoutWith(deps: CheckoutDeps, passId: string, sessionId: string, consent: CheckoutConsent, firstName = ""): Promise<FinishResult> {
   try {
     if (!consent.termsAccepted) return { ok: false, problem: "invalid", message: TERMS_MESSAGE }
     const ctx = await deps.ctx(passId)
-    const marketingChannels = [...(consent.marketingEmail ? ["email" as const] : []), ...(consent.marketingSms ? ["sms" as const] : [])]
-    const detail = await callApi(ctx, passesActivate, { id: passId, setupSessionId: sessionId, consent: { termsAccepted: true as const, marketingOptIn: marketingChannels.length > 0, marketingChannels } })
+    const detail = await callApi(ctx, passesActivate, { id: passId, setupSessionId: sessionId, consent: consentForApi() })
     return { ok: true, pass: passForDone(detail, firstName) }
   } catch (error) {
     logCheckoutFailure("finishCheckout", "card", passId, error)
@@ -178,15 +178,14 @@ async function sessionExpired(deps: CheckoutDeps, sessionId: string): Promise<bo
 }
 
 /**
- * Record the boxes as ticked on the pending pass (when the contact step passes), so an activation that Stripe's webhook gets to first
- * (the tab closed after the card was saved) records the same consent. Best effort; the finishing request carries the boxes too.
+ * Record the terms as agreed on the pending pass (when the contact step passes), so an activation that Stripe's webhook gets to first
+ * (the tab closed after the card was saved) records the same consent. Best effort; the finishing request carries them too.
  */
 export async function recordConsentWith(deps: CheckoutDeps, passId: string, consent: CheckoutConsent): Promise<void> {
   try {
     if (!consent.termsAccepted) return
     const ctx = await deps.ctx(passId)
-    const marketingChannels = [...(consent.marketingEmail ? ["email" as const] : []), ...(consent.marketingSms ? ["sms" as const] : [])]
-    await callApi(ctx, passesConsent, { id: passId, consent: { termsAccepted: true as const, marketingOptIn: marketingChannels.length > 0, marketingChannels } })
+    await callApi(ctx, passesConsent, { id: passId, consent: consentForApi() })
   } catch (error) {
     logCheckoutFailure("recordConsent", "card", passId, error)
   }
@@ -201,8 +200,9 @@ export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<
   const offers: Offers = {}
   for (const v of visitsOnSale(q.inspection, q.today)) {
     try {
-      const { days } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
-      offers[v.key] = days.map(({ day, personId, start, window }) => ({ day, personId, start, window }))
+      const { days, offers: full } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
+      // every start still open that day for the person offered, so the customer taps their own time (`times`, "HH:MM", soonest first)
+      offers[v.key] = days.map(({ day, personId, start, window }) => ({ day, personId, start, window, times: (full.find((o) => o.day === day)?.slots ?? []).filter((slot) => slot.personId === personId).map((slot) => slot.start).sort() }))
     } catch (error) {
       logCheckoutFailure("offerDays", "contact", undefined, error)
     }
@@ -221,10 +221,9 @@ export async function renewCheckoutWith(deps: CheckoutDeps, renewal: Pick<Renewa
     const probe = await deps.ctx()
     // The signed link is checked against the id as it arrived (a job id, or the old pass id of an earlier link), then the id is resolved.
     const pass = await resolvePassJobAnywhere(probe.db, renewal.passId)
-    if (!pass || !mayRenew(pass, { passId: renewal.passId, token: renewal.token, principal })) return { ok: false, problem: "invalid", message: "We couldn't match that link to your pass. Sign in to your pass page and reserve from there." }
+    if (!pass || !mayRenew(pass, { passId: renewal.passId, token: renewal.token, principal })) return { ok: false, problem: "invalid", message: "We couldn't match that link to your pass. Sign in to your Trailhead account and reserve from there." }
     const ctx = await deps.ctx(undefined, renewal.passId)
-    const channels = [...(f.consent.marketingEmail ? ["email" as const] : []), ...(f.consent.marketingSms ? ["sms" as const] : [])]
-    const detail = await callApi(ctx, passesCreate, { ...createInput(f), renewOf: renewal.passId, consent: { termsAccepted: true as const, marketingOptIn: channels.length > 0, marketingChannels: channels, source: "checkout" as const } })
+    const detail = await callApi(ctx, passesCreate, { ...createInput(f), renewOf: renewal.passId, consent: { ...consentForApi(), source: "checkout" as const } })
     return { ok: true, pass: passForDone(detail, f.firstName) }
   } catch (error) {
     logCheckoutFailure("renewCheckout", "card", renewal.passId, error)

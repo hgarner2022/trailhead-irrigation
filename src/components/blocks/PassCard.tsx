@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react"
 import Image from "next/image"
-import { Check } from "lucide-react"
+import { Tick } from "./Tick"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import type { Pass, PassVisit } from "@/lib/admin/types"
@@ -35,19 +35,19 @@ export interface PassCardProps {
   className?: string
 }
 
-const ART = { flat: "/images/pass-card-art.webp", holo: "/images/pass-card-art-holo.webp" }
+export const CARD_ART = { flat: "/images/pass-card-art.webp", holo: "/images/pass-card-art-holo.webp" }
 const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
-const REST_STYLE = { "--sheen-x": SHEEN_REST.x, "--sheen-y": SHEEN_REST.y } as CSSProperties
+export const REST_STYLE = { "--sheen-x": SHEEN_REST.x, "--sheen-y": SHEEN_REST.y } as CSSProperties
 const never = () => () => {}
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
-/** "turn-on done on May 3", "blowout on October 12", "blowout preferred mid October". */
+/** "turn-on done on May 3", "blowout on October 12", "blowout preference mid October". */
 function describeVisit(visit: PassVisit, pass: Pass): string | null {
   const name = VISIT_NAMES[visit.kind].toLowerCase()
   if (visit.completedAt) return `${name} done on ${writtenDate(visit.completedAt)}`
   if (visit.scheduledAt) return `${name} on ${writtenDate(visit.scheduledAt)}`
   const preference = preferenceOf(pass, visit.kind)
-  return preference && visit.kind !== "inspection" ? `${name} preferred ${lower(preferenceLabel(visit.kind, preference))}` : null
+  return preference && visit.kind !== "inspection" ? `${name} preference ${lower(preferenceLabel(visit.kind, preference))}` : null
 }
 
 function describe(pass: Pass): string {
@@ -70,7 +70,7 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
         <span className={cn(preferred && "@max-[440px]:hidden")}>{VISIT_NAMES[visit.kind]}</span>
         {preferred && (
           <span className="rounded-full bg-primary-light/20 px-1.5 py-px text-[9px] font-semibold tracking-wider text-primary-light @max-[440px]:bg-transparent @max-[440px]:px-0 @max-[440px]:text-[10px] @max-[440px]:font-normal @max-[440px]:tracking-wide">
-            Preferred
+            Preference
           </span>
         )}
       </div>
@@ -84,7 +84,7 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
         )}
         {visit.completedAt && (
           <>
-            <Check className="size-3.5 shrink-0 text-primary-light" strokeWidth={3} aria-hidden />
+            <Tick className="size-3.5 text-white/80" />
             <span className="sr-only">done</span>
           </>
         )}
@@ -93,7 +93,7 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
   )
 }
 
-function Sheen({ art, live }: { art: "flat" | "holo"; live: boolean }) {
+export function Sheen({ art, live }: { art: "flat" | "holo"; live: boolean }) {
   return (
     <div
       data-slot="pass-card-sheen"
@@ -112,14 +112,12 @@ function Sheen({ art, live }: { art: "flat" | "holo"; live: boolean }) {
   )
 }
 
-export function PassCard({ pass, size = "full", art = "flat", interactive = true, priority = false, className }: PassCardProps) {
+/** The live sheen both faces of the card share: the pointer on a laptop, the tilt on a phone, easing back to rest; `live` false leaves it static. */
+export function useSheen(live: boolean) {
   const ref = useRef<HTMLElement>(null)
   // iOS gates the tilt sensor behind a tap; null means not asked yet.
   const gated = useSyncExternalStore(never, canRequestTilt, () => false)
   const [granted, setGranted] = useState<boolean | null>(null)
-  const cancelled = pass.status === "cancelled"
-  const live = interactive && size === "full" && !cancelled
-
   useEffect(() => {
     const el = ref.current
     if (!el || !live || reducedMotion()) return
@@ -132,8 +130,13 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
       writer.cancel()
     }
   }, [live, gated, granted])
+  return { ref, gated, granted, askTilt: async () => setGranted(await requestTilt()) }
+}
 
-  const askTilt = async () => setGranted(await requestTilt())
+export function PassCard({ pass, size = "full", art = "flat", interactive = true, priority = false, className }: PassCardProps) {
+  const cancelled = pass.status === "cancelled"
+  const live = interactive && size === "full" && !cancelled
+  const { ref, gated, granted, askTilt } = useSheen(live)
 
   return (
     <article
@@ -151,7 +154,7 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
       )}
     >
       <Image
-        src={ART[art]}
+        src={CARD_ART[art]}
         alt=""
         fill
         priority={priority}

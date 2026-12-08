@@ -31,7 +31,7 @@ export function TextingStrip({ names, secondsLeft, onUndo, className }: TextingS
         <span className="sr-only">a minute</span>
         {"."}
       </span>
-      <Button type="button" size="sm" variant="ghost" className="min-h-11 text-primary-dark hover:text-primary-deep" onClick={onUndo}>
+      <Button type="button" size="touch-sm" variant="ghost" className="text-primary-dark hover:text-primary-deep" onClick={onUndo}>
         Undo
       </Button>
     </div>

@@ -12,6 +12,8 @@ import { SplitSection } from "@/components/sections/SplitSection"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
 export const metadata: Metadata = {
   title: "Water Efficiency Upgrades in Erie, CO",
@@ -20,7 +22,20 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/water-efficiency` },
 }
 
-const WATER_EFFICIENCY_FAQS = [
+// Whether water efficiency work is quoted or booked at a price, and the Rachio prices, are the service rows Settings edits (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+/** How the work is priced, in the row's own terms: We quote (the default) or a set visit price. */
+export const efficiencyPriceWords = (p: Prices) =>
+  p.waterEfficiency.quoted || p.waterEfficiency.price === undefined
+    ? `We quote it. We look at the yard first and give you a price before any work starts. A Rachio install is a set price: ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones, ${dollars(p.rachio.controller16Zone)} for up to 16.`
+    : `A water efficiency visit is ${dollars(p.waterEfficiency.price)}. A Rachio install is ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones, ${dollars(p.rachio.controller16Zone)} for up to 16.`
+
+const waterEfficiencyFaqs = (p: Prices) => [
+  {
+    question: "How is water efficiency work priced?",
+    answer: efficiencyPriceWords(p),
+  },
   {
     question: "How much water can a smart controller save?",
     answer:
@@ -50,7 +65,9 @@ const WATER_EFFICIENCY_FAQS = [
 
 const EFFICIENCY_REVIEWS = reviewsFor("smart-controller", 3)
 
-export default function WaterEfficiencyPage() {
+export default async function WaterEfficiencyPage() {
+  const p = await sitePrices()
+  const WATER_EFFICIENCY_FAQS = waterEfficiencyFaqs(p)
   return (
     <>
       <script
@@ -91,11 +108,11 @@ export default function WaterEfficiencyPage() {
               <CheckList size="sm" className="mb-6" items={["Skips watering before rain, wind, or freeze", "Adjusts run times automatically each season", "EPA WaterSense certified, no subscription fees"]} />
               <div className="mb-2">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-foreground">$350</span>
+                  <span className="text-3xl font-bold text-foreground">{dollars(p.rachio.controller8Zone)}</span>
                   <span className="text-muted-foreground text-sm">installed (8-zone)</span>
                 </div>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl font-bold text-foreground">$420</span>
+                  <span className="text-3xl font-bold text-foreground">{dollars(p.rachio.controller16Zone)}</span>
                   <span className="text-muted-foreground text-sm">installed (16-zone)</span>
                 </div>
               </div>

@@ -20,7 +20,7 @@ beforeAll(() => {
 })
 beforeEach(() => sessionStorage.clear())
 
-const answers: Partial<CheckoutFields> = { termsAccepted: true, address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", today: "2026-11-12", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123" }
+const answers: Partial<CheckoutFields> = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie", access: "yes", today: "2026-11-12", zones: 8, firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123" }
 const pass = { id: "p-1", number: "TH-2027-0042", season: 2027, clientId: "c1", firstName: "Andrea", town: "Erie", zones: 8, turnOnPreference: "recommended", blowoutPreference: "recommended", status: "active", visits: [{ kind: "turn-on", window: "May", amount: 145 }], stripeUrl: "", jobberUrl: "" } as Pass
 const begun = (n: number): BeginResult => ({ ok: true, passId: "p-1", sessionId: `cs_${n}`, clientSecret: `secret_${n}` })
 const failed = (problem: "unavailable" | "expired", message: string): FinishResult => ({ ok: false, problem, message })
@@ -53,25 +53,27 @@ describe("the card step", () => {
     await screen.findByRole("heading", { name: "Your season is reserved" })
     expect(onFinish).toHaveBeenCalledTimes(1)
   })
-  it("opens straight into the summary and the card form, with no terms box or locked line", async () => {
+  it("opens straight into the summary and the card form, with no terms box, terms line or locked line", async () => {
     await openCard()
     expect(screen.getByRole("region", { name: "Your pass" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Stripe card saved" })).toBeInTheDocument()
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
     expect(screen.queryByText(/Accept the terms/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/By continuing, you agree/)).not.toBeInTheDocument()
   })
-  it("shows Back, which returns to the contact step with the terms still ticked", async () => {
+  it("shows Back, which returns to the contact step with its terms line and no box", async () => {
     await openCard()
     fireEvent.click(screen.getByRole("button", { name: "Back" }))
     expect(await screen.findByRole("heading", { name: "Who should we reach?" })).toBeInTheDocument()
-    expect(screen.getByRole("checkbox", { name: /I accept the Season Pass terms/ })).toBeChecked()
+    expect(screen.getByText(/By continuing, you agree to the/)).toBeInTheDocument()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
   })
-  it("sends the boxes ticked on the contact step with beginCheckout, and the same ones when the card is saved", async () => {
-    const { onBegin, onFinish } = await openCard({ fields: { marketingSms: true } })
-    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ consent: { termsAccepted: true, marketingEmail: false, marketingSms: true } }), undefined)
+  it("sends the terms agreed by Continue on the contact step with beginCheckout, and the same when the card is saved", async () => {
+    const { onBegin, onFinish } = await openCard()
+    expect(onBegin).toHaveBeenCalledWith(expect.objectContaining({ consent: { termsAccepted: true } }), undefined)
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
     await screen.findByRole("heading", { name: "Your season is reserved" })
-    expect(onFinish).toHaveBeenCalledWith("p-1", "cs_1", { termsAccepted: true, marketingEmail: false, marketingSms: true }, "Andrea")
+    expect(onFinish).toHaveBeenCalledWith("p-1", "cs_1", { termsAccepted: true }, "Andrea")
   })
   it("offers Try again after a failed activation and runs it on the same card form", async () => {
     const { onFinish, onBegin } = await openCard({ finish: [failed("unavailable", "We couldn't reach the card form just now."), { ok: true, pass }] })

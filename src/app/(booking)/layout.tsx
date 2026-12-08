@@ -6,7 +6,7 @@ import { fontClassName } from "@/lib/fonts"
 // The booking group is empty until the app form replaces the Jobber iframe at
 // /book. Its layout exists now so the manifest and the gate already know it.
 export const metadata: Metadata = {
-  title: { default: "Book online", template: "%s | Trailhead Lawn & Irrigation" },
+  title: { default: "Book Online", template: "%s | Trailhead Lawn & Irrigation" },
   robots: { index: false, follow: false },
 }
 

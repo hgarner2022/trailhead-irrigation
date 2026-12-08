@@ -25,7 +25,7 @@ const meta = {
     subtitle: "Spring turn-on, Tue Apr 28",
     pills: <StatusPills job={job} />,
     facts: [["When", "Tue Apr 28, any time"], ["Who", "Ryan Garner"], ["Price", "$145"]],
-    footer: <RecordFooter primary={{ label: "Mark done", onClick: noop }} secondary={[{ label: "Move", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel visit", onClick: noop }} />,
+    footer: <RecordFooter primary={{ label: "Mark complete", onClick: noop }} secondary={[{ label: "Move", onClick: noop }]} more={[{ label: "Edit", onClick: noop }]} destructive={{ label: "Cancel visit", onClick: noop }} />,
     children: (
       <>
         <section aria-labelledby="rp-property">

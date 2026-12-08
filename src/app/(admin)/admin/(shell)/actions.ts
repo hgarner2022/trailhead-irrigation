@@ -24,7 +24,7 @@ import { requireAdmin } from "@/lib/auth/guard"
 import { jobUrl } from "@/lib/admin/links"
 import { retryQueueTasks } from "@/lib/admin/queue-retry"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
-import { act, nothing, type ActionOutcome } from "./act"
+import { act, adminOnly, nothing, type ActionOutcome } from "./act"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
 import { chargeCard } from "./visit-actions"
 import { toApiScopes } from "./key-scopes"
@@ -46,7 +46,7 @@ export const addInspection = async (passId: string) => act((ctx) => nothing(call
 export const changePreference = async (passId: string, kind: "turn-on" | "blowout", preference: TimingPreference) =>
   act((ctx) => nothing(callApi(ctx, passesUpdatePreference, { id: passId, kind, preference })))
 
-export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" | "blowout") => act((ctx) => nothing(callApi(ctx, passesSkipVisit, { id: passId, kind })))
+export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" | "blowout", reason?: string) => act((ctx) => nothing(callApi(ctx, passesSkipVisit, { id: passId, kind, ...(reason ? { reason } : {}) })))
 
 /** The Property block's Save: the yard's nine facts, written on the property through `properties.update`. */
 export const updateProperty = async (propertyId: string, changes: YardChanges) => act((ctx) => nothing(callApi(ctx, propertiesUpdate, { id: propertyId, ...changes })))
@@ -67,7 +67,7 @@ export const runSchedule = async (window: "turn-on" | "inspection" | "blowout", 
 /** Place and drag: give a visit to a person on a day. A refusal comes back in the API's words and the block snaps back. */
 export const moveVisit = async (visitId: string, personId: string, scheduledOn: string) => act((ctx) => nothing(callApi(ctx, visitsMove, { id: visitId, personId, scheduledOn })))
 
-/** A visit nobody closed in the field, marked done by hand; a pass visit is then charged. */
+/** A visit nobody closed in the field, marked complete by hand; a pass visit is then charged. */
 export const markVisitClosed = async (visitId: string, completedOn?: string) => act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: visitId, ...(completedOn ? { completedOn } : {}) })))
 
 // Settings ----------------------------------------------------------------------------------------------------------
@@ -122,8 +122,7 @@ export const recordMarketingOptOut = async (customerId: string, note = "Opted ou
   act((ctx) => nothing(callApi(ctx, consentsRecord, { id: customerId, marketingOptIn: false, marketingChannels: [], source: "admin", note })))
 
 /**
- * The Notes and history block's Add note: `events.note` as the signed-in person. A tech may add one (the only action here that is
- * not a manager's), and the answer is the note as a line of the story, so the block shows it before the page has refreshed.
+ * The Notes and history block's Add note: `events.note` as the signed-in person. A tech may add one on a record they see, and the answer is the note as a line of the story, so the block shows it before the page has refreshed.
  */
 export const addNote = async (about: "customer" | "property" | "job" | "visit", aboutId: string, text: string): Promise<ActionOutcome<TimelineLine>> =>
   act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId, text })], [])[0]!, "tech")
@@ -132,11 +131,11 @@ export const addNote = async (about: "customer" | "property" | "job" | "visit", 
 
 /**
  * The one button on a Needs action row. A declined card and an expiring card send the card update link and a visit
- * nobody marked done is marked done, an overdue invoice gets its reminder; every other row is a place to go, so the redirect is the answer: a visit to its
+ * nobody marked complete is marked complete, an overdue invoice gets its reminder; every other row is a place to go, so the redirect is the answer: a visit to its
  * panel on Visits, a pass to its job on Jobs.
  */
 export async function attentionAction(item: Attention): Promise<ActionOutcome | { ok: true; data: undefined; message: string }> {
-  await requireAdmin("manager")
+  await requireAdmin()
   // A card that failed on a one-off job has no pass to send the link for: the row opens the visit, where the other ways to pay are.
   if ((item.kind === "charge-failed" || item.kind === "card-expiring" || item.kind === "no-card") && item.passId) {
     const sent = await act((ctx) => callApi(ctx, passesSendCardUpdateLink, { id: item.passId }))
@@ -144,13 +143,17 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
   }
   if (item.kind === "jobs-failed" && item.queueIds?.length) {
     const ids = item.queueIds
-    const retried = await act(async (ctx) => retryQueueTasks(ctx.db, ctx.organizationId, ids))
+    // the queue has no handler, so the API is not there to refuse a tech: the action does
+    const retried = await act(async (ctx) => {
+      adminOnly(ctx)
+      return retryQueueTasks(ctx.db, ctx.organizationId, ids)
+    })
     return retried.ok ? { ok: true, data: undefined, message: retried.data === 1 ? "Retrying that task." : `Retrying ${retried.data} tasks.` } : retried
   }
   if (item.kind === "not-closed" && item.visitId) {
-    // Mark done writes the done fact and nothing else, so it is the same for every visit: how it is paid is the next step, from the visit's panel or Home's Done, unpaid row.
+    // Mark complete writes the done fact and nothing else, so it is the same for every visit: how it is paid is the next step, from the visit's panel or Home's Complete, unpaid row.
     const done = await act((ctx) => nothing(callApi(ctx, visitsMarkClosed, { id: item.visitId! })))
-    return done.ok ? { ok: true, data: undefined, message: "Marked done." } : done
+    return done.ok ? { ok: true, data: undefined, message: "Marked complete." } : done
   }
   // Card not charged: the row's button is the press. It charges the card on file for what is unpaid on that done visit, once; a decline says so and the customer already has the card link.
   if (item.kind === "charge-not-pressed" && item.visitId) {
@@ -164,7 +167,7 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
   }
   // Texts are paused: the row is a notice, and Settings (Messages) is where it is explained.
   if (item.kind === "texts-paused" || (item.kind === "text-undelivered" && item.key === NUMBER_ROW_KEY)) redirect("/admin/settings")
-  // A job that is done and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.
+  // A job that is complete and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.
   if (item.visitId) redirect(`/admin/schedule?visit=${encodeURIComponent(item.visitId)}`)
   if (item.passId) redirect(item.jobId ? jobUrl(item.jobId) : "/admin/jobs")
   redirect("/admin/schedule")

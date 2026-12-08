@@ -1,6 +1,7 @@
 import { ACCOUNT_NAME, BUSINESS, SEE_JOB, SIGN_OFF, dollars, longDay } from "./format"
 import { doneWords, jobTable, linesOf, paidWords } from "./job-table"
 import { button, emailLayout, greetingText, links, paragraph, plainText, smallPrint } from "./layout"
+import { visitReport } from "./visit-report"
 import type { CancelledData, CardExpiringData, CardFailedData, ReceiptData, RenderedEmail, RenewalData, VisitCancelledData } from "./types"
 
 // The money and account emails, worded as docs/plans/2026-11-18-messages-design.md section 4 writes them: the fact first, the
@@ -32,8 +33,9 @@ export function receiptEmail(d: ReceiptData): RenderedEmail {
   const why = d.invoiceNumber ? `You are getting this because you paid invoice ${d.invoiceNumber}.` : "You are getting this because a visit of yours was completed."
   const how_ = how(d)
   const preheader = `Paid ${dollars(d.amount)}${how_ ? `, ${how_}` : ""}${d.paidOn ? `, on ${longDay(d.paidOn)}` : ""}.`
-  const body = table.html + (d.nextLine ? paragraph(d.nextLine) : "") + button(d.signInUrl, SEE_JOB) + links(d.receiptUrl ? [{ href: d.receiptUrl, label: "View the receipt" }] : [])
-  const text = plainText([...greetingText(d.firstName), intro, "", ...table.text, ...(d.nextLine ? ["", d.nextLine] : []), "", `${SEE_JOB}: ${d.accountUrl}`, ...(d.receiptUrl ? [`Your receipt: ${d.receiptUrl}`] : [])], SIGN_OFF, why)
+  const report = d.report ? visitReport(d.report, "receipt") : null
+  const body = table.html + (report?.html ?? "") + (d.nextLine ? paragraph(d.nextLine) : "") + button(d.signInUrl, SEE_JOB) + links(d.receiptUrl ? [{ href: d.receiptUrl, label: "View the receipt" }] : [])
+  const text = plainText([...greetingText(d.firstName), intro, "", ...table.text, ...(report ? ["", ...report.text] : []), ...(d.nextLine ? ["", d.nextLine] : []), "", `${SEE_JOB}: ${d.accountUrl}`, ...(d.receiptUrl ? [`Your receipt: ${d.receiptUrl}`] : [])], SIGN_OFF, why)
   return { subject, text, html: wrap(d, { preheader, title: "Paid, thank you", lead: intro, body, why }) }
 }
 
@@ -65,10 +67,10 @@ export function cancelledEmail(d: CancelledData): RenderedEmail {
   const pass = d.season ? `${d.season} Season Pass` : "Season Pass"
   const subject = `Your ${pass} is canceled`
   const intro = `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`
-  const how = `If you want a visit later, book online or call ${BUSINESS.phone}.`
+  const how = `If you want a visit later, Book Online or call ${BUSINESS.phone}.`
   const book = `${d.origin}/book`
   const why = `You are getting this because your ${pass} was canceled.`
-  return { subject, text: plainText([...greetingText(d.firstName), intro, how, "", `Book a visit: ${book}`], SIGN_OFF, why), html: wrap(d, { preheader: "Nothing more will be charged. Book online whenever you want a visit.", title: "Your Season Pass is canceled", lead: intro, body: paragraph(how) + button(book, "Book a visit"), why }) }
+  return { subject, text: plainText([...greetingText(d.firstName), intro, how, "", `Book Online: ${book}`], SIGN_OFF, why), html: wrap(d, { preheader: "Nothing more will be charged. Book Online whenever you want a visit.", title: "Your Season Pass is canceled", lead: intro, body: paragraph(how) + button(book, "Book Online"), why }) }
 }
 
 export function renewalEmail(d: RenewalData): RenderedEmail {
@@ -81,7 +83,7 @@ export function renewalEmail(d: RenewalData): RenderedEmail {
 }
 
 /** What a customer reads after canceling a visit: the fact, what is and is not charged, and how to book it again. Transactional; the office does not edit it. */
-export const visitCancelledMoney = (paid: number) => (paid > 0 ? `The ${dollars(paid)} you paid stays as it is, and Ryan will contact you about it.` : "Nothing was charged.")
+export const visitCancelledMoney = (paid: number) => (paid > 0 ? `The ${dollars(paid)} you paid stays as it is.` : "Nothing was charged.")
 
 export function visitCancelledEmail(d: VisitCancelledData): RenderedEmail {
   const when = d.day ? ` on ${longDay(d.day)}` : ""

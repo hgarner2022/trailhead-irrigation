@@ -67,12 +67,12 @@ describe("NeedsAttention", () => {
     expect(rows()[0]!.dataset.kind).toBe("text-undelivered")
   })
 
-  it("names a job that is done and unpaid, opens its visit and offers Collect", () => {
+  it("names a job that is complete and unpaid, opens its visit and offers Collect payment", () => {
     const owed: Attention = { kind: "owed", key: "job-1", jobId: "job-1", visitId: "v1", message: "Andrea's repair is done, $145 unpaid", since: "2026-11-10T15:04:00Z" }
     render(<NeedsAttention items={[owed]} now={now} />)
-    expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Done, unpaid: ")
+    expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Complete, unpaid: ")
     expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/schedule?visit=v1")
-    expect(document.querySelector('[data-slot="attention-action"]')?.textContent).toBe("Collect")
+    expect(document.querySelector('[data-slot="attention-action"]')?.textContent).toBe("Collect payment")
     expect(rows()[0]!.dataset.kind).toBe("owed")
     expect(document.body.textContent).not.toMatch(/Unpaid|not paid/)
   })
@@ -124,15 +124,15 @@ describe("NeedsAttention", () => {
     render(<NeedsAttention items={[]} now={now} />)
     expect(rows()).toHaveLength(0)
     expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Nothing needs you.")
-    expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Failed cards, jobs with no day and work nobody marked done show up here.")
+    expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Failed cards, jobs with no day and late jobs show up here.")
     expect(document.querySelector('[data-slot="empty-state"]')?.textContent).not.toMatch(/visit/i)
-    expect(screen.getByText("Failed cards, jobs with no day and work nobody marked done show up here.")).toBeInTheDocument()
+    expect(screen.getByText("Failed cards, jobs with no day and late jobs show up here.")).toBeInTheDocument()
   })
 
   it("shows visits not closed with the dashed circle, a muted icon and a link to the Schedule", () => {
-    render(<NeedsAttention items={[{ kind: "not-closed", message: "3 visits from before today are not marked done yet.", since: "2026-11-09T17:00:00Z" }]} now={now} />)
+    render(<NeedsAttention items={[{ kind: "not-closed", message: "3 jobs are late.", since: "2026-11-09T17:00:00Z" }]} now={now} />)
     const [row] = rows()
-    expect(row.querySelector(".sr-only")?.textContent).toBe("Jobs not marked done: ")
+    expect(row.querySelector(".sr-only")?.textContent).toBe("Late jobs: ")
     expect(iconOf(row)).toHaveClass("bg-stone", "text-muted-foreground")
     expect(row.querySelector("a")).toHaveAttribute("href", "/admin/schedule")
   })

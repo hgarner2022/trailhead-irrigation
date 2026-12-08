@@ -1,5 +1,6 @@
 "use client"
 
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
@@ -104,10 +105,10 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
       </div>
       {area("notes", "Property notes", "Anything about the yard that is always true")}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="outline" className="min-h-11" disabled={pending}>
+        <Button size="touch" type="submit" variant="outline" disabled={pending}>
           Save
         </Button>
-        <Button type="button" variant="ghost" className="min-h-11" disabled={pending} onClick={onCancel}>
+        <Button size="touch" type="button" variant="ghost" disabled={pending} onClick={onCancel}>
           Cancel
         </Button>
       </div>
@@ -128,7 +129,7 @@ export function PropertyBlock({ propertyId, yard, readOnly = false, actions }: {
         id="customer-property"
         action={
           !readOnly && !editing ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setEditing(true)}>
+            <Button size="touch" type="button" variant="outline" onClick={() => setEditing(true)}>
               Edit
             </Button>
           ) : undefined
@@ -139,13 +140,13 @@ export function PropertyBlock({ propertyId, yard, readOnly = false, actions }: {
       {editing ? (
         <PropertyFields propertyId={propertyId} yard={yard} actions={actions} onDone={() => setEditing(false)} onCancel={() => setEditing(false)} />
       ) : lines.length ? (
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 space-y-1 type-admin-body">
           {lines.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">Nothing on file yet</p>
+        <EmptyState size="sm" className="mt-2" title="No property details yet." />
       )}
     </section>
   )

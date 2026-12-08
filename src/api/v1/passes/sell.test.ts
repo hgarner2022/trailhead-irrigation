@@ -96,6 +96,21 @@ describe("passes.sell", () => {
     expect((await linesOfPass(db, two.id)).map((l) => l.visitKind)).toEqual(["turn-on", "blowout"])
   })
 
+  it("prices the lines from the service rows Settings edits, not from code", async () => {
+    const set = (kind: "turn-on" | "blowout", values: Partial<typeof s.service.$inferInsert>) => db.update(s.service).set(values).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, kind)))
+    await set("turn-on", { price: 155, extraZonePrice: 12 })
+    await set("blowout", { price: 99, includedZones: 8 })
+    try {
+      const pass = await sell({ newCustomer: newCustomer(), zones: 10 })
+      const lines = await linesOfPass(db, pass.id)
+      expect(lines.map((l) => [l.visitKind, l.unitPrice])).toEqual([["turn-on", 155 + 2 * 12], ["blowout", 99 + 2 * 10]])
+      expect(pass.price).toBe(155 + 24 + 99 + 20)
+    } finally {
+      await set("turn-on", { price: 145, extraZonePrice: 10 })
+      await set("blowout", { price: 95, includedZones: 6 })
+    }
+  })
+
   it("writes every pass line untaxed even when the service rows are flagged taxable", async () => {
     await db.update(s.service).set({ taxable: true }).where(eq(s.service.organizationId, ORG))
     try {

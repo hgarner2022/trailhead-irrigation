@@ -53,10 +53,10 @@ describe("API keys", () => {
     expect(await revokeApiKey(db, "other-org", id)).toBe(false)
   })
 
-  it("grants the admin scope only when an owner asks", async () => {
-    await expect(createApiKey(db, ORG, "a@x.com", { name: "X", scopes: ["admin"], byRole: "admin" })).rejects.toThrow("owner")
-    await expect(createApiKey(db, ORG, "a@x.com", { name: "X", scopes: ["admin"] })).rejects.toThrow("owner")
-    const { key } = await createApiKey(db, ORG, OWNER, { name: "Root", scopes: ["admin"], byRole: "owner" })
+  it("grants the admin scope only when an admin asks", async () => {
+    await expect(createApiKey(db, ORG, "a@x.com", { name: "X", scopes: ["admin"], byRole: "tech" })).rejects.toThrow("admin")
+    await expect(createApiKey(db, ORG, "a@x.com", { name: "X", scopes: ["admin"] })).rejects.toThrow("admin")
+    const { key } = await createApiKey(db, ORG, OWNER, { name: "Root", scopes: ["admin"], byRole: "admin" })
     expect((await checkApiKey(db, key))?.scopes).toEqual(["admin"])
   })
 

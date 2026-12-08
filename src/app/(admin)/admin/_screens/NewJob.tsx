@@ -1,14 +1,19 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { SERVICE_LIST } from "@/lib/services"
-import type { AdminData, ServiceItem } from "@/lib/admin/types"
+import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
+import type { BestTimes } from "@/components/blocks/best-times"
 import { CustomerPicker, FIELD, LABEL, emptyChoice, type CustomerChoice } from "./CustomerPicker"
 import { NewJobPass, type NewPassInitial } from "./NewJobPass"
 import { NewJobService, servicePriceLine } from "./NewJobService"
-import { bandFor, serviceGroupId, serviceGroups, zoneCountOf } from "./new-job-model"
+import { ChoiceRows } from "@/components/blocks/field"
+import { serviceCost } from "@/lib/services"
+import { money } from "@/lib/admin/format"
+import { bandFor, defaultZones, serviceGroupId, serviceGroups, zoneCountOf } from "./new-job-model"
 import type { VisitActions } from "./visit-actions-types"
 import { useOpenRecord } from "./RecordHost"
 
@@ -20,6 +25,9 @@ import { useOpenRecord } from "./RecordHost"
 // active ones from `services.list`); the catalog's fixtures carry none and read the site's own list.
 
 export { findCustomers } from "./CustomerPicker"
+
+/** 48-point hit areas for the field app: padding on the admin's own controls, never bigger type. */
+const FIELD_HIT = "[&_input:not([type=checkbox]):not([type=radio])]:min-h-12 [&_select]:min-h-12 [&_button]:min-h-12 [&_summary]:min-h-12 [&_label:has(input)]:min-h-12"
 
 export const SEASON_PASS = "season-pass"
 /** How long the new job's panel waits for the screen's data to hold the job before it opens anyway. */
@@ -46,8 +54,16 @@ export interface NewJobProps {
   initial?: NewJobInitial
   /** after Add job: the screen opens the record it shows; without it the new job's panel opens in place of the sheet */
   onCreated?: (made: { visitId: string; jobId: string }) => void
+  /** offers "New quote" (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved); the live admin has no quotes yet and leaves it off */
+  quotes?: boolean
+  /** New quote: the sheet closes and the host opens its New quote sheet with the customer and the service chosen here */
+  onNewQuote?: (o: { customer: CustomerChoice; serviceName: string }) => void
   /** opened from a day on the Schedule (yyyy-mm-dd): the sheet says "Tuesday, Nov 24" at the top and the day is set */
   day?: string
+  /** the best times for the chosen customer's town and the service's minutes, listed under the day; the live admin does not pass it yet (the walkthrough does) */
+  bestTimes?: (town: Town, minutes: number, kind?: string) => BestTimes | null
+  /** the field app (Dec 1 2026): the same sheet at phone size with 48-point controls, Who starting as the signed-in person and "Open job" in the confirmation */
+  field?: { personId?: string; onOpenJob?: (jobId: string) => void }
 }
 
 /** "Tuesday, Nov 24" from "2026-11-24". */
@@ -56,7 +72,7 @@ export const sheetDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDa
 /** The active services the sheet offers: the screen's own, else the site's catalogue. */
 const offered = (data: AdminData): readonly ServiceItem[] => (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)
 
-export function NewJob({ data, today, open, onOpenChange, customerId, actions, initial = {}, onCreated, day }: NewJobProps) {
+export function NewJob({ data, today, open, onOpenChange, customerId, actions, initial = {}, onCreated, day, quotes, onNewQuote, bestTimes, field }: NewJobProps) {
   const host = useOpenRecord()
   const [choice, setChoice] = useState<CustomerChoice>(initial.customer ?? emptyChoice(customerId))
   const startWith = initial.choice === SEASON_PASS ? SEASON_PASS : initial.choice ? serviceGroupId(initial.choice) : ""
@@ -108,7 +124,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
 
   return (
     <Sheet open={open} onOpenChange={change}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-md" data-slot="new-job">
+      <SheetContent side="right" className={cn("w-full gap-0 sm:max-w-md", field && FIELD_HIT)} data-slot="new-job" data-density={field ? "field" : undefined}>
         <SheetHeader className="border-b border-border">
           <SheetTitle className="font-display text-2xl font-semibold text-navy">New job</SheetTitle>
           {day && (
@@ -118,10 +134,23 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
           )}
           <SheetDescription>Work taken by phone or at the door. It needs a customer and what we are doing.</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+        <div className={cn("flex flex-1 flex-col gap-5 overflow-y-auto p-4", field && "pb-0")}>
           <CustomerPicker data={data} customerId={customerId} value={choice} onChange={setChoice} emailRequired={isPass} idPrefix="nj" />
 
           <div>
+            {field ? (
+              // the phone: the services are rows with their prices (docs/plans/2026-12-02-field-heuristic-review.md problem 24), the Season Pass first
+              <>
+              <p className={LABEL}>What are we doing?</p>
+              <ChoiceRows
+                legend="What are we doing?"
+                value={what}
+                onChange={(v) => (setWhat(v), setZones(null))}
+                options={[{ value: SEASON_PASS, label: "Season Pass" }, ...groups.map((g) => ({ value: g.id, label: g.name, detail: g.bands[0]!.price === undefined ? "Quote" : money(serviceCost(bandFor(g, defaultZones(g)), defaultZones(g)) ?? 0) }))]}
+              />
+              </>
+            ) : (
+              <>
             <label htmlFor="nj-what" className={LABEL}>
               What are we doing?
             </label>
@@ -139,6 +168,8 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
                 </option>
               ))}
             </select>
+              </>
+            )}
             {isPass && (
               <p data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
                 {PASS_LINE}
@@ -146,13 +177,13 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
             )}
             {service && (
               <div data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
-                {service.description && <p>{service.description}</p>}
+                {service.description && !field && <p>{service.description}</p>}
                 <p className="mt-1 font-medium text-foreground">{servicePriceLine(service)}</p>
               </div>
             )}
           </div>
 
-          {isPass && <NewJobPass data={data} today={today} choice={choice} actions={actions} initial={initial.pass} onDone={done} />}
+          {isPass && <NewJobPass data={data} today={today} choice={choice} actions={actions} initial={initial.pass} onDone={done} field={Boolean(field)} />}
           {group && service && (
             <NewJobService
               key={group.id}
@@ -165,6 +196,15 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
               service={service}
               actions={actions}
               initialDay={day}
+              quotes={quotes}
+              field={Boolean(field)}
+              defaultPersonId={field?.personId}
+              onOpenJob={field?.onOpenJob}
+              bestTimes={bestTimes}
+              onNewQuote={() => {
+                done()
+                onNewQuote?.({ customer: choice, serviceName: service.name })
+              }}
               onDone={(made) => {
                 done()
                 if (onCreated) onCreated({ visitId: made.id, jobId: made.jobId })

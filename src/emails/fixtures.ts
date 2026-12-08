@@ -1,5 +1,6 @@
 // Made-up data for every email, so a story (and the audit render) can show each one through the same renderer the sender uses.
 // Nothing here is real: the names, numbers and links are invented, and nothing is ever sent from it.
+import { CHECKLISTS } from "@/lib/checklists"
 import type { VisitFacts } from "./format"
 import type { EmailKind } from "./render"
 
@@ -16,7 +17,7 @@ const invoice = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", 
 /** The data each kind renders from. */
 export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "purchase-confirmation": {
-    ...base, passNumber: "TH-2027-0004", season: 2027, town: "Erie", address: "480 Briggs St", passImageUrl: `${ORIGIN}/api/pass-image/p1?token=t`, cardLast4: "4242",
+    ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "480 Briggs St", passImageUrl: `${ORIGIN}/api/pass-image/p1?token=t`, cardLast4: "4242",
     lines: [{ name: "Spring turn-on", amount: 145 }, { name: "Fall blowout", amount: 95 }],
     visits: [
       { kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" },
@@ -28,7 +29,7 @@ export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "date-moved": { ...base, visit },
   "day-before": { ...base, visit },
   "date-confirm": { ...base, visit },
-  receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" },
+  receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_1" },
   invoice,
   "invoice-reminder": invoice,
   "card-failed": { ...base, amount: 145, visitName: "spring turn-on", card: "Visa ending 4242", address: "480 Briggs St", updateUrl: "https://billing.stripe.com/s/1" },
@@ -59,7 +60,27 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
   cancelled: "Season Pass canceled",
   "visit-cancelled": "Visit canceled",
   renewal: "Renewal",
-  "not-closed-crew": "Not marked done (crew)",
+  "not-closed-crew": "Late visits (crew)",
   "admin-alert": "Admin alert",
   "sign-in": "Sign in link",
 }
+
+/**
+ * The visit report each service carries: the service's checklist template (src/lib/checklists.ts: the labels on the job page, `REPAIR_STEPS` in components/blocks/Checklist.tsx
+ * and `TRIP_STEPS` in the admin trip fixtures read the same; src/emails/visit-report.test.ts holds them equal), the first `done` items ticked, and the photos Ryan shared with
+ * the customer (`shown_to_customer` on a visit that is done). No notes and no captions: the data has none to show.
+ */
+export const REPORT_STEPS: Record<"repair" | "spring turn-on" | "fall blowout" | "July inspection", readonly string[]> = {
+  repair: CHECKLISTS.repair!,
+  "spring turn-on": CHECKLISTS["turn-on"]!,
+  "fall blowout": CHECKLISTS.blowout!,
+  "July inspection": CHECKLISTS.inspection!,
+}
+export const REPORT_PHOTOS = ["/images/sprinkler-head.jpg", "/images/sprinkler-repair.jpg"]
+/** `origin` is the site's for an email (a photo's address must be absolute there) and empty for a page (`""`, a path on the same site). */
+export function reportFor(service: keyof typeof REPORT_STEPS, done?: number, photos = 2, origin = ORIGIN): import("./visit-report").VisitReportData {
+  const steps = REPORT_STEPS[service]
+  return { items: steps.map((label, n) => ({ label, done: n < (done ?? steps.length) })), photos: REPORT_PHOTOS.slice(0, photos).map((url) => ({ url: `${origin}${url}` })) }
+}
+/** The repair of the receipt and invoice stories: four of its five items ticked (the customer was out for the walk-through) and two photos. */
+export const REPORT_FIXTURE = reportFor("repair", 4, 2)

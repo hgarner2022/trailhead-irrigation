@@ -9,7 +9,7 @@ import { visitsCreate } from "@/api/v1/visits/office"
 import type { NewLineInput } from "@/app/(admin)/admin/_screens/job-actions-types"
 import { act, type ActionOutcome } from "./act"
 
-// The server actions of the job panel (the Jobs screen). Each runs a handler through `callApi` as the signed-in manager (see
+// The server actions of the job panel (the Jobs screen). Each runs a handler through `callApi` as the signed-in person, an admin or a tech (see
 // act.ts) and answers with the API's own words when it refuses. A line change answers the job's new total.
 
 export const addLine = async (input: NewLineInput): Promise<ActionOutcome<{ jobTotal: number }>> =>
@@ -44,7 +44,7 @@ export const addVisit = async (jobId: string, input: { serviceKey: string; sched
     return { id: made.id }
   })
 
-/** Cancel a one-off job: the job, its lines and every visit not done. Refused, in the API's words, when the job holds a payment. */
+/** Cancel a one-off job: the job, its lines and every visit not complete. Refused, in the API's words, when the job holds a payment. */
 export const cancelJob = async (jobId: string): Promise<ActionOutcome> =>
   act(async (ctx) => {
     await callApi(ctx, jobsCancel, { id: jobId })

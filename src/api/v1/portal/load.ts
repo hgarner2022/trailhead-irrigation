@@ -12,11 +12,12 @@ import { jobMoney, jobOwed } from "@/lib/money/words"
 import { portalVisitMoney } from "./visit-money"
 import { passStatus } from "@/lib/pass/facts"
 import { changeFor, cutoffWords, hasSelfServeDays, mountainDayOf } from "@/lib/portal/change-day"
-import { windowTold } from "@/lib/portal/window-told"
-import { customerFacingFirstName, windowPhrase } from "@/lib/portal/words"
+import { timeChosen, windowTold } from "@/lib/portal/window-told"
+import { customerFacingFirstName, timePhrase } from "@/lib/portal/words"
 import type { Ctx } from "../../core/context"
 import { canSeeContact, today } from "../shared"
 import { selfCustomerId } from "./self"
+import { canSeeRow, inScope } from "../visible"
 import type { PortalJobType } from "./schemas"
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null)
@@ -37,12 +38,13 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
   const jobs = await db
     .select()
     .from(s.job)
-    .where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNotNull(s.job.soldOn), only ? eq(s.job.id, only) : undefined))
+    .where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNotNull(s.job.soldOn), only ? eq(s.job.id, only) : undefined, inScope(ctx, s.job.id, "job")))
     .orderBy(desc(s.job.soldOn), desc(s.job.createdAt), desc(s.job.id))
   if (!jobs.length) return []
   const ids = jobs.map((j) => j.id)
-  const [visits, lineRows, paymentRows, invoiceRows, properties, people, rule, [orgRow]] = await Promise.all([
-    db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt), asc(s.visit.id)),
+  // a tech reads only their own visits of a job and the lines and payments that belong to them (`visible.ts`); anyone else, everything
+  const [visits, allLines, allPayments, invoiceRows, properties, people, rule, [orgRow]] = await Promise.all([
+    db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org), inScope(ctx, s.visit.id, "visit"))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt), asc(s.visit.id)),
     db.select().from(s.lineItem).where(and(inArray(s.lineItem.jobId, ids), eq(s.lineItem.organizationId, org))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id)),
     db.select().from(s.charge).where(and(inArray(s.charge.jobId, ids), eq(s.charge.organizationId, org))).orderBy(asc(s.charge.createdAt), asc(s.charge.id)),
     db.select().from(s.invoice).where(and(inArray(s.invoice.jobId, ids), eq(s.invoice.organizationId, org))).orderBy(asc(s.invoice.sentOn), asc(s.invoice.createdAt), asc(s.invoice.id)),
@@ -51,9 +53,14 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
     loadTaxRule(db, org),
     db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org)),
   ])
+  const lineRows = allLines.filter((l) => canSeeRow(ctx, l))
+  const paymentRows = allPayments.filter((p) => canSeeRow(ctx, p))
   const kinds = await loadJobKinds(db, org, jobs)
   // A window is a message: it is shown only for a visit whose day-before message exists (architecture section 4).
   const told = await windowTold(db, org, visits)
+  // a time somebody chose (the office, or the customer) is shown at once; a stacked estimate only once the day-before text has told it
+  const seasonOf = new Map(jobs.map((j) => [j.id, j.season]))
+  const chosen = await timeChosen(db, org, visits.map((v) => ({ id: v.id, scheduledOn: v.scheduledOn, startTime: v.startTime, isPass: seasonOf.get(v.jobId) !== null })))
   // A visit has no `cancelled_at`: its cancel's day is the day of the newest cancel or skip event.
   const goneIds = visits.filter((v) => v.status === "cancelled" || v.status === "skipped").map((v) => v.id)
   const goneAt = new Map<string, Date>()
@@ -118,7 +125,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         completedOn: v.completedOn,
         canceledOn: goneAt.has(v.id) ? mountainDayOf(goneAt.get(v.id)!) : null,
         windowTold: told.has(v.id),
-        window: told.has(v.id) && v.status === "scheduled" ? windowPhrase(v.startTime) : null,
+        window: (told.has(v.id) || chosen.has(v.id)) && v.status === "scheduled" ? timePhrase(v.startTime) : null,
         month: v.window,
         // The person is shown with the window: Ryan names who is coming in the day-before text, not before it.
         personFirstName: told.has(v.id) ? customerFacingFirstName(v.personId ? nameOf.get(v.personId) : null) : null,
@@ -126,6 +133,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         money: visitMoney.get(v.id)!,
         mustBeHome: properties.find((p) => p.id === v.propertyId)?.mustBeHome ?? false,
         notDoneReason: v.status === "unscheduled" ? v.notDoneReason : null,
+        preference: v.status === "unscheduled" && j.season !== null && (v.kind === "turn-on" || v.kind === "blowout") ? (v.preference ?? "recommended") : null,
         ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, hasWindow: hasSelfServeDays(v.kind, orgRow?.settings.windows ?? []), jobOpen }, now),
         cancelsBy: v.status === "scheduled" && v.scheduledOn ? cutoffWords({ scheduledOn: v.scheduledOn }) : null,
       })),

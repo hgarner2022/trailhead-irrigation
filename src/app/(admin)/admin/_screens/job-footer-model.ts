@@ -11,7 +11,7 @@ import { dayOfVisit } from "./visit-panel-model"
 
 export type JobPrimary = "add-line" | "open-visit" | "collect" | "new-visit"
 
-/** The visits of the job that still have to happen: not done, not canceled, not skipped. */
+/** The visits of the job that still have to happen: not complete, not canceled, not skipped. */
 export const aheadOf = (visits: readonly Visit[]): Visit[] => visits.filter((v) => v.status === "scheduled" || v.status === "unscheduled")
 
 /** The next visit: the earliest with a day, else one still waiting for its day. */

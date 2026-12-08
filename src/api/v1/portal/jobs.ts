@@ -7,10 +7,12 @@ import { defineHandler } from "../../core/handler"
 import { assertOwnsCustomer, Id, idInput } from "../shared"
 import { loadPortalJobs } from "./load"
 import { selfCustomerId } from "./self"
+import { assertSees } from "../visible"
 import { PortalJob } from "./schemas"
 
 export const jobsList = defineHandler({
   name: "jobs.list",
+  tech: { refs: (i) => [["customer", i.customerId]] },
   method: "GET",
   path: "/jobs",
   scope: "read",
@@ -23,12 +25,14 @@ export const jobsList = defineHandler({
     const customerId = own ?? input.customerId
     if (!customerId) throw new ApiError("invalid", "Give a customerId", [{ path: "customerId", message: "Say whose jobs" }])
     assertOwnsCustomer(ctx, customerId)
+    assertSees(ctx, "customer", customerId)
     return { data: await loadPortalJobs(ctx, customerId) }
   },
 })
 
 export const jobsGet = defineHandler({
   name: "jobs.get",
+  tech: { refs: (i) => [["job", i.id]] },
   method: "GET",
   path: "/jobs/{id}",
   scope: "read",
@@ -39,6 +43,7 @@ export const jobsGet = defineHandler({
   async run(ctx, input) {
     const [row] = await ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(eq(s.job.id, input.id), eq(s.job.organizationId, ctx.organizationId)))
     if (!row) throw notFound("Job")
+    assertSees(ctx, "job", input.id)
     assertOwnsCustomer(ctx, row.customerId)
     const [job] = await loadPortalJobs(ctx, row.customerId, input.id)
     if (!job) throw notFound("Job")

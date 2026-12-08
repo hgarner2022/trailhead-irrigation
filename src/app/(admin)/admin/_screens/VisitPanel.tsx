@@ -8,13 +8,13 @@ import { RECORD_ROW, RecordFacts, RecordList, RecordPanel, RecordRowEnd, RecordR
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { StatusPills } from "@/components/blocks/StatusPill"
 import { dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE, shortDate } from "@/lib/admin/format"
+import { money, shortDate, TIME_ZONE } from "@/lib/admin/format"
 import { visitJob } from "@/lib/admin/jobs"
 import { customerUrl, jobUrl } from "@/lib/admin/links"
 import { routePeople } from "@/lib/admin/people"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
-import { dollars, type CollectPlan } from "@/lib/money/collect"
+import { type CollectPlan } from "@/lib/money/collect"
 import { propertyLines, yardFromPass } from "./customers-model"
 import { photosAddedWords } from "@/components/blocks/Photos"
 import { PanelNotes } from "./PanelNotes"
@@ -33,7 +33,7 @@ import { dayLabel, dayOfVisit, kindLabel, priceWords, timeWords, visitFacts, whe
 // the customer panel. The header names the customer and what the visit is, with its two pills under the subtitle; the facts are When, Who,
 // Minutes, Price, Job (a link up) and the phone; then At the property, What is included, Notes and history, the job, the invoice when one
 // is out, and the messages. The footer is `RecordFooter` (`visitBar` says which buttons): every action is a button that acts at once or
-// opens one dialog, and after Mark done the body itself turns to "How is this paid?". A tech sees all of it and the buttons their role
+// opens one dialog, and after Mark complete the body itself turns to "How is this paid?". A tech sees all of it and the buttons their role
 // allows. On a laptop it is the drawer over the page; on a phone it is a sheet.
 
 /** The job the visit belongs to, one line: "Season Pass TH-2027-0007 · 2027" or "Repair · sold Nov 3", linking to that job on Jobs: the way up from a visit. */
@@ -64,23 +64,26 @@ function factsOf(facts: VisitFacts): RecordFact[] {
   ]
 }
 
-/** The yard the visit is at, as the property holds it, with the street first; the gate code and on-site phone only for a manager. */
+/**
+ * The yard the visit is at, as the property holds it, with the street first. The gate code, access note and on-site phone are shown when the
+ * data carries them: the API gives them to a manager, and to a tech only for their own visit (`canSeeYard`), so a tech at the gate has them.
+ */
 function AtTheProperty({ facts, readOnly }: { facts: VisitFacts; readOnly: boolean }) {
   const { client, visit } = facts
   // Only the fixtures (a client with no property rows) fall back to the pass; live data never does.
   const yard = visit.property ?? (client?.properties ? undefined : yardFromPass(facts.pass))
-  const lines = yard ? propertyLines(yard, { canSeeContact: !readOnly }) : []
+  const lines = yard ? propertyLines(yard, { canSeeContact: true }) : []
   const street = client?.address ? `${client.address}, ${visit.town}` : visit.town
   return (
     <section aria-labelledby="visit-property" data-slot="visit-property">
       <SectionHeading id="visit-property">At the property</SectionHeading>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul className="mt-2 space-y-1 type-admin-body">
         <li className="font-medium">{street}</li>
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      {!readOnly && client?.email && <p className="mt-2 text-sm text-muted-foreground">{client.email}</p>}
+      {!readOnly && client?.email && <p className="mt-2 type-admin-body text-muted-foreground">{client.email}</p>}
     </section>
   )
 }
@@ -93,7 +96,7 @@ function JobBlock({ facts, today, onOpenVisit }: { facts: VisitFacts; today: str
   return (
     <section aria-labelledby="visit-job" data-slot="visit-job">
       <SectionHeading id="visit-job">Job</SectionHeading>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 type-admin-body">
         <span className="font-medium">{title}</span>
         {facts.money && <span className="text-muted-foreground">{`. ${facts.money}.`}</span>}
       </p>
@@ -124,7 +127,7 @@ export interface VisitPanelProps {
   onOpenChange: (open: boolean) => void
   onOpenVisit: (id: string) => void
   readOnly?: boolean
-  /** a tech who may Mark done and take the money, though the rest of the panel is read-only */
+  /** a tech who may Mark complete and take the money, though the rest of the panel is read-only */
   canCollect?: boolean
   actions?: VisitActions
   /** the record this one was opened from: the crumb above the title */
@@ -133,7 +136,7 @@ export interface VisitPanelProps {
 
 export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, back }: VisitPanelProps) {
   // Beat two ("How is this paid?") keeps the plan it opened with, as state: once the money has arrived the page refreshes and the visit has
-  // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark done the
+  // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark complete the
   // plan arrives with the refresh, so `wantCollect` waits for it once.
   const [collectPlan, setCollectPlan] = useState<CollectPlan | null>(null)
   const [settled, setSettled] = useState(false)
@@ -168,7 +171,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
   // beat two says how many photos staff added on the visit ("2 photos added"), when any
   const staffPhotos = (data.photos ?? []).filter((p) => p.visitId === visit.id && !p.byCustomer).length
   const log = (what: string) => async () => (console.info(what, visit.id), { ok: true as const })
-  const notes = [facts.customerChange, states.dayPassed && visitDay ? `The day passed on ${dayLabel(visitDay)}. Mark it done or move it.` : ""].filter(Boolean)
+  const notes = [facts.customerChange, states.dayPassed && visitDay ? `Late: the day was ${dayLabel(visitDay)}. Mark it done or move it.` : ""].filter(Boolean)
   return (
     <RecordPanel
       open={open}
@@ -182,9 +185,11 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
       slot="visit-panel"
       notice={
         !collectPlan && notes.length > 0 ? (
-          <p data-slot="customer-change" className="text-sm text-muted-foreground">
-            {notes.join(" ")}
-          </p>
+          <div data-slot="customer-change" className="space-y-1 type-admin-body text-muted-foreground">
+            {notes.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </div>
         ) : undefined
       }
       footer={
@@ -213,14 +218,14 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
         <div data-slot="collect-dialog">
           <SectionHeading id="visit-collect">How is this paid?</SectionHeading>
           {photosAddedWords(staffPhotos) && (
-            <p data-slot="photos-added" className="mt-1 text-sm text-muted-foreground">
+            <p data-slot="photos-added" className="mt-1 type-admin-body text-muted-foreground">
               {photosAddedWords(staffPhotos)}
             </p>
           )}
           <CollectPayment
             className="mt-3"
             plan={collectPlan}
-            summary={`${kindLabel(visit)}${plan.unpaid > 0 ? ` · ${dollars(plan.unpaid)} unpaid` : ""}`}
+            summary={`${kindLabel(visit)}${plan.unpaid > 0 ? ` · ${money(plan.unpaid)} unpaid` : ""}`}
             firstName={first}
             onCharge={actions ? () => actions.chargeCard(visit.id) : log("charge")}
             onRecord={actions ? (input) => actions.recordPayment(visit.id, input) : log("record")}

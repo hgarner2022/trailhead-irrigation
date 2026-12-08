@@ -39,7 +39,7 @@ beforeAll(async () => {
   db = await apiDb()
   // An invoice needs a way to reach the customer.
   await db.update(s.customer).set({ email: "andrea.test@example.com" }).where(eq(s.customer.id, "c100"))
-  // p4: a day with a start time (Routed). p3: marked done, its charge failed once (Charge failed). p6: done, failed, retried and charged.
+  // p4: a day with a start time (Routed). p3: marked complete, its charge failed once (Charge failed). p6: done, failed, retried and charged.
   await callApi(ctxFor(db, owner, NOW), visitsMove, { id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "09:30" })
   await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-19" }).where(eq(s.visit.id, "p3-turn-on"))
   await db.insert(s.charge).values({ organizationId: ORG, jobId: J("p3"), visitId: "p3-turn-on", attempt: 1, amount: 145, status: "failed", failureMessage: "Card declined" })
@@ -48,9 +48,9 @@ beforeAll(async () => {
     { organizationId: ORG, jobId: J("p6"), visitId: "p6-turn-on", attempt: 1, amount: 185, status: "failed" },
     { organizationId: ORG, jobId: J("p6"), visitId: "p6-turn-on", attempt: 2, amount: 185, status: "succeeded" },
   ])
-  // p7: a day that has passed and nobody marked done (Scheduled, with the Not closed flag).
+  // p7: a day that has passed and nobody marked complete (Scheduled, with the Not closed flag).
   await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-04-15", startTime: null, personId: "person_truck-1" }).where(eq(s.visit.id, "p7-turn-on"))
-  // p8: a pass whose card failed after a visit was marked done, and the card never retried.
+  // p8: a pass whose card failed after a visit was marked complete, and the card never retried.
   const p8 = await passViewOf(db, "p8")
   await db.update(s.customer).set({ cardFailedAt: new Date("2027-04-19T10:00:00Z") }).where(eq(s.customer.id, p8.customerId))
   await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-18" }).where(eq(s.visit.id, "p8-turn-on"))
@@ -71,7 +71,7 @@ describe("the job states, read from the rows", () => {
     expect(data.passes.find((p) => p.id === J("p4"))!.visits[0]).toMatchObject({ scheduledOn: "2027-05-05", startTime: "09:30" })
   })
 
-  it("reads Charged for a visit with a charge, and Done for one marked done and not charged", () => {
+  it("reads Charged for a visit with a charge, and Done for one marked complete and not charged", () => {
     expect(jobsOf("p1")["turn-on"].state).toBe("charged")
     const done = { ...data.passes.find((p) => p.id === J("p2"))!, cardFailedAt: undefined }
     expect(passVisitJob(done, { ...done.visits[1], completedAt: "2027-04-19T17:00:00Z" }, TODAY, TZ).state).toBe("done")
@@ -142,7 +142,7 @@ describe("the customer record the admin reads", () => {
 })
 
 describe("the money words, read from the payment rows", () => {
-  // These one-off jobs are for a customer with no card on file: a customer with a card has no "Done, unpaid" row (see the last describe).
+  // These one-off jobs are for a customer with no card on file: a customer with a card has no "Complete, unpaid" row (see the last describe).
   beforeAll(async () => {
     await db.update(s.customer).set({ stripePaymentMethodId: null, stripeCustomerId: null, cardBrand: null, cardLast4: null, cardExpires: null }).where(eq(s.customer.id, "c100"))
   })
@@ -294,7 +294,7 @@ describe("the money words, read from the payment rows", () => {
 })
 
 // Done charges nothing (docs/plans/2026-11-18-done-and-paid-design.md): what Home shows for a done visit nobody has been paid for depends on whether the customer has a card.
-describe("Home after Done: Done, unpaid, and Card not charged", () => {
+describe("Home after Done: Complete, unpaid, and Card not charged", () => {
   const CARD = { stripePaymentMethodId: "pm_home", stripeCustomerId: "cus_home", cardBrand: "visa", cardLast4: "4242", cardExpires: "2030-08", cardFailedAt: null }
   const NO_CARD = { stripePaymentMethodId: null, stripeCustomerId: null, cardBrand: null, cardLast4: null, cardExpires: null, cardFailedAt: null }
   const doneOn = async (day: string, scheduledOn: string) => {
@@ -304,7 +304,7 @@ describe("Home after Done: Done, unpaid, and Card not charged", () => {
   }
   const rowsFor = async (visitId: string) => (await getLiveAdminData(ctxFor(db, owner, NOW))).attention.filter((a) => a.visitId === visitId && (a.kind === "owed" || a.kind === "charge-not-pressed"))
 
-  it("gives a customer with no card a Done, unpaid row at once, the day it is done", async () => {
+  it("gives a customer with no card a Complete, unpaid row at once, the day it is done", async () => {
     await db.update(s.customer).set(NO_CARD).where(eq(s.customer.id, "c100"))
     const made = await doneOn(TODAY, "2027-06-07")
     expect(await rowsFor(made.id)).toEqual([expect.objectContaining({ kind: "owed", visitId: made.id, message: expect.stringMatching(/repair is done, \$145 unpaid$/) })])
@@ -331,7 +331,7 @@ describe("Home after Done: Done, unpaid, and Card not charged", () => {
     expect(await rowsFor(billed.id)).toEqual([])
   })
 
-  it("gives a done Season Pass visit with no card its own Done, unpaid row, and none to a pass whose customer has a card", async () => {
+  it("gives a done Season Pass visit with no card its own Complete, unpaid row, and none to a pass whose customer has a card", async () => {
     const p5 = await passViewOf(db, "p5")
     await db.update(s.customer).set(NO_CARD).where(eq(s.customer.id, p5.customerId))
     await db.update(s.visit).set({ status: "completed", completedOn: TODAY }).where(eq(s.visit.id, "p5-turn-on"))

@@ -6,7 +6,7 @@ import type { JobRow } from "./jobs-model"
 
 // The Jobs grid's columns, in the order the filters use too: Customer (the full name, opens the job), Job ("Season Pass
 // TH-2027-0007", "Repair", "Installation"), Property (street and town), Sold (the day and how: website, office, site, renewal),
-// Status (Needs a quote, Quote sent, Open, Done, Canceled), Visits ("2 of 3 done"), Total, Money (one cell: "$145 · Invoice sent, due
+// Status (Needs a quote, Quote sent, Open, Complete, Canceled), Visits ("2 of 3 complete"), Total, Money (one cell: "$145 · Invoice sent, due
 // Dec 1", "$115 unpaid", "Paid") and Next (the next visit's day, Unscheduled or None). The first column's value is the search text
 // (name, street, phone, pass number) and its cell shows the name. Money sorts by what is unpaid while its chip filters by state.
 

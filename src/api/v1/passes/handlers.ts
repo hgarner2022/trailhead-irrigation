@@ -10,15 +10,18 @@ import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
 import { assertBeforeCutoff } from "../portal/cutoff"
 import { currentSeason } from "@/lib/pass/season"
-import { SEASON_PASS_ADD_ON, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { hasScope } from "@/lib/auth/principal"
+import { assertNoColleagueVisit } from "../visible"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
 import { holdChosenDays } from "@/lib/pass/server/chosen-days"
 import { emailDomainReachable, failedCheckoutStep, MAX_PENDING_PER_HOUR, newestPendingPass, pendingPassesLastHour } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
-import { insertPassVisits, makePassRows, WINDOW_LABEL } from "@/lib/pass/server/rows"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import { insertPassVisits, makePassRows, windowLabel } from "@/lib/pass/server/rows"
 import { loadPassRecord, type PassRecord } from "@/lib/pass/server/record"
 import { CONSENT_SNAPSHOT, consentSnapshot } from "@/lib/pass/server/consent-snapshot"
 import { outOfAreaMessage } from "@/lib/places"
@@ -69,6 +72,7 @@ function ownCustomerId(ctx: Ctx): string {
 
 export const passesList = defineHandler({
   name: "passes.list",
+  tech: "filtered",
   method: "GET",
   path: "/passes",
   scope: "read",
@@ -104,6 +108,7 @@ export const passesList = defineHandler({
 
 export const passesGet = defineHandler({
   name: "passes.get",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "GET",
   path: "/passes/{id}",
   scope: "read",
@@ -118,6 +123,7 @@ export const passesGet = defineHandler({
 
 export const passesCreate = defineHandler({
   name: "passes.create",
+  tech: "deny",
   method: "POST",
   path: "/passes",
   scope: "write",
@@ -129,7 +135,8 @@ export const passesCreate = defineHandler({
   async run(ctx, input) {
     if (input.renewOf) return renewPass(ctx, input)
     const day = today(ctx)
-    const onSale = visitsOnSale(input.inspection, day)
+    // Priced from the turn-on, inspection and blowout rows Settings edits, so the lines this sale writes are what the checkout showed.
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
     const season = currentSeason(day)
     const org = ctx.organizationId
@@ -224,6 +231,7 @@ export const passesCreate = defineHandler({
 
 export const passesActivate = defineHandler({
   name: "passes.activate",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/activate",
   scope: "write",
@@ -243,6 +251,7 @@ export const passesActivate = defineHandler({
 
 export const passesConsent = defineHandler({
   name: "passes.consent",
+  tech: "deny",
   method: "POST",
   path: "/passes/{id}/consent",
   scope: "write",
@@ -260,6 +269,7 @@ export const passesConsent = defineHandler({
 
 export const passesCancel = defineHandler({
   name: "passes.cancel",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/cancel",
   scope: "write",
@@ -274,6 +284,8 @@ export const passesCancel = defineHandler({
     if (!hasScope(p, "write") && p.kind === "person" && row.email && p.email.toLowerCase() !== row.email.toLowerCase())
       throw new ApiError("forbidden", "That pass belongs to another customer")
     if (row.facts.status === "cancelled") return { id: row.pass.id, status: "cancelled" as const, cancelledVisits: 0 }
+    // a tech cancels a pass only when no colleague holds one of the visits it would cancel; otherwise it is the office's (`visible.ts`)
+    assertNoColleagueVisit(ctx, await ctx.db.select({ personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), notInArray(s.visit.status, ["completed", "cancelled"]))), "Pass")
     // The pass is canceled when its job says so: `cancelled_at` is the whole fact.
     await ctx.db.update(s.job).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(eq(s.job.id, row.pass.id))
     const cancelled = await ctx.db
@@ -292,6 +304,7 @@ export const passesCancel = defineHandler({
 
 export const passesResendConfirmation = defineHandler({
   name: "passes.resendConfirmation",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/resend-confirmation",
   scope: "write",
@@ -308,6 +321,7 @@ export const passesResendConfirmation = defineHandler({
 
 export const passesSendCardUpdateLink = defineHandler({
   name: "passes.sendCardUpdateLink",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/send-card-update-link",
   scope: "write",
@@ -323,6 +337,7 @@ export const passesSendCardUpdateLink = defineHandler({
 
 export const passesStartCardUpdate = defineHandler({
   name: "passes.startCardUpdate",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/card-update",
   scope: "write",
@@ -341,6 +356,7 @@ export const passesStartCardUpdate = defineHandler({
 
 export const passesUpdatePreference = defineHandler({
   name: "passes.updatePreference",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/preference",
   scope: "write",
@@ -353,6 +369,8 @@ export const passesUpdatePreference = defineHandler({
     if (!OPEN.includes(row.facts.status as (typeof OPEN)[number])) throw new ApiError("unprocessable", "This pass is no longer open")
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to re-time
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (!hasScope(ctx.principal, "write")) {
       const [org] = await ctx.db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ctx.organizationId))
       const saved = org?.settings.windows.find((w) => w.kind === input.kind)
@@ -369,6 +387,7 @@ export const passesUpdatePreference = defineHandler({
 
 export const passesAddInspection = defineHandler({
   name: "passes.addInspection",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/inspection",
   scope: "write",
@@ -382,15 +401,19 @@ export const passesAddInspection = defineHandler({
     if (row.facts.inspection) throw new ApiError("conflict", "This pass already has the inspection")
     const day = today(ctx)
     const season = row.job.season ?? 0
-    const lastDay = hasScope(ctx.principal, "write") ? `${season}-07-31` : addDays(`${season}-07-01`, -1)
+    // the inspection's own dates, from Settings › Services (never typed here)
+    const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+    const span = timing.windows.inspection
+    const lastDay = hasScope(ctx.principal, "write") ? `${season}-${span.closes}` : addDays(`${season}-${span.opens}`, -1)
     if (day > lastDay) throw new ApiError("unprocessable", "The inspection can no longer be added to this pass")
     const zones = row.yard.zones ?? 0
-    const amount = visitPrice(SEASON_PASS_ADD_ON, zones)
+    const addOn = addOnOf(await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
+    const amount = visitPrice(addOn, zones)
     const [visit] = await ctx.db
       .insert(s.visit)
-      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: WINDOW_LABEL.inspection })
+      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing) })
       .returning({ id: s.visit.id })
-    const lines = linesForPassVisits([SEASON_PASS_ADD_ON], zones).map((line) => ({ ...line, visitId: visit!.id }))
+    const lines = linesForPassVisits([addOn], zones).map((line) => ({ ...line, visitId: visit!.id }))
     await insertLines(ctx.db, { organizationId: ctx.organizationId, jobId: row.pass.id, now: ctx.now, untaxed: true }, lines)
     await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit!.id, kind: "inspection-added", detail: { amount } })
     return { id: row.pass.id, inspection: true as const, visitId: visit!.id, amount }
@@ -399,23 +422,26 @@ export const passesAddInspection = defineHandler({
 
 export const passesSkipVisit = defineHandler({
   name: "passes.skipVisit",
+  tech: { refs: (i) => [["pass", i.id]] },
   method: "POST",
   path: "/passes/{id}/skip",
   scope: "write",
   customerSelf: true,
-  summary: "Skip a visit that has not happened. It is not charged and its day, if any, is freed. A customer may skip only until 24 hours before its day; the office may skip any time.",
-  input: z.object({ id: Id, kind: PassVisitKind }),
+  summary: "Cancel (skip) a visit that has not happened. It is not charged and its day, if any, is freed. A customer may skip only until 24 hours before its day; the office may skip any time. The optional reason is kept in the visit's history, as `visits.cancel` and `visits.cancelSelf` keep theirs.",
+  input: z.object({ id: Id, kind: PassVisitKind, reason: z.string().trim().max(300).optional() }),
   output: z.object({ id: Id, visitId: Id, status: z.literal("skipped") }),
   async run(ctx, input) {
     const row = await loadPass(ctx, input.id)
     const [visit] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, input.kind)))
     if (!visit) throw new ApiError("unprocessable", `This pass has no ${input.kind} visit`)
+    // a colleague's visit of the same pass is not a tech's to skip
+    assertNoColleagueVisit(ctx, [visit], "Pass")
     if (visit.status === "skipped") return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
     if (!(["unscheduled", "scheduled"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
     assertBeforeCutoff(ctx, visit)
     await ctx.db.update(s.visit).set({ status: "skipped", personId: null, scheduledOn: null, startTime: null, stopOrder: null }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
-    await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit.id, kind: "skipped", detail: { name: visitName(visit.kind), visit: input.kind } })
+    await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit.id, kind: "skipped", detail: { name: visitName(visit.kind), visit: input.kind, ...(input.reason ? { reason: input.reason } : {}) } })
     return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
   },
 })

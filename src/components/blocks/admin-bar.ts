@@ -14,6 +14,14 @@ export interface AdminBar {
   mode: "bar" | "inline"
   title: HTMLElement | null
   actions: HTMLElement | null
+  /** the phone bar's slot for the page's one primary */
+  primary?: HTMLElement | null
+  /** the shell has ONE create control of its own (the field app's "+"): a page's own primary ("New job", "New quote") is not drawn as well */
+  ownCreate?: boolean
+  /** the phone app (`FieldAppFrame`): a dialog is drawn as the app's bottom sheet, never the desktop's centred modal */
+  field?: boolean
+  /** the field app's slot under the header's row: a strip that stays in view while the page scrolls (the Schedule's day strip) */
+  controls?: HTMLElement | null
 }
 
 export const AdminBarContext = createContext<AdminBar | null>(null)

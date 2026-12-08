@@ -11,7 +11,7 @@ import { JOBS_TODAY, billedJobId, cancelledLineJobId, jobsData, overdueJobId, ow
 const body = within(document.body)
 
 // Jobs at 12:56 pm Mountain on Thursday, November 12, 2026: a Season Pass the office sold with no card, the snapshot's passes, and
-// the one-offs in every state: scheduled, needing a quote, done and unpaid, done and paid, an invoice out, an invoice past its due day, a
+// the one-offs in every state: scheduled, needing a quote, complete and unpaid, done and paid, an invoice out, an invoice past its due day, a
 // cancelled job, and an installation Ryan priced after walking the yard (one line canceled). The invoices that are out come first.
 // The header carries "N invoices out" and New job; a tech sees no New job. The panel stories open one job over the grid (a drawer on
 // a laptop, a sheet on a phone).
@@ -189,3 +189,21 @@ export const PanelNotesAndHistoryPhone: Story = { args: { data: withStory(passJo
 
 /** No jobs yet, on a phone: the card list's empty state. */
 export const EmptyPhone: Story = { args: { data: { ...jobsData, jobs: [], visits: [], passes: [] } }, globals: phone }
+
+// A job with no visit, no payment and no line: the panel's three quiet lines under Visits, Lines and Money.
+const bareJob: AdminData = {
+  ...jobsData,
+  visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
+  jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
+}
+
+/** The job panel of a job with no visits, no lines and no payments: "No visits yet.", "No lines yet." and "No payments yet." */
+export const PanelNothingYet: Story = {
+  args: { data: bareJob, defaultJobId: quoteJobId },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByText("No visits yet.")).toBeInTheDocument()
+    await expect(body.getByText("No lines yet.")).toBeInTheDocument()
+    await expect(body.getByText("No payments yet.")).toBeInTheDocument()
+  },
+}

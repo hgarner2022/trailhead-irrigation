@@ -4,6 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { withFixtureContact } from "@/lib/admin/fixtures/contact"
+import { pickDay } from "@/components/blocks/day-calendar-kit"
 import { SERVICES } from "@/lib/services"
 import type { AdminData, Client } from "@/lib/admin/types"
 import { NewJob } from "./NewJob"
@@ -32,6 +33,48 @@ function open() {
   return actions
 }
 const choose = (value: string) => userEvent.selectOptions(screen.getByLabelText("What are we doing?"), value)
+
+function openWithQuotes() {
+  const actions = {
+    createVisit: vi.fn(async () => ({ ok: true as const, data: { id: "v1", jobId: "j1" } })),
+    sellPass: vi.fn(),
+  }
+  const onCreated = vi.fn()
+  const onNewQuote = vi.fn()
+  render(<NewJob data={data} today={TODAY} open onOpenChange={() => undefined} customerId="c100" actions={actions as unknown as VisitActions} quotes onCreated={onCreated} onNewQuote={onNewQuote} />)
+  return { actions, onCreated, onNewQuote }
+}
+const actionNames = () => Array.from(document.querySelectorAll("[data-slot=new-job-actions] button")).map((b) => b.textContent)
+
+describe("New job and quotes", () => {
+  it("leads with Add job for a priced service and offers New quote beside it, which hands the customer and the service to the New quote sheet and makes no job", async () => {
+    const { actions, onCreated, onNewQuote } = openWithQuotes()
+    await choose("repair")
+    expect(actionNames()).toEqual(["Add job", "New quote"])
+    await userEvent.click(screen.getByRole("button", { name: "New quote" }))
+    expect(onNewQuote).toHaveBeenCalledWith({ customer: expect.objectContaining({ chosen: "c100" }), serviceName: expect.stringMatching(/repair/i) })
+    expect(actions.createVisit).not.toHaveBeenCalled()
+    expect(onCreated).not.toHaveBeenCalled()
+  })
+  it("offers New quote only for a service with no catalogue price, and says it needs a price: no job exists until the quote is approved", async () => {
+    openWithQuotes()
+    await choose("lights")
+    expect(actionNames()).toEqual(["New quote"])
+    expect(screen.getByText("Needs a price before it can be scheduled. The job is made when the quote is approved.")).toBeInTheDocument()
+  })
+  it("Add job still makes a job for a priced service", async () => {
+    const { actions, onCreated } = openWithQuotes()
+    await choose("repair")
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ visitId: "v1", jobId: "j1" }))
+    expect(actions.createVisit).toHaveBeenCalledWith(expect.not.objectContaining({ sendQuote: true }))
+  })
+  it("has only Add job when the host has no quotes", async () => {
+    open()
+    await choose("lights")
+    expect(actionNames()).toEqual(["Add job"])
+  })
+})
 
 describe("New job", () => {
   it("lists Season Pass first, then the services", () => {
@@ -63,7 +106,7 @@ describe("New job", () => {
   it("with no day Add job is on, says nothing is sent, and the job is made with no day and no time", async () => {
     const actions = open()
     await choose("repair")
-    expect(screen.getByLabelText("Day (optional)")).toHaveValue("")
+    expect(screen.getByRole("button", { name: "Day, No day yet" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled()
     expect(screen.getByText(/No day yet, nothing is sent/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
@@ -76,7 +119,8 @@ describe("New job", () => {
   it("with a day it says the customer is told, sends the day, and Time stays Any time unless one is picked", async () => {
     const actions = open()
     await choose("repair")
-    await userEvent.type(screen.getByLabelText("Day (optional)"), "2026-11-20")
+    await userEvent.click(screen.getByRole("button", { name: /^Day,/ }))
+    await pickDay(screen, userEvent, "2026-11-20")
     expect(screen.getByText(/With a day, the customer is told/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
     await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(1))
@@ -232,7 +276,7 @@ describe("one entry per service", () => {
     expect(labels[0]).toBe("Season Pass")
     expect(labels.slice(1, 5).map((l) => l.split(/[ ,&]/)[0])).toEqual(["Sprinkler", "Spring", "Fall", "Mid-season"])
     expect(labels.some((l) => /zones$/.test(l))).toBe(false)
-    expect(labels).toHaveLength(11)
+    expect(labels).toHaveLength(12)
   })
 
   it("the zones box picks the band that is sent, and the price line is the same for every band", async () => {
@@ -254,10 +298,11 @@ describe("one entry per service", () => {
   it("keeps the day and notes while the zones move between bands", async () => {
     open()
     await choose("turn-on")
-    await userEvent.type(screen.getByLabelText("Day (optional)"), "2026-12-01")
+    await userEvent.click(screen.getByRole("button", { name: /^Day,/ }))
+    await pickDay(screen, userEvent, "2026-12-01")
     const zones = screen.getByLabelText("Zones")
     await userEvent.clear(zones)
     await userEvent.type(zones, "14")
-    expect(screen.getByLabelText("Day (optional)")).toHaveValue("2026-12-01")
+    expect(screen.getByRole("button", { name: "Day, Tuesday, December 1 at any time" })).toBeInTheDocument()
   })
 })

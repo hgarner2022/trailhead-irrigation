@@ -1,22 +1,27 @@
 "use client"
 
-import { useState } from "react"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
+import { useUndoToast } from "@/components/blocks/UndoToast"
+import { DayField } from "@/components/blocks/DayField"
+import { FindATime } from "@/components/blocks/FindATime"
+import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import type { AdminData, ServiceItem } from "@/lib/admin/types"
+import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
+import type { BestTimes } from "@/components/blocks/best-times"
 import { routePeople } from "@/lib/admin/people"
 import { serviceCost } from "@/lib/services"
 import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
 import type { NewVisitInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
-import { TIME_CHOICES } from "./visit-panel-model"
 import { asksZones, defaultZones, zoneCountOf, type ServiceGroup } from "./new-job-model"
-import { dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE } from "@/lib/admin/format"
 
-// The service half of New job: the day up front (it may stay empty: the job waits on the Schedule's Unscheduled list and
-// nothing is sent), then the time, the minutes (the service's own), who, the price (the service's rule, editable) and the
+// The service half of New job: the day up front, on the one calendar (it may stay empty: the job waits on the Schedule's Unscheduled list and
+// nothing is sent; a chosen day offers its start times, "Any time" first), then the minutes (the service's own), who, the price (the service's rule, editable) and the
 // notes under "More details". Adding it makes the job and its first visit; with a day and a customer who can be texted,
 // the date goes out. The service is one entry; `service` is the band the zones box lands on, and its key is what is sent.
 
@@ -26,6 +31,13 @@ export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" 
   if (s.price === 0) return "Free"
   if (s.includedZones && s.extraZonePrice) return `$${s.price} up to ${s.includedZones} zones, then $${s.extraZonePrice} a zone`
   return `$${s.price}`
+}
+
+/** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, no day yet." without one (nothing is sent). */
+export function bookedLine(day: string, firstName?: string, channel: ContactChannel | null = "text"): string {
+  if (!day) return "Booked, no day yet. Nothing was sent."
+  const d = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
+  return `Booked ${d}.${firstName && channel ? ` ${sentLine(channel, firstName)}` : ""}`
 }
 
 interface Props {
@@ -42,28 +54,65 @@ interface Props {
   actions?: VisitActions
   /** the day the sheet was opened from, on the Schedule */
   initialDay?: string
+  /** offers "New quote" (Hannah, Nov 22 2026: a quote is its own record, a job is made when it is approved) */
+  quotes?: boolean
+  /** New quote: the host opens the New quote sheet with this customer and this service */
+  onNewQuote?: () => void
   onDone: (made: { id: string; jobId: string }) => void
+  /** the person the job is given to until the form says otherwise (the field app: the signed-in tech) */
+  defaultPersonId?: string
+  /** the field app: 48-point buttons and "Open job" in the confirmation */
+  field?: boolean
+  /** "Open job" in the confirmation; without it the confirmation has Undo alone */
+  onOpenJob?: (jobId: string) => void
+  /** the ranked best times for this customer's town and the service's minutes, listed under the day (no title: its sort control and its rows); picking a row fills the Day, the time and Who. Absent, nothing is listed */
+  bestTimes?: (town: Town, minutes: number, kind?: string) => BestTimes | null
 }
 
-export function NewJobService({ data, today, choice, group, service, zones, onZones, actions, initialDay, onDone }: Props) {
+export function NewJobService({ data, today, choice, group, service, zones, onZones, actions, initialDay, quotes, onNewQuote, onDone, bestTimes, defaultPersonId = "", field, onOpenJob }: Props) {
+  const toast = useUndoToast()
   const todayDay = dayOf(today, TIME_ZONE)
   // No day until one is chosen: a job taken by phone can be given its day later, and a day filled in by default booked today by accident.
   const [day, setDay] = useState(initialDay ?? "")
   const [time, setTime] = useState("")
   const [minutes, setMinutes] = useState<string | null>(null)
-  const [personId, setPersonId] = useState("")
+  const [personId, setPersonId] = useState(defaultPersonId)
   const [price, setPrice] = useState<string | null>(null)
   const [notes, setNotes] = useState("")
   const { pending, error, run } = useRunner()
   // A service with bands or a per-zone rule asks for the zones: they pick the band and the prefilled price follows them; the zones go no further than this box.
   const banded = asksZones(group)
-  const shownZones = zones ?? String(defaultZones(group))
+  // the phone starts the zones from the customer's property when it has a count (the office's box starts from the service's default, as it always did)
+  const propertyZones = field && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.properties?.[0]?.zones : undefined
+  const shownZones = zones ?? String(propertyZones ?? defaultZones(group))
   const zoneCount = zoneCountOf(shownZones, group)
   const ruled = banded ? serviceCost(service, zoneCount) : service.price
   const shownPrice = price ?? (ruled !== undefined ? String(ruled) : "")
   const shownMinutes = minutes ?? String(service.slotMinutes)
   const people = routePeople(data.settings.people)
   const ready = choiceReady(choice, data.clients)
+  // the pinned primary names the customer ("Book and text Andrea")
+  const first = (choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName) ?? ""
+  // The catalogue decides (Hannah, Nov 20 2026): a service with no price is quoted first, so "New quote" is the only button (no job exists until the quote is approved, Nov 22 2026);
+  // a priced service leads with Add job and offers New quote beside it.
+  const quoteFirst = Boolean(quotes) && service.price === undefined
+  const [sort, setSort] = useState<OpeningSort>("recommended")
+  // the phone shows the recommended day as one card with "Other days" behind a press (heuristic review, problem 24); the office keeps the calendar open
+  const [otherDays, setOtherDays] = useState(false)
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  const town = ready && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.town : undefined
+  const best = useMemo(() => (bestTimes && town && !quoteFirst ? bestTimes(town, Number(shownMinutes) || service.slotMinutes, service.kind) : null), [bestTimes, town, quoteFirst, shownMinutes, service.slotMinutes, service.kind])
+  // the recommended row is the one preselected, the same opening the Unscheduled row suggests and the Schedule dialog marks
+  // set while rendering (React's "adjust state when a value changes"), once per opening list, never over a day the person chose
+  const [preselectedFor, setPreselectedFor] = useState<unknown>(null)
+  const top = best?.rows.find((r) => r.id === recommendedId(best.rows))
+  if (top && preselectedFor !== best && !day && !pickedId) {
+    setPreselectedFor(best)
+    setPickedId(top.id)
+    setDay(top.day)
+    setTime(top.start)
+    setPersonId(top.personId)
+  }
 
   const submit = () => {
     const accessLine = choice.isNew && choice.person.access.trim() ? `Access: ${choice.person.access.trim()}` : ""
@@ -81,18 +130,40 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
     if (!actions) return console.info("new job", input)
     run(
       () => actions.createVisit(input),
-      (made) => onDone(made),
+      (made) => {
+        onDone(made)
+        const who = choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName
+        toast(bookedLine(day, who, channelOf(choice.isNew ? choice.person : (data.clients.find((c) => c.id === choice.chosen) ?? {}))), () => actions.cancel(made.id), onOpenJob ? [{ label: "Open job", onClick: () => onOpenJob(made.jobId) }] : undefined)
+      },
     )
   }
 
   return (
     <>
-      <div>
-        <label htmlFor="nj-day" className={LABEL}>
-          Day (optional)
-        </label>
-        <Input id="nj-day" type="date" value={day} min={todayDay} onChange={(e) => setDay(e.target.value)} className="min-h-11" />
-      </div>
+      {field && day && !otherDays ? (
+        <div data-slot="recommended-day" className="flex flex-col gap-2">
+          <p className={LABEL}>Day</p>
+          <p className="rounded-lg border border-navy bg-navy/[0.07] px-4 py-3 type-admin-label text-navy">{dayWords(day, time)}</p>
+          <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => setOtherDays(true)}>
+            Other days
+          </Button>
+        </div>
+      ) : (
+        <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
+      )}
+
+      {best && (!field || otherDays || !day) && (
+        <FindATime
+          bare
+          state={best.rows.length ? "results" : "none"}
+          openings={best.rows}
+          sort={sort}
+          onSort={setSort}
+          selectedId={pickedId}
+          estimated
+          onPick={(row) => (setPickedId(row.id), setDay(row.day), setTime(row.start), setPersonId(row.personId))}
+        />
+      )}
 
       {banded && (
         <div>
@@ -106,19 +177,6 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       <details className="rounded-lg border border-border p-3">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">More details</summary>
         <div className="mt-2 grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="nj-time" className={LABEL}>
-              Time
-            </label>
-            <select id="nj-time" value={time} disabled={!day} onChange={(e) => setTime(e.target.value)} className={FIELD}>
-              <option value="">Any time</option>
-              {TIME_CHOICES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
           <div>
             <label htmlFor="nj-minutes" className={LABEL}>
               Minutes
@@ -154,16 +212,50 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       </details>
 
       <div>
-        <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={submit}>
-          Add job
-        </Button>
-        <p role="alert" className={`${FORM_STATUS} mt-2 text-destructive`}>
+        {!field && (
+          <div data-slot="new-job-actions" className="flex flex-wrap gap-2">
+            {!quoteFirst && (
+              <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
+                Add job
+              </Button>
+            )}
+            {quotes && (
+              <Button type="button" variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+                New quote
+              </Button>
+            )}
+          </div>
+        )}
+        <p role="alert" className={`${FORM_STATUS} ${field ? "" : "mt-2 "}text-destructive`}>
           {error}
         </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {day ? "With a day, the customer is told the date by text, or by email with no mobile number." : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
+        <p className={`${field ? "" : "mt-2 "}text-sm text-muted-foreground`}>
+          {quoteFirst
+            ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
+            : day
+              ? "With a day, the customer is told the date by text, or by email with no mobile number."
+              : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
         </p>
       </div>
+      {field && <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        {!quoteFirst && (
+          <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => submit()}>
+            {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
+          </Button>
+        )}
+        {quotes && (
+          <Button type="button" size={field ? "field" : undefined} variant={quoteFirst ? "default" : "outline"} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+            New quote
+          </Button>
+        )}
+      </div>}
     </>
   )
 }
+
+const timeWords = (t: string) => {
+  const [h, m] = t.split(":").map(Number)
+  return `${(h! % 12) || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h! < 12 ? "am" : "pm"}`
+}
+/** "Fri, Nov 13, 9 am": the recommended day as the phone says it. */
+const dayWords = (day: string, time: string) => `${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}${time ? `, ${timeWords(time)}` : ", any time"}`

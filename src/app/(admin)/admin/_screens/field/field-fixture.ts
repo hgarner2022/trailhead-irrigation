@@ -1,0 +1,120 @@
+// The field app's sample data (Dec 2 2026, step 1 of the build): the office's own sample world. Customers, streets, people, areas and settings are the admin
+// snapshot's, with the office's own `withFixtureContact` for phones and emails; the visits are Aaron Lee's Thursday, November 12 and the days after it, shaped by the
+// office's `fieldStopsFor` exactly as the screens would read live data. Every booked visit has a time window ("Any time" is rare and never the next stop); only ONE
+// stop has a gate code (most yards have none). The "Last visit" is derived from the property's earlier done visits (no hand-typed notes: a note is an event the
+// database has, and the snapshot has none). `field-data.test.ts` fails when a name or a street here is not in the snapshot.
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import {
+  worldVisit as visit, AARON_ID, AARON_LATER, AARON_TODAY, LATE_VISITS, RYAN_ID, RYAN_VISITS as WORLD_RYAN_VISITS, SAMPLE_LATE_NOW, SAMPLE_NOW, SAMPLE_POINTS, SAMPLE_TODAY, WORLD_CLIENTS, venmo,
+  WORLD_VISITS as THE_WORLD_VISITS,
+} from "@/lib/admin/fixtures/world"
+import type { Message } from "@/lib/admin/types"
+import { WORLD_MESSAGES } from "@/lib/admin/fixtures/world-messages"
+import type { AdminData, Client, SoldJob, Visit } from "@/lib/admin/types"
+import type { PhotoItem } from "@/lib/photos/types"
+import type { TimelineLine } from "@/lib/events/timeline"
+import { fieldStopsFor, type FieldStop } from "./field-model"
+
+const snap = snapshot as AdminData
+
+/** the admin's areas, for the town colour bar on each row of My day */
+export const AREAS = snap.settings.areas
+
+// the snapshot's second person is the placeholder "Tech Two"; the one sample world gives them a real name, so a preview reads "Aaron is on the way", never "Tech is on the way"
+export const TECH = { id: AARON_ID, name: "Aaron Lee", initials: "AL" }
+/** 11:20 am Mountain on Thursday, November 12, 2026 */
+export const NOW = SAMPLE_NOW
+/** 12:30 pm the same day: the 11:30 visit is past its time and its length */
+export const LATE_NOW = SAMPLE_LATE_NOW
+export const TODAY = SAMPLE_TODAY
+
+export { LATE_VISITS, SAMPLE_POINTS }
+
+const clients: Client[] = WORLD_CLIENTS
+
+const BLOWOUT = "Blow out every zone with compressed air, drain the backflow and set the controller to off for the winter."
+const REPAIR = "Find and fix the problem. Up to an hour of work is in the visit; more is $145 an hour."
+
+/** SAMPLE: where each person is at 11:20 (the phone's own location in the real app), [lng, lat]: Aaron west of Erie between his 8:00 and his 11:30; Ryan on the way from Longmont to Firestone. */
+export const HERE: Record<string, readonly [number, number]> = { [AARON_ID]: [-105.1, 40.068], [RYAN_ID]: [-105.012, 40.122] }
+
+const todayVisits: Visit[] = AARON_TODAY
+const laterVisits: Visit[] = AARON_LATER
+
+const lineJob = (v: Visit): SoldJob =>
+  ({ id: v.jobId!, customerId: v.clientId, lines: [{ id: `line-${v.id}`, name: v.kind === "repair" ? "Repair" : "Fall blowout", description: v.kind === "repair" ? REPAIR : BLOWOUT, quantity: 1, unitPrice: v.price ?? 0, taxable: false, visitId: v.id }] }) as unknown as SoldJob
+
+/** The admin data the field screens read: the snapshot with Tech Two's week on it. */
+export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits, ...LATE_VISITS]): AdminData {
+  return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
+}
+
+/** The property's earlier done visits (the snapshot's own history, shifted to the spring before): what the stop's "Last visit" is derived from, never typed. */
+const EARLIER: Visit[] = [
+  visit("e2", { clientId: "c3", clientName: "Christopher", kind: "turn-on", scheduledOn: "2026-04-28", status: "completed", completedOn: "2026-04-28", startTime: "09:00" }),
+  visit("e3", { clientId: "c2", clientName: "Nick", town: "Broomfield", kind: "repair", scheduledOn: "2026-06-09", status: "completed", completedOn: "2026-06-09", personId: "person_truck-1", personName: "Ryan Garner" }),
+  visit("e4", { clientId: "c5", clientName: "Paul", town: "Lafayette", kind: "turn-on", scheduledOn: "2026-05-05", status: "completed", completedOn: "2026-05-05", startTime: "10:00" }),
+]
+const KIND: Record<string, string> = { "turn-on": "Spring turn-on", repair: "Repair", blowout: "Fall blowout", inspection: "Mid-season inspection" }
+const withLast = (stops: FieldStop[]): FieldStop[] =>
+  stops.map((s) => {
+    const prev = EARLIER.filter((e) => e.clientId === s.visit?.clientId && (e.completedOn ?? "") < s.day).sort((a, b) => (b.completedOn ?? "").localeCompare(a.completedOn ?? ""))[0]
+    return prev ? { ...s, lastVisit: { day: prev.completedOn!, service: KIND[prev.kind] ?? prev.kind, who: (prev.personName ?? "").split(" ")[0]! } } : s
+  })
+
+/** Tech Two's stops, as the screens read them. */
+export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))
+
+export const STOPS = stopsAt()
+export const RYAN = { id: RYAN_ID, name: "Ryan Garner" }
+
+/** Ryan's own day and week: his own customers, streets, towns, start times and services (the one sample world, `src/lib/admin/fixtures/world.ts`). */
+const ryanVisits: Visit[] = WORLD_RYAN_VISITS
+
+/** Ryan's own visits, as his Home and Schedule read them. */
+export const RYAN_VISITS: Visit[] = ryanVisits
+export const ryanStopsAt = (visits: Visit[] = ryanVisits): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), RYAN.id, NOW))
+export const RYAN_STOPS = ryanStopsAt()
+/** Ryan's day with every visit done (two paid, one unpaid, one invoice out, one paid). */
+export const RYAN_FINISHED = ryanStopsAt(ryanVisits.map((v, i) => (v.scheduledOn !== TODAY ? v : { ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : i === 3 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { billSent: true } : {}) })))
+/** Ryan with nothing booked today; his week still has its days. */
+export const RYAN_NOTHING_TODAY = ryanStopsAt(ryanVisits.filter((v) => v.scheduledOn !== TODAY))
+
+/** The ONE sample world: every visit of both people (Ryan's and Aaron's), each with exactly one person. The tech's world is the Aaron part of it. */
+export const WORLD_VISITS: Visit[] = THE_WORLD_VISITS
+/** Aaron's own stops, as Ryan reads them through People and Everyone (the same visits as the tech's own day: one world). */
+export const TEAM_STOPS: FieldStop[] = STOPS
+/** Every visit complete: Aaron's day, all paid but one unpaid and one invoice out. */
+export const FINISHED = stopsAt(
+  todayVisits.map((v, i) => ({ ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { payments: [], billSent: true } : {}) })),
+)
+/** Nothing booked today; the week still has its days. */
+export const NOTHING_TODAY = stopsAt(laterVisits)
+/** The same day at 12:30 pm: Christopher's 11:30 is past its time and its length. */
+export const PAST_WINDOW = stopsAt(undefined, LATE_NOW)
+
+export const byId = (id: string, stops: FieldStop[] = STOPS): FieldStop => stops.find((s) => s.id === id)!
+
+// A drawn picture in shades of the default ink only (opacity, no colour value), so the fixture holds no raw colour.
+const pic = (n: number) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill-opacity="${0.15 + (n % 4) * 0.05}"/><circle cx="200" cy="170" r="70" fill-opacity="0.08"/><rect y="290" width="400" height="110" fill-opacity="0.45"/></svg>`)}`
+export const photo = (n: number): PhotoItem => ({
+  id: `field-photo-${n}`, visitId: "f2", jobId: "job-f2", customerId: "c3", url: pic(n), contentType: "image/jpeg", bytes: 1_800_000,
+  addedBy: "tech@trailheadirrigation.com", addedByName: TECH.name, byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-12T18:40:00Z",
+})
+export const addPhoto = async (file: File) => ({ ok: true as const, photo: { ...photo(7), id: `field-photo-${file.name}` } })
+
+/** What happened on each visit before it was opened, newest first: Ryan's note on the repair and the day text on the pass visit (the story the office's Notes and history block draws). */
+export const HISTORY: Record<string, TimelineLine[]> = {
+  f3: [
+    { id: "h-f3-2", at: "2026-11-10T16:05:00Z", actor: "Ryan", what: "Dog in the yard, ring the bell first.", kind: "event", note: "Dog in the yard, ring the bell first." },
+    { id: "h-f3-1", at: "2026-11-09T15:00:00Z", actor: "Trailhead", what: "Visit scheduled for Thu, Nov 12", kind: "event" },
+  ],
+  f2: [{ id: "h-f2-1", at: "2026-10-29T15:00:00Z", actor: "Trailhead", what: "Text sent: day set", kind: "message" }],
+}
+
+/** Every message of the one sample world (`src/lib/admin/fixtures/world-messages.ts`): made from each customer's own visits by the real text and email renderers, with a few sample replies. The office's snapshot rows are not used here: they were about other customers' stories. */
+export const MESSAGES: Message[] = WORLD_MESSAGES
+/** Everything the office has sent anyone, and what customers wrote back. */
+export const ALL_MESSAGES: Message[] = WORLD_MESSAGES
+/** Everyone a message went to, as the Messages tab reads them. */
+export const MESSAGE_CLIENTS: Client[] = clients

@@ -15,16 +15,16 @@ describe("visitBar", () => {
     expect(visitBar(facts("not-done", { scheduledOn: undefined }), noPlan, "all", TODAY).primary).toBe("place")
   })
 
-  it("leads with Move before its day, with Mark done one menu away", () => {
+  it("leads with Move before its day, with Mark complete one menu away", () => {
     expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-20" }), noPlan, "all", TODAY)).toEqual({ primary: "move", secondary: ["edit"], more: ["mark-done", "text"], destructive: "cancel" })
   })
 
-  it("leads with Mark done on its day or after, with Move and Not done beside it and On my way only today", () => {
+  it("leads with Mark complete on its day or after, with Move and Not complete beside it and On my way only today", () => {
     expect(visitBar(facts("scheduled"), noPlan, "all", TODAY)).toEqual({ primary: "mark-done", secondary: ["move", "not-done"], more: ["edit", "text", "on-my-way"], destructive: "cancel" })
     expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-10" }), noPlan, "all", TODAY).more).toEqual(["edit", "text"])
   })
 
-  it("leads with Collect for a done and unpaid visit; Undo done and Refund go under More", () => {
+  it("leads with Collect for a complete and unpaid visit; Undo complete and Refund go under More", () => {
     const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true, refund: { paymentId: "p", left: 145, method: "check" } }
     expect(visitBar(facts("done"), plan, "all", TODAY)).toEqual({ primary: "collect", secondary: ["open-job"], more: ["text", "undo-done", "refund"] })
   })
@@ -34,17 +34,20 @@ describe("visitBar", () => {
     expect(bar).toEqual({ primary: "open-job", secondary: [], more: ["text"] })
   })
 
-  it("leaves Send a text and On my way out for a tech on a customer who is not on one of their own visits, and changes nothing else", () => {
-    const bar = visitBar(facts("scheduled"), noPlan, "collect", TODAY)
-    expect(withoutTextsForOthers(bar, true)).toEqual({ primary: "mark-done", secondary: [], more: [] })
-    expect(withoutTextsForOthers(bar, false)).toEqual(bar)
+  it("gives a tech the same bar as an admin (Dec 1 2026: a tech does every action an admin does)", () => {
+    for (const f of [facts("scheduled"), facts("scheduled", { scheduledOn: "2026-11-20" }), facts("done"), facts("needs-a-day", { scheduledOn: undefined })]) {
+      const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
+      expect(visitBar(f, plan, "collect", TODAY)).toEqual(visitBar(f, plan, "all", TODAY))
+    }
   })
 
-  it("gives a tech who collects Mark done, Collect, Undo done and, on a scheduled visit, Send a text and On my way (today only)", () => {
-    expect(visitBar(facts("scheduled"), noPlan, "collect", TODAY)).toEqual({ primary: "mark-done", secondary: [], more: ["text", "on-my-way"] })
-    const plan: VisitFooterPlan = { primary: "collect", unpaid: 145, canUndo: true }
-    expect(visitBar(facts("done"), plan, "collect", TODAY)).toEqual({ primary: "collect", secondary: [], more: ["undo-done"] })
-    expect(visitBar(facts("needs-a-day", { scheduledOn: undefined }), noPlan, "collect", TODAY)).toEqual({ secondary: [], more: [] })
+  it("leaves Send a text and On my way out for a tech on a customer who is not on one of their own visits, and changes nothing else", () => {
+    const bar = visitBar(facts("scheduled"), noPlan, "collect", TODAY)
+    const without = withoutTextsForOthers(bar, true)
+    expect(without).toEqual({ ...bar, more: bar.more.filter((m) => m !== "text" && m !== "on-my-way") })
+    expect(without.more).not.toContain("text")
+    expect(without.more).not.toContain("on-my-way")
+    expect(withoutTextsForOthers(bar, false)).toEqual(bar)
   })
 
   it("draws nothing for a canceled visit or a reader", () => {

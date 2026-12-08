@@ -1,23 +1,31 @@
-import Link from "next/link"
 import { InvoiceBanner } from "@/components/blocks/InvoiceBanner"
 import { NextVisitCard } from "@/components/blocks/NextVisitCard"
 import { PassCard } from "@/components/blocks/PassCard"
-import { SeasonLine } from "@/components/blocks/SeasonLine"
-import { VisitRow } from "@/components/blocks/VisitRow"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { PassSellCard } from "@/components/blocks/PassSellCard"
+import { PreferenceAsk } from "@/components/blocks/PreferenceAsk"
+import { Grid, GridCol, Stack } from "@/components/ui/grid"
 import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
-import type { Pass } from "@/lib/admin/types"
+import type { Pass, TimingPreference } from "@/lib/admin/types"
 import { nextRow, portalTimeline } from "@/lib/portal/timeline"
+import { preferenceOf } from "@/lib/admin/format"
+import type { TimingKind } from "@/lib/portal/preference-words"
 import { visitPageOf } from "@/lib/portal/visit-page"
-import { seasonCaption } from "../pass/_screens/pass-page-model"
+import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
+import type { DayTimeOffer } from "@/lib/booking/day-time"
+import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
 import { openInvoices } from "./account-model"
+import { HomeOffers } from "./HomeOffers"
+import { homeOffers } from "./home-offers-model"
+import { rowOf } from "./VisitsScreen"
 import { VisitControls, type VisitActions } from "./VisitControls"
 
-// Home: the account's one screen most customers ever open (docs/plans/2026-11-18-customer-portal-v2-design.md, section 3). In order: the invoice waiting to be paid, the
-// next visit with Reschedule and Cancel visit (or Text Ryan inside 24 hours), the Season Pass card over its season line for someone who holds one, and the three latest
-// visits. On a laptop the invoice and the next visit stack on the left and the pass card sits on the right, both aligned to the top so neither card is stretched to the
-// other's height. Pure composition over the data the page loads; the server actions arrive through `VisitActions`.
+// Home: what is next, and the card (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). In order: the invoice waiting to be paid on top (Hannah, Nov 20 2026:
+// what the customer must act on comes first), the quiet timing banner while we are asking for a preference, then the next visit with its exact time as the headline and Reschedule as the
+// one filled button (Cancel visit a quiet link, or Text Ryan inside 24 hours), and the Season Pass card for someone who holds one. That is all: the visits are the Visits tab's, the plan is the
+// Season Pass tab's, and a customer with no pass sees no pass on Home (the Season Pass tab explains it, once). On a laptop it is a 12-column grid, the visit and invoice seven columns and the card
+// five; one column on a phone. Spacing is the 8-point scale through `Stack` and `Grid`. Pure composition over the data the page loads; the server actions arrive through `VisitActions`.
+// With nothing coming up (Ryan, Nov 30 2026), Home advertises in place of the empty card: what Ryan offers now (`homeOffers`, season-aware, up to three whole-card links) with
+// Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline. The empty card stays only when nothing is on offer. From `lg` a row of the latest visits fills the band under the top row (real rows, the Visits tab's; hidden on a phone).
 
 export interface HomeScreenProps extends VisitActions {
   customer: PortalCustomerType
@@ -28,74 +36,106 @@ export interface HomeScreenProps extends VisitActions {
   pass?: Pass | null
   /** the days `visits.areaDays` offers for the visits the customer may reschedule, by visit id, up to five each */
   days?: Record<string, string[]>
+  /** with slots: the booked start of each visit ("10:30"), and the open days with their start times for the next visit's Reschedule */
+  times?: BookedTimes
+  offers?: Record<string, readonly DayTimeOffer[]>
+  /** the visit kind we are asking a timing for (the "Preference request" went out); absent when nothing is being asked */
+  ask?: TimingKind
+  /** the customer chose a timing in the banner's dialog */
+  onSavePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
+  /** the booking catalogue as Settings holds it (`bookingCatalogue(await loadCatalogue())`); the defaults when absent */
+  catalogue?: readonly ServiceEntry[]
 }
 
-export function HomeScreen({ customer, jobs, today, pass, days = {}, onReschedule, onCancel }: HomeScreenProps) {
+export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
+  // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
+  const owing = invoices.length > 0
   const timeline = portalTimeline(customer, jobs, today)
   const next = nextRow(timeline)
-  const model = next ? visitPageOf(next.job, next.visit, customer, today) : null
-  const recent = timeline.past.slice(0, 3)
+  // a visit whose API row already carries its exact time (`window`) needs no override; `times` is the prototype's stand-in for one that does not
+  const start = next && !next.visit.window ? times?.[next.id] : undefined
+  // nothing coming up: what Ryan offers now, and the pass sell card for someone holding none
+  const offer = next ? null : homeOffers({ today, catalogue, jobs, pass })
+  // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
+  const asking = Boolean(ask) && next?.visit.kind === ask
+  // wide screens only: the next few visits after the one above, then the latest past ones (the Visits tab holds them all)
+  const latest = [...timeline.upcoming.slice(next ? 1 : 0), ...timeline.past].slice(0, 3)
+  const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
-    <main data-slot="account-home" className="mx-auto max-w-5xl space-y-8 container-padding-x py-8">
+    <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
       <h1 className="sr-only">Your Trailhead account</h1>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          {invoices.map((i) => (
-            <InvoiceBanner key={i.id} jobName={i.jobName} total={i.total} dueOn={i.dueOn} status={i.status} payHref={i.payHref} />
-          ))}
-          <NextVisitCard
-            visit={
-              next && model
-                ? {
-                    heading: model.dayHeading,
-                    detail: model.dayDetail ?? "",
-                    service: next.service,
-                    where: model.where,
-                    label: next.label,
-                    mustBeHome: next.visit.mustBeHome,
-                    href: next.href,
-                    actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} textHref={model.textHref} onReschedule={onReschedule} onCancel={onCancel} />,
-                  }
-                : null
-            }
-          />
-        </div>
-        {pass && (
-          <Card data-slot="home-pass" className="self-start">
-            <CardContent className="space-y-4 p-5">
-              <PassCard pass={pass} priority className="w-full" />
-              {pass.status === "cancelled" && (
-                <p data-slot="pass-canceled" className="text-base text-foreground">
-                  {`Your ${pass.season} Season Pass is canceled. Nothing more will be charged. `}
-                  <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
-                    Book Online
-                  </a>
-                </p>
+      <Stack gap="xl">
+        <Stack gap="lg">
+          {(invoices.length > 0 || ask) && (
+            <Stack gap="lg" data-slot="home-top">
+              {invoices.length > 0 && (
+                <section aria-label={invoices.length > 1 ? "Invoices" : "Invoice"} data-slot="home-invoices">
+                  <Stack gap="sm">
+                    {invoices.map((i) => (
+                      <InvoiceBanner key={i.id} jobName={i.jobName} total={i.total} dueOn={i.dueOn} status={i.status} payHref={i.payHref} />
+                    ))}
+                  </Stack>
+                </section>
               )}
-              <SeasonLine mode="customer" season={pass.season} visits={pass.visits} preferences={pass} today={today} caption={seasonCaption(pass)} />
-              <Button asChild variant="outline">
-                <Link href="/account/pass">See your pass</Link>
-              </Button>
-            </CardContent>
-          </Card>
+              {ask && <PreferenceAsk kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
+            </Stack>
+          )}
+          <Grid cols={{ base: 1, lg: 12 }} gap="lg">
+            <GridCol span={{ base: "full", lg: pass ? 7 : "full" }}>
+              <Stack gap="lg">
+                {offer?.offers.length ? (
+                  <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} />
+                ) : (
+                  <NextVisitCard
+                    quiet={owing}
+                    visit={
+                      next && model
+                        ? {
+                            heading: asking ? next.service : model.dayHeading,
+                            detail: asking ? null : model.dayDetail,
+                            service: asking ? "" : next.service,
+                            where: model.where,
+                            label: next.label,
+                            mustBeHome: next.visit.mustBeHome,
+                            href: next.href,
+                            actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} quiet={owing} />,
+                          }
+                        : null
+                    }
+                  />
+                )}
+              </Stack>
+            </GridCol>
+            {pass && (
+              <GridCol span={{ base: "full", lg: 5 }}>
+                <Stack gap="md" data-slot="home-pass">
+                  <PassCard pass={pass} priority className="w-full" />
+                  {pass.status === "cancelled" && (
+                    <p data-slot="pass-canceled" className="text-base text-foreground">
+                      {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
+                      <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
+                        Book a visit
+                      </a>
+                    </p>
+                  )}
+                </Stack>
+              </GridCol>
+            )}
+          </Grid>
+        </Stack>
+        {offer?.sellPass && <PassSellCard href="/book?service=season-pass" buttonVariant="outline" />}
+        {latest.length > 0 && (
+          <section aria-labelledby="home-visits-heading" data-slot="home-visits" className="hidden lg:block">
+            <Stack gap="md">
+              <h2 id="home-visits-heading" className="type-heading text-navy">
+                Visits
+              </h2>
+              <ul className="divide-y divide-border rounded-lg border border-border bg-card px-6 shadow-sm">{latest.map((r) => rowOf(r, times))}</ul>
+            </Stack>
+          </section>
         )}
-      </div>
-      {recent.length > 0 && (
-        <section aria-labelledby="home-recent" className="space-y-2">
-          <h2 id="home-recent" className="font-display text-2xl font-semibold leading-none text-navy">
-            Recent
-          </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-background px-4">
-            {recent.map((r) => (
-              <VisitRow key={r.id} href={r.href} dayWords={r.dayWords} service={r.service} label={r.label} street={r.street} who={r.who} money={r.money} tone={r.tone} pill={r.pill} receiptHref={r.receiptId ? `/account/receipts/${r.receiptId}` : null} />
-            ))}
-          </ul>
-          <Link href="/account/visits" className="inline-flex min-h-11 items-center text-base font-semibold text-primary-deep underline underline-offset-2">
-            See all visits
-          </Link>
-        </section>
-      )}
+      </Stack>
     </main>
   )
 }

@@ -26,6 +26,9 @@ beforeAll(async () => {
   customerId = v!.customerId
   jobId = v!.jobId
   propertyId = v!.propertyId
+  // a tech reads only the story of the visits assigned to them (src/api/v1/visible.ts): this visit is the tech's
+  await db.insert(s.person).values({ id: "person_tech_events", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" })
+  await db.update(s.visit).set({ personId: "person_tech_events" }).where(eq(s.visit.id, visitId))
   await db.insert(s.organization).values({ id: OTHER, name: "Other", termsVersion: "1", settings: { windows: [], bufferPercentEarly: 0, bufferPercentLate: 0, fallTownOrder: [], springTownOrder: [], messages: [] } })
   const base = { organizationId: ORG, customerId, who: owner.email }
   // oldest first: the sale, a note, the visit done and paid, the payment, a card, the invoice, a consent, and one from the system
@@ -86,8 +89,12 @@ describe("events.list", () => {
     expect(out.data.map((e) => e.detail)).toEqual([{ text: "secret of another organization" }])
     expect((await callApi(ctxFor(db, otherAdmin), eventsList, { visitId })).data).toHaveLength(1)
   })
-  it("gives a tech or a read key only notes, the sale, the pass and the visit, with money, gate and contact fields stripped", async () => {
-    for (const principal of [tech, readKey]) {
+  it("gives a tech the whole story of a record they see, money included (they take and refund it), as the office reads it", async () => {
+    const out = await list({ customerId }, tech)
+    expect(out.data.map((e) => e.kind)).toEqual(["visit.moved", "consent", "invoice.sent", "card.saved", "payment.succeeded", "visit.done", "note", "job.sold"])
+  })
+  it("gives a read key only notes, the sale, the pass and the visit, with money, gate and contact fields stripped", async () => {
+    for (const principal of [readKey]) {
       const out = await list({ customerId }, principal)
       expect(out.data.map((e) => e.kind)).toEqual(["visit.moved", "visit.done", "note", "job.sold"])
       const text = JSON.stringify(out)
@@ -102,11 +109,11 @@ describe("events.list", () => {
     expect(out.data.find((e) => e.kind === "note")).toMatchObject({ who: "Owner", whoName: "Owner" })
     expect((await list({ customerId }, writeKey)).data.find((e) => e.kind === "note")).toMatchObject({ who: owner.email })
   })
-  it("fills a tech's page with kinds they may read, not with ones that are then dropped", async () => {
-    const first = await list({ customerId, limit: 2 }, tech)
+  it("fills a read key's page with kinds it may read, not with ones that are then dropped", async () => {
+    const first = await list({ customerId, limit: 2 }, readKey)
     expect(first.data.map((e) => e.kind)).toEqual(["visit.moved", "visit.done"])
     expect(first.next_cursor).not.toBeNull()
-    expect((await list({ customerId, limit: 2, cursor: first.next_cursor! }, tech)).data.map((e) => e.kind)).toEqual(["note", "job.sold"])
+    expect((await list({ customerId, limit: 2, cursor: first.next_cursor! }, readKey)).data.map((e) => e.kind)).toEqual(["note", "job.sold"])
   })
   it("is not a customer's call", async () => {
     await expect(callApi(ctxFor(db, customerPerson(customerId)), eventsList, { customerId })).rejects.toMatchObject({ code: "forbidden" })
@@ -150,7 +157,8 @@ describe("events.note", () => {
 
   it("lets a tech add a note, and a tech reads it back", async () => {
     const out = await note({ about: "visit", aboutId: visitId, text: "Left a door hanger" }, tech)
-    expect(out).toMatchObject({ kind: "note", who: "Trailhead", detail: { text: "Left a door hanger" } })
+    // a tech reads a person's name, never an email: here their own name, since the tech is a person of the organization
+    expect(out).toMatchObject({ kind: "note", who: "Tess Tech", detail: { text: "Left a door hanger" } })
     // the stored row keeps the real email; only what a tech reads is blanked
     expect(await eventsOf(db, { kind: "note", about: "visit", aboutId: visitId })).toEqual(expect.arrayContaining([expect.objectContaining({ id: out.id, who: tech.email })]))
     expect((await list({ visitId }, tech)).data.map((e) => e.detail.text).filter(Boolean)).toContain("Left a door hanger")
@@ -175,14 +183,17 @@ describe("events.note", () => {
 })
 
 describe("events on the other handlers", () => {
-  it("visits.get carries the visit's events, newest first, and a tech reads them stripped", async () => {
+  it("visits.get carries the visit's events, newest first; a tech reads their own visit's whole story but never a colleague's email, a read key reads it stripped", async () => {
     const full = await callApi(ctxFor(db, writeKey), visitsGet, { id: visitId })
     expect(full.events!.map((e) => e.kind)).toEqual(expect.arrayContaining(["visit.moved", "payment.succeeded", "visit.done", "note"]))
     expect(full.events![0]!.at >= full.events![1]!.at).toBe(true)
     const asTech = await callApi(ctxFor(db, tech), visitsGet, { id: visitId })
-    expect(asTech.events!.map((e) => e.kind)).not.toContain("payment.succeeded")
-    expect(JSON.stringify(asTech.events)).not.toContain("vm-9")
+    expect(asTech.events!.map((e) => e.kind)).toContain("payment.succeeded")
     expect(JSON.stringify(asTech.events)).not.toContain(owner.email)
+    const asKey = await callApi(ctxFor(db, readKey), visitsGet, { id: visitId })
+    expect(asKey.events!.map((e) => e.kind)).not.toContain("payment.succeeded")
+    expect(JSON.stringify(asKey.events)).not.toContain("vm-9")
+    expect(JSON.stringify(asKey.events)).not.toContain(owner.email)
   })
   it("a signed-in customer reading their own pass gets no events at all", async () => {
     const pass = await callApi(ctxFor(db, customerPerson("c100")), passesGet, { id: "p1" })

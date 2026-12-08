@@ -1,17 +1,22 @@
+"use client"
+
 import Image from "next/image"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { maskEmail } from "@/lib/auth/mask-email"
 import { cn } from "@/lib/utils"
+import { TextLink } from "./TextLink"
 
 // The sign-in card for /admin/sign-in and /account/sign-in (docs/DESIGN.md,
 // app surfaces): the badge, the title in the display face, one email field,
 // one button and an error line. No marketing furniture, nothing from
 // src/components/sections. `sent` swaps the form for the "check your email"
-// note; `denied` keeps the form and says why. Pure render, server component:
-// the page passes the server action.
+// note; `denied` keeps the form and says why. The page passes the server action. A client component only
+// so that the browser's own refusal of an empty or half-typed address ("Please fill out this field.") is written under the field, where a
+// screen reader and a screenshot find it, instead of in the browser's bubble.
 
 export type SignInAudience = "admin" | "customer"
 export type SignInState = "form" | "sent" | "denied" | "failed"
@@ -47,8 +52,9 @@ const COPY = {
 
 export function SignInCard({ audience, state = "form", email = "", action, retryHref, resendAction, className }: SignInCardProps) {
   const copy = COPY[audience]
+  const [problem, setProblem] = useState<string | null>(null)
   const sent = state === "sent"
-  const error = state === "denied" ? copy.denied : state === "failed" ? FAILED : null
+  const error = problem ?? (state === "denied" ? copy.denied : state === "failed" ? FAILED : null)
   return (
     <main className={cn("flex min-h-dvh items-center justify-center px-4 py-10", className)}>
       <Card data-slot="sign-in-card" data-audience={audience} data-state={state} className="w-full max-w-sm">
@@ -56,11 +62,11 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={114} height={80} className="h-20 w-auto self-start" />
           {sent ? (
             <div className="flex flex-col gap-3" role="status">
-              <h1 className="font-display text-3xl font-semibold text-navy">Check your email</h1>
+              <h1 className="type-title text-navy">Check your email</h1>
               <p className="text-sm text-foreground">
                 We sent a sign-in link to {email ? <strong data-slot="sent-to" className="break-all font-semibold">{maskEmail(email)}</strong> : "your email"}.
               </p>
-              <p className="text-sm text-muted-foreground">It comes from Trailhead. If you don&apos;t see it in a minute, look in your spam folder.</p>
+              <p className="text-sm text-muted-foreground">If you don&apos;t see it in a minute, look in your spam folder.</p>
               <p className="text-sm text-muted-foreground">The link works one time and expires in 10 minutes.</p>
               {email && resendAction && (
                 <form action={resendAction}>
@@ -71,15 +77,15 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
                 </form>
               )}
               {retryHref && (
-                <a href={retryHref} className="inline-flex min-h-11 items-center text-sm font-medium text-primary-dark underline-offset-4 hover:underline">
+                <TextLink href={retryHref} native weight="medium" className="text-sm">
                   Use a different email
-                </a>
+                </TextLink>
               )}
             </div>
           ) : (
             <form action={action} onSubmit={action ? undefined : (e) => e.preventDefault()} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <h1 className="font-display text-3xl font-semibold text-navy">{copy.title}</h1>
+                <h1 className="type-title text-navy">{copy.title}</h1>
                 <p className="text-sm text-muted-foreground">{copy.lead}</p>
               </div>
               <div className="flex flex-col gap-2">
@@ -92,6 +98,11 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
                   inputMode="email"
                   required
                   defaultValue={email}
+                  onInvalid={(e) => {
+                    e.preventDefault()
+                    setProblem(e.currentTarget.validationMessage)
+                  }}
+                  onChange={() => setProblem(null)}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "sign-in-error" : undefined}
                 />

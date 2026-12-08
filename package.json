@@ -13,7 +13,7 @@
     "test:stories": "vitest run --project storybook",
     "test:all": "vitest run",
     "test:e2e": "node e2e/run.mjs",
-    "test:gate": "node --test scripts/check-design.test.mjs scripts/admin-rules.test.mjs scripts/route-css-manifest.test.mjs",
+    "test:gate": "node --test scripts/check-design.test.mjs scripts/admin-rules.test.mjs scripts/pattern-rules.test.mjs scripts/route-css-manifest.test.mjs",
     "manifest:save": "node scripts/route-css-manifest.mjs --save",
     "manifest:compare": "node scripts/route-css-manifest.mjs --compare",
     "check:design": "node scripts/check-design.mjs",
@@ -25,6 +25,7 @@
     "new-city": "node scripts/new-city.mjs",
     "new-service": "node scripts/new-service.mjs",
     "freeze-dates": "node scripts/freeze-dates.mjs",
+    "sync-pricing": "tsx scripts/sync-pricing.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
@@ -33,6 +34,8 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@dnd-kit/dom": "^0.5.3",
+    "@dnd-kit/react": "^0.5.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@neondatabase/serverless": "1.2.0",
     "@sentry/nextjs": "11.21.0",

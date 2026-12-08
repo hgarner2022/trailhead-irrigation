@@ -29,6 +29,6 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const ListPhone: Story = { ...phone }
 export const ListLaptop: Story = { ...laptop }
 /** Two properties: the street sits under the row. */
-export const StreetPhone: Story = { ...phone, args: { street: "412 Briggs Street" } }
+export const StreetPhone: Story = { ...phone, args: { street: "480 Briggs St" } }
 /** The window was told: who is coming joins the service. */
 export const WhoComingLaptop: Story = { ...laptop, args: { who: "Ryan" } }

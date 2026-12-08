@@ -1,9 +1,12 @@
 // The customer's wording for the portal, pure: one place for what a visit and a payment are called on the account screens
 // (docs/plans/2026-11-18-customer-portal-design.md section 4; Hannah's words: Invoice, Unpaid, Past due, Canceled, never request or approve).
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
-import { monthDay, monthName, monthShort, writtenDate } from "@/lib/admin/format"
+import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
-import { PHONE_DISPLAY } from "@/lib/nav"
+import { CALL_LINE } from "@/lib/nav"
+import type { TimingPreference } from "@/lib/admin/types"
+import { waitingDay } from "./preference-words"
+import { timeLaterLine, type ContactChannel } from "./channel-words"
 
 export { firstNameOf }
 
@@ -17,13 +20,9 @@ export function customerFacingFirstName(name: string | null | undefined): string
   return firstNameOf(name)
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-export const weekdayName = (day: string) => WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()]!
+/** The day words live in `src/lib/admin/format.ts`; the portal reads them from here. */
+export { weekdayName, longDay, shortDay }
 
-/** "Tuesday, May 5". */
-export const longDay = (day: string) => `${weekdayName(day)}, ${writtenDate(day)}`
-/** "Tue, Apr 28". */
-export const shortDay = (day: string) => `${weekdayName(day).slice(0, 3)}, ${monthShort(monthDay(day).month)} ${monthDay(day).day}`
 /** "Dec 1". */
 export const dueDay = (day: string) => `${monthShort(monthDay(day).month)} ${monthDay(day).day}`
 /** "November 3, 2026": a sold or paid day in a list. */
@@ -49,31 +48,26 @@ export function visitDayWords(v: VisitDayFacts, today: string): string | null {
 export const timelineDay = (day: string, today: string): string => (day.slice(0, 4) === today.slice(0, 4) ? shortDay(day) : `${shortDay(day)}, ${day.slice(0, 4)}`)
 
 /** What a visit that is not done costs, on its row and its page: "$145, charged after the visit" (a card is on file) or "$145, paid after the visit". Empty when it is unpriced. */
-export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `$${price}, ${hasCard ? "charged" : "paid"} after the visit` : "")
+/** Whole dollars with a thousands separator: "$1,200". Every money figure a customer reads goes through this. */
+export const usd = (n: number): string => `$${n.toLocaleString("en-US")}`
 
-export const CALL_LINE =`call or text Ryan at ${PHONE_DISPLAY}`
+export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `${usd(price)}, ${hasCard ? "charged" : "paid"} after the visit` : "")
+
+export { CALL_LINE } from "@/lib/nav"
 /** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. */
-export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. Text or call Ryan at ${PHONE_DISPLAY}.`
+export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. ${CALL_LINE}`
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
-export const CANCEL_REFUSED = `This visit can't be canceled online. Text or call Ryan at ${PHONE_DISPLAY}.`
-/** The one line under Text Ryan and Call Ryan: why a change this close goes through him. */
-export const TEXT_RYAN_WHY = "Ryan plans his route the day before, so changes this close go through him."
+export const CANCEL_REFUSED = `This visit can't be canceled online. ${CALL_LINE}`
+/** The one line under Text Ryan and Call Ryan: why it is not changed online. */
+export const TEXT_RYAN_WHY = "This visit is within 24 hours, so it can't be changed online."
 export const DAY_FAILED = "We couldn't save that day."
 
-function clock(minutes: number): { hour: number; minute: number; meridiem: "am" | "pm" } {
-  const m = ((minutes % 1440) + 1440) % 1440
-  const h = Math.floor(m / 60)
-  return { hour: h % 12 === 0 ? 12 : h % 12, minute: m % 60, meridiem: h < 12 ? "am" : "pm" }
-}
-const part = (c: ReturnType<typeof clock>) => (c.minute ? `${c.hour}:${String(c.minute).padStart(2, "0")}` : `${c.hour}`)
-
-/** "between 9 and 11 am" from a start "HH:MM": the two-hour window the day-before text tells (`windowText`), never the visit's length. Null before a start time is set. Shown only once that text exists. */
-export function windowPhrase(startTime: string | null | undefined): string | null {
+/** "10:30 am" from a start "HH:MM": the one exact time a customer reads, never a window or a span. Null before a start time is set. */
+export function timePhrase(startTime: string | null | undefined): string | null {
   const match = startTime?.match(/^(\d{2}):(\d{2})/)
   if (!match) return null
-  const start = clock(Number(match[1]) * 60 + Number(match[2]))
-  const end = clock(Number(match[1]) * 60 + Number(match[2]) + 120)
-  return start.meridiem === end.meridiem ? `between ${part(start)} and ${part(end)} ${end.meridiem}` : `between ${part(start)} ${start.meridiem} and ${part(end)} ${end.meridiem}`
+  const h = Number(match[1])
+  return `${h % 12 === 0 ? 12 : h % 12}:${match[2]} ${h < 12 ? "am" : "pm"}`
 }
 
 export type VisitPill = { status: "scheduled" | "done" | "needs-a-day" | "cancelled" | "skipped"; label: string }
@@ -81,11 +75,9 @@ export type VisitPill = { status: "scheduled" | "done" | "needs-a-day" | "cancel
 export interface PillFacts {
   status: string
   notDoneReason?: string | null
-  /** days are on offer, or there is nothing to pick from */
-  canPick?: boolean
 }
 
-/** What the customer reads on a visit: Booked, Done, Pick a day or Day coming soon, Needs a new day, or Canceled (a skipped visit reads Canceled too). */
+/** What the customer reads on a visit: Booked, Done, Not scheduled yet, Needs a new day, or Canceled (a skipped visit reads Canceled too). Never a prompt to pick a day: we schedule a visit with no day. */
 export function visitPill(v: PillFacts): VisitPill {
   // a booked visit whose day has passed and is not closed yet still reads Booked
   if (v.status === "scheduled" || v.status === "not-closed") return { status: "scheduled", label: "Booked" }
@@ -94,7 +86,7 @@ export function visitPill(v: PillFacts): VisitPill {
   // one customer word for skipped and canceled: a pass visit the customer (or Ryan) skipped is Canceled to them
   if (v.status === "skipped") return { status: "skipped", label: "Canceled" }
   if (v.notDoneReason) return { status: "needs-a-day", label: "Needs a new day" }
-  return { status: "needs-a-day", label: v.canPick ? "Pick a day" : "Day coming soon" }
+  return { status: "needs-a-day", label: "Not scheduled yet" }
 }
 
 export interface MoneyFacts {
@@ -123,27 +115,27 @@ export const METHOD_PHRASE: Record<string, string> = { card_on_file: "card", car
 export function paymentLine(p: { amount: number; method: string; paidOn: string | null }): string {
   const how = METHOD_PHRASE[p.method] ?? p.method
   const on = p.paidOn ? ` ${dueDay(p.paidOn)}` : ""
-  return p.amount < 0 ? `Refunded${on}, ${how} $${-p.amount}` : `Paid${on}, ${how} $${p.amount}`
+  return p.amount < 0 ? `Refunded${on}, ${how} ${usd(-p.amount)}` : `Paid${on}, ${how} ${usd(p.amount)}`
 }
 
-/** The line that promises a window later: a day is a promise, a window is a message. */
-export const WINDOW_LATER = "We'll text your window the day before."
 
 export interface DayLineFacts extends VisitDayFacts {
   canceledOn?: string | null
   windowTold: boolean
+  /** the exact start, "10:30 am"; null while the visit has a day and no time we have told */
   window: string | null
   personFirstName: string | null
-  /** days are on offer for a visit with no day */
-  canPick: boolean
+  kind?: string
+  /** the Season Pass timing wanted for a visit with no day yet */
+  preference?: TimingPreference | null
 }
 
 /**
- * A visit's day in two parts (design section 5), for a card with a heading and a line under it and for the one sentence on the visit page. A booked visit is its day with
- * "We'll text your window the day before." until the day-before message told the window, then its day with the window and who is coming. Done and canceled visits say so
- * with their day; a visit with no day says it is coming. A customer with neither a mobile nor an email can never be texted a window, so the line says to call.
+ * A visit's day in two parts (design section 5), for a card with a heading and a line under it and for the one sentence on the visit page. A booked visit with a time is "Wednesday, April 28 at 10:30 am" and who is coming; one with a day and no time yet says the day-before text states it. Done and canceled visits say so
+ * with their day; a visit with no day says it is coming. `channel` is how the day messages reach the customer (`channelOf`), so "We'll text you the time" names it; undefined is not known
+ * ("send"), and null is a customer with neither a mobile nor an email, who can never be told the time, so the line says to call.
  */
-export function dayParts(v: DayLineFacts, today: string, reachable = true): { heading: string; detail: string | null; sentence: string } {
+export function dayParts(v: DayLineFacts, today: string, channel?: ContactChannel | null): { heading: string; detail: string | null; sentence: string } {
   if (v.status === "completed") {
     const heading = `Done ${visitDayWords(v, today) ?? ""}`.trim()
     return { heading, detail: null, sentence: `${heading}.` }
@@ -154,24 +146,25 @@ export function dayParts(v: DayLineFacts, today: string, reachable = true): { he
   }
   const day = visitDayWords(v, today)
   if (!day) {
-    const heading = v.canPick ? "Pick a day" : "Day coming soon"
-    return { heading, detail: v.canPick ? null : "We'll text you when Ryan has one.", sentence: v.canPick ? "Pick a day." : "Day coming soon. We'll text you when Ryan has one." }
+    const waiting = waitingDay(v.kind ?? "", v.preference, channel)
+    return { heading: waiting.heading, detail: waiting.detail, sentence: `${waiting.heading}. ${waiting.detail}` }
   }
   if (v.windowTold && !v.window) {
-    // The day-before text went out but the visit has no start time (a one-off left at Any time): say who is coming that day, never promise a window again.
+    // The day-before text went out but the visit has no start time (a one-off left at Any time): say who is coming that day, never promise a time again.
     const note = v.personFirstName ? `${v.personFirstName} will be there that day.` : "We'll be there that day."
     return { heading: day, detail: note, sentence: `${day}. ${note}` }
   }
-  if (v.windowTold && v.window) {
-    const window = `${v.window}${v.personFirstName ? `, with ${v.personFirstName}` : ""}`
-    return { heading: day, detail: `${window[0]!.toUpperCase()}${window.slice(1)}.`, sentence: `${day}, ${window}.` }
+  if (v.window) {
+    const heading = `${day} at ${v.window}`
+    const note = v.personFirstName ? `${v.personFirstName} is coming.` : null
+    return { heading, detail: note, sentence: note ? `${heading}. ${note}` : `${heading}.` }
   }
-  const note = reachable ? WINDOW_LATER : "Call Ryan for your window."
+  const note = channel === null ? "Call Ryan for the time." : timeLaterLine(channel)
   return { heading: day, detail: note, sentence: `${day}. ${note}` }
 }
 
 /** The one sentence under a visit's title on its page. */
-export const dayLine = (v: DayLineFacts, today: string, reachable = true): string => dayParts(v, today, reachable).sentence
+export const dayLine = (v: DayLineFacts, today: string, channel?: ContactChannel | null): string => dayParts(v, today, channel).sentence
 
 export interface CancelFacts {
   /** the visit is on a Season Pass */
@@ -184,7 +177,7 @@ export interface CancelFacts {
 
 /** What the Cancel step says before the tap (design section 4): the consequence in one sentence. */
 export function cancelConsequence(f: CancelFacts): string {
-  if (f.paid > 0) return `Nothing more is charged. The $${f.paid} you already paid stays as it is, and Ryan will contact you about it.`
+  if (f.paid > 0) return `Nothing more is charged. The ${usd(f.paid)} you already paid stays as it is.`
   if (f.pass) return "Nothing is charged. Your Season Pass stays and this visit comes off it."
   return f.otherVisits > 0 ? "Nothing is charged for this visit. Your other visits stay." : "Nothing is charged."
 }
@@ -200,7 +193,7 @@ export function cancelFactsOf(job: { season: number | null; visits: readonly { i
 }
 
 /** What the customer reads once a visit is canceled. */
-export const CANCELED_DONE = "Canceled. We texted you a note."
+export const CANCELED_DONE = "Canceled. We sent you a note."
 export const CANCEL_CHANGED_MIND = "Changed your mind?"
 /** After "Text Ryan": until our own booking is live a canceled visit is added back by text (architecture section 8); once it is, this becomes Book Online. */
 export const ADD_IT_BACK = "to add it back."

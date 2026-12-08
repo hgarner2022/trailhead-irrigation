@@ -12,18 +12,15 @@ const filled: CheckoutState = {
   town: "Erie",
   access: "yes",
   accessNote: "Gate code 4471, controller in the garage.",
-  today: "2026-11-12",
+  today: "2027-04-14",
   zones: 8,
   inspection: false,
   turnOnPreference: "earlier",
   blowoutPreference: "recommended",
   firstName: "Andrea",
-  lastName: "Anderson",
-  email: "andrea@example.com",
+  lastName: "Dalton",
+  email: "andrea.dalton@example.com",
   phone: "(970) 555-0123",
-  termsAccepted: true,
-  marketingEmail: false,
-  marketingSms: false,
   cardSaved: false,
   days: [],
   offers: null,
@@ -34,7 +31,7 @@ describe("step order", () => {
     expect(STEPS).toHaveLength(7)
     expect(STEPS.map((s) => s.key)).toEqual(["address", "zones", "inspection", "days", "contact", "card", "done"])
     expect(STEPS[2]).toEqual({ key: "inspection", question: "Add a mid-season inspection?", action: "Continue" })
-    expect(STEPS[3]).toEqual({ key: "days", question: "Pick your days", action: "Continue" })
+    expect(STEPS[3]).toEqual({ key: "days", question: "Day and time", action: "Continue" })
   })
 
   it("starts on the address step with the minimum zones, both recommendations and no consent", () => {
@@ -44,9 +41,7 @@ describe("step order", () => {
     expect(s.town).toBeNull()
     expect(s.turnOnPreference).toBe("recommended")
     expect(s.blowoutPreference).toBe("recommended")
-    expect(s.termsAccepted).toBe(false)
-    expect(s.marketingEmail).toBe(false)
-    expect(s.marketingSms).toBe(false)
+    expect(["termsAccepted", "marketingEmail"].filter((k) => k in s)).toEqual([])
   })
 
   it("takes the initial zones and prefilled fields", () => {
@@ -64,7 +59,11 @@ describe("step order", () => {
     expect(s.step).toBe(3)
     s = reducer(s, { type: "next" })
     expect(s.step).toBe(4)
-    s = reducer(s, { type: "offered", offers: fixtureOffers(2027, ["turn-on", "blowout"]) })
+    const offers = fixtureOffers(2027, ["turn-on", "blowout"])
+    s = reducer(s, { type: "offered", offers })
+    // the turn-on is booked on a day AND a time: the soonest day is selected, the time is the customer's tap
+    expect(reducer(s, { type: "next" }).step).toBe(4)
+    s = { ...s, days: withChoice(s.days, offers["turn-on"]![0]!, "turn-on", "10:00") }
     s = reducer(s, { type: "next" })
     expect(s.step).toBe(5)
     s = reducer(s, { type: "next" })
@@ -78,9 +77,8 @@ describe("step order", () => {
   it("stays put when the step is not valid", () => {
     const s = reducer(initialState(), { type: "next" })
     expect(s.step).toBe(1)
-    expect(reducer({ ...filled, step: 5, termsAccepted: false }, { type: "next" }).step).toBe(5)
+    expect(reducer({ ...filled, step: 5, email: "" }, { type: "next" }).step).toBe(5)
   })
-
   it("goes back, never below the first step", () => {
     expect(reducer({ ...filled, step: 3 }, { type: "back" }).step).toBe(2)
     expect(reducer({ ...filled, step: 1 }, { type: "back" }).step).toBe(1)
@@ -103,9 +101,6 @@ describe("step order", () => {
     expect(s.address).toBe("9 Elm St")
     expect(reducer(s, { type: "set", field: "town", value: "Longmont" }).town).toBe("Longmont")
     expect(reducer(s, { type: "set", field: "turnOnPreference", value: "later" }).turnOnPreference).toBe("later")
-    expect(reducer(s, { type: "set", field: "termsAccepted", value: true }).termsAccepted).toBe(true)
-    expect(reducer(s, { type: "set", field: "marketingEmail", value: true }).marketingEmail).toBe(true)
-    expect(reducer(s, { type: "set", field: "marketingSms", value: true }).marketingSms).toBe(true)
   })
 
   it("picks a place, reading the town from it, and drops the pick when typing resumes", () => {
@@ -132,16 +127,16 @@ describe("addressProblem", () => {
 
 describe("the last name", () => {
   it("is required on the contact step, beside the first name", () => {
-    expect(contactProblem("lastName", "")).toBe("We need a last name so Ryan knows who to ask for.")
+    expect(contactProblem("lastName", "")).toBe("Add your last name.")
     expect(contactProblem("lastName", "  ")).not.toBeNull()
-    expect(contactProblem("lastName", "Anderson")).toBeNull()
+    expect(contactProblem("lastName", "Dalton")).toBeNull()
     expect(canContinue({ ...filled, step: 5, lastName: " " })).toBe(false)
     expect(canContinue({ ...filled, step: 5 })).toBe(true)
   })
 
   it("starts empty, and lands on the pass the Done step shows", () => {
     expect(initialState().lastName).toBe("")
-    expect(toPass({ ...filled, step: 7 }, 2027).lastName).toBe("Anderson")
+    expect(toPass({ ...filled, step: 7 }, 2027).lastName).toBe("Dalton")
   })
 })
 
@@ -149,7 +144,7 @@ describe("contactProblem", () => {
   it("needs a shaped email and a ten-digit phone", () => {
     expect(contactProblem("email", "")).toBe("We need an email for the receipt.")
     expect(contactProblem("email", "andrea@")).toBe("That email doesn't look complete.")
-    expect(contactProblem("email", "andrea@example.com")).toBeNull()
+    expect(contactProblem("email", "andrea.dalton@example.com")).toBeNull()
     expect(contactProblem("phone", "970 555 012")).toBe("We need a ten-digit phone number for the day-of text.")
     expect(contactProblem("phone", "(970) 555-0123")).toBeNull()
   })
@@ -190,22 +185,26 @@ describe("canContinue", () => {
     expect(canContinue({ ...filled, step: 3, inspection: true })).toBe(true)
   })
 
-  it("days: waits for the offers, needs a day for each visit that has days on offer, and passes when none are on offer", () => {
+  it("days: waits for the offers, needs the day AND time of a visit that is open now, asks the others only a timing, and passes when none are on offer", () => {
     const offers = fixtureOffers(2027, ["turn-on", "blowout"])
     expect(canContinue({ ...filled, step: 4 })).toBe(false)
     expect(canContinue({ ...filled, step: 4, offers })).toBe(false)
     const loaded = reducer({ ...filled, step: 4 }, { type: "offered", offers })
-    expect(loaded.days.map((d) => [d.kind, d.day])).toEqual([["turn-on", offers["turn-on"]![0]!.day], ["blowout", offers.blowout![0]!.day]])
-    expect(canContinue(loaded)).toBe(true)
+    // April 14: only the turn-on takes a day now; the blowout is months away and holds nothing but its preference
+    expect(loaded.days.map((d) => [d.kind, d.day, d.picked])).toEqual([["turn-on", offers["turn-on"]![0]!.day, undefined]])
+    expect(canContinue(loaded)).toBe(false)
+    const picked = { ...loaded, days: withChoice(loaded.days, offers["turn-on"]![0]!, "turn-on", "10:00") }
+    expect(picked.days[0]).toMatchObject({ kind: "turn-on", start: "10:00", picked: true })
+    expect(canContinue(picked)).toBe(true)
     expect(canContinue({ ...filled, step: 4, offers: {} })).toBe(true)
-    expect(canContinue({ ...filled, step: 4, offers, days: [loaded.days[0]!] })).toBe(false)
   })
 
-  it("days: a fresh set of offers keeps a day the customer chose that is still on offer, and drops one that is not", () => {
+  it("days: a fresh set of offers keeps a day and time the customer chose that is still on offer, and drops one that is not", () => {
     const offers = fixtureOffers(2027, ["turn-on"])
     const first = reducer({ ...filled, step: 4 }, { type: "offered", offers })
-    const chosen = withChoice(first.days, offers["turn-on"]![2]!, "turn-on")
-    expect(reducer({ ...first, days: chosen }, { type: "offered", offers }).days[0]!.day).toBe(offers["turn-on"]![2]!.day)
+    const chosen = withChoice(first.days, offers["turn-on"]![2]!, "turn-on", "10:00")
+    const again = reducer({ ...first, days: chosen }, { type: "offered", offers }).days[0]!
+    expect([again.day, again.start, again.picked]).toEqual([offers["turn-on"]![2]!.day, "10:00", true])
     expect(reducer({ ...first, days: chosen }, { type: "offered", offers: { "turn-on": offers["turn-on"]!.slice(0, 2) } }).days[0]!.day).toBe(offers["turn-on"]![0]!.day)
   })
 
@@ -215,10 +214,11 @@ describe("canContinue", () => {
     expect(reducer(loaded, { type: "pickPlace", place: FIXTURE_HOME }).offers).toBeNull()
   })
 
-  it("toPass carries each held day as the visit's day and window", () => {
+  it("toPass carries the picked day and time as the visit's own, chosen, and the far visit with no day", () => {
     const offers = fixtureOffers(2027, ["turn-on", "blowout"])
-    const state = reducer({ ...filled, step: 4 }, { type: "offered", offers })
-    expect(toPass(state, 2027).visits.map((v) => [v.kind, v.scheduledOn, v.startTime])).toEqual([["turn-on", offers["turn-on"]![0]!.day, "08:00"], ["blowout", offers.blowout![0]!.day, "08:00"]])
+    let state = reducer({ ...filled, step: 4 }, { type: "offered", offers })
+    state = { ...state, days: withChoice(state.days, offers["turn-on"]![0]!, "turn-on", "10:00") }
+    expect(toPass(state, 2027).visits.map((v) => [v.kind, v.scheduledOn, v.startTime, v.timeChosen])).toEqual([["turn-on", offers["turn-on"]![0]!.day, "10:00", true], ["blowout", undefined, undefined, undefined]])
   })
 
   it("contact: needs a name, an email with an @ and a ten-digit phone", () => {
@@ -227,21 +227,17 @@ describe("canContinue", () => {
     expect(canContinue({ ...filled, step: 5, phone: "555-0123" })).toBe(false)
     expect(canContinue({ ...filled, step: 5, phone: "970 555 0123" })).toBe(true)
     expect(canContinue({ ...filled, step: 5 })).toBe(true)
-    expect(canContinue({ ...filled, step: 5, termsAccepted: false })).toBe(false)
-    expect(canContinue({ ...filled, step: 5, termsAccepted: false, marketingEmail: true, marketingSms: true })).toBe(false)
   })
 
-  it("card: needs the terms accepted, whatever the marketing boxes say; done: never", () => {
+  it("card: the terms were agreed by Continue on the contact step; done: never", () => {
     expect(canContinue({ ...filled, step: 6 })).toBe(true)
-    expect(canContinue({ ...filled, step: 6, marketingEmail: true, marketingSms: true })).toBe(true)
-    expect(canContinue({ ...filled, step: 6, termsAccepted: false })).toBe(true)
     expect(canContinue({ ...filled, step: 7 })).toBe(false)
   })
 })
 
 describe("toConsent", () => {
-  it("records the terms as accepted now, with each marketing channel only when its box was ticked", () => {
-    expect(toConsent({ marketingEmail: false, marketingSms: false }, "2026-11-12T20:00:00Z")).toEqual({
+  it("records the Season Pass terms as agreed at Continue, with their version and time, and no marketing, never texts", () => {
+    expect(toConsent("2026-11-12T20:00:00Z")).toEqual({
       termsAcceptedAt: "2026-11-12T20:00:00Z",
       termsVersion: "2026-11",
       marketingOptIn: false,
@@ -249,15 +245,12 @@ describe("toConsent", () => {
       source: "checkout",
       recordedAt: "2026-11-12T20:00:00Z",
     })
-    expect(toConsent({ marketingEmail: true, marketingSms: true }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["email", "sms"] })
-    expect(toConsent({ marketingEmail: true, marketingSms: false }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["email"] })
-    expect(toConsent({ marketingEmail: false, marketingSms: true }, "2026-11-12T20:00:00Z")).toMatchObject({ marketingOptIn: true, marketingChannels: ["sms"] })
   })
 })
 
 describe("toPass", () => {
   it("builds an active pass for 6 zones at the published prices, with the preferences and the consent", () => {
-    const pass = toPass({ ...filled, zones: 6, step: 7, cardSaved: true, marketingEmail: true, marketingSms: true }, 2027, "2026-11-12T20:00:00Z")
+    const pass = toPass({ ...filled, zones: 6, step: 7, cardSaved: true }, 2027, "2026-11-12T20:00:00Z")
     expect(pass.id).toBe("p-new")
     expect(pass.number).toBe("TH-2027-NEW")
     expect(pass.status).toBe("active")
@@ -271,7 +264,7 @@ describe("toPass", () => {
     expect(pass.visits.map((v) => v.window)).toEqual(["May", "October"])
     const withJuly = toPass({ ...filled, zones: 6, inspection: true }, 2027)
     expect(withJuly.visits.map((v) => `${v.kind} ${v.window} ${v.amount}`)).toEqual(["turn-on May 145", "inspection July 145", "blowout October 95"])
-    expect(pass.consent).toEqual(toConsent({ marketingEmail: true, marketingSms: true }, "2026-11-12T20:00:00Z"))
+    expect(pass.consent).toEqual(toConsent("2026-11-12T20:00:00Z"))
     expect(pass.cardLast4).toBe("4242")
     expect(pass.stripeUrl).toMatch(/^https:\/\//)
     expect(pass.jobberUrl).toMatch(/^https:\/\//)
@@ -289,7 +282,7 @@ describe("toPass", () => {
     const before = Date.now()
     const pass = toPass(filled, 2027)
     expect(Date.parse(pass.consent?.termsAcceptedAt ?? "")).toBeGreaterThanOrEqual(before)
-    expect(pass.consent?.marketingOptIn).toBe(false)
+    expect(pass.consent?.marketingChannels).toEqual([])
     expect(pass.cardLast4).toBeUndefined()
   })
 })

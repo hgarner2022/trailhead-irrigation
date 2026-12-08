@@ -1,0 +1,55 @@
+// Two lists the app builds from its stops (pure; Storybook only): what waits in Ryan's Inbox (the office's Needs action rows, and a tech's Not complete with its reason) and what a search finds (people first, then their open stop, then the
+// documents). Kept out of FieldApp so it stays one readable file.
+import type { Attention } from "@/lib/admin/types"
+import type { SearchHit } from "@/lib/admin/search-hit"
+import { firstNameOf } from "@/lib/admin/people"
+import { allRows, contactOf, customerIdOf } from "../design/walkthrough/jobs-data"
+import { customerRows, INVOICES } from "../design/walkthrough/data"
+import { searchDesign } from "../design/DesignShell"
+import type { FieldStop } from "./field-model"
+import { fieldHits, type FieldViewer } from "./field-search"
+import { stopLine } from "./field-view"
+import { MESSAGE_CLIENTS } from "./field-fixture"
+import { UNKNOWN_ID, UNKNOWN_NUMBER } from "@/lib/admin/fixtures/world-messages"
+import type { MessagePerson } from "./messages-model"
+import { money } from "@/lib/admin/format"
+import { todayMoney } from "../home-model"
+import { worldAttention } from "./world-attention"
+
+/**
+ * The Needs action rows this person reads, all from the app's one sample world (Hannah, Dec 3 2026): the admin snapshot's own `attention` rows (the card that did not go through, a cancelled pass, a card about to expire, dated on the
+ * sample day), the rows the office's own `shape.ts` words for the field's visits (a visit left open: "Nick's repair on Nov 11 is late"; a visit with no day), the delivery report's own line for a text that did not arrive
+ * (`undeliveredMessage`) (A request is not in the database yet, so no request row is drawn here; the Requests list in More is the office prototype's own.) An admin reads every row, a tech the rows about his own visits.
+ */
+export function needRowsFor(role: "tech" | "admin", stops: readonly FieldStop[], day: string): Attention[] {
+  const at = (hh: string) => `${day}T${hh}:00Z`
+  const first = (s: FieldStop) => firstNameOf(s.visit?.personName) ?? "Aaron"
+  const own = (r: Attention) => role === "admin" || stops.some((s) => s.id === r.visitId)
+  const { late, unsent, snapshot: snapshotRows } = worldAttention(day)
+  const notDone: Attention[] = (role === "admin" ? stops : []).filter((s) => s.notDone).map((s) => ({ kind: "unplaced" as const, key: `not-done-${s.id}`, visitId: s.id, since: at("19"), message: `${first(s)} could not finish ${s.street}: ${s.notDone!.replace(/^Not complete, /, "")}.` }))
+  return [...late, ...notDone, ...unsent, ...(role === "admin" ? snapshotRows : [])].filter(own)
+}
+
+/** What the magnifier finds: the customers (with their phone, so a Call row follows), then each one's open stop, then the jobs and, for Ryan, the requests, quotes and invoices. */
+export async function searchField(viewer: FieldViewer, stops: readonly FieldStop[], day: string, q: string): Promise<SearchHit[]> {
+  const customers = customerRows().map((c) => ({ id: c.id, name: c.name, street: c.street, phone: contactOf(c.name).text }))
+  const jobs = allRows().map((r) => ({ id: r.id, name: r.name, customerId: customerIdOf(r.name), title: r.title, property: r.property }))
+  const found = fieldHits({ customers, jobs }, viewer, q)
+  const people = new Set(found.filter((h) => h.kind === "customer").map((h) => h.id))
+  const open = stops.filter((s) => !s.done && people.has(customerIdOf(s.customer))).map((s): SearchHit => ({ kind: "visit", id: s.id, title: s.street, detail: stopLine(s, day).replace(`, ${s.street}`, ""), href: `/admin/schedule?visit=${s.id}` }))
+  return [...found.filter((h) => h.kind === "customer"), ...open, ...found.filter((h) => h.kind !== "customer"), ...(viewer.role === "admin" ? await searchDesign({ invoices: INVOICES })(q) : [])]
+}
+
+
+/** An admin's day in money: the office's Today strip's own function and labels, over this day's visits at their lines' price. */
+export function dayMoneyOf(stops: readonly FieldStop[], day: string): { label: string; value: string }[] {
+  const figures = todayMoney(stops.flatMap((s) => (s.visit && !s.notDone ? [{ ...s.visit, ...(s.done ? { status: "completed" as const, completedOn: s.visit.completedOn ?? day } : {}), ...(s.done && s.money === "paid" && !(s.visit.payments ?? []).length ? { payments: [{ id: `pay-${s.id}`, visitId: s.id, amount: s.price, method: "cash", status: "succeeded" as const }] } : {}) }] : [])), (v) => stops.find((s) => s.id === v.id)?.price ?? 0, `${day}T19:00:00Z`)
+  return [{ label: "Today", value: money(figures.today) }, { label: "Complete", value: money(figures.done) }, { label: "Ahead", value: money(figures.ahead) }, { label: "Unpaid", value: money(figures.owed) }]
+}
+
+/** The customers messages are about, as the Inbox and the threads read them. */
+export const messagePeople = (): MessagePerson[] => [
+  ...MESSAGE_CLIENTS.map((c) => { const name = [c.firstName, c.lastName].filter(Boolean).join(" "); return { clientId: c.id, customerId: customerIdOf(name), name, firstName: c.firstName, street: c.address, ...(c.phone ? { phone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) } }),
+  // a text from a number that is no customer's: titled Unknown (as the backend names it) with its number under it until someone makes it a customer (Jobber's "Unknown")
+  { clientId: UNKNOWN_ID, customerId: UNKNOWN_ID, name: "Unknown", firstName: "", phone: UNKNOWN_NUMBER },
+]

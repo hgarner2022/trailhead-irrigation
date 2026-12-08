@@ -10,6 +10,7 @@ import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
+import { serviceCost } from "@/lib/services"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { customerFields, propertyInput } from "../customers/schemas"
@@ -22,6 +23,7 @@ import { eventsOfJson, newestNoteText } from "../events/queries"
 import { loadVisit, visitOut } from "./queries"
 import { VisitOut } from "./schemas"
 import { assignee, PersonIdAlias, placeVisit } from "./handlers"
+import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
 
 const OPEN_STATES = ["unscheduled", "scheduled"] as const
 
@@ -33,6 +35,7 @@ async function loadOpen(ctx: Parameters<typeof loadVisit>[0], id: string, what: 
 
 export const visitsMarkNotDone = defineHandler({
   name: "visits.markNotDone",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/not-done",
   scope: "write",
@@ -52,6 +55,7 @@ export const visitsMarkNotDone = defineHandler({
 
 export const visitsUpdate = defineHandler({
   name: "visits.update",
+  tech: { refs: (i) => [["visit", i.id], ["person", i.personId ?? i.truckId]] },
   method: "PATCH",
   path: "/visits/{id}",
   scope: "write",
@@ -118,6 +122,7 @@ export const visitsUpdate = defineHandler({
 
 export const visitsCancel = defineHandler({
   name: "visits.cancel",
+  tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/cancel",
   scope: "write",
@@ -148,8 +153,16 @@ export const visitsCancel = defineHandler({
 
 const NewCustomer = z.object({ ...customerFields, lastName: z.string().min(1).max(80), property: propertyInput, accessNote: z.string().max(500).optional() })
 
+/** A service row's price for a zone count: its per-zone rule, the base when the zones are unknown; undefined for a quoted service. */
+export function servicePriceFor(service: Pick<typeof s.service.$inferSelect, "price" | "includedZones" | "extraZonePrice">, zones: number | null): number | undefined {
+  if (service.price === null) return undefined
+  const rule = { price: service.price, includedZones: service.includedZones ?? undefined, extraZonePrice: service.extraZonePrice ?? undefined }
+  return serviceCost(rule, zones ?? service.includedZones ?? 0)
+}
+
 export const visitsCreate = defineHandler({
   name: "visits.create",
+  tech: { refs: (i) => [["job", i.jobId], ["customer", i.customerId], ["property", i.propertyId], ["person", i.personId ?? i.truckId]] },
   method: "POST",
   path: "/visits",
   scope: "write",
@@ -190,7 +203,7 @@ export const visitsCreate = defineHandler({
     let existingJob: typeof s.job.$inferSelect | undefined
     if (input.jobId) {
       ;[existingJob] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, input.jobId), eq(s.job.organizationId, org)))
-      if (!existingJob) throw notFound("Job")
+      if (!existingJob || !canSee(ctx, "job", existingJob.id)) throw notFound("Job")
       if (existingJob.cancelledAt) throw new ApiError("unprocessable", "This job is canceled, so it takes no more visits")
       // A job with a season is a Season Pass.
       if (existingJob.season !== null) throw new ApiError("unprocessable", "A Season Pass gets its visits from the pass: add an inspection to it")
@@ -211,21 +224,26 @@ export const visitsCreate = defineHandler({
       created = { customerId: c!.id, propertyId: p!.id }
     } else {
       const [c] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, customerId), eq(s.customer.organizationId, org)))
-      if (!c) throw notFound("Customer")
-      const props = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+      if (!c || !canSee(ctx, "customer", c.id)) throw notFound("Customer")
+      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+      // a tech books only at a yard they already see: never the customer's other properties
+      const props = ownProperties(ctx, everyProp)
       const prop = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]
+      if (!prop && everyProp.length && isTech(ctx)) throw notFound("Property")
       if (!prop) throw new ApiError("unprocessable", "This customer has no address on file; add one first")
       propertyId = prop.id
     }
     let personId = input.personId ?? input.truckId
     if (input.scheduledOn && !personId) {
-      // The default assignee: the first person on the schedule, the owner before anyone else.
-      personId = (await routePeople(ctx))[0]?.id
+      // The default assignee: the first person on the schedule, the owner before anyone else. A tech books onto their own day (they open no one else's).
+      personId = isTech(ctx) ? ownPersonId(ctx) : (await routePeople(ctx))[0]?.id
       if (!personId) throw new ApiError("unprocessable", "No one is on the schedule to take this visit")
     }
-    // The price is the office's, else the service's fixed price (a repair visit), else none until quoted.
+    // The price is the office's, else the service's price for the property's zones (the per-zone rule: a 10-zone turn-on is $165, not the $145 base;
+    // a property with no zone count yet is priced at the base), else a kind's fixed price (a repair visit), else none until quoted.
     const kind = service ? service.kind : input.kind!
-    const price = input.price ?? (service ? (service.price ?? undefined) : defaultVisitPrice(kind as (typeof OFFICE_KINDS)[number]))
+    const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(eq(s.property.id, propertyId)) : []
+    const price = input.price ?? (service ? servicePriceFor(service, yard?.zones ?? null) : defaultVisitPrice(kind as (typeof OFFICE_KINDS)[number]))
     const [job] = existingJob
       ? [existingJob]
       : await ctx.db
@@ -236,6 +254,8 @@ export const visitsCreate = defineHandler({
       .insert(s.visit)
       .values({ organizationId: org, jobId: job!.id, customerId, propertyId, kind, status: "unscheduled", durationMinutes: input.durationMinutes ?? service?.slotMinutes ?? KIND_MINUTES[kind as (typeof OFFICE_KINDS)[number]] })
       .returning({ id: s.visit.id })
+    // a tech sees the visit they have just made, with its job, customer and property (the event below says so from the next call on)
+    admitCreated(ctx, { visitId: made!.id, jobId: job!.id, customerId, propertyId })
     const line = service ? { name: LINE_NAMES[service.kind] ?? service.name, description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
     await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
     if (input.scheduledOn) {

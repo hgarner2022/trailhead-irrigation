@@ -2,22 +2,25 @@ import "server-only"
 import { and, asc, eq, gte, lte, notInArray } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
 import { runSchedule } from "@/lib/scheduling/server/run"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { OfferOut } from "./offers"
-import { windowText } from "@/emails/format"
+import { timeText } from "@/emails/format"
 import { OFFERED } from "@/lib/pass/server/area-days"
 import { inBookableWindow, windowWords } from "@/lib/services-window"
 import { listPeople, resolvePersonId, Role, routePeople } from "../people/handlers"
 import { PersonIdAlias } from "../visits/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 import { VisitOut } from "../visits/schemas"
+import { inScope, canSeePerson, ownOffers } from "../visible"
 
 export const scheduleRun = defineHandler({
   name: "schedule.run",
+  tech: "deny",
   method: "POST",
   path: "/schedule/run",
   scope: "admin",
@@ -34,6 +37,7 @@ const WeekPerson = z.object({ id: Id, name: z.string(), role: Role, truck: z.str
 
 export const scheduleWeek = defineHandler({
   name: "schedule.week",
+  tech: "filtered",
   method: "GET",
   path: "/schedule/week",
   scope: "read",
@@ -49,12 +53,12 @@ export const scheduleWeek = defineHandler({
   async run(ctx, input) {
     const to = addDays(input.from, 6)
     // Everyone with a truck, in or out of service: a visit still on someone who left stays readable in the grid.
-    const people = (await listPeople(ctx)).filter((p) => p.truck !== null).map((p) => ({ id: p.id, name: p.name, role: p.role, truck: p.truck, workingDays: p.workingDays, active: p.active }))
+    const people = (await listPeople(ctx)).filter((p) => p.truck !== null && canSeePerson(ctx, p.id)).map((p) => ({ id: p.id, name: p.name, role: normalizeRole(p.role), truck: p.truck, workingDays: p.workingDays, active: p.active }))
     const visits = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), gte(s.visit.scheduledOn, input.from), lte(s.visit.scheduledOn, to), notInArray(s.visit.status, ["cancelled", "skipped"])))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), gte(s.visit.scheduledOn, input.from), lte(s.visit.scheduledOn, to), notInArray(s.visit.status, ["cancelled", "skipped"]), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.scheduledOn), asc(s.visit.stopOrder), asc(s.visit.startTime), asc(s.visit.id))
     const tray = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.status, "unscheduled")))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.status, "unscheduled"), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.createdAt), asc(s.visit.id))
       .limit(200)
     return {
@@ -83,6 +87,7 @@ const Stop = z.object({
 
 export const scheduleDay = defineHandler({
   name: "schedule.day",
+  tech: { refs: (i) => [["person", i.personId ?? i.truckId]] },
   method: "GET",
   path: "/schedule/day",
   scope: "read",
@@ -97,7 +102,7 @@ export const scheduleDay = defineHandler({
     const filterId = input.personId ?? input.truckId
     const personId = filterId ? await resolvePersonId(ctx, filterId) : undefined
     const rows = await visitsQuery(ctx.db)
-      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.scheduledOn, input.day), personId ? eq(s.visit.personId, personId) : undefined, notInArray(s.visit.status, ["cancelled", "skipped"])))
+      .where(and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.scheduledOn, input.day), personId ? eq(s.visit.personId, personId) : undefined, notInArray(s.visit.status, ["cancelled", "skipped"]), inScope(ctx, s.visit.id, "visit")))
       .orderBy(asc(s.visit.personId), asc(s.visit.stopOrder), asc(s.visit.startTime), asc(s.visit.id))
     const position = new Map<string, number>()
     return {
@@ -118,6 +123,7 @@ const slotPerson = { personId: Id, personName: z.string() }
 
 export const scheduleSlots = defineHandler({
   name: "schedule.slots",
+  tech: "filtered",
   method: "GET",
   path: "/schedule/slots",
   scope: "read",
@@ -142,7 +148,8 @@ export const scheduleSlots = defineHandler({
     const data: { day: string; personId: string; personName: string; remaining: number; slotMinutes: number; starts: string[] }[] = []
     for (const o of open) {
       if (o.day < first || o.day > last) continue
-      const persons = [...new Set(o.slots.map((x) => x.personId))]
+      // a tech reads only their own open starts (who else is free is their schedule)
+      const persons = [...new Set(o.slots.map((x) => x.personId))].filter((id) => canSeePerson(ctx, id))
       for (const personId of persons) {
         const starts = o.slots.filter((x) => x.personId === personId).map((x) => x.start).sort()
         data.push({ day: o.day, personId, personName: names.get(personId) ?? "", remaining: starts.length, slotMinutes: service.slotMinutes, starts })
@@ -156,6 +163,7 @@ const PassKind = z.enum(["turn-on", "inspection", "blowout"])
 
 export const scheduleOfferDays = defineHandler({
   name: "schedule.offerDays",
+  tech: "filtered",
   method: "GET",
   path: "/schedule/offer-days",
   scope: "read",
@@ -163,12 +171,12 @@ export const scheduleOfferDays = defineHandler({
   summary: "The best open days for one pass visit that does not exist yet, for the checkout's \"Your days\" step, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length inside someone's hours under their cap, soonest days first with nearness to the customer's town (and street, when `lat` and `lng` are given) ordering them. `days` keeps its old shape (the day, the person who would take it, the start of the best open time and the two-hour window around it) in date order; `offers` adds each day's label, the one to preselect and every open start time. Fewer open days gives fewer days; none gives an empty list.",
   input: z.object({ town: Town, kind: PassKind, season: z.coerce.number().int().min(2026).max(2100), zones: z.coerce.number().int().min(1).max(16), lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional(), count: z.coerce.number().int().min(1).max(5).optional() }),
   output: z.object({
-    days: z.array(z.object({ day: Day, ...slotPerson, start: z.string().describe("HH:MM, Mountain."), window: z.string().describe("The two-hour window, \"8 to 10 am\".") })),
+    days: z.array(z.object({ day: Day, ...slotPerson, start: z.string().describe("HH:MM, Mountain."), window: z.string().describe("The exact start, \"8:00 am\".") })),
     offers: z.array(OfferOut),
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
-    const offers = await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED }))
-    return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: windowText(o.slots[0]!.start) })), offers }
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED })))
+    return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: timeText(o.slots[0]!.start) })), offers }
   },
 })

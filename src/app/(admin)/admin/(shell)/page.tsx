@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "Home" }
 export const dynamic = "force-dynamic"
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ customer?: string; job?: string; visit?: string }> }) {
-  const principal = await requireAdmin()
+  await requireAdmin()
   const { customer, job, visit } = await searchParams
   const data = await getAdminData("live")
-  return <HomeScreen data={data} today={new Date().toISOString()} readOnly={principal.role === "tech"} onAttentionAction={attentionAction} onDismiss={dismissAttention} visitActions={visitActions} jobActions={jobActions} customerActions={{ recordMarketingOptOut }} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
+  return <HomeScreen data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} visitActions={visitActions} jobActions={jobActions} customerActions={{ recordMarketingOptOut }} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
 }

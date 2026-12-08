@@ -25,6 +25,17 @@ export function paidTotal(payments: readonly Pick<MoneyPayment, "amount" | "stat
 }
 
 /**
+ * The word a job reads after a refund (Hannah, Nov 19 2026: after a refund a job must read Refunded, never Unpaid): "Refunded" when its payments
+ * net to zero after a refund row, "Paid, $50 refunded" when some of it came back and some stays paid, null when nothing was refunded.
+ */
+export function refundWord(payments: readonly Pick<MoneyPayment, "amount" | "status">[]): string | null {
+  const ok = payments.filter((p) => p.status === "succeeded")
+  const refunded = -ok.filter((p) => p.amount < 0).reduce((n, p) => n + p.amount, 0)
+  if (refunded <= 0) return null
+  return paidTotal(ok) <= 0 ? "Refunded" : `Paid, $${refunded} refunded`
+}
+
+/**
  * Whether a visit's money is settled: its rows net above zero and, for a priced visit, at least the price. A visit nothing has
  * priced yet is paid by any positive payment (the payment is its price). The one rule every screen and the API read.
  */
@@ -127,7 +138,7 @@ export function jobMoney(
   // A visit is paid by its own rows and by its share of the payments made on the job as a whole (`allocateJobPayments`).
   const credit = allocateJobPayments(payments, live.map((v) => ({ id: v.id, done: Boolean(v.done), price: v.price ?? 0, doneOn: v.doneOn })), paidBillVisitIds)
   const paidVisits = live.filter((v) => isPaid([...payments.filter((p) => p.visitId === v.id), ...(credit.get(v.id) ?? [])], v.price)).length
-  // A Season Pass is charged to its card after each visit: until a visit is done and unpaid nothing is owed yet, so it is not "unpaid".
+  // A Season Pass is charged to its card after each visit: until a visit is complete and unpaid nothing is owed yet, so it is not "unpaid".
   if (pass && !live.some((v) => pass.doneVisitIds.includes(v.id) && !isPaid([...payments.filter((p) => p.visitId === v.id), ...(credit.get(v.id) ?? [])], v.price))) {
     return { paid, total, owed, words: `$${owed}, charged after each visit`, billSent: false }
   }

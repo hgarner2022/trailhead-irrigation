@@ -11,7 +11,7 @@ import { visitColumns, visitCard } from "./visits-columns"
 import { KIND_OPTIONS, MONEY_OPTIONS, WORK_OPTIONS, visitRows, visitsContext, type VisitRow } from "./visits-model"
 
 // The Schedule's third view, List (docs/plans/2026-11-18-admin-holistic-design.md, 4 and 5.2): every visit of the season on the one data grid,
-// the old Visits page under another name. Customer, Town, Service, Day, Time, Who, Status (the pill, with the reason after a Not done) and Money (one
+// the old Visits page under another name. Customer, Town, Service, Day, Time, Who, Status (the pill, with the reason after a Not complete) and Money (one
 // cell: the price, then what happened to it); filters in the same names; search by name or street. A row opens the visit's panel in place through the
 // screen's record host. `forJob` (`?forJob=` in the address) keeps only one job's visits and says so, with a link back to all of them. Work with no day
 // is Unscheduled, a day's work is Day, today's is Home; any other slice is this view.
@@ -24,6 +24,10 @@ export interface VisitsListProps {
   forJob?: string
   /** filter chips set on first render: Home's money line links here with the visits its figure counts */
   defaultFilters?: { column: string; values: string[] }[]
+  /** a row opens somewhere other than the panel (the prototype's job page) */
+  onOpenVisit?: (visitId: string) => void
+  /** the whole row opens the visit, by pressing the first cell's link (the reviewed admin's one link a row; the Schedule prototype passes it) */
+  rowOpens?: boolean
 }
 
 const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
@@ -31,8 +35,9 @@ const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broo
 /** The line over the grid when the list is filtered to one job: which job and how many visits. */
 const jobLine = (rows: VisitRow[]) => (rows.length === 0 ? "No visits on that job." : `${rows[0]!.jobLabel}: ${rows.length} ${rows.length === 1 ? "visit" : "visits"}.`)
 
-export function VisitsList({ data, today, forJob, defaultFilters }: VisitsListProps) {
-  const open = useOpenVisit()
+export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, rowOpens }: VisitsListProps) {
+  const host = useOpenVisit()
+  const open = onOpenVisit ?? host
   const all = useMemo(() => visitRows(data, today), [data, today])
   const rows = useMemo(() => (forJob ? all.filter((r) => r.jobId === forJob) : all), [all, forJob])
   const filters = useMemo(
@@ -48,7 +53,7 @@ export function VisitsList({ data, today, forJob, defaultFilters }: VisitsListPr
   return (
     <div data-slot="visits-list" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p data-slot="list-context" className="text-sm text-muted-foreground">
+        <p data-slot="list-context" className="type-admin-body text-muted-foreground">
           {forJob ? jobLine(rows) : visitsContext(rows)}
         </p>
         {forJob && (
@@ -65,6 +70,7 @@ export function VisitsList({ data, today, forJob, defaultFilters }: VisitsListPr
         search={{ column: "name", placeholder: "Search by name or street" }}
         filters={filters}
         onOpen={(row) => open?.(row.id)}
+        rowOpens={rowOpens}
         exportName="visits"
         defaultFilters={defaultFilters}
         pageSize={25}

@@ -9,6 +9,7 @@
  */
 
 import type { Pass, PassVisit, TimingPreference, Visit } from "./types"
+import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 
 /** Where the reader is: every clock and calendar word in the app is in Mountain time. */
 export const TIME_ZONE = "America/Denver"
@@ -26,21 +27,21 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * week of May, the second week of October) is said once, in the timing
  * step's helper text.
  */
-export function preferenceLabel(kind: "turn-on" | "blowout", preference: TimingPreference): string {
-  return `${PREFERENCE_WORDS[preference]} ${kind === "turn-on" ? "May" : "October"}`
+export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
+  return `${PREFERENCE_WORDS[preference]} ${timingMonthName(kind, timing)}`
 }
 
 const PREFERENCE_WORDS: Record<TimingPreference, string> = { earlier: "Early", recommended: "Mid", later: "Late" }
 
 /** A preference inside a sentence: "early May", "mid October". */
-export function preferencePhrase(kind: "turn-on" | "blowout", preference: TimingPreference): string {
-  const label = preferenceLabel(kind, preference)
+export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
+  const label = preferenceLabel(kind, preference, timing)
   return `${label.charAt(0).toLowerCase()}${label.slice(1)}`
 }
 
-/** The pass's preference for a visit kind; null for the inspection, which asks none. */
-export function preferenceOf(pass: Pick<Pass, "turnOnPreference" | "blowoutPreference">, kind: PassVisit["kind"]): TimingPreference | null {
-  return kind === "turn-on" ? pass.turnOnPreference : kind === "blowout" ? pass.blowoutPreference : null
+/** The pass's preference for a visit kind; null for an inspection added with a day. */
+export function preferenceOf(pass: Pick<Pass, "turnOnPreference" | "blowoutPreference"> & { inspectionPreference?: TimingPreference }, kind: PassVisit["kind"]): TimingPreference | null {
+  return kind === "turn-on" ? pass.turnOnPreference : kind === "blowout" ? pass.blowoutPreference : (pass.inspectionPreference ?? null)
 }
 
 /**
@@ -96,6 +97,26 @@ export function writtenDate(iso: string, timeZone?: string): string {
   const { month, day } = monthDay(iso, timeZone)
   return `${monthName(month)} ${day}`
 }
+
+/** "$1,234": whole dollars exactly as given, with the thousands comma. The one money format; a list, a card, a band and a message all read it. */
+export const money = (n: number) => `$${n.toLocaleString("en-US")}`
+
+/** "$1,235": rounds to the dollar first, for an amount that is computed (a deposit share). */
+export const moneyRounded = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`
+
+/** "-$45": a credit or a refund reads with the sign first, never "$-45". */
+export const moneySigned = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US")}`
+
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+/** "Tuesday" for a calendar day ("2026-05-05"). */
+export const weekdayName = (day: string) => WEEKDAY_NAMES[new Date(`${day}T12:00:00Z`).getUTCDay()]!
+
+/** "Tue, Apr 28": a day with its weekday, for a card, a band or a panel. */
+export const shortDay = (day: string) => `${weekdayName(day).slice(0, 3)}, ${shortDate(day)}`
+
+/** "Tuesday, May 5": a day written out, where there is room. */
+export const longDay = (day: string) => `${weekdayName(day)}, ${writtenDate(day)}`
 
 /** The word for each visit kind in a sentence; "other" reads as "visit". */
 export const KIND_WORDS: Record<Visit["kind"], string> = {

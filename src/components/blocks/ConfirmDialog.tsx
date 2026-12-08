@@ -22,11 +22,13 @@ export interface ConfirmDialogProps {
   /** the question cannot go ahead, and why; shown in place of the message */
   blocked?: string
   children?: ReactNode
-  /** the verb of the confirm button: "Cancel visit", "Refund $145", "Mark done" */
+  /** the verb of the confirm button: "Cancel visit", "Refund $145", "Mark complete" */
   confirmLabel?: string
   /** the thing the button does is hard to take back: its dismiss reads "Keep it" instead of "Cancel" */
   destructive?: boolean
   confirmDisabled?: boolean
+  /** the dismiss button's words when "Cancel" or "Keep it" would not say it (the booking form's "Keep booking") */
+  dismissLabel?: string
   open: boolean
   onOpenChange: (open: boolean) => void
   /** runs the confirm; answers the API's outcome. `variant` is what `renderConfirm` passed (which of a split button's two ways was pressed) */
@@ -36,12 +38,12 @@ export interface ConfirmDialogProps {
   /** what the catalog logs when there is no action */
   log?: string
   actions?: "confirm" | "none"
-  size?: "sm" | "md"
+  size?: "sm" | "md" | "lg"
   /** data-slot of the dialog, for the screens' own tests */
   slot?: string
 }
 
-export function ConfirmDialog({ title, message, blocked, children, confirmLabel, destructive = false, confirmDisabled, open, onOpenChange, onConfirm, renderConfirm, log, actions = "confirm", size = "sm", slot }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, message, blocked, children, confirmLabel, destructive = false, confirmDisabled, dismissLabel, open, onOpenChange, onConfirm, renderConfirm, log, actions = "confirm", size = "sm", slot }: ConfirmDialogProps) {
   const [pending, start] = usePending()
   const [problem, setProblem] = useState("")
   const confirm = (variant?: string) => {
@@ -58,23 +60,24 @@ export function ConfirmDialog({ title, message, blocked, children, confirmLabel,
   const text = blocked ?? message
   return (
     <Dialog open={open} onOpenChange={(next) => (setProblem(""), onOpenChange(next))}>
-      <DialogContent showCloseButton={false} data-slot={slot ?? "confirm-dialog"} className={size === "md" ? "sm:max-w-md" : "sm:max-w-[400px]"}>
+      <DialogContent showCloseButton={false} data-slot={slot ?? "confirm-dialog"} className={cn("flex max-h-[92svh] flex-col overflow-hidden", size === "lg" ? "sm:max-w-xl" : size === "md" ? "sm:max-w-md" : "sm:max-w-[400px]")}>
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl font-semibold text-navy">{title}</DialogTitle>
+          <DialogTitle className="type-heading! text-navy">{title}</DialogTitle>
           {text ? <DialogDescription>{text}</DialogDescription> : <DialogDescription className="sr-only">{title}</DialogDescription>}
         </DialogHeader>
-        {children}
-        <p role="alert" className="text-sm text-destructive empty:hidden">
+        {/* a long body (a month calendar) scrolls here, so the title and the buttons stay in view on a phone */}
+        {children && <div data-slot="dialog-body" className="-mx-6 grid min-h-0 gap-4 overflow-y-auto px-6 py-1">{children}</div>}
+        <p role="alert" className="type-admin-body text-destructive empty:hidden">
           {problem}
         </p>
         {actions === "confirm" && (
           <DialogFooter>
-            <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
-              {destructive || blocked ? "Keep it" : "Cancel"}
+            <Button size="touch" variant="outline" onClick={() => onOpenChange(false)}>
+              {dismissLabel ?? (destructive || blocked ? "Keep it" : "Cancel")}
             </Button>
             {!blocked && renderConfirm && renderConfirm({ confirm, pending: pending || Boolean(confirmDisabled) })}
             {!blocked && !renderConfirm && confirmLabel && (
-              <Button className={cn("min-h-11", destructive && "bg-destructive text-white hover:bg-destructive/90")} onClick={() => confirm()} disabled={pending || confirmDisabled}>
+              <Button size="touch" variant={destructive ? "destructive" : "default"} onClick={() => confirm()} disabled={pending || confirmDisabled}>
                 {confirmLabel}
               </Button>
             )}

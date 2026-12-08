@@ -4,16 +4,17 @@ import { NextVisitCard, type NextVisitProps } from "./NextVisitCard"
 import { TextRyan } from "./TextRyan"
 
 const booked: NextVisitProps = {
-  heading: "Wednesday, April 28",
-  detail: "We'll text your window the day before.",
+  // the visit was booked with a day AND a time, so the exact time shows at once and there is no promise of a later one (Hannah, Dec 3 2026)
+  heading: "Wednesday, April 28 at 10:30 am",
+  detail: "",
   service: "Spring turn-on",
-  where: "412 Briggs Street, Erie",
+  where: "480 Briggs St, Erie",
   label: "Season Pass 2027",
   mustBeHome: true,
   href: "/account/visits/v1",
   actions: (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <Button>Reschedule</Button>
+      <Button>Pick another day</Button>
       <Button variant="link" className="h-auto px-0 py-2 text-destructive">
         Cancel visit
       </Button>
@@ -36,7 +37,10 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 export const BookedPhone: Story = { ...phone }
 export const BookedLaptop: Story = { ...laptop }
 /** The day-before text went out: the window and who is coming. */
-export const WindowToldPhone: Story = { ...phone, args: { visit: { ...booked, detail: "Between 8 and 10 am, with Ryan." } } }
+/** A day with no chosen time (Ryan set the day): the only state that still says the time is texted the day before. */
+export const DayOnlyPhone: Story = { ...phone, args: { visit: { ...booked, heading: "Wednesday, April 28", detail: "We'll text you the time the day before." } } }
+
+export const WindowToldPhone: Story = { ...phone, args: { visit: { ...booked, detail: "Ryan is coming." } } }
 /** Inside 24 hours: Text Ryan and Call Ryan replace the two actions. */
 export const InsideCutoffPhone: Story = { ...phone, args: { visit: { ...booked, actions: <TextRyan textHref="sms:+19706927270" /> } } }
 export const InsideCutoffLaptop: Story = { ...laptop, args: { visit: { ...booked, actions: <TextRyan textHref="sms:+19706927270" /> } } }

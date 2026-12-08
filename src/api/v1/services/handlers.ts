@@ -29,12 +29,19 @@ const fields = {
   slotMinutes: z.number().int().min(15).max(480).multipleOf(15), quoteOnly: z.boolean(),
   bookableFrom: z.string().refine(isMonthDay, "Use a month and day like 04-15").nullable().optional(), bookableTo: z.string().refine(isMonthDay, "Use a month and day like 04-15").nullable().optional(),
 }
-const createInput = z.object({ ...fields, bookable: fields.bookable.default(true), taxable: fields.taxable.default(false), active: fields.active.default(true), quoteOnly: fields.quoteOnly.default(false) })
+// `bookable` left out is the opposite of `quoteOnly` (Book a day, or We quote), so a quoted service needs no second flag.
+const createInput = z.object({ ...fields, bookable: fields.bookable.optional(), taxable: fields.taxable.default(false), active: fields.active.default(true), quoteOnly: fields.quoteOnly.default(false) })
 const out = (r: typeof s.service.$inferSelect) => ({
   id: r.id, key: r.key, name: r.name, description: r.description, kind: r.kind, bookable: r.bookable, taxable: r.taxable, active: r.active,
   minZones: r.minZones, maxZones: r.maxZones, includedZones: r.includedZones, price: r.price, extraZonePrice: r.extraZonePrice, slotMinutes: r.slotMinutes, quoteOnly: r.quoteOnly, bookableFrom: r.bookableFrom, bookableTo: r.bookableTo,
 })
 type Ctx = { db: import("@/db/types").Database; organizationId: string }
+
+/** A row is Book a day, We quote or Off (`onlineModeOf`): never both bookable and quote-only, which Settings and the booking form would read differently. */
+const BOTH_ONLINE = "A service is either booked online or quoted, not both: turn off bookable or quoteOnly"
+function assertOneOnlineMode(row: { bookable: boolean; quoteOnly: boolean }) {
+  if (row.bookable && row.quoteOnly) throw new ApiError("unprocessable", BOTH_ONLINE)
+}
 
 async function load(ctx: Ctx, id: string) {
   const [row] = await ctx.db.select().from(s.service).where(and(eq(s.service.id, id), eq(s.service.organizationId, ctx.organizationId)))
@@ -60,7 +67,8 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
 }
 
 export const servicesList = defineHandler({
-  name: "services.list", method: "GET", path: "/services", scope: "read", summary: "List the services: what each includes, prices, zone bands and slot lengths.",
+  name: "services.list",
+  tech: "open", method: "GET", path: "/services", scope: "read", summary: "List the services: what each includes, prices, zone bands and slot lengths.",
   input: z.object({
     bookable: z.enum(["true", "false"]).optional(),
     active: z.enum(["true", "false"]).optional().describe("Left out, every service is listed, deactivated ones included; true lists only the active ones."),
@@ -83,18 +91,22 @@ export const servicesList = defineHandler({
 })
 
 export const servicesCreate = defineHandler({
-  name: "services.create", method: "POST", path: "/services", scope: "admin", status: 201, summary: "Add a service.",
+  name: "services.create",
+  tech: "deny", method: "POST", path: "/services", scope: "admin", status: 201, summary: "Add a service.",
   input: createInput, output: ServiceOut,
   async run(ctx, input) {
     const [taken] = await ctx.db.select({ id: s.service.id }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.key)))
     if (taken) throw new ApiError("conflict", `A service with the key ${input.key} already exists`)
-    const [row] = await ctx.db.insert(s.service).values({ organizationId: ctx.organizationId, ...input }).returning()
+    const values = { ...input, bookable: input.bookable ?? !input.quoteOnly }
+    assertOneOnlineMode(values)
+    const [row] = await ctx.db.insert(s.service).values({ organizationId: ctx.organizationId, ...values }).returning()
     return out(row!)
   },
 })
 
 export const servicesUpdate = defineHandler({
-  name: "services.update", method: "PATCH", path: "/services/{id}", scope: "admin", summary: "Change a service's name, what it includes, price, zone band, slot length, online booking, the dates it may be booked in, taxable or active. The key does not change; fields left out keep their values.",
+  name: "services.update",
+  tech: "deny", method: "PATCH", path: "/services/{id}", scope: "admin", summary: "Change a service's name, what it includes, price, zone band, slot length, online booking, the dates it may be booked in, taxable or active. The key does not change; fields left out keep their values.",
   input: z.object(fields).omit({ key: true }).partial().extend({ id: idInput.shape.id }), output: ServiceOut,
   async run(ctx, { id, ...changes }) {
     const before = await load(ctx, id)
@@ -102,6 +114,8 @@ export const servicesUpdate = defineHandler({
     const defined: Record<string, unknown> = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))
     // Deactivating also closes online booking, as services.deactivate does; reactivating leaves bookable as it is.
     if (defined.active === false) defined.bookable = false
+    // Only a change to either flag is checked, so an old row with both on can still have its price or text edited (it reads We quote meanwhile).
+    if ("bookable" in defined || "quoteOnly" in defined) assertOneOnlineMode({ bookable: (defined.bookable as boolean | undefined) ?? before.bookable, quoteOnly: (defined.quoteOnly as boolean | undefined) ?? before.quoteOnly })
     if (Object.keys(defined).length) await ctx.db.update(s.service).set(defined).where(eq(s.service.id, id))
     const after = await load(ctx, id)
     if ("bookableFrom" in defined || "bookableTo" in defined) await mirrorWindow(ctx, after)
@@ -111,7 +125,8 @@ export const servicesUpdate = defineHandler({
 })
 
 export const servicesDeactivate = defineHandler({
-  name: "services.deactivate", method: "DELETE", path: "/services/{id}", scope: "admin", summary: "Stop offering a service: inactive and not bookable. Existing visits keep it.",
+  name: "services.deactivate",
+  tech: "deny", method: "DELETE", path: "/services/{id}", scope: "admin", summary: "Stop offering a service: inactive and not bookable. Existing visits keep it.",
   input: idInput, output: ServiceOut,
   async run(ctx, input) {
     await load(ctx, input.id)

@@ -82,12 +82,12 @@ describe("people", () => {
     expect(setPersonName(named, id, "x".repeat(81), actor)).toBe(named)
   })
 
-  it("sets the role in a word and keeps the last owner an owner", () => {
+  it("sets the role in a word and keeps the last admin an admin", () => {
     const admin = setPersonRole(state, "person_truck-2", "admin", actor)
     expect(admin.settings.people[1].role).toBe("admin")
     expect(last(admin)).toMatchObject({ field: "Tech Two role", from: "Tech", to: "Admin" })
     expect(setPersonRole(state, "person_truck-1", "tech", actor)).toBe(state)
-    const two = setPersonRole(state, "person_truck-2", "owner", actor)
+    const two = setPersonRole(state, "person_truck-2", "admin", actor)
     expect(setPersonRole(two, "person_truck-1", "tech", actor).settings.people[0].role).toBe("tech")
     expect(setPersonRole(state, "person_truck-2", "tech", actor)).toBe(state)
   })
@@ -184,7 +184,7 @@ describe("the log", () => {
 })
 
 describe("more people and keys", () => {
-  it("sets the Jobber user and removes a person, logging both, and keeps the last owner", () => {
+  it("sets the Jobber user and removes a person, logging both, and keeps the last admin", () => {
     const user = setPersonText(state, "person_truck-1", "jobberUserId", "jobber-user-9", actor)
     expect(user.settings.people[0].jobberUserId).toBe("jobber-user-9")
     expect(last(user)).toMatchObject({ field: "Ryan Garner Jobber user", from: "jobber-user-1", to: "jobber-user-9" })

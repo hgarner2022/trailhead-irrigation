@@ -53,14 +53,18 @@ describe("AdminShell", () => {
     )
     const nav = within(rail() as HTMLElement)
     const links = nav.getAllByRole("link")
-    expect(links.map((l) => l.textContent)).toEqual(["Home", "Schedule", "Jobs", "Customers", "Reports", "Settings"])
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin", "/admin/schedule", "/admin/jobs", "/admin/customers", "/admin/reports", "/admin/settings"])
+    expect(links.map((l) => l.textContent)).toEqual(["Home", "Schedule", "Customers", "Jobs", "Reports", "Settings"])
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin", "/admin/schedule", "/admin/customers", "/admin/jobs", "/admin/reports", "/admin/settings"])
     // Visits is not a destination: its grid is the Schedule's List view
     expect(nav.queryByRole("link", { name: "Visits" })).toBeNull()
     expect(nav.getByRole("link", { name: "Schedule" })).toHaveAttribute("aria-current", "page")
     expect(nav.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current")
-    expect(screen.getByText("HG")).toBeInTheDocument()
-    expect(nav.getByRole("button", { name: "Sign out Hannah" })).toBeInTheDocument()
+    // the account menu is the rail's footer, bottom left; the top bar no longer holds it
+    const account = screen.getByRole("button", { name: "Account, Hannah" })
+    expect(rail()?.contains(account)).toBe(true)
+    expect(account.closest("[data-slot=sidebar-footer]")).not.toBeNull()
+    expect(document.querySelector("[data-slot=admin-bar]")?.contains(account)).toBe(false)
+    expect(account).toHaveTextContent("Hannah")
     expect(screen.getByText("Screen body")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /toggle sidebar/i })).toBeInTheDocument()
     expect(tabbar()).toBeNull()
@@ -86,7 +90,7 @@ describe("AdminShell", () => {
     expect(rail()).toHaveAttribute("data-state", "collapsed")
   })
 
-  it("renders the tab bar and not the rail on a phone: Home, Schedule, Jobs, Customers and More, each with its label", () => {
+  it("renders the tab bar and not the rail on a phone: Home, Schedule, Customers, Jobs and More, each with its label", () => {
     stubViewport(375)
     render(
       <AdminShell current="jobs" user={user}>
@@ -97,31 +101,34 @@ describe("AdminShell", () => {
     const bar = tabbar() as HTMLElement
     expect(bar).not.toBeNull()
     expect(screen.getByRole("navigation", { name: "Main" })).toBe(bar)
-    expect(within(bar).getAllByRole("link").map((l) => l.textContent)).toEqual(["Home", "Schedule", "Jobs", "Customers"])
-    expect(within(bar).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin", "/admin/schedule", "/admin/jobs", "/admin/customers"])
+    expect(within(bar).getAllByRole("link").map((l) => l.textContent)).toEqual(["Home", "Schedule", "Customers", "Jobs"])
+    expect(within(bar).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin", "/admin/schedule", "/admin/customers", "/admin/jobs"])
     expect(within(bar).getByRole("button", { name: "More" })).toBeInTheDocument()
     expect(within(bar).getByRole("link", { name: "Jobs" })).toHaveAttribute("aria-current", "page")
     expect(screen.getByText("Phone body")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /toggle sidebar/i })).toBeNull()
   })
 
-  it("More holds Reports, Settings and Sign out, and lights while Reports or Settings is the screen", async () => {
+  it("More holds Reports and Settings only, and lights while Reports or Settings is the screen", async () => {
     stubViewport(375)
-    const onSignOut = vi.fn()
     render(
-      <AdminShell current="settings" user={user} onSignOut={onSignOut}>
+      <AdminShell current="settings" user={user}>
         <p>Phone body</p>
       </AdminShell>,
     )
     const more = within(tabbar() as HTMLElement).getByRole("button", { name: "More" })
     expect(more).toHaveAttribute("aria-current", "page")
     await userEvent.click(more)
-    const menu = within(await screen.findByRole("menu"))
-    expect(menu.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Reports", "Settings", "Sign out"])
-    expect(menu.getByRole("menuitem", { name: "Reports" })).toHaveAttribute("href", "/admin/reports")
-    expect(menu.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/admin/settings")
-    await userEvent.click(menu.getByRole("menuitem", { name: /Sign out/ }))
-    expect(onSignOut).toHaveBeenCalledTimes(1)
+    const menu = within(await screen.findByRole("dialog", { name: "More" }))
+    expect(menu.getAllByRole("link").map((i) => i.textContent)).toEqual(["Reports", "Settings"])
+    expect(menu.getByRole("link", { name: "Reports" })).toHaveAttribute("href", "/admin/reports")
+    expect(menu.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/admin/settings")
+    expect(menu.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page")
+    await userEvent.keyboard("{Escape}")
+    // Sign out is in the account menu, on a phone too (the initials in the top bar, no rail)
+    expect(document.querySelector("[data-slot=admin-bar]")?.contains(screen.getByRole("button", { name: "Account, Hannah" }))).toBe(true)
+    await userEvent.click(screen.getByRole("button", { name: "Account, Hannah" }))
+    expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeInTheDocument()
   })
 
   it("renders the switcher slot only when given", () => {

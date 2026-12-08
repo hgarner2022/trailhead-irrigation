@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { DIALOG_TITLE } from "@/components/blocks/dialog-styles"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 // The one cancel link on the pass page and the dialog it opens: the plain
@@ -29,17 +30,17 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
       try {
         const result = await run
         if (result && result.ok === false) {
-          setError(result.message ?? "We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+          setError(result.message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
           return
         }
       } catch {
-        setError("We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+        setError("We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
         return
       } finally {
         setPending(false)
       }
     } else if (run && (run as { ok?: boolean }).ok === false) {
-      setError((run as { message?: string }).message ?? "We couldn't cancel your pass. Try again, or call Ryan at (970) 692-7270.")
+      setError((run as { message?: string }).message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
       return
     }
     setConfirmed(true)
@@ -55,26 +56,26 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
         {confirmed ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl text-navy">Your pass is canceled.</DialogTitle>
+              <DialogTitle className={DIALOG_TITLE}>Your pass is canceled.</DialogTitle>
               <DialogDescription className="text-base">Nothing further is charged.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Back to my pass</Button>
+                <Button size="touch" variant="outline">Back to my pass</Button>
               </DialogClose>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl text-navy">Cancel your Season Pass?</DialogTitle>
+              <DialogTitle className={DIALOG_TITLE}>Cancel your Season Pass?</DialogTitle>
               <DialogDescription className="text-base">Nothing further is charged. Your remaining visits come off the schedule.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Keep my pass</Button>
+                <Button size="touch" variant="outline">Keep my pass</Button>
               </DialogClose>
-              <Button onClick={confirm} disabled={pending}>
+              <Button onClick={confirm} disabled={pending} variant="destructive" size="touch">
                 Cancel my pass
               </Button>
             </DialogFooter>

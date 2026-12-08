@@ -16,7 +16,7 @@ describe("jobOf", () => {
       "needs-a-day": "Unscheduled",
       scheduled: "Scheduled",
       routed: "Routed",
-      done: "Done",
+      done: "Complete",
       charged: "Charged",
       "charge-failed": "Charge failed",
       cancelled: "Canceled",
@@ -51,7 +51,7 @@ describe("jobOf", () => {
     expect(state({ status: "skipped", scheduledOn: "2026-11-20" })).toBe("skipped")
   })
 
-  it("flags Not closed on a job whose day has passed and was not marked done, and on nothing else", () => {
+  it("flags Not closed on a job whose day has passed and was not marked complete, and on nothing else", () => {
     expect(jobOf({ status: "scheduled", scheduledOn: "2026-11-11" }, TODAY)).toMatchObject({ state: "scheduled", notClosed: true, day: "2026-11-11" })
     expect(jobOf({ status: "scheduled", scheduledOn: "2026-11-11", startTime: "08:00" }, TODAY).notClosed).toBe(true)
     // Today is not yet past, and a job with a day ahead is open, not unclosed.
@@ -153,8 +153,8 @@ describe("statesOf: the work pill and the money pill", () => {
     expect(s({ status: "scheduled", scheduledOn: "2026-11-09", startTime: "08:00" })).toMatchObject({ work: "scheduled", dayPassed: true, workLabel: "Scheduled" })
     expect(s({ status: "scheduled", scheduledOn: "2026-11-12" }).dayPassed).toBe(false)
   })
-  it("says Not done with the reason until the visit has a day again", () => {
-    expect(s({ status: "unscheduled", notDoneReason: "no-water" })).toMatchObject({ work: "not-done", workLabel: "Not done, no water on" })
+  it("says Not complete with the reason until the visit has a day again", () => {
+    expect(s({ status: "unscheduled", notDoneReason: "no-water" })).toMatchObject({ work: "not-done", workLabel: "Not complete, no water on" })
     expect(s({ status: "scheduled", scheduledOn: "2026-11-20", notDoneReason: "no-water" }).work).toBe("scheduled")
   })
   it("says how the money came, or that it failed or an invoice is out", () => {
@@ -170,7 +170,7 @@ describe("statesOf: the work pill and the money pill", () => {
     expect(s({ ...done, invoice: { ...invoice, status: "overdue" } }).money).toBe("bill-sent")
     expect(s({ ...done, invoice, ...charged("check") }).money).toBe("paid")
     expect(s({ ...done, invoice, chargeFailed: true }).money).toBe("failed")
-    // a visit that is not done yet reads nothing, whatever invoice its job has
+    // a visit that is not complete yet reads nothing, whatever invoice its job has
     expect(s({ status: "scheduled", scheduledOn: "2026-11-20", invoice }).money).toBe("not-yet")
   })
   it("reads a failed charge from the customer's card for every done pass visit, whichever pass it is on", () => {

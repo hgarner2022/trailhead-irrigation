@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
+import { pickDay, pickTime } from "@/components/blocks/day-calendar-kit"
 import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Visit } from "@/lib/admin/types"
@@ -112,7 +113,7 @@ describe("visits-model", () => {
     expect(rows.find((r) => r.id === "a")!.moneyLabel).toBe("")
     expect(rows.find((r) => r.id === "b")!.workLabel).toBe("Unscheduled")
     expect(rows.find((r) => r.id === "d")!.moneyLabel).toBe("Unpaid")
-    expect(visitsContext(rows)).toBe("4 visits this season. 1 unscheduled. 1 done and unpaid.")
+    expect(visitsContext(rows)).toBe("4 visits this season. 1 unscheduled. 1 complete and unpaid.")
     expect(visitsContext(visitRows({ ...data, visits: [mine[0]!] }, TODAY))).toBe("1 visit this season.")
   })
 })
@@ -196,9 +197,8 @@ describe("VisitsScreen", () => {
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }))
     const move = ask()
     expect(move.getByText("Moves the repair to Fri, Nov 20.")).toBeInTheDocument()
-    await userEvent.clear(move.getByLabelText("Day"))
-    await userEvent.type(move.getByLabelText("Day"), "2026-11-24")
-    await userEvent.selectOptions(move.getByLabelText("Time"), "09:00")
+    await pickDay(move, userEvent, "2026-11-24")
+    await pickTime(move, userEvent, "09:00")
     await userEvent.click(move.getByRole("button", { name: "Move and text the customer" }))
     expect(a.move).toHaveBeenCalledWith("a", "2026-11-24", "09:00", { notify: true })
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }))
@@ -209,12 +209,12 @@ describe("VisitsScreen", () => {
     const a = actions({ move: vi.fn().mockResolvedValue({ ok: false, message: "Truck 1 is full of repair visits on 2026-11-24" }) })
     renderScreen(a, { defaultVisitId: "a" })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }))
-    fireEvent.change(ask().getByLabelText("Day"), { target: { value: "2026-11-25" } })
+    await pickDay(ask(), userEvent, "2026-11-25")
     await userEvent.click(ask().getByRole("button", { name: "Move and text the customer" }))
     expect(await screen.findByText("Truck 1 is full of repair visits on 2026-11-24")).toBeInTheDocument()
   })
 
-  it("Mark done is the footer's primary and opens one dialog; it writes the done fact and nothing else, then How is this paid? opens", async () => {
+  it("Mark complete is the footer's primary and opens one dialog; it writes the done fact and nothing else, then How is this paid? opens", async () => {
     const a = actions()
     const withDay: AdminData = { ...data, visits: [visit({ id: "t", scheduledOn: "2026-11-12", startAt: "2026-11-12T15:00:00Z" })], jobs: [] }
     render(
@@ -222,11 +222,11 @@ describe("VisitsScreen", () => {
         <VisitsScreen data={withDay} today={TODAY} actions={a} defaultVisitId="t" />
       </UndoToastProvider>,
     )
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark done" }))
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark complete" }))
     const done = within(screen.getAllByRole("dialog").at(-1)!)
-    expect(done.getByRole("heading", { name: "Mark done" })).toBeInTheDocument()
+    expect(done.getByRole("heading", { name: "Mark complete" })).toBeInTheDocument()
     expect(done.getByText(/Nothing is charged/)).toBeInTheDocument()
-    await userEvent.click(done.getByRole("button", { name: "Mark done" }))
+    await userEvent.click(done.getByRole("button", { name: "Mark complete" }))
     expect(a.markDone).toHaveBeenCalledWith("t", {})
     expect(a.chargeCard).not.toHaveBeenCalled()
     expect(a.recordPayment).not.toHaveBeenCalled()
@@ -235,17 +235,17 @@ describe("VisitsScreen", () => {
   it("a visit whose day is ahead asks \"This visit is scheduled for Friday. Mark it done today?\" before it marks anything", async () => {
     const a = actions()
     renderScreen(a, { defaultVisitId: "a" })
-    // before its day the footer leads with Move and keeps Mark done under More
-    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Mark done" })).toBeNull()
-    await more("Mark done")
-    expect(ask().getByRole("heading", { name: "Mark done today?" })).toBeInTheDocument()
+    // before its day the footer leads with Move and keeps Mark complete under More
+    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Mark complete" })).toBeNull()
+    await more("Mark complete")
+    expect(ask().getByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
     expect(ask().getByText("This visit is scheduled for Friday. Mark it done today?")).toBeInTheDocument()
     expect(a.markDone).not.toHaveBeenCalled()
     await userEvent.click(ask().getByRole("button", { name: "Cancel" }))
     expect(a.markDone).not.toHaveBeenCalled()
   })
 
-  it("Mark done on a visit with no price needs no question", async () => {
+  it("Mark complete on a visit with no price needs no question", async () => {
     const a = actions()
     const withDay: AdminData = { ...data, visits: [visit({ id: "q", clientName: "Quinn Vale", clientId: "cx", price: 0, scheduledOn: "2026-11-12", startAt: "2026-11-12T15:00:00Z" })] }
     render(
@@ -253,18 +253,20 @@ describe("VisitsScreen", () => {
         <VisitsScreen data={withDay} today={TODAY} actions={a} defaultVisitId="q" />
       </UndoToastProvider>,
     )
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark done" }))
-    await userEvent.click(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: "Mark done" }))
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark complete" }))
+    await userEvent.click(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: "Mark complete" }))
     expect(a.markDone).toHaveBeenCalledWith("q", {})
   })
 
-  it("Not done is a footer button on the visit's day and sends the reason in one dialog", async () => {
+  it("Not complete is a footer button on the visit's day and sends the reason in one dialog", async () => {
     const a = actions()
     const today: AdminData = { ...data, visits: [visit({ id: "t", scheduledOn: "2026-11-12", startAt: "2026-11-12T15:00:00Z" })], jobs: [] }
     renderScreen(a, { defaultVisitId: "t", data: today })
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Not done" }))
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Not complete" }))
+    // nothing is chosen: Pick a new day is off until a reason is
+    expect(ask().getByRole("button", { name: "Pick a new day" })).toBeDisabled()
     await userEvent.selectOptions(ask().getByLabelText("Why"), "no-water")
-    await userEvent.click(ask().getByRole("button", { name: "Mark not done" }))
+    await userEvent.click(ask().getByRole("button", { name: "Pick a new day" }))
     expect(a.markNotDone).toHaveBeenCalledWith("t", "no-water", undefined)
   })
 
@@ -304,7 +306,7 @@ describe("VisitsScreen", () => {
   // Beat two is the panel itself now, so what the choices say is read from the one dialog there is.
   const collect = () => within(screen.getByRole("dialog"))
 
-  it("a done and unpaid one-off leads with Collect $145 and asks How is this paid? with Check selected when there is no card", async () => {
+  it("a complete and unpaid one-off leads with Collect $145 and asks How is this paid? with Check selected when there is no card", async () => {
     const a = actions()
     await openUnpaid(a, { ...data, visits: [doneUnpaid()], jobs: [unpaidJob] })
     expect(collect().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
@@ -363,7 +365,7 @@ describe("VisitsScreen", () => {
     expect(collect().queryByLabelText("Send an invoice", { exact: false })).toBeNull()
   })
 
-  it("a tech who may collect sees Mark done and Collect, with no Refund, Move, Edit or Cancel", async () => {
+  it("a tech who may collect sees Mark complete and Collect, with no Refund, Move, Edit or Cancel", async () => {
     const a = actions()
     const paid = doneUnpaid({ payments: [{ id: "pay-u", visitId: "u", amount: 145, method: "check", status: "succeeded", paidOn: "2026-11-10" }] })
     const { unmount } = render(
@@ -380,7 +382,7 @@ describe("VisitsScreen", () => {
     )
     const panel = within(screen.getByRole("dialog"))
     expect(panel.getByRole("button", { name: "Collect $145" })).toBeInTheDocument()
-    for (const name of ["Move", "Not done", "Cancel visit", "Send a text", "Edit"]) expect(panel.queryByRole("button", { name })).toBeNull()
+    for (const name of ["Move", "Not complete", "Cancel visit", "Send a text", "Edit"]) expect(panel.queryByRole("button", { name })).toBeNull()
     await userEvent.click(panel.getByRole("button", { name: "Collect $145" }))
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Record $145 paid" }))
     expect(a.recordPayment).toHaveBeenCalledWith("u", { method: "check" })
@@ -412,7 +414,7 @@ describe("VisitsScreen", () => {
       </UndoToastProvider>,
     )
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "More" }))
-    expect(screen.queryByRole("menuitem", { name: "Undo done" })).toBeNull()
+    expect(screen.queryByRole("menuitem", { name: "Undo complete" })).toBeNull()
     await userEvent.click(await screen.findByRole("menuitem", { name: "Refund $145" }))
     expect(ask().getByText(/nothing is deleted/i)).toBeInTheDocument()
     expect(ask().getByRole("button", { name: "Keep it" })).toBeInTheDocument()
@@ -474,18 +476,18 @@ describe("VisitsScreen", () => {
     expect(collect().getAllByRole("radio").every((r) => !(r as HTMLInputElement).disabled)).toBe(true)
   })
 
-  it("Undo done is offered while no payment row exists and acts at once", async () => {
+  it("Undo complete is offered while no payment row exists and acts at once", async () => {
     const a = actions()
     render(
       <UndoToastProvider>
         <VisitsScreen data={{ ...data, visits: [doneUnpaid()], jobs: [unpaidJob] }} today={TODAY} actions={a} defaultVisitId="u" />
       </UndoToastProvider>,
     )
-    await more("Undo done")
+    await more("Undo complete")
     expect(a.undoDone).toHaveBeenCalledWith("u")
   })
 
-  it("a done and unpaid job shows the invoice once sent with the dates, Remind and the pay link", async () => {
+  it("a complete and unpaid job shows the invoice once sent with the dates, Remind and the pay link", async () => {
     const a = actions()
     const done = doneUnpaid()
     const job = unpaidJob
@@ -596,11 +598,11 @@ describe("Done and Unpaid on a pass visit", () => {
     expect(a.chargeCard).not.toHaveBeenCalled()
   })
 
-  it("Mark done on a booked pass visit with a card says nothing about charging: the charge is its own step", async () => {
+  it("Mark complete on a booked pass visit with a card says nothing about charging: the charge is its own step", async () => {
     const booked: AdminData = { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [] } : v)) }
     const a = actions()
     open(passVisitId, booked, a)
-    await more("Mark done")
+    await more("Mark complete")
     expect(dialog().getByText(/Nothing is charged/)).toBeInTheDocument()
     expect(within(screen.getByRole("dialog")).queryByText(/Paid another way/)).toBeNull()
     expect(a.chargeCard).not.toHaveBeenCalled()

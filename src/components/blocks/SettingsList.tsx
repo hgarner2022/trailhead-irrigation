@@ -47,7 +47,7 @@ export function SettingsList({ title, description, action, rows, empty, changes,
           <SectionHeading level={2} id="settings-list-title">
             {title}
           </SectionHeading>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+          {description && <p className="type-admin-meta text-muted-foreground">{description}</p>}
         </div>
         {action}
       </div>
@@ -62,7 +62,7 @@ export function SettingsList({ title, description, action, rows, empty, changes,
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <SectionHeading level={3}>{row.title}</SectionHeading>
-                  {row.subtitle && <p className="text-sm text-muted-foreground">{row.subtitle}</p>}
+                  {row.subtitle && <p className="type-admin-meta text-muted-foreground">{row.subtitle}</p>}
                 </div>
                 {row.aside && <div className="flex shrink-0 items-center gap-2">{row.aside}</div>}
               </div>
@@ -85,8 +85,8 @@ export function SettingsList({ title, description, action, rows, empty, changes,
 export function SettingsFact({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div data-slot="settings-fact" className={cn("flex min-w-0 flex-col gap-1 md:grid md:grid-cols-[112px_minmax(0,1fr)] md:items-start md:gap-x-3", className)}>
-      <span className="text-sm font-medium text-foreground">{label}</span>
-      <div className="min-w-0 text-sm text-foreground">{children}</div>
+      <span className="type-admin-label text-foreground">{label}</span>
+      <div className="min-w-0 type-admin-body text-foreground">{children}</div>
     </div>
   )
 }

@@ -1,14 +1,14 @@
 /**
  * What the checkout keeps in the browser's sessionStorage so a customer who reloads, or comes back in the same tab, finds their
- * answers and the step they were on. The consent boxes, the Stripe secret and the finished pass are never kept: the boxes are
- * asked again on the card step, and a card form always gets a fresh session. The server holds the pending pass for an hour;
+ * answers and the step they were on. The Stripe secret and the finished pass are never kept: the terms are agreed again by
+ * pressing Continue on the contact step, and a card form always gets a fresh session. The server holds the pending pass for an hour;
  * the key is cleared on the done step. Every read and write is guarded, since storage can be blocked or full.
  */
 import type { CheckoutFields } from "./checkout-state"
 
 export const STORAGE_KEY = "season-pass-checkout"
 
-/** The answers worth keeping; `today` is the page's, and the consent and card fields are asked fresh. */
+/** The answers worth keeping; `today` is the page's, and the card fields are asked fresh. */
 const KEPT = ["address", "place", "town", "access", "accessNote", "zones", "inspection", "days", "firstName", "lastName", "email", "phone"] as const
 
 export interface Saved {

@@ -1,6 +1,6 @@
 import "server-only"
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm"
-import { callApi } from "@/api/core/call"
+import { callApi, currentCtx } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import type { Handler } from "@/api/core/handler"
 import { areasList } from "@/api/v1/areas/handlers"
@@ -13,7 +13,6 @@ import { textsPaused } from "@/lib/messaging/paused"
 import { numberBlocked } from "./undelivered"
 import { windowTold } from "@/lib/portal/window-told"
 import { messagesList } from "@/api/v1/messages/handlers"
-import { techCustomerIds } from "@/api/v1/conversations/handlers"
 import { passesList } from "@/api/v1/passes/handlers"
 import { settingsChangesList, settingsGet } from "@/api/v1/settings/handlers"
 import { servicesList } from "@/api/v1/services/handlers"
@@ -24,7 +23,9 @@ import * as s from "@/db/schema"
 import { loadBlocks } from "@/lib/jobber-feed"
 import { loadJobKinds } from "@/lib/jobs/kind-load"
 import { ctxFromSession } from "./api-ctx"
-import { canSeeContact } from "@/api/v1/shared"
+import { canSeeContact, canSeeYard } from "@/api/v1/shared"
+import { loadVisibleScope } from "@/api/v1/visible"
+import { sees, seesRow } from "@/lib/auth/visible-visits"
 import { failedChargeVisits, shapeAdminData, type ApiCustomer, type ApiMessage, type ApiPass, type ApiVisit } from "./shape"
 import type { AdminData, Person, ServiceItem, Town } from "./types"
 
@@ -66,8 +67,14 @@ const serviceItem = (r: { id: string; taxable: boolean; active: boolean; bookabl
  * plus direct reads of the Jobber mirror and the append-only consent table,
  * which have no handler. Needs a principal with the read scope.
  */
-export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
+export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
+  // the caller as they are today (a demoted admin is narrowed like any tech, a person out of service is refused), for the direct reads below too
+  const ctx = await currentCtx(given)
   const org = ctx.organizationId
+  // A tech sees only their own visits and what belongs to them (`src/api/v1/visible.ts`): the list handlers narrow themselves, and the direct
+  // reads below are narrowed with the same scope. Null for everyone else, who read the whole organization as before.
+  const scope = await loadVisibleScope(ctx)
+  const office = scope === null
   const [customers, visits, passes, messages, people, areas, settings, changes, serviceRows] = await Promise.all([
     all<ApiCustomer>(ctx, customersList as never),
     all<ApiVisit>(ctx, visitsList as never),
@@ -76,7 +83,8 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     callApi(ctx, peopleList, { active: "true" }),
     callApi(ctx, areasList, {}),
     callApi(ctx, settingsGet, {}),
-    all<{ id: string; at: string; who: string; field: string; from: string; to: string }>(ctx, settingsChangesList as never),
+    // the settings change log is the office's (it names who changed what): a tech reads none of it
+    office ? all<{ id: string; at: string; who: string; field: string; from: string; to: string }>(ctx, settingsChangesList as never) : [],
     callApi(ctx, servicesList, {}),
   ])
   const { termsVersion: _terms, ...rest } = settings
@@ -84,7 +92,7 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
 
   const db = ctx.db
   const contact = canSeeContact(ctx)
-  const [consents, links, mClients, mVisits, mJobs, mQuotes, mInvoices, problems, blocks, synced, alerts, charges, dismissed, jobRows, lineRows, propertyRows, billRows, events] = await Promise.all([
+  const [allConsents, allLinks, allClients, allMirrorVisits, allMirrorJobs, allQuotes, allMirrorInvoices, allProblems, blocks, synced, allAlerts, allCharges, allDismissed, allJobRows, allLineRows, allPropertyRows, allBillRows, events] = await Promise.all([
     db.select({ customerId: s.consent.customerId, termsAcceptedAt: s.consent.termsAcceptedAt, termsVersion: s.consent.termsVersion, marketingOptIn: s.consent.marketingOptIn, marketingChannels: s.consent.marketingChannels, source: s.consent.source, recordedAt: s.consent.recordedAt }).from(s.consent).where(eq(s.consent.organizationId, org)),
     db.select({ id: s.customer.id, jobberClientId: s.customer.jobberClientId }).from(s.customer).where(and(eq(s.customer.organizationId, org), isNotNull(s.customer.jobberClientId))),
     db.select({ id: s.jobberClient.id, firstName: s.jobberClient.firstName, lastName: s.jobberClient.lastName, email: s.jobberClient.email, phone: s.jobberClient.phone, town: s.jobberClient.town, jobberUrl: s.jobberClient.jobberUrl }).from(s.jobberClient).where(eq(s.jobberClient.organizationId, org)),
@@ -109,6 +117,18 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     loadEvents(ctx, {}, { limit: EVENT_LOAD }),
   ])
 
+  // the tech's narrowing of the direct reads: their customers' consents, their jobs, lines, payments, properties and invoices, and none of the
+  // office's own rows (the Jobber mirror, the queue's problems, Home's alerts)
+  const consents = allConsents.filter((c) => sees(scope, "customer", c.customerId))
+  const links = allLinks.filter((l) => sees(scope, "customer", l.id))
+  const [mClients, mVisits, mJobs, mQuotes, mInvoices, problems, alerts, dismissed] = office
+    ? [allClients, allMirrorVisits, allMirrorJobs, allQuotes, allMirrorInvoices, allProblems, allAlerts, allDismissed]
+    : [[], [], [], [], [], [], [], []]
+  const charges = allCharges.filter((c) => seesRow(scope, c))
+  const jobRows = allJobRows.filter((j) => sees(scope, "job", j.id))
+  const lineRows = allLineRows.filter((l) => seesRow(scope, l))
+  const propertyRows = allPropertyRows.filter((p) => sees(scope, "property", p.id))
+  const billRows = allBillRows.filter((b) => sees(scope, "job", b.jobId))
   const photos = await loadAdminPhotos(ctx)
   const kinds = await loadJobKinds(db, org, jobRows)
   // which visits have had their window told (the day-before text for their present day), so Move knows a time is booked
@@ -141,20 +161,22 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     lineRows,
     // the pay link is a bearer link: only for the write scope, like the gate code (a tech's screens never carry it)
     invoiceRows: billRows.map((r) => ({ id: r.id, jobId: r.jobId, number: r.number, amount: r.amount, tax: r.tax, total: r.total, sentOn: r.sentOn, dueOn: r.dueOn, paidOn: r.paidOn, cancelledAt: r.cancelledAt, lines: r.lines, ...(contact && payLinkOf(r.id) ? { payUrl: payLinkOf(r.id) } : {}) })),
-    // the same gate as `properties`: the street line, gate code, access note and on-site phone only with the write scope
+    // the same gate as `properties`: the street line, gate code, access note and on-site phone with the write scope, and for a tech on their own visit's property
     propertyRows: propertyRows.map((p) => ({
       id: p.id, customerId: p.customerId, town: p.town as Town, zones: p.zones, controller: p.controller, backflowLocation: p.backflowLocation, mustBeHome: p.mustBeHome, contactName: p.contactName, notes: p.notes,
-      address: contact ? p.address : null, gateCode: null, accessNote: null, contactPhone: null, ...gateYard(ctx, p),
+      address: canSeeYard(ctx, p.id) ? p.address : null, gateCode: null, accessNote: null, contactPhone: null, ...gateYard(ctx, p),
     })),
     events: events.data,
     windowToldIds: [...told],
     photos,
     photosConfigured: photosConfigured(),
     techView: !contact,
-    blocks,
+    // a colleague's busy time is part of their schedule: a tech reads only their own
+    blocks: scope ? blocks.filter((b) => scope.personIds.has(b.personId)) : blocks,
     services: serviceRows.data.map(serviceItem),
   })
-  const own = await techCustomerIds(ctx)
+  // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope
+  const own = scope ? scope.customerIds : null
   return { ...shaped, ...(own ? { ownCustomerIds: [...own] } : {}), ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
 }
 

@@ -82,13 +82,13 @@ export const SeasonPass: Story = {
 }
 export const SeasonPassPhone: Story = { args: { customerId: "c-dana", initial: { choice: "season-pass" } }, globals: phone }
 
-/** Typed through: a new customer with her email, ten zones with the July inspection (three prices, three day boxes), one day picked, card link, terms read. */
+/** Typed through: a new customer with her email, ten zones with the July inspection (three prices, three day fields), one day picked, card link, terms read. */
 export const SeasonPassFilledIn: Story = {
   args: { initial: filled },
   globals: wide,
   play: async () => {
     await expect(await screen.findByText("Spring turn-on $165 · July inspection $165 · Fall blowout $135 · invoiced after each visit")).toBeInTheDocument()
-    await expect(await screen.findByText("Tue, May 4")).toBeInTheDocument()
+    await expect(await screen.findByRole("button", { name: "Spring turn-on, Tuesday, May 4" })).toBeInTheDocument()
     await expect(await screen.findByRole("button", { name: "Sell pass" })).toBeEnabled()
   },
 }
@@ -114,3 +114,28 @@ export const PassForCustomerWithoutEmail: Story = {
     await expect(await screen.findByText("Joe has no email on file. The confirmation goes by email.")).toBeInTheDocument()
   },
 }
+
+/** A priced service with quotes on: Add job leads, New quote is the outline beside it (it opens the New quote sheet; a job is made only when a quote is approved). */
+export const RepairBothButtons: Story = {
+  args: { customerId: "c-dana", initial: { choice: "repair" }, quotes: true },
+  globals: wide,
+  play: async () => {
+    const add = await screen.findByRole("button", { name: "Add job" })
+    await expect(add).toBeEnabled()
+    await expect(await screen.findByRole("button", { name: "New quote" })).toBeEnabled()
+    await expect(add.compareDocumentPosition(screen.getByRole("button", { name: "New quote" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  },
+}
+export const RepairBothButtonsPhone: Story = { args: { customerId: "c-dana", initial: { choice: "repair" }, quotes: true }, globals: phone }
+
+/** A service with no catalogue price (Christmas lights): New quote is the only button and the line says it needs a price before it can be scheduled; the job is made when the quote is approved. */
+export const LightsQuoteFirst: Story = {
+  args: { customerId: "c-dana", initial: { choice: "lights" }, quotes: true },
+  globals: wide,
+  play: async () => {
+    await expect(await screen.findByText(/Needs a price before it can be scheduled\./)).toBeInTheDocument()
+    await expect(await screen.findByRole("button", { name: "New quote" })).toBeEnabled()
+    await expect(screen.queryByRole("button", { name: "Add job" })).toBeNull()
+  },
+}
+export const LightsQuoteFirstPhone: Story = { args: { customerId: "c-dana", initial: { choice: "lights" }, quotes: true }, globals: phone }

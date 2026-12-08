@@ -8,7 +8,8 @@ import { jobSubtotal, jobTax, linesOfVisit } from "@/lib/jobs/lines"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { customerFacingFirstName } from "@/lib/portal/words"
 import { kindName } from "@/lib/pass/server/messages"
-import { windowTold } from "@/lib/portal/window-told"
+import { serviceFor, type ServiceKind } from "@/lib/services"
+import { timeChosen, windowTold } from "@/lib/portal/window-told"
 import { visitCalendarUrl, visitLinkUrl } from "./tokens"
 
 /** What every customer message carries: links built from the site origin, the account link and the sign-in link with the customer's email filled in. */
@@ -21,29 +22,38 @@ export function baseData(origin: string, customer: { firstName: string; email: s
   }
 }
 
+/** How long a visit runs: its own minutes, else the catalogue's `slotMinutes` for its kind and zone count; undefined when neither is known (the calendar then uses `DEFAULT_VISIT_MINUTES`). */
+const visitMinutes = (visit: { durationMinutes: number | null; kind: string }, zones: number | null): number | undefined =>
+  visit.durationMinutes ?? serviceFor(visit.kind as ServiceKind, zones ?? 0)?.slotMinutes
+
 /**
- * The visit as the messages know it, on `day` when the caller already knows the new one; null while it has no day. A window is a
- * message, not a promise: `startTime` is null until the day-before message for the visit on that day exists, so the date-set and
- * date-moved texts and the checkout cards state the day only. The day-before message itself passes `told: true` (its own row is
- * not written yet) and is the first to carry a window.
+ * The visit as the messages know it, on `day` when the caller already knows the new one; null while it has no day. A time somebody CHOSE is a promise and is stated at once (`timeShown`); a stacked estimate is not:
+ * `startTime` is null until the day-before message for the visit on that day exists or the time was chosen, so a day with no chosen time is stated as a day only. The day-before message itself passes `told: true`
+ * (its own row is not written yet). Who is coming still goes with the day-before message.
  */
 export async function loadVisitFacts(db: Database, visitId: string, origin: string, day?: string, opts?: { told?: boolean }): Promise<VisitFacts | null> {
   const [row] = await db
     // `who` is the person's first name as a customer reads it (`customerFacingFirstName`: none for a label such as "Second truck").
     // A person who has left keeps their visits until the office moves them (Settings › People, Remove), so they are not named.
-    .select({ visit: s.visit, address: s.property.address, town: s.property.town, gateCode: s.property.gateCode, contactName: s.property.contactName, person: s.person.name, personActive: s.person.active })
+    .select({ visit: s.visit, season: s.job.season, address: s.property.address, town: s.property.town, zones: s.property.zones, gateCode: s.property.gateCode, contactName: s.property.contactName, person: s.person.name, personActive: s.person.active })
     .from(s.visit)
     .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
+    .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
     .leftJoin(s.person, eq(s.person.id, s.visit.personId))
     .where(eq(s.visit.id, visitId))
   const when = day ?? row?.visit.scheduledOn
   if (!row || !when) return null
-  const told = opts?.told ?? (await windowTold(db, row.visit.organizationId, [{ id: row.visit.id, scheduledOn: when }])).has(row.visit.id)
+  const minutes = visitMinutes(row.visit, row.zones)
+  const placed = { id: row.visit.id, scheduledOn: when, startTime: row.visit.startTime, isPass: row.season !== null }
+  const told = opts?.told ?? (await windowTold(db, row.visit.organizationId, [placed])).has(row.visit.id)
+  const shown = told || (await timeChosen(db, row.visit.organizationId, [placed])).has(row.visit.id)
   return {
     id: row.visit.id,
     name: kindName(row.visit.kind),
     day: when,
-    startTime: told ? row.visit.startTime : null,
+    startTime: shown ? row.visit.startTime : null,
+    // only the calendar entry's length: the visit's own minutes, else the catalogue's for its service and zone count (a length is never said to a customer)
+    ...(minutes ? { minutes } : {}),
     // The person goes with the window (architecture section 4): Ryan names who is coming in the day-before text, not before it.
     who: told && row.personActive ? customerFacingFirstName(row.person) : null,
     ...(row.gateCode ? { gateCode: row.gateCode } : {}),

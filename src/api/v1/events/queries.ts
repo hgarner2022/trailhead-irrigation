@@ -7,6 +7,7 @@ import type { Ctx } from "../../core/context"
 import { afterTimeCursor, cursorPage, type Page } from "../../core/pagination"
 import { canSeeContact } from "../shared"
 import type { EventOutType } from "./schemas"
+import { isTech, rowInScope } from "../visible"
 
 export type EventRow = typeof s.event.$inferSelect
 
@@ -28,7 +29,16 @@ export function eventOut(ctx: Ctx, row: EventRow, whoName: string | null): Event
     id: row.id, about: row.about as EventOutType["about"], aboutId: row.aboutId, customerId: row.customerId, jobId: row.jobId, visitId: row.visitId,
     kind: row.kind, detail: row.detail, who: row.who, whoName, at: row.at.toISOString(),
   }
-  return canSeeContact(ctx) ? out : techEvent(out)
+  return canSeeContact(ctx) ? nameOnly(ctx, out) : techEvent(out)
+}
+
+/**
+ * People and their emails are the office's: a tech, who now reads the whole story of a record they see (money included, since they take
+ * and refund it), reads who did a thing by name, never by email. Everyone else gets the event as it is.
+ */
+function nameOnly(ctx: Ctx, out: EventOutType): EventOutType {
+  if (!isTech(ctx) || !out.who.includes("@")) return out
+  return { ...out, who: out.whoName?.trim() || "Trailhead" }
 }
 
 const eventCursor = (e: EventOutType) => `${e.at}|${e.id}`
@@ -51,6 +61,11 @@ export async function loadEvents(ctx: Ctx, filter: EventFilter, page: { limit: n
         filter.about ? eq(s.event.about, filter.about) : undefined,
         filter.aboutId ? eq(s.event.aboutId, filter.aboutId) : undefined,
         canSeeContact(ctx) ? undefined : techKinds,
+        // a customer's reply is read in the conversation (`conversations.get`), which a tech opens only for their own customers: the story of a record never carries it for them
+        isTech(ctx) ? sql`${s.event.kind} <> 'message.received'` : undefined,
+        // a tech reads the story of their own visits only: an event on their visit, on their visit's job with no visit named, or about
+        // their visit's customer or property with neither named (a note about the customer)
+        rowInScope(ctx, s.event.visitId, s.event.jobId, s.event.customerId),
         afterTimeCursor(s.event.at, s.event.id, page.cursor),
       ),
     )
@@ -126,7 +141,7 @@ export function eventsOfJson(ctx: Ctx, rows: EventJson[] | null): EventOutType[]
         id: r.id, about: r.about as EventOutType["about"], aboutId: r.about_id, customerId: r.customer_id, jobId: r.job_id, visitId: r.visit_id,
         kind: r.kind, detail: r.detail ?? {}, who: r.who, whoName: r.who_name, at: isoOfJson(r.at),
       }
-      return canSeeContact(ctx) ? out : techEvent(out)
+      return canSeeContact(ctx) ? nameOnly(ctx, out) : techEvent(out)
     })
     .filter((e): e is EventOutType => e !== null)
 }

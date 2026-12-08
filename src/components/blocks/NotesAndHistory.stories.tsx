@@ -43,7 +43,7 @@ export const Default: Story = {
   render: (args) => narrow(<NotesAndHistory {...args} />),
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("heading", { name: "Notes and history" })).toBeInTheDocument()
-    await expect(await canvas.findByText("Repair marked done, paid by Venmo")).toBeInTheDocument()
+    await expect(await canvas.findByText("Repair marked complete, paid by Venmo")).toBeInTheDocument()
     await userEvent.type(await canvas.findByLabelText("Add a note"), "Gate sticks")
     await userEvent.click(await canvas.findByRole("button", { name: "Add note" }))
     await expect(await canvas.findByText("Gate sticks")).toBeInTheDocument()

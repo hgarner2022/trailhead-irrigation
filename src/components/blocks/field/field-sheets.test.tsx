@@ -1,0 +1,48 @@
+import { describe, it, expect, vi } from "vitest"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { AppSignIn, FieldSheet, InboxList, NewCustomerSheet, PermissionAsk, QuickCreate, UpdateRequired } from "."
+
+const services = [{ value: "turn-on", label: "Spring turn-on", detail: "$145" }, { value: "blowout", label: "Fall blowout", detail: "$95" }]
+
+describe("field blocks, the sheets", () => {
+  it("FieldSheet: a title, a body and one primary", async () => {
+    const go = vi.fn()
+    render(<FieldSheet open onOpenChange={() => undefined} title="On my way" description="Texts the customer." primary={{ label: "Send text", onClick: go }}>body</FieldSheet>)
+    expect(screen.getByRole("dialog", { name: "On my way" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Send text" }))
+    expect(go).toHaveBeenCalledOnce()
+  })
+  it("QuickCreate, PermissionAsk, NewCustomerSheet, InboxList", async () => {
+    const pick = vi.fn()
+    const later = vi.fn()
+    render(
+      <>
+        <QuickCreate onPick={pick} />
+        <PermissionAsk kind="notifications" title="Tell you when a visit is assigned to you?" line="One sentence." onLater={later} />
+        <NewCustomerSheet value={{ name: "", mobile: "", street: "" }} onChange={() => undefined} />
+        <InboxList items={[{ id: "1", kind: "reply", title: "Nick replied", line: "After 3?", time: "10:52 am", unread: true }]} />
+      </>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "New quote" }))
+    expect(pick).toHaveBeenCalledWith("quote")
+    await userEvent.click(screen.getByRole("button", { name: "Not now" }))
+    expect(later).toHaveBeenCalled()
+    expect(screen.getByLabelText("Mobile")).toHaveAttribute("inputmode", "tel")
+    expect(screen.getByLabelText("Unread")).toBeInTheDocument()
+  })
+  it("AppSignIn: email, then the code; Send link needs an address; UpdateRequired has one button", async () => {
+    const send = vi.fn()
+    const { rerender } = render(<AppSignIn onSend={send} />)
+    expect(screen.getByRole("button", { name: "Send link" })).toBeDisabled()
+    await userEvent.type(screen.getByLabelText("Work email"), "ryan@trailheadirrigation.com")
+    await userEvent.click(screen.getByRole("button", { name: "Send link" }))
+    expect(send).toHaveBeenCalledWith("ryan@trailheadirrigation.com")
+    rerender(<AppSignIn step="code" email="ryan@trailheadirrigation.com" />)
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled()
+    await userEvent.type(screen.getByLabelText("Code"), "123456")
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled()
+    rerender(<UpdateRequired />)
+    expect(screen.getByRole("button", { name: "Update" })).toBeInTheDocument()
+  })
+})

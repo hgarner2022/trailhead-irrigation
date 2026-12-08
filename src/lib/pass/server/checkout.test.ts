@@ -35,7 +35,7 @@ const submission = (over: Partial<CheckoutSubmission> = {}): CheckoutSubmission 
   lastName: "Hart",
   email: "eli@example.com",
   phone: "(303) 555-0111",
-  consent: { termsAccepted: true, marketingEmail: false, marketingSms: false },
+  consent: { termsAccepted: true },
   ...over,
 })
 const depsWith = (stripe: ReturnType<typeof stubStripe>["stripe"]): CheckoutDeps => ({
@@ -75,40 +75,40 @@ describe("beginCheckoutWith", () => {
 })
 
 describe("finishCheckoutWith", () => {
-  it("activates from the finished session with the ticked consent and returns the real pass", async () => {
+  it("activates from the finished session with the terms agreed at Continue and returns the real pass", async () => {
     const begun = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "fin@example.com", inspection: true, zones: 6 }))
     if (!begun.ok) throw new Error("begin failed")
     getStripe.mockReturnValue(stubStripe({ sessions: { cs_f: completeSession("cs_f", { purpose: "pass-setup", passId: begun.passId }, { last4: "4242" }) } }).stripe)
-    const done = await finishCheckoutWith(depsWith(stubStripe().stripe), begun.passId, "cs_f", { termsAccepted: true, marketingEmail: true, marketingSms: false }, "Eli")
+    const done = await finishCheckoutWith(depsWith(stubStripe().stripe), begun.passId, "cs_f", { termsAccepted: true }, "Eli")
     expect(done.ok).toBe(true)
     if (!done.ok) return
     expect(done.pass).toMatchObject({ status: "active", firstName: "Eli", town: "Erie", zones: 6, cardLast4: "4242" })
     expect(done.pass.visits.map((v) => v.kind)).toEqual(["turn-on", "inspection", "blowout"])
     expect(done.pass.number).toMatch(/^TH-2027-\d{4}$/)
-    expect(done.pass.consent).toMatchObject({ marketingChannels: ["email"], source: "checkout" })
+    expect(done.pass.consent).toMatchObject({ marketingOptIn: false, marketingChannels: [], source: "checkout" })
   })
   it("refuses without the terms, and a session from another pass", async () => {
     const a = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "fa@example.com" }))
     const b = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "fb@example.com" }))
     if (!a.ok || !b.ok) throw new Error("begin failed")
-    expect(await finishCheckoutWith(depsWith(stubStripe().stripe), a.passId, "cs_a", { termsAccepted: false, marketingEmail: false, marketingSms: false })).toMatchObject({ ok: false, problem: "invalid" })
+    expect(await finishCheckoutWith(depsWith(stubStripe().stripe), a.passId, "cs_a", { termsAccepted: false })).toMatchObject({ ok: false, problem: "invalid" })
     getStripe.mockReturnValue(stubStripe({ sessions: { cs_b: completeSession("cs_b", { purpose: "pass-setup", passId: b.passId }) } }).stripe)
-    expect(await finishCheckoutWith(depsWith(stubStripe().stripe), a.passId, "cs_b", { termsAccepted: true, marketingEmail: false, marketingSms: false })).toMatchObject({ ok: false, problem: "unavailable" })
+    expect(await finishCheckoutWith(depsWith(stubStripe().stripe), a.passId, "cs_b", { termsAccepted: true })).toMatchObject({ ok: false, problem: "unavailable" })
   })
 })
 
 describe("the consent snapshot and an expired session", () => {
-  it("records the boxes when the contact step passes, and a webhook-first activation uses them", async () => {
-    const begun = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "snap@example.com", consent: { termsAccepted: true, marketingEmail: true, marketingSms: true } }))
+  it("records the terms when the contact step passes, with no marketing, and a webhook-first activation uses them", async () => {
+    const begun = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "snap@example.com", consent: { termsAccepted: true } }))
     if (!begun.ok) throw new Error("begin failed")
     // The snapshot is a `consent` event about the pass's job, by the customer, written when the card form opens.
     const row = await passViewOf(db, begun.passId)
-    expect(await eventsOf(db, { kind: "consent", jobId: row.jobId })).toMatchObject([{ about: "job", aboutId: row.jobId, customerId: row.customerId, who: "customer", detail: { marketingChannels: ["email", "sms"], stage: "chosen" } }])
+    expect(await eventsOf(db, { kind: "consent", jobId: row.jobId })).toMatchObject([{ about: "job", aboutId: row.jobId, customerId: row.customerId, who: "customer", detail: { marketingChannels: [], stage: "chosen" } }])
     getStripe.mockReturnValue(stubStripe({ sessions: { cs_w: completeSession("cs_w", { purpose: "pass-setup", passId: begun.passId }) } }).stripe)
     const { callApi } = await import("@/api/core/call")
     const { passesActivate } = await import("@/api/v1/passes/handlers")
     const active = await callApi(await depsWith(stubStripe().stripe).ctx(begun.passId), passesActivate, { id: begun.passId, setupSessionId: "cs_w" })
-    expect(active.consent).toMatchObject({ source: "checkout", marketingOptIn: true, marketingChannels: ["email", "sms"] })
+    expect(active.consent).toMatchObject({ source: "checkout", marketingOptIn: false, marketingChannels: [] })
     // Activation wrote the sale once and the consent row's own event; the snapshot stays as it was.
     expect(await eventsOf(db, { kind: "job.sold", jobId: row.jobId })).toMatchObject([{ about: "job", aboutId: row.jobId, who: "customer", detail: { source: "website" } }])
     // The snapshot (stage "chosen") and the stored consent row are two events; only the snapshot says "chosen".
@@ -117,13 +117,13 @@ describe("the consent snapshot and an expired session", () => {
     expect(consents.map((e) => (e.detail as { stage?: string }).stage)).toEqual(["chosen", undefined])
   })
   it("makes no pass when the terms are not accepted", async () => {
-    expect(await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "noterms@example.com", consent: { termsAccepted: false, marketingEmail: false, marketingSms: false } }))).toMatchObject({ ok: false, problem: "invalid" })
+    expect(await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "noterms@example.com", consent: { termsAccepted: false } }))).toMatchObject({ ok: false, problem: "invalid" })
   })
   it("records nothing without the terms and never throws", async () => {
     const begun = await beginCheckoutWith(depsWith(stubStripe().stripe), submission({ email: "snap2@example.com" }))
     if (!begun.ok) throw new Error("begin failed")
     const events = (await db.select().from(s.event)).length
-    await expect(recordConsentWith(depsWith(stubStripe().stripe), begun.passId, { termsAccepted: false, marketingEmail: true, marketingSms: false })).resolves.toBeUndefined()
+    await expect(recordConsentWith(depsWith(stubStripe().stripe), begun.passId, { termsAccepted: false })).resolves.toBeUndefined()
     expect((await db.select().from(s.event)).length).toBe(events)
   })
   it("names an expired card form so the screen opens a new one", async () => {
@@ -131,7 +131,7 @@ describe("the consent snapshot and an expired session", () => {
     if (!begun.ok) throw new Error("begin failed")
     getStripe.mockReturnValue(stubStripe().stripe)
     const stripe = stubStripe({ sessions: { cs_x: { id: "cs_x", status: "expired" } } }).stripe
-    expect(await finishCheckoutWith(depsWith(stripe), begun.passId, "cs_x", { termsAccepted: true, marketingEmail: false, marketingSms: false })).toMatchObject({ ok: false, problem: "expired" })
+    expect(await finishCheckoutWith(depsWith(stripe), begun.passId, "cs_x", { termsAccepted: true })).toMatchObject({ ok: false, problem: "expired" })
   })
 })
 

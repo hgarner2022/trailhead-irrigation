@@ -183,7 +183,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
                 Open customer
               </Button>
             )}
-            {markError && <span role="alert" className="text-sm text-destructive">{markError}</span>}
+            {markError && <span role="alert" className="type-admin-body text-destructive">{markError}</span>}
           </>
         ) : undefined
       }

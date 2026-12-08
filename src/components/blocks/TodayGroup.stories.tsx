@@ -19,11 +19,11 @@ type Story = StoryObj<typeof meta>
 /** "2 ahead today" over its rows. */
 export const Ahead: Story = { render: (args) => <TodayGroup {...args}>{[row("a", "Percy", "1 to 3 pm"), row("b", "Alicia", "3 to 5 pm")]}</TodayGroup> }
 
-/** "2 past their window", the heading in the warning colour. */
+/** "2 late", the heading in the warning colour. */
 export const Past: Story = { args: { group: "past", count: 2 }, render: (args) => <TodayGroup {...args}>{[row("a", "Percy", "8 to 10 am"), row("b", "Alicia", "10 am to 12 pm")]}</TodayGroup> }
 
-/** "1 past its window": one reads in the singular. */
+/** "1 late". */
 export const PastOne: Story = { args: { group: "past", count: 1 }, render: (args) => <TodayGroup {...args}>{row("a", "Percy", "8 to 10 am")}</TodayGroup> }
 
-/** A group with nothing in it says "Nothing here" in muted text. */
+/** A group with nothing in it says "No visits yet." in muted text. */
 export const Empty: Story = { args: { group: "done", count: 0 } }

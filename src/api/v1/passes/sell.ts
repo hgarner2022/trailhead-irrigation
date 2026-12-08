@@ -10,6 +10,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { holdOfficeDays } from "@/lib/pass/server/chosen-days"
 import { makePassRows } from "@/lib/pass/server/rows"
 import { visitsOnSale } from "@/lib/season-pass"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { getStripe } from "@/lib/stripe/client"
 import { ensureStripeCustomer } from "@/lib/stripe/customer"
@@ -20,10 +21,12 @@ import { cleanContact } from "../customers/handlers"
 import { today } from "../shared"
 import { finishPurchase } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
+import { admitCreated, canSee, isTech, ownProperties } from "../visible"
 import { PassDetail, passSellInput } from "./schemas"
 
 export const passesSell = defineHandler({
   name: "passes.sell",
+  tech: { refs: (i) => [["customer", i.customerId], ["property", i.propertyId]] },
   method: "POST",
   path: "/passes/sell",
   scope: "write",
@@ -36,7 +39,7 @@ export const passesSell = defineHandler({
     if (!input.customerId === !input.newCustomer) throw new ApiError("invalid", "Choose an existing customer or add a new one", [{ path: "customerId", message: "Give a customer or a newCustomer, not both" }])
     const org = ctx.organizationId
     const day = today(ctx)
-    const onSale = visitsOnSale(input.inspection, day)
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
     const season = currentSeason(day)
 
@@ -49,15 +52,18 @@ export const passesSell = defineHandler({
       await enqueueGeocode(ctx.db, org, property.id, ctx.now)
     } else {
       const [known] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, input.customerId!), eq(s.customer.organizationId, org)))
-      if (!known) throw notFound("Customer")
+      if (!known || !canSee(ctx, "customer", known.id)) throw notFound("Customer")
       customer = known
       if (input.paysBy === "at-visit" && customerHasCard(customer)) throw new ApiError("unprocessable", "This customer has a card on file; it is charged after each visit")
       if (!customer.email) {
         if (!input.email) throw new ApiError("invalid", "This customer has no email on file. Add one: the confirmation and the pass card go by email", [{ path: "email", message: "An email is needed" }])
         ;[customer] = (await ctx.db.update(s.customer).set({ ...cleanContact({ email: input.email }), updatedAt: ctx.now }).where(eq(s.customer.id, known.id)).returning()) as [typeof s.customer.$inferSelect]
       }
-      const props = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org)))
+      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org)))
+      // a tech sells only for a yard they already see: never the customer's other properties, whose zone count this call would overwrite
+      const props = ownProperties(ctx, everyProp)
       const found = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]
+      if (!found && everyProp.length && isTech(ctx)) throw notFound("Property")
       if (!found) throw new ApiError("unprocessable", "This customer has no address on file; add one first")
       property = found
       // The zone count just sold is what the yard has; the access note stays as the office last wrote it.
@@ -71,6 +77,8 @@ export const passesSell = defineHandler({
 
     // Sold today: the job's `sold_on` is set with the rows, and the access note the office typed is already on the new property.
     const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", now: ctx.now })
+    // a tech sees the pass they have just sold, with its customer and property (the `job.sold` event below says so from the next call on)
+    admitCreated(ctx, { jobId: pass.jobId, customerId: customer.id, propertyId: property.id })
     const heldDays = await holdOfficeDays(ctx.db, pass.jobId, input.days, property.town, season, day)
     await emitEvent(ctx.db, org, "pass.bought", { passId: pass.id, number: pass.number })
     await recordChange(ctx, { customerId: customer.id, jobId: pass.id, kind: "sold", detail: { source: "office", name: "Season Pass", passNumber: pass.number, paysBy: input.paysBy, days: heldDays } })

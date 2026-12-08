@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { MonthBars } from "@/components/blocks/Chart"
 import { PageHeader } from "@/components/blocks/PageHeader"
@@ -28,7 +29,7 @@ const passesWord = (n: number) => (n === 1 ? "1 pass" : `${n} passes`)
 
 function PassRow({ pass, trailing }: { pass: Pass; trailing: string }) {
   return (
-    <li className="flex items-center gap-3 py-2.5 text-sm">
+    <li className="flex items-center gap-3 py-2.5 type-admin-body">
       <span className="min-w-0 flex-1 truncate text-foreground">
         {pass.firstName}
         <span className="text-muted-foreground"> · {pass.town}</span>
@@ -42,7 +43,7 @@ function Count({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <p className="font-display text-3xl font-semibold leading-none tabular-nums text-navy">{value}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 type-admin-body text-muted-foreground">{label}</p>
     </div>
   )
 }
@@ -78,7 +79,7 @@ export function RevenueScreen({ data, today, embedded = false }: RevenueScreenPr
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {series ? <MonthBars series={series} /> : <p className="text-sm text-muted-foreground">No paid invoices yet. The bars fill in as invoices are paid.</p>}
+          {series ? <MonthBars series={series} /> : <p className="type-admin-body text-muted-foreground">No paid invoices yet. The bars fill in as invoices are paid.</p>}
         </CardContent>
       </Card>
 
@@ -89,11 +90,11 @@ export function RevenueScreen({ data, today, embedded = false }: RevenueScreenPr
         </CardHeader>
         <CardContent>
           {upcoming.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No charges scheduled yet.</p>
+            <EmptyState size="sm" title="No charges scheduled yet." />
           ) : (
             <ul className="divide-y divide-border">
               {upcoming.map((row) => (
-                <li key={row.key} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={row.key} className="flex items-center gap-3 py-2.5 type-admin-body">
                   <span className="w-16 shrink-0 tabular-nums text-muted-foreground">{row.date}</span>
                   <span className="min-w-0 flex-1 truncate text-foreground">
                     {row.name}
@@ -121,7 +122,7 @@ export function RevenueScreen({ data, today, embedded = false }: RevenueScreenPr
               <Count label="Not yet asked" value={pipeline.notYetAsked.length} />
             </div>
             {pipeline.notYetAsked.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Everyone from last season has renewed or expired.</p>
+              <p className="type-admin-body text-muted-foreground">Everyone from last season has renewed or expired.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {pipeline.notYetAsked.map((pass) => (

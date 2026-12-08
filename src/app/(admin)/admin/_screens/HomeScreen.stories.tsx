@@ -146,7 +146,7 @@ export const QuietNovemberPhone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 }
 
-/** A job that is done and unpaid: one row for the job, "Done, unpaid", with the number in the message and a Collect button that opens its visit, where How is this paid? is the next step. */
+/** A job that is complete and unpaid: one row for the job, "Complete, unpaid", with the number in the message and a Collect button that opens its visit, where How is this paid? is the next step. */
 const owedRow: Attention = { kind: "owed", key: "job-owed", jobId: "job-owed", visitId: "owed-visit", message: "Andrea's repair is done, $145 unpaid", since: "2026-11-10T22:00:00Z" }
 export const OwedRow: Story = {
   args: { data: { ...data, attention: [owedRow, ...data.attention] } },
@@ -192,7 +192,7 @@ export const Phone: Story = {
 }
 
 const inPlaceRows: Attention[] = [
-  { kind: "not-closed", key: "b1", visitId: "b1", message: "Percy's repair on Nov 9 is not marked done", since: "2026-11-09T15:00:00Z" },
+  { kind: "not-closed", key: "b1", visitId: "b1", message: "Percy's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" },
   { kind: "unplaced", key: "b2", visitId: "b2", message: "Alicia's blowout has no day", since: "2026-11-10T15:00:00Z" },
 ]
 
@@ -223,4 +223,12 @@ export const NothingNeedsYouPhone: Story = {
 export const NeedsActionRowsPhone: Story = {
   args: { data: { ...busy, attention: inPlaceRows } },
   globals: { viewport: { value: "phone", isRotated: false } },
+}
+
+/** Today with four visits all still ahead: Past its window and Complete today each say "No visits yet." as one quiet line. */
+export const TodayGroupsEmpty: Story = {
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("No visits yet.")).length).toBe(2)
+  },
 }

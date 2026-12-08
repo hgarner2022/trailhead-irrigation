@@ -1,6 +1,6 @@
 # UX audit fixes: the customer's side (Nov 18 2026)
 
-What was done about each row of section 1 of `docs/plans/2026-11-18-ux-audit-customer.md`. Nothing was sent: every test writes message rows only. Status is fixed, skipped (and why) or left (and why).
+What was done about each row of section 1 of `docs/plans/archive/2026-11-18-ux-audit-customer.md`. Nothing was sent: every test writes message rows only. Status is fixed, skipped (and why) or left (and why).
 
 | # | Status | What changed |
 |---|---|---|

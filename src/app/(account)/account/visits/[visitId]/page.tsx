@@ -83,7 +83,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
       {byLink && (
         <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">
-            See your account
+            See your Trailhead account
           </Link>
         </p>
       )}

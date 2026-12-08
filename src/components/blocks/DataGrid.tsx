@@ -11,14 +11,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DataGridBulkBar, DataGridToolbar, type GridBulkAction, type GridFilter, type GridSearch } from "./data-grid-toolbar"
 import { DataGridCards, type GridCardSlots } from "./DataGridCard"
 import { useMedia } from "./use-media"
-import { SELECT_COLUMN, columnId, gridFeatures, useScrollCue, withFilterFns, type GridColumnDef } from "./data-grid-table"
+import { SELECT_COLUMN, columnId, gridFeatures, pressName, useScrollCue, withFilterFns, type GridColumnDef } from "./data-grid-table"
+import { TextLink } from "./TextLink"
+import { DataGridEmpty } from "./DataGridEmpty"
 
 // The one table of the app (docs/DESIGN.md, Tables): shadcn's TanStack data
 // table recipe on TanStack Table v9, with filter chips, a Columns menu that
 // hides and reorders, selection with a bulk bar, and CSV export. The first
-// column is the record's name and the only thing on the row that opens it; it
-// cannot be hidden or moved. The checkbox selects; nothing else on the row is
-// a target. The header is sticky inside the grid's own scroller, the checkbox
+// column is the record's name and the ONE link on the row (Hannah, Nov 25 2026:
+// "too many links"); it cannot be hidden or moved. Every other record a row
+// names is plain text. With `rowOpens` a click anywhere on the row that is not
+// on a control opens the same record: the row's click presses the name link, so
+// the two can never go to different places, and the link stays the keyboard's
+// and the screen reader's way in. The checkbox selects. The header is sticky inside the grid's own scroller, the checkbox
 // and name columns stay frozen on the left, and the right edge fades while
 // there is more table to the right. Below `md` a screen that declares `card` slots
 // shows each row as one card instead (DataGridCard.tsx); search, filters, count and empty states are the same.
@@ -35,8 +40,12 @@ export interface DataGridProps<T extends RowData> {
   search?: GridSearch
   /** Chips, one per column, each a menu of checkable options */
   filters?: GridFilter[]
-  /** Fired from the link in the first column, never from a row click */
+  /** Fired from the link in the first column (and, with `rowOpens`, from a click on the row, which presses that link) */
   onOpen?: (row: T) => void
+  /** A click anywhere on a row opens its record, as the name link does. A click on a control in the row (a button, a link, a checkbox, a menu) or one that ends a text selection does nothing. */
+  rowOpens?: boolean
+  /** How the first column's link is drawn: "link" (the default) is the orange name; "plain" is for a row that is not a record with a page (a message), whose first cell is a date or a word: body colour, underlined on hover and focus */
+  nameTone?: "link" | "plain"
   /** Actions on the selected rows; the checkbox column is only there when this is non-empty */
   bulkActions?: GridBulkAction<T>[]
   /** Enables export as `<exportName>.csv` of every row that matches the current search and filters, in the current sort, with the visible columns */
@@ -57,10 +66,20 @@ export interface DataGridProps<T extends RowData> {
   defaultFilters?: { column: string; values: string[] }[]
   /** Which columns go on the row's card below `md`; without it the table scrolls sideways there */
   card?: GridCardSlots
+  /** false: no toolbar (search, filters, Columns, export) above the table; a small table inside a card, like a job's Payments and Invoices, has nothing to search. Default true */
+  toolbar?: boolean
+  /** the table sits inside a `SectionCard`'s padding (Billing's Payments, an invoice's Reminders, Messages): no border, radius or shadow of its own, a light header (small grey words over one hairline), the first cell's text on the card's left edge and the last on its right so the hairlines end where the card's headings do, one 56px row height, and no sort arrows under six rows. Use with `toolbar={false}` */
+  inCard?: boolean
   className?: string
 }
 
 const SKELETON_ROWS = 8
+/** inside a card, a table of fewer rows than this has nothing to sort */
+const SORT_FROM = 6
+/** the cells of an embedded table: 8px between columns, none at the card's own edges */
+const CARD_CELL = "px-2 first:pl-0 last:pr-0"
+/** the first cell of a row that is not a record with a page: it still opens the row (a button for the keyboard), in the body colour */
+const PLAIN_NAME = "text-left font-normal text-foreground"
 const SELECT_WIDTH = "w-10 min-w-10 max-w-10"
 // The checkbox and name columns stay put while the rest scrolls. The checkbox
 // column is a fixed 40px, so the name sits 40px in when it is there and at the
@@ -93,7 +112,6 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
   return <Icon className={cn("size-3.5 shrink-0", sorted ? "text-primary-dark" : "text-muted-foreground")} aria-hidden />
 }
 
-const LINK = "cursor-pointer font-medium text-primary-dark underline-offset-4 hover:underline focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-primary/50"
 
 export function DataGrid<T extends RowData>({
   columns,
@@ -102,10 +120,12 @@ export function DataGrid<T extends RowData>({
   search,
   filters = [],
   onOpen,
+  rowOpens = false,
+  nameTone = "link",
   bulkActions = [],
   exportName,
   pageSize = 25,
-  emptyTitle = "Nothing here yet",
+  emptyTitle = "No items yet",
   emptyLine = "Rows appear as data arrives.",
   noMatchTitle = "Nothing matches.",
   loading = false,
@@ -113,6 +133,8 @@ export function DataGrid<T extends RowData>({
   defaultFilters,
   hiddenColumns,
   card,
+  toolbar = true,
+  inCard = false,
   className,
 }: DataGridProps<T>) {
   const phone = useMedia("(max-width: 767px)")
@@ -122,11 +144,13 @@ export function DataGrid<T extends RowData>({
   const hasSelect = bulkActions.length > 0
   const nameId = columns.length ? columnId(columns[0]) : ""
   const allColumns = useMemo(() => {
-    const prepared = withFilterFns(columns, searchColumn, chipKey ? chipKey.split(",") : []).map((def) =>
-      columnId(def) === nameId ? { ...def, enableHiding: false } : def,
-    )
+    const fewRows = inCard && data.length < SORT_FROM
+    const prepared = withFilterFns(columns, searchColumn, chipKey ? chipKey.split(",") : []).map((def) => {
+      const named = columnId(def) === nameId ? { ...def, enableHiding: false } : def
+      return fewRows ? { ...named, enableSorting: false } : named
+    })
     return hasSelect ? [selectColumn<T>(), ...prepared] : prepared
-  }, [columns, searchColumn, chipKey, hasSelect, nameId])
+  }, [columns, searchColumn, chipKey, hasSelect, nameId, inCard, data.length])
   // Read once: TanStack resolves initial state at construction.
   const [initialState] = useState(() => ({
     pagination: { pageIndex: 0, pageSize },
@@ -148,10 +172,10 @@ export function DataGrid<T extends RowData>({
 
   return (
     <div data-slot="data-grid" className={cn("flex flex-col gap-3", className)}>
-      <DataGridToolbar table={table} nameId={nameId} search={search} filters={filters} exportName={exportName} disabled={loading} />
+      {toolbar && <DataGridToolbar table={table} nameId={nameId} search={search} filters={filters} exportName={exportName} disabled={loading} phone={asCards} />}
       {!loading && hasSelect && <DataGridBulkBar table={table} actions={bulkActions} />}
       {asCards && card ? (
-        <DataGridCards table={table} rows={rows} slots={card} nameId={nameId} loading={loading} empty={{ hasData: data.length > 0, emptyTitle, emptyLine, noMatchTitle }} onOpen={onOpen} />
+        <DataGridCards table={table} rows={rows} slots={card} nameId={nameId} loading={loading} empty={{ hasData: data.length > 0, emptyTitle, emptyLine, noMatchTitle }} onOpen={onOpen} nameTone={nameTone} />
       ) : (
       <div
         ref={wrap}
@@ -160,15 +184,16 @@ export function DataGrid<T extends RowData>({
         data-scrollable={scrollable}
         data-more={more}
         className={cn(
-          "group relative overflow-hidden rounded-lg border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+          "group relative overflow-hidden bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          inCard ? "bg-transparent" : "rounded-lg border border-border shadow-sm",
           "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-30 after:w-10 after:bg-linear-to-r after:from-transparent after:to-background after:opacity-0 after:transition-opacity after:content-[''] data-[more=true]:after:opacity-100",
           "[&>[data-slot=table-container]]:max-h-[70vh] [&>[data-slot=table-container]]:overflow-auto",
         )}
       >
         <Table>
-          <TableHeader className="sticky top-0 z-20 bg-background">
+          <TableHeader className={cn("sticky top-0 z-20", inCard ? "bg-card" : "bg-stone")}>
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id} className="bg-background hover:bg-background">
+              <TableRow key={group.id} className={inCard ? "bg-card hover:bg-card" : "bg-stone hover:bg-stone"}>
                 {group.headers.map((header) => {
                   const column = header.column
                   const sorted = column.getIsSorted()
@@ -177,13 +202,13 @@ export function DataGrid<T extends RowData>({
                     <TableHead
                       key={header.id}
                       aria-sort={column.getCanSort() ? (sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none") : undefined}
-                      className={cn(freeze(column.id), right && "text-right")}
+                      className={cn(inCard ? "type-admin-meta h-9 text-muted-foreground" : "type-admin-label", freeze(column.id), right && "text-right", column.columnDef.meta?.width, inCard && CARD_CELL)}
                     >
                       {header.isPlaceholder ? null : column.getCanSort() ? (
                         <button
                           type="button"
                           onClick={column.getToggleSortingHandler()}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <table.FlexRender header={header} />
                           {sorted && <span className="sr-only">, sorted {sorted === "asc" ? "ascending" : "descending"}</span>}
@@ -201,9 +226,9 @@ export function DataGrid<T extends RowData>({
           <TableBody>
             {loading ? (
               Array.from({ length: SKELETON_ROWS }, (_, r) => (
-                <TableRow key={r} className="h-11 bg-background">
+                <TableRow key={r} className={cn("bg-background", inCard ? "h-14" : "h-11")}>
                   {table.getVisibleLeafColumns().map((column) => (
-                    <TableCell key={column.id} className={freeze(column.id)}>
+                    <TableCell key={column.id} className={cn(freeze(column.id), inCard && CARD_CELL)}>
                       <Skeleton className={column.id === SELECT_COLUMN ? "size-4" : "h-4 w-24"} />
                     </TableCell>
                   ))}
@@ -211,41 +236,29 @@ export function DataGrid<T extends RowData>({
               ))
             ) : rows.length === 0 ? (
               <TableRow className="bg-background hover:bg-background">
-                <TableCell colSpan={visibleCount} className="py-12 text-center whitespace-normal">
-                  {data.length > 0 ? (
-                    <>
-                      <p className="font-display text-xl text-navy">{noMatchTitle}</p>
-                      <Button variant="outline" className="mt-4 min-h-11" onClick={() => table.setColumnFilters([])}>
-                        Clear filters
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <p className="font-display text-xl text-navy">{emptyTitle}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{emptyLine}</p>
-                    </>
-                  )}
+                <TableCell colSpan={visibleCount} className="p-0 whitespace-normal">
+                  <DataGridEmpty hasData={data.length > 0} noMatchTitle={noMatchTitle} emptyTitle={emptyTitle} emptyLine={emptyLine} onClear={() => table.setColumnFilters([])} />
                 </TableCell>
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined} className="h-11 bg-background">
+                <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined} data-row-opens={rowOpens || undefined} onClick={rowOpens ? pressName : undefined} className={cn("bg-background", inCard ? "h-14" : "h-11", rowOpens && "cursor-pointer")}>
                   {row.getVisibleCells().map((cell) => {
                     const { column } = cell
                     const right = column.columnDef.meta?.align === "right"
                     const href = column.id === nameId ? column.columnDef.meta?.href?.(row.original as object) : undefined
                     return (
-                      <TableCell key={cell.id} className={cn(freeze(column.id), right && "text-right tabular-nums")}>
-                        {column.id !== nameId ? (
+                      <TableCell key={cell.id} className={cn(freeze(column.id), right && "text-right tabular-nums", column.columnDef.meta?.width, inCard && CARD_CELL)}>
+                        {column.id !== nameId || column.columnDef.meta?.bare ? (
                           <table.FlexRender cell={cell} />
                         ) : href ? (
-                          <a href={href} className={LINK}>
+                          <TextLink href={href} native touch="inline" underline="hover" weight="medium" data-grid-name="" className={nameTone === "plain" ? PLAIN_NAME : undefined}>
                             <table.FlexRender cell={cell} />
-                          </a>
+                          </TextLink>
                         ) : (
-                          <button type="button" onClick={() => onOpen?.(row.original)} className={LINK}>
+                          <TextLink touch="inline" underline="hover" weight="medium" data-grid-name="" className={nameTone === "plain" ? PLAIN_NAME : "text-left"} onClick={() => onOpen?.(row.original)}>
                             <table.FlexRender cell={cell} />
-                          </button>
+                          </TextLink>
                         )}
                       </TableCell>
                     )
@@ -258,7 +271,7 @@ export function DataGrid<T extends RowData>({
       </div>
       )}
       {!loading && table.getPageCount() > 1 && (
-        <div data-slot="data-grid-pager" className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div data-slot="data-grid-pager" className="flex items-center justify-between gap-3 type-admin-body text-muted-foreground">
           <p>{`Showing ${from} to ${to} of ${total}`}</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>

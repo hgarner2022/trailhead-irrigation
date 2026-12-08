@@ -21,13 +21,13 @@ const person = (role: PersonPrincipal["role"], type: PersonPrincipal["type"] = "
 const request = (authorization?: string) => new Request("https://x.test/api/v1/passes", { headers: authorization ? { authorization } : {} })
 
 describe("hasScope", () => {
-  it("gives an owner and an admin everything and a tech read only", () => {
+  it("gives an owner and an admin everything, and a tech read and write but never admin (what a tech may reach is `callApi`'s own check)", () => {
     for (const scope of ["read", "write", "admin"] as const) {
       expect(hasScope(person("owner"), scope)).toBe(true)
       expect(hasScope(person("admin"), scope)).toBe(true)
     }
     expect(hasScope(person("tech"), "read")).toBe(true)
-    expect(hasScope(person("tech"), "write")).toBe(false)
+    expect(hasScope(person("tech"), "write")).toBe(true)
     expect(hasScope(person("tech"), "admin")).toBe(false)
   })
   it("gives every role the collect scope, a tech included, and a key with write or admin; a read-only key has none", () => {

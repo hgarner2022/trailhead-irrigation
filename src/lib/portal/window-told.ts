@@ -1,7 +1,8 @@
 import "server-only"
-import { and, eq, inArray } from "drizzle-orm"
+import { and, desc, eq, inArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
+import { timeIsChosen, type PlacementEvent } from "./time-chosen"
 
 /** The `message_log` key of a visit's day-before message, the one `dayBeforeMessages` writes. */
 export const dayBeforeKey = (visitId: string, day: string) => `${visitId}-${day}`
@@ -21,4 +22,35 @@ export async function windowTold(db: Database, organizationId: string, visits: r
     .where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.kind, "day-before"), inArray(s.messageLog.visitId, dated.map((v) => v.id))))
   const keys = new Set(rows.map((r) => r.key))
   return new Set(dated.filter((v) => keys.has(dayBeforeKey(v.id, v.scheduledOn!))).map((v) => v.id))
+}
+
+/** A visit as `timeChosen` reads it: `isPass` is whether its job is a Season Pass (left out, it is read as one: the stricter rule). */
+export interface PlacedVisit {
+  id: string
+  scheduledOn: string | null
+  startTime: string | null
+  isPass?: boolean
+}
+
+/**
+ * Which of these visits have a start time somebody CHOSE (`timeIsChosen`): a one-off's time, or a pass visit whose stored time still equals the time its newest `visit.scheduled` / `visit.moved` event recorded.
+ * The customer or the office picked it, so it is a promise from the moment it is booked, not a message told the day before.
+ */
+export async function timeChosen(db: Database, organizationId: string, visits: readonly PlacedVisit[]): Promise<Set<string>> {
+  const timed = visits.filter((v) => v.scheduledOn && v.startTime)
+  if (!timed.length) return new Set()
+  const rows = await db
+    .select({ visitId: s.event.visitId, detail: s.event.detail })
+    .from(s.event)
+    .where(and(eq(s.event.organizationId, organizationId), inArray(s.event.kind, ["visit.scheduled", "visit.moved"]), inArray(s.event.visitId, timed.map((v) => v.id))))
+    .orderBy(desc(s.event.at), desc(s.event.id))
+  const newest = new Map<string, PlacementEvent>()
+  for (const r of rows) if (r.visitId && !newest.has(r.visitId)) newest.set(r.visitId, { detail: r.detail })
+  return new Set(timed.filter((v) => timeIsChosen({ isPass: v.isPass ?? true, startTime: v.startTime }, newest.get(v.id))).map((v) => v.id))
+}
+
+/** The visits whose start time a customer may see: the day-before text told it, or it was chosen. (Who is coming stays with `windowTold`.) */
+export async function timeShown(db: Database, organizationId: string, visits: readonly PlacedVisit[]): Promise<Set<string>> {
+  const [told, chosen] = await Promise.all([windowTold(db, organizationId, visits), timeChosen(db, organizationId, visits)])
+  return new Set([...told, ...chosen])
 }

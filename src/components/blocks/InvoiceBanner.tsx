@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { dueDay } from "@/lib/portal/words"
+import { Notice } from "./Notice"
+import { usd } from "@/lib/portal/words"
 
 // The invoice an account is waiting to be paid, as one line and one button (docs/plans/2026-11-18-customer-portal-design.md, Home, item 1):
-// "Invoice sent: Repair, $115, due Dec 1" with Pay now, or, once the due day has passed, "Past due since Dec 1: Repair, $115". The button is
-// a link to the pay page, which is signed for this invoice and needs no sign-in. Pure props, server-safe.
+// "Repair: $115 unpaid, due Dec 1" with Pay now, or, once the due day has passed, "Repair: $115 unpaid, past due since Dec 1". The button is
+// a link to the pay page, which is signed for this invoice and needs no sign-in. Pay now is the screen's one filled button (docs/DESIGN.md, the one primary): a screen that shows
+// the banner draws its other buttons (Book a visit, Pick another day) as outlines. Pure props, server-safe.
 
 export interface InvoiceBannerProps {
   jobName: string
@@ -21,16 +24,20 @@ export interface InvoiceBannerProps {
 export function InvoiceBanner({ jobName, total, dueOn, status, payHref, className }: InvoiceBannerProps) {
   const late = status === "overdue"
   return (
-    <section
+    <Notice
+      as="section"
+      tone={late ? "error" : "info"}
       data-slot="invoice-banner"
       data-status={status}
       aria-label={late ? "Past due invoice" : "Invoice sent"}
-      className={cn("flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg border px-4 py-3", late ? "border-destructive/30 bg-destructive/10" : "border-primary/30 bg-primary/10", className)}
+      className={cn("text-base font-semibold text-foreground", className)}
+      action={
+        <Button asChild>
+          <a href={payHref}>Pay now</a>
+        </Button>
+      }
     >
-      <p className="min-w-0 text-base font-semibold text-foreground">{late ? `Past due since ${dueDay(dueOn)}: ${jobName}, $${total}` : `Invoice sent: ${jobName}, $${total}, due ${dueDay(dueOn)}`}</p>
-      <Button asChild>
-        <a href={payHref}>Pay now</a>
-      </Button>
-    </section>
+      {late ? `${jobName}: ${usd(total)} unpaid, past due since ${dueDay(dueOn)}` : `${jobName}: ${usd(total)} unpaid, due ${dueDay(dueOn)}`}
+    </Notice>
   )
 }

@@ -5,19 +5,21 @@ How Trailhead's words work in the checkout, the pass page, texts, emails and the
 ## The ten rules
 
 1. **A button says what happens, with a verb.** "Save card and reserve", "Email me a link", "Keep my pass". Never "Submit", "OK" or a bare "Continue" where a verb fits. Why: people decide to press on the label alone (Polaris, Material).
-2. **One name per action, everywhere.** If the button says "Skip a visit", the confirmation says "skipped", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked done" in another.
+2. **One name per action, everywhere.** If the button says "Cancel a visit", the confirmation says "canceled", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked done" in another.
 3. **Name the field and the fix in an error.** "We need a ten-digit phone number for the day-of text." Say what is wrong, then what to do; keep what they typed. Why: vague errors cost minutes at checkout (Baymard, NN/g).
 4. **Never blame, never apologise twice.** "We couldn't save that day. Try another, or call Ryan at (970) 692-7270." Why: a calm, specific message keeps the sale (NN/g).
 5. **Short sentences, one idea each, active voice.** Aim for a reading age of about nine. Split on every semicolon. Why: GOV.UK content design; customers read on a phone in a driveway.
 6. **"We" for Trailhead, "Ryan" when the person matters, "you" for the customer.** "Ryan sets each day inside the window you picked." Why: it is a two-truck company and Ryan shows up; a face beats a brand.
 7. **Say the date, the amount and the card.** "$145 after the spring turn-on, to the card ending 4242." Never promise a number, day or text that the product does not send. Why: confirmation pages and receipts exist to remove doubt (NN/g, Stripe).
 8. **Put the point first.** Email subject: what happened plus the thing (Your spring turn-on is Tuesday, April 14). First line: the next step. One button per message. Why: subject and preheader decide whether it is read (Stripe).
-9. **Text messages start with "Trailhead:", say the fact first, carry one link, and are plain ASCII.** "Trailhead: your fall blowout is Fri, Oct 14, 8 to 10 am. Ryan will be there. Your Trailhead account: link". "Reply STOP to opt out." ends the first text to a phone number and no later one (CTIA asks for the opt-out on the first message; Hannah chose first only, Nov 18 2026). One part holds 160 characters of plain ASCII and 153 each once a text runs to two; an em dash or a curly quote moves it to a shorter encoding. We keep the full link and accept a two-part text where the link forces one, instead of buying a short link domain. Why: carriers and Twilio's messaging policy expect the sender named and a way out.
+9. **Text messages start with "Trailhead:", say the fact first, carry one link, and are plain ASCII.** "Trailhead: your fall blowout is Fri, Oct 14 at 8:00 am. Ryan will be there. Your Trailhead account: link". "Reply STOP to opt out." ends the first text to a phone number and no later one (CTIA asks for the opt-out on the first message; Hannah chose first only, Nov 18 2026). One part holds 160 characters of plain ASCII and 153 each once a text runs to two; an em dash or a curly quote moves it to a shorter encoding. We keep the full link and accept a two-part text where the link forces one, instead of buying a short link domain. Why: carriers and Twilio's messaging policy expect the sender named and a way out.
 10. **Empty and finished states tell the next move.** "No passes yet. Passes appear here as customers reserve their season." Why: a blank panel leaves people unsure whether something broke (NN/g).
 
 Always: sentence case, contractions in customer text ("we'll", "didn't"), no em dashes, no exclamation marks, whole dollars, dates written out where there is room.
 
 ## Glossary: what we call things
+
+The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.mjs`: Choose, Reschedule, Preferred, "(optional)", "Nothing here" and the summary box; `admin-rules.mjs`: Owed, Overdue, Bill, Cancelled, Lapsed, Truck). `docs/DESIGN.md` "Patterns" says which component carries each.
 
 | Say | Means | Do not say |
 |---|---|---|
@@ -27,11 +29,14 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 | fall blowout | the October visit that clears the lines | winterization (page titles only), shut-down |
 | mid-season inspection, July inspection | the optional add-on | check-up, tune-up as a name |
 | day | the date we come | slot, appointment time |
-| window | the time range inside that day ("8 to 10") | arrival time, ETA |
+| exact time | the visit's start ("at 8:00 am"), only when the visit has one; a visit with a day and no time says the day only. Never a range, a window or an arrival span to a customer (Hannah, Dec 3 2026: "We never tell a customer 2-hour windows"). `tests: src/lib/no-time-ranges.test.tsx` fails on one | window, "8 to 10", between, arrival time, ETA |
 | timing preference, "mid October" | what the customer asked for before a day is set | request, demand |
+| Early season, Our recommended, Late season | the three timing choices a customer sees for a visit we schedule for them (the data's earlier, recommended, later), each with its month under it ("Mid May"); Our recommended is the middle of the window and the default; Hannah, Nov 22 2026 | Mid season (there is no fourth value), Earlier, Later |
+| Season Pass tab, "Become a Season Pass holder" | the plan: the card, each visit's state or timing, how it is paid; for a customer with none, the one quiet page that explains it; never a card on Home or Visits | Season Pass in a Visits list, membership, plan |
 | truck | what the admin schedules | route, unit |
-| reserved | the pass is bought and the season is held | confirmed, approved, firm, locked in |
-| set, moved | a visit has a day; a day changed | scheduled (customer side), rescheduled, proposed |
+| reserved | the pass is bought and the season is held: the checkout, the booking form ("Reserve my Season Pass", "Your Season Pass 2027 is reserved."), the pass card and every email. Hannah's decision, Nov 30 2026 | set up, setup, confirmed, approved, firm, locked in |
+| booked, moved | a visit that has a day is Booked (the pill, the booking confirmation, the day emails: "Your spring turn-on is booked for Tuesday, May 5"); a changed day is moved. Hannah's decision, Nov 30 2026 | set, set for, has a day, scheduled (customer side), rescheduled, proposed |
+| Pick another day | the one name for changing a visit's day: the button, the sheet and the texts; "Change this visit" is the email link that also covers canceling. Hannah's decision, Nov 30 2026 | Reschedule, Pick a new day, Need a different day |
 | Unscheduled | a visit with no day (the pill, the filter, the header line "1 unscheduled"); Hannah's word, Nov 17 2026 | no day yet, needs a day, unplaced |
 | Not done | a visit that was tried and came back without a day; the reason follows the pill ("Not done · could not get in") | failed visit, skipped |
 | Paid | money that arrived, by any method ("Paid this month", "Paid so far", "Paid, Venmo") | charged (a Jobber word) |
@@ -49,9 +54,19 @@ Always: sentence case, contractions in customer text ("we'll", "didn't"), no em 
 | Card failed | the Home row (and the panel's "The card didn't go through. Choose another way.") when a card charge did not go through; the customer was already emailed the card link | Charge failed |
 | Refund | taking a recorded check, Venmo or cash payment back: the button "Refund $145", a refund row, nothing deleted | Reverse, Void payment |
 | Quote sent | a job whose quote went out and has not been accepted | Quoted, proposed |
-| Canceled | US spelling, for a visit, job, pass, line and a message; database values keep `cancelled` | Cancelled |
+| Canceled | US spelling, for a visit, job, pass, line and a message; database values keep `cancelled`. A pass visit the customer drops is canceled too: the button is "Cancel a visit", the answer "Fall blowout canceled.", the pill Canceled. A customer reads "canceled" for an invoice as well; Voided stays the record state. Hannah's decision, Nov 30 2026 | Cancelled, Skip, skipped, voided (customer side) |
+| Preference | what the customer asked for before a day is set ("Preference: Our recommended, mid October"); Hannah, Nov 30 2026 | Preferred, preferences as a status |
+| Optional. | the hint under a field that may be left empty (`FormRow hint`); a field with no mark is required | (optional) in the label |
+| No X yet. | every zero state: "No visits yet.", "No payments yet." | Nothing here, None, Nothing on file yet |
+| Book Online | the one name of the booking button and link, everywhere, including the tab title; Hannah's CLAUDE.md rule | Book a visit, book online (lower case in a button or title) |
+| Pick | the verb for choosing a day, a time, an address or a timing | Choose, Select |
+| Call line | one sentence, `CALL_LINE` in `src/lib/nav.ts`: "Text or call Ryan at (970) 692-7270."; every message that sends a customer to Ryan uses it | call or text Ryan, call Ryan at, Contact Ryan |
+| Add your card, Update your card | the two card buttons, on the pass page, Details, the quote page and the emails; "Save card" stays the Stripe form's own button | Add a card, Update card |
+| Sent | what the web says after a change: "We sent you the new day.", "Canceled. We sent you a note." It never says "texted" on a screen, because a customer may be reached by email, or by email while texts are paused | We texted you |
 | Expired | a Season Pass whose season has passed without a renewal | Lapsed |
 | marked done | a visit is finished (admin) | closed, completed (in UI) |
+| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Done and Mark done (Hannah, Dec 1 2026). The customer never sees a job status | Done on a job |
+| Late | a job or visit whose day passed and was never marked done (admin badge, Home row "Late jobs", "2 jobs are late", the crew note); Hannah, Dec 1 2026. The customer never sees it: they read Booked | Not closed, not marked done, overdue, day passed |
 | "Ryan" | when the person matters: who sets days, who comes | "our team", "a technician" |
 | "we" | Trailhead as a company: emails, texts, charges | "Trailhead will", "the company" |
 | Trailhead account, "your Trailhead account" | the customer's page for their visits, invoices, card and details (`/account`); the one name in every link, button and sentence, held in code as `ACCOUNT_NAME` | pass page, customer portal, dashboard, login |
@@ -104,11 +119,30 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 
 ### What the office may edit
 
+### Approved Nov 30 2026
+
+The owner accepted every proposal from the Nov 30 2026 language audit (`docs/audit/2026-11-30/language-customer.md`). These words are settled; no code comment or story calls them a proposal any more.
+
+| Say | Where |
+|---|---|
+| We sent you… | every web line after a change, worded by the customer's channel, never "We texted you" ("We sent you the new day.", "Canceled. We sent you a note.") |
+| Pick another day | the button, the sheet title and the texts' link line for changing a visit's day |
+| Need another day? | the line in the day emails that leads to the last day to change online or the Trailhead account |
+| Add your first name. | the error under an empty first name, in the booking form and the Season Pass checkout alike ("Add your last name." the same way) |
+| Something went wrong | the title of every customer error screen (`CUSTOMER_ERROR_TITLE`), with Try again, Text Ryan and Call Ryan |
+| This page could not load. | the admin's page error, with Try again |
+| That page is not here. | the admin's not-found page, with Back to Home |
+| Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
+
 Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
+
+## Exception: the quote page
+
+A quote's answers are **Approve** and **Decline** ("Approve and pay $300", "Approved", "You declined", "Approve or decline here:"). Hannah wrote them (her answers 3 to 7 in the quote design), and they are the words of a contract, so the bans on `approve` and `declined` do not apply there. Nowhere else.
 
 ## Words we never use
 
-`proposed`, `approve`, `firm`, `submit`, `error`, `invalid`, `oops`, `please note`, `kindly`, `Yes!`, any exclamation mark, ALL CAPS for emphasis, "unfortunately", "we regret", "failed" (say "didn't go through"), "declined" (say "didn't go through"), "bounced" (say "not delivered"), "closed" for visits. "Please" is allowed only when a step is a real favour; default to the bare verb.
+`proposed`, `approve` (except on the quote page, below), `firm`, `submit`, `error`, `invalid`, `oops`, `please note`, `kindly`, `Yes!`, any exclamation mark, ALL CAPS for emphasis, "unfortunately", "we regret", "failed" (say "didn't go through"), "declined" (say "didn't go through"), "bounced" (say "not delivered"), "closed" for visits. "Please" is allowed only when a step is a real favour; default to the bare verb.
 
 ## Sources
 

@@ -11,7 +11,7 @@ const photo = (n: number, over: Partial<PhotoItem> = {}): PhotoItem => ({
   addedBy: "ryan@example.com", addedByName: "Ryan Garner", byCustomer: false, shownToCustomer: false, canRemove: true, createdAt: "2026-11-17T17:00:00Z", ...over,
 })
 const file = (name = "a.jpg", type = "image/jpeg") => new File(["x"], name, { type })
-const choose = (f: File) => fireEvent.change(screen.getByLabelText("Choose photos"), { target: { files: [f] } })
+const choose = (f: File) => fireEvent.change(screen.getByLabelText("Pick photos"), { target: { files: [f] } })
 
 describe("Photos", () => {
   it("shows the empty words and an Add photo button", () => {
@@ -28,16 +28,16 @@ describe("Photos", () => {
 
   it("opens the camera on a phone for staff and not for the customer", () => {
     const { unmount } = render(<Photos photos={[]} onAdd={vi.fn()} />)
-    expect(screen.getByLabelText("Choose photos").getAttribute("capture")).toBe("environment")
+    expect(screen.getByLabelText("Pick photos").getAttribute("capture")).toBe("environment")
     unmount()
     render(<Photos photos={[]} audience="customer" onAdd={vi.fn()} />)
-    expect(screen.getByLabelText("Choose photos").hasAttribute("capture")).toBe(false)
+    expect(screen.getByLabelText("Pick photos").hasAttribute("capture")).toBe(false)
   })
 
   it("shows who took each photo and a Show to customer box only on staff's own photos", () => {
     render(<Photos photos={[photo(1), photo(2, { addedBy: "customer", addedByName: null, byCustomer: true, canRemove: false })]} />)
     expect(screen.getAllByRole("checkbox")).toHaveLength(1)
-    expect(screen.getByText("Added by the customer")).toBeTruthy()
+    expect(screen.getByText(/^Customer · /)).toBeTruthy()
     expect(screen.getByText(/Ryan · Nov 17/)).toBeTruthy()
   })
 
@@ -101,7 +101,7 @@ describe("Photos", () => {
 
   it("tells staff when a shown photo reaches the customer", () => {
     const { rerender } = render(<Photos photos={[photo(1)]} />)
-    expect(screen.getByText(/once the visit is Done/)).toBeTruthy()
+    expect(screen.getByText(/once the visit is Complete/)).toBeTruthy()
     rerender(<Photos photos={[photo(1)]} visitDone />)
     expect(screen.getByText(/reaches the customer now/)).toBeTruthy()
   })
@@ -115,7 +115,7 @@ describe("Photos", () => {
     expect(document.body.textContent).not.toContain("ryan@example.com")
   })
 
-  it("words the Done step's count", () => {
+  it("words the Complete step's count", () => {
     expect(photosAddedWords(0)).toBeNull()
     expect(photosAddedWords(1)).toBe("1 photo added")
     expect(photosAddedWords(2)).toBe("2 photos added")

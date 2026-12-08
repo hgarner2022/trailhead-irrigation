@@ -2,15 +2,15 @@
 
 import type { ReactNode } from "react"
 import type { RowData } from "@tanstack/react-table"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { GridTable } from "./data-grid-table"
+import { DataGridEmpty } from "./DataGridEmpty"
 
 // The grid's phone form (docs/DESIGN.md, Tables): below `md` a screen that declares card slots shows each row as one card instead of a
-// sideways table. The row's name is the title line, `state` is the one line that says where it stands (the status pill), `when` is the
+// sideways table. The row's name is the title line (never truncated: a long name takes its line and the money word wraps under it, right-aligned), `state` is the one line that says where it stands (the status pill), `when` is the
 // day or next, `money` is the money word at the right, and `line` is an optional quiet second line (the service, the street). The whole
-// card is the row's open action, the same `onOpen` the table's name link calls, with the same cells rendered, so a card and a table row
-// can never disagree. Search, filters, the count and the pager stay in DataGrid.
+// card is the row's open action: a link to the record when the grid's first column has an `href` (the same address the table's name link has), else a button
+// calling the same `onOpen`, with the same cells rendered, so a card and a table row can never disagree. Search, filters, the count and the pager stay in DataGrid.
 
 export interface GridCardSlots {
   /** column id shown as the title; the grid's first column when left out */
@@ -23,7 +23,11 @@ export interface GridCardSlots {
   when?: string[]
   /** the money word, at the right of the card */
   money?: string
+  /** a column drawn under the card as its quiet action line (links and buttons cannot sit inside the card's own button) */
+  actions?: string
 }
+
+const CARD = "flex min-h-16 w-full cursor-pointer flex-wrap items-start justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-background p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 type Row<T extends RowData> = ReturnType<GridTable<T>["getRowModel"]>["rows"][number]
 
@@ -35,6 +39,8 @@ export interface DataGridCardsProps<T extends RowData> {
   loading: boolean
   empty: { hasData: boolean; emptyTitle: string; emptyLine: string; noMatchTitle: string }
   onOpen?: (row: T) => void
+  /** "plain": the title is in the body colour, for a row that is not a record with a page (a message) */
+  nameTone?: "link" | "plain"
 }
 
 function Joined({ parts, className }: { parts: { id: string; node: ReactNode }[]; className?: string }) {
@@ -51,7 +57,7 @@ function Joined({ parts, className }: { parts: { id: string; node: ReactNode }[]
   )
 }
 
-export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, loading, empty, onOpen }: DataGridCardsProps<T>) {
+export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, loading, empty, onOpen, nameTone = "link" }: DataGridCardsProps<T>) {
   const { FlexRender } = table
   if (loading) {
     return (
@@ -67,20 +73,8 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
   }
   if (rows.length === 0) {
     return (
-      <div data-slot="data-grid-cards" className="rounded-lg border border-border bg-background py-12 text-center">
-        {empty.hasData ? (
-          <>
-            <p className="font-display text-xl text-navy">{empty.noMatchTitle}</p>
-            <Button variant="outline" className="mt-4 min-h-11" onClick={() => table.setColumnFilters([])}>
-              Clear filters
-            </Button>
-          </>
-        ) : (
-          <>
-            <p className="font-display text-xl text-navy">{empty.emptyTitle}</p>
-            <p className="mt-1 px-4 text-sm text-muted-foreground">{empty.emptyLine}</p>
-          </>
-        )}
+      <div data-slot="data-grid-cards" className="rounded-lg border border-border bg-background">
+        <DataGridEmpty hasData={empty.hasData} noMatchTitle={empty.noMatchTitle} emptyTitle={empty.emptyTitle} emptyLine={empty.emptyLine} onClear={() => table.setColumnFilters([])} />
       </div>
     )
   }
@@ -91,23 +85,38 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
           const found = id ? row.getAllCells().find((c) => c.column.id === id) : undefined
           return found ? <FlexRender cell={found} /> : null
         }
-        const parts = (ids: string[] | undefined) => (ids ?? []).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null)
+        // a part with nothing to say is left out, never drawn as a dash, and a word is never said twice (the pill says Today, so the day line does not)
+        const raw = (id: string | undefined) => (id && row.getAllCells().some((c) => c.column.id === id) ? row.getValue(id) : undefined)
+        const said = String(raw(slots.state) ?? "").toLowerCase()
+        const silent = (id: string) => {
+          const v = raw(id)
+          return v === "" || v === null || v === 0 || v === "None" || (typeof v === "string" && said !== "" && v.toLowerCase() === said)
+        }
+        const parts = (ids: string[] | undefined) => (ids ?? []).filter((id) => !silent(id)).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null)
+        const href = table.getColumn(nameId)?.columnDef.meta?.href?.(row.original as object)
+        const body = (
+          <>
+            <span className="min-w-0 flex-auto space-y-1">
+              <span className={nameTone === "plain" ? "block font-medium text-foreground [overflow-wrap:anywhere]" : "block font-medium text-primary-dark [overflow-wrap:anywhere]"}>{cell(slots.title ?? nameId)}</span>
+              <Joined parts={parts(slots.line)} className="block type-admin-body text-foreground" />
+              {slots.state && <span className="block">{cell(slots.state)}</span>}
+              <Joined parts={parts(slots.when)} className="block type-admin-body text-muted-foreground" />
+            </span>
+            {slots.money && !silent(slots.money) && <span className="ml-auto shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
+          </>
+        )
         return (
           <li key={row.id}>
-            <button
-              type="button"
-              data-slot="data-grid-card"
-              onClick={() => onOpen?.(row.original)}
-              className="flex min-h-16 w-full cursor-pointer items-start justify-between gap-3 rounded-lg border border-border bg-background p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-            >
-              <span className="min-w-0 flex-1 space-y-1">
-                <span className="block truncate font-medium text-primary-dark">{cell(slots.title ?? nameId)}</span>
-                <Joined parts={parts(slots.line)} className="block text-sm text-foreground" />
-                {slots.state && <span className="block">{cell(slots.state)}</span>}
-                <Joined parts={parts(slots.when)} className="block text-sm text-muted-foreground" />
-              </span>
-              {slots.money && <span className="shrink-0 text-right text-sm tabular-nums">{cell(slots.money)}</span>}
-            </button>
+            {href ? (
+              <a href={href} data-slot="data-grid-card" className={CARD}>
+                {body}
+              </a>
+            ) : (
+              <button type="button" data-slot="data-grid-card" onClick={() => onOpen?.(row.original)} className={CARD}>
+                {body}
+              </button>
+            )}
+            {slots.actions && <div data-slot="data-grid-card-actions" className="px-4">{cell(slots.actions)}</div>}
           </li>
         )
       })}

@@ -41,7 +41,7 @@ export interface RecordHostProps {
   today: string
   /** a tech reads the records and changes nothing */
   readOnly?: boolean
-  /** a tech who may Mark done and take the money (the visit panel's footer), though the rest is read-only */
+  /** a tech who may Mark complete and take the money (the visit panel's footer), though the rest is read-only */
   canCollect?: boolean
   /** the visit panel's actions, and the customer panel's New job and text; server actions in the app */
   visitActions?: VisitActions
@@ -51,11 +51,14 @@ export interface RecordHostProps {
   customerActions?: CustomersActions
   /** the record open on first render: what the page read from the address, or the catalog's default (it has no address) */
   initial?: RecordRef
+  /** a visit opens somewhere else (the prototype's job page) instead of the panel */
+  onOpenVisit?: (visitId: string) => void
   children: ReactNode
 }
 
-export function RecordHost({ data, today, readOnly, canCollect, visitActions, jobActions, customerActions, initial, children }: RecordHostProps) {
-  const host = useRecordInAddress(initial)
+export function RecordHost({ data, today, readOnly, canCollect, visitActions, jobActions, customerActions, initial, onOpenVisit, children }: RecordHostProps) {
+  const inAddress = useRecordInAddress(initial)
+  const host = useMemo<OpenRecord>(() => (onOpenVisit ? { ...inAddress, open: (key, id) => (key === "visit" ? onOpenVisit(id) : inAddress.open(key, id)) } : inAddress), [inAddress, onOpenVisit])
   const { record, from, open, close } = host
   // The last record stays mounted while its panel closes, so the sheet slides out with its content.
   const [last, setLast] = useState(record)
@@ -122,7 +125,7 @@ export function RecordLink({ kind, id, href, className, children }: { kind: Reco
 /** A button that opens a visit's panel, or a link to it where there is no host. It carries the 44px tap target. */
 export function OpenVisit({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
   const open = useOpenVisit()
-  const cls = classes("flex min-h-11 w-full items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50", className)
+  const cls = classes("flex min-h-11 w-full items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)
   return open ? (
     <button type="button" className={cls} onClick={() => open(id)}>
       {children}
