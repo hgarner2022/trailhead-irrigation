@@ -10,7 +10,13 @@ import { visitName } from "./booking-pass-model"
 import type { DayGroup } from "./booking-day"
 
 /** The open days for a visit: from the first day it may be offered to the last (a window's close), the fixture days by default. */
-export type OffersFor = (key: string, minutes: number, town: string | null, from?: string, until?: string) => DayTimeOffer[]
+export type OffersFor = (key: string, minutes: number, town: string | null, from?: string, until?: string, ask?: OffersAsk) => DayTimeOffer[]
+
+/** What the live form needs to ask the server for a single service's open days: the service and the zone count (the fixture offers ignore it). */
+export interface OffersAsk {
+  serviceKey: string
+  zones: number
+}
 
 export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 
@@ -24,7 +30,7 @@ export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | nu
     return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes) }))
   const minutes = service.minutesFor?.(zones) ?? service.minutes ?? 60
   const { from, until } = singleRange(service, today, tomorrow, timing)
-  return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until) }]
+  return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until, { serviceKey: service.serviceKeys[0] ?? service.key, zones }) }]
 }
 
 /** The soonest day with a time open: the day that starts selected. */

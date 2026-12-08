@@ -11,3 +11,11 @@ export function checkoutEnabled(): boolean {
 export function bookingEnabled(): boolean {
   return process.env.APP_BOOKING === "on"
 }
+
+/**
+ * APP_BOOKING_FORM=on opens the new booking form at /booking (the page is not-found otherwise). Off by default, and nothing on the website links to it:
+ * the website's Book Online still goes to /book, the Jobber embed. Read per request.
+ */
+export function bookingFormEnabled(): boolean {
+  return process.env.APP_BOOKING_FORM === "on"
+}

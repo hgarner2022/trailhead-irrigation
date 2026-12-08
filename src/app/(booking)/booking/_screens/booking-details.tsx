@@ -37,6 +37,8 @@ interface Shared {
   onRemovePhoto: (name: string) => void
   /** Storybook only: "Add 2 sample photos". Never in the customer screen. */
   prototype?: boolean
+  /** the live form does not take photos yet (they have no visit to belong to until it is booked): the section is left out */
+  photosOff?: boolean
 }
 
 function Price({ service, zones, plan }: { service: ServiceEntry; zones: number; plan: PassPlan | null }) {
@@ -122,9 +124,11 @@ function NoteAndPhotos({ id, service, ...shared }: Shared & { id: string; servic
       <Section id={`${id}-note`} label="Note for the crew" hint="Optional.">
         <Textarea aria-labelledby={`${id}-note`} aria-describedby={`${id}-note-hint`} value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-20 text-base" />
       </Section>
-      <Section id={`${id}-photos`} label="Photos">
-        <PhotoPicker photos={shared.photos} onAdd={shared.onAddPhotos} onRemove={shared.onRemovePhoto} samples={shared.prototype ? SAMPLES : undefined} hint={service.details === "install" ? "Strongly suggested." : undefined} />
-      </Section>
+      {!shared.photosOff && (
+        <Section id={`${id}-photos`} label="Photos">
+          <PhotoPicker photos={shared.photos} onAdd={shared.onAddPhotos} onRemove={shared.onRemovePhoto} samples={shared.prototype ? SAMPLES : undefined} hint={service.details === "install" ? "Strongly suggested." : undefined} />
+        </Section>
+      )}
     </>
   )
 }

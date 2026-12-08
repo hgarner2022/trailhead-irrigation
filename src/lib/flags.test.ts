@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { bookingEnabled, checkoutEnabled } from "./flags"
+import { bookingEnabled, bookingFormEnabled, checkoutEnabled } from "./flags"
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -30,5 +30,22 @@ describe("bookingEnabled", () => {
   it('is on only for "on"', () => {
     vi.stubEnv("APP_BOOKING", "on")
     expect(bookingEnabled()).toBe(true)
+  })
+})
+
+describe("bookingFormEnabled", () => {
+  it("is off when unset, \"true\" or \"1\", and on only for \"on\", read at call time", () => {
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    expect(bookingFormEnabled()).toBe(false)
+    vi.stubEnv("APP_BOOKING_FORM", "true")
+    expect(bookingFormEnabled()).toBe(false)
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+    expect(bookingFormEnabled()).toBe(true)
+  })
+  it("is separate from the flag that swaps the Jobber embed at /book", () => {
+    vi.stubEnv("APP_BOOKING", "on")
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    expect(bookingEnabled()).toBe(true)
+    expect(bookingFormEnabled()).toBe(false)
   })
 })
