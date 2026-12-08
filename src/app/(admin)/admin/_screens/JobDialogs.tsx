@@ -12,6 +12,8 @@ import type { Outcome } from "./action-types"
 import type { JobActions } from "./job-actions-types"
 import { servicePriceLine } from "./NewJobService"
 import { useOpenVisit } from "./RecordHost"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 
 // The small dialogs the job panel's footer opens, each the one `ConfirmDialog`: Cancel job (the pass's Cancel pass uses it too) and
 // New visit (another visit on this job, from the active catalogue). Each says the API's refusal in place and closes when it goes through.
@@ -63,7 +65,7 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
         </select>
       </FormRow>
       <FormRow label="Day, or leave it for later">
-        <Input type="date" value={day} min={today.slice(0, 10)} onChange={(e) => setDay(e.target.value)} className="min-h-11" />
+        <Input type="date" value={day} min={dayOf(today, TIME_ZONE)} onChange={(e) => setDay(e.target.value)} className="min-h-11" />
       </FormRow>
     </ConfirmDialog>
   )

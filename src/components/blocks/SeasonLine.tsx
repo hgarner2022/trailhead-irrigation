@@ -4,6 +4,8 @@ import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { monthName, monthShort, preferenceLabel, preferenceOf, writtenDate } from "@/lib/admin/format"
 import { formatMoney, visitMonth } from "@/lib/admin/metrics"
 import { SEASON_MONTHS, listJoin, markerAlign, preferenceWord, seasonPhase, seasonPosition } from "./season-line-math"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 
 // The April to November arc as one horizontal line. In business mode the
 // committed Season Pass revenue stands above each month as a column, charged
@@ -140,7 +142,7 @@ function DotCell({ visits, preferences }: { visits: PassVisit[]; preferences: Pr
 
 export function SeasonLine(props: SeasonLineProps) {
   const { season, mode, caption, className } = props
-  const today = props.today ?? new Date().toISOString().slice(0, 10)
+  const today = dayOf(props.today ?? new Date().toISOString(), TIME_ZONE)
   const bars = SEASON_MONTHS.flatMap((m) => (props.bars ?? []).filter((b) => b.month === m).slice(0, 1))
   // Visits grouped by column, in month order; the picture and the description both read this list.
   const byMonth = SEASON_MONTHS.map((m) => (props.visits ?? []).filter((v) => visitMonth(v) === m))

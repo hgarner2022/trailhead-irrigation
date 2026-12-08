@@ -129,7 +129,7 @@ export function initialState(prefill: Partial<CheckoutState> = {}): CheckoutStat
     town: null,
     access: null,
     accessNote: "",
-    today: new Date().toISOString().slice(0, 10),
+    today: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date()),
     zones: MIN_ZONES,
     inspection: false,
     turnOnPreference: "recommended",

@@ -10,6 +10,8 @@ import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from 
 import type { NewPassInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
 import { dayLabel } from "./visit-panel-model"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 
 // The pass half of New job (docs/plans/2026-11-16-office-sells-a-pass.md): zones and the July add-on with the prices under
 // them, a day per visit (blank is Unscheduled), how the money comes, the terms box, Sell pass. The pass is active when the
@@ -53,7 +55,7 @@ interface Props {
 
 export function NewJobPass({ data, today, choice, actions, initial = {}, onDone }: Props) {
   const toast = useUndoToast()
-  const todayDay = today.slice(0, 10)
+  const todayDay = dayOf(today, TIME_ZONE)
   // The zones start at what the chosen customer's property says it has; whatever the office picks wins over that.
   const [picked, setZones] = useState<number | undefined>(initial.zones)
   const propertyZones = choice.isNew ? undefined : data.clients.find((c) => c.id === choice.chosen)?.properties?.find((p) => p.zones)?.zones
