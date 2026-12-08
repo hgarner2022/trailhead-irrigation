@@ -4,7 +4,7 @@ import { and, eq, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../core/call"
-import { apiDb, ctxFor, owner, readKey, tech, writeKey } from "../test-helpers"
+import { apiDb, ctxFor, mentions, owner, readKey, tech, writeKey } from "../test-helpers"
 import { customersGet, customersList, consentsList } from "./customers/handlers"
 import { eventsList, eventsNote } from "./events/handlers"
 import { invoicesGet, invoicesList } from "./invoices/handlers"
@@ -141,7 +141,7 @@ describe("another person's records answer not found to a tech", () => {
     const data = await getLiveAdminData(as(tech))
     expect(data.visits.map((v) => v.id)).toEqual([mine.id])
     expect(data.clients.map((c) => c.id)).toEqual([mine.customerId])
-    expect(JSON.stringify(data)).not.toContain("9999")
+    expect(mentions(JSON.stringify(data), "9999")).toBe(false)
     expect(JSON.stringify(data)).toContain("4471")
   })
 })

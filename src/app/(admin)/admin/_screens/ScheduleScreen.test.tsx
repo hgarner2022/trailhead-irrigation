@@ -370,7 +370,7 @@ describe("ScheduleScreen Day view, stops per person", () => {
     expect(screen.queryByText(/^Week of/)).toBeNull()
   })
 
-  it("lists each person's stops in order with their number and time, under the day's fill", () => {
+  it("lists each person's stops in order with their number and time, under the day's fill", async () => {
     render(<ScheduleScreen data={data} today={TODAY} defaultTab="day" defaultDay="2026-11-12" />)
     expect(screen.getAllByRole("region", { name: /^(Ryan Garner|Tech Two)$/ })).toHaveLength(2)
     const ryan = within(section("person_truck-1"))
@@ -379,7 +379,8 @@ describe("ScheduleScreen Day view, stops per person", () => {
     expect(ryan.getByText("Percy", { exact: false })).toBeInTheDocument()
     expect(within(section("person_truck-2")).getByText("No visits yet.")).toBeInTheDocument()
     expect(document.querySelector('[data-slot="schedule-day-view"] [data-slot="day-fill"]')?.textContent).toMatch(/^4 visits, .* open\./)
-    expect(document.querySelector('[data-slot="day-map"]')).not.toBeNull()
+    // the map is a lazy chunk (`ScheduleDayMap`): it arrives when its import resolves, which on a busy machine is after the rest of the day
+    await waitFor(() => expect(document.querySelector('[data-slot="day-map"]')).not.toBeNull())
   })
 
   it("moves a stop dropped on another person's list to that person on this day, through the Move path", async () => {
