@@ -13,6 +13,7 @@ import { textsPaused } from "@/lib/messaging/paused"
 import { numberBlocked } from "./undelivered"
 import { windowTold } from "@/lib/portal/window-told"
 import { messagesList } from "@/api/v1/messages/handlers"
+import { techCustomerIds } from "@/api/v1/conversations/handlers"
 import { passesList } from "@/api/v1/passes/handlers"
 import { settingsChangesList, settingsGet } from "@/api/v1/settings/handlers"
 import { servicesList } from "@/api/v1/services/handlers"
@@ -153,7 +154,8 @@ export async function getLiveAdminData(ctx: Ctx): Promise<AdminData> {
     blocks,
     services: serviceRows.data.map(serviceItem),
   })
-  return { ...shaped, ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
+  const own = await techCustomerIds(ctx)
+  return { ...shaped, ...(own ? { ownCustomerIds: [...own] } : {}), ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
 }
 
 /** The live branch of `getAdminData`: the signed-in person's own context. */

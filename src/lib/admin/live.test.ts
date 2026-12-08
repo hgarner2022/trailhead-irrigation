@@ -109,6 +109,26 @@ describe("a read-only caller", () => {
   })
 })
 
+describe("a tech's own customers", () => {
+  it("carries them for a tech only, by the rule messages.send holds a tech to", async () => {
+    expect((await getLiveAdminData(ctxFor(db, owner))).ownCustomerIds).toBeUndefined()
+    const [person] = await db.select().from(s.person).where(eq(s.person.role, "tech"))
+    const visits = await db.select().from(s.visit)
+    const first = visits[0]!
+    const other = visits.find((v) => v.customerId !== first.customerId)!
+    await db.update(s.person).set({ email: tech.email }).where(eq(s.person.id, person!.id))
+    await db.update(s.visit).set({ personId: person!.id }).where(eq(s.visit.id, first.id))
+    try {
+      const own = (await getLiveAdminData(ctxFor(db, tech))).ownCustomerIds
+      expect(own).toContain(first.customerId)
+      expect(own).not.toContain(other.customerId)
+    } finally {
+      await db.update(s.person).set({ email: person!.email }).where(eq(s.person.id, person!.id))
+      await db.update(s.visit).set({ personId: first.personId }).where(eq(s.visit.id, first.id))
+    }
+  })
+})
+
 describe("the story of a customer, a job and a visit", () => {
   it("carries each record's events and messages as ready lines, a note included, and a tech never reads the money", async () => {
     const ctx = ctxFor(db, owner)
