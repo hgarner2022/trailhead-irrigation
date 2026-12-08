@@ -1,5 +1,7 @@
 "use client"
 
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
@@ -69,7 +71,7 @@ interface Props {
 
 export function NewJobService({ data, today, choice, group, service, zones, onZones, actions, initialDay, quotes, onNewQuote, onDone, bestTimes, defaultPersonId = "", field, onOpenJob }: Props) {
   const toast = useUndoToast()
-  const todayDay = today.slice(0, 10)
+  const todayDay = dayOf(today, TIME_ZONE)
   // No day until one is chosen: a job taken by phone can be given its day later, and a day filled in by default booked today by accident.
   const [day, setDay] = useState(initialDay ?? "")
   const [time, setTime] = useState("")

@@ -90,8 +90,6 @@ jobs:
   e2e:
     name: End to end
     runs-on: ubuntu-latest
-    # Non-blocking on review-prototypes: 9 of the 15 walk-throughs were written against main's screens, which the prototype screens replace. Remove this line once the specs follow the new screens.
-    continue-on-error: true
     timeout-minutes: 15
     # The real app, built, against a throwaway database inside the test process and a pretend Stripe, driven in a real browser (docs/CHECKS.md, "End to end").
     # No secrets, no services, no outside network the app needs: practice mode is on and every address is on this machine. The image is the same one the

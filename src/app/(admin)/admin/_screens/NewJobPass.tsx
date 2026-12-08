@@ -1,5 +1,7 @@
 "use client"
 
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DayField } from "@/components/blocks/DayField"
@@ -53,7 +55,7 @@ interface Props {
 
 export function NewJobPass({ data, today, choice, actions, initial = {}, onDone, field }: Props) {
   const toast = useUndoToast()
-  const todayDay = today.slice(0, 10)
+  const todayDay = dayOf(today, TIME_ZONE)
   // The zones start at what the chosen customer's property says it has; whatever the office picks wins over that.
   const [picked, setZones] = useState<number | undefined>(initial.zones)
   const propertyZones = choice.isNew ? undefined : data.clients.find((c) => c.id === choice.chosen)?.properties?.find((p) => p.zones)?.zones
