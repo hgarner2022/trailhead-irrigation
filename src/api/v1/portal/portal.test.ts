@@ -6,7 +6,7 @@ import type { TestDb } from "@/db/test-db"
 import { applyCardUpdate } from "@/lib/stripe/card-update"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { callApi } from "../../core/call"
-import { apiDb, ctxFor, customerPerson, eventsOf, passJobOf, readKey, writeKey } from "../../test-helpers"
+import { apiDb, ctxFor, customerPerson, eventsOf, mentions, passJobOf, readKey, writeKey } from "../../test-helpers"
 import { customersCreate } from "../customers/handlers"
 import { invoicesGet, invoicesList, invoicesSend } from "../invoices/handlers"
 import { paymentsRecord } from "../payments/handlers"
@@ -100,7 +100,7 @@ describe("jobs.list and jobs.get", () => {
     const open = await doneRepair(dana, 70)
     await callApi(office(), invoicesSend, { jobId: open.jobId })
     const asKey = (await callApi(ctxFor(db, readKey), jobsList, { customerId: dana })).data
-    expect(JSON.stringify(asKey)).not.toContain("9911")
+    expect(mentions(JSON.stringify(asKey), "9911")).toBe(false)
     expect(JSON.stringify(asKey)).not.toContain("/pay/")
     const asCustomer = JSON.stringify((await callApi(me(dana), jobsList, {})).data)
     expect(asCustomer).toContain("9911")

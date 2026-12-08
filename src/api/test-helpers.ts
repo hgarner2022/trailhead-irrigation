@@ -162,3 +162,10 @@ export async function eventsOf(db: TestDb, where: { kind?: string; about?: strin
   ]
   return db.select().from(s.event).where(and(eq(s.event.organizationId, ORG), ...filters)).orderBy(asc(s.event.createdAt), asc(s.event.id))
 }
+
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g
+/**
+ * Whether a JSON or text answer mentions `token`. New rows get random ids, and a random id is hex, so a short token ("c192", "9999", "395") turns up inside one by chance now and then.
+ * The random ids are blanked out first, unless the token is itself an id (a whole uuid).
+ */
+export const mentions = (text: string, token: string) => (token.length >= 36 ? text : text.replace(UUID, "·")).includes(token)

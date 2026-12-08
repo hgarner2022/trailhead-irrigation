@@ -97,7 +97,8 @@ describe("events.list", () => {
     for (const principal of [readKey]) {
       const out = await list({ customerId }, principal)
       expect(out.data.map((e) => e.kind)).toEqual(["visit.moved", "visit.done", "note", "job.sold"])
-      const text = JSON.stringify(out)
+      // What a read key was shown, without the random ids: a uuid is hex and holds "395" or "4242" by chance now and then
+      const text = JSON.stringify(out.data.map(({ kind, detail, who, whoName }) => ({ kind, detail, who, whoName })))
       for (const hidden of ["395", "vm-9", "4242", "INV-2027", "dog", "payment.succeeded", "card.saved", "consent"]) expect(text, hidden).not.toContain(hidden)
       expect(out.data.find((e) => e.kind === "visit.done")!.detail).toEqual({ name: "Spring turn-on", completedOn: "2027-04-10", paidBy: "venmo" })
       expect(out.data.find((e) => e.kind === "job.sold")!.detail).toEqual({ source: "website", name: "Season Pass", passNumber: "TH-2027-0001" })

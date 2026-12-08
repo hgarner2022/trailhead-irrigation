@@ -21,7 +21,7 @@ vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof 
 
 import { callApi } from "../core/call"
 import type { AnyHandler } from "../core/handler"
-import { adminKey, apiDb, ctxFor, key, ORG, owner, readKey, tech, writeKey } from "../test-helpers"
+import { adminKey, apiDb, ctxFor, key, mentions, ORG, owner, readKey, tech, writeKey } from "../test-helpers"
 import { handlers } from "./index"
 import { customersCreate, customersGet, customersList, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
 import { eventsList, eventsNote } from "./events/handlers"
@@ -70,16 +70,19 @@ const forbidden = { code: "forbidden", status: 403 }
 let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; person: string; pass: string; legacyPass: string | null }
 let myPay: string
 let serviceKey: string
+// A person's row is dated before every moment these tests act at (the test clock is April 2027): "what a tech made" counts only the events from the day their row began, and a row
+// stamped with the real date would begin after them once the real date passes April 2027.
+const JOINED = new Date("2026-01-01T00:00:00Z")
 const SECRET = { email: "foreign-secret@example.com", lastName: "Zzyzxfamily", address: "777 Hidden Ln", gate: "9999-GATE", phone: "+13035550199" }
 
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   db = await apiDb()
   await db.insert(s.person).values([
-    { id: ME, organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9" },
-    { id: THEM, organizationId: ORG, name: "Uma Tech", initials: "UT", email: tech2.email, role: "tech", truck: "Truck 8" },
+    { id: ME, organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", truck: "Truck 9", createdAt: JOINED },
+    { id: THEM, organizationId: ORG, name: "Uma Tech", initials: "UT", email: tech2.email, role: "tech", truck: "Truck 8", createdAt: JOINED },
     // every signed-in person is re-read from `person` on each call: the legacy owner's stored role is still `owner`
-    { id: "person_legacy", organizationId: ORG, name: "Ryan Legacy", initials: "RL", email: legacyOwner.email, role: "owner" },
+    { id: "person_legacy", organizationId: ORG, name: "Ryan Legacy", initials: "RL", email: legacyOwner.email, role: "owner", createdAt: JOINED },
   ])
   // two spring turn-ons of two customers (April 20 is inside the turn-on window, so each can be placed on it)
   const [a] = await db.select().from(s.visit).where(eq(s.visit.kind, "turn-on")).orderBy(asc(s.visit.id)).limit(1)
@@ -368,7 +371,7 @@ describe("a customer with two properties: booking for them never opens the other
     await call(tech, passesSell, { customerId: mine.customerId, zones: 6, paysBy: "at-visit", termsAccepted: true }).catch(() => undefined)
     await unchanged()
     const seen = JSON.stringify([await call(tech, customersGet, { id: mine.customerId }), await getLiveAdminData(as(tech))])
-    for (const hiddenWord of [other.id, "P2-GATE", "Other yard"]) expect(seen, hiddenWord).not.toContain(hiddenWord)
+    for (const hiddenWord of [other.id, "P2-GATE", "Other yard"]) expect(mentions(seen, hiddenWord), hiddenWord).toBe(false)
   })
 })
 
@@ -445,7 +448,7 @@ describe("what a tech made stops being theirs when the work is handed on", () =>
     try {
       await expect(call(tech, jobsGet, { id: job.id })).rejects.toMatchObject(notFound)
     } finally {
-      await db.update(s.person).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(s.person.id, ME))
+      await db.update(s.person).set({ createdAt: JOINED }).where(eq(s.person.id, ME))
     }
     expect((await call(tech, jobsGet, { id: job.id })).id).toBe(job.id)
   })
@@ -454,7 +457,7 @@ describe("what a tech made stops being theirs when the work is handed on", () =>
 describe("a session is only as good as the person is today", () => {
   const stale = { ...owner, id: "u-stale", email: "demoted@example.com", role: "admin" as const }
   beforeAll(async () => {
-    await db.insert(s.person).values({ id: "person_demoted", organizationId: ORG, name: "Dee Demoted", initials: "DD", email: stale.email, role: "tech" })
+    await db.insert(s.person).values({ id: "person_demoted", organizationId: ORG, name: "Dee Demoted", initials: "DD", email: stale.email, role: "tech", createdAt: JOINED })
   })
 
   it("an admin made a tech is a tech on the next call: admin-only is refused and a colleague's record is not found", async () => {
@@ -465,7 +468,7 @@ describe("a session is only as good as the person is today", () => {
     expect((await call(stale, peopleList, {})).data.map((p: { id: string }) => p.id)).toEqual(["person_demoted"])
     expect((await call(stale, visitsList, { limit: 100 })).data).toEqual([])
     const data = JSON.stringify(await getLiveAdminData(as(stale)))
-    for (const m of [f.visit, f.customer, SECRET.gate, mine.id]) expect(data, m).not.toContain(m)
+    for (const m of [f.visit, f.customer, SECRET.gate, mine.id]) expect(mentions(data, m), m).toBe(false)
   })
 
   it("a tech made an admin is an admin on the next call, with a session that still says tech", async () => {
@@ -630,13 +633,13 @@ describe("the sweep: every handler, as a tech, against a colleague's records", (
           if (h.tech === "deny") { if (code !== "forbidden") leaks.push(`${label}: expected forbidden, got ${code}`) }
           else if (typeof h.tech === "object") { if (code !== (attempt.code ?? "not_found")) leaks.push(`${label}: expected ${attempt.code ?? "not_found"}, got ${code} (${result.error.message})`) }
           const said = JSON.stringify({ message: result.error.message, issues: result.error.issues })
-          for (const m of markers()) if (said.includes(m)) leaks.push(`${label}: the refusal names ${m}`)
+          for (const m of markers()) if (mentions(said, m)) leaks.push(`${label}: the refusal names ${m}`)
         } else {
           // an answer is allowed only where no single record was named (a list, a create, reference data), and it holds nothing of theirs
           if (h.tech === "deny") leaks.push(`${label}: an admin-only call answered`)
           if (typeof h.tech === "object" && Object.values(attempt.input).some((v) => typeof v === "string" && Object.values(f).includes(v)) && !["invoices.list"].includes(h.name)) leaks.push(`${label}: answered for a colleague's id`)
           const said = JSON.stringify(result.value)
-          for (const m of markers()) if (said.includes(m)) leaks.push(`${label}: the answer holds ${m}`)
+          for (const m of markers()) if (mentions(said, m)) leaks.push(`${label}: the answer holds ${m}`)
         }
         if ((await fingerprint()) !== before) leaks.push(`${label}: changed a record that is not the tech's`)
       }
@@ -671,7 +674,7 @@ describe("the sweep: every handler, as a tech, against a colleague's records", (
 
   it("the admin's live data for a tech holds nothing of the colleague's", async () => {
     const data = JSON.stringify(await getLiveAdminData(as(tech)))
-    for (const m of [f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.photo, SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email, THEM]) expect(data, m).not.toContain(m)
+    for (const m of [f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.photo, SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email, THEM]) expect(mentions(data, m), m).toBe(false)
     expect(data).toContain(mine.id)
   })
 })
