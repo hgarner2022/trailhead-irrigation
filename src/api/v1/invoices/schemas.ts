@@ -51,3 +51,33 @@ export const PayViewOut = z.object({
   receiptId: Id.nullable().describe("The payment that settled the invoice, whose printable receipt page is the one receipt the customer is sent to, once there is one."),
 })
 export type PayViewOutType = z.infer<typeof PayViewOut>
+
+export const InvoiceListStatus = z.enum(["sent", "past-due", "paid", "refunded", "canceled"])
+
+/** One row of the office's Invoices list: the invoice with the words the list shows beside it, so the screen needs no second call. */
+export const InvoiceRowOut = z.object({
+  id: Id,
+  number: z.string(),
+  customerId: Id,
+  customerName: z.string(),
+  street: z.string().nullable().describe("The street of the job's property."),
+  jobId: Id,
+  jobName: z.string().describe("The first line the invoice froze, which is the service."),
+  amount: z.number().int().describe("Whole dollars: what the invoice asks for (its total)."),
+  balance: z.number().int().describe("Whole dollars still to pay: the total while the invoice is open, else 0."),
+  sentOn: Day,
+  dueOn: Day,
+  paidOn: Day.nullable(),
+  status: InvoiceListStatus,
+  who: z.string().nullable().describe("The person on the visit the invoice was sent after, else the job's first visit; null when nobody has one."),
+  whoId: Id.nullable(),
+  remindedToday: z.boolean().describe("A reminder was already sent today, so Remind waits until tomorrow."),
+})
+
+/** The four tiles above the list, over every invoice the caller may see, whatever filter the list has. */
+export const InvoiceTotalsOut = z.object({
+  unpaid: z.object({ total: z.number().int(), count: z.number().int() }),
+  pastDue: z.object({ total: z.number().int(), count: z.number().int() }),
+  sentThisMonth: z.object({ total: z.number().int(), count: z.number().int() }),
+  paidThisMonth: z.object({ total: z.number().int(), count: z.number().int() }),
+})

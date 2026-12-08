@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { NO_TAX } from "@/lib/jobs/tax"
-import { allocateJobPayments, isPaid, jobOwed, jobMoney, METHOD_WORDS, paidTotal, refundWord, visitMoney, type MoneyPayment } from "./words"
+import { allocateJobPayments, isPaid, jobOwed, jobMoney, METHOD_WORDS, paidTotal, refundWord, visitMoney, invoiceListStatus, INVOICE_LIST_WORDS, type MoneyPayment } from "./words"
 
 const line = (unitPrice: number, cancelledAt: Date | null = null) => ({ quantity: 1, unitPrice, taxable: false, cancelledAt })
 const pay = (over: Partial<MoneyPayment> = {}): MoneyPayment => ({ id: "p", visitId: "v1", amount: 145, method: "cash", status: "succeeded", ...over })
@@ -186,5 +186,20 @@ describe("refundWord", () => {
   it("says nothing when nothing was refunded", () => {
     expect(refundWord([row(145)])).toBeNull()
     expect(refundWord([row(145), row(-145, "failed")])).toBeNull()
+  })
+})
+
+describe("invoiceListStatus", () => {
+  const inv = { dueOn: "2027-05-10" }
+  it("reads canceled, refunded, paid, past due and sent", () => {
+    expect(invoiceListStatus({ ...inv, cancelledAt: new Date() }, "2027-05-01", null)).toBe("canceled")
+    expect(invoiceListStatus({ ...inv, paidOn: "2027-05-02" }, "2027-05-20", 145)).toBe("paid")
+    expect(invoiceListStatus({ ...inv, paidOn: "2027-05-02" }, "2027-05-20", 0)).toBe("refunded")
+    expect(invoiceListStatus({ ...inv, paidOn: "2027-05-02" }, "2027-05-20", null)).toBe("paid")
+    expect(invoiceListStatus(inv, "2027-05-10", null)).toBe("sent")
+    expect(invoiceListStatus(inv, "2027-05-11", null)).toBe("past-due")
+  })
+  it("words them as the glossary does", () => {
+    expect(INVOICE_LIST_WORDS).toEqual({ sent: "Invoice sent", "past-due": "Past due", paid: "Paid", refunded: "Refunded", canceled: "Canceled" })
   })
 })
