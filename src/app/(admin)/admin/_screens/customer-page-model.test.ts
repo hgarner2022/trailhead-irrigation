@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest"
+import type { AdminData, Client } from "@/lib/admin/types"
+import { consentOf, customerPageOf, propertyFacts, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+
+// The customer page's data on real data: the pure mapping from the admin's shaped data and the API's invoices and quotes to what the reviewed page draws.
+
+const dana = jobsData.clients.find((c) => c.id === "c-dana")!
+const page = (over: Partial<Parameters<typeof customerPageOf>[0]> = {}) => customerPageOf({ client: dana, data: jobsData, today: JOBS_TODAY, invoices: [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: false, ...over })
+const invoice = (over: Partial<ApiInvoiceRow> = {}): ApiInvoiceRow => ({ id: "inv1", number: "INV-2026-0042", customerId: "c-dana", customerName: "Dana Reed", street: "1 Elm St", jobId: "job_p-office", jobName: "Repair", amount: 145, balance: 145, sentOn: "2026-11-06", dueOn: "2026-11-26", paidOn: null, status: "sent", who: null, whoId: null, remindedToday: false, ...over })
+
+describe("customerPageOf", () => {
+  it("names the customer, the way to reach them and when they came", () => {
+    const d = page()
+    expect(d.name).toBe("Dana Reed")
+    expect(d.id).toBe("c-dana")
+    expect(d.subtitle).toMatch(/^Customer since Apr 2026/)
+    expect(d.contact.phone.href).toBe(telOf(dana.phone))
+  })
+
+  it("reads the Season Pass as the pass block and the band, and lists every job with its stage and money words", () => {
+    const d = page()
+    expect(d.area.kind).toBe("pass")
+    expect(d.band.pass.value).toMatch(/^Season Pass 20\d\d$/)
+    expect(d.jobs.length).toBeGreaterThan(0)
+    for (const j of d.jobs) expect(["Needs a quote", "Quote sent", "Open", "Complete", "Canceled"]).toContain(j.statusLabel)
+  })
+
+  it("puts an invoice that is out in the band, the open invoice and Billing, past due first", () => {
+    const d = page({ invoices: [invoice({ id: "a", status: "sent" }), invoice({ id: "b", number: "INV-2026-0041", status: "past-due", dueOn: "2026-10-01" })] })
+    expect(d.openInvoice).toMatchObject({ id: "b", number: "INV-2026-0041" })
+    expect(d.billing.invoices.map((i) => i.statusLabel).sort()).toEqual(["Invoice sent", "Past due"])
+    expect(d.billing.tone).toBe("past-due")
+  })
+
+  it("gives a technician no invoices, no payments and no unpaid total", () => {
+    const d = page({ tech: true, invoices: [invoice()] })
+    expect(d.billing.invoices).toEqual([])
+    expect(d.billing.payments).toEqual([])
+    expect(d.unpaid).toBeUndefined()
+  })
+
+  it("carries only this customer's messages and quotes in the prototype's pills", () => {
+    const messages = [
+      { id: "m1", clientId: "c-dana", channel: "sms" as const, kind: "date-set" as const, body: "Trailhead: hi", at: "2026-11-10T16:00:00Z", status: "sent" as const },
+      { id: "m2", clientId: "someone-else", channel: "sms" as const, kind: "date-set" as const, body: "Trailhead: no", at: "2026-11-10T16:00:00Z", status: "sent" as const },
+    ]
+    const d = page({ data: { ...jobsData, messages } as AdminData, quotes: [{ id: "q1", number: "Q-2026-0007", state: "sent", serviceName: "Installation", total: 1200, createdOn: "2026-11-01" }] })
+    expect(d.messages.map((m) => m.id)).toEqual(["m1"])
+    expect(d.quotes).toEqual([expect.objectContaining({ id: "Q-2026-0007", amount: "$1,200", statusLabel: "Sent" })])
+  })
+
+  it("is New for a customer with no job, and offers no pass block", () => {
+    const nora: Client = { id: "c-nora", firstName: "Nora", town: "Erie", jobberUrl: "", hasPass: false, app: true }
+    const d = page({ client: nora })
+    expect(d.status).toBe("new")
+    expect(d.area.kind).toBe("sell")
+    expect(d.jobs).toEqual([])
+    expect(d.band.next.value).toBe("None")
+  })
+})
+
+describe("propertyFacts", () => {
+  it("lists what is set, with Must be home always, and nothing the caller may not see", () => {
+    expect(propertyFacts({ zones: 8, mustBeHome: false })).toEqual([["Zones", "8"], ["Must be home", "No"]])
+    expect(propertyFacts({ zones: 8, controller: "Rachio 3", gateCode: "4471", mustBeHome: true, accessNote: "Dog", contactPhone: "+19705550123" })).toEqual([
+      ["Zones", "8"], ["Controller", "Rachio 3"], ["Gate code", "4471"], ["Must be home", "Yes"], ["Access note", "Dog"], ["Contact phone", "(970) 555-0123"],
+    ])
+    expect(propertyFacts(undefined)).toEqual([])
+  })
+})
+
+describe("consentOf", () => {
+  const first = { termsAcceptedAt: "2026-11-02T15:10:00Z", termsVersion: "2026-11", marketingOptIn: true, marketingChannels: ["email" as const, "sms" as const], source: "checkout" as const, recordedAt: "2026-11-02T15:10:00Z" }
+  const optOut = { marketingOptIn: false, marketingChannels: [], source: "admin" as const, recordedAt: "2026-11-09T18:00:00Z" }
+  it("lists every record newest first and reads the marketing channels from the newest", () => {
+    const c = consentOf({ consent: optOut, consentHistory: [optOut, first], phone: "+19705550123" })
+    expect(c.history.map((h) => [h.on, h.source, h.what])).toEqual([["Nov 9", "Office", "Marketing: no."], ["Nov 2", "Website", "Terms 2026-11 accepted Nov 2. Marketing: email and text."]])
+    expect(c.email.on).toBe(false)
+    expect(c.agreed).toMatch(/terms 2026-11/)
+    expect(consentOf({ consent: first, phone: undefined }).email.on).toBe(true)
+    expect(consentOf({}).history).toEqual([])
+  })
+})

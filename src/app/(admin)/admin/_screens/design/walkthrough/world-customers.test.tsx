@@ -69,7 +69,7 @@ describe("every customer resolves to a page", () => {
     for (const r of customerRows()) {
       const hit = searchWorld(r.name).find((h) => h.kind === "customer" && h.id === r.id)
       expect(hit, r.name).toBeTruthy()
-      expect(hit!.href).toBe(`/admin/customers?customer=${r.id}`)
+      expect(hit!.href).toBe(`/admin/customers/${r.id}`)
     }
     expect(searchWorld("Beth Orr").find((h) => h.kind === "customer")!.detail).toBe("33 Aspen Ct, Lafayette · New")
   })

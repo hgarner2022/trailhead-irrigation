@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import type { Client, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
-import { cardOf, customerCardWords, consentEntries, customerRow, customerRows, customersContext, propertiesOf, propertyLines, unpaidOf, yardFromPass } from "./customers-model"
+import { cardOf, customerRow, customerRows, customersContext, propertiesOf, propertyLines, unpaidOf, yardFromPass } from "./customers-model"
 
 const TODAY = "2026-11-12T19:56:30Z"
 const client: Client = {
@@ -152,23 +152,6 @@ describe("unpaidOf", () => {
   })
 })
 
-describe("consentEntries", () => {
-  const first = { termsAcceptedAt: "2026-11-02T15:10:00Z", termsVersion: "2026-11", marketingOptIn: true, marketingChannels: ["email" as const, "sms" as const], source: "checkout" as const, recordedAt: "2026-11-02T15:10:00Z" }
-  const optOut = { marketingOptIn: false, marketingChannels: [], source: "admin" as const, recordedAt: "2026-11-09T18:00:00Z" }
-
-  it("lists every record, as the client holds them, with its day, where it came from and what it says", () => {
-    expect(consentEntries({ consent: optOut, consentHistory: [optOut, first] })).toEqual([
-      { day: "Nov 9", source: "Admin", line: "Marketing: no." },
-      { day: "Nov 2", source: "Checkout", line: "Terms 2026-11 accepted Nov 2. Marketing: email and text." },
-    ])
-  })
-
-  it("falls back to the current record, and to nothing", () => {
-    expect(consentEntries({ consent: first })).toHaveLength(1)
-    expect(consentEntries({})).toEqual([])
-  })
-})
-
 describe("customersContext", () => {
   it("counts customers, passes, those needing a day and those scheduled", () => {
     const rows = customerRows({ clients: [client, { ...client, id: "c2", firstName: "Ben", hasPass: false }], passes: [pass], visits: [{ ...visit("2027-04-20T15:00:00Z", "repair"), clientId: "c2" }] }, TODAY)
@@ -214,12 +197,6 @@ describe("propertiesOf", () => {
 })
 
 describe("the customer's Card line", () => {
-  it("says the brand, the last four and the expiry", () => {
-    expect(customerCardWords({ brand: "visa", last4: "4242", expires: "2028-08" })).toBe("Visa ending 4242, expires 08/28")
-    expect(customerCardWords({ last4: "4242", expires: "2028-08" })).toBe("Ending 4242, expires 08/28")
-    expect(customerCardWords({ brand: "amex", last4: "0005" })).toBe("Amex ending 0005")
-    expect(customerCardWords(undefined)).toBe("No card on file")
-  })
   it("reads the customer's card, else the newest pass's (the fixtures)", () => {
     const own = { last4: "1111", brand: "visa" }
     expect(cardOf({ ...client, card: own }, [{ ...pass, cardLast4: "2222" }])).toBe(own)

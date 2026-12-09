@@ -6,7 +6,6 @@ import { TodayMoney } from "@/components/blocks/TodayMoney"
 import { formatMoney } from "@/lib/admin/metrics"
 import type { AdminData } from "@/lib/admin/types"
 import type { VisitActions } from "./visit-actions-types"
-import type { CustomersActions } from "./CustomersScreen"
 import type { JobActions } from "./job-actions-types"
 import { NewJobButton } from "./NewJob"
 import { RecordHost } from "./RecordHost"
@@ -42,7 +41,6 @@ export interface HomeScreenProps {
   /** the job panel a record opens; server actions in the app */
   jobActions?: JobActions
   /** the customer panel's marketing opt-out */
-  customerActions?: CustomersActions
   /** rows drawn above the Needs action list (the prototype's request and quote rows, `RequestRows`); nothing in the app passes it yet */
   needsActionLead?: React.ReactNode
   /** the record open on first render, from `?customer=`, `?job=` or `?visit=` in the address */
@@ -53,7 +51,7 @@ export interface HomeScreenProps {
   onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, visitActions, jobActions, customerActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -62,7 +60,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
   const attention = data.attention.map((a) => (a.passId && !a.jobId ? { ...a, jobId: jobIdOfPass(data, a.passId) } : a))
   return (
     <div data-slot="home-screen" className="space-y-6">
-      <RecordHost onOpenVisit={onOpenVisit} data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} customerActions={customerActions} initial={initialRecord({ customerId: defaultCustomerId, jobId: defaultJobId, visitId: defaultVisitId })}>
+      <RecordHost onOpenVisit={onOpenVisit} data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} initial={initialRecord({ customerId: defaultCustomerId, jobId: defaultJobId, visitId: defaultVisitId })}>
         <PageHeader title="Today" context={longDate(today)} actions={!readOnly && <NewJobButton data={data} today={today} actions={visitActions} />} />
 
         <TodayMoney

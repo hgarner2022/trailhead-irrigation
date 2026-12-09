@@ -39,7 +39,8 @@ export function parseHref(href: string): Route | null {
   const section = parts[1] ?? ""
   const screen = SECTION[section]
   if (!screen) return null
-  const id = KEY[section] ? url.searchParams.get(KEY[section]!) : null
+  // a customer's own page is `/admin/customers/<id>` (the live address); every other record is still named in the query
+  const id = section === "customers" && parts[2] ? decodeURIComponent(parts[2]) : KEY[section] ? url.searchParams.get(KEY[section]!) : null
   const record = RECORD[section]
   if (record && id) {
     const visit = record === "job" ? url.searchParams.get("visit") : null

@@ -1,0 +1,36 @@
+import "server-only"
+import type { Metadata } from "next"
+import { CustomerScreen } from "@/app/(admin)/admin/_screens/CustomerScreen"
+import { RecordNotFound } from "@/app/(admin)/admin/_screens/design/RecordStates"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
+import { requireAdmin } from "@/lib/auth/guard"
+import { recordMarketingOptOut } from "../../actions"
+import { updateCustomerDetails } from "../../customer-actions"
+import { remindInvoice } from "../../invoice-actions"
+import { visitActions } from "../../visit-action-set"
+import { loadCustomerPage } from "../load"
+
+export const metadata: Metadata = { title: "Customer" }
+// Always the live numbers, read fresh for the signed-in admin.
+export const dynamic = "force-dynamic"
+
+/** One customer, on a page of its own. A customer who is not the organization's, or a tech's other customer, reads as one that is not there. */
+export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
+  const principal = await requireAdmin()
+  const { id } = await params
+  const tech = principal.role === "tech"
+  const load = await loadCustomerPage(await ctxFromSession(), id, { tech })
+  if (!load) return <RecordNotFound section="customers" />
+  return (
+    <CustomerScreen
+      key={load.page.id}
+      load={load}
+      tech={tech}
+      today={new Date().toISOString()}
+      actions={visitActions}
+      onSaveDetails={(v) => updateCustomerDetails(id, v)}
+      onRemind={remindInvoice}
+      onOptOut={() => recordMarketingOptOut(id)}
+    />
+  )
+}

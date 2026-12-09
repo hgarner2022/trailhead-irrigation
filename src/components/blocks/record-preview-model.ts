@@ -1,3 +1,4 @@
+import { customerUrl, jobUrl } from "@/lib/admin/links"
 import type { PillStatus } from "./StatusPill"
 
 // One set of data for one record in every place it shows (docs/plans/2026-11-19-record-links-research.md, rule 6): the chip's link, the
@@ -36,8 +37,8 @@ const q = (s: string) => encodeURIComponent(s)
 
 /** Where each record opens: the address the record host already understands. */
 export const recordHref = {
-  customer: (id: string) => `/admin/customers?customer=${q(id)}`,
-  job: (id: string) => `/admin/jobs?job=${q(id)}`,
+  customer: (id: string) => customerUrl(id),
+  job: (id: string) => jobUrl(id),
   visit: (id: string) => `/admin/schedule?view=list&visit=${q(id)}`,
   invoice: (id: string) => `/admin/invoices?invoice=${q(id)}`,
   person: () => `/admin/settings?tab=people`,

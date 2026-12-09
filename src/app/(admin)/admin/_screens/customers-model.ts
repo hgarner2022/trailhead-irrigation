@@ -136,21 +136,6 @@ export function customersContext(rows: CustomerRow[]): string {
   return `${rows.length} customers, ${withPass} with a pass. ${needDay} unscheduled, ${scheduled} scheduled ahead.`
 }
 
-const SOURCE_WORDS: Record<NonNullable<Client["consent"]>["source"], string> = { checkout: "Checkout", form: "Form", admin: "Admin" }
-
-export interface ConsentEntry {
-  /** the day it was recorded, "Nov 12" */
-  day: string
-  source: string
-  line: string
-}
-
-/** Every consent record the customer has, newest first: when, where it was recorded, and what it says. */
-export function consentEntries(client: Pick<Client, "consent" | "consentHistory">): ConsentEntry[] {
-  const records = client.consentHistory ?? (client.consent ? [client.consent] : [])
-  return records.map((c) => ({ day: shortDate(c.recordedAt, TIME_ZONE), source: SOURCE_WORDS[c.source], line: consentLine(c) }))
-}
-
 export const NEXT_WORDS: Record<NextState, string> = { booked: "Scheduled", "to-schedule": "Unscheduled", none: "Nothing ahead" }
 export const SCHEDULED_WORDS: Record<NextState, string> = { booked: "Yes", "to-schedule": "No", none: "No" }
 export const MARKETING_WORDS: Record<MarketingState, string> = { yes: "Yes", no: "No", "not-asked": "Not asked" }
@@ -159,14 +144,6 @@ export const MARKETING_WORDS: Record<MarketingState, string> = { yes: "Yes", no:
 export function yardFromPass(pass: Pick<Pass, "zones" | "needsCustomerHome" | "accessNote"> | undefined): Yard | undefined {
   if (!pass) return undefined
   return { zones: pass.zones, mustBeHome: Boolean(pass.needsCustomerHome), ...(pass.accessNote ? { accessNote: pass.accessNote } : {}) }
-}
-
-/** "Visa ending 4242, expires 08/28"; "Ending 4242" with no brand (it sits under the label Card, so it never says Card twice); "No card on file" with none. */
-export function customerCardWords(card: ClientCard | undefined): string {
-  if (!card) return "No card on file"
-  const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : ""
-  const ending = `${brand ? `${brand} ending` : "Ending"} ${card.last4}`
-  return card.expires ? `${ending}, expires ${card.expires.slice(5, 7)}/${card.expires.slice(2, 4)}` : ending
 }
 
 /** The customer's card: the one the API sent, else (fixtures) the card on their newest pass. */

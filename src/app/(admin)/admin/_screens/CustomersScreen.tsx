@@ -4,7 +4,6 @@ import { useMemo } from "react"
 import { DataGrid } from "@/components/blocks/DataGrid"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import type { AdminData } from "@/lib/admin/types"
-import type { Outcome } from "./action-types"
 import { NewJobButton } from "./NewJob"
 import { RecordHost, useOpenRecord } from "./RecordHost"
 import { initialRecord } from "@/lib/admin/record-url"
@@ -36,17 +35,10 @@ export interface CustomersScreenProps {
   defaultVisitId?: string
   /** a tech reads the customers and changes nothing */
   readOnly?: boolean
-  /** the panel's actions; server actions in the app. Without them the catalog's pass-offer buttons only log. */
-  actions?: CustomersActions
   /** the visit panel and New job; server actions in the app */
   visitActions?: VisitActions
   /** the job panel, for a job opened from a customer */
   jobActions?: JobActions
-}
-
-export interface CustomersActions {
-  /** a customer who asked by phone not to get marketing: the newest consent record says so */
-  recordMarketingOptOut: (customerId: string) => Promise<Outcome>
 }
 
 const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
@@ -86,13 +78,13 @@ function Grid({ rows, offers }: { rows: CustomerRow[]; offers: boolean }) {
   )
 }
 
-export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, defaultVisitId, readOnly = false, actions, visitActions, jobActions }: CustomersScreenProps) {
+export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, defaultVisitId, readOnly = false, visitActions, jobActions }: CustomersScreenProps) {
   const rows = useMemo(() => customerRows(data, today), [data, today])
-  // "Send pass offer" is the January pre-sell and has no API behind it yet, so the live page leaves it out.
-  const offers = !actions && !readOnly
+  // "Send pass offer" is the January pre-sell and has no API behind it yet: only the catalog (no server actions) shows it
+  const offers = !visitActions && !readOnly
   return (
     <div data-slot="customers-screen">
-      <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} customerActions={actions} initial={initialRecord({ customerId: defaultSelectedId, jobId: defaultJobId, visitId: defaultVisitId })}>
+      <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} initial={initialRecord({ customerId: defaultSelectedId, jobId: defaultJobId, visitId: defaultVisitId })}>
         <PageHeader title="Customers" context={customersContext(rows)} actions={!readOnly && <NewJobButton data={data} today={today} actions={visitActions} />} />
         <Grid rows={rows} offers={offers} />
       </RecordHost>

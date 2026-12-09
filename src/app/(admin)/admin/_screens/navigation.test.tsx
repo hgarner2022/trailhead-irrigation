@@ -39,7 +39,6 @@ const SCREENS = [
   { name: "Home", key: "visit", at: "/admin", node: (p: object) => <HomeScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector<HTMLElement>('[data-slot="today-visit-row"]')!).getByRole("button")) },
   { name: "Schedule", key: "visit", at: "/admin/schedule", node: (p: object) => <ScheduleScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector('[data-slot="week-grid-cell"][data-person="person_truck-1"][data-day="2026-11-12"]')!).getByRole("button", { name: /Percy/ })) },
   { name: "Jobs", key: "job", at: "/admin/jobs", node: (p: object) => <JobsScreen data={jobsData} today={JOBS_TODAY} {...p} />, open: () => userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!) },
-  { name: "Customers", key: "customer", at: "/admin/customers", node: (p: object) => <CustomersScreen data={jobsData} today={JOBS_TODAY} {...p} />, open: () => userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!) },
 ] as const
 
 describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node, open }) => {
@@ -78,7 +77,7 @@ describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node
 })
 
 describe("a shared link opens the record", () => {
-  it("a job on Jobs, a customer on Customers, and a visit on Home and on the Schedule", async () => {
+  it("a job on Jobs, and a visit on Home and on the Schedule", async () => {
     const link = (path: string, node: React.ReactNode) => {
       window.history.replaceState(null, "", path)
       return wrap(node)
@@ -86,8 +85,9 @@ describe("a shared link opens the record", () => {
     const jobs = link("/admin/jobs?job=job-a", <JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-a" />)
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
     jobs.unmount()
+    // a customer is a page of its own: an older ?customer= address opens no panel (the page replaces it)
     const customers = link("/admin/customers?customer=c100", <CustomersScreen data={snap} today={TODAY} defaultSelectedId="c100" />)
-    expect((await screen.findByRole("dialog")).querySelector("[data-slot=customer-panel]")).not.toBeNull()
+    expect(screen.queryByRole("dialog")).toBeNull()
     customers.unmount()
     const visit = snap.visits.find((v) => v.startAt)!.id
     const home = link(`/admin?visit=${visit}`, <HomeScreen data={snap} today={TODAY} defaultVisitId={visit} />)
@@ -109,11 +109,11 @@ describe("the address never goes stale", () => {
     window.history.replaceState(null, "", "/admin")
     wrap(<HomeScreen data={jobsData} today={JOBS_TODAY} />)
     expect(screen.queryByRole("dialog")).toBeNull()
-    act(() => openRecordInAddress({ key: "customer", id: jobsData.clients[0]!.id }))
+    act(() => openRecordInAddress({ key: "visit", id: jobsData.visits[0]!.id }))
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
-    expect(params().get("customer")).toBe(jobsData.clients[0]!.id)
+    expect(params().get("visit")).toBe(jobsData.visits[0]!.id)
     act(() => openRecordInAddress({ key: "job", id: "job-a" }))
-    await waitFor(() => expect(params().get("customer")).toBeNull())
+    await waitFor(() => expect(params().get("visit")).toBeNull())
     expect(params().get("job")).toBe("job-a")
     expect(screen.getAllByRole("dialog")).toHaveLength(1)
   })
@@ -161,16 +161,15 @@ describe("a record opened from another shows where it came from", () => {
     expect(document.querySelector('[data-slot="side-panel-back"]')).toBeNull()
   })
 
-  it("the Customer line in a job opens that customer in place, with a crumb back to the job", async () => {
+  it("the Customer line in a job is a link to the customer's own page, and opens no panel", async () => {
     window.history.replaceState(null, "", "/admin/jobs")
     wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} />)
     await userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!)
     const panel = await screen.findByRole("dialog")
     const link = within(panel).getByRole("link", { name: "Ben Cole" })
-    expect(link).toHaveAttribute("href", expect.stringMatching(/^\/admin\/customers\?customer=/))
+    expect(link).toHaveAttribute("href", expect.stringMatching(/^\/admin\/customers\/c-ben$/))
     await userEvent.click(link)
-    await waitFor(() => expect(params().get("customer")).toBeTruthy())
-    expect(params().get("job")).toBeNull()
-    expect(await screen.findByRole("button", { name: /Ben Cole, Repair/ })).toHaveAttribute("data-slot", "side-panel-back")
+    expect(params().get("customer")).toBeNull()
+    expect(screen.getAllByRole("dialog")).toHaveLength(1)
   })
 })

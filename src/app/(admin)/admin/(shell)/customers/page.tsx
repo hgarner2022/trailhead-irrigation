@@ -5,7 +5,6 @@ import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
 import { visitActions } from "../visit-action-set"
 import { jobActions } from "../job-action-set"
-import { recordMarketingOptOut } from "../actions"
 
 export const metadata: Metadata = { title: "Customers" }
 // Always the live numbers, read fresh for the signed-in admin.
@@ -15,6 +14,5 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   await requireAdmin()
   const { customer, job, visit } = await searchParams
   const data = await getAdminData("live")
-  // `data.clients[].consent` is the newest consent record of each customer; the panel's opt-out appends the next one.
-  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} actions={{ recordMarketingOptOut }} visitActions={visitActions} jobActions={jobActions} />
+  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} visitActions={visitActions} jobActions={jobActions} />
 }

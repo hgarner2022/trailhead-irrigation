@@ -12,7 +12,6 @@ import { NewJobButton } from "./NewJob"
 import type { VisitActions } from "./visit-actions-types"
 import { RecordHost, useOpenRecord } from "./RecordHost"
 import { initialRecord } from "@/lib/admin/record-url"
-import type { CustomersActions } from "./CustomersScreen"
 
 // Every job of the season: a Season Pass or a one-off (repair, installation, other), one row each, on the one data grid. A
 // customer has jobs and a job is done in visits (docs/DESIGN.md), so this is the parent of Visits: Customer, Job, Property, Sold,
@@ -36,7 +35,6 @@ export interface JobsScreenProps {
   /** Send an invoice, Remind and the visit panel's own actions; server actions in the app */
   visitActions?: VisitActions
   /** the customer panel's marketing opt-out, for a customer opened from a job */
-  customerActions?: CustomersActions
   /** filter chips set on first render: Home's money line links here with the jobs its figure counts */
   defaultFilters?: { column: string; values: string[] }[]
 }
@@ -72,7 +70,7 @@ function Grid({ rows, services, defaultFilters }: { rows: JobRow[]; services: Ad
   )
 }
 
-export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly = false, actions, visitActions, customerActions, defaultFilters }: JobsScreenProps) {
+export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly = false, actions, visitActions, defaultFilters }: JobsScreenProps) {
   const rows = useMemo(() => jobRows(data, today), [data, today])
   // The grid reads its filters once, so the "invoices out" chip starts it over: with the Money filter set to the two invoice states, or
   // with none when pressed again.
@@ -86,7 +84,7 @@ export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly
   const out = billsOut(rows)
   return (
     <div data-slot="jobs-screen">
-      <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={actions} customerActions={customerActions} initial={initialRecord({ jobId: defaultJobId, visitId: defaultVisitId })}>
+      <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={actions} initial={initialRecord({ jobId: defaultJobId, visitId: defaultVisitId })}>
         <PageHeader
           title="Jobs"
           context={jobsContext(rows, today)}

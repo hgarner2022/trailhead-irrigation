@@ -6,7 +6,6 @@ import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
 import { jobActions } from "../job-action-set"
 import { visitActions } from "../visit-action-set"
-import { recordMarketingOptOut } from "../actions"
 
 export const metadata: Metadata = { title: "Jobs" }
 // Always the live numbers, read fresh for the signed-in admin.
@@ -19,5 +18,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const today = new Date().toISOString()
   const services = serviceOptions(data.services, jobRows(data, today))
   const defaultFilters = [...filterFrom("money", money, MONEY_OPTIONS), ...filterFrom("stage", status, STAGE_OPTIONS), ...filterFrom("kind", kind, services)]
-  return <JobsScreen data={data} today={today} defaultJobId={job} defaultVisitId={visit} defaultFilters={defaultFilters} actions={jobActions} visitActions={visitActions} customerActions={{ recordMarketingOptOut }} />
+  return <JobsScreen data={data} today={today} defaultJobId={job} defaultVisitId={visit} defaultFilters={defaultFilters} actions={jobActions} visitActions={visitActions} />
 }

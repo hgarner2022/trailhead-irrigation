@@ -50,7 +50,7 @@ const more = async (name: string | RegExp) => {
   await userEvent.click(await screen.findByRole("menuitem", { name }))
 }
 /** The customer is a link in the panel's facts. */
-const customerLink = () => document.querySelector<HTMLAnchorElement>('[data-slot="record-facts"] a[href*="/admin/customers?customer="]')
+const customerLink = () => document.querySelector<HTMLAnchorElement>('[data-slot="record-facts"] a[href^="/admin/customers/"]')
 
 describe("JobsScreen", () => {
   it("titles the page, counts the season's jobs and what is unpaid, and offers New job", () => {
@@ -117,7 +117,7 @@ describe("the job panel", () => {
     expect(p.getByText("Sent Nov 10, due Nov 24")).toBeInTheDocument()
     expect(p.getByRole("button", { name: "Remind" })).toBeInTheDocument()
     expect(p.getByRole("link", { name: "Pay link" })).toBeInTheDocument()
-    expect(customerLink()).toHaveAttribute("href", "/admin/customers?customer=c-ben")
+    expect(customerLink()).toHaveAttribute("href", "/admin/customers/c-ben")
     expect(customerLink()).toHaveTextContent("Ben Cole")
   })
 
