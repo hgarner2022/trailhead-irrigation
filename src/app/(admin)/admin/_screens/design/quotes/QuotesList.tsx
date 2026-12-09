@@ -164,7 +164,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         card={CARD}
         data={data}
         getRowId={(r) => r.id}
-        search={{ column: "number", placeholder: "Search by number, name or street" }}
+        search={{ column: "number", placeholder: "Search by number or name" }}
         hiddenColumns={live ? ["datesText", "deposit"] : ["datesText"]}
         rowOpens
         exportName="quotes"

@@ -69,7 +69,7 @@ export function RequestsList({ requests, now, onOpen, defaultFilters, known = KN
         card={card}
         data={rows}
         getRowId={(r: Row) => r.id}
-        search={{ column: "name", placeholder: "Search by name, street, phone or service" }}
+        search={{ column: "name", placeholder: "Search by name or street" }}
         filters={[
           { column: "state", label: "Status", options: REQUEST_STATES.map((value) => ({ value, label: STATE_WORDS[value] })) },
           { column: "service", label: "Asked for", options: SERVICE_FILTER.map((s) => ({ value: s, label: s })) },

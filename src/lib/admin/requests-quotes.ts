@@ -1,3 +1,4 @@
+import { formatPhone } from "@/lib/format/contact"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 import type { EventOutType } from "@/api/v1/events/schemas"
@@ -28,7 +29,7 @@ export function requestDataOf(r: RequestOutType, o: { events?: readonly Pick<Eve
     source: r.source,
     first: r.firstName,
     last: r.lastName ?? "",
-    phone: r.phone ?? "",
+    phone: formatPhone(r.phone),
     email: r.email ?? "",
     contact: r.contact,
     street: r.street ?? "",
@@ -72,7 +73,7 @@ export function quoteRecordOf(q: QuoteOutType, p: QuoteParty, o: { numberOf?: (i
     customerId: q.customerId,
     customer: p.customerName,
     first: p.first,
-    phone: p.phone,
+    phone: formatPhone(p.phone),
     email: p.email,
     contact: p.phone && p.email ? "both" : p.phone ? "text" : "email",
     service: q.serviceName,

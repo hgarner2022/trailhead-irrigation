@@ -213,7 +213,7 @@ export function BecameJobPage({ request, stage, now }: { request: RequestData; s
           <StatusPill status={stage.status} label={stage.label} />
           <span className="text-muted-foreground">Made {cameIn({ ...request, receivedAt: job.at }, now)}</span>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{request.first}&apos;s words and photos are on the job. The request is no longer in Requests.</p>
+        <p className="mt-3 text-sm text-muted-foreground">{request.first}&apos;s words{request.photos.length > 0 ? " and photos" : ""} are on the job. The request is no longer in Requests.</p>
       </SectionCard>
     </RecordPage>
   )
@@ -238,7 +238,7 @@ export function BecameQuotePage({ request, stage, now }: { request: RequestData;
           <StatusPill status={stage.status} label={stage.label} />
           <span className="text-muted-foreground">Made {cameIn({ ...request, receivedAt: quote.at }, now)}</span>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{archived ? `The quote was archived as ${archived.reason}. This request is archived with it.` : `${request.first}'s words and photos are on the quote. The request is no longer in Requests.`}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{archived ? `The quote was archived as ${archived.reason}. This request is archived with it.` : `${request.first}'s words${request.photos.length > 0 ? " and photos" : ""} are on the quote. The request is no longer in Requests.`}</p>
       </SectionCard>
     </RecordPage>
   )
