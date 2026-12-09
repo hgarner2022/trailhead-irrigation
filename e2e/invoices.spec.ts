@@ -30,6 +30,7 @@ test.beforeAll(async () => {
 const rowOf = (page: import("playwright/test").Page, key: keyof typeof ids) => page.getByRole("row", { name: new RegExp(NUMBERS[key]) })
 
 test("the office reads the list, opens an invoice, reminds once a day, takes a check and cancels one", async ({ page }) => {
+  test.setTimeout(240_000)
   await signIn(page, OWNER.email, "/admin")
   await page.goto("/admin/invoices")
   await settled(page)
@@ -107,14 +108,23 @@ test("the office reads the list, opens an invoice, reminds once a day, takes a c
   )
   await page.screenshot({ path: "test-results/invoice-canceled-1280.png" })
 
-  // the same pages on a phone
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto(`/admin/invoices/${ids.late}`)
-  await settled(page)
-  await page.screenshot({ path: "test-results/invoice-past-due-375.png", fullPage: true })
-  await page.goto("/admin/invoices")
-  await settled(page)
-  await page.screenshot({ path: "test-results/invoices-list-375.png", fullPage: true })
+  // every state, at 375 and 1280: a viewport capture and a full-page one with the fixed bars let go, so nothing repeats
+  const shoot = async (name: string, path: string, size: { width: number; height: number }) => {
+    await page.setViewportSize(size)
+    await page.goto(path)
+    await settled(page)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: `test-results/shots/${name}-${size.width}.png` })
+    await page.addStyleTag({ content: "[data-slot=record-page-actions]{position:static!important} nav[aria-label=Main]{display:none!important}" })
+    await page.screenshot({ path: `test-results/shots/${name}-${size.width}-full.png`, fullPage: true })
+  }
+  for (const size of [{ width: 375, height: 812 }, { width: 1280, height: 800 }]) {
+    await shoot("list", "/admin/invoices", size)
+    await shoot("sent", `/admin/invoices/${ids.out}`, size)
+    await shoot("past-due", `/admin/invoices/${ids.late}`, size)
+    await shoot("paid", `/admin/invoices/${ids.check}`, size)
+    await shoot("canceled", `/admin/invoices/${ids.cancel}`, size)
+  }
   // Cmd+K finds an invoice by its number and opens its page
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto("/admin")
@@ -126,6 +136,7 @@ test("the office reads the list, opens an invoice, reminds once a day, takes a c
 })
 
 test("a tech reads only the invoices of their own visits and has no Remind or Cancel", async ({ page }) => {
+  test.setTimeout(120_000)
   await signIn(page, TECH.email, "/admin")
   await page.goto("/admin/invoices")
   await settled(page)
@@ -141,7 +152,19 @@ test("a tech reads only the invoices of their own visits and has no Remind or Ca
   await page.getByRole("button", { name: "More" }).first().click()
   await expect(page.getByRole("menuitem", { name: "Cancel invoice" })).toHaveCount(0)
   await page.keyboard.press("Escape")
-  await page.screenshot({ path: "test-results/invoice-tech-1280.png" })
+  for (const w of [375, 1280]) {
+    await page.setViewportSize({ width: w, height: w === 375 ? 812 : 800 })
+    await page.goto(`/admin/invoices/${ids.tech}`)
+    await settled(page)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: `test-results/shots/tech-${w}.png` })
+    await page.goto("/admin/invoices")
+    await settled(page)
+    await page.screenshot({ path: `test-results/shots/tech-list-${w}.png` })
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`/admin/invoices/${ids.tech}`)
+  await settled(page)
   // another person's invoice does not open
   await page.goto(`/admin/invoices/${ids.out}`)
   await settled(page)

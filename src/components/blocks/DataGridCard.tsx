@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import type { ReactNode } from "react"
 import type { RowData } from "@tanstack/react-table"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,6 +28,8 @@ export interface GridCardSlots {
   actions?: string
 }
 
+/** a row that has an action: the one border is the row's (the card and its action sit inside it), so the action is plainly this card's */
+const CARD_WITH_ACTION = "rounded-lg border border-border bg-background"
 const CARD = "flex min-h-16 w-full cursor-pointer flex-wrap items-start justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-background p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 type Row<T extends RowData> = ReturnType<GridTable<T>["getRowModel"]>["rows"][number]
@@ -106,17 +109,17 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
           </>
         )
         return (
-          <li key={row.id}>
+          <li key={row.id} className={slots.actions ? CARD_WITH_ACTION : undefined}>
             {href ? (
-              <a href={href} data-slot="data-grid-card" className={CARD}>
+              <a href={href} data-slot="data-grid-card" className={cn(CARD, slots.actions && "rounded-b-none border-0 bg-transparent")}>
                 {body}
               </a>
             ) : (
-              <button type="button" data-slot="data-grid-card" onClick={() => onOpen?.(row.original)} className={CARD}>
+              <button type="button" data-slot="data-grid-card" onClick={() => onOpen?.(row.original)} className={cn(CARD, slots.actions && "rounded-b-none border-0 bg-transparent")}>
                 {body}
               </button>
             )}
-            {slots.actions && <div data-slot="data-grid-card-actions" className="px-4">{cell(slots.actions)}</div>}
+            {slots.actions && <div data-slot="data-grid-card-actions" className="px-4 pb-1">{cell(slots.actions)}</div>}
           </li>
         )
       })}

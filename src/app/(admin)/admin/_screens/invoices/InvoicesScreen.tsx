@@ -112,7 +112,7 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
         card={CARD}
         data={rows}
         getRowId={(r) => r.id}
-        search={{ column: "number", placeholder: "Search by number, name or street" }}
+        search={{ column: "number", placeholder: "Search by number or name" }}
         filters={[
           { column: "status", label: "Status", options: INVOICE_STATUSES.map((s) => ({ value: s, label: INVOICE_PILL[s].label })) },
           { column: "who", label: "Who", options: people },

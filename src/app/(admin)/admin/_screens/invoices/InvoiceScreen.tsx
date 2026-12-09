@@ -59,8 +59,8 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
   const more: FooterAction[] = d.payUrl && out ? [{ label: "Open pay page", href: d.payUrl, external: true }] : []
   const actionsBar = (
     <RecordFooter
-      primary={out && d.canRemind ? act(d.remindedToday ? "Reminded today" : "Send a payment reminder", () => setDialog("remind"), d.remindedToday) : undefined}
-      secondary={out && d.canCollect ? [act("Collect payment", () => setDialog("collect"))] : undefined}
+      primary={out && d.canRemind ? act(d.remindedToday ? "Reminded today" : "Send a payment reminder", () => setDialog("remind"), d.remindedToday) : out && d.canCollect ? act("Collect payment", () => setDialog("collect")) : undefined}
+      secondary={out && d.canRemind && d.canCollect ? [act("Collect payment", () => setDialog("collect"))] : undefined}
       more={more}
       destructive={out && d.canCancel ? act("Cancel invoice", () => setDialog("cancel")) : undefined}
       destructiveInMenu
