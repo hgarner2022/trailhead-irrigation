@@ -78,6 +78,12 @@ export function payLink(invoiceId: string): string {
   return `/pay/${invoiceId}?token=${token}`
 }
 
+/** The link in a quote's text or email: the quote page for one quote, by its number, with the token signed over the quote's id (`quoteUrl`, here with the fake pepper). */
+export function quoteLink(quoteId: string, number: string): string {
+  const token = createHmac("sha256", FAKE.apiKeyPepper).update(`quote-view:${quoteId}`).digest("base64url").slice(0, 32)
+  return `/quote/${number}?token=${token}`
+}
+
 /**
  * Runs the app's queue the way Vercel's cron does (`/api/cron/drain`, with the cron secret): sends what is waiting. Under practice mode a message
  * to anyone off the allow list is not sent, so what comes out is a row kept as `skipped`.
