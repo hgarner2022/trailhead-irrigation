@@ -1,6 +1,7 @@
 "use client"
 
 import { SectionHeading } from "@/components/blocks/SectionHeading"
+import { TextLink } from "@/components/blocks/TextLink"
 import { Button } from "@/components/ui/button"
 import type { AdminData, AdminInvoice, SoldJob } from "@/lib/admin/types"
 import type { VisitActions } from "./visit-actions-types"
@@ -17,7 +18,10 @@ export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?
   return (
     <div data-slot="bill-sent" className="type-admin-body">
       <p className="font-medium">{billWords(invoice)}</p>
-      <p className="mt-1 text-muted-foreground">{`${invoice.number}, $${invoice.total.toLocaleString("en-US")}`}</p>
+      <p className="mt-1 text-muted-foreground">
+        <TextLink href={`/admin/invoices/${encodeURIComponent(invoice.id)}`}>{invoice.number}</TextLink>
+        {`, $${invoice.total.toLocaleString("en-US")}`}
+      </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Button size="touch"
           type="button"

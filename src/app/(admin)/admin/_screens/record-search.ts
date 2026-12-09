@@ -42,11 +42,11 @@ export function searchRecords(data: AdminData, today: string, query: string): Se
     })
   const allJobs = jobRows(data, today)
   // An invoice that is out is found by its number ("INV-2026-0042", or just "0042") or its customer (Hannah, Nov 25 2026, as Jobber's search finds one).
-  // The live app shows an invoice inside its job, so the hit is titled with the number and opens that job.
+  // The hit is titled with the number and opens the invoice's own page.
   const invoices = (data.jobs ?? []).flatMap((job): SearchHit[] => {
     const row = allJobs.find((r) => r.id === job.id)
     if (!job.invoice || !row || !matches(words, `${job.invoice.number} ${row.search}`)) return []
-    return [{ kind: "invoice", id: job.invoice.id, title: job.invoice.number, detail: `${row.name}, ${row.title} · ${row.moneyText}`, href: jobUrl(job.id) }]
+    return [{ kind: "invoice", id: job.invoice.id, title: job.invoice.number, detail: `${row.name}, ${row.title} · ${row.moneyText}`, href: `/admin/invoices/${encodeURIComponent(job.invoice.id)}` }]
   })
   const jobs = allJobs
     .filter((r) => matches(words, `${r.search} ${r.title} ${r.kindLabel}`))
@@ -55,5 +55,5 @@ export function searchRecords(data: AdminData, today: string, query: string): Se
   const days = visitRows(data, today)
     .filter((r) => r.work !== "cancelled" && matches(words, `${r.search} ${r.kindLabel} ${r.passNumber ?? ""}`))
     .map((r): SearchHit => ({ kind: "visit", id: r.id, title: r.name, detail: r.day ? `${r.kindLabel}, ${dayLabel(r.day)}` : `${r.kindLabel}, no day yet`, href: visitUrl(r.id) }))
-  return [...customers, ...capped(jobs, "job", "jobs", "/admin/jobs"), ...capped(invoices, "invoice", "invoices", "/admin/jobs"), ...capped(days, "visit", "days", "/admin/schedule?view=list")]
+  return [...customers, ...capped(jobs, "job", "jobs", "/admin/jobs"), ...capped(invoices, "invoice", "invoices", "/admin/invoices"), ...capped(days, "visit", "days", "/admin/schedule?view=list")]
 }

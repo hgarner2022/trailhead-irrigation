@@ -21,5 +21,5 @@ export function jobIdOfPass(data: Pick<AdminData, "jobs" | "visits">, passId: st
   return data.jobs?.find((j) => j.passId === passId || j.legacyPassId === passId)?.id ?? data.visits.find((v) => v.passId === passId && v.jobId)?.jobId
 }
 
-/** The routes a link inside the admin may go to: the left column, and nowhere else. */
-export const ADMIN_ROUTES = ["/admin", "/admin/schedule", "/admin/jobs", "/admin/customers", "/admin/reports", "/admin/settings"] as const
+/** The routes a link inside the admin may go to: the left column, and nowhere else (an invoice's own page, `/admin/invoices/<id>`, is under Invoices). */
+export const ADMIN_ROUTES = ["/admin", "/admin/schedule", "/admin/jobs", "/admin/customers", "/admin/invoices", "/admin/reports", "/admin/settings"] as const

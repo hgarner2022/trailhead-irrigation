@@ -37,7 +37,7 @@ const external = (href: string) => /^(https?:|tel:|mailto:|#)/.test(href)
 const pathOf = (href: string) => href.split("?")[0]!.split("#")[0]!.replace(/\/$/, "") || "/"
 
 function assertRoutes(found: string[]) {
-  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)))
+  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/"))
   expect(bad, `links outside the left column: ${bad.join(", ")}`).toEqual([])
 }
 
