@@ -2,20 +2,20 @@ import "server-only"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
+import { loadTimeOffers } from "@/lib/portal/server/reschedule"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { view } from "@/api/v1/portal/me"
 import { loadPortalJobs } from "@/api/v1/portal/load"
 import { today as todayOf } from "@/api/v1/shared"
-import { visitsAreaDays } from "@/api/v1/visits/handlers"
 import { auth } from "@/auth"
 import { googleCalendarUrl } from "@/emails/calendar"
 import { readAppUrl } from "@/lib/env"
 import { visitCalendarUrl } from "@/lib/messaging/tokens"
 import { photosList } from "@/api/v1/photos/handlers"
 import { photosConfigured } from "@/lib/photos/store"
-import { addMyPhoto, addMyPhotoByLink, cancelMyVisit, cancelMyVisitByLink, changeMyDay, changeMyDayByLink, removeMyPhoto } from "../../actions"
-import { customerCtx, loadAccount, loadDays, visitLinkCtx } from "../../account-data"
+import { addMyPhoto, addMyPhotoByLink, cancelMyVisit, cancelMyVisitByLink, changeMyTime, changeMyTimeByLink, holdMyTime, removeMyPhoto } from "../../actions"
+import { customerCtx, loadAccount, visitLinkCtx } from "../../account-data"
 import { NotACustomer } from "../../_screens/NotACustomer"
 import { VisitScreen } from "../../_screens/VisitScreen"
 
@@ -63,13 +63,15 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const job = jobs.find((j) => j.visits.some((v) => v.id === visitId))
   const visit = job?.visits.find((v) => v.id === visitId)
   if (!job || !visit) notFound()
-  const days = visit.reschedule === "yes" ? (byLink ? await callApi(here, visitsAreaDays, { id: visitId, count: 5 }).then((r) => r.days, () => []) : (await loadDays(here, [visitId]))[visitId]) : []
+  const offers = visit.reschedule === "yes" ? ((await loadTimeOffers(here, [visitId]))[visitId] ?? []) : undefined
   // A booked visit adds to a calendar as an all-day event: its day is a promise, its window is a message.
   const calendar =
     visit.status === "scheduled" && visit.scheduledOn
       ? { googleHref: googleCalendarUrl({ id: visit.id, name: visit.name.toLowerCase(), day: visit.scheduledOn, startTime: null, location: `${job.address}, ${job.town}`, icsUrl: "" }), icsHref: visitCalendarUrl(origin, visit.id) }
       : undefined
-  const onReschedule = byLink ? changeMyDayByLink.bind(null, t!) : changeMyDay
+  const onRescheduleTime = byLink ? changeMyTimeByLink.bind(null, t!) : changeMyTime
+  // a link may call only the handlers marked for it, and holding a time is not one: a link's pick still checks the time is open
+  const onHold = byLink ? undefined : holdMyTime
   const onCancel = byLink ? cancelMyVisitByLink.bind(null, t!) : cancelMyVisit
   // This customer's photos of the visit (their own, and Ryan's marked ones once it is Done), through the same rules as everything else; a link-held
   // customer adds through the link and has no Remove (the link opens this one visit only).
@@ -79,7 +81,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const photos = { items: photoItems, configured: photosConfigured(), onAdd: byLink ? addMyPhotoByLink.bind(null, t!) : addMyPhoto, ...(byLink ? { link: t! } : { onRemove: removeMyPhoto }) }
   return (
     <>
-      <VisitScreen customer={customer} job={job} visitId={visitId} today={today} days={days} calendar={calendar} photos={photos} onReschedule={onReschedule} onCancel={onCancel} />
+      <VisitScreen customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
       {byLink && (
         <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">

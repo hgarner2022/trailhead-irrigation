@@ -10,10 +10,9 @@ import { visitsCancelSelf } from "@/api/v1/portal/cancel"
 import { photosAdd, photosRemove } from "@/api/v1/photos/handlers"
 import { PHOTO_WORDS } from "@/lib/photos/rules"
 import type { PhotoItem } from "@/lib/photos/types"
-import { visitsPick } from "@/api/v1/visits/handlers"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { visitLinkCtx } from "./account-data"
-import { DAY_FAILED } from "@/lib/portal/words"
+import { holdTime, pickTime } from "@/lib/portal/server/reschedule"
 import { drainAfter } from "@/lib/queue/drain-after"
 
 // The account's server actions. Each runs as the signed-in customer through `callApi`, so the handlers check that the record is theirs; none takes
@@ -24,16 +23,17 @@ type Result = { ok: true } | { ok: false; message: string }
 const failure = (error: unknown, fallback: string): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : fallback })
 const SAVE_FAILED = "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270."
 
-/** Moves a visit to one of the offered days (or gives a waiting visit its day): the customer is texted the date. */
-export async function changeMyDay(visitId: string, day: string): Promise<Result> {
-  try {
-    await callApi(await ctxFromAccount(), visitsPick, { id: visitId, day })
-  } catch (error) {
-    return failure(error, DAY_FAILED)
-  }
-  // No revalidate here: the sheet that called this is still showing its answer ("Moved to Thursday"). It refreshes the page when the customer closes it.
-  drainAfter()
-  return { ok: true }
+/** Moves a visit to the day and exact time the customer tapped (one of the offered days and times, or gives a waiting visit its day and time): the customer is texted the date and time. */
+export async function changeMyTime(visitId: string, pick: { day: string; start: string }): Promise<Result> {
+  const out = await pickTime(await ctxFromAccount(), visitId, pick)
+  // No revalidate here: the sheet that called this is still showing its answer ("Moved to Thursday at 10:30 am"). It refreshes the page when the customer closes it.
+  if (out.ok) drainAfter()
+  return out
+}
+
+/** Holds the time the customer tapped while the sheet is open; best effort, nothing is shown. */
+export async function holdMyTime(visitId: string, pick: { day: string; start: string }): Promise<void> {
+  await holdTime(await ctxFromAccount(), visitId, pick)
 }
 
 /** Cancels a visit that has not happened, with the customer's optional reason: a Season Pass visit is skipped (nothing charged), a one-off is canceled. The customer is texted a note. */
@@ -48,17 +48,13 @@ export async function cancelMyVisit(visitId: string, reason: string): Promise<Re
   return { ok: true }
 }
 
-/** Reschedule from a text's link: the same call as `changeMyDay`, as the link's customer for that one visit. The token rides bound into the action, never read from the page. */
-export async function changeMyDayByLink(token: string, visitId: string, day: string): Promise<Result> {
+/** Reschedule from a text's link: the same call as `changeMyTime`, as the link's customer for that one visit. The token rides bound into the action, never read from the page. A link holds no time (the link may call only that one visit's handlers); the pick checks the time is still open. */
+export async function changeMyTimeByLink(token: string, visitId: string, pick: { day: string; start: string }): Promise<Result> {
   const ctx = await visitLinkCtx(visitId, token)
   if (!ctx) return { ok: false, message: "This link didn't work. Use the link in your text." }
-  try {
-    await callApi(ctx, visitsPick, { id: visitId, day })
-  } catch (error) {
-    return failure(error, DAY_FAILED)
-  }
-  drainAfter()
-  return { ok: true }
+  const out = await pickTime(ctx, visitId, pick)
+  if (out.ok) drainAfter()
+  return out
 }
 
 /** Cancel from a text's link: the same call as `cancelMyVisit`, for that one visit. */

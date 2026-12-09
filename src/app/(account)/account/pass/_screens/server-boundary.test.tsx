@@ -34,6 +34,14 @@ describe("what a server screen hands the day buttons", () => {
     expect((reschedule.props as { onPick: { name: string } }).onPick.name).toMatch(/^bound /)
     expect((cancel.props as { onCancel: { name: string } }).onCancel.name).toMatch(/^bound /)
   })
+
+  it("the timed Reschedule hands the sheet the day-and-time action and the hold, both bound to the visit", () => {
+    const visit = passJob.visits[0]!
+    const props = { job: passJob, visit, today: TODAY, textHref: "sms:+19706927270", offers: [{ day: "2027-04-29", times: [{ start: "10:30" }] }], onRescheduleTime: serverAction, onHold: serverAction }
+    const sheet = elements(RescheduleControl(props)).find((e) => e.type === RescheduleSheet)!
+    expect((sheet.props as { onPickTime: { name: string } }).onPickTime.name).toMatch(/^bound /)
+    expect((sheet.props as { onHold: { name: string } }).onHold.name).toMatch(/^bound /)
+  })
 })
 
 describe("what the Season Pass tab hands the Cancel visit sheet", () => {

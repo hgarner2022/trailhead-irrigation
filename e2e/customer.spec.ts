@@ -29,19 +29,46 @@ test("a customer asks for a sign-in link, signs in, reads Home and Visits and op
   expect(mail[0]?.n).toBe("0")
 })
 
-// 2. A customer changes a visit's day and cancels another; the office sees the change.
-test("a customer picks another day for a visit", async ({ page }) => {
+// 2. A customer picks another day AND an exact time for a visit; the account and the office show that time at once.
+test("a customer picks another day and an exact time, and sees it on Home and the visit page; the office sees it too", async ({ page, browser }) => {
   await signIn(page, CUSTOMERS.dana.email)
   await page.goto(`/account/visits/${VISIT_IDS.danaComing}`)
   const [before] = await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing])
 
-  // The button and the sheet are "Pick another day"; the days are the one calendar, each open day a button.
-  await page.getByRole("button", { name: "Pick another day" }).click()
-  const dialog = page.getByRole("dialog", { name: "Pick another day" })
+  // The button and the sheet are "Pick another day and time": the one calendar, each open day a button, the times under it.
+  await page.getByRole("button", { name: "Pick another day and time" }).click()
+  const dialog = page.getByRole("dialog", { name: "Pick another day and time" })
   await dialog.getByRole("grid").getByRole("button", { disabled: false }).nth(1).click()
-  await dialog.getByRole("button", { name: /^Move it to / }).click()
+  // a button that waits for a time, then names the day and the time
+  await expect(dialog.getByRole("button", { name: "Tap a time" })).toBeDisabled()
+  const time = dialog.locator("label").filter({ hasText: /^\d{1,2}:\d{2} (am|pm)/ }).nth(1)
+  const clock = await time.innerText()
+  await time.click()
+  await dialog.getByRole("button", { name: /^Move it to .* at / }).click()
+  await expect(page.getByRole("dialog", { name: /^Moved to .* at / })).toBeVisible()
 
-  await expect.poll(async () => (await sql<{ scheduled_on: string }>("select scheduled_on::text from visit where id = $1", [VISIT_IDS.danaComing]))[0]?.scheduled_on).not.toBe(before?.scheduled_on)
+  const [after] = await sql<{ scheduled_on: string; start_time: string; start_chosen_by: string }>("select scheduled_on::text, start_time::text, start_chosen_by from visit where id = $1", [VISIT_IDS.danaComing])
+  expect(after?.scheduled_on).not.toBe(before?.scheduled_on)
+  expect(after?.start_chosen_by).toBe("customer")
+  const start = after!.start_time.slice(0, 5)
+  const [h, m] = start.split(":").map(Number)
+  const phrase = `${(h! % 12) || 12}:${String(m).padStart(2, "0")} ${h! < 12 ? "am" : "pm"}`
+  expect(clock).toContain(phrase)
+
+  // Home and the visit page say the exact time at once, and never promise a window
+  await page.goto("/account")
+  await expect(page.getByRole("main")).toContainText(`at ${phrase}`)
+  await expect(page.getByRole("main")).not.toContainText("the day before")
+  await page.goto(`/account/visits/${VISIT_IDS.danaComing}`)
+  await expect(page.getByRole("main")).toContainText(`at ${phrase}`)
+  await expect(page.getByRole("main")).not.toContainText("the day before")
+
+  // the office's Schedule has the visit at that time
+  const office = await (await browser.newContext()).newPage()
+  await signIn(office, OWNER.email, "/admin")
+  await office.goto(`/admin/schedule?view=list&visit=${VISIT_IDS.danaComing}`)
+  await expect(office.getByText(phrase).first()).toBeVisible()
+  await office.context().close()
 })
 
 test("a customer cancels a visit and the office sees the change on Home", async ({ page, browser }) => {

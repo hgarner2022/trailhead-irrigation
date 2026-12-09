@@ -16,6 +16,8 @@ export interface VisitActions {
   onReschedule?: (visitId: string, day: string) => SheetResult | Promise<SheetResult>
   /** with slots: moves the visit to a day and an exact start ("10:30") and texts the customer */
   onRescheduleTime?: (visitId: string, pick: { day: string; start: string }) => SheetResult | Promise<SheetResult>
+  /** holds the tapped time while the sheet is open */
+  onHold?: (visitId: string, pick: { day: string; start: string }) => unknown
   /** cancels the visit with the customer's optional reason */
   onCancel?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
 }
@@ -36,9 +38,9 @@ export interface VisitControlsProps extends VisitActions {
 }
 
 /** The Reschedule button for a visit, or null when the customer may not move it online. */
-export function RescheduleControl({ job, visit, days = [], textHref, onReschedule, onRescheduleTime, offers, currentStart, quiet }: VisitControlsProps) {
+export function RescheduleControl({ job, visit, days = [], textHref, onReschedule, onRescheduleTime, onHold, offers, currentStart, quiet }: VisitControlsProps) {
   if (visit.reschedule !== "yes") return null
-  return <RescheduleSheet service={visit.name} address={job.address} currentDay={visit.status === "scheduled" ? visit.scheduledOn : null} days={days} textHref={textHref} onPick={onReschedule?.bind(null, visit.id)} offers={offers} onPickTime={onRescheduleTime?.bind(null, visit.id)} currentStart={currentStart} quiet={quiet} />
+  return <RescheduleSheet service={visit.name} address={job.address} currentDay={visit.status === "scheduled" ? visit.scheduledOn : null} days={days} textHref={textHref} onPick={onReschedule?.bind(null, visit.id)} offers={offers} onPickTime={onRescheduleTime?.bind(null, visit.id)} onHold={onHold?.bind(null, visit.id)} currentStart={currentStart} quiet={quiet} />
 }
 
 /** The Cancel visit button for a visit, or null when the customer may not cancel it online. */

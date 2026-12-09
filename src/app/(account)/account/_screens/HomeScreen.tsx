@@ -13,6 +13,7 @@ import { visitPageOf } from "@/lib/portal/visit-page"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
+import { startOfPhrase } from "@/lib/portal/time-offers"
 import { openInvoices } from "./account-model"
 import { HomeOffers } from "./HomeOffers"
 import { homeOffers } from "./home-offers-model"
@@ -47,7 +48,7 @@ export interface HomeScreenProps extends VisitActions {
   catalogue?: readonly ServiceEntry[]
 }
 
-export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
+export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
@@ -99,7 +100,7 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
                             label: next.label,
                             mustBeHome: next.visit.mustBeHome,
                             href: next.href,
-                            actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onCancel={onCancel} quiet={owing} />,
+                            actions: <VisitControls job={next.job} visit={next.visit} today={today} days={days[next.id]} offers={offers?.[next.id]} currentStart={start ?? startOfPhrase(next.visit.window)} textHref={model.textHref} onReschedule={onReschedule} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} quiet={owing} />,
                           }
                         : null
                     }
