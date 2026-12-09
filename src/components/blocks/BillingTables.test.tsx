@@ -11,6 +11,12 @@ const CARD: PaymentRowData = { id: "p2", at: "2026-04-20T17:00:00Z", method: "ca
 const CHECK: PaymentRowData = { ...CARD, id: "p1", method: "check", methodLabel: "Check #1042", stripeHref: undefined }
 
 describe("PaymentTable", () => {
+  it("shows a check's number once: in its name, not again under it", () => {
+    render(<PaymentTable rows={[{ ...CHECK, methodLabel: "Check #2210", reference: "2210" }]} />)
+    expect(screen.getAllByText(/2210/)).toHaveLength(1)
+    expect(screen.getByText("Apr 20 · Andrea, online")).toBeInTheDocument()
+  })
+
   it("shows ONE action a row in words, View receipt, and keeps Open in Stripe under More, only on a card payment, in a new tab", async () => {
     render(<PaymentTable rows={[CARD, CHECK]} />)
     expect(screen.getAllByRole("link", { name: "View receipt" })).toHaveLength(2)

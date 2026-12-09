@@ -31,8 +31,8 @@ function statusOf(r: PaymentRowData): { status: PillStatus; label: string } {
   return { status: "paid", label: "Paid" }
 }
 
-/** The quiet line under a payment: when it was recorded, then the reference or who recorded it. */
-const paymentDetail = (r: PaymentRowData) => `${shortDate(r.at, TIME_ZONE)} · ${r.reference ?? r.by}`
+/** The quiet line under a payment: when it was recorded, then the reference or who recorded it (the reference once only: not again when the payment's name already carries it, as "Check #2210" does). */
+const paymentDetail = (r: PaymentRowData) => `${shortDate(r.at, TIME_ZONE)} · ${r.reference && !r.methodLabel.includes(r.reference.replace(/^#/, "")) ? r.reference : r.by}`
 
 const paymentSpec = (row: PaymentRowData, onRefund?: (row: PaymentRowData) => void): RowActionsSpec => ({
   receiptHref: row.receiptHref,

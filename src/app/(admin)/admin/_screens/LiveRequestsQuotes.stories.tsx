@@ -4,6 +4,7 @@ import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 import { knownCustomersOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
+import { timelineOf } from "@/lib/events/timeline"
 import { DesignShell } from "./design/DesignShell"
 import { QuoteScreen } from "./QuoteScreen"
 import { QuotesScreen } from "./QuotesScreen"
@@ -49,14 +50,26 @@ const QUOTES: QuoteOutType[] = [
   quote("q-declined", "Q-2026-0005", { state: "declined", ...priced, ...out, outcome: "declined", decidedOn: "2026-11-11", decidedBy: "customer" }),
   quote("q-archived", "Q-2026-0004", { state: "archived", archivedAt: "2026-11-09T12:00:00.000Z", archiveReason: "no-answer" }),
 ]
-const data = (q: QuoteOutType, extra: Partial<QuotePageData> = {}): QuotePageData => ({ id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q-new" ? "Q-2026-0010" : id === "q-old" ? "Q-2026-0003" : undefined) }), others: [], job: undefined, timeline: [], meta: { l0: { taxable: false, serviceKey: null } }, ...extra })
+/** What `events.list` answers for a quote, as the live page turns it into its story: made, sent, then what the customer did. A Draft has only "started", never an empty story. */
+const storyOf = (q: QuoteOutType) =>
+  timelineOf(
+    [
+      { id: `${q.id}-e1`, kind: "quote.created", who: "ryan@example.com", whoName: "Ryan", at: q.createdAt, detail: { number: q.number } },
+      ...(q.sentOn ? [{ id: `${q.id}-e2`, kind: "quote.sent", who: "ryan@example.com", whoName: "Ryan", at: `${q.sentOn}T16:00:00.000Z`, detail: { number: q.number, total: q.total } }] : []),
+      ...(q.outcome === "approved" ? [{ id: `${q.id}-e3`, kind: "quote.approved", who: "customer", whoName: null, at: `${q.decidedOn}T17:00:00.000Z`, detail: { number: q.number, total: q.total } }] : []),
+      ...(q.outcome === "declined" ? [{ id: `${q.id}-e3`, kind: "quote.declined", who: "customer", whoName: null, at: `${q.decidedOn}T17:00:00.000Z`, detail: { number: q.number } }] : []),
+    ],
+    [],
+  )
+const data = (q: QuoteOutType, extra: Partial<QuotePageData> = {}): QuotePageData => ({ id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q-new" ? "Q-2026-0010" : id === "q-old" ? "Q-2026-0003" : undefined) }), others: [], job: undefined, timeline: storyOf(q), meta: { l0: { taxable: false, serviceKey: null } }, ...extra })
 const quotes = QUOTES.map((q) => quoteRecordOf(q, party))
 const ids = Object.fromEntries(QUOTES.map((q) => [q.number, q.id]))
 
 const shell = (section: "requests" | "quotes", children: React.ReactNode) => <DesignShell current={section}>{children}</DesignShell>
 const list = () => shell("requests", <RequestsScreen requests={REQUESTS.map((r) => requestDataOf(r))} known={KNOWN} now={NOW} />)
 const emptyList = () => shell("requests", <RequestsScreen requests={[]} known={[]} now={NOW} />)
-const page = (r: RequestOutType, o: Parameters<typeof requestDataOf>[1] = {}) => () => shell("requests", <RequestScreen request={requestDataOf(r, o)} known={KNOWN} timeline={[]} now={NOW} />)
+const requestStory = (r: RequestOutType) => timelineOf([{ id: `${r.id}-e1`, kind: "request.received", who: "customer", whoName: null, at: r.receivedAt, detail: { source: r.source } }], [])
+const page = (r: RequestOutType, o: Parameters<typeof requestDataOf>[1] = {}) => () => shell("requests", <RequestScreen request={requestDataOf(r, o)} known={KNOWN} timeline={requestStory(r)} now={NOW} />)
 const qlist = () => shell("quotes", <QuotesScreen quotes={quotes} ids={ids} now={NOW} />)
 const qempty = () => shell("quotes", <QuotesScreen quotes={[]} ids={{}} now={NOW} />)
 const qpage = (q: QuoteOutType, extra: Partial<QuotePageData> = {}) => () => shell("quotes", <QuoteScreen data={data(q, extra)} now={NOW} />)

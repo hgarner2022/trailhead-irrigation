@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, isNotNull, isNull } from "drizzle-orm"
+import { and, asc, eq, isNotNull, isNull, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { insertLines } from "@/lib/jobs/write-lines"
@@ -24,7 +24,8 @@ function closedWords(quote: QuoteRow): string {
  * race, or a retry after a failure partway lands on the same job row and the same lines.
  *  - A job made from nothing (the usual case): inserted with that id, `sold_on` today, the quote's dates and id, and the quote's frozen lines as its lines.
  *  - A job that already existed (`quotes.createFromJob`, a job that was waiting for a quote): attached, claimed by the one update that only a job with no quote passes; its unpriced
- *    lines are canceled and the quote's frozen lines become its lines, so the job carries the prices the customer agreed to.
+ *    lines (and a visit's own line) are canceled and the quote's frozen lines become its lines, on the job's first live visit when it has one (so that visit is priced at the quote and is collected
+ *    for it), so the job carries the prices the customer agreed to.
  */
 async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
   const org = ctx.organizationId
@@ -41,7 +42,10 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
       .returning({ id: s.job.id })
     if (attached) {
       await ctx.db.update(s.lineItem).set({ cancelledAt: ctx.now, updatedAt: ctx.now }).where(and(eq(s.lineItem.jobId, jobId), isNull(s.lineItem.cancelledAt)))
-      await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, lines)
+      // The quote's lines are what the job's visit is paid for: they go on its (first live) visit, as the visit's own line did, so the visit's price, Done and Collect read the quote's total. A job
+      // with no visit yet keeps them on the job until a visit is added.
+      const [visit] = await ctx.db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, jobId), notInArray(s.visit.status, ["cancelled", "skipped"]))).orderBy(asc(s.visit.createdAt), asc(s.visit.id)).limit(1)
+      await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, visit ? lines.map((l) => ({ ...l, visitId: visit.id })) : lines)
       await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: jobId, customerId: quote.customerId, jobId, kind: "job.sold", detail: { source: existing.source, name: quote.serviceName, quote: quote.number }, who: whoOf(ctx), at: ctx.now })
     }
     return jobId

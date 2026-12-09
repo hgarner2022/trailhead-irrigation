@@ -17,12 +17,14 @@ export interface BookedAlert {
   day: string
   start: string
   emailDiffers: boolean
+  /** An anonymous booking whose email is on file at an address that is not. */
+  matchedByEmail?: boolean
 }
 
 /** The Home line for a booking made on the website: "Andrea Reyes booked Spring turn-on, Tue, May 5, 9:30 am, Erie." */
-export function bookedMessage(b: Pick<BookedAlert, "firstName" | "lastName" | "service" | "town" | "day" | "start" | "emailDiffers">): string {
+export function bookedMessage(b: Pick<BookedAlert, "firstName" | "lastName" | "service" | "town" | "day" | "start" | "emailDiffers" | "matchedByEmail">): string {
   const name = [b.firstName, b.lastName].filter(Boolean).join(" ")
-  return `${name} booked ${b.service}, ${shortDay(b.day)}, ${clock12(b.start)}, ${b.town}.${b.emailDiffers ? " Email differs from the one on file." : ""}`
+  return `${name} booked ${b.service}, ${shortDay(b.day)}, ${clock12(b.start)}, ${b.town}.${b.emailDiffers ? " Email differs from the one on file." : ""}${b.matchedByEmail ? " Email matches a customer on file; the address is new." : ""}`
 }
 
 /**
