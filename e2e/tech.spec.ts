@@ -72,7 +72,7 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await page.screenshot({ path: "test-results/tech-job-1280.png" })
   await page.setViewportSize({ width: 375, height: 812 })
   await page.screenshot({ path: "test-results/tech-job-375.png" })
-  await page.addStyleTag({ content: "[data-slot=admin-tab-bar],[data-slot=record-page-actions]{position:static !important}" })
+  await page.addStyleTag({ content: "[data-slot=admin-tabbar]{display:none !important}[data-slot=record-page-actions]{position:static !important}" })
   await page.screenshot({ path: "test-results/tech-job-375-full.png", fullPage: true })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(`/admin/jobs/${theirs!.id}`)

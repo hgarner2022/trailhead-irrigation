@@ -157,7 +157,7 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   await page.reload()
   await settled(page)
   await page.screenshot({ path: "test-results/job-pass-375.png" })
-  await page.addStyleTag({ content: "[data-slot=admin-tab-bar],[data-slot=record-page-actions]{position:static !important}" })
+  await page.addStyleTag({ content: "[data-slot=admin-tabbar]{display:none !important}[data-slot=record-page-actions]{position:static !important}" })
   await page.screenshot({ path: "test-results/job-pass-375-full.png", fullPage: true })
   // with the turn-on scheduled at a time, the page shows the day and the time at both widths
   const [turnOn] = await sql<{ id: string }>("select v.id from visit v join job j on j.id = v.job_id join customer c on c.id = j.customer_id where c.first_name = 'Rosa' and v.kind = 'turn-on'")
@@ -165,7 +165,7 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   await page.reload()
   await settled(page)
   await page.screenshot({ path: "test-results/job-pass-timed-375.png" })
-  await page.addStyleTag({ content: "[data-slot=admin-tab-bar],[data-slot=record-page-actions]{position:static !important}" })
+  await page.addStyleTag({ content: "[data-slot=admin-tabbar]{display:none !important}[data-slot=record-page-actions]{position:static !important}" })
   await page.screenshot({ path: "test-results/job-pass-timed-375-full.png", fullPage: true })
   await expect(page.locator('[data-slot="summary-cell"]').first()).toContainText(/10 am|10:00|to 12 pm/)
   await page.setViewportSize({ width: 1280, height: 800 })

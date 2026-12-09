@@ -66,7 +66,7 @@ for (const state of STATES) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow, `${state.name} at ${width}: sideways scroll`).toBeLessThanOrEqual(0)
       await page.screenshot({ path: `test-results/job-${state.name}-${width}.png` })
-      await page.addStyleTag({ content: "[data-slot=admin-tab-bar],[data-slot=record-page-actions]{position:static !important}" })
+      await page.addStyleTag({ content: "[data-slot=admin-tabbar]{display:none !important}[data-slot=record-page-actions]{position:static !important}" })
       await page.screenshot({ path: `test-results/job-${state.name}-${width}-full.png`, fullPage: true })
     }
   })
