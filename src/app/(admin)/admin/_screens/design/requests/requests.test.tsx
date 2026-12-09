@@ -168,7 +168,7 @@ describe("Request page", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Create job" }))
     expect(onCreateJob).toHaveBeenCalledWith(expect.objectContaining({ id: "rq-tom" }), { asNew: false, mode: "job", service: { name: "Sprinkler repair", price: 145 } })
     expect(await screen.findByRole("heading", { level: 1, name: "This request became a job" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=rj-tom")
+    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/rj-tom")
     expect(screen.queryByText("Accepted")).toBeNull()
   })
   it("Create job needs a service with a price: one without says to send a quote and the button stays off", () => {
@@ -277,7 +277,7 @@ describe("Request page", () => {
     const made: RequestData = { ...req("rq-tom"), becameJob: { jobId: "rj-tom", customerId: "c", at: REQUESTS_NOW } }
     render(<RequestPage request={made} now={REQUESTS_NOW} markSeenOnOpen={false} />)
     expect(screen.getByRole("heading", { level: 1, name: "This request became a job" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=rj-tom")
+    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/rj-tom")
   })
 })
 

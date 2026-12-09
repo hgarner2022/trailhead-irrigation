@@ -37,7 +37,7 @@ const q = (s: string) => encodeURIComponent(s)
 /** Where each record opens: the address the record host already understands. */
 export const recordHref = {
   customer: (id: string) => `/admin/customers?customer=${q(id)}`,
-  job: (id: string) => `/admin/jobs?job=${q(id)}`,
+  job: (id: string) => `/admin/jobs/${q(id)}`,
   visit: (id: string) => `/admin/schedule?view=list&visit=${q(id)}`,
   invoice: (id: string) => `/admin/invoices?invoice=${q(id)}`,
   person: () => `/admin/settings?tab=people`,

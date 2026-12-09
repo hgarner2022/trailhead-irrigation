@@ -39,7 +39,8 @@ export function parseHref(href: string): Route | null {
   const section = parts[1] ?? ""
   const screen = SECTION[section]
   if (!screen) return null
-  const id = KEY[section] ? url.searchParams.get(KEY[section]!) : null
+  // a job is a page of its own now (`/admin/jobs/<id>`); the old `?job=<id>` still reads
+  const id = KEY[section] ? (url.searchParams.get(KEY[section]!) ?? (section === "jobs" ? (parts[2] ?? null) : null)) : null
   const record = RECORD[section]
   if (record && id) {
     const visit = record === "job" ? url.searchParams.get("visit") : null
