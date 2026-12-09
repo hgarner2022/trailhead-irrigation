@@ -13,6 +13,7 @@ import { TIME_ZONE, fullName, shortDate } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import { passVisitJob } from "@/lib/admin/jobs"
 import { formatPhone } from "@/lib/format/contact"
+import { paidTotal } from "@/lib/money/words"
 import { jobTitle } from "./jobs-model"
 import { consentLine } from "./passes-model"
 
@@ -79,9 +80,23 @@ function newestOpenJob(jobs: SoldJob[]): CustomerRow["job"] {
  * the next visit with a day on any job, Scheduled yes when one is ahead, and Unscheduled when a visit of a pass or of a
  * one-off job still has no day.
  */
-/** What the customer owes now: a canceled job holds nothing, and a pass's later visits are charged to the card after each visit, so neither counts (Home's Unpaid says the same). */
-export function unpaidOf(jobs: readonly SoldJob[]): number {
-  return jobs.reduce((sum, j) => (j.status === "cancelled" || !j.money || j.money.words.endsWith("charged after each visit") ? sum : sum + j.money.owed), 0)
+/**
+ * What the customer owes now, the ONE place it is decided (the Customers list's Unpaid column, the customer page's tile and Billing, Cmd+K): the money words' "unpaid" and nothing
+ * else. Nothing is unpaid until work is complete, so open work owes nothing: a job owes its complete visits' unpaid price (a Season Pass is charged to its card after each visit, so only a
+ * complete visit that is not paid counts), a job with an invoice out owes what is still to pay (sent or past due), a job whose visits are all complete owes `money.owed` (a part
+ * payment and a deposit are taken off), a canceled job owes nothing, and a refund puts the money back to owed, as the words say.
+ */
+export function unpaidOf(jobs: readonly SoldJob[], visits: readonly Pick<Visit, "jobId" | "status" | "skipped" | "price" | "payments">[] = []): number {
+  return jobs.reduce((sum, j) => {
+    if (j.status === "cancelled" || !j.money || j.money.owed <= 0) return sum
+    if (j.invoice) return sum + j.money.owed
+    const mine = visits.filter((v) => v.jobId === j.id && v.status !== "cancelled" && !v.skipped)
+    const done = mine.filter((v) => v.status === "completed")
+    if (done.length === 0) return sum
+    if (done.length === mine.length) return sum + j.money.owed
+    const doneUnpaid = done.reduce((t, v) => t + Math.max(0, (v.price ?? 0) - paidTotal(v.payments ?? [])), 0)
+    return sum + Math.min(doneUnpaid, j.money.owed)
+  }, 0)
 }
 
 export function customerRow(client: Client, passes: Pass[], visits: Visit[], today: string, jobs: SoldJob[] = []): CustomerRow {
@@ -105,7 +120,7 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
     ...(pass ? { passId: pass.id, passNumber: pass.number, season: pass.season } : {}),
     ...(job ? { job } : {}),
     lastVisitAt: client.lastVisitAt,
-    unpaid: unpaidOf(jobs),
+    unpaid: unpaidOf(jobs, visits),
     marketing: client.consent ? (client.consent.marketingOptIn ? ("yes" as const) : ("no" as const)) : ("not-asked" as const),
   }
   if (day) return { ...base, nextState: "booked", next: shortDate(day), nextKey: day }

@@ -33,6 +33,14 @@ describe("customerPageOf", () => {
     expect(d.billing.tone).toBe("past-due")
   })
 
+  it("a customer with only open work has no unpaid amount: Not billed yet, the next visit's time in the visit panel's words", () => {
+    const d = page()
+    expect(d.unpaid).toBeUndefined()
+    expect(d.billing.line).toBe("Not billed yet")
+    expect(d.band.unpaid.value).toBe("$0")
+    expect(d.band.next.sub).toMatch(/\d( to \d+(:\d\d)?)? (am|pm)|Any time/)
+  })
+
   it("gives a technician no invoices, no payments and no unpaid total", () => {
     const d = page({ tech: true, invoices: [invoice()] })
     expect(d.billing.invoices).toEqual([])

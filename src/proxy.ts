@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { getToken } from "next-auth/jwt"
 import { gateFor } from "@/lib/auth/gate"
+import { legacyCustomerRedirect } from "@/lib/admin/legacy-customer"
 import type { Principal } from "@/lib/auth/types"
 
 // Next 16's proxy (the old middleware). It gates /admin and /account on the
@@ -23,6 +24,9 @@ export async function proxy(request: NextRequest) {
     url.searchParams.set("next", pathname + search)
     return NextResponse.redirect(url)
   }
+  // an older `?customer=` address opened the customer in a panel; the customer is a page now
+  const legacy = legacyCustomerRedirect(pathname, search)
+  if (legacy) return NextResponse.redirect(new URL(legacy, request.nextUrl))
   const headers = new Headers(request.headers)
   headers.set("x-pathname", pathname)
   return NextResponse.next({ request: { headers } })

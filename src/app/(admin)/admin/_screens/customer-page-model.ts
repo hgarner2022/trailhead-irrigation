@@ -17,7 +17,7 @@ import { INVOICE_PILL } from "./invoices/invoices-model"
 import { jobRows, type JobRow } from "./jobs-model"
 import { cardOf, propertiesOf, unpaidOf } from "./customers-model"
 import { cardWords, consentLine, seasonFacts } from "./passes-model"
-import { clockLabel, dayOfVisit } from "./visit-panel-model"
+import { dayOfVisit, timeWords } from "./visit-panel-model"
 
 // The customer page's data on real data (docs/plans/2026-12-07-build-plan.md, stage 4): the pure mapping from what the API answers (the customer, their
 // jobs, invoices, quotes, messages and story, as the admin's shaped data holds them) to the shape the reviewed page draws (`CustomerPageData`, the prototype's).
@@ -139,7 +139,8 @@ const invoiceRowOf = (i: ApiInvoiceRow): CustomerInvoiceRow => ({
   sortDay: i.sentOn,
 })
 
-const timeOf = (v: Visit): string => (v.startTime ? clockLabel(v.startTime) : "Any time")
+// one wording for a visit's time across the office: the visit panel's ("9 to 10 am", "Any time")
+const timeOf = (v: Visit): string => timeWords(v) || "Any time"
 
 /** The job rows of the table: open work first, each with its next or last day, who has it, its stage and what has happened to the money. */
 export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], today: string): CustomerJobRow[] {
@@ -184,7 +185,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
   const town = client.town || property?.town || ""
   const jobs = jobTableRows(mineRows, visits, today)
 
-  const unpaidNow = tech ? 0 : unpaidOf(soldJobs)
+  const unpaidNow = tech ? 0 : unpaidOf(soldJobs, visits)
   const live = soldJobs.filter((j) => j.status !== "cancelled")
   const total = live.reduce((s, j) => s + (j.money?.total ?? 0), 0)
   const paid = live.reduce((s, j) => s + (j.money?.paid ?? 0), 0)
@@ -193,8 +194,8 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
   const failed = mineRows.some((r) => r.money === "failed")
   const pastDue = outInvoices.some((i) => i.status === "past-due")
   const billing: CustomerBillingData = {
-    line: unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 ? "Paid in full" : "Nothing billed yet",
-    ...(unpaidNow === 0 && total > 0 ? { settled: "paid" as const } : {}),
+    line: unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 && paid >= total ? "Paid in full" : "Not billed yet",
+    ...(unpaidNow === 0 && total > 0 && paid >= total ? { settled: "paid" as const } : {}),
     tone: pastDue ? "past-due" : failed ? "failed" : "plain",
     total: dollars(total),
     paid: dollars(paid),

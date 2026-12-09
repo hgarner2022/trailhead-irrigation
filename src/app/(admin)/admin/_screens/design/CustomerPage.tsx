@@ -85,7 +85,7 @@ export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   const { next, unpaid, pass, card } = d.band
   const hasUnpaid = d.unpaid !== undefined || Boolean(unpaid.invoiceId)
   const all: SummaryItem[] = [
-    { label: "Next visit", value: next.value, sub: next.sub, icon: CalendarDays, ...(next.jobId ? { onClick: scrollTo("jobs-h") } : {}) },
+    { label: "Next visit", value: next.value, sub: next.sub, subOnPhone: true, icon: CalendarDays, ...(next.jobId ? { onClick: scrollTo("jobs-h") } : {}) },
     { label: "Unpaid", value: unpaid.value, sub: unpaid.sub, tone: unpaid.alert ? "alert" : "plain", icon: Receipt, ...(hasUnpaid ? { onClick: scrollTo("billing-h") } : {}) },
     { label: "Season Pass", value: pass.value, sub: pass.sub, icon: Ticket, ...(pass.jobId && d.area.kind === "pass" ? { onClick: scrollTo("pass-h") } : {}) },
     { label: "Card on file", value: card.value, sub: card.sub, icon: CreditCard, ...(d.billing.card ? { onClick: scrollTo("card-row") } : {}) },
