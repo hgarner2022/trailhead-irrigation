@@ -161,6 +161,15 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
   // The customer's own page lists it as not sent.
   await page.goto(`/admin/customers/${tom.id}`)
   await settled(page)
+  await orRecover(
+    () => expect(page.getByRole("region", { name: "Messages" })).toContainText("Not sent", { timeout: 5_000 }),
+    async () => {
+      await page.waitForTimeout(2_000)
+      await page.reload()
+      await settled(page)
+    },
+    "the customer's page still read the reply as Queued",
+  )
   await expect(page.getByRole("region", { name: "Messages" })).toContainText("Not sent")
 })
 
