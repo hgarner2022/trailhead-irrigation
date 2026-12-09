@@ -1,7 +1,8 @@
 "use client"
 
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
+import { customerUrl } from "@/lib/admin/links"
 import { RECORD_EVENT, closeRecordInAddress, fromOfAddress, openRecordInAddress, recordFromAddress, recordOf, type RecordKey, type RecordRef } from "@/lib/admin/record-url"
 
 // The one hook every admin screen reads its open record from (docs/plans/2026-11-18-admin-holistic-design.md, section 4): the address is the
@@ -21,6 +22,7 @@ export interface OpenRecord {
 }
 
 export function useRecordInAddress(initial?: RecordRef): OpenRecord {
+  const router = useRouter()
   const [record, setRecord] = useState<RecordRef | undefined>(initial)
   const [from, setFrom] = useState<RecordRef | undefined>(undefined)
   // Next's own view of the address: it changes on a link to the same page with another record, which pushState and popstate do not tell a client component.
@@ -58,7 +60,12 @@ export function useRecordInAddress(initial?: RecordRef): OpenRecord {
     // once, on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const open = useCallback((key: RecordKey, id: string) => openRecordInAddress({ key, id }), [])
+  // A customer is a page of its own (`/admin/customers/<id>`), never a panel: opening one goes there, and an older `?customer=` address (a link, a
+  // bookmark, a reload) is replaced by the page's own address.
+  useEffect(() => {
+    if (record?.key === "customer") router.replace(customerUrl(record.id))
+  }, [record, router])
+  const open = useCallback((key: RecordKey, id: string) => (key === "customer" ? router.push(customerUrl(id)) : openRecordInAddress({ key, id })), [router])
   const close = useCallback(() => {
     closeRecordInAddress()
     // the browser takes a moment to go back; the panel closes now

@@ -11,7 +11,6 @@ import { TIME_ZONE, writtenDate } from "@/lib/admin/format"
 import { dayOf, dayVisits, weekOf, weekVisits } from "@/lib/admin/calendar"
 import type { Outcome } from "./action-types"
 import type { VisitActions } from "./visit-actions-types"
-import type { CustomersActions } from "./CustomersScreen"
 import type { JobActions } from "./job-actions-types"
 import { NewJob, NewJobButton } from "./NewJob"
 import { RecordHost, useOpenVisit } from "./RecordHost"
@@ -66,7 +65,6 @@ export interface ScheduleScreenProps {
   visitActions?: VisitActions
   /** the job panel and the customer panel, for a record opened from a visit */
   jobActions?: JobActions
-  customerActions?: CustomersActions
   /** the seconds a Place's text waits under the strip; 60 in the app, 0 books at once (the tests) */
   textDelaySeconds?: number
 }
@@ -88,7 +86,6 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
       canCollect={props.canCollect}
       visitActions={props.visitActions}
       jobActions={props.jobActions}
-      customerActions={props.customerActions}
       initial={initialRecord({ visitId: props.defaultVisitId, jobId: props.defaultJobId, customerId: props.defaultCustomerId })}
     >
       <ScheduleBody {...props} />

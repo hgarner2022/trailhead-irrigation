@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import type { Client, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
-import { cardOf, customerCardWords, consentEntries, customerRow, customerRows, customersContext, propertiesOf, propertyLines, unpaidOf, yardFromPass } from "./customers-model"
+import { cardOf, customerRow, customerRows, customersContext, propertiesOf, propertyLines, unpaidOf, yardFromPass } from "./customers-model"
 
 const TODAY = "2026-11-12T19:56:30Z"
 const client: Client = {
@@ -144,28 +144,39 @@ describe("a customer with a one-off job and no pass", () => {
   })
 })
 
-describe("unpaidOf", () => {
-  const job = (status: SoldJob["status"], owed: number, words: string) => ({ id: "j", status, money: { paid: 0, total: owed, owed, words } }) as unknown as SoldJob
-  it("adds what is owed on done work and leaves out canceled jobs and a pass's charges that are not yet due", () => {
-    expect(unpaidOf([job("done", 115, "$115 unpaid"), job("open", 45, "$45 unpaid"), job("cancelled", 145, "$145 unpaid"), job("open", 280, "$280, charged after each visit")])).toBe(160)
+describe("unpaidOf: nothing is unpaid until work is complete", () => {
+  type V = { jobId: string; status: Visit["status"]; price: number; payments?: { id: string; amount: number; method: string; status: string }[] }
+  const job = (id: string, status: SoldJob["status"], owed: number, over: Partial<SoldJob> = {}) => ({ id, status, money: { paid: 0, total: owed, owed, words: "" }, ...over }) as unknown as SoldJob
+  const visit = (jobId: string, status: Visit["status"], price: number, payments: V["payments"] = []): V => ({ jobId, status, price, payments })
+
+  it("open work only owes nothing", () => {
+    expect(unpaidOf([job("a", "open", 145), job("b", "open", 280)], [visit("a", "scheduled", 145), visit("b", "unscheduled", 280)] as never)).toBe(0)
+  })
+  it("a complete visit that is not paid is unpaid", () => {
+    expect(unpaidOf([job("a", "done", 145)], [visit("a", "completed", 145)] as never)).toBe(145)
+  })
+  it("an invoice out is what is still to pay, sent or past due", () => {
+    const invoice = { id: "i", status: "sent" } as never
+    expect(unpaidOf([job("a", "done", 145, { invoice })], [visit("a", "completed", 145)] as never)).toBe(145)
+    expect(unpaidOf([job("a", "done", 95, { invoice: { id: "i", status: "overdue" } as never })], [visit("a", "completed", 95)] as never)).toBe(95)
+  })
+  it("a part payment is taken off", () => {
+    expect(unpaidOf([job("a", "done", 95)], [visit("a", "completed", 145)] as never)).toBe(95)
+  })
+  it("a refund puts the money back to owed, as the words say", () => {
+    expect(unpaidOf([job("a", "done", 145)], [visit("a", "completed", 145, [{ id: "p", amount: 145, method: "check", status: "succeeded" }, { id: "r", amount: -145, method: "check", status: "succeeded" }])] as never)).toBe(145)
+  })
+  it("a Season Pass with one visit complete and unpaid owes that visit only", () => {
+    const pass = job("p", "open", 280)
+    const visits = [visit("p", "completed", 115), visit("p", "scheduled", 165)] as never
+    expect(unpaidOf([pass], visits)).toBe(115)
+    // the same pass with its complete visit paid owes nothing, and one with every visit still ahead owes nothing
+    expect(unpaidOf([pass], [visit("p", "completed", 115, [{ id: "x", amount: 115, method: "card_on_file", status: "succeeded" }]), visit("p", "scheduled", 165)] as never)).toBe(0)
+    expect(unpaidOf([pass], [visit("p", "scheduled", 115), visit("p", "scheduled", 165)] as never)).toBe(0)
+  })
+  it("leaves out canceled jobs and nothing at all is nothing", () => {
+    expect(unpaidOf([job("a", "cancelled", 145)], [visit("a", "completed", 145)] as never)).toBe(0)
     expect(unpaidOf([])).toBe(0)
-  })
-})
-
-describe("consentEntries", () => {
-  const first = { termsAcceptedAt: "2026-11-02T15:10:00Z", termsVersion: "2026-11", marketingOptIn: true, marketingChannels: ["email" as const, "sms" as const], source: "checkout" as const, recordedAt: "2026-11-02T15:10:00Z" }
-  const optOut = { marketingOptIn: false, marketingChannels: [], source: "admin" as const, recordedAt: "2026-11-09T18:00:00Z" }
-
-  it("lists every record, as the client holds them, with its day, where it came from and what it says", () => {
-    expect(consentEntries({ consent: optOut, consentHistory: [optOut, first] })).toEqual([
-      { day: "Nov 9", source: "Admin", line: "Marketing: no." },
-      { day: "Nov 2", source: "Checkout", line: "Terms 2026-11 accepted Nov 2. Marketing: email and text." },
-    ])
-  })
-
-  it("falls back to the current record, and to nothing", () => {
-    expect(consentEntries({ consent: first })).toHaveLength(1)
-    expect(consentEntries({})).toEqual([])
   })
 })
 
@@ -214,12 +225,6 @@ describe("propertiesOf", () => {
 })
 
 describe("the customer's Card line", () => {
-  it("says the brand, the last four and the expiry", () => {
-    expect(customerCardWords({ brand: "visa", last4: "4242", expires: "2028-08" })).toBe("Visa ending 4242, expires 08/28")
-    expect(customerCardWords({ last4: "4242", expires: "2028-08" })).toBe("Ending 4242, expires 08/28")
-    expect(customerCardWords({ brand: "amex", last4: "0005" })).toBe("Amex ending 0005")
-    expect(customerCardWords(undefined)).toBe("No card on file")
-  })
   it("reads the customer's card, else the newest pass's (the fixtures)", () => {
     const own = { last4: "1111", brand: "visa" }
     expect(cardOf({ ...client, card: own }, [{ ...pass, cardLast4: "2222" }])).toBe(own)

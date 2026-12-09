@@ -71,3 +71,27 @@ for (const state of STATES) {
     }
   })
 }
+
+// One unpaid rule (`src/lib/money/unpaid.ts`): only complete, unpaid work is unpaid. A job with one complete visit ($145) and one still scheduled ($95) says $145 unpaid in the band and in Billing, with its
+// Total still $240; a job with nothing complete shows no Unpaid figure in Billing, only that nothing is to bill yet.
+test("the job page says only complete, unpaid work is unpaid", async ({ page }) => {
+  await signIn(page, OWNER.email, "/admin")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`/admin/jobs/${NJ.two}`)
+  await settled(page)
+  const band = page.locator("[data-slot=summary-band]")
+  await expect(band).toContainText("$240")
+  await expect(band).toContainText("$145 unpaid")
+  await expect(band).not.toContainText("$240 unpaid")
+  const billing = page.locator("#billing-h").locator("xpath=ancestor::section[1]")
+  await expect(billing).toContainText("$145 unpaid")
+  await expect(billing).not.toContainText("$240 unpaid")
+
+  const open = await jobOfVisit(VISIT_IDS.mayaComing)
+  test.skip(!open, "the record this state reads is made by another spec that did not run")
+  await page.goto(`/admin/jobs/${open}`)
+  await settled(page)
+  const nothing = page.locator("#billing-h").locator("xpath=ancestor::section[1]")
+  await expect(nothing).toContainText("Nothing to bill until the visit is complete.")
+  await expect(nothing).not.toContainText("Unpaid")
+})

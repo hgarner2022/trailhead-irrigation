@@ -1,3 +1,4 @@
+import { jobUnpaid } from "@/lib/money/unpaid"
 /**
  * The pure derivations behind JobsScreen: one row per job (a Season Pass, or a one-off: repair, installation, other)
  * with who it is for, where, when it was sold and how, how far its visits have got, what it comes to, its stage
@@ -56,6 +57,8 @@ export interface JobRow {
   /** the one Money cell */
   moneyText: string
   owed: number
+  /** what is still to pay on the whole job, work ahead included: what Collect payment takes (a prepayment); `owed` is only what is complete and unpaid */
+  balance: number
   /** the due day of the open invoice, "2026-12-01", when one is out */
   billDue?: string
   /** the day the next visit has ("2026-11-19"), when one does */
@@ -171,6 +174,8 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       // the job's stage is read from its facts where the data is shaped (`stageOf`): there is no typed status
       const stage = job.status
       const m = moneyOf(job, visits, ruleOfData(data))
+      // what is unpaid is only what is complete and not paid (`jobUnpaid`, the one rule), never the price of work still ahead
+      const owed = jobUnpaid(job, visits)
       const state = stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
       const ahead = live.filter((v) => v.status !== "completed")
       const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d) && d! >= day).sort()
@@ -201,8 +206,9 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
         stageLabel: STAGE_WORDS[stage],
         money: state,
         // a canceled job with nothing held has no money to say
-        moneyText: stage === "cancelled" && state === "not-yet" ? "" : moneyCell(state, m, job.invoice),
-        owed: m.owed,
+        moneyText: stage === "cancelled" && state === "not-yet" ? "" : moneyCell(state, { ...m, owed, words: owed !== m.owed ? `${money(owed)} unpaid` : m.words }, job.invoice),
+        owed,
+        balance: m.owed,
         ...(job.invoice ? { billDue: job.invoice.dueOn } : {}),
         ...(days[0] ? { nextDay: days[0] } : {}),
         nextText: days[0] ? dayLabel(days[0]) : ahead.length ? "Unscheduled" : "None",
@@ -213,6 +219,9 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
 }
 
 export const STAGE_OPTIONS = (Object.keys(STAGE_WORDS) as JobStage[]).map((value) => ({ value, label: STAGE_WORDS[value] }))
+/** What Collect payment asks for: the work complete and unpaid, else (a deposit before the work) what is still to pay on the whole job. */
+export const collectAmount = (row: Pick<JobRow, "owed" | "balance">): number => (row.owed > 0 ? row.owed : row.balance)
+
 export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed" }
 export const MONEY_OPTIONS = (Object.keys(MONEY_STATE_WORDS) as (keyof typeof MONEY_STATE_WORDS)[]).map((value) => ({ value, label: MONEY_STATE_WORDS[value] }))
 /** The seasons the rows are from, newest first, as Season filter options. */

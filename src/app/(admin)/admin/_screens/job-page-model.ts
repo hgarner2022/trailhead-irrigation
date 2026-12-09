@@ -82,7 +82,7 @@ export function billingOf(facts: JobFacts, card: { brand?: string; last4?: strin
   const invoice: InvoiceRowData | undefined = bill.invoice
     ? { id: bill.invoice.id, number: bill.invoice.number, amount: money(bill.invoice.total), sent: shortDate(bill.invoice.sentOn), due: shortDate(bill.invoice.dueOn), status: bill.invoice.status === "overdue" ? "overdue" : "bill-sent", href: `/admin/invoices/${encodeURIComponent(bill.invoice.id)}`, canRemind }
     : undefined
-  const summary: [string, string][] = [["Total", row.total > 0 ? money(row.total) : "Quote later"], ["Paid", money(facts.held)], ["Unpaid", money(row.owed)], ...(card?.last4 ? ([["Card on file", `${card.brand ? `${card.brand[0]!.toUpperCase()}${card.brand.slice(1)} ` : ""}ending ${card.last4}`]] as [string, string][]) : [])]
+  const summary: [string, string][] = [["Total", row.total > 0 ? money(row.total) : "Quote later"], ["Paid", money(facts.held)], ...(row.money === "not-yet" ? [] : ([["Unpaid", money(row.owed)]] as [string, string][])), ...(card?.last4 ? ([["Card on file", `${card.brand ? `${card.brand[0]!.toUpperCase()}${card.brand.slice(1)} ` : ""}ending ${card.last4}`]] as [string, string][]) : [])]
   const hadRefund = facts.payments.some((p) => p.status === "succeeded" && p.amount < 0)
   const base = { summary, ...(payments.length ? { payments } : {}), ...(invoice ? { invoices: [invoice] } : {}), rows: [] }
   if (row.stage === "cancelled") return { ...base, summary: [], emptyLine: "Nothing was billed." }

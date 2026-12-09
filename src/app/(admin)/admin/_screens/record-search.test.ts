@@ -17,7 +17,7 @@ describe("searchRecords", () => {
   it("finds a customer by name, with its job and its days beside it", () => {
     const hits = searchRecords(jobsData, JOBS_TODAY, first.firstName.toLowerCase())
     const customer = hits.find((h) => h.kind === "customer" && h.id === first.id)
-    expect(customer).toMatchObject({ title: fullName(first), href: `/admin/customers?customer=${first.id}` })
+    expect(customer).toMatchObject({ title: fullName(first), href: `/admin/customers/${first.id}` })
     expect(hits.some((h) => h.kind === "job" && h.title.startsWith(fullName(first)))).toBe(true)
   })
 

@@ -7,8 +7,6 @@ import { SidePanelLayout } from "@/components/blocks/SidePanel"
 import type { RecordKey, RecordRef } from "@/lib/admin/record-url"
 import { backInAddress } from "@/lib/admin/record-url"
 import type { AdminData } from "@/lib/admin/types"
-import type { CustomersActions } from "./CustomersScreen"
-import { CustomerPanelHost } from "./CustomerPanelHost"
 import type { JobActions } from "./job-actions-types"
 import { jobUrl } from "@/lib/admin/links"
 import { MessagesPanel } from "./MessagesPanel"
@@ -48,8 +46,6 @@ export interface RecordHostProps {
   visitActions?: VisitActions
   /** kept for the screens that still pass it: a job is a page of its own now, with its own actions */
   jobActions?: JobActions
-  /** the customer panel's marketing opt-out */
-  customerActions?: CustomersActions
   /** the record open on first render: what the page read from the address, or the catalog's default (it has no address) */
   initial?: RecordRef
   /** a visit opens somewhere else (the prototype's job page) instead of the panel */
@@ -57,7 +53,7 @@ export interface RecordHostProps {
   children: ReactNode
 }
 
-export function RecordHost({ data, today, readOnly, canCollect, visitActions, customerActions, initial, onOpenVisit, children }: RecordHostProps) {
+export function RecordHost({ data, today, readOnly, canCollect, visitActions, initial, onOpenVisit, children }: RecordHostProps) {
   const inAddress = useRecordInAddress(initial)
   const router = useRouter()
   // A job is a page of its own: opening one goes there, and an old `?job=` address anywhere lands there too.
@@ -96,8 +92,6 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, cu
   ) :
     shown?.key === "visit" ? (
       <VisitPanel data={data} today={today} visitId={shown.id} open={isOpen("visit")} onOpenChange={onOpenChange} onOpenVisit={(id) => open("visit", id)} readOnly={readOnly} canCollect={canCollect} actions={visitActions} back={back} />
-    ) : shown?.key === "customer" ? (
-      <CustomerPanelHost data={data} today={today} customerId={shown.id} open={isOpen("customer")} onOpenChange={onOpenChange} readOnly={readOnly} actions={customerActions} visitActions={visitActions} back={back} />
     ) : null
   return (
     <HostContext.Provider value={host}>

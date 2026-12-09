@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { CalendarDays, CreditCard, Receipt, Ticket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
-import { PassSeason } from "@/components/blocks/PassSeason"
 import { Photos } from "@/components/blocks/Photos"
 import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFooter"
 import { CheckDeliveryButton, type CheckDeliveryResult } from "@/components/blocks/CheckDeliveryButton"
@@ -21,13 +21,20 @@ import { useUndoToast } from "@/components/blocks/UndoToast"
 import { DoNotServiceTag } from "@/components/blocks/DoNotServiceTag"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { customerStatusOf } from "@/lib/customers/status"
+import type { AdminData, Yard } from "@/lib/admin/types"
+import { NewJob } from "../NewJob"
+import { PropertyFields } from "../PropertyFields"
+import { TextDialog } from "../VisitEditText"
+import { ReminderConfirm } from "../invoices/InvoiceDialogs"
+import type { Outcome } from "../action-types"
+import type { VisitActions } from "../visit-actions-types"
 import { ConsentCard } from "./ConsentCard"
+import { SeasonPassCard } from "./CustomerPassCard"
 import { CustomerBilling } from "./CustomerBilling"
-import { CollectDialog, CopyDialog, EditDetailsDialog, MergeDialog, contactOf } from "./CustomerDialogs"
+import { CollectDialog, CopyDialog, EditDetailsDialog, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
 import { MessagesTable, JobsTable } from "./CustomerTables"
-import { JobChip } from "./RecordChips"
 import { cardLinkCopy, deleteCustomerCopy, mergeCopy, refundCopy } from "./confirm-copy"
-import { AS_OF, STATUS_PILL, type CustomerPageData, type PassArea, type SeasonLink } from "./customer-fixtures"
+import { AS_OF, STATUS_PILL, type CustomerPageData } from "./customer-fixtures"
 import { CustomerQuotes } from "./CustomerQuotes"
 import { MessageDialog } from "./MessageDialog"
 import { ReminderDialog } from "./ReminderDialog"
@@ -35,6 +42,7 @@ import { NOW, noteOk } from "./job-fixtures"
 import { TextLink } from "@/components/blocks/TextLink"
 import { customerHeading } from "@/lib/admin/record-title"
 import { listCrumb } from "@/components/blocks/admin-nav"
+import { jobUrl } from "@/lib/admin/links"
 import { customerHeader, type CustomerDialog, type HeaderAct } from "./customer-page-actions"
 import { TECH_HIDDEN_FACTS } from "./record-page-model"
 
@@ -48,6 +56,26 @@ import { TECH_HIDDEN_FACTS } from "./record-page-model"
 
 export type { CustomerDialog }
 
+/**
+ * The live admin's side of the page (docs/plans/2026-12-07-build-plan.md, stage 4): the reviewed page on real data. Every button of the old customer panel is here,
+ * on the page: New job and Sell a Season Pass open the New job sheet (`data`, `actions.createVisit`, `actions.sellPass`), Send a text is the live text dialog,
+ * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
+ * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. What has no backend yet stays out (Archive, Merge,
+ * Delete, Do not service, Collect payment here, Refund here, the customer's own Photos, and the consent switches).
+ */
+export interface LiveCustomer {
+  data: AdminData
+  /** ISO datetime of now: the status, the season and the notes read from it */
+  today: string
+  actions: VisitActions
+  /** the first property, for Edit property; absent when the customer has none */
+  property?: { id: string; yard: Yard }
+  /** the pass the card link hangs on (the customer's newest) */
+  passId?: string
+  onSaveDetails: (v: EditedDetails) => Promise<Outcome>
+  onRemind: (invoiceId: string, number: string) => Promise<Outcome>
+}
+
 const scrollTo = (id: string) => () => {
   const el = document.getElementById(id)
   el?.scrollIntoView({ behavior: "smooth", block: "center" })
@@ -57,64 +85,13 @@ export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   const { next, unpaid, pass, card } = d.band
   const hasUnpaid = d.unpaid !== undefined || Boolean(unpaid.invoiceId)
   const all: SummaryItem[] = [
-    { label: "Next visit", value: next.value, sub: next.sub, icon: CalendarDays, ...(next.jobId ? { onClick: scrollTo("jobs-h") } : {}) },
+    { label: "Next visit", value: next.value, sub: next.sub, subOnPhone: true, icon: CalendarDays, ...(next.jobId ? { onClick: scrollTo("jobs-h") } : {}) },
     { label: "Unpaid", value: unpaid.value, sub: unpaid.sub, tone: unpaid.alert ? "alert" : "plain", icon: Receipt, ...(hasUnpaid ? { onClick: scrollTo("billing-h") } : {}) },
     { label: "Season Pass", value: pass.value, sub: pass.sub, icon: Ticket, ...(pass.jobId && d.area.kind === "pass" ? { onClick: scrollTo("pass-h") } : {}) },
     { label: "Card on file", value: card.value, sub: card.sub, icon: CreditCard, ...(d.billing.card ? { onClick: scrollTo("card-row") } : {}) },
   ]
   // a technician reads no money about the customer: not what they owe, not the card on file (Dec 3 2026)
   return tech ? all.filter((i) => i.label !== "Unpaid" && i.label !== "Card on file") : all
-}
-
-const seasonChip = (s: SeasonLink, customer: string) => <JobChip id={s.jobId} name={`Season Pass ${s.season}, ${s.number}`} customer={customer} status="done" />
-
-function Earlier({ area, customer }: { area: PassArea; customer: string }) {
-  if (!area.earlier.length) return null
-  return (
-    <details className="text-sm">
-      <summary className="min-h-11 cursor-pointer content-center font-medium text-muted-foreground">Earlier seasons ({area.earlier.length})</summary>
-      <ul className="flex flex-col gap-1 pb-1">
-        {area.earlier.map((e) => (
-          <li key={e.number} className="flex flex-wrap items-center justify-between gap-x-3">
-            {seasonChip(e, customer)}
-            <span className="flex flex-wrap items-center gap-x-1 text-muted-foreground">
-              {e.state}
-              {e.renewedAs && (
-                <>
-                  <span>, renewed as</span>
-                  {seasonChip(e.renewedAs, customer)}
-                </>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
-}
-
-/** The Season Pass block exists only for a customer who has one: a customer without a pass has no block at all (selling one is New job, then Season Pass, and More, then Sell a Season Pass). */
-function SeasonPassCard({ d }: { d: CustomerPageData }) {
-  const { area } = d
-  if (area.kind !== "pass") return null
-  return (
-    <SectionCard title="Season Pass" id="pass-h">
-      <div className="flex flex-col gap-3">
-        <PassSeason variant="customer" idPrefix="cust-pass" pass={area.pass} today={NOW.toISOString()} facts={area.facts} card={area.card} visits={[]} charges={[]} className="sm:[&>div:first-child]:flex-col" />
-        {area.renewedFrom && (
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-            Renewed from {seasonChip(area.renewedFrom, d.name)}
-          </p>
-        )}
-        {area.renewedAs && (
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-            Renewed as {seasonChip(area.renewedAs, d.name)}
-          </p>
-        )}
-        <Earlier area={area} customer={d.name} />
-      </div>
-    </SectionCard>
-  )
 }
 
 export interface CustomerPageProps {
@@ -133,26 +110,31 @@ export interface CustomerPageProps {
   onCheckDelivery?: () => Promise<CheckDeliveryResult>
   /** Record phone opt-out in the Consent card (`recordMarketingOptOut`) */
   onOptOut?: () => Promise<{ ok: true } | { ok: false; message: string }>
+  /** the live admin: real data, real actions */
+  live?: LiveCustomer
 }
 
-export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, tech = false, onCheckDelivery, onOptOut }: CustomerPageProps) {
+export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, tech = false, onCheckDelivery, onOptOut, live }: CustomerPageProps) {
+  const router = useRouter()
+  const [editingYard, setEditingYard] = useState(false)
   const [dialog, setDialog] = useState<CustomerDialog>(initialDialog)
   // the payment or invoice row a refund or a reminder was opened from
-  const [row, setRow] = useState<{ number?: string; amount: string; how?: string; due?: string; pastDue?: boolean } | null>(null)
+  const [row, setRow] = useState<{ id?: string; number?: string; amount: string; how?: string; due?: string; pastDue?: boolean } | null>(null)
   const toast = useToast()
   const undoToast = useUndoToast()
   // The status is read from the facts by `customerStatusOf`; Archive is the one status the office sets, so it is the one piece of state here.
   const [archivedAt, setArchivedAt] = useState(unbuilt ? (d.statusFacts.archivedAt ?? null) : null)
   const [dns, setDns] = useState(unbuilt ? d.doNotService : undefined)
   const [history, setHistory] = useState<typeof d.notes>([])
-  const status = customerStatusOf({ ...d.statusFacts, archivedAt }, AS_OF)
+  const nowIso = live?.today ?? NOW.toISOString()
+  const status = customerStatusOf({ ...d.statusFacts, archivedAt }, live ? nowIso.slice(0, 10) : AS_OF)
   const openJobs = d.jobs.filter((j) => j.open && j.status !== "cancelled")
   const pill = STATUS_PILL[status]
   const c = contactOf(d)
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -192,10 +174,14 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         aside={
           <>
             <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
-            <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
-              <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
+            <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : live ? (live.property && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined) : <TextLink onClick={open("edit")}>Edit</TextLink>}>
+              {live?.property && editingYard ? (
+                <PropertyFields propertyId={live.property.id} yard={live.property.yard} actions={live.actions} onDone={() => (setEditingYard(false), router.refresh())} onCancel={() => setEditingYard(false)} />
+              ) : (
+                <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
+              )}
             </SectionCard>
-            {!readOnly && <ConsentCard consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} />}
+            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} />}
           </>
         }
       >
@@ -207,9 +193,9 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button size="touch" asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
-        {unbuilt && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
-        <SeasonPassCard d={d} />
-        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
+        {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} canCreate={!live} />}
+        <SeasonPassCard d={d} today={nowIso} />
+        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live} canCardLink={!live || Boolean(live.passId)} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
@@ -219,22 +205,28 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           </SectionCard>
         )}
         <SectionCard title="Notes and history" id="notes-h">
-          <NotesAndHistory bare lines={[...history, ...d.notes]} onAddNote={noteOk} now={NOW} />
+          <NotesAndHistory bare lines={[...history, ...d.notes]} onAddNote={live ? async (text) => { const out = await live.actions.addNote("customer", d.id, text); return out.ok ? { ok: true as const, line: out.data } : out } : noteOk} now={live ? new Date(live.today) : NOW} />
         </SectionCard>
       </RecordPage>
 
-      {dialog === "message" && (
+      {live && <TextDialog client={{ id: d.id, phone: d.contact.phone.text ? d.contact.phone.href.replace("tel:", "") : undefined, email: d.contact.email || undefined }} actions={live.actions} open={dialog === "message"} onOpenChange={(o) => !o && close()} contactHidden={false} />}
+      {live && (dialog === "new-job" || dialog === "sell-pass") && (
+        <NewJob key={dialog} data={live.data} today={live.today} open onOpenChange={(o) => !o && close()} customerId={d.id} actions={live.actions} {...(dialog === "sell-pass" ? { initial: { choice: "season-pass" } } : {})} onCreated={(made) => router.push(jobUrl(made.jobId))} />
+      )}
+      {!live && dialog === "message" && (
         <MessageDialog facts={{ first: d.firstName, channel: d.contact.channel, email: d.contact.email, phone: d.contact.phone.text, service: "job", amount: d.unpaid ?? "$0", address: d.address[0], dueOn: "", customer: d.name }} onClose={close} onSend={(m) => toast(`${m.channel === "text" ? "Text sent" : "Email sent"} to ${d.firstName}`)} />
       )}
       {dialog === "collect" && <CollectDialog who={c} amount={Number((d.unpaid ?? "$0").replace(/\D/g, ""))} card={d.billing.card} invoice={d.openInvoice} onClose={close} />}
-      {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => toast(`Card link ${sentVia} to ${d.firstName}`)} />}
+      {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => (live ? void live.actions.sendCardUpdateLink(live.passId!).then((out) => toast(out.ok ? `Card link emailed to ${d.firstName}` : out.message)) : toast(`Card link ${sentVia} to ${d.firstName}`))} />}
       {dialog === "refund" && pay && <CopyDialog copy={refundCopy(c, pay.amount, pay.how ?? "card")} onClose={close} onDone={(v) => toast(quiet(v) ? `Refunded ${pay.amount}. ${d.firstName} was not notified.` : `Refunded ${pay.amount}. ${d.firstName} was ${sentVia} a notice.`)} />}
-      {dialog === "remind" && inv && <ReminderDialog who={c} invoice={{ number: inv.number!, amount: inv.amount, service: "job", dueOn: inv.due ?? "", pastDue: inv.pastDue }} onClose={close} onSend={() => toast(`Reminder ${sentVia} to ${d.firstName}`)} />}
+      {dialog === "remind" && inv && live && row?.id && <ReminderConfirm contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} invoice={{ id: row.id, number: inv.number! }} actions={{ remind: live.onRemind, record: async () => ({ ok: false, message: "Not from here." }), cancel: async () => ({ ok: false, message: "Not from here." }) }} onClose={close} />}
+      {dialog === "remind" && inv && !live && <ReminderDialog who={c} invoice={{ number: inv.number!, amount: inv.amount, service: "job", dueOn: inv.due ?? "", pastDue: inv.pastDue }} onClose={close} onSend={() => toast(`Reminder ${sentVia} to ${d.firstName}`)} />}
       {dialog === "edit" && (
         <EditDetailsDialog
           d={d}
           dns={dns}
           dnsField={unbuilt}
+          onSave={live?.onSaveDetails}
           onClose={close}
           onDone={(v) => {
             if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-14T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])

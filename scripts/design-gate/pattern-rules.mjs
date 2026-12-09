@@ -40,7 +40,6 @@ export const PATTERN_ALLOW = {
   "blocks/TimeField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "blocks/SelectField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "blocks/ApiDocs.tsx": { "admin-type-roles": "Nov 30 2026: the developer reference (monospace, 4xl title); not a Trailhead screen" },
-  "_screens/CustomerPanel.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "_screens/RevenueScreen.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "_screens/SettingsScreen.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
   "_screens/VisitLines.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },

@@ -37,7 +37,6 @@ const wrap = (node: React.ReactNode) => render(<UndoToastProvider>{node}</UndoTo
 const SCREENS = [
   { name: "Home", key: "visit", at: "/admin", node: (p: object) => <HomeScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector<HTMLElement>('[data-slot="today-visit-row"]')!).getByRole("button")) },
   { name: "Schedule", key: "visit", at: "/admin/schedule", node: (p: object) => <ScheduleScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector('[data-slot="week-grid-cell"][data-person="person_truck-1"][data-day="2026-11-12"]')!).getByRole("button", { name: /Percy/ })) },
-  { name: "Customers", key: "customer", at: "/admin/customers", node: (p: object) => <CustomersScreen data={jobsData} today={JOBS_TODAY} {...p} />, open: () => userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!) },
 ] as const
 
 describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node, open }) => {
@@ -76,13 +75,13 @@ describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node
 })
 
 describe("a shared link opens the record", () => {
-  it("a customer on Customers, and a visit on Home and on the Schedule", async () => {
+  it("a visit on Home and on the Schedule", async () => {
     const link = (path: string, node: React.ReactNode) => {
       window.history.replaceState(null, "", path)
       return wrap(node)
     }
     const customers = link("/admin/customers?customer=c100", <CustomersScreen data={snap} today={TODAY} defaultSelectedId="c100" />)
-    expect((await screen.findByRole("dialog")).querySelector("[data-slot=customer-panel]")).not.toBeNull()
+    expect(screen.queryByRole("dialog")).toBeNull()
     customers.unmount()
     const visit = snap.visits.find((v) => v.startAt)!.id
     const home = link(`/admin?visit=${visit}`, <HomeScreen data={snap} today={TODAY} defaultVisitId={visit} />)
@@ -106,12 +105,8 @@ describe("the address never goes stale", () => {
     window.history.replaceState(null, "", "/admin")
     wrap(<HomeScreen data={jobsData} today={JOBS_TODAY} />)
     expect(screen.queryByRole("dialog")).toBeNull()
-    act(() => openRecordInAddress({ key: "customer", id: jobsData.clients[0]!.id }))
-    expect(await screen.findByRole("dialog")).toBeInTheDocument()
-    expect(params().get("customer")).toBe(jobsData.clients[0]!.id)
     act(() => openRecordInAddress({ key: "visit", id: jobsData.visits[0]!.id }))
-    await waitFor(() => expect(params().get("customer")).toBeNull())
-    expect(params().get("visit")).toBe(jobsData.visits[0]!.id)
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
     expect(screen.getAllByRole("dialog")).toHaveLength(1)
   })
 

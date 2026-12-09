@@ -4,6 +4,7 @@ import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
 import { formatPhone } from "@/lib/format/contact"
 import { MARKETING_WORDS, SCHEDULED_WORDS, type CustomerRow } from "./customers-model"
+import { customerUrl } from "@/lib/admin/links"
 import { dayOf } from "@/lib/admin/calendar"
 
 // The Customers grid's columns, in the order Hannah reads them: the full
@@ -15,7 +16,7 @@ import { dayOf } from "@/lib/admin/calendar"
 const muted = (text: string) => <span className="text-muted-foreground">{text}</span>
 
 export const customerColumns: GridColumnDef<CustomerRow>[] = [
-  { id: "name", accessorKey: "name", header: "Name" },
+  { id: "name", accessorKey: "name", header: "Name", meta: { href: (r) => customerUrl((r as CustomerRow).id) } },
   { id: "address", accessorKey: "address", header: "Address", cell: ({ getValue }) => (getValue() as string | undefined) ?? muted("None") },
   { id: "town", accessorKey: "town", header: "Town" },
   { id: "email", accessorKey: "email", header: "Email", cell: ({ getValue }) => (getValue() as string | undefined) ?? muted("None") },

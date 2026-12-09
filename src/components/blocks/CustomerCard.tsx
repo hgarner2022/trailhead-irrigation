@@ -1,3 +1,4 @@
+import { customerUrl } from "@/lib/admin/links"
 import type { ReactNode } from "react"
 import { Mail, MapPin, Phone } from "lucide-react"
 import { DoNotServiceTag } from "./DoNotServiceTag"
@@ -60,7 +61,7 @@ export function CustomerCard({ customer, phone, email, address, channel, title =
             <RecordChip
               kind="customer"
               name={customer.name}
-              href={`/admin/customers?customer=${encodeURIComponent(customer.id)}`}
+              href={customerUrl(customer.id)}
               onOpen={onOpen}
               preview={customerPreview({ id: customer.id, name: customer.name, phone, address: address?.join(", "), openJobs: customer.openJobs ?? 0, unpaid: customer.unpaid })}
             />

@@ -2,7 +2,7 @@ import Link from "next/link"
 import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Attention } from "@/lib/admin/types"
-import { jobUrl } from "@/lib/admin/links"
+import { customerUrl, jobUrl } from "@/lib/admin/links"
 import type { RecordKey } from "@/lib/admin/record-url"
 import { RecordLink } from "@/app/(admin)/admin/_screens/RecordHost"
 import { EmptyState } from "./EmptyState"
@@ -63,7 +63,7 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
   // a customer's reply opens its thread in the Messages drawer (the whole row is the link: no button repeats it)
   if (item.kind === "text-reply" && item.conversationId) return { kind: "conversation", id: item.conversationId, href: `/admin?conversation=${encodeURIComponent(item.conversationId)}` }
   if (item.kind === "overdue" && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
-  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
+  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: customerUrl(item.customerId) }
   if (item.visitId) return { kind: "visit", id: item.visitId, href: `/admin/schedule?visit=${encodeURIComponent(item.visitId)}` }
   // A pass is a job: its row opens that job (HomeScreen puts the job on a row that names only a pass).
   if (item.passId && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }

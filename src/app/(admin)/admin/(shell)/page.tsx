@@ -7,7 +7,7 @@ import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
 import { visitActions } from "./visit-action-set"
 import { jobActions } from "./job-action-set"
-import { attentionAction, dismissAttention, recordMarketingOptOut } from "./actions"
+import { attentionAction, dismissAttention } from "./actions"
 
 export const metadata: Metadata = { title: "Home" }
 // Always the live numbers, read fresh for the signed-in admin.
@@ -19,5 +19,5 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // an old `?job=<id>` address is the job's own page now
   if (job) redirect(jobUrl(job))
   const data = await getAdminData("live")
-  return <HomeScreen data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} visitActions={visitActions} jobActions={jobActions} customerActions={{ recordMarketingOptOut }} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
+  return <HomeScreen data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} visitActions={visitActions} jobActions={jobActions} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
 }

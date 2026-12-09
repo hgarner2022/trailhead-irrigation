@@ -7,7 +7,7 @@ describe("CustomerCard", () => {
     render(<CustomerCard customer={{ id: "c-1", name: "Andrea Dalton" }} phone="(970) 555-0123" email="andrea@example.com" address={["480 Briggs St", "Erie, CO"]} channel="text" />)
     const card = screen.getByRole("region", { name: "Customer" })
     const links = within(card).getAllByRole("link")
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/admin/customers?customer=c-1", "tel:+19705550123", "mailto:andrea@example.com"])
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/admin/customers/c-1", "tel:+19705550123", "mailto:andrea@example.com"])
     expect(within(card).getByRole("link", { name: "Customer: Andrea Dalton" })).toBeInTheDocument()
     // the address is text
     expect(within(card).getByText("480 Briggs St").closest("a")).toBeNull()

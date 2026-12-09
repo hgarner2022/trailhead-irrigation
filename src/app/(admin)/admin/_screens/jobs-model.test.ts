@@ -98,7 +98,7 @@ describe("the Money cell, in the words of money/words.ts", () => {
     expect(row("job-e")).toMatchObject({ money: "paid", moneyText: "$145 · Paid", owed: 0 })
   })
   it("reads the part-paid job and its canceled line: struck lines add nothing", () => {
-    expect(row("job-install")).toMatchObject({ total: 1310, owed: 810, stage: "open", money: "not-yet", moneyText: "$1,310 · $500 paid" })
+    expect(row("job-install")).toMatchObject({ total: 1310, owed: 0, stage: "open", money: "not-yet", moneyText: "$1,310 · $500 paid" })
   })
   it("says nothing of money for a canceled job with nothing held", () => {
     expect(row("job-h")).toMatchObject({ stage: "cancelled", money: "not-yet", moneyText: "" })

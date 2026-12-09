@@ -79,10 +79,8 @@ function newestOpenJob(jobs: SoldJob[]): CustomerRow["job"] {
  * the next visit with a day on any job, Scheduled yes when one is ahead, and Unscheduled when a visit of a pass or of a
  * one-off job still has no day.
  */
-/** What the customer owes now: a canceled job holds nothing, and a pass's later visits are charged to the card after each visit, so neither counts (Home's Unpaid says the same). */
-export function unpaidOf(jobs: readonly SoldJob[]): number {
-  return jobs.reduce((sum, j) => (j.status === "cancelled" || !j.money || j.money.words.endsWith("charged after each visit") ? sum : sum + j.money.owed), 0)
-}
+export { unpaidOf } from "@/lib/money/unpaid"
+import { unpaidOf } from "@/lib/money/unpaid"
 
 export function customerRow(client: Client, passes: Pass[], visits: Visit[], today: string, jobs: SoldJob[] = []): CustomerRow {
   const todayDay = dayOf(today, TIME_ZONE)
@@ -105,7 +103,7 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
     ...(pass ? { passId: pass.id, passNumber: pass.number, season: pass.season } : {}),
     ...(job ? { job } : {}),
     lastVisitAt: client.lastVisitAt,
-    unpaid: unpaidOf(jobs),
+    unpaid: unpaidOf(jobs, visits),
     marketing: client.consent ? (client.consent.marketingOptIn ? ("yes" as const) : ("no" as const)) : ("not-asked" as const),
   }
   if (day) return { ...base, nextState: "booked", next: shortDate(day), nextKey: day }
@@ -136,21 +134,6 @@ export function customersContext(rows: CustomerRow[]): string {
   return `${rows.length} customers, ${withPass} with a pass. ${needDay} unscheduled, ${scheduled} scheduled ahead.`
 }
 
-const SOURCE_WORDS: Record<NonNullable<Client["consent"]>["source"], string> = { checkout: "Checkout", form: "Form", admin: "Admin" }
-
-export interface ConsentEntry {
-  /** the day it was recorded, "Nov 12" */
-  day: string
-  source: string
-  line: string
-}
-
-/** Every consent record the customer has, newest first: when, where it was recorded, and what it says. */
-export function consentEntries(client: Pick<Client, "consent" | "consentHistory">): ConsentEntry[] {
-  const records = client.consentHistory ?? (client.consent ? [client.consent] : [])
-  return records.map((c) => ({ day: shortDate(c.recordedAt, TIME_ZONE), source: SOURCE_WORDS[c.source], line: consentLine(c) }))
-}
-
 export const NEXT_WORDS: Record<NextState, string> = { booked: "Scheduled", "to-schedule": "Unscheduled", none: "Nothing ahead" }
 export const SCHEDULED_WORDS: Record<NextState, string> = { booked: "Yes", "to-schedule": "No", none: "No" }
 export const MARKETING_WORDS: Record<MarketingState, string> = { yes: "Yes", no: "No", "not-asked": "Not asked" }
@@ -159,14 +142,6 @@ export const MARKETING_WORDS: Record<MarketingState, string> = { yes: "Yes", no:
 export function yardFromPass(pass: Pick<Pass, "zones" | "needsCustomerHome" | "accessNote"> | undefined): Yard | undefined {
   if (!pass) return undefined
   return { zones: pass.zones, mustBeHome: Boolean(pass.needsCustomerHome), ...(pass.accessNote ? { accessNote: pass.accessNote } : {}) }
-}
-
-/** "Visa ending 4242, expires 08/28"; "Ending 4242" with no brand (it sits under the label Card, so it never says Card twice); "No card on file" with none. */
-export function customerCardWords(card: ClientCard | undefined): string {
-  if (!card) return "No card on file"
-  const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : ""
-  const ending = `${brand ? `${brand} ending` : "Ending"} ${card.last4}`
-  return card.expires ? `${ending}, expires ${card.expires.slice(5, 7)}/${card.expires.slice(2, 4)}` : ending
 }
 
 /** The customer's card: the one the API sent, else (fixtures) the card on their newest pass. */

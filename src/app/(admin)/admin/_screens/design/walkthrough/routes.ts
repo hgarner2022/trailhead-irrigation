@@ -39,8 +39,8 @@ export function parseHref(href: string): Route | null {
   const section = parts[1] ?? ""
   const screen = SECTION[section]
   if (!screen) return null
-  // a job is a page of its own now (`/admin/jobs/<id>`); the old `?job=<id>` still reads
-  const id = KEY[section] ? (url.searchParams.get(KEY[section]!) ?? (section === "jobs" ? (parts[2] ?? null) : null)) : null
+  // a customer's own page is `/admin/customers/<id>` and a job's `/admin/jobs/<id>`; every other record is still named in the query
+  const id = KEY[section] ? (url.searchParams.get(KEY[section]!) ?? (section === "jobs" || section === "customers" ? (parts[2] ? decodeURIComponent(parts[2]) : null) : null)) : null
   const record = RECORD[section]
   if (record && id) {
     const visit = record === "job" ? url.searchParams.get("visit") : null

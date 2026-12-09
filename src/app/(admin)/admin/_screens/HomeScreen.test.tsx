@@ -148,13 +148,11 @@ describe("HomeScreen", () => {
       expect(window.location.pathname).toBe("/admin")
     })
 
-    it("a row about a customer opens the customer's panel, and one about a job goes to the job's page", async () => {
+    it("a row about a customer is a link to the customer's page, and one about a job goes to the job's page", async () => {
       const customer = data.clients[0]!
       const item: Attention = { kind: "charge-failed", key: "c", customerId: customer.id, message: "The card failed", since: "2026-11-09T15:00:00Z" }
       const { unmount } = render(<HomeScreen data={row(item)} today={TODAY} visitActions={{} as never} />)
-      await userEvent.click(screen.getByRole("link", { name: /The card failed/ }))
-      await screen.findByRole("dialog")
-      expect(new URLSearchParams(window.location.search).get("customer")).toBe(customer.id)
+      expect(screen.getByRole("link", { name: /The card failed/ })).toHaveAttribute("href", `/admin/customers/${customer.id}`)
       unmount()
       window.history.replaceState(null, "", "/admin")
       const job: Attention = { kind: "overdue", key: "j", jobId: "job-1", message: "Invoice is past due", since: "2026-11-09T15:00:00Z" }

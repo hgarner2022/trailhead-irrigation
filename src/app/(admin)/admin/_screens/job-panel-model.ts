@@ -4,6 +4,7 @@
  * a visit). Everything is read from `AdminData`; the same words as the grid (`jobs-model.ts`).
  */
 import type { AdminData, AdminPayment, Client, JobLine, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
+import { collectAmount } from "./jobs-model"
 import { jobTax } from "@/lib/jobs/tax"
 import { METHOD_WORDS } from "@/lib/money/words"
 import { collectPlan, type CollectPlan } from "@/lib/money/collect"
@@ -62,9 +63,9 @@ export function jobFacts(data: AdminData, jobId: string, today: string): JobFact
     // a job charged to the card on its pass is left to the card, unless that card failed
     bill: billState(job, visits, Boolean(pass?.cardLast4) && !failed),
     heading: jobHeading(job, row.season),
-    canEditLines: !isPass && !cancelled && (row.owed > 0 || row.total === 0),
+    canEditLines: !isPass && !cancelled && (row.balance > 0 || row.total === 0),
     // money can be taken on any priced one-off job that still owes (a deposit before the work is done); a pass is charged to its card, so only once its money is due
-    canRecord: !cancelled && row.owed > 0 && (!isPass || ["owed", "bill-sent", "overdue", "failed"].includes(row.money)),
+    canRecord: !cancelled && row.balance > 0 && (!isPass || ["owed", "bill-sent", "overdue", "failed"].includes(row.money)),
     canAddVisit: !isPass && !cancelled,
     canCancel: !isPass && ["needs-a-quote", "quoted", "open"].includes(row.stage),
     held: payments.filter((p) => p.status === "succeeded").reduce((sum, p) => sum + p.amount, 0),
@@ -90,7 +91,7 @@ export function jobCollect(facts: JobFacts, data: Pick<AdminData, "clients" | "s
   const unpaid = visits.filter((v) => v.status === "completed" && !(v.payments ?? []).some((p) => p.status === "succeeded" && p.amount > 0 && !p.refundsPaymentId && p.amount >= (v.price ?? 0)))
   const single = unpaid.length === 1 ? unpaid[0] : undefined
   const plan = collectPlan({
-    amount: row.owed,
+    amount: collectAmount(row),
     ...(card ? { card: { brand: "brand" in card ? card.brand : undefined, last4: card.last4 } } : {}),
     cardChargeable: Boolean(single),
     isPass: Boolean(pass),

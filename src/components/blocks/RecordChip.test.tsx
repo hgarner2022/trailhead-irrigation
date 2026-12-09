@@ -8,9 +8,9 @@ const andrea = customerPreview({ id: "c1", name: "Andrea Reyes", phone: "(970) 5
 
 describe("RecordChip", () => {
   it("is a link whose name starts with the kind", () => {
-    render(<RecordChip kind="customer" name="Andrea Reyes" href="/admin/customers?customer=c1" />)
+    render(<RecordChip kind="customer" name="Andrea Reyes" href="/admin/customers/c1" />)
     const link = screen.getByRole("link", { name: "Customer: Andrea Reyes" })
-    expect(link).toHaveAttribute("href", "/admin/customers?customer=c1")
+    expect(link).toHaveAttribute("href", "/admin/customers/c1")
   })
 
   it("is quiet text, not a link, with no href", () => {

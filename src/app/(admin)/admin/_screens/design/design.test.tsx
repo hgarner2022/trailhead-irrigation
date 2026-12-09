@@ -198,7 +198,7 @@ describe("job page, one trip", () => {
     expect(visits[0]!.querySelector("a")).toHaveAttribute("href", expect.stringContaining("/admin/jobs/"))
     expect(visits[0]).toHaveTextContent("Fall blowout · Oct 14, 2026 · Ryan")
     expect(document.querySelectorAll("[data-slot=past-visit] [data-slot=record-chip]")).toHaveLength(0)
-    expect(screen.getByRole("link", { name: "See all 7" })).toHaveAttribute("href", "/admin/customers?customer=c-1#jobs-h")
+    expect(screen.getByRole("link", { name: "See all 7" })).toHaveAttribute("href", "/admin/customers/c-1#jobs-h")
   })
 
   it("links the customer once, in the one Customer card, and never to the Customers list, Settings or a property anchor", () => {
@@ -206,7 +206,7 @@ describe("job page, one trip", () => {
     const hrefs = Array.from(document.querySelectorAll("a[href]")).map((a) => a.getAttribute("href")!)
     expect(hrefs.filter((h) => h === "/admin/customers")).toHaveLength(0)
     expect(hrefs.filter((h) => h.includes("/admin/settings") || h.includes("#property-h"))).toHaveLength(0)
-    expect(within(screen.getByRole("region", { name: "Customer" })).getByRole("link", { name: "Customer: Andrea Dalton" })).toHaveAttribute("href", "/admin/customers?customer=c-1")
+    expect(within(screen.getByRole("region", { name: "Customer" })).getByRole("link", { name: "Customer: Andrea Dalton" })).toHaveAttribute("href", "/admin/customers/c-1")
     // the band: When opens the Schedule on that day, Total scrolls to Billing, Who and Where are plain
     const band = document.querySelector("[data-slot=summary-band]") as HTMLElement
     expect(band.querySelectorAll("a")).toHaveLength(1)

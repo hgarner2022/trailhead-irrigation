@@ -63,39 +63,6 @@ export function SendBill({ jobId, actions }: { jobId: string; actions?: VisitAct
   )
 }
 
-/** What a job is called in the invoices list: its pass number, else the names of its live lines. */
-const jobTitle = (job: SoldJob): string => (job.passNumber ? `Season Pass ${job.passNumber}` : (job.lines ?? []).filter((l) => !l.cancelledAt).map((l) => l.name).join(", ") || "Job")
-
-/**
- * A customer's jobs that can be invoiced or have an invoice out, each with Send an invoice or the sent invoice. Nothing when there are none;
- * the office's own section (a tech's panel does not render it).
- */
-export function CustomerBills({ jobs, data, actions }: { jobs: SoldJob[]; data: Pick<AdminData, "visits" | "passes">; actions?: VisitActions }) {
-  const rows = jobs
-    .map((job) => {
-      const pass = data.passes.find((p) => p.id === job.passId)
-      const visits = data.visits.filter((v) => v.jobId === job.id)
-      // a job charged to the card on its pass is left to the card, unless that card failed
-      const failed = visits.some((v) => v.chargeFailed) || Boolean(pass?.cardFailedAt)
-      return { job, state: billState(job, visits, Boolean(pass?.cardLast4) && !failed) }
-    })
-    .filter((r) => r.state.invoice || r.state.canSend)
-  if (rows.length === 0) return null
-  return (
-    <section aria-labelledby="customer-bills" data-slot="customer-bills">
-      <SectionHeading id="customer-bills">Invoices</SectionHeading>
-      <ul className="mt-2 divide-y divide-border">
-        {rows.map(({ job, state }) => (
-          <li key={job.id} className="py-3">
-            <p className="mb-2 type-admin-label">{`${jobTitle(job)}${job.money?.words ? `, ${job.money.words.toLowerCase()}` : ""}`}</p>
-            {state.invoice ? <BillSent invoice={state.invoice} actions={actions} /> : <SendBill jobId={job.id} actions={actions} />}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 /** The invoice block of a job: Send an invoice, or the sent invoice. Nothing when the job can be neither invoiced nor has an invoice. */
 export function BillBlock({ state, jobId, actions, headingId, className }: { state: BillState; jobId: string; actions?: VisitActions; headingId: string; className?: string }) {
   if (!state.invoice && !state.canSend) return null

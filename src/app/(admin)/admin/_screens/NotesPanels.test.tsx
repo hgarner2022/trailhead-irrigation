@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
-import { CustomersScreen } from "./CustomersScreen"
 import { JobScreen } from "./JobScreen"
 import { VisitsScreen } from "./list-fixture"
-import { ANDREA_EVENTS, ANDREA_MESSAGES, JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf, withTimeline } from "./notes-fixture"
+import { JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf, withTimeline } from "./notes-fixture"
 import type { JobActions } from "./job-actions-types"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -30,7 +28,6 @@ beforeAll(() => {
 
 afterAll(() => vi.useRealTimers())
 
-const TODAY = "2026-11-12T19:56:30Z"
 const added = { id: "n-new", at: "2026-11-12T19:57:00Z", actor: "Ryan", what: "Back gate sticks", kind: "event" as const, note: "Back gate sticks" }
 const addNote = () => vi.fn().mockResolvedValue({ ok: true, data: added })
 
@@ -100,36 +97,7 @@ describe("the visit panel", () => {
   })
 })
 
-describe("the customer panel", () => {
-  const base = snapshot as AdminData
-  const data: AdminData = { ...base, clients: withTimeline(base.clients, "c100", storyOf(ANDREA_EVENTS, ANDREA_MESSAGES)) }
-
-  it("reads the customer's story with the messages merged in, after the property", () => {
-    render(<CustomersScreen data={data} today={TODAY} defaultSelectedId="c100" visitActions={visitActions()} />)
-    const text = lines().join("\n")
-    expect(text).toContain("Nov 3 · Trailhead · Text sent: date set")
-    expect(text).toContain("Nov 2 · Trailhead · Email sent: purchase confirmation")
-    expect(text).toContain("Nov 2 · the customer · Season Pass TH-2027-0001 bought online")
-    expect(lines()).toHaveLength(ANDREA_EVENTS.length + ANDREA_MESSAGES.length)
-  })
-
-  it("adds a note about the customer", async () => {
-    const actions = visitActions()
-    render(<CustomersScreen data={data} today={TODAY} defaultSelectedId="c100" visitActions={actions} />)
-    await userEvent.type(within(block()).getByLabelText("Add a note"), "Back gate sticks")
-    await userEvent.click(within(block()).getByRole("button", { name: "Add note" }))
-    expect(actions.addNote).toHaveBeenCalledWith("customer", "c100", "Back gate sticks")
-  })
-
-  it("gives a tech the block and its add box", () => {
-    render(<CustomersScreen data={{ ...base, clients: withTimeline(base.clients, "c100", storyOf(ANDREA_EVENTS, ANDREA_MESSAGES, true)) }} today={TODAY} defaultSelectedId="c100" readOnly visitActions={visitActions()} />)
-    expect(lines().join("\n")).not.toMatch(/Consent recorded|Card saved|Customer details/)
-    expect(within(block()).getByRole("button", { name: "Add note" })).toBeInTheDocument()
-  })
-})
-
-describe("the job page", () => {
-  // Dana's pass, a job of the Jobs screen, carrying the story of Andrea's pass (the events are the catalog's).
+describe("the job panel", () => {  // Dana's pass, a job of the Jobs screen, carrying the story of Andrea's pass (the events are the catalog's).
   const data = (timeline = true): AdminData => ({ ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === "job_p-office" && timeline ? { ...j, timeline: storyOf(PASS_EVENTS) } : j)) })
   const actions = (): JobActions => ({ addLine: vi.fn(), updateLine: vi.fn(), cancelLine: vi.fn(), recordPayment: vi.fn(), addVisit: vi.fn(), cancelJob: vi.fn(), addNote: addNote() })
 

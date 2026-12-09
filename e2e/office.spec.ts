@@ -217,10 +217,19 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
   await page.getByRole("dialog", { name: "Messages" }).getByRole("button", { name: /Tom Okafor/ }).click()
   await expect(page.getByRole("dialog", { name: "Tom Okafor" }).getByRole("listitem").filter({ hasText: "Thursday works, see you then." })).toContainText("Not sent")
 
-  // The customer's own panel lists it as not sent.
-  await page.goto(`/admin?customer=${tom.id}`)
+  // The customer's own page lists it as not sent.
+  await page.goto(`/admin/customers/${tom.id}`)
   await settled(page)
-  await expect(page.getByRole("dialog", { name: "Tom Okafor" }).getByRole("region", { name: "Messages" })).toContainText("Not sent")
+  await orRecover(
+    () => expect(page.getByRole("region", { name: "Messages" })).toContainText("Not sent", { timeout: 5_000 }),
+    async () => {
+      await page.waitForTimeout(2_000)
+      await page.reload()
+      await settled(page)
+    },
+    "the customer's page still read the reply as Queued",
+  )
+  await expect(page.getByRole("region", { name: "Messages" })).toContainText("Not sent")
 })
 
 // 11. A post on the website's contact form is kept as a request (Hannah, Dec 8 2026) and walks the whole way: it is a request on Home and in Requests, opening it marks it seen, Send a quote makes the customer

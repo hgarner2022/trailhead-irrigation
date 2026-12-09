@@ -10,15 +10,13 @@ import type { CustomerQuoteRow } from "./customer-types"
 // amount and its status; the card's action makes a new one for this customer. A customer with no quote has no Quotes card at all (Hannah, Nov 25 2026: an empty card sat second on every
 // customer page, above the Season Pass and the money): New quote is still under More in the page's header. Pure props.
 
-export function CustomerQuotes({ quotes, customerId }: { quotes: readonly CustomerQuoteRow[]; customerId: string }) {
+export function CustomerQuotes({ quotes, customerId, canCreate = true }: { quotes: readonly CustomerQuoteRow[]; customerId: string; /** the live admin makes a quote from a request, so its Quotes card has no New quote */ canCreate?: boolean }) {
   if (quotes.length === 0) return null
   return (
     <SectionCard
       title="Quotes"
       id="quotes-h"
-      action={
-        <TextLink href={`/admin/quotes?new=1&customer=${customerId}`}>New quote</TextLink>
-      }
+      action={canCreate ? <TextLink href={`/admin/quotes?new=1&customer=${customerId}`}>New quote</TextLink> : undefined}
     >
       <RecordList data-slot="customer-quotes">
         {quotes.map((q) => (

@@ -189,7 +189,7 @@ describe("AdminShell follows the address", () => {
 })
 
 describe("AdminShell search (Cmd+K)", () => {
-  const hit = (over: Partial<SearchHit> = {}): SearchHit => ({ kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie", href: "/admin/customers?customer=c1", ...over })
+  const hit = (over: Partial<SearchHit> = {}): SearchHit => ({ kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie", href: "/admin/customers/c1", ...over })
   const search = (hits: SearchHit[] = [hit()]) => vi.fn().mockResolvedValue(hits)
 
   it("opens on Cmd+K and on Ctrl+K, and off the page when Esc is pressed", async () => {
@@ -275,7 +275,7 @@ describe("AdminShell search (Cmd+K)", () => {
     fireEvent.keyDown(document, { key: "k", metaKey: true })
     await userEvent.type(await screen.findByRole("combobox", { name: "Search" }), "andrea")
     await userEvent.click(await screen.findByRole("option", { name: /Andrea Reyes/ }))
-    expect(path.push).toHaveBeenCalledWith("/admin/customers?customer=c1")
+    expect(path.push).toHaveBeenCalledWith("/admin/customers/c1")
   })
 
   it("says what to type, and says when nothing matched", async () => {

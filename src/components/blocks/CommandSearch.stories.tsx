@@ -8,7 +8,7 @@ import { CommandSearch, type CommandSearchProps } from "./CommandSearch"
 // Cmd or Ctrl+K: one box that finds a customer, a job or a day's work and opens the record. The matching is the server's; these stories answer from a short list.
 
 const HITS: SearchHit[] = [
-  { kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie", contact: "(303) 555-0111 · andrea@example.com", href: "/admin/customers?customer=c1" },
+  { kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie", contact: "(303) 555-0111 · andrea@example.com", href: "/admin/customers/c1" },
   { kind: "job", id: "j1", title: "Andrea Reyes, Season Pass TH-2027-0014", detail: "12 Elm St, Erie · Open", href: "/admin/jobs?job=j1" },
   { kind: "visit", id: "v1", title: "Andrea Reyes", detail: "Spring turn-on, Tue, Nov 24", href: "/admin/schedule?visit=v1" },
 ]

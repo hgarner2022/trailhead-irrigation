@@ -16,17 +16,18 @@ import { Notice, type NoticeTone } from "./Notice"
 // Gaps: 12px inside the top block, 24px above every sub-heading, 8px under it. Pure props; the caller says what a button does.
 
 export interface BillingLine {
-  tone: "paid" | "unpaid" | "pastdue" | "refunded"
+  tone: "paid" | "unpaid" | "pastdue" | "refunded" | "none"
+  // "none" is nothing to bill yet: a neutral line with no icon (an arrow back would read as a refund)
   title: string
   /** the rest of the sentence after "Title."; `{invoice}` is the invoice's number, as text: the invoice is linked once, by its row in "Invoices and payments" */
   text?: string
   invoice?: { name: string; href?: string }
 }
 
-const TONE: Record<BillingLine["tone"], NoticeTone> = { paid: "success", unpaid: "warning", pastdue: "error", refunded: "neutral" }
+const TONE: Record<BillingLine["tone"], NoticeTone> = { paid: "success", unpaid: "warning", pastdue: "error", refunded: "neutral", none: "neutral" }
 
 export function BillingHeadline({ line }: { line: BillingLine }) {
-  const Icon = { paid: CheckCircle2, unpaid: Clock, pastdue: AlertCircle, refunded: Undo2 }[line.tone]
+  const Icon = { paid: CheckCircle2, unpaid: Clock, pastdue: AlertCircle, refunded: Undo2, none: undefined }[line.tone]
   const text = line.text ?? ""
   const [before, after] = line.invoice ? text.split("{invoice}") : [text, ""]
   return (

@@ -63,7 +63,7 @@ describe("NeedsAttention", () => {
     render(<NeedsAttention items={[withVisit, without]} now={now} />)
     expect(Array.from(document.querySelectorAll('[data-slot="attention-action"]')).map((b) => b.textContent)).toEqual(["Open visit", "Open customer"])
     expect(screen.getAllByRole("link")[0]!.getAttribute("href")).toBe("/admin/schedule?visit=v1")
-    expect(screen.getAllByRole("link")[1]!.getAttribute("href")).toBe("/admin/customers?customer=c100")
+    expect(screen.getAllByRole("link")[1]!.getAttribute("href")).toBe("/admin/customers/c100")
     expect(rows()[0]!.dataset.kind).toBe("text-undelivered")
   })
 
@@ -93,7 +93,7 @@ describe("NeedsAttention", () => {
   it("a failed card on a job with no pass opens the customer, since the card link already went by email", () => {
     const row: Attention = { kind: "charge-failed", key: "c1@t", customerId: "c 1", message: "The card for Nora Vale didn't go through; Nora has the update link", since: "2026-11-17T19:00:00Z" }
     render(<NeedsAttention items={[row]} now={now} />)
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/customers?customer=c%201")
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/customers/c%201")
     expect((document.querySelector('[data-slot="attention-action"]') as HTMLElement).textContent).toBe("Open customer")
   })
 

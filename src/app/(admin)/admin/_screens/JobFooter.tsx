@@ -1,6 +1,7 @@
 "use client"
 
 import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFooter"
+import { collectAmount } from "./jobs-model"
 import type { Pass } from "@/lib/admin/types"
 import { useMedia } from "@/components/blocks/use-media"
 import type { JobBar, JobBarId } from "./job-footer-model"
@@ -37,7 +38,7 @@ export function useJobActs({ facts, nextVisitId, pass, pending, onCollect, onAdd
   return {
     "add-line": { label: "Add a line", onClick: onAddLine },
     "open-visit": openVisit && nextVisitId ? { label: "Open visit", onClick: () => openVisit(nextVisitId) } : { label: "Open visit", href: nextVisitId ? `/admin/schedule?visit=${encodeURIComponent(nextVisitId)}` : undefined },
-    collect: { label: `Collect $${facts.row.owed.toLocaleString("en-US")}`, onClick: onCollect, disabled: pending },
+    collect: { label: `Collect $${collectAmount(facts.row).toLocaleString("en-US")}`, onClick: onCollect, disabled: pending },
     "new-visit": { label: "New visit", onClick: onAddVisit },
     record: { label: "Collect payment", onClick: onCollect, disabled: pending },
     "change-pass": { label: "Change the pass", onClick: onChangePass },

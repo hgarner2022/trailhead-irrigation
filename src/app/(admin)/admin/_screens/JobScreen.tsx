@@ -39,7 +39,6 @@ import { VisitFooter } from "./VisitFooter"
 import { visitFooter } from "./visit-collect-model"
 import { dayOfVisit, visitFacts } from "./visit-panel-model"
 import type { VisitActions } from "./visit-actions-types"
-import type { CustomersActions } from "./CustomersScreen"
 import { ReminderConfirm } from "./invoices/InvoiceDialogs"
 import type { InvoiceActions } from "./invoices/invoice-actions-types"
 import { initialRecord } from "@/lib/admin/record-url"
@@ -62,7 +61,6 @@ export interface JobScreenProps {
   readOnly?: boolean
   actions?: JobActions
   visitActions?: VisitActions
-  customerActions?: CustomersActions
 }
 
 function Aside({ facts, readOnly, actions }: { facts: JobFacts; readOnly: boolean; actions?: JobActions }) {
@@ -105,7 +103,7 @@ function Aside({ facts, readOnly, actions }: { facts: JobFacts; readOnly: boolea
   )
 }
 
-function JobPageBody({ facts, data, today, readOnly = false, actions, visitActions }: Omit<JobScreenProps, "defaultVisitId" | "customerActions" | "jobId"> & { facts: JobFacts }) {
+function JobPageBody({ facts, data, today, readOnly = false, actions, visitActions }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts }) {
   const { pending, error, done, run } = useRunner()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -267,12 +265,12 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
   )
 }
 
-export function JobScreen({ defaultVisitId, customerActions, visitActions, ...rest }: JobScreenProps) {
+export function JobScreen({ defaultVisitId, visitActions, ...rest }: JobScreenProps) {
   const facts = jobFacts(rest.data, rest.jobId, rest.today)
   if (!facts) return null
   return (
     <>
-      <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} customerActions={customerActions} initial={initialRecord({ visitId: defaultVisitId })}>
+      <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initialRecord({ visitId: defaultVisitId })}>
         <div data-slot="job-screen">
           <JobPageBody {...rest} facts={facts} visitActions={visitActions} />
         </div>

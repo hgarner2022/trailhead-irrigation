@@ -10,8 +10,8 @@ export const jobUrl = (jobId: string): string => `/admin/jobs/${encodeURICompone
 /** One job's page with one of its visits open in place (the visit panel over it). */
 export const jobVisitUrl = (jobId: string, visitId: string): string => `${jobUrl(jobId)}?visit=${encodeURIComponent(visitId)}`
 
-/** One customer, open in their panel on Customers. */
-export const customerUrl = (customerId: string): string => `/admin/customers?customer=${encodeURIComponent(customerId)}`
+/** One customer, on their own page (`/admin/customers/<id>`). An older `?customer=` address redirects here. */
+export const customerUrl = (customerId: string): string => `/admin/customers/${encodeURIComponent(customerId)}`
 
 /** The visits of one job, on the Schedule's List view with the job filter applied. */
 export const visitsOfJob = (jobId: string): string => `/admin/schedule?view=list&forJob=${encodeURIComponent(jobId)}`

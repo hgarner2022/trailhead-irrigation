@@ -38,7 +38,7 @@ const external = (href: string) => /^(https?:|tel:|mailto:|#)/.test(href)
 const pathOf = (href: string) => href.split("?")[0]!.split("#")[0]!.replace(/\/$/, "") || "/"
 
 function assertRoutes(found: string[]) {
-  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/jobs/"))
+  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/jobs/") && !pathOf(h).startsWith("/admin/customers/"))
   expect(bad, `links outside the left column: ${bad.join(", ")}`).toEqual([])
 }
 
@@ -71,15 +71,10 @@ describe("every link on an admin screen goes to a page in the left column", () =
     assertRoutes(hrefs())
   })
 
-  it("Customers, with a pass holder's panel open: the Job row and Open job both go to that job on Jobs", () => {
-    // visitsData carries the jobs the live data does; the snapshot keeps visits on its passes.
-    const pass = visitsData.passes.find((p) => p.status === "active" && visitsData.visits.some((v) => v.passId === p.id && v.jobId))!
-    const holder = visitsData.clients.find((c) => c.id === pass.clientId)!
-    wrap(<CustomersScreen data={visitsData} today={VISITS_TODAY} defaultSelectedId={holder.id} />)
+  it("Customers: every row goes to the customer's own page, in the left column", () => {
+    wrap(<CustomersScreen data={visitsData} today={VISITS_TODAY} />)
     const found = hrefs()
-    // the Job row, the footer button and the job's own row in the Jobs list: each goes to that job on Jobs
-    expect(found.filter((h) => h === `/admin/jobs/job_${pass.id}` || h.startsWith("/admin/jobs/")).length).toBeGreaterThanOrEqual(2)
-    expect(found.some((h) => h.includes(pass.id) && h.includes("/admin/passes"))).toBe(false)
+    expect(found.filter((h) => h.startsWith("/admin/customers/")).length).toBeGreaterThanOrEqual(1)
     assertRoutes(found)
   })
 
@@ -91,11 +86,11 @@ describe("every link on an admin screen goes to a page in the left column", () =
   it("The job page, for a one-off job and for a pass job", () => {
     const first = wrap(<JobScreen data={jobsData} today={JOBS_TODAY} jobId="job-g" />)
     const found = hrefs()
-    expect(found).toContain("/admin/customers?customer=c-ben")
+    expect(found).toContain("/admin/customers/c-ben")
     assertRoutes(found)
     first.unmount()
     wrap(<JobScreen data={jobsData} today={JOBS_TODAY} jobId="job_p-office" />)
-    expect(hrefs()).toContain("/admin/customers?customer=c-dana")
+    expect(hrefs()).toContain("/admin/customers/c-dana")
     assertRoutes(hrefs())
   })
 

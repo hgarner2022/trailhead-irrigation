@@ -2,7 +2,7 @@
 // Send a message, Call (the shipped panel's `tel:` button), Edit, Sell a Season Pass and Send card link. What has no backend yet stays behind `unbuilt`
 // (decision 2): Collect payment from the customer, New quote, Merge, Archive customer and Delete customer. A technician has no header actions.
 
-export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | null
+export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | "new-job" | "sell-pass" | null
 
 export interface HeaderAct {
   label: string
@@ -23,6 +23,9 @@ export interface CustomerHeaderFacts {
   readOnly?: boolean
   /** a technician: no Edit, no card link, no Collect payment, no Merge, Archive or Delete (Dec 3 2026: the money and the record belong to the office) */
   tech?: boolean
+  /** the live admin: New job and Sell a Season Pass open the New job sheet on the page, the message is the live text, there is no New quote here, and Send card link needs a pass to hang on (`canCardLink`) */
+  live?: boolean
+  canCardLink?: boolean
 }
 
 export interface CustomerHeader {
@@ -35,24 +38,24 @@ export interface CustomerHeader {
 /** The header's buttons; null for a technician, who reads the page and acts from their own visit. */
 export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
   if (f.readOnly) return null
-  const message: HeaderAct = { label: "Send a message", dialog: "message" }
+  const message: HeaderAct = { label: f.live ? "Send a text" : "Send a message", dialog: "message" }
   const call: HeaderAct | undefined = f.telHref ? { label: "Call", href: f.telHref } : undefined
   const collect: HeaderAct | undefined = f.unbuilt && f.unpaid && !f.tech ? { label: "Collect payment", dialog: "collect" } : undefined
   const second = collect ?? call
   const secondary: CustomerHeader["secondary"] = second ? [message, second] : [message]
   // A pass renews itself, so a holder has no sell action at all.
-  const sell: HeaderAct[] = f.hasPass ? [] : [{ label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${f.id}&service=season-pass` }]
+  const sell: HeaderAct[] = f.hasPass ? [] : [f.live ? { label: "Sell a Season Pass", dialog: "sell-pass" as const } : { label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${f.id}&service=season-pass` }]
   const more: HeaderAct[] = [
     ...(f.tech ? [] : [{ label: "Edit", dialog: "edit" as const }]),
-    ...(f.unbuilt ? [{ label: "New quote", href: `/admin/quotes?new=1&customer=${f.id}` }] : []),
+    ...(f.unbuilt && !f.live ? [{ label: "New quote", href: `/admin/quotes?new=1&customer=${f.id}` }] : []),
     ...sell,
-    ...(f.tech ? [] : [{ label: "Send card link", dialog: "card-link" as const }]),
+    ...(f.tech || (f.live && !f.canCardLink) ? [] : [{ label: "Send card link", dialog: "card-link" as const }]),
     // Collect payment took the Call's place beside Send a message: Call stays one menu away
     ...(collect && call ? [call] : []),
     ...(f.unbuilt && !f.tech ? [{ label: "Merge", dialog: "merge" as const }, ...(f.archived ? [] : [{ label: "Archive customer", dialog: "archive" as const }])] : []),
   ]
   return {
-    primary: { label: "New job", href: `/admin/jobs?new=1&customer=${f.id}` },
+    primary: f.live ? { label: "New job", dialog: "new-job" } : { label: "New job", href: `/admin/jobs?new=1&customer=${f.id}` },
     secondary,
     more,
     destructive: f.unbuilt && f.untouched && !f.tech ? { label: "Delete customer", dialog: "delete" } : undefined,

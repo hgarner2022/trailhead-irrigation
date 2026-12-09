@@ -23,40 +23,47 @@ export interface CustomerBillingProps {
   onRefund: (row: PaymentRowData) => void
   /** Remind, from an invoice row: opens the reminder dialog */
   onRemind: (row: InvoiceRowData) => void
+  /** Refund shows under a payment's More; the live admin has no refund here yet (a refund is made from the visit) */
+  canRefund?: boolean
+  /** the card row's Update card and Send card link: only when the customer has a pass to hang the link on */
+  canCardLink?: boolean
 }
 
 /** The headline, from the customer's money: the invoice still out (newest first, past due on top) is named in the sentence. */
 export function lineOf(billing: CustomerBillingData): BillingLine {
   const out = sortInvoices(billing.invoices).find((i) => i.status === "overdue" || i.status === "bill-sent")
   const invoice = out ? { name: out.number } : undefined
+  if (billing.line === "Not billed yet") return { tone: "none", title: billing.line }
   if (billing.settled === "paid") return { tone: "paid", title: billing.line }
   if (billing.settled === "refunded" || billing.unpaid === "$0") return { tone: "refunded", title: billing.line }
   if (billing.tone === "past-due") return { tone: "pastdue", title: billing.line, text: out ? `${billing.unpaid} unpaid. Invoice {invoice} sent ${out.sent}.` : `${billing.unpaid} unpaid.`, invoice }
   return { tone: "unpaid", title: billing.line, text: out ? `Invoice {invoice} sent ${out.sent}, due ${out.due}.` : undefined, invoice }
 }
 
-export function CustomerBilling({ billing, onUpdateCard, onRefund, onRemind }: CustomerBillingProps) {
+export function CustomerBilling({ billing, onUpdateCard, onRefund, onRemind, canRefund = true, canCardLink = true }: CustomerBillingProps) {
   const { card } = billing
   const facts: [string, string][] = [["Total", billing.total], ["Paid", billing.paid], billing.refunded ? ["Refunded", billing.refunded] : ["Unpaid", billing.unpaid]]
   const cardWords = card ? `${card.brand} ending ${card.last4}` : undefined
-  const payments = useMemo(() => toPaymentRows(billing.payments, { cardWords, canRefund: true }), [billing.payments, cardWords])
+  const payments = useMemo(() => toPaymentRows(billing.payments, { cardWords, canRefund }), [billing.payments, cardWords, canRefund])
   const invoices = useMemo(() => toInvoiceRows(billing.invoices), [billing.invoices])
   const cardRow = card ? (
     <span id="card-row" className="flex flex-wrap items-center gap-x-4">
       <span>
         {card.brand} ending {card.last4}, expires {card.expires}
       </span>
-      <TextLink onClick={onUpdateCard}>Update card</TextLink>
-      <TextLink href={card.stripeUrl} target="_blank" rel="noreferrer">
-        Open in Stripe
-        <ExternalLink className="size-3.5" aria-hidden />
-        <span className="sr-only"> (opens in a new tab)</span>
-      </TextLink>
+      {canCardLink && <TextLink onClick={onUpdateCard}>Update card</TextLink>}
+      {card.stripeUrl && (
+        <TextLink href={card.stripeUrl} target="_blank" rel="noreferrer">
+          Open in Stripe
+          <ExternalLink className="size-3.5" aria-hidden />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </TextLink>
+      )}
     </span>
   ) : (
     <span id="card-row" className="flex flex-wrap items-center gap-x-4">
       <span className="text-muted-foreground">No card yet</span>
-      <TextLink onClick={onUpdateCard}>Send card link</TextLink>
+      {canCardLink && <TextLink onClick={onUpdateCard}>Send card link</TextLink>}
     </span>
   )
   return (

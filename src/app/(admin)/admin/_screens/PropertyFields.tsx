@@ -118,36 +118,3 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
     </form>
   )
 }
-
-/** The block itself: the lines (or "Nothing on file yet"), and Edit for a manager. */
-export function PropertyBlock({ propertyId, yard, readOnly = false, actions }: { propertyId: string; yard: Yard; readOnly?: boolean; actions?: VisitActions }) {
-  const [editing, setEditing] = useState(false)
-  const lines = propertyLines(yard, { canSeeContact: !readOnly })
-  return (
-    <section aria-labelledby="customer-property" data-slot="customer-property">
-      <SectionHeading
-        id="customer-property"
-        action={
-          !readOnly && !editing ? (
-            <Button size="touch" type="button" variant="outline" onClick={() => setEditing(true)}>
-              Edit
-            </Button>
-          ) : undefined
-        }
-      >
-        Property
-      </SectionHeading>
-      {editing ? (
-        <PropertyFields propertyId={propertyId} yard={yard} actions={actions} onDone={() => setEditing(false)} onCancel={() => setEditing(false)} />
-      ) : lines.length ? (
-        <ul className="mt-2 space-y-1 type-admin-body">
-          {lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState size="sm" className="mt-2" title="No property details yet." />
-      )}
-    </section>
-  )
-}

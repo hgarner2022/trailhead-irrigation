@@ -78,22 +78,41 @@ export function CollectDialog({ who, amount, card, invoice, onClose, onPaid }: C
 }
 
 
-export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone }: { d: CustomerPageData; dns?: { reason?: string }; /** the Do not service box; off while Do not service has no backend */ dnsField?: boolean; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void }) {
+export interface EditedDetails {
+  name: string
+  phone: string
+  email: string
+}
+
+/** Edit: the name, phone and email. In the live admin (`onSave`) Save writes them through `customers.update` and a refusal shows in the dialog; Contact by and Do not service have nothing behind them there, so they are not drawn. */
+export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, onSave }: { d: CustomerPageData; dns?: { reason?: string }; /** the Do not service box; off while Do not service has no backend */ dnsField?: boolean; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void; onSave?: (v: EditedDetails) => Promise<{ ok: true } | { ok: false; message: string }> }) {
   const [channel, setChannel] = useState(d.contact.channel)
   const [mark, setMark] = useState(Boolean(dns))
   const [reason, setReason] = useState(dns?.reason ?? "")
+  const [name, setName] = useState(d.name)
+  const [phone, setPhone] = useState(d.contact.phone.text)
+  const [email, setEmail] = useState(d.contact.email)
   return (
-    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Edit" message={`Save ${d.firstName}'s details. Nobody is notified. Texts and emails already sent keep their old address.`} confirmLabel="Save" size="md" slot="edit-details" onConfirm={async () => (onDone({ dns: mark ? { reason: reason.trim() || undefined } : undefined }), { ok: true })}>
+    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Edit" message={`Save ${d.firstName}'s details. Nobody is notified. Texts and emails already sent keep their old address.`} confirmLabel="Save" size="md" slot="edit-details" onConfirm={async () => {
+      if (onSave) {
+        const out = await onSave({ name, phone, email })
+        if (!out.ok) return out
+      }
+      onDone({ dns: mark ? { reason: reason.trim() || undefined } : undefined })
+      return { ok: true }
+    }}>
       <div className="flex flex-col gap-3">
-        <FormRow label="Name"><Input defaultValue={d.name} className="min-h-11" /></FormRow>
-        <FormRow label="Phone"><Input defaultValue={d.contact.phone.text} inputMode="tel" className="min-h-11" /></FormRow>
-        <FormRow label="Email"><Input defaultValue={d.contact.email} inputMode="email" className="min-h-11" /></FormRow>
-        <FormRow label="Contact by">
-          <SelectField value={channel} onChange={(e) => setChannel(e.target.value as "text" | "email")}>
-            <option value="text">Text</option>
-            <option value="email">Email</option>
-          </SelectField>
-        </FormRow>
+        <FormRow label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" /></FormRow>
+        <FormRow label="Phone"><Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="min-h-11" /></FormRow>
+        <FormRow label="Email"><Input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className="min-h-11" /></FormRow>
+        {!onSave && (
+          <FormRow label="Contact by">
+            <SelectField value={channel} onChange={(e) => setChannel(e.target.value as "text" | "email")}>
+              <option value="text">Text</option>
+              <option value="email">Email</option>
+            </SelectField>
+          </FormRow>
+        )}
         {dnsField && <div className="flex min-h-11 items-center gap-3 text-sm font-medium">
           <input id="dns-box" type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} aria-labelledby="dns-box-l" className="size-5 shrink-0 cursor-pointer accent-primary" />
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>

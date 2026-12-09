@@ -5,7 +5,6 @@ import { RecordNotFound } from "@/app/(admin)/admin/_screens/design/RecordStates
 import { jobFacts } from "@/app/(admin)/admin/_screens/job-panel-model"
 import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
-import { recordMarketingOptOut } from "../../actions"
 import { jobActions } from "../../job-action-set"
 import { visitActions } from "../../visit-action-set"
 
@@ -21,5 +20,5 @@ export default async function JobPage({ params, searchParams }: { params: Promis
   const data = await getAdminData("live")
   const today = new Date().toISOString()
   if (!jobFacts(data, id, today)) return <RecordNotFound section="jobs" />
-  return <JobScreen data={data} today={today} jobId={id} defaultVisitId={visit} actions={jobActions} visitActions={visitActions} customerActions={{ recordMarketingOptOut }} />
+  return <JobScreen data={data} today={today} jobId={id} defaultVisitId={visit} actions={jobActions} visitActions={visitActions} />
 }
