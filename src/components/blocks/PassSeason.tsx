@@ -62,7 +62,7 @@ export interface PassSeasonProps {
 function VisitRow({ visit, onOpen }: { visit: PassSeasonVisit; onOpen?: (id: string) => void }) {
   const inner = (
     <>
-      <RecordRowText title={visit.name} detail={visit.detail} />
+      <RecordRowText title={visit.name} detail={visit.detail} wrap />
       <RecordRowEnd>
         <StatusPills job={visit.job} />
       </RecordRowEnd>

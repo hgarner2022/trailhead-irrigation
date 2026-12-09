@@ -32,7 +32,7 @@ describe("searchRecords", () => {
   it("finds a pass by its number and opens its page", () => {
     const pass = jobsData.jobs!.find((j) => j.passNumber)!
     const hits = searchRecords(jobsData, JOBS_TODAY, pass.passNumber!.toLowerCase())
-    expect(hits).toContainEqual(expect.objectContaining({ kind: "job", id: pass.id, href: `/admin/jobs?job=${pass.id}` }))
+    expect(hits).toContainEqual(expect.objectContaining({ kind: "job", id: pass.id, href: `/admin/jobs/${pass.id}` }))
   })
 
   it("finds an invoice that is out by its number, whole or in part, titled with the number, and opens its page", () => {

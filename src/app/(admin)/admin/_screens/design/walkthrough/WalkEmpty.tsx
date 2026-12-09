@@ -11,6 +11,7 @@ import { ReportsScreen } from "../../ReportsScreen"
 import { ScheduleScreen } from "../../ScheduleScreen"
 import { SettingsScreen } from "../../SettingsScreen"
 import { RecordNotFound, RecordPageLoading } from "../RecordStates"
+import { JobScreen } from "../../JobScreen"
 import { JobsScreen } from "../../JobsScreen"
 import { JOBS_TODAY, jobsData, quoteJobId } from "../../jobs-fixture"
 import { CustomersScreen } from "../../CustomersScreen"
@@ -33,7 +34,7 @@ const NO_DATA: AdminData = { ...LIVE, clients: [], visits: [], jobs: [], quotes:
 const NOTHING_SET: AdminData = { ...LIVE, settings: EMPTY_SETTINGS, settingsChanges: [], services: [] }
 /** screens-schedule--unscheduled-empty: every visit has a day. */
 const NO_TRAY: AdminData = { ...LIVE, passes: [], visits: LIVE.visits.filter((v) => v.startAt) }
-/** screens-jobs--panel-nothing-yet: one job with no visit, no line and no payment. */
+/** screens-job-page--nothing-yet: one job with no visit, no line and no payment. */
 const BARE_JOB: AdminData = {
   ...jobsData,
   visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
@@ -63,7 +64,7 @@ export function EmptyView({ initial = "requests" }: { initial?: EmptyKey }) {
         {which === "quotes" && <QuotesList quotes={[]} now={QUOTES_NOW} onNewQuote={() => undefined} />}
         {which === "invoices" && <InvoicesPage rows={[]} />}
         {which === "jobs" && <JobsScreen data={{ ...jobsData, jobs: [], visits: [], passes: [] }} today={JOBS_TODAY} />}
-        {which === "bareJob" && <JobsScreen data={BARE_JOB} today={JOBS_TODAY} defaultJobId={quoteJobId} />}
+        {which === "bareJob" && <JobScreen data={BARE_JOB} today={JOBS_TODAY} jobId={quoteJobId} />}
         {which === "customers" && <CustomersScreen data={{ ...NO_DATA, settings: LIVE.settings }} today={LIVE_TODAY} />}
         {which === "customer" && <CustomerPage customer={customerPageOf("nothing-yet")} unbuilt />}
       </div>

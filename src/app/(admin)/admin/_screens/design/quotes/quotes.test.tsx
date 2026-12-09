@@ -366,7 +366,7 @@ describe("the quote's own page", () => {
     await screen.findAllByText(/Job created/)
     expect(document.querySelector("[data-slot=job-created]")).toHaveTextContent(/Christmas lights/)
     expect(screen.getByText("$300 (25%), paid by check 2210")).toBeInTheDocument()
-    expect(screen.getAllByRole("link", { name: /Open job|Christmas lights/ }).some((a) => a.getAttribute("href") === "/admin/jobs?job=qj-0007")).toBe(true)
+    expect(screen.getAllByRole("link", { name: /Open job|Christmas lights/ }).some((a) => a.getAttribute("href") === "/admin/jobs/qj-0007")).toBe(true)
     expect(store.getSnapshot().jobs["qj-0007"]!.deposit!.paid).toMatchObject({ how: "check", reference: "2210" })
   })
   it("archives with a reason: the dialog names the request, and the quote reads Archived with the request archived too", async () => {
@@ -409,7 +409,7 @@ describe("the quote's own page", () => {
     render(<QuotePage store={s} quoteId={BETH} now={QUOTES_NOW} />)
     expect(screen.getByText(/These are the lines of quote Q-2026-0007\. The job has its own copy\./)).toBeInTheDocument()
     expect(document.querySelector("[data-slot=job-created]")).toHaveTextContent(/Job created Nov 12/)
-    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=qj-0007")
+    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/qj-0007")
     expect(screen.getByText("$300 (25%), paid by card")).toBeInTheDocument()
   })
 })

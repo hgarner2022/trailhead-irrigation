@@ -1,5 +1,7 @@
 import "server-only"
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+import { jobUrl } from "@/lib/admin/links"
 import { visitActions } from "../visit-action-set"
 import { jobActions } from "../job-action-set"
 import { ScheduleScreen, type ScheduleView } from "@/app/(admin)/admin/_screens/ScheduleScreen"
@@ -26,6 +28,8 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   await requireAdmin()
   const raw = await searchParams
   const [view, week, day, visit, job, customer, forJob, money, work] = (["view", "week", "day", "visit", "job", "customer", "forJob", "money", "work"] as const).map((k) => one(raw[k]))
+  // an old `?job=<id>` address is the job's own page now
+  if (job) redirect(jobUrl(job))
   const data = await getAdminData("live")
   // A link to one visit opens on the week it is in.
   const visitDay = data.visits.find((v) => v.id === visit)?.startAt

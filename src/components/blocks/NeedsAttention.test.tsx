@@ -46,7 +46,7 @@ describe("NeedsAttention", () => {
   it("links a row about a pass to its job on Jobs when the row carries it, to Jobs when it does not, and leaves a row without a pass unlinked", () => {
     render(<NeedsAttention items={items.map((i, n) => (n === 0 ? { ...i, jobId: "job_p3" } : i))} now={now} />)
     const links = screen.getAllByRole("link")
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin/jobs?job=job_p3", "/admin/jobs", "/admin/jobs"])
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin/jobs/job_p3", "/admin/jobs", "/admin/jobs"])
     expect(rows()[2].querySelector("a")).toBeNull()
   })
 
@@ -102,7 +102,7 @@ describe("NeedsAttention", () => {
     const { unmount } = render(<NeedsAttention items={[overdue]} now="2026-12-04T18:00:00Z" />)
     expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Invoice past due: ")
     expect(iconOf(rows()[0]!)).toHaveClass("bg-warning/10", "text-warning")
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/jobs?job=job-1")
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/jobs/job-1")
     expect(document.querySelector('[data-slot="attention-action"]')?.textContent).toBe("Remind")
     expect(screen.getByText("2 days ago")).toBeInTheDocument()
     unmount()

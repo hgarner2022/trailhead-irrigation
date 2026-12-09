@@ -33,6 +33,7 @@ export interface CustomerBillingProps {
 export function lineOf(billing: CustomerBillingData): BillingLine {
   const out = sortInvoices(billing.invoices).find((i) => i.status === "overdue" || i.status === "bill-sent")
   const invoice = out ? { name: out.number } : undefined
+  if (billing.line === "Not billed yet") return { tone: "none", title: billing.line }
   if (billing.settled === "paid") return { tone: "paid", title: billing.line }
   if (billing.settled === "refunded" || billing.unpaid === "$0") return { tone: "refunded", title: billing.line }
   if (billing.tone === "past-due") return { tone: "pastdue", title: billing.line, text: out ? `${billing.unpaid} unpaid. Invoice {invoice} sent ${out.sent}.` : `${billing.unpaid} unpaid.`, invoice }

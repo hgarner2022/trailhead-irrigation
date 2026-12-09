@@ -1,0 +1,100 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect, within } from "storybook/test"
+import { AdminShell } from "@/components/blocks/AdminShell"
+import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import type { AdminData } from "@/lib/admin/types"
+import { JobScreen } from "./JobScreen"
+import { JOBS_TODAY, billedJobId, cancelledLineJobId, jobsData, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"
+import { JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf } from "./notes-fixture"
+
+// The job as a page of its own, on the Jobs screen's fixtures (Stage 4 of docs/plans/2026-12-07-build-plan.md), each state at 1280 and 375:
+// waiting on a quote, one visit scheduled, complete and unpaid, paid, an invoice out, past due, a canceled job, a Season Pass, a priced
+// installation with a canceled line, and a tech's read. The prototype's pages are `Admin/Job page ...` under `design/`.
+
+const body = within(document.body)
+const meta = {
+  title: "Screens/Job page",
+  component: JobScreen,
+  parameters: { layout: "fullscreen" },
+  args: { data: jobsData, today: JOBS_TODAY, jobId: ownedJobId },
+  render: (args) => (
+    <UndoToastProvider>
+      <AdminShell current="jobs" user={{ initials: "HG", name: "Hannah" }}>
+        <JobScreen {...args} />
+      </AdminShell>
+    </UndoToastProvider>
+  ),
+} satisfies Meta<typeof JobScreen>
+export default meta
+type Story = StoryObj<typeof meta>
+
+const wide = { viewport: { value: "wide", isRotated: false } }
+const phone = { viewport: { value: "phone", isRotated: false } }
+
+/** Waiting on a quote: Add a line leads; the quote is opened from the aside. */
+export const NeedsAQuote: Story = { args: { jobId: quoteJobId }, globals: wide }
+export const NeedsAQuotePhone: Story = { args: { jobId: quoteJobId }, globals: phone }
+/** One visit scheduled: the visit's own Move leads; Mark complete, Edit and the rest are under More with Add a line, New visit and Cancel job. */
+export const Scheduled: Story = { args: { jobId: "job-a" }, globals: wide }
+export const ScheduledPhone: Story = { args: { jobId: "job-a" }, globals: phone }
+/** Complete and unpaid: Collect $145 leads and opens How is this paid?. */
+export const CompleteUnpaid: Story = {
+  args: { jobId: ownedJobId },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await userEvent.click(await body.findByRole("button", { name: /^Collect \$/ }))
+    await expect(await body.findByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
+  },
+}
+export const CompleteUnpaidPhone: Story = { args: { jobId: ownedJobId }, globals: phone }
+/** Paid by check: Paid in full, with the check number; no primary button. */
+export const Paid: Story = { args: { jobId: paidJobId }, globals: wide }
+export const PaidPhone: Story = { args: { jobId: paidJobId }, globals: phone }
+/** An invoice is out: the Billing headline and the invoice's own row, linked once. */
+export const InvoiceOut: Story = { args: { jobId: billedJobId }, globals: wide }
+export const InvoiceOutPhone: Story = { args: { jobId: billedJobId }, globals: phone }
+/** Past its due day. */
+export const PastDue: Story = { args: { jobId: overdueJobId }, globals: wide }
+export const PastDuePhone: Story = { args: { jobId: overdueJobId }, globals: phone }
+/** A canceled job has no buttons. */
+export const Canceled: Story = { args: { jobId: "job-h" }, globals: wide }
+export const CanceledPhone: Story = { args: { jobId: "job-h" }, globals: phone }
+/** A priced installation: part paid, a canceled line struck through, Edit on each live line. */
+export const CancelledLine: Story = { args: { jobId: cancelledLineJobId }, globals: wide }
+export const CancelledLinePhone: Story = { args: { jobId: cancelledLineJobId }, globals: phone }
+/** A Season Pass: its season in place of lines and visits, with Change the pass, Send card link, Resend confirmation and Cancel pass. */
+export const SeasonPass: Story = { args: { jobId: passJobId }, globals: wide }
+export const SeasonPassPhone: Story = { args: { jobId: passJobId }, globals: phone }
+/** A tech reads the whole job; the page has no job buttons. */
+export const TechView: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: wide }
+export const TechViewPhone: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: phone }
+
+const withStory = (jobId: string, events: Parameters<typeof storyOf>[0], messages: Parameters<typeof storyOf>[1]): AdminData => ({
+  ...jobsData,
+  jobs: jobsData.jobs!.map((j) => (j.id === jobId ? { ...j, timeline: storyOf(events, messages, false) } : j)),
+})
+/** Notes and history in the aside: a pass job's story, newest first, with the add box. */
+export const NotesAndHistory: Story = {
+  args: { data: withStory(passJobId, PASS_EVENTS, []), jobId: passJobId },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByText("Spring turn-on timing changed from mid May to early May")).toBeInTheDocument()
+  },
+}
+export const NotesAndHistoryOneOff: Story = { args: { data: withStory(paidJobId, JOE_EVENTS, JOE_MESSAGES), jobId: paidJobId }, globals: wide }
+
+// A job with no visit, no payment and no line: the page's three quiet lines under Visits, What's included and Billing.
+const bareJob: AdminData = {
+  ...jobsData,
+  visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
+  jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
+}
+/** A job with no visits, no lines and no payments. */
+export const NothingYet: Story = {
+  args: { data: bareJob, jobId: quoteJobId },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByText("No visits yet.")).toBeInTheDocument()
+    await expect(body.getByText("No lines yet.")).toBeInTheDocument()
+  },
+}

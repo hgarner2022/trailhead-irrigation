@@ -6,7 +6,7 @@ import type { AdminData } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { PhotoActions } from "./action-types"
 import type { JobActions } from "./job-actions-types"
-import { JobsScreen } from "./JobsScreen"
+import { JobScreen } from "./JobScreen"
 import { jobsData, JOBS_TODAY } from "./jobs-fixture"
 import { VisitsScreen } from "./list-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -109,18 +109,19 @@ describe("the visit panel's Photos", () => {
   })
 })
 
-describe("the job panel's Photos", () => {
+describe("the job page's Photos", () => {
+  const jobPage = () => within(document.querySelector('[data-slot="record-page"]') as HTMLElement)
   const jobActions = (photos?: PhotoActions): JobActions => ({ addLine: vi.fn(), updateLine: vi.fn(), cancelLine: vi.fn(), recordPayment: vi.fn(), addVisit: vi.fn(), cancelJob: vi.fn(), addNote: vi.fn(), ...(photos ? { photos } : {}) }) as unknown as JobActions
   const view = (data: AdminData, actions?: JobActions, readOnly = false) =>
     render(
       <UndoToastProvider>
-        <JobsScreen data={data} today={JOBS_TODAY} defaultJobId="job-e" readOnly={readOnly} actions={actions} />
+        <JobScreen data={data} today={JOBS_TODAY} jobId="job-e" readOnly={readOnly} actions={actions} />
       </UndoToastProvider>,
     )
 
   it("shows the photos of the job's visits, grouped by visit, under one heading, with no Add photo", () => {
     view(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), jobActions(photoActions()))
-    const section = panel().getByRole("heading", { name: "Photos" }).closest("section")!
+    const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
     expect(within(section).getByText(/Repair/)).toBeInTheDocument()
     expect(section.querySelectorAll('[data-slot="photo"]')).toHaveLength(2)
     expect(within(section).queryByRole("button", { name: "Add photo" })).toBeNull()
@@ -128,16 +129,16 @@ describe("the job panel's Photos", () => {
 
   it("has no Photos section for a job whose visits have none", () => {
     view(dataWith(jobsData, []), jobActions(photoActions()))
-    expect(panel().queryByRole("heading", { name: "Photos" })).toBeNull()
+    expect(jobPage().queryByRole("heading", { name: "Photos" })).toBeNull()
   })
 
   it("lets a manager turn a photo on for the customer and a tech only look", async () => {
     const photos = photoActions()
     const { unmount } = view(dataWith(jobsData, [photo(1, "office-paid")]), jobActions(photos))
-    await userEvent.click(panel().getByRole("checkbox", { name: "Show to customer" }))
+    await userEvent.click(jobPage().getByRole("checkbox", { name: "Show to customer" }))
     await waitFor(() => expect(photos.show).toHaveBeenCalledWith("photo_1", true))
     unmount()
     view(dataWith(jobsData, [photo(1, "office-paid")]), jobActions(photos), true)
-    expect(panel().queryByRole("checkbox")).toBeNull()
+    expect(jobPage().queryByRole("checkbox")).toBeNull()
   })
 })

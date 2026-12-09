@@ -1,13 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { createContext, useContext, useMemo, useState, type MouseEvent, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
+import { createContext, useContext, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react"
 import { SidePanelLayout } from "@/components/blocks/SidePanel"
 import type { RecordKey, RecordRef } from "@/lib/admin/record-url"
 import { backInAddress } from "@/lib/admin/record-url"
 import type { AdminData } from "@/lib/admin/types"
 import type { JobActions } from "./job-actions-types"
-import { JobPanel } from "./JobPanel"
+import { jobUrl } from "@/lib/admin/links"
 import { MessagesPanel } from "./MessagesPanel"
 import { recordLabel } from "./record-label"
 import { NumberBlockedProvider, TextsPausedProvider } from "./texts-paused"
@@ -43,7 +44,7 @@ export interface RecordHostProps {
   canCollect?: boolean
   /** the visit panel's actions, and the customer panel's New job and text; server actions in the app */
   visitActions?: VisitActions
-  /** the job panel's lines, payments, new visit and the pass's buttons */
+  /** kept for the screens that still pass it: a job is a page of its own now, with its own actions */
   jobActions?: JobActions
   /** the record open on first render: what the page read from the address, or the catalog's default (it has no address) */
   initial?: RecordRef
@@ -52,9 +53,18 @@ export interface RecordHostProps {
   children: ReactNode
 }
 
-export function RecordHost({ data, today, readOnly, canCollect, visitActions, jobActions, initial, onOpenVisit, children }: RecordHostProps) {
+export function RecordHost({ data, today, readOnly, canCollect, visitActions, initial, onOpenVisit, children }: RecordHostProps) {
   const inAddress = useRecordInAddress(initial)
-  const host = useMemo<OpenRecord>(() => (onOpenVisit ? { ...inAddress, open: (key, id) => (key === "visit" ? onOpenVisit(id) : inAddress.open(key, id)) } : inAddress), [inAddress, onOpenVisit])
+  const router = useRouter()
+  // A job is a page of its own: opening one goes there, and an old `?job=` address anywhere lands there too.
+  const host = useMemo<OpenRecord>(
+    () => ({ ...inAddress, open: (key, id) => (key === "job" ? router.push(jobUrl(id)) : key === "visit" && onOpenVisit ? onOpenVisit(id) : inAddress.open(key, id)) }),
+    [inAddress, onOpenVisit, router],
+  )
+  const jobInAddress = inAddress.record?.key === "job" ? inAddress.record.id : undefined
+  useEffect(() => {
+    if (jobInAddress) router.replace(jobUrl(jobInAddress))
+  }, [jobInAddress, router])
   const { record, from, open, close } = host
   // The last record stays mounted while its panel closes, so the sheet slides out with its content.
   const [last, setLast] = useState(record)
@@ -82,8 +92,6 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, jo
   ) :
     shown?.key === "visit" ? (
       <VisitPanel data={data} today={today} visitId={shown.id} open={isOpen("visit")} onOpenChange={onOpenChange} onOpenVisit={(id) => open("visit", id)} readOnly={readOnly} canCollect={canCollect} actions={visitActions} back={back} />
-    ) : shown?.key === "job" ? (
-      <JobPanel data={data} today={today} jobId={shown.id} open={isOpen("job")} onOpenChange={onOpenChange} readOnly={readOnly} actions={jobActions} visitActions={visitActions} back={back} />
     ) : null
   return (
     <HostContext.Provider value={host}>

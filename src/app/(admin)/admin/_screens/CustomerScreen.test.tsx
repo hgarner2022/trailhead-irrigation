@@ -126,6 +126,14 @@ describe("the live Customer page", () => {
     expect(header().queryByRole("button", { name: "Collect payment" })).toBeNull()
   })
 
+  it("Not billed yet is a neutral line with no icon (an arrow back would read as a refund)", () => {
+    setup()
+    const line = document.querySelector('[data-slot="settled-line"]')!
+    expect(line).toHaveTextContent("Not billed yet")
+    expect(line).toHaveAttribute("data-tone", "none")
+    expect(line.querySelector("svg")).toBeNull()
+  })
+
   it("opens the New job sheet on the page for this customer", async () => {
     setup()
     await userEvent.click(header().getByRole("button", { name: "New job" }))

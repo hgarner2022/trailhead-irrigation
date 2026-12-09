@@ -31,15 +31,13 @@ export interface JobFooterProps {
   onCancelJob: () => void
 }
 
-export function JobFooter({ facts, bar: laptopBar, nextVisitId, pass, pending, onCollect, onAddVisit, onAddLine, onChangePass, onSendCardUpdateLink, onResendConfirmation, onCancelPass, onCancelJob }: JobFooterProps) {
+/** Every button the job bar can draw, by id: the page's header uses these in the visit's More when a visit leads. */
+export function useJobActs({ facts, nextVisitId, pass, pending, onCollect, onAddVisit, onAddLine, onChangePass, onSendCardUpdateLink, onResendConfirmation, onCancelPass, onCancelJob }: Omit<JobFooterProps, "bar">): Record<JobBarId, FooterAction> {
   const openVisit = useOpenVisit()
-  // below md the footer is the primary and More (the outlines and the cancel go under More); the laptop's footer is unchanged
-  const phone = useMedia("(max-width: 767px)")
-  const bar = phone ? phoneBar(laptopBar) : laptopBar
-  const act: Record<JobBarId, FooterAction> = {
+  return {
     "add-line": { label: "Add a line", onClick: onAddLine },
     "open-visit": openVisit && nextVisitId ? { label: "Open visit", onClick: () => openVisit(nextVisitId) } : { label: "Open visit", href: nextVisitId ? `/admin/schedule?visit=${encodeURIComponent(nextVisitId)}` : undefined },
-    collect: { label: `Collect $${facts.row.owed.toLocaleString("en-US")}`, onClick: onCollect, disabled: pending },
+    collect: { label: `Collect $${facts.row.balance.toLocaleString("en-US")}`, onClick: onCollect, disabled: pending },
     "new-visit": { label: "New visit", onClick: onAddVisit },
     record: { label: "Collect payment", onClick: onCollect, disabled: pending },
     "change-pass": { label: "Change the pass", onClick: onChangePass },
@@ -49,6 +47,13 @@ export function JobFooter({ facts, bar: laptopBar, nextVisitId, pass, pending, o
     "cancel-pass": { label: "Cancel pass", onClick: onCancelPass },
     "cancel-job": { label: "Cancel job", onClick: onCancelJob },
   }
+}
+
+export function JobFooter({ bar: laptopBar, destructiveInMenu, ...rest }: JobFooterProps & { /** the page header: the destructive action goes inside More */ destructiveInMenu?: boolean }) {
+  // below md the footer is the primary and More (the outlines and the cancel go under More); the laptop's footer is unchanged
+  const phone = useMedia("(max-width: 767px)")
+  const bar = phone ? phoneBar(laptopBar) : laptopBar
+  const act = useJobActs(rest)
   const secondary = bar.secondary.map((id) => act[id])
   return (
     <RecordFooter
@@ -56,6 +61,7 @@ export function JobFooter({ facts, bar: laptopBar, nextVisitId, pass, pending, o
       secondary={secondary.length === 0 ? undefined : secondary.length === 1 ? [secondary[0]!] : [secondary[0]!, secondary[1]!]}
       more={bar.more.map((id) => act[id])}
       destructive={bar.destructive ? act[bar.destructive] : undefined}
+      destructiveInMenu={destructiveInMenu}
     />
   )
 }

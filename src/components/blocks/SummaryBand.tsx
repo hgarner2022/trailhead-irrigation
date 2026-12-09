@@ -15,7 +15,7 @@ export interface SummaryItem {
   /** one muted line under the value: the time, the town, the money word */
   sub?: ReactNode
   tone?: "plain" | "alert"
-  /** show the muted line on a phone too (the next visit's time and who has it); without it a phone shows the label and value only */
+  /** the line under the value stays on a phone too (a visit's time under its day); by default only an alert's does */
   subOnPhone?: boolean
   /** a lucide icon in a small cream circle at the left of the cell: Calendar, UserRound, MapPin, Receipt */
   icon?: LucideIcon

@@ -20,10 +20,10 @@ export function JobCollectDialog({ facts, plan, visitId, open, onOpenChange, act
     <ConfirmDialog slot="collect-dialog" size="md" title="How is this paid?" actions="none" open={open} onOpenChange={onOpenChange}>
         <CollectPayment
           plan={plan}
-          summary={`${facts.heading} · ${money(row.owed)} unpaid`}
+          summary={`${facts.heading} · ${money(row.balance)} unpaid`}
           firstName={first}
           onCharge={visitActions && visitId ? () => visitActions.chargeCard(visitId) : log("charge")}
-          onRecord={(input) => (actions ? actions.recordPayment(job.id, { method: input.method, amount: input.amount ?? row.owed, ...(input.reference ? { reference: input.reference } : {}) }) : log("record")())}
+          onRecord={(input) => (actions ? actions.recordPayment(job.id, { method: input.method, amount: input.amount ?? row.balance, ...(input.reference ? { reference: input.reference } : {}) }) : log("record")())}
           onInvoice={visitActions ? () => visitActions.sendBill(job.id) : log("invoice")}
           onLater={() => onOpenChange(false)}
           onClose={() => onOpenChange(false)}

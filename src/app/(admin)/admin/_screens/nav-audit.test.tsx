@@ -6,6 +6,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/links"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import { HomeScreen } from "./HomeScreen"
 import { ScheduleScreen } from "./ScheduleScreen"
+import { JobScreen } from "./JobScreen"
 import { JobsScreen } from "./JobsScreen"
 import { VisitsScreen } from "./list-fixture"
 import { CustomersScreen } from "./CustomersScreen"
@@ -37,7 +38,7 @@ const external = (href: string) => /^(https?:|tel:|mailto:|#)/.test(href)
 const pathOf = (href: string) => href.split("?")[0]!.split("#")[0]!.replace(/\/$/, "") || "/"
 
 function assertRoutes(found: string[]) {
-  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/customers/"))
+  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/jobs/") && !pathOf(h).startsWith("/admin/customers/"))
   expect(bad, `links outside the left column: ${bad.join(", ")}`).toEqual([])
 }
 
@@ -61,7 +62,7 @@ describe("every link on an admin screen goes to a page in the left column", () =
     wrap(<VisitsScreen data={visitsData} today={VISITS_TODAY} defaultVisitId={passVisitId} />)
     const found = hrefs()
     // the panel names its job and links to it on Jobs: the way up from a visit
-    expect(found).toContain("/admin/jobs?job=job_" + visitsData.passes.find((p) => visitsData.visits.find((v) => v.id === passVisitId)?.passId === p.id)!.id)
+    expect(found).toContain("/admin/jobs/job_" + visitsData.passes.find((p) => visitsData.visits.find((v) => v.id === passVisitId)?.passId === p.id)!.id)
     assertRoutes(found)
   })
 
@@ -77,13 +78,18 @@ describe("every link on an admin screen goes to a page in the left column", () =
     assertRoutes(found)
   })
 
-  it("Jobs, with a one-off job's panel open and with a pass job's", () => {
-    const first = wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-g" />)
+  it("Jobs, the list", () => {
+    wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} />)
+    assertRoutes(hrefs())
+  })
+
+  it("The job page, for a one-off job and for a pass job", () => {
+    const first = wrap(<JobScreen data={jobsData} today={JOBS_TODAY} jobId="job-g" />)
     const found = hrefs()
     expect(found).toContain("/admin/customers/c-ben")
     assertRoutes(found)
     first.unmount()
-    wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job_p-office" />)
+    wrap(<JobScreen data={jobsData} today={JOBS_TODAY} jobId="job_p-office" />)
     expect(hrefs()).toContain("/admin/customers/c-dana")
     assertRoutes(hrefs())
   })

@@ -139,21 +139,23 @@ export interface JobLinesSectionProps {
   onAddingChange?: (adding: boolean) => void
   /** the footer carries the Add a line button, so the section does not draw a second one */
   addInFooter?: boolean
+  /** inside a card with its own title: no heading of its own */
+  bare?: boolean
 }
 
-export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, actions, adding: addingProp, onAddingChange, addInFooter = false }: JobLinesSectionProps) {
+export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, actions, adding: addingProp, onAddingChange, addInFooter = false, bare = false }: JobLinesSectionProps) {
   const [editing, setEditing] = useState<string | null>(null)
   const [own, setOwn] = useState(false)
   const adding = addingProp ?? own
   const setAdding = onAddingChange ?? setOwn
   const services = (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)
   return (
-    <section aria-labelledby="job-lines" data-slot="job-lines">
-      <SectionHeading id="job-lines">Lines</SectionHeading>
+    <section aria-labelledby={bare ? undefined : "job-lines"} data-slot="job-lines">
+      {!bare && <SectionHeading id="job-lines">Lines</SectionHeading>}
       {lines.length === 0 ? (
         <EmptyState size="sm" className="mt-2" title="No lines yet." />
       ) : editable ? (
-        <RecordList>
+        <RecordList className={bare ? "mt-0" : undefined}>
           {lines.map((line) => (
             <li key={line.id}>
               <div className={`flex min-h-11 items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>

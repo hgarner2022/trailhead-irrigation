@@ -181,7 +181,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-quotes--list-no-match", label: "Quotes, a search that finds nothing", look: "The same no-match pattern on Quotes." },
       { id: "admin-invoices--list-no-match", label: "Invoices, a search that finds nothing", look: "The same no-match pattern on Invoices." },
       { id: "screens-customers--empty", label: "Admin Customers, nothing yet", look: "The empty Customers list on a laptop, the same block the phone shows." },
-      { id: "screens-jobs--panel-nothing-yet", label: "A job with no visits, lines or payments", look: "The job panel with No visits yet., No lines yet. and No payments yet. as quiet lines under their headings." },
+      { id: "screens-job-page--nothing-yet", label: "A job with no visits, lines or payments", look: "The job page with No visits yet., No lines yet. as quiet lines under their headings (Billing says Nothing to bill until the visit is complete.)." },
       { id: "screens-home--today-groups-empty", label: "Admin Home, a group with no visits", look: "Late and Complete today each say No visits yet. as one quiet line." },
       { id: "screens-settings--empty", label: "Settings, a new account", look: "Settings with no people, no catalogue and no changes." },
       { id: "screens-reports--no-data", label: "Reports, no data", look: "The figures, charts and the upcoming list with nothing to draw." },
