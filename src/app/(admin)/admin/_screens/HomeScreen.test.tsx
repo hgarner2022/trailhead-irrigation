@@ -148,7 +148,7 @@ describe("HomeScreen", () => {
       expect(window.location.pathname).toBe("/admin")
     })
 
-    it("a row about a customer opens the customer's panel, and one about a job opens the job's", async () => {
+    it("a row about a customer opens the customer's panel, and one about a job goes to the job's page", async () => {
       const customer = data.clients[0]!
       const item: Attention = { kind: "charge-failed", key: "c", customerId: customer.id, message: "The card failed", since: "2026-11-09T15:00:00Z" }
       const { unmount } = render(<HomeScreen data={row(item)} today={TODAY} visitActions={{} as never} />)
@@ -158,9 +158,12 @@ describe("HomeScreen", () => {
       unmount()
       window.history.replaceState(null, "", "/admin")
       const job: Attention = { kind: "overdue", key: "j", jobId: "job-1", message: "Invoice is past due", since: "2026-11-09T15:00:00Z" }
+      const push = vi.fn()
+      vi.spyOn(await import("next/navigation"), "useRouter").mockReturnValue({ push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() } as never)
       render(<HomeScreen data={row(job)} today={TODAY} visitActions={{} as never} />)
       await userEvent.click(screen.getByRole("link", { name: /Invoice is past due/ }))
-      expect(new URLSearchParams(window.location.search).get("job")).toBe("job-1")
+      // a job is a page of its own: the row goes there
+      expect(push).toHaveBeenCalledWith("/admin/jobs/job-1")
     })
 
     it("says Nothing needs you with no rows", () => {

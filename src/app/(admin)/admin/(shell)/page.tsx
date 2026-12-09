@@ -1,5 +1,7 @@
 import "server-only"
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+import { jobUrl } from "@/lib/admin/links"
 import { HomeScreen } from "@/app/(admin)/admin/_screens/HomeScreen"
 import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
@@ -14,6 +16,8 @@ export const dynamic = "force-dynamic"
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ customer?: string; job?: string; visit?: string }> }) {
   await requireAdmin()
   const { customer, job, visit } = await searchParams
+  // an old `?job=<id>` address is the job's own page now
+  if (job) redirect(jobUrl(job))
   const data = await getAdminData("live")
   return <HomeScreen data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} visitActions={visitActions} jobActions={jobActions} customerActions={{ recordMarketingOptOut }} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
 }

@@ -175,7 +175,7 @@ export const PanelSeasonPass: Story = {
   play: async () => {
     await expect(await body.findByRole("heading", { name: "Season Pass" })).toBeInTheDocument()
     await expect(await body.findByRole("heading", { name: "Jobs" })).toBeInTheDocument()
-    await expect(await body.findByRole("link", { name: "Season Pass TH-2027-0014 · 2027 · Active" })).toHaveAttribute("href", "/admin/jobs?job=job_p-office")
+    await expect(await body.findByRole("link", { name: "Season Pass TH-2027-0014 · 2027 · Active" })).toHaveAttribute("href", "/admin/jobs/job_p-office")
   },
 }
 

@@ -126,14 +126,14 @@ describe("CustomersScreen panel", () => {
     const earlier = { ...pass, id: "p-2026", number: "TH-2026-0003", season: 2026, status: "lapsed" as const }
     render(<CustomersScreen data={{ ...jobsData, passes: [...jobsData.passes, earlier] }} today={JOBS_TODAY} defaultSelectedId="c-dana" />)
     const panel = within(screen.getByRole("dialog", { name: "Dana Reed" }))
-    expect(panel.getByRole("link", { name: "Season Pass TH-2027-0014 · 2027 · Active" })).toHaveAttribute("href", "/admin/jobs?job=job_p-office")
+    expect(panel.getByRole("link", { name: "Season Pass TH-2027-0014 · 2027 · Active" })).toHaveAttribute("href", "/admin/jobs/job_p-office")
     expect(panel.getByRole("heading", { name: "Season Pass" })).toBeInTheDocument()
     const fold = document.querySelector('[data-slot="customer-pass-earlier"]') as HTMLDetailsElement
     expect(fold).not.toBeNull()
     expect(fold.open).toBe(false)
     expect(within(fold).getByText("2026 season")).toBeInTheDocument()
     const jobs = within(document.querySelector<HTMLElement>('[data-slot="customer-jobs"]')!)
-    expect(jobs.getAllByRole("link", { name: "Open job" })[0]).toHaveAttribute("href", expect.stringMatching(/^\/admin\/jobs\?job=/))
+    expect(jobs.getAllByRole("link", { name: "Open job" })[0]).toHaveAttribute("href", expect.stringMatching(/^\/admin\/jobs\//))
     expect(jobs.getByText("Season Pass TH-2027-0014")).toBeInTheDocument()
   })
 
@@ -156,7 +156,7 @@ describe("CustomersScreen panel", () => {
     render(<CustomersScreen data={one} today={TODAY} defaultSelectedId="c-nora" />)
     const panel = within(screen.getByRole("dialog", { name: "Nora Ortiz" }))
     const fact = (label: string) => panel.getByText(label, { selector: "dt" }).nextElementSibling as HTMLElement
-    expect(within(fact("Job")).getByRole("link", { name: "Repair" })).toHaveAttribute("href", "/admin/jobs?job=nj")
+    expect(within(fact("Job")).getByRole("link", { name: "Repair" })).toHaveAttribute("href", "/admin/jobs/nj")
     expect(fact("Next")).toHaveTextContent("Nov 20")
     expect(fact("Scheduled")).toHaveTextContent("Yes")
     const jobs = within(document.querySelector<HTMLElement>('[data-slot="customer-jobs"]')!)

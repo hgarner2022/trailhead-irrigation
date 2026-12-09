@@ -8,7 +8,6 @@ import type { AdminData } from "@/lib/admin/types"
 import { CustomersScreen } from "./CustomersScreen"
 import { HomeScreen } from "./HomeScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
-import { JobsScreen } from "./JobsScreen"
 import { ScheduleScreen } from "./ScheduleScreen"
 
 // Step 2 of the admin's build order (docs/plans/2026-11-18-admin-holistic-design.md, sections 4 and 5): the open record lives in the address on every
@@ -38,7 +37,6 @@ const wrap = (node: React.ReactNode) => render(<UndoToastProvider>{node}</UndoTo
 const SCREENS = [
   { name: "Home", key: "visit", at: "/admin", node: (p: object) => <HomeScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector<HTMLElement>('[data-slot="today-visit-row"]')!).getByRole("button")) },
   { name: "Schedule", key: "visit", at: "/admin/schedule", node: (p: object) => <ScheduleScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector('[data-slot="week-grid-cell"][data-person="person_truck-1"][data-day="2026-11-12"]')!).getByRole("button", { name: /Percy/ })) },
-  { name: "Jobs", key: "job", at: "/admin/jobs", node: (p: object) => <JobsScreen data={jobsData} today={JOBS_TODAY} {...p} />, open: () => userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!) },
   { name: "Customers", key: "customer", at: "/admin/customers", node: (p: object) => <CustomersScreen data={jobsData} today={JOBS_TODAY} {...p} />, open: () => userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!) },
 ] as const
 
@@ -78,14 +76,11 @@ describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node
 })
 
 describe("a shared link opens the record", () => {
-  it("a job on Jobs, a customer on Customers, and a visit on Home and on the Schedule", async () => {
+  it("a customer on Customers, and a visit on Home and on the Schedule", async () => {
     const link = (path: string, node: React.ReactNode) => {
       window.history.replaceState(null, "", path)
       return wrap(node)
     }
-    const jobs = link("/admin/jobs?job=job-a", <JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-a" />)
-    expect(await screen.findByRole("dialog")).toBeInTheDocument()
-    jobs.unmount()
     const customers = link("/admin/customers?customer=c100", <CustomersScreen data={snap} today={TODAY} defaultSelectedId="c100" />)
     expect((await screen.findByRole("dialog")).querySelector("[data-slot=customer-panel]")).not.toBeNull()
     customers.unmount()
@@ -97,10 +92,12 @@ describe("a shared link opens the record", () => {
     expect((await screen.findByRole("dialog")).querySelector("[data-slot=visit-panel]")).not.toBeNull()
   })
 
-  it("a link that carries a job opens it on a screen that is not Jobs (Home)", async () => {
+  it("a link that carries a job goes to the job's page, from a screen that is not Jobs (Home)", async () => {
+    const replace = vi.fn()
+    vi.spyOn(await import("next/navigation"), "useRouter").mockReturnValue({ push: vi.fn(), replace, refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() } as never)
     window.history.replaceState(null, "", "/admin?job=job-a")
     wrap(<HomeScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-a" />)
-    expect((await screen.findByRole("dialog")).querySelector("[data-slot=job-panel], [data-slot=record-panel]")).not.toBeNull()
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/jobs/job-a"))
   })
 })
 
@@ -112,9 +109,9 @@ describe("the address never goes stale", () => {
     act(() => openRecordInAddress({ key: "customer", id: jobsData.clients[0]!.id }))
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
     expect(params().get("customer")).toBe(jobsData.clients[0]!.id)
-    act(() => openRecordInAddress({ key: "job", id: "job-a" }))
+    act(() => openRecordInAddress({ key: "visit", id: jobsData.visits[0]!.id }))
     await waitFor(() => expect(params().get("customer")).toBeNull())
-    expect(params().get("job")).toBe("job-a")
+    expect(params().get("visit")).toBe(jobsData.visits[0]!.id)
     expect(screen.getAllByRole("dialog")).toHaveLength(1)
   })
 
@@ -144,33 +141,3 @@ describe("the Schedule follows Back to the view, day and week the address names"
   })
 })
 
-describe("a record opened from another shows where it came from", () => {
-  it("a job's visit shows the crumb to the job, and the crumb goes back to it", async () => {
-    window.history.replaceState(null, "", "/admin/jobs")
-    wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} />)
-    await userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!)
-    expect(document.querySelector('[data-slot="side-panel-back"]')).toBeNull()
-    await screen.findByRole("dialog")
-    await userEvent.click(within(document.querySelector<HTMLElement>('[data-slot="job-visits"]')!).getAllByRole("button")[0]!)
-    const crumb = await screen.findByRole("button", { name: /Ben Cole, Repair/ })
-    expect(crumb).toHaveAttribute("data-slot", "side-panel-back")
-    expect(params().get("visit")).toBeTruthy()
-    await userEvent.click(crumb)
-    await waitFor(() => expect(params().get("visit")).toBeNull())
-    expect(params().get("job")).toBeTruthy()
-    expect(document.querySelector('[data-slot="side-panel-back"]')).toBeNull()
-  })
-
-  it("the Customer line in a job opens that customer in place, with a crumb back to the job", async () => {
-    window.history.replaceState(null, "", "/admin/jobs")
-    wrap(<JobsScreen data={jobsData} today={JOBS_TODAY} />)
-    await userEvent.click(screen.getAllByRole("button", { name: "Ben Cole" })[0]!)
-    const panel = await screen.findByRole("dialog")
-    const link = within(panel).getByRole("link", { name: "Ben Cole" })
-    expect(link).toHaveAttribute("href", expect.stringMatching(/^\/admin\/customers\?customer=/))
-    await userEvent.click(link)
-    await waitFor(() => expect(params().get("customer")).toBeTruthy())
-    expect(params().get("job")).toBeNull()
-    expect(await screen.findByRole("button", { name: /Ben Cole, Repair/ })).toHaveAttribute("data-slot", "side-panel-back")
-  })
-})

@@ -5,7 +5,7 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import { CustomersScreen } from "./CustomersScreen"
-import { JobsScreen } from "./JobsScreen"
+import { JobScreen } from "./JobScreen"
 import { VisitsScreen } from "./list-fixture"
 import { ANDREA_EVENTS, ANDREA_MESSAGES, JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf, withTimeline } from "./notes-fixture"
 import type { JobActions } from "./job-actions-types"
@@ -47,7 +47,7 @@ const renderVisit = (data: AdminData, actions: VisitActions | undefined, readOnl
       <VisitsScreen data={data} today={VISITS_TODAY} defaultVisitId="office-paid" readOnly={readOnly} actions={actions} />
     </UndoToastProvider>,
   )
-const block = () => within(screen.getByRole("dialog")).getByRole("region", { name: "Notes and history" })
+const block = () => within((document.querySelector('[data-slot="record-page"]') ?? screen.getByRole("dialog")) as HTMLElement).getByRole("region", { name: "Notes and history" })
 const lines = () => within(block()).getAllByRole("listitem").map((li) => li.textContent)
 
 describe("the visit panel", () => {
@@ -128,23 +128,23 @@ describe("the customer panel", () => {
   })
 })
 
-describe("the job panel", () => {
+describe("the job page", () => {
   // Dana's pass, a job of the Jobs screen, carrying the story of Andrea's pass (the events are the catalog's).
   const data = (timeline = true): AdminData => ({ ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === "job_p-office" && timeline ? { ...j, timeline: storyOf(PASS_EVENTS) } : j)) })
   const actions = (): JobActions => ({ addLine: vi.fn(), updateLine: vi.fn(), cancelLine: vi.fn(), recordPayment: vi.fn(), addVisit: vi.fn(), cancelJob: vi.fn(), addNote: addNote() })
 
   it("reads the story of the job after Change the pass", () => {
-    render(<JobsScreen data={data()} today={JOBS_TODAY} defaultJobId="job_p-office" actions={actions()} />)
+    render(<JobScreen data={data()} today={JOBS_TODAY} jobId="job_p-office" actions={actions()} />)
     expect(lines()[0]).toBe("Nov 10 · Ryan · Andrea would like the first Monday in May if it can be done.")
     expect(lines()).toContain("Nov 8 · the customer · Spring turn-on timing changed from mid May to early May")
-    // Change the pass is a footer button now, and the story still comes after the season
-    expect(screen.getByRole("button", { name: "Change the pass" })).toBeInTheDocument()
+    // Change the pass is under More on the page's header, and the story still comes after the season
+    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Season" }).compareDocumentPosition(block()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it("adds a note about the job, for a tech too", async () => {
     const a = actions()
-    render(<JobsScreen data={data()} today={JOBS_TODAY} defaultJobId="job_p-office" readOnly actions={a} />)
+    render(<JobScreen data={data()} today={JOBS_TODAY} jobId="job_p-office" readOnly actions={a} />)
     await userEvent.type(within(block()).getByLabelText("Add a note"), "Back gate sticks")
     await userEvent.click(within(block()).getByRole("button", { name: "Add note" }))
     expect(a.addNote).toHaveBeenCalledWith("job", "job_p-office", "Back gate sticks")
@@ -152,17 +152,17 @@ describe("the job panel", () => {
 
   it("reads the story of a one-off job too, and keeps the plain note for a job with no story", () => {
     const oneOff: AdminData = { ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === "job-install" ? { ...j, timeline: storyOf(JOE_EVENTS, JOE_MESSAGES) } : j)) }
-    const { unmount } = render(<JobsScreen data={oneOff} today={JOBS_TODAY} defaultJobId="job-install" actions={actions()} />)
+    const { unmount } = render(<JobScreen data={oneOff} today={JOBS_TODAY} jobId="job-install" actions={actions()} />)
     expect(lines().join("\n")).toContain("Repair marked complete, paid by check")
     expect(screen.queryByText("Front yard first, then the strip along the fence.", { selector: "p" })).toBeNull()
     unmount()
-    render(<JobsScreen data={jobsData} today={JOBS_TODAY} defaultJobId="job-install" actions={actions()} />)
+    render(<JobScreen data={jobsData} today={JOBS_TODAY} jobId="job-install" actions={actions()} />)
     expect(screen.getByText("Front yard first, then the strip along the fence.")).toBeInTheDocument()
     expect(screen.queryByRole("region", { name: "Notes and history" })).toBeNull()
   })
 
   it("shows no block for a job whose story is not loaded", () => {
-    render(<JobsScreen data={data(false)} today={JOBS_TODAY} defaultJobId="job_p-office" actions={actions()} />)
+    render(<JobScreen data={data(false)} today={JOBS_TODAY} jobId="job_p-office" actions={actions()} />)
     expect(screen.queryByRole("region", { name: "Notes and history" })).toBeNull()
   })
 })

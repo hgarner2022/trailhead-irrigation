@@ -33,7 +33,7 @@ const NO_DATA: AdminData = { ...LIVE, clients: [], visits: [], jobs: [], quotes:
 const NOTHING_SET: AdminData = { ...LIVE, settings: EMPTY_SETTINGS, settingsChanges: [], services: [] }
 /** screens-schedule--unscheduled-empty: every visit has a day. */
 const NO_TRAY: AdminData = { ...LIVE, passes: [], visits: LIVE.visits.filter((v) => v.startAt) }
-/** screens-jobs--panel-nothing-yet: one job with no visit, no line and no payment. */
+/** screens-job-page--nothing-yet: one job with no visit, no line and no payment. */
 const BARE_JOB: AdminData = {
   ...jobsData,
   visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),

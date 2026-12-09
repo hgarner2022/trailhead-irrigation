@@ -22,20 +22,23 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("grid").getByRole("button", { name: new RegExp(`^${new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}(,|$)`) }).click()
   await sheet.getByRole("button", { name: "Add job" }).click()
 
-  const job = page.getByRole("dialog", { name: "Walter Pemberton" })
+  // Add job lands on the job's own page: its service as the title, who it is for under it, the visit scheduled and the line at $145.
   await orRecover(
     async () => {
-      await expect(job.getByText("Repair · sold")).toBeVisible({ timeout: 5_000 })
-      await expect(job.getByRole("region", { name: "Visits" })).toContainText("Scheduled")
-      await expect(job.getByRole("region", { name: "Lines" })).toContainText("$145")
+      await page.waitForURL(/\/admin\/jobs\/[^/?]+$/, { timeout: 5_000 })
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Repair")
+      await expect(page.getByText("for Walter Pemberton")).toBeVisible()
+      await expect(page.getByRole("region", { name: "Visits" })).toContainText("Scheduled")
+      await expect(page.getByRole("region", { name: "What's included" })).toContainText("$145")
     },
     async () => {
       const [made] = await sql<{ id: string }>("select j.id from job j join customer c on c.id = j.customer_id where c.first_name = 'Walter' and c.last_name = 'Pemberton'")
-      await page.goto(`/admin/jobs?job=${made?.id}`)
+      await page.goto(`/admin/jobs/${made?.id}`)
       await settled(page)
     },
-    "after Add job the job panel did not open",
+    "after Add job the job page did not open",
   )
+  const jobPath = new URL(page.url()).pathname
 
   await page.goto(`/admin/schedule?view=day&day=${today}`)
 
@@ -44,6 +47,28 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await page.goto("/admin")
   await settled(page)
   await expect(page.getByRole("tabpanel", { name: "By job" }).getByRole("button", { name: /Walter · Erie Repair/ })).toBeVisible()
+
+  // From the job page: Mark complete (the visit is today, so it leads), How is this paid?, a check; the page reads Paid in full.
+  await page.goto(jobPath)
+  await settled(page)
+  await page.getByRole("button", { name: "Mark complete" }).click()
+  await page.getByRole("dialog", { name: "Mark complete" }).getByRole("button", { name: "Mark complete" }).click()
+  await orRecover(
+    () => expect(page.getByRole("dialog", { name: "How is this paid?" })).toBeVisible({ timeout: 5_000 }),
+    async () => {
+      await page.reload()
+      await settled(page)
+      await page.getByRole("button", { name: "Collect $145" }).click()
+    },
+    "after Mark complete the job page did not ask how it is paid",
+  )
+  const pay = page.getByRole("dialog", { name: "How is this paid?" })
+  await pay.getByRole("textbox", { name: "Check number" }).fill("2210")
+  await pay.getByRole("button", { name: "Record $145 paid" }).click()
+  await expect(pay.getByText("Paid, check").first()).toBeVisible()
+  await page.reload()
+  await settled(page)
+  await expect(page.getByRole("region", { name: "Billing" })).toContainText("Paid in full")
 })
 
 // 5. The office marks a visit done and records a check; the job reads paid.
@@ -113,6 +138,14 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
     },
     "after Sell pass the Jobs list did not show the new pass",
   )
+
+  // The row opens the pass job's page: "Season Pass <year>" as the title and the season in its own card.
+  await row.getByRole("button", { name: "Rosa Delgado" }).click()
+  await page.waitForURL(/\/admin\/jobs\/[^/?]+$/)
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Season Pass \d{4}$/)
+  await expect(page.getByRole("region", { name: "Season Pass" })).toBeVisible()
+  await expect(page.getByRole("region", { name: "What's included" })).toHaveCount(0)
+  await page.screenshot({ path: "test-results/job-pass-1280.png", fullPage: true })
 
   const visits = await sql<{ kind: string }>("select v.kind::text from visit v join job j on j.id = v.job_id join customer c on c.id = j.customer_id where c.first_name = 'Rosa' and j.season is not null order by v.kind")
   expect(visits.map((v) => v.kind).sort()).toEqual(["blowout", "turn-on"])
@@ -231,7 +264,7 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await settled(page)
   await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible()
   const [job] = await sql<{ id: string }>("select id from job where quote_id = $1", [made!.id])
-  await expect(page.getByRole("link", { name: "Open job" })).toHaveAttribute("href", `/admin/jobs?job=${job!.id}`)
+  await expect(page.getByRole("link", { name: "Open job" })).toHaveAttribute("href", `/admin/jobs/${job!.id}`)
   await page.goto("/admin")
   await settled(page)
   await page.getByRole("link", { name: new RegExp(`Gwen Alder approved quote ${made!.number}, \\$1,200`) }).click()

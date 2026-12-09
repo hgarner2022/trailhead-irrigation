@@ -132,7 +132,7 @@ describe("the invoice page", () => {
   it("links the customer once and the job once, and offers no note form", () => {
     render(<InvoiceScreenStandalone invoice={invoicePageFixture("sent")} actions={fakeActions()} />)
     expect(document.querySelectorAll("a[href*='/admin/customers?customer=']")).toHaveLength(1)
-    expect(document.querySelectorAll("a[href*='/admin/jobs?job=']")).toHaveLength(1)
+    expect(document.querySelectorAll("a[href*='/admin/jobs/']")).toHaveLength(1)
     expect(screen.queryByRole("button", { name: "Add note" })).toBeNull()
   })
 })

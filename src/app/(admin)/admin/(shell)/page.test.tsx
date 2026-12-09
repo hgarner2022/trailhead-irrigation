@@ -58,12 +58,13 @@ describe("the admin pages", () => {
     expect(one).toContain('data-slot="schedule-screen"')
   })
 
-  it("Jobs lists the seeded jobs, a pass by its number, and takes ?job=, ?money= and ?kind=", async () => {
+  it("Jobs lists the seeded jobs, a pass by its number, takes ?money= and ?kind=, and sends ?job= to the job's page", async () => {
     const out = html(await JobsPage(search({})))
     expect(out).toContain('data-slot="jobs-screen"')
     expect(out).toContain("Season Pass TH-")
     expect(out).toContain("New job")
-    expect(html(await JobsPage(search({ job: "nope", money: "bill-sent,overdue", kind: "pass", status: "open" })))).toContain('data-slot="jobs-screen"')
+    expect(html(await JobsPage(search({ money: "bill-sent,overdue", kind: "pass", status: "open" })))).toContain('data-slot="jobs-screen"')
+    await expect(JobsPage(search({ job: "j1" }))).rejects.toThrow(/NEXT_REDIRECT/)
   })
 
   it("Passes is the Jobs screen now: it redirects, with or without a pass", async () => {

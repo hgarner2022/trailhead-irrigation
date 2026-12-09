@@ -1,0 +1,232 @@
+import { beforeAll, describe, expect, it, vi } from "vitest"
+import { render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import type { JobActions } from "./job-actions-types"
+import { JobScreen } from "./JobScreen"
+import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import type { VisitActions } from "./visit-actions-types"
+
+beforeAll(() => {
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.setPointerCapture ??= () => undefined
+  Element.prototype.releasePointerCapture ??= () => undefined
+  Element.prototype.scrollIntoView ??= () => undefined
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} })
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 1024px)" || query === "(min-width: 640px)", media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+})
+
+// The live job page on the Jobs screen's fixtures (the same jobs the old panel's tests used): every action the panel had is reached from the page.
+
+const ok = { ok: true as const, data: undefined }
+const jobActions = (over: Partial<JobActions> = {}): JobActions => ({
+  addLine: vi.fn().mockResolvedValue({ ok: true, data: { jobTotal: 1500 } }),
+  updateLine: vi.fn().mockResolvedValue({ ok: true, data: { jobTotal: 1400 } }),
+  cancelLine: vi.fn().mockResolvedValue({ ok: true, data: { jobTotal: 900 } }),
+  recordPayment: vi.fn().mockResolvedValue(ok),
+  addVisit: vi.fn().mockResolvedValue({ ok: true, data: { id: "new" } }),
+  cancelJob: vi.fn().mockResolvedValue(ok),
+  addNote: vi.fn().mockResolvedValue({ ok: true, data: { id: "n-new", at: "2026-11-12T19:57:00Z", actor: "Ryan", what: "Back gate sticks", kind: "event", note: "Back gate sticks" } }),
+  pass: {
+    resendConfirmation: vi.fn().mockResolvedValue(ok), sendCardUpdateLink: vi.fn().mockResolvedValue(ok), cancel: vi.fn().mockResolvedValue(ok),
+    addInspection: vi.fn().mockResolvedValue(ok), changePreference: vi.fn().mockResolvedValue(ok), skip: vi.fn().mockResolvedValue(ok),
+  },
+  ...over,
+})
+const visitActions = (): Partial<VisitActions> => ({ sendBill: vi.fn().mockResolvedValue(ok), remindBill: vi.fn().mockResolvedValue(ok), refundPayment: vi.fn().mockResolvedValue(ok) })
+
+const view = (jobId: string, props: Partial<React.ComponentProps<typeof JobScreen>> = {}) =>
+  render(
+    <UndoToastProvider>
+      <JobScreen data={jobsData} today={JOBS_TODAY} jobId={jobId} {...props} />
+    </UndoToastProvider>,
+  )
+
+const page = () => within(document.querySelector('[data-slot="record-page"]') as HTMLElement)
+const card = (name: string) => within(page().getByRole("region", { name }))
+const ask = () => within(screen.getAllByRole("dialog").at(-1)!)
+const footerButtons = () => [...document.querySelectorAll('[data-slot="record-footer"] button, [data-slot="record-footer"] a')].map((b) => b.textContent)
+const primary = () => document.querySelector<HTMLElement>('[data-slot="record-footer"] > :first-child')!
+const more = async (name: string | RegExp) => {
+  await userEvent.click(page().getByRole("button", { name: "More" }))
+  await userEvent.click(await screen.findByRole("menuitem", { name }))
+}
+
+describe("the job page", () => {
+  it("is titled with its service and who it is for, with the stage and money pills", () => {
+    view("job-d")
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Repair")
+    expect(document.querySelector('[data-slot="record-page"]')).toHaveTextContent(/for .+ · Sold/)
+    expect(page().getByRole("link", { name: /Jobs/ })).toHaveAttribute("href", "/admin/jobs")
+    for (const name of ["Visits", "What's included", "Billing", "Messages"]) expect(page().getByRole("region", { name })).toBeInTheDocument()
+  })
+
+  it("names a Season Pass with its season and shows the season in place of lines and visits", () => {
+    view("job_p-office", { actions: jobActions() })
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Season Pass 2027")
+    expect(page().getByRole("region", { name: "Season Pass" })).toBeInTheDocument()
+    expect(page().queryByRole("region", { name: "What's included" })).toBeNull()
+    expect(page().queryByRole("button", { name: "Add a line" })).toBeNull()
+  })
+
+  it("has one CustomerCard that links to the customer", () => {
+    view("job-e")
+    expect(document.querySelectorAll('a[href*="/customers"]').length).toBe(1)
+  })
+
+  it("a scheduled job acts on its visit from the page: Move leads, Mark complete is under More, and Collect payment is one menu away", async () => {
+    view("job-a", { actions: jobActions(), visitActions: visitActions() as VisitActions })
+    const names = footerButtons()
+    expect(names[0]).toBe("Move")
+    expect(primary()).toHaveClass("bg-primary-dark")
+    expect(names.some((n) => n?.startsWith("Collect"))).toBe(false)
+    await userEvent.click(primary())
+    expect(await ask().findByRole("heading", { name: "Move" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await more("Collect payment")
+    expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
+  })
+
+  it("lists every visit with its day, who has it and its pills, and a row opens that visit in place", async () => {
+    view("job-a")
+    const row = card("Visits").getByRole("button", { name: /Repair.*Thu, Nov 19/ })
+    expect(row).toHaveTextContent("Thu, Nov 19, Ryan Garner")
+    expect(row).toHaveTextContent("Scheduled")
+    await userEvent.click(row)
+    expect(await screen.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="record-page"]')).toBeInTheDocument()
+  })
+
+  it("a done job that is unpaid leads with Collect $145; it opens How is this paid? and Record sends the amount owed", async () => {
+    const actions = jobActions()
+    view("job-d", { actions, visitActions: visitActions() as VisitActions })
+    expect(footerButtons()[0]).toBe("Collect $145")
+    await userEvent.click(primary())
+    expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
+    expect(ask().getByRole("radio", { name: /^Send an invoice/ })).toBeInTheDocument()
+    await userEvent.type(ask().getByLabelText(/Check number/), "1042")
+    await userEvent.click(ask().getByRole("button", { name: "Record $145 paid" }))
+    expect(actions.recordPayment).toHaveBeenCalledWith("job-d", { method: "check", amount: 145, reference: "1042" })
+  })
+
+  it("Send an invoice sits inside How is this paid? and goes only on its own button", async () => {
+    const visits = visitActions()
+    view("job-d", { actions: jobActions(), visitActions: visits as VisitActions })
+    await userEvent.click(primary())
+    await userEvent.click(ask().getByRole("radio", { name: /^Send an invoice/ }))
+    expect(visits.sendBill).not.toHaveBeenCalled()
+    await userEvent.click(ask().getByRole("button", { name: "Send the invoice" }))
+    expect(visits.sendBill).toHaveBeenCalledWith("job-d")
+  })
+
+  it("a done job with its invoice out says so in Billing, links the invoice's page once, and offers only the money in hand", async () => {
+    view("job-f", { actions: jobActions(), visitActions: visitActions() as VisitActions })
+    expect(card("Billing").getAllByText(/Past due since/).length).toBeGreaterThan(0)
+    expect(card("Billing").getAllByRole("link", { name: /INV-2026-0002/ })[0]).toHaveAttribute("href", "/admin/invoices/inv-kim")
+    await userEvent.click(primary())
+    expect(ask().queryByRole("radio", { name: /^Send an invoice/ })).toBeNull()
+    expect(ask().getByRole("radio", { name: /^Check/ })).toBeInTheDocument()
+  })
+
+  it("a done and paid job reads Paid in full with its payment and has no primary button", async () => {
+    view("job-e", { actions: jobActions(), visitActions: visitActions() as VisitActions })
+    expect(card("Billing").getByText("Paid in full")).toBeInTheDocument()
+    expect(card("Billing").getByText(/Check #?1038/)).toBeInTheDocument()
+    expect(primary().textContent).toBe("More")
+    await more("New visit")
+    expect(ask().getByRole("heading", { name: "New visit" })).toBeInTheDocument()
+  })
+
+  it("strikes a canceled line through and adds up only the live ones; an unpriced line says Quote later", () => {
+    view("job-install", { actions: jobActions() })
+    const lines = card("What's included")
+    expect(lines.getByText("Drip zone").closest("div")).toHaveClass("line-through")
+    expect(lines.getByText("$1,310")).toBeInTheDocument()
+    view("job-b")
+    expect(screen.getAllByText("Quote later").length).toBeGreaterThan(0)
+  })
+
+  it("changes a line's price and quantity in place and says the API's refusal", async () => {
+    const actions = jobActions({ updateLine: vi.fn().mockResolvedValue({ ok: false, message: "That visit is done and paid, so its line cannot change" }) })
+    view("job-install", { actions })
+    await userEvent.click(card("What's included").getByRole("button", { name: "Edit Controller" }))
+    const qty = ask().getByLabelText("Quantity")
+    await userEvent.clear(qty)
+    await userEvent.type(qty, "2")
+    const price = ask().getByLabelText("Price each")
+    await userEvent.clear(price)
+    await userEvent.type(price, "250")
+    await userEvent.click(ask().getByRole("button", { name: "Save" }))
+    expect(actions.updateLine).toHaveBeenCalledWith("l-2", { quantity: 2, unitPrice: 250 })
+    expect(await ask().findByText("That visit is done and paid, so its line cannot change")).toBeInTheDocument()
+  })
+
+  it("a job that needs a quote leads with Add a line, which opens the line form, and adds a free line", async () => {
+    const actions = jobActions()
+    view("job-b", { actions })
+    expect(footerButtons()[0]).toBe("Add a line")
+    expect(screen.getAllByRole("button", { name: "Add a line" })).toHaveLength(1)
+    await userEvent.click(primary())
+    await userEvent.type(await ask().findByLabelText("Name"), "Valve box")
+    await userEvent.clear(ask().getByLabelText("Quantity"))
+    await userEvent.type(ask().getByLabelText("Quantity"), "3")
+    await userEvent.type(ask().getByLabelText("Price each"), "40")
+    await userEvent.click(ask().getByRole("button", { name: "Add a line" }))
+    expect(actions.addLine).toHaveBeenCalledWith({ jobId: "job-b", name: "Valve box", quantity: 3, unitPrice: 40 })
+  })
+
+  it("adds a visit to the job from the catalogue (New visit under More)", async () => {
+    const actions = jobActions()
+    view("job-a", { actions })
+    await more("New visit")
+    await userEvent.selectOptions(ask().getByLabelText("What is the visit for?"), "repair")
+    await userEvent.click(ask().getByRole("button", { name: "New visit" }))
+    expect(actions.addVisit).toHaveBeenCalledWith("job-a", { serviceKey: "repair" })
+  })
+
+  it("cancels a one-off job through a confirm dialog from More, and says why when it holds a payment", async () => {
+    const actions = jobActions()
+    view("job-a", { actions })
+    await more("Cancel job")
+    expect(ask().getByRole("heading", { name: "Cancel this job?" })).toBeInTheDocument()
+    await userEvent.click(ask().getByRole("button", { name: "Cancel job" }))
+    await waitFor(() => expect(actions.cancelJob).toHaveBeenCalledWith("job-a"))
+  })
+
+  it("says why in the dialog when the job holds a payment, and offers no way to cancel it", async () => {
+    const actions = jobActions()
+    view("job-install", { actions })
+    await more("Cancel job")
+    expect(ask().getByText("This job has a payment. Refund it first.")).toBeInTheDocument()
+    expect(ask().queryByRole("button", { name: "Cancel job" })).toBeNull()
+  })
+
+  it("a Season Pass keeps its own buttons: Change the pass, Send card link, Resend confirmation, Cancel pass", async () => {
+    const actions = jobActions()
+    view("job_p-office", { actions })
+    await more("Change the pass")
+    expect(await ask().findByRole("heading", { name: "Change the pass" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(page().getByRole("button", { name: "More" }))
+    for (const name of ["Send card link", "Resend confirmation", "Cancel pass"]) expect(await screen.findByRole("menuitem", { name })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("menuitem", { name: "Send card link" }))
+    await waitFor(() => expect(actions.pass!.sendCardUpdateLink).toHaveBeenCalled())
+  })
+
+  it("a canceled job has no buttons", () => {
+    view("job-h", { actions: jobActions() })
+    expect(footerButtons()).toEqual([])
+  })
+
+  it("a tech reads the same job with no job buttons and no line editor", () => {
+    view("job-d", { readOnly: true, actions: jobActions() })
+    for (const name of ["Collect $145", "New visit", "Add a line", "Remind"]) expect(page().queryByRole("button", { name })).toBeNull()
+    expect(document.querySelector('a[href*="/customers"]')).toBeInTheDocument()
+  })
+
+  it("a visit named in ?visit= opens over the page", async () => {
+    const id = jobsData.visits.find((v) => v.jobId === "job-a")!.id
+    view("job-a", { defaultVisitId: id })
+    expect(await screen.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
+  })
+})

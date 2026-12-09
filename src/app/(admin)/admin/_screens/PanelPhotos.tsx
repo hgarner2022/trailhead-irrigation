@@ -53,13 +53,13 @@ export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Com
 }
 
 /** Every visit's photos on the job, one group per visit that has any, under one heading (the job panel). Adding is on the visit's own panel. */
-export function JobPhotos({ data, visits, readOnly, actions }: Common & { visits: Visit[] }) {
+export function JobPhotos({ data, visits, readOnly, actions, headless }: Common & { visits: Visit[]; /** inside a card with its own title */ headless?: boolean }) {
   if (!data.photos) return null
   const ids = new Set(visits.map((v) => v.id))
   if (!data.photos.some((p) => ids.has(p.visitId))) return null
   return (
-    <section aria-labelledby="job-photos" data-slot="job-photos">
-      <SectionHeading id="job-photos">Photos</SectionHeading>
+    <section aria-labelledby={headless ? undefined : "job-photos"} data-slot="job-photos">
+      {!headless && <SectionHeading id="job-photos">Photos</SectionHeading>}
       {visits.map((v) => {
         const photos = data.photos!.filter((p) => p.visitId === v.id)
         if (photos.length === 0) return null

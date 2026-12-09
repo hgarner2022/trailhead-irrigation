@@ -114,7 +114,7 @@ export const ADMIN_COVERS: Record<string, string> = {
   "screens-schedule--empty-week": empty("schedule"),
   "screens-schedule--unscheduled-empty": empty("scheduleTray"),
   "screens-customers--empty": empty("customers"),
-  "screens-jobs--panel-nothing-yet": empty("bareJob"),
+  "screens-job-page--nothing-yet": empty("bareJob"),
   "screens-home--today-groups-empty": empty("homeGroups"),
   "screens-settings--empty": empty("settings"),
   "screens-reports--no-data": empty("reports"),
