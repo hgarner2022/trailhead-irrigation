@@ -115,5 +115,5 @@ test("the office reads a Season Pass holder, money rows, a new customer, the Mor
   await page.getByPlaceholder("Search by name").fill("Fenwick")
   await expect(page.getByRole("row", { name: /Otis Fenwick/ })).toContainText("$290")
   await page.getByPlaceholder("Search by name").fill("Marlow")
-  await expect(page.getByRole("row", { name: /Ines Marlow/ })).not.toContainText("$")
+  await expect(page.getByRole("row", { name: /Ines Marlow/ })).toContainText("$0")
 })
