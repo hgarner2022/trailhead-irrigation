@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Customer" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
+// The two actions that belong to this customer are handed over with `.bind`, never an inline arrow: a function made in a server component cannot cross to the client.
 /** One customer, on a page of its own. A customer who is not the organization's, or a tech's other customer, reads as one that is not there. */
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const principal = await requireAdmin()
@@ -28,9 +29,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       tech={tech}
       today={new Date().toISOString()}
       actions={visitActions}
-      onSaveDetails={(v) => updateCustomerDetails(id, v)}
+      onSaveDetails={updateCustomerDetails.bind(null, id)}
       onRemind={remindInvoice}
-      onOptOut={() => recordMarketingOptOut(id)}
+      onOptOut={recordMarketingOptOut.bind(null, id)}
     />
   )
 }
