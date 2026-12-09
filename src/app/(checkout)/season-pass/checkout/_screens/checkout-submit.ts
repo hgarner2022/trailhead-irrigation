@@ -31,7 +31,7 @@ export interface CheckoutConsent {
 }
 
 /** Why the server stopped the checkout, as the screen needs to tell the customer. */
-export type CheckoutProblem = "out-of-area" | "email-unreachable" | "too-many" | "slow-down" | "invalid" | "unavailable" | "expired"
+export type CheckoutProblem = "out-of-area" | "email-unreachable" | "too-many" | "slow-down" | "invalid" | "unavailable" | "expired" | "slot-taken"
 
 export type BeginResult = { ok: true; passId: string; sessionId: string; clientSecret: string } | { ok: false; problem: CheckoutProblem; message: string }
 export type FinishResult = { ok: true; pass: Pass } | { ok: false; problem: CheckoutProblem; message: string }
@@ -62,6 +62,11 @@ export function toSubmission(f: CheckoutFields): CheckoutSubmission | null {
     consent: { termsAccepted: true },
   }
 }
+
+/** What the days step asks the server to hold while the customer finishes: every time tapped so far (one per visit), under the checkout's own key. A repeat call with the same key renews them and lets go of the rest. */
+export type HoldQuery = { key: string; town: string; zones: number; season: number; days: { kind: "turn-on" | "inspection" | "blowout"; day: string; personId: string; start: string }[] }
+/** Best effort: a refusal is told nothing here; the pass itself refuses a time that is gone. */
+export type HoldDays = (query: HoldQuery) => Promise<boolean>
 
 /** The query the "Your days" step makes: the days to offer for this address and what the pass holds. */
 export type OfferQuery = { town: string; zones: number; inspection: boolean; season: number; today: string }

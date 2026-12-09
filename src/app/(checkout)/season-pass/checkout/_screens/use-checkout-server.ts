@@ -40,7 +40,7 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
       setBusy(true)
       const result = await onBegin(submission, s.passId).catch((): BeginResult => ({ ok: false, problem: "unavailable", message: NO_CONNECTION }))
       setBusy(false)
-      if (!result.ok) dispatch({ type: "failed", message: result.message, retry: "begin" })
+      if (!result.ok) dispatch(result.problem === "slot-taken" ? { type: "slotTaken", message: result.message } : { type: "failed", message: result.message, retry: "begin" })
       else {
         dispatch({ type: "begun", passId: result.passId, sessionId: result.sessionId, clientSecret: result.clientSecret, at: Date.now() })
         moved()
@@ -76,10 +76,10 @@ export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComple
     if (!onRenew) pass = { ...toPass({ ...s, cardSaved: true }, season), cardLast4: renewal.card?.last4 }
     else {
       setBusy(true)
-      const result = await onRenew({ passId: renewal.passId, token: renewal.token }, submission).catch(() => ({ ok: false as const, message: NO_CONNECTION }))
+      const result = await onRenew({ passId: renewal.passId, token: renewal.token }, submission).catch(() => ({ ok: false as const, problem: "unavailable" as const, message: NO_CONNECTION }))
       setBusy(false)
       if (result.ok) pass = result.pass
-      else dispatch({ type: "failed", message: result.message })
+      else dispatch(result.problem === "slot-taken" ? { type: "slotTaken", message: result.message } : { type: "failed", message: result.message })
     }
     if (!pass) return
     onComplete?.(pass)

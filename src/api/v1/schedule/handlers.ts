@@ -7,8 +7,8 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
 import { runSchedule } from "@/lib/scheduling/server/run"
-import { assertBookingOpen } from "@/lib/booking/server/flag"
-import { holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
+import { assertHoldOpen } from "@/lib/booking/server/flag"
+import { holderOf, holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { OfferOut } from "./offers"
 import { timeText } from "@/emails/format"
@@ -178,7 +178,7 @@ export const scheduleOfferDays = defineHandler({
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED })))
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now })))
     return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: timeText(o.slots[0]!.start) })), offers }
   },
 })
@@ -194,6 +194,7 @@ export const scheduleHold = defineHandler({
   summary: `Hold the start times a customer tapped for ${HOLD_MINUTES} minutes while they finish booking, so nobody else is offered them (a Season Pass holds both visits' times in one call: every slot or none). Each slot must be open by the one offer rule. A second call with the same bookingKey renews the slots it names (never past 30 minutes in all) and lets go of the ones it leaves out; a hold that has run out is simply gone. A caller holds at most ${MAX_HELD_SLOTS} slots at once; past that the call answers rate_limited. Booking the slot (visits.pick, bookings.create) uses the hold up.`,
   input: z.object({
     bookingKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking; a repeat call with it renews."),
+    purpose: z.enum(["booking", "season-pass"]).default("booking").describe("What the hold is for. `booking` (the default) is the booking form's and is open to the anonymous caller only while that form is on; `season-pass` is the Season Pass checkout's (turn-on, inspection and blowout only) and is open to it only while the checkout is on."),
     slots: z.array(z.object({
       kind: VisitKind,
       service: z.string().min(1).optional().describe("A service key, e.g. `turn-on-8`; the kind's own service when left out."),
@@ -207,8 +208,9 @@ export const scheduleHold = defineHandler({
   }),
   output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), ...slotPerson, expiresAt: z.string() })) }),
   async run(ctx, input) {
-    // Only the booking form holds slots as the anonymous caller, so a hold is closed to it while that form is off.
-    assertBookingOpen(ctx)
+    // The anonymous caller holds only for a purpose whose own flag is on: the booking form's holds follow APP_BOOKING_FORM, the Season Pass checkout's follow SEASON_PASS_CHECKOUT.
+    assertHoldOpen(ctx, input.purpose)
+    if (input.purpose === "season-pass" && input.slots.some((x) => x.kind !== "turn-on" && x.kind !== "inspection" && x.kind !== "blowout")) throw new ApiError("invalid", "A Season Pass hold is for the pass's own visits.")
     const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x) => ({ kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
     return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds }
   },

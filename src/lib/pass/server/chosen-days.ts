@@ -8,8 +8,10 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { visitName } from "@/lib/events/names"
 import { orderDay } from "@/lib/scheduling/server/order-day"
-import { bookedTimeColumns, hasBookedTime } from "@/lib/scheduling/server/book-time"
+import { bookedTimeColumns, hasBookedTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { loadOpenDays } from "@/lib/scheduling/server/offers"
+import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
+import type { Ctx } from "@/api/core/context"
 import type { Town } from "@/lib/scheduling/types"
 import { openSlots, personFor, type Slot } from "./area-days"
 
@@ -41,28 +43,52 @@ async function knownPersonId(db: Database, organizationId: string, id: string): 
   }
 }
 
+/** Who is asking: the caller's holds are theirs to book over (`loadOpenDays` treats every other caller's hold as busy) and are used up once the time is booked. */
+export type ChosenDayCaller = Pick<Ctx, "principal" | "clientIp" | "now" | "organizationId">
+
 /**
- * Holds the days the customer picked on the pending pass's visits: day, person and the start of the window, the visit still
- * `unscheduled`. A held day counts against that person's day (the scheduler reads every visit assigned to someone), so two buyers are not
- * offered the last place. A day that is not open any more, or one with a person the organization does not know, is not stored; that
- * visit waits for the scheduler.
+ * Whether the day AND the start the customer tapped is still an open slot of that person (the one offer rule), the caller's own hold on it counting as free.
+ * A person the organization does not know is `null` (the day is not stored, as before); a time that is open is the person's id; one that is not is `false`.
  */
-export async function holdChosenDays(db: Database, jobId: string, days: ChosenDayInput[], town: string, season: number, today: string): Promise<number> {
-  let held = 0
+async function openFor(db: Database, organizationId: string, caller: ChosenDayCaller | undefined, kind: string, chosen: ChosenDayInput, town: string, season: number, today: string, visitId?: string): Promise<string | null | false> {
+  const personId = await knownPersonId(db, organizationId, chosen.personId)
+  if (!personId) return null
+  const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, ...(visitId ? { visitId } : {}), season, today, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
+  return open.some((o) => o.day === chosen.day && o.slots.some((x) => x.personId === personId && x.start === chosen.start)) ? personId : false
+}
+
+/**
+ * Refuses, before anything is sold, a day the customer picked that is not an open time any more (another caller booked or holds it): the app's own sentence for it, so the screen sends the
+ * customer back to pick again. The caller's own hold on a time does not count against it. A person the organization does not know is left to `holdChosenDays` (that visit waits for the scheduler).
+ */
+export async function assertChosenDaysOpen(db: Database, organizationId: string, caller: ChosenDayCaller, days: ChosenDayInput[], town: string, season: number, today: string): Promise<void> {
+  for (const chosen of days) if ((await openFor(db, organizationId, caller, chosen.kind, chosen, town, season, today)) === false) throw new ApiError("unprocessable", SLOT_REFUSAL)
+}
+
+/**
+ * Holds the days the customer picked on the pending pass's visits: day, person and the exact start, the visit still
+ * `unscheduled`. A held day counts against that person's day (the scheduler reads every visit assigned to someone), so two buyers are not
+ * offered the last place. The time must still be open by the one offer rule, the caller's own hold on it (`schedule.hold`) counting as free, and the hold is used up once the
+ * time is on the visit. With `strict` a time that is not open any more is refused with the app's own sentence (`passes.create`: the customer picks again); otherwise it is not stored
+ * and that visit waits for the scheduler, as is a day with a person the organization does not know.
+ */
+export async function holdChosenDays(db: Database, jobId: string, days: ChosenDayInput[], town: string, season: number, today: string, opts: { caller?: ChosenDayCaller; strict?: boolean } = {}): Promise<number> {
   const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, jobId))
+  // Every day is checked before any is written, so a refusal leaves no visit half booked.
+  const planned: { visitId: string; personId: string; chosen: ChosenDayInput }[] = []
   for (const v of visits) {
     const chosen = days.find((d) => d.kind === v.kind)
     if (!chosen) continue
-    const personId = await knownPersonId(db, v.organizationId, chosen.personId)
-    if (!personId) continue
-    // The day AND the start the customer tapped must still be an open slot of that person (the one offer rule); one that is not is not stored, the same as a day that is gone.
-    const { open } = await loadOpenDays(db, { organizationId: v.organizationId, kind: v.kind, town: town as Town, visitId: v.id, season, today })
-    if (!open.some((o) => o.day === chosen.day && o.slots.some((x) => x.personId === personId && x.start === chosen.start))) continue
-    // saved as a booked time the customer chose: the scheduler and the ordering of the day never move it
-    await db.update(s.visit).set({ personId, scheduledOn: chosen.day, ...bookedTimeColumns(chosen.start, "customer"), awaitingPick: false }).where(eq(s.visit.id, v.id))
-    held++
+    const personId = await openFor(db, v.organizationId, opts.caller, v.kind, chosen, town, season, today, v.id)
+    if (personId === false && opts.strict) throw new ApiError("unprocessable", SLOT_REFUSAL)
+    if (personId) planned.push({ visitId: v.id, personId, chosen })
   }
-  return held
+  for (const { visitId, personId, chosen } of planned) {
+    // saved as a booked time the customer chose: the scheduler and the ordering of the day never move it
+    await db.update(s.visit).set({ personId, scheduledOn: chosen.day, ...bookedTimeColumns(chosen.start, "customer"), awaitingPick: false }).where(eq(s.visit.id, visitId))
+    if (opts.caller) await consumeHold(db, opts.caller, { personId, day: chosen.day, start: chosen.start })
+  }
+  return planned.length
 }
 
 /**

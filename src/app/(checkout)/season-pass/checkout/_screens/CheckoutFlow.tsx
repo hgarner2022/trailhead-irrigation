@@ -17,12 +17,13 @@ import { renewalAnswers } from "./checkout-renewal"
 import { useCheckoutServer } from "./use-checkout-server"
 import { useCheckoutStorage } from "./use-checkout-storage"
 import { CardStep } from "./checkout-card"
-import type { BeginCheckout, FinishCheckout, OfferQuery, RenewCheckout, RenewalPrefill } from "./checkout-submit"
+import type { BeginCheckout, FinishCheckout, HoldDays, OfferQuery, RenewCheckout, RenewalPrefill } from "./checkout-submit"
 import { savePassImage } from "@/lib/pass-card-image"
 import { InspectionStep } from "./checkout-inspection"
 import { visitsOnSale } from "@/lib/season-pass"
 import { DaysStep } from "./checkout-days-step"
 import { exactKindsOf, type DayKind, type Offers } from "./checkout-days"
+import { useCheckoutHolds } from "./use-checkout-holds"
 import { useCheckoutOffers } from "./use-checkout-offers"
 import { ownsKeys } from "./checkout-keys"
 
@@ -64,6 +65,8 @@ export interface CheckoutFlowProps {
   onDone?: () => void
   /** the publishable key of Stripe's embedded card form; with the two actions below it wires the flow, without them the card step is the placeholder */
   stripeKey?: string
+  /** holds the times tapped on the days step while the customer finishes (best effort); without it nothing is held */
+  onHold?: HoldDays
   /** called when the contact step passes: makes the pending pass and the card form's session */
   onBegin?: BeginCheckout
   /** called when Stripe says the card is saved: activates the pass */
@@ -81,7 +84,7 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish }: CheckoutFlowProps) {
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
   const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
@@ -105,6 +108,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
   const onDays = current.key === "days"
   const offersLoading = state.offers === null
   useCheckoutOffers(state, dispatch, onDays, season, onOffer)
+  useCheckoutHolds(state, onDays || current.key === "contact", season, onHold)
 
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
   const next = async () => {

@@ -224,7 +224,7 @@ export const passesCreate = defineHandler({
       })
       await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: pass.jobId, customerId: customerRow.id, jobId: pass.jobId, kind: "consent", detail: { marketingOptIn: input.consent.marketingOptIn, marketingChannels: input.consent.marketingChannels, source: input.consent.source }, who: whoOf(ctx), at: ctx.now })
     }
-    await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day)
+    await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day, { caller: ctx, strict: visitor })
     return passDetail(ctx, await loadPass(ctx, pass.id))
   },
 })

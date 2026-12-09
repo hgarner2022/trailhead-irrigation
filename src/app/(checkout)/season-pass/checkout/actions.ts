@@ -4,13 +4,13 @@ import { headers } from "next/headers"
 import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
-import { beginCheckoutWith, finishCheckoutWith, offerDaysWith, renewCheckoutWith, type CheckoutDeps } from "@/lib/pass/server/checkout"
+import { beginCheckoutWith, finishCheckoutWith, holdDaysWith, offerDaysWith, renewCheckoutWith, type CheckoutDeps } from "@/lib/pass/server/checkout"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { getStripe } from "@/lib/stripe/client"
 import { clientIpFrom } from "./client-ip"
 import type { Offers } from "./_screens/checkout-days"
-import type { BeginResult, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutSubmission, FinishResult } from "./_screens/checkout-submit"
+import type { BeginResult, HoldQuery, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutSubmission, FinishResult } from "./_screens/checkout-submit"
 
 // The checkout's two server actions. They run as the anonymous `public` principal, so they can only reach the four handlers
 // that principal is allowed (src/api/core/call.ts), and both return a problem for the screen instead of throwing. The
@@ -46,4 +46,9 @@ export async function renewCheckout(renewal: Pick<RenewalPrefill, "passId" | "to
   const result = await renewCheckoutWith(await deps(), renewal, submission, principal)
   if (result.ok) after(() => drain(db(), handlers))
   return result
+}
+
+/** The times tapped on the days step, held while the customer finishes (best effort: nothing is said when a hold is refused). */
+export async function holdDays(query: HoldQuery): Promise<boolean> {
+  return holdDaysWith(await deps(), query)
 }

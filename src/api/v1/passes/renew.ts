@@ -6,7 +6,7 @@ import { customerHasCard } from "@/lib/customer/card"
 import { cleanText } from "@/lib/format/contact"
 import { hasScope } from "@/lib/auth/principal"
 import { enqueueGeocode } from "@/lib/geocode"
-import { holdChosenDays } from "@/lib/pass/server/chosen-days"
+import { assertChosenDaysOpen, holdChosenDays } from "@/lib/pass/server/chosen-days"
 import { currentSeason } from "@/lib/pass/season"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import { makePassRows } from "@/lib/pass/server/rows"
@@ -45,6 +45,8 @@ export async function renewPass(ctx: Ctx, input: z.infer<typeof passCreateInput>
   const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
   if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
   if (!(p.kind !== "public" || input.consent)) throw new ApiError("invalid", "Accept the terms to reserve the season")
+  // A time the customer tapped that was taken meanwhile is refused now, before the pass is made active and the season reserved, so they pick again.
+  if (p.kind === "public") await assertChosenDaysOpen(ctx.db, ctx.organizationId, ctx, input.days.map(chosenDay), input.property.town, season, day)
 
   const org = ctx.organizationId
   const address = cleanText(input.property.address)
@@ -74,7 +76,7 @@ export async function renewPass(ctx: Ctx, input: z.infer<typeof passCreateInput>
     renewsJobId: old.id,
     now: ctx.now,
   })
-  await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day)
+  await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day, { caller: ctx })
   await recordChange(ctx, { customerId: old.customerId, jobId: pass.id, kind: "renewed", detail: { source: "renewal", name: "Season Pass", passNumber: pass.number, renewsJobId: old.id, from: old.id, season } })
   const c = input.consent
   await finishPurchase(ctx, pass, input.property.town, c ? { marketingOptIn: c.marketingOptIn, marketingChannels: c.marketingChannels } : undefined)
