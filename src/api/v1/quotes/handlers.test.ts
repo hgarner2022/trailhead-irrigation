@@ -12,6 +12,10 @@ import { adminKey, apiDb, ctxFor, ORG, owner, readKey, tech, writeKey } from "..
 import { customersCreate } from "../customers/handlers"
 import { eventsList } from "../events/handlers"
 import { jobsCreate } from "../jobs/handlers"
+import { paymentsRecord } from "../payments/handlers"
+import { visitsCreate } from "../visits/office"
+import { visitsGet } from "../visits/handlers"
+import { visitsMarkClosed } from "../visits/money"
 import { requestsArchive, requestsCreate, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "../requests/handlers"
 import { MAX_REQUESTS_PER_ADDRESS_PER_HOUR, MAX_REQUESTS_PER_EMAIL_PER_HOUR } from "../requests/create"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./handlers"
@@ -65,10 +69,10 @@ describe("requests.create", () => {
   it("keeps what was sent, makes no customer, job or visit, sends nothing to the person, and tells the office with a Home row and an email only", async () => {
     const customers = (await db.select().from(s.customer)).length
     const jobs = (await db.select().from(s.job)).length
-    const out = await callApi(visitor(), requestsCreate, requestInput({ email: "rosa.first@example.com" }))
+    const out = await callApi(visitor(), requestsCreate, requestInput({ email: "rosa.first@example.com", source: "booking-quote" }))
     expect(out).toEqual({ id: expect.any(String), received: true })
     const [row] = await db.select().from(s.request).where(eq(s.request.id, out.id))
-    expect(row).toMatchObject({ firstName: "Rosa", lastName: "Delgado", email: "rosa.first@example.com", street: expect.stringContaining("Spruce Ct"), zip: "80027", serviceName: "Christmas lights", words: "The roofline and two front trees.", source: "contact-form", seenAt: null, archivedAt: null, becameQuoteId: null, customerId: null })
+    expect(row).toMatchObject({ firstName: "Rosa", lastName: "Delgado", email: "rosa.first@example.com", street: expect.stringContaining("Spruce Ct"), zip: "80027", serviceName: "Christmas lights", words: "The roofline and two front trees.", source: "booking-quote", seenAt: null, archivedAt: null, becameQuoteId: null, customerId: null })
     expect((await db.select().from(s.customer)).length).toBe(customers)
     expect((await db.select().from(s.job)).length).toBe(jobs)
     expect((await messagesOf("request-received")).length).toBe(0)
@@ -532,6 +536,28 @@ describe("a quote made from a job that was waiting for one", () => {
     const live = (await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, job.id))).filter((l) => !l.cancelledAt)
     expect(live.map((l) => [l.name, l.unitPrice])).toEqual([["Lights", 1500]])
     await expect(callApi(staff(), quotesCreateFromJob, { jobId: job.id })).resolves.toMatchObject({ id: quote.id })
+  })
+
+  it("carries the quote's lines on the job's one visit, so the visit shows the price, Done and How is this paid? offer the quote total, and paying settles the job", async () => {
+    const job = await callApi(staff(), jobsCreate, { customerId: "c100", serviceKey: "lights", needsQuote: true })
+    const added = await callApi(staff(), visitsCreate, { jobId: job.id, serviceKey: "repair", scheduledOn: "2027-05-07" })
+    const visitId = added.id
+    const quote = await callApi(staff(), quotesCreateFromJob, { jobId: job.id })
+    await callApi(staff(), quotesUpdateLines, { id: quote.id, lines: [{ name: "Roofline lights", quantity: 1, unitPrice: 1500, taxable: false }, { name: "Porch columns", quantity: 1, unitPrice: 300, taxable: false }] })
+    await callApi(staff(), quotesSend, { id: quote.id })
+    await callApi(asLink(quote.id), quotesApprove, { id: quote.id })
+    const live = (await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, job.id))).filter((l) => !l.cancelledAt)
+    expect(live.map((l) => [l.name, l.unitPrice, l.visitId]).sort()).toEqual([["Porch columns", 300, visitId], ["Roofline lights", 1500, visitId]])
+    const shown = await callApi(staff(), visitsGet, { id: visitId })
+    expect(shown.amount).toBe(1800)
+    expect(shown.lineItems.filter((l) => !l.cancelledAt).map((l) => l.name).sort()).toEqual(["Porch columns", "Roofline lights"])
+    const done = await callApi(staff(), visitsMarkClosed, { id: visitId })
+    expect(done).toMatchObject({ status: "completed", amount: 1800 })
+    // "How is this paid?" offers what is unpaid on the visit: the quote total, not the repair's own price
+    await expect(callApi(staff(), paymentsRecord, { jobId: job.id, visitId, amount: 1801, method: "cash" })).rejects.toMatchObject({ code: expect.any(String) })
+    await callApi(staff(), paymentsRecord, { jobId: job.id, visitId, amount: 1800, method: "check", reference: "2210" })
+    const paid = await callApi(staff(), visitsGet, { id: visitId })
+    expect(paid).toMatchObject({ amount: 1800, chargedAt: expect.any(String) })
   })
 
   it("refuses a job that was already sold", async () => {
