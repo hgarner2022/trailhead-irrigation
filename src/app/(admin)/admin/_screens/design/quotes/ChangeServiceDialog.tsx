@@ -14,7 +14,7 @@ import type { QuoteRecord } from "./quote-model"
 export interface ChangeServiceDialogProps {
   quote: QuoteRecord
   onClose: () => void
-  onChange: (service: { name: string; price?: number }) => void
+  onChange: (service: { name: string; price?: number }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
   /** where the picker starts: the quote's own service when the catalogue has it (a story shows a changed one) */
   initialPick?: ServicePick
 }
@@ -33,7 +33,7 @@ export function ChangeServiceDialog({ quote, onClose, onChange, initialPick }: C
       confirmLabel="Change service"
       confirmDisabled={Boolean(missing)}
       slot="change-service-dialog"
-      onConfirm={async () => (chosen && onChange({ name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) }), { ok: true })}
+      onConfirm={async () => (chosen ? await onChange({ name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) }) : undefined) ?? { ok: true }}
     >
       <div className="flex flex-col gap-3">
         <ServicePicker value={pick} onChange={setPick} />

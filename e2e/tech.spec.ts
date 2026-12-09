@@ -28,17 +28,26 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await expect(page.getByRole("link", { name: "Customers" }).first()).toBeVisible()
   await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
+  // A tech has Quotes (the ones they made) and no Requests (docs/ROLES.md): the rail has the one and not the other, and the Requests address sends them Home.
+  await expect(page.getByRole("link", { name: /^Quotes/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: /^Requests/ })).toHaveCount(0)
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto("/admin")
   await settled(page)
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Jobs" })).toBeVisible()
-  await expect(page.getByRole("button", { name: /^More/ })).toHaveCount(0)
+  // On the phone Quotes is in More; Requests, Reports and Settings are not.
+  await page.getByRole("button", { name: /^More/ }).click()
+  await expect(page.getByRole("link", { name: /^Quotes/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: /^Requests/ })).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
   await page.screenshot({ path: "test-results/tech-375.png" })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.screenshot({ path: "test-results/tech-1280.png" })
   await page.goto("/admin/settings")
+  await expect(page).toHaveURL(/\/admin$/)
+  await page.goto("/admin/requests")
   await expect(page).toHaveURL(/\/admin$/)
 
   // Messages: the tech's own customer is there, the owner's is not, and opening the owner's customer by address finds nothing.

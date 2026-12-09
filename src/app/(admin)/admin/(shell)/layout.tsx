@@ -2,6 +2,8 @@ import "server-only"
 import { headers } from "next/headers"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { signOut } from "@/auth"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
+import { railCounts } from "@/lib/admin/requests-quotes-data"
 import { requireAdmin } from "@/lib/auth/guard"
 import { contactNobody, PRACTICE_MODE_BANNER } from "@/lib/contact-nobody"
 import { pastDueInvoices } from "./invoice-actions"
@@ -22,13 +24,15 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     await signOut({ redirectTo: "/admin/sign-in" })
   }
 
-  // A tech has no Reports or Settings, and the live shell has no Requests or Quotes (it has Invoices, on the rail), so More would open an empty sheet: a tech's bar has no More.
+  // A tech has no Reports, Settings or Requests, but has Quotes (the ones they made) and Invoices, so a tech's More holds them: Requests, Quotes and Invoices are in the rail and in More, each with its count.
+  const tech = principal.role === "tech"
+  const counts = await ctxFromSession().then((ctx) => railCounts(ctx, { tech, email: principal.email })).catch(() => ({ requests: 0, quotes: 0 }))
   // The Messages icon's badge: conversations with an unread reply. A failed read shows no badge rather than stopping the page.
   const unread = await unreadMessages()
   // Invoices are in the rail with the count of invoices past due; a failed read shows no count.
   const pastDue = await pastDueInvoices()
   return (
-    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={principal.role === "tech"} noMore={principal.role === "tech"} onSignOut={onSignOut} onSearch={searchAdmin} invoices={{ count: pastDue.ok ? pastDue.data : 0 }} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
+    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={tech} requests={tech ? undefined : { count: counts.requests }} quotes={{ count: counts.quotes }} invoices={{ count: pastDue.ok ? pastDue.data : 0 }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
       {children}
     </AdminShell>
   )

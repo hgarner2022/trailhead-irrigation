@@ -1,0 +1,216 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import userEvent from "@testing-library/user-event"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
+import { quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
+import type { QuoteOutType } from "@/api/v1/quotes/schemas"
+import type { RequestOutType } from "@/api/v1/requests/schemas"
+
+// The live Request, Request list, Quote and Quote list screens over the API's own shapes, with the server actions replaced: what each press asks of the API, what the page does with the answer, and what the
+// live page leaves out (deposits, a channel to choose, a note box) because the API does not have it.
+const push = vi.fn()
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }), usePathname: () => "/admin/quotes/q1" }))
+const actions = vi.hoisted(() => ({
+  markRequestSeen: vi.fn(async () => ({ ok: true, data: undefined })),
+  startQuote: vi.fn(async () => ({ ok: true, data: { id: "q-new", number: "Q-2027-0003", customerId: "c-new" } }) as { ok: true; data: { id: string; number: string; customerId: string } } | { ok: false; message: string }),
+  archiveRequest: vi.fn(async () => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
+  saveQuoteLines: vi.fn(async () => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
+  changeQuoteService: vi.fn(async () => ({ ok: true, data: undefined })),
+  sendQuote: vi.fn(async () => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
+  remindQuote: vi.fn(async () => ({ ok: true, data: undefined })),
+  reviseQuote: vi.fn(async () => ({ ok: true, data: { id: "q-rev", number: "Q-2027-0004" } })),
+  markQuoteApproved: vi.fn(async () => ({ ok: true, data: { jobId: "j1" } })),
+  archiveQuote: vi.fn(async () => ({ ok: true, data: undefined })),
+}))
+vi.mock("../(shell)/requests-quotes-actions", () => actions)
+
+import { RequestScreen } from "./RequestScreen"
+import { RequestsScreen } from "./RequestsScreen"
+import { QuoteScreen } from "./QuoteScreen"
+import { QuotesScreen } from "./QuotesScreen"
+
+const NOW = "2027-05-07T20:00:00Z"
+const request = (over: Partial<RequestOutType> = {}): RequestOutType => ({
+  id: "rq1", firstName: "Rosa", lastName: "Delgado", phone: "(970) 555-0166", email: "rosa@example.com", contact: "text", street: "212 Spruce Ct", town: "Louisville", zip: "80027", serviceKey: null,
+  serviceName: "Christmas lights", words: "The roofline and two front trees.", source: "contact-form", receivedAt: "2027-05-07T16:00:00.000Z", state: "new", archiveReason: null, becameQuoteId: null, becameJobId: null, customerId: null, ...over,
+})
+const quote = (over: Partial<QuoteOutType> = {}): QuoteOutType => ({
+  id: "q1", number: "Q-2027-0001", state: "draft", customerId: "c1", propertyId: "p1", requestId: null, jobId: null, createdBy: "ryan@example.com", serviceName: "Christmas lights", words: null,
+  lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, createdOn: "2027-05-07", sentOn: null, sentVia: null, decidedOn: null,
+  outcome: null, decidedBy: null, replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2027-05-07T15:00:00.000Z", ...over,
+})
+const party: QuoteParty = { customerName: "Rosa Delgado", first: "Rosa", phone: "(970) 555-0166", email: "rosa@example.com", street: "212 Spruce Ct", town: "Louisville" }
+const pageData = (over: Partial<QuoteOutType> = {}, extra: Partial<QuotePageData> = {}, next?: string): QuotePageData => {
+  const q = quote(over)
+  return { id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q2" ? next : undefined) }), others: [], job: undefined, timeline: [], meta: { l0: { taxable: false, serviceKey: null } }, ...extra }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  Object.defineProperty(window, "matchMedia", { writable: true, value: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) })
+})
+afterEach(() => vi.useRealTimers())
+
+describe("the Request page", () => {
+  const known = [{ id: "c9", name: "Rosa Delgado", email: "rosa@example.com", phone: "(970) 555-0166", street: "212 Spruce Ct, Louisville" }]
+  it("marks a New request seen once when it opens, and shows no job button and no note box", async () => {
+    render(<RequestScreen request={requestDataOf(request())} known={[]} timeline={[]} now={NOW} />)
+    await waitFor(() => expect(actions.markRequestSeen).toHaveBeenCalledWith("rq1"))
+    expect(actions.markRequestSeen).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Send a quote" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Create job" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Add note" })).toBeNull()
+  })
+  it("does not mark a request seen that already is", () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} />)
+    expect(actions.markRequestSeen).not.toHaveBeenCalled()
+  })
+  it("Send a quote states the effect with no service to pick, makes the quote and takes Ryan to it", async () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={known} timeline={[]} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Send a quote" }))
+    const dialog = screen.getByRole("dialog")
+    expect(within(dialog).queryByRole("combobox")).toBeNull()
+    expect(within(dialog).getByText(/Make a quote to price and send for Rosa Delgado, who is already a customer\. No job is made until it is approved\. Nothing is sent to Rosa yet\./)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send a quote" }))
+    await waitFor(() => expect(actions.startQuote).toHaveBeenCalledWith("rq1"))
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/quotes/q-new?new=1"))
+  })
+  it("says why in the dialog when the API refuses", async () => {
+    actions.startQuote.mockResolvedValueOnce({ ok: false, message: "This request was archived" })
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Send a quote" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send a quote" }))
+    expect(await screen.findByText("This request was archived")).toBeInTheDocument()
+    expect(push).not.toHaveBeenCalled()
+  })
+  it("Archive asks why and sends the API's reason", async () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }))
+    const dialog = screen.getByRole("dialog")
+    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "Question answered" } })
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive request" }))
+    await waitFor(() => expect(actions.archiveRequest).toHaveBeenCalledWith("rq1", "question-answered"))
+  })
+  it("a request that became a quote opens the plain page that links the quote by its number", () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", becameQuoteId: "q1", customerId: "c1" }), { quoteNumber: "Q-2027-0001" })} known={[]} timeline={[]} now={NOW} />)
+    expect(screen.getByRole("heading", { level: 1, name: "This request became a quote" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Open quote" })).toHaveAttribute("href", "/admin/quotes?quote=Q-2027-0001")
+  })
+})
+
+describe("the Requests list", () => {
+  it("opens a request's own page", async () => {
+    render(<RequestsScreen requests={[requestDataOf(request())]} known={[]} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Rosa Delgado" }))
+    expect(push).toHaveBeenCalledWith("/admin/requests/rq1")
+  })
+  it("says there are none yet", () => {
+    render(<RequestsScreen requests={[]} known={[]} now={NOW} />)
+    expect(screen.getByText("No requests yet")).toBeInTheDocument()
+  })
+})
+
+describe("the Quote page, a Draft", () => {
+  it("saves a typed price a moment after the last keystroke, keeping the line's tax flag, and not before", async () => {
+    vi.useFakeTimers()
+    render(<QuoteScreen data={pageData({}, { meta: { l0: { taxable: true, serviceKey: "lights" } } })} now={NOW} />)
+    const box = screen.getByRole("textbox", { name: "Price for Roofline" })
+    fireEvent.change(box, { target: { value: "9" } })
+    fireEvent.change(box, { target: { value: "90" } })
+    fireEvent.change(box, { target: { value: "900" } })
+    await act(async () => void (await vi.advanceTimersByTimeAsync(300)))
+    expect(actions.saveQuoteLines).not.toHaveBeenCalled()
+    await act(async () => void (await vi.advanceTimersByTimeAsync(400)))
+    expect(actions.saveQuoteLines).toHaveBeenCalledTimes(1)
+    expect(actions.saveQuoteLines).toHaveBeenCalledWith("q1", [{ name: "Roofline", description: null, quantity: 1, unitPrice: 900, taxable: true, serviceKey: "lights" }])
+  })
+  it("draws no deposit anywhere (deposits are not built)", () => {
+    render(<QuoteScreen data={pageData({}, {})} now={NOW} />)
+    expect(screen.queryByText("Deposit")).toBeNull()
+    expect(screen.queryByRole("radio", { name: "Dollars" })).toBeNull()
+  })
+  it("Send saves what is waiting first, then sends, telling the customer", async () => {
+    render(<QuoteScreen data={pageData({}, {})} now={NOW} />)
+    fireEvent.change(screen.getByRole("textbox", { name: "Price for Roofline" }), { target: { value: "700" } })
+    fireEvent.click(screen.getAllByRole("button", { name: "Send a quote" })[0]!)
+    const dialog = screen.getByRole("dialog")
+    // the API picks the channel: there is nothing to choose
+    expect(within(dialog).queryByText("Send by")).toBeNull()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send the quote" }))
+    await waitFor(() => expect(actions.sendQuote).toHaveBeenCalledWith("q1", true))
+    expect(actions.saveQuoteLines.mock.invocationCallOrder[0]!).toBeLessThan(actions.sendQuote.mock.invocationCallOrder[0]!)
+    expect(actions.saveQuoteLines).toHaveBeenCalledWith("q1", [expect.objectContaining({ unitPrice: 700 })])
+  })
+  it("Send without telling sends nothing to the customer", async () => {
+    render(<QuoteScreen data={pageData({ lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 700, taxable: false, serviceKey: null }], total: 700, amount: 700 })} now={NOW} />)
+    fireEvent.click(screen.getAllByRole("button", { name: "Send a quote" })[0]!)
+    const dialog = screen.getByRole("dialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "More ways" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Send without telling Rosa/ }))
+    await waitFor(() => expect(actions.sendQuote).toHaveBeenCalledWith("q1", false))
+  })
+  it("shows the API's refusal in the dialog and does not claim the quote was sent", async () => {
+    actions.sendQuote.mockResolvedValueOnce({ ok: false, message: "Rosa has no mobile or email to send the quote to." })
+    render(<QuoteScreen data={pageData({ lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 700, taxable: false, serviceKey: null }], total: 700, amount: 700 })} now={NOW} />)
+    fireEvent.click(screen.getAllByRole("button", { name: "Send a quote" })[0]!)
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send the quote" }))
+    expect(await screen.findByText("Rosa has no mobile or email to send the quote to.")).toBeInTheDocument()
+  })
+})
+
+describe("the Quote page, once it is out", () => {
+  const sent = (over: Partial<QuoteOutType> = {}) => pageData({ state: "sent", sentOn: "2027-05-06", sentVia: "text", lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 700, taxable: false, serviceKey: null }], total: 700, amount: 700, quoteUrl: "https://site.test/quote/Q-2027-0001?token=t", ...over })
+  it("reminds with the API's fixed message: no channel to choose and no line to add", async () => {
+    render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Send a quote reminder" }))
+    const dialog = screen.getByRole("dialog")
+    expect(within(dialog).queryByText("Send by")).toBeNull()
+    expect(within(dialog).queryByText("Add a line")).toBeNull()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send the reminder" }))
+    await waitFor(() => expect(actions.remindQuote).toHaveBeenCalledWith("q1"))
+  })
+  it("links the customer's own page with its signed address", () => {
+    render(<QuoteScreen data={sent()} now={NOW} />)
+    expect(screen.getByRole("link", { name: "Open the quote page" })).toHaveAttribute("href", "https://site.test/quote/Q-2027-0001?token=t")
+  })
+  it("Revise makes the new Draft and takes Ryan to it", async () => {
+    render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Revise" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Revise the quote" }))
+    await waitFor(() => expect(actions.reviseQuote).toHaveBeenCalledWith("q1"))
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/quotes/q-rev"))
+  })
+  it("Mark approved with or without telling the customer", async () => {
+    render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.click(screen.getByRole("button", { name: "Mark approved" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Mark approved and tell Rosa/ }))
+    await waitFor(() => expect(actions.markQuoteApproved).toHaveBeenCalledWith("q1", true))
+  })
+  it("Archive names its reason", async () => {
+    render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.pointerDown(screen.getByRole("button", { name: "More" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive quote" }))
+    await waitFor(() => expect(actions.archiveQuote).toHaveBeenCalledWith("q1", "no-answer"))
+  })
+  it("an approved quote links the job it made, and a replaced one links the new quote", () => {
+    const { unmount } = render(<QuoteScreen data={pageData({ state: "approved", sentOn: "2027-05-06", outcome: "approved", decidedOn: "2027-05-07", decidedBy: "customer", jobId: "j1", total: 700, amount: 700 }, { job: undefined })} now={NOW} />)
+    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=j1")
+    unmount()
+    render(<QuoteScreen data={pageData({ state: "replaced", sentOn: "2027-05-06", replacedByQuoteId: "q2", total: 700, amount: 700 }, { others: [quoteRecordOf(quote({ id: "q2", number: "Q-2027-0002", replacesQuoteId: "q1" }), party)] }, "Q-2027-0002")} now={NOW} />)
+    expect(screen.getByRole("link", { name: "Open the new quote" })).toBeInTheDocument()
+  })
+})
+
+describe("the Quotes list", () => {
+  it("opens a quote by its id and has no Deposit column", () => {
+    const q = quoteRecordOf(quote({ state: "sent", sentOn: "2027-05-06", sentVia: "text", total: 700, amount: 700 }), party)
+    render(<QuotesScreen quotes={[q]} ids={{ "Q-2027-0001": "q1" }} now={NOW} />)
+    expect(screen.getByRole("link", { name: "Q-2027-0001" })).toHaveAttribute("href", "/admin/quotes/q1")
+    expect(screen.queryByRole("columnheader", { name: "Deposit" })).toBeNull()
+  })
+  it("says there are none yet", () => {
+    render(<QuotesScreen quotes={[]} ids={{}} now={NOW} />)
+    expect(screen.getByText("No quotes yet")).toBeInTheDocument()
+  })
+})

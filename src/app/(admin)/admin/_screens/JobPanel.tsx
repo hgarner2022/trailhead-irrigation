@@ -19,6 +19,7 @@ import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
 import { JobCollectDialog } from "./JobCollect"
 import { JobLinesSection, TotalWords } from "./JobLinesSection"
 import { JobMoneySection } from "./JobMoneySection"
+import { JobQuoteLink } from "./JobQuoteLink"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { MoneyPill, StagePill } from "./JobPills"
 import { PanelNotes } from "./PanelNotes"
@@ -121,6 +122,7 @@ export function JobPanel({ data, today, jobId, open, onOpenChange, readOnly = fa
   const rec: RecordFact[] = [
     ["Customer", <RecordLink key="c" kind="customer" id={row.customerId} href={customerUrl(row.customerId)} className="text-primary-dark underline underline-offset-2">{row.name}</RecordLink>],
     ...(row.property ? ([["Property", row.property]] as RecordFact[]) : []),
+    ...(canAct && actions?.openQuote && (row.stage === "needs-a-quote" || row.stage === "quoted") ? ([["Quote", <JobQuoteLink key="quote" jobId={row.id} openQuote={actions.openQuote} />]] as RecordFact[]) : []),
     ["Total", <TotalWords key="total" total={row.total} lines={facts.lines} />],
     ...(facts.held > 0 ? ([["Paid", `$${facts.held.toLocaleString("en-US")}`]] as RecordFact[]) : []),
     ...(row.owed > 0 ? ([["Unpaid", `$${row.owed.toLocaleString("en-US")}`]] as RecordFact[]) : []),

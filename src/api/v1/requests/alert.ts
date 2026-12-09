@@ -24,7 +24,7 @@ export async function alertRequest(ctx: Ctx, request: { id: string; firstName: s
     origin: readAppUrl(),
     title: message.replace(/\.$/, ""),
     detail: message,
-    // the Requests page waits for the screens; until then the email opens the admin
-    path: "/admin",
+    // the email opens the request's own page
+    path: `/admin/requests/${encodeURIComponent(request.id)}`,
   })
 }

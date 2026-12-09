@@ -24,6 +24,6 @@ export async function alertDecided(ctx: Ctx, quote: Pick<QuoteRow, "id" | "numbe
     origin: readAppUrl(),
     title: message.replace(/\.$/, ""),
     detail: message,
-    path: jobId ? `/admin/jobs?job=${encodeURIComponent(jobId)}` : "/admin",
+    path: `/admin/quotes/${encodeURIComponent(quote.id)}`,
   })
 }
