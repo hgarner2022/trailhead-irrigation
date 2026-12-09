@@ -214,6 +214,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
             quote={q}
             autoFocusPrice={autoFocusPrice}
             deposits={!live}
+            sendOnPhone={phone}
             onPrice={actions.price}
             onCancelLine={(id) => actions.setLineCanceled(id, true)}
             onRestoreLine={(id) => actions.setLineCanceled(id, false)}

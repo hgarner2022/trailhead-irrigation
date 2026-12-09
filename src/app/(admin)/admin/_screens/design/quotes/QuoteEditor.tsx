@@ -35,9 +35,11 @@ export interface QuoteEditorProps {
   autoFocusPrice?: boolean
   /** draw the optional deposit (the prototype does; the live page does not, deposits are not built) */
   deposits?: boolean
+  /** draw the card's own Send a quote on a phone; the office page leaves it out there (the pinned footer has the one Send), the field app keeps it */
+  sendOnPhone?: boolean
 }
 
-export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEditLine, onAddLine, onDeposit, onSend, autoFocusPrice, deposits = true }: QuoteEditorProps) {
+export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEditLine, onAddLine, onDeposit, onSend, autoFocusPrice, deposits = true, sendOnPhone = true }: QuoteEditorProps) {
   const total = linesTotal(quote.lines)
   const draft = quote.depositDraft ?? NONE
   const result = depositOf(total, draft)
@@ -73,7 +75,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
       </div>
       {deposits && <DepositControl total={total} draft={draft} amount={result.amount} problem={result.problem} onChange={onDeposit} />}
       <div data-slot="quote-editor-footer" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4">
-        <Button size="touch" type="button" className="w-full max-sm:hidden sm:w-auto" disabled={Boolean(missing)} aria-describedby={missing ? MISSING_ID : undefined} onClick={onSend}>
+        <Button size="touch" type="button" className={cn("w-full sm:w-auto", !sendOnPhone && "max-sm:hidden")} disabled={Boolean(missing)} aria-describedby={missing ? MISSING_ID : undefined} onClick={onSend}>
           Send a quote
         </Button>
         {missing && (
