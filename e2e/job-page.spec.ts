@@ -16,12 +16,13 @@ test.beforeAll(async () => {
   await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, $3, $4, $5, $6)", [NORA.id, ORG_ID, NORA.first, NORA.last, NORA.email, NORA.phone])
   await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, $4, 'Erie', 6)", [`prop_${NORA.id}`, ORG_ID, NORA.id, NORA.address])
   const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
-  const job = (id: string) => sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, 'office', $5)", [id, ORG_ID, NORA.id, `prop_${NORA.id}`, dayFromToday(-8)])
+  // a job that needs a quote is not sold yet (jobs.create with needsQuote leaves sold_on empty and the source is the site)
+  const job = (id: string, needsQuote = false) => sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, $5, $6)", [id, ORG_ID, NORA.id, `prop_${NORA.id}`, needsQuote ? "site" : "office", needsQuote ? null : dayFromToday(-8)])
   const visit = (id: string, jobId: string, status: string, on: string, time: string) =>
     sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order, completed_on) values ($1, $2, $3, $4, $5, $6, 'repair', $7, $8, $9, $10, 60, 1, $11)", [id, ORG_ID, jobId, NORA.id, `prop_${NORA.id}`, svc!.id, status, OWNER.id, on, time, status === "completed" ? on : null])
   const line = (id: string, jobId: string, name: string, price: number, visitId: string | null, cancelled = false) =>
     sql(`insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price${cancelled ? ", cancelled_at" : ""}) values ($1, $2, $3, $4, $5, $6, $7${cancelled ? ", now()" : ""})`, [id, ORG_ID, jobId, svc!.id, visitId, name, price])
-  await job(NJ.quote)
+  await job(NJ.quote, true)
   await line("li_nora_quote", NJ.quote, "Sprinkler system installation", 0, null)
   await job(NJ.canceled)
   await visit("vis_nora_canceled", NJ.canceled, "cancelled", dayFromToday(5), "10:00")
@@ -38,12 +39,12 @@ test.beforeAll(async () => {
   await sql("insert into event (id, organization_id, about, about_id, customer_id, job_id, kind, detail, who) values ('evt_e2e_nora_note', $1, 'job', $2, $3, $2, 'note', $4::jsonb, $5)", [ORG_ID, NJ.two, NORA.id, JSON.stringify({ text: "Zone 4 head is cracked; bring a spare for the return visit." }), OWNER.email])
 })
 
-const STATES: { name: string; job: () => Promise<string | undefined>; reads: RegExp }[] = [
+const STATES: { name: string; job: () => Promise<string | undefined>; reads: RegExp; notContains?: RegExp }[] = [
   { name: "scheduled", job: () => jobOfVisit(VISIT_IDS.mayaComing), reads: /Scheduled/ },
   { name: "today", job: () => jobOfVisit(VISIT_IDS.chrisToday), reads: /Mark complete/ },
   { name: "paid", job: () => jobOfVisit("vis_e2e_maya_past"), reads: /Paid in full/ },
   { name: "invoice-out", job: () => jobOfInvoice("inv_e2e_ivy_out"), reads: /Invoice INV-2026-0902/ },
-  { name: "needs-a-quote", job: async () => NJ.quote, reads: /Needs a quote/ },
+  { name: "needs-a-quote", job: async () => NJ.quote, reads: /Needs a quote/, notContains: /Sold/ },
   { name: "canceled", job: async () => NJ.canceled, reads: /Canceled/ },
   { name: "canceled-line", job: async () => NJ.cut, reads: /Drip zone/ },
   { name: "two-visits-and-a-note", job: async () => NJ.two, reads: /Zone 4 head is cracked/ },
@@ -61,6 +62,7 @@ for (const state of STATES) {
       await settled(page)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await expect(page.locator('[data-slot="record-page"]')).toContainText(state.reads)
+      if (state.notContains) await expect(page.locator('[data-slot="record-page"]')).not.toContainText(state.notContains)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow, `${state.name} at ${width}: sideways scroll`).toBeLessThanOrEqual(0)
       await page.screenshot({ path: `test-results/job-${state.name}-${width}.png` })
