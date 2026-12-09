@@ -1,5 +1,5 @@
-import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS } from "./harness/data"
-import { expect, payLink, postStripe, signIn, sql, stripeCalls, test } from "./fixtures"
+import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
+import { expect, payLink, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test } from "./fixtures"
 
 // 1. A customer signs in by emailed link and reads their account.
 test("a customer asks for a sign-in link, signs in, reads Home and Visits and opens a visit", async ({ page }) => {
@@ -91,4 +91,47 @@ test("a customer opens the pay link, is handed to Stripe, and the signed webhook
   await page.getByRole("region", { name: "Visits" }).getByRole("link", { name: "Receipt" }).click()
   await expect(page).toHaveURL(/\/account\/receipts\//)
   await expect(page.getByText("$145").first()).toBeVisible()
+})
+
+// 9. A customer opens the link in a quote's text, with no sign-in, and approves: the quote becomes a job exactly once and Home shows it.
+// The office screens for making and sending a quote are not built yet (the handler tests walk them), so the sent quote is written the way `quotes.send` leaves it: lines frozen, sent today.
+test("a customer opens a quote's signed link, approves it, and the office sees the job and a Home row", async ({ page, browser }) => {
+  const tom = CUSTOMERS.tom
+  const quote = { id: "quo_e2e_tom", number: "Q-2099-0001" }
+  const lines = JSON.stringify([{ name: "Roofline lights", description: "Front of the house.", quantity: 1, unitPrice: 900, taxable: false }, { name: "Porch columns", description: null, quantity: 1, unitPrice: 300, taxable: false }])
+  await sql(
+    "insert into quote (id, organization_id, customer_id, property_id, number, created_by, service_name, lines, amount, tax, total, created_on, sent_on, sent_via) values ($1, 'org_trailhead', $2, $3, $4, $5, 'Christmas lights', $6::jsonb, 1200, 0, 1200, $7, $7, 'none')",
+    [quote.id, tom.id, `prop_${tom.id}`, quote.number, OWNER.email, lines, dayFromToday(-1)],
+  )
+
+  // a wrong token and another number open the quote link's own not-found page, and decide nothing
+  await page.goto(quoteLink(quote.id, quote.number).replace(/token=.{4}/, "token=xxxx"))
+  await expect(page.getByRole("heading", { level: 1, name: "We can't open that quote" })).toBeVisible()
+  await page.goto(quoteLink(quote.id, "Q-2099-0002"))
+  await expect(page.getByRole("heading", { level: 1, name: "We can't open that quote" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0)
+
+  await page.goto(quoteLink(quote.id, quote.number))
+  await expect(page.getByRole("heading", { level: 1, name: "Your quote" })).toBeVisible()
+  await expect(page.getByText(`Hi Tom, here is quote ${quote.number} for Christmas lights at 77 Powers Ln.`)).toBeVisible()
+  await expect(page.getByText("Roofline lights")).toBeVisible()
+  await expect(page.getByText("$1,200").first()).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
+
+  await page.getByRole("button", { name: "Approve" }).dblclick()
+  await expect(page.getByText("Approved", { exact: true })).toBeVisible()
+  await expect.poll(async () => (await sql<{ n: string }>("select count(*)::text as n from job where quote_id = $1", [quote.id]))[0]?.n).toBe("1")
+  const [approved] = await sql<{ outcome: string; decided_by: string }>("select outcome, decided_by from quote where id = $1", [quote.id])
+  expect(approved).toEqual({ outcome: "approved", decided_by: "customer" })
+
+  // reopening the same link says approved, and nothing more is made
+  await page.reload()
+  await expect(page.getByText("Approved", { exact: true })).toBeVisible()
+  expect((await sql<{ n: string }>("select count(*)::text as n from job where quote_id = $1", [quote.id]))[0]?.n).toBe("1")
+
+  const office = await (await browser.newContext()).newPage()
+  await signIn(office, OWNER.email, "/admin")
+  await settled(office)
+  await expect(office.getByRole("link", { name: new RegExp(`Tom Okafor approved quote ${quote.number}, \\$1,200`) })).toBeVisible()
+  await office.context().close()
 })

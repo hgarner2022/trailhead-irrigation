@@ -32,10 +32,18 @@ export interface QuoteScreenProps {
   onApprove?: () => void
   onDecline?: () => void
   onAddCard?: () => void
+  /** the live page has no card step yet (deposits and saved cards are not built): false leaves "Add your card" out. Default true, the prototype. */
+  addCard?: boolean
+  /** a decision is on its way: the two buttons wait */
+  pending?: boolean
+  /** why the last press did not go through, in words */
+  problem?: string
 }
 
 function Lines({ quote }: { quote: QuoteView }) {
-  return <PriceLines data-slot="quote-lines" lines={quote.lines.map((l) => ({ name: l.name, value: money(l.amount), notes: [l.description] }))} />
+  const lines = quote.lines.map((l) => ({ name: l.name, value: money(l.amount), notes: [l.description] }))
+  // the invoice's own word for it, and only when the quote carries tax
+  return <PriceLines data-slot="quote-lines" lines={quote.tax ? [...lines, { name: "Tax", value: money(quote.tax) }] : lines} />
 }
 
 function Total({ quote, deposit = true }: { quote: QuoteView; deposit?: boolean }) {
@@ -72,16 +80,21 @@ function ReachButtons({ text, className }: { text: string; className?: string })
   )
 }
 
-function Open({ quote, onApprove, onDecline }: Pick<QuoteScreenProps, "quote" | "onApprove" | "onDecline">) {
+function Open({ quote, onApprove, onDecline, pending, problem }: Pick<QuoteScreenProps, "quote" | "onApprove" | "onDecline" | "pending" | "problem">) {
   return (
     <>
       <Lines quote={quote} />
       <Total quote={quote} />
+      {problem ? (
+        <p role="alert" data-slot="quote-problem" className="mt-4 text-base text-destructive">
+          {problem}
+        </p>
+      ) : null}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <Button type="button" size="lg" className="w-full sm:order-2" onClick={onApprove}>
+        <Button type="button" size="lg" className="w-full sm:order-2" onClick={onApprove} disabled={pending}>
           {approveLabel(quote)}
         </Button>
-        <Button type="button" size="lg" variant="outline" className="w-full sm:order-1" onClick={onDecline}>
+        <Button type="button" size="lg" variant="outline" className="w-full sm:order-1" onClick={onDecline} disabled={pending}>
           Decline
         </Button>
       </div>
@@ -90,7 +103,7 @@ function Open({ quote, onApprove, onDecline }: Pick<QuoteScreenProps, "quote" | 
   )
 }
 
-function Approved({ quote, depositPaid, cardSaved, onAddCard }: Pick<QuoteScreenProps, "quote" | "depositPaid" | "cardSaved" | "onAddCard">) {
+function Approved({ quote, depositPaid, cardSaved, onAddCard, addCard }: Pick<QuoteScreenProps, "quote" | "depositPaid" | "cardSaved" | "onAddCard" | "addCard">) {
   return (
     <>
       <Lines quote={quote} />
@@ -113,7 +126,7 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard }: Pick<QuoteScreen
         </>
       ) : cardSaved ? (
         <p data-slot="quote-card-saved" className="mt-2 text-base text-foreground">{`Card added: ${cardSaved}.`}</p>
-      ) : (
+      ) : addCard === false ? null : (
         <div data-slot="quote-add-card" className="mt-4 border-t border-border pt-4">
           <Button type="button" variant="outline" size="lg" className="w-full" onClick={onAddCard}>
             Add your card
@@ -162,7 +175,7 @@ function Gone({ title, line, quote }: { title: string; line: string; quote: Quot
 
 const HEADLINE: Record<QuoteStatus, string> = { open: "Your quote", approved: "Your quote", declined: "Your quote", replaced: "Your quote", "old-link": "We can't open that quote" }
 
-export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, onDecline, onAddCard }: QuoteScreenProps) {
+export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, onDecline, onAddCard, addCard, pending, problem }: QuoteScreenProps) {
   return (
     <main data-slot="quote-screen" data-status={status} className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
       <Card className="h-fit w-full max-w-md">
@@ -174,8 +187,8 @@ export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, 
               Hi {quote.firstName}, here is quote {quote.number} for {quoteOf(quote)}.
             </p>
           )}
-          {status === "open" && <Open quote={quote} onApprove={onApprove} onDecline={onDecline} />}
-          {status === "approved" && <Approved quote={quote} depositPaid={depositPaid} cardSaved={cardSaved} onAddCard={onAddCard} />}
+          {status === "open" && <Open quote={quote} onApprove={onApprove} onDecline={onDecline} pending={pending} problem={problem} />}
+          {status === "approved" && <Approved quote={quote} depositPaid={depositPaid} cardSaved={cardSaved} onAddCard={onAddCard} addCard={addCard} />}
           {status === "declined" && <Declined quote={quote} />}
           {status === "replaced" && <Gone title="This quote was replaced." line="Text Ryan or call Ryan with a question." quote={quote} />}
           {status === "old-link" && <Gone title="This quote link is old or wrong." line="Sign in, or text or call Ryan." quote={null} />}

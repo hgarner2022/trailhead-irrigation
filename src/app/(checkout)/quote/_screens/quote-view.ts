@@ -24,6 +24,8 @@ export interface QuoteView {
   lines: QuoteLineView[]
   /** whole dollars */
   total: number
+  /** whole dollars of sales tax, added per line; absent or 0 draws no tax line (the prototype's quotes carry none) */
+  tax?: number
   /** whole dollars, set only when Ryan asked for one */
   deposit: number | null
   /** the deposit's payment once paid: "View the receipt" opens its printable receipt page, the one receipt address */
