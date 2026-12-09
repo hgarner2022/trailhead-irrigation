@@ -50,6 +50,12 @@ describe("customerPageOf", () => {
     expect(d.quotes).toEqual([expect.objectContaining({ id: "Q-2026-0007", amount: "$1,200", statusLabel: "Sent" })])
   })
 
+  it("carries the customer's story as Notes and history, newest first as the API sends it", () => {
+    const timeline = [{ id: "n1", at: "2026-11-10T16:00:00Z", actor: "Ryan", what: "Back gate sticks", kind: "event" as const }]
+    const d = page({ client: { ...dana, timeline } })
+    expect(d.notes).toEqual(timeline)
+  })
+
   it("is New for a customer with no job, and offers no pass block", () => {
     const nora: Client = { id: "c-nora", firstName: "Nora", town: "Erie", jobberUrl: "", hasPass: false, app: true }
     const d = page({ client: nora })
