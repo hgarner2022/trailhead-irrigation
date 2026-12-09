@@ -1,0 +1,19 @@
+import type { Outcome as ActionOutcome } from "../action-types"
+
+// What the Invoices list and the invoice page call. The server actions in `(shell)/invoice-actions.ts` are these; a story hands in fakes.
+export interface InvoiceActions {
+  /** `invoices.remind`; refused in words when a reminder already went today */
+  remind: (invoiceId: string, number: string) => Promise<ActionOutcome>
+  /** `payments.record` on the invoice's job: a check, Venmo or cash that settles the open invoice */
+  record: (jobId: string, input: { method: "check" | "venmo" | "cash"; amount: number; reference?: string }) => Promise<ActionOutcome>
+  /** `invoices.cancel` (an admin's) */
+  cancel: (invoiceId: string) => Promise<ActionOutcome>
+}
+
+/** Who a message reaches, as the confirmations word it. */
+export interface InvoiceContact {
+  first: string
+  channel: "text" | "email"
+  phone: string
+  email: string
+}

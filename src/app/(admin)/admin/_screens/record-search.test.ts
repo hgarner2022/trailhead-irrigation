@@ -29,18 +29,18 @@ describe("searchRecords", () => {
     expect(searchRecords(jobsData, JOBS_TODAY, digits).some((h) => h.kind === "customer" && h.id === withStreet.id)).toBe(true)
   })
 
-  it("finds a pass by its number and opens its job", () => {
+  it("finds a pass by its number and opens its page", () => {
     const pass = jobsData.jobs!.find((j) => j.passNumber)!
     const hits = searchRecords(jobsData, JOBS_TODAY, pass.passNumber!.toLowerCase())
     expect(hits).toContainEqual(expect.objectContaining({ kind: "job", id: pass.id, href: `/admin/jobs?job=${pass.id}` }))
   })
 
-  it("finds an invoice that is out by its number, whole or in part, titled with the number, and opens its job", () => {
+  it("finds an invoice that is out by its number, whole or in part, titled with the number, and opens its page", () => {
     const job = jobsData.jobs!.find((j) => j.invoice)!
     const number = job.invoice!.number
     for (const query of [number, number.toLowerCase(), number.slice(-4)]) {
       const hit = searchRecords(jobsData, JOBS_TODAY, query).find((h) => h.kind === "invoice")
-      expect(hit).toMatchObject({ id: job.invoice!.id, title: number, href: `/admin/jobs?job=${job.id}` })
+      expect(hit).toMatchObject({ id: job.invoice!.id, title: number, href: `/admin/invoices/${job.invoice!.id}` })
       expect(hit!.detail).toMatch(/Invoice sent|Past due/)
     }
   })

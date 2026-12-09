@@ -35,7 +35,8 @@ export function lineDate(at: string, now: Date = new Date()): string {
 export interface NotesAndHistoryProps {
   /** the story, newest first */
   lines: TimelineLine[]
-  onAddNote: (text: string) => Promise<NoteOutcome>
+  /** left out where the record takes no note of its own (an invoice's story is only what happened to it): no form is drawn */
+  onAddNote?: (text: string) => Promise<NoteOutcome>
   /** today, for the year on an older line; the clock when left out */
   now?: Date
   /** inside a `SectionCard` that already carries the title: draw no heading of its own */
@@ -77,7 +78,7 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
     setProblem("")
     start(async () => {
       try {
-        const out = await onAddNote(note)
+        const out = await onAddNote!(note)
         if (out.ok) {
           setText("")
           toast("Note added")
@@ -93,6 +94,7 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
   return (
     <section aria-labelledby={bare ? undefined : `${id}-heading`} data-slot="notes-and-history" className={className}>
       {!bare && <SectionHeading id={`${id}-heading`}>Notes and history</SectionHeading>}
+      {onAddNote && (
       <form onSubmit={submit} className={bare ? undefined : "mt-2"}>
         <FormRow label="Add a note">
           <Textarea value={text} maxLength={NOTE_MAX} rows={3} onChange={(e) => setText(e.target.value)} />
@@ -104,8 +106,9 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
           {problem}
         </p>
       </form>
+      )}
       {shown.length === 0 ? (
-        <EmptyState size="sm" className="mt-3" title="No notes or history yet." line="Add a note and it shows here." />
+        <EmptyState size="sm" className="mt-3" title="No notes or history yet." line={onAddNote ? "Add a note and it shows here." : undefined} />
       ) : (
         <ol className="mt-3 divide-y divide-border">
           {shown.map((line) => (

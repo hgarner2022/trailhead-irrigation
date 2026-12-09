@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/blocks/AdminShell"
 import { signOut } from "@/auth"
 import { requireAdmin } from "@/lib/auth/guard"
 import { contactNobody, PRACTICE_MODE_BANNER } from "@/lib/contact-nobody"
+import { pastDueInvoices } from "./invoice-actions"
 import { messageActions } from "./message-action-set"
 import { unreadMessages } from "./messages-actions"
 import { searchAdmin } from "./search-action"
@@ -21,11 +22,13 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
     await signOut({ redirectTo: "/admin/sign-in" })
   }
 
-  // A tech has no Reports or Settings, and the live shell has no Requests, Quotes or Invoices, so More would open an empty sheet: a tech's bar has no More.
+  // A tech has no Reports or Settings, and the live shell has no Requests or Quotes (it has Invoices, on the rail), so More would open an empty sheet: a tech's bar has no More.
   // The Messages icon's badge: conversations with an unread reply. A failed read shows no badge rather than stopping the page.
   const unread = await unreadMessages()
+  // Invoices are in the rail with the count of invoices past due; a failed read shows no count.
+  const pastDue = await pastDueInvoices()
   return (
-    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={principal.role === "tech"} noMore={principal.role === "tech"} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
+    <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={principal.role === "tech"} noMore={principal.role === "tech"} onSignOut={onSignOut} onSearch={searchAdmin} invoices={{ count: pastDue.ok ? pastDue.data : 0 }} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
       {children}
     </AdminShell>
   )

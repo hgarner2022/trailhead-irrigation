@@ -90,7 +90,7 @@ export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, 
           </div>
         )}
         <div data-slot="record-page-body" className="grid items-start gap-4 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div data-slot="record-page-main" className={cn("flex min-w-0 flex-col gap-4", actions && "max-lg:pb-16")}>
+          <div data-slot="record-page-main" className={cn("flex min-w-0 flex-col gap-4")}>
             {children}
           </div>
           {aside && (

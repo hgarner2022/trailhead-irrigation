@@ -45,7 +45,7 @@ export function telHref(phone: string): string {
   return `tel:+${digits.length === 10 ? `1${digits}` : digits}`
 }
 
-const ROW = "flex gap-2"
+const ROW = "flex justify-start gap-2"
 const ICON = "size-4 shrink-0 text-muted-foreground"
 
 export function CustomerCard({ customer, phone, email, address, channel, title = "Customer", id = "aside-customer", lead, action, onOpen, children }: CustomerCardProps) {
