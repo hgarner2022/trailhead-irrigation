@@ -1,5 +1,5 @@
 import { CUSTOMERS, OWNER, TECH, dayFromToday, ORG_ID } from "./harness/data"
-import { expect, orRecover, settled, signIn, sql, test } from "./fixtures"
+import { expect, settled, signIn, sql, test } from "./fixtures"
 
 // The Customer page in the live admin (`/admin/customers/<id>`), which replaced the customer side panel. The office opens a customer from the list, edits the yard, adds a
 // note, edits the details and starts New job from the page; a tech opens their own customer (no money, no edit) and is refused another's. The customer is this file's own (Wren
@@ -8,12 +8,12 @@ import { expect, orRecover, settled, signIn, sql, test } from "./fixtures"
 const WREN = { id: "cus_e2e_wren", first: "Wren", last: "Calloway", email: "wren.calloway@e2e-customers.test", phone: "+13035550151", address: "17 Larkspur Ln" }
 
 test.beforeAll(async () => {
-  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, $3, $4, $5, $6)", [WREN.id, ORG_ID, WREN.first, WREN.last, WREN.email, WREN.phone])
-  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, $4, 'Erie', 6)", [`prop_${WREN.id}`, ORG_ID, WREN.id, WREN.address])
+  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, $3, $4, $5, $6) on conflict do nothing", [WREN.id, ORG_ID, WREN.first, WREN.last, WREN.email, WREN.phone])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, $4, 'Erie', 6) on conflict do nothing", [`prop_${WREN.id}`, ORG_ID, WREN.id, WREN.address])
   const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
-  await sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, 'office', $5)", [`job_${WREN.id}`, ORG_ID, WREN.id, `prop_${WREN.id}`, dayFromToday(-3)])
-  await sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order) values ($1, $2, $3, $4, $5, $6, 'repair', 'scheduled', $7, $8, '09:00', 60, 1)", [`vis_${WREN.id}`, ORG_ID, `job_${WREN.id}`, WREN.id, `prop_${WREN.id}`, svc!.id, OWNER.id, dayFromToday(4)])
-  await sql("insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price) values ($1, $2, $3, $4, $5, 'Repair', 145)", [`li_${WREN.id}`, ORG_ID, `job_${WREN.id}`, svc!.id, `vis_${WREN.id}`])
+  await sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, 'office', $5) on conflict do nothing", [`job_${WREN.id}`, ORG_ID, WREN.id, `prop_${WREN.id}`, dayFromToday(-3)])
+  await sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order) values ($1, $2, $3, $4, $5, $6, 'repair', 'scheduled', $7, $8, '09:00', 60, 1) on conflict do nothing", [`vis_${WREN.id}`, ORG_ID, `job_${WREN.id}`, WREN.id, `prop_${WREN.id}`, svc!.id, OWNER.id, dayFromToday(4)])
+  await sql("insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price) values ($1, $2, $3, $4, $5, 'Repair', 145) on conflict do nothing", [`li_${WREN.id}`, ORG_ID, `job_${WREN.id}`, svc!.id, `vis_${WREN.id}`])
 })
 
 const shoot = async (page: import("playwright/test").Page, name: string, path: string) => {
@@ -52,17 +52,12 @@ test("the office opens a customer from the list, edits the yard and the details,
   await property.getByRole("button", { name: "Edit" }).click()
   await property.getByLabel("Zones").fill("9")
   await property.getByRole("button", { name: "Save" }).click()
-  await orRecover(
-    async () => expect((await sql<{ zones: number }>("select zones from property where id = $1", [`prop_${WREN.id}`]))[0]?.zones).toBe(9),
-    async () => undefined,
-    "the yard's zones were not saved",
-  )
+  await expect.poll(async () => (await sql<{ zones: number }>("select zones from property where id = $1", [`prop_${WREN.id}`]))[0]?.zones).toBe(9)
   await expect(property).toContainText("9")
 
   // a note joins the story
-  await page.getByRole("button", { name: /Add note/ }).click()
-  await page.getByRole("textbox", { name: /note/i }).fill("Gate sticks, lift while pulling.")
-  await page.getByRole("button", { name: /^(Save|Add)/ }).last().click()
+  await page.getByRole("textbox", { name: "Add a note" }).fill("Gate sticks, lift while pulling.")
+  await page.getByRole("button", { name: "Add note" }).click()
   await expect.poll(async () => (await sql<{ n: string }>("select count(*)::text as n from event where customer_id = $1 and kind = 'note'", [WREN.id]))[0]?.n).toBe("1")
 
   // the details: name, phone and email
@@ -90,7 +85,7 @@ test("a tech opens their own customer without the money or any edit, and another
   await page.goto(`/admin/customers/${CUSTOMERS.grace.id}`)
   await settled(page)
   await expect(page.getByRole("heading", { level: 1, name: "Grace Lindqvist" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Billing" })).toHaveCount(0)
+  await expect(page.locator("#billing-h")).toHaveCount(0)
   await expect(page.getByText("Card on file")).toHaveCount(0)
   await expect(page.getByRole("region", { name: "Property" }).getByRole("button", { name: "Edit" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Record phone opt-out" })).toHaveCount(0)
