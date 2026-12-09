@@ -17,7 +17,7 @@ import type { JobMoneyState } from "./jobs-model"
 
 export function JobVisits({ visits, today, pass, money }: { visits: Visit[]; today: string; pass?: Pass; /** the job's own money state: a visit under an invoice that is out or past due says the same word the job does */ money?: JobMoneyState }) {
   const day = dayOf(today, TIME_ZONE)
-  if (visits.length === 0) return <EmptyState size="sm" title="No visits yet." />
+  if (visits.length === 0) return <div className="px-5 py-4"><EmptyState size="sm" title="No visits yet." /></div>
   return (
     <RecordList className="mt-0 px-5">
       {visits.map((v) => {

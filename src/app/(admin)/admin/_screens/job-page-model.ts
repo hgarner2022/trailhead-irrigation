@@ -39,7 +39,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined): SummaryI
     when: { label, value, sub },
     who: canceled ? "No one" : focus?.personName || "No one yet",
     address: row.property || undefined,
-    total: row.total > 0 ? money(row.total) : "Quote later",
+    total: canceled ? "$0" : row.total > 0 ? money(row.total) : "Quote later",
     pills: moneyPill,
     statusText: row.money === "not-yet" ? undefined : row.moneyText,
     canceled,
