@@ -11,6 +11,7 @@ import { ReportsScreen } from "../../ReportsScreen"
 import { ScheduleScreen } from "../../ScheduleScreen"
 import { SettingsScreen } from "../../SettingsScreen"
 import { RecordNotFound, RecordPageLoading } from "../RecordStates"
+import { JobScreen } from "../../JobScreen"
 import { JobsScreen } from "../../JobsScreen"
 import { JOBS_TODAY, jobsData, quoteJobId } from "../../jobs-fixture"
 import { CustomersScreen } from "../../CustomersScreen"
@@ -63,7 +64,7 @@ export function EmptyView({ initial = "requests" }: { initial?: EmptyKey }) {
         {which === "quotes" && <QuotesList quotes={[]} now={QUOTES_NOW} onNewQuote={() => undefined} />}
         {which === "invoices" && <InvoicesPage rows={[]} />}
         {which === "jobs" && <JobsScreen data={{ ...jobsData, jobs: [], visits: [], passes: [] }} today={JOBS_TODAY} />}
-        {which === "bareJob" && <JobsScreen data={BARE_JOB} today={JOBS_TODAY} defaultJobId={quoteJobId} />}
+        {which === "bareJob" && <JobScreen data={BARE_JOB} today={JOBS_TODAY} jobId={quoteJobId} />}
         {which === "customers" && <CustomersScreen data={{ ...NO_DATA, settings: LIVE.settings }} today={LIVE_TODAY} />}
         {which === "customer" && <CustomerPage customer={customerPageOf("nothing-yet")} unbuilt />}
       </div>

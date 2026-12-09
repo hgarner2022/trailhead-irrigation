@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { BillingCard } from "./design/BillingCard"
 import { MessageTable } from "@/components/blocks/MessageTable"
 import { RecordPage } from "@/components/blocks/RecordPage"
+import type { FooterAction } from "@/components/blocks/RecordFooter"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
@@ -39,6 +40,8 @@ import { visitFooter } from "./visit-collect-model"
 import { dayOfVisit, visitFacts } from "./visit-panel-model"
 import type { VisitActions } from "./visit-actions-types"
 import type { CustomersActions } from "./CustomersScreen"
+import { ReminderConfirm } from "./invoices/InvoiceDialogs"
+import type { InvoiceActions } from "./invoices/invoice-actions-types"
 import { initialRecord } from "@/lib/admin/record-url"
 
 // The job as a page of its own, on real data, in the shape of the prototype's (`design/JobPage.tsx`, `design/JobPageTrips.tsx`; docs/plans/2026-12-07-build-plan.md,
@@ -110,6 +113,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
   const [changingPass, setChangingPass] = useState(false)
   const [addingLine, setAddingLine] = useState(false)
   const [refunding, setRefunding] = useState<string | null>(null)
+  const [reminding, setReminding] = useState(false)
   const [wantCollect, setWantCollect] = useState(false)
   // How is this paid? keeps what it opened with, so after the money arrives it stays to say what happened until it is closed
   const [collect, setCollect] = useState<{ facts: JobFacts; plan: ReturnType<typeof jobCollect> } | null>(null)
@@ -152,7 +156,8 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
       const raw = visitBar(vf, vplan, "all", dayToday)
       const vbar = withoutTextsForOthers({ ...raw, primary: raw.primary === "open-job" ? undefined : raw.primary, secondary: raw.secondary.filter((id) => id !== "open-job"), more: raw.more.filter((id) => id !== "open-job") }, false)
       // the job's own buttons go under More; the visit already says Collect when it leads with it
-      const extras = [...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "record" && vbar.primary === "collect")).map((id) => jobActs[id])
+      const payPage: FooterAction[] = facts.bill.invoice?.payUrl ? [{ label: "Open pay page", href: facts.bill.invoice.payUrl, external: true }] : []
+      const extras = [...payPage, ...[...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "record" && vbar.primary === "collect")).map((id) => jobActs[id])]
       actionsNode = (
         <VisitFooter
           key={focus.id}
@@ -181,7 +186,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
   const service = pageService(facts)
   const heading = jobHeading({ service, customer: row.name, detail: row.soldOn ? `Sold ${shortDate(row.soldOn)}` : undefined })
   const card = facts.client?.card ?? (pass?.cardLast4 ? { last4: pass.cardLast4 } : undefined)
-  const billing = billingOf(facts, card ? { brand: "brand" in card ? (card.brand ?? undefined) : undefined, last4: card.last4 ?? undefined } : undefined, canAct && Boolean(visitActions))
+  const billing = billingOf(facts, card ? { brand: "brand" in card ? (card.brand ?? undefined) : undefined, last4: card.last4 ?? undefined } : undefined, canAct && Boolean(visitActions), canAct && Boolean(visitActions?.remindBill))
   const photosShown = Boolean(data.photos?.some((p) => facts.visits.some((v) => v.id === p.visitId)))
   const messages = data.messages.filter((m) => facts.visits.some((v) => v.id === m.visitId) || (m.jobId === job.id && (m.kind === "invoice" || m.kind === "invoice-reminder")))
   const refundRow = refunding ? facts.payments.find((p) => p.id === refunding) : undefined
@@ -228,7 +233,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
             <JobPhotos headless data={data} visits={facts.visits} readOnly={readOnly} actions={actions?.photos} />
           </SectionCard>
         )}
-        <BillingCard data={{ billing }} onRefund={visitActions ? (r) => setRefunding(r.id) : undefined} />
+        <BillingCard data={{ billing }} onRefund={visitActions ? (r) => setRefunding(r.id) : undefined} onRemind={visitActions?.remindBill && canAct ? () => setReminding(true) : undefined} />
         <SectionCard title="Messages" id="messages-h">
           <MessageTable messages={messages} to={{ sms: readOnly ? "" : formatPhone(facts.client?.phone ?? ""), email: readOnly ? "" : (facts.client?.email ?? "") }} toolbar={false} compact />
         </SectionCard>
@@ -238,6 +243,14 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
       {collect && <JobCollectDialog facts={collect.facts} {...collect.plan} open onOpenChange={(o) => !o && setCollect(null)} actions={actions} visitActions={visitActions} />}
       {canAct && facts.canCancel && <CancelJobDialog jobId={job.id} held={facts.held} open={cancellingJob} onOpenChange={setCancellingJob} onCancel={actions?.cancelJob} />}
       {canAct && facts.canAddVisit && <NewVisitDialog jobId={job.id} data={data} today={today} open={adding} onOpenChange={setAdding} actions={actions} />}
+      {reminding && facts.bill.invoice && visitActions?.remindBill && (
+        <ReminderConfirm
+          contact={{ first: row.name.split(" ")[0] ?? row.name, channel: facts.client?.phone ? "text" : "email", phone: facts.client?.phone ? formatPhone(facts.client.phone) : "", email: facts.client?.email ?? "" }}
+          invoice={{ id: facts.bill.invoice.id, number: facts.bill.invoice.number }}
+          actions={{ remind: (id) => visitActions.remindBill!(id) } as InvoiceActions}
+          onClose={() => setReminding(false)}
+        />
+      )}
       {refundRow && (
         <ConfirmDialog
           open

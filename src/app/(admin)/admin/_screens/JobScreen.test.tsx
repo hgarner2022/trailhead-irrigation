@@ -128,6 +128,18 @@ describe("the job page", () => {
     expect(ask().getByRole("radio", { name: /^Check/ })).toBeInTheDocument()
   })
 
+  it("an invoice that is out can be reminded from the job's Billing, with the effect said first, and its pay page is under More", async () => {
+    const visits = visitActions()
+    view("job-f", { actions: jobActions(), visitActions: visits as VisitActions })
+    await userEvent.click(card("Billing").getByRole("button", { name: "Remind" }))
+    expect(ask().getByRole("heading", { name: "Send a payment reminder" })).toBeInTheDocument()
+    expect(visits.remindBill).not.toHaveBeenCalled()
+    await userEvent.click(ask().getByRole("button", { name: /^Send/ }))
+    await waitFor(() => expect(visits.remindBill).toHaveBeenCalledWith("inv-kim"))
+    await userEvent.click(page().getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menuitem", { name: /Open pay page/ })).toHaveAttribute("href", expect.stringContaining("/pay/inv-kim"))
+  })
+
   it("a done and paid job reads Paid in full with its payment and has no primary button", async () => {
     view("job-e", { actions: jobActions(), visitActions: visitActions() as VisitActions })
     expect(card("Billing").getByText("Paid in full")).toBeInTheDocument()
