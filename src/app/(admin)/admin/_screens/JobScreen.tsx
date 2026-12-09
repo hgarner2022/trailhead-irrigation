@@ -247,7 +247,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
         <ReminderConfirm
           contact={{ first: row.name.split(" ")[0] ?? row.name, channel: facts.client?.phone ? "text" : "email", phone: facts.client?.phone ? formatPhone(facts.client.phone) : "", email: facts.client?.email ?? "" }}
           invoice={{ id: facts.bill.invoice.id, number: facts.bill.invoice.number }}
-          actions={{ remind: (id) => visitActions.remindBill!(id) } as InvoiceActions}
+          actions={{ remind: (id: string) => visitActions.remindBill!(id) } as unknown as InvoiceActions}
           onClose={() => setReminding(false)}
         />
       )}
