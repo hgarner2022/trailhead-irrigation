@@ -58,7 +58,7 @@ export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: Grid
         card={jobGridCard}
         data={rows}
         getRowId={(r: GridJob) => r.id}
-        search={{ column: "name", placeholder: "Search by name, street or pass number" }}
+        search={{ column: "name", placeholder: "Search by name or street" }}
         filters={[
           { column: "stage", label: "Status", options: (Object.keys(GRID_WORDS) as GridStatus[]).map((value) => ({ value, label: GRID_WORDS[value] })) },
           { column: "who", label: "Who", options: WHO_OPTIONS },

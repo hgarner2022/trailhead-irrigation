@@ -165,13 +165,13 @@ describe("the job page", () => {
     expect(ask().getByRole("heading", { name: "New visit" })).toBeInTheDocument()
   })
 
-  it("strikes a canceled line through and adds up only the live ones; an unpriced line says Quote later", () => {
+  it("strikes a canceled line through and adds up only the live ones; an unpriced line says $0", () => {
     view("job-install", { actions: jobActions() })
     const lines = card("What's included")
     expect(lines.getByText("Drip zone").closest("div")).toHaveClass("line-through")
     expect(lines.getByText("$1,310")).toBeInTheDocument()
     view("job-b")
-    expect(screen.getAllByText("Quote later").length).toBeGreaterThan(0)
+    expect(screen.getAllByText("$0").length).toBeGreaterThan(0)
   })
 
   it("changes a line's price and quantity in place and says the API's refusal", async () => {

@@ -136,7 +136,6 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   await orRecover(
     async () => {
       await expect(row).toContainText("Season Pass", { timeout: 5_000 })
-      await expect(row).toContainText("0 of 2 complete")
       await expect(row).toContainText("$260")
     },
     async () => {

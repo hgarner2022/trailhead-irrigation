@@ -24,7 +24,10 @@ export const customerColumns: GridColumnDef<CustomerRow>[] = [
     id: "phone",
     accessorKey: "phone",
     header: "Phone",
-    cell: ({ getValue }) => formatPhone(getValue() as string | undefined) || muted("None"),
+    cell: ({ getValue }) => {
+      const phone = formatPhone(getValue() as string | undefined)
+      return phone ? <span className="whitespace-nowrap">{phone}</span> : muted("None")
+    },
     meta: { csv: (row) => formatPhone((row as CustomerRow).phone) },
   },
   {

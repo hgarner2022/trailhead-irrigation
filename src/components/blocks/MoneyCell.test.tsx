@@ -3,11 +3,11 @@ import { render, screen } from "@testing-library/react"
 import { MoneyCell } from "./MoneyCell"
 
 describe("MoneyCell", () => {
-  it("is the words as plain text, on one line", () => {
+  it("is the words as plain text, wrapping at a space rather than cut off", () => {
     render(<MoneyCell text="$115 unpaid" />)
     const cell = screen.getByText("$115 unpaid")
     expect(cell).toHaveAttribute("data-tone", "plain")
-    expect(cell).toHaveClass("whitespace-nowrap", "tabular-nums")
+    expect(cell).toHaveClass("tabular-nums")
     expect(cell).not.toHaveClass("text-destructive")
   })
 

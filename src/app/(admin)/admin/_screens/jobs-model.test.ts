@@ -103,8 +103,8 @@ describe("the Money cell, in the words of money/words.ts", () => {
   it("says nothing of money for a canceled job with nothing held", () => {
     expect(row("job-h")).toMatchObject({ stage: "cancelled", money: "not-yet", moneyText: "" })
   })
-  it("reads Quote later for an unpriced job and the price for work not yet due", () => {
-    expect(row("job-b").moneyText).toBe("Quote later")
+  it("reads $0 for an unpriced job and the price for work not yet due", () => {
+    expect(row("job-b").moneyText).toBe("$0")
     expect(row("job-a")).toMatchObject({ money: "not-yet", moneyText: "$145" })
   })
   it("reads Failed with the amount", () => {

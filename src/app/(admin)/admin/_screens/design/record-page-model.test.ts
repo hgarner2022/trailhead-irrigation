@@ -32,9 +32,9 @@ describe("changing lines", () => {
     expect(linesTotal(l)).toBe(290)
     expect(changeLines(l, { type: "update", id: "line-2", quantity: 3, unitPrice: 1 })).toEqual(l)
   })
-  it("reads Total, Paid and Unpaid, and Quote later when nothing is priced", () => {
+  it("reads Total, Paid and Unpaid, and $0 when nothing is priced", () => {
     expect(lineTotalsOf(lines, 45)).toEqual([["Total", "$145", "strong"], ["Paid", "$45"], ["Unpaid", "$100", "alert"]])
-    expect(lineTotalsOf([{ id: "q", name: "Install", quantity: 1, unitPrice: 0 }], 0)[0]).toEqual(["Total", "Quote later", "strong"])
+    expect(lineTotalsOf([{ id: "q", name: "Install", quantity: 1, unitPrice: 0 }], 0)[0]).toEqual(["Total", "$0", "strong"])
   })
 })
 

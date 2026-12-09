@@ -36,7 +36,7 @@ export const jobColumns: GridColumnDef<JobRow>[] = [
     id: "total",
     accessorKey: "total",
     header: "Total",
-    cell: ({ row }) => (row.original.stage === "cancelled" ? null : <MoneyCell end text={row.original.total > 0 ? `$${row.original.total.toLocaleString("en-US")}` : "Quote later"} />),
+    cell: ({ row }) => (row.original.stage === "cancelled" ? null : <MoneyCell end text={row.original.total > 0 ? `$${row.original.total.toLocaleString("en-US")}` : "$0"} />),
     meta: { align: "right", csv: (r) => String((r as JobRow).total) },
   },
   {

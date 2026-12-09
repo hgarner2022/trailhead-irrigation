@@ -49,7 +49,7 @@ describe("lines.add", () => {
     expect(events[1]!.detail).toMatchObject({ unitPrice: 60, changed: ["unitPrice"] })
   })
 
-  it("a price of 0 is a line to quote later and the job's total stays as it was", async () => {
+  it("a price of 0 is a line to price later and the job's total stays as it was", async () => {
     const v = await install()
     const line = await callApi(as(), linesAdd, { jobId: v.jobId, name: "Drip zone" })
     expect(line).toMatchObject({ unitPrice: 0, quantity: 1, jobTotal: 0 })

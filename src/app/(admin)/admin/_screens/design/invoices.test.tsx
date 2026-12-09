@@ -68,7 +68,7 @@ describe("Invoices page", () => {
     expect(screen.getAllByRole("button", { name: "Who" }).length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole("button", { name: /Past due/ }))
     expect(screen.getAllByRole("row")).toHaveLength(3)
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search by number, name or street" }), { target: { value: "zzz" } })
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search by number or name" }), { target: { value: "zzz" } })
     expect(screen.getByText("No invoices match.")).toBeInTheDocument()
   })
 

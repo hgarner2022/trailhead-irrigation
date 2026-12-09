@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { DesignShell } from "./DesignShell"
 import { SchedulePrototype } from "./SchedulePrototype"
 import type { ProtoInitial } from "./use-schedule-prototype"
+import { explainFailure } from "./explain-failure"
 import { overlapStory } from "./schedule-overlap-fixture"
 import { teamWorld } from "./schedule-team-fixture"
 import { HOUR_PX } from "@/components/blocks/time-grid-model"
@@ -347,7 +348,7 @@ export const DropFromUnscheduled: Story = {
   name: "Drop a row from Unscheduled",
   // next week, Tuesday: nothing booked, so a two-hour job fits anywhere
   args: { panels: { unscheduled: true }, toastSeconds: 0, day: "2026-11-16" },
-  play: async ({ canvasElement }) => {
+  play: ({ canvasElement }) => explainFailure("Drop a row from Unscheduled", async () => {
     const row = await within(canvasElement).findByText("Ana Ruiz · Louisville")
     const handle = row.closest("[data-unscheduled-id]")!.firstElementChild!
     const col = canvasElement.querySelector('[data-slot="time-grid-column"][data-day="2026-11-17"][data-person="person_truck-1"]')!.getBoundingClientRect()
@@ -360,7 +361,7 @@ export const DropFromUnscheduled: Story = {
     // the first job on an empty day adds the drive to it, so the drop asks first
     await userEvent.click(await body().findByRole("button", { name: "Move anyway" }))
     await expect(await body().findByText(/^Scheduled for Tue, Nov 17, 10:\d\d am/)).toBeInTheDocument()
-  },
+  }),
 }
 
 export const EmptyWeek: Story = { name: "Empty week", args: { day: "2026-12-28" } }

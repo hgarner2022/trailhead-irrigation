@@ -132,9 +132,9 @@ describe("moneyText", () => {
     expect(moneyText(row({ work: "done", money: "bill-sent", moneyLabel: "Invoice sent" }))).toBe("$95 · Invoice sent")
     expect(moneyText(row({ work: "done", money: "failed", moneyLabel: "Failed" }))).toBe("$95 · Failed")
   })
-  it("reads Canceled for a canceled visit with nothing held and Quote later for an unpriced one", () => {
+  it("reads Canceled for a canceled visit with nothing held and $0 for an unpriced one", () => {
     expect(moneyText(row({ work: "cancelled" }))).toBe("Canceled")
-    expect(moneyText(row({ price: 0 }))).toBe("Quote later")
+    expect(moneyText(row({ price: 0 }))).toBe("$0")
   })
 })
 
@@ -150,7 +150,7 @@ describe("VisitsScreen", () => {
     renderScreen(actions(), { data: withLines })
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "$160")).toBe(true)
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "$145 · Paid, check")).toBe(true)
-    expect(screen.getAllByRole("cell").some((c) => c.textContent === "Quote later")).toBe(true)
+    expect(screen.getAllByRole("cell").some((c) => c.textContent === "$0")).toBe(true)
   })
 
   it("lists the job's lines in the panel, strikes the canceled one, and shows what's included", () => {

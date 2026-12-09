@@ -17,24 +17,24 @@ import { money } from "@/lib/admin/format"
 import { SelectField } from "@/components/blocks/SelectField"
 
 // The Lines section of the job panel: what was sold, one row each, a canceled line struck through, an unpriced line saying
-// Quote later, a Tax line only when there is sales tax, and the total. On an open one-off job a manager changes the price and quantity of a line in place (the total
+// $0, a Tax line only when there is sales tax, and the total. On an open one-off job a manager changes the price and quantity of a line in place (the total
 // follows), cancels a line, and adds one from the active catalogue or as a free line, each in one dialog. A tech, a pass and a job paid in full
 // see the plain list. Every change goes through `lines.add`, `lines.update` and `lines.cancel`, which refuse what is wrong.
 
 const FREE = "free"
 
-/** What a canceled job's canceled lines were worth, whole dollars: shown struck through where the total would be, so "Quote later" stays the word for lines nobody has priced. */
+/** What a canceled job's canceled lines were worth, whole dollars: shown struck through where the total would be, so "$0" stays the word for lines nobody has priced. */
 export const canceledAmount = (lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[]): number => lines.filter((l) => l.cancelledAt).reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
 
-/** The Total of a job: its figure, else the struck-through amount of its canceled lines, else Quote later (nothing priced). */
+/** The Total of a job: its figure, else the struck-through amount of its canceled lines, else $0 (nothing priced). */
 export function TotalWords({ total, lines }: { total: number; lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[] }) {
   if (total > 0) return <>{money(total)}</>
   const was = canceledAmount(lines)
-  return was > 0 ? <del data-slot="total-canceled" className="text-muted-foreground">{money(was)}</del> : <>Quote later</>
+  return was > 0 ? <del data-slot="total-canceled" className="text-muted-foreground">{money(was)}</del> : <>$0</>
 }
 
-/** "2 × $38": the line's quantity and price, or Quote later when nothing has priced it. */
-export const lineDetail = (line: Pick<JobLine, "quantity" | "unitPrice">): string => (line.unitPrice > 0 ? `${line.quantity} × ${money(line.unitPrice)}` : "Quote later")
+/** "2 × $38": the line's quantity and price, or $0 when nothing has priced it. */
+export const lineDetail = (line: Pick<JobLine, "quantity" | "unitPrice">): string => (line.unitPrice > 0 ? `${line.quantity} × ${money(line.unitPrice)}` : "$0")
 
 /** Change the quantity and price of a live line, or cancel it; one dialog. */
 function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -62,7 +62,7 @@ function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; 
           <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="Quote later" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
         </FormRow>
       </div>
       <Button size="touch" type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" disabled={cancelling} onClick={cancel}>
@@ -116,7 +116,7 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
           <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="Quote later" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
         </FormRow>
       </div>
     </ConfirmDialog>

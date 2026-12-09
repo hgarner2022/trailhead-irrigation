@@ -1,5 +1,5 @@
 import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS } from "./harness/data"
-import { expect, postTwilio, settled, signIn, sql, test } from "./fixtures"
+import { expect, explained, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 // 8. A tech signs in and sees only what a tech may.
 test("a tech sees only their own conversations and visits, with the same visit buttons", async ({ page, browser }) => {
@@ -51,12 +51,17 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await expect(page).toHaveURL(/\/admin$/)
   await page.goto("/admin/requests")
   await expect(page).toHaveURL(/\/admin$/)
+  // The redirect lands before the page has hydrated, and a button pressed before then does nothing, so the inbox would never open (the flicker this walk-through had):
+  // wait for the page's own requests to finish first, as every other step here does.
+  await settled(page)
 
   // Messages: the tech's own customer is there, the owner's is not, and opening the owner's customer by address finds nothing.
-  await page.getByRole("button", { name: /^Messages/ }).click()
-  const inbox = page.getByRole("dialog", { name: "Messages" })
-  await expect(inbox.getByRole("button", { name: /Grace Lindqvist/ })).toBeVisible()
-  await expect(inbox.getByRole("button", { name: /Henry Ostrom/ })).toHaveCount(0)
+  await explained(page, "the tech's Messages inbox", async () => {
+    await page.getByRole("button", { name: /^Messages/ }).click()
+    const inbox = page.getByRole("dialog", { name: "Messages" })
+    await expect(inbox.getByRole("button", { name: /Grace Lindqvist/ })).toBeVisible()
+    await expect(inbox.getByRole("button", { name: /Henry Ostrom/ })).toHaveCount(0)
+  })
   await page.goto(`/admin?conversation=customer%3A${CUSTOMERS.henry.id}`)
   await settled(page)
   await expect(page.getByText("Conversation not found")).toBeVisible()

@@ -4,6 +4,7 @@ import { DesignShell } from "./DesignShell"
 import { PassFlow } from "./PassFlow"
 import { JobPagePass, JobPageReturnTrip } from "./JobPageTrips"
 import { passPageBoughtOf, passPageOf, returnTripOf, type PassState } from "./trip-fixtures"
+import { explainFailure } from "./explain-failure"
 import { passService } from "@/lib/admin/record-title"
 
 // The job page for a job with more than one visit: Andrea's Season Pass in four states (Season Pass TH-2027-0008, the 2027 season) and a
@@ -106,7 +107,7 @@ export const SeasonPassFlowTest: Story = {
   name: "Season Pass flow (test)", tags: HIDDEN,
   globals: laptop,
   render: flowShell,
-  play: async ({ canvasElement }) => {
+  play: ({ canvasElement }) => explainFailure("Season Pass flow", async () => {
     const body = within(document.body)
     const c = within(canvasElement)
     const confirm = async (name: string | RegExp) => {
@@ -128,6 +129,6 @@ export const SeasonPassFlowTest: Story = {
     await userEvent.click(await within(paid).findByRole("button", { name: /^Charge \$145/ }))
     await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=trip-row]")[0]).toHaveTextContent("Paid, card"))
     await expect(canvasElement.querySelectorAll("[data-slot=trip-row]")[1]).toHaveAttribute("data-open", "true")
-  },
+  }),
 }
 export const SeasonPassFlowPhone: Story = { name: "Season Pass flow, phone", globals: phone, render: flowShell }
