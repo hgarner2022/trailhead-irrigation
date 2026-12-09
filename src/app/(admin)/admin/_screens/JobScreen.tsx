@@ -221,7 +221,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
         ) : (
           <>
             <SectionCard title="Visits" id="visits-h" flush>
-              <JobVisits visits={facts.visits} today={today} pass={pass} />
+              <JobVisits visits={facts.visits} today={today} pass={pass} money={row.money} />
             </SectionCard>
             <SectionCard title="What's included" id="included-h">
               <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />

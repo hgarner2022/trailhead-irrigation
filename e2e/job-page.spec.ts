@@ -1,4 +1,4 @@
-import { OWNER, VISIT_IDS } from "./harness/data"
+import { ORG_ID, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
 import { expect, settled, signIn, sql, test } from "./fixtures"
 
 // The job page in each state the seeded records give (a visit scheduled, a visit today, paid, an invoice out, past due), at 1280 and at 375: the page opens by its
@@ -8,11 +8,45 @@ import { expect, settled, signIn, sql, test } from "./fixtures"
 const jobOfVisit = async (visitId: string) => (await sql<{ id: string }>("select job_id as id from visit where id = $1", [visitId]))[0]?.id
 const jobOfInvoice = async (invoiceId: string) => (await sql<{ id: string }>("select job_id as id from invoice where id = $1", [invoiceId]))[0]?.id
 
+// Nora Quill's own jobs (no other spec reads them): waiting on a quote, canceled, a priced job with a canceled line, and a repair with a return visit and a note.
+const NORA = { id: "cus_e2e_nora", first: "Nora", last: "Quill", email: "nora.quill@e2e-customers.test", phone: "+13035550151", address: "21 Aspen Ct" }
+const NJ = { quote: "job_e2e_nora_quote", canceled: "job_e2e_nora_canceled", cut: "job_e2e_nora_cut", two: "job_e2e_nora_two" }
+
+test.beforeAll(async () => {
+  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, $3, $4, $5, $6)", [NORA.id, ORG_ID, NORA.first, NORA.last, NORA.email, NORA.phone])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, $4, 'Erie', 6)", [`prop_${NORA.id}`, ORG_ID, NORA.id, NORA.address])
+  const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
+  const job = (id: string) => sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, 'office', $5)", [id, ORG_ID, NORA.id, `prop_${NORA.id}`, dayFromToday(-8)])
+  const visit = (id: string, jobId: string, status: string, on: string, time: string) =>
+    sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order, completed_on) values ($1, $2, $3, $4, $5, $6, 'repair', $7, $8, $9, $10, 60, 1, $11)", [id, ORG_ID, jobId, NORA.id, `prop_${NORA.id}`, svc!.id, status, OWNER.id, on, time, status === "completed" ? on : null])
+  const line = (id: string, jobId: string, name: string, price: number, visitId: string | null, cancelled = false) =>
+    sql(`insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price${cancelled ? ", cancelled_at" : ""}) values ($1, $2, $3, $4, $5, $6, $7${cancelled ? ", now()" : ""})`, [id, ORG_ID, jobId, svc!.id, visitId, name, price])
+  await job(NJ.quote)
+  await line("li_nora_quote", NJ.quote, "Sprinkler system installation", 0, null)
+  await job(NJ.canceled)
+  await visit("vis_nora_canceled", NJ.canceled, "cancelled", dayFromToday(5), "10:00")
+  await line("li_nora_canceled", NJ.canceled, "Repair", 145, "vis_nora_canceled", true)
+  await job(NJ.cut)
+  await visit("vis_nora_cut", NJ.cut, "scheduled", dayFromToday(2), "10:00")
+  await line("li_nora_cut_a", NJ.cut, "Repair", 145, "vis_nora_cut")
+  await line("li_nora_cut_b", NJ.cut, "Drip zone", 200, null, true)
+  await job(NJ.two)
+  await visit("vis_nora_two_a", NJ.two, "completed", dayFromToday(-4), "09:00")
+  await visit("vis_nora_two_b", NJ.two, "scheduled", dayFromToday(3), "14:00")
+  await line("li_nora_two_a", NJ.two, "Repair", 145, "vis_nora_two_a")
+  await line("li_nora_two_b", NJ.two, "Return visit", 95, "vis_nora_two_b")
+  await sql("insert into event (id, organization_id, about, about_id, customer_id, job_id, kind, detail, who) values ('evt_e2e_nora_note', $1, 'job', $2, $3, $2, 'note', $4::jsonb, $5)", [ORG_ID, NJ.two, NORA.id, JSON.stringify({ text: "Zone 4 head is cracked; bring a spare for the return visit." }), OWNER.email])
+})
+
 const STATES: { name: string; job: () => Promise<string | undefined>; reads: RegExp }[] = [
   { name: "scheduled", job: () => jobOfVisit(VISIT_IDS.mayaComing), reads: /Scheduled/ },
   { name: "today", job: () => jobOfVisit(VISIT_IDS.chrisToday), reads: /Mark complete/ },
   { name: "paid", job: () => jobOfVisit("vis_e2e_maya_past"), reads: /Paid in full/ },
   { name: "invoice-out", job: () => jobOfInvoice("inv_e2e_ivy_out"), reads: /Invoice INV-2026-0902/ },
+  { name: "needs-a-quote", job: async () => NJ.quote, reads: /Needs a quote/ },
+  { name: "canceled", job: async () => NJ.canceled, reads: /Canceled/ },
+  { name: "canceled-line", job: async () => NJ.cut, reads: /Drip zone/ },
+  { name: "two-visits-and-a-note", job: async () => NJ.two, reads: /Zone 4 head is cracked/ },
   { name: "past-due", job: () => jobOfInvoice("inv_e2e_ivy_late"), reads: /Past due since/ },
 ]
 

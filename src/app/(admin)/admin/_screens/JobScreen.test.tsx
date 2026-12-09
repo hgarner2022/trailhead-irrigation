@@ -90,7 +90,7 @@ describe("the job page", () => {
   it("lists every visit with its day, who has it and its pills, and a row opens that visit in place", async () => {
     view("job-a")
     const row = card("Visits").getByRole("button", { name: /Repair.*Thu, Nov 19/ })
-    expect(row).toHaveTextContent("Thu, Nov 19, Ryan Garner")
+    expect(row).toHaveTextContent(/Thu, Nov 19, (Any time|\d+(:\d+)? to \d+(:\d+)? [ap]m), Ryan Garner/)
     expect(row).toHaveTextContent("Scheduled")
     await userEvent.click(row)
     expect(await screen.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
@@ -138,6 +138,22 @@ describe("the job page", () => {
     await waitFor(() => expect(visits.remindBill).toHaveBeenCalledWith("inv-kim"))
     await userEvent.click(page().getByRole("button", { name: "More" }))
     expect(await screen.findByRole("menuitem", { name: /Open pay page/ })).toHaveAttribute("href", expect.stringContaining("/pay/inv-kim"))
+  })
+
+  it("one job, one money word: a past-due job's visit row says Past due like the header, the band and Billing", () => {
+    view("job-f", { actions: jobActions(), visitActions: visitActions() as VisitActions })
+    expect(card("Visits").getByText("Past due")).toBeInTheDocument()
+    expect(card("Visits").queryByText("Invoice sent")).toBeNull()
+    expect(document.querySelector('[data-slot="record-page-badges"]')).toHaveTextContent("Past due")
+    expect(document.querySelector('[data-slot="summary-band"]')).toHaveTextContent(/Past due/)
+    expect(card("Billing").getAllByText(/Past due/).length).toBeGreaterThan(0)
+  })
+
+  it("the When cell keeps its time line on a phone", () => {
+    view("job-a")
+    const sub = document.querySelector('[data-slot="summary-cell"] p.type-admin-body') as HTMLElement
+    expect(sub.className).not.toContain("hidden")
+    expect(sub).toHaveTextContent(/Any time|\d+(:\d+)? to \d+(:\d+)? [ap]m/)
   })
 
   it("a done and paid job reads Paid in full with its payment and has no primary button", async () => {

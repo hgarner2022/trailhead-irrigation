@@ -33,7 +33,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined): SummaryI
   const canceled = row.stage === "cancelled"
   const label = facts.pass || (facts.visits.length > 1 && row.stage === "open") ? "Next visit" : "When"
   const value = canceled ? "None" : day ? dayLabel(day) : focus && (focus.status === "scheduled" || focus.status === "unscheduled") ? "No day yet" : row.stage === "done" ? "All done" : "None"
-  const sub = canceled ? "Canceled" : focus && day ? (focus.status === "completed" ? "Complete" : timeWords(focus)) : undefined
+  const sub = canceled ? "Canceled" : focus && day ? timeWords(focus) : undefined
   const moneyPill = row.money === "not-yet" ? [] : [{ status: row.money }]
   return bandItems({
     when: { label, value, sub },
