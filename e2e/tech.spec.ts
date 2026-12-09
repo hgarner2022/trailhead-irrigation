@@ -3,6 +3,8 @@ import { expect, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 // 8. A tech signs in and sees only what a tech may.
 test("a tech sees only their own conversations and visits, with the same visit buttons", async ({ page, browser }) => {
+  // a long walk-through (the owner's and the tech's screens, the phone and the laptop, their own job page): more than the default minute
+  test.setTimeout(150_000)
   for (const who of [CUSTOMERS.grace, CUSTOMERS.henry]) {
     const r = await postTwilio("/api/webhooks/twilio", { From: who.phone, To: COMPANY_NUMBER, Body: `${who.first} here`, MessageSid: `SMe2e${who.first}${Date.now()}`, NumMedia: "0" })
     expect(r.status).toBe(200)
