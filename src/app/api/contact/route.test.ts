@@ -50,7 +50,7 @@ describe("POST /api/contact", () => {
     expect(sent.text).toContain("Four zones, new build")
   })
 
-  it("also keeps the post as a request: held outside Customers and Jobs, one Home row, one email to the office, nothing to the person", async () => {
+  it("also keeps the post as a request: held outside Customers and Jobs, one Home row, the one contact email to the office, nothing to the person", async () => {
     const customers = (await db.select().from(s.customer)).length
     const jobs = (await db.select().from(s.job)).length
     const res = await POST(form({ ...inquiry, email: "maya.saved@example.com" }, { "x-forwarded-for": "198.51.100.7" }))
@@ -61,7 +61,9 @@ describe("POST /api/contact", () => {
     expect((await db.select().from(s.job)).length).toBe(jobs)
     const [alert] = await db.select().from(s.adminAlert).where(eq(s.adminAlert.key, saved!.id))
     expect(alert).toMatchObject({ kind: "quote-request", message: "New request from Maya Rowan, Full Irrigation Installs." })
-    expect((await db.select().from(s.queueItem)).some((q) => q.key.startsWith(`admin-alert:new-request:${saved!.id}`))).toBe(true)
+    // the contact email to Ryan is the one email the office gets: the request's own alert email is not queued for a contact post
+    expect(held.send).toHaveBeenCalledTimes(1)
+    expect((await db.select().from(s.queueItem)).some((q) => q.key.includes(`new-request:${saved!.id}`))).toBe(false)
     // nothing is queued for the person: no message to a stranger (decision 2)
     expect((await db.select().from(s.messageLog)).filter((m) => m.to === "maya.saved@example.com")).toEqual([])
   })

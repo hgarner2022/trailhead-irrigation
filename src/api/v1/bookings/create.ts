@@ -8,7 +8,7 @@ import { hashRequest, withIdempotency } from "../../core/idempotency"
 import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { alertBooked } from "@/lib/booking/server/alert"
 import { addressKey, normalizeStreet, sameEmail } from "@/lib/booking/known-address"
-import { cardColumns } from "@/lib/customer/card"
+import { cardColumns, customerHasCard } from "@/lib/customer/card"
 import { emailDomainReachable } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { enqueueGeocode } from "@/lib/geocode"
@@ -28,6 +28,7 @@ import { orderDay } from "@/lib/scheduling/server/order-day"
 import { inBookableWindow } from "@/lib/services-window"
 import { getStripe } from "@/lib/stripe/client"
 import { createBookingSetupSession, paymentMethodFromSession } from "@/lib/stripe/checkout"
+import { assertSiteBookingRoom } from "../../core/public-caps"
 import { today } from "../shared"
 import { createRequest } from "../requests/create"
 import { servicePriceFor } from "../visits/office"
@@ -41,6 +42,9 @@ export const MAX_BOOKINGS_PER_ADDRESS_PER_HOUR = 3
 type ServiceRow = typeof s.service.$inferSelect
 type CustomerRow = typeof s.customer.$inferSelect
 type PropertyRow = typeof s.property.$inferSelect
+
+/** The system note, and the Home row's words, for an anonymous booking whose email is on file and whose address is not. */
+const MATCHED_BY_EMAIL = "Email matches a customer on file; the address is new."
 
 /** The refusal for a booking that cannot be made right now, in the app's own sentence for a slot that is gone. */
 const GONE = "That day is not one of the days on offer; pick another."
@@ -133,8 +137,15 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   // A different email at an address we know books as the same property and customer; the office is told, and nothing the customer holds is changed by someone who is not them.
   const emailDiffers = Boolean(onFile && customer && !sameEmail(customer.email ?? "", email))
   const trusted = !customer || !emailDiffers
+  // The email is never verified, so an anonymous caller who gives one that is on file is not thereby that customer: what the customer holds (the card, the yard, the marketing opt-in) is not
+  // changed by it. A staff caller keeps the plain rules above.
+  const stranger = visitor && Boolean(customer)
+  const matchedByEmail = visitor && !onFile && Boolean(byEmail)
 
   if (visitor) {
+    await assertSiteBookingRoom(ctx)
+    // counted by the email given (its customer, when one holds it) and by the customer the address belongs to
+    if (byEmail && (await bookingsInTheLastHour(ctx, { customerId: byEmail.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
     if (customer && (await bookingsInTheLastHour(ctx, { customerId: customer.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
     if (onFile && (await bookingsInTheLastHour(ctx, { propertyId: onFile.id })) >= MAX_BOOKINGS_PER_ADDRESS_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
   }
@@ -157,7 +168,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   if (!customer) {
     ;[customer] = await ctx.db.insert(s.customer).values({ organizationId: org, ...contact, leadSource: "booking" }).returning()
     made.customerId = customer!.id
-  } else if (trusted) {
+  } else if (trusted && !stranger) {
     // The same person again: blanks are filled, nothing they gave before is overwritten.
     const fill = { ...(customer.lastName ? {} : { lastName: contact.lastName }), ...(customer.phone ? {} : { phone: contact.phone }) }
     if (Object.keys(fill).length) await ctx.db.update(s.customer).set({ ...fill, updatedAt: ctx.now }).where(eq(s.customer.id, customer.id))
@@ -165,7 +176,9 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   const cust = customer!
   if (onFile) {
     property = onFile
-    if (trusted && Object.keys(yard).length) property = (await ctx.db.update(s.property).set({ ...yard, updatedAt: ctx.now }).where(eq(s.property.id, onFile.id)).returning())[0]!
+    // An anonymous caller fills a blank yard fact and never overwrites a value (must-be-home always holds a value).
+    const set = !stranger ? yard : { ...(onFile.zones === null && yard.zones !== undefined ? { zones: yard.zones } : {}), ...(!onFile.controller && yard.controller ? { controller: yard.controller } : {}) }
+    if (trusted && Object.keys(set).length) property = (await ctx.db.update(s.property).set({ ...set, updatedAt: ctx.now }).where(eq(s.property.id, onFile.id)).returning())[0]!
   } else {
     property = (await ctx.db.insert(s.property).values({ organizationId: org, customerId: cust.id, address: line1, town, ...yard }).returning())[0]!
     made.propertyId = property.id
@@ -200,23 +213,26 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   await emitEvent(ctx.db, org, "visit.scheduled", { visitId: visit!.id, personId, scheduledOn: input.day, from: null })
   if (input.note) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "note", detail: { text: input.note }, who, at: ctx.now })
   if (emailDiffers) await named("note", { text: "Email differs from the one on file.", system: true })
+  if (matchedByEmail) await named("note", { text: MATCHED_BY_EMAIL, system: true })
 
   // Consent: what pressing Continue gave, recorded for the customer who gave it (new, or the one whose email it is). A different email at a known address gives nothing for the person on file.
   if (trusted) {
     const [terms] = await ctx.db.select({ v: s.organization.termsVersion }).from(s.organization).where(eq(s.organization.id, org))
-    const marketing = input.consent.marketingEmail
+    // Nobody gives a marketing opt-in for a customer who already exists but the customer.
+    const marketing = stranger ? false : input.consent.marketingEmail
     await ctx.db.insert(s.consent).values({ organizationId: org, customerId: cust.id, termsVersion: input.consent.termsVersion ?? terms?.v ?? TERMS_VERSION, termsAcceptedAt: ctx.now, marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking", recordedAt: ctx.now })
     await named("consent", { marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking" })
   }
 
   // The card: saved on the customer, never charged now.
   let saved: BookedOutput["card"] = null
-  if (card && trusted) {
+  const keepsOwnCard = stranger && (customerHasCard(cust) || Boolean(cust.stripeCustomerId))
+  if (card && trusted && !keepsOwnCard) {
     await ctx.db.update(s.customer).set({ stripeCustomerId: card.customerId, ...cardColumns(card), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
     await getStripe().customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
     await named("card.saved", { brand: card.brand, last4: card.last4 }, "customer")
     saved = { brand: card.brand, last4: card.last4 }
-  } else if (card) await named("note", { text: "A card was given and not kept: the email differs from the one on file.", system: true })
+  } else if (card) await named("note", { text: keepsOwnCard && trusted ? "A card was given and not kept: the customer already has a card on file." : "A card was given and not kept: the email differs from the one on file.", system: true })
 
   // What the booking tells the customer: the booking confirmation by email and the date text, as they chose to be reached; both through the message queue (consent, practice mode and a paused number apply there).
   const origin = readAppUrl()
@@ -229,7 +245,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
     if (wantsText) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
   }
   // What the booking tells the office: one Home row and one email to the owner and admins, the way a new Season Pass does.
-  await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers })
+  await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail })
 
   return {
     id: job!.id,
@@ -284,7 +300,7 @@ export const bookingsCreate = defineHandler({
   checkout: true,
   status: 201,
   summary:
-    "Book one service into an open day and exact time: the booking form's write, and the same call an agent will make. Checks the address is in the six towns (the ZIP decides), the service is booked online and the day and start are one of the open times by the one offer rule (the caller's own hold on it, from schedule.hold, is used up). A quoted service, or no day sent because none is open, lands as a request instead of a booking (nothing is made but the request; it answers `status: requested` and the request's id). Otherwise makes the same rows an office-made job makes: the customer (the address alone finds a property already held and its customer; a different email books as the same property and the office is told), the property, a job with source site, its line, and the visit booked through the one writer of a booked time, saved as chosen by the customer. Records the consent the terms line gave, saves the card of a finished setup session (never charged now) or none, queues the booking confirmation email and the date text as the customer chose to be reached, and puts one row on Home and one email to the office. A repeat call with the same `clientKey` answers the booking already made. A time taken a moment ago is refused. The anonymous caller is also held to a mail server for the email, three bookings per email and three per address an hour, and four held slots.",
+    "Book one service into an open day and exact time: the booking form's write, and the same call an agent will make. Checks the address is in the six towns (the ZIP decides), the service is booked online and the day and start are one of the open times by the one offer rule (the caller's own hold on it, from schedule.hold, is used up). A quoted service, or no day sent because none is open, lands as a request instead of a booking (nothing is made but the request; it answers `status: requested` and the request's id). Otherwise makes the same rows an office-made job makes: the customer (the address alone finds a property already held and its customer; a different email books as the same property and the office is told), the property, a job with source site, its line, and the visit booked through the one writer of a booked time, saved as chosen by the customer. Records the consent the terms line gave, saves the card of a finished setup session (never charged now) or none, queues the booking confirmation email and the date text as the customer chose to be reached, and puts one row on Home and one email to the office. A repeat call with the same `clientKey` answers the booking already made. A time taken a moment ago is refused. The anonymous caller is also held to a mail server for the email, three bookings per email and three per address an hour, ten bookings an hour and forty a day across every anonymous caller, and four held slots. An email is never verified: for the anonymous caller an email on file does not make them that customer, so the card and Stripe customer on file are kept, only blank yard facts are filled and no marketing opt-in is recorded for an existing customer.",
   input: bookingCreateInput,
   output: bookingCreateOutput,
   async run(ctx, input) {
