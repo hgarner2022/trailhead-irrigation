@@ -7,6 +7,7 @@ import { normalizeStreet } from "@/lib/booking/known-address"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { emailDomainReachable } from "@/lib/pass/server/create"
 import { whoOf } from "@/lib/events/record"
+import { assertPublicRequestRoom } from "../../core/public-caps"
 import { emitEvent } from "../webhooks/deliver"
 import { alertRequest } from "./alert"
 import type { RequestCreateInput } from "./schemas"
@@ -42,6 +43,7 @@ export async function createRequest(ctx: Ctx, input: RequestCreateInput) {
   const street = input.street ? cleanText(input.street) : null
   const zip = input.zip ?? null
   if (visitor) {
+    await assertPublicRequestRoom(ctx)
     const recent = await ctx.db
       .select({ email: s.request.email, street: s.request.street, zip: s.request.zip })
       .from(s.request)

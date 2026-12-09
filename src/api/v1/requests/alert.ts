@@ -15,11 +15,13 @@ export function requestMessage(r: { firstName: string; lastName: string | null; 
 
 /**
  * Tells the office a request came in (Hannah, Dec 8 2026: a Home row and an email, never a text): one Home row (`admin_alert`, kind `quote-request`, whose key is the
- * request's id) and one email to the owners and admins through the staff message path. Once per request.
+ * request's id) and one email to the owners and admins through the staff message path (none for a contact-form post, whose own email to Ryan is the one). Once per request.
  */
-export async function alertRequest(ctx: Ctx, request: { id: string; firstName: string; lastName: string | null; serviceName: string | null; town: string | null }): Promise<void> {
+export async function alertRequest(ctx: Ctx, request: { id: string; source?: string; firstName: string; lastName: string | null; serviceName: string | null; town: string | null }): Promise<void> {
   const message = requestMessage(request)
   await ctx.db.insert(s.adminAlert).values({ organizationId: ctx.organizationId, kind: QUOTE_REQUEST, key: request.id, message }).onConflictDoNothing()
+  // A contact-form post already emails Ryan its own message, so the office gets one email for it, not two.
+  if (request.source === "contact-form") return
   await queueStaffMessage(ctx.db, ctx.organizationId, "admin-alert", `new-request:${request.id}`, {
     origin: readAppUrl(),
     title: message.replace(/\.$/, ""),

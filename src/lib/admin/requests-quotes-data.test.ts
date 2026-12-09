@@ -77,6 +77,13 @@ describe("the Quotes list and page", () => {
     expect(page.meta).toEqual({ l0: { taxable: true, serviceKey: null } })
     expect(page.job).toBeUndefined()
   })
+  it("a sent quote's story carries its events, so Notes and history is not empty", async () => {
+    const q = await callApi(asOwner(), quotesCreate, { customerId: "c100", serviceName: "Lights story" })
+    await callApi(asOwner(), quotesUpdateLines, { id: q.id, lines: [{ name: "Lights", quantity: 1, unitPrice: 500, taxable: false }] })
+    await callApi(asOwner(), quotesSend, { id: q.id, tell: false })
+    const page = await loadQuotePage(asOwner(), q.id)
+    expect(page.timeline.map((l) => l.what)).toEqual(expect.arrayContaining([expect.stringContaining("sent")]))
+  })
   it("lists every quote for an owner with the ids that open them, and only their own for a tech", async () => {
     const mine = await callApi(asTech(), quotesCreate, { customerId: "c100", serviceName: "Rachio" }).catch(() => null)
     const all = await loadQuotesList(asOwner())
