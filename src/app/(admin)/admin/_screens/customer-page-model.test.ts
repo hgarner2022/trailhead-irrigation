@@ -31,6 +31,7 @@ describe("customerPageOf", () => {
     expect(d.openInvoice).toMatchObject({ id: "b", number: "INV-2026-0041" })
     expect(d.billing.invoices.map((i) => i.statusLabel).sort()).toEqual(["Invoice sent", "Past due"])
     expect(d.billing.tone).toBe("past-due")
+    expect(d.billing.line).toBe("Past due since Oct 1")
   })
 
   it("a customer with only open work has no unpaid amount: Not billed yet, the next visit's time in the visit panel's words", () => {

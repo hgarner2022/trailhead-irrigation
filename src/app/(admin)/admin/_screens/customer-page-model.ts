@@ -194,7 +194,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
   const failed = mineRows.some((r) => r.money === "failed")
   const pastDue = outInvoices.some((i) => i.status === "past-due")
   const billing: CustomerBillingData = {
-    line: unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 && paid >= total ? "Paid in full" : "Not billed yet",
+    line: pastDue ? `Past due since ${shortDate(outInvoices.filter((i) => i.status === "past-due").map((i) => i.dueOn).sort()[0]!)}` : unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 && paid >= total ? "Paid in full" : "Not billed yet",
     ...(unpaidNow === 0 && total > 0 && paid >= total ? { settled: "paid" as const } : {}),
     tone: pastDue ? "past-due" : failed ? "failed" : "plain",
     total: dollars(total),
