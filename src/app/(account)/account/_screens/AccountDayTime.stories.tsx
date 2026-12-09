@@ -18,7 +18,7 @@ const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } 
 const times = { v1: "10:30", v6: "13:00" }
 const open = fixtureCalendarDays(60, "2027-04-15", "2027-05-14")
 const offers = { v1: open, v6: open }
-const actions = { onReschedule: fn(async () => ({ ok: true as const })), onRescheduleTime: fn(async () => ({ ok: true as const })), onCancel: fn(async () => ({ ok: true as const })) }
+const actions = { onReschedule: fn(async () => ({ ok: true as const })), onRescheduleTime: fn(async () => ({ ok: true as const })), onHold: fn(), onCancel: fn(async () => ({ ok: true as const })) }
 const calendar = { googleHref: "https://calendar.google.com/calendar/render?action=TEMPLATE", icsHref: "/api/visits/v1/calendar.ics?token=t" }
 
 const meta = {
@@ -68,6 +68,17 @@ const openSheet = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 /** Reschedule: the booking flow's calendar, the soonest day chosen, her own day marked Your day, a button that names the day and time. */
 export const VisitRescheduleOpenPhone: Story = { ...phone, ...visit(passJob, "v1"), play: openSheet }
 export const VisitRescheduleOpenLaptop: Story = { ...laptop, ...visit(passJob, "v1"), play: openSheet }
+const takenActions = { ...actions, onRescheduleTime: fn(async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." })) }
+const pickAndSubmit = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  await openSheet({ canvasElement })
+  const dialog = within(document.body).getByRole("dialog")
+  await userEvent.click((await within(dialog).findAllByText(/^\d{1,2}:\d{2} (am|pm)$/))[1]!)
+  await userEvent.click(within(dialog).getByRole("button", { name: /^Move it to/ }))
+  await expect(await within(dialog).findByRole("alert")).toHaveTextContent("That day is not one of the days on offer; pick another.")
+}
+/** A time taken a moment ago: the handler's own words, the sheet stays open, the customer taps another time. */
+export const VisitTimeTakenPhone: Story = { ...phone, render: () => <VisitScreen customer={andrea} job={passJob} visitId="v1" today={TODAY} times={times} offers={offers.v1} days={[]} calendar={calendar} {...takenActions} />, play: pickAndSubmit }
+export const VisitTimeTakenLaptop: Story = { ...laptop, render: () => <VisitScreen customer={andrea} job={passJob} visitId="v1" today={TODAY} times={times} offers={offers.v1} days={[]} calendar={calendar} {...takenActions} />, play: pickAndSubmit }
 /** Inside the cut-off: Text Ryan and Call Ryan, and the reason. */
 export const VisitInsideCutoffPhone: Story = { ...phone, ...visit(passJobInsideCutoff, "v1", "2027-04-27") }
 export const VisitInsideCutoffLaptop: Story = { ...laptop, ...visit(passJobInsideCutoff, "v1", "2027-04-27") }

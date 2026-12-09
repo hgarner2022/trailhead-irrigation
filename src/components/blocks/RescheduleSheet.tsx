@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DIALOG_TITLE } from "./dialog-styles"
@@ -35,6 +35,8 @@ export interface RescheduleSheetProps {
   /** with slots: the open days with their start times, and the action that takes the day and the start. The sheet then asks for a day and a time, as booking does. */
   offers?: readonly DayTimeOffer[]
   onPickTime?: (pick: { day: string; start: string }) => SheetResult | Promise<SheetResult>
+  /** called when a time is tapped, so the server holds it while the sheet is open; its answer is not shown (the pick itself checks the time is still open) */
+  onHold?: (pick: { day: string; start: string }) => unknown
   /** the start the visit has now, "10:30", so the heading can say what is being moved */
   currentStart?: string | null
   /** the trigger as an outline, for a screen whose one filled button is something else (Home with an invoice to pay) */
@@ -44,7 +46,7 @@ export interface RescheduleSheetProps {
   className?: string
 }
 
-export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, currentStart, className, quiet = false, channel }: RescheduleSheetProps) {
+export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, onHold, currentStart, className, quiet = false, channel }: RescheduleSheetProps) {
   const timed = offers !== undefined
   // a day-only sheet offers its days as open days with no times to choose among
   const calendar = useMemo<readonly DayTimeOffer[]>(() => offers ?? days.map((day) => ({ day, times: [] })), [offers, days])
@@ -56,6 +58,16 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
   // read once: after the move `currentDay` is set, but a visit that had no day is "booked", not "moved"
   const [moving] = useState(Boolean(currentDay))
   const router = useRouter()
+  // a refused time is gone from the offers the page reloads (below), so a pick that is no longer offered is cleared and the customer taps another
+  useEffect(() => {
+    if (!timed || !slot.start) return
+    if (calendar.find((o) => o.day === slot.day)?.times.some((x) => x.start === slot.start)) return
+    setSlot({ day: calendar.some((o) => o.day === slot.day && o.times.length > 0) ? slot.day : startDay(calendar), start: null })
+  }, [calendar, timed, slot])
+  const choose = (next: DayTimePick) => {
+    setSlot(next)
+    if (timed && next.day && next.start && (next.day !== slot.day || next.start !== slot.start)) void Promise.resolve(onHold?.({ day: next.day, start: next.start })).catch(() => {})
+  }
   const title = `${moving ? "Pick another day" : "Pick a day"}${timed ? " and time" : ""}`
 
   const submit = async () => {
@@ -64,7 +76,11 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
     setBusy(true)
     try {
       const result = timed ? await onPickTime?.({ day: slot.day!, start: slot.start! }) : await onPick?.(chosen!)
-      if (result && result.ok === false) return setError(result.message ?? DAY_FAILED)
+      if (result && result.ok === false) {
+        // a time taken a moment ago: reload the page's offers so the sheet shows what is open now
+        if (timed) router.refresh()
+        return setError(result.message ?? DAY_FAILED)
+      }
       setDone(timed ? dayAtTime(slot.day!, slot.start!) : longDay(chosen!))
     } catch {
       setError(DAY_FAILED)
@@ -111,7 +127,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                   <DayCalendar
                     offers={calendar}
                     value={slot}
-                    onChange={setSlot}
+                    onChange={choose}
                     legend="Open days"
                     headingLevel={2}
                     density="sheet"
@@ -132,7 +148,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                     </p>
                   )}
                 </div>
-                <DialogFooter className="gap-2 border-t border-border px-4 py-4 sm:px-6">
+                <DialogFooter className="gap-2 border-t border-border px-4 py-4 sm:flex-wrap sm:px-6">
                   <DialogClose asChild>
                     <Button size="touch" variant="outline">{moving && currentDay ? `Keep ${longDay(currentDay)}` : "Not now"}</Button>
                   </DialogClose>

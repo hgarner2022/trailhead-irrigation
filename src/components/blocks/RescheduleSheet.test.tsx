@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: () => {}, replace: () => {}, back: () => {}, forward: () => {}, prefetch: () => {} }) }))
 import { RescheduleSheet } from "./RescheduleSheet"
 
 const days = ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"]
@@ -85,5 +88,31 @@ describe("RescheduleSheet", () => {
     await userEvent.click(screen.getByRole("button", { name: "Move it to Thursday, April 29 at 10:30 am" }))
     expect(onPickTime).toHaveBeenCalledWith({ day: "2027-04-29", start: "10:30" })
     expect(await screen.findByText("We sent you the new time.")).toBeInTheDocument()
+  })
+
+  it("holds the time when it is tapped, and never when only a day is tapped", async () => {
+    const onHold = vi.fn()
+    const offers = [{ day: "2027-04-29", times: [{ start: "09:00" }, { start: "10:30" }] }]
+    render(<RescheduleSheet {...props} offers={offers} onPickTime={async () => ({ ok: true as const })} onHold={onHold} />)
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
+    expect(onHold).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("radio", { name: "9:00 am" }))
+    expect(onHold).toHaveBeenCalledWith({ day: "2027-04-29", start: "09:00" })
+  })
+
+  it("a time taken a moment ago: says the handler's words, reloads the offers, and clears the pick once the time is gone", async () => {
+    refresh.mockClear()
+    const gone = "That day is not one of the days on offer; pick another."
+    const onPickTime = vi.fn(async () => ({ ok: false as const, message: gone }))
+    const offers = [{ day: "2027-04-29", times: [{ start: "09:00" }, { start: "10:30" }] }, { day: "2027-04-30", times: [{ start: "13:00" }] }]
+    const { rerender } = render(<RescheduleSheet {...props} offers={offers} onPickTime={onPickTime} />)
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
+    await userEvent.click(screen.getByRole("radio", { name: "9:00 am" }))
+    await userEvent.click(screen.getByRole("button", { name: /^Move it to/ }))
+    expect(await screen.findByRole("alert")).toHaveTextContent(gone)
+    expect(refresh).toHaveBeenCalled()
+    // the page reloads without 9:00 am
+    rerender(<RescheduleSheet {...props} offers={[{ day: "2027-04-29", times: [{ start: "10:30" }] }, offers[1]!]} onPickTime={onPickTime} />)
+    expect(screen.getByRole("button", { name: "Tap a time" })).toBeDisabled()
   })
 })
