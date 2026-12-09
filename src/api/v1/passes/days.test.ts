@@ -85,10 +85,8 @@ describe("the days picked at checkout", () => {
     expect(rows.find((v) => v.kind === "turn-on")).toMatchObject({ status: "unscheduled", scheduledOn: null, personId: null, startTime: null })
   })
 
-  it("drops a day that is not open, and leaves that visit with no day", async () => {
-    const pass = await start("days2@example.com", [{ kind: "turn-on", day: "2027-05-08", personId: "person_truck-1", start: "08:00" }])
-    const rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
-    expect(rows.find((v) => v.kind === "turn-on")).toMatchObject({ scheduledOn: null, personId: null })
+  it("refuses a time that is not open (the app's own sentence, so the customer picks again) and a person it does not know leaves that visit with no day", async () => {
+    await expect(start("days2@example.com", [{ kind: "turn-on", day: "2027-05-08", personId: "person_truck-1", start: "08:00" }])).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
   })
 
   it("keeps the exact time the customer tapped even when the day was blocked afterward: a booked time is never moved", async () => {

@@ -90,6 +90,8 @@ export interface CheckoutState extends CheckoutFields {
   sessionAt?: number
   /** the days the server offered per visit for this address and zone count; null while they load */
   offers: Offers | null
+  /** counts the times the server's offers were thrown away and must be asked for again while the days step stays open (a tapped time was taken) */
+  offersTick?: number
   /** a renewal on the card already on file: no contact or card step, and the terms are accepted on the days step */
   skipCard?: boolean
   /** a line that is not an error, such as "your saved checkout timed out"; cleared when the customer moves on */
@@ -110,6 +112,8 @@ export type CheckoutAction =
   /** the card is saved and the pass is active: the season is reserved */
   | { type: "finished"; pass: Pass }
   | { type: "failed"; message: string; retry?: "finish" | "begin" }
+  /** a time the customer tapped was taken meanwhile: back to the days step with a fresh look at the open days, the words the server gave on the screen */
+  | { type: "slotTaken"; message: string }
   /** the browser kept this checkout from before a reload: its answers, its pending pass and the step the customer was on */
   | { type: "restore"; step: number; passId?: string; fields: Partial<CheckoutFields> }
 
@@ -233,6 +237,8 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
       return { ...state, pass: action.pass, cardSaved: true, failure: undefined, retry: undefined, step: STEP_COUNT }
     case "failed":
       return { ...state, failure: action.message, retry: action.retry }
+    case "slotTaken":
+      return { ...state, step: STEPS.findIndex((x) => x.key === "days") + 1, offers: null, offersTick: (state.offersTick ?? 0) + 1, failure: action.message, retry: undefined, notice: undefined }
     // A customer who was on the card step comes back to the contact step, where the terms are accepted again (they are never kept) before a new card form opens; the rest open where they were.
     case "restore": {
       const onCard = action.step >= STEPS.findIndex((s) => s.key === "card") + 1

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest"
-import { render, screen, fireEvent, act, within } from "@testing-library/react"
+import { render, screen, fireEvent, act, within, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import { fixtureOffers, withChoice } from "./checkout-days"
 import { CheckoutFlow } from "./CheckoutFlow"
+import { RENEW_MS } from "./use-checkout-holds"
 import type { Pass } from "@/lib/admin/types"
 import type { BeginResult, FinishResult, RenewalPrefill } from "./checkout-submit"
 import type { CheckoutFields } from "./checkout-state"
@@ -404,6 +405,57 @@ describe("CheckoutFlow wired to the server actions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stripe card saved" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn't reach the card form")
     expect(screen.queryByRole("heading", { name: "Your season is reserved" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the days step holds the times tapped", () => {
+  const offers = { "turn-on": fixtureOffers(2027, ["turn-on"])["turn-on"]!.map((o) => ({ ...o, times: ["08:00", "10:00"] })) }
+  afterEach(() => vi.useRealTimers())
+
+  it("holds a time at once when it is tapped, one hold per visit time, and renews it every four minutes while the step is open", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const onHold = vi.fn().mockResolvedValue(true)
+    render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={async () => offers} onHold={onHold} />)
+    await screen.findAllByRole("grid")
+    // nothing is held until a time is tapped: the soonest day is only selected
+    expect(onHold).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("radio", { name: "10:00 am" }))
+    await waitFor(() => expect(onHold).toHaveBeenCalledTimes(1))
+    const query = onHold.mock.calls[0][0]
+    expect(query).toMatchObject({ town: "Erie", zones: 8, season: 2027, days: [{ kind: "turn-on", start: "10:00" }] })
+    expect(query.days).toHaveLength(1)
+    expect(query.key.length).toBeGreaterThanOrEqual(8)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(RENEW_MS)
+    })
+    expect(onHold).toHaveBeenCalledTimes(2)
+    expect(onHold.mock.calls[1][0].key).toBe(query.key)
+    // another time is another call under the same key, which lets go of the first
+    fireEvent.click(screen.getByRole("radio", { name: "8:00 am" }))
+    await waitFor(() => expect(onHold).toHaveBeenCalledTimes(3))
+    expect(onHold.mock.calls[2][0]).toMatchObject({ key: query.key, days: [{ start: "08:00" }] })
+  })
+
+  it("says nothing when a hold is refused, and holds nothing without the action (stories)", async () => {
+    const onHold = vi.fn().mockRejectedValue(new Error("down"))
+    render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={async () => offers} onHold={onHold} />)
+    await screen.findAllByRole("grid")
+    fireEvent.click(screen.getByRole("radio", { name: "10:00 am" }))
+    await waitFor(() => expect(onHold).toHaveBeenCalled())
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(continueButton()).toBeEnabled()
+  })
+
+  it("sends the customer back to the days step to pick again, with the app's own sentence, when the pass finds the time taken", async () => {
+    const taken = "That day is not one of the days on offer; pick another."
+    const onOffer = vi.fn().mockResolvedValue(offers)
+    const onBegin = vi.fn().mockResolvedValue({ ok: false, problem: "slot-taken", message: taken })
+    render(<CheckoutFlow season={2027} initialStep={5} prefill={{ ...answers, days: DAYS }} onOffer={onOffer} stripeKey="pk_test_x" onBegin={onBegin} onFinish={vi.fn()} />)
+    fireEvent.click(continueButton())
+    expect(await screen.findByRole("alert")).toHaveTextContent(taken)
+    expect(progress()).toHaveAttribute("aria-valuenow", "4")
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
+    await waitFor(() => expect(onOffer).toHaveBeenCalledTimes(1))
   })
 })
 

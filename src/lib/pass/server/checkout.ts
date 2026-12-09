@@ -7,7 +7,7 @@ import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { passesActivate, passesConsent, passesCreate } from "@/api/v1/passes/handlers"
-import { scheduleOfferDays } from "@/api/v1/schedule/handlers"
+import { scheduleHold, scheduleOfferDays } from "@/api/v1/schedule/handlers"
 import { consentForApi } from "@/lib/consent/given"
 import { visitsOnSale } from "@/lib/season-pass"
 import type { PassDetail } from "@/api/v1/passes/schemas"
@@ -16,9 +16,10 @@ import type { PersonPrincipal } from "@/lib/auth/types"
 import { mayRenew } from "./renewal"
 import { resolvePassJobAnywhere } from "./resolve"
 import type { Offers } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
-import type { BeginResult, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutProblem, CheckoutSubmission, FinishResult } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
+import type { BeginResult, HoldQuery, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutProblem, CheckoutSubmission, FinishResult } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
 import { instantOf } from "@/lib/admin/shape"
 import type { Pass, Town } from "@/lib/admin/types"
+import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { createSetupSession } from "@/lib/stripe/checkout"
 
 /** The Stripe session lasts 30 minutes; the pending pass is swept after 60. */
@@ -51,6 +52,8 @@ const MESSAGE: Record<CheckoutProblem, string> = {
   invalid: "One of your answers didn't save. Go back a step and check each one.",
   unavailable: "We couldn't open the card form. We haven't charged you. Try again.",
   expired: "That card form timed out. We haven't charged you. Press Try again for a fresh one.",
+  // the app's existing sentence for a time that is gone (also what the booking form says)
+  "slot-taken": SLOT_REFUSAL,
 }
 
 /** A refusal the customer caused needs no log; anything else (Stripe, the database) is written to the function log with the checkout step and the pass, so the deploy's logs say where and for whom. */
@@ -65,6 +68,7 @@ export function problemOf(error: unknown): { problem: CheckoutProblem; message: 
     const reason = error.issues?.find((i) => i.path === "reason")?.message
     if (reason === "out-of-area" || reason === "email-unreachable" || reason === "too-many") return { problem: reason, message: MESSAGE[reason] }
     if (reason === "slow-down") return { problem: "slow-down", message: MESSAGE["slow-down"] }
+    if (error.code === "unprocessable" && error.message === SLOT_REFUSAL) return { problem: "slot-taken", message: SLOT_REFUSAL }
     if (error.code === "invalid" || error.code === "unprocessable") return { problem: "invalid", message: error.code === "unprocessable" ? error.message : MESSAGE.invalid }
   }
   return { problem: "unavailable", message: MESSAGE.unavailable }
@@ -228,5 +232,21 @@ export async function renewCheckoutWith(deps: CheckoutDeps, renewal: Pick<Renewa
   } catch (error) {
     logCheckoutFailure("renewCheckout", "card", renewal.passId, error)
     return { ok: false, ...problemOf(error) }
+  }
+}
+
+/**
+ * Holds the times the customer tapped on the days step while they finish (`schedule.hold` for the Season Pass, ten minutes, renewed by the screen while the step is open), so nobody else is
+ * offered them. One call holds every time or none; a repeat with the same key renews them and lets go of the rest. Best effort: a refusal (a time taken, the caps, the checkout off) is
+ * not told to the customer here, `passes.create` refuses a time that is gone when they continue.
+ */
+export async function holdDaysWith(deps: CheckoutDeps, q: HoldQuery): Promise<boolean> {
+  if (q.days.length === 0) return false
+  try {
+    const ctx = await deps.ctx()
+    await callApi(ctx, scheduleHold, { bookingKey: q.key, purpose: "season-pass", slots: q.days.map((d) => ({ kind: d.kind, town: q.town as Town, zones: q.zones, season: q.season, day: d.day, start: d.start, personId: d.personId })) })
+    return true
+  } catch {
+    return false
   }
 }

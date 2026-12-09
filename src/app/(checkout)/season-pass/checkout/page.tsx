@@ -8,7 +8,7 @@ import { checkoutEnabled } from "@/lib/flags"
 import { MAX_ZONES, MIN_ZONES } from "@/lib/season-pass"
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { CheckoutClient } from "./CheckoutClient"
-import { beginCheckout, finishCheckout, offerDays, renewCheckout } from "./actions"
+import { beginCheckout, finishCheckout, holdDays, offerDays, renewCheckout } from "./actions"
 
 // The Season Pass checkout, served only while SEASON_PASS_CHECKOUT=on. With
 // NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY set it is wired to the server actions in
@@ -53,7 +53,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       passVisits={passVisits}
       initialZones={initialZones}
       renewal={renewal ?? undefined}
-      {...(stripeKey ? { stripeKey, onBegin: beginCheckout, onFinish: finishCheckout, onOffer: offerDays, onRenew: renewCheckout } : {})}
+      {...(stripeKey ? { stripeKey, onBegin: beginCheckout, onFinish: finishCheckout, onOffer: offerDays, onRenew: renewCheckout, onHold: holdDays } : {})}
     />
   )
 }

@@ -9,7 +9,7 @@ import type { OfferQuery } from "./checkout-submit"
  * A failed lookup is an empty answer (those days come from Ryan), never a stopped checkout; with no `onOffer` the fixture days stand in.
  */
 export function useCheckoutOffers(state: CheckoutState, dispatch: Dispatch<CheckoutAction>, onDays: boolean, season: number, onOffer?: (query: OfferQuery) => Promise<Offers>) {
-  const { town, zones, inspection, today } = state
+  const { town, zones, inspection, today, offersTick } = state
   useEffect(() => {
     if (!onDays || !town) return
     let live = true
@@ -19,5 +19,5 @@ export function useCheckoutOffers(state: CheckoutState, dispatch: Dispatch<Check
     return () => {
       live = false
     }
-  }, [onDays, town, zones, inspection, today, season, onOffer, dispatch])
+  }, [onDays, town, zones, inspection, today, season, onOffer, dispatch, offersTick])
 }
