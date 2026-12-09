@@ -27,6 +27,8 @@ export interface JobActions {
   addVisit: (jobId: string, input: { serviceKey: string; scheduledOn?: string; notes?: string }) => Promise<Outcome<{ id: string }>>
   /** `jobs.cancel`: cancel a one-off job, its lines and the visits not complete */
   cancelJob: (jobId: string) => Promise<Outcome>
+  /** `quotes.createFromJob`: the one Draft quote of a job that reads Needs a quote (made the first time, the same quote after); answers its id */
+  openQuote?: (jobId: string) => Promise<Outcome<{ id: string }>>
   /** `events.note` on the job, from the Notes and history block; a tech may add one */
   addNote: AddNote
   /** the Photos block's actions for each visit's photos on the job panel */

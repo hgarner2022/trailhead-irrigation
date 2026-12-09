@@ -98,6 +98,8 @@ export interface QuoteRecord extends Party {
   jobId?: string
   /** an event line or two for Notes and history, oldest first */
   history: HistoryLine[]
+  /** the customer's own link to the quote (the live page: signed, so it is the address and not the number) */
+  pageUrl?: string
 }
 
 /** The job a quote became: made at approval, ready to schedule (no day), with the quote's frozen lines copied once. */

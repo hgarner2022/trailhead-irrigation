@@ -53,18 +53,32 @@ export const WithCustomerChanges: Story = {
 }
 
 /**
- * A website request for a quote (a service we do not book online) lands on Home as one row with the received date; Open customer opens the customer. The quote itself, a draft with its
- * received date, has no model yet (a later research item), so the row stands in for it.
+ * A website request for a quote (a service we do not book online) lands on Home as one row with the received date; Open request opens the request's own page (`/admin/requests/<id>`,
+ * the row's key is the request's id) and the whole row is the same link.
  */
 export const WithQuoteRequest: Story = {
   args: {
-    items: [{ kind: "quote-request", key: "req:c9", customerId: "c9", message: "Quote request: Andrea Reyes, installation, received Nov 19.", since: "2026-11-19T15:00:00Z" }],
+    items: [{ kind: "quote-request", key: "rq9", message: "Quote request: Andrea Reyes, installation, received Nov 19.", since: "2026-11-19T15:00:00Z" }],
     now: "2026-11-19T16:00:00Z",
   },
   render: (args) => narrow(<NeedsAttention {...args} />),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText("Quote request: Andrea Reyes, installation, received Nov 19.")).toBeInTheDocument()
-    await expect(within(canvasElement).getByRole("button", { name: /^Open customer/ })).toBeInTheDocument()
+    await expect(within(canvasElement).getByRole("button", { name: /^Open request/ })).toBeInTheDocument()
+    await expect(within(canvasElement).getByRole("link", { name: /Quote request: Andrea Reyes/ })).toHaveAttribute("href", "/admin/requests/rq9")
+  },
+}
+
+/** A customer decided a quote: the row says who and how much, and Open quote opens the quote's page (which links the job it made). */
+export const WithQuoteDecided: Story = {
+  args: {
+    items: [{ kind: "quote-decided", key: "q9", jobId: "j9", message: "Andrea Reyes approved quote Q-2026-0007, $1,200.", since: "2026-11-19T15:00:00Z" }],
+    now: "2026-11-19T16:00:00Z",
+  },
+  render: (args) => narrow(<NeedsAttention {...args} />),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: /^Open quote/ })).toBeInTheDocument()
+    await expect(within(canvasElement).getByRole("link", { name: /approved quote Q-2026-0007/ })).toHaveAttribute("href", "/admin/quotes/q9")
   },
 }
 

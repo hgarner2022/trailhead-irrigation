@@ -165,6 +165,9 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
     const sent = await act((ctx) => nothing(callApi(ctx, invoicesRemind, { id: item.invoiceId! })))
     return sent.ok ? { ok: true, data: undefined, message: "Reminder sent." } : sent
   }
+  // A new request and a decided quote are pages of their own.
+  if (item.kind === "quote-request" && item.key) redirect(`/admin/requests/${encodeURIComponent(item.key)}`)
+  if (item.kind === "quote-decided" && item.key) redirect(`/admin/quotes/${encodeURIComponent(item.key)}`)
   // Texts are paused: the row is a notice, and Settings (Messages) is where it is explained.
   if (item.kind === "texts-paused" || (item.kind === "text-undelivered" && item.key === NUMBER_ROW_KEY)) redirect("/admin/settings")
   // A job that is complete and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.

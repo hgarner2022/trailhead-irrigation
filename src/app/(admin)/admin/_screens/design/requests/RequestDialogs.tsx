@@ -33,38 +33,47 @@ export interface ChosenService {
   price?: number
 }
 
+type Outcome = { ok: true } | { ok: false; message: string }
+
 export interface CreateJobDialogProps {
   request: RequestData
   match: Match | null
   mode: CreateMode
   onClose: () => void
   /** `asNew`: Ryan chose to add a new customer although one matches; `service`: what the job is for */
-  onCreate: (o: { asNew: boolean; mode: CreateMode; service: ChosenService }) => void
+  onCreate: (o: { asNew: boolean; mode: CreateMode; service: ChosenService }) => void | Outcome | Promise<void | Outcome>
+  /** the live page: the API finds the customer by email or phone and quotes the service the request asked for, so there is no customer to choose and no service to pick */
+  live?: boolean
   /** where the picker starts: the request's own service when the catalogue has it, empty when it did not (a story shows a changed one) */
   initialPick?: ServicePick
 }
 
 /** The convert sheet (docs/plans/2026-11-21-request-conversion-research.md): the customer, the required "What is this for?" and the exact effect. The button stays off until a service is chosen, and one quiet line says what is missing. */
-export function CreateJobDialog({ request, match, mode, onClose, onCreate, initialPick }: CreateJobDialogProps) {
+export function CreateJobDialog({ request, match, mode, onClose, onCreate, initialPick, live = false }: CreateJobDialogProps) {
   const [asNew, setAsNew] = useState(false)
   const [pick, setPick] = useState<ServicePick>(initialPick ?? pickOf(request.service))
   const label = mode === "quote" ? "Send a quote" : "Create job"
   const chosen = pickedService(pick)
   // a job is made at once only for a service with a price; one without is quoted first
-  const missing = pickMissing(pick) || (mode === "job" && chosen && chosen.price === undefined ? "Needs a price. Use Send a quote." : "")
+  const missing = live ? "" : pickMissing(pick) || (mode === "job" && chosen && chosen.price === undefined ? "Needs a price. Use Send a quote." : "")
   return (
     <ConfirmDialog
       open
       onOpenChange={(o) => !o && onClose()}
       title={label}
-      message={createWords(request, match, asNew, mode, chosen?.name)}
+      message={createWords(request, match, asNew, mode, live ? undefined : chosen?.name)}
       confirmLabel={label}
       confirmDisabled={Boolean(missing)}
       slot="create-job-dialog"
-      onConfirm={async () => (chosen && onCreate({ asNew, mode, service: { name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) } }), { ok: true })}
+      onConfirm={async () => (live ? await onCreate({ asNew: false, mode, service: { name: request.service || "Quote" } }) : chosen ? await onCreate({ asNew, mode, service: { name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) } }) : undefined) ?? { ok: true }}
     >
       <div className="flex flex-col gap-3">
-        {match ? (
+        {match && live ? (
+          <div className="text-sm">
+            <p className="font-medium">Customer</p>
+            <p>{`${match.customer.name} (${matchWords(match).toLowerCase()})`}</p>
+          </div>
+        ) : match ? (
           <FormRow label="Customer">
             <SelectField value={asNew ? "new" : "match"} onChange={(e) => setAsNew(e.target.value === "new")}>
               <option value="match">{`Add to ${match.customer.name} (${matchWords(match).toLowerCase()})`}</option>
@@ -77,7 +86,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
             <p>New customer</p>
           </div>
         )}
-        <ServicePicker value={pick} onChange={setPick} />
+        {!live && <ServicePicker value={pick} onChange={setPick} />}
         {missing && <p className="text-sm text-muted-foreground">{missing}</p>}
       </div>
     </ConfirmDialog>
@@ -87,7 +96,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
 export interface ArchiveDialogProps {
   request: RequestData
   onClose: () => void
-  onArchive: (reason: ArchiveReason) => void
+  onArchive: (reason: ArchiveReason) => void | Outcome | Promise<void | Outcome>
 }
 
 export function ArchiveDialog({ request, onClose, onArchive }: ArchiveDialogProps) {
@@ -100,7 +109,7 @@ export function ArchiveDialog({ request, onClose, onArchive }: ArchiveDialogProp
       message={`Archive ${fullName(request)}'s request as ${reason}. No customer is added and nothing is sent.`}
       confirmLabel="Archive request"
       slot="archive-request-dialog"
-      onConfirm={async () => (onArchive(reason), { ok: true })}
+      onConfirm={async () => (await onArchive(reason)) ?? { ok: true }}
     >
       <FormRow label="Reason">
         <SelectField value={reason} onChange={(e) => setReason(e.target.value as ArchiveReason)}>

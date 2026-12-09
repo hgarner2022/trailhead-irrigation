@@ -55,7 +55,7 @@ const contactOf = (q: QuoteRecord) => (q.contact === "text" ? { value: "Text", s
 /** The summary band. Once the quote is sent it is the same four tiles in every state (Total, Deposit, Sent, Decision; docs/plans/2026-11-25-admin-audit-objects.md, A6 and Q1): a tile with a
  * chevron scrolls to its section on this page and none leaves the page; where the customer is lives in the Customer card, once. A Draft's band keeps the quote's own facts (when it was made,
  * what it is for, where and how the customer is contacted), because the total and the deposit are the editor card itself and no tile repeats the card (the earlier rule; the audit's Q6). */
-export function quoteBand(q: QuoteRecord): SummaryItem[] {
+export function quoteBand(q: QuoteRecord, o: { deposits?: boolean } = {}): SummaryItem[] {
   if (q.state === "draft") {
     return [
       { label: "Created", value: dayOf(q.createdOn), sub: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "By the office", icon: CalendarDays },
@@ -68,7 +68,7 @@ export function quoteBand(q: QuoteRecord): SummaryItem[] {
   const d = q.deposit
   return [
     { label: "Total", value: money(quoteTotal(q)), sub: "Frozen in the quote", icon: Receipt, onClick: go("included-h") },
-    { label: "Deposit", value: d ? money(d.amount) : "None", sub: d ? (d.paid ? (d.paid.refundedOn ? "Refunded" : `Paid by ${HOW_WORDS[d.paid.how]}`) : `Due when ${q.first} approves`) : "Not asked for", icon: Banknote },
+    ...(o.deposits === false ? [] : [{ label: "Deposit", value: d ? money(d.amount) : "None", sub: d ? (d.paid ? (d.paid.refundedOn ? "Refunded" : `Paid by ${HOW_WORDS[d.paid.how]}`) : `Due when ${q.first} approves`) : "Not asked for", icon: Banknote }]),
     { label: "Sent", value: q.sentOn ? dayOf(q.sentOn) : "Not sent", sub: q.sentVia ? (q.sentVia === "none" ? "Without notifying" : `By ${VIA_WORDS[q.sentVia]}`) : undefined, icon: Send, onClick: go("quote-h") },
     { label: "Decision", value: decisionFact(q), icon: CircleCheck },
   ]
@@ -86,16 +86,16 @@ export function QuoteLines({ quote }: { quote: QuoteRecord }) {
 }
 
 /** Quote: the facts the band and the lines do not hold, once it is sent (each fact is said once: the status is the header's pill, the number the title, and the total, the day it was sent and the decision are the band). */
-export function QuoteCard({ quote, now }: { quote: QuoteRecord; now: string }) {
+export function QuoteCard({ quote, now, deposits = true }: { quote: QuoteRecord; now: string; deposits?: boolean }) {
   const last = quote.reminders[quote.reminders.length - 1]
   return (
     <SectionCard title="Quote" id="quote-h">
       <RecordFacts
         divided
         rows={[
-          ["Deposit", depositFact(quote)],
+          ...(deposits ? ([["Deposit", depositFact(quote)]] as [string, React.ReactNode][]) : []),
           ["Reminders", quote.reminders.length ? `${quote.reminders.length} sent, the last ${ago(last!.at, now)}` : "None sent"],
-          ...(quote.state === "sent" || quote.state === "approved" || quote.state === "declined" ? ([["Quote page", <TextLink key="l" href={`/quote/${quote.id}`} native>Open the quote page</TextLink>]] as [string, React.ReactNode][]) : []),
+          ...(quote.state === "sent" || quote.state === "approved" || quote.state === "declined" ? ([["Quote page", <TextLink key="l" href={quote.pageUrl ?? `/quote/${quote.id}`} native>Open the quote page</TextLink>]] as [string, React.ReactNode][]) : []),
         ]}
       />
     </SectionCard>

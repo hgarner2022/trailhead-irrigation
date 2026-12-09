@@ -5,6 +5,7 @@ import { callApi } from "@/api/core/call"
 import { jobsCancel } from "@/api/v1/jobs/cancel"
 import { linesAdd, linesCancel, linesUpdate } from "@/api/v1/lines/handlers"
 import { paymentsRecord } from "@/api/v1/payments/handlers"
+import { quotesCreateFromJob } from "@/api/v1/quotes/handlers"
 import { visitsCreate } from "@/api/v1/visits/office"
 import type { NewLineInput } from "@/app/(admin)/admin/_screens/job-actions-types"
 import { act, type ActionOutcome } from "./act"
@@ -49,4 +50,11 @@ export const cancelJob = async (jobId: string): Promise<ActionOutcome> =>
   act(async (ctx) => {
     await callApi(ctx, jobsCancel, { id: jobId })
     return undefined
+  })
+
+/** The quote of a job that reads Needs a quote: made once (`quotes.createFromJob`), the same quote after. Answers its id, for the link to its page. */
+export const openJobQuote = async (jobId: string): Promise<ActionOutcome<{ id: string }>> =>
+  act(async (ctx) => {
+    const quote = await callApi(ctx, quotesCreateFromJob, { jobId })
+    return { id: quote.id }
   })

@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { RequestPage } from "./RequestPage"
 import { RequestsList } from "./RequestsList"
 import { createWords } from "./RequestDialogs"
@@ -191,7 +191,7 @@ describe("Request page", () => {
     expect(within(dialog).getByText("New customer")).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole("button", { name: "Send a quote" }))
     expect(onCreateJob).toHaveBeenCalledWith(expect.objectContaining({ id: "rq-rosa" }), { asNew: false, mode: "quote", service: { name: "Christmas lights" } })
-    expect(onJobCreated).toHaveBeenCalledWith("Q-2026-0009", "Quote created for Rosa Delgado", "quote")
+    await waitFor(() => expect(onJobCreated).toHaveBeenCalledWith("Q-2026-0009", "Quote created for Rosa Delgado", "quote"))
   })
   it("without a host, Send a quote shows the plain page that says the request became a quote, with the quote as a chip", async () => {
     render(<RequestPage request={req("rq-rosa")} now={REQUESTS_NOW} markSeenOnOpen={false} onCreateJob={() => ({ id: "Q-2026-0009", customerId: "c" })} />)

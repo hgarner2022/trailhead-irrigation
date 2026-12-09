@@ -13,6 +13,7 @@ import { StatusPill } from "@/components/blocks/StatusPill"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { useToast } from "@/components/blocks/Toast"
 import type { PhotoItem } from "@/lib/photos/types"
+import type { TimelineLine } from "@/lib/events/timeline"
 import { NOW, noteOk } from "../job-fixtures"
 import type { QuoteArchiveReason } from "../requests/request-model"
 import type { ServicePick } from "../requests/request-catalogue"
@@ -20,7 +21,7 @@ import { ChangeServiceDialog } from "./ChangeServiceDialog"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, canChangeService, canSend, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type QuoteRecord } from "./quote-model"
+import { canArchive, canChangeService, canSend, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
 import { quoteHeading } from "@/lib/admin/record-title"
@@ -33,6 +34,46 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 // quote came from. Every action that reaches the customer confirms and states its effect; a result is a toast and the page changes state, never a message in a section. Pure props over a store.
 
 type Dialog = "send" | "service" | "remind" | "revise" | "approve" | "archive" | { line: string } | null
+
+/** What a dialog's action may answer: nothing (it went through) or the words for why it did not, shown in the dialog. */
+export type ActionOutcome = void | { ok: false; message: string }
+
+/** What the page's buttons do. The prototype's store does them at once and toasts; the live page's server actions call the API and toast when it answers. */
+export interface QuoteActions {
+  price: (lineId: string, amount: number) => void
+  setLineCanceled: (lineId: string, canceled: boolean) => void
+  saveLine: (lineId: string | null, line: { name: string; description?: string; amount: number; quantity?: number }) => ActionOutcome | Promise<ActionOutcome>
+  removeLine: (lineId: string) => ActionOutcome | Promise<ActionOutcome>
+  setDeposit: (input: DepositInput) => void
+  send: (o: { via: Channel | "none"; deposit: { amount: number; percent?: number } | null }) => ActionOutcome | Promise<ActionOutcome>
+  changeService: (o: { name: string; price?: number }) => ActionOutcome | Promise<ActionOutcome>
+  remind: (o: { via: Channel; line: string }) => ActionOutcome | Promise<ActionOutcome>
+  revise: () => ActionOutcome | Promise<ActionOutcome>
+  approve: (o: { deposit?: { how: DepositHow; reference?: string }; tell: boolean }) => ActionOutcome | Promise<ActionOutcome>
+  archive: (reason: QuoteArchiveReason) => ActionOutcome | Promise<ActionOutcome>
+}
+
+export interface QuotePageViewProps {
+  quote: QuoteRecord
+  /** the job the quote became, when it did */
+  job?: ApprovedJob
+  /** the other quotes of a revision, by number */
+  others: readonly QuoteRecord[]
+  actions: QuoteActions
+  now?: string
+  /** the photos the person sent with the request: they come along to the quote */
+  photos?: PhotoItem[]
+  /** the quote's story from the events, newest first; the prototype's own history lines when left out */
+  timeline?: TimelineLine[]
+  /** the live page: no deposit anywhere (deposits are not built), the channel is the one the API picks, a reminder takes no extra line, and the story has no note box */
+  live?: boolean
+  /** a dialog a story opens at once; a line is `{ line: "new" }` or a line's id */
+  initialDialog?: Dialog
+  /** where Change service's picker starts (a story that shows the service being changed) */
+  initialServicePick?: ServicePick
+  /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
+  autoFocusPrice?: boolean
+}
 
 export interface QuotePageProps {
   store: QuoteStore
@@ -57,16 +98,60 @@ const noticeOf = (q: QuoteRecord): string | undefined => {
   return undefined
 }
 
+/** The prototype's page: the view over the store, each action what Ryan's button does in the store, with the toast it earns. */
 export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, initialServicePick, autoFocusPrice, onArchived }: QuotePageProps) {
   const toast = useToast()
   const world = useQuoteWorld(store)
   const quote = world.quotes[quoteId]
-  const job = quote?.jobId ? world.jobs[quote.jobId] : undefined
+  if (!quote) return null
+  const q = quote
+  const actions: QuoteActions = {
+    price: (id, amount) => store.updateLine(q.id, id, { amount }),
+    setLineCanceled: (id, canceled) => store.updateLine(q.id, id, { canceled }),
+    saveLine: (id, l) => {
+      const next = { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }
+      if (id) store.updateLine(q.id, id, next)
+      else store.addLine(q.id, next)
+      toast(id ? "Line saved" : "Line added")
+    },
+    removeLine: (id) => {
+      store.removeLine(q.id, id)
+      toast("Line removed")
+    },
+    setDeposit: (input) => store.setDeposit(q.id, input),
+    send: ({ via, deposit }) => {
+      store.send(q.id, { via, deposit, at: now })
+      toast(via === "none" ? `Quote ${q.id} sent without notifying ${q.first}` : `Quote ${q.id} sent to ${q.first} by ${VIA_WORDS[via]}`)
+    },
+    changeService: ({ name, price }) => {
+      store.changeService(q.id, { name, price, at: now })
+      toast(`Service changed from ${q.service} to ${name}`)
+    },
+    remind: ({ via }) => {
+      store.remind(q.id, { via, at: now })
+      toast(`Reminder sent to ${q.first} by ${VIA_WORDS[via]}`)
+    },
+    revise: () => {
+      const next = store.revise(q.id, now)
+      toast(`Quote ${q.id} is Replaced. ${next} is a new Draft.`)
+    },
+    approve: ({ deposit, tell }) => {
+      store.approve(q.id, { by: "Ryan", deposit, at: now })
+      toast(tell ? `Quote ${q.id} approved. Job created. ${q.first} was told.` : `Quote ${q.id} approved. Job created. ${q.first} was not told.`)
+    },
+    archive: (reason) => {
+      store.archive(q.id, reason, now)
+      onArchived?.(q, reason)
+      toast(`Archived as ${reason}`)
+    },
+  }
+  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} initialServicePick={initialServicePick} autoFocusPrice={autoFocusPrice} />
+}
+
+export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, initialDialog = null, initialServicePick, autoFocusPrice }: QuotePageViewProps) {
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
-  if (!quote) return null
-  const q = quote
   const pill = QUOTE_PILL[q.state]
   const remindedToday = q.reminders.some((r) => r.at.slice(0, 10) === now.slice(0, 10))
   const close = () => setDialog(null)
@@ -90,7 +175,7 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     ) : undefined
 
   // on the phone the total is always just above the pinned Send ("Total $145" over "Send to Andrea, $145")
-  const actions = q.state === "draft" && draftBar && phone ? (
+  const actionsBar = q.state === "draft" && draftBar && phone ? (
     <div className="flex w-full flex-col gap-2">
       <p data-slot="quote-total" className="flex items-baseline justify-between type-admin-label text-navy">
         <span>Total</span>
@@ -103,6 +188,7 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
   )
 
   const notice = noticeOf(q)
+  const done = async (run: () => ActionOutcome | Promise<ActionOutcome>) => (await run()) ?? { ok: true as const }
   return (
     <>
       <RecordPage
@@ -110,14 +196,14 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
         {...quoteHeading({ number: q.id, service: q.service, customer: q.customer, detail: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "Made by the office" })}
         badges={<StatusPill status={pill.status} label={pill.label} size="lg" />}
         notice={notice ? <Notice tone="page" role="status">{notice}</Notice> : undefined}
-        band={<SummaryBand items={quoteBand(q)} />}
+        band={<SummaryBand items={quoteBand(q, { deposits: !live })} />}
         asideLabel="About this quote"
-        actions={actions}
+        actions={actionsBar}
         aside={
           <>
             <CustomerCard customer={{ id: q.customerId, name: q.customer }} phone={q.phone} address={[q.street, `${q.town}, CO`]} channel={q.contact} />
             <SectionCard title="Notes and history" id="notes-h">
-              <NotesAndHistory bare lines={historyLines(q.history)} onAddNote={noteOk} now={NOW} />
+              <NotesAndHistory bare lines={timeline ?? historyLines(q.history)} onAddNote={live ? undefined : noteOk} now={NOW} />
             </SectionCard>
           </>
         }
@@ -127,23 +213,24 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
           <QuoteEditor
             quote={q}
             autoFocusPrice={autoFocusPrice}
-            onPrice={(id, amount) => store.updateLine(q.id, id, { amount })}
-            onCancelLine={(id) => store.updateLine(q.id, id, { canceled: true })}
-            onRestoreLine={(id) => store.updateLine(q.id, id, { canceled: false })}
+            deposits={!live}
+            onPrice={actions.price}
+            onCancelLine={(id) => actions.setLineCanceled(id, true)}
+            onRestoreLine={(id) => actions.setLineCanceled(id, false)}
             onEditLine={(id) => setDialog({ line: id })}
             onAddLine={() => setDialog({ line: "new" })}
-            onDeposit={(input) => store.setDeposit(q.id, input)}
+            onDeposit={actions.setDeposit}
             onSend={() => setDialog("send")}
           />
         ) : (
           <>
-            <QuoteCard quote={q} now={now} />
+            <QuoteCard quote={q} now={now} deposits={!live} />
             <QuoteLines quote={q} />
           </>
         )}
         <JobMadeCard quote={q} job={job} />
         {q.visit && <VisitCard visit={q.visit} />}
-        <Revisions quote={q} all={Object.values(world.quotes)} />
+        <Revisions quote={q} all={others} />
         {photos && photos.length > 0 && (
           <SectionCard title="Photos" id="photos-h">
             <Photos bare heading={`From ${q.first}`} customerName={q.first} photos={photos} audience="staff" className="[&_ul]:mt-0" />
@@ -151,83 +238,18 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
         )}
       </RecordPage>
 
-      {dialog === "send" && (
-        <SendQuoteDialog
-          quote={q}
-          onClose={close}
-          onSend={({ via, deposit }) => {
-            store.send(q.id, { via, deposit, at: now })
-            toast(via === "none" ? `Quote ${q.id} sent without notifying ${q.first}` : `Quote ${q.id} sent to ${q.first} by ${VIA_WORDS[via]}`)
-          }}
-        />
-      )}
-      {dialog === "service" && (
-        <ChangeServiceDialog
-          quote={q}
-          initialPick={initialServicePick}
-          onClose={close}
-          onChange={({ name, price }) => {
-            store.changeService(q.id, { name, price, at: now })
-            toast(`Service changed from ${q.service} to ${name}`)
-          }}
-        />
-      )}
-      {dialog === "remind" && (
-        <QuoteReminderDialog
-          quote={q}
-          onClose={close}
-          onSend={({ via }) => {
-            store.remind(q.id, { via, at: now })
-            toast(`Reminder sent to ${q.first} by ${VIA_WORDS[via]}`)
-          }}
-        />
-      )}
-      {dialog === "revise" && (
-        <ReviseDialog
-          quote={q}
-          onClose={close}
-          onRevise={() => {
-            const next = store.revise(q.id, now)
-            toast(`Quote ${q.id} is Replaced. ${next} is a new Draft.`)
-          }}
-        />
-      )}
-      {dialog === "approve" && (
-        <ApproveByHandDialog
-          quote={q}
-          onClose={close}
-          onApprove={({ deposit, tell }) => {
-            store.approve(q.id, { by: "Ryan", deposit, at: now })
-            toast(tell ? `Quote ${q.id} approved. Job created. ${q.first} was told.` : `Quote ${q.id} approved. Job created. ${q.first} was not told.`)
-          }}
-        />
-      )}
-      {dialog === "archive" && (
-        <ArchiveQuoteDialog
-          quote={q}
-          onClose={close}
-          onArchive={(reason) => {
-            store.archive(q.id, reason, now)
-            onArchived?.(q, reason)
-            toast(`Archived as ${reason}`)
-          }}
-        />
-      )}
+      {dialog === "send" && <SendQuoteDialog quote={q} live={live} onClose={close} onSend={(o) => done(() => actions.send(o))} />}
+      {dialog === "service" && <ChangeServiceDialog quote={q} initialPick={initialServicePick} onClose={close} onChange={(o) => done(() => actions.changeService(o))} />}
+      {dialog === "remind" && <QuoteReminderDialog quote={q} live={live} onClose={close} onSend={(o) => done(() => actions.remind(o))} />}
+      {dialog === "revise" && <ReviseDialog quote={q} onClose={close} onRevise={() => done(() => actions.revise())} />}
+      {dialog === "approve" && <ApproveByHandDialog quote={q} onClose={close} onApprove={(o) => done(() => actions.approve(o))} />}
+      {dialog === "archive" && <ArchiveQuoteDialog quote={q} onClose={close} onArchive={(reason) => done(() => actions.archive(reason))} />}
       {lineId && (
         <LineDialog
           line={editLine}
           onClose={close}
-          onSave={(l) => {
-            const next = { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }
-            if (editLine) store.updateLine(q.id, editLine.id, next)
-            else store.addLine(q.id, next)
-            toast(editLine ? "Line saved" : "Line added")
-          }}
-          onRemove={editLine ? () => {
-            store.removeLine(q.id, editLine.id)
-            toast("Line removed")
-            close()
-          } : undefined}
+          onSave={(l) => done(() => actions.saveLine(editLine?.id ?? null, { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }))}
+          onRemove={editLine ? () => (void actions.removeLine(editLine.id), close()) : undefined}
         />
       )}
     </>

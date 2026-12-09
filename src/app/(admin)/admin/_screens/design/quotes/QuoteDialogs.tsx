@@ -19,6 +19,9 @@ import { SelectField } from "@/components/blocks/SelectField"
 // a reminder has none, because the reminder is the notification. A deposit is none by default, typed as dollars or a percent, frozen as dollars and never above the total. Approving
 // makes the job, and the dialog says so. Archiving names its effect on the request. Pure props: the page keeps the state.
 
+/** What a dialog's action answers: it went through, or the API's words for why not (shown in the dialog). */
+type Outcome = { ok: true } | { ok: false; message: string }
+
 export const CHANNEL_OPTIONS = (job: Party) => [
   { value: "text", label: "Text", disabled: !job.phone, reason: "No mobile number on file" },
   { value: "email", label: "Email", disabled: !job.email, reason: "No email on file" },
@@ -56,18 +59,24 @@ export interface SendQuoteDialogProps {
   quote: QuoteRecord
   onClose: () => void
   /** `via: "none"` is "Send without notifying": the quote is Sent and no message goes out. The deposit is the one set in the quote editor. */
-  onSend: (o: { via: Channel | "none"; deposit: { amount: number; percent?: number } | null }) => void
+  onSend: (o: { via: Channel | "none"; deposit: { amount: number; percent?: number } | null }) => void | Outcome | Promise<void | Outcome>
+  /** the live page: the API sends by text when the customer has a mobile number and by email otherwise, so there is no choice to draw */
+  live?: boolean
 }
 
-export function SendQuoteDialog({ quote, onClose, onSend }: SendQuoteDialogProps) {
+/** The one channel the API uses for a quote: the customer's mobile, else their email. */
+export const liveChannel = (q: Party): Channel => (q.phone ? "text" : "email")
+
+export function SendQuoteDialog({ quote, onClose, onSend, live = false }: SendQuoteDialogProps) {
   const total = linesTotal(quote.lines)
-  const [channel, setChannel] = useState<Channel>(channelOf(quote))
+  const [picked, setChannel] = useState<Channel>(channelOf(quote))
+  const channel = live ? liveChannel(quote) : picked
   const result = depositOf(total, quote.depositDraft ?? { mode: "none", value: "" })
   const blocked = result.problem !== ""
   const facts = factsOf(quote, quote.id, total, result.amount ?? undefined)
   const deposit = result.amount ? `${quote.first} pays the ${money(result.amount)} deposit when approving.` : ""
   const sentence = `Send quote ${quote.id} for ${money(total)} to ${quote.first} ${channelWords(quote, channel)}. ${deposit} The lines are locked until you revise the quote.`.replace("  ", " ")
-  const go = (via: Channel | "none") => onSend({ via, deposit: result.amount ? { amount: result.amount, ...(result.percent ? { percent: result.percent } : {}) } : null })
+  const go = async (via: Channel | "none"): Promise<Outcome> => (await onSend({ via, deposit: result.amount ? { amount: result.amount, ...(result.percent ? { percent: result.percent } : {}) } : null })) ?? { ok: true }
   return (
     <ConfirmDialog
       open
@@ -77,14 +86,16 @@ export function SendQuoteDialog({ quote, onClose, onSend }: SendQuoteDialogProps
       size="md"
       slot="send-quote-dialog"
       confirmDisabled={blocked}
-      onConfirm={async (v) => (go(v === "quiet" ? "none" : channel), { ok: true })}
+      onConfirm={(v) => go(v === "quiet" ? "none" : channel)}
       renderConfirm={({ confirm, pending }) => <SplitButton label="Send the quote" onClick={() => confirm("send")} disabled={pending} menuLabel="More ways" menu={[{ label: `Send without telling ${quote.first}`, onSelect: () => confirm("quiet") }]} />}
     >
       <div className="flex flex-col gap-4 text-sm">
-        <div className="flex flex-col gap-2">
-          <p className="font-medium">Send by</p>
-          <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
-        </div>
+        {!live && (
+          <div className="flex flex-col gap-2">
+            <p className="font-medium">Send by</p>
+            <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
+          </div>
+        )}
         <Preview job={quote} channel={channel} text={quoteText(facts)} subject={quoteSubject(facts)} lead={quoteLead(facts)} />
       </div>
     </ConfirmDialog>
@@ -96,12 +107,15 @@ export function SendQuoteDialog({ quote, onClose, onSend }: SendQuoteDialogProps
 export interface QuoteReminderDialogProps {
   quote: QuoteRecord
   onClose: () => void
-  onSend: (o: { via: Channel; line: string }) => void
+  onSend: (o: { via: Channel; line: string }) => void | Outcome | Promise<void | Outcome>
+  /** the live page: the API picks the channel and sends the fixed words, so there is no channel to choose and no line to add */
+  live?: boolean
 }
 
 /** "Send a quote reminder": the payment reminder's pattern. Text, Email or Both preselected from the contact preference, a fixed preview, one optional line, no "without notifying" caret. */
-export function QuoteReminderDialog({ quote, onClose, onSend }: QuoteReminderDialogProps) {
-  const [channel, setChannel] = useState<Channel>(channelOf(quote))
+export function QuoteReminderDialog({ quote, onClose, onSend, live = false }: QuoteReminderDialogProps) {
+  const [picked, setChannel] = useState<Channel>(channelOf(quote))
+  const channel = live ? liveChannel(quote) : picked
   const [line, setLine] = useState("")
   const facts = factsOf(quote, quote.id, quote.total, quote.deposit?.amount)
   const add = line.trim()
@@ -114,17 +128,21 @@ export function QuoteReminderDialog({ quote, onClose, onSend }: QuoteReminderDia
       confirmLabel="Send the reminder"
       size="md"
       slot="quote-reminder-dialog"
-      onConfirm={async () => (onSend({ via: channel, line: add }), { ok: true })}
+      onConfirm={async () => (await onSend({ via: channel, line: add })) ?? { ok: true }}
     >
       <div className="flex flex-col gap-3 text-sm">
-        <div className="flex flex-col gap-2">
-          <p className="font-medium">Send by</p>
-          <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
-        </div>
+        {!live && (
+          <div className="flex flex-col gap-2">
+            <p className="font-medium">Send by</p>
+            <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(quote)} />
+          </div>
+        )}
         <Preview job={quote} channel={channel} text={`${quoteReminderText(facts)}${add ? ` ${add}` : ""}`} subject={quoteReminderSubject(facts)} lead={`${quoteReminderLead(facts)}${add ? ` ${add}` : ""}`} />
-        <FormRow label="Add a line" hint={`Optional. ${line.length} of ${REMINDER_LINE_MAX}`}>
-          <Textarea value={line} maxLength={REMINDER_LINE_MAX} rows={2} onChange={(e) => setLine(e.target.value)} placeholder="A line after the words, if you want one" />
-        </FormRow>
+        {!live && (
+          <FormRow label="Add a line" hint={`Optional. ${line.length} of ${REMINDER_LINE_MAX}`}>
+            <Textarea value={line} maxLength={REMINDER_LINE_MAX} rows={2} onChange={(e) => setLine(e.target.value)} placeholder="A line after the words, if you want one" />
+          </FormRow>
+        )}
       </div>
     </ConfirmDialog>
   )
@@ -132,7 +150,7 @@ export function QuoteReminderDialog({ quote, onClose, onSend }: QuoteReminderDia
 
 // ------------------------------------------------------------------------------------------------------------------------------ Revise
 
-export function ReviseDialog({ quote, onClose, onRevise }: { quote: QuoteRecord; onClose: () => void; onRevise: () => void }) {
+export function ReviseDialog({ quote, onClose, onRevise }: { quote: QuoteRecord; onClose: () => void; onRevise: () => void | Outcome | Promise<void | Outcome> }) {
   return (
     <ConfirmDialog
       open
@@ -141,7 +159,7 @@ export function ReviseDialog({ quote, onClose, onRevise }: { quote: QuoteRecord;
       message={`Quote ${quote.id} is marked Replaced and a new Draft quote is made from it, so its lines can change. Its link will show that it was replaced. Nothing is sent to ${quote.first}.`}
       confirmLabel="Revise the quote"
       slot="revise-quote-dialog"
-      onConfirm={async () => (onRevise(), { ok: true })}
+      onConfirm={async () => (await onRevise()) ?? { ok: true }}
     />
   )
 }
@@ -149,7 +167,7 @@ export function ReviseDialog({ quote, onClose, onRevise }: { quote: QuoteRecord;
 // ------------------------------------------------------------------------------------------------------------------------------ Archive
 
 /** Archive a quote with a reason. It names the effect on the request the quote came from (Hannah, Nov 22 2026: archiving a quote archives its request) and says nothing is sent. */
-export function ArchiveQuoteDialog({ quote, onClose, onArchive }: { quote: QuoteRecord; onClose: () => void; onArchive: (reason: QuoteArchiveReason) => void }) {
+export function ArchiveQuoteDialog({ quote, onClose, onArchive }: { quote: QuoteRecord; onClose: () => void; onArchive: (reason: QuoteArchiveReason) => void | Outcome | Promise<void | Outcome> }) {
   const [reason, setReason] = useState<QuoteArchiveReason>(QUOTE_ARCHIVE_REASONS[0])
   const request = quote.requestId ? ` ${quote.first}'s request is archived too, with the same reason.` : ""
   return (
@@ -161,7 +179,7 @@ export function ArchiveQuoteDialog({ quote, onClose, onArchive }: { quote: Quote
       confirmLabel="Archive quote"
       destructive
       slot="archive-quote-dialog"
-      onConfirm={async () => (onArchive(reason), { ok: true })}
+      onConfirm={async () => (await onArchive(reason)) ?? { ok: true }}
     >
       <FormRow label="Reason">
         <SelectField value={reason} onChange={(e) => setReason(e.target.value as QuoteArchiveReason)}>
@@ -180,7 +198,7 @@ export interface ApproveByHandProps {
   quote: QuoteRecord
   onClose: () => void
   /** `tell`: the customer is sent the approval message. A deposit recorded always gets a receipt. */
-  onApprove: (o: { deposit?: { how: DepositHow; reference?: string }; tell: boolean }) => void
+  onApprove: (o: { deposit?: { how: DepositHow; reference?: string }; tell: boolean }) => void | Outcome | Promise<void | Outcome>
 }
 
 const HOW: { value: DepositHow; label: string }[] = [
@@ -198,7 +216,7 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
   const refLabel = how === "check" ? "Check number" : how === "venmo" ? "Venmo handle" : ""
   const receipt = dep && how ? ` ${quote.first} gets a receipt for the ${money(dep)} by ${quote.contact === "email" ? "email" : "text"}.` : ""
   const sentence = dep ? `Mark quote ${quote.id} approved and record the ${money(dep)} deposit${how ? ` paid by ${how}` : ""}.${receipt}` : `Mark quote ${quote.id} approved. No deposit was set.`
-  const go = (tell: boolean) => onApprove({ ...(dep && how ? { deposit: { how, ...(ref.trim() ? { reference: ref.trim() } : {}) } } : {}), tell })
+  const go = async (tell: boolean): Promise<Outcome> => (await onApprove({ ...(dep && how ? { deposit: { how, ...(ref.trim() ? { reference: ref.trim() } : {}) } } : {}), tell })) ?? { ok: true }
   return (
     <ConfirmDialog
       open
@@ -208,7 +226,7 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
       size="md"
       slot="approve-by-hand-dialog"
       confirmDisabled={needs}
-      onConfirm={async (v) => (go(v !== "quiet"), { ok: true })}
+      onConfirm={(v) => go(v !== "quiet")}
       renderConfirm={({ confirm, pending }) => <SplitButton label={`Mark approved and tell ${quote.first}`} onClick={() => confirm("tell")} disabled={pending} menuLabel="More ways" menu={[{ label: `Mark approved without telling ${quote.first}`, onSelect: () => confirm("quiet") }]} />}
     >
       {dep ? (
@@ -234,57 +252,4 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
   )
 }
 
-// ------------------------------------------------------------------------------------------------------------------------------ A line
-
-export interface LineDialogProps {
-  line?: QuoteLine
-  onClose: () => void
-  onSave: (line: { name: string; description: string; amount: number; quantity?: number }) => void
-  onRemove?: () => void
-  /** a line of the job made from an approved quote: it can still change, a line is canceled rather than removed, and the total moves */
-  approved?: boolean
-}
-
-/** Add or edit one line: a name, an optional description and a price in whole dollars. On a job made from an approved quote the same dialog changes the job's lines. */
-export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDialogProps) {
-  const [name, setName] = useState(line?.name ?? "")
-  const [description, setDescription] = useState(line?.description ?? "")
-  const [price, setPrice] = useState(line && line.amount ? String(line.amount) : "")
-  const [quantity, setQuantity] = useState(line?.quantity && line.quantity > 1 ? String(line.quantity) : "1")
-  const amount = price.trim() === "" ? 0 : Number(price)
-  const bad = !Number.isInteger(amount) || amount < 0
-  const count = Number(quantity)
-  const badCount = !/^\d+$/.test(quantity.trim()) || count < 1
-  return (
-    <ConfirmDialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={line ? "Edit line" : "Add a line"}
-      message={approved ? "The customer approved this job. A change here changes its total, and Notes and history records it." : "A line is what the quote charges for. The customer reads its name, its description and its price."}
-      confirmLabel={line ? "Save" : "Add a line"}
-      confirmDisabled={!name.trim() || bad || badCount}
-      slot="line-dialog"
-      onConfirm={async () => (onSave({ name: name.trim(), description: description.trim(), amount, ...(count > 1 ? { quantity: count } : {}) }), { ok: true })}
-    >
-      <div className="flex flex-col gap-3 text-sm">
-        <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-        </FormRow>
-        <FormRow label="Description" hint="Optional.">
-          <Textarea value={description} rows={2} onChange={(e) => setDescription(e.target.value)} />
-        </FormRow>
-        <FormRow label={count > 1 ? "Price of one, in dollars" : "Price in dollars"} error={bad ? "Use whole dollars." : ""} hint="Leave it empty while the line has no price.">
-          <Input inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} />
-        </FormRow>
-        <FormRow label="Quantity" error={badCount ? "Use a whole number, 1 or more." : ""}>
-          <Input inputMode="numeric" autoComplete="off" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-24" />
-        </FormRow>
-        {onRemove && (
-          <TextLink tone="destructive" onClick={onRemove} className="self-start">
-            {approved ? "Cancel this line" : "Remove this line"}
-          </TextLink>
-        )}
-      </div>
-    </ConfirmDialog>
-  )
-}
+export { LineDialog, type LineDialogProps } from "./LineDialog"

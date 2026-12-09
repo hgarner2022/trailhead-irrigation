@@ -1,0 +1,12 @@
+// Storybook's stand-in for the Request and Quote pages' server actions (`src/app/(admin)/admin/(shell)/requests-quotes-actions.ts`, server-only): each press answers ok and changes nothing.
+const ok = async <T,>(data: T) => ({ ok: true as const, data })
+export const markRequestSeen = async () => ok(undefined)
+export const startQuote = async () => ok({ id: "q-new", number: "Q-2026-0010", customerId: "c-new" })
+export const archiveRequest = async () => ok(undefined)
+export const saveQuoteLines = async () => ok(undefined)
+export const changeQuoteService = async () => ok(undefined)
+export const sendQuote = async () => ok(undefined)
+export const remindQuote = async () => ok(undefined)
+export const reviseQuote = async () => ok({ id: "q-rev", number: "Q-2026-0011" })
+export const markQuoteApproved = async () => ok({ jobId: "j-new" })
+export const archiveQuote = async () => ok(undefined)

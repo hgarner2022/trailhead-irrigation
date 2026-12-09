@@ -5,7 +5,7 @@ import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { StatusPill } from "@/components/blocks/StatusPill"
-import { REQUEST_PILL, REQUEST_STATES, SERVICE_FILTER, cameIn, fullName, listOrder, matchOf, newCount, openRequests, serviceWords, stateOf, type RequestData, type RequestState } from "./request-model"
+import { REQUEST_PILL, REQUEST_STATES, SERVICE_FILTER, cameIn, fullName, listOrder, KNOWN_CUSTOMERS, matchOf, newCount, openRequests, serviceWords, stateOf, type KnownCustomer, type RequestData, type RequestState } from "./request-model"
 
 // The Requests list (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.2; Hannah's answers 1 and 2 of Nov 20 2026): one DataGrid shaped like Jobs,
 // New first. A request is a held record of someone who is not a customer yet, so the row says who asked, which customer they match (the name as text, or "No
@@ -46,16 +46,18 @@ export interface RequestsListProps {
   onOpen: (request: RequestData) => void
   /** Status chips already set on first render (a link from Home: New) */
   defaultFilters?: { column: string; values: string[] }[]
+  /** the customers a request is matched against; the prototype's by default */
+  known?: readonly KnownCustomer[]
 }
 
-export function RequestsList({ requests, now, onOpen, defaultFilters }: RequestsListProps) {
+export function RequestsList({ requests, now, onOpen, defaultFilters, known = KNOWN_CUSTOMERS }: RequestsListProps) {
   const rows = useMemo<Row[]>(
     () =>
       listOrder(openRequests(requests)).map((r) => {
-        const m = matchOf(r)
+        const m = matchOf(r, known)
         return { ...r, state: stateOf(r), matchId: m?.customer.id ?? "", matchName: m?.customer.name ?? "", cameInWords: cameIn(r, now) }
       }),
-    [requests, now],
+    [requests, now, known],
   )
   const open = openRequests(requests)
   const fresh = newCount(requests)

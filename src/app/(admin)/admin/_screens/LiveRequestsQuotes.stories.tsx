@@ -1,0 +1,109 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { expect, within } from "storybook/test"
+import type { QuoteOutType } from "@/api/v1/quotes/schemas"
+import type { RequestOutType } from "@/api/v1/requests/schemas"
+import { knownCustomersOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
+import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
+import { DesignShell } from "./design/DesignShell"
+import { QuoteScreen } from "./QuoteScreen"
+import { QuotesScreen } from "./QuotesScreen"
+import { RequestScreen } from "./RequestScreen"
+import { RequestsScreen } from "./RequestsScreen"
+
+// The live Requests, Request, Quotes and Quote pages: the reviewed screens (Admin / Requests, Admin / Quotes) over the API's own shapes, through the adapters the live routes use, with pretend actions.
+// Each state at a laptop and at a phone, so the live pages can be held side by side with the prototype's. Nothing here is the prototype's fixtures: it is what `requests.*` and `quotes.*` answer.
+
+const meta = { title: "Admin/Requests and Quotes (live)", component: RequestsScreen, args: { requests: [], known: [], now: "2026-11-12T18:00:00Z" }, parameters: { layout: "fullscreen" }, tags: ["!dev", "!autodocs"] } satisfies Meta<typeof RequestsScreen>
+export default meta
+type Story = StoryObj<typeof meta>
+
+const laptop = { viewport: { value: "laptop", isRotated: false } }
+const phone = { viewport: { value: "phone", isRotated: false } }
+const NOW = "2026-11-12T18:00:00Z"
+
+const request = (id: string, over: Partial<RequestOutType> = {}): RequestOutType => ({
+  id, firstName: "Rosa", lastName: "Delgado", phone: "(970) 555-0166", email: "rosa.delgado@example.com", contact: "both", street: "212 Spruce Ct", town: "Louisville", zip: "80027", serviceKey: null,
+  serviceName: "Christmas lights", words: "We would like the roofline and the two front trees done for the first weekend of December. The house is two stories.", source: "booking-quote",
+  receivedAt: "2026-11-12T16:02:00.000Z", state: "new", archiveReason: null, becameQuoteId: null, becameJobId: null, customerId: null, ...over,
+})
+const REQUESTS: RequestOutType[] = [
+  request("rq-rosa"),
+  request("rq-andrea", { firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123", street: "480 Briggs St", town: "Erie", serviceName: "Larger sprinkler repair", contact: "text", words: "The back bed by the fence has no water at all.", receivedAt: "2026-11-12T13:12:00.000Z" }),
+  request("rq-kevin", { firstName: "Kevin", lastName: "Marsh", street: "18 Wren Ln", town: "Firestone", serviceName: "Larger sprinkler repair", state: "seen", contact: "text", receivedAt: "2026-11-11T21:30:00.000Z" }),
+  request("rq-ben", { firstName: "Ben", lastName: "Harlan", phone: null, street: null, town: null, serviceName: null, words: "Hello, we can put your website at the top of Google in 7 days.", state: "archived", archiveReason: "spam", contact: "email", receivedAt: "2026-11-10T09:10:00.000Z" }),
+]
+const KNOWN = knownCustomersOf([{ id: "c-andrea", firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123", address: "480 Briggs St", town: "Erie" }])
+
+const quote = (id: string, number: string, over: Partial<QuoteOutType> = {}): QuoteOutType => ({
+  id, number, state: "draft", customerId: "c-rosa", propertyId: "p-rosa", requestId: "rq-rosa", jobId: null, createdBy: "ryan@example.com", serviceName: "Christmas lights", words: "We would like the roofline and the two front trees done for the first weekend of December.",
+  lines: [{ name: "Christmas lights", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, createdOn: "2026-11-12", sentOn: null, sentVia: null, decidedOn: null, outcome: null, decidedBy: null,
+  replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2026-11-12T15:00:00.000Z", ...over,
+})
+const priced = { lines: [{ name: "Roofline lights", description: "Front of the house.", quantity: 1, unitPrice: 900, taxable: false, serviceKey: null }, { name: "Porch columns", description: null, quantity: 1, unitPrice: 300, taxable: false, serviceKey: null }], amount: 1200, total: 1200 }
+const out = { sentOn: "2026-11-10", sentVia: "text" as const, quoteUrl: "https://trailheadirrigation.com/quote/Q-2026-0007?token=abc" }
+const party: QuoteParty = { customerName: "Rosa Delgado", first: "Rosa", phone: "(970) 555-0166", email: "rosa.delgado@example.com", street: "212 Spruce Ct", town: "Louisville" }
+const QUOTES: QuoteOutType[] = [
+  quote("q-draft", "Q-2026-0009"),
+  quote("q-sent", "Q-2026-0007", { state: "sent", ...priced, ...out }),
+  quote("q-approved", "Q-2026-0006", { state: "approved", ...priced, ...out, outcome: "approved", decidedOn: "2026-11-11", decidedBy: "customer", jobId: "j-rosa" }),
+  quote("q-declined", "Q-2026-0005", { state: "declined", ...priced, ...out, outcome: "declined", decidedOn: "2026-11-11", decidedBy: "customer" }),
+  quote("q-archived", "Q-2026-0004", { state: "archived", archivedAt: "2026-11-09T12:00:00.000Z", archiveReason: "no-answer" }),
+]
+const data = (q: QuoteOutType, extra: Partial<QuotePageData> = {}): QuotePageData => ({ id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q-new" ? "Q-2026-0010" : id === "q-old" ? "Q-2026-0003" : undefined) }), others: [], job: undefined, timeline: [], meta: { l0: { taxable: false, serviceKey: null } }, ...extra })
+const quotes = QUOTES.map((q) => quoteRecordOf(q, party))
+const ids = Object.fromEntries(QUOTES.map((q) => [q.number, q.id]))
+
+const shell = (section: "requests" | "quotes", children: React.ReactNode) => <DesignShell current={section}>{children}</DesignShell>
+const list = () => shell("requests", <RequestsScreen requests={REQUESTS.map((r) => requestDataOf(r))} known={KNOWN} now={NOW} />)
+const emptyList = () => shell("requests", <RequestsScreen requests={[]} known={[]} now={NOW} />)
+const page = (r: RequestOutType, o: Parameters<typeof requestDataOf>[1] = {}) => () => shell("requests", <RequestScreen request={requestDataOf(r, o)} known={KNOWN} timeline={[]} now={NOW} />)
+const qlist = () => shell("quotes", <QuotesScreen quotes={quotes} ids={ids} now={NOW} />)
+const qempty = () => shell("quotes", <QuotesScreen quotes={[]} ids={{}} now={NOW} />)
+const qpage = (q: QuoteOutType, extra: Partial<QuotePageData> = {}) => () => shell("quotes", <QuoteScreen data={data(q, extra)} now={NOW} />)
+
+const heading = (name: string) => async ({ canvasElement }: { canvasElement: HTMLElement }) => void (await expect(await within(canvasElement).findByRole("heading", { level: 1, name: new RegExp(name) })).toBeInTheDocument())
+
+export const RequestsListLaptop: Story = { render: list, parameters: laptop, play: heading("Requests") }
+export const RequestsListPhone: Story = { render: list, parameters: phone, play: heading("Requests") }
+export const RequestsEmptyLaptop: Story = { render: emptyList, parameters: laptop }
+export const RequestsEmptyPhone: Story = { render: emptyList, parameters: phone }
+
+const newReq = page(REQUESTS[1]!)
+export const RequestNewLaptop: Story = { render: newReq, parameters: laptop, play: heading("Andrea Dalton") }
+export const RequestNewPhone: Story = { render: newReq, parameters: phone, play: heading("Andrea Dalton") }
+const seenReq = page(REQUESTS[2]!)
+export const RequestSeenLaptop: Story = { render: seenReq, parameters: laptop }
+export const RequestSeenPhone: Story = { render: seenReq, parameters: phone }
+const archivedReq = page(REQUESTS[3]!, { events: [{ kind: "request.archived", at: "2026-11-10T13:00:00.000Z" }] })
+export const RequestArchivedLaptop: Story = { render: archivedReq, parameters: laptop }
+export const RequestArchivedPhone: Story = { render: archivedReq, parameters: phone }
+const becameReq = page(request("rq-b", { state: "seen", becameQuoteId: "q-sent", customerId: "c-rosa" }), { quoteNumber: "Q-2026-0007", events: [{ kind: "request.became-quote", at: "2026-11-12T17:00:00.000Z" }] })
+export const RequestBecameQuoteLaptop: Story = { render: becameReq, parameters: laptop, play: heading("This request became a quote") }
+export const RequestBecameQuotePhone: Story = { render: becameReq, parameters: phone }
+
+export const QuotesListLaptop: Story = { render: qlist, parameters: laptop, play: heading("Quotes") }
+export const QuotesListPhone: Story = { render: qlist, parameters: phone, play: heading("Quotes") }
+export const QuotesEmptyLaptop: Story = { render: qempty, parameters: laptop }
+export const QuotesEmptyPhone: Story = { render: qempty, parameters: phone }
+
+const draft = qpage(QUOTES[0]!)
+export const QuoteDraftLaptop: Story = { render: draft, parameters: laptop, play: heading("Q-2026-0009") }
+export const QuoteDraftPhone: Story = { render: draft, parameters: phone, play: heading("Q-2026-0009") }
+const ready = qpage(quote("q-ready", "Q-2026-0008", priced))
+export const QuoteReadyLaptop: Story = { render: ready, parameters: laptop }
+export const QuoteReadyPhone: Story = { render: ready, parameters: phone }
+const sent = qpage(QUOTES[1]!)
+export const QuoteSentLaptop: Story = { render: sent, parameters: laptop, play: async ({ canvasElement }) => void (await expect(await within(canvasElement).findByRole("link", { name: "Open the quote page" })).toBeInTheDocument()) }
+export const QuoteSentPhone: Story = { render: sent, parameters: phone }
+const approved = qpage(QUOTES[2]!, { job: { jobId: "j-rosa", quoteId: "Q-2026-0006", customerId: "c-rosa", customer: "Rosa Delgado", first: "Rosa", phone: party.phone, email: party.email, contact: "both", service: "Christmas lights", street: party.street, town: party.town, lines: [], approvedTotal: 1200, soldOn: "2026-11-11T12:00:00Z", decidedBy: "customer", history: [] } })
+export const QuoteApprovedLaptop: Story = { render: approved, parameters: laptop }
+export const QuoteApprovedPhone: Story = { render: approved, parameters: phone }
+const declined = qpage(QUOTES[3]!)
+export const QuoteDeclinedLaptop: Story = { render: declined, parameters: laptop }
+export const QuoteDeclinedPhone: Story = { render: declined, parameters: phone }
+const replaced = qpage(quote("q-old", "Q-2026-0003", { state: "replaced", ...priced, ...out, replacedByQuoteId: "q-new" }), { others: [quoteRecordOf(quote("q-new", "Q-2026-0010", { replacesQuoteId: "q-old", ...priced }), party)] })
+export const QuoteReplacedLaptop: Story = { render: replaced, parameters: laptop }
+export const QuoteReplacedPhone: Story = { render: replaced, parameters: phone }
+const archived = qpage(QUOTES[4]!)
+export const QuoteArchivedLaptop: Story = { render: archived, parameters: laptop }
+export const QuoteArchivedPhone: Story = { render: archived, parameters: phone }

@@ -11,10 +11,10 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 // read alike. Loading: grey shapes in the page's own frame (crumb, title, the four band tiles, the main column and the aside), the admin's
 // `loading.tsx` pattern, so nothing jumps when the record arrives. Pure render.
 
-type Section = "jobs" | "customers"
+type Section = "jobs" | "customers" | "requests" | "quotes"
 
 /** "Back to Jobs" or "Back to Customers": the list the crumb also names. */
-const BACK: Record<Section, string> = { jobs: "Back to Jobs", customers: "Back to Customers" }
+const BACK: Record<Section, string> = { jobs: "Back to Jobs", customers: "Back to Customers", requests: "Back to Requests", quotes: "Back to Quotes" }
 
 export function RecordNotFound({ section }: { section: Section }) {
   const crumb = listCrumb(section)

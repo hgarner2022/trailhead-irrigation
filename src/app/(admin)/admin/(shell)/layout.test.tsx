@@ -11,6 +11,8 @@ vi.mock("@/lib/auth/guard", () => ({ requireAdmin: async () => ({ email: "pat@ex
 vi.mock("./messages-actions", () => ({ unreadMessages: async () => ({ ok: true, data: 0 }) }))
 vi.mock("./message-action-set", () => ({ messageActions: {} }))
 vi.mock("./search-action", () => ({ searchAdmin: vi.fn() }))
+vi.mock("@/lib/admin/api-ctx", () => ({ ctxFromSession: async () => ({}) }))
+vi.mock("@/lib/admin/requests-quotes-data", () => ({ railCounts: async (_ctx: unknown, o: { tech: boolean }) => ({ requests: o.tech ? 0 : 2, quotes: 3 }) }))
 
 import ShellLayout from "./layout"
 
@@ -19,10 +21,23 @@ describe("the admin shell layout", () => {
     state.role = "tech"
     const asTech = (await ShellLayout({ children: null })) as ReactElement<{ tech?: boolean; noMore?: boolean }>
     expect(asTech.props.tech).toBe(true)
-    expect(asTech.props.noMore).toBe(true)
+    // a tech has Quotes (their own), so their More is not empty
+    expect(asTech.props.noMore).toBeFalsy()
     state.role = "admin"
     const asAdmin = (await ShellLayout({ children: null })) as ReactElement<{ tech?: boolean; noMore?: boolean }>
     expect(asAdmin.props.tech).toBe(false)
-    expect(asAdmin.props.noMore).toBe(false)
+    expect(asAdmin.props.noMore).toBeFalsy()
+  })
+
+  it("draws Requests and Quotes with their counts for an admin, and only Quotes for a tech", async () => {
+    type Props = { requests?: { count: number }; quotes?: { count: number } }
+    state.role = "admin"
+    const asAdmin = (await ShellLayout({ children: null })) as ReactElement<Props>
+    expect(asAdmin.props.requests).toEqual({ count: 2 })
+    expect(asAdmin.props.quotes).toEqual({ count: 3 })
+    state.role = "tech"
+    const asTech = (await ShellLayout({ children: null })) as ReactElement<Props>
+    expect(asTech.props.requests).toBeUndefined()
+    expect(asTech.props.quotes).toEqual({ count: 3 })
   })
 })

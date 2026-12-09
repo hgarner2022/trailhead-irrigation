@@ -58,10 +58,12 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
 
 /** The record a row is about, and the address of its own page: the row opens that record in the one panel over Home (docs/plans/2026-11-18-admin-holistic-design.md, 5.1) and a link opened in a new tab goes to the page. */
 export function attentionRecord(item: Attention): { kind: RecordKey; id: string; href: string } | undefined {
+  // a request or a quote is a page of its own, never a panel: its row is a plain link to it (`attentionHref`)
+  if (item.kind === "quote-request" || item.kind === "quote-decided") return undefined
   // a customer's reply opens its thread in the Messages drawer (the whole row is the link: no button repeats it)
   if (item.kind === "text-reply" && item.conversationId) return { kind: "conversation", id: item.conversationId, href: `/admin?conversation=${encodeURIComponent(item.conversationId)}` }
-  if ((item.kind === "overdue" || item.kind === "quote-decided") && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
-  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered" || item.kind === "quote-request") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
+  if (item.kind === "overdue" && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
+  if ((item.kind === "overdue" || item.kind === "charge-failed" || item.kind === "text-undelivered") && !item.passId && !item.visitId && item.customerId) return { kind: "customer", id: item.customerId, href: `/admin/customers?customer=${encodeURIComponent(item.customerId)}` }
   if (item.visitId) return { kind: "visit", id: item.visitId, href: `/admin/schedule?visit=${encodeURIComponent(item.visitId)}` }
   // A pass is a job: its row opens that job (HomeScreen puts the job on a row that names only a pass).
   if (item.passId && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
@@ -70,6 +72,9 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
 
 /** The page a row goes to: its record's, else the Jobs list for a pass with no job, else the Schedule for the kinds that live there; the rest have no page of their own. */
 export function attentionHref(item: Attention): string | undefined {
+  // a new request opens its page; a decided quote opens its page (which links the job it made)
+  if (item.kind === "quote-request" && item.key) return `/admin/requests/${encodeURIComponent(item.key)}`
+  if (item.kind === "quote-decided" && item.key) return `/admin/quotes/${encodeURIComponent(item.key)}`
   const record = attentionRecord(item)
   if (record) return record.href
   // a customer's text opens its conversation (the Messages drawer or tab); the host takes the press

@@ -164,9 +164,9 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
   await expect(page.getByRole("dialog", { name: "Tom Okafor" }).getByRole("region", { name: "Messages" })).toContainText("Not sent")
 })
 
-// 11. A post on the website's contact form is kept as a request (Hannah, Dec 8 2026): no customer and no job until a person acts, and Home shows it. The quote steps after it
-// (make, send, open by the signed link, approve, the job) have no screen yet, so the handler tests in src/api/v1/quotes/handlers.test.ts walk them.
-test("A contact form post is kept as a request that makes no customer or job and shows on Home", async ({ page }) => {
+// 11. A post on the website's contact form is kept as a request (Hannah, Dec 8 2026) and walks the whole way: it is a request on Home and in Requests, opening it marks it seen, Send a quote makes the customer
+// and a Draft quote, the quote is priced and sent, the customer opens the signed link and approves, and the quote reads Approved with the job it made linked from it, and Home opens the quote.
+test("A contact form post becomes a request, a quote the customer approves, and a job", async ({ page, browser }) => {
   const email = "gwen.alder.e2e@gmail.com"
   const before = await sql<{ customers: number; jobs: number }>("select (select count(*) from customer)::int as customers, (select count(*) from job)::int as jobs")
   const answer = await page.request.post("/api/contact", { multipart: { name: "Gwen Alder", email, phone: "970-555-0143", address: "5 Elk Way, Erie", service: "Christmas lights", message: "The roofline, two stories." } })
@@ -174,7 +174,66 @@ test("A contact form post is kept as a request that makes no customer or job and
   const [saved] = await sql<{ id: string; first_name: string; source: string; customer_id: string | null; became_quote_id: string | null }>("select id, first_name, source, customer_id, became_quote_id from request where email = $1", [email])
   expect(saved).toMatchObject({ first_name: "Gwen", source: "contact-form", customer_id: null, became_quote_id: null })
   expect(await sql<{ customers: number; jobs: number }>("select (select count(*) from customer)::int as customers, (select count(*) from job)::int as jobs")).toEqual(before)
+
+  // Home shows it, and the row opens the request's own page
   await page.goto("/admin")
   await settled(page)
-  await expect(page.getByText("New request from Gwen Alder, Christmas lights.")).toBeVisible()
+  await page.getByRole("link", { name: /New request from Gwen Alder, Christmas lights/ }).click()
+  await expect(page).toHaveURL(new RegExp(`/admin/requests/${saved!.id}$`))
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gwen Alder")
+  await expect(page.getByText("The roofline, two stories.")).toBeVisible()
+  // opening it marked it seen, once
+  await expect.poll(async () => (await sql<{ seen: boolean }>("select seen_at is not null as seen from request where id = $1", [saved!.id]))[0]?.seen).toBe(true)
+
+  // the list has it, read as Seen now
+  await page.goto("/admin/requests")
+  await settled(page)
+  await expect(page.getByRole("button", { name: "Gwen Alder" })).toBeVisible()
+
+  // Send a quote adds Gwen as a customer and makes a Draft quote, and takes the office to it
+  await page.getByRole("button", { name: "Gwen Alder" }).click()
+  await page.getByRole("button", { name: "Send a quote" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Send a quote" }).click()
+  await expect(page).toHaveURL(/\/admin\/quotes\/[^/?]+/)
+  const [made] = await sql<{ id: string; number: string; customer_id: string }>("select id, number, customer_id from quote where request_id = $1", [saved!.id])
+  expect(made).toBeTruthy()
+  expect((await sql<{ n: string }>("select count(*)::text as n from customer where email = $1", [email]))[0]?.n).toBe("1")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(made!.number)
+  await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible()
+
+  // price the line, add another, send
+  await page.getByRole("textbox", { name: /^Price for / }).first().fill("900")
+  await expect.poll(async () => (await sql<{ total: number }>("select total from quote where id = $1", [made!.id]))[0]?.total).toBe(900)
+  await page.getByRole("button", { name: "Add a line" }).click()
+  const line = page.getByRole("dialog", { name: "Add a line" })
+  await line.getByRole("textbox", { name: "Name" }).fill("Porch columns")
+  await line.getByRole("textbox", { name: "Price in dollars" }).fill("300")
+  await line.getByRole("button", { name: "Add a line" }).click()
+  await expect.poll(async () => (await sql<{ total: number }>("select total from quote where id = $1", [made!.id]))[0]?.total).toBe(1200)
+  await page.getByRole("button", { name: "Send a quote" }).first().click()
+  await page.getByRole("dialog").getByRole("button", { name: "Send the quote" }).click()
+  await expect.poll(async () => (await sql<{ sent: boolean }>("select sent_on is not null as sent from quote where id = $1", [made!.id]))[0]?.sent).toBe(true)
+  await expect(page.getByText("Sent", { exact: true }).first()).toBeVisible()
+
+  // the customer opens the signed link from the quote's page and approves
+  const link = await page.getByRole("link", { name: "Open the quote page" }).getAttribute("href")
+  expect(link).toContain(`/quote/${made!.number}?token=`)
+  const customer = await (await browser.newContext()).newPage()
+  await customer.goto(link!)
+  await expect(customer.getByRole("heading", { level: 1, name: "Your quote" })).toBeVisible()
+  await customer.getByRole("button", { name: "Approve" }).click()
+  await expect(customer.getByText("Approved", { exact: true })).toBeVisible()
+  await customer.context().close()
+  await expect.poll(async () => (await sql<{ n: string }>("select count(*)::text as n from job where quote_id = $1", [made!.id]))[0]?.n).toBe("1")
+
+  // the quote reads Approved and links the job it made; Home opens the quote
+  await page.reload()
+  await settled(page)
+  await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible()
+  const [job] = await sql<{ id: string }>("select id from job where quote_id = $1", [made!.id])
+  await expect(page.getByRole("link", { name: "Open job" })).toHaveAttribute("href", `/admin/jobs?job=${job!.id}`)
+  await page.goto("/admin")
+  await settled(page)
+  await page.getByRole("link", { name: new RegExp(`Gwen Alder approved quote ${made!.number}, \\$1,200`) }).click()
+  await expect(page).toHaveURL(new RegExp(`/admin/quotes/${made!.id}$`))
 })

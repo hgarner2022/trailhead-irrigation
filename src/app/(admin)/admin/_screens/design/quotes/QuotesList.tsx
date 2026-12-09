@@ -46,14 +46,18 @@ export interface QuotesListProps {
   /** the moment ages are counted from */
   now: string
   /** the reminder the dialog sent: the store's `remind`, and the toast */
-  onRemind?: (quote: QuoteRecord, o: { via: Channel; line: string }) => void
+  onRemind?: (quote: QuoteRecord, o: { via: Channel; line: string }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
+  /** where a quote's number leads; the prototype's own address by default (the live page links straight to the quote's id) */
+  hrefOf?: (number: string) => string
+  /** the live page: no Deposit column (deposits are not built) and the reminder is the API's one fixed message */
+  live?: boolean
   /** New quote, the page's one filled button: opens the sheet (customer, what it is for) */
   onNewQuote?: () => void
   /** the tab that is open on first render (a link from Home: Sent; the no-match story) */
   initialTab?: QuoteTab
 }
 
-export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "all" }: QuotesListProps) {
+export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "all", hrefOf = recordHref.quote, live = false }: QuotesListProps) {
   const [tab, setTab] = useState<QuoteTab>(initialTab)
   const [remind, setRemind] = useState<QuoteListRow | null>(null)
   const rows = useMemo(() => quoteRowsOf(quotes, now), [quotes, now])
@@ -71,7 +75,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         id: "number",
         accessorFn: (r) => `${r.id} ${r.customer} ${r.street}`,
         header: "Quote",
-        meta: { href: (r) => recordHref.quote((r as QuoteListRow).id), csv: (r) => (r as QuoteListRow).id },
+        meta: { href: (r) => hrefOf((r as QuoteListRow).id), csv: (r) => (r as QuoteListRow).id },
         cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{r.id}</span>,
       },
       { id: "customer", accessorFn: (r) => r.customer, header: "Customer" },
@@ -118,7 +122,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         cell: ({ row: { original: r } }) => <NextAction row={r} onRemind={setRemind} />,
       },
     ],
-    [now],
+    [now, hrefOf],
   )
 
   const plural = (n: number) => `${n} ${n === 1 ? "quote" : "quotes"}`
@@ -161,7 +165,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         data={data}
         getRowId={(r) => r.id}
         search={{ column: "number", placeholder: "Search by number, name or street" }}
-        hiddenColumns={["datesText"]}
+        hiddenColumns={live ? ["datesText", "deposit"] : ["datesText"]}
         rowOpens
         exportName="quotes"
         pageSize={25}
@@ -169,7 +173,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         emptyTitle={rows.length ? "No quotes match." : "No quotes yet"}
         emptyLine={rows.length ? "" : "A quote shows here when you make one."}
       />
-      {remind && remindQuote && <QuoteReminderDialog quote={remindQuote} onClose={() => setRemind(null)} onSend={(o) => onRemind?.(remindQuote, o)} />}
+      {remind && remindQuote && <QuoteReminderDialog quote={remindQuote} live={live} onClose={() => setRemind(null)} onSend={(o) => onRemind?.(remindQuote, o)} />}
     </div>
   )
 }
