@@ -635,7 +635,7 @@ describe("The List filtered to a job (?forJob=)", () => {
     expect(screen.getByRole("searchbox", { hidden: true })).toHaveAttribute("placeholder", "Search by name or street")
     const panel = within(screen.getByRole("dialog"))
     const line = panel.getByText(/^Season Pass TH-.* · \d{4}$/)
-    expect(line.closest("a")).toHaveAttribute("href", `/admin/jobs?job=${job}`)
+    expect(line.closest("a")).toHaveAttribute("href", `/admin/jobs/${job}`)
     expect(screen.queryAllByRole("link", { hidden: true }).some((l) => (l.getAttribute("href") ?? "").startsWith("/admin/passes"))).toBe(false)
   })
 })

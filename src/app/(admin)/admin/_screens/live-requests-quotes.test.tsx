@@ -195,7 +195,7 @@ describe("the Quote page, once it is out", () => {
   })
   it("an approved quote links the job it made, and a replaced one links the new quote", () => {
     const { unmount } = render(<QuoteScreen data={pageData({ state: "approved", sentOn: "2027-05-06", outcome: "approved", decidedOn: "2027-05-07", decidedBy: "customer", jobId: "j1", total: 700, amount: 700 }, { job: undefined })} now={NOW} />)
-    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs?job=j1")
+    expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/j1")
     unmount()
     render(<QuoteScreen data={pageData({ state: "replaced", sentOn: "2027-05-06", replacedByQuoteId: "q2", total: 700, amount: 700 }, { others: [quoteRecordOf(quote({ id: "q2", number: "Q-2027-0002", replacesQuoteId: "q1" }), party)] }, "Q-2027-0002")} now={NOW} />)
     expect(screen.getByRole("link", { name: "Open the new quote" })).toBeInTheDocument()

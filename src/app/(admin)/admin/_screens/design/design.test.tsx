@@ -195,7 +195,7 @@ describe("job page, one trip", () => {
     const visits = document.querySelectorAll<HTMLElement>("[data-slot=past-visit]")
     expect(visits.length).toBeGreaterThan(0)
     for (const v of visits) expect(v.querySelectorAll("a")).toHaveLength(1)
-    expect(visits[0]!.querySelector("a")).toHaveAttribute("href", expect.stringContaining("/admin/jobs?job="))
+    expect(visits[0]!.querySelector("a")).toHaveAttribute("href", expect.stringContaining("/admin/jobs/"))
     expect(visits[0]).toHaveTextContent("Fall blowout · Oct 14, 2026 · Ryan")
     expect(document.querySelectorAll("[data-slot=past-visit] [data-slot=record-chip]")).toHaveLength(0)
     expect(screen.getByRole("link", { name: "See all 7" })).toHaveAttribute("href", "/admin/customers?customer=c-1#jobs-h")

@@ -93,7 +93,7 @@ export function bandItems(b: BandInput): SummaryItem[] {
   const whenHref = dayHref(b.when.value)
   const billing = !b.canceled && b.total !== "$0" && b.billingCard !== false
   return [
-    { label: b.when.label, value: b.when.value, sub: b.when.activeSince ? <><span className="block">{b.when.sub}</span><span className="block font-medium text-navy">{b.when.activeSince}</span></> : b.when.sub, icon: Calendar, ...(whenHref ? { href: whenHref } : {}) },
+    { label: b.when.label, value: b.when.value, sub: b.when.activeSince ? <><span className="block">{b.when.sub}</span><span className="block font-medium text-navy">{b.when.activeSince}</span></> : b.when.sub, icon: Calendar, subOnPhone: true, ...(whenHref ? { href: whenHref } : {}) },
     { label: "Who", value: b.who, icon: UserRound },
     { label: "Where", value: street, sub: town, icon: MapPin },
     { label: "Total", value: b.total, sub: money.sub, tone: money.alert ? "alert" : "plain", icon: Receipt, ...(billing ? { onClick: scrollToBilling } : {}) },

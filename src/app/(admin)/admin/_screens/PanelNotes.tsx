@@ -9,7 +9,7 @@ import type { AddNote, NoteAbout } from "./action-types"
 // fixtures), since there is no record to attach a note to. A tech sees it too and can add a note. Without actions (the catalog)
 // Add note only logs. Keyed by the record, so a note being typed never follows the reader to another panel.
 
-export function PanelNotes({ about, aboutId, timeline, addNote }: { about: NoteAbout; aboutId: string; timeline: TimelineLine[] | undefined; addNote?: AddNote }) {
+export function PanelNotes({ about, aboutId, timeline, addNote, bare }: { about: NoteAbout; aboutId: string; timeline: TimelineLine[] | undefined; addNote?: AddNote; /** inside a card that has its own title */ bare?: boolean }) {
   if (!timeline) return null
   const onAddNote = async (text: string): Promise<NoteOutcome> => {
     if (!addNote) {
@@ -19,5 +19,5 @@ export function PanelNotes({ about, aboutId, timeline, addNote }: { about: NoteA
     const out = await addNote(about, aboutId, text)
     return out.ok ? { ok: true, line: out.data } : out
   }
-  return <NotesAndHistory key={`${about}-${aboutId}`} lines={timeline} onAddNote={onAddNote} />
+  return <NotesAndHistory key={`${about}-${aboutId}`} bare={bare} lines={timeline} onAddNote={onAddNote} />
 }

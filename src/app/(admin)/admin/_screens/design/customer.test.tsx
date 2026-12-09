@@ -77,7 +77,7 @@ describe("customer page", () => {
     expect(jobs.queryByRole("button", { name: "Columns" })).toBeNull()
     expect(jobs.queryByRole("searchbox")).toBeNull()
     const link = jobs.getAllByRole("link", { name: "Sprinkler repair" })[0]!
-    expect(link).toHaveAttribute("href", expect.stringContaining("/admin/jobs?job="))
+    expect(link).toHaveAttribute("href", expect.stringContaining("/admin/jobs/"))
     const opened = vi.fn((e: Event) => e.preventDefault())
     link.addEventListener("click", opened)
     fireEvent.click(within(link.closest("tr")!).getByText("Scheduled"))

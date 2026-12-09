@@ -3,6 +3,8 @@ import { expect, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 // 8. A tech signs in and sees only what a tech may.
 test("a tech sees only their own conversations and visits, with the same visit buttons", async ({ page, browser }) => {
+  // a long walk-through (the owner's and the tech's screens, the phone and the laptop, their own job page): more than the default minute
+  test.setTimeout(150_000)
   for (const who of [CUSTOMERS.grace, CUSTOMERS.henry]) {
     const r = await postTwilio("/api/webhooks/twilio", { From: who.phone, To: COMPANY_NUMBER, Body: `${who.first} here`, MessageSid: `SMe2e${who.first}${Date.now()}`, NumMedia: "0" })
     expect(r.status).toBe(200)
@@ -58,6 +60,24 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await page.goto(`/admin?conversation=customer%3A${CUSTOMERS.henry.id}`)
   await settled(page)
   await expect(page.getByText("Conversation not found")).toBeVisible()
+
+  // Their own job is a page; the owner's job is not there.
+  const [mine] = await sql<{ id: string }>("select job_id as id from visit where id = $1", [VISIT_IDS.graceToday])
+  const [theirs] = await sql<{ id: string }>("select job_id as id from visit where id = $1", [VISIT_IDS.henryToday])
+  await page.goto(`/admin/jobs/${mine!.id}`)
+  await settled(page)
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(page.getByText("for Grace Lindqvist")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Mark complete" })).toBeVisible()
+  await page.screenshot({ path: "test-results/tech-job-1280.png" })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.screenshot({ path: "test-results/tech-job-375.png" })
+  await page.addStyleTag({ content: "[data-slot=admin-tabbar]{display:none !important}[data-slot=record-page-actions]{position:static !important}" })
+  await page.screenshot({ path: "test-results/tech-job-375-full.png", fullPage: true })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`/admin/jobs/${theirs!.id}`)
+  await settled(page)
+  await expect(page.getByText("That page is not here.")).toBeVisible()
 
   // A visit of their own opens with the same visit bar as the owner's (a tech does every action on their own records, docs/ROLES.md). Another person's visit stays closed.
   await page.goto(`/admin?visit=${VISIT_IDS.graceToday}`)

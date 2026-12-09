@@ -15,6 +15,8 @@ export interface SummaryItem {
   /** one muted line under the value: the time, the town, the money word */
   sub?: ReactNode
   tone?: "plain" | "alert"
+  /** the line under the value stays on a phone too (a visit's time under its day); by default only an alert's does */
+  subOnPhone?: boolean
   /** a lucide icon in a small cream circle at the left of the cell: Calendar, UserRound, MapPin, Receipt */
   icon?: LucideIcon
   /** the cell opens the thing it summarises: the next job, the invoice, the pass */
@@ -55,7 +57,7 @@ function Cell({ item, wide }: { item: SummaryItem; wide?: boolean }) {
       <div className="min-w-0 flex-1">
         <p className="type-admin-meta text-muted-foreground">{item.label}</p>
         <p className={cn("type-admin-card sm:type-heading mt-0 break-words sm:mt-1", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
-        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : "hidden text-muted-foreground sm:block")}>{item.sub}</p>}
+        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : cn("text-muted-foreground", !item.subOnPhone && "hidden sm:block"))}>{item.sub}</p>}
       </div>
       {(href || onClick) && <ChevronRight aria-hidden className="absolute right-2 top-2.5 size-4 shrink-0 text-muted-foreground opacity-40 sm:static sm:mt-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
     </>
