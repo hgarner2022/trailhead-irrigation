@@ -34,7 +34,7 @@ export interface VisitRow {
   reason?: string
   money: MoneyState
   moneyLabel: string
-  /** the one Money cell: "$95" until Done, then "$95 · Paid, Venmo", "$95 unpaid", "$95 · Invoice sent", "$95 · Failed"; "Canceled"; "Quote later" */
+  /** the one Money cell: "$95" until Done, then "$95 · Paid, Venmo", "$95 unpaid", "$95 · Invoice sent", "$95 · Failed"; "Canceled"; "$0" */
   moneyText: string
   dayPassed: boolean
   /** whole dollars; what Money sorts by */
@@ -53,11 +53,11 @@ const JOB_KIND_WORDS: Record<string, string> = { repair: "Repair", install: "Ins
 
 /**
  * The Money cell, one string for the visit: its price until it is Done, then what happened to the money. A cancelled
- * visit with nothing held reads "Canceled"; one nobody has priced reads "Quote later".
+ * visit with nothing held reads "Canceled"; one nobody has priced reads "$0".
  */
 export function moneyText(row: Pick<VisitRow, "work" | "money" | "moneyLabel" | "price"> & { noCard?: boolean; cardOnFile?: boolean }): string {
   if (row.work === "cancelled" && row.money === "not-yet") return "Canceled"
-  const amount = row.price > 0 ? `$${row.price.toLocaleString("en-US")}` : "Quote later"
+  const amount = row.price > 0 ? `$${row.price.toLocaleString("en-US")}` : "$0"
   if (row.money === "paid" || row.money === "bill-sent" || row.money === "failed") return `${amount} · ${row.moneyLabel}`
   // A pass visit whose customer has no card to charge says so, so an owed visit is never a silent one; with a card on file it says that instead, since a person has still to press Charge.
   if (row.money === "owed") return `${row.price > 0 ? `${amount} unpaid` : "Unpaid"}${row.noCard ? " · no card" : row.cardOnFile ? " · card on file" : ""}`

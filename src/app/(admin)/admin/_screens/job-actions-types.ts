@@ -8,7 +8,7 @@ export interface NewLineInput {
   name?: string
   description?: string
   quantity: number
-  /** whole dollars; left out for a service, its own price; 0 reads Quote later */
+  /** whole dollars; left out for a service, its own price; 0 reads $0 */
   unitPrice?: number
   taxable?: boolean
 }

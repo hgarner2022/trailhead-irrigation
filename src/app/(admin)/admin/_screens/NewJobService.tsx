@@ -200,7 +200,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
             <label htmlFor="nj-price" className={LABEL}>
               Price
             </label>
-            <Input id="nj-price" inputMode="numeric" value={shownPrice} placeholder="Quote later" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+            <Input id="nj-price" inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
           </div>
           <div className="col-span-2">
             <label htmlFor="nj-notes" className={LABEL}>

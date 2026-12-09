@@ -17,7 +17,7 @@ import { money } from "@/lib/admin/format"
 export type BillingState = "owed" | "bill-sent" | "overdue" | "paid" | "refunded"
 export const BILLING_WORDS: Record<BillingState, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", refunded: "Refunded" }
 
-// The Jobs list holds only real work (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved), so every job has a price (there is no "Quote later": work that waits on a price is a Draft on Quotes) and Needs a quote and Quote sent are not job statuses: they are the quote's Draft and Sent, on the Quotes list
+// The Jobs list holds only real work (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved), so every job has a price (work that waits on a price is a Draft on Quotes) and Needs a quote and Quote sent are not job statuses: they are the quote's Draft and Sent, on the Quotes list
 export type GridStatus = "today" | "active" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled"
 export const GRID_WORDS: Record<GridStatus, string> = { today: "Today", active: "Active", unscheduled: "Unscheduled", scheduled: "Scheduled", late: "Late", done: "Complete", cancelled: "Canceled" }
 export const GRID_TONE: Record<GridStatus, PillStatus> = { today: "today", active: "job-active", unscheduled: "needs-a-day", scheduled: "scheduled", late: "overdue", done: "done", cancelled: "cancelled" }
@@ -88,7 +88,7 @@ export function JobsGridDesign({ rows, defaultFilters }: JobsGridDesignProps) {
         card={jobGridCard}
         data={rows}
         getRowId={(r) => r.id}
-        search={{ column: "name", placeholder: "Search by name, street or pass number" }}
+        search={{ column: "name", placeholder: "Search by name or street" }}
         filters={[
           { column: "stage", label: "Status", options: (Object.keys(GRID_WORDS) as GridStatus[]).map((value) => ({ value, label: GRID_WORDS[value] })) },
           { column: "who", label: "Who", options: WHO_OPTIONS },

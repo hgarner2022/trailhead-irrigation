@@ -15,7 +15,7 @@ import { assertSees, canSeeRow } from "../visible"
 
 export const LineOut = z.object({
   id: Id, jobId: Id, visitId: Id.nullable(), name: z.string(), description: z.string().nullable(), quantity: z.number().int(),
-  unitPrice: z.number().int().describe("Whole dollars; 0 reads Quote later."), taxable: z.boolean(), cancelledAt: z.string().nullable(),
+  unitPrice: z.number().int().describe("Whole dollars; 0 reads $0."), taxable: z.boolean(), cancelledAt: z.string().nullable(),
   jobTotal: z.number().int().describe("What the job comes to after this change, with its sales tax, canceled lines left out."),
 })
 
@@ -78,14 +78,14 @@ export const linesAdd = defineHandler({
   scope: "write",
   status: 201,
   summary:
-    "Add a line to a job that is still open: priced from a catalogue service (its name, what it includes and its taxable flag are copied at that moment) or a free line with its own name. A price of 0 is a line to quote later. Refused on a canceled job, on a job paid in full, and on a Season Pass.",
+    "Add a line to a job that is still open: priced from a catalogue service (its name, what it includes and its taxable flag are copied at that moment) or a free line with its own name. A price of 0 is a line to price later. Refused on a canceled job, on a job paid in full, and on a Season Pass.",
   input: z.object({
       jobId: Id,
       serviceKey: z.string().min(2).max(40).optional().describe("The active catalogue service the line is for; it gives the line its name, description and taxable flag."),
       name: z.string().trim().min(1).max(120).optional().describe("Needed for a free line; a service's own name is used otherwise."),
       description: z.string().trim().min(1).max(1000).nullable().optional().describe("What the visit includes, with no price in it."),
       quantity: z.number().int().min(1).max(1000).default(1),
-      unitPrice: money.optional().describe("Whole dollars; a service's fixed price when left out, else 0 (quote later)."),
+      unitPrice: money.optional().describe("Whole dollars; a service's fixed price when left out, else 0 (unpriced)."),
       taxable: z.boolean().optional().describe("Left out, the service's flag, else false."),
     }),
   output: LineOut,

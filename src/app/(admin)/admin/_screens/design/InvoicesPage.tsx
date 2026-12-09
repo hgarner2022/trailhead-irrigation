@@ -113,7 +113,7 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
         card={CARD}
         data={data}
         getRowId={(r) => r.id}
-        search={{ column: "number", placeholder: "Search by number, name or street" }}
+        search={{ column: "number", placeholder: "Search by number or name" }}
         filters={[
           { column: "status", label: "Status", options: INVOICE_STATUSES.map((s) => ({ value: s, label: INVOICE_PILL[s].label })) },
           { column: "who", label: "Who", options: people },

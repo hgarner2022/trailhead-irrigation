@@ -63,7 +63,7 @@ describe("JobsScreen", () => {
   it("has the columns in order and a row for each job, the invoices that are out first", () => {
     view()
     const headers = within(document.querySelector('[data-slot="data-grid-table"]') as HTMLElement).getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers).toEqual(["Customer", "Job", "Property", "Sold", "Status", "Visits", "Total", "Money", "Next"])
+    expect(headers).toEqual(["Customer", "Job", "Property", "Status", "Total", "Money", "Next"])
     const first = within(gridRows()[0]!).getAllByRole("cell").map((c) => c.textContent)
     expect(first[0]).toBe("Kim Lowe")
     expect(first).toContain("$145 · Past due since Nov 3")
@@ -74,7 +74,7 @@ describe("JobsScreen", () => {
   it("says each stage in the five words and Money in the words of the payment rows", () => {
     view()
     const all = document.body.textContent ?? ""
-    for (const word of ["Needs a quote", "Open", "Complete", "Canceled", "$145 unpaid", "Quote later"]) expect(all).toContain(word)
+    for (const word of ["Needs a quote", "Open", "Complete", "Canceled", "$145 unpaid", "$0"]) expect(all).toContain(word)
     for (const word of ["Charged", "Owed", "request"]) expect(all.toLowerCase()).not.toContain(word.toLowerCase())
   })
 
@@ -82,7 +82,7 @@ describe("JobsScreen", () => {
     view()
     const chips = [...document.querySelectorAll('[data-slot="data-grid-chip"]')].map((c) => c.textContent?.trim())
     expect(chips).toEqual(["Status", "Money", "Job", "Season"])
-    expect(screen.getByRole("searchbox")).toHaveAttribute("placeholder", "Search by name, street or pass number")
+    expect(screen.getByRole("searchbox")).toHaveAttribute("placeholder", "Search by name or street")
     expect(screen.getByRole("button", { name: /Export/ })).toBeInTheDocument()
   })
 

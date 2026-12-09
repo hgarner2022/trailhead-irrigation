@@ -15,7 +15,7 @@ import { initialRecord } from "@/lib/admin/record-url"
 
 // Every job of the season: a Season Pass or a one-off (repair, installation, other), one row each, on the one data grid. A
 // customer has jobs and a job is done in visits (docs/DESIGN.md), so this is the parent of Visits: Customer, Job, Property, Sold,
-// Status, Visits, Total, Money and Next; filters for Status, Money, Job and Season; search by name, street or pass number; Export
+// Status, Visits, Total, Money and Next; filters for Status, Money, Job and Season; search by name, street or pass number; Sold and Visits start under Columns so the rest fit a laptop; Export
 // like the others; New job in the header. The invoices that are out come first, and "N invoices out" in the header applies the Money
 // filter that shows them. A row opens the job panel over the grid (a drawer on a laptop, a sheet on a phone); a visit in the panel
 // opens the visit panel. Client because the open job is state; the route's page.tsx supplies `data`, `today` and the actions.
@@ -56,11 +56,12 @@ function Grid({ rows, services, defaultFilters }: { rows: JobRow[]; services: Ad
       card={jobCard}
       data={rows}
       getRowId={(r) => r.id}
-      search={{ column: "name", placeholder: "Search by name, street or pass number" }}
+      search={{ column: "name", placeholder: "Search by name or street" }}
       filters={filters}
       onOpen={(row) => host?.open("job", row.id)}
       rowOpens
       exportName="jobs"
+      hiddenColumns={["season", "visits"]}
       defaultFilters={defaultFilters}
       pageSize={25}
       noMatchTitle="No jobs match."

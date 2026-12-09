@@ -33,7 +33,7 @@ export function EditLineDialog({ line, onClose, onChange }: { line: PageLine; on
           <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="Quote later" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
         </FormRow>
       </div>
       <Button size="touch" type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" onClick={() => (onChange({ type: "cancel", id: line.id }), onClose())}>
@@ -78,7 +78,7 @@ export function AddLineDialog({ onClose, onChange }: { onClose: () => void; onCh
           <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="Quote later" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
         </FormRow>
       </div>
     </ConfirmDialog>

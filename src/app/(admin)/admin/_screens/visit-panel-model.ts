@@ -59,11 +59,11 @@ export const visitPrice = (data: Pick<AdminData, "jobs" | "billing">, visit: Vis
   return own.length ? jobTotal(own.map((l) => ({ quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, cancelledAt: l.cancelledAt ? new Date(l.cancelledAt) : null })), ruleOfData(data)) : (visit.price ?? 0)
 }
 
-export const priceWords = (visit: Pick<Visit, "price">) => ((visit.price ?? 0) > 0 ? `$${visit.price!.toLocaleString("en-US")}` : "Quote later")
+export const priceWords = (visit: Pick<Visit, "price">) => ((visit.price ?? 0) > 0 ? `$${visit.price!.toLocaleString("en-US")}` : "$0")
 
 /** "Spring turn-on, 8 zones · $145": the line's name, then its total; a canceled line reads "cancelled" in place of the price. */
 export const lineWords = (line: JobLine): string =>
-  line.cancelledAt ? `${line.name} · canceled` : line.unitPrice === 0 ? `${line.name} · Quote later` : `${line.name} · $${(line.quantity * line.unitPrice).toLocaleString("en-US")}`
+  line.cancelledAt ? `${line.name} · canceled` : line.unitPrice === 0 ? `${line.name} · $0` : `${line.name} · $${(line.quantity * line.unitPrice).toLocaleString("en-US")}`
 
 export interface VisitFacts {
   visit: Visit

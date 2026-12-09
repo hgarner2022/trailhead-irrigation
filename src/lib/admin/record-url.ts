@@ -96,7 +96,8 @@ export function closeRecordInAddress(): void {
       closing = true
       const done = () => {
         closing = false
-        window.removeEventListener("popstate", done)
+        // the 1-second timer can fire after a test's page is torn down
+        if (typeof window !== "undefined") window.removeEventListener("popstate", done)
       }
       window.addEventListener("popstate", done)
       // a refused go (nothing to go back to) never fires popstate

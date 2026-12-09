@@ -248,7 +248,7 @@ export function DataGrid<T extends RowData>({
                     const right = column.columnDef.meta?.align === "right"
                     const href = column.id === nameId ? column.columnDef.meta?.href?.(row.original as object) : undefined
                     return (
-                      <TableCell key={cell.id} className={cn(freeze(column.id), right && "text-right tabular-nums", column.columnDef.meta?.width, inCard && CARD_CELL)}>
+                      <TableCell key={cell.id} className={cn("whitespace-normal", freeze(column.id), right && "text-right tabular-nums", column.columnDef.meta?.width, inCard && CARD_CELL)}>
                         {column.id !== nameId || column.columnDef.meta?.bare ? (
                           <table.FlexRender cell={cell} />
                         ) : href ? (

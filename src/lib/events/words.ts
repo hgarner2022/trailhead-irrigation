@@ -132,12 +132,12 @@ function requestedWords(d: Record<string, unknown>): string {
   return source === "site" ? "Quote asked for online" : source === "office" ? "Quote asked for at the office" : "Quote needed"
 }
 
-/** "Rotors, 12 added, 12 × $38", "Drip zone added, quote later": a line of a job and what was done to it. */
+/** "Rotors, 12 added, 12 × $38", "Drip zone added, $0": a line of a job and what was done to it. */
 function lineWords(d: Record<string, unknown>, did: string): string {
   const name = str(d.name) ?? "A line"
   const price = num(d.unitPrice)
   const qty = num(d.quantity) ?? 1
-  const tail = price === undefined ? "" : price > 0 ? `, ${qty > 1 ? `${qty} × ` : ""}${money(price)}` : ", quote later"
+  const tail = price === undefined ? "" : price > 0 ? `, ${qty > 1 ? `${qty} × ` : ""}${money(price)}` : ", $0"
   return `${name} ${did}${tail}`
 }
 

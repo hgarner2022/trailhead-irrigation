@@ -69,7 +69,7 @@ function Grid({ rows, offers }: { rows: CustomerRow[]; offers: boolean }) {
       rowOpens
       bulkActions={offers ? BULK_ACTIONS : undefined}
       exportName="customers"
-      hiddenColumns={["marketing"]}
+      hiddenColumns={["marketing", "email"]}
       pageSize={25}
       noMatchTitle="No customers match."
       emptyTitle="No customers yet"

@@ -110,3 +110,26 @@ export async function orRecover(check: () => Promise<void>, recover: () => Promi
     await check()
   }
 }
+
+/** What is on the page right now, in words: the address, the open dialogs with their text, and the start of the page. A failed step puts this in its message so a flicker explains itself. */
+export async function screenReport(page: Page): Promise<string> {
+  return page
+    .evaluate(() => {
+      const words = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim()
+      const dialogs = Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"]')).map((d) => `  dialog "${d.getAttribute("aria-label") ?? ""}" state=${d.getAttribute("data-state") ?? "none"}: ${words(d).slice(0, 400)}`)
+      return `url: ${location.pathname}${location.search}\nopen dialogs (${dialogs.length}):\n${dialogs.join("\n") || "  none"}\npage text: ${(document.body.innerText || "").replace(/\s+/g, " ").slice(0, 1200)}`
+    })
+    .catch((e) => `(the page could not be read: ${e instanceof Error ? e.message : String(e)})`)
+}
+
+/** Runs a step; when it fails, the error says what was on the page, and the report is attached to the test beside the trace and the screenshot. */
+export async function explained<T>(page: Page, what: string, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step()
+  } catch (error) {
+    const report = await screenReport(page)
+    await test.info().attach(`screen-when-${what.replace(/\W+/g, "-")}`, { body: report, contentType: "text/plain" })
+    const message = error instanceof Error ? error.message : String(error)
+    throw new Error(`${message}\n\n--- what was on the page when "${what}" failed ---\n${report}`, { cause: error })
+  }
+}

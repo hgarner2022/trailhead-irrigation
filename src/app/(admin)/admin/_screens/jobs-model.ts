@@ -137,7 +137,7 @@ export function moneyCell(state: JobMoneyState, m: Pick<SoldJobMoney, "total" | 
       return `${money(m.owed)} · Failed`
     default:
       // nothing is due yet: the price, with what arrived beforehand (a deposit) after it
-      return m.total > 0 ? `${money(m.total)}${m.paid ? ` · ${money(m.paid)} paid` : ""}` : "Quote later"
+      return m.total > 0 ? `${money(m.total)}${m.paid ? ` · ${money(m.paid)} paid` : ""}` : "$0"
   }
 }
 

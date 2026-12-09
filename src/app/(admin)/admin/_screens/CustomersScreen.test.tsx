@@ -31,16 +31,15 @@ const headers = () => screen.getAllByRole("columnheader").map((h) => h.textConte
 const rowOf = (name: string) => screen.getByRole("link", { name }).closest("tr")!
 
 describe("CustomersScreen table", () => {
-  it("has the columns Name, Address, Town, Email, Phone, Pass, Next, Scheduled, Unpaid and Last visit, and Marketing is not in the default view", () => {
+  it("has the columns Name, Address, Town, Phone, Pass, Next, Scheduled, Unpaid and Last visit, and Email and Marketing are under Columns", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
-    expect(headers().filter(Boolean)).toEqual(["Name", "Address", "Town", "Email", "Phone", "Pass", "Next", "Scheduled", "Unpaid", "Last visit"])
+    expect(headers().filter(Boolean)).toEqual(["Name", "Address", "Town", "Phone", "Pass", "Next", "Scheduled", "Unpaid", "Last visit"])
   })
 
-  it("shows the full name, the street, the email and the phone as it prints", () => {
+  it("shows the full name, the street and the phone as it prints", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     const row = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
     expect(row.getByText(andrea.address!)).toBeInTheDocument()
-    expect(row.getByText(andrea.email!)).toBeInTheDocument()
     expect(row.getByText(formatPhone(andrea.phone))).toBeInTheDocument()
     // The pass reads as its season and status.
     expect(row.getByText("2027")).toBeInTheDocument()
@@ -58,7 +57,7 @@ describe("CustomersScreen table", () => {
     const noContact: AdminData = { ...data, clients: data.clients.map(({ email: _e, phone: _p, address: _a, ...rest }) => (void [_e, _p, _a], rest)) }
     render(<CustomersScreen data={noContact} today={TODAY} />)
     const row = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
-    expect(row.getAllByText("None").length).toBeGreaterThanOrEqual(3)
+    expect(row.getAllByText("None").length).toBeGreaterThanOrEqual(2)
     expect(screen.queryByText(andrea.email!)).toBeNull()
   })
 

@@ -182,7 +182,7 @@ export const visitsCreate = defineHandler({
     durationMinutes: z.number().int().min(15).max(480).multipleOf(15).optional(),
     personId: Id.optional().describe("Who takes the visit, used only with scheduledOn; left out, the first person on the schedule."),
     truckId: PersonIdAlias.describe("Alias of personId, kept for one season: the same id (the old truck id is still understood); used only with scheduledOn."),
-    price: z.number().int().min(0).max(100000).optional().describe("Whole dollars; left out, the service's fixed price when it has one (a repair visit is $145), else quote later."),
+    price: z.number().int().min(0).max(100000).optional().describe("Whole dollars; left out, the service's fixed price when it has one (a repair visit is $145), else unpriced."),
     notes: z.string().trim().max(1000).optional(),
   }),
   output: VisitOut,

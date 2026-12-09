@@ -39,17 +39,44 @@ const tabsListVariants = cva(
   }
 )
 
+/** A row of tabs that is wider than its box scrolls sideways and fades at the edge that has more, so a word is never cut off with no sign of why. */
 function TabsList({
   className,
   variant = "default",
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = React.useState({ left: false, right: false })
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => {
+      const left = el.scrollLeft > 1
+      const right = el.scrollWidth - el.clientWidth - el.scrollLeft > 1
+      setEdges((e) => (e.left === left && e.right === right ? e : { left, right }))
+    }
+    read()
+    el.addEventListener("scroll", read, { passive: true })
+    const observer = new ResizeObserver(read)
+    observer.observe(el)
+    return () => {
+      el.removeEventListener("scroll", read)
+      observer.disconnect()
+    }
+  }, [])
   return (
     <TabsPrimitive.List
+      ref={ref}
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      data-more-left={edges.left}
+      data-more-right={edges.right}
+      className={cn(
+        tabsListVariants({ variant }),
+        "[mask-image:linear-gradient(to_right,transparent,black_var(--fade-left,0px),black_calc(100%-var(--fade-right,0px)),transparent)] data-[more-left=true]:[--fade-left:2rem] data-[more-right=true]:[--fade-right:2rem]",
+        className
+      )}
       {...props}
     />
   )

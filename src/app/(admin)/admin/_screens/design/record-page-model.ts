@@ -59,7 +59,7 @@ export interface PageLine {
   name: string
   description?: string
   quantity: number
-  /** whole dollars; 0 is a line to quote later */
+  /** whole dollars; 0 is a line to price later */
   unitPrice: number
   canceled?: boolean
 }
@@ -78,18 +78,18 @@ export function changeLines(lines: readonly PageLine[], c: LineChange): PageLine
 /** What the lines add up to, canceled ones left out. */
 export const linesTotal = (lines: readonly PageLine[]): number => lines.filter((l) => !l.canceled).reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
 
-/** "2 × $38", or Quote later when nothing has priced it (the panel's `lineDetail`). */
-export const lineDetail = (l: Pick<PageLine, "quantity" | "unitPrice">): string => (l.unitPrice > 0 ? `${l.quantity} × ${money(l.unitPrice)}` : "Quote later")
+/** "2 × $38", or $0 when nothing has priced it (the panel's `lineDetail`). */
+export const lineDetail = (l: Pick<PageLine, "quantity" | "unitPrice">): string => (l.unitPrice > 0 ? `${l.quantity} × ${money(l.unitPrice)}` : "$0")
 
 /** The lines in the shape "What's included" draws. */
 export const lineItemsOf = (lines: readonly PageLine[]): LineItem[] =>
-  lines.map((l) => ({ name: l.name, description: l.description, amount: l.unitPrice > 0 ? money(l.quantity * l.unitPrice) : "Quote later", canceled: l.canceled }))
+  lines.map((l) => ({ name: l.name, description: l.description, amount: l.unitPrice > 0 ? money(l.quantity * l.unitPrice) : "$0", canceled: l.canceled }))
 
 /** Total, Paid and Unpaid under the lines; Unpaid only while something is owed. */
 export function lineTotalsOf(lines: readonly PageLine[], paid: number): LineTotal[] {
   const total = linesTotal(lines)
   const owed = Math.max(0, total - paid)
-  return [["Total", total > 0 ? money(total) : "Quote later", "strong"], ["Paid", money(paid)], ...(owed > 0 && paid > 0 ? ([["Unpaid", money(owed), "alert"]] as LineTotal[]) : [])]
+  return [["Total", total > 0 ? money(total) : "$0", "strong"], ["Paid", money(paid)], ...(owed > 0 && paid > 0 ? ([["Unpaid", money(owed), "alert"]] as LineTotal[]) : [])]
 }
 
 // ── The visit's buttons on the job page ───────────────────────────────────────────────────────────────────────────────────────────────
