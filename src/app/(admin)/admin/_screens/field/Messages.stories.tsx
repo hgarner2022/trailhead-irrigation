@@ -63,6 +63,7 @@ function Live({ person, start = MESSAGES, paused, offline, focusComposer, onNewC
       onDraft={setDraft}
       onBack={fn()}
       onOpenCustomer={fn()}
+      onMarkUnread={fn()}
       onNewCustomer={onNewCustomer}
       canOpenVisit={() => true}
       onOpenVisit={fn()}

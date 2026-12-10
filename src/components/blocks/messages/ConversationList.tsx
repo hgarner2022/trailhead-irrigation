@@ -13,6 +13,7 @@ import { FieldChips } from "../FieldChips"
 import { HeaderButton } from "../field"
 import { statusWords } from "../MessageThread"
 import { conversationsOf, readableBody, type Conversation, type ConversationViewer, type MessagePerson } from "./conversation-model"
+import { ReadState, type ReadStatus } from "./ConversationThread"
 import { timeOf } from "./ThreadBubbles"
 
 // The list of conversations, one implementation for two containers: the phone's Messages tab and the office's Messages drawer (Jobber's message centre). One row per customer, newest first: the name with the time at the right,
@@ -32,6 +33,8 @@ export interface ConversationListProps {
   today?: string
   /** the chips bleed to the phone column's edges; in a drawer they stay inside it */
   bleed?: boolean
+  /** the list is being read, or could not be (the live app: rows are kept while it is read again) */
+  status?: ReadStatus
 }
 
 /** One conversation row. */
@@ -63,7 +66,7 @@ function ConversationRow({ c, when, onOpen }: { c: Conversation; when: string; o
   )
 }
 
-export function ConversationList({ messages, people, viewer, unread = new Set(), onOpen, onCompose, today = "2026-11-12", bleed = true }: ConversationListProps) {
+export function ConversationList({ messages, people, viewer, unread = new Set(), onOpen, onCompose, today = "2026-11-12", bleed = true, status }: ConversationListProps) {
   const [query, setQuery] = useState("")
   const [only, setOnly] = useState("all")
   const all = conversationsOf(messages, people, viewer, query, unread)
@@ -80,7 +83,9 @@ export function ConversationList({ messages, people, viewer, unread = new Set(),
         {onCompose && <HeaderButton label="Send a message" onClick={onCompose}><SquarePen className="size-5" aria-hidden /></HeaderButton>}
       </div>
       <FieldChips label="Messages" value={only} onChange={setOnly} className={bleed ? undefined : "mx-0 px-0"} items={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: waiting }]} />
-      {convs.length === 0 ? (
+      {status?.error || (status?.loading && convs.length === 0) ? (
+        <ReadState status={status} rows={4} />
+      ) : convs.length === 0 ? (
         <EmptyState title={query ? "No customers match." : only === "unread" ? "Nothing needs you." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
       ) : (
         <ul aria-label="Conversations" className="flex flex-col gap-2">

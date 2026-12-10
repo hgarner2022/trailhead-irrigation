@@ -2,6 +2,9 @@
 export const OPENER = "Trailhead: "
 export const STOP = " Reply STOP to opt out."
 
+/** The most words a text may carry (`messages.send` refuses more). */
+export const MAX_WORDS = 320
+
 export type Channel = "text" | "email"
 
 /** What goes out: a text opens with "Trailhead:" and, as the first text a number gets, ends with the opt-out line; an email is the words alone. */

@@ -60,7 +60,7 @@ export function useWalkMessagesHost({ go, onNewCustomer }: { go: (route: Route) 
       onSend={(id, text) => convo.send(id, text, "Ryan", SENT_AT)}
       onRead={convo.read}
       onMarkUnread={convo.markUnread}
-      onOpenCustomer={(id) => go({ screen: "customer", id })}
+      onOpenCustomer={(id) => (setShown((s) => ({ ...s, open: false })), go({ screen: "customer", id }))}
       canOpenVisit={(v) => Boolean(jobOf(v))}
       onOpenVisit={(v) => (setShown((s) => ({ ...s, open: false })), go({ screen: "job", id: jobOf(v)!, visit: v }))}
       onOpenJob={(j) => (setShown((s) => ({ ...s, open: false })), go({ screen: "job", id: j }))}

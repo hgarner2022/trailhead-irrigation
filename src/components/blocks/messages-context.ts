@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react"
 import type { Outcome } from "@/app/(admin)/admin/_screens/action-types"
-import type { ConversationRead, ConversationSummary } from "./conversation-model"
+import type { ConversationRead, ConversationSummary } from "@/lib/admin/live-conversations"
 
 // What the Messages drawer needs from the app, handed down by the admin shell so the page under it never has to carry it: the five server actions
 // (`conversations.list|get|markRead|markUnread` and the free-text send), the number of unread conversations the top bar's badge shows, and whether the

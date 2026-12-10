@@ -125,7 +125,9 @@ test("a tech answers their own customer's text and practice mode keeps it from g
   await page.goto(`/admin?conversation=customer%3A${grace.id}`)
   await settled(page)
   const thread = page.getByRole("dialog", { name: "Grace Lindqvist" })
-  await thread.getByRole("textbox", { name: "Text to send" }).fill("On my way.")
-  await thread.getByRole("button", { name: "Send text" }).click()
+  // The thread is read after the page hydrates; the box is usable once the customer's own text is on screen.
+  await expect(thread.getByText("The gate is open")).toBeVisible()
+  await thread.getByRole("textbox", { name: "Text to Grace" }).fill("On my way.")
+  await thread.getByRole("button", { name: "Send the text" }).click()
   await expect.poll(async () => (await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'note'", [grace.id]))[0]).toEqual({ status: "skipped", error: "contact nobody" })
 })
