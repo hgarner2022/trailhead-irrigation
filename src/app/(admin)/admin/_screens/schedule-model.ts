@@ -1,81 +1,11 @@
 /**
- * The pure derivations behind ScheduleScreen: the week's visits by person and
- * day, the counts the header reads and its context line, the move reducer
- * the grid's drag-and-drop calls and the placement of a tray item (`place-model.ts` chooses where). The calendar itself (`weekOf`, `dayVisits` and the rest) lives in
- * `src/lib/admin/calendar.ts`.
+ * The pure derivation behind the Schedule's Unscheduled list (`trayItems`): every visit that has no day. The calendar itself (`weekOf`, `dayVisits` and the rest) lives in
+ * `src/lib/admin/calendar.ts`, and the live Schedule's world is `src/lib/admin/schedule-live.ts`.
  */
-import type { AdminData, Pass, PassVisit, Person, TimingPreference, Visit } from "@/lib/admin/types"
-import { TIMING_PREFERENCES, TIME_ZONE, fullName, preferenceOf, shortDate, writtenDate } from "@/lib/admin/format"
+import type { AdminData, Pass, PassVisit, TimingPreference, Visit } from "@/lib/admin/types"
+import { TIMING_PREFERENCES, TIME_ZONE, fullName, preferenceOf } from "@/lib/admin/format"
 import { passVisitJob } from "@/lib/admin/jobs"
 import { visitMonth } from "@/lib/admin/metrics"
-import { addDays, dayOf, dayVisits, sameClockOnDay, weekOf, weekdayName, worksOn } from "@/lib/admin/calendar"
-
-const onCalendar = (v: Visit): v is Visit & { startAt: string } => v.status !== "cancelled" && v.startAt !== undefined
-
-export const exceptionCount = (visits: Visit[]): number => visits.filter((v) => v.exception).length
-
-/** "Week of Nov 9. 12 visits, 2 moved." or "Week of Nov 9. 25 visits."; "Nothing on the calendar." with no visits. */
-export function weekContext(weekStart: string, visits: Visit[]): string {
-  if (visits.length === 0) return `Week of ${shortDate(weekStart)}. Nothing on the calendar.`
-  const count = `${visits.length} visit${visits.length === 1 ? "" : "s"}`
-  const moved = exceptionCount(visits)
-  return `Week of ${shortDate(weekStart)}. ${count}${moved ? `, ${moved} moved` : ""}.`
-}
-
-
-
-/** "Wednesday, Nov 18. 2 visits." for the Day view's subtitle, with ", 1 moved" when the calendar feed moved one; "Nothing on the calendar." with none. */
-export function dayContext(dayIso: string, visits: Visit[]): string {
-  const when = `${weekdayName(dayIso)}, ${shortDate(dayIso)}`
-  if (visits.length === 0) return `${when}. Nothing on the calendar.`
-  const moved = exceptionCount(visits)
-  return `${when}. ${visits.length} visit${visits.length === 1 ? "" : "s"}${moved ? `, ${moved} moved` : ""}.`
-}
-
-/**
- * The visit on another person or day, keeping its clock time and landing last in
- * that person's new day; the rest of the day it left closes the gap. A move onto
- * a day the person does not work is refused and the list comes back unchanged.
- */
-export function moveVisit(visits: Visit[], visitId: string, personId: string, dayIso: string, people: Person[], timeZone: string): Visit[] {
-  const visit = visits.find((v) => v.id === visitId)
-  const person = people.find((p) => p.id === personId)
-  if (!visit || !onCalendar(visit) || !person || !worksOn(person, dayIso)) return visits
-  const fromDay = dayOf(visit.startAt, timeZone)
-  if (fromDay === dayIso && visit.personId === personId) return visits
-  const startAt = sameClockOnDay(visit.startAt, dayIso, timeZone)
-  const stopOrder = dayVisits(visits, dayIso, personId, timeZone).filter((v) => v.id !== visitId).length + 1
-  const vacated = dayVisits(visits, fromDay, visit.personId, timeZone).filter((v) => v.id !== visitId)
-  return visits.map((v) => {
-    if (v.id === visitId) return { ...v, personId, personName: person.name, startAt, stopOrder }
-    const gap = vacated.indexOf(v)
-    return gap === -1 ? v : { ...v, stopOrder: gap + 1 }
-  })
-}
-
-export interface MoveOutcome {
-  visits: Visit[]
-  moved: boolean
-  /** one sentence for the status line: where it went, or why it stayed */
-  message: string
-}
-
-const sentenceDay = (dayIso: string) => `${weekdayName(dayIso)}, ${writtenDate(dayIso)}`
-
-/** `moveVisit` plus the words for the screen's status line; a refused move returns the same list. */
-export function moveOutcome(visits: Visit[], visitId: string, personId: string, dayIso: string, people: Person[], timeZone: string): MoveOutcome {
-  const visit = visits.find((v) => v.id === visitId)
-  const person = people.find((p) => p.id === personId)
-  if (!visit || !person) return { visits, moved: false, message: "We couldn't find that visit or person." }
-  if (!onCalendar(visit)) return { visits, moved: false, message: "That visit has no day to move from." }
-  const name = visit.clientName
-  if (!worksOn(person, dayIso)) {
-    return { visits, moved: false, message: `${person.name} does not work ${weekdayName(dayIso)}, so ${name} stays on ${sentenceDay(dayOf(visit.startAt, timeZone))}.` }
-  }
-  const next = moveVisit(visits, visitId, personId, dayIso, people, timeZone)
-  if (next === visits) return { visits, moved: false, message: `${name} is already with ${person.name} on ${sentenceDay(dayIso)}.` }
-  return { visits: next, moved: true, message: `Moved ${name} to ${sentenceDay(dayIso)} with ${person.name}.` }
-}
 
 /** A visit that needs a day: one of an active pass, or the first visit of a one-off job taken with no day. */
 export interface TrayItem {
@@ -139,48 +69,4 @@ export function trayItems(data: Pick<AdminData, "visits" | "passes">): TrayItem[
   ]
     .filter((item) => !placedIds.has(item.id))
     .sort((a, b) => a.sortKey.localeCompare(b.sortKey) || rank(a.preference) - rank(b.preference) || a.clientName.localeCompare(b.clientName))
-}
-
-/** The Monday of the first week that has a job on or after this week; this week when none does. The Schedule opens here. */
-export function firstJobWeek(visits: Visit[], today: string, timeZone: string): string {
-  const thisWeek = weekOf(today, timeZone)
-  const days = visits.filter((v) => v.status !== "cancelled" && v.startAt).map((v) => dayOf(v.startAt!, timeZone)).filter((d) => d >= thisWeek)
-  return days.length ? weekOf(days.sort()[0], timeZone) : thisWeek
-}
-
-/** The Monday of the next week after `weekStart` that has a job, or undefined when no later week does. */
-export function nextJobsWeek(visits: Visit[], weekStart: string, timeZone: string): string | undefined {
-  const after = addDays(weekStart, 7)
-  const days = visits.filter((v) => v.status !== "cancelled" && v.startAt).map((v) => dayOf(v.startAt!, timeZone)).filter((d) => d >= after)
-  return days.length ? weekOf(days.sort()[0], timeZone) : undefined
-}
-
-/**
- * A tray item placed on a person's day at nine in the morning (Mountain), last
- * in that day's order. Placed is scheduled, and the customer gets the date.
- * An item already on the calendar is left alone.
- */
-export function placeVisit(visits: Visit[], item: TrayItem, person: Pick<Person, "id" | "name">, dayIso: string, timeZone: string): Visit[] {
-  const existing = visits.find((v) => v.id === item.id)
-  if (existing?.startAt) return visits
-  const startAt = sameClockOnDay("2027-05-03T15:00:00Z", dayIso, timeZone)
-  const stopOrder = dayVisits(visits, dayIso, person.id, timeZone).length + 1
-  // A visit the data already holds is the existing row given a day; a fixture's pass visit becomes a new row.
-  if (existing) return visits.map((v) => (v.id === item.id ? { ...v, status: "scheduled", startAt, scheduledOn: dayIso, personId: person.id, personName: person.name, stopOrder, awaitingPick: undefined } : v))
-  const visit: Visit = {
-    id: item.id,
-    clientId: item.clientId,
-    clientName: item.clientName,
-    town: item.town,
-    kind: item.kind,
-    status: "scheduled",
-    startAt,
-    scheduledOn: dayIso,
-    isPass: item.passId !== undefined,
-    jobberUrl: "",
-    personId: person.id,
-    personName: person.name,
-    stopOrder,
-  }
-  return [...visits, visit]
 }

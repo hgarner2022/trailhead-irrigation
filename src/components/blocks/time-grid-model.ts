@@ -5,7 +5,16 @@
  */
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { hoursOf } from "@/lib/admin/people"
+import { weekdayOf } from "@/lib/admin/calendar"
 import type { Person, Town, Visit, VisitKind } from "@/lib/admin/types"
+import type { GridColumn } from "./time-grid-types"
+
+/** The columns over the clock for some days: "23 Mon", today marked, and the visit count when given. */
+export const dayColumns = (days: readonly string[], counts: Record<string, number> = {}, today?: string): GridColumn[] =>
+  days.map((day) => {
+    const n = counts[day]
+    return { day, label: `${Number(day.slice(8))} ${weekdayOf(day).replace(/^./, (c) => c.toUpperCase())}`, today: day === today, count: n === undefined ? undefined : `${n} ${n === 1 ? "visit" : "visits"}` }
+  })
 
 export const HOUR_PX = 64
 export const PHONE_HOUR_PX = 88

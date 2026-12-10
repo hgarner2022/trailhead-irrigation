@@ -33,9 +33,11 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
         title="Schedule"
         className="max-md:sr-only"
         primary={
-          <Button type="button" size="touch" onClick={() => p.onNewJob?.(view === "day" ? day : undefined)}>
-            New job
-          </Button>
+          p.live?.readOnly ? undefined : (
+            <Button type="button" size="touch" onClick={() => p.onNewJob?.(view === "day" ? day : undefined)}>
+              New job
+            </Button>
+          )
         }
       />
       <div data-slot="schedule-phone-date" className="flex items-center gap-1 md:hidden">

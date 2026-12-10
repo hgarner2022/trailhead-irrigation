@@ -65,7 +65,6 @@ const preview: Preview = {
             "Customers",
             "Visits",
             "MoveDialog",
-            "ScheduleMoveTo",
             "Reports",
             "Revenue",
             "Settings",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Visit } from "@/lib/admin/types"
 import { TIME_ZONE } from "@/lib/admin/format"
-import { addDays, areaOf, dayLabel, dayOf, dayVisits, weekDays, weekOf, weekVisits, weekdayOf, worksOn } from "./calendar"
+import { addDays, areaOf, dayLabel, dayOf, dayVisits, weekDays, weekOf, weekdayOf, worksOn } from "./calendar"
 
 const data = snapshot as AdminData
 const { people, areas } = data.settings
@@ -32,15 +32,7 @@ describe("days", () => {
   })
 })
 
-describe("the week's visits", () => {
-  it("keeps the dated, uncancelled visits whose Mountain day is in the week", () => {
-    const week = weekVisits(data.visits, WEEK, TIME_ZONE)
-    expect(week).toHaveLength(18)
-    expect(week.every((v) => v.status !== "cancelled" && v.startAt)).toBe(true)
-    const cancelled = { ...week[0], id: "x", status: "cancelled" as const }
-    expect(weekVisits([cancelled], WEEK, TIME_ZONE)).toEqual([])
-  })
-
+describe("the day's visits", () => {
   it("lists a day's stops by stop order, then by start time when none", () => {
     const names = (visits: Visit[], personId?: string) => dayVisits(visits, "2026-11-13", personId, TIME_ZONE).map((v) => v.clientName)
     expect(names(data.visits)).toEqual(["David", "Ricky", "Joel", "Brian"])

@@ -51,7 +51,7 @@ describe("HomeScreen", () => {
     expect(GROUPS.length).toBe(3)
     expect(screen.queryByText(/Past due|Active|Remaining|Completed/)).toBeNull()
     const past = within(document.querySelector<HTMLElement>('[data-group="past"]')!)
-    expect(past.getByRole("button", { name: /8 to 10 am.*Pat.*Erie.*Repair/ })).toBeInTheDocument()
+    expect(past.getByRole("button", { name: /8:00 to 10:00 am.*Pat.*Erie.*Repair/ })).toBeInTheDocument()
   })
 
   it("strikes through a done visit's customer line and puts the money word at its right", () => {

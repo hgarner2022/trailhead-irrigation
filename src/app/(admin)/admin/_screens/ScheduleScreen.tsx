@@ -1,52 +1,44 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
-import { Button } from "@/components/ui/button"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { SegmentedControl } from "@/components/blocks/SegmentedControl"
-import { PageHeader } from "@/components/blocks/PageHeader"
-import { WeekGrid } from "@/components/blocks/WeekGrid"
-import type { AdminData } from "@/lib/admin/types"
-import { TIME_ZONE, writtenDate } from "@/lib/admin/format"
-import { dayOf, dayVisits, weekOf, weekVisits } from "@/lib/admin/calendar"
-import type { Outcome } from "./action-types"
-import type { VisitActions } from "./visit-actions-types"
-import type { JobActions } from "./job-actions-types"
-import { NewJob, NewJobButton } from "./NewJob"
-import { RecordHost, useOpenVisit } from "./RecordHost"
-import { VisitsList } from "./VisitsList"
-import { useScheduleAddress } from "./schedule-address"
-import { ScheduleDay } from "./ScheduleDay"
-import { ScheduleUnscheduled, TextingStrips } from "./ScheduleUnscheduled"
-import { usePlacing } from "./use-placing"
-import { plainRefusal, restoreVisit } from "./place-model"
-import { TEXT_DELAY_SECONDS } from "./use-texting-queue"
-import { ScheduleMoveTo } from "./ScheduleMoveTo"
-import { DayStepper, Exceptions, NextJobsLine } from "./ScheduleParts"
-import { MoveDialog } from "./VisitMove"
-import { dayContext, exceptionCount, firstJobWeek, moveOutcome, nextJobsWeek, weekContext } from "./schedule-model"
-import { routePeople } from "@/lib/admin/people"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import { ScheduleStage } from "./design/ScheduleStage"
+import { createWorldStore } from "./design/schedule-world-store"
+import { protoStateOf, type ProtoState, type Target } from "./design/schedule-prototype-model"
+import { useScheduleProto } from "./design/use-schedule-prototype"
+import { jobUrl } from "@/lib/admin/links"
+import { scheduleWorldOf } from "@/lib/admin/schedule-live"
 import { initialRecord } from "@/lib/admin/record-url"
+import { TIME_ZONE } from "@/lib/admin/format"
+import { dayOf } from "@/lib/admin/calendar"
+import type { AdminData } from "@/lib/admin/types"
+import type { JobActions } from "./job-actions-types"
+import type { VisitActions } from "./visit-actions-types"
+import { hhmm, liveStore, needsMoveDialog } from "./live-schedule-effects"
+import { NewJob } from "./NewJob"
+import { RecordHost, useOpenVisit } from "./RecordHost"
+import { MoveDialog } from "./VisitMove"
+import { TextDialog } from "./VisitEditText"
 
-// Where Ryan lives in season (docs/plans/2026-11-18-admin-holistic-design.md, 5.2): the week with a row per person on the schedule (each with their route colour, each
-// day headed by how full it is and which towns are in it), the Day view's stops per person beside one map, and the "Unscheduled" list under the week with every
-// job that has no day, a pass's or a one-off's. Place puts one job on the next open day with the first person who has room and Place all puts the list, after a
-// preview; the customer's text waits a minute under a strip and Undo inside it sends nothing (`usePlacing`). Drag a stop to another day or another person and it
-// goes through the same Move the visit panel uses, and the customer is texted. A refused Place or move says why, in the API's words, under the row or in the
-// status line and nowhere else. Selecting a stop in the grid, the list or the map highlights the same visit. Client because the week, the day, the tab, the selection
-// and the moves are state; the route's page.tsx supplies `data` and `today`.
+// Where Ryan lives in season: the reviewed Schedule (`ScheduleStage`, the one Week, Day, Month and List screen of Storybook's "Schedule prototype") on the app's own data
+// (docs/DESIGN.md "Schedule calendar", the live Schedule). `scheduleWorldOf` turns the data into the calendar's world; the prototype's hook runs it; `liveStore` sends each change to the API
+// through the visit actions, and puts a refused one back with the API's words. A click on a block opens its peek (Edit, Mark complete, Open job); Mark complete opens the visit panel, Open job goes to the
+// job's page. What the API texts about on its own (a booked time, a chosen time) opens the Move dialog; nothing texts a customer unless a button that says so is pressed. Client component: the view,
+// the day and the moves are state; the route's page.tsx supplies `data` and `today`.
+
+export type ScheduleView = "week" | "day" | "month" | "list"
 
 export interface ScheduleScreenProps {
   data: AdminData
-  /** ISO datetime the week, today's column and the day view are read from */
+  /** ISO datetime the calendar's today, the now line and the List are read from */
   today: string
-  /** the view open on first render: `?view=` (and `?day=`) on the page, or the catalog */
+  /** the view open on first render: `?view=` (and `?day=`) on the page, or the catalog; without one a phone opens on the day and a laptop on the week */
   defaultTab?: ScheduleView
-  /** a day (yyyy-mm-dd) to open on, from `?day=`; the week follows it */
+  /** a day (yyyy-mm-dd) to open on, from `?day=` or `?week=`; the week follows it */
   defaultDay?: string
   /** a Monday (yyyy-mm-dd) to open the week on, from `?week=` */
   defaultWeek?: string
-  /** the visit selected on first render, from `?visit=` */
+  /** kept for the callers that still pass it: a record in the address opens in the panel, and a block opens its peek */
   defaultSelectedId?: string
   /** the record whose panel is open on first render: `?visit=`, `?job=` or `?customer=` in the address, or the catalog */
   defaultVisitId?: string
@@ -57,26 +49,15 @@ export interface ScheduleScreenProps {
   defaultFilters?: { column: string; values: string[] }[]
   /** a tech who may Mark complete and take the money */
   canCollect?: boolean
-  /** a tech reads the week and changes nothing: no Schedule, Place, Move or drag */
+  /** a tech reads the week and changes nothing */
   readOnly?: boolean
-  /** Place, Place all and drag: give a visit to a person on a day (the API's Move, which texts the date); a refusal's words show and the block snaps back */
-  onMove?: (visitId: string, personId: string, dayIso: string) => Promise<Outcome>
-  /** the visit panel a stop opens, and New job; server actions in the app */
+  /** the visit panel a block opens, the move, the length and the texts; server actions in the app. Without them (the catalog) a change stays on the calendar */
   visitActions?: VisitActions
   /** the job panel and the customer panel, for a record opened from a visit */
   jobActions?: JobActions
-  /** the seconds a Place's text waits under the strip; 60 in the app, 0 books at once (the tests) */
-  textDelaySeconds?: number
 }
 
-export type ScheduleView = "week" | "day" | "list"
-const VIEWS = [
-  { value: "week", label: "Week" },
-  { value: "day", label: "Day" },
-  { value: "list", label: "List" },
-] as const
-
-/** The Schedule with the visit panel: a stop in the week, the day list or the map opens the visit. */
+/** The Schedule with the visit panel: a record in the address opens over the calendar. */
 export function ScheduleScreen(props: ScheduleScreenProps) {
   return (
     <RecordHost
@@ -93,148 +74,87 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab = "week", defaultDay, defaultWeek, defaultSelectedId, forJob, defaultFilters, readOnly = false, onMove, visitActions, textDelaySeconds = TEXT_DELAY_SECONDS }: ScheduleScreenProps) {
-  // With the visit panel wired (the app), a stop opens it and its Move replaces the strip above the week; without it (the catalog) the strip stays.
-  const panel = Boolean(visitActions)
+/** A move the Move dialog is making: where a drop on the clock landed. */
+interface MoveAsk { visitId: string; day: string; personId: string; time: string }
+
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, visitActions }: ScheduleScreenProps) {
+  const router = useRouter()
   const openVisit = useOpenVisit()
+  const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
+  const [base] = useState(() => createWorldStore(() => protoStateOf(world)))
+  // the app's data was read again (after any action): the calendar follows it, and the toast and its Undo stay
+  useEffect(() => {
+    base.update((s) => ({ ...protoStateOf(world), toast: s.toast, seq: s.seq, notify: s.notify }))
+  }, [base, world])
+  const dataRef = useRef(data)
+  useEffect(() => { dataRef.current = data })
+  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions, refresh: () => router.refresh() }) : base), [base, visitActions, router])
+  /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
+  const [job, setJob] = useState<{ day?: string } | null>(null)
+  const [moveAsk, setMoveAsk] = useState<MoveAsk | null>(null)
+  const [texting, setTexting] = useState<string | null>(null)
+
+  const p = useScheduleProto({
+    world,
+    store,
+    // the week on first render, so the server's page and the browser's first paint agree; a phone moves to the day just after (below)
+    view: defaultTab ?? "week",
+    day: defaultDay ?? defaultWeek,
+    address: true,
+    listData: data,
+    listToday: today,
+    forJob,
+    listFilters: defaultFilters,
+    live: {
+      readOnly,
+      dropOpensDialog: true,
+      onMarkDone: (id) => openVisit?.(id),
+      takeMove: (id: string, to: Target) => {
+        const b = (store.getSnapshot() as ProtoState).visits.find((x) => x.id === id)
+        // The API tells the customer by itself about a booked time or a time somebody chose; that move is the Move dialog's, with its "and text the customer".
+        if (!b || !visitActions || !needsMoveDialog(dataRef.current.visits.find((v) => v.id === id), b, to)) return false
+        setMoveAsk({ visitId: id, day: to.day, personId: to.personId, time: hhmm(to.start) ?? "" })
+        return true
+      },
+    },
+    onNewJob: readOnly ? undefined : (day) => setJob({ day }),
+    onOpenJob: (id) => {
+      const jobId = dataRef.current.visits.find((v) => v.id === id)?.jobId
+      if (jobId) router.push(jobUrl(jobId))
+      else openVisit?.(id)
+    },
+    onOpenSettings: () => router.push("/admin/settings"),
+  })
+  // a phone opens on the day when the address names no view
+  const { setView } = p
+  useEffect(() => {
+    if (!defaultTab && !defaultDay && !defaultWeek && window.matchMedia("(max-width: 767px)").matches) setView("day")
+  }, [defaultTab, defaultDay, defaultWeek, setView])
+
   const todayDay = dayOf(today, TIME_ZONE)
-  const { areas } = data.settings
-  const people = routePeople(data.settings.people)
-  const [visits, setVisits] = useState(data.visits)
-  const [seen, setSeen] = useState(data.visits)
-  const [, startTransition] = useTransition()
-  // A refreshed `data` (after an action) replaces what the screen holds.
-  if (data.visits !== seen) {
-    setSeen(data.visits)
-    setVisits(data.visits)
-  }
-  const [weekStart, setWeekStart] = useState(() => (defaultDay || defaultWeek ? weekOf(defaultDay ?? defaultWeek!, TIME_ZONE) : firstJobWeek(data.visits, today, TIME_ZONE)))
-  const [day, setDay] = useState(defaultDay ?? todayDay)
-  const [view, setView] = useState<ScheduleView>(defaultTab)
-  // New job from a day: the sheet opens with that day filled in (the day view's header, a week column's "+").
-  const [jobDay, setJobDay] = useState<string | null>(null)
-  useScheduleAddress({ view, day, weekStart, setView, setDay, setWeekStart })
-  const [selectedId, setSelectedId] = useState<string | undefined>(defaultSelectedId)
-  /** Selecting a stop highlights it everywhere and opens its visit. */
-  const select = (id: string | undefined) => {
-    setSelectedId(id)
-    if (id && panel) openVisit?.(id)
-  }
-  const [announcement, setAnnouncement] = useState("")
-  // a drop on a visit with a promised time, waiting in the Move dialog
-  const [drop, setDrop] = useState<{ visitId: string; personId: string; day: string; message: string } | null>(null)
-  const dropped = drop ? visits.find((v) => v.id === drop.visitId) : undefined
-  // Place and Place all show their placements at once and hold the text for a minute; everything below reads the visits with them laid on.
-  const placing = usePlacing({ data, visits, setVisits, people, todayDay, onMove, seconds: textDelaySeconds, announce: setAnnouncement, highlight: setSelectedId })
-  const shown = placing.shown
-  const week = weekVisits(shown, weekStart, TIME_ZONE)
-  const selected = week.find((v) => v.id === selectedId && v.startAt)
-
-  /** Sends the move to the API; the block shows where it is going at once and goes back with the API's words if it is refused. */
-  const send = (visitId: string, personId: string, dayIso: string, done: string) =>
-    startTransition(async () => {
-      const out = await onMove!(visitId, personId, dayIso)
-      if (out.ok) return setAnnouncement(done)
-      // only this job goes back, to the server's row: the rest of the screen's state is not touched
-      setVisits((v) => restoreVisit(v, visitId, data.visits))
-      setAnnouncement(plainRefusal(out.message))
-    })
-  const move = (visitId: string, personId: string, dayIso: string) => {
-    if (placing.isPending(visitId)) return setAnnouncement("That job is waiting to be texted. Undo it, or wait for the minute to pass.")
-    if (!onMove) console.info("move visit", visitId, personId, dayIso)
-    const outcome = moveOutcome(visits, visitId, personId, dayIso, people, TIME_ZONE)
-    // a drop where it already is, a day off and an unknown stop are answered here and make no call
-    if (!outcome.moved) return setAnnouncement(outcome.message)
-    // A promised time (a time given to the customer, or a day-before text already sent) never moves silently: the drop opens the Move dialog, which texts.
-    const dragged = visits.find((v) => v.id === visitId)
-    if (dragged?.timeBooked) return setDrop({ visitId, personId, day: dayIso, message: outcome.message })
-    setVisits(outcome.visits)
-    if (onMove) return send(visitId, personId, dayIso, outcome.message)
-    setAnnouncement(outcome.message)
-  }
-  const goToWeek = (next: string) => {
-    setWeekStart(next)
-    setDay(next)
-  }
-  const changeDay = (next: string) => {
-    setDay(next)
-    setWeekStart(weekOf(next, TIME_ZONE))
-  }
-
+  const moving = moveAsk ? data.visits.find((v) => v.id === moveAsk.visitId) : undefined
+  const texted = texting ? data.visits.find((v) => v.id === texting) : undefined
+  const client = texted ? data.clients.find((c) => c.id === texted.clientId) : undefined
   return (
-    <TooltipProvider>
-      <div data-slot="schedule-screen" className="space-y-6">
-        <PageHeader title="Schedule" context={view === "list" ? undefined : view === "day" ? dayContext(day, dayVisits(shown, day, undefined, TIME_ZONE)) : weekContext(weekStart, week)} actions={readOnly ? undefined : <NewJobButton data={data} today={today} actions={visitActions} />} />
-        {selected && !readOnly && !panel && <ScheduleMoveTo key={`${selected.id}-${selected.personId}-${selected.startAt}`} visit={selected} people={people} weekStart={weekStart} timeZone={TIME_ZONE} onMove={move} />}
-        <p role="status" className="text-sm text-muted-foreground empty:sr-only">
-          {announcement}
-        </p>
-        <TextingStrips strips={placing.strips} />
-        <SegmentedControl label="Schedule view" options={VIEWS} value={view} onChange={(v) => setView(v as ScheduleView)} />
-        {view === "week" && (
-          <div data-slot="schedule-week" className="space-y-6">
-            {week.length === 0 && <NextJobsLine weekStart={nextJobsWeek(shown, weekStart, TIME_ZONE)} onGo={goToWeek} />}
-            <div className="space-y-6">
-              <WeekGrid
-                className="min-w-0"
-                people={people}
-                areas={areas}
-                visits={shown}
-                weekStart={weekStart}
-                today={todayDay}
-                timeZone={TIME_ZONE}
-                selectedId={selectedId}
-                onSelect={select}
-                onMove={readOnly ? undefined : move}
-                onWeekChange={setWeekStart}
-                onNewJob={readOnly ? undefined : setJobDay}
-              />
-              <ScheduleUnscheduled
-                items={placing.tray}
-                readOnly={readOnly}
-                problems={placing.problems}
-                noRoom={placing.noRoom}
-                onPlace={placing.place}
-                onPlaceAll={placing.openPlaceAll}
-                onAnotherDay={(item) => select(item.id)}
-                preview={{ open: placing.previewOpen, rows: placing.rows, onOpenChange: (o) => !o && placing.closePlaceAll(), onConfirm: placing.confirmPlaceAll }}
-              />
-            </div>
-            {exceptionCount(week) > 0 && <Exceptions visits={week} />}
-          </div>
-        )}
-        {view === "day" && (
-          <div data-slot="schedule-day" className="space-y-4">
-            <DayStepper day={day} today={todayDay} onChange={changeDay}>
-              {!readOnly && (
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => setJobDay(day)}>
-                  New job
-                </Button>
-              )}
-            </DayStepper>
-            <ScheduleDay day={day} visits={shown} people={people} areas={areas} timeZone={TIME_ZONE} selectedId={selectedId} onSelect={select} onMove={readOnly ? undefined : move} />
-          </div>
-        )}
-        {view === "list" && <VisitsList data={data} today={today} forJob={forJob} defaultFilters={defaultFilters} />}
-        {dropped && drop && (
-          <MoveDialog
-            key={`drop-${drop.visitId}-${drop.personId}-${drop.day}`}
-            visit={dropped}
-            today={todayDay}
-            actions={visitActions}
-            open
-            onOpenChange={(o) => !o && setDrop(null)}
-            target={{ day: drop.day, personId: drop.personId, personName: people.find((p) => p.id === drop.personId)?.name }}
-            onMoved={() => {
-              // without the app's actions (the catalog) the screen shows the visit where it went; with them the refreshed data does
-              if (!visitActions) setVisits(moveOutcome(visits, drop.visitId, drop.personId, drop.day, people, TIME_ZONE).visits)
-              setAnnouncement(drop.message)
-              setDrop(null)
-            }}
-          />
-        )}
-        {!readOnly && <NewJob data={data} today={today} open={jobDay !== null} onOpenChange={(o) => !o && setJobDay(null)} actions={visitActions} day={jobDay ?? undefined} />}
-      </div>
-    </TooltipProvider>
+    <>
+      <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
+      {moving && moveAsk && (
+        <MoveDialog
+          key={`${moveAsk.visitId}-${moveAsk.day}-${moveAsk.personId}-${moveAsk.time}`}
+          visit={moving}
+          today={todayDay}
+          actions={visitActions}
+          open
+          onOpenChange={(o) => !o && setMoveAsk(null)}
+          target={{ day: moveAsk.day, personId: moveAsk.personId, personName: world.people.find((x) => x.id === moveAsk.personId)?.name, time: moveAsk.time }}
+          onMoved={() => {
+            setMoveAsk(null)
+            router.refresh()
+          }}
+        />
+      )}
+      {texted && <TextDialog client={client ? { id: client.id, phone: client.phone, email: client.email } : { id: texted.clientId }} visitId={texted.id} actions={visitActions} contactHidden={!client} open onOpenChange={(o) => !o && setTexting(null)} />}
+      {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
+    </>
   )
 }

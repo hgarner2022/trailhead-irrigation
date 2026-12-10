@@ -37,6 +37,7 @@ import { walkRoutePeople } from "./visits-data"
 import { WalkHome } from "./WalkHome"
 import { JobSituations } from "./WalkSituations"
 import { WALK_SCHEDULE_WORLD, walkSchedule } from "./walk-schedule"
+import { outsideDates } from "./walk-settings"
 import { useWorldState } from "../schedule-world-store"
 import { money } from "@/lib/admin/format"
 
@@ -79,7 +80,7 @@ export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: Grid
 }
 
 /** The best times the New job sheet lists under its Day: over the Schedule's calendar as it stands, for the customer's town and the service's minutes. */
-const bestTimes = (town: Parameters<typeof bestTimesFor>[0]["town"], minutes: number, kind?: string) => bestTimesFor({ state: walkSchedule().getSnapshot(), people: walkRoutePeople(), today: WALK_SCHEDULE_WORLD.today, town, minutes, kind })
+const bestTimes = (town: Parameters<typeof bestTimesFor>[0]["town"], minutes: number, kind?: string) => bestTimesFor({ state: walkSchedule().getSnapshot(), people: walkRoutePeople(), today: WALK_SCHEDULE_WORLD.today, town, minutes, kind, outside: outsideDates })
 
 /** The real New job sheet (`_screens/NewJob.tsx`) over the walkthrough's customers and catalogue; Add job makes a row and opens its page. */
 export function NewJobSheet({ sheet, onClose, onCreated, onMade, onActiveAgain, onNewQuote }: { sheet: { customer?: string; day?: string; phone?: string; key: number } | null; onClose: () => void; onCreated: (jobId: string) => void; onMade: () => void; onActiveAgain?: (name: string) => void; onNewQuote: (o: { customer: CustomerChoice; serviceName: string }) => void }) {

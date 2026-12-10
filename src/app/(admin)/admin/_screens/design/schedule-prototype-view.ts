@@ -4,8 +4,7 @@ import type { Person, Visit } from "@/lib/admin/types"
 import { shortDate } from "@/lib/admin/format"
 import { longDay } from "@/lib/portal/words"
 import { monthOf, monthTitle, shiftMonth, type MonthDay } from "@/components/blocks/month-grid-model"
-import { dayColumns } from "@/components/blocks/scheduler-calendar-fixtures"
-import type { GridBlock, TimeOff } from "@/components/blocks/time-grid-model"
+import { dayColumns, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
 import type { ColumnStat, GridColumn } from "@/components/blocks/time-grid-types"
 import { shortDay } from "@/lib/admin/format"
 import type { Meta } from "./schedule-prototype-model"
@@ -70,9 +69,9 @@ export function columnsFor(view: View, day: string, people: readonly Person[], b
     const caption = fill.stops === 0 ? undefined : days.length && days.every((x) => x.full) ? "Full" : `${fill.stops} ${fill.stops === 1 ? "visit" : "visits"}`
     return { caption, towns: townsWords(fill) || undefined, stats }
   }
-  if (view === "day") return dayColumns([day]).map((c) => ({ ...c, today: day === today, count: undefined, ...head(day) }))
+  if (view === "day") return dayColumns([day], {}, today).map((c) => ({ ...c, count: undefined, ...head(day) }))
   const days = weekDaysShown(mondayOf(day), people, blocks)
-  return dayColumns(days).map((c) => ({ ...c, today: c.day === today, ...head(c.day) }))
+  return dayColumns(days, {}, today).map((c) => ({ ...c, today: c.day === today, ...head(c.day) }))
 }
 
 /** The month's cells, read from the state alone: a day with a visit or a time off has a cell with its count and towns; the days with neither are empty. */

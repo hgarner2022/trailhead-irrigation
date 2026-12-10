@@ -1,4 +1,4 @@
-import { COMPANY_NUMBER, CUSTOMERS, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
+import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS, dayFromToday, workdayFromToday } from "./harness/data"
 import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
@@ -43,7 +43,7 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await page.goto(`/admin/schedule?view=day&day=${today}`)
 
   await settled(page)
-  await expect(page.getByRole("button", { name: /Walter Pemberton · Erie repair/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Aspen Way, Repair, Erie/ })).toBeVisible()
   await page.goto("/admin")
   await settled(page)
   await expect(page.getByRole("tabpanel", { name: "By job" }).getByRole("button", { name: /Walter · Erie Repair/ })).toBeVisible()
@@ -303,4 +303,66 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await settled(page)
   await page.getByRole("link", { name: new RegExp(`Gwen Alder approved quote ${made!.number}, \\$1,200`) }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/quotes/${made!.id}$`))
+})
+
+// 12. The Schedule: each view opens; a drag that would change a visit's booked person asks first through the Move dialog and sends nothing until "Move and text the customer" is pressed; the peek's Open job goes to the job.
+test("the Schedule opens its views, asks before a drag texts anyone and opens the job from the peek", async ({ page }) => {
+  // Kit's visit is today, or Monday when today is a Sunday (the people work Monday to Saturday), so the walk never skips
+  const today = workdayFromToday()
+  const kit = CUSTOMERS.kit
+  await page.goto(`/admin/schedule?view=day&day=${today}`)
+  await settled(page)
+
+  // every view is in the address
+  for (const [name, view] of [["Month", "month"], ["List", "list"], ["Day", "day"], ["Week", null]] as const) {
+    await page.getByRole("radio", { name, exact: true }).click()
+    await expect(page.getByRole("radio", { name, exact: true })).toBeChecked()
+    if (view) await expect(page).toHaveURL(new RegExp(`view=${view}`))
+    else await expect(page).not.toHaveURL(/view=/)
+  }
+
+  // Day view: Kit's block is Ryan's; drag it straight across to Tech Two's column (the same day and the same time)
+  await page.goto(`/admin/schedule?view=day&day=${today}`)
+  await settled(page)
+  const label = /^(Stop \d+, )?Tamarack Dr, Repair, Erie/
+  const dragToTech = async (dy = 0) => {
+    const block = page.getByRole("button", { name: label })
+    await expect(block).toBeVisible()
+    await block.scrollIntoViewIfNeeded()
+    const from = (await block.boundingBox())!
+    const to = (await page.locator(`[data-slot="time-grid-column"][data-person="${TECH.id}"][data-day="${today}"]`).boundingBox())!
+    const y = from.y + from.height / 2
+    await page.mouse.move(from.x + from.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(from.x + from.width / 2 + 20, y, { steps: 4 })
+    await page.mouse.move(to.x + to.width / 2, y + dy, { steps: 12 })
+    await page.mouse.up()
+  }
+  const state = async () => ({
+    person: (await sql<{ person_id: string }>("select person_id from visit where id = $1", [VISIT_IDS.kitToday]))[0]?.person_id,
+    messages: (await sql("select id from message_log where customer_id = $1", [kit.id])).length,
+    moved: (await sql<{ texted: string }>("select detail->>'texted' as texted from event where visit_id = $1 and kind = 'visit.moved'", [VISIT_IDS.kitToday])).map((r) => r.texted),
+  })
+
+  // Kit's visit has a time given to the customer, so the API always tells them when it moves: the drag opens the Move dialog, and Cancel changes and sends nothing
+  await dragToTech()
+  const move = page.getByRole("dialog", { name: "Move" })
+  await expect(move).toBeVisible()
+  await expect(move).toContainText("With Tech Two.")
+  expect(await state()).toEqual({ person: OWNER.id, messages: 0, moved: [] })
+  await move.getByRole("button", { name: "Cancel" }).click()
+  await expect(move).toBeHidden()
+  expect(await state()).toEqual({ person: OWNER.id, messages: 0, moved: [] })
+
+  // the same drag an hour later, then the button that says it texts: the visit moves to Tech Two and the move is recorded as texted
+  await dragToTech(64)
+  await expect(move).toBeVisible()
+  await move.getByRole("button", { name: "Move and text the customer" }).click()
+  await expect.poll(async () => (await state()).person).toBe(TECH.id)
+  await expect.poll(async () => (await state()).moved).toEqual(["true"])
+
+  // a click on the block opens its peek, and Open job goes to the job's page
+  await page.getByRole("button", { name: label }).click()
+  await page.getByRole("button", { name: "Open job" }).click()
+  await expect(page).toHaveURL(new RegExp(`/admin/jobs/job_${VISIT_IDS.kitToday}$`))
 })

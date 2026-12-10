@@ -1,0 +1,85 @@
+import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
+import { clockToMinutes, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
+import { hoursWords } from "@/lib/admin/day-fill"
+import { addDays, dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
+import { KIND_LABEL } from "@/lib/admin/visit-defaults"
+import { routePeople } from "@/lib/admin/people"
+import type { AdminData, BusyBlock, Visit } from "@/lib/admin/types"
+import { defaultMinutes } from "@/lib/scheduling/types"
+import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
+import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
+
+// The live Schedule's one translator: the app's own `AdminData` (visits, people, customers, busy blocks) into the world the reviewed Schedule prototype draws (`ProtoWorld`), so the prototype's
+// screen and the live page are the same component. Pure; nothing here reads a clock or the network. A visit with a day and a person who takes visits is a block on the calendar; a visit that needs
+// a day (a pass visit waiting for one, a one-off job taken with no day: the same list as `trayItems`) is a row of Unscheduled; a canceled or skipped visit is neither. What the API cannot do yet is
+// left out here, never invented: `was` (where a visit was before its last move) is empty because the app keeps no such record on the visit.
+
+
+/** The street a customer's address names without its number: "480 Briggs St, Erie" is "Briggs St"; empty when the caller may not see addresses (a tech). */
+const streetOf = (address: string | undefined): string => (address?.split(",")[0] ?? "").replace(/^\d+\s+/, "").trim()
+
+/** The day and the minutes into it, Mountain, of an instant. */
+export function nowIn(today: string): { day: string; minutes: number } {
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(new Date(today))
+  return { day: dayOf(today, TIME_ZONE), minutes: clockToMinutes(clock) ?? 0 }
+}
+
+/** A busy block as the days it touches: one time off row per day, the hours on its first and last day, all day between. */
+export function timeOffOf(blocks: readonly BusyBlock[]): TimeOff[] {
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hourCycle: "h23", hour: "2-digit", minute: "2-digit" })
+  const rows: TimeOff[] = []
+  blocks.forEach((b, i) => {
+    const first = dayOf(b.startAt, TIME_ZONE)
+    const last = dayOf(b.endAt, TIME_ZONE)
+    for (let day = first; day <= last && rows.length < 400; day = addDays(day, 1)) {
+      const s = day === first ? clockToMinutes(clock.format(new Date(b.startAt))) : null
+      const e = day === last ? clockToMinutes(clock.format(new Date(b.endAt))) : null
+      // a span with only one end known runs to the edge of the day it is on, so it is the whole day
+      rows.push({ id: `off-${i}-${day}`, personId: b.personId, day, start: s === 0 ? null : s, end: e === 0 ? null : e })
+    }
+  })
+  return rows.map((r) => (r.start === null || r.end === null ? { ...r, start: null, end: null } : r))
+}
+
+/** The calendar the live Schedule opens over. `today` is an ISO instant. */
+export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings">, today: string): ProtoWorld {
+  const people = routePeople(data.settings.people)
+  const onSchedule = new Set(people.map((p) => p.id))
+  const clientOf = (id: string) => data.clients.find((c) => c.id === id)
+  const meta: Record<string, Meta> = {}
+  /** The street of the visit's customer: from their property (a tech has it for their own visits) or their address; else the customer's name, never the town twice */
+  const titleOf = (v: Pick<Visit, "clientId" | "clientName">): string => {
+    const c = clientOf(v.clientId)
+    return streetOf(c?.properties?.find((p) => p.address)?.address ?? c?.address) || v.clientName
+  }
+  const metaOf = (v: Pick<Visit, "clientId" | "clientName" | "town" | "lat" | "lng">): Meta => {
+    const c = clientOf(v.clientId)
+    const [lng, lat] = TOWN_CENTRES[v.town]
+    return { customer: v.clientName, phone: c?.phone, email: c?.email, lat: v.lat ?? lat, lng: v.lng ?? lng }
+  }
+  const visits: GridBlock[] = []
+  for (const v of data.visits) {
+    if (v.status === "cancelled" || v.skipped || !v.startAt || !v.personId || !onSchedule.has(v.personId)) continue
+    visits.push({
+      id: v.id, day: dayOf(v.startAt, TIME_ZONE), personId: v.personId, start: clockToMinutes(v.startTime), minutes: v.minutes ?? defaultMinutes(v.kind), title: titleOf(v),
+      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: KIND_LABEL[v.kind], done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
+    })
+    meta[v.id] = metaOf(v)
+  }
+  const unscheduled: ProtoJob[] = []
+  for (const item of trayItems(data)) {
+    // One number: Unscheduled is the visits the List counts as having no day (a visit row of ours with no day), never a pass visit that has no row yet
+    const v = data.visits.find((x) => x.id === item.id)
+    if (!v || !(v.isPass || v.jobId) || v.startAt) continue
+    const minutes = v?.minutes ?? defaultMinutes(item.kind)
+    const m: Meta = metaOf(v)
+    meta[item.id] = m
+    unscheduled.push({
+      id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
+      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng,
+    })
+  }
+  const now = nowIn(today)
+  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: timeOffOf(data.blocks ?? []), was: {} }
+}

@@ -33,7 +33,8 @@ export interface VisitPeekProps {
   canMarkDone: boolean
   /** the words of a clash, said under the facts */
   conflict?: string
-  onEdit: () => void
+  /** absent for someone who may not change the visit: no Edit */
+  onEdit?: () => void
   onMarkDone: () => void
   onOpenJob: () => void
   onClose: () => void
@@ -81,7 +82,7 @@ export function VisitPeek({ customer, service, when, length, who, address, job, 
       footer={
         <>
           {primary && <Button type="button" size="touch" onClick={onMarkDone}>Mark complete</Button>}
-          <Button type="button" size="touch" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>
+          {onEdit && <Button type="button" size="touch" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>}
           <Button type="button" size="touch" variant="outline" onClick={onOpenJob}>Open job</Button>
         </>
       }

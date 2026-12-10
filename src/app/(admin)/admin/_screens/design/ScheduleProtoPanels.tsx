@@ -65,7 +65,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
       canMarkDone={visit.day <= p.today && !visit.done}
       conflict={conflictMap(state.visits.filter((b) => b.start !== null && b.day === visit.day), state.timeOff, names).get(visit.id)}
       className={className}
-      onEdit={() => p.setDialog({ kind: "schedule", id: visit.id, job: false })}
+      onEdit={p.live?.readOnly ? undefined : () => p.setDialog({ kind: "schedule", id: visit.id, job: false })}
       onMarkDone={() => p.markDone(visit.id)}
       onOpenJob={() => p.openJob(visit.id)}
       onClose={closePeek}
@@ -108,7 +108,8 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
               )
             : undefined
         }
-        onScheduleAll={() => p.setDialog({ kind: "schedule-all" })}
+        // the live Schedule has no Schedule all: the planner's times cannot be sent without telling every customer (docs/DESIGN.md, "The live Schedule")
+        onScheduleAll={p.live ? undefined : () => p.setDialog({ kind: "schedule-all" })}
       />
       <MapPanel
         className={ASIDE}

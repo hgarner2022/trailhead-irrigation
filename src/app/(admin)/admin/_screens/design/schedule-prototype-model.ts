@@ -49,6 +49,8 @@ export type Action =
   /** Mark complete on a visit today or earlier (the standalone Schedule; the walkthrough's goes through the job page) */
   | { type: "mark-done"; id: string }
   | { type: "undo" }
+  /** the live Schedule says what the API answered (a refused move): a toast with no action */
+  | { type: "say"; message: string }
   | { type: "dismiss-toast" }
   | { type: "ask-notify"; ids: string[] }
   | { type: "notify-next"; sent: boolean }
@@ -132,6 +134,8 @@ export function reduce(s: ProtoState, a: Action): ProtoState {
     }
     case "undo":
       return s.toast?.undo ? { ...s, ...s.toast.undo, notify: [], toast: null } : s
+    case "say":
+      return { ...s, seq: s.seq + 1, toast: { key: s.seq + 1, message: a.message, ids: [], offerNotify: false, undo: null } }
     case "dismiss-toast":
       return s.toast ? { ...s, toast: null } : s
     case "ask-notify":
@@ -150,6 +154,13 @@ export function reduce(s: ProtoState, a: Action): ProtoState {
       return { ...s, timeOff: s.timeOff.filter((o) => o.id !== a.id) }
   }
 }
+
+/** What a story or a screen may set over the world's own starting state. */
+export type ProtoStateInit = Partial<Pick<ProtoState, "timeOff" | "visits" | "unscheduled" | "meta" | "was">>
+/** The state a screen opens in: the world's calendar, no toast, nothing to notify. */
+export const protoStateOf = (world: Pick<ProtoWorld, "visits" | "unscheduled" | "meta" | "timeOff" | "was">, over: ProtoStateInit = {}): ProtoState => ({
+  visits: over.visits ?? world.visits, unscheduled: over.unscheduled ?? world.unscheduled, meta: over.meta ?? world.meta, timeOff: over.timeOff ?? world.timeOff, was: over.was ?? world.was ?? {}, toast: null, seq: 0, notify: [],
+})
 
 export const metaOfJob = (j: ProtoJob): Meta => ({ customer: j.customer, phone: j.phone, email: j.email, lat: j.lat ?? 40.05, lng: j.lng ?? -105.05 })
 

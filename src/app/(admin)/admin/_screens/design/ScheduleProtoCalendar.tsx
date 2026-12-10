@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { CalendarLegend } from "@/components/blocks/CalendarLegend"
 import { MonthGrid } from "@/components/blocks/MonthGrid"
 import { TimeGrid } from "@/components/blocks/TimeGrid"
@@ -22,9 +23,18 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
   const listData = useMemo(() => adminDataOf({ visits, meta: state.meta }, p.people, p.moneyOf), [visits, state.meta, p.people, p.moneyOf])
   // List is the product's own visits grid over this calendar; a row opens the visit as a block does
-  if (view === "list") return <VisitsList key={p.hidden.join()} data={listData} today={nowOn(p.today)} onOpenVisit={p.onSelect} rowOpens defaultFilters={p.hidden.length ? [{ column: "personId", values: p.shown.map((x) => x.id) }] : undefined} />
+  if (view === "list") {
+    const hiddenFilter = p.hidden.length ? [{ column: "personId", values: p.shown.map((x) => x.id) }] : []
+    // the live Schedule's List is the app's own visits (real money, every column); the prototype's is the calendar's
+    const filters = [...hiddenFilter, ...(p.listFilters ?? [])]
+    return <VisitsList key={p.hidden.join()} data={p.listData ?? listData} today={p.listData ? (p.listToday ?? nowOn(p.today)) : nowOn(p.today)} forJob={p.forJob} onOpenVisit={p.onSelect} rowOpens defaultFilters={filters.length ? filters : undefined} />
+  }
+  // no one takes visits yet (an empty app): the admin's own empty words in place of a blank page
+  if (p.people.length === 0) return <EmptyState title="No visits yet" line="Visits appear here as passes are sold and work is booked. Add one with New job." />
   if (view === "month")
     return (
+      <>
+      {!monthDays(visits, timeOff, p.shown).some((d) => d.day.startsWith(monthOf(day))) && <EmptyState size="sm" title="No visits yet." />}
       <MonthGrid
         className="cal-fade relative"
         month={monthOf(day)}
@@ -37,6 +47,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
         onOpenDay={p.openDay}
         onMonthChange={(m) => p.setDay(`${m}-01`)}
       />
+      </>
     )
   return (
     <>
@@ -48,6 +59,8 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       personRow={false}
       columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff)}
       blocks={visits.filter((b) => b.start !== null)}
+      // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
+      anytime={visits.filter((b) => b.start === null)}
       timeOff={timeOff}
       drives={drives}
       now={p.now}

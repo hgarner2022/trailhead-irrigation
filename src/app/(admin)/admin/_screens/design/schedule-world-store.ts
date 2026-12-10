@@ -11,6 +11,8 @@ export interface WorldStore {
   dispatch: (a: Action) => void
   /** back to the state it started in */
   reset: () => void
+  /** a change that is not an action: the live Schedule re-reads the app's data into the calendar, or puts a refused move back */
+  update: (fn: (s: ProtoState) => ProtoState) => void
 }
 
 export function createWorldStore(make: () => ProtoState): WorldStore {
@@ -26,6 +28,7 @@ export function createWorldStore(make: () => ProtoState): WorldStore {
     subscribe: (fn) => (listeners.add(fn), () => void listeners.delete(fn)),
     dispatch: (a) => set(reduce(state, a)),
     reset: () => set(make()),
+    update: (fn) => set(fn(state)),
   }
 }
 

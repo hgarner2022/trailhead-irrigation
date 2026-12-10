@@ -8,6 +8,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { TimeChips } from "@/components/blocks/TimeChips"
 import { Input } from "@/components/ui/input"
 import { TextLink } from "@/components/blocks/TextLink"
+import { OFFICE_STARTS } from "@/lib/booking/day-time"
 import { FindATime } from "@/components/blocks/FindATime"
 import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import type { Opening } from "@/components/blocks/scheduler-panels-types"
@@ -22,6 +23,9 @@ import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
 // service's minutes (every half hour that fits between the booked stops inside the person's hours), the booked stops drawn as a line
 // above them so the reason a time is taken is visible, and "Any time" as a quiet option for the office. Fixture data stands in for
 // `slotsFor` / `offerDays`; the chips change with the day and the person. Pure props, client state.
+
+/** The live Schedule offers every half hour of a chosen day (the API decides what it accepts), as the Move dialog does. */
+const FREE_STARTS = OFFICE_STARTS.map((o) => Number(o.start.slice(0, 2)) * 60 + Number(o.start.slice(3, 5)))
 
 export const TODAY_LABEL = "Today, Thu Nov 12"
 const DAY_START = 9 * 60
@@ -138,10 +142,10 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   }, [rowKey])
   return (
     <div data-slot="schedule-picker" className="flex flex-col gap-4 text-sm">
-      {best && !another && (
+      {best && !best.free && !another && (
         <FindATime bare state={best.rows.length ? "results" : "none"} openings={best.rows} forced={best.forced} sort={sort} onSort={setSort} selectedId={pickedId} onPick={pickRow} estimated onAnotherDay={() => setAnother(true)} />
       )}
-      {best && another && best.rows.length === 0 && <FindATime bare state="none" sort={sort} onSort={setSort} onPick={pickRow} />}
+      {best && !best.free && another && best.rows.length === 0 && <FindATime bare state="none" sort={sort} onSort={setSort} onPick={pickRow} />}
 
       {(!best || another) && (
         <div data-slot="another-day" className="flex flex-col gap-4">
@@ -152,10 +156,10 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
           )}
           <DayCalendar offers={(best ? [...new Set(best.rows.map((r) => r.day))] : DAYS.map((d) => d.iso)).map((iso) => ({ day: iso, times: [] }))} timed={false} free={{ from: best?.today ?? TODAY_ISO }} density="sheet" headingLevel={3} legend="Day" value={{ day: dayIso, start: null }} onChange={(next) => next.day && pickDay(next.day)} />
 
-          {best?.dayRows ? (
+          {best?.dayRows && !best.free ? (
             <DayTimes best={best} day={dayIso} pickedId={pickedId} at={at} onPick={pickRow} onAny={() => (setPickedId(null), setAt("any"), emit(day, people, "any"))} />
           ) : (
-            <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={starts} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
+            <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={best?.free ? FREE_STARTS : starts} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
           )}
         </div>
       )}

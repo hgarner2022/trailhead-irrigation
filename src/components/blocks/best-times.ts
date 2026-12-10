@@ -11,6 +11,8 @@ export interface BestTimes {
   today: string
   /** who may be chosen, by full name, in order */
   people: string[]
+  /** the live Schedule: no ranking is offered (only the server's own offer rule may rank), but every half hour of a chosen day is free to pick, as in the Move dialog; the dialog never says "No time open" */
+  free?: boolean
   rows: readonly Opening[]
   forced?: readonly Opening[]
   stopsOf: (iso: string) => BestStop[]

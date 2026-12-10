@@ -36,6 +36,8 @@ export const CUSTOMERS = {
   grace: customer("grace", "Grace", "Lindqvist", "+13035550107", "310 Compass Dr"),
   /** 8: the owner's visit today, which the tech must not open */
   henry: customer("henry", "Henry", "Ostrom", "+13035550108", "5 Vista Ridge Cir"),
+  /** 12: a visit today on the Schedule for the office to move to the other person, quietly, and put back */
+  kit: customer("kit", "Kit", "Marsh", "+13035550109", "27 Tamarack Dr"),
 } as const
 
 export const INVOICE = { id: "inv_e2e_priya", number: "INV-2026-0001", total: 145 } as const
@@ -46,6 +48,7 @@ export const VISIT_IDS = {
   chrisToday: "vis_e2e_chris_today",
   graceToday: "vis_e2e_grace_today",
   henryToday: "vis_e2e_henry_today",
+  kitToday: "vis_e2e_kit_today",
 } as const
 
 /** The address a text to the company number is sent from, for the inbound-text walk-throughs. */
@@ -58,4 +61,10 @@ export function dayFromToday(offset: number): string {
   const base = new Date(`${mountainDay.format(new Date())}T12:00:00Z`)
   base.setUTCDate(base.getUTCDate() + offset)
   return base.toISOString().slice(0, 10)
+}
+
+/** Today, or Monday when today is a Sunday: a day someone works, for the walk-throughs that move a visit between people. */
+export function workdayFromToday(): string {
+  const today = dayFromToday(0)
+  return new Date(`${today}T12:00:00Z`).getUTCDay() === 0 ? dayFromToday(1) : today
 }

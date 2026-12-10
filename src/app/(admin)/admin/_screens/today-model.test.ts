@@ -65,7 +65,7 @@ describe("the three groups", () => {
   })
 
   it("words the window and the done money in the screen's words", () => {
-    expect(v.rows.find((r) => r.id === "past")).toMatchObject({ window: "8 to 10 am", firstName: "Dana", service: "Repair", group: "past", moneyWord: "" })
+    expect(v.rows.find((r) => r.id === "past")).toMatchObject({ window: "8:00 to 10:00 am", firstName: "Dana", service: "Repair", group: "past", moneyWord: "" })
     expect(v.rows.find((r) => r.id === "anytime")!.window).toBe("Any time")
     expect(v.rows.find((r) => r.id === "finished")).toMatchObject({ money: "owed", moneyWord: "$145 unpaid" })
   })

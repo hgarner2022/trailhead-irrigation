@@ -1,5 +1,5 @@
 /**
- * The calendar behind WeekGrid and the schedule: which Monday a date belongs
+ * The calendar behind the schedule: which Monday a date belongs
  * to, the seven days of a week, a day's or a week's visits in stop order, the
  * area a town sits in and the days a person works. Every calendar word is read
  * in the given time zone, so a 7 pm Denver visit stays on its Mountain day.
@@ -61,16 +61,6 @@ const onCalendar = (v: Visit): v is Visit & { startAt: string } => v.status !== 
 const byStop = (a: Visit, b: Visit) =>
   (a.stopOrder ?? Infinity) - (b.stopOrder ?? Infinity) || (a.startAt ?? "").localeCompare(b.startAt ?? "")
 
-/** The visits that fall in the week starting on the Monday `weekStart`, in `timeZone`. */
-export function weekVisits(visits: Visit[], weekStart: string, timeZone: string): Visit[] {
-  const end = addDays(weekStart, 7)
-  return visits.filter((v) => {
-    if (!onCalendar(v)) return false
-    const day = dayOf(v.startAt, timeZone)
-    return day >= weekStart && day < end
-  })
-}
-
 /** A day's visits, one person's when `personId` is given, by stop order then start time. */
 export function dayVisits(visits: Visit[], dayIso: string, personId: string | undefined, timeZone: string): Visit[] {
   return visits
@@ -98,16 +88,6 @@ function offsetAt(ms: number, timeZone: string): number {
   }
   const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, Number(x.value)]))
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000
-}
-
-/** The same wall-clock time (hour, minute, second) in `timeZone` as `fromIso`, on the calendar day `dayIso`, as a UTC instant ("...Z"). Across a clock change the time stays 9 am, not 9 am plus an hour. */
-export function sameClockOnDay(fromIso: string, dayIso: string, timeZone: string): string {
-  const local = new Date(Date.parse(fromIso) + offsetAt(Date.parse(fromIso), timeZone))
-  const wall = Date.UTC(Number(dayIso.slice(0, 4)), Number(dayIso.slice(5, 7)) - 1, Number(dayIso.slice(8, 10)), local.getUTCHours(), local.getUTCMinutes(), local.getUTCSeconds())
-  // The offset on the new day can differ; settle on the instant whose local reading is `wall`.
-  let ms = wall - offsetAt(wall, timeZone)
-  ms = wall - offsetAt(ms, timeZone)
-  return new Date(ms).toISOString().replace(".000Z", "Z")
 }
 
 const WEEKDAY_NAMES: Record<Weekday, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }

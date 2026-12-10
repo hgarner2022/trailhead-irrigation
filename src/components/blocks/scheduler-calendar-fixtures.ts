@@ -1,7 +1,7 @@
 import { addDays, weekDays, weekdayOf, WEEKDAYS } from "@/lib/admin/calendar"
 import type { Person, Town, Visit, VisitKind } from "@/lib/admin/types"
 import { monthWeeks, type MonthDay } from "./month-grid-model"
-import { blockOf, type GridBlock, type TimeOff } from "./time-grid-model"
+import { blockOf, dayColumns as baseColumns, type GridBlock, type TimeOff } from "./time-grid-model"
 import type { GridColumn } from "./time-grid-types"
 
 // The calendar's fixtures: Ryan Garner and Tech Two, the week of Monday Nov 23 2026 (today is Wednesday the 25th, 10:20 am) and the month of
@@ -23,11 +23,7 @@ export const NOW = { day: TODAY, minutes: 10 * 60 + 20 }
 const DAYS = weekDays(WEEK_START)
 const [MON, TUE, WED, THU, FRI] = DAYS as [string, string, string, string, string, string, string]
 
-export const dayColumns = (days: readonly string[] = DAYS, counts: Record<string, number> = {}): GridColumn[] =>
-  days.map((day) => {
-    const n = counts[day]
-    return { day, label: `${Number(day.slice(8))} ${weekdayOf(day).replace(/^./, (c) => c.toUpperCase())}`, today: day === TODAY, count: n === undefined ? undefined : `${n} ${n === 1 ? "visit" : "visits"}` }
-  })
+export const dayColumns = (days: readonly string[] = DAYS, counts: Record<string, number> = {}): GridColumn[] => baseColumns(days, counts, TODAY)
 
 type Row = { id: string; day: string; who: string; at: string | null; min: number; kind: VisitKind; street: string; name: string; town: Town; done?: boolean; waiting?: boolean }
 const R = (id: string, day: string, who: string, at: string | null, min: number, kind: VisitKind, street: string, name: string, town: Town = "Erie", more: Partial<Row> = {}): Row => ({ id, day, who, at, min, kind, street, name, town, ...more })
