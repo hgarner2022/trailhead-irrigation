@@ -186,15 +186,19 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   const notify = (ids: string[]) => dispatch({ type: "ask-notify", ids })
 
   /** the best times for a job with no day or a visit being moved, over the calendar as it stands */
-  const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => bestTimesFor({ state, people, today, outside: init.outside, ...s }), [state, people, today, init.outside])
+  const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => {
+    const best = bestTimesFor({ state, people, today, outside: init.outside, ...s })
+    // The live page shows no suggestion and no Recommended time: the prototype's engine does not know a service's dates or the API's offer rule, and only the server's own rule may suggest
+    return init.live ? { ...best, rows: [], forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: undefined } : best
+  }, [state, people, today, init.outside, init.live])
 
   /** the Unscheduled rows with their one suggested line */
   const jobs: (UnscheduledJob & { pickId?: string })[] = useMemo(
     () => state.unscheduled.map((j) => {
-      const s = suggestionFor(j, { state, people, today, outside: init.outside })
+      const s = init.live ? null : suggestionFor(j, { state, people, today, outside: init.outside })
       return { ...j, suggestion: s?.words, pickId: s?.rowId }
     }),
-    [state, people, today, init.outside],
+    [state, people, today, init.outside, init.live],
   )
   const jobsRef = useRef(jobs)
   useEffect(() => { jobsRef.current = jobs })

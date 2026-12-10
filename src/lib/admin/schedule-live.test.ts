@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Visit } from "@/lib/admin/types"
 import { nowIn, scheduleWorldOf, timeOffOf } from "./schedule-live"
+import { visitRows } from "@/app/(admin)/admin/_screens/visits-model"
 
 const data = snapshot as unknown as AdminData
 // 12:56 pm in Denver on Thursday, November 12, 2026.
@@ -43,16 +44,31 @@ describe("the live Schedule's world", () => {
     expect(w.visits[0]).toMatchObject({ done: true, waiting: true })
   })
 
-  it("never shows a street the caller may not see: a tech's block falls back to the town", () => {
-    const noAddress: AdminData = { ...withVisits([visit({ id: "v1" })]), clients: data.clients.map((c) => ({ ...c, address: undefined })) }
-    expect(scheduleWorldOf(noAddress, TODAY).visits[0]!.title).toBe("Erie")
+  it("titles a block with the street, from the property a tech has for their own visit; with none it is the customer's name, never the town", () => {
+    const base = withVisits([visit({ id: "v1" })])
+    const noAddress: AdminData = { ...base, clients: data.clients.map((c) => ({ ...c, address: undefined, properties: undefined })) }
+    expect(scheduleWorldOf(noAddress, TODAY).visits[0]!.title).toBe("Andrea Reyes")
+    const own: AdminData = { ...base, clients: data.clients.map((c) => ({ ...c, address: undefined, properties: [{ id: "p", town: "Erie" as const, address: "480 Briggs St", mustBeHome: false }] })) }
+    expect(scheduleWorldOf(own, TODAY).visits[0]!.title).toBe("Briggs St")
+  })
+
+  it("counts Unscheduled by the List's own rule: one number on one screen", () => {
+    const w = scheduleWorldOf({ ...data, visits: data.visits.map((v) => ({ ...v, jobId: `job_${v.id}` })) }, TODAY)
+    const list = visitRows({ ...data, visits: data.visits.map((v) => ({ ...v, jobId: `job_${v.id}` })) }, TODAY)
+    expect(w.unscheduled.map((j) => j.id).sort()).toEqual(list.filter((r) => !r.day).map((r) => r.id).sort())
+    // a pass visit with no row of its own is not a row of Unscheduled
+    expect(scheduleWorldOf(data, TODAY).unscheduled).toEqual([])
+  })
+
+  it("says a visit by the admin's own word for it", () => {
+    expect(scheduleWorldOf(withVisits([visit({ id: "o", kind: "other" })]), TODAY).visits[0]!.service).toBe("Other")
   })
 
   it("reads the snapshot's whole week without losing a person", () => {
     const w = scheduleWorldOf(data, TODAY)
     expect(w.people.map((p) => p.id)).toEqual(["person_truck-1", "person_truck-2"])
     expect(w.visits.length).toBeGreaterThan(10)
-    expect(w.unscheduled.length).toBeGreaterThan(10)
+    expect(w.unscheduled.length).toBeGreaterThanOrEqual(0)
   })
 })
 

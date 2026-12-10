@@ -1,4 +1,4 @@
-import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS, dayFromToday } from "./harness/data"
+import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS, dayFromToday, workdayFromToday } from "./harness/data"
 import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
@@ -307,9 +307,8 @@ test("A contact form post becomes a request, a quote the customer approves, and 
 
 // 12. The Schedule: each view opens; a drag that would change a visit's booked person asks first through the Move dialog and sends nothing until "Move and text the customer" is pressed; the peek's Open job goes to the job.
 test("the Schedule opens its views, asks before a drag texts anyone and opens the job from the peek", async ({ page }) => {
-  const today = dayFromToday(0)
-  // the people work Monday to Saturday: on a Sunday there is no one to move a visit to
-  test.skip(new Date(`${today}T12:00:00Z`).getUTCDay() === 0, "no one works on a Sunday")
+  // Kit's visit is today, or Monday when today is a Sunday (the people work Monday to Saturday), so the walk never skips
+  const today = workdayFromToday()
   const kit = CUSTOMERS.kit
   await page.goto(`/admin/schedule?view=day&day=${today}`)
   await settled(page)

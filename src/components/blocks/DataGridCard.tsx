@@ -93,9 +93,21 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
         const said = String(raw(slots.state) ?? "").toLowerCase()
         const silent = (id: string) => {
           const v = raw(id)
-          return v === "" || v === null || v === 0 || v === "None" || (typeof v === "string" && said !== "" && v.toLowerCase() === said)
+          return v === "" || v === undefined || v === null || (typeof v === "string" && v.trim() === "") || v === 0 || v === "None" || (typeof v === "string" && said !== "" && v.toLowerCase() === said)
         }
-        const parts = (ids: string[] | undefined) => (ids ?? []).filter((id) => !silent(id)).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null)
+        // a cell that draws nothing (a day or a time the row has not got) is no part: asked of the column's own cell function, so no separator is left standing beside it
+        const drawsNothing = (id: string) => {
+          const found = row.getAllCells().find((c) => c.column.id === id)
+          const def = found?.column.columnDef.cell
+          if (!found || typeof def !== "function") return false
+          try {
+            const out = (def as (ctx: unknown) => ReactNode)(found.getContext())
+            return out === null || out === undefined || out === false || out === ""
+          } catch {
+            return false
+          }
+        }
+        const parts = (ids: string[] | undefined) => (ids ?? []).filter((id) => !silent(id) && !drawsNothing(id)).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null && p.node !== undefined && p.node !== false && p.node !== "")
         const href = table.getColumn(nameId)?.columnDef.meta?.href?.(row.original as object)
         const body = (
           <>

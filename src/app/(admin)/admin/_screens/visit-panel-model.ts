@@ -4,13 +4,15 @@
  * booked work) and the messages that are about it. Everything is read from `AdminData`; nothing is derived twice.
  * Dates are Mountain calendar days (YYYY-MM-DD).
  */
+import { clockToMinutes, rangeWords } from "@/components/blocks/time-grid-model"
+import { defaultMinutes } from "@/lib/scheduling/types"
 import { TIME_ZONE, shortDay } from "@/lib/admin/format"
 import { jobTotal } from "@/lib/jobs/lines"
 import { NO_TAX, type TaxRule } from "@/lib/jobs/tax"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitDayOf } from "@/lib/admin/visit-day"
 import { cutoffShortWords, hasSelfServeDays, withinCutoff } from "@/lib/portal/change-day"
-import { jobMoney, visitJob, windowLabel, type Job } from "@/lib/admin/jobs"
+import { jobMoney, visitJob, type Job } from "@/lib/admin/jobs"
 import { KIND_LABEL, type OfficeKind } from "@/lib/admin/visit-defaults"
 import { billState, type BillState } from "./bill-model"
 import type { AdminData, Client, JobLine, Message, Pass, SoldJob, Visit } from "@/lib/admin/types"
@@ -33,7 +35,9 @@ export const dayOfVisit = (visit: Visit): string | undefined => visitDayOf(visit
 /** "Any time" or the window the start time opens, "8 to 10 am"; empty before a day is set. */
 export function timeWords(visit: Visit): string {
   if (!dayOfVisit(visit)) return ""
-  return visit.startTime ? windowLabel(visit.startTime, visit.minutes ?? 120) : "Any time"
+  // the one formatter of the calendar's blocks and the peek: the start and the visit's own length ("8:00 to 8:30 am"), never a two hour fallback
+  const start = clockToMinutes(visit.startTime)
+  return start === null ? "Any time" : rangeWords(start, visit.minutes ?? defaultMinutes(visit.kind))
 }
 
 /** The visit's own line on its job: the one invoiced after this visit and not canceled. Absent when the data has no lines. */

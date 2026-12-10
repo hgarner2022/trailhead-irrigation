@@ -62,3 +62,9 @@ export function dayFromToday(offset: number): string {
   base.setUTCDate(base.getUTCDate() + offset)
   return base.toISOString().slice(0, 10)
 }
+
+/** Today, or Monday when today is a Sunday: a day someone works, for the walk-throughs that move a visit between people. */
+export function workdayFromToday(): string {
+  const today = dayFromToday(0)
+  return new Date(`${today}T12:00:00Z`).getUTCDay() === 0 ? dayFromToday(1) : today
+}

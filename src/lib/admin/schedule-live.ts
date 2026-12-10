@@ -3,8 +3,9 @@ import { clockToMinutes, type GridBlock, type TimeOff } from "@/components/block
 import { hoursWords } from "@/lib/admin/day-fill"
 import { addDays, dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
+import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
-import type { AdminData, BusyBlock, Visit, VisitKind } from "@/lib/admin/types"
+import type { AdminData, BusyBlock, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
 import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
@@ -14,7 +15,6 @@ import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/de
 // a day (a pass visit waiting for one, a one-off job taken with no day: the same list as `trayItems`) is a row of Unscheduled; a canceled or skipped visit is neither. What the API cannot do yet is
 // left out here, never invented: `was` (where a visit was before its last move) is empty because the app keeps no such record on the visit.
 
-const SERVICE: Record<VisitKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", install: "Installation", other: "Visit" }
 
 /** The street a customer's address names without its number: "480 Briggs St, Erie" is "Briggs St"; empty when the caller may not see addresses (a tech). */
 const streetOf = (address: string | undefined): string => (address?.split(",")[0] ?? "").replace(/^\d+\s+/, "").trim()
@@ -48,6 +48,11 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
   const onSchedule = new Set(people.map((p) => p.id))
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
   const meta: Record<string, Meta> = {}
+  /** The street of the visit's customer: from their property (a tech has it for their own visits) or their address; else the customer's name, never the town twice */
+  const titleOf = (v: Pick<Visit, "clientId" | "clientName">): string => {
+    const c = clientOf(v.clientId)
+    return streetOf(c?.properties?.find((p) => p.address)?.address ?? c?.address) || v.clientName
+  }
   const metaOf = (v: Pick<Visit, "clientId" | "clientName" | "town" | "lat" | "lng">): Meta => {
     const c = clientOf(v.clientId)
     const [lng, lat] = TOWN_CENTRES[v.town]
@@ -57,21 +62,22 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
   for (const v of data.visits) {
     if (v.status === "cancelled" || v.skipped || !v.startAt || !v.personId || !onSchedule.has(v.personId)) continue
     visits.push({
-      id: v.id, day: dayOf(v.startAt, TIME_ZONE), personId: v.personId, start: clockToMinutes(v.startTime), minutes: v.minutes ?? defaultMinutes(v.kind), title: streetOf(clientOf(v.clientId)?.address) || v.town,
-      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: SERVICE[v.kind], done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
+      id: v.id, day: dayOf(v.startAt, TIME_ZONE), personId: v.personId, start: clockToMinutes(v.startTime), minutes: v.minutes ?? defaultMinutes(v.kind), title: titleOf(v),
+      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: KIND_LABEL[v.kind], done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
     })
     meta[v.id] = metaOf(v)
   }
   const unscheduled: ProtoJob[] = []
   for (const item of trayItems(data)) {
+    // One number: Unscheduled is the visits the List counts as having no day (a visit row of ours with no day), never a pass visit that has no row yet
     const v = data.visits.find((x) => x.id === item.id)
+    if (!v || !(v.isPass || v.jobId) || v.startAt) continue
     const minutes = v?.minutes ?? defaultMinutes(item.kind)
-    const [lng, lat] = TOWN_CENTRES[item.town]
-    const m: Meta = v ? metaOf(v) : { customer: item.clientName, lat, lng }
+    const m: Meta = metaOf(v)
     meta[item.id] = m
     unscheduled.push({
-      id: item.id, customer: item.clientName, town: item.town, service: SERVICE[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
-      street: streetOf(clientOf(item.clientId)?.address) || item.town, phone: m.phone, email: m.email, lat: m.lat, lng: m.lng,
+      id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
+      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng,
     })
   }
   const now = nowIn(today)

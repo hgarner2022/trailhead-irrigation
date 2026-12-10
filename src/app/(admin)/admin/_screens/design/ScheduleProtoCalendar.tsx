@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { EmptyState } from "@/components/blocks/EmptyState"
 import { CalendarLegend } from "@/components/blocks/CalendarLegend"
 import { MonthGrid } from "@/components/blocks/MonthGrid"
 import { TimeGrid } from "@/components/blocks/TimeGrid"
@@ -28,8 +29,12 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
     const filters = [...hiddenFilter, ...(p.listFilters ?? [])]
     return <VisitsList key={p.hidden.join()} data={p.listData ?? listData} today={p.listData ? (p.listToday ?? nowOn(p.today)) : nowOn(p.today)} forJob={p.forJob} onOpenVisit={p.onSelect} rowOpens defaultFilters={filters.length ? filters : undefined} />
   }
+  // no one takes visits yet (an empty app): the admin's own empty words in place of a blank page
+  if (p.people.length === 0) return <EmptyState title="No visits yet" line="Visits appear here as passes are sold and work is booked. Add one with New job." />
   if (view === "month")
     return (
+      <>
+      {!monthDays(visits, timeOff, p.shown).some((d) => d.day.startsWith(monthOf(day))) && <EmptyState size="sm" title="No visits yet." />}
       <MonthGrid
         className="cal-fade relative"
         month={monthOf(day)}
@@ -42,6 +47,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
         onOpenDay={p.openDay}
         onMonthChange={(m) => p.setDay(`${m}-01`)}
       />
+      </>
     )
   return (
     <>

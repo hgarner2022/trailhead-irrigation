@@ -5,6 +5,7 @@ import type { AdminData } from "@/lib/admin/types"
 import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { ScheduleScreen } from "./ScheduleScreen"
+import type { VisitActions } from "./visit-actions-types"
 
 // The live Schedule: the reviewed prototype screen (Week, Day, Month, List, the peek, Unscheduled, Map) over the app's own data, through `scheduleWorldOf`. `today` is pinned to 12:56 pm
 // Mountain on Thursday, November 12, 2026, the same moment as the Home story, so the week is Monday the 9th. The map draws from OpenFreeMap tiles; without WebGL it shows its fallback.
@@ -186,6 +187,24 @@ export const TechPhone: Story = { args: { data: techData }, globals: phone }
 /** The visit panel open over the week (a link with `?visit=`): the calendar keeps its columns; the panel is an overlay. */
 const firstStop = data.visits.find((v) => v.startAt && v.status === "scheduled")!.id
 export const PanelOpen: Story = { args: { defaultVisitId: firstStop }, globals: wide }
+
+// Stories with the app's actions answered by pretend ones, so a drag reaches the same Move dialog, quiet move and toast the app has.
+const done = { ok: true as const, data: undefined }
+const fakeActions = {
+  move: async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } }),
+  putBack: async () => done,
+  edit: async () => done,
+  sendText: async () => done,
+} as unknown as VisitActions
+
+/** A drop that changes a visit with a booked time opens the Move dialog: "Move and text the customer" is the only way it texts. */
+export const DropOpensMoveDialog: Story = {
+  args: { data: { ...data, visits: data.visits.map((v) => ({ ...v, timeBooked: true })) }, visitActions: fakeActions },
+  globals: wide,
+}
+
+/** A quiet drag (the same time, another person, no booked time): it moves at once with Notify the customer and Undo in the toast. */
+export const QuietMove: Story = { args: { visitActions: fakeActions }, globals: wide }
 
 /** New job from the header. */
 export const NewJobFromTheHeader: Story = {
