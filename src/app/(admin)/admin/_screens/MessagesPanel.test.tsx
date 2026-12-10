@@ -151,6 +151,8 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions()} paused><p>page</p></Unread>)
     expect(await screen.findByText("Texts are paused. This goes by email to andrea@example.com.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send email" })).toBeInTheDocument()
+    expect(screen.queryByText("Trailhead:")).toBeNull()
+    expect(screen.queryByText(/of 160/)).toBeNull()
   })
 
   it("a tech answers their customer's thread: the box is there, no Mark as unread, and opening it does not mark it read", async () => {
@@ -165,6 +167,13 @@ describe("the Messages drawer", () => {
     expect(screen.queryByRole("menuitem", { name: "Mark as unread" })).toBeNull()
     expect(read).not.toHaveBeenCalled()
     expect(badge()).toBe("2")
+  })
+
+  it("draws no More button when it would hold nothing (a tech on a number no customer has)", async () => {
+    open("?conversation=phone%3A%2B17205550999")
+    render(<Unread actions={fakeActions({ tech: true })} readOnly><p>page</p></Unread>)
+    expect(await screen.findByText("Is this the sprinkler company?")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull()
   })
 
   it("shows undelivered texts in the warning tone with the reason", async () => {

@@ -61,7 +61,7 @@ export interface ThreadBodyProps {
 
 export function ThreadBody({ thread, today, canOpenVisit, onOpenVisit, onOpenJob, onOpenInvoice, status }: ThreadBodyProps) {
   if (status?.error || (status?.loading && thread.length === 0)) return <ReadState status={status} />
-  if (thread.length === 0) return <EmptyState title="No messages yet" size="sm" className="w-full rounded-lg border border-border bg-background" />
+  if (thread.length === 0) return <EmptyState title="No messages yet" size="sm" className="w-full rounded-lg border border-border bg-background px-4 py-3" />
   return (
     <Bubbles
       messages={thread}

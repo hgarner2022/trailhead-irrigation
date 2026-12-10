@@ -30,6 +30,8 @@ export interface ThreadComposerProps {
   sendLabel?: string
   /** false when there is nowhere to send: Send is off */
   canSend?: boolean
+  /** texts are paused and this goes by email: no "Trailhead:" opener and no text count (an email carries neither) */
+  email?: boolean
   /** no signal: Send is off */
   offline?: boolean
   autoFocus?: boolean
@@ -39,7 +41,7 @@ export interface ThreadComposerProps {
   replacement?: ReactNode
 }
 
-export function ThreadComposer({ first, draft, onDraft, firstText, onSend, blocked, note, notice, sendLabel = "Send the text", canSend = true, offline, autoFocus, inline, replacement }: ThreadComposerProps) {
+export function ThreadComposer({ first, draft, onDraft, firstText, onSend, blocked, note, notice, sendLabel = "Send the text", canSend = true, email, offline, autoFocus, inline, replacement }: ThreadComposerProps) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState("")
   const Bar = inline ? InlineBar : PinnedBar
@@ -79,14 +81,14 @@ export function ThreadComposer({ first, draft, onDraft, firstText, onSend, block
         {notice && <p className="type-admin-meta text-warning">{notice}</p>}
         {note && <p className="type-admin-meta text-muted-foreground">{note}</p>}
         <div className="flex flex-col gap-0.5">
-          <span className="type-admin-meta text-muted-foreground">Trailhead:</span>
-          <Textarea ref={box} rows={1} maxLength={MAX_WORDS} value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={placeholderOf("text", first)} aria-label={`Text to ${first}`} className="max-h-28 min-h-11 resize-none overflow-y-auto py-2.5 leading-6" />
+          {!email && <span className="type-admin-meta text-muted-foreground">Trailhead:</span>}
+          <Textarea ref={box} rows={1} maxLength={MAX_WORDS} value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={placeholderOf(email ? "email" : "text", first)} aria-label={email ? placeholderOf("email", first) : `Text to ${first}`} className="max-h-28 min-h-11 resize-none overflow-y-auto py-2.5 leading-6" />
         </div>
         <p role="alert" className="type-admin-meta text-destructive empty:hidden">
           {problem}
         </p>
         <div className="flex items-center justify-between gap-3">
-          <p className="type-admin-meta text-muted-foreground">{countLine(count)}</p>
+          {email ? <span /> : <p className="type-admin-meta text-muted-foreground">{countLine(count)}</p>}
           <Button type="submit" size="field" disabled={!can}>
             {sendLabel}
           </Button>

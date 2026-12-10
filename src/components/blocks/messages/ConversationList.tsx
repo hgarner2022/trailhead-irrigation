@@ -86,7 +86,7 @@ export function ConversationList({ messages, people, viewer, unread = new Set(),
       {status?.error || (status?.loading && convs.length === 0) ? (
         <ReadState status={status} rows={4} />
       ) : convs.length === 0 ? (
-        <EmptyState title={query ? "No customers match." : only === "unread" ? "Nothing needs you." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background" />
+        <EmptyState title={query ? "No customers match." : only === "unread" ? "Nothing needs you." : "No messages yet"} size="sm" className="w-full rounded-lg border border-border bg-background px-4 py-3" />
       ) : (
         <ul aria-label="Conversations" className="flex flex-col gap-2">
           {convs.map((c) => (

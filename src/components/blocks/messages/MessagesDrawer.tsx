@@ -146,6 +146,7 @@ export function MessagesDrawer({ open, onOpenChange, thread: id, onThread, messa
             notice={compose?.notice}
             sendLabel={compose?.sendLabel}
             canSend={compose?.canSend}
+            email={compose?.sendLabel === "Send email"}
             replacement={known ? undefined : <Button type="button" variant="outline" size="touch" onClick={() => onNewCustomer?.(person.phone ?? "")}>New customer</Button>}
             autoFocus={focusComposer}
           />
