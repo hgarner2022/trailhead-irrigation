@@ -493,6 +493,10 @@ export interface Message {
   direction?: "in"
   /** who typed or pressed it, "Ryan"; absent for a message the app sent by itself ("Trailhead" in the thread) */
   sentBy?: string
+  /** the live inbox's delivery in the API's own words ("Not delivered: Filtered by the carrier"); when present it is what the thread says, and `status` and `deliveryStatus` are not read for the words */
+  delivery?: { line: string; trouble: boolean }
+  /** a customer's reply the backend read as STOP or START (it knows more words than the two spelled out) */
+  keyword?: "stop" | "start"
 }
 
 /** How invoices are due and taxed (Settings › Billing). With the switch on, sales tax is part of every job's total, its visits' prices and its invoice. */

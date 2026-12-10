@@ -43,7 +43,9 @@ function Unread({ actions, readOnly = false, children, paused = false }: { actio
 import React from "react"
 
 const open = (search: string) => window.history.replaceState(null, "", `/admin${search}`)
-const box = () => screen.findByRole("textbox", { name: "Text to send" })
+const box = (first = "Andrea") => screen.findByRole("textbox", { name: `Text to ${first}` })
+const rowsOf = (panel: ReturnType<typeof within>) => within(panel.getByRole("list", { name: "Conversations" })).getAllByRole("listitem")
+const more = async (panel: ReturnType<typeof within>, name: string) => (await userEvent.click(panel.getByRole("button", { name: "More" })), userEvent.click(await screen.findByRole("menuitem", { name })))
 const badge = () => screen.getByTestId("badge").textContent
 
 describe("the Messages drawer", () => {
@@ -52,12 +54,13 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions()}><p>page</p></Unread>)
     const panel = within(await screen.findByRole("dialog"))
     expect(await panel.findByRole("heading", { name: "Messages" })).toBeInTheDocument()
-    const rows = panel.getAllByRole("button").filter((b) => b.getAttribute("data-slot") === "conversation-row")
+    await panel.findByText("Percy Dunn")
+    const rows = rowsOf(panel)
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining("Andrea Reyes"), expect.stringContaining("Unknown"), expect.stringContaining("Percy Dunn"), expect.stringContaining("Dana Cole"), expect.stringContaining("Sam Ortiz")])
     expect(rows[0]).toHaveTextContent("412 Ash St")
     expect(rows[0]).toHaveTextContent("(720) 555-0141")
-    expect(rows[0]).toHaveAttribute("data-unread", "true")
-    expect(rows[2]).not.toHaveAttribute("data-unread")
+    expect(rows[0]?.querySelector("[data-slot=unread-dot]")).not.toBeNull()
+    expect(rows[2]?.querySelector("[data-slot=unread-dot]")).toBeNull()
   })
 
   it("filters to Unread and searches by name", async () => {
@@ -65,9 +68,9 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions()}><p>page</p></Unread>)
     const panel = within(await screen.findByRole("dialog"))
     await panel.findByText("Percy Dunn")
-    await userEvent.click(panel.getByRole("button", { name: "Unread" }))
+    await userEvent.click(panel.getByRole("button", { name: /^Unread/ }))
     await waitFor(() => expect(panel.queryByText("Percy Dunn")).toBeNull())
-    await userEvent.click(panel.getByRole("button", { name: "Unread" }))
+    await userEvent.click(panel.getByRole("button", { name: "All" }))
     await userEvent.type(panel.getByRole("searchbox", { name: "Search by name or street" }), "dana")
     await waitFor(() => expect(panel.queryByText("Percy Dunn")).toBeNull())
     expect(panel.getByText("Dana Cole")).toBeInTheDocument()
@@ -81,20 +84,25 @@ describe("the Messages drawer", () => {
     expect(new URLSearchParams(window.location.search).get("conversation")).toBe("customer:c-andrea")
     expect(await panel.findByText("Yes, Thursday works. Can you text when you are close?")).toBeInTheDocument()
     await waitFor(() => expect(badge()).toBe("1"))
-    expect(panel.getByRole("button", { name: "Mark as unread" })).toBeEnabled()
-    expect(panel.getByRole("button", { name: "Open customer" })).toBeInTheDocument()
+    expect(panel.getByRole("link", { name: "Call Andrea" })).toHaveAttribute("href", "tel:+17205550141")
+    await userEvent.click(panel.getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menuitem", { name: "Mark as unread" })).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Open customer" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
     // the long link in our own text is not printed; the record button opens the same page
     expect(panel.queryByText(/account\/visits/)).toBeNull()
     expect(panel.getByRole("button", { name: "Open visit" })).toBeInTheDocument()
   })
 
-  it("Mark as unread puts the badge back up", async () => {
+  it("Mark as unread puts the badge back up and goes back to the list", async () => {
     open("?conversation=customer%3Ac-percy")
     render(<Unread actions={fakeActions()}><p>page</p></Unread>)
     const panel = within(await screen.findByRole("dialog"))
-    await userEvent.click(await panel.findByRole("button", { name: "Mark as unread" }))
+    await panel.findByText("Running 20 minutes late.")
+    await more(panel, "Mark as unread")
     await waitFor(() => expect(badge()).toBe("3"))
-    await waitFor(() => expect(panel.getByRole("button", { name: "Mark as unread" })).toBeDisabled())
+    expect(new URLSearchParams(window.location.search).get("conversation")).toBeNull()
+    expect(await panel.findByRole("list", { name: "Conversations" })).toBeInTheDocument()
   })
 
   it("sends through the same path as the Send a text dialog: the bubble appears, the box clears, the refusal shows in the API's words", async () => {
@@ -105,7 +113,7 @@ describe("the Messages drawer", () => {
     const panel = within(await screen.findByRole("dialog"))
     expect(await panel.findByText(/with the opt-out line added/)).toBeInTheDocument()
     await userEvent.type(await box(), "Ryan will text you when he is close.")
-    await userEvent.click(panel.getByRole("button", { name: "Send text" }))
+    await userEvent.click(panel.getByRole("button", { name: "Send the text" }))
     await waitFor(() => expect(send).toHaveBeenCalledWith("c-andrea", "Ryan will text you when he is close."))
     expect(await panel.findByText("Ryan will text you when he is close.")).toBeInTheDocument()
     expect(await box()).toHaveValue("")
@@ -116,7 +124,7 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions({ failSend: "This customer has no mobile number to text." })}><p>page</p></Unread>)
     const panel = within(await screen.findByRole("dialog"))
     await userEvent.type(await box(), "Hello")
-    await userEvent.click(panel.getByRole("button", { name: "Send text" }))
+    await userEvent.click(panel.getByRole("button", { name: "Send the text" }))
     expect(await panel.findByRole("alert")).toHaveTextContent("This customer has no mobile number to text.")
     expect(await box()).toHaveValue("Hello")
   })
@@ -125,14 +133,17 @@ describe("the Messages drawer", () => {
     open("?conversation=customer%3Ac-dana")
     const { unmount } = render(<Unread actions={fakeActions()}><p>page</p></Unread>)
     expect(await screen.findByText("This customer replied STOP, so no texts can go until they reply START.")).toBeInTheDocument()
-    expect(screen.queryByRole("textbox", { name: "Text to send" })).toBeNull()
+    expect(screen.queryByRole("textbox")).toBeNull()
     unmount()
     open("?conversation=phone%3A%2B17205550999")
     render(<Unread actions={fakeActions()}><p>page</p></Unread>)
     expect(await screen.findByRole("heading", { name: "Unknown" })).toBeInTheDocument()
     expect(await screen.findByText("Is this the sprinkler company?")).toBeInTheDocument()
-    expect(screen.queryByRole("textbox", { name: "Text to send" })).toBeNull()
-    expect(screen.queryByRole("button", { name: "Open customer" })).toBeNull()
+    expect(screen.queryByRole("textbox")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menuitem", { name: "Mark as unread" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Open customer" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "New customer" })).toBeNull()
   })
 
   it("says texts are paused and sends by email", async () => {
@@ -140,6 +151,8 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions()} paused><p>page</p></Unread>)
     expect(await screen.findByText("Texts are paused. This goes by email to andrea@example.com.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send email" })).toBeInTheDocument()
+    expect(screen.queryByText("Trailhead:")).toBeNull()
+    expect(screen.queryByText(/of 160/)).toBeNull()
   })
 
   it("a tech answers their customer's thread: the box is there, no Mark as unread, and opening it does not mark it read", async () => {
@@ -148,16 +161,25 @@ describe("the Messages drawer", () => {
     const read = vi.spyOn(actions, "markRead")
     render(<Unread actions={actions} readOnly><p>page</p></Unread>)
     expect(await screen.findByText("Hi! Can you come Thursday instead?")).toBeInTheDocument()
-    expect(screen.getByRole("textbox", { name: "Text to send" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Mark as unread" })).toBeNull()
+    expect(screen.getByRole("textbox", { name: "Text to Andrea" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menuitem", { name: "Open customer" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Mark as unread" })).toBeNull()
     expect(read).not.toHaveBeenCalled()
     expect(badge()).toBe("2")
+  })
+
+  it("draws no More button when it would hold nothing (a tech on a number no customer has)", async () => {
+    open("?conversation=phone%3A%2B17205550999")
+    render(<Unread actions={fakeActions({ tech: true })} readOnly><p>page</p></Unread>)
+    expect(await screen.findByText("Is this the sprinkler company?")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull()
   })
 
   it("shows undelivered texts in the warning tone with the reason", async () => {
     open("?conversation=customer%3Ac-sam")
     render(<Unread actions={fakeActions()}><p>page</p></Unread>)
-    expect(await screen.findByText(/Not delivered: Filtered by the carrier/)).toHaveClass("text-warning")
+    expect((await screen.findByText(/Not delivered: Filtered by the carrier/)).closest("p")).toHaveClass("text-warning")
   })
 
   it("says so when the list cannot be read, and Try again reads it again", async () => {
@@ -199,7 +221,7 @@ describe("the Messages drawer", () => {
     expect(screen.getByRole("button", { name: /Dismiss/ })).toBeInTheDocument()
     await userEvent.click(row)
     expect(new URLSearchParams(window.location.search).get("conversation")).toBe("customer:c-andrea")
-    expect(await screen.findByRole("textbox", { name: "Text to send" })).toBeInTheDocument()
+    expect(await screen.findByRole("textbox", { name: "Text to Andrea" })).toBeInTheDocument()
     expect(THREADS["customer:c-andrea"]).toBeDefined()
   })
 })

@@ -1,24 +1,23 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { ConversationList, LIST_ERROR } from "@/components/blocks/ConversationList"
-import { ConversationThread } from "@/components/blocks/ConversationThread"
-import type { ConversationRead, ConversationSummary, ThreadMessage } from "@/components/blocks/conversation-model"
-import { OPTED_OUT_LINE, optedOut } from "@/components/blocks/conversation-model"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { MessagesDrawer } from "@/components/blocks/messages/MessagesDrawer"
+import { READ_ERROR } from "@/components/blocks/messages/ConversationThread"
+import { optedOut } from "@/components/blocks/messages/conversation-model"
 import { useMessages } from "@/components/blocks/messages-context"
-import { SidePanel } from "@/components/blocks/SidePanel"
-import { ThreadComposer } from "@/components/blocks/ThreadComposer"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
+import { LIVE_VIEWER, drawerMessages, drawerPeople, unreadIds, type ConversationRead, type ConversationSummary } from "@/lib/admin/live-conversations"
 import type { AdminData } from "@/lib/admin/types"
-import { formatPhone } from "@/lib/format/contact"
 import { BLOCKED_LINE, pausedLine, useNumberBlocked, useTextsPaused } from "./texts-paused"
 import { textConsentLine } from "./VisitEditText"
 
-// The Messages drawer (docs/plans/2026-12-04-two-way-texting-backend.md, Jobber's shared inbox): the ONE docked side panel every record opens in, named by
-// the address (`?messages=1` is the list, `?conversation=<id>` one thread). The list is `ConversationList`; a thread is `ConversationThread` with the
-// composer pinned in the panel's footer, the way the Send a text dialog sends. Opening a thread marks it read for the whole team (a manager's), More has
-// Mark as unread and Open customer. Nothing is loaded with the page: the list and the thread are read through the server actions when the panel opens, again
-// after a send or a mark, and every 30 seconds while it is open (no websockets). A tech answers a thread of their own customers (the API shows them no others) and has no Mark as unread and does not mark it read by opening it. Client component.
+// The live Messages (docs/plans/2026-12-04-two-way-texting-backend.md, Jobber's shared inbox): the prototype's `MessagesDrawer` over real conversations, the ONE docked
+// side panel every record opens in, named by the address (`?messages=1` is the list, `?conversation=<id>` one thread). This file only reads and writes: the list and the
+// thread come through the server actions when the panel opens, again after a send or a mark and every 30 seconds while it is open (no websockets), and
+// `src/lib/admin/live-conversations.ts` turns the API's shapes into the ones the drawer draws, so a story of the drawer and this screen are the same components.
+// Opening a thread marks it read for the whole team (a manager's); a tech answers a thread of their own customers (the API shows them no others), has no Mark as
+// unread and does not mark a thread read by opening it. Client component.
 
 export const POLL_MS = 30_000
 
@@ -41,21 +40,20 @@ export interface MessagesPanelProps {
 
 const nowIso = () => new Date().toISOString()
 
+/** The job whose open invoice this is: the drawer carries only open invoices, so a paid one has no button. */
+const jobOfInvoice = (data: Pick<AdminData, "jobs">, invoiceId: string): string | undefined => data.jobs?.find((j) => j.invoice?.id === invoiceId)?.id
+
 export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpenConversation, onOpenList, onOpenRecord, fromList, onBack, pollMs = POLL_MS }: MessagesPanelProps) {
   const messages = useMessages()
   const paused = useTextsPaused()
   const blocked = useNumberBlocked() && !paused
   const [now, setNow] = useState(nowIso)
-  // the list
-  const [q, setQ] = useState("")
-  const [unreadOnly, setUnreadOnly] = useState(false)
   const [rows, setRows] = useState<ConversationSummary[]>([])
   const [listState, setListState] = useState<"loading" | "ok" | "error">("loading")
   const [listError, setListError] = useState("")
-  // one thread
   // what was read is kept with the conversation it belongs to, so opening another one shows its loading state without any reset
   const [loaded, setLoaded] = useState<{ id: string; read?: ConversationRead; error?: string } | undefined>()
-  const [mark, setMark] = useState<{ id: string; message: string } | undefined>()
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
   const shown = useRef<string | undefined>(undefined)
   const actions = messages?.actions
   const setUnread = messages?.setUnread
@@ -63,7 +61,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
 
   const loadList = useCallback(async () => {
     if (!actions) return
-    const out = await actions.list({ q, unread: unreadOnly })
+    const out = await actions.list({})
     setNow(nowIso())
     if (out.ok) {
       setRows(out.data.rows)
@@ -72,9 +70,11 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
       setListError("")
     } else {
       setListState("error")
-      setListError(out.message || LIST_ERROR)
+      setListError(out.message || READ_ERROR)
     }
-  }, [actions, q, unreadOnly, setUnread])
+  }, [actions, setUnread])
+
+  const setRowUnread = useCallback((id: string, unread: boolean) => setRows((all) => all.map((r) => (r.id === id ? { ...r, unread, unreadCount: unread ? Math.max(1, r.unreadCount) : 0 } : r))), [])
 
   const loadThread = useCallback(
     async (id: string) => {
@@ -83,7 +83,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
       setNow(nowIso())
       if (shown.current !== id) return
       if (!out.ok) {
-        setLoaded({ id, error: out.message || LIST_ERROR })
+        setLoaded({ id, error: out.message || READ_ERROR })
         return
       }
       setLoaded({ id, read: out.data })
@@ -92,25 +92,26 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
         const read = await actions.markRead(id)
         if (read.ok && shown.current === id) {
           setUnread?.((n) => Math.max(0, n - 1))
+          setRowUnread(id, false)
           setLoaded((l) => (l?.read && l.id === id ? { ...l, read: { ...l.read, conversation: { ...l.read.conversation, unread: false, unreadCount: 0 } } } : l))
         }
       }
     },
-    [actions, readOnly, setUnread],
+    [actions, readOnly, setUnread, setRowUnread],
   )
 
-  // The list: read when the panel opens on it, when the search or the filter changes (the search waits a moment for the typing) and on the poll.
+  // The list: read when the panel opens on it and on the poll.
   useEffect(() => {
     if (!open || conversationId || !actions) return
-    const id = setTimeout(() => void loadList(), q ? 250 : 0)
+    const first = setTimeout(() => void loadList(), 0)
     const poll = pollMs > 0 ? setInterval(() => void loadList(), pollMs) : undefined
     return () => {
-      clearTimeout(id)
+      clearTimeout(first)
       if (poll) clearInterval(poll)
     }
-  }, [open, conversationId, actions, q, unreadOnly, loadList, pollMs])
+  }, [open, conversationId, actions, loadList, pollMs])
 
-  // One thread: read when it opens and on the poll.
+  // One thread: read when it opens and on the poll. The list is read too, so Back finds it as it is.
   useEffect(() => {
     shown.current = open ? conversationId : undefined
     if (!open || !conversationId || !actions) return
@@ -122,92 +123,77 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
     }
   }, [open, conversationId, actions, loadThread, pollMs])
 
-  if (!messages) return null
-
-  if (!conversationId) {
-    return (
-      <SidePanel open={open} onOpenChange={onOpenChange} title="Messages">
-        <ConversationList rows={rows} now={now} q={q} onQ={setQ} unreadOnly={unreadOnly} onUnreadOnly={setUnreadOnly} onOpen={onOpenConversation} loading={listState === "loading"} error={listState === "error" ? listError : undefined} onRetry={() => void loadList()} />
-      </SidePanel>
-    )
-  }
-
-  const here = loaded?.id === conversationId ? loaded : undefined
+  const here = conversationId && loaded?.id === conversationId ? loaded : undefined
   const thread = here?.read
-  const threadState: "loading" | "ok" | "error" = here?.error ? "error" : thread ? "ok" : "loading"
-  const markError = mark?.id === conversationId ? mark.message : ""
   const summary = thread?.conversation
-  const client = summary?.customerId ? data.clients.find((c) => c.id === summary.customerId) : undefined
-  const asClient = { id: summary?.customerId ?? "", phone: summary?.phone ?? client?.phone, email: client?.email }
-  const bubbles: ThreadMessage[] = (thread?.messages ?? []).map((m) => (m.about?.type === "invoice" && !jobOfInvoice(data, m.about.id) ? { ...m, about: null } : m))
-  const out = optedOut(bubbles)
-  const consent = textConsentLine(asClient)
-  const note = paused ? pausedLine(asClient) : blocked ? `${BLOCKED_LINE} ${consent}` : consent
-  const canCompose = Boolean(summary?.customerId) && threadState === "ok"
-  const markUnread = async () => {
-    if (!summary) return
-    setMark(undefined)
-    const res = await messages.actions.markUnread(summary.id)
-    if (!res.ok) return setMark({ id: summary.id, message: res.message })
-    setUnread?.((n) => n + 1)
-    setLoaded((l) => (l?.read && l.id === summary.id ? { ...l, read: { ...l.read, conversation: { ...l.read.conversation, unread: true, unreadCount: 1 } } } : l))
-  }
-  const send = async (text: string) => {
-    if (!summary?.customerId) return { ok: false as const, message: "This customer has no mobile number, so a text cannot go." }
-    const res = await messages.actions.send(summary.customerId, text)
+  const emailOf = useCallback((customerId: string) => data.clients.find((c) => c.id === customerId)?.email, [data.clients])
+  const people = useMemo(() => drawerPeople(rows, thread, emailOf), [rows, thread, emailOf])
+  const all = useMemo(() => drawerMessages(rows, thread, (id) => jobOfInvoice(data, id), conversationId), [rows, thread, data, conversationId])
+  const unread = useMemo(() => {
+    const ids = unreadIds(rows)
+    if (summary) (summary.unread ? ids.add(summary.id) : ids.delete(summary.id))
+    return ids
+  }, [rows, summary])
+
+  if (!messages || !actions) return null
+
+  const person = people.find((p) => p.clientId === conversationId)
+  const stopped = conversationId ? optedOut(all, conversationId) : false
+  // The box says what the Send a text dialog says: where it goes, texts paused (it goes by email), or the number is not registered.
+  const asClient = { phone: person?.phone, email: person?.email }
+  const compose = conversationId
+    ? paused
+      ? stopped
+        ? undefined
+        : { blocked: person?.email ? null : pausedLine(undefined), note: person?.email ? pausedLine(asClient) : undefined, sendLabel: "Send email", canSend: Boolean(person?.email) }
+      : { note: blocked ? `${BLOCKED_LINE} ${textConsentLine(asClient)}` : textConsentLine(asClient) }
+    : undefined
+
+  const send = async (id: string, _whole: string, words: string) => {
+    const who = people.find((p) => p.clientId === id)
+    if (!who?.customerId) return { ok: false as const, message: "This customer has no mobile number, so a text cannot go." }
+    const res = await actions.send(who.customerId, words)
     if (res.ok) {
       // answering is reading: the thread is read for everyone, and the new text is in it on the next read
-      if (summary.unread) setUnread?.((n) => Math.max(0, n - 1))
-      await loadThread(summary.id)
+      if (unread.has(id)) setUnread?.((n) => Math.max(0, n - 1))
+      setRowUnread(id, false)
+      await loadThread(id)
     }
     return res.ok ? { ok: true as const } : res
   }
-  const back = { label: "Messages", onClick: fromList && onBack ? onBack : onOpenList }
+  const markUnread = async (id: string) => {
+    const res = await actions.markUnread(id)
+    if (!res.ok) return { ok: false as const, message: res.message }
+    setUnread?.((n) => n + 1)
+    setRowUnread(id, true)
+    return { ok: true as const }
+  }
+
   return (
-    <SidePanel
+    <MessagesDrawer
       open={open}
       onOpenChange={onOpenChange}
-      title={summary?.name ?? "Messages"}
-      description={summary ? [summary.street, summary.phone ? formatPhone(summary.phone) : null].filter(Boolean).join(" · ") || undefined : undefined}
-      back={back}
-      pills={
-        summary ? (
-          <>
-            {!readOnly && summary.customerId && (
-              <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={summary.unread} onClick={() => void markUnread()}>
-                Mark as unread
-              </Button>
-            )}
-            {summary.customerId && (
-              <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => onOpenRecord("customer", summary.customerId!)}>
-                Open customer
-              </Button>
-            )}
-            {markError && <span role="alert" className="type-admin-body text-destructive">{markError}</span>}
-          </>
-        ) : undefined
-      }
-      footer={canCompose ? <ThreadComposer note={note} notice={undefined} replacedBy={out ? OPTED_OUT_LINE : undefined} sendLabel={paused ? "Send email" : "Send text"} canSend={paused ? Boolean(asClient.email) : Boolean(asClient.phone)} onSend={send} /> : undefined}
-    >
-      <ConversationThread
-        messages={bubbles}
-        now={now}
-        loading={threadState === "loading"}
-        error={here?.error}
-        onRetry={() => void loadThread(conversationId)}
-        onOpenAbout={(about) => {
-          if (about.type === "visit") onOpenRecord("visit", about.id)
-          else {
-            const job = jobOfInvoice(data, about.id)
-            if (job) onOpenRecord("job", job)
-          }
-        }}
-      />
-    </SidePanel>
+      thread={conversationId ?? null}
+      onThread={(id) => (id ? onOpenConversation(id) : fromList && onBack ? onBack() : onOpenList())}
+      messages={all}
+      people={people}
+      viewer={LIVE_VIEWER}
+      unread={unread}
+      drafts={drafts}
+      today={dayOf(now, TIME_ZONE)}
+      onDraft={(id, v) => setDrafts((d) => ({ ...d, [id]: v }))}
+      onSend={send}
+      // the thread is read for the team when its texts arrive (`loadThread`), not when its title is shown
+      onRead={() => undefined}
+      onMarkUnread={readOnly ? undefined : markUnread}
+      onOpenCustomer={(id) => onOpenRecord("customer", id)}
+      canOpenVisit={() => true}
+      onOpenVisit={(id) => onOpenRecord("visit", id)}
+      onOpenInvoice={(id) => onOpenRecord("job", id)}
+      listStatus={{ loading: listState === "loading", error: listState === "error" ? listError : undefined, onRetry: () => void loadList() }}
+      threadStatus={conversationId ? { loading: !here?.read && !here?.error, error: here?.error, onRetry: () => void loadThread(conversationId) } : undefined}
+      threadReady={Boolean(thread)}
+      compose={compose}
+    />
   )
-}
-
-/** The job whose open invoice this is: the drawer carries only open invoices, so a paid one has no button. */
-function jobOfInvoice(data: Pick<AdminData, "jobs">, invoiceId: string): string | undefined {
-  return data.jobs?.find((j) => j.invoice?.id === invoiceId)?.id
 }
