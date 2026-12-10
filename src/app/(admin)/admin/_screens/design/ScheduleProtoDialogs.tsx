@@ -30,7 +30,7 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
         const minutes = visit ? visit.minutes : job!.minutes
         const service = visit ? visit.service : job!.service
         const point = meta ? { lat: meta.lat, lng: meta.lng } : null
-        const bestFor = (m: number) => p.bestFor({ town, minutes: m, kind: who.kind, point, excludeId: visit?.id, initialPickId: d.pickId, currentDay: visit?.day, current: visit ? { day: visit.day, start: visit.start === null ? null : `${String(Math.floor(visit.start / 60)).padStart(2, "0")}:${String(visit.start % 60).padStart(2, "0")}`, personName: p.people.find((x) => x.id === visit.personId)?.name ?? "" } : undefined })
+        const bestFor = (m: number) => p.bestFor({ town, minutes: m, kind: who.kind, point, excludeId: visit?.id, offerId: d.id, initialPickId: d.pickId, currentDay: visit?.day, current: visit ? { day: visit.day, start: visit.start === null ? null : `${String(Math.floor(visit.start / 60)).padStart(2, "0")}:${String(visit.start % 60).padStart(2, "0")}`, personName: p.people.find((x) => x.id === visit.personId)?.name ?? "" } : undefined })
         const best = bestFor(minutes)
         return (
           <ScheduleDialog

@@ -366,3 +366,102 @@ test("the Schedule opens its views, asks before a drag texts anyone and opens th
   await page.getByRole("button", { name: "Open job" }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/jobs/job_${VISIT_IDS.kitToday}$`))
 })
+
+/** Two customers of their own for walk 13, made in the throwaway database and taken out again: Wilma has a spring turn-on with no day, Pat has a Season Pass visit in the turn-on's window (a pass visit's time is only the stack until it is told, so it can move quietly). */
+async function waitingCustomers(workday: string) {
+  const [turnOn] = await sql<{ id: string }>("select id from service where key = 'turn-on-8'")
+  const make = async (key: string, first: string, last: string, job: Record<string, string | number | null>, visit: Record<string, string | number | null>) => {
+    const c = `cus_e2e_${key}`
+    await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, $3, $4, $5, $6)", [c, "org_trailhead", first, last, `${first}.${last}@e2e-customers.test`.toLowerCase(), "+13035550142"])
+    await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, $4, 'Erie', 8)", [`prop_${c}`, "org_trailhead", c, `${key} Aspen Way`])
+    await sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on, season, pass_number) values ($1, $2, $3, $4, 'office', $5, $6, $7)", [`job_${key}`, "org_trailhead", c, `prop_${c}`, job.soldOn!, job.season ?? null, job.passNumber ?? null])
+    await sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes) values ($1, $2, $3, $4, $5, $6, 'turn-on', $7, $8, $9, $10, 60)", [`vis_${key}`, "org_trailhead", `job_${key}`, c, `prop_${c}`, turnOn!.id, visit.status!, visit.personId ?? null, visit.on ?? null, visit.time ?? null])
+    await sql("insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price) values ($5, $1, $2, $3, $4, 'Spring turn-on', 145)", ["org_trailhead", `job_${key}`, turnOn!.id, `vis_${key}`, `li_${key}`])
+    return c
+  }
+  const wilma = await make("wilma", "Wilma", "Hartigan", { soldOn: dayFromToday(-3) }, { status: "unscheduled" })
+  const pat = await make("pat", "Pat", "Quill", { soldOn: dayFromToday(-30), season: new Date().getFullYear(), passNumber: "TP-E2E-13" }, { status: "scheduled", personId: OWNER.id, on: workday, time: "15:00" })
+  const clean = async () => {
+    for (const [c, key] of [[wilma, "wilma"], [pat, "pat"]] as const) {
+      await sql("delete from event where customer_id = $1", [c])
+      await sql("delete from message_log where customer_id = $1", [c])
+      await sql("delete from line_item where job_id = $1", [`job_${key}`])
+      await sql("delete from visit where job_id = $1", [`job_${key}`])
+      await sql("delete from job where id = $1", [`job_${key}`])
+      await sql("delete from property where customer_id = $1", [c])
+      await sql("delete from customer where id = $1", [c])
+    }
+  }
+  return { wilma, pat, clean }
+}
+
+// 13. The Schedule suggests from the server's offer rule: an Unscheduled row says a day inside its service's dates, Schedule opens the dialog on it with that day's time marked Recommended, Cancel sends and changes nothing,
+// and "Schedule without notifying" (Any time) books the day and queues no text. A quiet drag of a pass visit to the other person's column moves it and queues no text either.
+test("the Schedule suggests a day from the offer rule, schedules without a text, and a quiet drag moves a pass visit without one", async ({ page }) => {
+  // a day inside the pass's turn-on window (it opens in April and the API holds a pass visit to it): the next April 20th, or the 21st on a Sunday
+  const year = new Date().getFullYear()
+  let springDay = `${dayFromToday(0) < `${year}-04-20` ? year : year + 1}-04-20`
+  if (new Date(`${springDay}T12:00:00Z`).getUTCDay() === 0) springDay = springDay.replace("04-20", "04-21")
+  const { wilma, pat, clean } = await waitingCustomers(springDay)
+  const texts = async (customer: string) => (await sql("select id from message_log where customer_id = $1", [customer])).length
+  // the turn-on is bookable April 15 to October 31 (the seed gives no dates): in the offseason the rule offers it from its next run of dates, never in the winter
+  const [was] = await sql<{ bookable_from: string | null; bookable_to: string | null }>("select bookable_from, bookable_to from service where key = 'turn-on-8'")
+  await sql("update service set bookable_from = '04-15', bookable_to = '10-31' where key = 'turn-on-8'")
+  try {
+    await page.goto("/admin/schedule?view=week")
+    await settled(page)
+    await page.getByRole("button", { name: /^Unscheduled \(\d+\)$/ }).click()
+    const row = page.locator('[data-slot="unscheduled-row"]', { hasText: "Wilma" })
+    const line = row.locator('[data-slot="suggestion"]')
+    // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
+    await expect(line).toContainText("Suggested: ")
+    const said = (await line.textContent())!
+
+    // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
+    await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
+    const dialog = page.getByRole("dialog", { name: "Schedule visit" })
+    await expect(dialog.getByText("Recommended")).toBeVisible()
+    await dialog.getByRole("button", { name: "Cancel" }).click()
+    await expect(dialog).toBeHidden()
+    expect(await texts(wilma)).toBe(0)
+    expect((await sql<{ status: string; scheduled_on: string | null }>("select status, scheduled_on from visit where id = 'vis_wilma'"))[0]).toMatchObject({ status: "unscheduled", scheduled_on: null })
+
+    // the same dialog, Any time, and the quiet button: the suggested day is booked and no text is queued
+    await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
+    await dialog.getByText("Any time", { exact: true }).click()
+    await dialog.getByRole("button", { name: "More ways to schedule" }).click()
+    await page.getByRole("menuitem", { name: "Schedule without notifying" }).click()
+    await expect.poll(async () => (await sql<{ scheduled_on: string | null }>("select scheduled_on from visit where id = 'vis_wilma'"))[0]?.scheduled_on).not.toBeNull()
+    const [booked] = await sql<{ scheduled_on: string; start_time: string | null; status: string }>("select scheduled_on, start_time, status from visit where id = 'vis_wilma'")
+    expect(booked).toMatchObject({ status: "scheduled", start_time: null })
+    const bookedDay = String(booked!.scheduled_on).slice(0, 10)
+    const dayWords = new Date(`${bookedDay}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
+    expect(said).toContain(dayWords)
+    // inside the service's dates (month and day, repeating every year) and not before tomorrow
+    expect(bookedDay.slice(5) >= "04-15" && bookedDay.slice(5) <= "10-31").toBe(true)
+    expect(bookedDay > dayFromToday(0)).toBe(true)
+    expect(await texts(wilma)).toBe(0)
+
+    // a quiet drag: Pat's pass visit goes to Tech Two's column the same day at the same time (its time is only the stack, so the API tells nobody)
+    await page.goto(`/admin/schedule?view=day&day=${springDay}`)
+    await settled(page)
+    const block = page.getByRole("button", { name: /^(Stop \d+, )?pat Aspen Way,/ }).first()
+    await expect(block).toBeVisible()
+    await block.scrollIntoViewIfNeeded()
+    const from0 = (await block.boundingBox())!
+    const to0 = (await page.locator(`[data-slot="time-grid-column"][data-person="${TECH.id}"][data-day="${springDay}"]`).boundingBox())!
+    // grabbed near the top of the block and dropped at the same height, so the start is the same (a grab at the middle drops half an hour later)
+    const y = from0.y + 6
+    await page.mouse.move(from0.x + from0.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(from0.x + from0.width / 2 + 20, y, { steps: 4 })
+    await page.mouse.move(to0.x + to0.width / 2, y, { steps: 12 })
+    await page.mouse.up()
+    await expect.poll(async () => (await sql<{ person_id: string }>("select person_id from visit where id = 'vis_pat'"))[0]?.person_id).toBe(TECH.id)
+    expect(await texts(pat)).toBe(0)
+    expect(await sql("select id from event where visit_id = 'vis_pat' and kind = 'visit.moved' and detail->>'texted' = 'true'")).toHaveLength(0)
+  } finally {
+    await sql("update service set bookable_from = $1, bookable_to = $2 where key = 'turn-on-8'", [was?.bookable_from ?? null, was?.bookable_to ?? null])
+    await clean()
+  }
+})

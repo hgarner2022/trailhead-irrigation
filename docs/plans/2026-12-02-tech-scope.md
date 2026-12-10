@@ -132,6 +132,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `schedule.day` | GET `read` | Yes, own records | `inScope` on the visit; a person filter must be themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `schedule.offerDays` | GET `read` | Yes, own rows | Offered days, cut to the tech's own starts (`ownOffers`); a day with none of theirs is not offered. | sweep (answer holds nothing of a colleague's) |
 | `schedule.run` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
+| `schedule.suggest` | POST `read` | Yes, own records | Each `visitIds` entry is checked (`refs`: a colleague's visit answers not found for the whole call); the days are cut to the tech's own starts (`ownOffers`). Writes nothing. | sweep |
 | `schedule.slots` | GET `read` | Yes, own rows | Open days and starts, cut to the tech's own (`canSeePerson`): no colleague is named. | sweep (answer holds nothing of a colleague's) |
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |

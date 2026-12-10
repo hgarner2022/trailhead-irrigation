@@ -1,4 +1,5 @@
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
+import type { OfferedDay } from "@/lib/admin/schedule-offers"
 import type { AddNote, Outcome, PhotoActions } from "./action-types"
 
 /** Where a visit was before a routine action, so Undo can put it back. */
@@ -115,6 +116,8 @@ export interface VisitActions {
   resendConfirmation: (passId: string) => Promise<Outcome>
   /** `passes.sendCardUpdateLink`: the card link by email, from the customer panel's Card line */
   sendCardUpdateLink: (passId: string) => Promise<Outcome>
+  /** `schedule.suggest`: the days the offer rule gives each of these visits (by visit id), read after the Schedule has drawn; it only reads. Without it (the catalog) the live Schedule suggests nothing */
+  suggest?: (visitIds: string[]) => Promise<Outcome<Record<string, OfferedDay[]>>>
   createVisit: (input: NewVisitInput) => Promise<Outcome<{ id: string; jobId: string }>>
   /** New pass: `passes.sell`, the pass active from the start with no card step */
   sellPass: (input: NewPassInput) => Promise<Outcome<SoldPass>>

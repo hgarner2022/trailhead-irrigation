@@ -1,8 +1,6 @@
 import type { Person, Town } from "@/lib/admin/types"
-import { shortDay } from "@/lib/admin/format"
-import { firstNameOf } from "@/lib/admin/people"
+import { suggestionWords } from "@/lib/admin/schedule-offers"
 import { recommendedId } from "@/components/blocks/find-a-time-model"
-import { clockWords } from "@/components/blocks/time-grid-model"
 import type { BestTimes } from "@/components/blocks/best-times"
 import { dayOpenings, openingsFor } from "./schedule-prototype-find"
 import { windowLines } from "./schedule-window"
@@ -12,7 +10,7 @@ import { placementProblems, type ProtoJob, type ProtoState } from "./schedule-pr
 // dialog, each with the engine's reason line and the minutes of driving it adds, the ones that break a rule, the day's booked stops, one chosen day's own openings, and the words
 // of what a chosen place breaks. Pure.
 
-export interface BestInput { /** Edit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null }
+export interface BestInput { /** the live Schedule: the id the server's offers are kept under (a job with no day, or a visit being edited) */ offerId?: string; /** Edit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null }
   /** the note for a day outside the service's dates (the walkthrough's Settings, Services); the live page has none until the dates reach the Schedule */
   outside?: (kind: string, day: string) => string | null }
 
@@ -42,6 +40,5 @@ export function suggestionFor(job: Pick<ProtoJob, "town" | "minutes" | "kind" | 
   const best = bestTimesFor({ ...i, town: job.town, minutes: job.minutes, kind: job.kind, point: typeof job.lat === "number" && typeof job.lng === "number" ? { lat: job.lat, lng: job.lng } : null })
   const row = best.rows.find((r) => r.id === recommendedId(best.rows))
   if (!row) return null
-  const [h, m] = row.start.split(":").map(Number) as [number, number]
-  return { rowId: row.id, words: `Suggested: ${shortDay(row.day)}, ${clockWords(h * 60 + m)} with ${firstNameOf(row.personName) ?? row.personName}` }
+  return { rowId: row.id, words: suggestionWords(row) }
 }
