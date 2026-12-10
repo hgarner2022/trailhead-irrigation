@@ -360,7 +360,7 @@ test("the Schedule opens its views, asks before a drag texts anyone and opens th
   await expect(move).toBeVisible()
   await move.getByRole("button", { name: "Move and text the customer" }).click()
   await expect.poll(async () => (await state()).person).toBe(TECH.id)
-  expect((await state()).moved).toEqual(["true"])
+  await expect.poll(async () => (await state()).moved).toEqual(["true"])
 
   // a click on the block opens its peek, and Open job goes to the job's page
   await page.getByRole("button", { name: label }).click()
