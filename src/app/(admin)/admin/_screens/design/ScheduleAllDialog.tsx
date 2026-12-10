@@ -7,7 +7,7 @@ import { shortDay } from "@/lib/admin/format"
 import { clockWords } from "@/components/blocks/time-grid-model"
 import type { ScheduleAllRow } from "./schedule-all"
 
-// Schedule all N, the preview before it happens (the live PlaceAllDialog's words, with the reviewed Schedule dialog's own notify choice as its confirm): who goes on which day, at which time, with
+// Schedule all N, the preview before it happens (with the reviewed Schedule dialog's own notify choice as its confirm): who goes on which day, at which time, with
 // which person, each row removable (the rest are planned again without it), a job nothing has room for stays on the list with its reason and is not counted. Pure render over planned rows.
 
 export function ScheduleAllDialog({ rows, onRemove, onClose, onConfirm }: { rows: readonly ScheduleAllRow[]; onRemove: (jobId: string) => void; onClose: () => void; onConfirm: (notify: boolean) => void }) {

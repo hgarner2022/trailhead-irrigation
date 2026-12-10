@@ -26,7 +26,7 @@ function useHeldOnPhone(): boolean {
   return held
 }
 
-export function ScheduleOverlays({ store, people = [], toastSeconds }: { store: WorldStore; /** who is on the calendar, so the text says who is coming */ people?: readonly { id: string; name: string }[]; toastSeconds?: number }) {
+export function ScheduleOverlays({ store, people = [], toastSeconds, onNotify }: { store: WorldStore; /** who is on the calendar, so the text says who is coming */ people?: readonly { id: string; name: string }[]; toastSeconds?: number; /** the live Schedule: Notify the customer opens the app's own Send a text for that visit, in place of the prototype's message dialog */ onNotify?: (ids: string[]) => void }) {
   const state = useWorldState(store)
   const held = useHeldOnPhone()
   const toast = held ? null : state.toast
@@ -40,7 +40,7 @@ export function ScheduleOverlays({ store, people = [], toastSeconds }: { store: 
           key={toast.key}
           message={toast.message}
           seconds={toastSeconds}
-          onNotify={toast.offerNotify ? () => store.dispatch({ type: "ask-notify", ids: toast.ids }) : undefined}
+          onNotify={toast.offerNotify ? () => (onNotify ? onNotify(toast.ids) : store.dispatch({ type: "ask-notify", ids: toast.ids })) : undefined}
           onUndo={toast.undo ? () => store.dispatch({ type: "undo" }) : undefined}
           onClose={() => store.dispatch({ type: "dismiss-toast" })}
         />

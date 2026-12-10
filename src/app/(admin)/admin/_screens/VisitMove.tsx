@@ -28,6 +28,8 @@ export interface MoveTarget {
   personId?: string
   /** the person's name, said in the dialog when a drop chose another person */
   personName?: string
+  /** the start ("HH:MM") a drop on the Schedule's clock landed on; empty is Any time. Absent, the dialog opens on the visit's own booked time */
+  time?: string
 }
 
 export interface MoveDialogProps {
@@ -47,7 +49,7 @@ export function MoveDialog({ visit, today, actions, open, onOpenChange, target, 
   const [day, setDay] = useState(target?.day ?? dayOfVisit(visit) ?? dayAfter(today))
   // A pass visit's start time is only the stack its day was ordered in: it is offered back as a time only when it was booked.
   const startTime = visit.timeBooked ? (visit.startTime ?? "") : ""
-  const [time, setTime] = useState(startTime)
+  const [time, setTime] = useState(target?.time ?? startTime)
   const [note, setNote] = useState("")
   const toast = useUndoToast()
   const first = visit.clientName.split(" ")[0]

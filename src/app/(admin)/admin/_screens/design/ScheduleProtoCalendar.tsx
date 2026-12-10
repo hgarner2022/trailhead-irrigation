@@ -22,7 +22,12 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
   const listData = useMemo(() => adminDataOf({ visits, meta: state.meta }, p.people, p.moneyOf), [visits, state.meta, p.people, p.moneyOf])
   // List is the product's own visits grid over this calendar; a row opens the visit as a block does
-  if (view === "list") return <VisitsList key={p.hidden.join()} data={listData} today={nowOn(p.today)} onOpenVisit={p.onSelect} rowOpens defaultFilters={p.hidden.length ? [{ column: "personId", values: p.shown.map((x) => x.id) }] : undefined} />
+  if (view === "list") {
+    const hiddenFilter = p.hidden.length ? [{ column: "personId", values: p.shown.map((x) => x.id) }] : []
+    // the live Schedule's List is the app's own visits (real money, every column); the prototype's is the calendar's
+    const filters = [...hiddenFilter, ...(p.listFilters ?? [])]
+    return <VisitsList key={p.hidden.join()} data={p.listData ?? listData} today={p.listData ? (p.listToday ?? nowOn(p.today)) : nowOn(p.today)} forJob={p.forJob} onOpenVisit={p.onSelect} rowOpens defaultFilters={filters.length ? filters : undefined} />
+  }
   if (view === "month")
     return (
       <MonthGrid
@@ -48,6 +53,8 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       personRow={false}
       columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff)}
       blocks={visits.filter((b) => b.start !== null)}
+      // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
+      anytime={visits.filter((b) => b.start === null)}
       timeOff={timeOff}
       drives={drives}
       now={p.now}

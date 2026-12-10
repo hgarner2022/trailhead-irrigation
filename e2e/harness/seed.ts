@@ -50,6 +50,7 @@ export async function seedE2e(db: Database): Promise<void> {
     { id: VISIT_IDS.chrisToday, who: CUSTOMERS.chris, personId: OWNER.id, on: dayFromToday(0), time: "13:00", status: "scheduled" },
     { id: VISIT_IDS.graceToday, who: CUSTOMERS.grace, personId: TECH.id, on: dayFromToday(0), time: "09:00", status: "scheduled" },
     { id: VISIT_IDS.henryToday, who: CUSTOMERS.henry, personId: OWNER.id, on: dayFromToday(0), time: "11:00", status: "scheduled" },
+    { id: VISIT_IDS.kitToday, who: CUSTOMERS.kit, personId: OWNER.id, on: dayFromToday(0), time: "10:00", status: "scheduled" },
   ]
   let n = 0
   for (const v of visits) {

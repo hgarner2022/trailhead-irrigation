@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest"
+import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import type { AdminData, Visit } from "@/lib/admin/types"
+import { nowIn, scheduleWorldOf, timeOffOf } from "./schedule-live"
+
+const data = snapshot as unknown as AdminData
+// 12:56 pm in Denver on Thursday, November 12, 2026.
+const TODAY = "2026-11-12T19:56:30Z"
+
+const visit = (over: Partial<Visit>): Visit => ({ id: "x", clientId: data.clients[0]!.id, clientName: "Andrea Reyes", town: "Erie", kind: "repair", status: "scheduled", startAt: "2026-11-12T16:00:00Z", startTime: "09:00", isPass: false, jobberUrl: "", personId: "person_truck-1", minutes: 90, ...over })
+const withVisits = (visits: Visit[]): AdminData => ({ ...data, visits, passes: [], blocks: [] })
+
+describe("the live Schedule's world", () => {
+  it("reads today and the clock in Mountain time", () => {
+    expect(nowIn(TODAY)).toEqual({ day: "2026-11-12", minutes: 12 * 60 + 56 })
+    expect(scheduleWorldOf(data, TODAY).today).toBe("2026-11-12")
+  })
+
+  it("puts a visit with a day and a person who takes visits on the calendar, with its real minutes and time", () => {
+    const w = scheduleWorldOf(withVisits([visit({ id: "v1" })]), TODAY)
+    expect(w.visits).toEqual([expect.objectContaining({ id: "v1", day: "2026-11-12", personId: "person_truck-1", start: 9 * 60, minutes: 90, kind: "repair", service: "Repair", name: "Andrea" })])
+    expect(w.meta.v1).toMatchObject({ customer: "Andrea Reyes" })
+  })
+
+  it("keeps a visit with a day and no time as Any time, never inventing one", () => {
+    const w = scheduleWorldOf(withVisits([visit({ id: "v1", startTime: undefined })]), TODAY)
+    expect(w.visits[0]!.start).toBeNull()
+  })
+
+  it("leaves a canceled or skipped visit, and one with nobody on a truck, off the calendar", () => {
+    const w = scheduleWorldOf(withVisits([visit({ id: "a", status: "cancelled" }), visit({ id: "b", skipped: true }), visit({ id: "c", personId: undefined }), visit({ id: "d", personId: "someone-with-no-truck" })]), TODAY)
+    expect(w.visits).toEqual([])
+  })
+
+  it("lists a one-off with no day under Unscheduled, with its length in words", () => {
+    const w = scheduleWorldOf(withVisits([visit({ id: "u1", jobId: "j1", status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined, minutes: 90 })]), TODAY)
+    expect(w.visits).toEqual([])
+    expect(w.unscheduled).toEqual([expect.objectContaining({ id: "u1", customer: "Andrea Reyes", service: "Repair", minutes: 90, length: "1 h 30 min" })])
+  })
+
+  it("marks a done visit done and carries Waiting on customer", () => {
+    const w = scheduleWorldOf(withVisits([visit({ id: "v1", status: "completed", waiting: true })]), TODAY)
+    expect(w.visits[0]).toMatchObject({ done: true, waiting: true })
+  })
+
+  it("never shows a street the caller may not see: a tech's block falls back to the town", () => {
+    const noAddress: AdminData = { ...withVisits([visit({ id: "v1" })]), clients: data.clients.map((c) => ({ ...c, address: undefined })) }
+    expect(scheduleWorldOf(noAddress, TODAY).visits[0]!.title).toBe("Erie")
+  })
+
+  it("reads the snapshot's whole week without losing a person", () => {
+    const w = scheduleWorldOf(data, TODAY)
+    expect(w.people.map((p) => p.id)).toEqual(["person_truck-1", "person_truck-2"])
+    expect(w.visits.length).toBeGreaterThan(10)
+    expect(w.unscheduled.length).toBeGreaterThan(10)
+  })
+})
+
+describe("busy blocks as time off", () => {
+  it("is one row per day: the hours on a one day block, all day across a span", () => {
+    const rows = timeOffOf([{ personId: "p1", title: "Dentist", startAt: "2026-11-13T16:00:00Z", endAt: "2026-11-13T18:30:00Z" }])
+    expect(rows).toEqual([{ id: "off-0-2026-11-13", personId: "p1", day: "2026-11-13", start: 9 * 60, end: 11 * 60 + 30 }])
+    const span = timeOffOf([{ personId: "p1", title: "Away", startAt: "2026-11-16T16:00:00Z", endAt: "2026-11-18T16:00:00Z" }])
+    // the first and last days of a span have only one end inside them, so the calendar draws them as the whole day
+    expect(span.map((r) => [r.day, r.start, r.end])).toEqual([["2026-11-16", null, null], ["2026-11-17", null, null], ["2026-11-18", null, null]])
+  })
+})

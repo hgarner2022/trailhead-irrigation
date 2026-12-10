@@ -123,7 +123,7 @@ function Frame({ title, description, pills, back, children, footer }: Pick<SideP
           {pills ? <div data-slot="side-panel-pills" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">{pills}</div> : null}
         </div>
         <SheetClose asChild>
-          <Button variant="ghost" size="icon" aria-label="Close panel" className="-mr-2 -mt-1 size-8 shrink-0">
+          <Button variant="ghost" size="icon" aria-label="Close panel" className="-mr-2 -mt-1 size-8 shrink-0 max-md:min-w-11">
             <X className="size-4" aria-hidden />
           </Button>
         </SheetClose>
@@ -226,7 +226,7 @@ function Docked({ open, onOpenChange, title, description, pills, children, foote
           {description ? <p className="type-admin-meta mt-0.5 truncate text-muted-foreground" title={description}>{description}</p> : null}
           {pills ? <div data-slot="side-panel-pills" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">{pills}</div> : null}
         </div>
-        <Button variant="ghost" size="icon" aria-label="Close panel" onClick={() => onOpenChange(false)} className="shrink-0 text-muted-foreground hover:text-foreground">
+        <Button variant="ghost" size="icon" aria-label="Close panel" onClick={() => onOpenChange(false)} className="shrink-0 text-muted-foreground hover:text-foreground max-md:min-w-11">
           <X className="size-4" aria-hidden />
         </Button>
       </header>

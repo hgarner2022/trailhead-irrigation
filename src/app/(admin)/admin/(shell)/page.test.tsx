@@ -50,12 +50,12 @@ describe("the admin pages", () => {
 
   it("Schedule shows the week and takes ?week=, ?day= and ?visit=", async () => {
     const out = html(await SchedulePage(search({})))
-    expect(out).toContain('data-slot="schedule-screen"')
+    expect(out).toContain('data-slot="schedule-prototype"')
     const first = fixture.visits.find((v) => v.startAt)!
     const onDay = html(await SchedulePage(search({ day: first.startAt!.slice(0, 10) })))
-    expect(onDay).toContain('data-slot="schedule-screen"')
+    expect(onDay).toContain('data-slot="schedule-prototype"')
     const one = html(await SchedulePage(search({ week: "2027-05-03", visit: "p4-turn-on", day: "not a day" })))
-    expect(one).toContain('data-slot="schedule-screen"')
+    expect(one).toContain('data-slot="schedule-prototype"')
   })
 
   it("Jobs lists the seeded jobs, a pass by its number, takes ?money= and ?kind=, and sends ?job= to the job's page", async () => {
@@ -137,7 +137,7 @@ describe("the admin pages", () => {
       // a tech books, edits and collects like the office (Hannah, Dec 1 2026); what each press may do is the API's check
       expect(jobs).toContain("New job")
       expect(html(await HomePage(search({})))).toContain('data-slot="home-screen"')
-      expect(html(await SchedulePage(search({})))).toContain('data-slot="schedule-screen"')
+      expect(html(await SchedulePage(search({})))).toContain('data-slot="schedule-prototype"')
       expect(html(await CustomersPage(search({})))).toContain('data-slot="customers-screen"')
       // Settings and Reports are admin-only
       await expect(SettingsPage()).rejects.toThrow("NEXT_REDIRECT")

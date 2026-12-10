@@ -1,20 +1,20 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useCalendarKeys } from "@/components/blocks/use-calendar-keys"
 import { useMedia } from "@/components/blocks/use-media"
 import type { ExternalDrop, MoveEvent, ResizeEvent } from "@/components/blocks/time-grid-types"
 import type { UnscheduledJob } from "@/components/blocks/scheduler-panels-types"
 import type { MoneyOf } from "./schedule-admin-data"
-import { initialState } from "./schedule-prototype-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
-import { placementProblems, type Action, type ProtoState, type ProtoWorld, type Target } from "./schedule-prototype-model"
+import { placementProblems, protoStateOf, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
-import { startFromWords } from "./walkthrough/visits-data"
-import { standaloneWorld } from "./schedule-standalone-world"
-import { walkMoney } from "./walkthrough/walk-home"
+import { startFromWords } from "./schedule-clock"
+import { setQueryInUrl } from "@/lib/admin/record-url"
+import { weekOf } from "@/lib/admin/calendar"
+import type { AdminData } from "@/lib/admin/types"
 
 // The Schedule prototype's one hook: the calendar's data in a store (the walkthrough holds one for the session, a story makes its own), and state for what is open (the view and
 // day, the two panels, the dialogs). Every route that moves a visit (drag, resize, the keyboard, a row dropped from Unscheduled, Edit) ends in
@@ -35,12 +35,12 @@ export interface ProtoInitial {
   panels?: { unscheduled?: boolean; map?: boolean }
   selectedId?: string
   dialog?: Dialog
-  /** the calendar's world; the walkthrough's by default */
+  /** the calendar's world: the walkthrough's or the standalone fixtures (`SchedulePrototype` supplies it), or the app's own (`scheduleWorldOf`) */
   world?: ProtoWorld
   /** the walkthrough keeps one store for the whole session so a job page's Schedule and Move reach the same calendar; a story makes its own */
   store?: WorldStore
   /** story overrides of the starting state */
-  state?: Parameters<typeof initialState>[0]
+  state?: ProtoStateInit
   /** a block was pressed: open that job's page with the visit in focus */
   onOpenJob?: (jobId: string, visitId: string) => void
   /** the header's New job */
@@ -55,6 +55,30 @@ export interface ProtoInitial {
   moneyOf?: MoneyOf
   /** toast seconds: 0 keeps it up (the stories); the prototype closes it after 10, or 4 with no action */
   toastSeconds?: number
+  /** the live Schedule (`ScheduleScreen`): the same screen over the app's data, with what the API refuses taken out of the prototype's quick moves */
+  live?: LiveHooks
+  /** the List reads the app's own data (every column, the real money) instead of the calendar's; `forJob` and `listFilters` are the address's */
+  listData?: AdminData
+  /** the ISO instant the List reads "today" from */
+  listToday?: string
+  forJob?: string
+  listFilters?: { column: string; values: string[] }[]
+  /** the note for a day outside a service's dates (the walkthrough's Settings); the live page has none yet */
+  outside?: (kind: string, day: string) => string | null
+  /** the view and day are kept in the address (`?view=`, `?day=`, `?week=`) and follow the browser's Back */
+  address?: boolean
+}
+
+/** What the live page changes about the prototype's moves (docs/DESIGN.md, "Schedule calendar"). */
+export interface LiveHooks {
+  /** A move the API would text about on its own (a booked time, or a time somebody chose) is never made quietly here: this opens the Move dialog and answers true. */
+  takeMove?: (id: string, to: Target) => boolean
+  /** A visit dropped from Unscheduled opens the Schedule dialog on its row (the day and time are chosen there and the person says whether to tell the customer) instead of being placed at the drop. */
+  dropOpensDialog?: boolean
+  /** the screen reads and changes nothing: no New job, no Edit, a drag or a drop does nothing */
+  readOnly?: boolean
+  /** Mark complete opens the visit panel (the reviewed flow: Mark complete, then how it is paid) */
+  onMarkDone?: (id: string) => void
 }
 
 const HIDDEN_KEY = "trailhead.schedule.hidden"
@@ -70,9 +94,9 @@ function storedHidden(people: ProtoWorld["people"]): string[] {
 
 export const personIdOf = (people: ProtoWorld["people"], name: string) => people.find((p) => p.name === name)?.id
 
-export function useScheduleProto(init: ProtoInitial = {}) {
-  const [world] = useState<ProtoWorld>(() => init.world ?? standaloneWorld())
-  const [store] = useState<WorldStore>(() => init.store ?? createWorldStore(() => initialState({ visits: world.visits, unscheduled: world.unscheduled, meta: world.meta, timeOff: world.timeOff, was: world.was, ...init.state })))
+export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
+  const { world } = init
+  const [store] = useState<WorldStore>(() => init.store ?? createWorldStore(() => protoStateOf(world, init.state)))
   const state = useWorldState(store)
   const dispatch = store.dispatch
   const [view, setView] = useState<View>(init.view ?? (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? "day" : "week"))  // a phone opens on the day: "what is my day"
@@ -87,7 +111,26 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   const peekFloats = useMedia("(min-width: 768px)")
   const [hidden, setHidden] = useState<string[]>(() => { const h = init.hidden ?? storedHidden(world.people); return h.length >= world.people.length ? [] : h })
 
-  const { onState } = init
+  const { onState, address } = init
+  useEffect(() => {
+    if (!address) return
+    setQueryInUrl({ view: view === "week" ? undefined : view, day: view === "day" || view === "month" ? day : undefined, week: view === "week" ? weekOf(day, "America/Denver") : undefined })
+  }, [address, view, day])
+  useEffect(() => {
+    if (!address) return
+    const valid = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : undefined)
+    const follow = () => {
+      const q = new URLSearchParams(window.location.search)
+      const named = q.get("view")
+      const d = valid(q.get("day"))
+      const w = valid(q.get("week"))
+      setView(named === "list" || named === "day" || named === "month" ? named : d ? "day" : "week")
+      if (d) setDay(d)
+      else if (w) setDay(w)
+    }
+    window.addEventListener("popstate", follow)
+    return () => window.removeEventListener("popstate", follow)
+  }, [address])
   useEffect(() => onState?.({ view, day, panels, hidden }), [onState, view, day, panels, hidden])
   const { people, today } = world
   // who is shown: hiding is a view, not a rule, so the best times and suggestions below still read `people`; at least one person always stays on
@@ -108,14 +151,21 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   }, [state, people, dispatch])
 
   const minutesOf = (id: string) => state.visits.find((b) => b.id === id)?.minutes ?? 60
-  const move = (id: string, to: Target) => commit({ type: "move", id, to }, { id, ...to, minutes: minutesOf(id) })
+  const move = (id: string, to: Target) => {
+    if (init.live?.readOnly) return
+    if (init.live?.takeMove?.(id, to)) return
+    commit({ type: "move", id, to }, { id, ...to, minutes: minutesOf(id) })
+  }
   const onMove = (m: MoveEvent) => move(m.id, { day: m.day, personId: m.personId, start: m.start })
   const onResize = (r: ResizeEvent) => {
+    if (init.live?.readOnly) return
     const b = state.visits.find((x) => x.id === r.id)
     if (b) commit({ type: "resize", id: r.id, minutes: r.minutes }, { id: r.id, day: b.day, personId: b.personId, start: b.start, minutes: r.minutes })
   }
   const onDropExternal = (d: ExternalDrop) => {
     const job = state.unscheduled.find((j) => j.id === d.id)
+    if (init.live?.readOnly) return
+    if (job && init.live?.dropOpensDialog) return setDialog({ kind: "schedule", id: job.id, job: true, pickId: jobsRef.current.find((j) => j.id === job.id)?.pickId })
     if (job) commit({ type: "place", jobId: job.id, to: { day: d.day, personId: d.personId, start: d.start } }, { id: job.id, day: d.day, personId: d.personId, start: d.start, minutes: job.minutes, town: job.town, kind: job.kind, point: typeof job.lat === "number" && typeof job.lng === "number" ? { lat: job.lat, lng: job.lng } : null })
   }
   /** a click or Enter on a block opens the peek; another block swaps its content; Esc or Close shuts it */
@@ -123,7 +173,11 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   const closePeek = () => setSelectedId(undefined)
   const openJob = (id: string) => init.onOpenJob?.(id, id)
   /** Mark complete: the walkthrough's visits have a job page with the reviewed flow (Completed on, then How is this paid?), so it opens there; a standalone Schedule marks it in place */
-  const markDone = (id: string) => (init.onOpenJob ? init.onOpenJob(id, id) : dispatch({ type: "mark-done", id }))
+  const markDone = (id: string) => {
+    // the visit's own panel takes over from the peek: one record at a time
+    if (init.live?.onMarkDone) return (setSelectedId(undefined), init.live.onMarkDone(id))
+    return init.onOpenJob ? init.onOpenJob(id, id) : dispatch({ type: "mark-done", id })
+  }
 
   const setPanel = (k: "unscheduled" | "map", open: boolean) => setPanels((p) => (wide ? { ...p, [k]: open } : { unscheduled: k === "unscheduled" && open, map: k === "map" && open }))
   const togglePanel = (k: "unscheduled" | "map") => setPanel(k, !panels[k])
@@ -132,16 +186,18 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   const notify = (ids: string[]) => dispatch({ type: "ask-notify", ids })
 
   /** the best times for a job with no day or a visit being moved, over the calendar as it stands */
-  const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => bestTimesFor({ state, people, today, ...s }), [state, people, today])
+  const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => bestTimesFor({ state, people, today, outside: init.outside, ...s }), [state, people, today, init.outside])
 
   /** the Unscheduled rows with their one suggested line */
   const jobs: (UnscheduledJob & { pickId?: string })[] = useMemo(
     () => state.unscheduled.map((j) => {
-      const s = suggestionFor(j, { state, people, today })
+      const s = suggestionFor(j, { state, people, today, outside: init.outside })
       return { ...j, suggestion: s?.words, pickId: s?.rowId }
     }),
-    [state, people, today],
+    [state, people, today, init.outside],
   )
+  const jobsRef = useRef(jobs)
+  useEffect(() => { jobsRef.current = jobs })
 
   /** the Schedule dialog was confirmed: Schedule and notify (the customer is told) or without notifying */
   const schedule = (d: Extract<Dialog, { kind: "schedule" }>, r: ScheduleResult) => {
@@ -156,7 +212,7 @@ export function useScheduleProto(init: ProtoInitial = {}) {
   return {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
-    moneyOf: init.moneyOf ?? walkMoney, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
+    moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings,
   }
 }

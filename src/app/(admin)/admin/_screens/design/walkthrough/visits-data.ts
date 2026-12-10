@@ -1,5 +1,5 @@
 import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
-import { clockToMinutes, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
+import type { GridBlock, TimeOff } from "@/components/blocks/time-grid-model"
 import type { Person, Town, VisitKind } from "@/lib/admin/types"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { pointNear } from "../schedule-prototype-data"
@@ -49,13 +49,7 @@ export function isoFromWords(text: string, year: string): string | null {
   return m && month ? `${year}-${month}-${m[2]!.padStart(2, "0")}` : null
 }
 
-/** "9:00 am" to 540; "Any time", "Complete at 9:40 am" and anything else to null. */
-export function startFromWords(text: string): number | null {
-  if (/^done/i.test(text)) return null
-  const m = /^(\d{1,2}):(\d{2}) (am|pm)$/.exec(text)
-  if (!m) return null
-  return clockToMinutes(`${String((Number(m[1]) % 12) + (m[3] === "pm" ? 12 : 0)).padStart(2, "0")}:${m[2]}`)
-}
+export { startFromWords } from "../schedule-clock"
 
 const KIND_OF: Record<string, VisitKind> = { "Spring turn-on": "turn-on", "Fall blowout": "blowout", "Sprinkler repair": "repair", "Mid-season inspection": "inspection", "Season Pass": "turn-on" }
 const SERVICE_NAME: Record<string, string> = { "Sprinkler repair": "Repair", "Spring turn-on": "Spring turn-on", "Fall blowout": "Fall blowout", "Season Pass": "Spring turn-on" }

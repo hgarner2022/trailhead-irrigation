@@ -155,9 +155,9 @@ function checkOverlays(file, text, problems) {
   for (const m of text.matchAll(/from\s+["']@\/components\/ui\/(dialog|sheet|popover)["']/g)) problems.push(`${file}:${lineOf(text, m.index)}: imports ui/${m[1]} (overlays come from blocks/)`)
 }
 
-// Chart keeps the visually hidden data table that makes a chart readable aloud; WeekGrid is the calendar of days, one of the blocks section 9 keeps;
+// Chart keeps the visually hidden data table that makes a chart readable aloud;
 // DayCalendar (a real date grid) and TimeChips (its radio chips), ServicePicker, AccessChoice and PreferencePicker are the customer's radio cards (a card is its own label; FormRow is for text controls); PhotoPicker's label is the button over a real file input. CancelVisitSheet and RescheduleSheet are the customer's account, which is not part of this system (section 9, "Kept").
-const TABLE_OK = /(^|\/)(DataGrid|data-grid-[\w-]+|FormRow|Chart|WeekGrid|CancelVisitSheet|RescheduleSheet|NextVisitCard|SignInCard|DayCalendar|TimeChips|ServicePicker|AccessChoice|PhotoPicker|ChoiceChips|PreferencePicker)\.tsx$/
+const TABLE_OK = /(^|\/)(DataGrid|data-grid-[\w-]+|FormRow|Chart|CancelVisitSheet|RescheduleSheet|NextVisitCard|SignInCard|DayCalendar|TimeChips|ServicePicker|AccessChoice|PhotoPicker|ChoiceChips|PreferencePicker)\.tsx$/
 
 function checkTableLabel(file, text, problems) {
   if (TABLE_OK.test(file)) return

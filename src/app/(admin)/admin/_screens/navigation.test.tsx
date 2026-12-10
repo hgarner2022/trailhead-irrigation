@@ -36,7 +36,11 @@ const wrap = (node: React.ReactNode) => render(<UndoToastProvider>{node}</UndoTo
 /** Each screen with one control that opens a record, and the key that record takes in the address. */
 const SCREENS = [
   { name: "Home", key: "visit", at: "/admin", node: (p: object) => <HomeScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector<HTMLElement>('[data-slot="today-visit-row"]')!).getByRole("button")) },
-  { name: "Schedule", key: "visit", at: "/admin/schedule", node: (p: object) => <ScheduleScreen data={snap} today={TODAY} {...p} />, open: () => userEvent.click(within(document.querySelector('[data-slot="week-grid-cell"][data-person="person_truck-1"][data-day="2026-11-12"]')!).getByRole("button", { name: /Percy/ })) },
+  { name: "Schedule", key: "visit", at: "/admin/schedule", node: (p: object) => <ScheduleScreen data={snap} today={TODAY} {...p} />, // a click on a block opens its peek; Mark complete (today or earlier) opens the visit's panel, which is the record in the address
+    open: async () => {
+      await userEvent.click(within(document.querySelector<HTMLElement>('[data-id="v477"]')!).getAllByRole("button")[0]!)
+      await userEvent.click(await screen.findByRole("button", { name: "Mark complete" }))
+    } },
 ] as const
 
 describe.each(SCREENS)("$name: the open record is the address", ({ key, at, node, open }) => {
