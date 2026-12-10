@@ -102,7 +102,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   const [sort, setSort] = useState<OpeningSort>("recommended")
   const [pickedId, setPickedId] = useState<string | null>(first?.id ?? null)
   const [people, setPeople] = useState<string[]>(best && first ? [first.personName] : own ? [own.personName] : initialPeople)
-  const [another, setAnother] = useState(Boolean(best && (best.rows.length === 0 || (best.currentDay && !best.rows.some((r) => r.day === best.currentDay)))))
+  const [another, setAnother] = useState(Boolean(best && (best.free || best.rows.length === 0 || (best.currentDay && !best.rows.some((r) => r.day === best.currentDay)))))
   const [crew, setCrew] = useState(initialCrewText)
   const [instructions, setInstructions] = useState("")
   const person = people[0]!
@@ -132,7 +132,8 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
   // The Length field ranks the times again: a chosen row that no longer fits is cleared (the dialog's own state with no time picked), one that still fits is kept
   const rowKey = best ? [...best.rows, ...(best.forced ?? [])].map((r) => r.id).join("|") : ""
   useEffect(() => {
-    if (!best || pickedId === null) return
+    // the live Schedule's rows are only advice (the server's offered days): a time the person picked stays whatever they are read as
+    if (!best || best.free || pickedId === null) return
     if (![...best.rows, ...(best.forced ?? [])].some((r) => r.id === pickedId)) {
       setPickedId(null)
       setAt("any")
@@ -149,7 +150,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
 
       {(!best || another) && (
         <div data-slot="another-day" className="flex flex-col gap-4">
-          {best && best.rows.length > 0 && (
+          {best && !best.free && best.rows.length > 0 && (
             <TextLink weight="medium" className="type-admin-body self-start" onClick={() => setAnother(false)}>
               Back to suggestions
             </TextLink>
@@ -159,7 +160,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
           {best?.dayRows && !best.free ? (
             <DayTimes best={best} day={dayIso} pickedId={pickedId} at={at} onPick={pickRow} onAny={() => (setPickedId(null), setAt("any"), emit(day, people, "any"))} />
           ) : (
-            <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={best?.free ? FREE_STARTS : starts} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
+            <PersonAndTimes names={names} day={day} people={people} setPeople={(ps) => (setPeople(ps), setPickedId(null), setAt("any"), emit(day, ps, "any"))} stops={stops} starts={best?.free ? FREE_STARTS : starts} recommendedStart={best?.free ? best.rows.find((r) => r.day === dayIso && !r.conflict)?.start : undefined} at={at} minutes={minutes} pick={(t) => (setPickedId(null), setAt(t), emit(day, people, t))} />
           )}
         </div>
       )}
@@ -201,7 +202,7 @@ function DayTimes({ best, day, pickedId, at, onPick, onAny }: { best: BestTimes;
   )
 }
 
-function PersonAndTimes({ names, day, people, setPeople, stops, starts, at, minutes, pick }: { names: readonly string[]; day: Day; people: string[]; setPeople: (ps: string[]) => void; stops: Stop[]; starts: number[]; at: number | "any"; minutes: number; pick: (t: number | "any") => void }) {
+function PersonAndTimes({ names, day, people, setPeople, stops, starts, recommendedStart, at, minutes, pick }: { names: readonly string[]; day: Day; people: string[]; setPeople: (ps: string[]) => void; stops: Stop[]; starts: number[]; /** the one start the server's offer rule recommends for this day, "HH:MM" (the live Schedule); the prototype's dialog has none here */ recommendedStart?: string; at: number | "any"; minutes: number; pick: (t: number | "any") => void }) {
   const kbd = useKeyboardFocus()
   return (
     <>
@@ -225,7 +226,7 @@ function PersonAndTimes({ names, day, people, setPeople, stops, starts, at, minu
           {stops.length ? `${people[0]!.split(" ")[0]} is booked: ${stops.map((x) => `${time(x.start)} ${x.name}, ${x.town}`).join(" · ")}` : `${people[0]!.split(" ")[0]} has nothing booked ${day.label.startsWith("Today") ? "today" : "that day"}.`}
         </p>
         {starts.length === 0 && <p className="text-muted-foreground">No open time that fits. Pick Any time or another day.</p>}
-        <TimeChips legend="Start time" hideLegend density="sheet" anyTime options={starts.map((t) => ({ start: hhmm(t) }))} value={at === "any" ? null : hhmm(at)} onChange={(v) => pick(v === null ? "any" : toMinutes(v))} />
+        <TimeChips legend="Start time" hideLegend density="sheet" anyTime options={starts.map((t) => ({ start: hhmm(t) }))} value={at === "any" ? null : hhmm(at)} recommendedStart={recommendedStart} onChange={(v) => pick(v === null ? "any" : toMinutes(v))} />
       </div>
     </>
   )

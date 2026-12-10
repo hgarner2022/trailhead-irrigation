@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ScheduleStage } from "./design/ScheduleStage"
 import { createWorldStore } from "./design/schedule-world-store"
@@ -12,6 +12,7 @@ import { initialRecord } from "@/lib/admin/record-url"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import type { AdminData } from "@/lib/admin/types"
+import type { OffersByVisit } from "@/lib/admin/schedule-offers"
 import type { JobActions } from "./job-actions-types"
 import type { VisitActions } from "./visit-actions-types"
 import { hhmm, liveStore, needsMoveDialog } from "./live-schedule-effects"
@@ -94,6 +95,25 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   const [moveAsk, setMoveAsk] = useState<MoveAsk | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
 
+  // The server's offer rule (`schedule.suggest`) is read after the page has drawn, for the Unscheduled rows when the panel opens and for a visit when its Schedule dialog opens, each once until the data is read again.
+  // While it loads, and when it fails, nothing is suggested.
+  const [offers, setOffers] = useState<OffersByVisit>({})
+  const asked = useRef<{ world: unknown; ids: Set<string> }>({ world, ids: new Set() })
+  const suggest = visitActions?.suggest
+  const askOffers = useCallback(
+    (ids: string[]) => {
+      if (!suggest) return
+      if (asked.current.world !== world) asked.current = { world, ids: new Set() }
+      const fresh = ids.filter((id) => !asked.current.ids.has(id)).slice(0, 50)
+      if (!fresh.length) return
+      for (const id of fresh) asked.current.ids.add(id)
+      void suggest(fresh).then((out) => {
+        if (out.ok) setOffers((o) => ({ ...o, ...out.data }))
+      })
+    },
+    [suggest, world],
+  )
+
   const p = useScheduleProto({
     world,
     store,
@@ -109,6 +129,8 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       readOnly,
       dropOpensDialog: true,
       onMarkDone: (id) => openVisit?.(id),
+      offers: suggest ? offers : undefined,
+      askOffers: suggest ? askOffers : undefined,
       takeMove: (id: string, to: Target) => {
         const b = (store.getSnapshot() as ProtoState).visits.find((x) => x.id === id)
         // The API tells the customer by itself about a booked time or a time somebody chose; that move is the Move dialog's, with its "and text the customer".

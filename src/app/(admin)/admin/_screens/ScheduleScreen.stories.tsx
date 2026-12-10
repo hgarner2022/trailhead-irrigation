@@ -215,3 +215,59 @@ export const NewJobFromTheHeader: Story = {
     await expect(await within(document.body).findByRole("dialog")).toBeInTheDocument()
   },
 }
+
+// The server's offer rule (`schedule.suggest`) answered by a pretend action: the app's page hands the screen the real one. Five one-off visits with no day (the snapshot's own and four made so here): four get offered days, Reesa's has no open day in its service's dates
+// (nothing is suggested for it). The days are in the week after Nov 12, 2026; `best` marks the rule's own day and each day carries its first open start.
+const waitingVisits = data.visits.filter((v) => v.startAt && v.status === "scheduled").slice(0, 4)
+const waitingIds = new Set(waitingVisits.map((v) => v.id))
+const withTray: AdminData = {
+  ...data,
+  passes: [],
+  visits: data.visits.map((v) => (waitingIds.has(v.id) ? { ...v, status: "unscheduled" as const, startAt: undefined, startTime: undefined, personId: undefined, personName: undefined, stopOrder: undefined, isPass: false, passId: undefined, jobId: `job_${v.id}` } : v)),
+}
+const offered = (best: string, others: string[], who = { id: "person_truck-1", name: "Ryan Garner" }) => [best, ...others].map((day, i) => ({ day, best: i === 0, start: i === 0 ? "10:30" : "09:00", end: i === 0 ? "11:30" : "10:00", personId: who.id, personName: who.name, added: i }))
+const pretendSuggest: NonNullable<VisitActions["suggest"]> = async (ids) => ({
+  ok: true,
+  data: Object.fromEntries(ids.map((id, i) => [id, id === "v1" ? [] : offered(["2026-11-17", "2026-11-19", "2026-11-18"][i % 3]!, ["2026-11-16", "2026-11-20"])])),
+})
+const suggesting = { suggest: pretendSuggest } as unknown as VisitActions
+
+/** Unscheduled with the server's suggestions: each row says the day, time and person the offer rule gives it; a row whose service has no open day says nothing. */
+export const UnscheduledSuggestions: Story = {
+  args: { data: withTray, visitActions: suggesting },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
+    const lines = await within(document.body).findAllByText(/^Suggested: /)
+    await expect(lines).toHaveLength(4)
+    await expect(within(document.body).getAllByRole("button", { name: /^Schedule / })).toHaveLength(5)
+  },
+}
+
+export const UnscheduledSuggestionsPhone: Story = { args: { data: withTray, visitActions: suggesting }, globals: phone, play: UnscheduledSuggestions.play }
+
+/** A screen with no way to ask (the catalog): the rows have no suggestion at all. */
+export const UnscheduledNoSuggestions: Story = {
+  args: { data: withTray },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
+    await expect(within(document.body).queryByText(/^Suggested: /)).toBeNull()
+  },
+}
+
+/** Schedule on a row opens the one Schedule dialog on the suggested day, with that day's start marked Recommended; the calendar stays free (any day, every half hour). Nothing is sent until a button says so. */
+export const ScheduleDialogRecommended: Story = {
+  args: { data: withTray, visitActions: suggesting },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
+    await within(document.body).findAllByText(/^Suggested: /)
+    await userEvent.click(within(document.body).getAllByRole("button", { name: /^Schedule / })[0]!)
+    const dialog = await within(document.body).findByRole("dialog")
+    await expect(await within(dialog).findByText("Recommended")).toBeInTheDocument()
+    await expect(within(dialog).getByRole("button", { name: "Schedule and notify the customer" })).toBeEnabled()
+  },
+}
+
+export const ScheduleDialogRecommendedPhone: Story = { args: { data: withTray, visitActions: suggesting }, globals: phone, play: ScheduleDialogRecommended.play }

@@ -606,6 +606,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "schedule.run": [one({ window: "turn-on" })], "schedule.week": [one({ from: TODAY })],
   "schedule.day": [one({ day: TODAY }), one({ day: TODAY, personId: f.person }), one({ day: TODAY, truckId: "tech_b" })],
   "schedule.slots": [one({ service: serviceKey, town: "Erie" })], "schedule.offerDays": [one({ town: "Erie", kind: "turn-on", season: 2027, zones: 6 })],
+  "schedule.suggest": [one({ visitIds: [f.visit] })],
   "services.list": [one({})], "services.create": [one({})], "services.update": [one({ id: "any", price: 1 })], "services.deactivate": [one({ id: "any" })],
   "settings.get": [one({})], "settings.update": [one({ section: "billing", value: { dueDays: 1, collectsSalesTax: true, salesTaxPercent: 9 } })], "settings.changes.list": [one({ limit: 100 })],
   "visits.list": [one({ limit: 100 }), one({ personId: f.person, limit: 100 }), one({ truckId: "tech_b", limit: 100 }), one({ passId: f.pass, limit: 100 })],

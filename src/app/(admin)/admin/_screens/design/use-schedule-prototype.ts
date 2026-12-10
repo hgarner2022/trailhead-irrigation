@@ -7,6 +7,7 @@ import type { ExternalDrop, MoveEvent, ResizeEvent } from "@/components/blocks/t
 import type { UnscheduledJob } from "@/components/blocks/scheduler-panels-types"
 import type { MoneyOf } from "./schedule-admin-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
+import { openingsOfOffers, suggestionOfOffers, type OffersByVisit } from "@/lib/admin/schedule-offers"
 import { placementProblems, protoStateOf, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
@@ -79,6 +80,10 @@ export interface LiveHooks {
   readOnly?: boolean
   /** Mark complete opens the visit panel (the reviewed flow: Mark complete, then how it is paid) */
   onMarkDone?: (id: string) => void
+  /** the days the server's offer rule gives each visit (`schedule.suggest`), by visit id, read after the page has drawn. They are the only suggestions and the only "Recommended" time the live page shows; the calendar still lets the office pick any day and time */
+  offers?: OffersByVisit
+  /** ask for the offers of these visits: the Unscheduled rows when the panel is open, a visit when its Schedule dialog opens. The host asks each only once until its data is read again */
+  askOffers?: (ids: string[]) => void
 }
 
 const HIDDEN_KEY = "trailhead.schedule.hidden"
@@ -188,20 +193,34 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   /** the best times for a job with no day or a visit being moved, over the calendar as it stands */
   const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => {
     const best = bestTimesFor({ state, people, today, outside: init.outside, ...s })
-    // The live page shows no suggestion and no Recommended time: the prototype's engine does not know a service's dates or the API's offer rule, and only the server's own rule may suggest
-    return init.live ? { ...best, free: true, rows: [], forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: undefined } : best
+    if (!init.live) return best
+    // The live page ranks nothing itself (the prototype's engine does not know a service's dates or the API's offer rule): the rows are the server's offered days, only to mark the dots, preselect the
+    // rule's own day in the dialog and mark its start Recommended. The calendar stays free: every day and every half hour may be picked.
+    const rows = openingsOfOffers(init.live.offers?.[s.offerId ?? s.excludeId ?? ""] ?? [], people)
+    return { ...best, free: true, rows, forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: rows.some((r) => r.id === s.initialPickId) ? s.initialPickId : undefined }
   }, [state, people, today, init.outside, init.live])
 
-  /** the Unscheduled rows with their one suggested line */
+  /** the Unscheduled rows with their one suggested line: the prototype's own on its fixture world, the server's rule on the live page (none until it answers, none when it has no open day) */
   const jobs: (UnscheduledJob & { pickId?: string })[] = useMemo(
     () => state.unscheduled.map((j) => {
-      const s = init.live ? null : suggestionFor(j, { state, people, today, outside: init.outside })
+      const s = init.live ? suggestionOfOffers(init.live.offers?.[j.id], people) : suggestionFor(j, { state, people, today, outside: init.outside })
       return { ...j, suggestion: s?.words, pickId: s?.rowId }
     }),
     [state, people, today, init.outside, init.live],
   )
   const jobsRef = useRef(jobs)
   useEffect(() => { jobsRef.current = jobs })
+
+  // the live page reads the server's offers after it has drawn: the Unscheduled rows once the panel is open, a visit when its Schedule dialog opens
+  const askOffers = init.live?.askOffers
+  const waitingIds = state.unscheduled.map((j) => j.id).join("|")
+  useEffect(() => {
+    if (askOffers && panels.unscheduled && waitingIds) askOffers(waitingIds.split("|"))
+  }, [askOffers, panels.unscheduled, waitingIds])
+  const askedFor = dialog?.kind === "schedule" ? dialog.id : undefined
+  useEffect(() => {
+    if (askOffers && askedFor) askOffers([askedFor])
+  }, [askOffers, askedFor])
 
   /** the Schedule dialog was confirmed: Schedule and notify (the customer is told) or without notifying */
   const schedule = (d: Extract<Dialog, { kind: "schedule" }>, r: ScheduleResult) => {
