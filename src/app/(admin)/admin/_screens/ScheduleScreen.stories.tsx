@@ -174,7 +174,8 @@ export const NoDataYet: Story = { args: { data: nothingYet }, globals: wide }
 // A tech sees only their own visits (the API scopes them) and no address, phone or email.
 const techData: AdminData = {
   ...data,
-  clients: data.clients.map((c) => ({ ...c, address: undefined, phone: undefined, email: undefined })),
+  // as the API gives it: the customer's own address, phone and email are not a tech's, but the street of the property of their own visit is (`canSeeYard`)
+  clients: data.clients.map((c) => ({ ...c, address: undefined, phone: undefined, email: undefined, properties: c.address ? [{ id: `prop_${c.id}`, town: "Erie" as const, address: c.address, mustBeHome: false }] : undefined })),
   visits: data.visits.filter((v) => v.startAt?.startsWith("2026-11-12")).slice(0, 5).map((v) => ({ ...v, personId: "person_truck-2", personName: "Tech Two" })),
   passes: [],
 }

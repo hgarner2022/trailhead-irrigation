@@ -116,8 +116,9 @@ export function TimeBlock({ block: b, personIndex = 0, who, variant = "block", s
           <span className="flex min-w-0 items-start gap-1 leading-[1.3]">
             <span className="min-w-0 flex-1 overflow-hidden" style={clip(1)}>
               {order !== undefined && <span aria-hidden className="mr-1 tabular-nums text-navy-light">{order}</span>}
-              <span className="font-semibold">{b.title}</span>
-              <span className="inline-block max-w-full text-navy-light">{`, ${b.service.toLowerCase()}, ${hoursWords(b.minutes)}`}</span>
+              {/* whole words only: a chip too narrow for the street says its stop number alone (the button's name still says everything) */}
+              <span className={cn("font-semibold", order !== undefined && "hidden @[9rem]:inline")}>{b.title}</span>
+              <span className={cn("inline-block max-w-full text-navy-light", order !== undefined && "hidden @[9rem]:inline-block")}>{`, ${b.service.toLowerCase()}, ${hoursWords(b.minutes)}`}</span>
             </span>
             {mark}
           </span>

@@ -189,7 +189,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => {
     const best = bestTimesFor({ state, people, today, outside: init.outside, ...s })
     // The live page shows no suggestion and no Recommended time: the prototype's engine does not know a service's dates or the API's offer rule, and only the server's own rule may suggest
-    return init.live ? { ...best, rows: [], forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: undefined } : best
+    return init.live ? { ...best, free: true, rows: [], forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: undefined } : best
   }, [state, people, today, init.outside, init.live])
 
   /** the Unscheduled rows with their one suggested line */
