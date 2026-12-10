@@ -1,5 +1,5 @@
 import type { MessageActions } from "./messages-context"
-import type { ConversationRead, ConversationSummary, ThreadMessage } from "./conversation-model"
+import type { ConversationRead, ConversationSummary, ThreadMessage } from "@/lib/admin/live-conversations"
 
 // Sample conversations for the Messages stories and tests: a pinned "now" (Friday, December 4, 2026, noon Mountain), five conversations in the shape
 // `conversations.list` answers, their threads in the shape `conversations.get` answers, and an in-memory `MessageActions` that reads and writes them, so a
@@ -62,7 +62,7 @@ export function readOf(id: string, threads: Record<string, ThreadMessage[]>, unr
 }
 
 /** In-memory actions over the sample conversations. `failSend` answers a refusal in the API's words; `delay` makes each answer wait, for a loading story. */
-export function fakeActions(opts: { failSend?: string; delay?: number; failList?: boolean; tech?: boolean } = {}): MessageActions {
+export function fakeActions(opts: { failSend?: string; delay?: number; failList?: boolean; tech?: boolean; empty?: boolean } = {}): MessageActions {
   const threads: Record<string, ThreadMessage[]> = Object.fromEntries(Object.entries(THREADS).map(([k, v]) => [k, [...v]]))
   const unread = new Set(CONVERSATIONS.filter((c) => c.unread).map((c) => c.id))
   const wait = () => (opts.delay ? new Promise((r) => setTimeout(r, opts.delay)) : Promise.resolve())
@@ -71,6 +71,7 @@ export function fakeActions(opts: { failSend?: string; delay?: number; failList?
     async list({ q, unread: only }) {
       await wait()
       if (opts.failList) return { ok: false, message: "That did not go through. Try again, or call Ryan if it keeps happening." }
+      if (opts.empty) return { ok: true, data: { rows: [], unreadCount: 0 } }
       const needle = q?.toLowerCase()
       const rows = rowsNow()
         .filter((r) => !only || r.unread)

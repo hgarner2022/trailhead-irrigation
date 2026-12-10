@@ -58,7 +58,7 @@ export const Thread: Story = {
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
-    await userEvent.click(await canvas.findByRole("button", { name: /Unread: Andrea Reyes/ }))
+    await userEvent.click(await canvas.findByRole("button", { name: /^Andrea Reyes, unread/ }))
     await expect(await canvas.findByText("Yes, Thursday works. Can you text when you are close?", { selector: "p" })).toBeInTheDocument()
     await waitFor(() => expect(canvas.getByRole("button", { name: "Messages, 1 unread", hidden: true })).toBeInTheDocument())
   },
@@ -71,10 +71,10 @@ export const Sent: Story = {
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to send" }), "Ryan will text you when he is close.")
-    await userEvent.click(canvas.getByRole("button", { name: "Send text" }))
+    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to Andrea" }), "Ryan will text you when he is close.")
+    await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
     await expect(await canvas.findByText("Ryan will text you when he is close.", { selector: "p" })).toBeInTheDocument()
-    await expect(canvas.getByRole("textbox", { name: "Text to send" })).toHaveValue("")
+    await expect(canvas.getByRole("textbox", { name: "Text to Andrea" })).toHaveValue("")
   },
 }
 export const Typed: Story = {
@@ -82,7 +82,7 @@ export const Typed: Story = {
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to send" }), "Ryan will text you when he is close.")
+    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to Andrea" }), "Ryan will text you when he is close.")
   },
 }
 export const SendRefused: Story = {
@@ -90,19 +90,20 @@ export const SendRefused: Story = {
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
-    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to send" }), "Hello")
-    await userEvent.click(canvas.getByRole("button", { name: "Send text" }))
+    await userEvent.type(await canvas.findByRole("textbox", { name: "Text to Andrea" }), "Hello")
+    await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
     await expect(await canvas.findByRole("alert")).toHaveTextContent("This customer has no mobile number to text.")
   },
 }
 
-/** Mark as unread puts the badge up by one; Open customer is the other thing under More. */
+/** Mark as unread, under More, puts the badge up by one and goes back to the list. */
 export const MarkUnread: Story = {
   args: { initial: { key: "conversation", id: "customer:c-percy" } },
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
-    await userEvent.click(await canvas.findByRole("button", { name: "Mark as unread" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await canvas.findByRole("menuitem", { name: "Mark as unread" }))
     await waitFor(() => expect(canvas.getByRole("button", { name: "Messages, 3 unread", hidden: true })).toBeInTheDocument())
   },
 }
@@ -117,7 +118,7 @@ export const Stop: Story = {
   play: async () => {
     const canvas = within(document.body)
     await expect(await canvas.findByText("This customer replied STOP, so no texts can go until they reply START.")).toBeInTheDocument()
-    await expect(canvas.queryByRole("textbox", { name: "Text to send" })).toBeNull()
+    await expect(canvas.queryByRole("textbox")).toBeNull()
   },
 }
 
@@ -128,7 +129,7 @@ export const UnknownNumber: Story = {
   play: async () => {
     const canvas = within(document.body)
     await expect(await canvas.findByRole("heading", { name: "Unknown" })).toBeInTheDocument()
-    await expect(canvas.queryByRole("textbox", { name: "Text to send" })).toBeNull()
+    await expect(canvas.queryByRole("textbox")).toBeNull()
   },
 }
 
@@ -139,15 +140,18 @@ export const Paused: Story = { args: { initial: { key: "conversation", id: "cust
 export const TechReadOnly: Story = {
   args: { initial: { key: "conversation", id: "customer:c-andrea" }, tech: true },
   ...wide,
-  play: async () => {
+  play: async ({ userEvent }) => {
     const canvas = within(document.body)
     await expect(await canvas.findByText("Hi! Can you come Thursday instead?", { selector: "p" })).toBeInTheDocument()
-    await expect(canvas.getByRole("textbox", { name: "Text to send" })).toBeInTheDocument()
-    await expect(canvas.queryByRole("button", { name: "Mark as unread" })).toBeNull()
+    await expect(canvas.getByRole("textbox", { name: "Text to Andrea" })).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: "More" }))
+    await expect(await canvas.findByRole("menuitem", { name: "Open customer" })).toBeInTheDocument()
+    await expect(canvas.queryByRole("menuitem", { name: "Mark as unread" })).toBeNull()
   },
 }
 
 export const Loading: Story = { args: { initial: { key: "messages", id: "1" }, opts: { delay: 600000 } }, ...wide }
+export const Empty: Story = { args: { initial: { key: "messages", id: "1" }, opts: { empty: true } }, ...wide }
 export const Failed: Story = { args: { initial: { key: "messages", id: "1" }, opts: { failList: true } }, ...wide }
 
 /** Home's Needs action: "Andrea Reyes texted: ..." is one row link (no button repeats it) that opens that thread in the panel; Dismiss stays. The click is tested in HomeScreen.test.tsx (Storybook's Link stand-in stops the click before the row sees it). */

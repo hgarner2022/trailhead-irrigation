@@ -200,8 +200,8 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
   await inbox.getByRole("button", { name: /Tom Okafor/ }).click()
   const thread = page.getByRole("dialog", { name: "Tom Okafor" })
   await expect(thread.getByText("Can you come Thursday instead?").first()).toBeVisible()
-  await thread.getByRole("textbox", { name: "Text to send" }).fill("Thursday works, see you then.")
-  await thread.getByRole("button", { name: "Send text" }).click()
+  await thread.getByRole("textbox", { name: "Text to Tom" }).fill("Thursday works, see you then.")
+  await thread.getByRole("button", { name: "Send the text" }).click()
 
   await expect.poll(async () => (await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'note'", [tom.id]))[0]).toEqual({ status: "skipped", error: "contact nobody" })
 

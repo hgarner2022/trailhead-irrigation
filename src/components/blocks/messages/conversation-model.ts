@@ -73,12 +73,13 @@ export const senderOf = (m: Pick<Message, "sentBy">): string => m.sentBy ?? "Tra
 /** The customer's newest word is STOP (and no START after it): the office's own refusal says so and the box is not drawn (`messages.send` refuses a customer who replied STOP). */
 export const OPTED_OUT_LINE = "This customer replied STOP, so no texts can go until they reply START."
 export const optedOut = (messages: readonly Message[], clientId: string): boolean => {
-  const word = threadOf(messages, clientId).filter((m) => m.direction === "in").map((m) => m.body.trim().toUpperCase()).filter((b) => b === "STOP" || b === "START").at(-1)
-  return word === "STOP"
+  // the backend's own reading of the reply (it knows more words than the two spelled out) wins over the text's own spelling
+  const word = threadOf(messages, clientId).filter((m) => m.direction === "in").map((m) => m.keyword ?? m.body.trim().toLowerCase()).filter((b) => b === "stop" || b === "start").at(-1)
+  return word === "stop"
 }
 
 /** A text from a number that is no customer's (the backend names it Unknown). */
-export const isUnknown = (clientId: string): boolean => clientId.startsWith("unknown")
+export const isUnknown = (clientId: string): boolean => clientId.startsWith("unknown") || clientId.startsWith("phone:")
 
 /** The words under a bubble are the message's own, never its address: a link is shown as the record button under the bubble (Jobber hides client-hub links in its message centre). The sent text is unchanged. */
 const LEAD_IN = /\s*(?:See your visit|Pay here|Doesn't work\? Pick another day|Reply YES or pick another day|Pick another day|Your Trailhead account):\s*https?:\/\/\S+/g
