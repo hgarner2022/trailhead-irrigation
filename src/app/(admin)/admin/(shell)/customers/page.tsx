@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Customers" }
 export const dynamic = "force-dynamic"
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ customer?: string; job?: string; visit?: string }> }) {
-  await requireAdmin()
+  const principal = await requireAdmin()
   const { customer, job, visit } = await searchParams
   const data = await getAdminData("live")
-  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} visitActions={visitActions} jobActions={jobActions} />
+  return <CustomersScreen data={data} today={new Date().toISOString()} defaultSelectedId={customer} defaultJobId={job} defaultVisitId={visit} tech={principal.role === "tech"} visitActions={visitActions} jobActions={jobActions} />
 }

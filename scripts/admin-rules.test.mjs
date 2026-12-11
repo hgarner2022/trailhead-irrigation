@@ -179,16 +179,15 @@ test("a new block's stories need Default, Empty and Phone", () => {
 // the allowlist
 
 test("an allowlisted file reports a note with its date and step instead of failing", () => {
-  const cols = (n) => `export const cols: GridColumnDef<Row>[] = [\n${Array.from({ length: n }, (_, i) => `  { id: "c${i}", header: "C${i}" },`).join("\n")}\n]\n`
-  const r = run({ "app/(admin)/admin/_screens/customers-columns.tsx": cols(9) })
+  const r = run({ "app/(admin)/admin/_screens/CustomerPicker.tsx": `export const T = () => <label>Name</label>\n` })
   assert.equal(r.status, 0, r.out)
-  assert.match(r.out, /customers-columns\.tsx: columns allowed until Nov 18 2026, step 9/)
+  assert.match(r.out, /CustomerPicker\.tsx: no-table-label allowed until Nov 18 2026, step 2/)
 })
 
 test("an allowlist entry that no longer matches a violation fails, so the list only shrinks", () => {
-  const r = run({ "app/(admin)/admin/_screens/customers-columns.tsx": `export const T = () => <h2>Jobs</h2>\n` })
+  const r = run({ "app/(admin)/admin/_screens/CustomerPicker.tsx": `export const T = () => <p>Jobs</p>\n` })
   assert.equal(r.status, 1)
-  assert.match(r.out, /customers-columns\.tsx: ALLOW entry for columns no longer matches a violation; delete it/)
+  assert.match(r.out, /CustomerPicker\.tsx: ALLOW entry for no-table-label no longer matches a violation; delete it/)
 })
 
 test("every allowlist entry names a date and a step of the build order", () => {

@@ -11,7 +11,7 @@ const ids = (card: GridCardSlots) => [card.title, ...(card.line ?? []), card.sta
 describe("the screens' phone cards", () => {
   const cases: [string, GridCardSlots, GridColumnDef<never>[]][] = [
     ["Jobs", jobCard, jobColumns as GridColumnDef<never>[]],
-    ["Customers", customerCard, customerColumns as GridColumnDef<never>[]],
+    ["Customers", customerCard, customerColumns() as GridColumnDef<never>[]],
     ["Schedule List", visitCard, visitColumns as GridColumnDef<never>[]],
   ]
   it.each(cases)("%s only names columns of its grid, with its first column as the title", (_name, card, columns) => {
@@ -21,7 +21,7 @@ describe("the screens' phone cards", () => {
   })
   it("Jobs carries status, next and billing; Customers the next day and unpaid; the List who and the day", () => {
     expect(jobCard).toMatchObject({ state: "stage", when: ["next"], money: "billing" })
-    expect(customerCard).toMatchObject({ when: ["nextKey"], money: "unpaid" })
+    expect(customerCard).toMatchObject({ when: ["next"], money: "unpaid" })
     expect(visitCard.when).toEqual(["day", "time", "personId"])
     expect(visitCard.money).toBe("money")
   })

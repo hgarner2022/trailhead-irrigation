@@ -35,16 +35,28 @@ export const Default: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 
-/** Only the customers whose next job still needs a day. */
-export const ToSchedule: Story = {
+/** The one filter, Status: it opens on Active, New and Past customer; turning Active off leaves no Active row. */
+export const StatusFilter: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     // The filter chip lives in the toolbar; the column header of the same name sorts.
-    const chips = await canvas.findAllByRole("button", { name: "Scheduled" })
+    const chips = await canvas.findAllByRole("button", { name: /^Status/ })
     await userEvent.click(chips.find((b) => b.closest('[data-slot="data-grid-toolbar"]'))!)
-    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "No, unscheduled" }))
+    await expect(await screen.findByRole("menuitemcheckbox", { name: "Active", checked: true })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Active" }))
     await userEvent.keyboard("{Escape}")
-    await expect((await canvas.findAllByText("Unscheduled")).length).toBeGreaterThan(1)
+    // with Active off, no row is read as Active
+    await expect(canvas.queryByText("Active", { selector: '[data-slot="status-pill"]' })).toBeNull()
+  },
+}
+
+/** A tech's list: no Unpaid column. */
+export const Tech: Story = {
+  args: { tech: true },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvas }) => {
+    await canvas.findAllByRole("columnheader")
+    await expect(canvas.queryByRole("columnheader", { name: /Unpaid/ })).toBeNull()
   },
 }
 

@@ -91,9 +91,11 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
         // a part with nothing to say is left out, never drawn as a dash, and a word is never said twice (the pill says Today, so the day line does not)
         const raw = (id: string | undefined) => (id && row.getAllCells().some((c) => c.column.id === id) ? row.getValue(id) : undefined)
         const said = String(raw(slots.state) ?? "").toLowerCase()
+        const empty = (v: unknown) => v === "" || v === undefined || v === null || (typeof v === "string" && v.trim() === "") || v === 0 || v === "None"
+        // the state's own value is never "said twice" by itself: only the other parts are held against it
         const silent = (id: string) => {
           const v = raw(id)
-          return v === "" || v === undefined || v === null || (typeof v === "string" && v.trim() === "") || v === 0 || v === "None" || (typeof v === "string" && said !== "" && v.toLowerCase() === said)
+          return empty(v) || (id !== slots.state && typeof v === "string" && said !== "" && v.toLowerCase() === said)
         }
         // a cell that draws nothing (a day or a time the row has not got) is no part: asked of the column's own cell function, so no separator is left standing beside it
         const drawsNothing = (id: string) => {

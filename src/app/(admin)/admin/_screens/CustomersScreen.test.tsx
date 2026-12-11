@@ -1,15 +1,12 @@
-import { beforeAll, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { withFixtureContact } from "@/lib/admin/fixtures/contact"
-import { formatPhone } from "@/lib/format/contact"
 import type { AdminData } from "@/lib/admin/types"
 import { CustomersScreen } from "./CustomersScreen"
-import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
-// "I need normal data": the table and the panel show the customer as a person, with the contact details the admin
-// session may see, and no word of the old tool.
+// The live Customers list is the reviewed prototype's: Customer, Status, Property, Next visit, Unpaid, Season Pass and the row's New job; one filter, Status.
 
 const full = withFixtureContact(snapshot as AdminData)
 // Three customers on the first page: Andrea (an active pass, two jobs needing a day), Reese (a day set) and Amy (an unpaid attempt).
@@ -31,49 +28,71 @@ const headers = () => screen.getAllByRole("columnheader").map((h) => h.textConte
 const rowOf = (name: string) => screen.getByRole("link", { name }).closest("tr")!
 
 describe("CustomersScreen table", () => {
-  it("has the columns Name, Address, Town, Phone, Pass, Next, Scheduled, Unpaid and Last visit, and Email and Marketing are under Columns", () => {
+  it("has the prototype's columns: Customer, Status, Property, Next visit, Unpaid, Season Pass and the row's actions", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
-    expect(headers().filter(Boolean)).toEqual(["Name", "Address", "Town", "Phone", "Pass", "Next", "Scheduled", "Unpaid", "Last visit"])
+    expect(headers().filter(Boolean)).toEqual(["Customer", "Status", "Property", "Next visit", "Unpaid", "Season Pass", "Actions"])
   })
 
-  it("shows the full name, the street and the phone as it prints", () => {
+  it("has one filter, Status, and says the count and the passes in the header", () => {
+    render(<CustomersScreen data={data} today={TODAY} />)
+    expect(screen.getAllByRole("button", { name: "Status" }).length).toBeGreaterThan(0)
+    expect(screen.getByText(/3 customers, \d+ with a pass\./)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Show archived" })).toBeNull()
+  })
+
+  it("shows the name, the status pill, the property and the Season Pass chip of a pass holder", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     const row = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
-    expect(row.getByText(andrea.address!)).toBeInTheDocument()
-    expect(row.getByText(formatPhone(andrea.phone))).toBeInTheDocument()
-    // The pass reads as its season and status.
-    expect(row.getByText("2027")).toBeInTheDocument()
+    expect(row.getByText(`${andrea.address!}, ${andrea.town}`)).toBeInTheDocument()
     expect(row.getByText("Active")).toHaveAttribute("data-slot", "status-pill")
+    expect(row.getByText("Season Pass 2027")).toHaveAttribute("data-slot", "status-pill")
   })
 
-  it("says Unscheduled and No for a customer whose pass visit has no day, and a day and Yes for one that has", () => {
-    render(<CustomersScreen data={data} today={TODAY} />)
-    const needing = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
-    expect(needing.getByText("Unscheduled")).toBeInTheDocument()
-    expect(needing.getByText("No")).toBeInTheDocument()
-  })
-
-  it("shows None for the contact a read key never sees, and keeps the name", () => {
+  it("reads the property as the town alone and the next visit as None when nothing more is known, never as an old status word", () => {
     const noContact: AdminData = { ...data, clients: data.clients.map(({ email: _e, phone: _p, address: _a, ...rest }) => (void [_e, _p, _a], rest)) }
     render(<CustomersScreen data={noContact} today={TODAY} />)
     const row = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
-    expect(row.getAllByText("None").length).toBeGreaterThanOrEqual(2)
-    expect(screen.queryByText(andrea.email!)).toBeNull()
+    expect(row.getByText(andrea.town)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/Scheduled|Nothing ahead|Last visit|Marketing/)
   })
 
-  it("shows an unpaid attempt as Pending, never Active, and not as something scheduled", () => {
+  it("shows an unpaid attempt as no Season Pass chip and a New or Active customer with nothing ahead", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     const row = within(rowOf(`${amy.firstName} ${amy.lastName}`))
-    expect(row.getByText("Pending")).toHaveAttribute("data-status", "pending")
-    expect(row.queryByText("Active")).toBeNull()
-    expect(row.getByText("Nothing ahead")).toBeInTheDocument()
-    expect(row.getByText("No")).toBeInTheDocument()
+    expect(row.queryByText(/Season Pass 20/)).toBeNull()
+    expect(row.getByText("None")).toBeInTheDocument()
   })
 
   it("says nothing of Jobber", () => {
     render(<CustomersScreen data={data} today={TODAY} defaultSelectedId="c100" />)
     expect(document.body).not.toHaveTextContent(/jobber/i)
     expect(screen.queryByRole("link", { name: /Open in/ })).toBeNull()
+  })
+
+  it("leaves out the Unpaid column for a tech", () => {
+    render(<CustomersScreen data={data} today={TODAY} tech />)
+    expect(headers()).not.toContain("Unpaid")
+  })
+
+  it("leaves out the row's New job for a read-only caller", () => {
+    render(<CustomersScreen data={data} today={TODAY} readOnly />)
+    expect(headers()).not.toContain("Actions")
+    expect(screen.queryByRole("button", { name: /^New job for/ })).toBeNull()
+  })
+})
+
+describe("CustomersScreen on a phone", () => {
+  it("draws each customer as a card: the name, the property, the status pill, the next day, and no bare None or $0", () => {
+    const media = (match: string) => (query: string) => ({ matches: query === match, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })
+    vi.stubGlobal("matchMedia", media("(max-width: 767px)"))
+    onTestFinished(() => void vi.stubGlobal("matchMedia", media("(min-width: 1024px)")))
+    render(<CustomersScreen data={data} today={TODAY} />)
+    const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("data-slot") === "data-grid-card")
+    expect(cards).toHaveLength(3)
+    const card = within(cards.find((c) => c.textContent?.includes(andrea.lastName!))!)
+    expect(card.getByText("Active")).toHaveAttribute("data-slot", "status-pill")
+    expect(card.getByText(`${andrea.address!}, ${andrea.town}`)).toBeInTheDocument()
+    for (const c of cards) expect(c).not.toHaveTextContent(/\bNone\b|\$0/)
   })
 })
 
@@ -82,6 +101,13 @@ describe("CustomersScreen rows", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     expect(within(rowOf(`${andrea.firstName} ${andrea.lastName}`)).getByRole("link", { name: `${andrea.firstName} ${andrea.lastName}` })).toHaveAttribute("href", "/admin/customers/c100")
     expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("the row's New job opens the New job sheet with that customer chosen", async () => {
+    render(<CustomersScreen data={data} today={TODAY} />)
+    await userEvent.click(within(rowOf(`${andrea.firstName} ${andrea.lastName}`)).getByRole("button", { name: `New job for ${andrea.firstName} ${andrea.lastName}` }))
+    const sheet = await screen.findByRole("dialog")
+    expect(within(sheet).getByText(`${andrea.firstName} ${andrea.lastName}`)).toBeInTheDocument()
   })
 
   it("an older ?customer= address opens no panel (the page replaces it)", () => {
