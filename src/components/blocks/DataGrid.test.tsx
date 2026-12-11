@@ -331,6 +331,17 @@ describe("DataGrid cards below md", () => {
   const card = { title: "name", line: ["town"], state: "status", when: ["nextVisit"], money: "charged" }
   afterEach(() => phone(false))
 
+
+  it("puts the money word on the title's line and draws no state the row has not got", () => {
+    phone(true)
+    renderPasses({ card: { title: "name", line: ["town"], when: ["nextVisit"], money: "charged" }, bulkActions: [] })
+    const first = document.querySelector<HTMLElement>('[data-slot="data-grid-card"]')!
+    const top = first.querySelector<HTMLElement>('[data-slot="data-grid-card-top"]')!
+    // the title and the money share the first row; the day line is under them, so a long day line can never push the money to the bottom
+    expect(top.children.length).toBeLessThanOrEqual(2)
+    expect(top.textContent).toContain("Andrea")
+    expect(first.lastElementChild).not.toBe(top)
+  })
   it("renders each row as one card with the declared columns and opens the row from the whole card", async () => {
     phone(true)
     const onOpen = vi.fn()

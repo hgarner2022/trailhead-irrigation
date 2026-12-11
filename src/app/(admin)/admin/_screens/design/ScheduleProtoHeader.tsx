@@ -27,6 +27,8 @@ const TOGGLE = "rounded-none border-0 max-md:min-w-11 max-md:gap-1 max-md:px-2 m
 export function ScheduleProtoHeader({ p }: { p: Proto }) {
   const { view, day } = p
   const range = view === "day" ? shortDay(day) : rangeWords(view, day)
+  // The live List is every visit of the season (its own count line says so), not one week: it has no range to name and nothing to step through.
+  const whole = view === "list" && Boolean(p.listData)
   return (
     <>
       <PageHeader
@@ -40,7 +42,7 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
           )
         }
       />
-      <div data-slot="schedule-phone-date" className="flex items-center gap-1 md:hidden">
+      {!whole && <div data-slot="schedule-phone-date" className="flex items-center gap-1 md:hidden">
         <Button type="button" variant="ghost" size="touch-icon" className="shrink-0" aria-label={`Previous ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, -1))}>
           <ChevronLeft className="size-5" aria-hidden />
         </Button>
@@ -53,9 +55,9 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
             Today
           </Button>
         )}
-      </div>
+      </div>}
       <div data-slot="schedule-toolbar" className="flex items-center gap-x-1 gap-y-2 max-md:mt-2 md:flex-wrap md:gap-x-2">
-        <div role="group" aria-label={`Go to another ${UNIT[view]}`} className="flex items-center max-md:hidden">
+        {!whole && <div role="group" aria-label={`Go to another ${UNIT[view]}`} className="flex items-center max-md:hidden">
           <Button type="button" variant="ghost" size="icon" className="text-navy-light hover:text-navy" aria-label={`Previous ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, -1))}>
             <ChevronLeft className="size-5" aria-hidden />
           </Button>
@@ -65,8 +67,8 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
           <Button type="button" variant="outline" className="ml-1 px-4" onClick={() => p.setDay(p.today)}>
             Today
           </Button>
-        </div>
-        <p data-slot="schedule-range" aria-live="polite" className="type-admin-card mr-2 min-w-0 truncate pl-2 text-navy max-md:hidden">{view === "day" ? rangeWords(view, day) : range}</p>
+        </div>}
+        {!whole && <p data-slot="schedule-range" aria-live="polite" className="type-admin-card mr-2 min-w-0 truncate pl-2 text-navy max-md:hidden">{view === "day" ? rangeWords(view, day) : range}</p>}
         <SegmentedControl label="Schedule view" dense compact options={VIEWS} value={view} onChange={(v) => p.setView(v as View)} className="max-md:min-w-0 max-md:flex-1" />
         <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} compact quiet />
         <div className="flex items-center gap-x-1 gap-y-2 md:ml-auto md:gap-x-2">

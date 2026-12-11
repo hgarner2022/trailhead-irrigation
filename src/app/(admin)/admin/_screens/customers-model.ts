@@ -131,7 +131,7 @@ export function customersContext(rows: CustomerRow[]): string {
   const withPass = rows.filter((r) => r.pass === "active").length
   const needDay = rows.filter((r) => r.nextState === "to-schedule").length
   const scheduled = rows.filter((r) => r.nextState === "booked").length
-  return `${rows.length} customers, ${withPass} with a pass. ${needDay} unscheduled, ${scheduled} scheduled ahead.`
+  return `${rows.length} ${rows.length === 1 ? "customer" : "customers"}, ${withPass} with a pass. ${needDay} unscheduled, ${scheduled} scheduled ahead.`
 }
 
 export const NEXT_WORDS: Record<NextState, string> = { booked: "Scheduled", "to-schedule": "Unscheduled", none: "Nothing ahead" }

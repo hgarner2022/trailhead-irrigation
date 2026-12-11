@@ -52,9 +52,9 @@ const COLUMNS: GridColumnDef<Row>[] = [
     accessorFn: (r) => `${r.title} ${r.preview}`,
     header: "Message",
     cell: ({ row }) => (
-      <span className="block min-w-0 max-w-[28ch]">
+      <span className="block min-w-0 max-w-[36ch]">
         <span className="block font-medium">{row.original.title}</span>
-        <span className="block truncate text-muted-foreground" title={row.original.preview}>{row.original.preview}</span>
+        <span className="block text-muted-foreground [overflow-wrap:anywhere]">{row.original.preview}</span>
       </span>
     ),
   },
@@ -91,7 +91,8 @@ export function MessageTable({ messages, to, compact, toolbar = true }: MessageT
           at: m.at,
           date: shortDate(m.at, TIME_ZONE),
           title: m.direction === "in" ? "Replied by text" : KIND_NAMES[m.kind],
-          preview: firstLine(m.body),
+          // a link in our own text is never printed (the thread's rule): the words stand without it
+          preview: firstLine(m.body).replace(/\s*https?:\/\/\S+/g, ""),
           channel: m.channel,
           to: m.toName ?? (m.channel === "sms" ? to.sms : to.email),
           status: pillOf(m),

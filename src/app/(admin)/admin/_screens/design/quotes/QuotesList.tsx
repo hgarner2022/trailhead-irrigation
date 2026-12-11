@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { QuoteReminderDialog } from "./QuoteDialogs"
 import { QUOTE_TABS, closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, tabCounts, type QuoteListRow, type QuoteTab } from "./quote-list-model"
-import { QUOTE_PILL, ago, dayOf, money, type Channel, type QuoteRecord } from "./quote-model"
+import { QUOTE_PILL, agoDays, dayOf, money, type Channel, type QuoteRecord } from "./quote-model"
 
 // Quotes, a nav item after Jobs (Hannah, Nov 20 2026), the list of the quote records (Nov 22 2026: a quote is its own record, so Drafts are here too, and "New quote" is this page's one filled
 // button). From the top: a row of tiles by stage (Open pipeline, Waiting for an answer with how long the oldest has waited, Approved this month, Declined this month, and Close rate, which is
@@ -105,13 +105,13 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
           r.sentOn ? (
             <span className="flex flex-col whitespace-nowrap leading-tight">
               <span>{dayOf(r.sentOn)}</span>
-              <span className="text-xs text-muted-foreground">{ago(r.sentOn, now)}</span>
+              {agoDays(r.sentOn, now) && <span className="text-xs text-muted-foreground">{agoDays(r.sentOn, now)}</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not sent</span>
           ),
       },
-      { id: "datesText", accessorFn: (r) => (r.sentOn ? `Sent ${dayOf(r.sentOn)}, ${ago(r.sentOn, now)}` : "Not sent"), header: "Sent and age" },
+      { id: "datesText", accessorFn: (r) => (r.sentOn ? [`Sent ${dayOf(r.sentOn)}`, agoDays(r.sentOn, now)].filter(Boolean).join(", ") : "Not sent"), header: "Sent and age" },
       { id: "status", accessorFn: (r) => r.state, header: "Status", meta: { csv: (r) => QUOTE_PILL[(r as QuoteListRow).state].label }, cell: ({ row: { original: r } }) => <StatusPill status={QUOTE_PILL[r.state].status} label={QUOTE_PILL[r.state].label} /> },
       {
         id: "next",

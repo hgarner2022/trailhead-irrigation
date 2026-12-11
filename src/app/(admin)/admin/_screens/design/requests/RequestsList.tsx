@@ -63,7 +63,7 @@ export function RequestsList({ requests, now, onOpen, defaultFilters, known = KN
   const fresh = newCount(requests)
   return (
     <div data-slot="requests-list">
-      <PageHeader title="Requests" context={open.length === 0 ? "No requests yet." : `${open.length} requests. ${fresh} new.`} />
+      <PageHeader title="Requests" context={open.length === 0 ? "No requests yet." : `${open.length} ${open.length === 1 ? "request" : "requests"}. ${fresh} new.`} />
       <DataGrid
         columns={columns}
         card={card}

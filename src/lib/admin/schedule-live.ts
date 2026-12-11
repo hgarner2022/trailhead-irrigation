@@ -56,7 +56,8 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
   const metaOf = (v: Pick<Visit, "clientId" | "clientName" | "town" | "lat" | "lng">): Meta => {
     const c = clientOf(v.clientId)
     const [lng, lat] = TOWN_CENTRES[v.town]
-    return { customer: v.clientName, phone: c?.phone, email: c?.email, lat: v.lat ?? lat, lng: v.lng ?? lng }
+    const address = (c?.properties?.find((p) => p.address)?.address ?? c?.address)?.split(",")[0]?.trim()
+    return { customer: v.clientName, phone: c?.phone, email: c?.email, ...(address ? { address } : {}), lat: v.lat ?? lat, lng: v.lng ?? lng }
   }
   const visits: GridBlock[] = []
   for (const v of data.visits) {

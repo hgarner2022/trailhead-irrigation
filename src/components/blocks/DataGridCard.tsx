@@ -8,7 +8,7 @@ import type { GridTable } from "./data-grid-table"
 import { DataGridEmpty } from "./DataGridEmpty"
 
 // The grid's phone form (docs/DESIGN.md, Tables): below `md` a screen that declares card slots shows each row as one card instead of a
-// sideways table. The row's name is the title line (never truncated: a long name takes its line and the money word wraps under it, right-aligned), `state` is the one line that says where it stands (the status pill), `when` is the
+// sideways table. The row's name is the title line (never truncated; the money word is always on the title's line at the right, and wraps under the title only when the two cannot share it), `state` is the one line that says where it stands (the status pill; left out when the row has none), `when` is the
 // day or next, `money` is the money word at the right, and `line` is an optional quiet second line (the service, the street). The whole
 // card is the row's open action: a link to the record when the grid's first column has an `href` (the same address the table's name link has), else a button
 // calling the same `onOpen`, with the same cells rendered, so a card and a table row can never disagree. Search, filters, the count and the pager stay in DataGrid.
@@ -111,13 +111,15 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
         const href = table.getColumn(nameId)?.columnDef.meta?.href?.(row.original as object)
         const body = (
           <>
-            <span className="min-w-0 flex-auto space-y-1">
-              <span className={nameTone === "plain" ? "block font-medium text-foreground [overflow-wrap:anywhere]" : "block font-medium text-primary-dark [overflow-wrap:anywhere]"}>{cell(slots.title ?? nameId)}</span>
+            <span data-slot="data-grid-card-top" className="flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <span className={nameTone === "plain" ? "block min-w-0 flex-auto font-medium text-foreground [overflow-wrap:anywhere]" : "block min-w-0 flex-auto font-medium text-primary-dark [overflow-wrap:anywhere]"}>{cell(slots.title ?? nameId)}</span>
+              {slots.money && !silent(slots.money) && <span className="ml-auto shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
+            </span>
+            <span className="block w-full min-w-0 space-y-1">
               <Joined parts={parts(slots.line)} className="block type-admin-body text-foreground" />
-              {slots.state && <span className="block">{cell(slots.state)}</span>}
+              {slots.state && !silent(slots.state) && <span className="block">{cell(slots.state)}</span>}
               <Joined parts={parts(slots.when)} className="block type-admin-body text-muted-foreground" />
             </span>
-            {slots.money && !silent(slots.money) && <span className="ml-auto shrink-0 text-right type-admin-body tabular-nums">{cell(slots.money)}</span>}
           </>
         )
         return (

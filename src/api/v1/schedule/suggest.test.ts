@@ -120,3 +120,22 @@ describe("schedule.suggest", () => {
     await db.update(s.visit).set({ status: "cancelled" }).where(eq(s.visit.id, colleague!.id))
   })
 })
+
+describe("a Season Pass visit whose service has no dates of its own", () => {
+  it("is still offered only inside its season's window (the saved windows, else the seed), never in January", async () => {
+    const [target] = await db.select({ jobId: s.visit.jobId }).from(s.visit).where(eq(s.visit.id, TARGET))
+    const [job] = await db.select({ season: s.job.season }).from(s.job).where(eq(s.job.id, target!.jobId))
+    const dated = await db.select({ id: s.service.id, bookableFrom: s.service.bookableFrom, bookableTo: s.service.bookableTo }).from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "turn-on")))
+    await db.update(s.job).set({ season: 2027 }).where(eq(s.job.id, target!.jobId))
+    await db.update(s.service).set({ bookableFrom: null, bookableTo: null }).where(inArray(s.service.id, dated.map((d) => d.id)))
+    try {
+      const out = await callApi(read(NOVEMBER), scheduleSuggest, { visitIds: [TARGET] })
+      const days = out.visits[0]!.days.map((d) => d.day)
+      expect(days.length).toBeGreaterThan(0)
+      expect(days.every((d) => d >= "2027-04-15" && d <= "2027-05-31")).toBe(true)
+    } finally {
+      for (const d of dated) await db.update(s.service).set({ bookableFrom: d.bookableFrom, bookableTo: d.bookableTo }).where(eq(s.service.id, d.id))
+      await db.update(s.job).set({ season: job!.season }).where(eq(s.job.id, target!.jobId))
+    }
+  })
+})

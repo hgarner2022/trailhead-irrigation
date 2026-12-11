@@ -171,6 +171,13 @@ const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", t
 export const dayOf = (iso: string) => DAY.format(new Date(iso))
 export const ago = (iso: string, now: string) => relativeTime(iso, now)
 
+const mountainDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Denver" })
+/** The age of a day (a quote is sent on a day, not at a minute): "3 days ago", and nothing on the day itself, so a quote sent this evening never reads "14 hours ago". */
+export function agoDays(iso: string, now: string): string {
+  const days = Math.round((Date.parse(`${mountainDay(now)}T12:00:00Z`) - Date.parse(`${mountainDay(iso)}T12:00:00Z`)) / 86_400_000)
+  return days >= 1 ? `${days} ${days === 1 ? "day" : "days"} ago` : ""
+}
+
 /** "Quote Q-2026-0007 is out" style facts: how it was sent. */
 export const VIA_WORDS: Record<Channel | "none", string> = { text: "text", email: "email", both: "text and email", none: "no message" }
 
