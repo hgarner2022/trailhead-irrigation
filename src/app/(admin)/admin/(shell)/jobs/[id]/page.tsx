@@ -14,11 +14,11 @@ export const dynamic = "force-dynamic"
 
 /** One job on a page of its own. A job that is not the organization's (or, for a tech, not on one of their visits) reads as one that is not there; `?visit=` opens one of its visits in place. */
 export default async function JobPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ visit?: string }> }) {
-  await requireAdmin()
+  const principal = await requireAdmin()
   const { id } = await params
   const { visit } = await searchParams
   const data = await getAdminData("live")
   const today = new Date().toISOString()
   if (!jobFacts(data, id, today)) return <RecordNotFound section="jobs" />
-  return <JobScreen data={data} today={today} jobId={id} defaultVisitId={visit} actions={jobActions} visitActions={visitActions} />
+  return <JobScreen data={data} today={today} jobId={id} tech={principal.role === "tech"} defaultVisitId={visit} actions={jobActions} visitActions={visitActions} />
 }

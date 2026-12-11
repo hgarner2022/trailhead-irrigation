@@ -40,7 +40,7 @@ test.beforeAll(async () => {
 })
 
 const STATES: { name: string; job: () => Promise<string | undefined>; reads: RegExp; notContains?: RegExp }[] = [
-  { name: "scheduled", job: () => jobOfVisit(VISIT_IDS.mayaComing), reads: /Scheduled/ },
+  { name: "scheduled", job: () => jobOfVisit(VISIT_IDS.mayaComing), reads: /Move/ },
   { name: "today", job: () => jobOfVisit(VISIT_IDS.chrisToday), reads: /Mark complete/ },
   { name: "paid", job: () => jobOfVisit("vis_e2e_maya_past"), reads: /Paid in full/ },
   { name: "invoice-out", job: () => jobOfInvoice("inv_e2e_ivy_out"), reads: /Invoice INV-2026-0902/ },
@@ -71,6 +71,26 @@ for (const state of STATES) {
     }
   })
 }
+
+// The prototype's one-visit page: no Visits card (the band is the visit's facts and the header acts on it), the Property card with the yard's facts and an Edit,
+// Past visits at the street from the property's earlier complete visits, and What's included; a job with two visits has the Visits card.
+test("a one-visit job has no Visits card, and its aside has the Property and the Past visits at the street", async ({ page }) => {
+  await signIn(page, OWNER.email, "/admin")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(`/admin/jobs/${NJ.cut}`)
+  await settled(page)
+  await expect(page.getByRole("region", { name: "Visits", exact: true })).toHaveCount(0)
+  const property = page.getByRole("region", { name: "Property" })
+  await expect(property).toContainText("Zones")
+  await expect(property).toContainText("Must be home")
+  await expect(property.getByRole("button", { name: "Edit" })).toBeVisible()
+  // Nora's other job has a complete visit at this same property
+  const past = page.getByRole("region", { name: /^Past visits at / })
+  await expect(past.getByRole("link", { name: /Repair/ })).toHaveAttribute("href", `/admin/jobs/${NJ.two}`)
+  await page.goto(`/admin/jobs/${NJ.two}`)
+  await settled(page)
+  await expect(page.getByRole("region", { name: "Visits", exact: true })).toBeVisible()
+})
 
 // One unpaid rule (`src/lib/money/unpaid.ts`): only complete, unpaid work is unpaid. A job with one complete visit ($145) and one still scheduled ($95) says $145 unpaid in the band and in Billing, with its
 // Total still $240; a job with nothing complete shows no Unpaid figure in Billing, only that nothing is to bill yet.

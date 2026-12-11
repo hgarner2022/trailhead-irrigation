@@ -7,6 +7,7 @@ import type { PhotoItem } from "@/lib/photos/types"
 import type { PhotoActions } from "./action-types"
 import type { JobActions } from "./job-actions-types"
 import { JobScreen } from "./JobScreen"
+import { withReturnVisit } from "./job-page-fixture"
 import { jobsData, JOBS_TODAY } from "./jobs-fixture"
 import { VisitsScreen } from "./list-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -119,17 +120,39 @@ describe("the job page's Photos", () => {
       </UndoToastProvider>,
     )
 
-  it("shows the photos of the job's visits, grouped by visit, under one heading, with no Add photo", () => {
-    view(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), jobActions(photoActions()))
+  it("a one-visit job groups its photos From the customer and Ours, and Ours has Add photo", () => {
+    view(dataWith(jobsData, [photo(1, "office-paid", { addedBy: "customer", byCustomer: true, canRemove: false }), photo(2, "office-paid")]), jobActions(photoActions()))
+    const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
+    expect(within(section).getByRole("heading", { name: "From Joe" })).toBeInTheDocument()
+    expect(within(section).getByRole("heading", { name: "Ours" })).toBeInTheDocument()
+    expect(section.querySelectorAll('[data-slot="photo"]')).toHaveLength(2)
+    expect(within(section).getByRole("button", { name: "Add photo" })).toBeInTheDocument()
+  })
+
+  it("a job with several visits keeps one group per visit and no Add photo (adding is on each visit)", () => {
+    view(withReturnVisit(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), "job-e"), jobActions(photoActions()))
     const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
     expect(within(section).getByText(/Repair/)).toBeInTheDocument()
     expect(section.querySelectorAll('[data-slot="photo"]')).toHaveLength(2)
     expect(within(section).queryByRole("button", { name: "Add photo" })).toBeNull()
   })
 
-  it("has no Photos section for a job whose visits have none", () => {
-    view(dataWith(jobsData, []), jobActions(photoActions()))
+  it("a one-visit job with no photos still has Ours with Add photo; with several visits and none there is no Photos section; the catalog's fixtures have none", () => {
+    const { unmount } = view(dataWith(jobsData, []), jobActions(photoActions()))
+    const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
+    expect(within(section).getByRole("heading", { name: "Ours" })).toBeInTheDocument()
+    expect(within(section).getByRole("button", { name: "Add photo" })).toBeInTheDocument()
+    unmount()
+    const two = view(withReturnVisit(dataWith(jobsData, []), "job-e"), jobActions(photoActions()))
     expect(jobPage().queryByRole("heading", { name: "Photos" })).toBeNull()
+    two.unmount()
+    view(dataWith(jobsData, undefined), jobActions(photoActions()))
+    expect(jobPage().queryByRole("heading", { name: "Photos" })).toBeNull()
+  })
+
+  it("says Photos are not set up yet when the store has no token", () => {
+    view(dataWith(jobsData, [], false), jobActions(photoActions()))
+    expect(jobPage().getByText("Photos are not set up yet.")).toBeInTheDocument()
   })
 
   it("lets a manager turn a photo on for the customer and a tech only look", async () => {

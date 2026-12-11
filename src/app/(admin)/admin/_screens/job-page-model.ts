@@ -6,10 +6,14 @@
 import type { BillingData } from "./design/job-fixtures"
 import type { PaymentRowData, InvoiceRowData } from "@/components/blocks/BillingTables"
 import type { SummaryItem } from "@/components/blocks/SummaryBand"
-import type { AdminPayment, Visit } from "@/lib/admin/types"
+import type { RecordFact } from "@/components/blocks/RecordPanel"
+import type { AdminData, AdminPayment, JobLine, Visit, Yard } from "@/lib/admin/types"
 import { money, moneySigned, shortDate } from "@/lib/admin/format"
 import { passService } from "@/lib/admin/record-title"
 import { bandItems } from "./design/JobPageParts"
+import type { PastVisit } from "./design/job-fixtures"
+import { propertyFacts } from "./customer-page-model"
+import { jobRows } from "./jobs-model"
 import { nextVisitOf } from "./job-footer-model"
 import type { JobFacts } from "./job-panel-model"
 import { dayLabel, dayOfVisit, timeWords } from "./visit-panel-model"
@@ -92,4 +96,44 @@ export function billingOf(facts: JobFacts, card: { brand?: string; last4?: strin
   if (row.money === "bill-sent" && bill.invoice) return { ...base, paidLine: { tone: "unpaid", title: `${money(row.owed)} unpaid`, text: `Invoice {invoice} sent ${shortDate(bill.invoice.sentOn)}, due ${shortDate(bill.invoice.dueOn)}.`, invoice: { name: bill.invoice.number } } }
   if (row.money === "owed" || row.money === "failed") return { ...base, paidLine: { tone: "unpaid", title: `${money(row.owed)} unpaid`, text: row.money === "failed" ? "The card was declined." : "No invoice yet." } }
   return { ...base, emptyLine: "Nothing to bill until the visit is complete." }
+}
+
+/** The Visits card is for a job with more than one visit; a one-visit job's facts are the band and the header acts on that visit (the prototype's one-visit page). A Season Pass has its season card instead. */
+export const showVisitsCard = (facts: Pick<JobFacts, "pass" | "visits">): boolean => !facts.pass && facts.visits.length > 1
+
+/** The yard the page is at and the property row it is, from the job's visits (the lead visit first): `id` is what `properties.update` takes. */
+export function propertyOfJob(facts: Pick<JobFacts, "visits" | "yard" | "client">, focus?: Visit): { id?: string; yard?: Yard } {
+  const carrier = focus?.propertyId ? focus : facts.visits.find((v) => v.propertyId)
+  const id = carrier?.propertyId ?? (facts.client?.properties?.length === 1 ? facts.client.properties[0]!.id : undefined)
+  const yard = carrier?.property ?? facts.yard
+  return { ...(id ? { id } : {}), ...(yard ? { yard } : {}) }
+}
+
+/** The Property card's rows: zones, controller, backflow, gate code, must be home, access note and the rest, each only when set. Someone who may not see contact details never gets the gate code, the access note or the on-site phone. */
+export function propertyRowsOf(yard: Yard | undefined, canSeeContact: boolean): RecordFact[] {
+  if (!yard) return []
+  return propertyFacts(canSeeContact ? yard : { ...yard, gateCode: undefined, accessNote: undefined, contactPhone: undefined })
+}
+
+/** The visits already complete at this property on other jobs, newest first, in the Past visits card's shape; `total` is all of them (the card shows three). Nothing when the property is not known. */
+export function pastVisitsOf(data: AdminData, jobId: string, propertyId: string | undefined, today: string): { visits: PastVisit[]; total: number } {
+  if (!propertyId) return { visits: [], total: 0 }
+  const earlier = data.visits.filter((v) => v.propertyId === propertyId && v.status === "completed" && v.completedOn && v.jobId && v.jobId !== jobId).sort((a, b) => b.completedOn!.localeCompare(a.completedOn!))
+  if (earlier.length === 0) return { visits: [], total: 0 }
+  const titles = new Map(jobRows(data, today).map((r) => [r.id, r.title]))
+  const visits = earlier.map((v): PastVisit => ({
+    id: v.id,
+    jobId: v.jobId!,
+    date: `${shortDate(v.completedOn!)}, ${v.completedOn!.slice(0, 4)}`,
+    service: titles.get(v.jobId!) ?? "Visit",
+    who: v.personName?.split(" ")[0] ?? "Trailhead",
+    ...(v.notes ? { note: v.notes } : {}),
+  }))
+  return { visits, total: visits.length }
+}
+
+/** The words under a line's name on the page: what the visit includes (the service's description, copied at the sale), led by "2 × $38" when it is more than one, "$0" while nobody has priced it, or "canceled". */
+export function lineSubline(line: Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt" | "description">): string {
+  const lead = line.cancelledAt ? "canceled" : line.unitPrice <= 0 ? "$0" : line.quantity > 1 ? `${line.quantity} × ${money(line.unitPrice)}` : ""
+  return [lead, line.description ?? ""].filter(Boolean).join(" · ")
 }

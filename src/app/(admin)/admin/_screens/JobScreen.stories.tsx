@@ -4,7 +4,8 @@ import { AdminShell } from "@/components/blocks/AdminShell"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { JobScreen } from "./JobScreen"
-import { JOBS_TODAY, billedJobId, cancelledLineJobId, jobsData, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"
+import { JOBS_TODAY, billedJobId, cancelledLineJobId, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"
+import { jobPageData, withReturnVisit } from "./job-page-fixture"
 import { JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf } from "./notes-fixture"
 
 // The job as a page of its own, on the Jobs screen's fixtures (Stage 4 of docs/plans/2026-12-07-build-plan.md), each state at 1280 and 375:
@@ -16,7 +17,7 @@ const meta = {
   title: "Screens/Job page",
   component: JobScreen,
   parameters: { layout: "fullscreen" },
-  args: { data: jobsData, today: JOBS_TODAY, jobId: ownedJobId },
+  args: { data: jobPageData, today: JOBS_TODAY, jobId: ownedJobId },
   render: (args) => (
     <UndoToastProvider>
       <AdminShell current="jobs" user={{ initials: "HG", name: "Hannah" }}>
@@ -69,9 +70,34 @@ export const SeasonPassPhone: Story = { args: { jobId: passJobId }, globals: pho
 export const TechView: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: wide }
 export const TechViewPhone: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: phone }
 
+/** A job with a return visit: the one that draws a Visits card, each row opening that visit in place. */
+export const TwoVisits: Story = {
+  args: { data: withReturnVisit(jobPageData, "job-d"), jobId: "job-d" },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByRole("region", { name: "Visits" })).toBeInTheDocument()
+  },
+}
+export const TwoVisitsPhone: Story = { args: { data: withReturnVisit(jobPageData, "job-d"), jobId: "job-d" }, globals: phone }
+/** A one-visit job has no Visits card: Property (gate code, must be home, access note, Edit), Past visits at the street, What's included with each line's description, and Photos grouped From the customer and Ours. */
+export const OneVisitCards: Story = {
+  args: { jobId: "job-d" },
+  globals: wide,
+  play: async () => {
+    await expect(await body.findByRole("region", { name: "Property" })).toBeInTheDocument()
+    await expect(body.getByText(/^Past visits at /)).toBeInTheDocument()
+    await expect(body.getByText("Ours")).toBeInTheDocument()
+    await expect(body.queryByRole("region", { name: "Visits" })).toBeNull()
+  },
+}
+export const OneVisitCardsPhone: Story = { args: { jobId: "job-d" }, globals: phone }
+/** A technician on their own visit (no readOnly): the Property facts with no Edit. */
+export const TechOwnVisit: Story = { args: { jobId: "job-d", tech: true }, globals: wide }
+export const TechOwnVisitPhone: Story = { args: { jobId: "job-d", tech: true }, globals: phone }
+
 const withStory = (jobId: string, events: Parameters<typeof storyOf>[0], messages: Parameters<typeof storyOf>[1]): AdminData => ({
-  ...jobsData,
-  jobs: jobsData.jobs!.map((j) => (j.id === jobId ? { ...j, timeline: storyOf(events, messages, false) } : j)),
+  ...jobPageData,
+  jobs: jobPageData.jobs!.map((j) => (j.id === jobId ? { ...j, timeline: storyOf(events, messages, false) } : j)),
 })
 /** Notes and history in the aside: a pass job's story, newest first, with the add box. */
 export const NotesAndHistory: Story = {
@@ -83,18 +109,18 @@ export const NotesAndHistory: Story = {
 }
 export const NotesAndHistoryOneOff: Story = { args: { data: withStory(paidJobId, JOE_EVENTS, JOE_MESSAGES), jobId: paidJobId }, globals: wide }
 
-// A job with no visit, no payment and no line: the page's three quiet lines under Visits, What's included and Billing.
+// A job with no visit, no payment and no line: no Visits card (a one-visit job has none), and quiet lines under What's included and Billing.
 const bareJob: AdminData = {
-  ...jobsData,
-  visits: jobsData.visits.filter((v) => v.jobId !== quoteJobId),
-  jobs: (jobsData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
+  ...jobPageData,
+  visits: jobPageData.visits.filter((v) => v.jobId !== quoteJobId),
+  jobs: (jobPageData.jobs ?? []).map((j) => (j.id === quoteJobId ? { ...j, lines: [], payments: [], total: 0 } : j)),
 }
 /** A job with no visits, no lines and no payments. */
 export const NothingYet: Story = {
   args: { data: bareJob, jobId: quoteJobId },
   globals: wide,
   play: async () => {
-    await expect(await body.findByText("No visits yet.")).toBeInTheDocument()
-    await expect(body.getByText("No lines yet.")).toBeInTheDocument()
+    await expect(await body.findByText("No lines yet.")).toBeInTheDocument()
+    await expect(body.queryByRole("region", { name: "Visits" })).toBeNull()
   },
 }

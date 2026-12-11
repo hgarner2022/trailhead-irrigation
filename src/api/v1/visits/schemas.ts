@@ -25,6 +25,7 @@ export const VisitOut = z.object({
   passId: Id.nullable().describe("The Season Pass this visit belongs to: the id of its job when the job is a pass, else null."),
   jobId: Id.describe("The job (the pass or the booked work) this visit belongs to."),
   customerId: Id,
+  propertyId: Id.describe("The property (the yard) this visit is at; properties.update takes it."),
   firstName: z.string(),
   town: Town,
   kind: VisitKind,

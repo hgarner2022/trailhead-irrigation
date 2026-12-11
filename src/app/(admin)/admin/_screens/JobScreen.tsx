@@ -1,14 +1,17 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { BillingCard } from "./design/BillingCard"
 import { MessageTable } from "@/components/blocks/MessageTable"
 import { RecordPage } from "@/components/blocks/RecordPage"
 import type { FooterAction } from "@/components/blocks/RecordFooter"
+import { RecordFacts } from "@/components/blocks/RecordPanel"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { StatusPill } from "@/components/blocks/StatusPill"
+import { TextLink } from "@/components/blocks/TextLink"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { dayOf } from "@/lib/admin/calendar"
@@ -16,12 +19,13 @@ import { TIME_ZONE, money, shortDate } from "@/lib/admin/format"
 import { routePeople } from "@/lib/admin/people"
 import { jobHeading } from "@/lib/admin/record-title"
 import { withoutTextsForOthers, visitBar } from "./visit-bar-model"
-import type { AdminData } from "@/lib/admin/types"
+import type { AdminData, Visit } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
+import { PastVisitsCard } from "./design/JobPageParts"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar } from "./job-footer-model"
 import { jobCollect, jobFacts, type JobFacts } from "./job-panel-model"
-import { bandOfFacts, billingOf, focusVisitOf, pageService } from "./job-page-model"
+import { bandOfFacts, billingOf, focusVisitOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
 import { JobCollectDialog } from "./JobCollect"
@@ -30,9 +34,9 @@ import { JobQuoteLink } from "./JobQuoteLink"
 import { JobVisits } from "./JobVisits"
 import { MoneyPill, StagePill } from "./JobPills"
 import { PanelNotes } from "./PanelNotes"
-import { JobPhotos } from "./PanelPhotos"
+import { JobPhotos, showJobPhotos } from "./PanelPhotos"
+import { PropertyFields } from "./PropertyFields"
 import { CancelDialog, ChangePassDialog, PassSeasonView } from "./PassPanel"
-import { propertyLines } from "./customers-model"
 import { RecordHost } from "./RecordHost"
 import { useRunner } from "./use-runner"
 import { VisitFooter } from "./VisitFooter"
@@ -59,13 +63,20 @@ export interface JobScreenProps {
   /** a visit open over the page on first render (`?visit=`) */
   defaultVisitId?: string
   readOnly?: boolean
+  /** a technician: the page shows no Edit on the Property (docs/ROLES.md) */
+  tech?: boolean
   actions?: JobActions
   visitActions?: VisitActions
 }
 
-function Aside({ facts, readOnly, actions }: { facts: JobFacts; readOnly: boolean; actions?: JobActions }) {
+function Aside({ facts, data, today, focus, readOnly, tech, actions, visitActions }: { facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
+  const router = useRouter()
+  const [editingYard, setEditingYard] = useState(false)
   const { row, client, job } = facts
-  const lines = propertyLines(facts.yard, { canSeeContact: !readOnly })
+  const { id: propertyId, yard } = propertyOfJob(facts, focus)
+  const rows = propertyRowsOf(yard, !readOnly)
+  const canEditYard = !readOnly && !tech && Boolean(propertyId && yard && visitActions)
+  const past = pastVisitsOf(data, job.id, propertyId, today)
   const street = row.property.split(", ")[0] ?? ""
   const town = row.property.split(", ").slice(1).join(", ")
   const quote = !readOnly && actions?.openQuote && (row.stage === "needs-a-quote" || row.stage === "quoted")
@@ -81,15 +92,16 @@ function Aside({ facts, readOnly, actions }: { facts: JobFacts; readOnly: boolea
           <JobQuoteLink jobId={row.id} openQuote={actions!.openQuote!} />
         </SectionCard>
       )}
-      {lines.length > 0 && (
-        <SectionCard title="Property" id="property-h">
-          <ul className="space-y-1 type-admin-body">
-            {lines.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
+      {(rows.length > 0 || editingYard) && (
+        <SectionCard title="Property" id="property-h" action={canEditYard && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined}>
+          {editingYard && propertyId && yard ? (
+            <PropertyFields propertyId={propertyId} yard={yard} actions={visitActions} onDone={() => (setEditingYard(false), router.refresh())} onCancel={() => setEditingYard(false)} />
+          ) : (
+            <RecordFacts divided rows={rows} />
+          )}
         </SectionCard>
       )}
+      {propertyId && <PastVisitsCard street={street || "this property"} visits={past.visits} total={past.total} customerId={row.customerId} />}
       {job.timeline ? (
         <SectionCard title="Notes and history" id="notes-h">
           <PanelNotes bare about="job" aboutId={job.id} timeline={job.timeline} addNote={actions?.addNote} />
@@ -103,7 +115,7 @@ function Aside({ facts, readOnly, actions }: { facts: JobFacts; readOnly: boolea
   )
 }
 
-function JobPageBody({ facts, data, today, readOnly = false, actions, visitActions }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts }) {
+function JobPageBody({ facts, data, today, readOnly = false, tech = false, actions, visitActions }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts }) {
   const { pending, error, done, run } = useRunner()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -185,7 +197,8 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
   const heading = jobHeading({ service, customer: row.name, detail: row.soldOn ? `Sold ${shortDate(row.soldOn)}` : undefined })
   const card = facts.client?.card ?? (pass?.cardLast4 ? { last4: pass.cardLast4 } : undefined)
   const billing = billingOf(facts, card ? { brand: "brand" in card ? (card.brand ?? undefined) : undefined, last4: card.last4 ?? undefined } : undefined, canAct && Boolean(visitActions), canAct && Boolean(visitActions?.remindBill))
-  const photosShown = Boolean(data.photos?.some((p) => facts.visits.some((v) => v.id === p.visitId)))
+  const canceled = row.stage === "cancelled"
+  const photosShown = showJobPhotos(data, facts.visits, canceled)
   const messages = data.messages.filter((m) => facts.visits.some((v) => v.id === m.visitId) || (m.jobId === job.id && (m.kind === "invoice" || m.kind === "invoice-reminder")))
   const refundRow = refunding ? facts.payments.find((p) => p.id === refunding) : undefined
   return (
@@ -209,7 +222,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
           ) : undefined
         }
         band={<SummaryBand items={bandOfFacts(facts, focus)} />}
-        aside={<Aside facts={facts} readOnly={readOnly} actions={actions} />}
+        aside={<Aside facts={facts} data={data} today={today} focus={focus} readOnly={readOnly} tech={tech} actions={actions} visitActions={visitActions} />}
         actions={actionsNode}
       >
         {pass ? (
@@ -218,9 +231,11 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
           </SectionCard>
         ) : (
           <>
-            <SectionCard title="Visits" id="visits-h" flush>
-              <JobVisits visits={facts.visits} today={today} pass={pass} money={row.money} />
-            </SectionCard>
+            {showVisitsCard(facts) && (
+              <SectionCard title="Visits" id="visits-h" flush>
+                <JobVisits visits={facts.visits} today={today} pass={pass} money={row.money} />
+              </SectionCard>
+            )}
             <SectionCard title="What's included" id="included-h">
               <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
             </SectionCard>
@@ -228,7 +243,7 @@ function JobPageBody({ facts, data, today, readOnly = false, actions, visitActio
         )}
         {photosShown && (
           <SectionCard title="Photos" id="photos-h">
-            <JobPhotos headless data={data} visits={facts.visits} readOnly={readOnly} actions={actions?.photos} />
+            <JobPhotos headless data={data} visits={facts.visits} readOnly={readOnly} actions={actions?.photos} first={row.name.split(" ")[0] ?? row.name} canceled={canceled} />
           </SectionCard>
         )}
         <BillingCard data={{ billing }} onRefund={visitActions ? (r) => setRefunding(r.id) : undefined} onRemind={visitActions?.remindBill && canAct ? () => setReminding(true) : undefined} />

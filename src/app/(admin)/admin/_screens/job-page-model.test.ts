@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { bandOfFacts, billingOf, focusVisitOf, pageService } from "./job-page-model"
+import { bandOfFacts, billingOf, focusVisitOf, lineSubline, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { ANA_PROPERTY, ANA_YARD, jobPageData, withReturnVisit } from "./job-page-fixture"
 import { jobFacts } from "./job-panel-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 import { jobRows } from "./jobs-model"
@@ -71,5 +72,46 @@ describe("the job page's model", () => {
     expect(b.summary).toContainEqual(["Total", "$240"])
     expect(b.summary).toContainEqual(["Unpaid", "$145"])
     expect(bandOfFacts(f, focusVisitOf(f.visits)).find((i) => i.label === "Total")).toMatchObject({ value: "$240", sub: "$145 unpaid" })
+  })
+
+  it("draws the Visits card only for a job with more than one visit, never for a Season Pass", () => {
+    expect(showVisitsCard(facts("job-a"))).toBe(false)
+    expect(showVisitsCard(jobFacts(withReturnVisit(jobsData, "job-a"), "job-a", JOBS_TODAY)!)).toBe(true)
+    expect(showVisitsCard(facts("job_p-office"))).toBe(false)
+    expect(showVisitsCard({ pass: undefined, visits: [] })).toBe(false)
+  })
+
+  it("finds the property id and yard on the lead visit, and falls back to the customer's only property", () => {
+    const f = jobFacts(jobPageData, "job-d", JOBS_TODAY)!
+    expect(propertyOfJob(f, focusVisitOf(f.visits))).toEqual({ id: ANA_PROPERTY, yard: ANA_YARD })
+    expect(propertyOfJob({ visits: [], yard: undefined, client: undefined })).toEqual({})
+    const only = { visits: [], yard: ANA_YARD, client: { properties: [{ id: "prop-only", town: "Erie", mustBeHome: false }] } } as unknown as Parameters<typeof propertyOfJob>[0]
+    expect(propertyOfJob(only).id).toBe("prop-only")
+  })
+
+  it("the Property rows read zones, gate code, must be home and the access note, and leave out the contact details for someone who may not see them", () => {
+    const labels = (rows: ReturnType<typeof propertyRowsOf>) => rows.map(([k]) => k)
+    expect(labels(propertyRowsOf(ANA_YARD, true))).toEqual(["Zones", "Controller", "Gate code", "Must be home", "Access note", "Contact", "Contact phone"])
+    expect(propertyRowsOf(ANA_YARD, true).find(([k]) => k === "Must be home")![1]).toBe("Yes")
+    expect(labels(propertyRowsOf(ANA_YARD, false))).toEqual(["Zones", "Controller", "Must be home", "Contact"])
+    expect(propertyRowsOf(undefined, true)).toEqual([])
+  })
+
+  it("Past visits are the property's other complete visits, newest first, with the service, the day, who and the note", () => {
+    const past = pastVisitsOf(jobPageData, "job-d", ANA_PROPERTY, JOBS_TODAY)
+    expect(past.total).toBe(1)
+    expect(past.visits[0]).toMatchObject({ jobId: "job-ana-past", service: "Repair", date: "Oct 14, 2026", who: "Ryan", note: expect.stringContaining("cracked head") })
+    // the job's own visits are not past visits of itself, and an unknown property has none
+    expect(pastVisitsOf(jobPageData, "job-ana-past", ANA_PROPERTY, JOBS_TODAY).visits.map((v) => v.jobId)).toEqual(["job-d"])
+    expect(pastVisitsOf(jobPageData, "job-d", undefined, JOBS_TODAY)).toEqual({ visits: [], total: 0 })
+  })
+
+  it("a line's words under its name: what is included, led by the count and price when more than one, $0 when unpriced, canceled when it is", () => {
+    const base = { quantity: 1, unitPrice: 145, description: "Compressor hookup and a blowout of every zone." }
+    expect(lineSubline(base)).toBe("Compressor hookup and a blowout of every zone.")
+    expect(lineSubline({ ...base, quantity: 12, unitPrice: 38 })).toBe("12 × $38 · Compressor hookup and a blowout of every zone.")
+    expect(lineSubline({ quantity: 1, unitPrice: 0 })).toBe("$0")
+    expect(lineSubline({ ...base, cancelledAt: "2026-11-10T16:00:00Z" })).toBe("canceled · Compressor hookup and a blowout of every zone.")
+    expect(lineSubline({ quantity: 1, unitPrice: 145 })).toBe("")
   })
 })

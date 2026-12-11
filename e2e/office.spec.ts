@@ -28,7 +28,10 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
       await page.waitForURL(/\/admin\/jobs\/[^/?]+$/, { timeout: 5_000 })
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Repair")
       await expect(page.getByText("for Walter Pemberton")).toBeVisible()
-      await expect(page.getByRole("region", { name: "Visits" })).toContainText("Scheduled")
+      // a one-visit job has no Visits card: the band holds the visit's facts and the header acts on the visit (it is today, so Mark complete leads)
+      await expect(page.getByRole("button", { name: "Mark complete" })).toBeVisible()
+      await expect(page.getByRole("region", { name: "Visits", exact: true })).toHaveCount(0)
+      await expect(page.locator('[data-slot="summary-band"]')).toContainText("Aspen Way")
       await expect(page.getByRole("region", { name: "What's included" })).toContainText("$145")
     },
     async () => {

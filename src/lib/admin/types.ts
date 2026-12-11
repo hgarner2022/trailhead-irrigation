@@ -205,6 +205,8 @@ export interface Visit {
   personName?: string
   /** the yard the visit is at; absent for a visit read from the Jobber mirror */
   property?: Yard
+  /** the property row the yard is (what `properties.update` takes); absent for a visit read from the Jobber mirror */
+  propertyId?: string
   /** the customer must be there and has not yet picked a day; the visit waits in the tray for them (scheduling flow, 2026-11-12) */
   awaitingPick?: boolean
   /** a time the customer has been promised (a told window, or a time on a one-off): moving it always texts them, so Move has no "without texting" (`timeBooked`) */
