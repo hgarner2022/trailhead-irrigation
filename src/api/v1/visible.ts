@@ -173,7 +173,7 @@ export function rowInScope(ctx: Pick<Ctx, "principal">, visitColumn: Column, job
   return sql`((${visitColumn} is not null and ${among(visitColumn, visits)}) or (${visitColumn} is null and ${among(jobColumn, jobs)})${byCustomer})`
 }
 
-const RECORD_LABEL: Record<TechRecord, string> = { ...LABEL, pass: "Pass", payment: "Payment", invoice: "Invoice", line: "Line", photo: "Photo", person: "Person", request: "Request", quote: "Quote" }
+const RECORD_LABEL: Record<TechRecord, string> = { ...LABEL, pass: "Pass", payment: "Payment", invoice: "Invoice", line: "Line", photo: "Photo", checklistItem: "Checklist item", person: "Person", request: "Request", quote: "Quote" }
 
 /**
  * THE check a tech's call passes before its handler runs: the record is inside what they see, or the call answers not found, the same
@@ -211,6 +211,9 @@ export async function assertWithinTechScope(ctx: Ctx, kind: TechRecord, id: stri
     if (!row || !seesRow(scope, row)) throw gone
   } else if (kind === "photo") {
     const [row] = await ctx.db.select({ visitId: s.photo.visitId }).from(s.photo).where(and(eq(s.photo.id, id), eq(s.photo.organizationId, org), isNull(s.photo.deletedAt)))
+    if (!row || !sees(scope, "visit", row.visitId)) throw gone
+  } else if (kind === "checklistItem") {
+    const [row] = await ctx.db.select({ visitId: s.checklistItem.visitId }).from(s.checklistItem).where(and(eq(s.checklistItem.id, id), eq(s.checklistItem.organizationId, org)))
     if (!row || !sees(scope, "visit", row.visitId)) throw gone
   } else {
     // a person by their id, or for one season by the old truck id (`personByAnyId`)

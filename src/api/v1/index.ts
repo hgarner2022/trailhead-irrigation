@@ -4,6 +4,7 @@ import { alertsDismiss } from "./alerts/handlers"
 import { apiKeysList, apiKeysCreate, apiKeysRevoke } from "./apikeys/handlers"
 import { areasList, areasCreate, areasUpdate, areasDelete } from "./areas/handlers"
 import { bookingsCreate, bookingsCardSession, bookingsCancel } from "./bookings/handlers"
+import { checklistList, checklistUpdate } from "./checklist/handlers"
 import { conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread } from "./conversations/handlers"
 import { customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
 import { jobsCancel } from "./jobs/cancel"
@@ -42,6 +43,7 @@ export const handlers: AnyHandler[] = [
   apiKeysList, apiKeysCreate, apiKeysRevoke,
   areasList, areasCreate, areasUpdate, areasDelete,
   bookingsCreate, bookingsCardSession, bookingsCancel,
+  checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
   customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord, customersMe, customersUpdateSelf, customersStartCardUpdate,
   eventsList, eventsNote,

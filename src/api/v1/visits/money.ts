@@ -2,6 +2,7 @@ import "server-only"
 import { and, eq } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { ensureChecklist } from "@/lib/checklist/server/ensure"
 import { visitName } from "@/lib/events/names"
 import { whoOf } from "@/lib/events/record"
 import { openInvoiceOf } from "../invoices/queries"
@@ -44,6 +45,8 @@ export const visitsMarkClosed = defineHandler({
     const day = input.completedOn ?? today(ctx)
     if (day > today(ctx)) throw new ApiError("unprocessable", "Done on can't be in the future.")
     await ctx.db.update(s.visit).set({ status: "completed", completedOn: day }).where(eq(s.visit.id, visit.id))
+    // a completed visit always has its own copy of the checklist, made as the service has it now (a no-op when it already has one)
+    await ensureChecklist(ctx.db, ctx.organizationId, visit.id)
     await emitEvent(ctx.db, ctx.organizationId, "visit.done", { visitId: visit.id, completedOn: day }, {
       about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, who: whoOf(ctx), at: ctx.now,
       detail: { name: visitName(visit.kind), completedOn: day },

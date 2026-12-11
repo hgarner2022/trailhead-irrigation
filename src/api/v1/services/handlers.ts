@@ -4,6 +4,8 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
+import { cleanTemplate, MAX_LABEL, templateProblem } from "@/lib/checklist/rules"
+import { templateOf } from "@/lib/checklist/template"
 import { isMonthDay, windowDatesFor } from "@/lib/services-window"
 import { DEFAULT_LEAD_WEEKS } from "@/lib/settings/defaults"
 import { Id, idInput, mountainDay, VisitKind } from "../shared"
@@ -18,6 +20,7 @@ export const ServiceOut = z.object({
   extraZonePrice: z.number().int().nullable(), slotMinutes: z.number().int(), quoteOnly: z.boolean(),
   bookableFrom: z.string().nullable().describe("The first day of the span a visit may fall in, \"MM-DD\", repeating every year; null with bookableTo null is all year."),
   bookableTo: z.string().nullable().describe("The last day of the span, \"MM-DD\"; before bookableFrom wraps New Year."),
+  checklist: z.array(z.string()).describe("The labels a visit of this service is checked against, in order: the saved template, else the default for the service. Empty is no checklist."),
 })
 // No `.default()` here: zod 4 keeps a default through `.partial()`, so a default on a shared field would reset it on every PATCH that left it out. The create input adds the defaults.
 const fields = {
@@ -34,6 +37,7 @@ const createInput = z.object({ ...fields, bookable: fields.bookable.optional(), 
 const out = (r: typeof s.service.$inferSelect) => ({
   id: r.id, key: r.key, name: r.name, description: r.description, kind: r.kind, bookable: r.bookable, taxable: r.taxable, active: r.active,
   minZones: r.minZones, maxZones: r.maxZones, includedZones: r.includedZones, price: r.price, extraZonePrice: r.extraZonePrice, slotMinutes: r.slotMinutes, quoteOnly: r.quoteOnly, bookableFrom: r.bookableFrom, bookableTo: r.bookableTo,
+  checklist: templateOf(r),
 })
 type Ctx = { db: import("@/db/types").Database; organizationId: string }
 
@@ -107,9 +111,18 @@ export const servicesCreate = defineHandler({
 export const servicesUpdate = defineHandler({
   name: "services.update",
   tech: "deny", method: "PATCH", path: "/services/{id}", scope: "admin", summary: "Change a service's name, what it includes, price, zone band, slot length, online booking, the dates it may be booked in, taxable or active. The key does not change; fields left out keep their values.",
-  input: z.object(fields).omit({ key: true }).partial().extend({ id: idInput.shape.id }), output: ServiceOut,
-  async run(ctx, { id, ...changes }) {
+  input: z.object(fields).omit({ key: true }).partial().extend({
+    id: idInput.shape.id,
+    checklistTemplate: z.array(z.string().max(1000)).max(200).optional().describe(`The checklist a visit of this service is checked against. Each label is trimmed (at most ${MAX_LABEL} characters), blanks and duplicates are dropped, at most 30 items; an empty list is no checklist. A visit that already has its copy is not changed.`),
+  }), output: ServiceOut,
+  async run(ctx, { id, checklistTemplate, ...changes }) {
     const before = await load(ctx, id)
+    if (checklistTemplate) {
+      const cleaned = cleanTemplate(checklistTemplate)
+      const problem = templateProblem(cleaned)
+      if (problem) throw new ApiError("unprocessable", problem)
+      Object.assign(changes, { checklistTemplate: cleaned })
+    }
     // Only a field left out is dropped; null reaches the UPDATE and clears the description.
     const defined: Record<string, unknown> = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))
     // Deactivating also closes online booking, as services.deactivate does; reactivating leaves bookable as it is.

@@ -188,6 +188,8 @@ export const service = pgTable(
     bookableFrom: text("bookable_from"),
     bookableTo: text("bookable_to"),
     quoteOnly: boolean("quote_only").notNull().default(false),
+    /** the labels a visit of this service is checked against, in order. Null: never saved, readers use the default template (`checklistFor`); a saved empty list is no checklist. One list per service, written to every zone band. */
+    checklistTemplate: jsonb("checklist_template").$type<string[]>(),
     jobberProductId: text("jobber_product_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -612,6 +614,27 @@ export const event = pgTable(
  * A photo on a visit (docs/DATA_MODEL.md, photo): the file lives in the private Vercel Blob store under `blob_key`, never at a public address, and is read
  * only through `/api/photos/<id>`, which checks who is asking. A soft delete sets `deleted_at`; the file is removed from the store at the same time.
  */
+/** One item of one visit's checklist: a frozen copy of the service's template made the first time the checklist is opened or at Mark complete; never deleted, never shown to the customer. */
+export const checklistItem = pgTable(
+  "checklist_item",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `chk_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    visitId: text("visit_id").notNull().references(() => visit.id),
+    label: text("label").notNull(),
+    position: integer("position").notNull(),
+    done: boolean("done").notNull().default(false),
+    doneBy: text("done_by").references(() => person.id),
+    doneAt: ts("done_at"),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("checklist_item_visit_position_unique").on(t.visitId, t.position),
+    index("checklist_item_visit_idx").on(t.visitId),
+  ],
+)
+
 export const photo = pgTable(
   "photo",
   {
@@ -628,6 +651,8 @@ export const photo = pgTable(
     addedBy: text("added_by").notNull(),
     /** a customer's own photo is always theirs to see (true); a staff photo is shown to the customer only when this is true and the visit is Done */
     shownToCustomer: boolean("shown_to_customer").notNull().default(false),
+    /** the checklist item this photo was taken for; null for an ordinary visit photo */
+    checklistItemId: text("checklist_item_id").references(() => checklistItem.id),
     createdAt: createdAt(),
     deletedAt: ts("deleted_at"),
   },

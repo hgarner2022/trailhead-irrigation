@@ -3,7 +3,7 @@ import type { Scope } from "@/lib/auth/types"
 import type { Ctx } from "./context"
 
 /** The kinds of record a tech's call may name; each is resolved to the visit, job or customer it belongs to (`assertWithinTechScope`). */
-export type TechRecord = "request" | "quote" | "visit" | "job" | "customer" | "property" | "pass" | "payment" | "invoice" | "line" | "photo" | "person"
+export type TechRecord = "request" | "quote" | "visit" | "job" | "customer" | "property" | "pass" | "payment" | "invoice" | "line" | "photo" | "checklistItem" | "person"
 /** One record an input names: its kind and its id. `undefined` (an optional field left out) is skipped; `null` is refused. */
 export type TechRef = readonly [TechRecord, string | null | undefined]
 

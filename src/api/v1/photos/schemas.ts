@@ -16,6 +16,8 @@ export const PhotoOut = z.object({
   addedByName: z.string().nullable(),
   byCustomer: z.boolean(),
   shownToCustomer: z.boolean(),
+  /** the checklist item this photo was taken for; null for an ordinary visit photo, and always null for a customer reading (the checklist is staff only) */
+  checklistItemId: Id.nullable(),
   /** whether this caller may delete it (the person who added it, an owner, a key with the admin scope; a customer their own) */
   canRemove: z.boolean(),
   createdAt: z.string(),

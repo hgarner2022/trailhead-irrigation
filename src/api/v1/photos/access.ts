@@ -167,6 +167,7 @@ export async function shapePhotos(ctx: Ctx, rows: PhotoRow[], visits: Map<string
     addedByName: customer ? null : (names.get(r.addedBy.toLowerCase()) ?? null),
     byCustomer: r.addedBy === "customer",
     shownToCustomer: r.shownToCustomer,
+    checklistItemId: customer ? null : r.checklistItemId,
     canRemove: mayRemove(ctx, r),
     createdAt: r.createdAt.toISOString(),
   }))
