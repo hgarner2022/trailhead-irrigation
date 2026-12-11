@@ -1,5 +1,7 @@
 import "server-only"
 import type * as s from "@/db/schema"
+import { templateWords } from "@/lib/checklist/rules"
+import { templateOf } from "@/lib/checklist/template"
 import type { Leaf } from "../settings/log"
 
 // A service's edits as change log words, one leaf per changed field, named the way the Settings screen names them
@@ -28,5 +30,11 @@ export function serviceLeaves(before: Row, after: Row): Leaf[] {
   add("active", yes(before.active), yes(after.active))
   add("bookable from", date(before.bookableFrom), date(after.bookableFrom))
   add("bookable to", date(before.bookableTo), date(after.bookableTo))
+  // the effective list (saved, else the default), so saving the default as it stands logs nothing; the counts when items were added or removed, else the words
+  const was = templateOf(before)
+  const now = templateOf(after)
+  const count = (n: number) => (n === 0 ? "None" : n === 1 ? "1 item" : `${n} items`)
+  const sizes = was.length !== now.length
+  add("checklist", sizes ? count(was.length) : templateWords(was), sizes ? count(now.length) : templateWords(now))
   return leaves
 }

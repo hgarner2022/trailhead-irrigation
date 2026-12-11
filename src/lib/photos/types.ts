@@ -12,6 +12,8 @@ export interface PhotoItem {
   addedByName: string | null
   byCustomer: boolean
   shownToCustomer: boolean
+  /** staff only: the checklist item this photo was taken for; null for an ordinary visit photo */
+  checklistItemId?: string | null
   canRemove: boolean
   createdAt: string
   /** the customer attached it when they booked (the booking flow's optional Add photos): staff see "Added when booked" */

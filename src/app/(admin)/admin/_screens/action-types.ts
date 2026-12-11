@@ -1,4 +1,5 @@
 import type { TimelineLine } from "@/lib/events/timeline"
+import type { ChecklistRow } from "@/lib/checklist/types"
 import type { PhotoItem } from "@/lib/photos/types"
 
 /**
@@ -16,6 +17,17 @@ export interface PhotoActions {
   add: (visitId: string, blobKey: string) => Promise<Outcome<PhotoItem>>
   show: (photoId: string, shown: boolean) => Promise<Outcome<PhotoItem>>
   remove: (photoId: string) => Promise<Outcome>
+}
+
+/**
+ * What the visit's checklist can do (`(shell)/checklist-actions.ts`): `list` reads the items (the first read makes the visit's own copy of its
+ * service's checklist), `update` ticks, unticks or writes a note, `addPhoto` records a photo whose file the browser already sent to the store, for
+ * one item. Without them (the catalog) the checklist card is not drawn.
+ */
+export interface ChecklistActions {
+  list: (visitId: string) => Promise<Outcome<ChecklistRow[]>>
+  update: (itemId: string, change: { done?: boolean; note?: string | null }) => Promise<Outcome<ChecklistRow>>
+  addPhoto: (visitId: string, blobKey: string, itemId: string) => Promise<Outcome<PhotoItem>>
 }
 
 /** What a note can be added to (`events.note`), and the action that adds one: it answers the note as a line of the story. */

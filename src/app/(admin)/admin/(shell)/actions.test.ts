@@ -374,6 +374,21 @@ describe("services", () => {
     expect(refused).toMatchObject({ ok: false })
     expect((await callApi(ctx, servicesList, {})).data.find((r) => r.key === "repair")!.description).toBe("Find the fault and fix it.")
   })
+  it("saves a changed checklist through services.update, and the live data reads it back", async () => {
+    const ctx = ctxFor(db, owner)
+    const rows = (await callApi(ctx, servicesList, {})).data
+    const edited = rows.map((r) => ({ ...liveService(r), checklist: r.key === "blowout" ? ["Hook up the compressor", "Blow out every zone"] : r.checklist }))
+    expect((await actions.saveSettings(await settingsOf(), edited)).ok).toBe(true)
+    const after = (await callApi(ctx, servicesList, {})).data
+    expect(after.find((r) => r.key === "blowout")!.checklist).toEqual(["Hook up the compressor", "Blow out every zone"])
+    // only the blowout was written: every other service still reads its default
+    expect(after.filter((r) => r.key !== "blowout").map((r) => r.checklist)).toEqual(rows.filter((r) => r.key !== "blowout").map((r) => r.checklist))
+    expect((await getLiveAdminData(ctx)).services?.find((x) => x.key === "blowout")?.checklist).toEqual(["Hook up the compressor", "Blow out every zone"])
+    // too long a list is refused with the API's words and nothing is written
+    const refused = await actions.saveSettings(await settingsOf(), edited.map((i) => (i.key === "blowout" ? { ...i, checklist: Array.from({ length: 31 }, (_, n) => `Step ${n}`) } : i)))
+    expect(refused).toMatchObject({ ok: false })
+    expect((await callApi(ctx, servicesList, {})).data.find((r) => r.key === "blowout")!.checklist).toHaveLength(2)
+  })
   it("deactivates a service from the catalogue and the live data keeps it, inactive", async () => {
     const ctx = ctxFor(db, owner)
     const rows = (await callApi(ctx, servicesList, {})).data

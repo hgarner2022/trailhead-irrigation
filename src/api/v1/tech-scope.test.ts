@@ -34,6 +34,7 @@ import { passesCancel, passesGet, passesList, passesSkipVisit, passesUpdatePrefe
 import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { peopleList, peopleUpdate } from "./people/handlers"
+import { checklistList, checklistUpdate } from "./checklist/handlers"
 import { photosAdd, photosList, photosRemove, photosUpdate } from "./photos/handlers"
 import { jobsGet } from "./portal/jobs"
 import { paymentsReceipt } from "./portal/receipt"
@@ -67,7 +68,7 @@ const notFound = { code: "not_found", status: 404 }
 const forbidden = { code: "forbidden", status: 403 }
 
 /** What is theirs: every id a tech might name to reach a colleague's record. */
-let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; quote: string; person: string; pass: string; legacyPass: string | null }
+let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; checklistItem: string; quote: string; person: string; pass: string; legacyPass: string | null }
 let myPay: string
 let serviceKey: string
 // A person's row is dated before every moment these tests act at (the test clock is April 2027): "what a tech made" counts only the events from the day their row began, and a row
@@ -105,13 +106,14 @@ beforeAll(async () => {
   myPay = pays[0]!.id
   const [line] = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, theirs.jobId)).limit(1)
   const [photo] = await db.insert(s.photo).values({ organizationId: ORG, visitId: theirs.id, jobId: theirs.jobId, customerId: theirs.customerId, blobKey: `photos/${theirs.id}/theirs.png`, contentType: "image/png", bytes: 10, addedBy: tech2.email }).returning()
+  const [theirItem] = await db.insert(s.checklistItem).values({ organizationId: ORG, visitId: theirs.id, label: "Colleague's step", position: 0, note: "Uma's private note" }).returning()
   await db.insert(s.messageLog).values({ organizationId: ORG, customerId: theirs.customerId, visitId: theirs.id, channel: "sms", kind: "note", key: "theirs-1", to: SECRET.phone, body: "For Uma's customer only", status: "sent" })
   // a quote the colleague made for their own customer: a tech sees only the quotes they made (decision 8, Dec 8 2026)
   const [theirQuote] = await db.insert(s.quote).values({ organizationId: ORG, customerId: theirs.customerId, propertyId: theirs.propertyId, number: "Q-2027-0901", createdBy: tech2.email, serviceName: "Christmas lights", lines: [], createdOn: TODAY }).returning()
   const [theirJob] = await db.select().from(s.job).where(eq(s.job.id, theirs.jobId))
   const [service] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "repair"), eq(s.service.active, true))).limit(1)
   serviceKey = service!.key
-  f = { visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, quote: theirQuote!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
+  f = { visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, checklistItem: theirItem!.id, quote: theirQuote!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
 })
 afterAll(() => db.close())
 beforeEach(() => {
@@ -131,6 +133,7 @@ async function fingerprint() {
     db.select().from(s.charge).where(byCustomer(s.charge)).orderBy(asc(s.charge.id)),
     db.select().from(s.invoice).where(byCustomer(s.invoice)).orderBy(asc(s.invoice.id)),
     db.select().from(s.photo).where(byCustomer(s.photo)).orderBy(asc(s.photo.id)),
+    db.select().from(s.checklistItem).where(eq(s.checklistItem.visitId, f.visit)).orderBy(asc(s.checklistItem.id)),
     db.select().from(s.quote).orderBy(asc(s.quote.id)),
     db.select().from(s.request).orderBy(asc(s.request.id)),
     db.select().from(s.consent).where(byCustomer(s.consent)).orderBy(asc(s.consent.id)),
@@ -152,7 +155,7 @@ async function fingerprint() {
 
 /** The words and ids that are the colleague's: none may appear in anything a tech is answered. */
 const markers = () => [
-  f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.line, f.photo, SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email,
+  f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.line, f.photo, f.checklistItem, "Uma's private note", SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email,
   // a colleague is never named, not even as someone free on a day (`schedule.slots`, `schedule.offerDays` answer a tech with their own starts)
   THEM, "Uma Tech",
 ]
@@ -252,6 +255,9 @@ describe("a tech on their own records does what an admin does", () => {
     const blobKey = `photos/${mine.id}/own.png`
     blob.files.set(blobKey, { size: 1000, contentType: "image/png" })
     const photo = await call(tech, photosAdd, { id: mine.id, blobKey })
+    // the checklist of their own visit is theirs; a colleague's item is not found
+    const own = (await call(tech, checklistList, { id: mine.id })).data
+    if (own.length > 0) expect((await call(tech, checklistUpdate, { id: own[0].id, done: true })).done).toBe(true)
     expect((await call(tech, photosList, { id: mine.id })).data.map((p: { id: string }) => p.id)).toContain(photo.id)
     // showing a photo to the customer stays the office's (src/api/v1/photos/access.ts)
     await expect(call(tech, photosUpdate, { id: photo.id, shownToCustomer: true })).rejects.toMatchObject(forbidden)
@@ -594,6 +600,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "payments.refund": [one({ paymentId: f.payment })], "payments.chargeCard": [one({ visitId: f.visit })], "payments.receipt": [one({ id: f.payment })],
   "people.list": [one({})], "people.create": [one({ name: "New Admin", role: "admin", email: "evil@example.com" })], "people.update": [one({ id: ME, role: "admin" })], "people.deactivate": [one({ id: f.person })],
   "photos.add": [one({ id: f.visit, blobKey: `photos/${f.visit}/x.png` })], "photos.list": [one({ id: f.visit })], "photos.listForJob": [one({ id: f.job })],
+  "checklist.list": [one({ id: f.visit })], "checklist.update": [one({ id: f.checklistItem, done: true }), one({ id: f.checklistItem, note: "Hacked" })],
   "photos.update": [one({ id: f.photo, shownToCustomer: true })], "photos.remove": [one({ id: f.photo })],
   "requests.create": [one({})], "requests.list": [one({})], "requests.get": [one({ id: "any" })], "requests.markSeen": [one({ id: "any" })], "requests.sendQuote": [one({ id: "any" })], "requests.archive": [one({ id: "any" })],
   "quotes.create": [one({ customerId: f.customer, serviceName: "Christmas lights" }), one({ customerId: mine.customerId, propertyId: f.property, serviceName: "Christmas lights" })],

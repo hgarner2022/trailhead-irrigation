@@ -122,6 +122,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `people.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `people.list` | GET `read` | Yes, own rows | Only the people whose schedules they may open (`canSeePerson`: themselves). | `edits, moves, confirms and notes their visit`; sweep |
 | `people.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
+| `checklist.list` | GET `read` | Yes, own records | Visit checked, then the photos' `assertCanRead` (a tech: only a visit whose person is them); a customer and the anonymous caller are refused. The first read makes the visit's copy. | `checklist.test`; sweep |
+| `checklist.update` | PATCH `collect` | Yes, own records | The item is resolved to its visit (`checklistItem` ref), then the same rule; refused on a canceled visit. | `checklist.test`; sweep |
 | `photos.add` | POST `read` | Yes, own records | Visit checked, then `assertCanAdd`: only a visit whose person is them (`access.ts`). | `reads their pass and changes it`; sweep |
 | `photos.list` | GET `read` | Yes, own records | Visit checked, then `assertCanRead`: only a visit whose person is them (`access.ts`). | `reads their pass and changes it`; sweep |
 | `photos.listForJob` | GET `read` | Yes, own records | Job checked; of its visits only the ones whose person is them. | `reads their pass and changes it`; sweep |

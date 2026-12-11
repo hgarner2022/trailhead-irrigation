@@ -54,6 +54,13 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   // From the job page: Mark complete (the visit is today, so it leads), How is this paid?, a check; the page reads Paid in full.
   await page.goto(jobPath)
   await settled(page)
+  // The repair's checklist is on the page (the visit's own copy is made when it is first read): tick a step, reload, it is still ticked.
+  await expect(page.getByRole("heading", { name: "Checklist · 0 of 5" })).toBeVisible()
+  await page.getByRole("checkbox", { name: "Find the problem" }).check()
+  await expect(page.getByRole("heading", { name: "Checklist · 1 of 5" })).toBeVisible()
+  await page.reload()
+  await settled(page)
+  await expect(page.getByRole("checkbox", { name: "Find the problem" })).toBeChecked()
   await page.getByRole("button", { name: "Mark complete" }).click()
   await page.getByRole("dialog", { name: "Mark complete" }).getByRole("button", { name: "Mark complete" }).click()
   await orRecover(

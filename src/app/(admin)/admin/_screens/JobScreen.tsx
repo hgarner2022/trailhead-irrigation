@@ -35,6 +35,7 @@ import { JobVisits } from "./JobVisits"
 import { MoneyPill, StagePill } from "./JobPills"
 import { PanelNotes } from "./PanelNotes"
 import { JobPhotos, showJobPhotos } from "./PanelPhotos"
+import { VisitChecklist } from "./VisitChecklist"
 import { PropertyFields } from "./PropertyFields"
 import { CancelDialog, ChangePassDialog, PassSeasonView } from "./PassPanel"
 import { RecordHost } from "./RecordHost"
@@ -241,6 +242,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
             </SectionCard>
           </>
         )}
+        {focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}
         {photosShown && (
           <SectionCard title="Photos" id="photos-h">
             <JobPhotos headless data={data} visits={facts.visits} readOnly={readOnly} actions={actions?.photos} first={row.name.split(" ")[0] ?? row.name} canceled={canceled} />

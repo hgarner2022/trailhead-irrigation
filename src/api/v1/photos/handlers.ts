@@ -37,12 +37,21 @@ export const photosAdd = defineHandler({
   name: "photos.add",
   tech: { refs: (i) => [["visit", i.id]] }, method: "POST", path: "/visits/{id}/photos", scope: "read", customerSelf: true, visitLink: true, status: 201,
   summary: "Record a photo on a visit once the browser has sent the file straight to the private store (a client upload: the server first issues a token for this one visit's folder at `POST /api/photos/upload`, so a 10 MB photo never passes through a function). Give the visit's id and the `blobKey` the upload answered. The server asks the store what it holds, refuses a file over 10 MB or not a JPEG, PNG, HEIC or WebP (and removes it), and writes the photo and one `visit.photo_added` event; nothing is sent to anyone. Staff with the write scope may add to any visit, a tech to a visit they have had, a customer to their own visit that is not canceled (their photo is always theirs to see; a staff photo is shown to the customer only when marked and the visit is Done, and starts shown when added to a Done visit). A read key may not.",
-  input: visitInput.extend({ blobKey: z.string().min(1).max(300).describe("The pathname the upload answered, `photos/<visit id>/<name>`.") }),
+  input: visitInput.extend({
+    blobKey: z.string().min(1).max(300).describe("The pathname the upload answered, `photos/<visit id>/<name>`."),
+    checklistItemId: Id.optional().describe("Staff only: the checklist item of this same visit the photo is for. It is an ordinary visit photo that also carries the item's id."),
+  }),
   output: PhotoOut,
   async run(ctx, input) {
     if (!photosConfigured()) throw new ApiError("unprocessable", PHOTO_WORDS.notSetUp)
     const visit = await loadVisitRow(ctx, input.id)
     await assertCanAdd(ctx, visit)
+    if (input.checklistItemId) {
+      // the checklist is staff only, and an item is on exactly one visit
+      if (ctx.principal.kind === "person" && ctx.principal.type === "customer") throw new ApiError("forbidden", "The checklist is for staff")
+      const [item] = await ctx.db.select({ id: s.checklistItem.id }).from(s.checklistItem).where(and(eq(s.checklistItem.id, input.checklistItemId), eq(s.checklistItem.visitId, visit.id), eq(s.checklistItem.organizationId, ctx.organizationId)))
+      if (!item) throw new ApiError("invalid", "That checklist item is not on this visit", [{ path: "checklistItemId", message: "Not on this visit" }])
+    }
     if (!input.blobKey.startsWith(photoFolder(visit.id)) || input.blobKey.includes("..")) throw new ApiError("invalid", "That file is not in this visit's folder", [{ path: "blobKey", message: "Not this visit's folder" }])
 
     const [already] = await ctx.db.select().from(s.photo).where(eq(s.photo.blobKey, input.blobKey))
@@ -75,7 +84,7 @@ export const photosAdd = defineHandler({
       .values({
         organizationId: ctx.organizationId, visitId: visit.id, jobId: visit.jobId, customerId: visit.customerId,
         blobKey: input.blobKey, contentType: file.contentType.toLowerCase(), bytes: file.size, addedBy: who,
-        shownToCustomer: byCustomer || visit.status === "completed", createdAt: ctx.now,
+        shownToCustomer: byCustomer || visit.status === "completed", checklistItemId: input.checklistItemId ?? null, createdAt: ctx.now,
       })
       .returning()
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit.photo_added", detail: { photoId: row!.id, name: visitName(visit.kind) }, who, at: ctx.now })
