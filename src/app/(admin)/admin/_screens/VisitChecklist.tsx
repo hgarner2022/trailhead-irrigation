@@ -39,13 +39,21 @@ export interface VisitChecklistProps {
   className?: string
 }
 
-export function VisitChecklist({ visitId, actions, bare, tech = false, send, photoUrl, className }: VisitChecklistProps) {
+/** One visit's checklist; another visit starts over (the key), so nothing of the last one shows. */
+export function VisitChecklist(props: VisitChecklistProps) {
+  return <VisitChecklistFor key={props.visitId} {...props} />
+}
+
+function VisitChecklistFor({ visitId, actions, bare, tech = false, send, photoUrl, className }: VisitChecklistProps) {
   const [rows, setRows] = useState<ChecklistRow[] | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [local, setLocal] = useState<Record<string, Local>>({})
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const latest = useRef({ actions, rows })
-  latest.current = { actions, rows }
+  // kept current after every render, first of the effects so the others read the newest
+  useEffect(() => {
+    latest.current = { actions, rows }
+  })
 
   const patchLocal = useCallback((id: string, patch: Local) => setLocal((l) => ({ ...l, [id]: { ...l[id], ...patch } })), [])
 
@@ -53,13 +61,15 @@ export function VisitChecklist({ visitId, actions, bare, tech = false, send, pho
   const load = useCallback(() => {
     const ask = latest.current.actions
     if (!ask) return
-    setFailed(null)
-    void ask.list(visitId).then((out) => (out.ok ? setRows(out.data) : setFailed(out.message)))
+    void ask.list(visitId).then((out) => {
+      if (out.ok) {
+        setFailed(null)
+        setRows(out.data)
+      } else setFailed(out.message)
+    })
   }, [visitId])
 
   useEffect(() => {
-    setRows(null)
-    setLocal({})
     load()
   }, [load])
 
