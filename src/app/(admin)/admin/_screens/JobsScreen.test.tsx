@@ -63,37 +63,38 @@ describe("JobsScreen", () => {
   it("has the columns in order and a row for each job, the invoices that are out first", () => {
     view()
     const headers = within(document.querySelector('[data-slot="data-grid-table"]') as HTMLElement).getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers).toEqual(["Customer", "Job", "Property", "Status", "Total", "Money", "Next"])
+    expect(headers).toEqual(["Job", "Customer", "Status", "Visits", "Total", "Billing", "Next"])
     const first = within(gridRows()[0]!).getAllByRole("cell").map((c) => c.textContent)
-    expect(first[0]).toBe("Kim Lowe")
-    expect(first).toContain("$145 · Past due since Nov 3")
-    expect(within(gridRows()[1]!).getAllByRole("cell")[0]).toHaveTextContent("Ben Cole")
-    expect(within(gridRows()[1]!).getByText("$145 · Invoice sent, due Nov 24")).toBeInTheDocument()
+    expect(first[0]).toBe("Repair")
+    expect(first[1]).toMatch(/^Kim Lowe/)
+    expect(first).toContain("Past due since Nov 3")
+    expect(within(gridRows()[1]!).getAllByRole("cell")[1]).toHaveTextContent("Ben Cole")
+    expect(within(gridRows()[1]!).getByText("Invoice sent, due Nov 24")).toBeInTheDocument()
   })
 
-  it("says each stage in the five words and Money in the words of the payment rows", () => {
+  it("says each status in the design's words and Billing in the words of the payment rows", () => {
     view()
     const all = document.body.textContent ?? ""
-    for (const word of ["Needs a quote", "Open", "Complete", "Canceled", "$145 unpaid", "$0"]) expect(all).toContain(word)
+    for (const word of ["Needs a quote", "Scheduled", "Complete", "Canceled", "$145 unpaid", "Paid, check", "$0"]) expect(all).toContain(word)
     for (const word of ["Charged", "Owed", "request"]) expect(all.toLowerCase()).not.toContain(word.toLowerCase())
   })
 
-  it("has the Status, Money, Job and Season filters", () => {
+  it("has the Status, Who, Billing and Job filters", () => {
     view()
     const chips = [...document.querySelectorAll('[data-slot="data-grid-chip"]')].map((c) => c.textContent?.trim())
-    expect(chips).toEqual(["Status", "Money", "Job", "Season"])
+    expect(chips).toEqual(["Status", "Who", "Billing", "Job"])
     expect(screen.getByRole("searchbox")).toHaveAttribute("placeholder", "Search by name or street")
     expect(screen.getByRole("button", { name: /Export/ })).toBeInTheDocument()
   })
 
-  it("the invoices out chip applies the Money filter and shows the jobs with an open invoice, oldest due day first", async () => {
+  it("the invoices out chip applies the Billing filter and shows the jobs with an open invoice, oldest due day first", async () => {
     view()
     const chip = screen.getByRole("button", { name: "2 invoices out" })
     expect(chip).toHaveAttribute("aria-pressed", "false")
     await userEvent.click(chip)
     expect(screen.getByRole("button", { name: "2 invoices out" })).toHaveAttribute("aria-pressed", "true")
-    const names = gridRows().map((r) => within(r).getAllByRole("cell")[0]!.textContent)
-    expect(names).toEqual(["Kim Lowe", "Ben Cole"])
+    const names = gridRows().map((r) => within(r).getAllByRole("cell")[1]!.textContent)
+    expect(names).toEqual([expect.stringMatching(/^Kim Lowe/), expect.stringMatching(/^Ben Cole/)])
     await userEvent.click(screen.getByRole("button", { name: "2 invoices out" }))
     expect(gridRows().length).toBeGreaterThan(2)
   })
@@ -101,16 +102,16 @@ describe("JobsScreen", () => {
   it("finds a job by street and by pass number", async () => {
     view()
     await userEvent.type(screen.getByRole("searchbox"), "Spruce")
-    expect(gridRows().map((r) => within(r).getAllByRole("cell")[0]!.textContent)).toEqual(["Ben Cole"])
+    expect(gridRows().map((r) => within(r).getAllByRole("cell")[1]!.textContent)).toEqual([expect.stringMatching(/^Ben Cole/)])
   })
 })
 
 describe("opening a job", () => {
-  it("a row's name goes to the job's own page, not a panel", async () => {
+  it("a row's job goes to the job's own page, not a panel", async () => {
     const push = vi.fn()
     vi.spyOn(await import("next/navigation"), "useRouter").mockReturnValue({ push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() } as never)
     view()
-    await userEvent.click(within(gridRows()[1]!).getByRole("button", { name: "Ben Cole" }))
+    await userEvent.click(within(gridRows()[1]!).getByRole("button", { name: "Repair" }))
     expect(push).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/jobs\/job-/))
     expect(screen.queryByRole("dialog")).toBeNull()
   })

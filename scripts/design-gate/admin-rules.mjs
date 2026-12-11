@@ -23,7 +23,6 @@ export const NEW_BLOCKS = ["RecordPanel", "RecordFooter", "ConfirmDialog", "Spli
 export const ALLOW = {
   // columns and words: the grids get their final columns (step 9)
   "_screens/customers-columns.tsx": { columns: "Nov 18 2026, step 9: the final column sets (ten today, eight then)" },
-  "_screens/jobs-columns.tsx": { columns: "Nov 18 2026, step 9: the final column sets (nine today, eight then)" },
   // overlays: New job moves onto the sheet recipe (step 2)
   "_screens/NewJob.tsx": { overlays: "Nov 18 2026, step 2: New job becomes SidePanel variant sheet", "no-table-label": "Nov 18 2026, step 2: New job's fields become FormRows" },
   // forms: New job's fields become FormRows with the sheet recipe (step 2)

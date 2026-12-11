@@ -1,4 +1,4 @@
-import type { GridJob, GridStatus, BillingState } from "../JobsGridDesign"
+import type { GridJob, GridStage, GridStatus, BillingState } from "../JobsGridDesign"
 import { type JobPageData, type JobState, jobPageOf } from "../job-fixtures"
 import { FALL, SPRING, passPageFromTrips, passPageOf, returnTripOf, tripOf, type MultiTripData, type PassState } from "../trip-fixtures"
 import type { PageCustomer } from "../JobPageTrips"
@@ -25,7 +25,7 @@ function withLive(r: GridJob): GridJob {
   const v = live?.(r.id)
   if (!v || r.stage === "done" || r.stage === "cancelled" || v.done) return r
   if (v.day === null) return { ...r, next: "Unscheduled", who: NOONE }
-  const stage: GridStatus = r.stage === "unscheduled" || r.stage === "scheduled" || r.stage === "today" || r.stage === "late" ? (v.day === WEEK_TODAY ? "today" : v.day < WEEK_TODAY ? "late" : "scheduled") : r.stage
+  const stage: GridStage = r.stage === "unscheduled" || r.stage === "scheduled" || r.stage === "today" || r.stage === "late" ? (v.day === WEEK_TODAY ? "today" : v.day < WEEK_TODAY ? "late" : "scheduled") : r.stage
   return { ...r, stage, next: v.day === WEEK_TODAY ? "Today" : weekDayShort(v.day), who: v.personName }
 }
 import { money } from "@/lib/admin/format"
