@@ -36,7 +36,7 @@ The prototype writes no migration (pushed branches share the production database
 2. Remove the `owner` and `manager` values from `AdminRole` (`src/lib/auth/allow.ts`) and `ROLE_SCOPES` (`src/lib/auth/principal.ts`), and the API's `owner` input.
 3. Done Dec 2 2026 (`docs/plans/2026-12-02-tech-scope.md`): a tech holds `write`, limited to the records they see, with Reports, Settings, People and API keys refused. The live admin pages no longer pass `readOnly` for a tech; Settings and Reports send a tech Home.
 4. `queueStaffMessage` and `queueStaffText` select `role in ('owner', 'admin')`; after step 1, `role = 'admin'`.
-5. Checklists wait on their own feature.
+5. Checklists are live (Dec 11 2026): a tech ticks, notes and photographs the items of their own visits (`checklist.list`, `checklist.update`, a photo with `checklistItemId`); the checklist TEMPLATE is edited in Settings › Services, which stays an admin's, so an empty checklist draws nothing for a tech (the card's empty sentence points to Settings).
 
 
 Phone app (Dec 2 2026): Reports and Settings are desktop only for everyone. Ryan's Home in the phone app shows today's four money figures (Today, Done, Ahead, Unpaid); the month's Reports stay on the desktop. A tech sees prices and Paid / Unpaid on his own stops, never totals. Tabs: Ryan Home, Schedule, Jobs, Needs action, More; a tech Home, Schedule, Needs action (one Home for both: a tech's is his own visits and counts only).

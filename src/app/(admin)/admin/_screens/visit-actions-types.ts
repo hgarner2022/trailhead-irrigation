@@ -1,6 +1,6 @@
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { OfferedDay } from "@/lib/admin/schedule-offers"
-import type { AddNote, Outcome, PhotoActions } from "./action-types"
+import type { AddNote, ChecklistActions, Outcome, PhotoActions } from "./action-types"
 
 /** Where a visit was before a routine action, so Undo can put it back. */
 export interface Where {
@@ -105,6 +105,8 @@ export interface VisitActions {
   addNote: AddNote
   /** the Photos block's three actions; without them (the catalog) the block shows the photos and Add photo only logs */
   photos?: PhotoActions
+  /** the visit's checklist: read when the card mounts, tick, note and a photo for one item */
+  checklist?: ChecklistActions
   cancel: (visitId: string, reason?: string) => Promise<Outcome>
   /** `properties.update`: the yard's nine facts, from the customer panel's Property block */
   updateProperty: (propertyId: string, changes: YardChanges) => Promise<Outcome>

@@ -19,6 +19,7 @@ import { propertyLines, yardFromPass } from "./customers-model"
 import { photosAddedWords } from "@/components/blocks/Photos"
 import { PanelNotes } from "./PanelNotes"
 import { VisitPhotos } from "./PanelPhotos"
+import { VisitChecklist } from "./VisitChecklist"
 import { RecordLink } from "./RecordHost"
 import { BillBlock } from "./VisitBill"
 import { VisitFooter } from "./VisitFooter"
@@ -239,6 +240,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
         <>
           <AtTheProperty facts={facts} readOnly={readOnly} />
           {facts.line?.description ? <Included text={facts.line.description} /> : null}
+          {visit.status !== "cancelled" && !visit.skipped && <VisitChecklist bare visitId={visit.id} actions={actions?.checklist} tech={Boolean(data.ownCustomerIds)} />}
           <VisitPhotos data={data} visitId={visit.id} visitDone={visit.status === "completed"} readOnly={readOnly} actions={actions?.photos} />
           <PanelNotes about="visit" aboutId={visit.id} timeline={visit.timeline} addNote={actions?.addNote} />
           {/* The plain row stays for a visit whose story is missing (the catalog's fixtures) or empty, so a note a person typed never disappears. */}
