@@ -10,7 +10,7 @@ import { money, shortDate, TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
-import { jobMoney as moneyOfJob } from "@/lib/money/words"
+import { jobMoney as moneyOfJob, METHOD_WORDS } from "@/lib/money/words"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { SERVICE_LIST, type ServiceKind } from "@/lib/services"
 import { serviceGroups, type ServiceGroup } from "./new-job-model"
@@ -63,8 +63,39 @@ export interface JobRow {
   billDue?: string
   /** the day the next visit has ("2026-11-19"), when one does */
   nextDay?: string
-  /** "Thu, Nov 19", "Unscheduled" or "None" */
+  /** "Thu, Nov 19", "Today", "Unscheduled" or "None" */
   nextText: string
+  /** where the work stands today, read from the visits ahead: Today, Late, Scheduled, Unscheduled, else the stage's own word */
+  work: JobWork
+  /** the person on the job's next visit (the last one's for a finished job), "No one yet" when nobody has it */
+  who: string
+  /** the Billing column: the money word alone ("Paid, card", "Invoice sent, due Nov 19", "Past due since Nov 6", "$145 unpaid"), empty while nothing is billed */
+  billing: string
+}
+
+export type JobWork = "today" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled" | "needs-a-quote" | "quoted"
+export const NO_ONE = "No one yet"
+
+/** The Billing column's words (no amount in front of an invoice: the Total column has it). Paid says how when one way paid it all. */
+export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total" | "owed" | "words" | "paid">, invoice: Pick<AdminInvoice, "dueOn"> | undefined, payments: readonly { amount: number; method: string; status: string }[]): string {
+  switch (state) {
+    case "paid": {
+      const ways = new Set(payments.filter((p) => p.status === "succeeded" && p.amount > 0).map((p) => METHOD_WORDS[p.method] ?? ""))
+      const how = ways.size === 1 ? [...ways][0] : ""
+      return how ? `Paid, ${how}` : "Paid"
+    }
+    case "owed":
+      return m.words
+    case "bill-sent":
+      return `Invoice sent${invoice ? `, due ${shortDate(invoice.dueOn)}` : ""}`
+    case "overdue":
+      return `Past due since ${invoice ? shortDate(invoice.dueOn) : "its due day"}`
+    case "failed":
+      return "Failed"
+    default:
+      // nothing is due yet: what arrived beforehand (a deposit), else nothing
+      return m.paid ? `${money(m.paid)} paid` : ""
+  }
 }
 
 export const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
@@ -178,7 +209,10 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       const owed = jobUnpaid(job, visits)
       const state = stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
       const ahead = live.filter((v) => v.status !== "completed")
-      const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d) && d! >= day).sort()
+      // every day still ahead of the work, a passed one included (a Late visit's day is its Next)
+      const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d)).sort()
+      const lead = ahead.length ? ahead.reduce((a, b) => ((dayOfVisit(b) ?? "9999") < (dayOfVisit(a) ?? "9999") ? b : a)) : live[live.length - 1]
+      const work: JobWork = stage === "open" ? (days.length === 0 ? "unscheduled" : days[0]! < day ? "late" : days[0] === day ? "today" : "scheduled") : stage
       const season = pass?.season ?? (job.soldOn ? Number(job.soldOn.slice(0, 4)) : Number(day.slice(0, 4)))
       const street = clientAddress(client)
       return {
@@ -211,21 +245,20 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
         balance: m.owed,
         ...(job.invoice ? { billDue: job.invoice.dueOn } : {}),
         ...(days[0] ? { nextDay: days[0] } : {}),
-        nextText: days[0] ? dayLabel(days[0]) : ahead.length ? "Unscheduled" : "None",
+        nextText: days[0] ? (days[0] === day ? "Today" : dayLabel(days[0])) : ahead.length ? "Unscheduled" : "None",
+        work,
+        who: lead?.personName ?? NO_ONE,
+        billing: stage === "cancelled" && state === "not-yet" ? "" : billingWords(state, { ...m, owed, words: owed !== m.owed ? `${money(owed)} unpaid` : m.words }, job.invoice, job.payments ?? visits.flatMap((v) => v.payments ?? [])),
       }
     })
   // The invoices that are out come first, the oldest due day on top; then the newest sale.
   return rows.sort((a, b) => Number(Boolean(b.billDue)) - Number(Boolean(a.billDue)) || (a.billDue ?? "").localeCompare(b.billDue ?? "") || (b.soldOn ?? "").localeCompare(a.soldOn ?? "") || a.name.localeCompare(b.name))
 }
 
-export const STAGE_OPTIONS = (Object.keys(STAGE_WORDS) as JobStage[]).map((value) => ({ value, label: STAGE_WORDS[value] }))
 /** What Collect payment asks for: the work complete and unpaid, else (a deposit before the work) what is still to pay on the whole job. */
 export const collectAmount = (row: Pick<JobRow, "owed" | "balance">): number => (row.owed > 0 ? row.owed : row.balance)
 
 export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed" }
-export const MONEY_OPTIONS = (Object.keys(MONEY_STATE_WORDS) as (keyof typeof MONEY_STATE_WORDS)[]).map((value) => ({ value, label: MONEY_STATE_WORDS[value] }))
-/** The seasons the rows are from, newest first, as Season filter options. */
-export const seasonOptions = (rows: JobRow[]) => [...new Set(rows.map((r) => r.season))].sort((a, b) => b - a).map((s) => ({ value: String(s), label: String(s) }))
 
 /** The Money values the "invoices out" chip applies: a invoice sent and an invoice past its due day. */
 export const BILLS_OUT: JobMoneyState[] = ["bill-sent", "overdue"]

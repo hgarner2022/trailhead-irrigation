@@ -2,23 +2,22 @@
 
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { DataGrid } from "@/components/blocks/DataGrid"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import type { AdminData } from "@/lib/admin/types"
 import type { JobActions } from "./job-actions-types"
-import { jobColumns, jobCard } from "./jobs-columns"
-import { BILLS_OUT, MONEY_OPTIONS, STAGE_OPTIONS, billsChip, billsOut, jobRows, jobsContext, seasonOptions, serviceOptions, type JobRow } from "./jobs-model"
+import { JobsGrid } from "./design/JobsGridDesign"
+import { BILLING_OPTIONS, INVOICES_OUT, gridJobOf, statusOptionsOf, whoOptionsOf } from "./jobs-grid-model"
+import { billsChip, billsOut, jobRows, jobsContext, serviceOptions, type JobRow } from "./jobs-model"
 import { NewJobButton } from "./NewJob"
 import type { VisitActions } from "./visit-actions-types"
 import { RecordHost, useOpenRecord } from "./RecordHost"
 import { initialRecord } from "@/lib/admin/record-url"
 
-// Every job of the season: a Season Pass or a one-off (repair, installation, other), one row each, on the one data grid. A
-// customer has jobs and a job is done in visits (docs/DESIGN.md), so this is the parent of Visits: Customer, Job, Property, Sold,
-// Status, Visits, Total, Money and Next; filters for Status, Money, Job and Season; search by name, street or pass number; Sold and Visits start under Columns so the rest fit a laptop; Export
-// like the others; New job in the header. The invoices that are out come first, and "N invoices out" in the header applies the Money
-// filter that shows them. A row opens the job panel over the grid (a drawer on a laptop, a sheet on a phone); a visit in the panel
-// opens the visit panel. Client because the open job is state; the route's page.tsx supplies `data`, `today` and the actions.
+// Every job of the season: a Season Pass or a one-off, one row each. The grid is the prototype's (`design/JobsGridDesign.tsx`, Dec 10 2026):
+// Job (the row's one link), Customer (the street under the name), Status, Visits, Total, Billing and Next; filters Status, Who, Billing and Job;
+// search by name, street, phone or pass number; Export; New job in the header. `jobs-grid-model.ts` is the one translator from the app's rows.
+// The invoices that are out come first, and "N invoices out" in the header applies the Billing filter that shows them. A row opens the job's
+// page. Client because the open record is state; the route's page.tsx supplies `data`, `today` and the actions.
 
 export interface JobsScreenProps {
   data: AdminData
@@ -41,45 +40,29 @@ export interface JobsScreenProps {
 
 function Grid({ rows, services, defaultFilters }: { rows: JobRow[]; services: AdminData["services"]; defaultFilters?: JobsScreenProps["defaultFilters"] }) {
   const host = useOpenRecord()
-  const filters = useMemo(
-    () => [
-      { column: "stage", label: "Status", options: STAGE_OPTIONS },
-      { column: "money", label: "Money", options: MONEY_OPTIONS },
-      { column: "kind", label: "Job", options: serviceOptions(services, rows) },
-      { column: "season", label: "Season", options: seasonOptions(rows) },
-    ],
-    [rows, services],
-  )
+  const grid = useMemo(() => rows.map(gridJobOf), [rows])
   return (
-    <DataGrid
-      columns={jobColumns}
-      card={jobCard}
-      data={rows}
-      getRowId={(r) => r.id}
-      search={{ column: "name", placeholder: "Search by name or street" }}
-      filters={filters}
-      onOpen={(row) => host?.open("job", row.id)}
-      rowOpens
-      exportName="jobs"
-      hiddenColumns={["season", "visits"]}
+    <JobsGrid
+      rows={grid}
       defaultFilters={defaultFilters}
-      pageSize={25}
-      noMatchTitle="No jobs match."
-      emptyTitle="No jobs yet"
-      emptyLine="Jobs appear here as passes are sold and work is booked. Add one with New job."
+      onOpen={(row) => host?.open("job", row.id)}
+      statusOptions={statusOptionsOf(grid)}
+      whoOptions={whoOptionsOf(grid)}
+      billingOptions={BILLING_OPTIONS}
+      serviceOptions={serviceOptions(services, rows)}
     />
   )
 }
 
 export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly = false, actions, visitActions, defaultFilters }: JobsScreenProps) {
   const rows = useMemo(() => jobRows(data, today), [data, today])
-  // The grid reads its filters once, so the "invoices out" chip starts it over: with the Money filter set to the two invoice states, or
+  // The grid reads its filters once, so the "invoices out" chip starts it over: with the Billing filter set to the two invoice states, or
   // with none when pressed again.
   const [applied, setApplied] = useState(defaultFilters)
   const [gridKey, setGridKey] = useState(0)
-  const billsOn = Boolean(applied?.some((f) => f.column === "money" && BILLS_OUT.every((v) => f.values.includes(v))))
+  const billsOn = Boolean(applied?.some((f) => f.column === "billing" && INVOICES_OUT.every((v) => f.values.includes(v))))
   const toggleBills = () => {
-    setApplied(billsOn ? undefined : [{ column: "money", values: [...BILLS_OUT] }])
+    setApplied(billsOn ? undefined : [{ column: "billing", values: [...INVOICES_OUT] }])
     setGridKey((k) => k + 1)
   }
   const out = billsOut(rows)

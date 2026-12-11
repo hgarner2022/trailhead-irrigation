@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { columnId, type GridColumnDef } from "@/components/blocks/data-grid-table"
 import { customerCard, customerColumns } from "./customers-columns"
-import { jobCard, jobColumns } from "./jobs-columns"
+import { jobGridCard as jobCard, jobGridColumns as jobColumns } from "./design/JobsGridDesign"
 import { visitCard, visitColumns } from "./visits-columns"
 
 // Each screen's card names columns of its own grid; a typo would leave a card without its status or money word.
@@ -19,8 +19,8 @@ describe("the screens' phone cards", () => {
     for (const id of ids(card)) expect(known).toContain(id)
     expect(card.title).toBe(known[0])
   })
-  it("Jobs carries status, next and money; Customers the next day and unpaid; the List who and the day", () => {
-    expect(jobCard).toMatchObject({ state: "stage", when: ["next"], money: "money" })
+  it("Jobs carries status, next and billing; Customers the next day and unpaid; the List who and the day", () => {
+    expect(jobCard).toMatchObject({ state: "stage", when: ["next"], money: "billing" })
     expect(customerCard).toMatchObject({ when: ["nextKey"], money: "unpaid" })
     expect(visitCard.when).toEqual(["day", "time", "personId"])
     expect(visitCard.money).toBe("money")
