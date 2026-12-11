@@ -5,6 +5,7 @@ import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { JobActions } from "./job-actions-types"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import { ANA_PROPERTY, jobPageData, withReturnVisit } from "./job-page-fixture"
 import type { VisitActions } from "./visit-actions-types"
 
 beforeAll(() => {
@@ -58,7 +59,14 @@ describe("the job page", () => {
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Repair")
     expect(document.querySelector('[data-slot="record-page"]')).toHaveTextContent(/for .+ · Sold/)
     expect(page().getByRole("link", { name: /Jobs/ })).toHaveAttribute("href", "/admin/jobs")
-    for (const name of ["Visits", "What's included", "Billing", "Messages"]) expect(page().getByRole("region", { name })).toBeInTheDocument()
+    for (const name of ["What's included", "Billing", "Messages"]) expect(page().getByRole("region", { name })).toBeInTheDocument()
+    // a one-visit job has no Visits card: the band is its visit's facts and the header acts on it
+    expect(page().queryByRole("region", { name: "Visits" })).toBeNull()
+  })
+
+  it("a job with more than one visit has a Visits card", () => {
+    view("job-d", { data: withReturnVisit(jobsData, "job-d") })
+    expect(page().getByRole("region", { name: "Visits" })).toBeInTheDocument()
   })
 
   it("names a Season Pass with its season and shows the season in place of lines and visits", () => {
@@ -88,7 +96,7 @@ describe("the job page", () => {
   })
 
   it("lists every visit with its day, who has it and its pills, and a row opens that visit in place", async () => {
-    view("job-a")
+    view("job-a", { data: withReturnVisit(jobsData, "job-a") })
     const row = card("Visits").getByRole("button", { name: /Repair.*Thu, Nov 19/ })
     expect(row).toHaveTextContent(/Thu, Nov 19, (Any time|\d+(:\d+)? to \d+(:\d+)? [ap]m), Ryan Garner/)
     expect(row).toHaveTextContent("Scheduled")
@@ -141,7 +149,7 @@ describe("the job page", () => {
   })
 
   it("one job, one money word: a past-due job's visit row says Past due like the header, the band and Billing", () => {
-    view("job-f", { actions: jobActions(), visitActions: visitActions() as VisitActions })
+    view("job-f", { data: withReturnVisit(jobsData, "job-f"), actions: jobActions(), visitActions: visitActions() as VisitActions })
     expect(card("Visits").getByText("Past due")).toBeInTheDocument()
     expect(card("Visits").queryByText("Invoice sent")).toBeNull()
     expect(document.querySelector('[data-slot="record-page-badges"]')).toHaveTextContent("Past due")
@@ -256,5 +264,48 @@ describe("the job page", () => {
     const id = jobsData.visits.find((v) => v.jobId === "job-a")!.id
     view("job-a", { defaultVisitId: id })
     expect(await screen.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
+  })
+
+  it("shows each line's description under its name, as the prototype does", () => {
+    view("job-d", { data: jobPageData })
+    const included = card("What's included")
+    expect(included.getByText(/A visit to find the problem/)).toBeInTheDocument()
+  })
+
+  it("draws the Property card with the gate code, must be home and the access note, and a manager's Edit opens the yard's fields", async () => {
+    const updateProperty = vi.fn().mockResolvedValue(ok)
+    view("job-d", { data: jobPageData, actions: jobActions(), visitActions: { ...visitActions(), updateProperty } as unknown as VisitActions })
+    const property = card("Property")
+    expect(property.getByText("Gate code")).toBeInTheDocument()
+    expect(property.getByText("5102")).toBeInTheDocument()
+    expect(property.getByText("Must be home")).toBeInTheDocument()
+    expect(property.getByText("Side gate by the garage, dog is friendly.")).toBeInTheDocument()
+    expect(property.getByText("Zones")).toBeInTheDocument()
+    await userEvent.click(property.getByRole("button", { name: "Edit" }))
+    const zones = await property.findByLabelText(/zones/i)
+    await userEvent.clear(zones)
+    await userEvent.type(zones, "10")
+    await userEvent.click(property.getByRole("button", { name: /^Save/ }))
+    await waitFor(() => expect(updateProperty).toHaveBeenCalledWith(ANA_PROPERTY, { zones: 10 }))
+  })
+
+  it("a tech sees the Property card with no Edit, and a read key sees no gate code or access note", () => {
+    const { unmount } = view("job-d", { data: jobPageData, tech: true, visitActions: visitActions() as VisitActions })
+    expect(card("Property").queryByRole("button", { name: "Edit" })).toBeNull()
+    expect(card("Property").getByText("5102")).toBeInTheDocument()
+    unmount()
+    view("job-d", { data: jobPageData, readOnly: true })
+    expect(card("Property").queryByText("Gate code")).toBeNull()
+    expect(card("Property").queryByText("Side gate by the garage, dog is friendly.")).toBeNull()
+  })
+
+  it("lists the property's earlier complete visits as Past visits, a row opening that visit's job, and says First visit here when there are none", () => {
+    const { unmount } = view("job-d", { data: jobPageData })
+    const past = within(page().getByRole("region", { name: /^Past visits at / }))
+    expect(past.getByRole("link", { name: /Repair/ })).toHaveAttribute("href", "/admin/jobs/job-ana-past")
+    expect(document.body).toHaveTextContent("Replaced a cracked head in zone 5")
+    unmount()
+    view("job-a", { data: jobPageData })
+    expect(page().getByText("First visit here.")).toBeInTheDocument()
   })
 })

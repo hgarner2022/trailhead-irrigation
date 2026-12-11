@@ -24,11 +24,9 @@ interface Common {
   actions?: PhotoActions
 }
 
-/** One visit's photos, in the visit panel (under the facts, before Notes and history). */
-export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Common & { visitId: string; visitDone: boolean }) {
-  if (!data.photos) return null
-  const photos = data.photos.filter((p) => p.visitId === visitId)
-  const onAdd = actions
+/** Add photo for one visit: the file goes from the browser to the store (`addPhotoFlow`), then `add` tells the API which file arrived. */
+const adderFor = (actions: PhotoActions | undefined, visitId: string) =>
+  actions
     ? (file: File) =>
         addPhotoFlow(file, {
           visitId,
@@ -38,6 +36,11 @@ export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Com
           },
         })
     : undefined
+
+/** One visit's photos, in the visit panel (under the facts, before Notes and history). */
+export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Common & { visitId: string; visitDone: boolean }) {
+  if (!data.photos) return null
+  const photos = data.photos.filter((p) => p.visitId === visitId)
   return (
     <Photos
       key={visitId}
@@ -45,18 +48,65 @@ export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Com
       configured={data.photosConfigured !== false}
       visitDone={visitDone}
       canShow={!readOnly}
-      onAdd={onAdd}
+      onAdd={adderFor(actions, visitId)}
       onShow={actions ? (id, shown) => answer(actions.show(id, shown)) : undefined}
       onRemove={actions ? (id) => answer(actions.remove(id)) : undefined}
     />
   )
 }
 
-/** Every visit's photos on the job, one group per visit that has any, under one heading (the job panel). Adding is on the visit's own panel. */
-export function JobPhotos({ data, visits, readOnly, actions, headless }: Common & { visits: Visit[]; /** inside a card with its own title */ headless?: boolean }) {
-  if (!data.photos) return null
-  const ids = new Set(visits.map((v) => v.id))
-  if (!data.photos.some((p) => ids.has(p.visitId))) return null
+/** Whether the job page's Photos card is drawn: a one-visit job always has one (the crew adds to it, or it says photos are not set up), a job with several only when something was added. */
+export function showJobPhotos(data: Pick<AdminData, "photos">, visits: readonly Visit[], canceled: boolean): boolean {
+  if (!data.photos) return false
+  const has = data.photos.some((p) => visits.some((v) => v.id === p.visitId))
+  return visits.length === 1 ? has || !canceled : has
+}
+
+/**
+ * The job page's Photos card for a one-visit job, grouped as the prototype groups it: "From <customer>" (what they sent when they booked or from a text's
+ * link; staff can neither hide nor remove those) and "Ours" (the crew's, each with its Show to customer box and the only Add photo). A canceled job has no
+ * "Ours" and a group with nothing in it is left out except Ours. Adding is the visit's own `photos.add`.
+ */
+function OneVisitPhotos({ data, visit, first, canceled, readOnly, actions }: Common & { visit: Visit; first: string; canceled: boolean }) {
+  const photos = data.photos!.filter((p) => p.visitId === visit.id)
+  const theirs = photos.filter((p) => p.byCustomer)
+  const ours = photos.filter((p) => !p.byCustomer)
+  const configured = data.photosConfigured !== false
+  return (
+    <div className="flex flex-col gap-5" data-slot="job-photos">
+      {theirs.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <SectionHeading id="photos-theirs-h">{`From ${first}`}</SectionHeading>
+          <Photos bare heading={`From ${first}`} customerName={first} photos={theirs} audience="staff" configured={configured} canShow={!readOnly} className="[&_ul]:mt-0" />
+        </div>
+      )}
+      {!canceled && (
+        <div className="flex flex-col gap-2">
+          <SectionHeading id="photos-ours-h">Ours</SectionHeading>
+          <Photos
+            bare
+            heading="Ours"
+            photos={ours}
+            audience="staff"
+            configured={configured}
+            visitDone={visit.status === "completed"}
+            canShow={!readOnly}
+            camera
+            onAdd={adderFor(actions, visit.id)}
+            onShow={actions ? (id, shown) => answer(actions.show(id, shown)) : undefined}
+            onRemove={actions ? (id) => answer(actions.remove(id)) : undefined}
+            className="[&_ul]:mt-0"
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Every visit's photos on the job (the job page): a one-visit job is grouped From the customer and Ours, with Add photo; a job with several has one group per visit that has any, and adding is on each visit's own panel. */
+export function JobPhotos({ data, visits, readOnly, actions, headless, first = "Customer", canceled = false }: Common & { visits: Visit[]; /** inside a card with its own title */ headless?: boolean; /** the customer's first name, for "From Andrea" */ first?: string; canceled?: boolean }) {
+  if (!showJobPhotos(data, visits, canceled)) return null
+  if (visits.length === 1) return <OneVisitPhotos data={data} visit={visits[0]!} first={first} canceled={canceled} readOnly={readOnly} actions={actions} />
   return (
     <section aria-labelledby={headless ? undefined : "job-photos"} data-slot="job-photos">
       {!headless && <SectionHeading id="job-photos">Photos</SectionHeading>}

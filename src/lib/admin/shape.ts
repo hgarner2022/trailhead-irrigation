@@ -29,7 +29,7 @@ const DEFAULT_START = "08:00"
 const DAY_MS = 86_400_000
 
 export interface ApiVisit {
-  id: string; jobId?: string; notes?: string | null; passId: string | null; customerId: string; firstName: string; town: Town; kind: string; status: string
+  id: string; jobId?: string; propertyId?: string; notes?: string | null; passId: string | null; customerId: string; firstName: string; town: Town; kind: string; status: string
   window: string | null; amount: number; preference: string | null; awaitingPick: boolean; personId: string | null; personName?: string | null; scheduledOn: string | null
   notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
   /** the visit's own payment rows as `visits.list` sends them; `ShapeInput.paymentRows` (the whole organization's) wins when given */
@@ -247,7 +247,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.completedOn ? { completedOn: v.completedOn } : {}), payments: paymentsOfVisit(v.id),
       ...(failed.has(v.id) ? { chargeFailed: true } : {}), ...(v.status === "skipped" ? { skipped: true } : {}), ...(v.passId ? { passId: v.passId } : {}),
       isPass: v.passId !== null, jobberUrl: "",
-      ...(v.jobId ? { jobId: v.jobId } : {}), ...(billFor(v.jobId, v.id) ? { invoice: billFor(v.jobId, v.id) } : {}), ...reasonOf(v), price: lineAmountOf(v, rule), ...(v.durationMinutes ? { minutes: v.durationMinutes } : {}), ...(v.notes ? { notes: v.notes } : {}),
+      ...(v.jobId ? { jobId: v.jobId } : {}), ...(v.propertyId ? { propertyId: v.propertyId } : {}), ...(billFor(v.jobId, v.id) ? { invoice: billFor(v.jobId, v.id) } : {}), ...reasonOf(v), price: lineAmountOf(v, rule), ...(v.durationMinutes ? { minutes: v.durationMinutes } : {}), ...(v.notes ? { notes: v.notes } : {}),
       ...(stories ? { timeline: stories.ofVisit(v.id) } : {}),
       // the person assigned
       ...(v.personName ? { personName: v.personName } : {}),

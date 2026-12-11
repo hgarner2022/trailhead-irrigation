@@ -12,7 +12,7 @@ import { SERVICE_LIST } from "@/lib/services"
 import type { AdminData, JobLine, ServiceItem } from "@/lib/admin/types"
 import type { JobActions } from "./job-actions-types"
 import { FORM_STATUS } from "./use-runner"
-import { JobLines } from "./VisitLines"
+import { lineSubline } from "./job-page-model"
 import { money } from "@/lib/admin/format"
 import { SelectField } from "@/components/blocks/SelectField"
 
@@ -32,9 +32,6 @@ export function TotalWords({ total, lines }: { total: number; lines: readonly Pi
   const was = canceledAmount(lines)
   return was > 0 ? <del data-slot="total-canceled" className="text-muted-foreground">{money(was)}</del> : <>$0</>
 }
-
-/** "2 × $38": the line's quantity and price, or $0 when nothing has priced it. */
-export const lineDetail = (line: Pick<JobLine, "quantity" | "unitPrice">): string => (line.unitPrice > 0 ? `${line.quantity} × ${money(line.unitPrice)}` : "$0")
 
 /** Change the quantity and price of a live line, or cancel it; one dialog. */
 function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -154,27 +151,26 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
       {!bare && <SectionHeading id="job-lines">Lines</SectionHeading>}
       {lines.length === 0 ? (
         <EmptyState size="sm" className="mt-2" title="No lines yet." />
-      ) : editable ? (
+      ) : (
+        // each line as the prototype draws it: the name over what the visit includes, the price at the right; a manager of an open one-off job also gets Edit
         <RecordList className={bare ? "mt-0" : undefined}>
           {lines.map((line) => (
             <li key={line.id}>
               <div className={`flex min-h-11 items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
-                <RecordRowText title={line.name} detail={line.cancelledAt ? "canceled" : lineDetail(line)} />
+                <RecordRowText title={line.name} detail={lineSubline(line)} wrap />
                 <RecordRowEnd>
                   <span className="tabular-nums">{line.unitPrice > 0 ? money(line.quantity * line.unitPrice) : ""}</span>
                 </RecordRowEnd>
-                {!line.cancelledAt && (
+                {editable && !line.cancelledAt && (
                   <Button type="button" variant="ghost" size="touch-sm" className="shrink-0 no-underline" aria-label={`Edit ${line.name}`} onClick={() => setEditing(line.id)}>
                     Edit
                   </Button>
                 )}
               </div>
-              {editing === line.id && <EditLineDialog key={line.id} line={line} actions={actions} open onOpenChange={(o) => !o && setEditing(null)} />}
+              {editable && editing === line.id && <EditLineDialog key={line.id} line={line} actions={actions} open onOpenChange={(o) => !o && setEditing(null)} />}
             </li>
           ))}
         </RecordList>
-      ) : (
-        <JobLines lines={lines} visitId="" />
       )}
       {tax > 0 && (
         <p className="mt-2 flex justify-between type-admin-body" data-slot="job-tax">

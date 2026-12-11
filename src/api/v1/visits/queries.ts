@@ -111,6 +111,7 @@ export function visitOut(ctx: Ctx, row: VisitJoined): VisitOutType {
     passId: row.isPassVisit ? v.jobId : null,
     jobId: v.jobId,
     customerId: v.customerId,
+    propertyId: row.yard.id,
     firstName: row.firstName,
     town: row.town,
     kind: v.kind,
