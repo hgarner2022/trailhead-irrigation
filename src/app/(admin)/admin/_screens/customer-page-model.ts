@@ -5,7 +5,7 @@ import { statusLabel, type PillStatus } from "@/components/blocks/StatusPill"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE, fullName, money, shortDate, shortDay, writtenDate } from "@/lib/admin/format"
 import type { AdminData, AdminPayment, Client, Consent, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
-import { customerStatusOf, type StatusJob } from "@/lib/customers/status"
+import { customerFactsOf } from "./customer-status-facts"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { formatPhone } from "@/lib/format/contact"
 import { INVOICE_LIST_WORDS } from "@/lib/money/words"
@@ -205,20 +205,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
     invoices: tech ? [] : invoices.map(invoiceRowOf),
   }
 
-  const nextVisit = visits
-    .filter((v) => v.status !== "completed" && v.status !== "cancelled" && !v.skipped)
-    .map((v) => ({ v, d: dayOfVisit(v) }))
-    .filter((x): x is { v: Visit; d: string } => Boolean(x.d) && x.d! >= day)
-    .sort((a, b) => a.d.localeCompare(b.d))[0]
-  const statusJobs: StatusJob[] = mineRows.map((r) => {
-    const doneDays = visits.filter((v) => v.jobId === r.id && v.status === "completed").map((v) => dayOfVisit(v) ?? "").sort()
-    return { stage: r.stage === "quoted" ? "quote-sent" : r.stage === "cancelled" ? "canceled" : r.stage, on: doneDays[doneDays.length - 1] ?? r.soldOn ?? null }
-  })
-  const statusFacts = {
-    jobs: statusJobs,
-    visitAhead: visits.some((v) => (v.status === "scheduled" || v.status === "unscheduled") && !v.skipped),
-    passInForce: pass?.status === "active",
-  }
+  const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today })
 
   const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status) }))
   const area: PassArea = pass
@@ -238,7 +225,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
     address: [street, town ? `${town}, CO` : ""],
     subtitle: `Customer since ${monthYear(createdAt)}${street ? ` · ${street}, ${town}` : ""}`,
     pills,
-    status: customerStatusOf(statusFacts, day),
+    status,
     statusFacts,
     band: {
       next: nextVisit ? { value: shortDay(nextVisit.d), sub: [timeOf(nextVisit.v), nextVisit.v.personName?.split(" ")[0]].filter(Boolean).join(", "), ...(nextVisit.v.jobId ? { jobId: nextVisit.v.jobId } : {}) } : { value: "None", sub: "Nothing scheduled" },
