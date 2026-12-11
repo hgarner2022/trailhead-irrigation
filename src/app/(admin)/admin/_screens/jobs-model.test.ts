@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { BILLS_OUT, MONEY_OPTIONS, STAGE_OPTIONS, billsChip, billsOut, filterFrom, jobHeading, jobRows, jobsContext, moneyCell, seasonOptions, serviceOptions, jobService, type JobRow } from "./jobs-model"
+import { BILLS_OUT, billingWords, billsChip, billsOut, filterFrom, jobHeading, jobRows, jobsContext, moneyCell, serviceOptions, jobService, type JobRow } from "./jobs-model"
+import { BILLING_OPTIONS, gridJobOf, statusOptionsOf } from "./jobs-grid-model"
+import { GRID_WORDS } from "./design/job-grid-words"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 import type { AdminData, JobLine } from "@/lib/admin/types"
 import { SERVICE_LIST } from "@/lib/services"
@@ -113,25 +115,25 @@ describe("the Money cell, in the words of money/words.ts", () => {
   it("never says Charged, Owed or request", () => {
     const all = rows.flatMap((r) => [r.moneyText, r.stageLabel, r.visitsText, r.nextText, r.soldText]).join(" ").toLowerCase()
     for (const word of ["charged", "owed", "request"]) expect(all).not.toContain(word)
-    const options = [...MONEY_OPTIONS, ...STAGE_OPTIONS, ...serviceOptions(undefined, rows)].map((o) => o.label.toLowerCase()).join(" ")
+    const options = [...BILLING_OPTIONS, ...statusOptionsOf(rows.map(gridJobOf)), ...serviceOptions(undefined, rows)].map((o) => o.label.toLowerCase()).join(" ")
     for (const word of ["charged", "owed", "request"]) expect(options).not.toContain(word)
   })
 })
 
 describe("filters and the header line", () => {
-  it("offers the Money, Stage and Kind words and the seasons present", () => {
-    expect(MONEY_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
-    expect(STAGE_OPTIONS.map((o) => o.label)).toEqual(["Needs a quote", "Quote sent", "Open", "Complete", "Canceled"])
-    expect(seasonOptions(rows).map((o) => o.value)).toEqual([...new Set(rows.map((r) => String(r.season)))].sort().reverse())
+  it("offers the Billing words, and the Status words in the design's order with the quote's two only when a job is in one", () => {
+    expect(BILLING_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
+    expect(statusOptionsOf([]).map((o) => o.label)).toEqual(["Today", "Unscheduled", "Scheduled", "Late", "Complete", "Canceled"])
+    expect(statusOptionsOf(rows.map(gridJobOf)).map((o) => o.label)).toEqual([...statusOptionsOf([]).map((o) => o.label), GRID_WORDS["needs-a-quote"]])
   })
   it("counts the invoices out as the two bill states and offers them as the chip's filter", () => {
     expect(BILLS_OUT).toEqual(["bill-sent", "overdue"])
     expect(billsOut(rows)).toBe(2)
     expect(billsChip(2)).toBe("2 invoices out")
     expect(billsChip(1)).toBe("1 invoice out")
-    expect(filterFrom("money", "bill-sent,overdue", MONEY_OPTIONS)).toEqual([{ column: "money", values: ["bill-sent", "overdue"] }])
-    expect(filterFrom("money", "nonsense", MONEY_OPTIONS)).toEqual([])
-    expect(filterFrom("money", undefined, MONEY_OPTIONS)).toEqual([])
+    expect(filterFrom("billing", "bill-sent,overdue", BILLING_OPTIONS)).toEqual([{ column: "billing", values: ["bill-sent", "overdue"] }])
+    expect(filterFrom("billing", "nonsense", BILLING_OPTIONS)).toEqual([])
+    expect(filterFrom("billing", undefined, BILLING_OPTIONS)).toEqual([])
   })
   it("writes the header line from the season's jobs, what is unpaid and what needs a quote", () => {
     const line = jobsContext(rows, JOBS_TODAY)
@@ -195,7 +197,52 @@ describe("the Job filter lists every service", () => {
     expect(row("job-d").service).toBe("repair")
     expect(row("job-b").service).toBe("install")
     const options = serviceOptions(undefined, rows)
-    expect(filterFrom("kind", "repair,pass,bogus", options)).toEqual([{ column: "kind", values: ["repair", "pass"] }])
+    expect(filterFrom("service", "repair,pass,bogus", options)).toEqual([{ column: "service", values: ["repair", "pass"] }])
     expect(other.length === 0 || options.some((o) => o.value === "other")).toBe(true)
+  })
+})
+
+describe("where the work stands, who has it and the Billing word", () => {
+  it("reads Late, Today, Scheduled and Unscheduled from the visits ahead, and the stage's own word otherwise", () => {
+    expect(row("job-a")).toMatchObject({ stage: "open", work: "scheduled", nextText: "Thu, Nov 19" })
+    expect(row("job-b")).toMatchObject({ work: "needs-a-quote" })
+    expect(row("job-d").work).toBe("done")
+    expect(row("job-h").work).toBe("cancelled")
+    expect(rows.filter((r) => r.stage === "open").every((r) => ["today", "late", "scheduled", "unscheduled"].includes(r.work))).toBe(true)
+  })
+
+  it("says Today for a visit today, and a passed day (Late) as the next day", () => {
+    const visits = jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12" } : v))
+    expect(jobRows({ ...jobsData, visits }, JOBS_TODAY).find((r) => r.id === "job-a")).toMatchObject({ work: "today", nextText: "Today" })
+    const late = jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-09" } : v))
+    expect(jobRows({ ...jobsData, visits: late }, JOBS_TODAY).find((r) => r.id === "job-a")).toMatchObject({ work: "late", nextText: "Mon, Nov 9" })
+  })
+
+  it("names the person on the next visit, No one yet when nobody has it", () => {
+    expect(rows.every((r) => r.who.length > 0)).toBe(true)
+    expect(row("job-b").who).toBe("No one yet")
+  })
+
+  it("says the money word alone: how it was paid, the invoice's due day, the unpaid amount", () => {
+    expect(row("job-e").billing).toBe("Paid, check")
+    expect(row("job-g").billing).toBe("Invoice sent, due Nov 24")
+    expect(row("job-f").billing).toBe("Past due since Nov 3")
+    expect(row("job-d").billing).toBe("$145 unpaid")
+    expect(row("job-a").billing).toBe("")
+    expect(row("job-h").billing).toBe("")
+    expect(row("job-install").billing).toBe("$500 paid")
+    expect(billingWords("failed", { total: 145, owed: 145, words: "", paid: 0 }, undefined, [])).toBe("Failed")
+    expect(billingWords("paid", { total: 145, owed: 0, words: "Paid", paid: 145 }, undefined, [{ amount: 100, method: "check", status: "succeeded" }, { amount: 45, method: "cash", status: "succeeded" }])).toBe("Paid")
+  })
+})
+
+describe("gridJobOf: the prototype's row from a job", () => {
+  it("carries the job, the customer and the street, the status, billing and the next day", () => {
+    const g = gridJobOf(row("job-f"))
+    expect(g).toMatchObject({ id: "job-f", title: "Repair", billingState: "overdue", billing: "Past due since Nov 3", stage: row("job-f").work })
+    expect(g.search).toContain(row("job-f").name)
+    expect(gridJobOf(row("job-a")).billingState).toBeNull()
+    expect(gridJobOf(row("job-b")).nextSort).toBe("9999")
+    expect(gridJobOf(row("job-a")).nextSort).toBe(row("job-a").nextDay)
   })
 })

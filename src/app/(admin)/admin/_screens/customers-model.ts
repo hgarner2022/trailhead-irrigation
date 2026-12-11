@@ -1,23 +1,16 @@
 /**
- * The pure derivations behind CustomersScreen: one row per customer with
- * their normal data (full name, street, town, email, phone), their pass
- * (season and status), the next job's day and whether it has one, the last
- * visit and the marketing consent on record; plus the header's context line.
- * Hannah, 2026-11-12: "for customers we need to know, are they scheduled,
- * does something coming up need to be scheduled"; 2026-11-13: "I need normal
- * data". The next job is read off the visit rows, never off a preference.
+ * The pure derivations behind the Customers list: one row per customer in the words of the reviewed prototype (Customer, Status, Property,
+ * Next visit, Unpaid, Season Pass), the status and the next visit read by the ONE function the customer's page reads (`customerFactsOf`),
+ * plus the header's context line, and the card, properties and yard helpers the customer page and the panels share.
  * Timestamps are read in Mountain time (`TIME_ZONE`).
  */
-import type { AdminData, Client, ClientCard, Pass, PassStatus, Property, SoldJob, Visit, Yard } from "@/lib/admin/types"
-import { TIME_ZONE, fullName, shortDate } from "@/lib/admin/format"
+import type { AdminData, Client, ClientCard, Pass, Property, SoldJob, Visit, Yard } from "@/lib/admin/types"
+import { TIME_ZONE, fullName, shortDay } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
-import { passVisitJob } from "@/lib/admin/jobs"
+import type { CustomerStatus } from "@/lib/customers/status"
 import { formatPhone } from "@/lib/format/contact"
-import { jobTitle } from "./jobs-model"
-import { consentLine } from "./passes-model"
-
-export type NextState = "booked" | "to-schedule" | "none"
-export type MarketingState = "yes" | "no" | "not-asked"
+import { customerFactsOf } from "./customer-status-facts"
+import { jobRows, type JobRow } from "./jobs-model"
 
 export interface CustomerRow {
   id: string
@@ -29,69 +22,36 @@ export interface CustomerRow {
   town: Client["town"]
   email?: string
   phone?: string
-  /** the pass status, or "none" */
-  pass: PassStatus | "none"
-  passId?: string
-  /** the pass's number, "TH-2027-0007" */
+  /** "480 Briggs St, Erie": the Property column (the town alone when the street is not sent) */
+  property: string
+  /** Active, New or Past customer: `customerStatusOf`, the rule the customer's page reads (`customerFactsOf`) */
+  status: CustomerStatus
+  /** the pass's number, "TH-2027-0007", for search */
   passNumber?: string
-  /** the pass's season, with `pass` the status */
-  season?: number
-  /** the newest open job (any kind: a repair, an installation, the pass), what the Job fact names; none when every job is done or canceled */
-  job?: { id: string; title: string; isPass: boolean }
-  nextState: NextState
-  /** "Apr 26" when the next job has a day; "Unscheduled" when it has none; "Nothing ahead" */
+  /** the season of the pass in force, for the "Season Pass 2027" chip; none when no pass is active */
+  passSeason?: number
+  /** "Today", "Mon, May 3" or "None": the soonest visit with a day, as the customer's page says it */
   next: string
-  /** the next job's day, for sorting; nothing when it has none */
+  /** that visit's day, for sorting; nothing when there is none */
   nextKey?: string
-  lastVisitAt?: string
-  /** whole dollars the customer owes now: the unpaid of every job, a Season Pass's charges that are not yet due left out (the words of `jobMoney`) */
+  /** whole dollars the customer owes now: the unpaid of every job, a Season Pass's charges that are not yet due left out (the words of `jobMoney`); 0 for a tech */
   unpaid: number
-  marketing: MarketingState
 }
 
-/** The earliest calendar visit with a day on or after `today`, in Mountain time. */
-function nextBookedDay(visits: Visit[], today: string): string | undefined {
-  return visits
-    .filter((v) => v.status === "scheduled" && v.startAt && dayOf(v.startAt, TIME_ZONE) >= today)
-    .map((v) => dayOf(v.startAt!, TIME_ZONE))
-    .sort()[0]
-}
-
-/** The earliest day an active pass's job has, on or after `today`, and whether a job on it still needs a day. */
-function passJobs(pass: Pass | undefined, today: string): { day?: string; needsDay: boolean } {
-  if (!pass || pass.status !== "active") return { needsDay: false }
-  const jobs = pass.visits.map((v) => ({ v, job: passVisitJob(pass, v, today, TIME_ZONE) }))
-  const days = jobs.filter(({ job }) => (job.state === "scheduled" || job.state === "routed") && job.day && job.day >= today).map(({ job }) => job.day!).sort()
-  return { day: days[0], needsDay: jobs.some(({ job }) => job.state === "needs-a-day") }
-}
-
-/** A job still being worked: a quote is out or waiting, or it is open. A pass nobody has paid for is not a job yet. */
-const isOpenJob = (j: SoldJob) => (j.status === "open" || j.status === "needs-a-quote" || j.status === "quoted") && !(j.kind === "pass" && !j.soldOn)
-
-/** The customer's newest open job: the latest sale first, whatever it is. */
-function newestOpenJob(jobs: SoldJob[]): CustomerRow["job"] {
-  const job = jobs.filter(isOpenJob).sort((a, b) => (b.soldOn ?? "").localeCompare(a.soldOn ?? ""))[0]
-  return job ? { id: job.id, title: jobTitle(job), isPass: job.kind === "pass" } : undefined
-}
-
-/**
- * One customer's row. The facts count every job the customer has, not only the pass: Job is the newest open job's name, Next
- * the next visit with a day on any job, Scheduled yes when one is ahead, and Unscheduled when a visit of a pass or of a
- * one-off job still has no day.
- */
 export { unpaidOf } from "@/lib/money/unpaid"
 import { unpaidOf } from "@/lib/money/unpaid"
 
-export function customerRow(client: Client, passes: Pass[], visits: Visit[], today: string, jobs: SoldJob[] = []): CustomerRow {
+/** One customer's row, from their own passes, jobs, job rows and visits. */
+export function customerRow(client: Client, passes: Pass[], visits: Visit[], today: string, jobs: SoldJob[] = [], rows: JobRow[] = [], tech = false): CustomerRow {
   const todayDay = dayOf(today, TIME_ZONE)
-  const pass = passes.find((p) => p.clientId === client.id && p.status === "active") ?? passes.find((p) => p.clientId === client.id)
-  const mine = passJobs(pass, todayDay)
-  const days = [nextBookedDay(visits, todayDay), mine.day].filter((d): d is string => Boolean(d)).sort()
-  const day = days[0]
-  // A one-off job's visit with no day (a pass's own are read above): the app owns it, so it has a job.
-  const oneOffWaiting = visits.some((v) => v.jobId && !v.isPass && !v.passId && v.status === "unscheduled" && !v.startAt)
-  const job = newestOpenJob(jobs)
-  const base = {
+  const mine = passes.filter((p) => p.clientId === client.id)
+  // the customer's page shows the active pass, else the newest sold one; a pending pass is no pass there
+  const sold = mine.filter((p) => p.status !== "pending").sort((a, b) => b.season - a.season)
+  const pass = sold.find((p) => p.status === "active") ?? sold[0]
+  const facts = customerFactsOf({ rows, visits, pass, today })
+  const next = facts.nextVisit?.d
+  const any = mine.find((p) => p.status === "active") ?? mine[0]
+  return {
     id: client.id,
     name: fullName(client.firstName, client.lastName),
     firstName: client.firstName,
@@ -99,44 +59,39 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
     town: client.town,
     ...(client.email ? { email: client.email } : {}),
     ...(client.phone ? { phone: client.phone } : {}),
-    pass: pass?.status ?? ("none" as const),
-    ...(pass ? { passId: pass.id, passNumber: pass.number, season: pass.season } : {}),
-    ...(job ? { job } : {}),
-    lastVisitAt: client.lastVisitAt,
-    unpaid: unpaidOf(jobs, visits),
-    marketing: client.consent ? (client.consent.marketingOptIn ? ("yes" as const) : ("no" as const)) : ("not-asked" as const),
+    property: [client.address, client.town].filter(Boolean).join(", "),
+    status: facts.status,
+    ...(any ? { passNumber: any.number } : {}),
+    ...(pass?.status === "active" ? { passSeason: pass.season } : {}),
+    next: next ? (next === todayDay ? "Today" : shortDay(next)) : "None",
+    ...(next ? { nextKey: next } : {}),
+    unpaid: tech ? 0 : unpaidOf(jobs, visits),
   }
-  if (day) return { ...base, nextState: "booked", next: shortDate(day), nextKey: day }
-  if (mine.needsDay || oneOffWaiting) return { ...base, nextState: "to-schedule", next: "Unscheduled" }
-  return { ...base, nextState: "none", next: "Nothing ahead" }
 }
 
-const byClient = (visits: Visit[]) => {
-  const map = new Map<string, Visit[]>()
-  for (const v of visits) map.set(v.clientId, [...(map.get(v.clientId) ?? []), v])
+function group<T>(items: T[], key: (t: T) => string | undefined): Map<string, T[]> {
+  const map = new Map<string, T[]>()
+  for (const t of items) {
+    const k = key(t)
+    if (k) map.set(k, [...(map.get(k) ?? []), t])
+  }
   return map
 }
 
-/** Every customer as a row, in the order given. */
-export function customerRows(data: Pick<AdminData, "clients" | "passes" | "visits" | "jobs">, today: string): CustomerRow[] {
-  const visits = byClient(data.visits)
-  const jobs = new Map<string, SoldJob[]>()
-  for (const j of data.jobs ?? []) jobs.set(j.customerId, [...(jobs.get(j.customerId) ?? []), j])
-  return data.clients.map((c) => customerRow(c, data.passes, visits.get(c.id) ?? [], today, jobs.get(c.id) ?? []))
+/** Every customer as a row, in the order given. `tech` leaves the unpaid out (a tech sees no money of a customer). */
+export function customerRows(data: Pick<AdminData, "clients" | "passes" | "visits" | "jobs" | "services">, today: string, { tech = false }: { tech?: boolean } = {}): CustomerRow[] {
+  const visits = group(data.visits, (v) => v.clientId)
+  const jobs = group(data.jobs ?? [], (j) => j.customerId)
+  const rows = group(jobRows(data as AdminData, today), (r) => r.customerId)
+  return data.clients.map((c) => customerRow(c, data.passes, visits.get(c.id) ?? [], today, jobs.get(c.id) ?? [], rows.get(c.id) ?? [], tech))
 }
 
-/** "375 customers, 12 with a pass. 10 unscheduled, 3 scheduled ahead." or "No customers yet." */
+/** "375 customers, 12 with a pass." or "No customers yet." */
 export function customersContext(rows: CustomerRow[]): string {
   if (rows.length === 0) return "No customers yet."
-  const withPass = rows.filter((r) => r.pass === "active").length
-  const needDay = rows.filter((r) => r.nextState === "to-schedule").length
-  const scheduled = rows.filter((r) => r.nextState === "booked").length
-  return `${rows.length} ${rows.length === 1 ? "customer" : "customers"}, ${withPass} with a pass. ${needDay} unscheduled, ${scheduled} scheduled ahead.`
+  const withPass = rows.filter((r) => r.passSeason !== undefined).length
+  return `${rows.length} ${rows.length === 1 ? "customer" : "customers"}, ${withPass} with a pass.`
 }
-
-export const NEXT_WORDS: Record<NextState, string> = { booked: "Scheduled", "to-schedule": "Unscheduled", none: "Nothing ahead" }
-export const SCHEDULED_WORDS: Record<NextState, string> = { booked: "Yes", "to-schedule": "No", none: "No" }
-export const MARKETING_WORDS: Record<MarketingState, string> = { yes: "Yes", no: "No", "not-asked": "Not asked" }
 
 /** The yard a pass records: the fixtures (and a property no one has filled in) keep zones and the access answer on the pass. */
 export function yardFromPass(pass: Pick<Pass, "zones" | "needsCustomerHome" | "accessNote"> | undefined): Yard | undefined {

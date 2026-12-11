@@ -15,7 +15,7 @@ import { CustomerPage } from "../CustomerPage"
 import { InvoicePage } from "../InvoicePanel"
 import { InvoicesPage } from "../InvoicesPage"
 import { JobFlow } from "../JobFlow"
-import { BILLING_WORDS, GRID_WORDS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTIONS, jobGridCard, jobGridColumns, type BillingState, type GridJob, type GridStatus } from "../JobsGridDesign"
+import { GRID_BILLING_OPTIONS, GRID_STATUS_OPTIONS, JOB_GRID_HIDDEN, SERVICE_OPTIONS, WHO_OPTIONS, jobGridCard, jobGridColumns, type GridJob } from "../JobsGridDesign"
 import { allRows, customerRows, customerIdOf, INVOICES, customerPage, invoicePage, jobView, type CustomerListRow } from "./data"
 import { NewJob } from "../../NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../../CustomerPicker"
@@ -61,9 +61,9 @@ export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: Grid
         getRowId={(r: GridJob) => r.id}
         search={{ column: "name", placeholder: "Search by name or street" }}
         filters={[
-          { column: "stage", label: "Status", options: (Object.keys(GRID_WORDS) as GridStatus[]).map((value) => ({ value, label: GRID_WORDS[value] })) },
+          { column: "stage", label: "Status", options: GRID_STATUS_OPTIONS },
           { column: "who", label: "Who", options: WHO_OPTIONS },
-          { column: "billing", label: "Billing", options: (Object.keys(BILLING_WORDS) as BillingState[]).map((value) => ({ value, label: BILLING_WORDS[value] })) },
+          { column: "billing", label: "Billing", options: GRID_BILLING_OPTIONS },
           { column: "service", label: "Job", options: SERVICE_OPTIONS },
         ]}
         hiddenColumns={JOB_GRID_HIDDEN}

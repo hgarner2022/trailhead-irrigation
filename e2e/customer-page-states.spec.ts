@@ -115,5 +115,9 @@ test("the office reads a Season Pass holder, money rows, a new customer, the Mor
   await page.getByPlaceholder("Search by name").fill("Fenwick")
   await expect(page.getByRole("row", { name: /Otis Fenwick/ })).toContainText("$290")
   await page.getByPlaceholder("Search by name").fill("Marlow")
-  await expect(page.getByRole("row", { name: /Ines Marlow/ })).toContainText("$0")
+  // the pass holder has nothing unpaid (a dash, never "$0") and carries the Season Pass chip and the Active status
+  const ines = page.getByRole("row", { name: /Ines Marlow/ })
+  await expect(ines).not.toContainText("$")
+  await expect(ines).toContainText("Season Pass 20")
+  await expect(ines).toContainText("Active")
 })
