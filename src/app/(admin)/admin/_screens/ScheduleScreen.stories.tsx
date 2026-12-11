@@ -216,14 +216,14 @@ export const NewJobFromTheHeader: Story = {
   },
 }
 
-// The server's offer rule (`schedule.suggest`) answered by a pretend action: the app's page hands the screen the real one. Five one-off visits with no day (the snapshot's own and four made so here): four get offered days, Reesa's has no open day in its service's dates
+// The server's offer rule (`schedule.suggest`) answered by a pretend action: the app's page hands the screen the real one. Five one-off visits with no day (the snapshot's own and four made so here, each a repair: a spring turn-on is never offered a November day): four get offered days, Reesa's has no open day in its service's dates
 // (nothing is suggested for it). The days are in the week after Nov 12, 2026; `best` marks the rule's own day and each day carries its first open start.
 const waitingVisits = data.visits.filter((v) => v.startAt && v.status === "scheduled").slice(0, 4)
 const waitingIds = new Set(waitingVisits.map((v) => v.id))
 const withTray: AdminData = {
   ...data,
   passes: [],
-  visits: data.visits.map((v) => (waitingIds.has(v.id) ? { ...v, status: "unscheduled" as const, startAt: undefined, startTime: undefined, personId: undefined, personName: undefined, stopOrder: undefined, isPass: false, passId: undefined, jobId: `job_${v.id}` } : v)),
+  visits: data.visits.map((v) => (waitingIds.has(v.id) ? { ...v, kind: "repair" as const, status: "unscheduled" as const, startAt: undefined, startTime: undefined, personId: undefined, personName: undefined, stopOrder: undefined, isPass: false, passId: undefined, jobId: `job_${v.id}` } : v)),
 }
 const offered = (best: string, others: string[], who = { id: "person_truck-1", name: "Ryan Garner" }) => [best, ...others].map((day, i) => ({ day, best: i === 0, start: i === 0 ? "10:30" : "09:00", end: i === 0 ? "11:30" : "10:00", personId: who.id, personName: who.name, added: i }))
 const pretendSuggest: NonNullable<VisitActions["suggest"]> = async (ids) => ({

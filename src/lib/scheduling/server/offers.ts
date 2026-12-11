@@ -8,6 +8,7 @@ import type { Town } from "@/lib/admin/types"
 import { addDays } from "../calendar"
 import { offerFor, openDaysFor, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferPerson, type Open } from "../offer"
 import { defaultMinutes, TIME_ZONE } from "../types"
+import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 
 /** What a booking asks the rule: the kind and town, where the customer is, and the visit (if any) that must not count against itself. */
 export interface OfferRequest {
@@ -103,10 +104,21 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   for (const h of holds) booked.push({ personId: h.personId, day: h.day, start: h.startTime, minutes: h.minutes, kind: h.kind, town: req.town, point: null })
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
 
+  // A Season Pass visit lands inside its season's window (the rule `visits.move` holds it to). A service with no dates of its own reads the window
+  // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
+  let bookableFrom = service?.bookableFrom ?? null
+  let bookableTo = service?.bookableTo ?? null
+  if (req.season && (!bookableFrom || !bookableTo) && (SEASON_KINDS as readonly string[]).includes(req.kind)) {
+    const [organization] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org))
+    const window = seasonTiming({ windows: organization?.settings.windows }).windows[req.kind as SeasonKind]
+    bookableFrom = window.opens
+    bookableTo = window.closes
+  }
+
   const offerPeople: OfferPerson[] = people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))
   return {
     today,
-    service: { minutes, kind: req.kind, bookableFrom: service?.bookableFrom ?? null, bookableTo: service?.bookableTo ?? null },
+    service: { minutes, kind: req.kind, bookableFrom, bookableTo },
     property: { town: req.town, point },
     people: offerPeople,
     booked,

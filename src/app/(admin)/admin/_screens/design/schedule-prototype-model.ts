@@ -12,7 +12,8 @@ import { clockToMinutes, clockWords, hoursSpan, rangeWords, type GridBlock, type
 
 export interface Place { day: string; personId: string; start: number | null; minutes: number }
 /** What the prototype knows about the customer and the yard, by visit or job id. */
-export interface Meta { customer: string; phone?: string; email?: string; lat: number; lng: number }
+/** `address` is the whole street address ("903 Wells St") when the caller may see it: the peek's Where and its Directions link read it; a block's title stays the street alone. */
+export interface Meta { customer: string; phone?: string; email?: string; address?: string; lat: number; lng: number }
 /** A job with no day: the Unscheduled row plus what placing it needs. */
 export interface ProtoJob extends UnscheduledJob { street: string; minutes: number; kind: GridBlock["kind"]; phone?: string; email?: string }
 

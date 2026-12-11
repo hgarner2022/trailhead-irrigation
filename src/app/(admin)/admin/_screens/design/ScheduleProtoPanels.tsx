@@ -58,7 +58,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
       when={visitWhen(visit)}
       length={hoursWords(visit.minutes)}
       who={p.people.find((x) => x.id === visit.personId)?.name ?? "No one yet"}
-      address={`${visit.title}, ${visit.town}`}
+      address={`${state.meta[visit.id]?.address ?? visit.title}, ${visit.town}`}
       job={`${visit.service} at ${visit.title}`}
       done={visit.done}
       waiting={visit.waiting}

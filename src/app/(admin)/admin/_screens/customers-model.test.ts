@@ -111,7 +111,7 @@ describe("a customer with a one-off job and no pass", () => {
   it("reads Unscheduled when the one-off job's visit has no day yet", () => {
     const row = customerRow(nora, [], [repairVisit({ status: "unscheduled", startAt: undefined, scheduledOn: undefined })], TODAY, [repair()])
     expect(row).toMatchObject({ job: { title: "Repair" }, nextState: "to-schedule", next: "Unscheduled" })
-    expect(customersContext([row])).toBe("1 customers, 0 with a pass. 1 unscheduled, 0 scheduled ahead.")
+    expect(customersContext([row])).toBe("1 customer, 0 with a pass. 1 unscheduled, 0 scheduled ahead.")
   })
 
   it("has no Job once the job is done or canceled, and says Nothing ahead", () => {
