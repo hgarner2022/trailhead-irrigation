@@ -112,7 +112,7 @@ test("Mark done then a check payment: the visit and the job read paid, and the r
   await page.goto("/admin/jobs")
 
   await settled(page)
-  await expect(page.getByRole("row", { name: /Chris Alder/ })).toContainText("$145 · Paid")
+  await expect(page.getByRole("row", { name: /Chris Alder/ })).toContainText("Paid, check")
 })
 
 // 6. The office sells a Season Pass from New job, with no card.
@@ -146,7 +146,7 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   )
 
   // The row opens the pass job's page: "Season Pass <year>" as the title and the season in its own card.
-  await row.getByRole("button", { name: "Rosa Delgado" }).click()
+  await row.getByRole("button", { name: /^Season Pass/ }).click()
   await page.waitForURL(/\/admin\/jobs\/[^/?]+$/)
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Season Pass \d{4}$/)
   await expect(page.getByRole("region", { name: "Season Pass" })).toBeVisible()

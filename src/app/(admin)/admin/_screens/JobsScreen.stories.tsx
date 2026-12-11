@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { JobsScreen } from "./JobsScreen"
-import { BILLS_OUT } from "./jobs-model"
+import { INVOICES_OUT } from "./jobs-grid-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
 // The panel is a dialog in a portal on the body, outside the story's canvas.
@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>
 const wide = { viewport: { value: "wide", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
 
-/** The grid: an invoice past its due day on top, then the invoice that is out, then the rest by the day they were sold. */
+/** The prototype's Jobs list on real rows: Job (the link), Customer with the street under it, Status, Visits, Total, Billing and Next; Status, Who, Billing and Job filters. An invoice past its due day on top, then the invoice that is out, then the rest by the day they were sold. */
 export const Default: Story = {
   globals: wide,
   play: async ({ canvas }) => {
@@ -40,6 +40,23 @@ export const Default: Story = {
   },
 }
 export const Phone: Story = { globals: phone }
+
+// A visit today and one whose day has passed, so Today and Late show beside Scheduled, Unscheduled and Complete.
+const todayAndLate = {
+  ...jobsData,
+  visits: jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12" } : v.jobId === "job-c" ? { ...v, status: "scheduled" as const, scheduledOn: "2026-11-10", personId: "person_truck-1", personName: "Ryan Garner" } : v)),
+}
+
+/** A visit today (Next says Today) and a visit whose day has passed (Late, with its day as Next). */
+export const TodayAndLate: Story = {
+  args: { data: todayAndLate },
+  globals: wide,
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("Today")).length).toBeGreaterThan(0)
+    await expect((await canvas.findAllByText("Late")).length).toBeGreaterThan(0)
+  },
+}
+export const TodayAndLatePhone: Story = { args: { data: todayAndLate }, globals: phone }
 
 /** The Job filter open: Season Pass, then every service by its catalogue name (no band), then Other when a job has custom work. */
 export const JobFilterOpen: Story = {
@@ -72,7 +89,7 @@ export const Empty: Story = {
 }
 
 /** "N invoices out" applied: only the jobs with a invoice sent or past due, the oldest due day first. */
-export const BillsOut: Story = { args: { defaultFilters: [{ column: "money", values: [...BILLS_OUT] }] }, globals: wide }
+export const BillsOut: Story = { args: { defaultFilters: [{ column: "billing", values: [...INVOICES_OUT] }] }, globals: wide }
 
 /** A tech reads the list and sees no New job. */
 export const ReadOnly: Story = {
