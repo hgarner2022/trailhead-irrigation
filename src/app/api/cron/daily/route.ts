@@ -1,7 +1,6 @@
 import "server-only"
-import { timingSafeEqual } from "node:crypto"
 import { db } from "@/db"
-import { readAppUrl, readCronSecret } from "@/lib/env"
+import { readAppUrl } from "@/lib/env"
 import { queueCardExpiryMessages } from "@/lib/pass/server/card-expiry"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { getStripe } from "@/lib/stripe/client"
@@ -11,27 +10,19 @@ import { drain, enqueue } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { reportError, reportStep, reporting } from "@/lib/sentry/report"
 import { daily } from "@/lib/scheduling/server/daily"
+import { cronAuthorised, upkeepAfterDrain } from "../scheduled-steps"
 
 export const dynamic = "force-dynamic"
 
-function authorised(request: Request): boolean {
-  let secret: string
-  try { secret = readCronSecret() } catch { return false }
-  const given = Buffer.from(request.headers.get("authorization") ?? "")
-  const want = Buffer.from(`Bearer ${secret}`)
-  return given.length === want.length && timingSafeEqual(given, want)
-}
-
 /**
- * The one scheduled job. Vercel's Hobby plan allows two cron jobs, each once a day, so this route does in order what
- * `/api/cron/feed`, `/api/cron/schedule` and `/api/cron/drain` do on their own: read every person's Jobber calendar feed,
- * run the daily scheduling pass (unclosed visits, day-before texts, due Schedule runs, the crew note), expire unpaid
- * checkouts, queue the card-expiring emails (sixty days ahead), then drain the queue so all of it happens now. Nothing here
- * touches invoices: an overdue invoice sits on Home until someone presses Remind (`invoices.remind`), so no reminder goes out on its own. The three routes stay for running one part by hand with the
- * secret. `vercel.json` runs this at 11:00 UTC, 5 am in Colorado.
+ * The early scheduled job (11:00 UTC, 5 am in Colorado in summer, 4 am in winter): everything for the office and housekeeping, in order: read every person's Jobber calendar feed,
+ * run the daily scheduling pass (unclosed visits, due Schedule runs, the crew note), expire unpaid checkouts, queue the card-expiring emails (sixty days ahead), drain the
+ * queue, then the upkeep steps (texts-paused row, property lookups, Twilio delivery reports). The customer's day-before and two-weeks-out texts are NOT here: they go at the
+ * customer hour from `/api/cron/customer-hour`. Vercel's Hobby plan allows daily crons only, any time in the hour named, and the clock change moves nothing (see `docs/CRONS.md`).
+ * Nothing here touches invoices: an overdue invoice sits on Home until someone presses Remind. The other routes stay for running one part by hand with the secret.
  */
 async function run(request: Request) {
-  if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
+  if (!cronAuthorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
   const slot = Math.floor(Date.now() / 300_000)
   const people = await reportStep("cron-daily", "read-feeds", () => peopleWithFeed(database))
@@ -39,7 +30,7 @@ async function run(request: Request) {
     for (const p of people) await enqueue(database, p.organizationId, "jobber-feed-sync", `${p.id}:${slot}`, { personId: p.id })
   })
   const feed = await reportStep("cron-daily", "drain-feed", () => drain(database, handlers))
-  const schedule = await reportStep("cron-daily", "daily-scheduling", () => daily(database))
+  const schedule = await reportStep("cron-daily", "daily-scheduling", () => daily(database, new Date(), "office"))
   // A purge error must never stop the queue work after it (a constant line only: no customer data in the log).
   let expired = 0
   try {
@@ -51,7 +42,8 @@ async function run(request: Request) {
   const origin = readAppUrl()
   const cardExpiring = await reportStep("cron-daily", "card-expiry-messages", () => queueCardExpiryMessages(database, async ({ passId, stripeCustomerId }) => (await createCardUpdateSession(getStripe(), { passId, customerId: stripeCustomerId, origin })).url, origin))
   const drained = await reportStep("cron-daily", "drain-queue", () => drain(database, handlers))
-  return Response.json({ feedPeople: people.length, feed, ...schedule, expired, cardExpiring, ...drained })
+  const upkeep = await upkeepAfterDrain(database, "cron-daily")
+  return Response.json({ feedPeople: people.length, feed, ...schedule, expired, cardExpiring, ...upkeep, ...drained })
 }
 
 /** A failed step raises an error event naming the step (read-feeds, daily-scheduling, drain-queue, ...), then the request fails as before. */
