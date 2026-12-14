@@ -83,6 +83,11 @@ describe("busy blocks as time off", () => {
 })
 
 describe("time off as the band", () => {
+  it("the world carries the real time off beside the Jobber calendar's busy blocks", () => {
+    const w = scheduleWorldOf({ ...withVisits([]), blocks: [{ personId: "person_truck-1", title: "Dentist", startAt: "2026-11-13T16:00:00Z", endAt: "2026-11-13T18:30:00Z" }], timeOff: [{ id: "off_1", personId: "person_truck-1", day: "2026-11-20", startTime: null, endTime: null, note: null }] }, TODAY)
+    expect(w.timeOff.map((o) => o.id)).toEqual(["off-0-2026-11-13", "off_1"])
+  })
+
   it("is the hours in minutes, or the whole day when either time is missing", () => {
     expect(timeOffRowsOf([
       { id: "a", personId: "p1", day: "2026-11-13", startTime: "13:00", endTime: "15:30", note: null },

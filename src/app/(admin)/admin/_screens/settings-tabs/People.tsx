@@ -27,13 +27,13 @@ const DAY_WORDS: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed",
 const PER_DAY: CapacityKind[] = ["turn-on", "inspection", "blowout", "repair"]
 /** The native select, styled like `Input`. */
 
-/** Time off per person (the prototype's Settings, People; the live admin does not pass it yet): the list, one words line per block, and what Add and Remove do. */
+/** Time off per person (Settings, People; the live screen reads it from `AdminData.timeOff`): the list, one words line per block, and what Add and Remove do. */
 export interface PeopleTimeOff {
   list: readonly TimeOff[]
   words: (o: TimeOff) => string
   today: string
-  onAdd: (v: TimeOffValue) => void
-  onRemove: (id: string) => void
+  onAdd: (v: TimeOffValue) => void | Promise<void>
+  onRemove: (id: string) => void | Promise<void>
 }
 
 function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
