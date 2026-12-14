@@ -68,7 +68,7 @@ const notFound = { code: "not_found", status: 404 }
 const forbidden = { code: "forbidden", status: 403 }
 
 /** What is theirs: every id a tech might name to reach a colleague's record. */
-let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; checklistItem: string; quote: string; person: string; pass: string; legacyPass: string | null }
+let f: { visit: string; job: string; customer: string; property: string; invoice: string; payment: string; line: string; photo: string; checklistItem: string; quote: string; person: string; timeOff: string; pass: string; legacyPass: string | null }
 let myPay: string
 let serviceKey: string
 // A person's row is dated before every moment these tests act at (the test clock is April 2027): "what a tech made" counts only the events from the day their row began, and a row
@@ -113,7 +113,8 @@ beforeAll(async () => {
   const [theirJob] = await db.select().from(s.job).where(eq(s.job.id, theirs.jobId))
   const [service] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "repair"), eq(s.service.active, true))).limit(1)
   serviceKey = service!.key
-  f = { visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, checklistItem: theirItem!.id, quote: theirQuote!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
+  const [theirOff] = await db.insert(s.timeOff).values({ organizationId: ORG, personId: THEM, fromDay: TODAY, toDay: TODAY, note: "Uma's dentist", createdBy: tech2.email }).returning()
+  f = { timeOff: theirOff!.id, visit: theirs.id, job: theirs.jobId, customer: theirs.customerId, property: theirs.propertyId, invoice: bill!.id, payment: pays[1]!.id, line: line!.id, photo: photo!.id, checklistItem: theirItem!.id, quote: theirQuote!.id, person: THEM, pass: theirs.jobId, legacyPass: theirJob!.legacyPassId }
 })
 afterAll(() => db.close())
 beforeEach(() => {
@@ -155,7 +156,7 @@ async function fingerprint() {
 
 /** The words and ids that are the colleague's: none may appear in anything a tech is answered. */
 const markers = () => [
-  f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.line, f.photo, f.checklistItem, "Uma's private note", SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email,
+  f.visit, f.job, f.customer, f.property, f.invoice, f.payment, f.line, f.photo, f.checklistItem, f.timeOff, "Uma's private note", "Uma's dentist", SECRET.email, SECRET.lastName, SECRET.address, SECRET.gate, SECRET.phone, tech2.email,
   // a colleague is never named, not even as someone free on a day (`schedule.slots`, `schedule.offerDays` answer a tech with their own starts)
   THEM, "Uma Tech",
 ]
@@ -617,6 +618,9 @@ const attempts = (): Record<string, Attempt[]> => ({
   // Find a time lists only the tech's own schedule; naming a colleague's property, person or visit is not found. Check answers about one person's day, so the same three doors.
   "schedule.findTime": [one({ serviceKey, town: "Erie" }),one({ serviceKey, propertyId: f.property }), one({ serviceKey, town: "Erie", personId: f.person }), one({ serviceKey, visitId: f.visit })],
   "schedule.check": [one({ visitId: f.visit, personId: ME, day: TODAY }), one({ kind: "repair", town: "Erie", personId: f.person, day: TODAY }), one({ kind: "repair", propertyId: f.property, personId: ME, day: TODAY })],
+  "schedule.timeOff.list": [one({ from: TODAY }), one({ from: TODAY, personId: f.person })],
+  "schedule.timeOff.add": [one({ personId: f.person, fromDay: TODAY })],
+  "schedule.timeOff.remove": [one({ id: f.timeOff })],
   "services.list": [one({})], "services.create": [one({})], "services.update": [one({ id: "any", price: 1 })], "services.deactivate": [one({ id: "any" })],
   "settings.get": [one({})], "settings.update": [one({ section: "billing", value: { dueDays: 1, collectsSalesTax: true, salesTaxPercent: 9 } })], "settings.changes.list": [one({ limit: 100 })],
   "visits.list": [one({ limit: 100 }), one({ personId: f.person, limit: 100 }), one({ truckId: "tech_b", limit: 100 }), one({ passId: f.pass, limit: 100 })],

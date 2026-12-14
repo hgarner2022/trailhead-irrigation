@@ -4,6 +4,8 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { routePeople } from "@/api/v1/people/handlers"
 import { loadBlocks } from "@/lib/jobber-feed"
+import { spansOfTimeOff } from "../time-off"
+import { loadTimeOff, spanOf } from "./time-off"
 import type { Town } from "@/lib/admin/types"
 import { addDays } from "../calendar"
 import { buildDrive, estimateDriveTimes, type DriveTimes } from "../drive-times"
@@ -109,6 +111,8 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     .where(and(eq(s.slotHold.organizationId, org), gt(s.slotHold.expiresAt, req.now ?? new Date()), gte(s.slotHold.day, first), lte(s.slotHold.day, last), req.holder ? ne(s.slotHold.holder, req.holder) : undefined))
   for (const h of holds) booked.push({ personId: h.personId, day: h.day, start: h.startTime, minutes: h.minutes, kind: h.kind, town: req.town, point: null })
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
+  // A person's time off is busy time like a Jobber calendar block: nothing is offered in it (docs/plans/2026-11-25-scheduler-design.md, 6.1)
+  const timeOff = await loadTimeOff(db, org, first, last)
 
   // A Season Pass visit lands inside its season's window (the rule `visits.move` holds it to). A service with no dates of its own reads the window
   // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
@@ -135,7 +139,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     estimated: times?.estimated ?? true,
     people: offerPeople,
     booked,
-    blocked: blocks.flatMap(spansOfBlock),
+    blocked: [...blocks.flatMap(spansOfBlock), ...spansOfTimeOff(timeOff.map(spanOf))],
     count: req.count,
     page: req.page,
     excludeDays: req.excludeDays,

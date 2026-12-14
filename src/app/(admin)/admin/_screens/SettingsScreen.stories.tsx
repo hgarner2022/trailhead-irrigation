@@ -38,6 +38,40 @@ export const People: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
+// The live People row: the time off the API holds (one row a day) and the two server actions, which here answer at once.
+const withTimeOff: AdminData = {
+  ...data,
+  timeOff: [
+    { id: "off_1", personId: "person_truck-1", day: "2026-11-20", startTime: "12:00", endTime: "14:00", note: "Dentist" },
+    { id: "off_2", personId: "person_truck-1", day: "2026-11-23", startTime: null, endTime: null, note: null },
+  ],
+}
+const timeOffActions = {
+  add: async () => ({ ok: true as const, data: { visitsInside: [{ id: "v1", label: "Cassie, Erie" }] } }),
+  remove: async () => ({ ok: true as const, data: undefined }),
+}
+
+/** People with each person's Time off from the API: the days and hours listed, Remove beside each, and Add time off opening the Time off dialog; adding over a booked visit names it and says it stays. */
+export const PeopleTimeOff: Story = {
+  args: { data: withTimeOff, timeOffActions },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText("Fri, Nov 20, 12 to 2 pm")).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "Add time off for Tech Two" }))
+    await userEvent.click(await within(document.body).findByRole("button", { name: "Add time off" }))
+    await expect(await canvas.findByText(/1 visit is inside this time\. It stays where it is\. Cassie, Erie/)).toBeInTheDocument()
+  },
+}
+
+/** The same row on a phone, People open. */
+export const PhonePeopleTimeOff: Story = {
+  args: { data: withTimeOff, timeOffActions, defaultTab: "people" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Mon, Nov 23, all day")).toBeInTheDocument()
+  },
+}
+
 /** The Services tab: the catalogue with what each visit includes, the price rule, minutes, taxable and active. */
 export const Services: Story = {
   args: { defaultTab: "services" },

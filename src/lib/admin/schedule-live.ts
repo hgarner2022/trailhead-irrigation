@@ -5,7 +5,7 @@ import { addDays, dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
-import type { AdminData, BusyBlock, Visit } from "@/lib/admin/types"
+import type { AdminData, BusyBlock, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
 import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
@@ -42,8 +42,17 @@ export function timeOffOf(blocks: readonly BusyBlock[]): TimeOff[] {
   return rows.map((r) => (r.start === null || r.end === null ? { ...r, start: null, end: null } : r))
 }
 
+/** A person's time off (`time_off`, one row a day) as the band the calendar draws: the whole day when both times are null, else the hours. */
+export function timeOffRowsOf(items: readonly TimeOffItem[]): TimeOff[] {
+  return items.map((o) => {
+    const start = clockToMinutes(o.startTime)
+    const end = clockToMinutes(o.endTime)
+    return { id: o.id, personId: o.personId, day: o.day, start: start === null || end === null ? null : start, end: start === null || end === null ? null : end }
+  })
+}
+
 /** The calendar the live Schedule opens over. `today` is an ISO instant. */
-export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings">, today: string): ProtoWorld {
+export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff">, today: string): ProtoWorld {
   const people = routePeople(data.settings.people)
   const onSchedule = new Set(people.map((p) => p.id))
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
@@ -82,5 +91,5 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     })
   }
   const now = nowIn(today)
-  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: timeOffOf(data.blocks ?? []), was: {} }
+  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {} }
 }

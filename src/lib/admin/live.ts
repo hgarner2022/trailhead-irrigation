@@ -15,7 +15,10 @@ import { windowTold } from "@/lib/portal/window-told"
 import { messagesList } from "@/api/v1/messages/handlers"
 import { passesList } from "@/api/v1/passes/handlers"
 import { settingsChangesList, settingsGet } from "@/api/v1/settings/handlers"
+import { scheduleTimeOffList } from "@/api/v1/schedule/time-off"
 import { servicesList } from "@/api/v1/services/handlers"
+import { dayOf } from "./calendar"
+import { TIME_ZONE } from "./format"
 import { peopleList, type PersonOut } from "@/api/v1/people/handlers"
 import { visitsList } from "@/api/v1/visits/handlers"
 import { today as todayOf } from "@/api/v1/shared"
@@ -75,7 +78,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
   // reads below are narrowed with the same scope. Null for everyone else, who read the whole organization as before.
   const scope = await loadVisibleScope(ctx)
   const office = scope === null
-  const [customers, visits, passes, messages, people, areas, settings, changes, serviceRows] = await Promise.all([
+  const [customers, visits, passes, messages, people, areas, settings, changes, serviceRows, timeOffRows] = await Promise.all([
     all<ApiCustomer>(ctx, customersList as never),
     all<ApiVisit>(ctx, visitsList as never),
     all<ApiPass>(ctx, passesList as never),
@@ -86,6 +89,8 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     // the settings change log is the office's (it names who changed what): a tech reads none of it
     office ? all<{ id: string; at: string; who: string; field: string; from: string; to: string }>(ctx, settingsChangesList as never) : [],
     callApi(ctx, servicesList, {}),
+    // time off from a week ago on (the Schedule draws it, Settings, People lists it); a tech is given only their own
+    callApi(ctx, scheduleTimeOffList, { from: dayOf(new Date(ctx.now.getTime() - 7 * 86_400_000).toISOString(), TIME_ZONE) }),
   ])
   const { termsVersion: _terms, ...rest } = settings
   void _terms
@@ -174,6 +179,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     // a colleague's busy time is part of their schedule: a tech reads only their own
     blocks: scope ? blocks.filter((b) => scope.personIds.has(b.personId)) : blocks,
     services: serviceRows.data.map(serviceItem),
+    timeOff: timeOffRows.data.map(({ id, personId, fromDay, startTime, endTime, note }) => ({ id, personId, day: fromDay, startTime, endTime, note })),
   })
   // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope
   const own = scope ? scope.customerIds : null

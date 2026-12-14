@@ -557,6 +557,18 @@ export interface BusyBlock {
   title: string
 }
 
+/** A person's time off on one day (`time_off`): the whole day when both times are null. Staff only. */
+export interface TimeOffItem {
+  id: string
+  personId: string
+  /** Mountain "YYYY-MM-DD" */
+  day: string
+  /** "HH:MM"; both null for the whole day */
+  startTime: string | null
+  endTime: string | null
+  note: string | null
+}
+
 export interface Attention {
   /** what Dismiss records with `kind`: a stored alert's key, or the pass, visit or task the row is worked out from */
   key?: string
@@ -632,6 +644,8 @@ export interface AdminData {
   messages: Message[]
   /** busy time read from the people's Jobber calendar feeds; absent in the fixtures */
   blocks?: BusyBlock[]
+  /** a person's time off (one row a day) from a week ago on, as the caller may read it (a tech: their own); absent in the fixtures */
+  timeOff?: TimeOffItem[]
   /** every service in the catalogue, by key, inactive ones included; absent in the fixtures */
   services?: ServiceItem[]
   /** the photos the caller may see, oldest first (a tech's only for the visits they had); the panels group them by visit; absent in the fixtures */

@@ -1,3 +1,4 @@
+import type { TimeOffValue } from "@/components/blocks/time-off-model"
 import type { TimelineLine } from "@/lib/events/timeline"
 import type { ChecklistRow } from "@/lib/checklist/types"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -33,3 +34,10 @@ export interface ChecklistActions {
 /** What a note can be added to (`events.note`), and the action that adds one: it answers the note as a line of the story. */
 export type NoteAbout = "customer" | "property" | "job" | "visit"
 export type AddNote = (about: NoteAbout, aboutId: string, text: string) => Promise<Outcome<TimelineLine>>
+
+/** What People's Time off can do (`(shell)/time-off-actions.ts`): `add` makes the days and hours (answering the visits already inside, which stay where they are), `remove` takes one day away. */
+export interface TimeOffActions {
+  add: (value: TimeOffValue) => Promise<Outcome<{ visitsInside: { id: string; label: string }[] }>>
+  remove: (id: string) => Promise<Outcome>
+}
+

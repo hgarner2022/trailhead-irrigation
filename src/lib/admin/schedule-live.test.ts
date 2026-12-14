@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Visit } from "@/lib/admin/types"
-import { nowIn, scheduleWorldOf, timeOffOf } from "./schedule-live"
+import { nowIn, scheduleWorldOf, timeOffOf, timeOffRowsOf } from "./schedule-live"
 import { visitRows } from "@/app/(admin)/admin/_screens/visits-model"
 
 const data = snapshot as unknown as AdminData
@@ -79,5 +79,22 @@ describe("busy blocks as time off", () => {
     const span = timeOffOf([{ personId: "p1", title: "Away", startAt: "2026-11-16T16:00:00Z", endAt: "2026-11-18T16:00:00Z" }])
     // the first and last days of a span have only one end inside them, so the calendar draws them as the whole day
     expect(span.map((r) => [r.day, r.start, r.end])).toEqual([["2026-11-16", null, null], ["2026-11-17", null, null], ["2026-11-18", null, null]])
+  })
+})
+
+describe("time off as the band", () => {
+  it("the world carries the real time off beside the Jobber calendar's busy blocks", () => {
+    const w = scheduleWorldOf({ ...withVisits([]), blocks: [{ personId: "person_truck-1", title: "Dentist", startAt: "2026-11-13T16:00:00Z", endAt: "2026-11-13T18:30:00Z" }], timeOff: [{ id: "off_1", personId: "person_truck-1", day: "2026-11-20", startTime: null, endTime: null, note: null }] }, TODAY)
+    expect(w.timeOff.map((o) => o.id)).toEqual(["off-0-2026-11-13", "off_1"])
+  })
+
+  it("is the hours in minutes, or the whole day when either time is missing", () => {
+    expect(timeOffRowsOf([
+      { id: "a", personId: "p1", day: "2026-11-13", startTime: "13:00", endTime: "15:30", note: null },
+      { id: "b", personId: "p1", day: "2026-11-14", startTime: null, endTime: null, note: "Dentist" },
+    ])).toEqual([
+      { id: "a", personId: "p1", day: "2026-11-13", start: 13 * 60, end: 15 * 60 + 30 },
+      { id: "b", personId: "p1", day: "2026-11-14", start: null, end: null },
+    ])
   })
 })

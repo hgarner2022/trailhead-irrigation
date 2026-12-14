@@ -61,7 +61,7 @@ const compactHours = (minutes: number): string => (minutes >= 60 ? `${Math.floor
 export function columnsFor(view: View, day: string, people: readonly Person[], blocks: readonly GridBlock[], meta: Record<string, Meta>, today: string, timeOff: readonly TimeOff[] = []): GridColumn[] {
   const cal: Calendar = { people, visits: blocks, meta, timeOff }
   const head = (d: string): Pick<GridColumn, "caption" | "towns" | "stats"> => {
-    const fill = dayFill(visitsOf(blocks, meta, d), d, [...people], TIME_ZONE)
+    const fill = dayFill(visitsOf(blocks, meta, d), d, [...people], TIME_ZONE, timeOff)
     const days = people.filter((p) => worksOn(p, d)).map((p) => personDay(cal, p, d))
     const stats: Record<string, ColumnStat> = {}
     for (const pd of days) stats[pd.personId] = { open: pd.full ? "Full" : `${compactHours(pd.openMinutes)} open`, driving: pd.driving > 0 ? hoursWords(pd.driving) : undefined }
