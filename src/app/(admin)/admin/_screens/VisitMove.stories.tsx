@@ -49,12 +49,12 @@ export const BookedTime: Story = {
   args: { visit: visit({ timeBooked: true, startTime: "09:30", startAt: "2026-11-20T16:30:00Z" }) },
 }
 
-/** A time chosen in the dialog is a promise the customer must hear: "Move without texting" is greyed and the line says why. */
+/** A time chosen in the dialog: a move texts no one on its own (Hannah, Nov 25 2026), so the dialog says nothing about it and "Move without texting" stays open. */
 export const ChosenTime: Story = {
   play: async () => {
     const dialog = await screen.findByRole("dialog")
     await pickTime(within(dialog), userEvent, "09:00")
-    await expect(within(dialog).getByText("A chosen time is always told.")).toBeInTheDocument()
+    await expect(within(dialog).queryByText("A chosen time is always told.")).toBeNull()
   },
 }
 

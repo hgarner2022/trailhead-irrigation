@@ -361,7 +361,9 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   const warned = await anyway.waitFor({ state: "visible", timeout: 5000 }).then(() => true, () => false)
   if (warned) await anyway.getByRole("button", { name: "Move anyway" }).click()
   await expect.poll(async () => (await state()).person).toBe(TECH.id)
-  expect(await state()).toMatchObject({ messages: 0, moved: ["false"] })
+  // the move's event is written just after the row, so it is waited for too
+  await expect.poll(async () => (await state()).moved).toEqual(["false"])
+  expect((await state()).messages).toBe(0)
 
   // the toast's Notify the customer opens the message already written, with the visit's link, and Send queues it
   await page.getByRole("button", { name: "Notify the customer" }).click()
