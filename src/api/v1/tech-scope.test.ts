@@ -614,6 +614,9 @@ const attempts = (): Record<string, Attempt[]> => ({
   "schedule.day": [one({ day: TODAY }), one({ day: TODAY, personId: f.person }), one({ day: TODAY, truckId: "tech_b" })],
   "schedule.slots": [one({ service: serviceKey, town: "Erie" })], "schedule.offerDays": [one({ town: "Erie", kind: "turn-on", season: 2027, zones: 6 })],
   "schedule.suggest": [one({ visitIds: [f.visit] })],
+  // Find a time lists only the tech's own schedule; naming a colleague's property, person or visit is not found. Check answers about one person's day, so the same three doors.
+  "schedule.findTime": [one({ serviceKey, town: "Erie" }),one({ serviceKey, propertyId: f.property }), one({ serviceKey, town: "Erie", personId: f.person }), one({ serviceKey, visitId: f.visit })],
+  "schedule.check": [one({ visitId: f.visit, personId: ME, day: TODAY }), one({ kind: "repair", town: "Erie", personId: f.person, day: TODAY }), one({ kind: "repair", propertyId: f.property, personId: ME, day: TODAY })],
   "services.list": [one({})], "services.create": [one({})], "services.update": [one({ id: "any", price: 1 })], "services.deactivate": [one({ id: "any" })],
   "settings.get": [one({})], "settings.update": [one({ section: "billing", value: { dueDays: 1, collectsSalesTax: true, salesTaxPercent: 9 } })], "settings.changes.list": [one({ limit: 100 })],
   "visits.list": [one({ limit: 100 }), one({ personId: f.person, limit: 100 }), one({ truckId: "tech_b", limit: 100 }), one({ passId: f.pass, limit: 100 })],

@@ -122,8 +122,6 @@ export const scheduleDay = defineHandler({
   },
 })
 
-/** A day on someone's schedule, as the slot and offer lists name them. */
-const slotPerson = { personId: Id, personName: z.string() }
 
 /** One day of open starts. The office reads each person's own list; a customer, a one-visit link or the public checkout reads one list per day with no person, count or length (`readsWhy`). */
 const SlotDay = z.object({
