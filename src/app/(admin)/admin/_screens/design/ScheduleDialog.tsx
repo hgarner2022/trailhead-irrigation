@@ -18,7 +18,8 @@ import { SchedulePicker, type Pick } from "./SchedulePicker"
 // The one Schedule and Move dialog (Hannah, Nov 19 2026), for the job page, a Season Pass trip and the clickable flows: the day cards, the
 // person or people, the start time and the crew options (a text that it is assigned, one line of instructions), with
 // "Schedule and notify the customer" as the confirm and "without notifying" under the caret. `onConfirm` gets the pick and whether the
-// customer is to be told. Pure props, client state.
+// customer is to be told. A move texts no one on its own (Hannah, Nov 25 2026), so "without notifying" is open whatever time is picked; the
+// toast's Notify the customer follows a quiet move. Pure props, client state.
 
 
 export interface ScheduleResult extends Pick {
@@ -81,7 +82,7 @@ export function ScheduleDialog({ verb, first, channel = "text", address, service
       slot="flow-schedule"
       onConfirm={async (variant) => (onConfirm({ ...pick, notify: variant !== "quiet", ...(lengthField ? { minutes: length } : {}) }), { ok: true })}
       renderConfirm={({ confirm, pending }) => (
-        <SplitButton label={`${verb} and notify the customer`} onClick={() => confirm("text")} disabled={pending} menuLabel={`More ways to ${verb.toLowerCase()}`} menu={[{ label: `${verb} without notifying`, disabled: pick.time !== "Any time", onSelect: () => confirm("quiet") }]} />
+        <SplitButton label={`${verb} and notify the customer`} onClick={() => confirm("text")} disabled={pending} menuLabel={`More ways to ${verb.toLowerCase()}`} menu={[{ label: `${verb} without notifying`, onSelect: () => confirm("quiet") }]} />
       )}
     >
       {lengthField && (
