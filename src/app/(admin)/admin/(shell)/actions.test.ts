@@ -177,7 +177,7 @@ describe("schedule", () => {
     const ok = await actions.moveVisit("p4-turn-on", "person_truck-1", "2027-05-05")
     expect(ok.ok).toBe(true)
     const sunday = await actions.moveVisit("p4-turn-on", "person_truck-1", "2027-05-09")
-    expect(sunday).toMatchObject({ ok: false, message: expect.stringMatching(/does not work on/) })
+    expect(sunday).toMatchObject({ ok: false, message: expect.stringMatching(/does not work that day/) })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, "p4-turn-on"))
     expect(visit!.scheduledOn).toBe("2027-05-05")
   })

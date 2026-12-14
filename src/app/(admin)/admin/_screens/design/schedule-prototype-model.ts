@@ -37,9 +37,9 @@ export interface ProtoWorld {
   was?: Record<string, Place>
 }
 export type Action =
-  | { type: "move"; id: string; to: Target; notified?: boolean; /** the new length too (Edit) */ minutes?: number }
+  | { type: "move"; id: string; to: Target; notified?: boolean; /** the person saw "Move anyway?" and pressed it: the live page sends the move with `confirm` */ confirmed?: boolean; /** the new length too (Edit) */ minutes?: number }
   | { type: "resize"; id: string; minutes: number }
-  | { type: "place"; jobId: string; to: Target; notified?: boolean; /** the length chosen in Schedule visit */ minutes?: number }
+  | { type: "place"; jobId: string; to: Target; notified?: boolean; confirmed?: boolean; /** the length chosen in Schedule visit */ minutes?: number }
   | { type: "add"; visit: GridBlock; meta: Meta }
   | { type: "add-unscheduled"; job: ProtoJob }
   /** Order the day: the Any time stops of one person's day take their place in the order (no time is given); nothing was promised to them, so nothing is told */

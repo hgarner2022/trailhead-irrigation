@@ -13,8 +13,8 @@ let db: TestDb
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   db = await apiDb()
-  await callApi(ctxFor(db, writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "08:00" })
-  await callApi(ctxFor(db, writeKey), visitsMove, { id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "09:00" })
+  await callApi(ctxFor(db, writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "08:00", confirm: true })
+  await callApi(ctxFor(db, writeKey), visitsMove, { id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "09:00", confirm: true })
   await db.update(s.property).set({ lat: 39.93, lng: -105.05 }).where(eq(s.property.id, "property-c167"))
 })
 afterAll(() => db.close())

@@ -17,8 +17,11 @@ const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(
  * customer is told a day only). A time somebody CHOSE (`timeChosen`: the office gave it when it placed the visit) is never restacked: the visit keeps its time and only takes its stop order; the visits
  * stacked after it start no earlier than it ends. App-computed from the visits' geocoded points; a visit with no point goes last. The person
  * starts at the centre of the day's most common town. Returns the visit ids in order.
+ *
+ * `stack: false` (every move, pick, cancel and edit; docs/plans/2026-11-25-scheduler-design.md 5.3: nothing automatic changes a visit's time) writes `stop_order` only, so moving or freeing one visit never writes
+ * another visit's `start_time`. The default still stacks, for the scheduler run and the checkout, which time a Season Pass visit when it is first placed.
  */
-export async function orderDay(db: Database, { personId, day }: { personId: string; day: string }): Promise<string[]> {
+export async function orderDay(db: Database, { personId, day }: { personId: string; day: string }, opts: { stack?: boolean } = {}): Promise<string[]> {
   const rows = await db
     .select({ visit: s.visit, town: s.property.town, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
     .from(s.visit)
@@ -45,8 +48,8 @@ export async function orderDay(db: Database, { personId, day }: { personId: stri
   }
   for (const [i, id] of order.entries()) {
     const { visit, season } = rows.find((r) => r.visit.id === id)!
-    // A job with a season is a Season Pass: the app times its visits. Any other job's visit keeps its own time, or none.
-    if (season === null) {
+    // A job with a season is a Season Pass: the app times its visits. Any other job's visit keeps its own time, or none. With `stack: false` nobody's time is written.
+    if (season === null || opts.stack === false) {
       await db.update(s.visit).set({ stopOrder: i + 1 }).where(eq(s.visit.id, id))
       continue
     }

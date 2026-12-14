@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Visit } from "@/lib/admin/types"
@@ -86,26 +86,39 @@ describe("the Move dialog", () => {
     expect(await screen.findByRole("menuitem", { name: "Move without texting" })).toHaveAttribute("aria-disabled", "true")
   })
 
-  it("is greyed out once a time is chosen, with 'A chosen time is always told.' (the API refuses a silent chosen time)", async () => {
+  it("a chosen time can move quietly too: a move never texts on its own, and Notify the customer follows", async () => {
     const dialog = await open(visit(), actions())
-    expect(dialog.queryByText("A chosen time is always told.")).toBeNull()
     await pickTime(dialog, userEvent, "09:00")
-    expect(dialog.getByText("A chosen time is always told.")).toBeInTheDocument()
+    expect(dialog.queryByText("A chosen time is always told.")).toBeNull()
     await caret(dialog)
-    expect(await screen.findByRole("menuitem", { name: "Move without texting" })).toHaveAttribute("aria-disabled", "true")
+    expect(await screen.findByRole("menuitem", { name: "Move without texting" })).not.toHaveAttribute("aria-disabled", "true")
   })
 
-  it("is greyed out for a visit with a booked time, with the reason in the dialog; the booked time is offered back", async () => {
+  it("a visit with a booked time moves quietly too; the booked time is offered back", async () => {
     const a = actions()
     const dialog = await open(visit({ timeBooked: true, startTime: "09:30", startAt: "2026-11-24T16:30:00Z" }), a)
-    expect(dialog.getByText("Dana was given a time, so the customer is always texted when it moves.")).toBeInTheDocument()
+    expect(dialog.queryByText("Dana was given a time, so the customer is always texted when it moves.")).toBeNull()
     expect(heldTime(dialog)).toBe("9:30 am")
     await caret(dialog)
-    expect(await screen.findByRole("menuitem", { name: "Move without texting" })).toHaveAttribute("aria-disabled", "true")
+    expect(await screen.findByRole("menuitem", { name: "Move without texting" })).not.toHaveAttribute("aria-disabled", "true")
     await userEvent.keyboard("{Escape}")
     await newDay(dialog)
     await userEvent.click(dialog.getByRole("button", { name: "Move and text the customer" }))
     expect(a.move).toHaveBeenCalledWith("a", "2026-11-25", "09:30", { notify: true })
+  })
+
+  it("shows the server's warning in its own words and books the move only when the button is pressed again", async () => {
+    const a = actions()
+    a.move = vi.fn().mockResolvedValueOnce({ ok: false, message: "Ryan is off that day.", conflicts: ["Ryan is off that day."] }).mockResolvedValue({ ok: true, data: { day: "2026-11-24", personId: "p1", startTime: null } })
+    const dialog = await open(visit(), a)
+    await newDay(dialog)
+    await userEvent.click(dialog.getByRole("button", { name: "Move and text the customer" }))
+    expect(await dialog.findByText("Ryan is off that day.")).toBeInTheDocument()
+    expect(a.move).toHaveBeenCalledTimes(1)
+    expect(a.move).toHaveBeenLastCalledWith("a", "2026-11-25", null, { notify: true })
+    await userEvent.click(dialog.getByRole("button", { name: "Move and text the customer" }))
+    await waitFor(() => expect(a.move).toHaveBeenCalledTimes(2))
+    expect(a.move).toHaveBeenLastCalledWith("a", "2026-11-25", null, { notify: true, confirm: true })
   })
 
   it("does not offer a pass visit's stacked start time back as a time: that was never promised", async () => {

@@ -56,7 +56,7 @@ describe("Mark done charges nothing", () => {
   })
 
   it("is the same for a Season Pass visit whose customer has a card: nothing is queued to charge it", async () => {
-    await callApi(as(writeKey), (await import("../visits/handlers")).visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05" })
+    await callApi(as(writeKey), (await import("../visits/handlers")).visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", confirm: true })
     await callApi(as(), visitsMarkClosed, { id: "p3-turn-on" })
     expect(await db.select().from(s.queueItem).where(eq(s.queueItem.key, "p3-turn-on"))).toEqual([])
     expect(await rows("p3-turn-on")).toEqual([])

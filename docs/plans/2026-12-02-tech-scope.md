@@ -155,6 +155,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `visits.confirm` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.create` | POST `write` | Yes, own records | `jobId`, `customerId`, `propertyId` and the person checked; the yard defaults only to one they see; no person named lands on their own day; `admitCreated`, then `job.sold` names the tech. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.get` | GET `read` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
+| `visits.notifyMove` | POST `write` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. Tells the customer of a visit the tech already sees; the same consent gate (STOP, paused) as `messages.send`. | sweep |
+| `visits.notifyPreview` | GET `write` | Yes, own records | `id` as a visit: checked by `callApi`. Only reads. | sweep |
 | `visits.linkRequest` | POST `write` | No | Refused: the Jobber routine's call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `visits.list` | GET `read` | Yes, own records | `inScope` on the visit; a person or pass filter must be their own. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |
 | `visits.markClosed` | POST `collect` | Yes, own records | `id` as a visit: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |

@@ -64,7 +64,7 @@ export const visitsCancelSelf = defineHandler({
       return { id: visit.id, status: (now?.status === "skipped" ? "skipped" : "cancelled") as (typeof FINAL)[number], jobCancelled: Boolean(j?.cancelledAt) }
     }
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
-    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     // A charge asked for but not yet made is left undone, and the visit's "Needs a day" alert resolves with it.
     await ctx.db.update(s.queueItem).set({ status: "done", lastError: "visit canceled", doneAt: ctx.now }).where(and(eq(s.queueItem.kind, "pass-charge"), eq(s.queueItem.key, visit.id), eq(s.queueItem.status, "pending")))
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, org), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))

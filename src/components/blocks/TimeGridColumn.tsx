@@ -56,7 +56,7 @@ export interface TimeGridColumnProps {
 }
 
 function DragBlock({ block, children }: { block: GridBlock; children: (p: { rootRef: (el: HTMLDivElement | null) => void; handleRef: (el: HTMLButtonElement | null) => void; dragging: boolean }) => ReactNode }) {
-  const { ref, handleRef, isDragSource } = useDraggable({ id: block.id, data: { kind: "block" }, disabled: block.done })
+  const { ref, handleRef, isDragSource } = useDraggable({ id: block.id, data: { kind: "block" }, disabled: block.done || block.locked })
   return <>{children({ rootRef: ref, handleRef, dragging: isDragSource })}</>
 }
 
@@ -188,7 +188,7 @@ export function TimeGridColumn(p: TimeGridColumnProps) {
         const common = {
           block: b, personIndex, initials: person.initials, who: person.name, selected: p.selectedId === b.id, hovered: p.hoverId === b.id, conflict: p.conflicts.get(b.id), touch: p.touch, compact: p.compact || (p.touch && lanes > 1), narrow: p.touch && lanes > 1,
           style: { ...style, position: "absolute" as const }, onSelect: p.onSelect, onHover: p.onHover,
-          onResizeStart: p.interactive && !b.done && !b.planned ? (e: React.PointerEvent<HTMLElement>) => p.onResizeStart?.(b, e) : undefined,
+          onResizeStart: p.interactive && !b.done && !b.locked && !b.planned ? (e: React.PointerEvent<HTMLElement>) => p.onResizeStart?.(b, e) : undefined,
         }
         return p.interactive && !b.planned ? (
           <DragBlock key={b.id} block={b}>{(d) => <TimeBlock {...common} rootRef={d.rootRef} handleRef={d.handleRef} dragging={d.dragging} className={cn("z-[2] touch-manipulation", (arrived(b.id) || p.settleId === b.id) && "cal-settle", p.resizingId !== b.id && p.settleId !== b.id && "cal-glide", cascade && lane > 0 && "outline outline-1 outline-background")} />}</DragBlock>

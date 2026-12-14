@@ -18,6 +18,8 @@ import type { Proto } from "./use-schedule-prototype"
 export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const { state, view, day } = p
   // hiding a person is a view: their stops and time off leave every view below, and the counts describe only the people shown
+  const lockedFor = p.live?.lockedFor
+  const lockedOf = <T extends { personId: string }>(bs: T[]): (T & { locked?: boolean })[] => (lockedFor ? bs.map((b) => (lockedFor(b.personId) ? { ...b, locked: true } : b)) : bs)
   const visits = useMemo(() => state.visits.filter((b) => p.shown.some((x) => x.id === b.personId)), [state.visits, p.shown])
   const timeOff = useMemo(() => state.timeOff.filter((o) => p.shown.some((x) => x.id === o.personId)), [state.timeOff, p.shown])
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
@@ -58,9 +60,9 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       allPeople={p.people}
       personRow={false}
       columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff)}
-      blocks={visits.filter((b) => b.start !== null)}
+      blocks={lockedOf(visits.filter((b) => b.start !== null))}
       // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
-      anytime={visits.filter((b) => b.start === null)}
+      anytime={lockedOf(visits.filter((b) => b.start === null))}
       timeOff={timeOff}
       drives={drives}
       now={p.now}

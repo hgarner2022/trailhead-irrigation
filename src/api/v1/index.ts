@@ -36,6 +36,7 @@ import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate } from
 import { settingsGet, settingsUpdate, settingsChangesList } from "./settings/handlers"
 import { visitsList, visitsGet, visitsMove, visitsConfirm, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick } from "./visits/handlers"
 import { visitsMarkClosed } from "./visits/money"
+import { visitsNotifyMove, visitsNotifyPreview } from "./visits/notify"
 import { visitsCancel, visitsCreate, visitsMarkNotDone, visitsUpdate } from "./visits/office"
 import { webhooksList, webhooksCreate, webhooksDelete, webhooksTest } from "./webhooks/handlers"
 
@@ -66,6 +67,6 @@ export const handlers: AnyHandler[] = [
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
   settingsGet, settingsUpdate, settingsChangesList,
   visitsList, visitsGet, visitsMove, visitsConfirm, visitsMarkClosed, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick,
-  visitsCreate, visitsUpdate, visitsMarkNotDone, visitsCancel,
+  visitsCreate, visitsUpdate, visitsMarkNotDone, visitsCancel, visitsNotifyPreview, visitsNotifyMove,
   webhooksList, webhooksCreate, webhooksDelete, webhooksTest,
 ]

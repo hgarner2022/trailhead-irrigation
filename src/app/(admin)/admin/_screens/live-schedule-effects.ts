@@ -6,22 +6,12 @@ import type { VisitActions } from "./visit-actions-types"
 
 // What the live Schedule does with each of the prototype's changes (docs/DESIGN.md, "Schedule calendar"). The calendar shows the change at once; the API's own handlers are called with the app's own actions, and a refusal
 // puts the visit back with the API's words. Nothing here texts a customer on its own: a change calls `visits.move` with `notify` true only when the action says the person pressed a button that tells the customer
-// (the Schedule dialog's "and notify the customer"); a quiet drag, a resize and an Undo send `notify` false. A move the API would text about by itself (a booked time, a chosen time) never gets here: the Move dialog
-// takes it (`takeMove`). Pure but for the calls it is given.
+// (the Schedule dialog's "and notify the customer"); a drag, a resize and an Undo send `notify` false, whatever the visit holds: a move never texts on its own (decision D5), and the toast's Notify the customer
+// opens the ready message. A move the server warns about (`schedule.check`) is asked first with its words and sent with `confirm` only after "Move anyway". Pure but for the calls it is given.
 
 const pad = (n: number) => String(n).padStart(2, "0")
 /** 570 to "09:30"; null is Any time. */
 export const hhmm = (minutes: number | null): string | null => (minutes === null ? null : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`)
-
-/**
- * Does a drop on the clock have to go through the Move dialog? The API tells the customer by itself about a booked time (a told window, a time on a one-off) and about any time somebody chooses, and refuses
- * to move either without the text ("Move it and text them"), so a quick drop that would change one is the dialog's: its "Move and text the customer" is the button that says so. A drop that changes only the
- * day or the person of a visit with no booked time goes through quietly. A drop where the visit already is changes nothing and needs no dialog.
- */
-export function needsMoveDialog(visit: { timeBooked?: boolean } | undefined, now: { day: string; personId: string; start: number | null }, to: { day: string; personId: string; start: number | null }): boolean {
-  if (now.day === to.day && now.personId === to.personId && now.start === to.start) return false
-  return Boolean(visit?.timeBooked) || now.start !== to.start
-}
 
 export interface LiveEffects {
   actions: VisitActions
@@ -41,7 +31,7 @@ async function callsOf(a: Action, before: ProtoState, { actions }: LiveEffects, 
     // a start that did not change is not sent: the API reads a sent time as one the office chose (and always tells the customer)
     const sendStart = !was || was.start !== to.start ? hhmm(to.start) : null
     const notify = Boolean(a.notified)
-    const out = await actions.move(id, to.day, sendStart, { personId: to.personId, notify })
+    const out = await actions.move(id, to.day, sendStart, { personId: to.personId, notify, ...(a.confirmed ? { confirm: true } : {}) })
     if (!out.ok) return out
     if (notify) told.add(id)
   }

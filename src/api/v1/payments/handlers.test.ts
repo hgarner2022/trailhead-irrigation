@@ -127,7 +127,7 @@ describe("payments.record", () => {
   })
 
   it("records money handed over for a pass visit whose customer has a card, and refuses while a card charge for it is still going through", async () => {
-    await callApi(as(writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05" })
+    await callApi(as(writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", confirm: true })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, "p3-turn-on"))
     await db.insert(s.charge).values({ organizationId: ORG, jobId: visit!.jobId, customerId: visit!.customerId, visitId: "p3-turn-on", attempt: 1, amount: 145, method: "card_on_file", status: "pending" })
     await expect(callApi(as(writeKey), paymentsRecord, { jobId: visit!.jobId, visitId: "p3-turn-on", amount: 145, method: "cash" })).rejects.toMatchObject({ code: "conflict", message: "A card charge for this visit is still going through" })

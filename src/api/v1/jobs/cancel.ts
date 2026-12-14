@@ -47,7 +47,7 @@ export async function cancelJobRows(ctx: Ctx, job: typeof s.job.$inferSelect, re
   }
   // A person's day with a canceled visit on it is ordered again, once for each day.
   const days = new Map(visits.filter((v) => v.personId && v.scheduledOn).map((v) => [`${v.personId}|${v.scheduledOn}`, { personId: v.personId!, day: v.scheduledOn! }]))
-  for (const d of days.values()) await orderDay(ctx.db, d)
+  for (const d of days.values()) await orderDay(ctx.db, d, { stack: false })
   // An invoice sent and not paid is voided with the job, so no one can pay for work that is not happening.
   const open = await openInvoiceOf(ctx.db, org, job.id)
   if (open) await cancelOpenBill(ctx, open)

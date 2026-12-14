@@ -18,7 +18,9 @@ beforeAll(async () => {
 })
 afterAll(() => db.close())
 
-const move = (input: Record<string, unknown>, principal = writeKey) => callApi(ctxFor(db, principal), visitsMove, input)
+/** The office books over a rule when it confirms the warning (decision D10): the helper confirms; `ask` does not, to see the warning. */
+const move = (input: Record<string, unknown>, principal = writeKey) => callApi(ctxFor(db, principal), visitsMove, { confirm: true, ...input })
+const ask = (input: Record<string, unknown>, principal = writeKey) => callApi(ctxFor(db, principal), visitsMove, input)
 
 describe("visits.list and visits.get", () => {
   it("filters by kind, status, pass and day range", async () => {
@@ -78,17 +80,18 @@ describe("visits.move after the write", () => {
     await db.update(s.customer).set({ phone: "303-555-0111" }).where(eq(s.customer.id, v!.customerId))
     await db.insert(s.adminAlert).values({ organizationId: ORG, kind: "unplaced", key: "p11-turn-on", message: "x" })
     const first = await move({ id: "p11-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-17" })
-    expect(first).toMatchObject({ status: "scheduled", stopOrder: 1, startTime: "09:00" })
+    // a pass visit placed with no time stays untimed (nothing stacks a time on it); only its place in the route is numbered
+    expect(first).toMatchObject({ status: "scheduled", stopOrder: 1, startTime: null })
     expect((await db.select().from(s.adminAlert).where(eq(s.adminAlert.key, "p11-turn-on")))[0]!.resolvedAt).not.toBeNull()
-    await move({ id: "p11-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-18" })
+    await move({ id: "p11-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-18", notify: true })
     const texts = (await db.select().from(s.messageLog)).filter((m) => m.visitId === "p11-turn-on")
     expect(texts.map((m) => m.kind).sort()).toEqual(["date-moved", "date-set"])
     expect(texts.every((m) => m.channel === "sms")).toBe(true)
   })
 
-  it("counts a Jobber calendar block against the day", async () => {
+  it("warns about a Jobber calendar block on the day, and books over it when confirmed", async () => {
     await db.insert(s.jobberVisit).values({ id: "feed:person_truck-2:blk", organizationId: ORG, isBlock: true, title: "Out", startAt: new Date("2027-05-20T06:00:00Z"), endAt: new Date("2027-05-21T06:00:00Z") })
-    await expect(move({ id: "p12-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-20" })).rejects.toThrow(/full of turn-on/)
+    await expect(ask({ id: "p12-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-20", startTime: "10:00" })).rejects.toMatchObject({ code: "conflict" })
   })
 })
 
@@ -123,26 +126,28 @@ describe("visits.move", () => {
     await expect(move({ id: "p3-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-06" })).rejects.toThrow(/not in service/)
     await db.update(s.person).set({ truck: "Truck 2" }).where(eq(s.person.id, "person_truck-2"))
   })
-  it("refuses a day the truck does not work", async () => {
-    await expect(move({ id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-08" })).rejects.toMatchObject({ code: "unprocessable" })
+  it("warns about a day the truck does not work, and books it when confirmed", async () => {
+    await expect(ask({ id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-08" })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/does not work that day/) })
     await expect(move({ id: "p4-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-08" })).resolves.toMatchObject({ scheduledOn: "2027-05-08" })
   })
-  it("refuses a day outside the visit's window", async () => {
-    await expect(move({ id: "p5-turn-on", personId: "person_truck-1", scheduledOn: "2027-06-02" })).rejects.toThrow(/must land between/)
-    await expect(move({ id: "p5-blowout", personId: "person_truck-1", scheduledOn: "2027-05-05" })).rejects.toThrow(/must land between/)
+  it("a day outside the visit's window is the office's call: it goes through when confirmed", async () => {
+    await expect(move({ id: "p5-turn-on", personId: "person_truck-1", scheduledOn: "2027-06-02" })).resolves.toMatchObject({ scheduledOn: "2027-06-02" })
+    await expect(move({ id: "p5-blowout", personId: "person_truck-1", scheduledOn: "2027-05-05" })).resolves.toMatchObject({ scheduledOn: "2027-05-05" })
   })
-  it("refuses a second area on a truck-day", async () => {
-    await expect(move({ id: "p6-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-06" })).rejects.toThrow(/different area/)
+  it("a second area on a truck-day is not a rule any more", async () => {
+    await expect(move({ id: "p6-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-06" })).resolves.toMatchObject({ personId: "person_truck-1" })
     await expect(move({ id: "p7-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-06" })).resolves.toMatchObject({ personId: "person_truck-1" })
   })
-  it("refuses a full truck-day", async () => {
+  it("warns about a full truck-day: nothing changes until the move is confirmed", async () => {
     await db.update(s.person).set({ capacityByKind: { "turn-on": 1, inspection: 5, blowout: 10, repair: 4, other: 2 } }).where(eq(s.person.id, "person_truck-2"))
     await move({ id: "p8-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-12" })
-    await expect(move({ id: "p10-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-12" })).rejects.toThrow(/full of turn-on/)
+    const before = await db.select().from(s.visit).where(eq(s.visit.id, "p10-turn-on"))
+    await expect(ask({ id: "p10-turn-on", personId: "person_truck-2", scheduledOn: "2027-05-12" })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/has 1 turn-on that day/) })
+    expect(await db.select().from(s.visit).where(eq(s.visit.id, "p10-turn-on"))).toEqual(before)
   })
-  it("writes no event for a placement that is refused", async () => {
+  it("writes no event for a placement that is only warned about", async () => {
     const before = (await eventsOf(db, { visitId: "p11-blowout" })).length
-    await expect(move({ id: "p11-blowout", personId: "person_truck-1", scheduledOn: "2027-05-01" })).rejects.toMatchObject({ code: "unprocessable" })
+    await expect(ask({ id: "p11-blowout", personId: "person_truck-1", scheduledOn: "2027-05-01" })).rejects.toMatchObject({ code: "conflict" })
     expect(await eventsOf(db, { visitId: "p11-blowout" })).toHaveLength(before)
   })
   it("refuses a finished visit, an unknown truck, a bad day and a read key", async () => {
@@ -153,8 +158,8 @@ describe("visits.move", () => {
   })
   it("is idempotent on an Idempotency-Key", async () => {
     const ctx = { ...ctxFor(db, writeKey), idempotencyKey: "move-1" }
-    const a = await callApi(ctx, visitsMove, { id: "p12-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-11" })
-    const b = await callApi(ctx, visitsMove, { id: "p12-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-11" })
+    const a = await callApi(ctx, visitsMove, { id: "p12-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-11", confirm: true })
+    const b = await callApi(ctx, visitsMove, { id: "p12-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-11", confirm: true })
     expect(b).toEqual(a)
   })
 })
@@ -166,12 +171,14 @@ describe("visits.move texts, Ryan's line and Waiting on customer (step 4)", () =
     await db.update(s.customer).set({ phone: "303-555-0142" }).where(eq(s.customer.id, v!.customerId))
     return v!
   }
-  const place = (id: string, day: string) => move({ id, personId: "person_truck-1", scheduledOn: day })
+  // a move texts no one unless it says so: these tests are about the text, so they ask for it
+  const tell = (input: Record<string, unknown>) => move({ notify: true, ...input })
+  const place = (id: string, day: string) => tell({ id, personId: "person_truck-1", scheduledOn: day })
 
   it("texts the new day with Ryan's line and the signed one-visit link, and records that it texted", async () => {
     await withPhone("p9-turn-on")
     await place("p9-turn-on", "2027-05-24")
-    await move({ id: "p9-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-25", note: "  Rain on Tuesday  " })
+    await tell({ id: "p9-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-25", note: "  Rain on Tuesday  " })
     const text = (await textsOf("p9-turn-on")).at(-1)
     expect(text!.body).toMatch(/^Trailhead: your spring turn-on moved to Tue, May 25\. Another day\? Rain on Tuesday\. Doesn't work\? Pick another day: https:\/\/site\.test\/account\/visits\/p9-turn-on\?t=/)
     expect(text!.body).not.toContain("Reply YES")
@@ -183,41 +190,41 @@ describe("visits.move texts, Ryan's line and Waiting on customer (step 4)", () =
   it("moves without texting when nothing was promised: no message, the event says so", async () => {
     await withPhone("p9-blowout")
     await place("p9-blowout", "2027-10-05")
-    await move({ id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-06", notify: false })
+    await tell({ id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-06", notify: false })
     expect(await textsOf("p9-blowout")).toHaveLength(0)
     const [ev] = await eventsOf(db, { kind: "visit.moved", aboutId: "p9-blowout" })
     expect(ev!.detail).toMatchObject({ texted: false, quiet: true })
     // the note goes in the text, so a note with no text is refused
-    await expect(move({ id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-07", notify: false, note: "hi" })).rejects.toMatchObject({ code: "invalid" })
+    await expect(tell({ id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-07", notify: false, note: "hi" })).rejects.toMatchObject({ code: "invalid" })
   })
 
-  it("never moves a booked time without texting: a told window, or a time on a one-off", async () => {
+  it("a booked time moves quietly unless the call says to text (Notify the customer follows), and a chosen time is in the text when it does", async () => {
     await withPhone("p4-blowout")
     await place("p4-blowout", "2027-10-12")
     // the day-before text went for its present day: the window is told
     const [v] = await db.select().from(s.visit).where(eq(s.visit.id, "p4-blowout"))
     await db.insert(s.messageLog).values({ organizationId: ORG, customerId: v!.customerId, visitId: v!.id, kind: "day-before", key: `p4-blowout-${v!.scheduledOn}`, channel: "sms", to: "303-555-0142", subject: null, body: "x", data: {}, status: "sent" })
-    await expect(move({ id: "p4-blowout", personId: "person_truck-1", scheduledOn: "2027-10-13", notify: false })).rejects.toThrow(/booked time, so the customer is always texted/)
+    await expect(tell({ id: "p4-blowout", personId: "person_truck-1", scheduledOn: "2027-10-13", notify: false })).resolves.toMatchObject({ scheduledOn: "2027-10-13" })
     expect(await textsOf("p4-blowout")).toHaveLength(0)
-    await expect(move({ id: "p4-blowout", personId: "person_truck-1", scheduledOn: "2027-10-13", startTime: "10:00" })).resolves.toMatchObject({ scheduledOn: "2027-10-13", startTime: "10:00" })
+    await expect(tell({ id: "p4-blowout", personId: "person_truck-1", scheduledOn: "2027-10-13", startTime: "10:00" })).resolves.toMatchObject({ scheduledOn: "2027-10-13", startTime: "10:00" })
     // a chosen time is in the text: the window and who is coming
-    expect((await textsOf("p4-blowout")).at(-1)!.body).toContain("moved to Wed, Oct 13 at 10:00 am.")
+    expect((await textsOf("p4-blowout")).at(-1)!.body).toContain("is still Wed, Oct 13, now at 10:00 am.")
   })
 
   it("asks a must-be-home property to reply YES and reads Waiting on customer until a confirmation, a later move or the customer's own pick", async () => {
     const v = await withPhone("p3-blowout")
     await db.update(s.property).set({ mustBeHome: true }).where(eq(s.property.id, v.propertyId))
     await place("p3-blowout", "2027-10-19")
-    await move({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-20", note: "Away on the 19th" })
+    await tell({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-20", note: "Away on the 19th" })
     const text = (await textsOf("p3-blowout")).at(-1)
     expect(text!.body).toMatch(/^Trailhead: your fall blowout moved to Wed, Oct 20\. Away on the 19th\. Reply YES or pick another day: https:\/\/site\.test\/account\/visits\/p3-blowout\?t=/)
     // `eventsOf` lists oldest first; the rule reads newest first, as the API lists them
     const waiting = async () => waitingVisitIds((await eventsOf(db, { visitId: "p3-blowout" })).reverse())
     expect((await waiting()).has("p3-blowout")).toBe(true)
     // without the text there is nothing to answer
-    await move({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-21", notify: false })
+    await tell({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-21", notify: false })
     expect((await waiting()).has("p3-blowout")).toBe(false)
-    await move({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-22" })
+    await tell({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-22" })
     expect((await waiting()).has("p3-blowout")).toBe(true)
     await callApi(ctxFor(db, writeKey), visitsConfirm, { id: "p3-blowout" })
     expect((await waiting()).has("p3-blowout")).toBe(false)
@@ -250,16 +257,14 @@ describe("visits.move texts, Ryan's line and Waiting on customer (step 4)", () =
     await withPhone("p8-turn-on")
     await place("p8-turn-on", "2027-05-24")
     const before = (await textsOf("p8-turn-on")).length
-    // refused silently: a chosen time is always told
-    await expect(move({ id: "p8-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-24", startTime: "10:00", notify: false })).rejects.toThrow(/always told/)
-    await move({ id: "p8-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-24", startTime: "10:00" })
+    await tell({ id: "p8-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-24", startTime: "10:00" })
     const texts = await textsOf("p8-turn-on")
     expect(texts).toHaveLength(before + 1)
     expect(texts.at(-1)!.body).toMatch(/^Trailhead: your spring turn-on is still Mon, May 24, now at 10:00 am\. /)
     const evs = await eventsOf(db, { kind: "visit.moved", aboutId: "p8-turn-on" })
     expect(evs.at(-1)!.detail).toMatchObject({ texted: true, sameDay: true, startTime: "10:00", day: "2027-05-24" })
     // the same time again is nothing new: no second text
-    await move({ id: "p8-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-24", startTime: "10:00" })
+    await tell({ id: "p8-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-24", startTime: "10:00" })
     expect(await textsOf("p8-turn-on")).toHaveLength(before + 1)
   })
 

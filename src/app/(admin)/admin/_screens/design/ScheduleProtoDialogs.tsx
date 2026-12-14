@@ -57,7 +57,8 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
           confirmLabel="Move anyway"
           slot="move-anyway-dialog"
           onConfirm={async () => {
-            p.dispatch(d.action)
+            // the person saw the warning: the live page sends the move with `confirm`
+            p.dispatch(d.action.type === "move" || d.action.type === "place" ? { ...d.action, confirmed: true } : d.action)
             return { ok: true }
           }}
         >
@@ -66,7 +67,7 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
               <li key={x}>{x}</li>
             ))}
           </ul>
-          {windowOf(p, d.action).map((x) => (
+          {(p.live?.check ? [] : windowOf(p, d.action)).map((x) => (
             <p key={x} data-slot="window-line" className="type-admin-body mt-3 text-muted-foreground">{x}</p>
           ))}
         </ConfirmDialog>

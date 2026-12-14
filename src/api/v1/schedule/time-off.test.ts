@@ -115,10 +115,11 @@ describe("adding time off over booked visits", () => {
     await callApi(admin(), scheduleTimeOffRemove, { id: miss.data[0]!.id })
   })
 
-  it("the office may still book over it: a move onto time off is not refused", async () => {
+  it("the office may still book over it: a move onto time off is a warning in the design's words, and goes through once confirmed", async () => {
     const off = await addOff({ fromDay: WED })
     const { visitsMove } = await import("../visits/handlers")
-    const moved = await callApi(admin(), visitsMove, { id: TARGET, scheduledOn: WED, personId: RYAN, notify: false })
+    await expect(callApi(admin(), visitsMove, { id: TARGET, scheduledOn: WED, personId: RYAN })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/is off that day/) })
+    const moved = await callApi(admin(), visitsMove, { id: TARGET, scheduledOn: WED, personId: RYAN, confirm: true })
     expect(moved).toMatchObject({ scheduledOn: WED })
     expect(await startsOn(WED)).toEqual([])
     await callApi(admin(), scheduleTimeOffRemove, { id: off.data[0]!.id })

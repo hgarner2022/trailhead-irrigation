@@ -83,7 +83,7 @@ describe("visits.create", () => {
     expect(await callApi(as(readKey), visitsGet, { id: anyTime.id })).toMatchObject({ startTime: null })
     expect(await callApi(as(readKey), visitsGet, { id: timed.id })).toMatchObject({ startTime: "13:30" })
     // Moving it to another day with no time keeps it Any time.
-    expect(await callApi(as(), visitsMove, { id: anyTime.id, personId: "person_truck-1", scheduledOn: "2027-06-09" })).toMatchObject({ startTime: null, scheduledOn: "2027-06-09" })
+    expect(await callApi(as(), visitsMove, { id: anyTime.id, personId: "person_truck-1", scheduledOn: "2027-06-09", confirm: true })).toMatchObject({ startTime: null, scheduledOn: "2027-06-09" })
   })
   it("a service job with no day waits as Unscheduled: no person, no day, no time, and no text or email is queued", async () => {
     const before = await db.select().from(s.messageLog)
@@ -93,9 +93,9 @@ describe("visits.create", () => {
     const events = await eventsOf(db, { jobId: out.jobId })
     expect(events.map((e) => e.kind)).not.toContain("visit.scheduled")
   })
-  it("a refused day leaves nothing behind, not even a new customer", async () => {
+  it("a day that breaks a rule is a warning, and leaves nothing behind until it is confirmed, not even a new customer", async () => {
     const [jobs, customers, visits, lines] = [await count(s.job), await count(s.customer), await count(s.visit), await count(s.lineItem)]
-    await expect(create({ newCustomer: { firstName: "Gone", lastName: "Tester", property: { address: "1 Main St", town: "Erie" } }, kind: "repair", scheduledOn: "2027-05-02" })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringMatching(/does not work on sundays/) })
+    await expect(create({ newCustomer: { firstName: "Gone", lastName: "Tester", property: { address: "1 Main St", town: "Erie" } }, kind: "repair", scheduledOn: "2027-05-02" })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/does not work that day/) })
     expect([await count(s.job), await count(s.customer), await count(s.visit), await count(s.lineItem)]).toEqual([jobs, customers, visits, lines])
   })
   it("refuses a read key, both or neither customer, and a time with no day", async () => {

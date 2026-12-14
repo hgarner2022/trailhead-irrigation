@@ -67,9 +67,9 @@ describe("the office's move writes the same fact", () => {
   it("a move with a time saves it as chosen by the office, and a move with none clears the fact", async () => {
     const day = (await anOpenSlot("p3-blowout")).day
     const person = (await db.select().from(s.visit).where(eq(s.visit.id, "p3-blowout")))[0]!.personId ?? (await db.select().from(s.person)).find((p) => p.truck)!.id
-    const out = await callApi(ctxFor(db, owner, NOW), visitsMove, { id: "p3-blowout", personId: person, scheduledOn: day, startTime: "10:00" })
+    const out = await callApi(ctxFor(db, owner, NOW), visitsMove, { id: "p3-blowout", personId: person, scheduledOn: day, startTime: "10:00", confirm: true })
     expect(out).toMatchObject({ startTime: "10:00", startChosenBy: "office" })
-    const cleared = await callApi(ctxFor(db, owner, NOW), visitsMove, { id: "p3-blowout", personId: person, scheduledOn: day })
+    const cleared = await callApi(ctxFor(db, owner, NOW), visitsMove, { id: "p3-blowout", personId: person, scheduledOn: day, confirm: true })
     // a pass visit is stacked again by the ordering of the day (an estimate, not a chosen time)
     expect(cleared).toMatchObject({ startChosenBy: null })
     expect((await visitRow("p3-blowout")).startChosenAt).toBeNull()

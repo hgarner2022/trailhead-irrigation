@@ -69,6 +69,8 @@ export interface BlockedSpan {
   /** "HH:MM"; both missing blocks the whole day */
   start?: string | null
   end?: string | null
+  /** time the person set off (Settings, People), as opposed to a Jobber calendar block: a placement reads it as "Ryan is off 1:00 to 3:00 pm." */
+  off?: boolean
 }
 
 export interface OfferInputs {

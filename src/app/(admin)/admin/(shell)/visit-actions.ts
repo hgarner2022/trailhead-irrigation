@@ -7,6 +7,8 @@ import { messagesSend } from "@/api/v1/messages/handlers"
 import { passesSell } from "@/api/v1/passes/sell"
 import { isRoutePerson, peopleList } from "@/api/v1/people/handlers"
 import { visitsConfirm, visitsGet, visitsMove } from "@/api/v1/visits/handlers"
+import { visitsNotifyMove, visitsNotifyPreview } from "@/api/v1/visits/notify"
+import { scheduleCheck } from "@/api/v1/schedule/find"
 import { invoicesRemind, invoicesSend } from "@/api/v1/invoices/handlers"
 import { paymentsChargeCard, DECLINED } from "@/api/v1/payments/charge"
 import { paymentsRecord, paymentsRefund } from "@/api/v1/payments/handlers"
@@ -15,7 +17,7 @@ import { visitsCancel, visitsCreate, visitsMarkNotDone, visitsUpdate } from "@/a
 import { weekdayOf } from "@/api/v1/shared"
 import { paidTotal } from "@/lib/money/words"
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
-import type { MoveOptions, NewPassInput, SoldPass } from "@/app/(admin)/admin/_screens/visit-actions-types"
+import type { MoveOptions, NewPassInput, NotifyPreview, SoldPass } from "@/app/(admin)/admin/_screens/visit-actions-types"
 import { act, nothing, type ActionOutcome } from "./act"
 
 // The server actions of the visit panel, the customer panel and New visit. Each one runs a handler through
@@ -42,9 +44,22 @@ export const moveVisitTo = async (visitId: string, day: string, time: string | n
     const person = (options.personId ? people.find((p) => p.id === options.personId) : undefined) ?? people.find((p) => p.id === v.personId) ?? people[0]
     if (!person) throw new ApiError("unprocessable", "No one works that day. Pick another day.")
     const notify = options.notify ?? true
-    await callApi(ctx, visitsMove, { id: visitId, personId: person.id, scheduledOn: day, ...(time ? { startTime: time } : {}), notify, ...(notify && options.note?.trim() ? { note: options.note.trim() } : {}) })
+    await callApi(ctx, visitsMove, { id: visitId, personId: person.id, scheduledOn: day, ...(time ? { startTime: time } : {}), notify, ...(notify && options.note?.trim() ? { note: options.note.trim() } : {}), ...(options.confirm ? { confirm: true } : {}) })
     return { day: v.scheduledOn, personId: v.personId, startTime: v.startTime, notified: notify }
   })
+
+/** What putting the visit on this person's day breaks, in `schedule.check`'s words (hard problems first). Only reads. */
+export const checkMove = async (visitId: string, to: { day: string; personId: string; start: string | null; minutes?: number }): Promise<ActionOutcome<string[]>> =>
+  act(async (ctx) => {
+    const out = await callApi(ctx, scheduleCheck, { visitId, personId: to.personId, day: to.day, ...(to.start ? { start: to.start } : {}), ...(to.minutes ? { durationMinutes: to.minutes } : {}) } as never)
+    return [...out.hard, ...out.soft].map((c) => c.words)
+  })
+
+/** The message Notify the customer would send, already written; only reads. */
+export const notifyPreview = async (visitId: string): Promise<ActionOutcome<NotifyPreview>> => act((ctx) => callApi(ctx, visitsNotifyPreview, { id: visitId }))
+
+/** Send the moved-visit message, with the words as the person edited them. */
+export const notifyMove = async (visitId: string, text?: string): Promise<ActionOutcome<{ channel: "sms" | "email" }>> => act((ctx) => callApi(ctx, visitsNotifyMove, { id: visitId, ...(text ? { text } : {}) }))
 
 /** The Customer confirmed button: `visits.confirm`. */
 export const confirmDay = async (visitId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, visitsConfirm, { id: visitId })))
@@ -54,7 +69,7 @@ export const putBack = async (visitId: string, was: Where): Promise<ActionOutcom
   act((ctx) =>
     nothing(
       was.day && was.personId
-        ? callApi(ctx, visitsMove, { id: visitId, personId: was.personId, scheduledOn: was.day, ...(was.startTime ? { startTime: was.startTime } : {}), notify: was.notified ?? false })
+        ? callApi(ctx, visitsMove, { id: visitId, personId: was.personId, scheduledOn: was.day, ...(was.startTime ? { startTime: was.startTime } : {}), notify: was.notified ?? false, confirm: true })
         : callApi(ctx, visitsUpdate, { id: visitId, unscheduled: true }),
     ),
   )

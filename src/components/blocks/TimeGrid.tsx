@@ -255,6 +255,6 @@ function TimeGridDesktop(props: TimeGridProps) {
 }
 
 function ChipDrag({ block, children }: { block: GridBlock; children: React.ReactElement }) {
-  const { ref, handleRef, isDragSource } = useDraggable({ id: block.id, data: { kind: "block" } })
+  const { ref, handleRef, isDragSource } = useDraggable({ id: block.id, data: { kind: "block" }, disabled: block.locked })
   return cloneElement(children as React.ReactElement<Record<string, unknown>>, { rootRef: ref, handleRef, dragging: isDragSource })
 }
