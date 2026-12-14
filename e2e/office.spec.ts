@@ -475,3 +475,30 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     await clean()
   }
 })
+
+// New job's Find a time: with a customer and a service the sheet lists the server's ranked openings (one Recommended, each with its driving), a row picked fills the job, and Add job books the job on it.
+// The harness has no clock, so this asserts the shape (a row, one Recommended, a job with a day and a start) and never a date.
+test("New job books a job from a Find a time row", async ({ page }) => {
+  await page.getByRole("button", { name: "New job" }).click()
+  const sheet = page.getByRole("dialog", { name: "New job" })
+  await sheet.getByRole("button", { name: "New customer" }).click()
+  await sheet.getByRole("textbox", { name: "First name" }).fill("Ines")
+  await sheet.getByRole("textbox", { name: "Last name" }).fill("Calloway")
+  await sheet.getByRole("textbox", { name: "Street" }).fill("27 Cedar Ct")
+  await sheet.getByRole("textbox", { name: "Phone" }).fill("303-555-0188")
+  await sheet.getByRole("textbox", { name: "Email" }).fill("ines.calloway@e2e-customers.test")
+  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
+  const rows = sheet.locator("[data-slot=opening]")
+  await expect(rows.first()).toBeVisible({ timeout: 15_000 })
+  await expect(sheet.locator("[data-slot=opening][data-recommended]")).toHaveCount(1)
+  await expect(sheet.getByText("Drive times are estimates.")).toBeVisible()
+  // the recommended row is already chosen; the second row, when there is one, is picked instead
+  const pick = (await rows.count()) > 1 ? rows.nth(1) : rows.first()
+  await pick.click()
+  await expect(pick).toHaveAttribute("aria-checked", "true")
+  await sheet.getByRole("button", { name: "Add job" }).click()
+  await page.waitForURL(/\/admin\/jobs\/[^/?]+$/, { timeout: 15_000 })
+  const [made] = await sql<{ scheduled_on: string | null; start_time: string | null }>("select v.scheduled_on, v.start_time from visit v join job j on j.id = v.job_id join customer c on c.id = j.customer_id where c.first_name = 'Ines' and c.last_name = 'Calloway'")
+  expect(made?.scheduled_on).toBeTruthy()
+  expect(made?.start_time).toBeTruthy()
+})

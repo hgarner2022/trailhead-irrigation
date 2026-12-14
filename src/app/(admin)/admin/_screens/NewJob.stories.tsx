@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
 import { expect, screen } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { NewJob, type NewJobInitial } from "./NewJob"
@@ -139,3 +140,33 @@ export const LightsQuoteFirst: Story = {
   },
 }
 export const LightsQuoteFirstPhone: Story = { args: { customerId: "c-dana", initial: { choice: "lights" }, quotes: true }, globals: phone }
+
+// The live sheet's Find a time: `actions.times` answers like the server's `schedule.findTime` (the rows are made up; the length is the repair's own 60 minutes).
+const foundRows = {
+  estimated: true,
+  openings: [
+    { id: "r1", day: "2026-11-17", start: "09:00", end: "10:00", personId: "p1", personName: "Ryan Garner", addedMinutes: 0, score: 1, nextTo: "Next to another Erie visit." },
+    { id: "r2", day: "2026-11-18", start: "13:30", end: "14:30", personId: "p2", personName: "Tech Two", addedMinutes: 12, score: 4 },
+    { id: "r3", day: "2026-11-19", start: "10:00", end: "11:00", personId: "p1", personName: "Ryan Garner", addedMinutes: 18, score: 6 },
+  ],
+  forced: [{ id: "r4", day: "2026-11-17", start: "11:00", end: "12:00", personId: "p1", personName: "Ryan Garner", addedMinutes: 20, score: 8, conflict: "Ryan has Briggs St at 11:00 am." }],
+}
+const findActions = {
+  times: {
+    find: async () => ({ ok: true as const, data: foundRows }),
+    day: async () => ({ ok: true as const, data: { estimated: true, openings: foundRows.openings.slice(0, 2), forced: [] } }),
+    check: async () => ({ ok: true as const, data: { problems: [] } }),
+  },
+} as unknown as ComponentProps<typeof NewJob>["actions"]
+
+/** Repair for Dana with Find a time on server-shaped data: ranked rows with what each adds to the driving, one Recommended and preselected, "Drive times are estimates.", and the plain Day field above for "I can only do Thursday". */
+export const FindATimeRepair: Story = {
+  args: { customerId: "c-dana", initial: { choice: "repair" }, actions: findActions },
+  globals: wide,
+  play: async () => {
+    await expect(await screen.findByText("+12 min driving")).toBeInTheDocument()
+    await expect(await screen.findByText("Drive times are estimates.")).toBeInTheDocument()
+    await expect(document.querySelectorAll("[data-slot=opening][data-recommended]")).toHaveLength(1)
+  },
+}
+export const FindATimeRepairPhone: Story = { args: { customerId: "c-dana", initial: { choice: "repair" }, actions: findActions }, globals: phone }
