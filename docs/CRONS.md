@@ -1,0 +1,25 @@
+# Scheduled jobs (crons)
+
+`vercel.json` holds two crons. Both are once a day, because the project is on Vercel's Hobby plan.
+
+| Cron | UTC | Colorado, summer (MDT) | Colorado, winter (MST) | Does |
+|---|---|---|---|---|
+| `/api/cron/daily` | `0 11 * * *` | 5 am | 4 am | Office and housekeeping only: reads each person's Jobber calendar feed; flags visits nobody closed (Late); queues a Schedule run for a window inside its lead weeks; the crew note to the owner and admins; removes unpaid pending passes older than an hour; queues card-expiring emails (60 days ahead); drains the queue; then the upkeep steps below. |
+| `/api/cron/customer-hour` | `0 15 * * *` | 9 am | 8 am | The timed customer messages only: the day-before text (email when there is no mobile number) for tomorrow's visits and the two-weeks-out text for visits 14 days out; then drains the queue so they go; then the upkeep steps below. |
+
+**Upkeep steps** (`upkeepAfterDrain`, `src/app/api/cron/scheduled-steps.ts`, run after the drain by both, so at least twice a day): Home's texts-paused row follows the `TEXTS_PAUSED` switch; properties with no point get a lookup queued (50 a run); Twilio is asked about texts with no final delivery report. A failure in one step never stops the others; each is reported to error reporting with its step name (`texts-paused-row`, `queue-geocodes`, `delivery-check`).
+
+`/api/cron/drain`, `/feed` and `/schedule` are not scheduled; they stay for running one part by hand with the secret (`Authorization: Bearer <CRON_SECRET>`).
+
+## The customer hour and daylight saving
+
+A cron is fixed in UTC and cannot follow the clock change. `15:00 UTC` is **9 am in summer** (daylight time) and **8 am in winter**. The design says 9 am the day before (`docs/plans/2026-11-18-messages-design.md` section 4); winter texts therefore go an hour earlier. Making it 9 am all year needs a second cron to change in March and November, or a plan that runs schedules in a time zone.
+
+## Vercel limits (checked Dec 14 2026, https://vercel.com/docs/cron-jobs/usage-and-pricing)
+
+- Hobby: 100 cron jobs per project, minimum interval **once per day** (a more frequent expression fails the deploy), precision **per hour (plus or minus 59 minutes)**: a cron at `0 15` runs any time from 15:00 to 15:59 UTC. So the day-before text goes between 9 and 10 am in summer and 8 and 9 am in winter.
+- Pro: 100 cron jobs, once a minute, per-minute precision.
+
+## Once only
+
+Every customer message has its own key per visit and day (`<visit id>-<day>` for the day-before, `date-confirm:<visit id>`), so however many times either run goes, in whatever order, or by hand, a visit is queued once. `src/lib/scheduling/server/daily.test.ts` ("the two scheduled runs") holds this.

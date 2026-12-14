@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { apiDb, ORG } from "@/api/test-helpers"
-import { daily } from "./daily"
+import { customerMessages, daily } from "./daily"
 
 let db: TestDb
 // Wednesday May 5 2027, 5 am Mountain.
@@ -107,6 +107,49 @@ describe("two weeks before", () => {
     await daily(db, NOW)
     const rows = await messages("date-confirm")
     expect(rows.map((m) => m.visitId).sort()).toEqual(["p1-turn-on", "p5-turn-on"])
+  })
+})
+
+describe("the two scheduled runs", () => {
+  // 5 am and 9 am Mountain on the same Wednesday (May 5 2027, daylight time).
+  const EARLY = new Date("2027-05-05T11:00:00Z")
+  const CUSTOMER_HOUR = new Date("2027-05-05T15:00:00Z")
+  const forVisit = async (kind: string, visitId: string) => (await messages(kind)).filter((m) => m.visitId === visitId)
+  const setUp = async () => {
+    await db.delete(s.messageLog)
+    await db.delete(s.queueItem)
+    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-06", personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, "p4-turn-on"))
+    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-19", personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, "p1-turn-on"))
+    for (const id of ["p4-turn-on", "p1-turn-on"]) {
+      const [v] = await db.select().from(s.visit).where(eq(s.visit.id, id))
+      await db.update(s.customer).set({ phone: "303-555-0111", email: `${id}@example.com` }).where(eq(s.customer.id, v!.customerId))
+    }
+  }
+
+  it("the early (office) run queues no customer message; the customer-hour run queues no office work", async () => {
+    await setUp()
+    const early = await daily(db, EARLY, "office")
+    expect(early).toMatchObject({ dayBefore: 0, dateConfirm: 0 })
+    expect(early.summaries).toBeGreaterThan(0)
+    expect(await messages("day-before")).toHaveLength(0)
+    expect(await messages("date-confirm")).toHaveLength(0)
+    await db.delete(s.queueItem)
+    await customerMessages(db, CUSTOMER_HOUR)
+    expect(await forVisit("day-before", "p4-turn-on")).toHaveLength(1)
+    expect(await forVisit("date-confirm", "p1-turn-on")).toHaveLength(1)
+    const items = await db.select().from(s.queueItem)
+    expect(items.filter((q) => q.key.startsWith("admin-alert:") || q.kind === "schedule-run")).toEqual([])
+  })
+
+  it("running both, twice, in either order, queues each customer message once", async () => {
+    await setUp()
+    for (const order of [["office", "customer"], ["customer", "office"], ["office", "customer"]] as const) {
+      for (const part of order) await daily(db, part === "office" ? EARLY : CUSTOMER_HOUR, part)
+    }
+    expect(await forVisit("day-before", "p4-turn-on")).toHaveLength(1)
+    expect(await forVisit("date-confirm", "p1-turn-on")).toHaveLength(1)
+    const crew = (await db.select().from(s.queueItem)).filter((q) => q.key.startsWith("admin-alert:crew-summary:2027-05-06:"))
+    expect(new Set(crew.map((q) => q.key)).size).toBe(crew.length)
   })
 })
 
