@@ -357,7 +357,9 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   // a drag moves the visit at once and texts no one, whatever time the visit holds (a move never texts on its own); a place the server warns about asks "Move anyway?" with its words first
   await dragToTech()
   const anyway = page.getByRole("dialog", { name: "Move anyway?" })
-  if (await anyway.isVisible({ timeout: 3000 }).catch(() => false)) await anyway.getByRole("button", { name: "Move anyway" }).click()
+  // the server's check is read before the move; the dialog lists its words (it depends on the clock, so the walk presses it when it shows)
+  const warned = await anyway.waitFor({ state: "visible", timeout: 5000 }).then(() => true, () => false)
+  if (warned) await anyway.getByRole("button", { name: "Move anyway" }).click()
   await expect.poll(async () => (await state()).person).toBe(TECH.id)
   expect(await state()).toMatchObject({ messages: 0, moved: ["false"] })
 
