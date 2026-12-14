@@ -58,7 +58,8 @@ const fresh = (over: Record<string, unknown> = {}) => {
 /** The open slots for a service in Erie, soonest first, as a visitor sees them. */
 async function slots(service = "repair", zones?: number) {
   const out = await callApi(asVisitor(), scheduleSlots, { service, town: "Erie", zones, from: "2027-04-22", days: 45 })
-  return out.data.flatMap((d) => d.starts.map((start) => ({ day: d.day, start, personId: d.personId })))
+  // a visitor is told the day and the start, never who is free (scheduler design 5.2)
+  return out.data.flatMap((d) => d.starts.map((start) => ({ day: d.day, start })))
 }
 /** `n` open times on different days, so none overlaps another. */
 const onDifferentDays = (open: Awaited<ReturnType<typeof slots>>, n: number, from = 0) => [...new Map(open.map((o) => [o.day, o])).values()].slice(from, from + n)
@@ -75,7 +76,9 @@ describe("bookings.create from the public booking form", () => {
     expect(out).toMatchObject({ status: "booked", day: input.day, start: input.start, address: { line1: input.property.address, town: "Erie" }, price: 145, card: null })
 
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
-    expect(visit).toMatchObject({ status: "scheduled", scheduledOn: input.day, startTime: input.start, startChosenBy: "customer", kind: "repair", personId: input.personId })
+    expect(visit).toMatchObject({ status: "scheduled", scheduledOn: input.day, startTime: input.start, startChosenBy: "customer", kind: "repair" })
+    // the visitor was never told who is free: the person is the slot's own
+    expect(visit!.personId).toBeTruthy()
     const [job] = await db.select().from(s.job).where(eq(s.job.id, out.jobId))
     expect(job).toMatchObject({ source: "site", soldOn: "2027-04-20", season: null })
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, job!.customerId))
@@ -402,7 +405,7 @@ describe("two bookings for one time", () => {
     const lost = results.find((r) => r.status === "rejected") as PromiseRejectedResult
     expect(lost.reason).toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
     expect((await db.select().from(s.job)).length).toBe(before + 1)
-    const at = await db.select().from(s.visit).where(and(eq(s.visit.scheduledOn, pick.day), eq(s.visit.startTime, pick.start), eq(s.visit.personId, pick.personId)))
+    const at = await db.select().from(s.visit).where(and(eq(s.visit.scheduledOn, pick.day), eq(s.visit.startTime, pick.start)))
     expect(at).toHaveLength(1)
     // the loser's customer, property and messages did not stay
     const loserEmail = (won[0] as PromiseFulfilledResult<{ jobId: string }>).value.jobId && (a.contact.email === "race.one@example.com" && results[0]!.status === "rejected" ? a.contact.email : b.contact.email)

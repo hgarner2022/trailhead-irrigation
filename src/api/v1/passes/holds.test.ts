@@ -13,6 +13,7 @@ import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
 import { apiDb, jobIdOfPassId, ORG, passJobOf } from "../../test-helpers"
 import { scheduleHold, scheduleOfferDays } from "../schedule/handlers"
+import type { OfferOut } from "../schedule/offers"
 import { passesCreate } from "./handlers"
 
 const reachable = vi.hoisted(() => vi.fn())
@@ -41,15 +42,20 @@ const as = (ip: string, now = NOW, extra: Partial<PublicPrincipal> = {}) => make
 const key = (n: string) => `pass-key-${n}-0123456789`
 type Kind = "turn-on" | "blowout"
 /** The open slots (day, person, start) of one visit kind, soonest first, as the days step offers them. */
+// The checkout visitor is never told who is free (scheduler design 5.2): its offers carry the day and the start. These tests name the person of each start (read as the office, same
+// rule) because they test one person's slot being held; `a stranger`'s tests below pass no person, the way the checkout does.
+const staffView = async (kind: Kind, season: number, zones: number, now: string) => (await callApi(makeCtx(db, { kind: "api-key", id: "k-read", organizationId: ORG, scopes: ["read"] }, { now: new Date(now) }), scheduleOfferDays, { town: "Erie", kind, season, zones })).offers as OfferOut[]
+const personAt = (staff: OfferOut[], day: string, start: string) => staff.find((o) => o.day === day)?.slots.find((x) => x.start === start)?.personId
 const slotsOf = async (kind: Kind, season = 2027, ip = "9.9.9.9") => {
   const { offers } = await callApi(as(ip), scheduleOfferDays, { town: "Erie", kind, season, zones: 8 })
-  return offers.flatMap((o) => o.slots.map((x) => ({ kind, day: o.day, personId: x.personId, start: x.start })))
+  const staff = await staffView(kind, season, 8, NOW)
+  return offers.flatMap((o) => o.slots.map((x) => ({ kind, day: o.day, personId: personAt(staff, o.day, x.start) ?? "", start: x.start })))
 }
-const holdBody = (slot: { kind: Kind; day: string; personId: string; start: string }) => ({ kind: slot.kind, town: "Erie" as const, zones: 8, season: 2027, day: slot.day, start: slot.start, personId: slot.personId })
+const holdBody = (slot: { kind: Kind; day: string; personId: string; start: string }) => ({ kind: slot.kind, town: "Erie" as const, zones: 8, season: 2027, day: slot.day, start: slot.start, personId: slot.personId || undefined })
 const hold = (ctx: ReturnType<typeof as>, k: string, slots: Parameters<typeof holdBody>[0][]) => callApi(ctx, scheduleHold, { bookingKey: key(k), purpose: "season-pass", slots: slots.map(holdBody) })
 let n = 0
 const create = (ctx: ReturnType<typeof as>, days: { kind: Kind; day: string; personId: string; start: string }[], email = `holds${++n}@example.com`) =>
-  callApi(ctx, passesCreate, { customer: { firstName: "Dana", lastName: "Tester", email, phone: "(303) 555-0101" }, property: { address: "5 Pine St", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days })
+  callApi(ctx, passesCreate, { customer: { firstName: "Dana", lastName: "Tester", email, phone: "(303) 555-0101" }, property: { address: "5 Pine St", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days: days.map((d) => ({ ...d, personId: d.personId || undefined })) })
 const heldRows = () => db.select().from(s.slotHold)
 
 describe("a Season Pass hold's own flag", () => {
@@ -87,6 +93,20 @@ describe("the checkout's holds and passes.create", () => {
     const rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
     expect(rows.find((v) => v.kind === "turn-on")).toMatchObject({ scheduledOn: turnOn!.day, startTime: turnOn!.start, startChosenBy: "customer", personId: turnOn!.personId })
     expect(rows.find((v) => v.kind === "blowout")).toMatchObject({ scheduledOn: blowout!.day, startTime: blowout!.start, startChosenBy: "customer" })
+    expect(await heldRows()).toHaveLength(0)
+  })
+
+  it("a visitor who is never told who is free holds and books a time with no person: the open slot at that start names its own", async () => {
+    const [turnOn] = await slotsOf("turn-on")
+    const ctx = as("2.2.2.3")
+    const held = await callApi(ctx, scheduleHold, { bookingKey: key("np"), purpose: "season-pass", slots: [{ kind: "turn-on", town: "Erie", zones: 8, season: 2027, day: turnOn!.day, start: turnOn!.start }] })
+    // the answer names no person either
+    expect(held.holds).toEqual([{ day: turnOn!.day, start: turnOn!.start, expiresAt: held.expiresAt }])
+    expect(await heldRows()).toHaveLength(1)
+    const pass = await callApi(ctx, passesCreate, { customer: { firstName: "No", lastName: "Person", email: "noperson@example.com", phone: "(303) 555-0102" }, property: { address: "6 Pine St", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days: [{ kind: "turn-on", day: turnOn!.day, start: turnOn!.start }] })
+    const visit = (await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))).find((v) => v.kind === "turn-on")!
+    expect(visit).toMatchObject({ scheduledOn: turnOn!.day, startTime: turnOn!.start, startChosenBy: "customer" })
+    expect(visit.personId).toBe(turnOn!.personId)
     expect(await heldRows()).toHaveLength(0)
   })
 
@@ -137,7 +157,8 @@ describe("the renewal checkout", () => {
   const renewCtx = (ip: string) => as(ip, RENEWED, { renewPassId: "p1" })
   const renewSlots = async (kind: Kind) => {
     const { offers } = await callApi(as("9.9.9.9", RENEWED), scheduleOfferDays, { town: "Erie", kind, season: 2028, zones: 6 })
-    return offers.flatMap((o) => o.slots.map((x) => ({ kind, day: o.day, personId: x.personId, start: x.start })))
+    const staff = await staffView(kind, 2028, 6, RENEWED)
+    return offers.flatMap((o) => o.slots.map((x) => ({ kind, day: o.day, personId: personAt(staff, o.day, x.start) ?? "", start: x.start })))
   }
   const renew = (ctx: ReturnType<typeof renewCtx>, days: { kind: Kind; day: string; personId: string; start: string }[]) =>
     callApi(ctx, passesCreate, { renewOf: "p1", customer: { firstName: "Andrea", lastName: "Anderson", email: "p1@example.com", phone: "3035550101" }, property: { address: "5 Pine St", town: "Erie", state: "CO", zip: "80516" }, zones: 6, days, consent: { termsAccepted: true as const, marketingOptIn: false, marketingChannels: [] } })

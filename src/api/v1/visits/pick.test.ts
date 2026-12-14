@@ -35,7 +35,7 @@ describe("a canceled job", () => {
 })
 
 describe("visits.areaDays and visits.pick", () => {
-  it("offers up to three days inside the window, none earlier than tomorrow, with a label, one preselected and open starts", async () => {
+  it("offers up to three days inside the window, none earlier than tomorrow, each with its open starts and exactly one time marked recommended, and nothing about why", async () => {
     const { days } = await callApi(me(), visitsAreaDays, { id: "p3-turn-on" })
     expect(days.length).toBeGreaterThan(0)
     expect(days.length).toBeLessThanOrEqual(3)
@@ -47,10 +47,13 @@ describe("visits.areaDays and visits.pick", () => {
     }
     const { offers } = await callApi(me(), visitsAreaDays, { id: "p3-turn-on" })
     expect(offers.map((o) => o.day)).toEqual(days)
-    expect(offers.filter((o) => o.best)).toHaveLength(1)
+    // the customer reads the day, the open starts and the one the engine suggests (design 5.2): no person, label, tier or added minutes
+    expect(offers.flatMap((o) => o.slots).filter((x) => x.recommended)).toHaveLength(1)
     for (const o of offers) {
+      expect(Object.keys(o).sort()).toEqual(["day", "slots"])
       expect(o.slots.length).toBeGreaterThan(0)
-      expect(o.slots[0]).toMatchObject({ personName: expect.any(String), end: expect.stringMatching(/^\d\d:\d\d$/) })
+      expect(Object.keys(o.slots[0]!).sort()).toEqual(["end", "recommended", "start"])
+      expect(o.slots[0]).toMatchObject({ end: expect.stringMatching(/^\d\d:\d\d$/) })
     }
   })
 

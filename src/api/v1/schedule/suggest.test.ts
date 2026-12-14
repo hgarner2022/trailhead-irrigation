@@ -7,6 +7,7 @@ import { callApi } from "../../core/call"
 import { apiDb, ctxFor, ORG, readKey, tech } from "../../test-helpers"
 import { scheduleSuggest, MAX_SUGGESTED } from "./suggest"
 import { visitsAreaDays } from "../visits/handlers"
+import type { OfferOut } from "./offers"
 import { inBookableWindow } from "@/lib/services-window"
 
 /**
@@ -56,9 +57,10 @@ describe("schedule.suggest", () => {
     expect(out.visits).toHaveLength(1)
     const days = out.visits[0]!.days
     expect(days.map((d) => d.day)).toEqual(one.days)
-    expect(days.filter((d) => d.best).map((d) => d.day)).toEqual([one.offers.find((o) => o.best)!.day])
+    const full = one.offers as OfferOut[]
+    expect(days.filter((d) => d.best).map((d) => d.day)).toEqual([full.find((o) => o.best)!.day])
     for (const d of days) {
-      const slot = one.offers.find((o) => o.day === d.day)!.slots[0]!
+      const slot = full.find((o) => o.day === d.day)!.slots[0]!
       expect(d).toMatchObject({ start: slot.start, personId: slot.personId, personName: slot.personName, end: slot.end })
     }
     // never before tomorrow

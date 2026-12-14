@@ -7,6 +7,7 @@ import { callApi } from "../../core/call"
 import { apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
 import { visitsAreaDays, visitsPick } from "../visits/handlers"
 import { scheduleOfferDays, scheduleSlots } from "./handlers"
+import type { OfferOut } from "./offers"
 
 /**
  * Ryan's April (docs/plans/2026-11-18-scheduling-engine-design.md, section 4.3), shifted to the dates the fixture's turn-on opens
@@ -65,12 +66,15 @@ afterAll(() => db.close())
 const starts = (o: { slots: { start: string }[] }) => o.slots.map((x) => x.start).sort()
 
 describe("Ryan's April through the API", () => {
-  it("visits.areaDays: Tuesday preselected with exactly two starts, Thursday, then Monday as the soonest; `days` stays the dates in order", async () => {
+  it("visits.areaDays (the office's read): Monday holds the recommended time, Tuesday has exactly two starts, Thursday; `days` stays the dates in order", async () => {
     const out = await callApi(read(), visitsAreaDays, { id: TARGET })
+    const offers = out.offers as OfferOut[]
     expect(out.days).toEqual([MON, TUE, THU])
-    expect(out.offers.map((o) => o.day)).toEqual(out.days)
-    expect(out.offers.find((o) => o.best)!.day).toBe(TUE)
-    const [mon, tue, thu] = out.offers
+    expect(offers.map((o) => o.day)).toEqual(out.days)
+    // was Tuesday under the nearness tiers; the score puts the soonest day first when its drive is the same (design 2.3)
+    expect(offers.find((o) => o.best)!.day).toBe(MON)
+    expect(offers.flatMap((o) => o.slots).filter((x) => x.recommended)).toHaveLength(1)
+    const [mon, tue, thu] = offers
     expect(mon).toMatchObject({ tier: 2, label: "Soonest open day." })
     expect(starts(mon!)).toHaveLength(11)
     expect(tue).toMatchObject({ tier: 0, same: 3, label: "We're already in Erie that day." })
@@ -84,7 +88,7 @@ describe("Ryan's April through the API", () => {
     const out = await callApi(read(), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8, ...BRIGGS })
     expect(out.days.map((d) => d.day)).toEqual([MON, TUE, THU])
     expect(out.days.find((d) => d.day === TUE)).toMatchObject({ personId: RYAN, start: "16:30" })
-    expect(out.offers.find((o) => o.best)!.day).toBe(TUE)
+    expect((out.offers as OfferOut[]).find((o) => o.best)!.day).toBe(MON)
   })
 
   it("schedule.slots for a day returns that day's starts from the same rule", async () => {

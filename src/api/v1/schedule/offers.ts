@@ -1,13 +1,16 @@
 import { z } from "zod"
+import type { Ctx } from "../../core/context"
 import { Day, Id } from "../shared"
 
-/** One open start time on an offered day, with the person it belongs to. */
+/** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
 export const OfferSlotOut = z.object({
   start: z.string().describe("HH:MM, Mountain, on the half hour."),
   end: z.string().describe("HH:MM: start plus the service's minutes."),
   personId: Id,
   personName: z.string(),
   added: z.number().describe("Minutes of drive this start adds to the person's day."),
+  score: z.number().describe("The one score of the scheduler design, 2.2: lower is better."),
+  recommended: z.boolean().describe("Exactly one start across the offered days is the engine's pick: the lowest score (ties: earlier day, earlier start, lower person id)."),
   label: z.string().nullable().describe("\"Next to another Erie visit.\" or \"Close to another visit.\"; never a name or an address."),
 })
 
@@ -16,9 +19,25 @@ export const OfferOut = z.object({
   day: Day,
   label: z.string().nullable().describe("\"We're already in Erie that day.\", \"We're close by that day.\", \"Soonest open day.\", or \"Soonest we can come.\" for a repair's first."),
   tier: z.union([z.literal(0), z.literal(1), z.literal(2)]).describe("0: stops in the customer's town that day; 1: a stop within ten minutes' drive; 2: any open day."),
-  best: z.boolean().describe("The one day to preselect; the customer still taps."),
+  best: z.boolean().describe("The day that holds the recommended start."),
   same: z.number().int().describe("Stops already on the day in the customer's town."),
   near: z.number().nullable().describe("Drive minutes to the nearest stop that day; null when there are none."),
-  slots: z.array(OfferSlotOut).describe("The day's open start times, least added drive first."),
+  slots: z.array(OfferSlotOut).describe("The day's open start times, lowest score first."),
 })
 export type OfferOut = z.infer<typeof OfferOut>
+
+/**
+ * What a customer, a signed one-visit link or the public checkout reads (scheduler design 5.2): the day and its open start times, one marked `recommended`.
+ * Nothing about why: no label, tier, same or near count, added minutes, score, person, neighbour or town.
+ */
+export const CustomerOfferOut = z.object({
+  day: Day,
+  slots: z.array(z.object({ start: z.string().describe("HH:MM, Mountain, on the half hour."), end: z.string().describe("HH:MM: start plus the service's minutes."), recommended: z.boolean().describe("The one time the engine suggests; the customer still taps.") })),
+})
+export type CustomerOfferOut = z.infer<typeof CustomerOfferOut>
+
+/** The office's full offer, or the customer's day, times and mark: which one a caller gets follows who they are (`readsWhy`). */
+export const AnyOfferOut = z.union([OfferOut, CustomerOfferOut])
+
+/** Whether the caller may read why a time is offered: the office and keys do; a customer, a one-visit link and the anonymous checkout never do. */
+export const readsWhy = (ctx: Pick<Ctx, "principal">): boolean => ctx.principal.kind === "api-key" || (ctx.principal.kind === "person" && ctx.principal.type === "admin")

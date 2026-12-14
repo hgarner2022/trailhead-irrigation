@@ -7,6 +7,7 @@ import { callApi } from "../../core/call"
 import { adminKey, apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
 import { visitsMove } from "../visits/handlers"
 import { scheduleDay, scheduleOfferDays, scheduleRun, scheduleSlots, scheduleWeek } from "./handlers"
+import type { OfferOut } from "./offers"
 
 let db: TestDb
 beforeAll(async () => {
@@ -123,7 +124,9 @@ describe("schedule.offerDays", () => {
     callApi(ctxFor(db, readKey), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8, ...over })
 
   it("offers the three best of the soonest five open days inside the dates, each with its exact start, and the offers carry the labels and open starts", async () => {
-    const { days, offers } = await offer()
+    const { days, offers: given } = await offer()
+    // a read key is the office's: it reads the full offer (the customer's view is tested in customer-scope.test.ts)
+    const offers = given as OfferOut[]
     expect(days).toHaveLength(3)
     expect(days.map((d) => d.day)).toEqual([...days.map((d) => d.day)].sort())
     for (const d of days) {
@@ -141,7 +144,7 @@ describe("schedule.offerDays", () => {
   it("puts the visit on a person who works the weekday and the town's area", async () => {
     const { days } = await offer({ town: "Lafayette" })
     for (const d of days) {
-      const [truck] = await db.select().from(s.person).where(eq(s.person.id, d.personId))
+      const [truck] = await db.select().from(s.person).where(eq(s.person.id, d.personId!))
       expect(truck!.workingDays).toContain(["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(`${d.day}T12:00:00Z`).getUTCDay()])
     }
     // Wed May 5: Ryan already works the south area, so a Lafayette visit goes on it.
@@ -163,7 +166,7 @@ describe("schedule.offerDays", () => {
   it("respects a Jobber feed block that starts the day", async () => {
     const { days } = await offer({ town: "Longmont", kind: "blowout" })
     const first = days[0]!
-    const truck = await db.select().from(s.person).where(eq(s.person.id, first.personId))
+    const truck = await db.select().from(s.person).where(eq(s.person.id, first.personId!))
     // a block over the morning moves the window later, or the day off the list
     await db.insert(s.jobberVisit).values({ id: `feed:${first.personId}:morning`, organizationId: truck[0]!.organizationId, isBlock: true, title: "Morning", startAt: new Date(`${first.day}T13:00:00Z`), endAt: new Date(`${first.day}T16:00:00Z`) })
     const after = await offer({ town: "Longmont", kind: "blowout" })

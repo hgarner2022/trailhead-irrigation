@@ -18,8 +18,8 @@ import { openSlots, personFor, type Slot } from "./area-days"
 export interface ChosenDayInput {
   kind: "turn-on" | "inspection" | "blowout"
   day: string
-  /** the person offered with the day: their id, or for one season the id of the truck they were made from ("truck-1") */
-  personId: string
+  /** the person offered with the day: their id, or for one season the id of the truck they were made from ("truck-1"). Left out by a customer, who is never told who is free (scheduler design 5.2): the person whose slot is open at that start */
+  personId?: string
   start: string
 }
 
@@ -51,10 +51,12 @@ export type ChosenDayCaller = Pick<Ctx, "principal" | "clientIp" | "now" | "orga
  * A person the organization does not know is `null` (the day is not stored, as before); a time that is open is the person's id; one that is not is `false`.
  */
 async function openFor(db: Database, organizationId: string, caller: ChosenDayCaller | undefined, kind: string, chosen: ChosenDayInput, town: string, season: number, today: string, visitId?: string): Promise<string | null | false> {
-  const personId = await knownPersonId(db, organizationId, chosen.personId)
-  if (!personId) return null
+  // a named person is checked as before; with none named, the slot open at that day and start names its own person
+  const named = chosen.personId ? await knownPersonId(db, organizationId, chosen.personId) : undefined
+  if (chosen.personId && !named) return null
   const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, ...(visitId ? { visitId } : {}), season, today, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
-  return open.some((o) => o.day === chosen.day && o.slots.some((x) => x.personId === personId && x.start === chosen.start)) ? personId : false
+  const slot = open.find((o) => o.day === chosen.day)?.slots.find((x) => x.start === chosen.start && (named === undefined || x.personId === named))
+  return slot ? slot.personId : false
 }
 
 /**

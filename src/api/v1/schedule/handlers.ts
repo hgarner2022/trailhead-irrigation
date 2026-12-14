@@ -10,7 +10,9 @@ import { runSchedule } from "@/lib/scheduling/server/run"
 import { assertHoldOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
-import { OfferOut } from "./offers"
+import { AnyOfferOut, readsWhy } from "./offers"
+import { customerOffers } from "@/lib/scheduling/customer-view"
+import { lowestScore } from "@/lib/scheduling/offer"
 import { timeText } from "@/emails/format"
 import { OFFERED } from "@/lib/pass/server/area-days"
 import { inBookableWindow, windowWords } from "@/lib/services-window"
@@ -123,6 +125,17 @@ export const scheduleDay = defineHandler({
 /** A day on someone's schedule, as the slot and offer lists name them. */
 const slotPerson = { personId: Id, personName: z.string() }
 
+/** One day of open starts. The office reads each person's own list; a customer, a one-visit link or the public checkout reads one list per day with no person, count or length (`readsWhy`). */
+const SlotDay = z.object({
+  day: Day,
+  personId: Id.optional(),
+  personName: z.string().optional(),
+  remaining: z.number().int().optional(),
+  slotMinutes: z.number().int().optional(),
+  starts: z.array(z.string()),
+  slots: z.array(z.object({ start: z.string(), end: z.string(), recommended: z.boolean().describe("The one start across the range that the engine suggests.") })),
+})
+
 export const scheduleSlots = defineHandler({
   name: "schedule.slots",
   tech: "filtered",
@@ -132,7 +145,7 @@ export const scheduleSlots = defineHandler({
   checkout: true,
   summary: "Open days for a service, zone count and town, from tomorrow, per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour); `remaining` is how many.",
   input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
-  output: z.object({ data: z.array(z.object({ day: Day, ...slotPerson, remaining: z.number().int(), slotMinutes: z.number().int(), starts: z.array(z.string()) })) }),
+  output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {
     const [service] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.service)))
     if (!service) throw notFound("Service")
@@ -147,14 +160,21 @@ export const scheduleSlots = defineHandler({
     // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts.
     const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: [today(ctx), addDays(first, -1)].sort().at(-1)! }, 120)
     const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
-    const data: { day: string; personId: string; personName: string; remaining: number; slotMinutes: number; starts: string[] }[] = []
-    for (const o of open) {
-      if (o.day < first || o.day > last) continue
-      // a tech reads only their own open starts (who else is free is their schedule)
-      const persons = [...new Set(o.slots.map((x) => x.personId))].filter((id) => canSeePerson(ctx, id))
-      for (const personId of persons) {
-        const starts = o.slots.filter((x) => x.personId === personId).map((x) => x.start).sort()
-        data.push({ day: o.day, personId, personName: names.get(personId) ?? "", remaining: starts.length, slotMinutes: service.slotMinutes, starts })
+    // a tech reads only their own open starts (who else is free is their schedule)
+    const inRange = open.filter((o) => o.day >= first && o.day <= last).map((o) => ({ ...o, slots: o.slots.filter((x) => canSeePerson(ctx, x.personId)) })).filter((o) => o.slots.length > 0)
+    // exactly one start across the range is the engine's pick: the lowest score (ties: earlier day, earlier start, lower person id)
+    const pick = lowestScore(inRange.flatMap((o) => o.slots.map((slot) => ({ day: o.day, slot }))))
+    const flagged = (day: string, x: { start: string; personId: string }) => pick?.day === day && pick.slot.start === x.start && pick.slot.personId === x.personId
+    if (!readsWhy(ctx)) {
+      // a customer, a one-visit link or the public checkout reads the day, the starts and the one marked time, nothing about why (scheduler design 5.2)
+      const days = customerOffers(inRange.map((o) => ({ day: o.day, slots: o.slots.map((x) => ({ start: x.start, end: x.end, recommended: flagged(o.day, x) })) })))
+      return { data: days.map((d) => ({ day: d.day, starts: d.slots.map((x) => x.start), slots: d.slots })) }
+    }
+    const data: z.infer<typeof SlotDay>[] = []
+    for (const o of inRange) {
+      for (const personId of [...new Set(o.slots.map((x) => x.personId))]) {
+        const mine = o.slots.filter((x) => x.personId === personId).sort((x, y) => x.start.localeCompare(y.start))
+        data.push({ day: o.day, personId, personName: names.get(personId) ?? "", remaining: mine.length, slotMinutes: service.slotMinutes, starts: mine.map((x) => x.start), slots: mine.map((x) => ({ start: x.start, end: x.end, recommended: flagged(o.day, x) })) })
       }
     }
     return { data }
@@ -173,13 +193,19 @@ export const scheduleOfferDays = defineHandler({
   summary: "The best open days for one pass visit that does not exist yet, for the checkout's \"Your days\" step, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length inside someone's hours under their cap, soonest days first with nearness to the customer's town (and street, when `lat` and `lng` are given) ordering them. `days` keeps its old shape (the day, the person who would take it, the start of the best open time and the two-hour window around it) in date order; `offers` adds each day's label, the one to preselect and every open start time. Fewer open days gives fewer days; none gives an empty list.",
   input: z.object({ town: Town, kind: PassKind, season: z.coerce.number().int().min(2026).max(2100), zones: z.coerce.number().int().min(1).max(16), lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional(), count: z.coerce.number().int().min(1).max(5).optional() }),
   output: z.object({
-    days: z.array(z.object({ day: Day, ...slotPerson, start: z.string().describe("HH:MM, Mountain."), window: z.string().describe("The exact start, \"8:00 am\".") })),
-    offers: z.array(OfferOut),
+    days: z.array(z.object({ day: Day, personId: Id.optional(), personName: z.string().optional(), start: z.string().describe("HH:MM, Mountain."), window: z.string().describe("The exact start, \"8:00 am\".") })),
+    offers: z.array(AnyOfferOut).describe("The office reads the full offer; a customer, a one-visit link or the public checkout reads each day's open times with one marked `recommended` and nothing about why."),
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
     const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now })))
-    return { days: offers.map((o) => ({ day: o.day, personId: o.slots[0]!.personId, personName: o.slots[0]!.personName, start: o.slots[0]!.start, window: timeText(o.slots[0]!.start) })), offers }
+    // the day's suggested start: the recommended one when the day holds it, else the first (lowest score)
+    const lead = (o: (typeof offers)[number]) => o.slots.find((x) => x.recommended) ?? o.slots[0]!
+    if (!readsWhy(ctx)) {
+      const view = customerOffers(offers)
+      return { days: view.map((o) => { const x = o.slots.find((y) => y.recommended) ?? o.slots[0]!; return { day: o.day, start: x.start, window: timeText(x.start) } }), offers: view }
+    }
+    return { days: offers.map((o) => ({ day: o.day, personId: lead(o).personId, personName: lead(o).personName, start: lead(o).start, window: timeText(lead(o).start) })), offers }
   },
 })
 
@@ -206,12 +232,13 @@ export const scheduleHold = defineHandler({
       personId: Id.optional().describe("The person the offered slot belongs to; any open person at that start when left out."),
     })).min(1).max(MAX_HELD_SLOTS),
   }),
-  output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), ...slotPerson, expiresAt: z.string() })) }),
+  output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), personId: Id.optional(), personName: z.string().optional(), expiresAt: z.string() })) }),
   async run(ctx, input) {
     // The anonymous caller holds only for a purpose whose own flag is on: the booking form's holds follow APP_BOOKING_FORM, the Season Pass checkout's follow SEASON_PASS_CHECKOUT.
     assertHoldOpen(ctx, input.purpose)
     if (input.purpose === "season-pass" && input.slots.some((x) => x.kind !== "turn-on" && x.kind !== "inspection" && x.kind !== "blowout")) throw new ApiError("invalid", "A Season Pass hold is for the pass's own visits.")
     const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x) => ({ kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
-    return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds }
+    // who holds the slot is a schedule: a customer, a one-visit link and the public checkout read the day, the start and when it runs out, not the person
+    return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds: readsWhy(ctx) ? holds : holds.map((h) => ({ day: h.day, start: h.start, expiresAt: h.expiresAt })) }
   },
 })

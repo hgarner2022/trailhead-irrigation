@@ -15,7 +15,7 @@ import * as s from "@/db/schema"
 import type { PersonPrincipal } from "@/lib/auth/types"
 import { mayRenew } from "./renewal"
 import { resolvePassJobAnywhere } from "./resolve"
-import type { Offers } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
+import type { DayKind, DayOffer } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
 import type { BeginResult, HoldQuery, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutProblem, CheckoutSubmission, FinishResult } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
 import { instantOf } from "@/lib/admin/shape"
 import type { Pass, Town } from "@/lib/admin/types"
@@ -74,6 +74,12 @@ export function problemOf(error: unknown): { problem: CheckoutProblem; message: 
   return { problem: "unavailable", message: MESSAGE.unavailable }
 }
 
+/** One offered day with the engine's suggested start (`recommended`, null when the day holds none): the screen can mark that time. The person is empty for a customer, who is never told who is free. */
+export type OfferedDay = DayOffer & { recommended: string | null }
+
+/** A chosen day with no person (a customer is not told who is free) leaves the person out, so the open slot at that start names its own. */
+const withPersonOrNone = <D extends { personId?: string }>(days: readonly D[]): D[] => days.map(({ personId, ...d }) => ({ ...d, ...(personId ? { personId } : {}) }) as D)
+
 /** The create call: the checkout's answers as `passes.create` takes them. */
 function createInput(f: CheckoutSubmission, passId?: string) {
   return {
@@ -84,7 +90,7 @@ function createInput(f: CheckoutSubmission, passId?: string) {
     inspection: f.inspection,
     turnOnPreference: f.turnOnPreference,
     blowoutPreference: f.blowoutPreference,
-    days: f.days,
+    days: withPersonOrNone(f.days),
     needsCustomerHome: f.needsCustomerHome,
     ...(f.accessNote ? { accessNote: f.accessNote } : {}),
   }
@@ -199,14 +205,18 @@ export async function recordConsentWith(deps: CheckoutDeps, passId: string, cons
  * The days to offer on the "Your days" step: `schedule.offerDays` for each visit still on sale this season, in the checkout's own
  * context. A visit whose lookup fails is left out (its day comes from Ryan) rather than stopping the checkout.
  */
-export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<Offers> {
+export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<Partial<Record<DayKind, OfferedDay[]>>> {
   const ctx = await deps.ctx()
-  const offers: Offers = {}
+  const offers: Partial<Record<DayKind, OfferedDay[]>> = {}
   for (const v of visitsOnSale(q.inspection, q.today)) {
     try {
       const { days, offers: full } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
-      // every start still open that day for the person offered, so the customer taps their own time (`times`, "HH:MM", soonest first)
-      offers[v.key] = days.map(({ day, personId, start, window }) => ({ day, personId, start, window, times: (full.find((o) => o.day === day)?.slots ?? []).filter((slot) => slot.personId === personId).map((slot) => slot.start).sort() }))
+      // Every start still open that day, so the customer taps their own time (`times`, "HH:MM", soonest first), and the one the engine suggests (`recommended`).
+      // A customer is never told who is free: the person is left empty and the server picks the slot's own person when the pass is made.
+      offers[v.key] = days.map(({ day, personId, start, window }): OfferedDay => {
+        const slots = (full.find((o) => o.day === day)?.slots ?? []).filter((slot) => !("personId" in slot) || personId === undefined || slot.personId === personId)
+        return { day, personId: personId ?? "", start, window, times: slots.map((slot) => slot.start).sort(), recommended: slots.find((slot) => slot.recommended)?.start ?? null }
+      })
     } catch (error) {
       logCheckoutFailure("offerDays", "contact", undefined, error)
     }
@@ -244,7 +254,7 @@ export async function holdDaysWith(deps: CheckoutDeps, q: HoldQuery): Promise<bo
   if (q.days.length === 0) return false
   try {
     const ctx = await deps.ctx()
-    await callApi(ctx, scheduleHold, { bookingKey: q.key, purpose: "season-pass", slots: q.days.map((d) => ({ kind: d.kind, town: q.town as Town, zones: q.zones, season: q.season, day: d.day, start: d.start, personId: d.personId })) })
+    await callApi(ctx, scheduleHold, { bookingKey: q.key, purpose: "season-pass", slots: withPersonOrNone(q.days).map((d) => ({ kind: d.kind, town: q.town as Town, zones: q.zones, season: q.season, day: d.day, start: d.start, personId: d.personId })) })
     return true
   } catch {
     return false

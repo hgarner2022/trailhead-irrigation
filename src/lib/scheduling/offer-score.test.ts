@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { driveMinutes, emptyDayDrive, offerFor, START_POINT, type BookedVisit, type OfferInputs, type OfferPerson } from "./offer"
+import { driveMinutes, emptyDayDrive, offerFor, START_POINT, type BookedVisit, type OfferInputs, type OfferPerson, type OfferSlot } from "./offer"
 
 // The one score of docs/plans/2026-11-25-scheduler-design.md sections 2.2 to 2.4, on Ryan's April (engine doc 4.3).
 const week = ["mon", "tue", "wed", "thu", "fri"] as const
@@ -17,7 +17,7 @@ const april: BookedVisit[] = [
   { personId: "ryan", day: "2026-05-01", start: "13:00", minutes: 60, kind: "turn-on", town: "Lafayette" },
 ]
 const base = (over: Partial<OfferInputs> = {}): OfferInputs => ({ today, service: { minutes: 60, kind: "turn-on" }, property: briggs, people: [ryan], booked: april, blocked: [], ...over })
-const bestSlot = (o: { slots: { score: number }[] }) => [...o.slots].sort((a, b) => a.score - b.score)[0]!
+const bestSlot = (o: { slots: OfferSlot[] }) => [...o.slots].sort((a, b) => a.score - b.score)[0]!
 const all = (offers: { slots: { recommended: boolean }[] }[]) => offers.flatMap((o) => o.slots)
 
 describe("the April table of design 2.3, recomputed from the real run (customer A, Briggs St, turn-on)", () => {
