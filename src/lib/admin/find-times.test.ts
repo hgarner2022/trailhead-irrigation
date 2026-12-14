@@ -19,4 +19,8 @@ describe("the openings Find a time draws from schedule.findTime", () => {
     expect(forced).toHaveLength(1)
     expect(forced[0]!.conflict).toBe("Ryan has Briggs St at 9:00 am.")
   })
+  it("shows whole minutes of added driving, never tenths", () => {
+    expect(foundOf({ estimated: false, rows: [row({ addedMinutes: 3.1 })] }).openings[0]!.addedMinutes).toBe(3)
+    expect(foundOf({ estimated: false, rows: [row({ addedMinutes: 0.4 })] }).openings[0]!.addedMinutes).toBe(0)
+  })
 })
