@@ -9,7 +9,7 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Collect payment, send invoices, refund | Yes | Yes |
 | Cancel a visit or a job, change a price or a line | Yes | Yes |
 | Notes, photos, checklists | Yes | Yes |
-| Time off (days off and blocked hours) | Anyone's, set in Settings, People | Their own, through the API (`schedule.timeOff.*`); Settings is admin-only, so a tech has no screen for it yet |
+| Time off (days off and blocked hours) | Anyone's, from the person's name on the Schedule or Settings, People | Their own, from their own name at the top of their column on the Schedule (Dec 14 2026); never a colleague's (the API answers not found, and a colleague's name and band are not pressable). Settings stays admin-only |
 | Gate code and access notes | Every property | Their own visits |
 | Reports and revenue | Yes | No |
 | Settings, People and roles, API keys | Yes | No |

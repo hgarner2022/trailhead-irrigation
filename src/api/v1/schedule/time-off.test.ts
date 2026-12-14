@@ -59,6 +59,18 @@ describe("time off and the offer rule", () => {
     expect(await startsOn(MON)).toEqual(before)
   })
 
+  it("the same day off added twice is one row, and a span that overlaps a saved day adds only the new days", async () => {
+    const first = await addOff({ fromDay: THU })
+    const again = await addOff({ fromDay: THU })
+    expect(again.data.map((r) => r.id)).toEqual(first.data.map((r) => r.id))
+    const span = await addOff({ fromDay: WED, toDay: THU })
+    expect(span.data.map((r) => r.fromDay)).toEqual([WED, THU])
+    expect(span.data[1]!.id).toBe(first.data[0]!.id)
+    const listed = (await callApi(admin(), scheduleTimeOffList, { from: WED, to: THU, personId: RYAN })).data
+    expect(listed.map((r) => r.fromDay)).toEqual([WED, THU])
+    for (const r of listed) await callApi(admin(), scheduleTimeOffRemove, { id: r.id })
+  })
+
   it("a whole day offers nothing that day, and removing it reopens the day", async () => {
     expect((await startsOn(TUE)).length).toBeGreaterThan(0)
     const added = await addOff({ fromDay: TUE })

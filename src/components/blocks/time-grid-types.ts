@@ -21,6 +21,12 @@ export interface GridColumn {
 /** One person's day in the head: "7 h 30 open" or "Full", and the driving as "24 min" (the head adds "drive"). */
 export interface ColumnStat { open?: string; driving?: string }
 
+/** Time off set from a person's name at the top of their column (the live Schedule): `may` says whose name is a button (an admin: everyone; a tech: their own), `open` opens the Time off dialog for that person on that day. Without it every name is plain text. */
+export interface PersonPress {
+  may: (personId: string) => boolean
+  open: (personId: string, day: string) => void
+}
+
 export interface MoveEvent extends Target {
   id: string
   /** what the drop breaks, in words, for the host's "Move anyway?"; null when nothing */
@@ -67,5 +73,7 @@ export interface TimeGridProps {
   onToday?: () => void
   /** the phone's own All / person chips; the Schedule draws one person control in its toolbar and turns this off */
   personRow?: boolean
+  /** the person names at the top of each column: a button for whoever `may`; the band of anyone else is not pressable */
+  personPress?: PersonPress
   className?: string
 }

@@ -48,6 +48,8 @@ export interface ProtoInitial {
   onNewJob?: (day?: string) => void
   /** a time off band was pressed: Settings, People */
   onOpenSettings?: () => void
+  /** the live Schedule: time off set from a person's name or their band. `may` says whose (an admin: everyone's; a tech: their own), `open` opens the Time off dialog for that person on that day (`offId`: the saved day to edit). Takes the place of `onOpenSettings` */
+  timeOffFor?: { may: (personId: string) => boolean; open: (target: { personId: string; day: string; offId?: string }) => void }
   /** the view, day and panels as they change, so a screen that unmounts (a job page opened from a block) can open again as it was left */
   onState?: (s: { view: View; day: string; panels: { unscheduled: boolean; map: boolean }; hidden: string[] }) => void
   /** the people hidden from the view when it opens (the walkthrough remembers them; else this browser's last choice) */
@@ -252,7 +254,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
-    commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings,
+    commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,
   }
 }
 

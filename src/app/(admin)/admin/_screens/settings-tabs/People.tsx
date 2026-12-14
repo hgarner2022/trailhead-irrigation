@@ -8,6 +8,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { SettingsList } from "@/components/blocks/SettingsList"
 import { TimeField } from "@/components/blocks/TimeField"
 import { TimeOffDialog, type TimeOffValue } from "@/components/blocks/TimeOffDialog"
+import { TimeOffList } from "@/components/blocks/TimeOffList"
 import type { TimeOff } from "@/components/blocks/time-grid-model"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
@@ -38,21 +39,10 @@ export interface PeopleTimeOff {
 
 function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
   const [open, setOpen] = useState(false)
-  const mine = t.list.filter((o) => o.personId === person.id).sort((a, b) => a.day.localeCompare(b.day) || (a.start ?? 0) - (b.start ?? 0))
   return (
     <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
       <div className="flex flex-col items-start gap-1">
-        {mine.length === 0 && <p className="py-2 type-admin-body text-muted-foreground">None</p>}
-        <ul className="w-full divide-y divide-border">
-          {mine.map((o) => (
-            <li key={o.id} className="flex min-h-11 items-center justify-between gap-2 type-admin-body">
-              <span>{t.words(o)}</span>
-              <Button type="button" variant="ghost" size="sm" className="min-h-11" aria-label={`Remove time off ${t.words(o)} for ${person.name}`} onClick={() => t.onRemove(o.id)}>
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <TimeOffList person={person} list={t.list} words={t.words} onRemove={t.onRemove} none="None" />
         <Button id={`${person.id}-time-off-add`} type="button" variant="outline" className="min-h-11" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
           <Plus className="size-4" aria-hidden />
           Add time off

@@ -9,6 +9,7 @@ import { SelectField } from "./SelectField"
 import { Switch } from "radix-ui"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { FormRow } from "./FormRow"
+import { TimeOffList, type TimeOffListProps } from "./TimeOffList"
 import { NOTE_MAX, TIME_CHOICES, timeOffProblems, type TimeOffValue } from "./time-off-model"
 
 // Time off for a person (docs/plans/2026-11-25-scheduler-design.md, 7.9): whole days or blocked hours. Opened from a person's row in Settings, People (the Person field is not drawn); the Schedule only draws the band. Nothing is offered or booked into it. Visits already inside the span are listed ("2 visits are inside this time. They stay where they
@@ -32,6 +33,8 @@ export interface TimeOffDialogProps {
   onMoveThem?: () => void
   /** the person is fixed (opened from that person's row in Settings, People): the Person field is not drawn */
   hidePerson?: boolean
+  /** what the person already has, listed above the form with Remove beside each day (the same list Settings, People draws) */
+  saved?: Omit<TimeOffListProps, "none">
 }
 
 // the calendar opens from today, or from the saved first day when time off already started
@@ -40,15 +43,15 @@ function earliest(saved: string) {
   return saved && saved < today ? saved : today
 }
 
-export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson }: TimeOffDialogProps) {
+export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson, saved }: TimeOffDialogProps) {
   return (
     <ConfirmDialog title="Time off" open={open} onOpenChange={onOpenChange} actions="none" size="md" slot="time-off-dialog">
-      <Form hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
+      <Form saved={saved} hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
     </ConfirmDialog>
   )
 }
 
-function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson"> & { mode: "add" | "edit"; onDone: () => void }) {
+function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson, saved }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson" | "saved"> & { mode: "add" | "edit"; onDone: () => void }) {
   const uid = useId()
   const [v, setV] = useState(initial)
   const [tried, setTried] = useState(false)
@@ -65,6 +68,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
   return (
     <>
       <div className="flex flex-col gap-4">
+        {saved && <TimeOffList {...saved} />}
         {!hidePerson && <FormRow label="Person">
           <SelectField value={v.personId} onChange={(e) => set("personId", e.target.value)} disabled={people.length < 2}>
             {people.map((p) => (

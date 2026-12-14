@@ -73,6 +73,7 @@ export function TimeGridPhone(props: TimeGridProps) {
           selectedId={selectedId}
           onSelect={props.onSelect}
           onTimeOffClick={props.onTimeOffClick}
+          personPress={props.personPress}
         />
       ) : (
         <>
@@ -86,7 +87,7 @@ export function TimeGridPhone(props: TimeGridProps) {
           </div>
         </div>
       )}
-      {chosen.length > 1 && <div className="flex"><div className={GUTTER} /><div className="min-w-0 flex-1"><PersonSubRow people={chosen} colourOf={colourOf} /></div></div>}
+      {(chosen.length > 1 || chosen.some((p) => props.personPress?.may(p.id))) && <div className="flex"><div className={GUTTER} /><div className="min-w-0 flex-1"><PersonSubRow people={chosen} colourOf={colourOf} day={column.day} press={props.personPress} touch /></div></div>}
       <div
         className="flex overflow-hidden rounded-lg border border-border bg-background"
         onTouchStart={(e) => { swipe.current = e.touches[0]?.clientX ?? null }}
@@ -110,7 +111,8 @@ export function TimeGridPhone(props: TimeGridProps) {
             selectedId={selectedId}
             hoverId={hoverId}
             touch
-            onTimeOffClick={props.onTimeOffClick}
+            onTimeOffClick={props.personPress && !props.personPress.may(p.id) ? undefined : props.onTimeOffClick}
+            timeOffHint={props.personPress ? "" : undefined}
             onSelect={props.onSelect}
           />
         ))}

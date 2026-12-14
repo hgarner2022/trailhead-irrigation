@@ -14,6 +14,9 @@ import { dayOf } from "@/lib/admin/calendar"
 import type { AdminData } from "@/lib/admin/types"
 import type { OffersByVisit } from "@/lib/admin/schedule-offers"
 import type { JobActions } from "./job-actions-types"
+import type { TimeOffActions } from "./action-types"
+import { ScheduleTimeOff, type TimeOffTarget } from "./ScheduleTimeOff"
+import { Notice } from "@/components/blocks/Notice"
 import type { VisitActions } from "./visit-actions-types"
 import { hhmm, liveStore } from "./live-schedule-effects"
 import { NewJob } from "./NewJob"
@@ -57,6 +60,8 @@ export interface ScheduleScreenProps {
   visitActions?: VisitActions
   /** the job panel and the customer panel, for a record opened from a visit */
   jobActions?: JobActions
+  /** a person's time off, set from their name or their band: add and remove, server actions in the app. Without them (the catalog) a name is plain text */
+  timeOffActions?: TimeOffActions
 }
 
 /** The Schedule with the visit panel: a record in the address opens over the calendar. */
@@ -76,7 +81,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions, timeOffActions }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -91,6 +96,9 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
   const [job, setJob] = useState<{ day?: string } | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
+  /** Time off is open for this person and day (a saved band: `offId`), and what the last Add or Remove said */
+  const [off, setOff] = useState<TimeOffTarget | null>(null)
+  const [said, setSaid] = useState<{ tone: "warning" | "error"; text: string } | null>(null)
 
   // The server's offer rule (`schedule.suggest`) is read after the page has drawn, for the Unscheduled rows when the panel opens and for a visit when its Schedule dialog opens, each once until the data is read again.
   // While it loads, and when it fails, nothing is suggested.
@@ -145,6 +153,11 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       else openVisit?.(id)
     },
     onOpenSettings: () => router.push("/admin/settings"),
+    // an admin sets anyone's time off from their name or band, a tech only their own (the API refuses the rest in any case)
+    timeOffFor:
+      timeOffActions && !readOnly
+        ? { may: (personId: string) => ownPersonId === undefined || personId === ownPersonId, open: (t: TimeOffTarget) => { setSaid(null); setOff(t) } }
+        : undefined,
   })
   // a phone opens on the day when the address names no view
   const { setView } = p
@@ -156,9 +169,11 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   const client = texted ? data.clients.find((c) => c.id === texted.clientId) : undefined
   return (
     <>
+      {said && <Notice as="p" role="status" tone={said.tone} className="mb-3">{said.text}</Notice>}
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
       {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
       {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
+      {off && timeOffActions && <ScheduleTimeOff key={`${off.personId}-${off.day}-${off.offId ?? "new"}`} target={off} people={p.people} data={data} today={today} actions={timeOffActions} onClose={() => setOff(null)} onSaid={setSaid} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>
   )
