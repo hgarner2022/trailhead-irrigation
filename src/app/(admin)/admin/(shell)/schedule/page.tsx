@@ -4,12 +4,15 @@ import { redirect } from "next/navigation"
 import { jobUrl } from "@/lib/admin/links"
 import { visitActions } from "../visit-action-set"
 import { jobActions } from "../job-action-set"
+import { addTimeOff, removeTimeOff } from "../time-off-actions"
 import { ScheduleScreen, type ScheduleView } from "@/app/(admin)/admin/_screens/ScheduleScreen"
 import { MONEY_OPTIONS, WORK_OPTIONS, filterFrom } from "@/app/(admin)/admin/_screens/visits-model"
 import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
+
+const timeOffActions = { add: addTimeOff, remove: removeTimeOff }
 
 export const metadata: Metadata = { title: "Schedule" }
 /** `?week=` and `?day=` are typed by hand or by an old link; anything that is not a calendar day is ignored. */
@@ -54,6 +57,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       ownPersonId={ownPersonId}
       visitActions={visitActions}
       jobActions={jobActions}
+      timeOffActions={timeOffActions}
     />
   )
 }

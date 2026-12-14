@@ -14,13 +14,15 @@ export interface TimeOffBandProps {
   wholeDay?: boolean
   /** pressing the label goes to Settings, People, where time off is set; the band itself stays out of the way of a drag */
   onOpen?: () => void
+  /** what pressing it does, for the button's accessible name: "change it in Settings" (the prototype), or "" when it opens the Time off dialog (the live Schedule) */
+  openHint?: string
   touch?: boolean
   /** top and height in px for the hours form */
   style?: CSSProperties
   className?: string
 }
 
-export function TimeOffBand({ label, personIndex = 0, wholeDay, onOpen, touch, style, className }: TimeOffBandProps) {
+export function TimeOffBand({ label, personIndex = 0, wholeDay, onOpen, openHint = "change it in Settings", touch, style, className }: TimeOffBandProps) {
   const s = personStyle(personIndex)
   return (
     <div
@@ -35,7 +37,7 @@ export function TimeOffBand({ label, personIndex = 0, wholeDay, onOpen, touch, s
           type="button"
           data-slot="time-off-open"
           onClick={onOpen}
-          aria-label={`Time off, change it in Settings: ${label}`}
+          aria-label={`Time off${openHint ? `, ${openHint}` : ""}: ${label}`}
           className={cn("type-admin-dense pointer-events-auto m-1 inline-flex max-w-[calc(100%-0.5rem)] cursor-pointer items-center rounded-sm bg-background/85 px-1.5 text-left font-semibold text-navy-light underline-offset-2 hover:text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", touch ? "min-h-11" : "min-h-6")}
         >
           <span className="line-clamp-2 break-words">{label}</span>

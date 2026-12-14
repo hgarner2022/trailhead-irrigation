@@ -51,6 +51,8 @@ export interface TimeGridColumnProps {
   onTimeOffDrag?: (span: TimeOffDragEvent) => void
   /** a band's label was pressed: the host opens that time off to edit it */
   onTimeOffClick?: (id: string) => void
+  /** see `TimeOffBand` `openHint` */
+  timeOffHint?: string
   onResizeStart?: (b: GridBlock, e: React.PointerEvent<HTMLElement>) => void
   className?: string
 }
@@ -164,7 +166,7 @@ export function TimeGridColumn(p: TimeGridColumnProps) {
 
       {p.timeOff.map((o) => {
         const whole = o.start === null || o.end === null
-        return <TimeOffBand key={o.id} label={timeOffLabel(o, person.name.split(" ")[0] ?? person.name)} personIndex={personIndex} wholeDay={whole} touch={p.touch} onOpen={p.onTimeOffClick ? () => p.onTimeOffClick?.(o.id) : undefined} style={whole ? undefined : { top: minutesToPx(Math.max(top0, o.start!) - top0, hourPx), height: minutesToPx(Math.min(bottom0, o.end!) - Math.max(top0, o.start!), hourPx) }} />
+        return <TimeOffBand key={o.id} label={timeOffLabel(o, person.name.split(" ")[0] ?? person.name)} personIndex={personIndex} wholeDay={whole} touch={p.touch} openHint={p.timeOffHint} onOpen={p.onTimeOffClick ? () => p.onTimeOffClick?.(o.id) : undefined} style={whole ? undefined : { top: minutesToPx(Math.max(top0, o.start!) - top0, hourPx), height: minutesToPx(Math.min(bottom0, o.end!) - Math.max(top0, o.start!), hourPx) }} />
       })}
       {span && <TimeOffBand label={`${person.name.split(" ")[0]} off ${clockWords(Math.min(span.a, span.b), true)} to ${clockWords(Math.max(span.a, span.b))}`} personIndex={personIndex} style={{ top: minutesToPx(Math.min(span.a, span.b) - top0, hourPx), height: minutesToPx(Math.abs(span.b - span.a), hourPx) }} />}
 

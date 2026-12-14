@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { blockLabel } from "./TimeBlock"
 import { clockWords, timeOffLabel, type GridBlock, type TimeOff } from "./time-grid-model"
 import { HATCH_STYLE, personStyle } from "./time-grid-style"
-import type { ColumnStat } from "./time-grid-types"
+import type { ColumnStat, PersonPress } from "./time-grid-types"
 
 // One day on a phone as an agenda (docs/plans/2026-11-26-scheduler-review-research.md, the phone pass): with one person shown a time-ordered list reads better than a narrow clock. The Any time
 // visits come first, numbered in the order the day is driven, then the timed visits in order, each row 56 px or more: the time at the left, the street over the service and town, the
@@ -36,6 +36,8 @@ export interface DayAgendaProps {
   selectedId?: string
   onSelect?: (id: string) => void
   onTimeOffClick?: (id: string) => void
+  /** a person's name above their rows is a button for whoever `may` (Time off); the band of anyone else is not pressable */
+  personPress?: PersonPress
   className?: string
 }
 
@@ -50,7 +52,7 @@ export function agendaItems(blocks: readonly GridBlock[], timeOff: readonly Time
   return [...any, ...[...timed, ...off].sort((a, b) => a.at - b.at)]
 }
 
-export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, now, conflicts, selectedId, onSelect, onTimeOffClick, className }: DayAgendaProps) {
+export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, now, conflicts, selectedId, onSelect, onTimeOffClick, personPress, className }: DayAgendaProps) {
   const nowAt = now && now.day === day ? now.minutes : null
   return (
     <div data-slot="day-agenda" className={cn("flex min-w-0 flex-col gap-5 pb-24 md:pb-0", className)}>
@@ -63,10 +65,14 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
         const nowLine = <li aria-hidden data-slot="now-line" className="relative h-0 border-t border-destructive"><span className="absolute -top-[3px] left-0 size-1.5 rounded-full bg-destructive" /></li>
         return (
           <section key={p.id} aria-label={p.name} data-person={p.id}>
-            {people.length > 1 && (
+            {(people.length > 1 || personPress?.may(p.id)) && (
               <p data-slot="agenda-person" className="mb-1.5 flex flex-wrap items-baseline gap-x-2 px-0.5">
                 <span aria-hidden className={cn("size-2 shrink-0 self-center rounded-full", s.dot)} />
-                <span className="type-admin-section text-navy">{p.first}</span>
+                {personPress?.may(p.id) ? (
+                  <button type="button" aria-label={`Time off for ${p.name}`} onClick={() => personPress.open(p.id, day)} className="type-admin-section -my-1.5 inline-flex min-h-11 cursor-pointer items-center rounded-sm text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{p.first}</button>
+                ) : (
+                  <span className="type-admin-section text-navy">{p.first}</span>
+                )}
                 {stat && <span className="type-admin-meta tabular-nums text-muted-foreground">{[stat.open, stat.driving && `${stat.driving} driving`].filter(Boolean).join(", ")}</span>}
               </p>
             )}
@@ -91,7 +97,7 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
                       ) : null}
                       {it.kind === "off" ? (
                         <li data-slot="time-off-row" className={cn(line)}>
-                          <button type="button" onClick={onTimeOffClick ? () => onTimeOffClick(it.off.id) : undefined} disabled={!onTimeOffClick} style={HATCH_STYLE} className={cn("type-admin-body flex min-h-14 w-full items-center bg-navy/[0.03] px-4 text-left text-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", s.hatch)}>
+                          <button type="button" onClick={onTimeOffClick && (!personPress || personPress.may(p.id)) ? () => onTimeOffClick(it.off.id) : undefined} disabled={!onTimeOffClick || (!!personPress && !personPress.may(p.id))} style={HATCH_STYLE} className={cn("type-admin-body flex min-h-14 w-full items-center bg-navy/[0.03] px-4 text-left text-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", s.hatch)}>
                             {timeOffLabel(it.off, p.first)}
                           </button>
                         </li>

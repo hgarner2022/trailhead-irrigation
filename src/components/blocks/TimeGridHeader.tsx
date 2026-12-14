@@ -4,7 +4,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { cn } from "@/lib/utils"
 import { hourWords, minutesToPx, type HourRange } from "./time-grid-model"
 import { personStyle } from "./time-grid-style"
-import type { GridColumn } from "./time-grid-types"
+import type { GridColumn, PersonPress } from "./time-grid-types"
 
 // The two fixed edges of the clock: the head of a day and the hour gutter at the left (a label on each hour, the now dot on today). The grid keeps both stuck while it scrolls.
 // The Week's head is the day and one chip, "3 visits" or "Full", and nothing else (docs/plans/2026-11-26-scheduler-review-research.md, point 4); the day is a button that opens that
@@ -30,24 +30,35 @@ export function dayDetailLines(column: GridColumn, people: readonly Person[]): s
 export const NAME_MIN_PX = 80
 
 /** Under the Week's day: each person column named by its colour dot and first name, or by initials when the column is under 80 px (a container query on the column itself, so the choice follows the real width). The full name is the accessible name and the hover title either way. Nothing for one person. */
-export function PersonSubRow({ people, colourOf }: { people: readonly Person[]; colourOf: (id: string) => number }) {
-  if (people.length < 2) return null
+export function PersonSubRow({ people, colourOf, day, press, touch }: { people: readonly Person[]; colourOf: (id: string) => number; /** the day of the column, handed to `press.open` */ day?: string; press?: PersonPress; /** a phone: the name is a 44 px target */ touch?: boolean }) {
+  // one person is named only when their name is a button (a tech sees only themselves and still needs the way into Time off)
+  if (people.length < 2 && !people.some((p) => press?.may(p.id))) return null
   return (
     <div data-slot="person-subrow" className="flex">
-      {people.map((p) => (
-        <span key={p.id} role="img" aria-label={p.name} title={p.name} tabIndex={0} className="type-admin-dense @container flex min-w-0 flex-1 items-center justify-center rounded-sm px-0.5 pb-1.5 leading-none text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+      {people.map((p) => {
+        const inner = (
           <span aria-hidden className="flex min-w-0 items-center justify-center gap-1.5">
             <span className={cn("size-1.5 shrink-0 rounded-full", personStyle(colourOf(p.id)).dot)} />
             <span data-slot="person-name" className="hidden whitespace-nowrap @[5rem]:inline">{firstNameOf(p.name)}</span>
             <span data-slot="person-initials" className="whitespace-nowrap @[5rem]:hidden">{p.initials}</span>
           </span>
-        </span>
-      ))}
+        )
+        const base = "type-admin-dense @container flex min-w-0 flex-1 items-center justify-center rounded-sm px-0.5 pb-1.5 leading-none text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        return press?.may(p.id) && day ? (
+          <button key={p.id} type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, day)} className={cn(base, "cursor-pointer pt-1.5 hover:bg-stone", touch && "min-h-11 py-0")}>
+            {inner}
+          </button>
+        ) : (
+          <span key={p.id} role="img" aria-label={p.name} title={p.name} tabIndex={0} className={base}>
+            {inner}
+          </span>
+        )
+      })}
     </div>
   )
 }
 
-export function DayHead({ column, people, colourOf, variant = "week", onOpenDay }: { column: GridColumn; people: readonly Person[]; colourOf: (id: string) => number; variant?: "week" | "day"; /** the Week's day opens that day */ onOpenDay?: (day: string) => void }) {
+export function DayHead({ column, people, colourOf, variant = "week", onOpenDay, press }: { column: GridColumn; people: readonly Person[]; colourOf: (id: string) => number; variant?: "week" | "day"; /** the Week's day opens that day */ onOpenDay?: (day: string) => void; press?: PersonPress }) {
   const chip = column.caption ?? column.count
   const label = (
     <span className={cn("type-admin-label shrink-0 font-semibold", column.today ? "text-primary-dark" : "text-navy")}>
@@ -78,7 +89,7 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay 
           </HoverCard>
         ) : trigger}
       </div>
-      <PersonSubRow people={people} colourOf={colourOf} />
+      <PersonSubRow people={people} colourOf={colourOf} day={column.day} press={press} />
       </div>
     )
   }
@@ -92,12 +103,19 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay 
       <div className="flex">
         {people.map((p) => {
           const stat = column.stats?.[p.id]
+          const name = (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", personStyle(colourOf(p.id)).dot)} />
+              <span className="font-semibold text-navy">{firstNameOf(p.name)}</span>
+            </span>
+          )
           return (
             <span key={p.id} data-slot="person-head" className="type-admin-dense flex min-w-0 flex-1 flex-col items-center px-0.5 text-center text-muted-foreground contain-inline-size">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", personStyle(colourOf(p.id)).dot)} />
-                <span className="font-semibold text-navy">{firstNameOf(p.name)}</span>
-              </span>
+              {press?.may(p.id) ? (
+                <button type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, column.day)} className="flex min-w-0 max-w-full cursor-pointer items-center rounded-sm px-1 hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {name}
+                </button>
+              ) : name}
               {stat && [stat.open, stat.driving && `${stat.driving} drive`].filter(Boolean).map((part, i) => <span key={i} className="block">{part}</span>)}
             </span>
           )

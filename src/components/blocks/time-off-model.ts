@@ -24,6 +24,13 @@ export const TIME_CHOICES: { value: string; label: string }[] = Array.from({ len
   return { value, label: clock12(value) }
 })
 
+/** "2 visits are inside this time. They stay where they are. Cassie, Erie, Dana, Erie": what saving over booked visits says (Settings, People and the Schedule). Empty for none. */
+export function insideWords(inside: readonly { label: string }[]): string {
+  if (inside.length === 0) return ""
+  const one = inside.length === 1
+  return `${inside.length} ${one ? "visit is" : "visits are"} inside this time. ${one ? "It stays" : "They stay"} where ${one ? "it is" : "they are"}. ${inside.map((x) => x.label).join(", ")}`
+}
+
 /** What is wrong with the form, in words, by field; empty when it can be saved. */
 export function timeOffProblems(v: TimeOffValue): Partial<Record<"to" | "endTime" | "from", string>> {
   const out: Partial<Record<"to" | "endTime" | "from", string>> = {}

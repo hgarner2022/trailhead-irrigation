@@ -14,6 +14,7 @@ import { checklistFor } from "@/lib/checklists"
 import type { Outcome, TimeOffActions } from "./action-types"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
+import { insideWords } from "@/components/blocks/time-off-model"
 import { timeOffRowsOf } from "@/lib/admin/schedule-live"
 import { timeOffWords } from "./design/schedule-prototype-model"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
@@ -163,9 +164,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
             const out = await timeOffActions.add(v)
             setFailed(!out.ok)
             if (!out.ok) return setMessage(out.message)
-            const inside = out.data.visitsInside
-            const one = inside.length === 1
-            setMessage(inside.length ? `${inside.length} ${one ? "visit is" : "visits are"} inside this time. ${one ? "It stays" : "They stay"} where ${one ? "it is" : "they are"}. ${inside.map((x) => x.label).join(", ")}` : "")
+            setMessage(insideWords(out.data.visitsInside))
           },
           onRemove: async (id) => {
             const out = await timeOffActions.remove(id)

@@ -155,7 +155,7 @@ function TimeGridDesktop(props: TimeGridProps) {
             <div className={cn("sticky left-0 z-10 bg-background", GUTTER)} />
             {columns.map((c, i) => (
               <div key={c.day} data-today={c.today || undefined} className={dayEdge(c, i)} style={{ minWidth: dayWidth }}>
-                <DayHead column={c} people={people} colourOf={colourOf} variant={showPersonNames ? "day" : "week"} onOpenDay={showPersonNames ? undefined : props.onOpenDay} />
+                <DayHead column={c} people={people} colourOf={colourOf} variant={showPersonNames ? "day" : "week"} onOpenDay={showPersonNames ? undefined : props.onOpenDay} press={props.personPress} />
               </div>
             ))}
           </div>
@@ -220,7 +220,8 @@ function TimeGridDesktop(props: TimeGridProps) {
                   onHover={props.onHover}
                   onCreateAt={props.onCreateAt}
                   onTimeOffDrag={props.onTimeOffDrag}
-                  onTimeOffClick={props.onTimeOffClick}
+                  onTimeOffClick={props.personPress && !props.personPress.may(p.id) ? undefined : props.onTimeOffClick}
+                  timeOffHint={props.personPress ? "" : undefined}
                   onResizeStart={startResize}
                   className="border-l-0 first:border-l-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-border/40"
                 />

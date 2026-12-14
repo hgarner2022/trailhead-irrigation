@@ -271,3 +271,57 @@ export const ScheduleDialogRecommended: Story = {
 }
 
 export const ScheduleDialogRecommendedPhone: Story = { args: { data: withTray, visitActions: suggesting }, globals: phone, play: ScheduleDialogRecommended.play }
+
+// Time off from a person's name (the live Schedule): an admin presses anyone's name, a tech only their own. The actions here answer at once, as in Settings' stories.
+const withTimeOff: AdminData = {
+  ...data,
+  timeOff: [
+    { id: "off_1", personId: "person_truck-2", day: "2026-11-13", startTime: null, endTime: null, note: null },
+    { id: "off_2", personId: "person_truck-1", day: "2026-11-12", startTime: "12:00", endTime: "14:00", note: "Dentist" },
+  ],
+}
+const timeOffActions = {
+  add: async () => ({ ok: true as const, data: { visitsInside: [{ id: "v1", label: "Cassie, Erie" }] } }),
+  remove: async () => ({ ok: true as const, data: undefined }),
+}
+const techTimeOff: AdminData = { ...withTimeOff, visits: techData.visits, clients: techData.clients, passes: [] }
+
+/** An admin: every name at the top of a column is a button, Time off for that person; pressing one opens the Time off dialog with the person fixed, their saved days listed with Remove, and the day of the column first. */
+export const TimeOffFromAName: Story = {
+  args: { data: withTimeOff, timeOffActions, defaultTab: "week", defaultDay: "2026-11-12" },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click((await canvas.findAllByRole("button", { name: "Time off for Tech Two" }))[0]!)
+    const dialog = await within(document.body).findByRole("dialog", { name: "Time off" })
+    await expect(within(dialog).queryByRole("combobox", { name: "Person" })).toBeNull()
+    await expect(within(dialog).getByRole("button", { name: /^Remove time off .*for Tech Two$/ })).toBeInTheDocument()
+  },
+}
+
+/** The same at 375: the Day view's person heading is the button, 44 px tall. */
+export const TimeOffFromANamePhone: Story = {
+  args: { data: withTimeOff, timeOffActions, defaultTab: "day", defaultDay: "2026-11-12" },
+  globals: phone,
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByRole("button", { name: /^Time off for / })).length).toBeGreaterThan(0)
+  },
+}
+
+/** A tech: only their own name is a button; Ryan's stays plain text. */
+export const TimeOffTech: Story = {
+  args: { data: techTimeOff, timeOffActions, ownPersonId: "person_truck-2", defaultTab: "week", defaultDay: "2026-11-12" },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: "Time off for Ryan Garner" })).toBeNull()
+    await userEvent.click((await canvas.findAllByRole("button", { name: "Time off for Tech Two" }))[0]!)
+    await expect(await within(document.body).findByRole("dialog", { name: "Time off" })).toBeInTheDocument()
+  },
+}
+
+export const TimeOffTechPhone: Story = {
+  args: { data: techTimeOff, timeOffActions, ownPersonId: "person_truck-2", defaultTab: "day", defaultDay: "2026-11-12" },
+  globals: phone,
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Time off for Ryan Garner" })).toBeNull()
+  },
+}

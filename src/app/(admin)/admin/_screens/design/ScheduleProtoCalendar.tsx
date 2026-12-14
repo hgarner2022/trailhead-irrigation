@@ -13,7 +13,7 @@ import { driveLines, routeOf } from "./schedule-engine"
 import type { Proto } from "./use-schedule-prototype"
 
 // What sits under the toolbar: the clock for Week and Day (the Unscheduled rows and the grid share one drag provider, made by the screen), the month for Month, a line for List.
-// A time off band goes to Settings, People.
+// A time off band goes to Settings, People in the prototype; on the live Schedule a person's name and their band open the Time off dialog (`timeOffFor`).
 
 export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const { state, view, day } = p
@@ -74,7 +74,17 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       onMove={p.onMove}
       onResize={p.onResize}
       onDropExternal={p.onDropExternal}
-      onTimeOffClick={p.onOpenSettings ? () => p.onOpenSettings?.() : undefined}
+      onTimeOffClick={
+        p.timeOffFor
+          ? (id) => {
+              const off = state.timeOff.find((o) => o.id === id)
+              if (off && p.timeOffFor!.may(off.personId)) p.timeOffFor!.open({ personId: off.personId, day: off.day, offId: id })
+            }
+          : p.onOpenSettings
+            ? () => p.onOpenSettings?.()
+            : undefined
+      }
+      personPress={p.timeOffFor ? { may: p.timeOffFor.may, open: (personId, d) => p.timeOffFor!.open({ personId, day: d }) } : undefined}
       onCreateAt={p.onNewJob ? (at) => p.onNewJob?.(at.day) : undefined}
       onToday={() => p.setDay(p.today)}
       onOpenDay={view === "week" ? p.openDay : undefined}
