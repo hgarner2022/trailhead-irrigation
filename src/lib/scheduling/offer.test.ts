@@ -39,9 +39,10 @@ describe("the drive cushion", () => {
 
 describe("Ryan's April, customer A on Briggs St, a 60-minute turn-on", () => {
   const offers = offerFor(base())
-  it("offers Tuesday (preselected), Thursday and Monday, by date", () => {
+  it("offers Monday, Tuesday and Thursday, by date; Monday carries the recommended time (it is the lowest score, see the score table below)", () => {
     expect(days(offers)).toEqual(["2026-04-27", "2026-04-28", "2026-04-30"])
-    expect(offers.map((o) => o.best)).toEqual([false, true, false])
+    // was [false, true, false] under the nearness tiers: Tuesday led. The score puts the soonest day first when the drive is the same
+    expect(offers.map((o) => o.best)).toEqual([true, false, false])
   })
   it("Monday is the soonest open day with eleven starts from 12:00 to 5:00 pm", () => {
     const mon = offers[0]!
@@ -49,7 +50,8 @@ describe("Ryan's April, customer A on Briggs St, a 60-minute turn-on", () => {
     expect(starts(mon)).toHaveLength(11)
     expect(starts(mon)[0]).toBe("12:00")
     expect(starts(mon).at(-1)).toBe("17:00")
-    expect(mon.slots[0]).toMatchObject({ start: "12:00", added: 0 })
+    // an empty day adds the round trip from Erie's centre to Briggs St, a tenth of a minute; it was 0 before EMPTY_DAY_DRIVE
+    expect(mon.slots[0]).toMatchObject({ start: "12:00", added: 0.1 })
   })
   it("Tuesday has three Erie stops and exactly two starts left, 4:30 and 5:00, the best next to a neighbour", () => {
     const tue = offers[1]!
@@ -94,17 +96,18 @@ describe("Ryan's April, customer E, a 120-minute repair", () => {
 })
 
 describe("Customer D, Firestone, with nobody there", () => {
-  it("is all tier 2, so the soonest three days: Monday first", () => {
+  it("is all tier 2; the score offers Tuesday, Wednesday and Thursday and leaves out the empty Monday, whose round trip from Erie to Firestone is 46.7 minutes", () => {
     const offers = offerFor(base({ property: { town: "Firestone" } }))
-    expect(days(offers)).toEqual(["2026-04-27", "2026-04-28", "2026-04-29"])
+    // was Monday, Tuesday, Wednesday (the three soonest) when an empty day added nothing
+    expect(days(offers)).toEqual(["2026-04-28", "2026-04-29", "2026-04-30"])
     expect(offers.every((o) => o.tier === 2)).toBe(true)
-    expect(offers.find((o) => o.best)!.day).toBe("2026-04-27")
+    expect(offers.find((o) => o.best)!.day).toBe("2026-04-28")
   })
 })
 
 describe("a second customer on the same street", () => {
-  it("keeps Tuesday first while a start is left, and drops it when her booking fills the last gap", () => {
-    expect(offerFor(base()).find((o) => o.best)!.day).toBe("2026-04-28")
+  it("keeps Tuesday offered while a start is left, and drops it when her booking fills the last gap", () => {
+    expect(days(offerFor(base()))).toContain("2026-04-28")
     const second = [...april, erie("2026-04-28", "16:30", 60, "turn-on", 40.0504, -105.0497)]
     const tue = offerFor(base({ booked: second, count: 5 })).find((o) => o.day === "2026-04-28")
     // 4:30 to 5:30 leaves no start for a one-hour visit before 6:00 with the cushion.

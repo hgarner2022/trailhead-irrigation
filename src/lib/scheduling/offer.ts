@@ -1,8 +1,8 @@
 /**
  * The offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4), pure: no database, no clock, no network. Given
  * what a customer asks for, where they live and what is already booked, it answers the soonest open days, each with the open
- * start times of that day. Soonest comes first; nearness to work already on the road orders the days inside the soon range
- * and breaks ties. A day is open when some person who works it has a gap of the service's length inside their hours, with the
+ * start times of that day. Every slot carries the one score of `score.ts` (soonness plus added drive; an empty day adds the round trip from
+ * the start point) and the days inside the soon range are ranked by their best score; nearness tiers stay as the office's labels. A day is open when some person who works it has a gap of the service's length inside their hours, with the
  * drive cushion `gap(drive)` to the timed visits on either side, under their cap for the kind. Untimed ("Any time") visits
  * take minutes from the day without a place in it. Drive time is the straight line at 1.95 minutes a kilometre between two
  * points, or between the two town centres when either has no point.
@@ -11,7 +11,9 @@ import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
 import type { Town, Weekday } from "@/lib/admin/types"
 import { inBookableWindow } from "@/lib/services-window"
 import { addDays, weekdayOf } from "./calendar"
+import type { DriveLookup } from "./drive-times"
 import { haversine, type LatLng } from "./order"
+import { EARLY_COST, scoreSlot, startIndexOf } from "./score"
 
 /** Slots start every 30 minutes from the person's first hour. */
 export const GRID_MINUTES = 30
@@ -56,6 +58,9 @@ export interface BookedVisit extends OfferLocus {
   minutes: number
   /** the visit's kind, for the cap; missing counts toward no cap */
   kind?: string
+  /** the visit's id and street, for the words of a placement problem ("Ryan has Briggs St at 3:00 pm."); office reads only */
+  id?: string
+  label?: string | null
 }
 
 export interface BlockedSpan {
@@ -80,6 +85,10 @@ export interface OfferInputs {
   page?: number
   /** days never offered (a visit's present day when it is being moved) */
   excludeDays?: string[]
+  /** drive minutes between two places, from a `DriveTimes` (`buildDrive`); the straight-line estimate when missing */
+  drive?: DriveLookup
+  /** the drive minutes are the estimate, not road times; carried to the office list */
+  estimated?: boolean
 }
 
 export interface OfferSlot {
@@ -88,8 +97,14 @@ export interface OfferSlot {
   personId: string
   /** minutes of drive this slot adds to the person's day */
   added: number
-  /** "Next to another Erie visit." and the like; never a name or an address */
+  /** "Next to another Erie visit." and the like; never a name or an address. Office reads only */
   label: string | null
+  /** half hours from the start of the person's day, the score's tie-breaker */
+  startIndex: number
+  /** the one score of section 2.2 of the scheduler design (lower is better), set once the day's open-day index is known */
+  score: number
+  /** exactly one slot across the offered days carries this: the lowest score (ties: earlier day, earlier start, lower person id) */
+  recommended: boolean
 }
 
 export interface Offer {
@@ -114,6 +129,18 @@ export const gap = (d: number): number => Math.max(10, ceil5(1.25 * d))
 
 const centre = (town: Town): LatLng => ({ lat: TOWN_CENTRES[town][1], lng: TOWN_CENTRES[town][0] })
 
+/**
+ * Where a person's day starts from, until a person carries their own start point: the centre of Erie, the one place the code already treats as home.
+ * A later per-person point replaces this constant's use in `emptyDayDrive`.
+ */
+export const START_POINT: OfferLocus = { town: "Erie", point: centre("Erie") }
+
+/**
+ * EMPTY_DAY_DRIVE (scheduler design 2.2): a day with nothing booked for a person is not free. Its added drive is the round trip from the person's start point
+ * to the customer, so a Longmont customer is not pulled to an empty Monday when a Wednesday already goes through Longmont.
+ */
+export const emptyDayDrive = (property: OfferLocus, drive: DriveLookup = driveMinutes): number => 2 * drive(START_POINT, property)
+
 /** Drive minutes between two places: the straight line between their points, else between their town centres (zero inside one town). */
 export function driveMinutes(a: OfferLocus, b: OfferLocus): number {
   if (a.point && b.point) return haversine(a.point, b.point) * MINUTES_PER_KM
@@ -134,6 +161,7 @@ interface Timed {
 
 /** Open slots of one person on one day, each with the added drive and the neighbour that set it. Pure. */
 function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine: BookedVisit[], blocked: BlockedSpan[]): OfferSlot[] {
+  const drive = input.drive ?? driveMinutes
   const minutes = input.service.minutes
   const dayStart = minutesOf(person.hoursStart ?? DEFAULT_HOURS.start)
   const dayEnd = minutesOf(person.hoursEnd ?? DEFAULT_HOURS.end)
@@ -167,29 +195,30 @@ function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine:
     if (timed.some((t) => start < t.end && end > t.start)) continue
     const prev = [...timed].reverse().find((t) => t.end <= start)
     const next = timed.find((t) => t.start >= end)
-    const toPrev = prev ? driveMinutes(prev.at, input.property) : null
-    const toNext = next ? driveMinutes(input.property, next.at) : null
+    const toPrev = prev ? drive(prev.at, input.property) : null
+    const toNext = next ? drive(input.property, next.at) : null
     if (prev && prev.end + gap(toPrev!) > start) continue
     if (next && end + gap(toNext!) > next.start) continue
     let added: number
     let nearest: { at: OfferLocus; d: number } | null = null
     if (prev && next) {
-      added = toPrev! + toNext! - driveMinutes(prev.at, next.at)
+      added = toPrev! + toNext! - drive(prev.at, next.at)
       nearest = toPrev! <= toNext! ? { at: prev.at, d: toPrev! } : { at: next.at, d: toNext! }
     } else if (prev || next) {
       added = (prev ? toPrev : toNext)!
       nearest = { at: (prev ?? next)!.at, d: added }
     } else if (stops.length) {
       for (const s of stops) {
-        const d = driveMinutes(s, input.property)
+        const d = drive(s, input.property)
         if (!nearest || d < nearest.d) nearest = { at: s, d }
       }
       added = nearest!.d
     } else {
-      added = 0
+      // nothing booked for this person today: the round trip from their start point, not zero
+      added = emptyDayDrive(input.property, drive)
     }
     const label = nearest ? (nearest.at.town === input.property.town ? `Next to another ${input.property.town} visit.` : nearest.d <= NEAR_MINUTES ? "Close to another visit." : null) : null
-    out.push({ start: clock(start), end: clock(end), personId: person.id, added: round1(Math.max(0, added)), label })
+    out.push({ start: clock(start), end: clock(end), personId: person.id, added: round1(Math.max(0, added)), label, startIndex: startIndexOf(clock(start), person.hoursStart ?? DEFAULT_HOURS.start, GRID_MINUTES), score: 0, recommended: false })
   }
   return out
 }
@@ -210,11 +239,14 @@ function daySlots(input: OfferInputs, day: string): OfferSlot[] {
       if (better) byStart.set(slot.start, { slot, working, order })
     }
   })
-  return [...byStart.values()].map((x) => x.slot).sort((a, b) => a.added - b.added || a.start.localeCompare(b.start))
+  // least added drive first, then the earlier start (the score's own order, before the day's index is known)
+  return [...byStart.values()].map((x) => x.slot).sort((a, b) => a.added + EARLY_COST * a.startIndex - (b.added + EARLY_COST * b.startIndex) || a.start.localeCompare(b.start) || a.personId.localeCompare(b.personId))
 }
 
 export interface Open {
   day: string
+  /** open working days before this one: 0 for the soonest open day */
+  dayIndex: number
   slots: OfferSlot[]
   same: number
   near: number | null
@@ -225,6 +257,7 @@ const tierOf = (same: number, near: number | null): Tier => (same > 0 ? 0 : near
 
 /** Every open day from tomorrow, soonest first, until `need` are found; the days a screen or a check reads, before any ranking. */
 export function openDaysFor(input: OfferInputs, need: number): Open[] {
+  const drive = input.drive ?? driveMinutes
   const dated = Boolean(input.service.bookableFrom || input.service.bookableTo)
   const first = addDays(input.today, 1)
   const horizon = dated ? DATED_HORIZON_DAYS : HORIZON_DAYS
@@ -239,14 +272,29 @@ export function openDaysFor(input: OfferInputs, need: number): Open[] {
     }
     entered = true
     if (input.excludeDays?.includes(day)) continue
-    const slots = daySlots(input, day)
-    if (!slots.length) continue
+    const found = daySlots(input, day)
+    if (!found.length) continue
+    // The day's index counts open working days, so a weekend or a closed day costs nothing; the score reads it (scheduler design 2.2).
+    const dayIndex = open.length
+    const slots = found.map((x) => ({ ...x, score: scoreSlot({ openDayIndex: dayIndex, addedMinutes: x.added, startIndex: x.startIndex, repair: input.service.kind === "repair" }) })).sort(bySlotScore)
     const here = input.booked.filter((v) => v.day === day)
     const same = here.filter((v) => v.town === input.property.town).length
-    const near = here.length ? Math.min(...here.map((v) => driveMinutes(v, input.property))) : null
-    open.push({ day, slots, same, near, tier: tierOf(same, near) })
+    const near = here.length ? Math.min(...here.map((v) => drive(v, input.property))) : null
+    open.push({ day, dayIndex, slots, same, near, tier: tierOf(same, near) })
   }
   return open
+}
+
+/** Lowest score first; ties: earlier start, lower person id. */
+const bySlotScore = (a: OfferSlot, b: OfferSlot): number => a.score - b.score || a.start.localeCompare(b.start) || a.personId.localeCompare(b.personId)
+
+/** The one slot with the lowest score across days; ties: earlier day, earlier start, lower person id. Null when there are none. */
+export function lowestScore<T extends { day: string; slot: OfferSlot }>(rows: readonly T[]): T | null {
+  let best: T | null = null
+  for (const r of rows) {
+    if (!best || r.slot.score < best.slot.score || (r.slot.score === best.slot.score && (r.day < best.day || (r.day === best.day && (r.slot.start < best.slot.start || (r.slot.start === best.slot.start && r.slot.personId < best.slot.personId)))))) best = r
+  }
+  return best
 }
 
 /**
@@ -260,23 +308,22 @@ export function offerFor(input: OfferInputs): Offer[] {
   const need = soonSize * (page + 1)
   const open = openDaysFor(input, need)
   const soon = open.slice(page * soonSize, (page + 1) * soonSize)
-  const rank = [...soon].sort((a, b) => {
-    if (a.tier !== b.tier) return a.tier - b.tier
-    if (a.tier === 0 && a.same !== b.same) return b.same - a.same
-    if (a.tier === 1 && a.near !== b.near) return a.near! - b.near!
-    return a.day.localeCompare(b.day)
-  })
+  // Ranked by each day's best score (scheduler design 2.4), not by nearness tier; the tier stays as the office's label.
+  const bestOf = (o: Open): number => o.slots[0]!.score
+  const rank = [...soon].sort((a, b) => bestOf(a) - bestOf(b) || a.day.localeCompare(b.day))
   const repairFirst = input.service.kind === "repair" && page === 0 && soon[0]
   const chosen = repairFirst ? [soon[0]!, ...rank.filter((o) => o !== soon[0])].slice(0, count) : rank.slice(0, count)
   const soonest = page === 0 ? soon[0] : undefined
+  // Exactly one slot across the offered days is Recommended: the lowest score (ties: earlier day, earlier start, lower person id).
+  const winner = lowestScore(chosen.flatMap((o) => o.slots.map((slot) => ({ day: o.day, slot }))))
   return chosen
-    .map((o, i): Offer => ({
+    .map((o): Offer => ({
       day: o.day,
       tier: o.tier,
-      best: i === 0,
+      best: winner?.day === o.day,
       same: o.same,
       near: o.near === null ? null : round1(o.near),
-      slots: o.slots,
+      slots: o.slots.map((x) => ({ ...x, recommended: winner?.day === o.day && winner.slot.start === x.start && winner.slot.personId === x.personId })),
       label:
         repairFirst && o === soon[0] ? "Soonest we can come."
         : o.tier === 0 ? `We're already in ${input.property.town} that day.`
