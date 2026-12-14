@@ -146,7 +146,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
     soft.push({ rule: "bookable-dates", words: from && !after ? `${p.service.name} opens ${monthDayWords(from)}.` : `${p.service.name} days are ${windowWords(p.service)}.` })
   }
   if (!(p.place.town in TOWN_CENTRES)) soft.push({ rule: "outside-towns", words: "Outside the six towns." })
-  if (p.customerWindow && (withinCutoffOn(p.day, p.today) || withinCutoffOn(p.currentDay, p.today))) soft.push({ rule: "within-24-hours", words: "This day is inside 24 hours, so the customer can no longer change it online." })
+  if (p.customerWindow && (withinCutoffOn(p.day, p.today) || withinCutoffOn(p.currentDay, p.today))) soft.push({ rule: "within-24-hours", words: "This is inside the customer's 24-hour window, so they can no longer change the day online." })
 
   // Added drive: between the two timed neighbours, one-sided next to one, the nearest stop when the day has only Any time visits, the round trip from the start point on an empty day.
   let added = 0

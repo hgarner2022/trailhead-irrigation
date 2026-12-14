@@ -56,7 +56,7 @@ describe("placementProblems: the conflict table of engine design section 6", () 
   })
 
   it("inside the customer's 24 hours, only when the visit's customer can change it online", () => {
-    expect(words(placementProblems(base({ day: "2026-04-25", person: { ...ryan, workingDays: ["sat"] }, customerWindow: true })))).toEqual(["This day is inside 24 hours, so the customer can no longer change it online."])
+    expect(words(placementProblems(base({ day: "2026-04-25", person: { ...ryan, workingDays: ["sat"] }, customerWindow: true })))).toEqual(["This is inside the customer's 24-hour window, so they can no longer change the day online."])
     expect(placementProblems(base({ day: "2026-04-25", person: { ...ryan, workingDays: ["sat"] } })).soft).toEqual([])
     expect(placementProblems(base({ customerWindow: true })).soft).toEqual([])
   })
