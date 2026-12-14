@@ -14,10 +14,16 @@ export interface DriveMatrix {
   source: DriveSource
   /** true when the minutes are the straight-line estimate, not road times; the office list says "Estimated drive times" */
   estimated: boolean
+  /** true when every pair the provider was asked about came from road times (the customer pairs, when `near` was given); false when none or only some did. Read as `!estimated` when left out. */
+  roadTimes?: boolean
 }
 
 export interface DriveTimes {
-  matrix(req: { from: OfferLocus[]; to: OfferLocus[] }, opts: { timeoutMs: number }): Promise<DriveMatrix>
+  /**
+   * `near` says which pairs the offer rule reads: customer to a stop and a stop to the customer, and the start to the customer. A provider that charges by the pair
+   * asks only those (about 2N+1 elements instead of N squared); every other pair is the estimate.
+   */
+  matrix(req: { from: OfferLocus[]; to: OfferLocus[]; near?: { place: OfferLocus; start: OfferLocus } }, opts: { timeoutMs: number }): Promise<DriveMatrix>
 }
 
 /** The straight line at 1.95 minutes a kilometre between two points, or between town centres when either has no point (`driveMinutes`). Always estimated. */
@@ -36,7 +42,36 @@ export type DriveLookup = (a: OfferLocus, b: OfferLocus) => number
 export interface BuiltDrive {
   drive: DriveLookup
   estimated: boolean
+  /** road times answered the pairs asked (see `DriveMatrix.roadTimes`) */
+  roadTimes: boolean
   source: DriveSource
+}
+
+/** Stops kept per candidate day when a road-time provider is asked (design 3.3: the customer plus the four nearest, a 5 by 5 square). */
+export const PRUNE_PER_DAY = 4
+/** Most distinct places a road-time provider is asked about at once (its request limit is 25 coordinates). */
+export const PRUNE_MAX_PLACES = 25
+
+/**
+ * The places worth asking a road-time provider about (docs/plans/2026-11-25-scheduler-design.md 3.3): the start, the customer's place, and for each day the
+ * `PRUNE_PER_DAY` booked stops nearest the customer by the straight-line estimate, never more than `PRUNE_MAX_PLACES` in all (nearest first). A pair that
+ * is not asked about reads the estimate in the lookup. Pure.
+ */
+export function pruneLoci(start: OfferLocus, place: OfferLocus, stops: readonly { locus: OfferLocus; day: string }[]): OfferLocus[] {
+  const byDay = new Map<string, { locus: OfferLocus; d: number }[]>()
+  for (const s of stops) {
+    const list = byDay.get(s.day) ?? []
+    list.push({ locus: s.locus, d: driveMinutes(place, s.locus) })
+    byDay.set(s.day, list)
+  }
+  const picked = [...byDay.values()].flatMap((l) => l.sort((a, b) => a.d - b.d).slice(0, PRUNE_PER_DAY)).sort((a, b) => a.d - b.d)
+  const out = new Map<string, OfferLocus>()
+  for (const l of [start, place]) out.set(locusKey(l), l)
+  for (const p of picked) {
+    if (out.size >= PRUNE_MAX_PLACES) break
+    out.set(locusKey(p.locus), p.locus)
+  }
+  return [...out.values()]
 }
 
 /** Default wait for a provider before the estimate answers instead (`MAPBOX_TIMEOUT_MS` in the design). */
@@ -46,13 +81,13 @@ export const DRIVE_TIMEOUT_MS = 1500
  * Asks `times` once for every pair among the distinct `loci` and returns the lookup. A pair it was not asked about, or a provider that throws, is
  * answered by the estimate and the result says `estimated`. A drive time never blocks a booking.
  */
-export async function buildDrive(times: DriveTimes, loci: readonly OfferLocus[], timeoutMs = DRIVE_TIMEOUT_MS): Promise<BuiltDrive> {
+export async function buildDrive(times: DriveTimes, loci: readonly OfferLocus[], timeoutMs = DRIVE_TIMEOUT_MS, near?: { place: OfferLocus; start: OfferLocus }): Promise<BuiltDrive> {
   const distinct = new Map<string, OfferLocus>()
   for (const l of loci) distinct.set(locusKey(l), l)
   const list = [...distinct.values()]
   let got: DriveMatrix
   try {
-    got = await times.matrix({ from: list, to: list }, { timeoutMs })
+    got = await times.matrix({ from: list, to: list, near }, { timeoutMs })
   } catch {
     got = await estimateDriveTimes.matrix({ from: list, to: list }, { timeoutMs })
   }
@@ -63,5 +98,5 @@ export async function buildDrive(times: DriveTimes, loci: readonly OfferLocus[],
     const m = i === undefined || j === undefined ? undefined : got.minutes[i]?.[j]
     return m ?? driveMinutes(a, b)
   }
-  return { drive, estimated: got.estimated, source: got.source }
+  return { drive, estimated: got.estimated, roadTimes: got.roadTimes ?? !got.estimated, source: got.source }
 }

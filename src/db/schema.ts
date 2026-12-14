@@ -661,6 +661,29 @@ export const timeOff = pgTable(
   (t) => [index("time_off_person_day_idx").on(t.organizationId, t.personId, t.fromDay)],
 )
 
+/**
+ * The Mapbox usage counter (docs/plans/2026-11-25-scheduler-design.md 6.6): one row per organization, product and Mountain month. `used` is added to by one
+ * atomic reserve before a call, never past `stop_at` (80 percent of the free allowance). Nothing from Mapbox itself is stored.
+ */
+export const providerUsage = pgTable(
+  "provider_usage",
+  {
+    id: id(),
+    organizationId: orgId(),
+    /** `mapbox-matrix` (elements) */
+    product: text("product").notNull(),
+    /** "YYYY-MM", Mountain */
+    month: text("month").notNull(),
+    used: integer("used").notNull().default(0),
+    stopAt: integer("stop_at").notNull(),
+    /** set when a reserve is first refused; the Home row's cue */
+    pausedAt: ts("paused_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("provider_usage_org_product_month_unique").on(t.organizationId, t.product, t.month)],
+)
+
 export const photo = pgTable(
   "photo",
   {

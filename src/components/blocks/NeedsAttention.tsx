@@ -50,6 +50,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "text-undelivered": { icon: MessageSquare, tone: "bg-warning/10 text-warning", name: "Text problem" },
   "text-reply": { icon: MessageSquare, tone: "bg-primary/10 text-primary-dark", name: "Customer text" },
   "texts-paused": { icon: MessageSquareOff, tone: "bg-warning/10 text-warning", name: "Texts paused" },
+  "provider-limit": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Drive times" },
   "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
   "quote-decided": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote decided" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },

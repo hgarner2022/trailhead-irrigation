@@ -116,19 +116,38 @@ export async function crewSummaryEmails(db: Database, organizationId: string, to
   return queued
 }
 
+/** Which timed jobs `daily` does: the office's and housekeeping (`office`), only the customer messages (`customer`), or both (`all`, what a hand run and the older tests do). */
+export type DailyPart = "office" | "customer" | "all"
+
 /**
- * The daily run, once a day: flag visits nobody closed, text tomorrow's customers, queue a Schedule run for any window now
- * inside its lead weeks that has not run, and send the crew its note. Every step is idempotent on its day, so a second run the
- * same day adds nothing.
+ * The customer messages that are timed, nothing else: the day-before text (email with no mobile number) for tomorrow's visits and the two-weeks-out text for
+ * visits 14 days out. Run by `/api/cron/customer-hour`. Each message has its own key (`<visit>-<day>`, `date-confirm:<visit>`), so however many
+ * times this runs, in whatever order with `daily`, a visit is queued once per day.
  */
-export async function daily(db: Database, now: Date = new Date()): Promise<DailyResult> {
+export async function customerMessages(db: Database, now: Date = new Date()): Promise<Pick<DailyResult, "dayBefore" | "dateConfirm">> {
+  const today = mountainDay(now)
+  const orgs = await db.select({ id: s.organization.id }).from(s.organization)
+  const total = { dayBefore: 0, dateConfirm: 0 }
+  for (const { id } of orgs) {
+    total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1))
+    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, 14), now)
+  }
+  return total
+}
+
+/**
+ * The daily run, once a day: flag visits nobody closed, queue a Schedule run for any window now inside its lead weeks that has not run, and send the crew its note
+ * (the `office` part, 11:00 UTC), and text tomorrow's customers the day before (the `customer` part, which `/api/cron/customer-hour` runs at the customer hour). Every
+ * step is idempotent on its day, so a second run the same day adds nothing.
+ */
+export async function daily(db: Database, now: Date = new Date(), part: DailyPart = "all"): Promise<DailyResult> {
   const today = mountainDay(now)
   const orgs = await db.select({ id: s.organization.id }).from(s.organization)
   const total: DailyResult = { dayBefore: 0, dateConfirm: 0, notClosed: 0, runsQueued: 0, summaries: 0 }
+  if (part !== "office") Object.assign(total, await customerMessages(db, now))
+  if (part === "customer") return total
   for (const { id } of orgs) {
     total.notClosed += await notClosedCheck(db, id, today)
-    total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1))
-    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, 14), now)
     total.runsQueued += await queueDueRuns(db, id, today)
     total.summaries += await crewSummaryEmails(db, id, today)
   }
