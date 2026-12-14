@@ -10,15 +10,20 @@ export const MAPBOX_ENABLED = true
 /** Mapbox Matrix API free elements a month. Confirmed on mapbox.com/pricing, Dec 14 2026 ("up to 100,000 free monthly matrix elements"). */
 export const MAPBOX_MATRIX_FREE_ELEMENTS = 100_000
 
-/** Our stop, as a share of the free allowance. */
-export const STOP_SHARE = 0.8
+/**
+ * Where OUR counter stops the Matrix each month. The owner's account is DEMO ACCESS (no card): Mapbox's demo caps are far below the standard free tier
+ * (her console shows Maps caps at one tenth) and reaching one switches ALL Mapbox APIs off until a card is added; it does not reset. The Matrix demo cap is not
+ * published, so this is the testing stop for a card-free account: 5,000 elements, about half of an assumed 10,000. When the owner adds a card it becomes
+ * 80_000, 80 percent of `MAPBOX_MATRIX_FREE_ELEMENTS`. The counter, the Home row and the tests all read this one constant.
+ */
+export const MAPBOX_MATRIX_STOP_ELEMENTS = 5_000
 
 /** The counter's products. Only the Matrix is built; the design's Directions and map-load rows are added when those callers exist. */
-export const PROVIDER_PRODUCTS = { "mapbox-matrix": { free: MAPBOX_MATRIX_FREE_ELEMENTS } } as const
+export const PROVIDER_PRODUCTS = { "mapbox-matrix": { free: MAPBOX_MATRIX_FREE_ELEMENTS, stop: MAPBOX_MATRIX_STOP_ELEMENTS } } as const
 export type ProviderProduct = keyof typeof PROVIDER_PRODUCTS
 
-/** The element count at which a product stops (80 percent of its free allowance). */
-export const stopAtFor = (product: ProviderProduct): number => Math.floor(PROVIDER_PRODUCTS[product].free * STOP_SHARE)
+/** The element count at which a product stops. */
+export const stopAtFor = (product: ProviderProduct): number => PROVIDER_PRODUCTS[product].stop
 
 /** Mapbox's documented limit for the `driving` profile: 25 coordinates a request, 60 requests a minute. We keep to 50 a minute. */
 export const MAPBOX_MAX_COORDINATES = 25

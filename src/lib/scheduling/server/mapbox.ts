@@ -102,6 +102,23 @@ export interface Chunk {
  */
 export function buildChunks(from: readonly Located[], to: readonly Located[]): Chunk[] {
   const out: Chunk[] = []
+  if (from.length === 0 || to.length === 0) return out
+  // everything fits one request: send one
+  if (new Set([...from, ...to].map((p) => p.key)).size <= MAPBOX_MAX_COORDINATES) {
+    const coords: Located[] = []
+    const at = new Map<string, number>()
+    const add = (p: Located) => {
+      const known = at.get(p.key)
+      if (known !== undefined) return known
+      coords.push(p)
+      at.set(p.key, coords.length - 1)
+      return coords.length - 1
+    }
+    const sources = [...new Set(from.map(add))]
+    let destinations = [...new Set(to.map(add))]
+    if (sources.length * destinations.length < 2) destinations = [...destinations, sources[0]!]
+    return coords.length < 2 ? out : [{ coords, sources, destinations }]
+  }
   for (let i = 0; i < from.length; i += CHUNK) {
     for (let j = 0; j < to.length; j += CHUNK) {
       const srcs = from.slice(i, i + CHUNK)
@@ -191,7 +208,16 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         const toL = req.to.map(locate)
         // the distinct located places asked about, each once
         const uniq = (xs: (Located | undefined)[]) => [...new Map(xs.filter((x): x is Located => !!x).map((x) => [x.key, x])).values()]
-        const chunks = buildChunks(uniq(fromL), uniq(toL))
+        // With `near` (the pairs the offer rule reads) two thin requests: the customer to each stop, and each stop and the start to the customer, about 2N+1 elements.
+        // Stop to stop is never asked: the estimate answers it. Without `near`, the whole square.
+        const customer = req.near ? locate(req.near.place) : undefined
+        const startPt = req.near ? locate(req.near.start) : undefined
+        const stops = req.near ? uniq([...fromL, ...toL]).filter((p) => p.key !== customer?.key && p.key !== startPt?.key) : []
+        const chunks = req.near
+          ? customer && startPt
+            ? [...buildChunks([customer], stops), ...buildChunks([...stops, startPt], [customer])]
+            : []
+          : buildChunks(uniq(fromL), uniq(toL))
         const elements = chunks.reduce((n, c) => n + elementsOf(c), 0)
         if (chunks.length === 0 || chunks.length > MAPBOX_MAX_REQUESTS_PER_MATRIX) return await fallback()
         if (chunks.some((c) => c.coords.length > MAPBOX_MAX_COORDINATES)) return await fallback()
@@ -221,6 +247,9 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         chunks.forEach((c, k) => {
           c.sources.forEach((si, r) => c.destinations.forEach((di, q) => seconds.set(`${c.coords[si]!.key}>${c.coords[di]!.key}`, answers[k]![r]![q] ?? null)))
         })
+        // pairs that were asked, and whether every one of them came back from Mapbox
+        const asked = new Set<string>()
+        for (const c of chunks) for (const si of c.sources) for (const di of c.destinations) if (si !== di) asked.add(`${c.coords[si]!.key}>${c.coords[di]!.key}`)
         let estimated = false
         const minutes = req.from.map((a, i) =>
           req.to.map((b, j) => {
@@ -233,7 +262,8 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
             return sec / 60
           }),
         )
-        return { minutes, source: estimated ? "estimate" : "mapbox", estimated }
+        const roadTimes = [...asked].every((k) => seconds.get(k) != null)
+        return { minutes, source: estimated ? "estimate" : "mapbox", estimated, roadTimes }
       } catch {
         report("unexpected error", null, Date.now())
         return await fallback()

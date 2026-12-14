@@ -131,7 +131,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   // Mapbox (with the estimate as its fallback) answers when its token is set, otherwise the estimate; a road-time provider is asked about the pruned places only (3.3).
   const provider = req.driveTimes ?? driveTimesFor(db, org)
   const loci: OfferLocus[] = provider ? pruneLoci(START_POINT, place, booked.map((b) => ({ locus: { town: b.town, point: b.point }, day: b.day }))) : [START_POINT, place, ...booked]
-  const times = loci.length <= MAX_DRIVE_PLACES ? await buildDrive(provider ?? estimateDriveTimes, loci) : null
+  const times = loci.length <= MAX_DRIVE_PLACES ? await buildDrive(provider ?? estimateDriveTimes, loci, undefined, { place, start: START_POINT }) : null
 
   const offerPeople: OfferPerson[] = people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))
   return {
@@ -139,7 +139,8 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     service: { minutes, kind: req.kind, bookableFrom, bookableTo },
     property: place,
     drive: times?.drive,
-    estimated: times?.estimated ?? true,
+    // "Drive times are estimates." shows only when NO asked pair came from Mapbox: the customer pairs are road times, a stop to the next stop is always the estimate
+    estimated: times ? !times.roadTimes : true,
     people: offerPeople,
     booked,
     blocked: [...blocks.flatMap(spansOfBlock), ...spansOfTimeOff(timeOff.map(spanOf))],

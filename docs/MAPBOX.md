@@ -21,17 +21,27 @@ always backs them up. Design: `docs/plans/2026-11-25-scheduler-design.md` sectio
   confirmed, so we assume no.
 - Error reports carry a reason and an HTTP status only: no URL, token or coordinate.
 
-## The allowance and the 80 percent stop
+## The allowance and the stop
 
-The free Matrix allowance is 100,000 elements a month (confirmed on mapbox.com/pricing, Dec 14 2026); an element is sources times destinations. The constant is
-`MAPBOX_MATRIX_FREE_ELEMENTS` in `provider-limits.ts` (one place; a pricing change is a code change). Before every call the elements are reserved in one atomic
-statement; the call is skipped when the month's total would pass 80,000 and the estimate answers. The first refusal of a month raises one dismissable Home row
-("Mapbox drive times paused for December: the free allowance is nearly used. Estimated times are in use."). The month turns on the Mountain calendar and starts
-a new count. A 401 or 403 raises "Mapbox is not answering." once a month. Also: at most 50 requests a minute per instance (Mapbox allows 60), five requests per
-matrix call.
+The standard free Matrix allowance is 100,000 elements a month (mapbox.com/pricing, confirmed Dec 14 2026; an element is sources times destinations):
+`MAPBOX_MATRIX_FREE_ELEMENTS` in `provider-limits.ts`. **The owner's account is DEMO ACCESS (no card).** Mapbox's demo caps are far lower than the standard tier
+(her console shows Maps caps at one tenth) and reaching one switches ALL Mapbox APIs off until a card is added; it does not reset. The Matrix demo cap is not
+published (assumed about 10,000 elements). So our stop is its own constant, `MAPBOX_MATRIX_STOP_ELEMENTS = 5_000`, the testing stop for a card-free account. When the
+owner adds a card it becomes 80,000 (80 percent of the free tier). The counter, the Home row and the tests read that one constant.
 
-A failure never blocks an offer, a drop or a booking: an error, timeout, 401, 403, 429, 5xx, a malformed body or a pair Mapbox cannot route answers the estimate,
-and the API's `estimated` flag is true. It is false only when every asked pair came from Mapbox.
+Before every call the elements are reserved in one atomic statement; the call is skipped when the month's total would pass the stop and the estimate answers. The
+first refusal of a month raises one dismissable Home row ("Mapbox drive times paused for December: the free allowance is nearly used. Estimated times are in use.").
+The month turns on the Mountain calendar and starts a new count. A 401 or 403 raises "Mapbox is not answering." once a month. At most 50 requests a minute per
+instance (Mapbox allows 60), five requests per matrix call.
+
+## Elements per search
+
+The offer rule reads only three kinds of pair: the customer to a stop and a stop to the customer, and the start to the customer. A search asks Mapbox for exactly
+those in two thin requests (the customer to each stop; each stop and the start to the customer): 2N+1 elements for N stops, not N squared. For 5, 10 and 25 places
+that is 7, 17 and 47 elements. A stop to the next stop is always the straight-line estimate, so the Find a time line "Drive times are estimates." shows only when no
+asked pair came from Mapbox (`roadTimes` false). `added` minutes are clamped at 0 because the mix can read slightly off.
+
+A failure never blocks an offer, a drop or a booking: an error, timeout, 401, 403, 429, 5xx, a malformed body or a pair Mapbox cannot route answers the estimate.
 
 ## Turning it on and off
 

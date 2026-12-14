@@ -7,7 +7,7 @@ import { apiDb, ORG } from "@/api/test-helpers"
 import { buildDrive, estimateDriveTimes, pruneLoci } from "../drive-times"
 import { driveMinutes, START_POINT, type OfferLocus } from "../offer"
 import { buildChunks, elementsOf, mapboxDriveTimes, resetMapboxState, takeRequests, type Located } from "./mapbox"
-import { stopAtFor } from "./provider-limits"
+import { MAPBOX_MATRIX_STOP_ELEMENTS as STOP, stopAtFor } from "./provider-limits"
 import { monthKey, reserve } from "./provider-usage"
 
 const reportError = vi.hoisted(() => vi.fn())
@@ -168,6 +168,42 @@ describe("the request builder", () => {
   })
 })
 
+describe("elements per search", () => {
+  const stopsOf = (n: number) => Array.from({ length: n }, (_, i) => at(40 + i / 200, -105.2 + i / 200))
+  for (const places of [5, 10, 25]) {
+    it(`${places} places ask at most 3 x places elements, and read stop to stop from the estimate`, async () => {
+      const { f, calls } = okStub()
+      const stops = stopsOf(places - 2)
+      const list = [START_POINT, B, ...stops]
+      const built = await buildDrive(make(f), list, 1500, { place: B, start: START_POINT })
+      const urls = calls.map((c) => new URL(`https://x${c}`))
+      const elements = urls.reduce((n, u) => n + u.searchParams.get("sources")!.split(";").length * u.searchParams.get("destinations")!.split(";").length, 0)
+      expect(elements).toBeLessThanOrEqual(3 * places + 2)
+      expect(elements).toBe(2 * (places - 2) + 1)
+      expect(urls.every((u) => u.pathname.split("/").pop()!.split(";").length <= 25)).toBe(true)
+      // customer pairs are road times (10 minutes in the stub); stop to stop is the estimate
+      expect(built.drive(B, stops[0]!)).toBe(10)
+      expect(built.drive(stops[0]!, B)).toBe(10)
+      expect(built.drive(START_POINT, B)).toBe(10)
+      expect(built.drive(stops[0]!, stops[1]!)).toBeCloseTo(driveMinutes(stops[0]!, stops[1]!))
+      expect(built.roadTimes).toBe(true)
+      const [row] = await db.select().from(s.providerUsage)
+      expect(row!.used).toBe(elements)
+    })
+  }
+  it("roadTimes is false when Mapbox failed, so the office line shows", async () => {
+    const built = await buildDrive(make((async () => json({}, 429)) as unknown as typeof fetch), [START_POINT, B, C], 1500, { place: B, start: START_POINT })
+    expect(built.roadTimes).toBe(false)
+  })
+  it("the demo stop refuses at 5,000", async () => {
+    await reserve(db, ORG, "mapbox-matrix", STOP, NOW)
+    const { f } = okStub()
+    const built = await buildDrive(make(f), [START_POINT, B, C], 1500, { place: B, start: START_POINT })
+    expect(f).not.toHaveBeenCalled()
+    expect(built.roadTimes).toBe(false)
+  })
+})
+
 describe("the minute bucket", () => {
   it("allows 50 requests, refuses the 51st, and refills over the minute", () => {
     const t0 = 1_000_000
@@ -188,15 +224,16 @@ describe("the minute bucket", () => {
 
 describe("the counter", () => {
   it("stops at 80 percent of the free allowance", () => {
-    expect(stopAtFor("mapbox-matrix")).toBe(80_000)
+    expect(stopAtFor("mapbox-matrix")).toBe(STOP)
+    expect(STOP).toBe(5_000)
   })
   it("refuses the call that would pass the limit, counts what it reserved, and raises one row", async () => {
-    expect(await reserve(db, ORG, "mapbox-matrix", 79_990, NOW)).toBe(true)
+    expect(await reserve(db, ORG, "mapbox-matrix", STOP - 10, NOW)).toBe(true)
     expect(await reserve(db, ORG, "mapbox-matrix", 10, NOW)).toBe(true)
     expect(await reserve(db, ORG, "mapbox-matrix", 1, NOW)).toBe(false)
     expect(await reserve(db, ORG, "mapbox-matrix", 1, NOW)).toBe(false)
     const [row] = await db.select().from(s.providerUsage)
-    expect(row!.used).toBe(80_000)
+    expect(row!.used).toBe(STOP)
     expect(row!.pausedAt).not.toBeNull()
     const alerts = await db.select().from(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))
     expect(alerts).toHaveLength(1)
@@ -204,23 +241,23 @@ describe("the counter", () => {
     expect(alerts[0]!.message).toBe("Mapbox drive times paused for December: the free allowance is nearly used. Estimated times are in use.")
   })
   it("two parallel reserves cannot both pass the limit", async () => {
-    await reserve(db, ORG, "mapbox-matrix", 79_000, NOW)
+    await reserve(db, ORG, "mapbox-matrix", STOP - 1_000, NOW)
     const got = await Promise.all(Array.from({ length: 6 }, () => reserve(db, ORG, "mapbox-matrix", 600, NOW)))
     expect(got.filter(Boolean)).toHaveLength(1)
     const [row] = await db.select().from(s.providerUsage)
-    expect(row!.used).toBe(79_600)
+    expect(row!.used).toBe(STOP - 400)
   })
   it("a request bigger than the stop is refused outright", async () => {
-    expect(await reserve(db, ORG, "mapbox-matrix", 80_001, NOW)).toBe(false)
+    expect(await reserve(db, ORG, "mapbox-matrix", STOP + 1, NOW)).toBe(false)
   })
   it("the month turn starts a new count and clears the old row", async () => {
-    await reserve(db, ORG, "mapbox-matrix", 80_000, NOW)
+    await reserve(db, ORG, "mapbox-matrix", STOP, NOW)
     await reserve(db, ORG, "mapbox-matrix", 1, NOW)
     const next = new Date("2027-01-02T17:00:00Z")
     expect(monthKey(next)).toBe("2027-01")
     expect(await reserve(db, ORG, "mapbox-matrix", 5, next)).toBe(true)
     expect(await db.select().from(s.providerUsage).where(and(eq(s.providerUsage.month, "2027-01")))).toHaveLength(1)
-    expect(await reserve(db, ORG, "mapbox-matrix", 80_000, next)).toBe(false)
+    expect(await reserve(db, ORG, "mapbox-matrix", STOP, next)).toBe(false)
     const open = (await db.select().from(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))).filter((r) => r.resolvedAt === null)
     expect(open.map((r) => r.key)).toEqual(["mapbox-matrix-2027-01"])
   })
@@ -228,7 +265,7 @@ describe("the counter", () => {
     expect(monthKey(new Date("2027-01-01T03:00:00Z"))).toBe("2026-12")
   })
   it("a refused reserve means the estimate answers and no call is made", async () => {
-    await reserve(db, ORG, "mapbox-matrix", 80_000, NOW)
+    await reserve(db, ORG, "mapbox-matrix", STOP, NOW)
     const { f } = okStub()
     const got = await ask(make(f))
     expect(f).not.toHaveBeenCalled()
@@ -249,7 +286,7 @@ describe("an offer is never blocked by Mapbox", () => {
     const base = await loadOffers(db, { ...req, driveTimes: estimateDriveTimes })
     vi.stubGlobal("fetch", async () => json({}, 429))
     const failing = await loadOffers(db, req)
-    await reserve(db, ORG, "mapbox-matrix", 80_000, new Date())
+    await reserve(db, ORG, "mapbox-matrix", STOP, new Date())
     const full = await loadOffers(db, req)
     vi.unstubAllGlobals()
     vi.stubEnv("MAPBOX_TOKEN", "")
