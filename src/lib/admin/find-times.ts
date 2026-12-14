@@ -49,7 +49,8 @@ export function foundOf(out: { rows: readonly ApiTimeRow[]; estimated: boolean }
     end: r.end,
     personId: r.personId,
     personName: r.personName,
-    addedMinutes: r.addedMinutes,
+    // whole minutes on screen ("+3 min driving"): the tenths are for the score, not for a person on the phone
+    addedMinutes: Math.round(r.addedMinutes),
     score: r.score,
     ...(r.nextTo ? { nextTo: r.nextTo } : {}),
     ...(r.forced ? { conflict: r.conflicts[0]?.words ?? "" } : {}),
