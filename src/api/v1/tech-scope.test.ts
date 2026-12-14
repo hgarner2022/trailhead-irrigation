@@ -220,7 +220,7 @@ describe("a tech on their own records does what an admin does", () => {
     expect((await call(tech, visitsConfirm, { id: mine.id })).id).toBe(mine.id)
     expect((await call(tech, eventsNote, { about: "visit", aboutId: mine.id, text: "Left a tag" })).kind).toBe("note")
     expect((await call(tech, eventsList, { visitId: mine.id, limit: 100 })).data.length).toBeGreaterThan(0)
-    const moved = await call(tech, visitsMove, { id: mine.id, personId: ME, scheduledOn: TODAY, notify: false })
+    const moved = await call(tech, visitsMove, { id: mine.id, personId: ME, scheduledOn: TODAY, notify: false, confirm: true })
     expect(moved).toMatchObject({ id: mine.id, personId: ME, scheduledOn: TODAY })
     await expect(call(tech, visitsMove, { id: mine.id, personId: THEM, scheduledOn: TODAY, notify: false })).rejects.toMatchObject(notFound)
     await expect(call(tech, visitsUpdate, { id: mine.id, personId: THEM })).rejects.toMatchObject(notFound)
@@ -627,6 +627,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "visits.get": [one({ id: f.visit })],
   "visits.move": [one({ id: f.visit, personId: ME, scheduledOn: "2027-04-23" }), one({ id: mine.id, personId: f.person, scheduledOn: "2027-04-23" }), one({ id: mine.id, truckId: "tech_b", scheduledOn: "2027-04-23" })],
   "visits.confirm": [one({ id: f.visit })], "visits.markClosed": [one({ id: f.visit }), one({ id: f.visit, undo: true })], "visits.stretch": [one({ id: f.visit, durationMinutes: 60 })],
+  "visits.notifyPreview": [one({ id: f.visit })], "visits.notifyMove": [one({ id: f.visit })],
   "visits.requestMove": [one({ id: f.visit })], "visits.linkRequest": [one({ id: f.visit, url: "https://example.com/x" })],
   "visits.areaDays": [one({ id: f.visit })], "visits.pick": [one({ id: f.visit, day: "2027-05-03" })],
   "visits.create": [
@@ -715,7 +716,7 @@ describe("everyone else is unchanged", () => {
       expect((await call(who, scheduleWeek, { from: TODAY })).people.map((p: { id: string }) => p.id)).toEqual(expect.arrayContaining([ME, THEM]))
       expect((await call(who, settingsGet, {})).billing).toBeTruthy()
       expect((await call(who, settingsChangesList, { limit: 10 })).data).toBeInstanceOf(Array)
-      expect((await call(who, visitsMove, { id: f.visit, personId: THEM, scheduledOn: TODAY, notify: false })).personId).toBe(THEM)
+      expect((await call(who, visitsMove, { id: f.visit, personId: THEM, scheduledOn: TODAY, notify: false, confirm: true })).personId).toBe(THEM)
     }
     expect((await call(owner, peopleUpdate, { id: THEM, phone: "+13035550155" })).id).toBe(THEM)
     const before = (await call(owner, settingsGet, {})).billing

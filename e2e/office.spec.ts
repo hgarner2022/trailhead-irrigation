@@ -315,8 +315,8 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await expect(page).toHaveURL(new RegExp(`/admin/quotes/${made!.id}$`))
 })
 
-// 12. The Schedule: each view opens; a drag that would change a visit's booked person asks first through the Move dialog and sends nothing until "Move and text the customer" is pressed; the peek's Open job goes to the job.
-test("the Schedule opens its views, asks before a drag texts anyone and opens the job from the peek", async ({ page }) => {
+// 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.
+test("the Schedule opens its views, moves on a drag without texting, notifies from the toast and opens the job from the peek", async ({ page }) => {
   // Kit's visit is today, or Monday when today is a Sunday (the people work Monday to Saturday), so the walk never skips
   const today = workdayFromToday()
   const kit = CUSTOMERS.kit
@@ -354,22 +354,20 @@ test("the Schedule opens its views, asks before a drag texts anyone and opens th
     moved: (await sql<{ texted: string }>("select detail->>'texted' as texted from event where visit_id = $1 and kind = 'visit.moved'", [VISIT_IDS.kitToday])).map((r) => r.texted),
   })
 
-  // Kit's visit has a time given to the customer, so the API always tells them when it moves: the drag opens the Move dialog, and Cancel changes and sends nothing
+  // a drag moves the visit at once and texts no one, whatever time the visit holds (a move never texts on its own); a place the server warns about asks "Move anyway?" with its words first
   await dragToTech()
-  const move = page.getByRole("dialog", { name: "Move" })
-  await expect(move).toBeVisible()
-  await expect(move).toContainText("With Tech Two.")
-  expect(await state()).toEqual({ person: OWNER.id, messages: 0, moved: [] })
-  await move.getByRole("button", { name: "Cancel" }).click()
-  await expect(move).toBeHidden()
-  expect(await state()).toEqual({ person: OWNER.id, messages: 0, moved: [] })
-
-  // the same drag an hour later, then the button that says it texts: the visit moves to Tech Two and the move is recorded as texted
-  await dragToTech(64)
-  await expect(move).toBeVisible()
-  await move.getByRole("button", { name: "Move and text the customer" }).click()
+  const anyway = page.getByRole("dialog", { name: "Move anyway?" })
+  if (await anyway.isVisible({ timeout: 3000 }).catch(() => false)) await anyway.getByRole("button", { name: "Move anyway" }).click()
   await expect.poll(async () => (await state()).person).toBe(TECH.id)
-  await expect.poll(async () => (await state()).moved).toEqual(["true"])
+  expect(await state()).toMatchObject({ messages: 0, moved: ["false"] })
+
+  // the toast's Notify the customer opens the message already written, with the visit's link, and Send queues it
+  await page.getByRole("button", { name: "Notify the customer" }).click()
+  const notify = page.getByRole("dialog", { name: /^Notify / })
+  await expect(notify).toBeVisible()
+  await expect(notify.getByRole("textbox")).toHaveValue(/\/account\/visits\//)
+  await notify.getByRole("button", { name: "Send" }).click()
+  await expect.poll(async () => (await state()).messages).toBe(1)
 
   // a click on the block opens its peek, and Open job goes to the job's page
   await page.getByRole("button", { name: label }).click()

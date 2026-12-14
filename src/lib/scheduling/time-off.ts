@@ -26,7 +26,7 @@ export function daysOf(span: Pick<TimeOffSpan, "fromDay" | "toDay">): string[] {
 
 /** One blocked span per day: no start and no end for a whole day, the hours otherwise. */
 export function spansOfTimeOff(rows: readonly TimeOffSpan[]): BlockedSpan[] {
-  return rows.flatMap((r) => daysOf(r).map((day) => ({ personId: r.personId, day, start: r.startTime, end: r.endTime })))
+  return rows.flatMap((r) => daysOf(r).map((day) => ({ personId: r.personId, day, start: r.startTime, end: r.endTime, off: true })))
 }
 
 /** Busy instants, one per day: midnight to midnight for a whole day (Mountain), the hours otherwise. */

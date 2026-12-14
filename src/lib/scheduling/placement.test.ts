@@ -51,6 +51,17 @@ describe("placementProblems: the conflict table of engine design section 6", () 
     expect(placementProblems(base({ service, day: "2026-10-05", kind: "blowout" })).soft).toEqual([])
   })
 
+  it("time off is its own rule, in the design's words, apart from a Jobber calendar block", () => {
+    const off = { personId: "ryan", day: "2026-04-27", start: "13:00", end: "15:00", off: true }
+    expect(placementProblems(base({ start: "14:00", blocked: [off] })).soft).toEqual([{ rule: "time-off", words: "Ryan is off 1:00 to 3:00 pm." }])
+    expect(placementProblems(base({ start: "14:00", blocked: [{ ...off, off: undefined }] })).soft).toEqual([{ rule: "overlap", words: "Ryan is busy 1:00 pm to 3:00 pm." }])
+    expect(placementProblems(base({ start: "15:30", blocked: [off] })).soft).toEqual([])
+    expect(words(placementProblems(base({ start: "13:00", blocked: [{ personId: "ryan", day: "2026-04-27", off: true }] })))).toEqual(["Ryan is off that day."])
+    // an Any time visit has no hours to overlap: only a whole day off breaks it
+    expect(placementProblems(base({ start: null, blocked: [off] })).soft).toEqual([])
+    expect(words(placementProblems(base({ start: null, blocked: [{ personId: "ryan", day: "2026-04-27", off: true }] })))).toEqual(["Ryan is off that day."])
+  })
+
   it("an address outside the six towns", () => {
     expect(words(placementProblems(base({ place: { town: "Denver" as never } })))).toEqual(["Outside the six towns."])
   })

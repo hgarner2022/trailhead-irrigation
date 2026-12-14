@@ -15,11 +15,10 @@ import type { AdminData } from "@/lib/admin/types"
 import type { OffersByVisit } from "@/lib/admin/schedule-offers"
 import type { JobActions } from "./job-actions-types"
 import type { VisitActions } from "./visit-actions-types"
-import { hhmm, liveStore, needsMoveDialog } from "./live-schedule-effects"
+import { hhmm, liveStore } from "./live-schedule-effects"
 import { NewJob } from "./NewJob"
 import { RecordHost, useOpenVisit } from "./RecordHost"
-import { MoveDialog } from "./VisitMove"
-import { TextDialog } from "./VisitEditText"
+import { NotifyMoveDialog } from "./NotifyMoveDialog"
 
 // Where Ryan lives in season: the reviewed Schedule (`ScheduleStage`, the one Week, Day, Month and List screen of Storybook's "Schedule prototype") on the app's own data
 // (docs/DESIGN.md "Schedule calendar", the live Schedule). `scheduleWorldOf` turns the data into the calendar's world; the prototype's hook runs it; `liveStore` sends each change to the API
@@ -52,6 +51,8 @@ export interface ScheduleScreenProps {
   canCollect?: boolean
   /** a tech reads the week and changes nothing */
   readOnly?: boolean
+  /** a tech: the one person whose visits are theirs to move (null: none, a tech with no person row). Every other block is drawn locked, with no drag and no resize handle. Absent for the office */
+  ownPersonId?: string | null
   /** the visit panel a block opens, the move, the length and the texts; server actions in the app. Without them (the catalog) a change stays on the calendar */
   visitActions?: VisitActions
   /** the job panel and the customer panel, for a record opened from a visit */
@@ -75,10 +76,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-/** A move the Move dialog is making: where a drop on the clock landed. */
-interface MoveAsk { visitId: string; day: string; personId: string; time: string }
-
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, visitActions }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -92,7 +90,6 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions, refresh: () => router.refresh() }) : base), [base, visitActions, router])
   /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
   const [job, setJob] = useState<{ day?: string } | null>(null)
-  const [moveAsk, setMoveAsk] = useState<MoveAsk | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
 
   // The server's offer rule (`schedule.suggest`) is read after the page has drawn, for the Unscheduled rows when the panel opens and for a visit when its Schedule dialog opens, each once until the data is read again.
@@ -131,13 +128,15 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       onMarkDone: (id) => openVisit?.(id),
       offers: suggest ? offers : undefined,
       askOffers: suggest ? askOffers : undefined,
-      takeMove: (id: string, to: Target) => {
-        const b = (store.getSnapshot() as ProtoState).visits.find((x) => x.id === id)
-        // The API tells the customer by itself about a booked time or a time somebody chose; that move is the Move dialog's, with its "and text the customer".
-        if (!b || !visitActions || !needsMoveDialog(dataRef.current.visits.find((v) => v.id === id), b, to)) return false
-        setMoveAsk({ visitId: id, day: to.day, personId: to.personId, time: hhmm(to.start) ?? "" })
-        return true
-      },
+      // What a drop breaks is the SERVER's answer (`schedule.check`), asked before the move is made, so "Move anyway?" and the move's own outcome never disagree
+      check: visitActions?.checkMove
+        ? async (id: string, to: Target, minutes: number) => {
+            const out = await visitActions.checkMove!(id, { day: to.day, personId: to.personId, start: hhmm(to.start), minutes })
+            return out.ok ? out.data : null
+          }
+        : undefined,
+      // a tech moves only their own work
+      lockedFor: ownPersonId === undefined ? undefined : (personId: string) => personId !== ownPersonId,
     },
     onNewJob: readOnly ? undefined : (day) => setJob({ day }),
     onOpenJob: (id) => {
@@ -153,29 +152,13 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
     if (!defaultTab && !defaultDay && !defaultWeek && window.matchMedia("(max-width: 767px)").matches) setView("day")
   }, [defaultTab, defaultDay, defaultWeek, setView])
 
-  const todayDay = dayOf(today, TIME_ZONE)
-  const moving = moveAsk ? data.visits.find((v) => v.id === moveAsk.visitId) : undefined
   const texted = texting ? data.visits.find((v) => v.id === texting) : undefined
   const client = texted ? data.clients.find((c) => c.id === texted.clientId) : undefined
   return (
     <>
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
-      {moving && moveAsk && (
-        <MoveDialog
-          key={`${moveAsk.visitId}-${moveAsk.day}-${moveAsk.personId}-${moveAsk.time}`}
-          visit={moving}
-          today={todayDay}
-          actions={visitActions}
-          open
-          onOpenChange={(o) => !o && setMoveAsk(null)}
-          target={{ day: moveAsk.day, personId: moveAsk.personId, personName: world.people.find((x) => x.id === moveAsk.personId)?.name, time: moveAsk.time }}
-          onMoved={() => {
-            setMoveAsk(null)
-            router.refresh()
-          }}
-        />
-      )}
-      {texted && <TextDialog client={client ? { id: client.id, phone: client.phone, email: client.email } : { id: texted.clientId }} visitId={texted.id} actions={visitActions} contactHidden={!client} open onOpenChange={(o) => !o && setTexting(null)} />}
+      {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
+      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.name.split(" ")[0] ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>
   )

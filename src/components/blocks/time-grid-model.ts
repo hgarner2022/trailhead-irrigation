@@ -83,6 +83,8 @@ export interface GridBlock {
   /** the service in words: "Spring turn-on" */
   service: string
   done?: boolean
+  /** a visit the person may look at and open but not move or stretch (a tech sees only their own work, and only their own is theirs to move): no drag, no resize handle */
+  locked?: boolean
   waiting?: boolean
   /** an Any time stop's place in the day's order: it follows this timed stop (null: it comes first). Absent: it is driven last. Order the day sets it; a time is never given */
   afterId?: string | null

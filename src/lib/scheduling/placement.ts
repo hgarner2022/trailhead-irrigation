@@ -4,7 +4,7 @@
  * runs it again with the same function. It only reports; it moves, books and sends nothing.
  *
  * A hard problem cannot be forced (a visit that is done; a person not on the schedule). A soft problem is a warning the office may tick past (decision
- * 14); the online offers never break any of them. Time off is read by a later step and is not a rule here.
+ * 14); the online offers never break any of them. Time off (`BlockedSpan.off`) is its own rule: "Ryan is off 1:00 to 3:00 pm."
  */
 import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
 import { clock12 } from "@/lib/booking/day-time"
@@ -18,6 +18,7 @@ export type ConflictRule =
   | "visit-closed"
   | "person-off-schedule"
   | "overlap"
+  | "time-off"
   | "drive-gap"
   | "over-cap"
   | "outside-hours"
@@ -76,6 +77,12 @@ export interface PlacementResult {
 
 const minutesOf = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 const clockOf = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
+/** "1:00 to 3:00 pm" (the design's words for time off); two meridiems stay whole: "11:00 am to 1:00 pm". */
+const span12 = (from: string, to: string): string => {
+  const a = clock12(from)
+  const b = clock12(to)
+  return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} to ${b}` : `${a} to ${b}`
+}
 const round1 = (n: number): number => Math.round(n * 10) / 10
 
 const PLURAL: Record<string, string> = { "turn-on": "turn-ons", inspection: "inspections", blowout: "blowouts", repair: "repairs" }
@@ -105,6 +112,8 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const name = (v: BookedVisit) => v.label || "a visit"
 
   if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / 30) * 30) soft.push({ rule: "time-passed", words: "That time has passed." })
+  // An "Any time" visit has no hours to overlap: only a whole day off breaks it.
+  if (p.start === null && (p.blocked ?? []).some((b) => b.off && b.personId === p.person.id && b.day === p.day && !b.start && !b.end)) soft.push({ rule: "time-off", words: `${who} is off that day.` })
   if (p.start !== null) {
     const hs = minutesOf(p.person.hoursStart ?? DEFAULT_HOURS.start)
     const he = minutesOf(p.person.hoursEnd ?? DEFAULT_HOURS.end)
@@ -116,7 +125,8 @@ export function placementProblems(p: PlacementInput): PlacementResult {
     for (const b of (p.blocked ?? []).filter((x) => x.personId === p.person.id && x.day === p.day)) {
       const from = b.start ? minutesOf(b.start) : 0
       const to = b.end ? minutesOf(b.end) : 24 * 60
-      if (start < to && from < end) soft.push({ rule: "overlap", words: b.start && b.end ? `${who} is busy ${clock12(b.start)} to ${clock12(b.end)}.` : `${who} is busy that day.` })
+      // Time the person set off is its own rule and its own words (design 7.9); a Jobber calendar block is "busy".
+      if (start < to && from < end) soft.push(b.off ? { rule: "time-off", words: b.start && b.end ? `${who} is off ${span12(b.start, b.end)}.` : `${who} is off that day.` } : { rule: "overlap", words: b.start && b.end ? `${who} is busy ${clock12(b.start)} to ${clock12(b.end)}.` : `${who} is busy that day.` })
     }
     // The room for the drive is only asked of a place that overlaps nothing: an overlap already says the day is wrong.
     if (!soft.some((c) => c.rule === "overlap")) {

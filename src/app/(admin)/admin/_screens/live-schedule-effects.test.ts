@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { protoStateOf, type ProtoWorld } from "./design/schedule-prototype-model"
 import { createWorldStore } from "./design/schedule-world-store"
 import type { VisitActions } from "./visit-actions-types"
-import { hhmm, liveStore, needsMoveDialog } from "./live-schedule-effects"
+import { hhmm, liveStore } from "./live-schedule-effects"
 
 const RYAN = "p1"
 const TECH = "p2"
@@ -99,16 +99,19 @@ describe("the live Schedule's moves", () => {
   })
 })
 
-describe("which drops go through the Move dialog", () => {
-  const now = { day: "2026-11-12", personId: RYAN, start: 9 * 60 }
-  it("a drop where it already is changes nothing", () => expect(needsMoveDialog({ timeBooked: true }, now, now)).toBe(false))
-  it("a new day or person at the same time goes through quietly", () => {
-    expect(needsMoveDialog({}, now, { ...now, day: "2026-11-13" })).toBe(false)
-    expect(needsMoveDialog({}, now, { ...now, personId: TECH })).toBe(false)
+describe("a move the server warned about", () => {
+  it("is sent with `confirm` only after the person pressed Move anyway", async () => {
+    const { actions, store } = setup()
+    store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-13", personId: RYAN, start: 10 * 60 }, confirmed: true })
+    await settle()
+    expect(actions.move).toHaveBeenCalledWith("v1", "2026-11-13", "10:00", { personId: RYAN, notify: false, confirm: true })
   })
-  it("a different time is a chosen time, which the API always tells the customer: the dialog", () => expect(needsMoveDialog({}, now, { ...now, start: 10 * 60 })).toBe(true))
-  it("a booked time is always told, even for a new day alone: the dialog", () => expect(needsMoveDialog({ timeBooked: true }, now, { ...now, day: "2026-11-13" })).toBe(true))
-  it("an Any time stop dropped onto the clock is a chosen time: the dialog", () => expect(needsMoveDialog({}, { ...now, start: null }, { ...now, start: 8 * 60 })).toBe(true))
+  it("a time changed by a drag is sent quietly too: a move never texts on its own", async () => {
+    const { actions, store } = setup()
+    store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-12", personId: RYAN, start: 10 * 60 } })
+    await settle()
+    expect(actions.move).toHaveBeenCalledWith("v1", "2026-11-12", "10:00", { personId: RYAN, notify: false })
+  })
 })
 
 describe("hhmm", () => {

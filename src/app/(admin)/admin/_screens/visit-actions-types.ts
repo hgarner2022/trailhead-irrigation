@@ -17,6 +17,18 @@ export interface MoveOptions {
   personId?: string
   notify?: boolean
   note?: string
+  /** book it although `schedule.check` finds a soft problem (the person saw "Move anyway?"); without it such a move answers `conflicts` and changes nothing */
+  confirm?: boolean
+}
+
+/** What Notify the customer shows before it sends: the ready-written message (`visits.notifyPreview`). */
+export interface NotifyPreview {
+  channel: "sms" | "email" | null
+  text: string
+  subject: string | null
+  editable: boolean
+  optOut: boolean
+  reason: string | null
 }
 
 /** Money handed over for a done visit: a check, Venmo or cash, the reference (a check number, a handle), and the amount when the visit has no price yet. */
@@ -39,6 +51,8 @@ export interface NewVisitInput {
   personId?: string
   price?: number
   notes?: string
+  /** book a day that breaks a rule (the person saw the warning) */
+  confirm?: boolean
 }
 
 /** What New pass sends: the customer as New visit gives it, the zones and the add-on, a day per visit, how the money comes. */
@@ -119,6 +133,11 @@ export interface VisitActions {
   resendConfirmation: (passId: string) => Promise<Outcome>
   /** `passes.sendCardUpdateLink`: the card link by email, from the customer panel's Card line */
   sendCardUpdateLink: (passId: string) => Promise<Outcome>
+  /** `schedule.check` for a visit put on a person's day (a start, or any time): what it breaks in the server's words, so a drop warns with the same words the move would refuse with. It only reads */
+  checkMove?: (visitId: string, to: { day: string; personId: string; start: string | null; minutes?: number }) => Promise<Outcome<string[]>>
+  /** Notify the customer of a move: the ready-written message (`visits.notifyPreview`), then Send (`visits.notifyMove`, with the words as edited) */
+  notifyPreview?: (visitId: string) => Promise<Outcome<NotifyPreview>>
+  notifyMove?: (visitId: string, text?: string) => Promise<Outcome<{ channel: "sms" | "email" }>>
   /** `schedule.suggest`: the days the offer rule gives each of these visits (by visit id), read after the Schedule has drawn; it only reads. Without it (the catalog) the live Schedule suggests nothing */
   suggest?: (visitIds: string[]) => Promise<Outcome<Record<string, OfferedDay[]>>>
   /** New job's Find a time (`schedule.findTime`, `schedule.check`): the ranked openings for an address and a service, one day's open starts, and what a hand-picked day breaks; they only read */

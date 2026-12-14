@@ -15,7 +15,7 @@ import { dayLabel, dayOfVisit, moveSentence } from "./visit-panel-model"
 
 // Move: the one dialog behind the visit panel's Move and a drop on the Schedule that would move a promised time. Its button is split
 // (docs/plans/2026-11-18-admin-holistic-design.md 5.2): "Move and text the customer" is primary and "Move without texting" sits under the
-// caret, off for a visit with a booked time, which always texts. One optional line from Ryan goes in the text. A property that must be home is
+// caret (a move texts no one on its own, so quiet is always open; the toast's Notify the customer follows a quiet move). One optional line from Ryan goes in the text. A property that must be home is
 // asked "Reply YES or pick another day" and the visit reads Waiting on customer. A move inside the customer's 24-hour window warns and goes
 // through (it is the office's call). The day and the time are the one calendar (`DayCalendar`, the office's mode: any day from today, "Any time" first among the half-hour starts), as everywhere. Until the slots of step 7 no day carries a dot. A visit with no day
 // yet is placed, not moved: one plain "Set the day" that texts the date, as it always did. Client component.
@@ -53,20 +53,23 @@ export function MoveDialog({ visit, today, actions, open, onOpenChange, target, 
   const [note, setNote] = useState("")
   const toast = useUndoToast()
   const first = visit.clientName.split(" ")[0]
-  const booked = Boolean(visit.timeBooked)
   const current = dayOfVisit(visit)
   // a move that changes nothing is a no-op: both buttons wait until the day, the time or the person differs from the visit's
   const unchanged = placed && day === current && time === startTime && (!target?.personId || target.personId === visit.personId)
   // the customer can no longer change a day online from the day before it: the old day, or the new one, is inside that window
   const locked = placed && (withinCutoffOn(current, today) || withinCutoffOn(day, today))
-  // a time Ryan picks (one that differs from the visit's own) is a promise: the API refuses it with no text, so the quiet move waits
-  const chosen = time !== "" && time !== (visit.startTime ?? "")
+  // What the server found wrong with the place (`schedule.check`): shown in the server's words, and the next press books it anyway
+  const [conflicts, setConflicts] = useState<string[]>([])
   const asks = placed && Boolean(visit.property?.mustBeHome)
 
   const move = async (variant?: string) => {
     const notify = variant !== "quiet"
     if (!actions) return (console.info("move", visit.id, day, time, notify), onMoved?.(day, target?.personId), { ok: true as const })
-    const out = await actions.move(visit.id, day, time || null, { ...(target?.personId ? { personId: target.personId } : {}), notify, ...(notify && note.trim() ? { note: note.trim() } : {}) })
+    const out = await actions.move(visit.id, day, time || null, { ...(target?.personId ? { personId: target.personId } : {}), notify, ...(notify && note.trim() ? { note: note.trim() } : {}), ...(conflicts.length ? { confirm: true } : {}) })
+    if (!out.ok && out.conflicts?.length) {
+      setConflicts(out.conflicts)
+      return { ok: false as const, message: "Move anyway?" }
+    }
     if (out.ok) {
       toast(`Moved to ${dayLabel(day)}${notify ? "" : ", no text sent"}. `, async () => void (await actions.putBack(visit.id, out.data)))
       onMoved?.(day, target?.personId)
@@ -92,7 +95,7 @@ export function MoveDialog({ visit, today, actions, open, onOpenChange, target, 
                 menuLabel="More ways to move"
                 disabled={pending || !day || unchanged}
                 onClick={() => confirm("text")}
-                menu={[{ label: "Move without texting", disabled: booked || chosen || note.trim() !== "", onSelect: () => confirm("quiet") }]}
+                menu={[{ label: "Move without texting", disabled: note.trim() !== "", onSelect: () => confirm("quiet") }]}
               />
             )
           : undefined
@@ -110,15 +113,22 @@ export function MoveDialog({ visit, today, actions, open, onOpenChange, target, 
         currentLabel="Current day"
         value={{ day, start: time || null }}
         // a visit's booked time stays with it when only the day changes
-        onChange={(next) => (setDay(next.day!), setTime(next.day !== day ? time : (next.start ?? "")))}
+        onChange={(next) => (setDay(next.day!), setTime(next.day !== day ? time : (next.start ?? "")), setConflicts([]))}
       />
       {placed && (
         <FormRow label="A line for the text" hint="Optional. It goes after the new day.">
           <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
         </FormRow>
       )}
-      {booked && placed && <p data-slot="move-note" className="text-sm text-muted-foreground">{`${first} was given a time, so the customer is always texted when it moves.`}</p>}
-      {chosen && placed && !booked && <p data-slot="move-chosen" className="text-sm text-muted-foreground">A chosen time is always told.</p>}
+      {conflicts.length > 0 && (
+        <div role="status" data-slot="move-conflicts" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+          <ul className="list-disc space-y-1 pl-5">
+            {conflicts.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {asks && <p data-slot="move-asks" className="text-sm text-muted-foreground">{`${first} needs to be home, so the text asks them to reply YES or pick another day. The visit reads Waiting on customer until they answer.`}</p>}
       {locked && (
         <p role="status" data-slot="move-lock" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">

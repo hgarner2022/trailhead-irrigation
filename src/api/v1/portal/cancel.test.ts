@@ -70,7 +70,7 @@ describe("visits.cancelSelf: who and when", () => {
   })
 
   it("a customer's move or skip is refused inside the cut-off by the same rule (visits.pick and passes.skipVisit), the office is not held to it", async () => {
-    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: DAY, price: 145 })
+    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: DAY, price: 145, confirm: true })
     await expect(callApi(me(dana, TOO_LATE), visitsPick, { id: v.id, day: "2027-06-10" })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("within 24 hours") })
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: DAY, personId: "person_truck-1" }).where(eq(s.visit.id, "p3-turn-on"))
     await expect(callApi(me(andrea, TOO_LATE), passesSkipVisit, { id: "p3", kind: "turn-on" })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("within 24 hours") })

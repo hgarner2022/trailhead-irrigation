@@ -34,6 +34,21 @@ export const OverlapAndConflict: Story = { name: "Overlap and conflict", args: {
 export const Waiting: Story = { name: "Waiting on the customer", args: { columns: dayColumns(["2026-11-24", "2026-11-25"]) } }
 export const TimeOff: Story = { name: "Time off", args: { columns: dayColumns(["2026-11-25", "2026-11-26"]), showPersonNames: true } }
 export const PlannedMoves: Story = { name: "Planned moves", args: { planned: PLANNED } }
+export const Locked: Story = {
+  name: "Locked, a colleague's visits",
+  // a tech sees and opens only their own work and moves only their own: a locked block has no resize handle (and no drag), so a drag that could not work cannot be started
+  args: { blocks: WEEK_BLOCKS.map((b) => ({ ...b, locked: true })), anytime: [] },
+  play: async ({ canvasElement }) => {
+    expect(canvasElement.querySelectorAll('[data-slot="time-block-resize"]').length).toBe(0)
+    expect(within(canvasElement).getAllByRole("button").length).toBeGreaterThan(0)
+  },
+}
+export const Unlocked: Story = {
+  name: "Unlocked, the person's own visits",
+  play: async ({ canvasElement }) => {
+    expect(canvasElement.querySelectorAll('[data-slot="time-block-resize"]').length).toBeGreaterThan(0)
+  },
+}
 export const Selected: Story = { args: { selectedId: "v7", hoverId: "v10" } }
 export const Phone: Story = { globals: PHONE }
 export const PhoneWithPlans: Story = { name: "Phone, with plans", globals: PHONE, args: { planned: PLANNED, selectedId: "v7" } }

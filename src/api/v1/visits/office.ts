@@ -47,7 +47,7 @@ export const visitsMarkNotDone = defineHandler({
     if (visit.status !== "scheduled") throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
     if (input.reason === "other" && !input.note) throw new ApiError("invalid", "Say what happened when the reason is something else", [{ path: "note", message: "Add a short note" }])
     await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
-    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "not-done", detail: { name: visitName(visit.kind), reason: input.reason, note: input.note ?? null, day: visit.scheduledOn, personId: visit.personId } })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
   },
@@ -115,7 +115,7 @@ export const visitsUpdate = defineHandler({
       changed.accessNote = true
     }
     if (Object.keys(set).length) await ctx.db.update(s.visit).set(set).where(eq(s.visit.id, visit.id))
-    for (const r of reorder) await orderDay(ctx.db, r)
+    for (const r of reorder) await orderDay(ctx.db, r, { stack: false })
     if (noteText) await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "note", detail: { text: noteText }, who: whoOf(ctx), at: ctx.now })
     if (Object.keys(changed).length) await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit-edited", detail: { name: visitName(visit.kind), ...changed } })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
@@ -137,7 +137,7 @@ export const visitsCancel = defineHandler({
     const gaveUp = await loadVisitPrice(ctx.db, ctx.organizationId, visit.id)
     await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
-    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+    if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     // A charge asked for but not yet made: leave it undone (the charge task also refuses a canceled visit).
     await ctx.db.update(s.queueItem).set({ status: "done", lastError: "visit canceled", doneAt: ctx.now }).where(and(eq(s.queueItem.kind, "pass-charge"), eq(s.queueItem.key, visit.id), eq(s.queueItem.status, "pending")))
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
@@ -169,7 +169,7 @@ export const visitsCreate = defineHandler({
   path: "/visits",
   scope: "write",
   status: 201,
-  summary: "Add a visit for work taken by phone: makes the job (kind repair, install or other, source office), its first visit and the job's one line from the service of that kind. Give an existing customer or a new one. With a day it goes through the same rules as a move and the customer is texted the date; with none it waits as Unscheduled. Minutes default from the kind, the price from the service when it has a fixed one (a repair visit), the person from the first on the schedule (the owner, else by name).",
+  summary: "Add a visit for work taken by phone: makes the job (kind repair, install or other, source office), its first visit and the job's one line from the service of that kind. Give an existing customer or a new one. With a day it goes through the same checks as a move (a problem is a 409 `conflict` until `confirm` is true) and the customer is texted the date; with none it waits as Unscheduled. Minutes default from the kind, the price from the service when it has a fixed one (a repair visit), the person from the first on the schedule (the owner, else by name).",
   input: z.object({
     jobId: Id.optional().describe("Add the visit to this open job (its customer and property are the job's) instead of making a new job; a Season Pass takes no visit this way."),
     customerId: Id.optional(),
@@ -184,6 +184,7 @@ export const visitsCreate = defineHandler({
     truckId: PersonIdAlias.describe("Alias of personId, kept for one season: the same id (the old truck id is still understood); used only with scheduledOn."),
     price: z.number().int().min(0).max(100000).optional().describe("Whole dollars; left out, the service's fixed price when it has one (a repair visit is $145), else unpriced."),
     notes: z.string().trim().max(1000).optional(),
+    confirm: z.boolean().optional().describe("With a day: book it although `schedule.check` finds a soft problem. Without it such a day is answered as a 409 `conflict` and nothing is made."),
   }),
   output: VisitOut,
   async run(ctx, input) {
@@ -262,7 +263,7 @@ export const visitsCreate = defineHandler({
     await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
     if (input.scheduledOn) {
       try {
-        await placeVisit(ctx, { id: made!.id, personId: personId!, scheduledOn: input.scheduledOn, startTime: input.startTime })
+        await placeVisit(ctx, { id: made!.id, personId: personId!, scheduledOn: input.scheduledOn, startTime: input.startTime, confirm: input.confirm })
       } catch (error) {
         // A refused day leaves nothing behind: the line, the visit, its job and a customer made for it are taken back.
         await deleteVisitLines(ctx.db, [made!.id])

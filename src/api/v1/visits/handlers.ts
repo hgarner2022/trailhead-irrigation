@@ -17,6 +17,7 @@ import { timeBooked } from "@/lib/admin/move-rules"
 import { windowTold } from "@/lib/portal/window-told"
 import { windowAt } from "@/lib/services-window"
 import { orderDay } from "@/lib/scheduling/server/order-day"
+import { checkPlacement } from "../schedule/find"
 import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
 import { loadBlocks } from "@/lib/jobber-feed"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
@@ -43,7 +44,7 @@ export const PersonIdAlias = Id.optional().describe("Alias of personId, kept for
  * Who a visit is assigned to, from an input that may name them either way; the person must be on the schedule and work that weekday.
  * Naming `current`, the person the visit already has, is a no-op and passes those checks, even once that person is out of service.
  */
-export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: string }, day: string, current?: string | null) {
+export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: string }, day: string, current?: string | null, opts: { anyDay?: boolean } = {}) {
   const id = input.personId ?? input.truckId
   if (!id) throw new ApiError("invalid", "Say who takes the visit", [{ path: "personId", message: "Give a person" }])
   const person = await personByAnyId(ctx, id)
@@ -51,7 +52,7 @@ export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: s
   if (!person || !canSeePerson(ctx, person.id)) throw notFound("Person")
   if (person.id === current) return person
   if (!isRoutePerson(person)) throw new ApiError("unprocessable", `${person.name} is not in service`)
-  if (!person.workingDays.includes(weekdayOf(day))) throw new ApiError("unprocessable", `${person.name} does not work on ${weekdayOf(day)}days`)
+  if (!opts.anyDay && !person.workingDays.includes(weekdayOf(day))) throw new ApiError("unprocessable", `${person.name} does not work on ${weekdayOf(day)}days`)
   return person
 }
 
@@ -113,49 +114,36 @@ export const visitsGet = defineHandler({
   },
 })
 
-/** The one placement: every hard rule, the day ordered, the date text queued. `visits.move` and `visits.create` both run it. `personId` names the person; `truckId` is its alias. */
-export async function placeVisit(ctx: Ctx, input: { id: string; personId?: string; truckId?: string; scheduledOn: string; startTime?: string; notify?: boolean; note?: string }) {
+/**
+ * The one placement: the hard rules refuse, the soft ones warn, the day's date text is queued only when asked. `visits.move` and `visits.create` both run it. `personId` names the person; `truckId` is its alias.
+ * The office may book over a rule (design decision D10): a visit that is done or canceled, or a person off the schedule, is refused; every other problem `schedule.check` finds (a full day, an overlap, time off,
+ * outside the season, outside hours) is answered as a `conflict` with the problems in `issues` and NOTHING changes, until the caller sends `confirm: true`. A confirmed move records what it overrode.
+ */
+export async function placeVisit(ctx: Ctx, input: { id: string; personId?: string; truckId?: string; scheduledOn: string; startTime?: string; notify?: boolean; note?: string; confirm?: boolean }) {
     const row = await loadVisit(ctx, input.id)
     const visit = row.visit
-    const notify = input.notify ?? true
+    // A move never texts on its own (decision D5): the text goes only when the caller says so. A first placement (a new job's day) still sends the date, as it always did.
+    const notify = input.notify ?? visit.status !== "scheduled"
     if (input.note && !notify) throw new ApiError("invalid", "The note goes in the text. Leave it out when you do not text the customer.")
-    // A booked time (a told window, or a time on a one-off) always texts the customer when it moves: nothing promised moves silently.
-    const booked = timeBooked({ isPass: row.isPassVisit, startTime: visit.startTime, startChosenBy: visit.startChosenBy, windowTold: visit.scheduledOn ? (await windowTold(ctx.db, ctx.organizationId, [{ id: visit.id, scheduledOn: visit.scheduledOn }])).has(visit.id) : false })
-    if (!notify && visit.status === "scheduled" && booked) throw new ApiError("unprocessable", "This visit has a booked time, so the customer is always texted. Move it and text them.")
-    if (!notify && visit.status === "scheduled" && input.startTime && input.startTime !== visit.startTime) throw new ApiError("unprocessable", "A time you choose is always told to the customer. Move it and text them.")
     if ((FINAL as readonly string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit cannot be moved`)
-    const person = await assignee(ctx, input, input.scheduledOn)
-    const [org] = await ctx.db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ctx.organizationId))
-    const saved = row.isPassVisit ? org?.settings.windows.find((w) => w.kind === visit.kind) : undefined
-    // read year-agnostic (`windowAt`): the day is checked against the season that holds it, whatever year the saved window carries
-    const window = saved ? windowAt(saved, input.scheduledOn) : undefined
-    if (window && (input.scheduledOn < window.opensOn.slice(0, 10) || input.scheduledOn > window.closesOn.slice(0, 10)))
-      throw new ApiError("unprocessable", `A ${visit.kind} visit must land between ${window.opensOn.slice(0, 10)} and ${window.closesOn.slice(0, 10)}`)
-    const others = await visitsQuery(ctx.db).where(
-      and(eq(s.visit.organizationId, ctx.organizationId), eq(s.visit.personId, person.id), eq(s.visit.scheduledOn, input.scheduledOn), ne(s.visit.id, visit.id), notInArray(s.visit.status, ["cancelled", "skipped"])),
-    )
-    const kind = capacityKind(visit.kind)
-    // The person's own Jobber calendar shrinks the day; Ryan may use the buffer the scheduler holds back.
-    const blocks = await loadBlocks(ctx.db, ctx.organizationId, new Date(`${addDays(input.scheduledOn, -1)}T00:00:00Z`), new Date(`${addDays(input.scheduledOn, 2)}T00:00:00Z`))
-    const room = capacityAfterBlocks(person.capacityByKind[kind], blockedMinutes(blocks, person.id, input.scheduledOn, "America/Denver"))
-    if (others.filter((o) => capacityKind(o.visit.kind) === kind).length >= room)
-      throw new ApiError("unprocessable", `${person.name} is full of ${kind} visits on ${input.scheduledOn}`)
-    const areas = await ctx.db.select().from(s.area).where(eq(s.area.organizationId, ctx.organizationId))
-    const areaOf = (town: string) => areas.find((a) => a.towns.includes(town as never))?.id ?? town
-    if (others.some((o) => areaOf(o.town) !== areaOf(row.town)))
-      throw new ApiError("unprocessable", `${person.name} already works a different area on ${input.scheduledOn}`)
+    const person = await assignee(ctx, input, input.scheduledOn, null, { anyDay: true })
+    const found = await checkPlacement(ctx, { visitId: visit.id, personId: person.id, day: input.scheduledOn, ...(input.startTime ? { start: input.startTime } : {}) })
+    if (found.hard.length) throw new ApiError("unprocessable", found.hard[0]!.words)
+    if (found.soft.length && !input.confirm) throw new ApiError("conflict", found.soft.map((c) => c.words).join(" "), found.soft.map((c) => ({ path: c.rule, message: c.words })))
+    const overrode = found.soft.map((c) => c.rule)
     const moved = visit.status === "scheduled"
     // The one writer of a booked time (`bookVisitTime`): the day, the person and the time go in one update, with the fact that the office chose it. A move with no time gives a day only,
     // which clears any time the visit had. The office may double book on purpose, so no race guard here.
     await bookVisitTime(ctx.db, { visitId: visit.id, personId: person.id, day: input.scheduledOn, start: input.startTime ?? null, by: "office", guardRace: false })
-    await orderDay(ctx.db, { personId: person.id, day: input.scheduledOn })
-    if (moved && visit.personId && visit.scheduledOn && (visit.personId !== person.id || visit.scheduledOn !== input.scheduledOn)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+    // Only the stop order of the two days is kept in order: moving one visit never writes another visit's time (design 5.3).
+    await orderDay(ctx.db, { personId: person.id, day: input.scheduledOn }, { stack: false })
+    if (moved && visit.personId && visit.scheduledOn && (visit.personId !== person.id || visit.scheduledOn !== input.scheduledOn)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
     // The text: a new day, or a new time on a booked visit. A property that must be home is asked "Reply YES or pick another day" and reads Waiting on customer until they answer.
     // A time Ryan chooses is a promise the customer hears (the text carries the window and who is coming), on any kind, booked or not.
     const dayChanged = visit.scheduledOn !== input.scheduledOn
     const timeGiven = Boolean(input.startTime) && input.startTime !== visit.startTime
-    const changed = dayChanged || timeGiven || (moved && booked && (input.startTime ?? null) !== visit.startTime)
+    const changed = dayChanged || timeGiven || (moved && visit.startChosenBy !== null && (input.startTime ?? null) !== visit.startTime)
     const sameDayTime = moved && !dayChanged && timeGiven
     const [yard] = await ctx.db.select({ mustBeHome: s.property.mustBeHome }).from(s.property).where(eq(s.property.id, visit.propertyId))
     const wantsAnswer = notify && changed && moved && Boolean(yard?.mustBeHome)
@@ -168,7 +156,7 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(person.id), scheduledOn: input.scheduledOn, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null }, {
       about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, who: whoOf(ctx), at: ctx.now,
       // `asked` is the fact Waiting on customer is read from (no column): a later move, a customer's own pick or `visit.confirmed` ends it
-      detail: { name: visitName(visit.kind), day: input.scheduledOn, from: moved ? visit.scheduledOn : null, personId: person.id, texted, ...(notify ? {} : { quiet: true }), ...(asked ? { asked: true } : {}), ...(note ? { note } : {}), ...(input.startTime ? { startTime: input.startTime } : {}), ...(sameDayTime ? { sameDay: true } : {}) },
+      detail: { name: visitName(visit.kind), day: input.scheduledOn, from: moved ? visit.scheduledOn : null, personId: person.id, texted, ...(notify ? {} : { quiet: true }), ...(asked ? { asked: true } : {}), ...(note ? { note } : {}), ...(input.startTime ? { startTime: input.startTime } : {}), ...(sameDayTime ? { sameDay: true } : {}), ...(overrode.length ? { overrode } : {}) },
     })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
 }
@@ -179,10 +167,11 @@ export const visitsMove = defineHandler({
   method: "POST",
   path: "/visits/{id}/move",
   scope: "write",
-  summary: "Put a visit on a person and a day. Hard rules: the person is on the schedule and works that weekday, the day is inside the visit's window, their day has capacity for the kind, and it stays in one area group. `personId` names them; `truckId` is the same id for one season.",
+  summary: "Put a visit on a person and a day (and a start). The office may book over a rule: a visit that is done or canceled, or a person off the schedule, is refused; anything else `schedule.check` finds (an overlap, time off, a full day, outside their hours or the service's dates) is answered as a 409 `conflict` with the problems in `issues` and nothing changes, until the call is sent again with `confirm: true`. A move texts no one unless `notify` is true. `personId` names them; `truckId` is the same id for one season.",
   input: z.object({
     id: Id, personId: Id.optional(), truckId: PersonIdAlias, scheduledOn: Day, startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-    notify: z.boolean().optional().describe("Text the customer the new day (and time). Default true; false is refused for a visit with a booked time (a told window, or a time on a one-off), which always texts."),
+    confirm: z.boolean().optional().describe("Book it although `schedule.check` finds a soft problem; the move's event records which rules were overridden."),
+    notify: z.boolean().optional().describe("Text the customer the new day (and time) with the visit's link. Default false: a move never texts on its own; the Schedule's Notify the customer sends the ready message."),
     note: z.string().trim().max(140).optional().describe("One line from Ryan, said in the text after the new day. Only with `notify`, and only on a move (a first placement ignores it)."),
   }),
   output: VisitOut,
@@ -326,8 +315,8 @@ export const visitsPick = defineHandler({
     await bookVisitTime(ctx.db, { visitId: visit.id, personId: slot.personId, day: input.day, start: input.start ?? null, by: isCustomerCaller(ctx) ? "customer" : "office", guardRace: true })
     if (input.start) {
       await consumeHold(ctx.db, ctx, { personId: slot.personId, day: input.day, start: input.start })
-      await orderDay(ctx.db, { personId: slot.personId, day: input.day })
-      if (moved && visit.personId && visit.scheduledOn && (visit.personId !== slot.personId || visit.scheduledOn !== input.day)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn })
+      await orderDay(ctx.db, { personId: slot.personId, day: input.day }, { stack: false })
+      if (moved && visit.personId && visit.scheduledOn && (visit.personId !== slot.personId || visit.scheduledOn !== input.day)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     }
     await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null, ...(input.start ? { startTime: input.start } : {}) } })
     // `recordChange` above writes the event (who is the customer); the outbound webhook does not record it a second time.

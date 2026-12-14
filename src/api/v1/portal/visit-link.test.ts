@@ -64,7 +64,7 @@ describe("the visit link token", () => {
 
 describe("what a visit link may call", () => {
   it("lets the link's customer see the days, move and cancel that one visit", async () => {
-    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-09", price: 145 })
+    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-09", price: 145, confirm: true })
     const { days } = await callApi(asLink(dana, v.id), visitsAreaDays, { id: v.id, count: 5 })
     expect(days.length).toBeGreaterThan(0)
     // Tomorrow is on offer, but a visit picked for it is inside the 24-hour rule and could not be cancelled online after; take the first day beyond that.
@@ -74,9 +74,9 @@ describe("what a visit link may call", () => {
   })
 
   it("refuses another visit, even the same customer's, and another customer's visit", async () => {
-    const mine = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-10", price: 145 })
-    const sameCustomer = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-11", price: 145 })
-    const theirs = await callApi(office(), visitsCreate, { customerId: eve, kind: "turn-on", scheduledOn: "2027-06-14", price: 145 })
+    const mine = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-10", price: 145, confirm: true })
+    const sameCustomer = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-11", price: 145, confirm: true })
+    const theirs = await callApi(office(), visitsCreate, { customerId: eve, kind: "turn-on", scheduledOn: "2027-06-14", price: 145, confirm: true })
     for (const other of [sameCustomer.id, theirs.id]) {
       await expect(callApi(asLink(dana, mine.id), visitsAreaDays, { id: other })).rejects.toMatchObject({ code: "forbidden" })
       await expect(callApi(asLink(dana, mine.id), visitsPick, { id: other, day: "2027-06-21" })).rejects.toMatchObject({ code: "forbidden" })
@@ -86,13 +86,13 @@ describe("what a visit link may call", () => {
   })
 
   it("refuses everything else: the account, the list of jobs, anything not marked for a link", async () => {
-    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-15", price: 145 })
+    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-15", price: 145, confirm: true })
     await expect(callApi(asLink(dana, v.id), customersMe, {})).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(asLink(dana, v.id), jobsList, {})).rejects.toMatchObject({ code: "forbidden" })
   })
 
   it("still holds the 24-hour rule: inside it the link cannot cancel or move either", async () => {
-    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-21", price: 145 })
+    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-21", price: 145, confirm: true })
     await expect(callApi(asLink(dana, v.id), visitsCancelSelf, { id: v.id })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("within 24 hours") })
   })
 })

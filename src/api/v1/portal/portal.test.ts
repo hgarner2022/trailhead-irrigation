@@ -204,7 +204,7 @@ describe("customers.me, updateSelf, properties.updateSelf, startCardUpdate", () 
 
 describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-off", () => {
   it("lets a customer move a booked turn-on on a one-off job until 24 hours before its day, then refuses with the phone number", async () => {
-    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145 })
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145, confirm: true })
     const days = (await callApi(me(dana, "2027-04-20T15:00:00Z"), visitsAreaDays, { id: v.id })).days
     expect(days.length).toBeGreaterThan(0)
     const moved = await callApi(me(dana, "2027-04-20T15:00:00Z"), visitsPick, { id: v.id, day: days[0]! })
@@ -222,7 +222,7 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
   })
 
   it("offers `count` days (three by default, up to five), never the day the visit is on, and accepts any of them", async () => {
-    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145 })
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145, confirm: true })
     const three = (await callApi(me(dana, "2027-04-20T15:00:00Z"), visitsAreaDays, { id: v.id })).days
     const five = (await callApi(me(dana, "2027-04-20T15:00:00Z"), visitsAreaDays, { id: v.id, count: 5 })).days
     expect(three.length).toBeLessThanOrEqual(3)
@@ -235,14 +235,14 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
   })
 
   it("never offers today: the earliest day on offer is tomorrow (settled), and a visit moved there is then inside the 24-hour rule", async () => {
-    const v = await callApi(office("2027-05-03T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-25", price: 145 })
+    const v = await callApi(office("2027-05-03T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-25", price: 145, confirm: true })
     const { days } = await callApi(me(dana, "2027-05-03T15:00:00Z"), visitsAreaDays, { id: v.id, count: 5 })
     expect(days.length).toBeGreaterThan(0)
     for (const d of days) expect(d >= "2027-05-04").toBe(true)
   })
 
   it("marks the visit with what the customer may do: reschedule and cancel, then Text Ryan inside 24 hours, with the last minute to change it", async () => {
-    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145 })
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-12", price: 145, confirm: true })
     const early = (await callApi(me(dana, "2027-04-20T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
     expect(early).toMatchObject({ reschedule: "yes", cancel: "yes", cancelsBy: "Monday, May 10, 11:59 pm" })
     const late = (await callApi(me(dana, "2027-05-11T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
@@ -258,7 +258,7 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
 
 describe("a time somebody chose is shown at once; a stacked estimate waits for the day-before message", () => {
   it("shows the exact time the office gave a one-off at once, and the person only once the day-before row exists", async () => {
-    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", startTime: "08:00", price: 145 })
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", startTime: "08:00", price: 145, confirm: true })
     const read = async () => (await callApi(me(dana, "2027-04-20T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
     await db.update(s.visit).set({ personId: "person_truck-1" }).where(eq(s.visit.id, v.id))
     // chosen: the time is a promise from the moment it is booked; who is coming still goes with the day-before text
@@ -272,7 +272,7 @@ describe("a time somebody chose is shown at once; a stacked estimate waits for t
   })
 
   it("hides a Season Pass visit's stacked start until the day-before row exists, shows a time its placement event recorded, and hides it again once the stack overwrites it", async () => {
-    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", price: 145 })
+    const v = await callApi(office("2027-04-20T15:00:00Z"), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-05-18", price: 145, confirm: true })
     const read = async () => (await callApi(me(dana, "2027-04-20T15:00:00Z"), jobsGet, { id: v.jobId })).visits[0]!
     // make the job a Season Pass job for the rule (its visits' times are stacked by `orderDay`)
     await db.update(s.job).set({ season: 2027, passNumber: "TH-2027-9901" }).where(eq(s.job.id, v.jobId))
@@ -281,7 +281,7 @@ describe("a time somebody chose is shown at once; a stacked estimate waits for t
     expect(JSON.stringify(await read())).not.toContain("08:00")
     // the office placed it at 10:00: the newest placement event records the time, and the stored time still equals it
     // a later minute than the create: the newest placement event is picked by time, and two events at the same instant fall back to a random id
-    await callApi(office("2027-04-20T15:05:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00" })
+    await callApi(office("2027-04-20T15:05:00Z"), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-18", startTime: "10:00", confirm: true })
     expect(await read()).toMatchObject({ windowTold: false, window: "10:00 am" })
     // the office's move stored the fact, so ordering the day cannot restack it; a stack (the app's own estimate, as `orderDay` writes it) carries no fact and is hidden again
     await db.update(s.visit).set({ startTime: "09:00", startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, v.id))

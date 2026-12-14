@@ -52,7 +52,7 @@ describe("Done on a day", () => {
 
 describe("Done and the money", () => {
   it("marks a pass visit with a card done and charges nothing: no payment row and nothing queued (the Charge button is a separate press)", async () => {
-    await callApi(as(writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05" })
+    await callApi(as(writeKey), visitsMove, { id: "p3-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", confirm: true })
     const out = await callApi(as(), visitsMarkClosed, { id: "p3-turn-on" })
     expect(out).toMatchObject({ status: "completed", paymentStatus: "none" })
     expect(await db.select().from(s.queueItem).where(eq(s.queueItem.key, "p3-turn-on"))).toEqual([])
@@ -167,7 +167,7 @@ describe("Done and the money", () => {
     const v = await repair()
     const out = await callApi(as(writeKey), visitsMarkNotDone, { id: v.id, reason: "no-water" })
     expect(out.notDoneReason).toBe("no-water")
-    const placed = await callApi(as(writeKey), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-12" })
+    const placed = await callApi(as(writeKey), visitsMove, { id: v.id, personId: "person_truck-1", scheduledOn: "2027-05-12", confirm: true })
     expect(placed.notDoneReason).toBeNull()
     expect(ORG).toBeTruthy()
   })
@@ -250,7 +250,7 @@ describe("Done with Send an invoice", () => {
   })
 
   it("leaves a pass visit that has a card Done and unpaid: no invoice, nothing queued, nothing charged until the button", async () => {
-    await callApi(as(writeKey), visitsMove, { id: "p5-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-06" })
+    await callApi(as(writeKey), visitsMove, { id: "p5-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-06", confirm: true })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, "p5-turn-on"))
     await callApi(as(), visitsMarkClosed, { id: "p5-turn-on" })
     expect((await callApi(as(readKey), invoicesList, { jobId: visit!.jobId })).data).toEqual([])
@@ -258,7 +258,7 @@ describe("Done with Send an invoice", () => {
   })
 
   it("records money handed over for a pass visit with a card, when it is paid another way, and charges nothing", async () => {
-    await callApi(as(writeKey), visitsMove, { id: "p6-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-13" })
+    await callApi(as(writeKey), visitsMove, { id: "p6-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-13", confirm: true })
     await donePaid("p6-turn-on", { method: "check", reference: "1042" })
     expect(await db.select().from(s.queueItem).where(eq(s.queueItem.key, "p6-turn-on"))).toEqual([])
     expect(await db.select().from(s.charge).where(eq(s.charge.visitId, "p6-turn-on"))).toMatchObject([{ method: "check", status: "succeeded" }])

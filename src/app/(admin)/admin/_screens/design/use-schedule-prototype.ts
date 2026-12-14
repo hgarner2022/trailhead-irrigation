@@ -78,6 +78,10 @@ export interface LiveHooks {
   dropOpensDialog?: boolean
   /** the screen reads and changes nothing: no New job, no Edit, a drag or a drop does nothing */
   readOnly?: boolean
+  /** Whose visits may be moved: a tech's own only (docs/ROLES.md); a block of anyone else is drawn locked, with no drag and no resize handle, so a drag that could not work cannot be started. Absent: everyone's */
+  lockedFor?: (personId: string) => boolean
+  /** What putting this visit on this person's day (a start, or Any time) breaks, in the SERVER's words (`schedule.check`), asked before a move is made so the "Move anyway?" warning and the move's own outcome can never disagree. Null when the server could not be asked: the move is then tried and the server decides. Without it (the stories) the browser's own engine warns */
+  check?: (id: string, to: Target, minutes: number) => Promise<string[] | null>
   /** Mark complete opens the visit panel (the reviewed flow: Mark complete, then how it is paid) */
   onMarkDone?: (id: string) => void
   /** the days the server's offer rule gives each visit (`schedule.suggest`), by visit id, read after the page has drawn. They are the only suggestions and the only "Recommended" time the live page shows; the calendar still lets the office pick any day and time */
@@ -149,11 +153,20 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   const keys = useCalendarKeys({ onView: setView, onToday: () => setDay(today), onNext: () => setDay((d) => shift(view, d, 1)), onPrev: () => setDay((d) => shift(view, d, -1)) })
 
   // a place that breaks a rule asks first; one that breaks none goes through
+  const liveCheck = init.live?.check
   const commit = useCallback((action: Action, place: Parameters<typeof placementProblems>[2]) => {
-    const problems = placementProblems(state, people, place)
+    // The live page asks the server what the place breaks (one set of words); the stories ask the browser's engine
+    if (liveCheck && action.type !== "resize") {
+      void liveCheck(place.id, { day: place.day, personId: place.personId, start: place.start }, place.minutes).then((problems) => {
+        if (problems && problems.length) setDialog({ kind: "confirm", action, problems })
+        else dispatch(action)
+      })
+      return
+    }
+    const problems = liveCheck ? [] : placementProblems(state, people, place)
     if (problems.length) setDialog({ kind: "confirm", action, problems })
     else dispatch(action)
-  }, [state, people, dispatch])
+  }, [state, people, dispatch, liveCheck])
 
   const minutesOf = (id: string) => state.visits.find((b) => b.id === id)?.minutes ?? 60
   const move = (id: string, to: Target) => {
@@ -227,7 +240,10 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     const personId = personIdOf(people, r.person)
     if (!personId || !r.dayIso) return
     const to: Target = { day: r.dayIso, personId, start: startFromWords(r.time) }
-    dispatch(d.job ? { type: "place", jobId: d.id, to, notified: r.notify, minutes: r.minutes } : { type: "move", id: d.id, to, notified: r.notify, minutes: r.minutes })
+    const action: Action = d.job ? { type: "place", jobId: d.id, to, notified: r.notify, minutes: r.minutes } : { type: "move", id: d.id, to, notified: r.notify, minutes: r.minutes }
+    // on the live page the server's check comes first, here too: the dialog never books over a rule without the warning
+    if (liveCheck) commit(action, { id: d.id, ...to, minutes: r.minutes ?? (d.job ? state.unscheduled.find((j) => j.id === d.id)?.minutes : minutesOf(d.id)) ?? 60 })
+    else dispatch(action)
     // on a phone the full-screen peek would cover the result and hold the toast back, so it closes when the change is saved
     if (!peekFloats) setSelectedId(undefined)
   }

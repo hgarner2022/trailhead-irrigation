@@ -17,7 +17,7 @@ import { defaultMinutes } from "@/lib/scheduling/types"
 
 /** One problem a place has, in the engine design's words (section 6). */
 export const ConflictOut = z.object({
-  rule: z.enum(["visit-closed", "person-off-schedule", "overlap", "drive-gap", "over-cap", "outside-hours", "not-working-day", "bookable-dates", "outside-towns", "within-24-hours", "time-passed"]),
+  rule: z.enum(["visit-closed", "person-off-schedule", "overlap", "time-off", "drive-gap", "over-cap", "outside-hours", "not-working-day", "bookable-dates", "outside-towns", "within-24-hours", "time-passed"]),
   words: z.string().describe("\"Ryan has Briggs St at 3:00 pm.\", \"Needs 15 minutes after Briggs St; there are 5.\", \"Ryan works until 5:00 pm.\""),
 })
 
@@ -131,6 +131,30 @@ export const scheduleCheck = defineHandler({
   }),
   output: z.object({ ok: z.boolean(), hard: z.array(ConflictOut), soft: z.array(ConflictOut), addedMinutes: z.number(), estimated: z.boolean().describe("The drive minutes are the straight-line estimate, not road times.") }),
   async run(ctx, input) {
+    const { person: _person, ...out } = await checkPlacement(ctx, input)
+    return out
+  },
+})
+
+export interface CheckInput {
+  visitId?: string
+  propertyId?: string
+  town?: string
+  lat?: number
+  lng?: number
+  serviceKey?: string
+  kind?: string
+  personId: string
+  day: string
+  start?: string
+  durationMinutes?: number
+}
+
+/**
+ * What a place breaks, for one visit or service on one person's day: the one function `schedule.check` answers and `visits.move` / `visits.create` read before they change anything,
+ * so a warning and the outcome can never disagree. Reads only.
+ */
+export async function checkPlacement(ctx: Ctx, input: CheckInput) {
     const [visit] = input.visitId
       ? await ctx.db.select({ kind: s.visit.kind, minutes: s.visit.durationMinutes, status: s.visit.status, scheduledOn: s.visit.scheduledOn, chosenBy: s.visit.startChosenBy }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
       : []
@@ -162,6 +186,5 @@ export const scheduleCheck = defineHandler({
       now: { day: today(ctx), minutes: mountainMinute(ctx.now) },
       drive: inputs.drive,
     })
-    return { ...result, hard: result.hard as Conflict[], soft: result.soft as Conflict[], estimated: inputs.estimated ?? true }
-  },
-})
+    return { ...result, hard: result.hard as Conflict[], soft: result.soft as Conflict[], estimated: inputs.estimated ?? true, person }
+}

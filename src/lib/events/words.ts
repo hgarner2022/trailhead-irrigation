@@ -170,6 +170,12 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const by = whoName?.trim()
       return `Customer confirmed, marked by ${by || "the office"}`
     }
+    case "visit.notified": {
+      // Notify the customer of a move: who told them and how, from the office
+      const how = d.channel === "email" ? "by email" : "by text"
+      const to = dayWords(d.day)
+      return to ? `Customer told ${name.toLowerCase()} is ${to}, ${how}` : `Customer told ${name.toLowerCase()} moved, ${how}`
+    }
     case "visit.day-filled": {
       const from = dayWords(d.from)
       const to = dayWords(d.to)

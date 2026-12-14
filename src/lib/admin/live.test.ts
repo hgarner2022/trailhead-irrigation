@@ -40,7 +40,7 @@ beforeAll(async () => {
   // The failed card is the customer's.
   const p3 = await passViewOf(db, "p3")
   await db.update(s.customer).set({ cardFailedAt: new Date("2027-04-19T10:00:00Z") }).where(eq(s.customer.id, p3.customerId))
-  await callApi(ctxFor(db, owner), visitsMove, { id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "09:30" })
+  await callApi(ctxFor(db, owner), visitsMove, { id: "p4-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-05", startTime: "09:30", confirm: true })
   await db.insert(s.queueItem).values({ organizationId: ORG, kind: "geocode", key: "bad", status: "failed", lastError: "Nominatim answered 429", attempts: 5 })
   await setPass(db, "p5", { status: "cancelled" })
   const p5 = await jobIdOfPassId(db, "p5")
@@ -200,8 +200,8 @@ describe("Move's two facts on a visit (step 4)", () => {
     await db.update(s.customer).set({ phone: "+13035550142" }).where(eq(s.customer.id, v!.customerId))
     // each action at its own minute: the story is ordered by time
     const at = (minute: number) => ctxFor(db, owner, `2027-04-20T16:${String(minute).padStart(2, "0")}:00Z`)
-    await callApi(at(1), visitsMove, { id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-05" })
-    await callApi(at(2), visitsMove, { id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-06" })
+    await callApi(at(1), visitsMove, { id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-05", confirm: true })
+    await callApi(at(2), visitsMove, { id: "p9-blowout", personId: "person_truck-1", scheduledOn: "2027-10-06", confirm: true, notify: true })
     const read = async () => (await getLiveAdminData(ctx)).visits.find((x) => x.id === "p9-blowout")!
     expect(await read()).toMatchObject({ waiting: true })
     expect(await read()).not.toHaveProperty("timeBooked")

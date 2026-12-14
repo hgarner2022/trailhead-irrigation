@@ -17,16 +17,18 @@ import { drainAfter } from "@/lib/queue/drain-after"
 // identity from the client, and what it queued (a text, a charge, a receipt) is sent right after the response. An action answers `{ ok: true, data }` or `{ ok: false, message }` with the API's own
 // words, so a screen can say why and put things back; only a sign-in problem throws, as the guard redirects.
 
-export type ActionOutcome<T = undefined> = { ok: true; data: T } | { ok: false; message: string }
+export type ActionOutcome<T = undefined> = { ok: true; data: T } | { ok: false; message: string; /** a move the office may book over: the problems `schedule.check` found, in its words; nothing changed */ conflicts?: string[] }
 
 /** Only what the screen reads is sent back; a handler call that answers nothing the screen needs is dropped. */
 export const nothing = async (call: Promise<unknown>): Promise<undefined> => {
   await call
 }
 
-export const failure = (error: unknown): { ok: false; message: string } => ({
+export const failure = (error: unknown): { ok: false; message: string; conflicts?: string[] } => ({
   ok: false,
   message: error instanceof ApiError && error.status < 500 ? error.message : "That did not go through. Try again, or call Ryan if it keeps happening.",
+  // a 409 from a move or a new job with a day carries the problems, one per issue, so the screen can ask "Move anyway?" with the server's own words
+  ...(error instanceof ApiError && error.code === "conflict" && error.issues?.length ? { conflicts: error.issues.map((i) => i.message) } : {}),
 })
 
 /** For the rare action that works on the database without a handler (retrying the queue): an admin's only, refused in the API's own words. */

@@ -7,7 +7,7 @@ import type { PhotoItem } from "@/lib/photos/types"
  * What an admin server action answers (`(shell)/actions.ts`): done with whatever the screen reads back, or the API's own words
  * for why not. The screens take their actions as optional props of this shape; the catalog passes none and they stay local.
  */
-export type Outcome<T = undefined> = { ok: true; data: T } | { ok: false; message: string }
+export type Outcome<T = undefined> = { ok: true; data: T } | { ok: false; message: string; /** a move or a new job the office may book over: what `schedule.check` found, in its words; nothing changed. Send the same call again with `confirm` to book it */ conflicts?: string[] }
 
 /**
  * What the Photos block can do (`(shell)/photo-actions.ts`): `add` records a photo whose file the browser already sent to the store
