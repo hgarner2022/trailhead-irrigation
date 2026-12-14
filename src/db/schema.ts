@@ -635,6 +635,32 @@ export const checklistItem = pgTable(
   ],
 )
 
+/**
+ * A person's time off (docs/plans/2026-11-25-scheduler-design.md, 6.1): whole days when `start_time` and `end_time` are null, a span of hours on each
+ * day from `from_day` to `to_day` when both are set. Nothing is offered or booked into it. A soft delete (`removed_at`): the row stays.
+ */
+export const timeOff = pgTable(
+  "time_off",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `off_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    personId: text("person_id").notNull().references(() => person.id),
+    fromDay: day("from_day").notNull(),
+    /** equals `from_day` for one day */
+    toDay: day("to_day").notNull(),
+    /** "HH:MM", Mountain; both null for whole days */
+    startTime: text("start_time"),
+    endTime: text("end_time"),
+    /** staff only, at most 140 characters */
+    note: text("note"),
+    /** the signed-in email, or the key's name */
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+    removedAt: ts("removed_at"),
+  },
+  (t) => [index("time_off_person_day_idx").on(t.organizationId, t.personId, t.fromDay)],
+)
+
 export const photo = pgTable(
   "photo",
   {
