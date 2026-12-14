@@ -102,13 +102,13 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
   )
 }
 
-/** The ONE Filter button of a phone list: a count while any filter is on. */
+/** The ONE Filter button of a phone list: a count while any filter is on, drawn on the button's corner so the button keeps its width and the search hint beside it is never cut off. */
 export function PhoneFilterButton({ active, onClick, disabled }: { active: number; onClick: () => void; disabled?: boolean }) {
   return (
-    <Button type="button" variant="outline" className="h-12 shrink-0 px-4" onClick={onClick} disabled={disabled} aria-label={active ? `Filter, ${active} on` : "Filter"}>
+    <Button type="button" variant="outline" className="relative h-12 shrink-0 px-4" onClick={onClick} disabled={disabled} aria-label={active ? `Filter, ${active} on` : "Filter"}>
       <SlidersHorizontal className="size-4" aria-hidden />
       Filter
-      {active > 0 && <span className="ml-1 rounded-full bg-navy px-2 type-admin-caption normal-case tracking-normal text-white">{active}</span>}
+      {active > 0 && <span className="absolute -top-2 -right-2 rounded-full bg-navy px-2 type-admin-caption normal-case tracking-normal text-white">{active}</span>}
     </Button>
   )
 }
