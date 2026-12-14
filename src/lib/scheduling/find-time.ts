@@ -17,9 +17,9 @@ export const FIND_LIMIT_MAX = 12
 const OPEN_DAYS_READ = 14
 /** Calendar days of times that break a rule that "Show all times" lists. */
 const FORCED_DAYS = 10
-/** The half-hour starts "Show all times" tries: 6:00 am to 7:30 pm. */
-const FORCED_FIRST = 6 * 60
-const FORCED_LAST = 19 * 60 + 30
+/** The half-hour starts "Show all times" tries: 7:00 am to 7:00 pm. */
+const FORCED_FIRST = 7 * 60
+const FORCED_LAST = 19 * 60
 
 export interface TimeRow {
   /** `YYYY-MM-DDTHH:MM|personId`, unique per person, day and start */
@@ -46,6 +46,11 @@ export interface FindTimeInput extends OfferInputs {
   sort?: FindSort
   limit?: number
   includeForced?: boolean
+  /** today's Mountain day and minute of the request: starts earlier than the next half hour after it are never listed */
+  notBefore?: { day: string; minutes: number }
+  /** list every open start of this one day (and `onlyPersonId`) instead of the best start of each person-day */
+  onlyDay?: string
+  onlyPersonId?: string
   /** the visit being placed leaves its own day (its present booking never blocks it); matched on `BookedVisit.id` */
   exceptVisitId?: string
   /** the service's name, for "Fall blowout opens Sep 28." */
@@ -77,14 +82,27 @@ export function findTimeRows(input: FindTimeInput): FindTimeResult {
   const sort = input.sort ?? "recommended"
   const limit = Math.min(FIND_LIMIT_MAX, Math.max(1, input.limit ?? FIND_LIMIT_DEFAULT))
   const open = openDaysFor(input, OPEN_DAYS_READ)
-  const rows = open.flatMap((o) => o.slots.map((x) => rowOf(o.day, x)))
+  // A start that has already passed today is never listed: the first half hour at or after `notBefore`.
+  const first = input.notBefore ? Math.ceil(input.notBefore.minutes / 30) * 30 : 0
+  const passed = (day: string, start: string) => input.notBefore !== undefined && day === input.notBefore.day && Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) < first
+  const rows = open.flatMap((o) => o.slots.filter((x) => !passed(o.day, x.start)).map((x) => rowOf(o.day, x)))
   const winner = lowestScore(rows.map((r) => ({ day: r.day, slot: { start: r.start, personId: r.personId, score: r.score } as OfferSlot, row: r })))
   if (winner) winner.row.recommended = true
   const soonest = [...rows].sort(bySoonest)[0]
   const driving = [...rows].sort(byDriving)[0]
-  const shown = [...rows].sort(SORTS[sort]).slice(0, limit)
+  let shown: TimeRow[]
+  if (input.onlyDay) {
+    // every open start of one day (and one person when given), in time order: a picked row's other times
+    shown = rows.filter((r) => r.day === input.onlyDay && (!input.onlyPersonId || r.personId === input.onlyPersonId)).sort(bySoonest)
+  } else {
+    // the best (lowest score) start of each person and day, then the top `limit` by the chosen sort: six rows are six different person-days
+    const best = new Map<string, TimeRow>()
+    for (const r of [...rows].sort(byScore)) if (!best.has(`${r.day}|${r.personId}`)) best.set(`${r.day}|${r.personId}`, r)
+    shown = [...best.values()].sort(SORTS[sort]).slice(0, limit)
+  }
 
-  const forced = input.includeForced ? forcedRows(input, open.map((o) => o.day)).slice(0, limit) : []
+  const openIds = new Set(rows.map((r) => r.id))
+  const forced = input.includeForced && !input.onlyDay ? forcedRows(input, open.map((o) => o.day)).filter((r) => !openIds.has(r.id) && !passed(r.day, r.start)).slice(0, limit) : []
   return { rows: [...shown, ...forced], recommendedId: winner?.row.id ?? null, soonestId: soonest?.id ?? null, leastDrivingId: driving?.id ?? null, estimated: input.estimated ?? true }
 }
 

@@ -25,6 +25,7 @@ export type ConflictRule =
   | "bookable-dates"
   | "outside-towns"
   | "within-24-hours"
+  | "time-passed"
 
 export interface Conflict {
   rule: ConflictRule
@@ -60,6 +61,8 @@ export interface PlacementInput {
   customerWindow?: boolean
   /** the visit's present day: a move that leaves a day already inside the customer's 24 hours warns too */
   currentDay?: string | null
+  /** the request's clock: today's Mountain day and minute. A start of today earlier than the next half hour after it has passed */
+  now?: { day: string; minutes: number }
   drive?: DriveLookup
 }
 
@@ -101,6 +104,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const timed = mine.filter((v) => v.start).map((v) => ({ v, start: minutesOf(v.start!), end: minutesOf(v.start!) + v.minutes })).sort((a, b) => a.start - b.start)
   const name = (v: BookedVisit) => v.label || "a visit"
 
+  if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / 30) * 30) soft.push({ rule: "time-passed", words: "That time has passed." })
   if (p.start !== null) {
     const hs = minutesOf(p.person.hoursStart ?? DEFAULT_HOURS.start)
     const he = minutesOf(p.person.hoursEnd ?? DEFAULT_HOURS.end)

@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq } from "drizzle-orm"
+import { and, asc, eq } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError, notFound } from "../../core/errors"
@@ -17,15 +17,27 @@ import { defaultMinutes } from "@/lib/scheduling/types"
 
 /** One problem a place has, in the engine design's words (section 6). */
 export const ConflictOut = z.object({
-  rule: z.enum(["visit-closed", "person-off-schedule", "overlap", "drive-gap", "over-cap", "outside-hours", "not-working-day", "bookable-dates", "outside-towns", "within-24-hours"]),
+  rule: z.enum(["visit-closed", "person-off-schedule", "overlap", "drive-gap", "over-cap", "outside-hours", "not-working-day", "bookable-dates", "outside-towns", "within-24-hours", "time-passed"]),
   words: z.string().describe("\"Ryan has Briggs St at 3:00 pm.\", \"Needs 15 minutes after Briggs St; there are 5.\", \"Ryan works until 5:00 pm.\""),
 })
 
-const offerPerson = (p: PersonRow): OfferPerson => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null })
+/** The minute of the Mountain day an instant falls on (0 to 1439). */
+const mountainMinute = (at: Date): number => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).formatToParts(at).map((x) => [x.type, x.value]))
+  return Number(p.hour) * 60 + Number(p.minute)
+}
+
+const offerPerson =(p: PersonRow): OfferPerson => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null })
 
 /** The place a find or a check is about: a property by id, or a town (with a point when given); a visit supplies its own property when none is named. */
-async function placeOf(ctx: Ctx, input: { propertyId?: string; visitId?: string; town?: string; lat?: number; lng?: number }) {
+async function placeOf(ctx: Ctx, input: { propertyId?: string; customerId?: string; visitId?: string; town?: string; lat?: number; lng?: number }) {
   let propertyId = input.propertyId
+  if (!propertyId && input.customerId) {
+    // a customer's first property (oldest); name the property for another
+    const [first] = await ctx.db.select({ id: s.property.id }).from(s.property).where(and(eq(s.property.customerId, input.customerId), eq(s.property.organizationId, ctx.organizationId))).orderBy(asc(s.property.createdAt), asc(s.property.id)).limit(1)
+    if (!first) throw notFound("Customer")
+    propertyId = first.id
+  }
   if (!propertyId && input.visitId && !input.town) {
     const [v] = await ctx.db.select({ propertyId: s.visit.propertyId }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
     if (!v) throw notFound("Visit")
@@ -58,13 +70,14 @@ const TimeRowOut = z.object({
 export const scheduleFindTime = defineHandler({
   name: "schedule.findTime",
   // a tech names no one's record but the property they see; the rows are cut to their own schedule below
-  tech: { refs: (i) => [["property", i.propertyId], ["person", i.personId], ["visit", i.visitId]] },
+  tech: { refs: (i) => [["property", i.propertyId], ["customer", i.customerId], ["person", i.personId], ["visit", i.visitId]] },
   method: "GET",
   path: "/schedule/find-time",
   scope: "read",
   summary: "Find a time (docs/plans/2026-11-25-scheduler-design.md, sections 2.4 and 5.1): the office's short ranked list of openings for one address and service, from the one offer rule and the one score. Give a `propertyId` (or a `visitId`, whose own yard and length are used and whose own booking never blocks it), or a `town` with a point. Each row is a person's open start with the minutes it adds to their driving, its score and the neighbour line; `sort` is `recommended` (lowest score first), `soonest` or `driving` (least added minutes first). At most `limit` rows (six by default, twelve at most); exactly one open row is `recommended`. `includeForced` adds, after them, the cheapest time each day that breaks a rule, with the first problem in the engine design's words. The office may list today (`day` is the first day looked at); a customer never reaches this. `estimated` is true while drive times are the straight-line estimate. Only reads: nothing is held, booked or sent. A tech is shown only their own schedule's times.",
   input: z.object({
     propertyId: Id.optional(),
+    customerId: Id.optional().describe("The customer's first (oldest) property; name `propertyId` for another."),
     visitId: Id.optional().describe("A visit being placed: its own yard and length, and its own booking leaves the day."),
     town: Town.optional(),
     lat: z.coerce.number().min(-90).max(90).optional(),
@@ -72,7 +85,8 @@ export const scheduleFindTime = defineHandler({
     serviceKey: z.string().min(1).describe("A service key, e.g. `turn-on-8`, or the visit's own service when a `visitId` is given."),
     zones: z.coerce.number().int().min(1).max(16).optional().describe("Picks the service band whose length applies; the property's own zones when left out."),
     minutes: z.coerce.number().int().min(15).max(720).optional().describe("The length to find, when it is not the service's."),
-    day: Day.optional().describe("The first day looked at; today when left out."),
+    day: Day.optional().describe("The first day looked at; today when left out. A start of today that has already passed is never listed."),
+    oneDay: z.enum(["true", "false"]).optional().describe("With `day` (and optionally `personId`): every open start of that one day, in time order, instead of the best start of each person and day. For showing a picked row's other times."),
     personId: Id.optional().describe("Only this person's times."),
     sort: z.enum(["recommended", "soonest", "driving"]).default("recommended"),
     limit: z.coerce.number().int().min(1).max(FIND_LIMIT_MAX).default(FIND_LIMIT_DEFAULT),
@@ -90,7 +104,7 @@ export const scheduleFindTime = defineHandler({
     // a tech is shown only their own schedule's times
     const people = inputs.people.filter((p) => (!wanted || p.id === wanted) && canSeePerson(ctx, p.id))
     const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
-    const out = findTimeRows({ ...inputs, people, service: { ...inputs.service, minutes: input.minutes ?? inputs.service.minutes }, names: Object.fromEntries(names), sort: input.sort, limit: input.limit, includeForced: input.includeForced === "true", serviceName: service.name, exceptVisitId: input.visitId })
+    const out = findTimeRows({ ...inputs, people, service: { ...inputs.service, minutes: input.minutes ?? inputs.service.minutes }, names: Object.fromEntries(names), sort: input.sort, limit: input.limit, includeForced: input.includeForced === "true", serviceName: service.name, exceptVisitId: input.visitId, notBefore: { day: today(ctx), minutes: mountainMinute(ctx.now) }, ...(input.oneDay === "true" && input.day ? { onlyDay: input.day, onlyPersonId: wanted } : {}) })
     return { ...out, rows: out.rows.map((r) => ({ ...r, personName: names.get(r.personId) ?? "" })) }
   },
 })
@@ -145,6 +159,7 @@ export const scheduleCheck = defineHandler({
       visitStatus: visit?.status,
       customerWindow: Boolean(visit?.scheduledOn),
       currentDay: visit?.scheduledOn ?? null,
+      now: { day: today(ctx), minutes: mountainMinute(ctx.now) },
       drive: inputs.drive,
     })
     return { ...result, hard: result.hard as Conflict[], soft: result.soft as Conflict[], estimated: inputs.estimated ?? true }
