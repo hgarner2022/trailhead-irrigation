@@ -51,7 +51,7 @@ afterAll(() => db.close())
 
 describe("getLiveAdminData", () => {
   it("carries every part of AdminData, scoped to the organization", () => {
-    expect(Object.keys(data).sort()).toEqual([...Object.keys(fixture), "billing", "blocks", "jobs", "photos", "photosConfigured", "services"].sort())
+    expect(Object.keys(data).sort()).toEqual([...Object.keys(fixture), "billing", "blocks", "jobs", "photos", "photosConfigured", "services", "timeOff"].sort())
     // no photos yet, and the store's token is not set in the tests, so the Photos section would say "Photos are not set up yet."
     expect(data.photos).toEqual([])
     expect(data.photosConfigured).toBe(false)
