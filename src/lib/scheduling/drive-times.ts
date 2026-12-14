@@ -39,6 +39,33 @@ export interface BuiltDrive {
   source: DriveSource
 }
 
+/** Stops kept per candidate day when a road-time provider is asked (design 3.3: the customer plus the four nearest, a 5 by 5 square). */
+export const PRUNE_PER_DAY = 4
+/** Most distinct places a road-time provider is asked about at once (its request limit is 25 coordinates). */
+export const PRUNE_MAX_PLACES = 25
+
+/**
+ * The places worth asking a road-time provider about (docs/plans/2026-11-25-scheduler-design.md 3.3): the start, the customer's place, and for each day the
+ * `PRUNE_PER_DAY` booked stops nearest the customer by the straight-line estimate, never more than `PRUNE_MAX_PLACES` in all (nearest first). A pair that
+ * is not asked about reads the estimate in the lookup. Pure.
+ */
+export function pruneLoci(start: OfferLocus, place: OfferLocus, stops: readonly { locus: OfferLocus; day: string }[]): OfferLocus[] {
+  const byDay = new Map<string, { locus: OfferLocus; d: number }[]>()
+  for (const s of stops) {
+    const list = byDay.get(s.day) ?? []
+    list.push({ locus: s.locus, d: driveMinutes(place, s.locus) })
+    byDay.set(s.day, list)
+  }
+  const picked = [...byDay.values()].flatMap((l) => l.sort((a, b) => a.d - b.d).slice(0, PRUNE_PER_DAY)).sort((a, b) => a.d - b.d)
+  const out = new Map<string, OfferLocus>()
+  for (const l of [start, place]) out.set(locusKey(l), l)
+  for (const p of picked) {
+    if (out.size >= PRUNE_MAX_PLACES) break
+    out.set(locusKey(p.locus), p.locus)
+  }
+  return [...out.values()]
+}
+
 /** Default wait for a provider before the estimate answers instead (`MAPBOX_TIMEOUT_MS` in the design). */
 export const DRIVE_TIMEOUT_MS = 1500
 
