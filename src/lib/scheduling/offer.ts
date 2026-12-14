@@ -202,6 +202,7 @@ function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine:
     let added: number
     let nearest: { at: OfferLocus; d: number } | null = null
     if (prev && next) {
+      // toPrev and toNext are customer pairs (road times when Mapbox answered); prev to next is always the straight-line estimate, so the mix can read a little high or, rarely, below zero: the clamp at 0 below keeps it honest
       added = toPrev! + toNext! - drive(prev.at, next.at)
       nearest = toPrev! <= toNext! ? { at: prev.at, d: toPrev! } : { at: next.at, d: toNext! }
     } else if (prev || next) {
