@@ -57,7 +57,7 @@ const SORTS = [
 ] as const
 
 /** A row is one option of the admin (`optionClass`: navy when chosen, no mark), the same four parts every time: the day (bold), the time, the person, then at the right the one thing that differs (Recommended, "+12 min driving" or the nearby visit). A phone stacks the day and the note over the time and person. */
-const ROW = "type-admin-body grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-left sm:grid-cols-[6.5rem_8.5rem_minmax(0,1fr)_auto]"
+const ROW = "type-admin-body grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-left @lg:grid-cols-[6.5rem_8.5rem_minmax(0,1fr)_auto]"
 
 /** The one note a row may carry: the driving it adds, else the visit it is next to; a row that adds nothing says nothing. */
 function noteOf(row: Opening): string | undefined {
@@ -85,12 +85,12 @@ function Row({ row, picked, recommended, forced, index, focusable, onPick, onKey
         <span className="font-semibold">{shortDay(row.day)}</span>
         {recommended && <span className={cn("type-admin-dense rounded-full px-2 py-0.5 font-semibold", picked ? "bg-white/15 text-white" : "bg-primary/10 text-primary-deep")}>Recommended</span>}
       </span>
-      <span className="col-span-2 row-start-2 flex min-w-0 flex-wrap gap-x-3 sm:row-start-1 sm:contents">
+      <span className="col-span-2 row-start-2 flex min-w-0 flex-wrap gap-x-3 @lg:row-start-1 @lg:contents">
         <span className="tabular-nums">{timeRange(row.start, row.end)}</span>
         <span className={cn("min-w-0 ", forced ? "" : quiet)}>{row.personName}</span>
       </span>
-      {note && <span className={cn("type-admin-meta col-start-2 row-start-1 text-right tabular-nums sm:col-start-4", quiet)}>{note}</span>}
-      {row.conflict && <span className="col-span-2 row-start-3 sm:col-span-4 sm:row-start-2">{row.conflict}</span>}
+      {note && <span className={cn("type-admin-meta col-start-2 row-start-1 text-right tabular-nums @lg:col-start-4", quiet)}>{note}</span>}
+      {row.conflict && <span className="col-span-2 row-start-3 @lg:col-span-4 @lg:row-start-2">{row.conflict}</span>}
     </button>
   )
 }
@@ -112,7 +112,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
   }
   const tabIndex = Math.max(0, visible.findIndex((r) => r.id === selectedId))
   return (
-    <section data-slot="find-a-time" data-state={state} aria-label={oneDay ? "Times that day" : bare ? "Best times" : "Find a time"} className={cn("flex flex-col gap-3", className)}>
+    <section data-slot="find-a-time" data-state={state} aria-label={oneDay ? "Times that day" : bare ? "Best times" : "Find a time"} className={cn("@container flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-3">
         {!bare && (
           <Button type="button" variant="outline" size="touch" disabled={state === "no-address" || state === "searching"} onClick={onFind}>

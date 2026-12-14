@@ -2,13 +2,11 @@
 
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { DayField } from "@/components/blocks/DayField"
-import { FindATime } from "@/components/blocks/FindATime"
-import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
@@ -18,6 +16,7 @@ import { serviceCost } from "@/lib/services"
 import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
 import type { NewVisitInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
+import { JobTimes, useJobTimes } from "./NewJobTimes"
 import { asksZones, defaultZones, zoneCountOf, type ServiceGroup } from "./new-job-model"
 
 // The service half of New job: the day up front, on the one calendar (it may stay empty: the job waits on the Schedule's Unscheduled list and
@@ -96,23 +95,15 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   // The catalogue decides (Hannah, Nov 20 2026): a service with no price is quoted first, so "New quote" is the only button (no job exists until the quote is approved, Nov 22 2026);
   // a priced service leads with Add job and offers New quote beside it.
   const quoteFirst = Boolean(quotes) && service.price === undefined
-  const [sort, setSort] = useState<OpeningSort>("recommended")
   // the phone shows the recommended day as one card with "Other days" behind a press (heuristic review, problem 24); the office keeps the calendar open
   const [otherDays, setOtherDays] = useState(false)
-  const [pickedId, setPickedId] = useState<string | null>(null)
-  const town = ready && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.town : undefined
-  const best = useMemo(() => (bestTimes && town && !quoteFirst ? bestTimes(town, Number(shownMinutes) || service.slotMinutes, service.kind) : null), [bestTimes, town, quoteFirst, shownMinutes, service.slotMinutes, service.kind])
-  // the recommended row is the one preselected, the same opening the Unscheduled row suggests and the Schedule dialog marks
-  // set while rendering (React's "adjust state when a value changes"), once per opening list, never over a day the person chose
-  const [preselectedFor, setPreselectedFor] = useState<unknown>(null)
-  const top = best?.rows.find((r) => r.id === recommendedId(best.rows))
-  if (top && preselectedFor !== best && !day && !pickedId) {
-    setPreselectedFor(best)
-    setPickedId(top.id)
-    setDay(top.day)
-    setTime(top.start)
-    setPersonId(top.personId)
-  }
+  const client = choice.isNew ? undefined : data.clients.find((c) => c.id === choice.chosen)
+  const t = useJobTimes({
+    actions, bestTimes, ready: ready && !quoteFirst, propertyId: client?.properties?.[0]?.id, town: choice.isNew ? choice.person.town : client?.town,
+    serviceKey: service.key, kind: service.kind, slotMinutes: service.slotMinutes, zones: banded ? zoneCount : undefined, minutes, shownMinutes, day, time, personId, firstPersonId: people[0]?.id,
+    set: (p) => (setDay(p.day), setTime(p.time), p.personId !== undefined && setPersonId(p.personId)),
+  })
+  const live = t.live
 
   const submit = () => {
     const accessLine = choice.isNew && choice.person.access.trim() ? `Access: ${choice.person.access.trim()}` : ""
@@ -149,21 +140,10 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
           </Button>
         </div>
       ) : (
-        <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, t) => (setDay(d), setTime(t), setPickedId(null))} from={todayDay} timed clearable />
+        <DayField label="Day" hint="Optional." value={day} start={time} onChange={(d, at) => t.unpick(d, live ? "" : at)} from={todayDay} timed={!live} clearable />
       )}
 
-      {best && (!field || otherDays || !day) && (
-        <FindATime
-          bare
-          state={best.rows.length ? "results" : "none"}
-          openings={best.rows}
-          sort={sort}
-          onSort={setSort}
-          selectedId={pickedId}
-          estimated
-          onPick={(row) => (setPickedId(row.id), setDay(row.day), setTime(row.start), setPersonId(row.personId))}
-        />
-      )}
+      <JobTimes t={t} day={day} time={time} ready={ready} quoteFirst={quoteFirst} show={!field || otherDays || !day} />
 
       {banded && (
         <div>
@@ -215,7 +195,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
         {!field && (
           <div data-slot="new-job-actions" className="flex flex-wrap gap-2">
             {!quoteFirst && (
-              <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={() => submit()}>
+              <Button type="button" className="min-h-11" disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
                 Add job
               </Button>
             )}
@@ -239,7 +219,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       </div>
       {field && <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {!quoteFirst && (
-          <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => submit()}>
+          <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
             {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
           </Button>
         )}
