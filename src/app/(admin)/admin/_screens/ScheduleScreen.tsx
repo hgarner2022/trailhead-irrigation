@@ -158,7 +158,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
     <>
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
       {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
-      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.name.split(" ")[0] ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
+      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>
   )
