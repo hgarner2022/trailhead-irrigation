@@ -4,9 +4,12 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { routePeople } from "@/api/v1/people/handlers"
 import { loadBlocks } from "@/lib/jobber-feed"
+import { spansOfTimeOff } from "../time-off"
+import { loadTimeOff, spanOf } from "./time-off"
 import type { Town } from "@/lib/admin/types"
 import { addDays } from "../calendar"
-import { offerFor, openDaysFor, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferPerson, type Open } from "../offer"
+import { buildDrive, estimateDriveTimes, type DriveTimes } from "../drive-times"
+import { offerFor, openDaysFor, START_POINT, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferPerson, type Open } from "../offer"
 import { defaultMinutes, TIME_ZONE } from "../types"
 import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 
@@ -35,7 +38,12 @@ export interface OfferRequest {
   holder?: string
   /** the instant holds are read at; the clock when left out */
   now?: Date
+  /** where drive minutes come from; the straight-line estimate when left out. A road-time provider with the estimate as its fallback is handed in here, no caller changes */
+  driveTimes?: DriveTimes
 }
+
+/** Most distinct places the loader asks `DriveTimes` about at once; past it the rule reads the estimate inline (still marked estimated). */
+const MAX_DRIVE_PLACES = 400
 
 const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
 
@@ -86,7 +94,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
 
   const people = await routePeople({ db, organizationId: org })
   const rows = await db
-    .select({ id: s.visit.id, personId: s.visit.personId, day: s.visit.scheduledOn, start: s.visit.startTime, chosenBy: s.visit.startChosenBy, minutes: s.visit.durationMinutes, kind: s.visit.kind, town: s.property.town, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
+    .select({ id: s.visit.id, personId: s.visit.personId, day: s.visit.scheduledOn, start: s.visit.startTime, chosenBy: s.visit.startChosenBy, minutes: s.visit.durationMinutes, kind: s.visit.kind, town: s.property.town, address: s.property.address, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
     .from(s.visit)
     .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
     .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
@@ -95,7 +103,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     .filter((r) => r.personId && r.day && r.id !== req.visitId)
     // A Season Pass visit's start time is only the stack its day was ordered in unless somebody chose it (`start_chosen_by`, the stored fact): that is busy
     // time with no place in the day. A time somebody chose is a place in the day on any job; a one-off's start time is a time someone picked.
-    .map((r) => ({ personId: r.personId!, day: r.day!, start: r.season === null || r.chosenBy !== null ? r.start : null, minutes: r.minutes ?? defaultMinutes(r.kind), kind: r.kind, town: r.town, point: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null }))
+    .map((r) => ({ id: r.id, label: r.address.split(",")[0]?.trim() || null, personId: r.personId!, day: r.day!, start: r.season === null || r.chosenBy !== null ? r.start : null, minutes: r.minutes ?? defaultMinutes(r.kind), kind: r.kind, town: r.town, point: r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : null }))
   // A slot someone else is holding while they finish booking is busy until the hold runs out (read-time expiry: no job removes it).
   const holds = await db
     .select()
@@ -103,6 +111,8 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     .where(and(eq(s.slotHold.organizationId, org), gt(s.slotHold.expiresAt, req.now ?? new Date()), gte(s.slotHold.day, first), lte(s.slotHold.day, last), req.holder ? ne(s.slotHold.holder, req.holder) : undefined))
   for (const h of holds) booked.push({ personId: h.personId, day: h.day, start: h.startTime, minutes: h.minutes, kind: h.kind, town: req.town, point: null })
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
+  // A person's time off is busy time like a Jobber calendar block: nothing is offered in it (docs/plans/2026-11-25-scheduler-design.md, 6.1)
+  const timeOff = await loadTimeOff(db, org, first, last)
 
   // A Season Pass visit lands inside its season's window (the rule `visits.move` holds it to). A service with no dates of its own reads the window
   // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
@@ -115,14 +125,21 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     bookableTo = window.closes
   }
 
+  // Drive minutes for the places in play, from `DriveTimes` once per request (the estimate today, every result marked estimated). The rule stays pure and reads the lookup.
+  const place = { town: req.town, point }
+  const loci = [START_POINT, place, ...booked]
+  const times = loci.length <= MAX_DRIVE_PLACES ? await buildDrive(req.driveTimes ?? estimateDriveTimes, loci) : null
+
   const offerPeople: OfferPerson[] = people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))
   return {
     today,
     service: { minutes, kind: req.kind, bookableFrom, bookableTo },
-    property: { town: req.town, point },
+    property: place,
+    drive: times?.drive,
+    estimated: times?.estimated ?? true,
     people: offerPeople,
     booked,
-    blocked: blocks.flatMap(spansOfBlock),
+    blocked: [...blocks.flatMap(spansOfBlock), ...spansOfTimeOff(timeOff.map(spanOf))],
     count: req.count,
     page: req.page,
     excludeDays: req.excludeDays,

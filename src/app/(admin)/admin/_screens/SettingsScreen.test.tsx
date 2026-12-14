@@ -450,3 +450,56 @@ describe("SettingsScreen messages while texts are paused", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Texts are paused until the number is registered with the carriers (Twilio error 30034). Every text goes by email instead.")
   })
 })
+
+describe("SettingsScreen time off (live)", () => {
+  const withOff: AdminData = {
+    ...data,
+    timeOff: [
+      { id: "off_a", personId: "person_truck-1", day: "2026-11-20", startTime: "12:00", endTime: "14:00", note: null },
+      { id: "off_b", personId: "person_truck-1", day: "2026-11-21", startTime: null, endTime: null, note: "Away" },
+      // already past: not listed
+      { id: "off_old", personId: "person_truck-1", day: "2026-11-02", startTime: null, endTime: null, note: null },
+    ],
+  }
+  const actions = () => ({
+    add: vi.fn(async (): Promise<{ ok: true; data: { visitsInside: { id: string; label: string }[] } } | { ok: false; message: string }> => ({ ok: true, data: { visitsInside: [] } })),
+    remove: vi.fn(async () => ({ ok: true as const, data: undefined })),
+  })
+
+  it("draws no Time off row without the actions (the catalog)", () => {
+    render(<SettingsScreen data={withOff} today={TODAY} />)
+    expect(screen.queryByRole("button", { name: /^Add time off for/ })).toBeNull()
+  })
+
+  it("lists each person's upcoming time off in the People row's words, and Remove calls the action with that day's id", async () => {
+    const timeOffActions = actions()
+    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    expect(screen.getByText("Fri, Nov 20, 12 to 2 pm")).toBeInTheDocument()
+    expect(screen.getByText("Sat, Nov 21, all day")).toBeInTheDocument()
+    expect(screen.queryByText(/Nov 2, all day/)).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Remove time off Sat, Nov 21, all day for Ryan Garner" }))
+    expect(timeOffActions.remove).toHaveBeenCalledWith("off_b")
+  })
+
+  it("Add time off opens the Time off dialog for that person and sends what was entered; visits already inside are named and stay", async () => {
+    const timeOffActions = actions()
+    timeOffActions.add.mockResolvedValueOnce({ ok: true, data: { visitsInside: [{ id: "v1", label: "Cassie, Erie" }, { id: "v2", label: "Nick, Longmont" }] } })
+    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    await userEvent.click(screen.getByRole("button", { name: "Add time off for Tech Two" }))
+    const dialog = screen.getByRole("dialog", { name: "Time off" })
+    expect(within(dialog).queryByRole("combobox", { name: "Person" })).toBeNull()
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Note" }), "Dentist")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add time off" }))
+    expect(timeOffActions.add).toHaveBeenCalledWith({ personId: "person_truck-2", allDay: true, from: "2026-11-12", to: "2026-11-12", startTime: "12:00", endTime: "14:00", note: "Dentist" })
+    expect(await screen.findByRole("status")).toHaveTextContent("2 visits are inside this time. They stay where they are. Cassie, Erie, Nick, Longmont")
+  })
+
+  it("shows the API's refusal in the bar", async () => {
+    const timeOffActions = actions()
+    timeOffActions.add.mockResolvedValueOnce({ ok: false, message: "That did not go through." })
+    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    await userEvent.click(screen.getByRole("button", { name: "Add time off for Tech Two" }))
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Time off" })).getByRole("button", { name: "Add time off" }))
+    expect(await screen.findByRole("status")).toHaveTextContent("That did not go through.")
+  })
+})

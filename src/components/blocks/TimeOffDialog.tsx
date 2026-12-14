@@ -84,7 +84,8 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             <Switch.Thumb className="pointer-events-none block size-5 rounded-full bg-background shadow-sm transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0.5" />
           </Switch.Root>
         </FormRow>
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* one above the other: side by side the day is cut off ("Monday, Decemb…") */}
+        <div className="grid gap-4">
           <FormRow label="From" htmlFor={`${uid}-from`} error={tried ? problems.from : undefined}>
             <DayPopoverField id={`${uid}-from`} label="From" value={v.from} onChange={(d) => d && set("from", d)} from={earliest(initial.from)} />
           </FormRow>

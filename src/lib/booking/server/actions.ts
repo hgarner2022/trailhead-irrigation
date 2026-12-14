@@ -34,9 +34,18 @@ export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: n
   const days = first && q.until ? Math.min(60, Math.max(1, Math.round((Date.parse(q.until) - Date.parse(first)) / 86_400_000) + 1)) : 28
   try {
     const out = await callApi(ctx, scheduleSlots, { service: await bandKey(ctx, q.serviceKey, q.zones), zones: q.zones, town: q.town as never, ...(first ? { from: first } : {}), days })
-    const byDay = new Map<string, Set<string>>()
-    for (const d of out.data) for (const start of d.starts) byDay.set(d.day, (byDay.get(d.day) ?? new Set()).add(start))
-    return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, starts]) => ({ day, times: [...starts].sort().map((start) => ({ start })) }))
+    // each start once (two people free at one start is one choice); the one the engine marked `recommended` carries the mark, so the form can say "Recommended" under it
+    const byDay = new Map<string, Map<string, boolean>>()
+    for (const d of out.data) {
+      const day = byDay.get(d.day) ?? new Map<string, boolean>()
+      for (const x of d.slots) day.set(x.start, Boolean(day.get(x.start) || x.recommended))
+      byDay.set(d.day, day)
+    }
+    return [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, starts]) => ({
+      day,
+      ...([...starts.values()].some(Boolean) ? { best: true } : {}),
+      times: [...starts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, recommended]) => (recommended ? { start, best: true } : { start })),
+    }))
   } catch {
     return []
   }

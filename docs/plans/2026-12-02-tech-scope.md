@@ -131,11 +131,16 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `photos.update` | PATCH `write` | No | Refused: showing a photo to the customer stays the office's (`access.ts`). | `keeps the admin-only calls closed to a tech`; sweep |
 | `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
+| `schedule.check` | POST `read` | Yes, own records | `refs` names the visit, the property and the person: a colleague's answers not found for the whole call. Only reports; writes nothing. | sweep |
+| `schedule.findTime` | GET `read` | Yes, own rows | `refs` names the property, the person and the visit; the rows are cut to the tech's own schedule (`canSeePerson`), so no colleague is named and the neighbour line and the conflict words come from the tech's own visits only. Writes nothing. | sweep (the answer holds nothing of a colleague's) |
 | `schedule.day` | GET `read` | Yes, own records | `inScope` on the visit; a person filter must be themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `schedule.offerDays` | GET `read` | Yes, own rows | Offered days, cut to the tech's own starts (`ownOffers`); a day with none of theirs is not offered. | sweep (answer holds nothing of a colleague's) |
 | `schedule.run` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `schedule.suggest` | POST `read` | Yes, own records | Each `visitIds` entry is checked (`refs`: a colleague's visit answers not found for the whole call); the days are cut to the tech's own starts (`ownOffers`). Writes nothing. | sweep |
 | `schedule.slots` | GET `read` | Yes, own rows | Open days and starts, cut to the tech's own (`canSeePerson`): no colleague is named. | sweep (answer holds nothing of a colleague's) |
+| `schedule.timeOff.add` | POST `write` | Yes, own records | `personId` as a `person` ref: a colleague (and a person who does not exist) answers not found before the handler runs; an admin adds anyone's. Adding over visits lists them in `visitsInside` and moves nothing. | `schedule.timeOff` tests; sweep |
+| `schedule.timeOff.list` | GET `read` | Yes, own rows | An optional `personId` is a `person` ref; the rows are cut to the tech's own (`canSeePerson`). | `schedule.timeOff` tests; sweep |
+| `schedule.timeOff.remove` | DELETE `write` | Yes, own rows | The row's person must be one they may open (`canSeePerson`); a colleague's, a removed row and a missing id all answer not found. | `schedule.timeOff` tests; sweep |
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |

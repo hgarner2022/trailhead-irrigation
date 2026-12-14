@@ -450,7 +450,11 @@ export const ScheduleVisitToJobPageTest: Story = {
     // a visit on a day the suggestions do not include opens on the calendar; go back to the suggestions
     await userEvent.click(await within(dialog).findByRole("button", { name: "Back to suggestions" }))
     const list = await within(dialog).findByRole("radiogroup", { name: "Openings" })
-    await userEvent.click((await within(list).findAllByRole("radio"))[0]!)
+    // The score recommends Monday of next week (next to another Firestone visit, no added driving) over this Friday (+43 minutes): one open day's wait
+    // for 43 minutes saved. This walk takes the opening inside the week on screen, so the moved block can be counted on the calendar below.
+    const radios = await within(list).findAllByRole("radio")
+    await expect(radios[0]).toHaveTextContent("Recommended")
+    await userEvent.click(radios.find((r) => /Fri, Nov 13/.test(r.textContent ?? ""))!)
     await userEvent.click(await within(dialog).findByRole("button", { name: /Move and notify the customer/ }))
     await expect(await body.findByText(/^Moved to /)).toBeInTheDocument()
     await userEvent.click(await c.findByRole("link", { name: "Schedule" }))

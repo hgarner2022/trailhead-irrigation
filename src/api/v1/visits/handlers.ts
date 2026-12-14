@@ -23,7 +23,8 @@ import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
 import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
-import { OfferOut } from "../schedule/offers"
+import { AnyOfferOut, readsWhy } from "../schedule/offers"
+import { customerOffers } from "@/lib/scheduling/customer-view"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { emitEvent } from "../webhooks/deliver"
@@ -292,11 +293,11 @@ export const visitsAreaDays = defineHandler({
   visitLink: true,
   summary: "The days a visit with a season window (a turn-on, inspection or blowout, on a pass or a one-off job) could take, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length in someone's hours, soonest days first with nearness to work already on the road ordering them. Up to `count` (default three, at most five; the portal's Reschedule asks for five), never the visit's present day. `days` is the dates in order; `offers` adds each day's label, whether it is the one to preselect, and the open start times with the person each belongs to. A customer asks only about their own visit, and only until 24 hours before its day.",
   input: z.object({ id: Id, count: z.coerce.number().int().min(1).max(MAX_OFFERED).optional().describe("How many days to offer; three when left out."), page: z.coerce.number().int().min(0).max(10).optional().describe("0 is the soonest five days; 1 the next five, ranked the same way.") }),
-  output: z.object({ days: z.array(Day), offers: z.array(OfferOut) }),
+  output: z.object({ days: z.array(Day), offers: z.array(AnyOfferOut).describe("The office reads the full offer; a customer or a one-visit link reads each day's open times with one marked `recommended` and nothing about why.") }),
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
     const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
-    return { days: offers.map((o) => o.day), offers }
+    return { days: offers.map((o) => o.day), offers: readsWhy(ctx) ? offers : customerOffers(offers) }
   },
 })
 

@@ -8,6 +8,7 @@ import { callApi } from "../../core/call"
 import { resetPublicRate } from "../../core/public-rate"
 import { apiDb, passJobOf, setPass, ctxFor, customerPerson, owner } from "../../test-helpers"
 import { scheduleHold } from "../schedule/handlers"
+import type { OfferOut } from "../schedule/offers"
 import { visitsAreaDays, visitsMove, visitsPick } from "./handlers"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { runSchedule } from "@/lib/scheduling/server/run"
@@ -35,8 +36,12 @@ const me = () => ctxFor(db, customerPerson(customerId, "p3@example.com"), NOW)
 const visitRow = async (id: string) => (await db.select().from(s.visit).where(eq(s.visit.id, id)))[0]!
 
 /** An open day and start, one the customer may still change (not tomorrow), from the one offer rule. */
+const office = () => ctxFor(db, owner, NOW)
+/** The offers as the office reads them (with the person of each start): a customer is never told who is free, so a test that needs the person asks as the office. */
+const officeOffers = async (id: string, count = 5) => (await callApi(office(), visitsAreaDays, { id, count })).offers as OfferOut[]
+
 async function anOpenSlot(visitId = "p3-turn-on", skip = 0) {
-  const { offers } = await callApi(me(), visitsAreaDays, { id: visitId, count: 5 })
+  const offers = await officeOffers(visitId)
   const picks = offers.filter((o) => o.day >= "2027-04-22").flatMap((o) => o.slots.map((x) => ({ day: o.day, start: x.start, personId: x.personId })))
   return picks[skip]!
 }
@@ -122,7 +127,7 @@ describe("two callers booking the same slot at once", () => {
   it("exactly one wins and the other is refused", async () => {
     const { day, start } = await anOpenSlot("p3-turn-on", 2)
     // a second customer's visit competing for the same time with the same person
-    const { offers } = await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })
+    const offers = await officeOffers("p3-turn-on")
     const slot = offers.find((o) => o.day === day)!.slots.find((x) => x.start === start)!
     const jobA = await passJobOf(db, "p3")
     const [b] = await db.select().from(s.visit).where(eq(s.visit.id, "p3-blowout"))
@@ -212,7 +217,7 @@ describe("schedule.hold", () => {
 
   it("lets go of what a booking no longer asks for, and refuses one caller holding more than the limit", async () => {
     await db.delete(s.slotHold)
-    const { offers } = await callApi(me(), visitsAreaDays, { id: "p3-blowout", count: 5 })
+    const offers = await officeOffers("p3-blowout")
     const all = offers.flatMap((o) => o.slots.map((x) => ({ kind: "blowout" as const, town: "Erie" as const, zones: 8, season: 2027, day: o.day, start: x.start, personId: x.personId })))
     expect(all.length).toBeGreaterThan(MAX_HELD_SLOTS + 1)
     const first = all.slice(0, 2)

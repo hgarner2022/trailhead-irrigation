@@ -7,7 +7,7 @@
 import type { Person, Town, Visit } from "./types"
 import { dayVisits, worksOn } from "./calendar"
 import { defaultMinutes } from "@/lib/scheduling/types"
-import { hoursMinutes } from "./people"
+import { hoursMinutes, hoursOf } from "./people"
 
 /** The length of the default working day in minutes: 9 to 5, what a person with no saved hours works. */
 export const DEFAULT_DAY_MINUTES = 8 * 60
@@ -22,11 +22,41 @@ export interface DayFill {
   towns: { town: Town; count: number }[]
 }
 
-export function dayFill(visits: Visit[], day: string, people: Pick<Person, "workingDays" | "seasonStart" | "seasonEnd" | "hoursStart" | "hoursEnd">[], timeZone: string): DayFill {
+/** One person's time off on a day, as the calendar draws it: minutes from midnight, both null for the whole day. */
+export interface DayOff {
+  personId: string
+  day: string
+  start: number | null
+  end: number | null
+}
+
+const clockMinutes = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+
+/** The minutes of a person's working day that their time off takes (overlapping spans counted once; the whole day takes all of it). */
+function offMinutes(p: Pick<Person, "hoursStart" | "hoursEnd">, spans: readonly DayOff[]): number {
+  const { start, end } = hoursOf(p)
+  const open = clockMinutes(start)
+  const close = clockMinutes(end)
+  if (spans.some((o) => o.start === null || o.end === null)) return Math.max(0, close - open)
+  let total = 0
+  let reach = open
+  for (const o of [...spans].sort((a, b) => a.start! - b.start!)) {
+    const from = Math.max(o.start!, reach, open)
+    const to = Math.min(o.end!, close)
+    if (to > from) {
+      total += to - from
+      reach = to
+    }
+  }
+  return total
+}
+
+export function dayFill(visits: Visit[], day: string, people: (Pick<Person, "workingDays" | "seasonStart" | "seasonEnd" | "hoursStart" | "hoursEnd"> & { id?: string })[], timeZone: string, timeOff: readonly DayOff[] = []): DayFill {
   const stops = dayVisits(visits, day, undefined, timeZone)
   const present = people.filter((p) => worksOn(p, day) && (!p.seasonStart || day >= p.seasonStart.slice(0, 10)) && (!p.seasonEnd || day <= p.seasonEnd.slice(0, 10)))
   const working = present.length
-  const available = present.reduce((n, p) => n + hoursMinutes(p), 0)
+  // a person's time off on the day is hours they cannot be booked: it comes off their open time
+  const available = present.reduce((n, p) => n + Math.max(0, hoursMinutes(p) - offMinutes(p, timeOff.filter((o) => o.day === day && o.personId === p.id))), 0)
   const booked = stops.reduce((n, v) => n + (v.minutes ?? defaultMinutes(v.kind)), 0)
   const counts = new Map<Town, number>()
   for (const v of stops) counts.set(v.town, (counts.get(v.town) ?? 0) + 1)

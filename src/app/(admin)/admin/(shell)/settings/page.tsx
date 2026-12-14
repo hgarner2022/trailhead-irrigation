@@ -7,17 +7,19 @@ import { requireAdmin } from "@/lib/auth/guard"
 import { isAdminRole } from "@/lib/roles"
 import { createApiKey, revokeApiKey, saveSettings } from "../actions"
 import { loadKeys } from "../settings-keys"
+import { addTimeOff, removeTimeOff } from "../time-off-actions"
 
 export const metadata: Metadata = { title: "Settings" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
 const actions = { save: saveSettings, createKey: createApiKey, revokeKey: revokeApiKey }
+const timeOffActions = { add: addTimeOff, remove: removeTimeOff }
 
 export default async function SettingsPage() {
   const principal = await requireAdmin()
   // Settings (services, billing, messages, API keys, people and roles) is admin-only: a tech is sent Home, and the API refuses the calls too.
   if (!isAdminRole(principal.role)) redirect("/admin")
   const [data, keys] = await Promise.all([getAdminData("live"), loadKeys(principal)])
-  return <SettingsScreen data={data} today={new Date().toISOString()} who={principal.email} keys={keys} actions={actions} />
+  return <SettingsScreen data={data} today={new Date().toISOString()} who={principal.email} keys={keys} actions={actions} timeOffActions={timeOffActions} />
 }

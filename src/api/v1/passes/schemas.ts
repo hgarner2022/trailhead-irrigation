@@ -50,14 +50,13 @@ export const ChosenDay = z
   .object({
     kind: z.enum(["turn-on", "inspection", "blowout"]),
     day: Day,
-    personId: Id.optional().describe("The person offered with the day."),
+    personId: Id.optional().describe("The person offered with the day. A customer is never told who is free (the offers carry no person), so it is left out: the person whose slot is open at that start takes it."),
     truckId: Id.optional().describe("Alias of personId, kept for one season: the same id."),
-    start: z.string().regex(/^\d{2}:\d{2}$/).describe("HH:MM, the start of the two-hour window offered with the day."),
+    start: z.string().regex(/^\d{2}:\d{2}$/).describe("HH:MM, the start of the exact time offered with the day."),
   })
-  .refine((d) => d.personId !== undefined || d.truckId !== undefined, { message: "Give the person offered with the day", path: ["personId"] })
 
-/** A chosen day as the pass modules take it: the person under one name. */
-export const chosenDay = (d: z.infer<typeof ChosenDay>) => ({ kind: d.kind, day: d.day, start: d.start, personId: (d.personId ?? d.truckId)! })
+/** A chosen day as the pass modules take it: the person under one name, or none. */
+export const chosenDay = (d: z.infer<typeof ChosenDay>) => ({ kind: d.kind, day: d.day, start: d.start, personId: d.personId ?? d.truckId })
 
 export const passCreateInput = z.object({
   passId: Id.optional().describe("The pending pass this checkout already holds; when it is still pending for the same email it is updated instead of a second one being made."),

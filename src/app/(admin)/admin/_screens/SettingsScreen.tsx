@@ -11,7 +11,11 @@ import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import { DEFAULT_BILLING, DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
 import { SERVICE_LIST } from "@/lib/services"
 import { checklistFor } from "@/lib/checklists"
-import type { Outcome } from "./action-types"
+import type { Outcome, TimeOffActions } from "./action-types"
+import { dayOf } from "@/lib/admin/calendar"
+import { TIME_ZONE } from "@/lib/admin/format"
+import { timeOffRowsOf } from "@/lib/admin/schedule-live"
+import { timeOffWords } from "./design/schedule-prototype-model"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
 import { ApiKeys } from "./settings-tabs/ApiKeys"
@@ -49,8 +53,10 @@ export interface SettingsScreenProps {
   readOnly?: boolean
   /** Save and the key buttons; server actions in the app. Without them the screen only edits locally, as in the catalog. */
   actions?: SettingsActions
-  /** People's Time off rows (the prototype passes it: the Schedule only draws the band); the live admin leaves it off for now */
+  /** People's Time off rows, when a host builds them itself (the prototype's walkthrough: the calendar's own store) */
   timeOff?: PeopleTimeOff
+  /** the live time off: Add and Remove, server actions in the app. The rows come from `data.timeOff`. Without them (and without `timeOff`) People draws no Time off row. */
+  timeOffActions?: TimeOffActions
 }
 
 export interface SettingsActions {
@@ -67,7 +73,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "keys", label: "API keys" },
 ]
 
-export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff }: SettingsScreenProps) {
+export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
   const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
     // the live data carries each service's checklist (the saved template, else the default); the catalogue's fixtures carry the default
@@ -143,6 +149,31 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
       setMessage(out.ok ? "Saved just now" : out.message)
     })
   }
+  // Time off acts at once, like a key (it is not part of Save): Add and Remove call the actions, the page refreshes with what the API holds, and a refusal, or the visits already
+  // inside the time off ("2 visits are inside this time. They stay where they are."), shows in the bar.
+  const todayDay = dayOf(today, TIME_ZONE)
+  const timeOff: PeopleTimeOff | undefined =
+    given ??
+    (timeOffActions
+      ? {
+          list: timeOffRowsOf(data.timeOff ?? []).filter((o) => o.day >= todayDay),
+          words: timeOffWords,
+          today: todayDay,
+          onAdd: async (v) => {
+            const out = await timeOffActions.add(v)
+            setFailed(!out.ok)
+            if (!out.ok) return setMessage(out.message)
+            const inside = out.data.visitsInside
+            const one = inside.length === 1
+            setMessage(inside.length ? `${inside.length} ${one ? "visit is" : "visits are"} inside this time. ${one ? "It stays" : "They stay"} where ${one ? "it is" : "they are"}. ${inside.map((x) => x.label).join(", ")}` : "")
+          },
+          onRemove: async (id) => {
+            const out = await timeOffActions.remove(id)
+            setFailed(!out.ok)
+            setMessage(out.ok ? "" : out.message)
+          },
+        }
+      : undefined)
   const open = tab ?? "people"
   const label = TABS.find((x) => x.value === open)!.label
 

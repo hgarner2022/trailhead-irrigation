@@ -40,9 +40,13 @@ const activate = (passId: string, session: string) => {
 describe("the days picked at checkout", () => {
   it("are held on the pending pass's visits, then scheduled with their window when the card is saved", async () => {
     const [turnOn, blowout] = [(await offer("turn-on")).days[1]!, (await offer("blowout")).days[0]!]
-    const pass = await start("days1@example.com", [{ kind: "turn-on", day: turnOn.day, personId: turnOn.personId, start: turnOn.start }, { kind: "blowout", day: blowout.day, personId: blowout.personId, start: blowout.start }])
+    // the checkout visitor is never told who is free: the days carry no person, and the open slot at that start names its own
+    expect(turnOn).not.toHaveProperty("personId")
+    const pass = await start("days1@example.com", [{ kind: "turn-on", day: turnOn.day, start: turnOn.start }, { kind: "blowout", day: blowout.day, start: blowout.start }])
     let rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
-    expect(rows.map((v) => [v.kind, v.status, v.scheduledOn, v.personId])).toEqual(expect.arrayContaining([["turn-on", "unscheduled", turnOn.day, turnOn.personId], ["blowout", "unscheduled", blowout.day, blowout.personId]]))
+    expect(rows.map((v) => [v.kind, v.status, v.scheduledOn, typeof v.personId])).toEqual(expect.arrayContaining([["turn-on", "unscheduled", turnOn.day, "string"], ["blowout", "unscheduled", blowout.day, "string"]]))
+    const turnOnPerson = rows.find((v) => v.kind === "turn-on")!.personId
+    const blowoutPerson = rows.find((v) => v.kind === "blowout")!.personId
     const active = await activate(pass.id, "cs_d1")
     expect(active.visits.map((v) => [v.kind, v.status, v.scheduledOn])).toEqual(expect.arrayContaining([["turn-on", "scheduled", turnOn.day], ["blowout", "scheduled", blowout.day]]))
     rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
@@ -60,14 +64,15 @@ describe("the days picked at checkout", () => {
     const scheduled = await eventsOf(db, { kind: "visit.scheduled", jobId: row.jobId })
     expect(scheduled).toHaveLength(2)
     expect(scheduled).toEqual(expect.arrayContaining([
-      expect.objectContaining({ about: "visit", who: "system", detail: { name: "Spring turn-on", day: turnOn.day, from: null, personId: turnOn.personId } }),
-      expect.objectContaining({ about: "visit", who: "system", detail: { name: "Fall blowout", day: blowout.day, from: null, personId: blowout.personId } }),
+      expect.objectContaining({ about: "visit", who: "system", detail: { name: "Spring turn-on", day: turnOn.day, from: null, personId: turnOnPerson } }),
+      expect.objectContaining({ about: "visit", who: "system", detail: { name: "Fall blowout", day: blowout.day, from: null, personId: blowoutPerson } }),
     ]))
   })
 
   it("hold the same day when the person is given as `truckId` with the legacy truck id, and the scheduled event names the person both ways", async () => {
     await db.insert(s.webhookEndpoint).values({ id: "hook-days", organizationId: ORG, url: "https://hooks.example.com/days", secret: "whsec_x", events: ["visit.scheduled"] })
-    const ryan = (await offer("turn-on")).days.find((d) => d.personId === "person_truck-1")!
+    // asked as the office, which is told who is free
+    const ryan = (await callApi(ctxFor(db, { kind: "api-key", id: "k-read", organizationId: ORG, scopes: ["read"] }, NOW), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 })).days.find((d) => d.personId === "person_truck-1")!
     expect(ryan).toBeDefined()
     const pass = await start("days-legacy@example.com", [{ kind: "turn-on", day: ryan.day, truckId: "truck-1", start: ryan.start }])
     const rows = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
