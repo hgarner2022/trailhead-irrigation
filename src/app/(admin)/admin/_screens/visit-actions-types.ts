@@ -1,5 +1,6 @@
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { OfferedDay } from "@/lib/admin/schedule-offers"
+import type { FindQuery, FoundTimes, PlaceProblems } from "@/lib/admin/find-times"
 import type { AddNote, ChecklistActions, Outcome, PhotoActions } from "./action-types"
 
 /** Where a visit was before a routine action, so Undo can put it back. */
@@ -120,6 +121,12 @@ export interface VisitActions {
   sendCardUpdateLink: (passId: string) => Promise<Outcome>
   /** `schedule.suggest`: the days the offer rule gives each of these visits (by visit id), read after the Schedule has drawn; it only reads. Without it (the catalog) the live Schedule suggests nothing */
   suggest?: (visitIds: string[]) => Promise<Outcome<Record<string, OfferedDay[]>>>
+  /** New job's Find a time (`schedule.findTime`, `schedule.check`): the ranked openings for an address and a service, one day's open starts, and what a hand-picked day breaks; they only read */
+  times?: {
+    find: (q: FindQuery) => Promise<Outcome<FoundTimes>>
+    day: (q: FindQuery & { day: string }) => Promise<Outcome<FoundTimes>>
+    check: (q: FindQuery & { day: string; personId: string; start?: string }) => Promise<Outcome<PlaceProblems>>
+  }
   createVisit: (input: NewVisitInput) => Promise<Outcome<{ id: string; jobId: string }>>
   /** New pass: `passes.sell`, the pass active from the start with no card step */
   sellPass: (input: NewPassInput) => Promise<Outcome<SoldPass>>
