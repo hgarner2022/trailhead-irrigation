@@ -105,8 +105,14 @@ export const scheduleTimeOffAdd = defineHandler({
     if (days.length > MAX_DAYS || days[days.length - 1] !== toDay) throw new ApiError("unprocessable", `At most ${MAX_DAYS} days at a time.`)
     const person = await loadPerson(ctx, await resolvePersonId(ctx, input.personId))
     const base = { organizationId: ctx.organizationId, personId: person.id, startTime: input.startTime ?? null, endTime: input.endTime ?? null, note: input.note || null, createdBy: byPrincipal(ctx) }
-    const rows = await ctx.db.insert(s.timeOff).values(days.map((d) => ({ ...base, fromDay: d, toDay: d }))).returning()
-    await logSettingsChanges(ctx, [{ field: `${person.name} time off`, from: "None", to: words({ fromDay: input.fromDay, toDay, startTime: base.startTime, endTime: base.endTime }) }])
+    // A day already off for the same hours is not added a second time (a second press, or a span that overlaps one saved earlier): the saved row is answered.
+    const saved = (await loadTimeOff(ctx.db, ctx.organizationId, input.fromDay, toDay, person.id)).filter((r) => r.fromDay === r.toDay && r.startTime === base.startTime && r.endTime === base.endTime)
+    const have = new Map(saved.map((r) => [r.fromDay, r]))
+    const fresh = days.filter((d) => !have.has(d))
+    const added = fresh.length ? await ctx.db.insert(s.timeOff).values(fresh.map((d) => ({ ...base, fromDay: d, toDay: d }))).returning() : []
+    const byDay = new Map(added.map((r) => [r.fromDay, r]))
+    const rows = days.map((d) => (byDay.get(d) ?? have.get(d))!)
+    if (fresh.length) await logSettingsChanges(ctx, [{ field: `${person.name} time off`, from: "None", to: words({ fromDay: input.fromDay, toDay, startTime: base.startTime, endTime: base.endTime }) }])
     return { data: rows.map(out), visitsInside: await visitsInside(ctx, { personId: person.id, fromDay: input.fromDay, toDay, startTime: base.startTime, endTime: base.endTime }) }
   },
 })
