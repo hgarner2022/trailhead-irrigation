@@ -56,3 +56,20 @@ describe("dayFill", () => {
     expect(hoursWords(0)).toBe("0 min")
   })
 })
+
+describe("dayFill with time off", () => {
+  const ryan = { id: "p1", workingDays: ["mon", "tue", "wed", "thu", "fri"] as Person["workingDays"] }
+  it("takes a person's blocked hours off their open time, and the whole day all of it; another day's time off counts for nothing", () => {
+    const base = dayFill([], "2026-11-24", [ryan], TZ).openMinutes
+    expect(base).toBe(DEFAULT_DAY_MINUTES)
+    expect(dayFill([], "2026-11-24", [ryan], TZ, [{ personId: "p1", day: "2026-11-24", start: 13 * 60, end: 15 * 60 }]).openMinutes).toBe(DEFAULT_DAY_MINUTES - 120)
+    expect(dayFill([], "2026-11-24", [ryan], TZ, [{ personId: "p1", day: "2026-11-24", start: null, end: null }]).openMinutes).toBe(0)
+    expect(dayFill([], "2026-11-24", [ryan], TZ, [{ personId: "p1", day: "2026-11-25", start: null, end: null }]).openMinutes).toBe(base)
+  })
+
+  it("counts overlapping spans once and clips time outside the person's hours", () => {
+    const off = [{ personId: "p1", day: "2026-11-24", start: 12 * 60, end: 14 * 60 }, { personId: "p1", day: "2026-11-24", start: 13 * 60, end: 15 * 60 }, { personId: "p1", day: "2026-11-24", start: 16 * 60, end: 19 * 60 }]
+    expect(dayFill([], "2026-11-24", [ryan], TZ, off).openMinutes).toBe(DEFAULT_DAY_MINUTES - 180 - 60)
+  })
+})
+

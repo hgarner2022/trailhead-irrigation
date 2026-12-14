@@ -21,7 +21,7 @@ import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows"
 import { groupUndelivered, NUMBER_CODES, type UndeliveredAttention } from "./undelivered"
 import type {
   AdminInvoice, AdminPayment, SoldJob, AdminData, Attention, BusyBlock, Client, Consent, Invoice, Message, MessageKind, MonthTotal, Pass, PassVisit, Quote, SettingsChange,
-  Person, ServiceItem, AreaGroup, OrganizationSettings, Property, Town, Visit, VisitKind, VisitStatus, Yard,
+  Person, ServiceItem, AreaGroup, OrganizationSettings, Property, TimeOffItem, Town, Visit, VisitKind, VisitStatus, Yard,
 } from "./types"
 
 const ZONE = "America/Denver"
@@ -111,6 +111,8 @@ export interface ShapeInput {
   /** the caller has no write scope (a tech): their stories drop the messages about money and show no email */
   techView?: boolean
   blocks: BusyBlock[]
+  /** a person's time off, one row a day, from a week ago on; absent in the fixtures */
+  timeOff?: TimeOffItem[]
   /** every service, inactive ones included; absent in the fixtures */
   services?: ServiceItem[]
   /** the photos the caller may see (a tech's only for the visits they had), oldest first; absent in the fixtures */
@@ -372,7 +374,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   return {
     organizationId: i.organizationId, syncedAt: iso(i.syncedAt), clients, visits, ...(soldJobs ? { jobs: soldJobs } : {}), quotes, invoices, passes,
     monthTotals: monthTotals({ ...i, paymentRows: rows }), attention: attention(i, passes, visitRows(i, appVisits, visits, soldJobs ?? [])), settings: { ...i.settings, people: i.people, areas: i.areas }, billing: rule,
-    settingsChanges: i.settingsChanges, messages, blocks: i.blocks, ...(i.services ? { services: i.services } : {}),
+    settingsChanges: i.settingsChanges, messages, blocks: i.blocks, ...(i.timeOff ? { timeOff: i.timeOff } : {}), ...(i.services ? { services: i.services } : {}),
     ...(i.photos ? { photos: i.photos } : {}), ...(i.photosConfigured !== undefined ? { photosConfigured: i.photosConfigured } : {}),
   }
 }
