@@ -116,6 +116,16 @@ describe("opening a job", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
+  it("on a phone a job with a visit today says Today once: the pill says it, so the day line does not repeat it", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(max-width: 767px)", media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const visits = jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12" } : v))
+    view({ data: { ...jobsData, visits } })
+    const today = [...document.querySelectorAll<HTMLElement>('[data-slot="data-grid-card"]')].filter((c) => c.textContent!.includes("Today"))
+    expect(today.length).toBeGreaterThan(0)
+    for (const card of today) expect(card.textContent!.match(/Today/g)).toHaveLength(1)
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 1024px)", media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  })
+
   it("an old ?job= address on the page goes to the job's page", async () => {
     const replace = vi.fn()
     vi.spyOn(await import("next/navigation"), "useRouter").mockReturnValue({ push: vi.fn(), replace, refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() } as never)
