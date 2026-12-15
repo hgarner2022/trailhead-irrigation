@@ -77,7 +77,7 @@ export const CancelRefused: Story = {
     const ui = body(canvasElement)
     await userEvent.click(await ui.findByRole("button", { name: "More" }))
     await userEvent.click(await ui.findByRole("menuitem", { name: "Cancel visit" }))
-    await userEvent.click(await ui.findByRole("button", { name: "Cancel visit" }))
+    await userEvent.click(await ui.findByRole("button", { name: "Cancel and text the customer" }))
     await expect(await ui.findByText("This job has a payment. Refund it first.")).toBeInTheDocument()
   },
 }
