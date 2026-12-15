@@ -150,7 +150,7 @@ export function canceledByUsEmail(d: CanceledByUsData): RenderedEmail {
   const when = d.day ? ` on ${longDay(d.day)}` : ""
   const money = d.paid > 0 ? `The ${dollars(d.paid)} you paid stays as it is.` : "Nothing was charged."
   const out = customerDoc(d, {
-    preheader: `Text or call Ryan at ${BUSINESS.phone}.`,
+    preheader: `See your visit in your ${ACCOUNT_NAME}.`,
     title: `Your ${d.serviceName} is canceled`,
     lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${money}`,
     parts: [...(noteLine(d.note) ? [paragraph(noteLine(d.note))] : []), paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
