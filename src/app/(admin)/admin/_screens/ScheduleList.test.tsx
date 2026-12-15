@@ -278,8 +278,11 @@ describe("VisitsScreen", () => {
     expect(ask().getByText(/\$145 will not be charged/)).toBeInTheDocument()
     expect(ask().getByRole("button", { name: "Keep it" })).toBeInTheDocument()
     expect(a.cancel).not.toHaveBeenCalled()
-    await userEvent.click(ask().getByRole("button", { name: "Cancel visit" }))
-    expect(a.cancel).toHaveBeenCalledWith("a")
+    // the customer can be texted, so the confirm is the choice: the text is the primary, quiet is under the caret (VisitCancel.test.tsx has the rest)
+    expect(ask().queryByRole("button", { name: "Cancel visit" })).toBeNull()
+    await userEvent.click(ask().getByRole("button", { name: "More ways to cancel" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Cancel without texting" }))
+    expect(a.cancel).toHaveBeenCalledWith("a", undefined, undefined)
   })
 
   it("Send a text calls its action with the words and refuses an empty one", async () => {

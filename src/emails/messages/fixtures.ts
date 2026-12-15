@@ -7,7 +7,8 @@ import type {
   AdminAlertData, BookingConfirmationData, CancelledData, CardExpiringData, CardFailedData, InvoiceData, NotClosedCrewData, PurchaseConfirmationData, ReceiptData, RenewalData, SignInData,
   VisitCancelledData, VisitData,
 } from "../types"
-import type { CanceledByUsData, RefundData, TipsData } from "../prototypes"
+import type { CanceledByUsData } from "../account-messages"
+import type { RefundData, TipsData } from "../prototypes"
 import type { NewRequestStaffData, QuoteDecidedStaffData, QuoteEmailData, RequestReceivedData } from "../design/quote-messages"
 import type { PreferenceRequestData } from "../design/preference-request"
 

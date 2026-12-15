@@ -445,6 +445,7 @@ export type MessageKind =
   | "purchase-confirmation"
   | "booking-confirmation"
   | "visit-cancelled"
+  | "visit-cancelled-by-us"
   | "date-set"
   | "date-moved"
   | "day-before"

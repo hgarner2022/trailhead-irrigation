@@ -54,6 +54,7 @@ export const MESSAGE_KIND_WORDS: Record<string, string> = {
   "card-expiring": "card expiring",
   cancelled: "cancellation",
   "visit-cancelled": "visit canceled",
+  "visit-cancelled-by-us": "visit canceled by us",
   renewal: "renewal",
   note: "message from the office",
 }

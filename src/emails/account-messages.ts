@@ -1,4 +1,4 @@
-import { ACCOUNT_NAME, BUSINESS, SEE_JOB, dollars, longDay } from "./format"
+import { ACCOUNT_NAME, BUSINESS, SEE_JOB, dollars, longDay, noteLine } from "./format"
 import { doneWords, linesOf, sentence } from "./job-table"
 import { button, customerDoc, links, paragraph, small, summary, type Part } from "./layout"
 import { visitReport } from "./visit-report"
@@ -128,4 +128,33 @@ export function renewalEmail(d: RenewalData): RenderedEmail {
     ...(d.unsubscribeUrl ? { unsubscribeUrl: d.unsubscribeUrl } : {}),
   })
   return { subject: `Reserve your ${d.season} turn-on and blowout`, ...out }
+}
+
+export interface CanceledByUsData {
+  origin: string
+  firstName: string
+  accountUrl: string
+  signInUrl: string
+  serviceName: string
+  address: string
+  day: string | null
+  /** whole dollars already paid on the job; 0 when nothing was paid */
+  paid: number
+  visitUrl: string
+  /** Ryan's one line, said after the money sentence; the text carries it the same way */
+  note?: string
+}
+
+/** A visit the office canceled, sent only when the office presses Cancel and text the customer (kind `visit-cancelled-by-us`). The fact, what is and is not charged (the same two sentences as a canceled-by-you visit, without the promise), and the phone. */
+export function canceledByUsEmail(d: CanceledByUsData): RenderedEmail {
+  const when = d.day ? ` on ${longDay(d.day)}` : ""
+  const money = d.paid > 0 ? `The ${dollars(d.paid)} you paid stays as it is.` : "Nothing was charged."
+  const out = customerDoc(d, {
+    preheader: `Text or call Ryan at ${BUSINESS.phone}.`,
+    title: `Your ${d.serviceName} is canceled`,
+    lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${money}`,
+    parts: [...(noteLine(d.note) ? [paragraph(noteLine(d.note))] : []), paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
+    why: "You are getting this because a visit of yours was canceled.",
+  })
+  return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }
 }

@@ -1,4 +1,4 @@
-// PROTOTYPE messages: the three that do not exist in the app yet (refund receipt, a visit the office canceled, the tips email), built on the one live frame
+// PROTOTYPE messages: the two that do not exist in the app yet (refund receipt, the tips email), built on the one live frame
 // (src/emails/layout.ts) so they look exactly like the live emails. Nothing sends them and `render.ts` does not list them; whoever wires one adds a line to
 // `EMAIL_TEMPLATES`, a queue site and a kind (inventory section 7, step 4). Each sentence of them comes from a sourced one: the fact, the amount, the street, the phone.
 import { BUSINESS, SEE_JOB, dollars, longDay } from "./format"
@@ -34,33 +34,6 @@ export function refundEmail(d: RefundData): RenderedEmail {
     why: "You are getting this because a payment of yours was refunded.",
   })
   return { subject: `Refund: ${dollars(d.amount)} to your ${d.card} for your ${d.serviceName}${at(d.address)}`, ...out }
-}
-
-export interface CanceledByUsData {
-  origin: string
-  firstName: string
-  accountUrl: string
-  signInUrl: string
-  serviceName: string
-  address: string
-  day: string | null
-  /** whole dollars already paid on the job; 0 when nothing was paid */
-  paid: number
-  visitUrl: string
-}
-
-/** A visit the office canceled. The fact, what is and is not charged (the same two sentences as a canceled-by-you visit, without the promise), and the phone. */
-export function canceledByUsEmail(d: CanceledByUsData): RenderedEmail {
-  const when = d.day ? ` on ${longDay(d.day)}` : ""
-  const money = d.paid > 0 ? `The ${dollars(d.paid)} you paid stays as it is.` : "Nothing was charged."
-  const out = customerDoc(d, {
-    preheader: `Text or call Ryan at ${BUSINESS.phone}.`,
-    title: `Your ${d.serviceName} is canceled`,
-    lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${money}`,
-    parts: [paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
-    why: "You are getting this because a visit of yours was canceled.",
-  })
-  return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }
 }
 
 export interface TipsData {

@@ -504,3 +504,31 @@ test("New job books a job from a Find a time row", async ({ page }) => {
   expect(made?.scheduled_on).toBeTruthy()
   expect(made?.start_time).toBeTruthy()
 })
+
+// 14. The office cancels a visit with "Cancel and text the customer": one "visit canceled by us" text is queued and, in practice mode, kept as not sent.
+test("Cancel and text the customer queues one canceled-by-us text and cancels the visit", async ({ page }) => {
+  await page.goto(`/admin?visit=${VISIT_IDS.nedComing}`)
+  await settled(page)
+  const panel = page.getByRole("dialog", { name: "Ned Quill" })
+  await panel.getByRole("button", { name: "Cancel visit" }).click()
+  const ask = page.getByRole("dialog", { name: /Cancel Ned Quill's repair/ })
+  // the customer can be texted: the confirm is the choice, and the quiet way is under the caret
+  await expect(ask.getByRole("button", { name: "Cancel and text the customer" })).toBeVisible()
+  await ask.getByLabel("A line for the text").fill("Rain on Tuesday")
+  await ask.getByRole("button", { name: "Cancel and text the customer" }).click()
+  await expect.poll(async () => (await sql("select id from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])).length).toBe(1)
+  expect((await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.nedComing]))[0]?.status).toBe("cancelled")
+  const rows = await sql<{ channel: string; body: string }>("select channel::text, body from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
+  expect(rows).toHaveLength(1)
+  expect(rows[0]!.channel).toBe("sms")
+  expect(rows[0]!.body).toContain("61 Larkspur Way")
+  expect(rows[0]!.body).toContain("is canceled. Nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  // practice mode: the text was written to the log and never sent
+  await drainQueue()
+  const [after] = await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
+  expect(after).toEqual({ status: "skipped", error: "contact nobody" })
+  // the visit's story says the customer was told
+  await page.reload()
+  await settled(page)
+  await expect(page.getByRole("dialog", { name: "Ned Quill" })).toContainText("customer told by text")
+})

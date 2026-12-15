@@ -52,6 +52,6 @@ describe("the Messages catalog", () => {
 
   it("covers every email and text kind the app can send a customer", () => {
     const kinds = new Set(MESSAGES.map((m) => m.kind))
-    for (const kind of ["booking-confirmation", "date-set", "date-moved", "date-confirm", "day-before", "on-the-way", "visit-cancelled", "invoice", "invoice-reminder", "receipt", "card-failed", "card-expiring", "purchase-confirmation", "renewal", "cancelled", "sign-in", "not-closed-crew", "admin-alert"]) expect(kinds.has(kind), kind).toBe(true)
+    for (const kind of ["booking-confirmation", "date-set", "date-moved", "date-confirm", "day-before", "on-the-way", "visit-cancelled", "visit-cancelled-by-us", "invoice", "invoice-reminder", "receipt", "card-failed", "card-expiring", "purchase-confirmation", "renewal", "cancelled", "sign-in", "not-closed-crew", "admin-alert"]) expect(kinds.has(kind), kind).toBe(true)
   })
 })
