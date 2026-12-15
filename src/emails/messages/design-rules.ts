@@ -1,7 +1,6 @@
 // The data behind Messages/Design rules: the anatomy of a Trailhead email, the ten rules with the page each comes from, the colours and sizes with their contrast computed
 // from the real values, and do's and don'ts. Pure, so a test can check the contrast claims instead of trusting the page.
-import { EMAIL_COLORS as C } from "../layout"
-import { BODY, HEAD, SIZES } from "../design/frame"
+import { BODY, EMAIL_COLORS as C, HEAD, SIZES } from "../layout"
 
 export const ANATOMY: { part: string; what: string }[] = [
   { part: "Preheader (hidden)", what: "One line of 40 to 90 characters that adds to the subject and the headline, then padding so no body text follows it in an inbox. Never the lead sentence." },

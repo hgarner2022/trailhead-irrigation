@@ -102,7 +102,7 @@ export interface Consent {
   termsVersion?: string
   marketingOptIn: boolean
   marketingChannels: MarketingChannel[]
-  source: "checkout" | "form" | "admin"
+  source: "checkout" | "form" | "admin" | "account"
   recordedAt: string
 }
 
@@ -445,6 +445,7 @@ export type MessageKind =
   | "purchase-confirmation"
   | "booking-confirmation"
   | "visit-cancelled"
+  | "visit-cancelled-by-us"
   | "date-set"
   | "date-moved"
   | "day-before"

@@ -5,10 +5,11 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 import { SCHEDULE_NOTE_EACH } from "@/lib/booking/pass-words"
 import { TIMING_KEPT } from "@/lib/portal/preference-words"
 import { ContactForm, PreferencesForm, YardForm, type SaveResult, type TimingPreferences } from "./DetailsForms"
+import { DetailsMarketing } from "./DetailsMarketing"
 
 // Details: the name and mobile (editable), the email (shown, with how to change it), Preferences (for a Season Pass holder: the timing they want for the spring turn-on and the fall blowout, kept for
 // every season; Hannah, Nov 22 2026), each service address with the yard facts the customer knows best (editable), and the card on file with Update your card. Sign out is in the account menu, once. The email is not editable here: a sign-in link must only ever go to an address on record,
-// so a change is one text to Ryan. Pure composition; the three actions are server actions the page binds.
+// so a change is one text to Ryan. Marketing is the one switch, Tips and offers by email, when the page binds its action. Pure composition; the actions are server actions the page binds.
 
 export interface DetailsScreenProps {
   customer: PortalCustomerType
@@ -17,6 +18,8 @@ export interface DetailsScreenProps {
   preferences?: TimingPreferences
   onSavePreferences?: (preferences: TimingPreferences) => Promise<SaveResult> | SaveResult
   onSaveYard?: (propertyId: string, fields: Record<string, unknown>) => Promise<SaveResult> | SaveResult
+  /** saves the Tips and offers by email switch (`customer.emailOffers` is its current state); the switch is shown only when this is given */
+  onEmailOffers?: (on: boolean) => Promise<SaveResult> | SaveResult
   /** sends the customer to Stripe's hosted page; a form action */
   onUpdateCard?: () => void | Promise<void>
 }
@@ -34,7 +37,7 @@ function Title({ id, children }: { id: string; children: string }) {
 
 const RECOMMENDED: TimingPreferences = { "turn-on": "recommended", blowout: "recommended" }
 
-export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onUpdateCard }: DetailsScreenProps) {
+export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
   const card = customer.card
   return (
     <main data-slot="account-details" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
@@ -107,6 +110,8 @@ export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePrefe
           </form>
         </CardContent>
       </Card>
+
+      {onEmailOffers && <DetailsMarketing key={String(customer.emailOffers)} on={customer.emailOffers} onChange={onEmailOffers} />}
     </main>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { dateConfirmText, dateMovedText, dateSetText, dayBeforeText, invoiceReminderText, invoiceText, onTheWayText, SMS_TEMPLATES, visitCancelledText } from "./texts"
+import { dateConfirmText, dateMovedText, dateSetText, dayBeforeText, invoiceReminderText, invoiceText, onTheWayText, SMS_TEMPLATES, visitCancelledByUsText, visitCancelledText } from "./texts"
 import type { VisitFacts } from "@/emails/format"
 
 const origin = "https://www.trailheadirrigation.com"
@@ -72,12 +72,28 @@ describe("the invoice texts", () => {
   })
 })
 
+describe("the visit canceled by us text", () => {
+  const d = { ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` }
+  it("says the fact, what was not charged, the phone and the visit's link, and the opt-out line only on a first text", () => {
+    expect(visitCancelledByUsText(d)).toBe(`Trailhead: your repair at 412 Ash St on Wed, May 5 is canceled. Nothing was charged. Text or call Ryan at (970) 692-7270. See your visit: ${origin}/account/visits/v1?t=abc ${STOP}`)
+    expect(visitCancelledByUsText(d, { optOut: false })).not.toContain(STOP)
+  })
+  it("says the money that stays, and puts Ryan's line, made plain and ending in a full stop, after it", () => {
+    expect(visitCancelledByUsText({ ...d, paid: 145, note: "Rain on Tuesday" }, { optOut: false })).toContain("is canceled. The $145 you paid stays as it is. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  })
+  it("is the visit-cancelled-by-us template", () => {
+    expect(SMS_TEMPLATES["visit-cancelled-by-us"]).toBe(visitCancelledByUsText)
+  })
+})
+
 describe("every text", () => {
   const bill = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
   const all = [
     dateSetText({ ...base, visit }), dateMovedText({ ...base, visit }), dateConfirmText({ ...base, visit }), dayBeforeText({ ...base, visit }), onTheWayText({ ...base, visit }),
     dateSetText({ ...base, visit: { ...visit, who: null } }), dayBeforeText({ ...base, visit: { ...visit, who: null } }),
     invoiceText(bill), invoiceReminderText(bill),
+    visitCancelledByUsText({ ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc`, note: "Rain on Tuesday" }),
+    visitCancelledByUsText({ ...base, serviceName: "repair", address: "412 Ash St", day: null, paid: 145, visitUrl: `${origin}/account/visits/v1?t=abc` }),
   ]
   it("is plain ASCII, so a part holds 160 characters", () => {
     for (const t of all) expect(t).toMatch(/^[\x20-\x7E]+$/)

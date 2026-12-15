@@ -1,6 +1,6 @@
 import "server-only"
 import type { Metadata } from "next"
-import { saveContact, saveYard, startCardUpdate } from "../actions"
+import { saveContact, saveEmailOffers, saveYard, startCardUpdate } from "../actions"
 import { customerCtx, loadAccount } from "../account-data"
 import { DetailsScreen } from "../_screens/DetailsScreen"
 import { NotACustomer } from "../_screens/NotACustomer"
@@ -13,5 +13,5 @@ export default async function DetailsPage() {
   const ctx = await customerCtx()
   if (!ctx) return <NotACustomer />
   const { customer } = await loadAccount(ctx)
-  return <DetailsScreen customer={customer} onSaveContact={saveContact} onSaveYard={saveYard} onUpdateCard={startCardUpdate} />
+  return <DetailsScreen customer={customer} onSaveContact={saveContact} onSaveYard={saveYard} onEmailOffers={saveEmailOffers} onUpdateCard={startCardUpdate} />
 }

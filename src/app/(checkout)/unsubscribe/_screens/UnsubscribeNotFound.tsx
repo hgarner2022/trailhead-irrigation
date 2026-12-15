@@ -1,0 +1,30 @@
+import Image from "next/image"
+import { EmptyState } from "@/components/blocks/EmptyState"
+import { TextRyan } from "@/components/blocks/TextRyan"
+import { Card, CardContent } from "@/components/ui/card"
+import { textRyanHref } from "@/lib/portal/words"
+
+// What /unsubscribe says when the link is wrong, old or missing: the link is the problem, the way on is Ryan. Same card as the page, no marketing chrome. Pure render, server component.
+
+export const UNSUBSCRIBE_NOT_FOUND_LINE = "This link is old or wrong. Text Ryan."
+
+export function UnsubscribeNotFound() {
+  return (
+    <main data-slot="unsubscribe-not-found" className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
+      <Card className="h-fit w-full max-w-md">
+        <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8">
+          <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
+          <EmptyState
+            scene="compass"
+            size="page"
+            titleAs="h1"
+            title="We can't open that link"
+            line={UNSUBSCRIBE_NOT_FOUND_LINE}
+            className="mt-5"
+            action={<TextRyan textHref={textRyanHref("Hi Ryan, my unsubscribe link did not open.")} why={false} quiet />}
+          />
+        </CardContent>
+      </Card>
+    </main>
+  )
+}

@@ -180,7 +180,7 @@ export function VisitFooter({ facts, people, plan, bar, contactHidden, today, vi
       <EditDialog key={`edit-${visit.id}`} visit={visit} people={people} actions={actions} {...shown("edit")} />
       <TextDialog client={client} visitId={visit.id} actions={actions} contactHidden={contactHidden} {...shown("text")} />
       <OnMyWay visit={visit} actions={actions} {...shown("on-my-way")} />
-      <CancelVisitDialog visit={visit} pass={pass} actions={actions} {...shown("cancel")} />
+      <CancelVisitDialog visit={visit} pass={pass} client={client} contactHidden={contactHidden} actions={actions} {...shown("cancel")} />
       {refund && (
         <ConfirmDialog
           title={`Refund ${money(refund.left)}?`}

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { MessageStory } from "./MessageStory"
 import { MESSAGES } from "./catalog"
 
-// Billing: the invoice and its reminder, the receipt in each way of paying, the refund, and the card messages. Each message has two stories: on a laptop (the text, then the Current and Proposed emails side by side) and on a phone (the Proposed email and the text at 375px).
+// Billing: the invoice and its reminder, the receipt in each way of paying, the refund, and the card messages. Each message has two stories: on a laptop (the text, then the email) and on a phone (the text and the email at 375px).
 
 const meta = {
   title: "Messages/Billing",

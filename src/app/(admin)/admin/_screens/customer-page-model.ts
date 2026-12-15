@@ -50,7 +50,7 @@ export interface CustomerPageInput {
 
 const STAGE_TONE: Record<JobRow["stage"], PillStatus> = { "needs-a-quote": "needs-a-day", quoted: "pending", open: "scheduled", done: "done", cancelled: "cancelled" }
 const MONEY_WORD: Record<string, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed" }
-const SOURCE_WORDS: Record<Consent["source"], string> = { checkout: "Website", form: "Website", admin: "Office" }
+const SOURCE_WORDS: Record<Consent["source"], string> = { checkout: "Website", form: "Website", admin: "Office", account: "Account" }
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: TIME_ZONE })
 
 const dollars = (n: number) => money(n)

@@ -1,6 +1,6 @@
 // The registry from a message kind and its arguments to the email (subject, text, HTML). Every kind a customer or the office
 // can get is here; `renderEmail` is what the sender calls at send time, so nothing is rendered until it goes out.
-import { cancelledEmail, cardExpiringEmail, cardFailedEmail, receiptEmail, renewalEmail, visitCancelledEmail } from "./account-messages"
+import { cancelledEmail, cardExpiringEmail, cardFailedEmail, receiptEmail, renewalEmail, visitCancelledEmail, canceledByUsEmail } from "./account-messages"
 import { adminAlertEmail, bookingConfirmationEmail, notClosedCrewEmail } from "./booking-and-staff"
 import { dateConfirmEmail, dateMovedEmail, dateSetEmail, dayBeforeEmail } from "./date-messages"
 import { quoteApprovedEmail, quoteEmail, quoteReminderEmail } from "./quote"
@@ -31,6 +31,7 @@ export const EMAIL_TEMPLATES = {
   "card-expiring": cardExpiringEmail,
   cancelled: cancelledEmail,
   "visit-cancelled": visitCancelledEmail,
+  "visit-cancelled-by-us": canceledByUsEmail,
   renewal: renewalEmail,
   "not-closed-crew": notClosedCrewEmail,
   "admin-alert": adminAlertEmail,

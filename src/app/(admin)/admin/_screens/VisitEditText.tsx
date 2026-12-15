@@ -12,6 +12,7 @@ import type { VisitActions } from "./visit-actions-types"
 import { BLOCKED_LINE, pausedLine, useNumberBlocked, useTextsPaused } from "./texts-paused"
 import { dayLabel, dayOfVisit, kindLabel, priceWords } from "./visit-panel-model"
 import { SelectField } from "@/components/blocks/SelectField"
+import { SplitButton } from "@/components/blocks/SplitButton"
 
 // Edit (minutes, who, access note: notes are added in the Notes and history block, never rewritten here), Send a text and Cancel visit:
 // the visit panel's quieter actions, each a footer button that opens ONE `ConfirmDialog` (nothing grows in the panel's body). Edit and
@@ -103,19 +104,63 @@ export function cancelSentence(visit: Visit, pass?: Pass): string {
   return `${money}${rest}`
 }
 
-export function CancelVisitDialog({ visit, pass, actions, open, onOpenChange }: { visit: Visit; pass?: Pass; actions?: VisitActions } & Shown) {
+/** How the customer would be told of a cancel, by the same rules the Send a text dialog follows: a text to the mobile, an email when there is no mobile or texts are paused, nobody when there is neither. A tech's data carries no phone or email, so the API decides (`contactHidden`). */
+export function cancelTold(client: Pick<Client, "phone" | "email"> | undefined, paused: boolean, contactHidden = false): "text" | "email" | null {
+  if (contactHidden) return client ? "text" : null
+  if (!paused && client?.phone) return "text"
+  return client?.email ? "email" : null
+}
+
+const NOTE_MAX = 140
+
+export function CancelVisitDialog({ visit, pass, client, contactHidden, actions, open, onOpenChange }: { visit: Visit; pass?: Pass; client?: Pick<Client, "id" | "phone" | "email">; contactHidden?: boolean; actions?: VisitActions } & Shown) {
   const day = dayOfVisit(visit)
   const what = `${visit.clientName}'s ${kindLabel(visit).toLowerCase()}${day ? ` on ${dayLabel(day)}` : ""}`
+  const paused = useTextsPaused()
+  const told = cancelTold(client, paused, contactHidden)
+  const [note, setNote] = useState("")
+  // The customer is told only by the button that says so: "Cancel and text the customer" (or email), or quietly from under the caret.
+  const cancel = async (variant?: string) => {
+    const notify = variant === "tell"
+    if (!actions) return { ok: true as const }
+    return actions.cancel(visit.id, undefined, notify ? { notify: true, ...(note.trim() ? { note: note.trim() } : {}) } : undefined)
+  }
+  const emailing = told === "email"
   return (
     <ConfirmDialog
+      slot="visit-cancel"
+      size={told ? "md" : "sm"}
       title={`Cancel ${what}?`}
       message={cancelSentence(visit, pass)}
       destructive
       confirmLabel="Cancel visit"
       open={open}
       onOpenChange={onOpenChange}
-      onConfirm={actions ? () => actions.cancel(visit.id) : undefined}
+      onConfirm={actions ? cancel : undefined}
       log={`cancel visit ${visit.id}`}
-    />
+      renderConfirm={
+        told
+          ? ({ confirm, pending }) => (
+              <SplitButton
+                variant="destructive"
+                label={emailing ? "Cancel and email the customer" : "Cancel and text the customer"}
+                menuLabel="More ways to cancel"
+                disabled={pending}
+                onClick={() => confirm("tell")}
+                menu={[{ label: emailing ? "Cancel without emailing" : "Cancel without texting", disabled: note.trim() !== "", onSelect: () => confirm("quiet") }]}
+              />
+            )
+          : undefined
+      }
+    >
+      {told && (
+        <>
+          {emailing && <p data-slot="cancel-email-line" className="type-admin-body text-muted-foreground">{paused ? pausedLine(client) : `Goes by email to ${client?.email}.`}</p>}
+          <FormRow label={emailing ? "A line for the email" : "A line for the text"} hint="Optional. It goes after what was and was not charged.">
+            <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
+          </FormRow>
+        </>
+      )}
+    </ConfirmDialog>
   )
 }

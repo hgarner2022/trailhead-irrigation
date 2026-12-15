@@ -1,4 +1,4 @@
-// Renders the PROPOSED layout of every message that has an email (src/emails/design, the Messages catalog) at 600px and 375px, light and dark, for a look at it outside Storybook.
+// Renders the live layout of every message that has an email (src/emails/layout.ts, the Messages catalog) at 600px and 375px, light and dark, for a look at it outside Storybook.
 // Usage: npx tsx scripts/email-proposed.mts [outDir]   (default docs/plans/2026-11-20-email-audit/proposed). Nothing is sent.
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -14,8 +14,8 @@ const tmp = mkdtempSync(join(tmpdir(), "email-proposed-"))
 const only = process.argv.slice(3)
 
 const browser = await chromium.launch()
-for (const m of MESSAGES.filter((x) => x.proposed && (only.length === 0 || only.includes(x.id)))) {
-  const email = m.proposed!()
+for (const m of MESSAGES.filter((x) => x.email && (only.length === 0 || only.includes(x.id)))) {
+  const email = m.email!()!
   for (const scheme of ["light", "dark"] as const) {
     const html = email.html.replaceAll(ORIGIN, `file://${publicDir}`)
     const file = join(tmp, `${m.id}-${scheme}.html`)
@@ -30,4 +30,4 @@ for (const m of MESSAGES.filter((x) => x.proposed && (only.length === 0 || only.
   }
 }
 await browser.close()
-console.log(`Wrote the proposed emails to ${out}`)
+console.log(`Wrote the emails to ${out}`)

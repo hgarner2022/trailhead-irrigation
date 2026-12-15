@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { MessageStory } from "./MessageStory"
 import { MESSAGES } from "./catalog"
 
-// To the crew, not the customer: the notes the office and crew get, kept apart so the customer groups hold only what a customer receives. Each message has two stories: on a laptop (the text, then the Current and Proposed emails side by side) and on a phone (the Proposed email and the text at 375px).
+// To the crew, not the customer: the notes the office and crew get, kept apart so the customer groups hold only what a customer receives. Each message has two stories: on a laptop (the text, then the email) and on a phone (the text and the email at 375px).
 
 const meta = {
   title: "Messages/To the crew",

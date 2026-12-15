@@ -1,7 +1,6 @@
 // The generic email for a text with no email twin of its own (on my way, the office's free text). Used while texts are paused:
 // the text's own words are the email's one paragraph and its first sentence is the subject, so nothing is dropped.
-import { SIGN_OFF } from "./format"
-import { emailLayout, greetingText, paragraph, plainText } from "./layout"
+import { customerDoc, paragraph } from "./layout"
 import type { RenderedEmail } from "./types"
 
 export interface PlainData {
@@ -11,7 +10,8 @@ export interface PlainData {
   plainBody: string
 }
 
-const WHY = "You are getting this by email because Trailhead's texts are on hold while our number is registered with the carriers."
+/** CP 9 (inventory section 3): no word about a vendor process, only the fact. */
+const WHY = "You are getting this by email instead of a text."
 
 /** The first sentence of a text without its "Trailhead:" opening, for a subject line (80 characters at most). */
 export function subjectOf(body: string): string {
@@ -24,9 +24,6 @@ export function subjectOf(body: string): string {
 export function plainEmail(d: PlainData): RenderedEmail {
   const words = d.plainBody.trim()
   const subject = subjectOf(words)
-  return {
-    subject,
-    text: plainText([...greetingText(d.firstName), words], SIGN_OFF, WHY),
-    html: emailLayout({ origin: d.origin, preheader: subject, title: subject, greet: { firstName: d.firstName }, body: paragraph(words), why: WHY, signOff: SIGN_OFF }),
-  }
+  const out = customerDoc({ ...d, accountUrl: `${d.origin}/account` }, { preheader: subject, title: subject, parts: [paragraph(words)], why: WHY })
+  return { subject, ...out }
 }

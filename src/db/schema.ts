@@ -82,7 +82,7 @@ export const queueKindEnum = pgEnum("queue_kind", [
 ])
 export const messageChannelEnum = pgEnum("message_channel", ["email", "sms"])
 export const messageStatusEnum = pgEnum("message_status", ["queued", "sent", "delivered", "failed", "bounced", "skipped"])
-export const consentSourceEnum = pgEnum("consent_source", ["checkout", "booking", "admin", "reply"])
+export const consentSourceEnum = pgEnum("consent_source", ["checkout", "booking", "admin", "reply", "account"])
 export const principalKindEnum = pgEnum("principal_kind", ["person", "api-key", "public"])
 
 /** What the last text attempt said about Twilio: working, no credentials set, or credentials Twilio rejected. */

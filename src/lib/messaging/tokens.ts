@@ -2,7 +2,7 @@ import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { readEnv } from "@/lib/env"
 
-type Purpose = "pass-image" | "visit-calendar" | "renew-pass" | "invoice-pay" | "quote-view"
+type Purpose = "pass-image" | "visit-calendar" | "renew-pass" | "invoice-pay" | "quote-view" | "unsubscribe"
 
 /**
  * The signed token on a link in a message: an HMAC of the purpose and the row id with `API_KEY_PEPPER`, so a pass image or a
@@ -67,3 +67,22 @@ export function verifyVisitLink(visitId: string, customerId: string, token: stri
 
 /** The link in a text about a visit: that visit's page, already signed in as its customer. */
 export const visitLinkUrl = (origin: string, visitId: string, customerId: string, now = new Date()) => `${origin}/account/visits/${visitId}?t=${signVisitLink(visitId, customerId, now)}`
+
+/**
+ * The link in a marketing email's footer: `/unsubscribe?token=<customer id>.<signature>`. The token carries the customer id (so no id sits in the address Google Analytics sees: `stripSecretParams`
+ * removes the whole `token`) and a signature over the purpose `unsubscribe` and that id, so it opens one customer's opt-out and nothing else, and a pay, quote or renewal token never opens it. It
+ * does not expire: an opt-out link in an old email must keep working, and all it can do is turn that customer's marketing email off, which the customer may always do.
+ */
+export const unsubscribeToken = (customerId: string) => `${customerId}.${signToken("unsubscribe", customerId)}`
+export const unsubscribeUrl = (origin: string, customerId: string) => `${origin}/unsubscribe?token=${unsubscribeToken(customerId)}`
+/** The same token as an address the mail provider can POST to (RFC 8058 one-click): the `List-Unsubscribe` header's address. */
+export const unsubscribePostUrl = (origin: string, customerId: string) => `${origin}/api/unsubscribe?token=${unsubscribeToken(customerId)}`
+
+/** The customer id a valid unsubscribe token names, or null for a wrong, forged or another purpose's token. */
+export function customerOfUnsubscribeToken(token: string | null | undefined): string | null {
+  if (!token) return null
+  const dot = token.lastIndexOf(".")
+  if (dot < 1) return null
+  const id = token.slice(0, dot)
+  return verifyToken("unsubscribe", id, token.slice(dot + 1)) ? id : null
+}

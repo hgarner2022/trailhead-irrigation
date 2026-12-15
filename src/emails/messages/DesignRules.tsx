@@ -3,16 +3,16 @@ import { MailFrame } from "./MailFrame"
 import { byId } from "./catalog"
 import { ANATOMY, COLOURS, DONTS, DOS, NOT_VERIFIED, RULES, SOURCES, TYPE, contrast } from "./design-rules"
 
-// Messages/Design rules: how any Trailhead email is laid out, so a new one follows the same system. The anatomy and the proposed receipt it describes, the ten rules with
+// Messages/Design rules: how any Trailhead email is laid out, so a new one follows the same system. The anatomy and the receipt it describes, the ten rules with
 // the page each comes from, the colour and type tables (contrast computed from the real values), do's and don'ts, and what the research could not confirm.
 
 export function DesignRules() {
-  const receipt = byId("receipt-check").proposed!()
+  const receipt = byId("receipt-check").email!()!
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-6 py-8 text-base leading-7 text-foreground">
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-semibold text-navy">Email design rules</h1>
-        <p>One layout for every Trailhead email: a 600px single column on a white card over a soft page, a branded header, a headline that states the fact, one summary block, one button, a plain footer. The Proposed email in every Messages story follows it. Nothing live uses it until it is approved.</p>
+        <p>One layout for every Trailhead email: a 600px single column on a white card over a soft page, a branded header, a headline that states the fact, one summary block, one button, a plain footer. Every email in the Messages stories follows it, and it is the layout that sends.</p>
       </header>
 
       <section aria-labelledby="anatomy" className="grid gap-8 lg:grid-cols-[1fr_minmax(0,640px)]">
@@ -27,7 +27,7 @@ export function DesignRules() {
             ))}
           </ol>
         </div>
-        <MailFrame label="Proposed" subject={receipt.subject} html={receipt.html} text={receipt.text} width={600} dark />
+        <MailFrame label="Email" subject={receipt.subject} html={receipt.html} text={receipt.text} width={600} dark />
       </section>
 
       <section aria-labelledby="rules" className="space-y-3">

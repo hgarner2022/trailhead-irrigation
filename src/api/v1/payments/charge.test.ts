@@ -73,7 +73,7 @@ describe("payments.chargeCard", () => {
     expect(stripe.calls.paymentIntentsCreate.mock.calls[0]![0]).toMatchObject({ amount: 14500, customer: "cus_dana", payment_method: "pm_dana", description: "Repair" })
     const receipts = (await db.select().from(s.messageLog)).filter((m) => m.visitId === v.id && m.kind === "receipt")
     expect(receipts).toHaveLength(1)
-    expect(receipts[0]!.body).toContain("Paid: $145, Visa ending 4242")
+    expect(receipts[0]!.body).toMatch(/Paid: \$145 \(Visa ending 4242, /)
   })
 
   it("refuses a visit that is not done, a second press once paid, and a visit paid by check, writing nothing", async () => {

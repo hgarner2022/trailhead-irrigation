@@ -112,7 +112,8 @@ export const canceledRepairJob: PortalJobType = {
 }
 
 export const andrea: PortalCustomerType = {
-  id: "c1", firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "+19705550123", hasHeldPass: true,
+  id: "c1", firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "+19705550123", emailOffers: true,
+  hasHeldPass: true,
   card: { brand: "visa", last4: "4242", expires: "2028-08", failedAt: null },
   properties: [{ id: "p1", address: "480 Briggs St", town: "Erie", zones: 8, controller: "Rachio 3", backflowLocation: "Left of the garage", gateCode: "4471", mustBeHome: true, accessNote: "Dog in the yard, use the side gate", contactName: "Marcus", contactPhone: "+19705550177" }],
 }

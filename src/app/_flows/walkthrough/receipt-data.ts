@@ -1,9 +1,9 @@
 import { priceOf, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import type { ReceiptOutType } from "@/api/v1/portal/schemas"
 import { receiptEmail } from "@/emails/account-messages"
-import { BUSINESS, SIGN_OFF, dollars, receiptNumber } from "@/emails/format"
+import { BUSINESS, dollars, receiptNumber } from "@/emails/format"
 import { REPORT_STEPS, reportFor } from "@/emails/fixtures"
-import { emailLayout, paragraph } from "@/emails/layout"
+import { refundEmail } from "@/emails/prototypes"
 
 // The receipt a customer gets for one payment, in every way it can be paid, built for the walkthroughs (Hannah, Nov 19 2026: "so we can see what it
 // looks like to the user"): the text, the email from the real receipt renderer (src/emails/account-messages.ts), and the receipt page's data
@@ -89,11 +89,8 @@ export function receiptEmailOf(way: Way, ref?: string, photos = 2, facts?: Recei
   const service = serviceOf(facts)
   const base = { origin: ORIGIN, firstName: firstOf(facts), accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in` }
   if (way === "refund") {
-    const lead = `We refunded $${amount} to your ${cardOf(facts)} for your ${service} at ${street}.`
-    return {
-      subject: `Refund: $${amount} to your card for your ${service}`,
-      html: emailLayout({ origin: ORIGIN, preheader: `Refunded $${amount} to your card.`, title: "Refunded", greet: { firstName: base.firstName }, lead, body: paragraph("It can take 5 to 10 days to show on your statement. You do not need to do anything."), why: "You are getting this because Ryan refunded a payment.", signOff: SIGN_OFF }),
-    }
+    const e = refundEmail({ ...base, amount, serviceName: service, address: street, card: cardOf(facts), refundedOn: facts?.paidOn ?? PAID_ON, number: receiptNumber(idOf(facts)) })
+    return { subject: e.subject, html: e.html }
   }
   const key = reportKey(facts)
   const e = receiptEmail({ ...base, amount, serviceName: service, address: street, paidOn: facts?.paidOn ?? PAID_ON, total: amount, number: receiptNumber(idOf(facts)), card: way === "card" ? cardOf(facts) : null, paidBy: way === "card" ? null : paidBy(way, ref, facts), nextLine: "", receiptUrl: way === "card" ? CARD_RECEIPT : null, report: key ? reportFor(key, key === "repair" ? 4 : undefined, photos) : undefined })

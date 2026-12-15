@@ -87,6 +87,17 @@ export async function ctxForQuote(quoteId: string, deps: CtxDeps = {}): Promise<
 }
 
 /**
+ * The context for the unsubscribe page: the `public` principal in the organization the customer belongs to, carrying the customer's id. `callApi` lets it call only the handlers marked
+ * `own-unsubscribe`, and only for that customer. The caller verifies the token first; this never does. Null when no such customer exists.
+ */
+export async function ctxForUnsubscribe(customerId: string, deps: CtxDeps = {}): Promise<Ctx | null> {
+  const database = await db(deps)
+  const [row] = await database.select({ org: s.customer.organizationId }).from(s.customer).where(eq(s.customer.id, customerId))
+  if (!row) return null
+  return makeCtx(database, { kind: "public", id: "checkout", organizationId: row.org, scopes: ["checkout"], unsubscribeCustomerId: customerId }, { now: deps.now?.(), clientIp: deps.clientIp })
+}
+
+/**
  * The context for the pay page: the `public` principal in the organization the invoice belongs to (read off the invoice itself, since
  * the signed link has already proved the id is real), carrying the invoice's id. `callApi` lets it call only the handlers marked
  * `own-invoice`, and only for that invoice. The caller verifies the token first; this never does. Null when no such invoice exists.

@@ -5,11 +5,12 @@ import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
 import { TEXT_ONLY_KINDS } from "@/sms/texts"
 import { enqueue, MAX_ATTEMPTS } from "@/lib/queue"
-import { currentConsent, mayMessage } from "./consent"
+import { currentConsent, mayMessage, MARKETING_KINDS } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { savedTemplates } from "./saved"
 import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
 import { sendEmailLogged, type LoggedEmailSender } from "./resend"
+import { unsubscribePostUrl, unsubscribeUrl } from "./tokens"
 import { recordTwilioHealth } from "./health"
 import { readTwilioEnv, sendTextNow, TwilioRejectedError, type TextSender } from "./twilio"
 
@@ -28,6 +29,20 @@ export type SendOutcome = "sent" | "skipped" | "gone"
 
 const skip = (db: Database, row: MessageRow, reason: string) =>
   db.update(s.messageLog).set({ status: "skipped", error: reason, updatedAt: new Date() }).where(eq(s.messageLog.id, row.id))
+
+/**
+ * What a marketing email adds when it goes out: the signed Unsubscribe link for the footer (built here from the customer's id, so a row queued without one still gets it) and the two headers
+ * Gmail and Yahoo ask of a bulk sender (RFC 8058 one-click: `List-Unsubscribe` with an https address the mail provider can POST to, and `List-Unsubscribe-Post`). Nothing for any other kind,
+ * and nothing when the row carries no origin to build the address from.
+ */
+export function marketingExtras(kind: string, data: Record<string, unknown> | null, customerId: string): { data: Record<string, unknown> | null; headers?: Record<string, string> } {
+  const origin = data && typeof data.origin === "string" ? data.origin : null
+  if (!(MARKETING_KINDS as readonly string[]).includes(kind) || !data || !origin) return { data }
+  return {
+    data: { ...data, unsubscribeUrl: unsubscribeUrl(origin, customerId) },
+    headers: { "List-Unsubscribe": `<${unsubscribePostUrl(origin, customerId)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  }
+}
 
 /** A text that cannot go becomes the same message by email, once: key `<key>~email`, so a replay adds nothing. */
 async function emailInstead(db: Database, row: MessageRow, customer: typeof s.customer.$inferSelect): Promise<void> {
@@ -77,8 +92,9 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
     let providerId: string | null
     if (row.channel === "sms") providerId = (await deps.sms({ to: row.to, body: row.body })).id
     else {
-      const rendered = renderEmail(row.kind, row.data, await savedTemplates(db, row.organizationId))
-      providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html })).id
+      const extras = marketingExtras(row.kind, row.data, customer.id)
+      const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId))
+      providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, ...(extras.headers ? { headers: extras.headers } : {}) })).id
     }
     if (row.channel === "sms") await recordTwilioHealth(db, row.organizationId, "ok", now)
     await db.update(s.messageLog).set({ status: "sent", providerId, error: null, sentAt: now, updatedAt: now }).where(eq(s.messageLog.id, row.id))

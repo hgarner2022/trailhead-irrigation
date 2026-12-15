@@ -37,6 +37,8 @@ export interface PublicPrincipal {
   invoiceId?: string
   /** the quote this visitor is reading: set only by server code that checked the signed quote link. With it the visitor may call `own-quote` handlers for this one quote and nothing else */
   quoteId?: string
+  /** the customer whose marketing email this visitor may turn off: set only by server code that checked the signed unsubscribe link. With it the visitor may call `own-unsubscribe` handlers for this one customer and nothing else */
+  unsubscribeCustomerId?: string
   /** the pass this visitor may renew (job id or old pass id, resolved the same way): set only by server code that checked the signed link or the signed-in customer, never from a request */
   renewPassId?: string
 }

@@ -1,17 +1,19 @@
-import { SIGN_OFF, RYAN_DOES, longDay, noteLine, whoIsComing, timeText } from "./format"
+import { googleCalendarUrl } from "./calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "./editable"
-import { emailLayout, greetingName, greetingText, plainText } from "./layout"
-import { visitBody, visitLines } from "./visit-block"
+import { ACCOUNT_NAME, BUSINESS, RYAN_DOES, TEXT_RYAN_LINE, longDay, noteLine, timeText, whenText, whoIsComing } from "./format"
+import { EMAIL_COLORS, button, customerDoc, esc, greetingName, links, paragraph, paragraphHtml, summary, type Part } from "./layout"
+import { lastChangeDay } from "@/sms/texts"
 import type { RenderedEmail, VisitData } from "./types"
 
-// The four timing emails (the fallback for a customer with no mobile). The first sentence of each is the office's to edit
-// (Settings › Messages); the subject, headline, greeting, rows, button and sign-off are fixed.
+// The four timing emails (the fallback for a customer with no mobile), on the one frame (src/emails/layout.ts). The first sentence of each is the office's to edit
+// (Settings › Messages); the subject, headline, greeting, summary, button and sign-off are fixed.
 
 interface Opts {
   templates?: Overrides
 }
 
 const WHY = "You are getting this because Trailhead is coming to your property."
+const account = `your ${ACCOUNT_NAME}`
 
 /** The editable first sentence, filled from the visit. A saved sentence that opens with its own greeting loses it: the greeting is its own line. */
 const intro = (key: EditableMessage["key"], d: VisitData, o?: Opts) => {
@@ -24,12 +26,28 @@ const intro = (key: EditableMessage["key"], d: VisitData, o?: Opts) => {
   return capitalFirst(fillTemplate(body, { firstName: name ?? "", service: v.name, address: v.address, day: longDay(v.day), time: v.startTime ? timeText(v.startTime) : null, who: v.who }))
 }
 
+/** The same calendar links the visit emails carry, as text links. */
+export const calendarLinks = (v: VisitData["visit"]) => links([{ href: googleCalendarUrl(v), label: "Add to Google Calendar" }, { href: v.icsUrl, label: "Add to Apple or Outlook calendar" }])
+
+/** The visit summary: the day and exact time as the key figure, who is coming and where under it. */
+export const visitSummary = (v: VisitData["visit"]) => summary({ key: { label: "Your visit", value: whenText(v.day, v.startTime) }, facts: [["Who is coming", whoIsComing(v)], ["Where", v.location]] })
+
+/** The line under the summary and the one button: "Need to change it? Text Ryan" past the cut-off (`late`), else the last day to change online, else the account. */
+export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"] }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
+  const v = d.visit
+  const phone = `<a class="lnk" href="${esc(BUSINESS.phoneTel)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.phone)}</a>`
+  const ask: Part = o.late
+    ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
+    : v.visitUrl
+      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day)}.`)
+      : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
+  const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
+  return { ask, action }
+}
+
 function build(d: VisitData, subject: string, title: string, sentence: string, preheader: string, o: { late?: boolean } = {}): RenderedEmail {
-  return {
-    subject,
-    text: plainText([title, "", ...greetingText(d.firstName), ...visitLines(d, d.visit, sentence, o)], SIGN_OFF, WHY),
-    html: emailLayout({ origin: d.origin, preheader, title, greet: { firstName: d.firstName }, lead: sentence, body: visitBody(d, d.visit, o), why: WHY, signOff: SIGN_OFF }),
-  }
+  const { ask, action } = visitAsk(d, o)
+  return { subject, ...customerDoc(d, { preheader, title, lead: sentence, parts: [visitSummary(d.visit), ask, action, calendarLinks(d.visit)], why: WHY }) }
 }
 
 export const dateSetEmail = (d: VisitData, o?: Opts): RenderedEmail =>
@@ -48,5 +66,6 @@ const ryanDoes = (name: string) => (name.includes("inspection") ? RYAN_DOES.insp
 export const dateConfirmEmail = (d: VisitData, o?: Opts): RenderedEmail =>
   build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is in two weeks`, `${intro("date-confirm", d, o)} ${ryanDoes(d.visit.name)}`, "We remind you again the day before. Pick another day in your Trailhead account if you need to.")
 
+// CP 7 (inventory section 3): with no time the preheader states the fact and promises nothing.
 export const dayBeforeEmail = (d: VisitData, o?: Opts): RenderedEmail =>
-  build(d, `Tomorrow: your ${d.visit.name}`, `We're coming tomorrow`, intro("day-before", d, o), d.visit.startTime ? `${whoIsComing(d.visit)} will be there at ${timeText(d.visit.startTime)}.` : "We text you if anything changes.", { late: true })
+  build(d, `Tomorrow: your ${d.visit.name}`, `We're coming tomorrow`, intro("day-before", d, o), d.visit.startTime ? `${whoIsComing(d.visit)} will be there at ${timeText(d.visit.startTime)}.` : `${whoIsComing(d.visit)} is coming tomorrow.`, { late: true })

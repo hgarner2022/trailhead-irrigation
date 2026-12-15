@@ -144,6 +144,10 @@ export const VisitCanceledPhone: Story = { ...phone, ...visit(canceledRepairJob,
 
 export const DetailsPhone: Story = { ...phone, render: () => <DetailsScreen customer={andreaCustomer} /> }
 export const DetailsLaptop: Story = { ...laptop, render: () => <DetailsScreen customer={andreaCustomer} /> }
+/** Marketing: the one switch, Tips and offers by email, on from the booking; turning it off is the withdrawal. */
+export const DetailsMarketingPhone: Story = { ...phone, render: () => <DetailsScreen customer={andreaCustomer} onEmailOffers={() => ({ ok: true })} /> }
+export const DetailsMarketingLaptop: Story = { ...laptop, render: () => <DetailsScreen customer={andreaCustomer} onEmailOffers={() => ({ ok: true })} /> }
+export const DetailsMarketingOff: Story = { ...phone, render: () => <DetailsScreen customer={{ ...andreaCustomer, emailOffers: false }} onEmailOffers={() => ({ ok: true })} /> }
 /** Preferences, for a Season Pass holder: the timing for each visit we schedule, kept for every season. Our recommended until the customer says otherwise. */
 export const DetailsPreferencesPhone: Story = { ...phone, render: () => <DetailsScreen customer={andreaCustomer} preferences={{ "turn-on": "earlier", blowout: "recommended" }} onSavePreferences={onSavePreferences} /> }
 export const DetailsPreferencesPlay: Story = {

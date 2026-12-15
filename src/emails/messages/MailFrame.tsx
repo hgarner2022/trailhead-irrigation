@@ -4,8 +4,8 @@ import { useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { ORIGIN } from "./fixtures"
 
-// An email as an inbox shows it: the From and Subject lines over the real HTML in a frame at the customer's width, with a switch to its plain-text twin and, on the
-// proposed layout, to the dark palette. The HTML is exactly what the renderer returns; only the image addresses are pointed at this Storybook's own /images.
+// An email as an inbox shows it: the From and Subject lines over the real HTML in a frame at the customer's width, with a switch to its plain-text twin and to the
+// dark palette. The HTML is exactly what the renderer returns; only the image addresses are pointed at this Storybook's own /images.
 
 export interface MailFrameProps {
   subject: string
@@ -13,9 +13,9 @@ export interface MailFrameProps {
   text: string
   /** the width of the customer's screen: 600 on a laptop, 375 on a phone */
   width: number
-  /** "Current" or "Proposed" */
+  /** the badge above the frame: "Email" */
   label: string
-  /** the proposed layout answers to the dark switch */
+  /** the email answers to the dark switch */
   dark?: boolean
   to?: string
 }
@@ -37,7 +37,7 @@ export function MailFrame({ subject, html, text, width, label, dark = false, to 
   return (
     <figure data-slot="mail-frame" className="mx-auto w-full" style={{ maxWidth: width + 2 }}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", label === "Proposed" ? "bg-primary-dark text-white" : "bg-stone text-foreground")}>{label}</span>
+        <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", "bg-stone text-foreground")}>{label}</span>
         <div className="flex gap-2" role="group" aria-label={`${label} email view`}>
           <button type="button" aria-pressed={tab === "email"} className={tabClass(tab === "email")} onClick={() => setTab("email")}>Email</button>
           <button type="button" aria-pressed={tab === "text"} className={tabClass(tab === "text")} onClick={() => setTab("text")}>Plain text</button>

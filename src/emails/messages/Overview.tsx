@@ -16,7 +16,7 @@ export function Overview() {
     <div className="mx-auto max-w-6xl space-y-8 px-6 py-8 text-base leading-7 text-foreground">
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-semibold text-navy">Every message a customer can get</h1>
-        <p>{MESSAGES.length} messages in the order of the customer&apos;s journey. {built} are built; the rest are prototypes in the same layout. Each link opens that message on a laptop (Current and Proposed side by side); &ldquo;On a phone&rdquo; opens the Proposed email and the text at the customer&apos;s width.</p>
+        <p>{MESSAGES.length} messages in the order of the customer&apos;s journey. {built} are built; the rest are prototypes in the same layout. Each link opens that message on a laptop; &ldquo;On a phone&rdquo; opens its text and email at the customer&apos;s width.</p>
         <p>Also read: <a className="font-semibold text-primary-dark underline underline-offset-2" target="_top" href={href("messages-design-rules--rules")}>Design rules</a> for the layout every email follows, and <a className="font-semibold text-primary-dark underline underline-offset-2" target="_top" href={href("messages-archive-every-live-email--receipt")}>the archive of every live email</a> at laptop and phone width.</p>
       </header>
       {JOURNEYS.map((journey) => {
