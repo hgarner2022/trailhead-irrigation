@@ -4,7 +4,7 @@
 
 | Cron | UTC | Colorado, summer (MDT) | Colorado, winter (MST) | Does |
 |---|---|---|---|---|
-| `/api/cron/daily` | `0 11 * * *` | 5 am | 4 am | Office and housekeeping only: reads each person's Jobber calendar feed; flags visits nobody closed (Late); queues a Schedule run for a window inside its lead weeks; the crew note to the owner and admins; removes unpaid pending passes older than an hour; queues card-expiring emails (60 days ahead); drains the queue; then the upkeep steps below. |
+| `/api/cron/daily` | `0 11 * * *` | 5 am | 4 am | Office and housekeeping only: reads each person's Jobber calendar feed; flags visits nobody closed (Late); never schedules a visit (the automatic Schedule run was switched off Dec 15 2026); the crew note to the owner and admins; removes unpaid pending passes older than an hour; queues card-expiring emails (60 days ahead); drains the queue; then the upkeep steps below. |
 | `/api/cron/customer-hour` | `0 15 * * *` | 9 am | 8 am | The timed customer messages only: the day-before text (email when there is no mobile number) for tomorrow's visits and the two-weeks-out text for visits 14 days out; then drains the queue so they go; then the upkeep steps below. |
 
 **Upkeep steps** (`upkeepAfterDrain`, `src/app/api/cron/scheduled-steps.ts`, run after the drain by both, so at least twice a day): Home's texts-paused row follows the `TEXTS_PAUSED` switch; properties with no point get a lookup queued (50 a run); Twilio is asked about texts with no final delivery report. A failure in one step never stops the others; each is reported to error reporting with its step name (`texts-paused-row`, `queue-geocodes`, `delivery-check`).
