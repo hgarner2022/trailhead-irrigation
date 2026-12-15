@@ -23,7 +23,8 @@ export function bestTimesFor(i: BestInput): BestTimes {
   // the Preference's days as the engine's own dates ("MM-DD"), for the ranked list only: any day may still be picked under Another day
   const inside = i.prefer ? openingsFor({ ...find, dates: { bookableFrom: i.prefer.from.slice(5), bookableTo: i.prefer.to.slice(5) } }) : null
   const found = inside?.openings.length ? inside : openingsFor(find)
-  const off = (day: string) => (i.prefer && (day < i.prefer.from || day > i.prefer.to) ? [outsidePreference(i.prefer.label)] : [])
+  // when the Preference has no open time the dialog says so once, at the top; the note under the times would only repeat it
+  const off = (day: string) => (i.prefer && inside?.openings.length && (day < i.prefer.from || day > i.prefer.to) ? [outsidePreference()] : [])
   const nameOf = (id: string) => i.people.find((p) => p.id === id)?.name ?? id
   const idOf = (name: string) => i.people.find((p) => p.name === name)?.id ?? name
   return {
@@ -31,6 +32,7 @@ export function bestTimesFor(i: BestInput): BestTimes {
     people: i.people.map((p) => p.name),
     rows: found.openings,
     forced: found.forced,
+    preferFull: Boolean(inside && !inside.openings.length),
     initialPickId: i.initialPickId,
     currentDay: i.currentDay,
     current: i.current,
@@ -42,12 +44,15 @@ export function bestTimesFor(i: BestInput): BestTimes {
 }
 
 /** What a day outside the customer's Preference says under the times, quietly; it stops nothing. */
-export const outsidePreference = (label: string) => `Outside the Preference, ${label}.`
+export const outsidePreference = () => "Outside the Preference."
+/** What the dialog says under the Preference when none of its days has an open time. */
+export const PREFERENCE_FULL = "No open time in the Preference."
 
 /** The one line an Unscheduled row shows for its job: "Recommended: Thu, Nov 26 at 9:00 am · Ryan", with the opening it names. Null when nothing is open. */
 export function suggestionFor(job: Pick<ProtoJob, "town" | "minutes" | "kind" | "lat" | "lng">, i: Omit<BestInput, "town" | "minutes" | "kind" | "point">): { rowId: string; words: string; row: Opening } | null {
   const best = bestTimesFor({ ...i, town: job.town, minutes: job.minutes, kind: job.kind, point: typeof job.lat === "number" && typeof job.lng === "number" ? { lat: job.lat, lng: job.lng } : null })
-  const row = best.rows.find((r) => r.id === recommendedId(best.rows))
+  // a Preference with no open day gets no Recommended time on its row: a time outside what the customer asked for is the person's call, in the dialog
+  const row = best.preferFull ? undefined : best.rows.find((r) => r.id === recommendedId(best.rows))
   if (!row) return null
   return { rowId: row.id, words: recommendedWords(row), row }
 }

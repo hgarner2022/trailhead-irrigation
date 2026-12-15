@@ -6,6 +6,8 @@ import { seasonWorld } from "./schedule-season-world"
 import { addDays } from "@/lib/admin/calendar"
 import { shortDate } from "@/lib/admin/format"
 import { SEASON_JOBS, SEASON_TODAY, seasonPreference } from "@/components/blocks/unscheduled-season-fixture"
+import { pickDay } from "@/components/blocks/day-calendar-kit"
+import { AARON_ID, RYAN_ID } from "@/lib/admin/fixtures/world"
 
 // A season of Season Pass visits with no day (docs/plans/2026-12-15-season-scheduling-research.md; the design of Dec 15 2026). Today is Monday, April 5, 2027: 36 spring turn-ons with their
 // Preference, 6 fall blowouts whose season is months off, and 3 one-off jobs wait in Unscheduled, beside two partly booked weeks. The list is a worklist: search, the Service, Town and Preference
@@ -103,9 +105,11 @@ export const RowHovered: Story = {
     await userEvent.hover(row)
     await waitFor(() => expect(document.querySelectorAll('[data-slot="day-mark"]')).toHaveLength(2))
     await expect(document.querySelector('[data-slot="day-mark"]')).toHaveTextContent(`Preference: ${EARLY.label}`)
+    // the mark is the navy chip and line, never today's orange and tint
+    await expect(document.querySelector('[data-slot="day-mark"]')).toHaveAttribute("title", `Preference: ${EARLY.label}`)
     // the week on screen holds days of the early Preference, so its heading offers no way to another week; the next Preference's does
-    await expect(p.queryByRole("button", { name: `Go to Week of ${shortDate(OPENING_WEEK)}` })).toBeNull()
-    await expect(p.getAllByRole("button", { name: /^Go to Week of / }).length).toBeGreaterThan(0)
+    await expect(p.queryByRole("button", { name: `Go to ${shortDate(OPENING_WEEK)}` })).toBeNull()
+    await expect(p.getAllByRole("button", { name: /^Go to / }).length).toBeGreaterThan(0)
   },
 }
 /** On a phone the sheet covers the calendar, so there is nothing to mark: a Preference's heading goes to its week and the sheet steps aside. */
@@ -146,3 +150,42 @@ export const NoMatch: Story = {
   },
 }
 export const NoMatchPhone: Story = phone(NoMatch)
+
+/** Another day, and a day the customer did not ask for: it can be picked, and a quiet note says so under the times. */
+export const DialogOutsidePreference: Story = {
+  name: "Schedule dialog, a day outside the Preference",
+  play: async () => {
+    const p = await panel()
+    await userEvent.click(await p.findByRole("button", { name: "Schedule Andrea Dalton" }))
+    const dialog = within(await body().findByRole("dialog", { name: "Schedule visit" }))
+    await expect(dialog.queryByText("Outside the Preference.")).toBeNull()
+    await userEvent.click(await dialog.findByRole("button", { name: "Another day" }))
+    await pickDay(dialog, userEvent, addDays(SEASON_TODAY, 3))
+    const note = await dialog.findByText("Outside the Preference.")
+    await expect(note).toBeInTheDocument()
+    note.scrollIntoView({ block: "center" })
+  },
+}
+export const DialogOutsidePreferencePhone: Story = phone(DialogOutsidePreference)
+
+/** Both people are off for every day of the early Preference. Its rows carry no Recommended time, and the dialog says why its times are other days. */
+const offAllEarly = (() => {
+  const out: { id: string; personId: string; day: string; start: null; end: null }[] = []
+  for (let d = EARLY.from; d <= EARLY.to; d = addDays(d, 1)) for (const personId of [RYAN_ID, AARON_ID]) out.push({ id: `off-${personId}-${d}`, personId, day: d, start: null, end: null })
+  return out
+})()
+export const DialogPreferenceFull: Story = {
+  name: "Schedule dialog, no open time in the Preference",
+  args: { state: { timeOff: offAllEarly } },
+  play: async () => {
+    const p = await panel()
+    const button = await p.findByRole("button", { name: "Schedule Marcus Bell" })
+    await expect(within(button.closest<HTMLElement>('[data-slot="unscheduled-row"]')!).queryByText(/^Recommended: /)).toBeNull()
+    await userEvent.click(button)
+    const dialog = within(await body().findByRole("dialog", { name: "Schedule visit" }))
+    await expect(document.querySelector('[data-slot="schedule-preference"]')).toHaveTextContent(`Preference: ${EARLY.label}. No open time in the Preference.`)
+    await expect((await within(await dialog.findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio")).length).toBeGreaterThan(0)
+    await expect(dialog.queryByText("Outside the Preference.")).toBeNull()
+  },
+}
+export const DialogPreferenceFullPhone: Story = phone(DialogPreferenceFull)

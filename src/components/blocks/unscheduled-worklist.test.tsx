@@ -121,7 +121,7 @@ describe("UnscheduledPanel as a worklist", () => {
   it("offers the way to a Preference's week on its heading only when the host gives one", async () => {
     stub(true)
     const go = vi.fn()
-    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Mid May" ? { label: "Week of Apr 26", go } : null) } })
+    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Mid May" ? { label: "Go to Apr 26", go } : null) } })
     const links = screen.getAllByRole("button", { name: /^Go to / })
     expect(links).toHaveLength(1)
     await userEvent.click(links[0]!)

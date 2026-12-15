@@ -32,7 +32,7 @@ export const Default: Story = {
   },
 }
 /** A group's heading offers the way to its week when the host says the calendar shows none of its days. */
-export const WithTheWayToAWeek: Story = { args: { options: { today: SEASON_TODAY, weekOf: (p) => (p.from === seasonPreference("turn-on", "recommended").from ? { label: "Week of Apr 26", go: () => {} } : null) } } }
+export const WithTheWayToAWeek: Story = { args: { options: { today: SEASON_TODAY, weekOf: (p) => (p.from === seasonPreference("turn-on", "recommended").from ? { label: "Go to Apr 26", go: () => {} } : null) } } }
 export const ByTown: Story = { args: { options: { today: SEASON_TODAY, defaultGroupBy: "town" } } }
 export const NoMatch: Story = { args: { options: { today: SEASON_TODAY, defaultFilters: { query: "Zimmer" } } } }
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } } }

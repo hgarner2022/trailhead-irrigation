@@ -7,6 +7,7 @@ import { useState } from "react"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { ScheduleAllDialog } from "./ScheduleAllDialog"
 import { ScheduleDialog } from "./ScheduleDialog"
+import { PREFERENCE_FULL } from "./schedule-best-times"
 import { windowLines } from "./schedule-window"
 import { scheduleAllPlan } from "./schedule-all"
 import type { Dialog, Proto } from "./use-schedule-prototype"
@@ -48,6 +49,7 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
             best={best}
             bestFor={(m) => withPick(bestFor(m), m)}
             preference={job?.preference?.label}
+            preferenceFull={best.preferFull ? PREFERENCE_FULL : undefined}
             onClose={() => p.setDialog(null)}
             onConfirm={(r) => p.schedule(d, r)}
           />

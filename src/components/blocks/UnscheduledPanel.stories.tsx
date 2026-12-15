@@ -93,3 +93,16 @@ export const WorklistFilterMenuOpen: Story = {
 /** A search that matches nobody. */
 export const WorklistNoMatch: Story = { ...worklist, args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultFilters: { query: "Zimmer" } } } }
 export const WorklistNoMatchPhone: Story = { ...WorklistNoMatch, globals: PHONE }
+
+/** All three filters on: each chip shows its count in the chevron's place, so the three stay on one row in the docked panel. */
+export const WorklistThreeFilters: Story = {
+  ...worklist,
+  args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultFilters: { service: ["Spring turn-on"], town: ["Erie", "Longmont"], preference: ["Early May", "Mid May"] } } },
+  play: async ({ canvas }) => {
+    const chips = [...document.querySelectorAll<HTMLElement>('[data-slot="data-grid-chip"]')]
+    await expect(chips).toHaveLength(3)
+    await expect(new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size).toBe(1)
+    await expect(canvas.getByRole("button", { name: "Town, 2 chosen" })).toBeInTheDocument()
+  },
+}
+export const WorklistThreeFiltersPhone: Story = { ...WorklistThreeFilters, globals: PHONE, play: undefined }

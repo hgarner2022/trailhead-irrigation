@@ -52,6 +52,8 @@ export interface ScheduleDialogProps {
   title?: string
   /** a Season Pass visit's Preference, "Early May": said under the title line */
   preference?: string
+  /** said after the Preference when none of its days has an open time: "No open time in the Preference." */
+  preferenceFull?: string
   /** adds a Length field (15 minute steps) above the day, and the open times follow it; absent, the dialog is the reviewed one */
   lengthField?: boolean
   /** the best times for a given length: with the Length field, the list is ranked again for the new length (rows that no longer fit drop out) */
@@ -64,7 +66,7 @@ export function minutesOfService(service: string): number {
   return (kind && serviceFor(kind, 6)?.slotMinutes) || 60
 }
 
-export function ScheduleDialog({ verb, first, channel = "text", address, service, signedIn = "Ryan Garner", onClose, onConfirm: confirmed, initialPeople = ["Ryan Garner"], initialCrewText = false, minutes, best: bestProp, title, lengthField, bestFor, preference }: ScheduleDialogProps) {
+export function ScheduleDialog({ verb, first, channel = "text", address, service, signedIn = "Ryan Garner", onClose, onConfirm: confirmed, initialPeople = ["Ryan Garner"], initialCrewText = false, minutes, best: bestProp, title, lengthField, bestFor, preference, preferenceFull }: ScheduleDialogProps) {
   const ctx = useBestTimesContext()
   const fromCatalogue = minutes ?? minutesOfService(service ?? "")
   const [length, setLength] = useState(fromCatalogue)
@@ -90,6 +92,7 @@ export function ScheduleDialog({ verb, first, channel = "text", address, service
       {preference && (
         <p data-slot="schedule-preference" className="type-admin-body -mt-2 text-muted-foreground">
           Preference: <span className="font-medium text-foreground">{preference}</span>
+          {preferenceFull && <span data-slot="preference-full">{`. ${preferenceFull}`}</span>}
         </p>
       )}
       {lengthField && (

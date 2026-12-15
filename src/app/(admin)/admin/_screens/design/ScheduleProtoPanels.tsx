@@ -10,10 +10,10 @@ import { VisitPeek } from "@/components/blocks/VisitPeek"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { visitWhen } from "./schedule-prototype-model"
 import { dayLabel } from "@/lib/admin/calendar"
-import { shortDay } from "@/lib/admin/format"
+import { shortDate } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { personDay } from "./schedule-engine"
-import { mapDayOf, mapDayWords, mondayOf, rangeWords, visitsOf, weekDaysShown } from "./schedule-prototype-view"
+import { mapDayOf, mapDayWords, mondayOf, visitsOf, weekDaysShown } from "./schedule-prototype-view"
 import { daysInPreference } from "@/components/blocks/unscheduled-worklist-model"
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import type { Proto } from "./use-schedule-prototype"
@@ -99,10 +99,10 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const { setDay, setPanel, today, worklistInit } = p
   const onScreen = (p.view === "week" ? weekDays : p.view === "day" ? [p.day] : []).join("|")
   const byWeek = p.view === "week"
-  // A Preference with no day on screen offers the way to its first days, in the toolbar's own words ("Week of Apr 12"; on the Day view the day, "Thu, Apr 15"). Below 1280 the list is a
+  // A Preference with no day on screen offers the way to its first days, in the toolbar's own words ("Go to Apr 12": the Monday of its first week; on the Day view its first day). Below 1280 the list is a
   // sheet over the calendar, so it steps aside to show where the person asked to go.
   const weekOf = useCallback(
-    (pref: JobPreference) => (!onScreen || daysInPreference(onScreen.split("|"), pref).length ? null : { label: byWeek ? rangeWords("week", pref.from) : shortDay(pref.from), go: () => (setDay(pref.from), wide || setPanel("unscheduled", false)) }),
+    (pref: JobPreference) => (!onScreen || daysInPreference(onScreen.split("|"), pref).length ? null : { label: `Go to ${shortDate(byWeek ? mondayOf(pref.from) : pref.from)}`, go: () => (setDay(pref.from), wide || setPanel("unscheduled", false)) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setPanel is made on every render and reads nothing that changes what it does here
     [onScreen, byWeek, setDay, wide],
   )
@@ -111,7 +111,8 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const content = (
     <>
       <UnscheduledPanel
-        className={ASIDE}
+        // with the map open too, the worklist keeps the larger share of the column: its controls are pinned, so half would leave room for one row
+        className={p.live || !mapOpen ? ASIDE : `${ASIDE} xl:flex-[3]`}
         open={unscheduledOpen}
         onOpenChange={(o) => p.setPanel("unscheduled", o)}
         jobs={p.jobs}
@@ -132,7 +133,7 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
         onScheduleAll={!p.live && p.legacyScheduleAll ? () => p.setDialog({ kind: "schedule-all" }) : undefined}
       />
       <MapPanel
-        className={ASIDE}
+        className={p.live || !unscheduledOpen ? ASIDE : `${ASIDE} xl:flex-[2]`}
         open={mapOpen}
         onOpenChange={(o) => p.setPanel("map", o)}
         stops={visitsOf(state.visits, state.meta, mapDay).filter((v) => p.shown.some((x) => x.id === v.personId))}

@@ -35,7 +35,7 @@ export function FilterChip({ label, options, chosen, onChange, onClear, disabled
     <span
       data-slot="data-grid-chip"
       className={cn(
-        "inline-flex h-9 items-center rounded-lg border type-admin-label",
+        "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border type-admin-label",
         touch && "max-xl:h-11",
         active ? "border-primary/40 bg-primary/10 text-primary-deep" : "border-border bg-background text-foreground",
       )}
@@ -50,8 +50,11 @@ export function FilterChip({ label, options, chosen, onChange, onClear, disabled
             className={cn("inline-flex h-full cursor-pointer items-center gap-1 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", summary === "count" && "xl:px-2.5")}
           >
             {summary === "count" ? label : active ? `${label}: ${names}` : label}
-            {summary === "count" && active && <span aria-hidden className="tabular-nums">{chosen.length}</span>}
-            <ChevronDown className="size-3.5" aria-hidden />
+            {summary === "count" && active ? (
+              <span aria-hidden data-slot="filter-count" className="type-admin-dense inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-dark px-1 font-semibold tabular-nums leading-none text-white">{chosen.length}</span>
+            ) : (
+              <ChevronDown className="size-3.5" aria-hidden />
+            )}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

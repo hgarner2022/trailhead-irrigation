@@ -61,7 +61,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       people={p.shown}
       allPeople={p.people}
       personRow={false}
-      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: `Preference: ${asked.label}` } : c))}
+      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: { label: asked.label, title: `Preference: ${asked.label}` } } : c))}
       blocks={lockedOf(visits.filter((b) => b.start !== null))}
       // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
       anytime={lockedOf(visits.filter((b) => b.start === null))}

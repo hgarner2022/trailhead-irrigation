@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react"
-import { ChevronRight, Search } from "lucide-react"
+import { ArrowRight, ChevronRight, Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -65,7 +65,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input type="search" aria-label="Find by name or street" placeholder="Name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-11 pl-9 xl:h-9" />
       </div>
-      <div role="group" aria-label="Filters" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filters" className="flex flex-wrap gap-2 xl:flex-nowrap xl:gap-1.5">
         <FilterChip touch summary="count" label="Service" options={w.choices.service} chosen={w.filters.service} onChange={(service) => set({ service })} />
         <FilterChip touch summary="count" label="Town" options={w.choices.town} chosen={w.filters.town} onChange={(town) => set({ town })} />
         <FilterChip touch summary="count" label="Preference" options={w.choices.preference} chosen={w.filters.preference} onChange={(preference) => set({ preference })} />
@@ -160,8 +160,9 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
                   </span>
                 </button>
                 {jump && (
-                  <TextLink touch="inline" underline="hover" onClick={jump.go} aria-label={`Go to ${jump.label}`} className="type-admin-meta shrink-0 py-2 max-xl:py-3">
+                  <TextLink touch="inline" underline="hover" onClick={jump.go} className="type-admin-meta inline-flex shrink-0 items-center gap-1 py-2 max-xl:py-3">
                     {jump.label}
+                    <ArrowRight aria-hidden className="size-3.5" />
                   </TextLink>
                 )}
               </div>
@@ -174,6 +175,8 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
           </section>
         )
       })}
+      <div aria-hidden className="h-6 shrink-0" />
+      <div aria-hidden data-slot="worklist-fade" className="pointer-events-none sticky -bottom-3 -mx-4 -mt-6 h-6 shrink-0 bg-linear-to-t from-background to-transparent max-xl:-bottom-4 max-xl:-mx-6" />
     </div>
   )
 }
