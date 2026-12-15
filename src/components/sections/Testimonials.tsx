@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { recentReviews } from "@/lib/reviews"
 import { GOOGLE_PROFILE_URL } from "@/lib/seo"
 import type { ReviewItem } from "@/lib/seo"
+import { SectionHeader } from "@/components/sections/SectionHeader"
 
 type TestimonialsProps = {
   /**
@@ -30,7 +31,7 @@ type TestimonialsProps = {
 
 export function Testimonials({
   reviews = recentReviews(9),
-  heading = "What Our Customers Say",
+  heading = "What our customers say",
   description = "Real reviews from our Google Business Profile.",
   bg = "cream",
   headingId = "testimonials-heading",
@@ -57,13 +58,7 @@ export function Testimonials({
       <div className="container-padding-x mx-auto max-w-7xl">
         <div className="flex flex-col items-center gap-12">
           <div className="text-center flex flex-col gap-3">
-            <h2
-              id={headingId}
-              className="text-3xl md:text-4xl font-bold text-foreground"
-            >
-              {heading}
-            </h2>
-            <p className="text-muted-foreground text-lg">{description}</p>
+            <SectionHeader title={heading} titleId={headingId} description={description} />
             {/* Live link so the reviews can be checked at the source. */}
             <a
               href={GOOGLE_PROFILE_URL}

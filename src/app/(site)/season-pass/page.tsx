@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const VISIT_ICONS = [Sun, Search, Snowflake]
 const VISIT_DETAILS = [
-  "Pressurize the system, run every zone, adjust heads, fix small leaks, program the controller for spring.",
-  "We look for coverage gaps, clogged nozzles and zones running long, fix what we can and tell you the rest.",
+  "Pressurize the system, run every zone, adjust heads, check for leaks, program the controller for spring.",
+  "We look for coverage gaps, clogged nozzles and zones running long, adjust what we can and give you a priced list of the rest.",
   "Compressed-air blowout of every zone before the first hard freeze. You pick your date when you reserve.",
 ]
 
@@ -42,7 +42,7 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "What do I get that I wouldn't get booking each visit on its own?",
     answer:
-      "You pick both days when you reserve, so you never have to call, and one card covers every visit.",
+      "You pick both days when you reserve, and one card covers every visit.",
   },
   {
     question: "When do I pay?",
@@ -52,7 +52,7 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "What if a repair is needed during a visit?",
     answer:
-      "Small fixes such as a head adjustment or nozzle are handled on the spot. Anything larger is quoted before work starts, at the same repair rates as any other customer, and there is no separate trip fee for a repair found on a pass visit.",
+      "Small fixes such as a head adjustment or a nozzle are taken care of during the visit where we can. Anything larger is quoted before work starts, at the same repair rates as any other customer, and there is no separate trip fee for a repair found on a pass visit.",
   },
   {
     question: "Can I cancel?",
@@ -63,11 +63,12 @@ const faqs = (p: Prices): FaqItem[] => [
     question: "What is the mid-season inspection, and do I need it?",
     answer:
       "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The July inspection is an add-on. Add it at checkout, or later by replying to any of our emails. You pay after the visit, like the others.",
+    relatedLink: { href: "/sprinkler-tune-up", label: "What the inspection and tune-up covers" },
   },
   {
     question: "Which cities can get the Season Pass?",
     answer:
-      "Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, at the same price. Reserve by contacting us; we confirm your zone count on the first visit and set the dates from there.",
+      "Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, at the same price.",
   },
 ]
 
@@ -133,7 +134,7 @@ export default async function SeasonPassPage() {
             <div className="flex flex-col gap-5 text-white">
               <p className="order-first text-xs font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
               <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
-                Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July check if you want it.
+                Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
               </h1>
               <p className="order-first font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[0.95]">
                 Less time in the yard.<br />More time on the trail.
@@ -153,7 +154,7 @@ export default async function SeasonPassPage() {
           <SectionHeader
             tagline="What's included"
             taglineAsEyebrow
-            title="Two visits, and a July check if you want it"
+            title="Two visits, and a July inspection if you want it"
             titleId="visits-heading"
             align="left"
           />
@@ -166,7 +167,7 @@ export default async function SeasonPassPage() {
                     <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    <span className="font-display text-4xl font-bold text-border">{i + 1}</span>
+                    {v.key !== "inspection" && <span className="font-display text-4xl font-bold text-border">{v.key === "blowout" ? 2 : 1}</span>}
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
@@ -189,7 +190,7 @@ export default async function SeasonPassPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-start">
             <div className="flex flex-col gap-5">
               <SectionHeader
-                tagline="Price by zone count"
+                tagline="Pricing"
                 taglineAsEyebrow
                 title="What it costs, by zone count"
                 titleId="table-heading"

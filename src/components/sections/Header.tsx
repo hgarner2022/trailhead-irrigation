@@ -79,7 +79,7 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
   return (
     <Link
       href={link.href}
-      className="block rounded-md px-2 py-1.5 text-sm font-medium text-navy hover:bg-stone hover:text-primary transition-colors"
+      className="block rounded-lg px-2 py-1.5 text-sm font-medium text-navy hover:bg-stone hover:text-primary transition-colors"
     >
       {link.label}
     </Link>

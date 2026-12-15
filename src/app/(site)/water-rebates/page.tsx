@@ -5,10 +5,12 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/componen
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
-import { Wrench, Receipt, ClipboardCheck, Droplets, ExternalLink, Check } from "lucide-react"
+import { Droplets, ExternalLink } from "lucide-react"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { CITIES, SLOW_THE_FLOW } from "@/lib/rebate-data"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { StepList } from "@/components/sections/StepList"
+import { CheckList } from "@/components/sections/CheckList"
 
 export const metadata: Metadata = {
   title: "Water Efficiency Rebates",
@@ -19,22 +21,16 @@ export const metadata: Metadata = {
 
 const HOW_IT_WORKS = [
   {
-    step: 1,
-    icon: Wrench,
-    title: "We Do the Work",
-    description: "Trailhead installs your smart controller, efficient nozzles, drip conversion, or other qualifying irrigation upgrades.",
+    title: "We do the work",
+    body: "Trailhead installs your smart controller, efficient nozzles, drip conversion, or other qualifying irrigation upgrades.",
   },
   {
-    step: 2,
-    icon: Receipt,
-    title: "We Provide Your Receipts",
-    description: "After the job, we give you itemized receipts with the make, model, and purchase details you need for your rebate application.",
+    title: "We provide your receipts",
+    body: "After the job, we give you itemized receipts with the make, model, and purchase details you need for your rebate application.",
   },
   {
-    step: 3,
-    icon: ClipboardCheck,
-    title: "You Apply for Your Rebate",
-    description: "Submit your application through your city's rebate portal. We link you directly to the right forms below.",
+    title: "You apply for your rebate",
+    body: "Submit your application through your city's rebate portal. We link you directly to the right forms below.",
   },
 ]
 
@@ -53,7 +49,7 @@ export default function WaterRebatesPage() {
         }}
       />
       <PageBanner
-        title="Water Efficiency Rebates"
+        title="Water efficiency rebates"
         description="What Erie, Longmont, Louisville and Lafayette give back on smart controllers, nozzles and drip."
       />
 
@@ -88,18 +84,11 @@ export default function WaterRebatesPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <ul className="flex flex-col gap-2">
-                      {city.highlights.map((highlight) => (
-                        <li key={highlight} className="flex items-start gap-2 text-muted-foreground">
-                          <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-                          <span>{highlight}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <CheckList size="sm" items={city.highlights} />
                   </CardContent>
                   <CardFooter>
                     <span className={buttonVariants({ variant: "default", size: "sm" })}>
-                      View {city.name} Rebates
+                      View {city.name} rebates
                     </span>
                   </CardFooter>
                 </Card>
@@ -128,14 +117,7 @@ export default function WaterRebatesPage() {
               <p className="text-muted-foreground leading-relaxed mb-4">
                 {SLOW_THE_FLOW.description}
               </p>
-              <ul className="flex flex-col gap-2 mb-4">
-                {SLOW_THE_FLOW.includes.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-muted-foreground">
-                    <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <CheckList size="sm" items={SLOW_THE_FLOW.includes} className="mb-4" />
               <p className="text-sm text-muted-foreground">
                 <strong>Note:</strong> {SLOW_THE_FLOW.note}
               </p>
@@ -147,7 +129,7 @@ export default function WaterRebatesPage() {
                 rel="noopener noreferrer"
                 className={buttonVariants({ size: "sm" })}
               >
-                Sign Up for 2026
+                Sign up for 2026
                 <ExternalLink className="h-4 w-4 ml-1" />
               </a>
               <a
@@ -156,7 +138,7 @@ export default function WaterRebatesPage() {
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                Learn More
+                Learn more
                 <ExternalLink className="h-4 w-4 ml-1" />
               </a>
             </CardFooter>
@@ -166,20 +148,9 @@ export default function WaterRebatesPage() {
 
       {/* How It Works */}
       <section className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-7xl">
+        <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="How it works" className="mb-10" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {HOW_IT_WORKS.map((item) => (
-              <div key={item.step} className="flex flex-col items-center text-center gap-4">
-                <div className="flex items-center justify-center h-14 w-14 rounded-full bg-primary-dark text-white text-xl font-bold">
-                  {item.step}
-                </div>
-                <item.icon className="h-8 w-8 text-navy" />
-                <h3 className="text-lg font-semibold text-foreground">{item.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{item.description}</p>
-              </div>
-            ))}
-          </div>
+          <StepList steps={HOW_IT_WORKS} />
         </div>
       </section>
 

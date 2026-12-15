@@ -15,7 +15,6 @@ Trailhead Lawn & Irrigation is a locally owned sprinkler company serving Norther
 - Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (April-May, $145 up to 8 zones) and fall blowout (October, $95 up to 6 zones). Total from $240 for up to 6 zones; each additional zone is +$10 per visit (+$20 on the pass). A mid-season inspection and tune-up (July, $145 up to 8 zones) is an optional add-on, which makes it $385 for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: https://www.trailheadirrigation.com/season-pass
 - Sprinkler Repair: $145 per visit, which covers the diagnosis; small fixes are taken care of during the visit where possible. Larger repairs are quoted before work starts at $145 per hour plus parts. Details: https://www.trailheadirrigation.com/sprinkler-repair
 - Spring Turn-On & Tune-Up: Pressurize the system, run every zone, adjust heads, check for leaks, inspect the backflow, program the controller. $145 up to 8 zones, +$10 per additional zone, about 1 hour up to 8 zones. Available late April through May; a mid-summer tune-up is the same service at the same price. Details: https://www.trailheadirrigation.com/spring-turn-on
-- Backflow Preventer Testing: Annual testing required by most Colorado municipalities. Certified testing and repair.
 - Smart Controller Installation: WiFi-enabled controllers (Rachio, Hunter Hydrawise, Rain Bird ESP-Me3) that adjust watering based on weather.
 - Drip Irrigation: Water-efficient irrigation for flower beds, gardens, trees, and xeriscape areas.
 
@@ -36,8 +35,9 @@ Erie, CO | Longmont, CO | Louisville, CO | Lafayette, CO | Firestone, CO | Broom
 - Services: https://www.trailheadirrigation.com/services
 - Sprinkler Repair ($145/visit): https://www.trailheadirrigation.com/sprinkler-repair
 - Spring Turn-On ($145 up to 8 zones): https://www.trailheadirrigation.com/spring-turn-on
+- Mid-Season Inspection and Tune-Up: https://www.trailheadirrigation.com/sprinkler-tune-up
 - Sprinkler Blowout / Winterization: https://www.trailheadirrigation.com/sprinkler-blowout
-- Christmas Light Installation: https://www.trailheadirrigation.com/christmas-lights
+- Water Efficiency and Drip (by quote): https://www.trailheadirrigation.com/water-efficiency
 - Sprinkler Installation: https://www.trailheadirrigation.com/sprinkler-installation
 - Season Pass: https://www.trailheadirrigation.com/season-pass
 - Smart Controllers (Rachio): https://www.trailheadirrigation.com/smart-controllers
@@ -61,13 +61,13 @@ IMPORTANT: Trailhead does not administer, submit, or guarantee any rebate. All r
 Per-city utility rebate (after Erie's March 2026 water emergency, demand is high):
 - Erie: $100 utility-bill rebate on any WaterSense-certified smart controller. Trailhead provides receipts; homeowner submits application to Town of Erie. Source: erieco.gov/574/Water-Efficiency-Rebates
 - Longmont: Up to $65 utility rebate on a WaterSense Wi-Fi controller, plus an additional $50 bonus rebate after completing a free Slow the Flow evaluation. Up to $115 total. Source: longmontcolorado.gov water rebates page.
-- Louisville: No city-administered smart-controller rebate. Trailhead's standard installed price applies ($350 / $420). The financial benefit comes from reduced outdoor water use (20–30% savings, ~8,000–15,000 gallons per year on a typical Front Range home) which usually pays back the install in 2–4 watering seasons.
+- Louisville: No city cash rebate on smart controllers. Trailhead's standard installed price applies ($350 / $420). Louisville has offered free Rachio installs to eligible water customers through Resource Central; spots are limited each season (resourcecentral.org).
 - Lafayette: Two paths — (1) utility rebate on any WaterSense controller (current dollar amount published by City of Lafayette — contact city to confirm), or (2) free Rachio install via Resource Central. Source: lafayetteco.gov/3849/Outdoor-Water-Efficiency-Rebates.
 - Firestone: No published smart-controller rebate program currently.
 
 Rachio's official rebate page (rachio.com/rebates) directs customers to local utility rebates only — no separate manufacturer rebate is published.
 
-Rachio 3 typically reduces outdoor water use by 20–30% — about 8,000–15,000 gallons per year on a typical Front Range home (per EPA WaterSense + Rachio published data). Most homeowners recoup the install cost through water-bill savings in 2–4 watering seasons.
+EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year. The Rachio 3 is WaterSense certified.
 
 ## Trailhead API (for agents)
 - API reference: https://www.trailheadirrigation.com/developers (OpenAPI 3.1 at https://www.trailheadirrigation.com/api/v1/openapi.json)

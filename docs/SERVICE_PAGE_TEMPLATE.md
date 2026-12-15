@@ -1,6 +1,6 @@
 # Service page template (`/<service-slug>`)
 
-Every service gets its own page (never a link to `/pricing`). The three built on this shape are `/spring-turn-on`, `/sprinkler-repair` and `/sprinkler-blowout`; `/sprinkler-installation` is the long-form variant. This document is the template; existing pages are left as they are until we decide to rework them.
+Every service gets its own page (never a link to `/pricing`). Built on this shape: `/spring-turn-on`, `/sprinkler-tune-up`, `/sprinkler-repair`, `/sprinkler-blowout`, `/smart-controllers` and `/water-efficiency` (a quote page: "Request a quote" to `/contact`); `/sprinkler-installation` is the long-form variant. This document is the template; existing pages are left as they are until we decide to rework them.
 
 Quick start:
 
@@ -21,7 +21,7 @@ The exemplar is `/spring-turn-on` (redesigned Nov 4, 2026, approved by Hannah). 
 | # | Section | Component | Background | What it needs |
 |---|---|---|---|---|
 | 1 | Banner | `PageBanner` with `backgroundImage` | photo + overlay | H1 in sentence case ("Spring sprinkler turn-on in Erie, Colorado"); one line on what the visit does; a real photo with open space where the text sits. Service pages KEEP the photo banner |
-| 2 | Answer first | `SectionHeader` + two paragraphs (left) + `Card` "At a glance" panel filling the right column | white | Left: eyebrow (the window), H2 on what the visit does for the yard, what the visit covers, what happens if something needs a repair. Right: cream panel with the price in the display face, a `dl` of facts (per-zone, visit length, when, booking opens) and the one Book Online (desktop only; the phone has the sticky bar). A photo there and a small floating card were both tried and rejected (Hannah, Nov 4 2026) |
+| 2 | Answer first | `SectionHeader` + two paragraphs (left) + `Card` "At a glance" panel filling the right column | white | Left: eyebrow (the window), H2 on what the visit does for the yard, what the visit covers, what happens if something needs a repair. Right: cream panel with the price in the display face, a `dl` of facts (per-zone price, what is included, how repairs or extras are priced; NO timing rows: no "When", "Booking opens", season or visit length, Hannah Dec 15 2026) and the one Book Online (desktop only; the phone has the sticky bar). A photo there and a small floating card were both tried and rejected (Hannah, Nov 4 2026) |
 | 3 | What happens on the visit | `Image` (left) + `SectionHeader` + numbered `<ol>` (right) | cream | 4 to 6 steps in the order they happen; the second photo |
 | 4 | Good to know | `SectionHeader` + `DefinitionList variant="plain" columns={2}` | cream | 3 to 4 terms as plain text, no boxes, 40 to 60 words each |
 | 5 | Where we do it | `ServiceAreaMap title bg="background"` | white | Nothing to write; the drawn six-town map, every dot a link |
@@ -47,7 +47,7 @@ Collect these before writing a word, and only from a source we control (the pric
 
 ## Copy rules
 
-- Answer first: price, window and duration in the first paragraph. People came for those.
+- Answer first: the price and what the visit covers in the first paragraph. People came for those. When to book is not a panel row (Dec 15 2026); a timing question may still be an FAQ.
 - Warm and plain, like a person talking. Say what the visit does for the yard, never what goes wrong without it.
 - No fragment drumbeats, no "not X, it's Y", no negation lists, no em dashes, no exclamation points, no "Yes!".
 - No same-day, on-the-spot or first-visit promises. "We take care of small fixes where we can."

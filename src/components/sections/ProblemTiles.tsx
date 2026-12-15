@@ -42,7 +42,7 @@ const TILES = [
   },
   {
     title: "Water Efficiency and Drip",
-    body: "Rotator nozzles cut water use by about 30 percent, drip lines feed your beds and garden, and local rebates pay for part of it.",
+    body: "Rotary nozzles soak in on clay, drip lines feed your beds and garden, and we give you a price before any work starts.",
     href: "/water-efficiency",
     image: { src: "/images/garden-lettuce-bed.jpg", alt: "Lettuce growing in a raised garden bed with log edging" },
   },

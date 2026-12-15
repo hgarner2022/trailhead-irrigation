@@ -4,9 +4,8 @@ import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
 import { useState } from "react"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { CheckCircle2 } from "lucide-react"
+import { CheckList } from "@/components/sections/CheckList"
 import { cn } from "@/lib/utils"
 import {
   type SeasonPassVisit,
@@ -49,7 +48,7 @@ export function SeasonPassCalculator({
   return (
     <Card className={cn("relative border-2 border-primary rounded-lg flex flex-col shadow-lg", className)}>
       <CardHeader className="pb-3">
-        <Badge className="w-fit mb-3">Two visits, one schedule</Badge>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Two visits, one schedule</p>
         <CardTitle className="font-display text-3xl font-semibold text-navy">Season Pass</CardTitle>
         <p className="mt-3 flex items-baseline gap-2">
           <span className="font-display text-5xl font-bold text-navy tabular-nums">${total}</span>
@@ -72,41 +71,38 @@ export function SeasonPassCalculator({
         </label>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 flex-1">
-        <ul className="flex flex-col gap-2.5">
-          {passVisits(inspection, visits).map((v) => (
-            <li key={v.key} className="flex items-start gap-2.5 text-sm">
-              <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                <span className="font-medium text-foreground">{v.name}</span>
-                <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(v, zones)}</span>
-              </span>
-            </li>
-          ))}
-          <li className="flex items-start gap-2.5 text-sm">
-            <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="text-foreground">Your blowout is scheduled before the freeze rush</span>
-          </li>
-          <li>
-            <label className="flex items-start gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                checked={inspection}
-                onChange={(e) => setInspection(e.target.checked)}
-                className="h-5 w-5 shrink-0 mt-0.5 rounded-lg border border-border accent-primary"
-              />
-              <span>
-                <span className="font-medium text-foreground">Add the {addOn.name.toLowerCase()}</span>
-                <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)} in July</span>
-              </span>
-            </label>
-          </li>
-          {PASS_BENEFITS.map((line) => (
-            <li key={line} className="flex items-start gap-2.5 text-sm">
-              <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="text-foreground">{line}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-2">
+          <CheckList
+            size="sm"
+            items={[
+              ...passVisits(inspection, visits).map((v) => (
+                <span key={v.key}>
+                  <span className="font-medium text-foreground">{v.name}</span>
+                  <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(v, zones)}</span>
+                </span>
+              )),
+              <span key="blowout" className="text-foreground">Your blowout is scheduled before the freeze rush</span>,
+            ]}
+          />
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={inspection}
+              onChange={(e) => setInspection(e.target.checked)}
+              className="h-4 w-4 shrink-0 mt-0.5 rounded-lg border border-border accent-primary"
+            />
+            <span>
+              <span className="font-medium text-foreground">Add the {addOn.name.toLowerCase()}</span>
+              <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)} in July</span>
+            </span>
+          </label>
+          <CheckList
+            size="sm"
+            items={PASS_BENEFITS.map((line) => (
+              <span key={line} className="text-foreground">{line}</span>
+            ))}
+          />
+        </div>
         <Link href={carryZones ? `${ctaHref}?zones=${zones}` : ctaHref} className={cn(buttonVariants({ size: "lg" }), "mt-auto w-full")}>
           {ctaLabel}
         </Link>

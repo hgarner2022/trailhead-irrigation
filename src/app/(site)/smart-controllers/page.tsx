@@ -1,27 +1,61 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SplitSection } from "@/components/sections/SplitSection"
+import { StepList } from "@/components/sections/StepList"
+import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { CTAStrip } from "@/components/sections/CTAStrip"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Wifi, Droplets, CloudRain, ArrowRight } from "lucide-react"
 import { siteConfig, faqJsonLd, reviewsJsonLd, breadcrumbJsonLd } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
-import { CITY_RACHIO, RACHIO_PRICING, estimateNetCost } from "@/lib/rachio-data"
+import { CITY_RACHIO, estimateNetCost, type RachioCityProgram } from "@/lib/rachio-data"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList, type DefinitionItem } from "@/components/sections/DefinitionList"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+import { sitePrices } from "@/lib/catalogue/site"
 
-export const metadata: Metadata = {
-  title: "Rachio Smart Controllers in Erie, CO",
-  description:
-    "Rachio 3 smart controller installation in Erie, Longmont, Louisville & Lafayette. Save 20-30% on outdoor water use. We install, you claim the rebate.",
-  alternates: { canonical: `${siteConfig.url}/smart-controllers` },
+// The installed prices are the Rachio service rows Settings edits (`sitePrices`); revalidated daily.
+export const revalidate = 86400
+
+export async function generateMetadata(): Promise<Metadata> {
+  const p = await sitePrices()
+  return {
+    title: "Rachio Smart Controllers in Erie, CO",
+    description: `Rachio 3 smart controller installation in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones. We install, you claim the rebate.`,
+    alternates: { canonical: `${siteConfig.url}/smart-controllers` },
+  }
 }
+
+/**
+ * Smart controllers (the Rachio funnel hub), on the service page template (docs/SERVICE_PAGE_TEMPLATE.md), rebuilt Dec 15 2026
+ * (Hannah: "this page needs to match the other one"). Banner, answer first with the "At a glance" panel, the install steps beside
+ * a photo, then the two things only this page has (rebates by city, the comparison), terms as plain text, the map, reviews, FAQ,
+ * the closing strip. The steps are the install as the page's own FAQ already described it. No install length is published: the
+ * page used to say 60 to 90 minutes here and 30 on /water-efficiency.
+ */
+
+const STEPS = [
+  { title: "We bring the right model", body: "An 8-zone or a 16-zone Rachio 3, matched to your zone count. The controller is part of the price." },
+  { title: "Mount it and wire it to your existing valves", body: "It uses the wiring from your existing controller, so no sprinkler valve wires are rerun." },
+  { title: "Connect the Wi-Fi", body: "We get it online and into the app on your phone." },
+  { title: "Name the zones and build the schedules", body: "Each zone is named and scheduled, with your city's watering days set." },
+  { title: "Walk you through the app", body: "Before we leave you know how to run a zone, change a schedule and see what it skipped." },
+]
+
+/** One line on a city's program, from the same data the city pages read. */
+const programWords = (city: RachioCityProgram) =>
+  city.rebateType === "free-install"
+    ? "Free install available"
+    : city.rebateType === "cash-or-free"
+      ? "Cash rebate or free install"
+      : city.rebateType === "cash"
+        ? `Up to $${(city.cashRebate ?? 0) + (city.bonusRebate ?? 0)} rebate`
+        : "No utility rebate"
 
 const RACHIO_DEFINITIONS: DefinitionItem[] = [
   {
@@ -32,12 +66,12 @@ const RACHIO_DEFINITIONS: DefinitionItem[] = [
   {
     term: "What is WaterSense certification?",
     definition:
-      "WaterSense is the EPA's certification program for water-efficient products. WaterSense-certified controllers are the only ones eligible for utility rebates in Erie, Longmont, Louisville, and Lafayette. Rachio 3, Hunter Hydrawise, and Rain Bird ESP-Me3 all qualify.",
+      "WaterSense is the EPA's certification program for water-efficient products. WaterSense-certified controllers are the only ones eligible for utility rebates in Erie, Longmont and Lafayette. Rachio 3, Hunter Hydrawise, and Rain Bird ESP-Me3 all qualify.",
   },
   {
     term: "What is Slow the Flow?",
     definition:
-      "Slow the Flow is a free sprinkler-evaluation program run by Resource Central for Front Range water customers. In some cities (Louisville, Lafayette) it's also the gateway to a free Rachio install. Trailhead is not affiliated with Resource Central; it's a community program.",
+      "Slow the Flow is a free sprinkler-evaluation program run by Resource Central for Front Range water customers. In Louisville and Lafayette, Resource Central has also offered free Rachio installs to eligible customers. Trailhead is not affiliated with Resource Central; it's a community program.",
   },
   {
     term: "What is evapotranspiration (ET)?",
@@ -46,31 +80,27 @@ const RACHIO_DEFINITIONS: DefinitionItem[] = [
   },
 ]
 
-const SMART_CONTROLLER_FAQS = [
+const smartControllerFaqs = (p: Prices) => [
   {
     question: "How much does a Rachio installation cost in Erie, CO?",
     answer:
-      "Trailhead's installed Rachio 3 price is $350 for an 8-zone controller and $420 for a 16-zone controller. Erie offers a $100 utility-bill rebate on any WaterSense-certified smart controller, applied for separately by the homeowner. Louisville residents may also qualify for a free Rachio install through Resource Central's Slow the Flow program (limited slots).",
+      `Trailhead's installed Rachio 3 price is ${dollars(p.rachio.controller8Zone)} for an 8-zone controller and ${dollars(p.rachio.controller16Zone)} for a 16-zone controller. ` +
+      "Erie offers a $100 utility-bill rebate on any WaterSense-certified smart controller, applied for separately by the homeowner.",
   },
   {
     question: "Is the Rachio 3 worth it in Northern Colorado?",
     answer:
-      "Yes. Smart controllers like the Rachio 3 cut outdoor water use by 20–30% on typical Front Range homes — about 8,000–15,000 gallons saved per year. Most homeowners recoup the install cost in 2–3 watering seasons through reduced water bills alone.",
+      "EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year. The Rachio 3 is WaterSense certified. It skips watering before rain or a freeze and adjusts run times by season.",
   },
   {
     question: "What rebates are available for a Rachio in my city?",
     answer:
-      "Erie offers $100, Longmont offers up to $65 plus a $50 bonus (with a free Slow the Flow evaluation), Louisville offers free installs via Resource Central, and Lafayette offers either a utility rebate or a free install path. Programs are first-come, first-served and amounts can change. Visit your city's water rebate page to confirm current amounts before booking.",
+      "Erie offers $100, Longmont offers up to $65 plus a $50 bonus (with a free Slow the Flow evaluation), Louisville has no city rebate but has offered free installs to eligible customers through Resource Central, and Lafayette offers either a utility rebate or a free install path. Programs are first-come, first-served and amounts can change. Visit your city's water rebate page to confirm current amounts before booking.",
   },
   {
     question: "Do I need to buy the Rachio before you install it?",
     answer:
       "No. Trailhead's installed price includes the controller and professional installation. We bring the right model for your zone count, mount it, wire it to your existing valves, set up your Wi-Fi, build your zone schedules, and walk you through the app before we leave.",
-  },
-  {
-    question: "How long does a Rachio installation take?",
-    answer:
-      "A typical Rachio install takes 60–90 minutes including app setup, Wi-Fi connection, zone naming, and scheduling. We replace the wiring from your existing controller (no rerunning sprinkler valve wires), so the disruption to your system is minimal.",
   },
   {
     question: "Will Rachio work with my existing sprinkler valves?",
@@ -79,16 +109,16 @@ const SMART_CONTROLLER_FAQS = [
   },
 ]
 
-const COMPETITORS = [
+const competitors = (p: Prices) => [
   {
     name: "Rachio 3",
     isHighlight: true,
-    setup: "10–15 min app-driven setup",
+    setup: "App-driven setup",
     zones: "8 / 16 zone models",
     weatherIntel: "Hyperlocal weather + EPA WaterSense",
-    rebates: "Erie, Longmont, Louisville, Lafayette rebates",
-    installPrice: "$350 / $420 installed",
-    bestFor: "Most homeowners. Best app, simplest install, broadest rebate eligibility.",
+    rebates: "Erie, Longmont and Lafayette rebates",
+    installPrice: `${dollars(p.rachio.controller8Zone)} / ${dollars(p.rachio.controller16Zone)} installed`,
+    bestFor: "Most homeowners, for the simplest app and setup.",
   },
   {
     name: "Hunter Hydrawise",
@@ -125,15 +155,13 @@ const SERVICE_AREA_CITIES = [
 // text is about smart-controller, with schema matching what is displayed.
 const CONTROLLER_REVIEWS = pickReviews("Brian Taylor", "Jeremy Hampton")
 
-export default function SmartControllersPage() {
+export default async function SmartControllersPage() {
+  const p = await sitePrices()
+  const FAQS = smartControllerFaqs(p)
+  const COMPETITORS = competitors(p)
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd(SMART_CONTROLLER_FAQS)),
-        }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -161,7 +189,7 @@ export default function SmartControllersPage() {
             "@id": `${siteConfig.url}/#service-rachio-install`,
             name: "Rachio 3 Smart Sprinkler Controller Installation",
             description:
-              "Professional installation of the WaterSense-certified Rachio 3 Wi-Fi smart sprinkler controller by a licensed Erie sprinkler contractor. Includes the controller, mounting, wiring, Wi-Fi setup, zone programming, and an app walkthrough. Cuts outdoor water use by 20-30% on a typical Northern Colorado home.",
+              "Professional installation of the WaterSense-certified Rachio 3 Wi-Fi smart sprinkler controller by a licensed Erie sprinkler contractor. Includes the controller, mounting, wiring, Wi-Fi setup, zone programming, and an app walkthrough.",
             serviceType: "Smart Sprinkler Controller Installation",
             brand: { "@type": "Brand", name: "Rachio" },
             provider: { "@id": `${siteConfig.url}/#business` },
@@ -171,7 +199,7 @@ export default function SmartControllersPage() {
               {
                 "@type": "Offer",
                 name: "Rachio 3, 8 Zone, Installed",
-                price: String(RACHIO_PRICING.controller8Zone),
+                price: String(p.rachio.controller8Zone),
                 priceCurrency: "USD",
                 availability: "https://schema.org/InStock",
                 seller: { "@id": `${siteConfig.url}/#business` },
@@ -180,7 +208,7 @@ export default function SmartControllersPage() {
               {
                 "@type": "Offer",
                 name: "Rachio 3, 16 Zone, Installed",
-                price: String(RACHIO_PRICING.controller16Zone),
+                price: String(p.rachio.controller16Zone),
                 priceCurrency: "USD",
                 availability: "https://schema.org/InStock",
                 seller: { "@id": `${siteConfig.url}/#business` },
@@ -191,217 +219,148 @@ export default function SmartControllersPage() {
         }}
       />
 
+
       <PageBanner
-        title="Rachio Smart Sprinkler Controller Installation"
-        description="Professional Rachio 3 install in Erie, Longmont, Louisville, Lafayette & Weld County. Net cost as low as $170 after rebates."
+        title="Rachio smart sprinkler controller installation in Erie, Colorado"
+        description="We install a Rachio 3, program it and hand it off."
         backgroundImage="/images/lawn-sprinkler-water.jpg"
       />
 
-      {/* HERO VALUE PROP */}
-      <section className="bg-background section-padding-y">
+      {/* Answer first: what you get on the left; the at-a-glance panel with the price, what is included and the one Book Online on the right */}
+      <section aria-labelledby="controller-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection
-            image={{ src: "/images/rachio-3-studio.jpg", alt: "Rachio 3 smart sprinkler controller" }}
-            className="mb-14"
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+            <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
-                tagline="Save 20 to 30% on outdoor water use"
+                tagline="Smart controllers"
                 taglineAsEyebrow
-                title="Rachio 3 installed for $350. Your city pays part of it back."
-                description="Since Erie's March 2026 water emergency a lot of homeowners here are looking hard at their watering. A Rachio 3 skips watering before rain or a freeze and adjusts run times by season, and Erie, Longmont, Louisville and Lafayette each offer a rebate on it."
+                title={`A Rachio 3, installed and programmed, from ${dollars(p.rachio.controller8Zone)}`}
+                titleId="controller-overview"
                 align="left"
               />
+              <p className="text-muted-foreground mt-5 mb-4">
+                A Rachio 3 replaces your timer with a Wi-Fi controller you run from your phone. It skips watering
+                before rain or a freeze and adjusts run times by season. EPA WaterSense says a labeled controller can save an
+                average home up to 15,000 gallons of water a year.
+              </p>
+              <p className="text-muted-foreground">
+                The price includes the controller and the installation. Erie, Longmont, Louisville and
+                Lafayette each have a rebate or an install program for it. You can also{" "}
+                <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-medium">
+                  estimate your water savings
+                </Link>
+                .
+              </p>
+            </div>
+
+            <Card className="bg-cream h-full">
+              <CardContent className="p-8 flex flex-col h-full">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
+                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.rachio.controller8Zone)}</span>
+                  <span className="text-muted-foreground">installed, up to 8 zones</span>
+                </p>
+                <dl className="mt-6 divide-y divide-border border-y border-border">
+                  {[
+                    ["Up to 16 zones", `${dollars(p.rachio.controller16Zone)} installed`],
+                    ["Included", "The controller, installation, Wi-Fi setup and an app walkthrough"],
+                    ["Rebates", "Programs in Erie, Longmont, Louisville and Lafayette"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-6 py-3">
+                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
+                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-auto pt-6 hidden lg:block">
+                  <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                    Book Online
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* What happens on the visit */}
+      <section aria-labelledby="controller-steps" className="bg-cream section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl">
+          <SplitSection image={{ src: "/images/rachio-3-studio.jpg", alt: "Rachio 3 smart sprinkler controller" }} imageSide="left">
+            <div>
+              <SectionHeader
+                tagline="What happens on the visit"
+                taglineAsEyebrow
+                title="Five steps, and it is running before we leave"
+                titleId="controller-steps"
+                align="left"
+              />
+              <StepList steps={STEPS} className="mt-8" />
+            </div>
           </SplitSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader>
-                <Wifi className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="text-lg">Wi-Fi + Weather-Smart</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  Skips watering before rain, wind, or freeze. Adjusts run times each season automatically based on hyperlocal weather.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <Droplets className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="text-lg">EPA WaterSense Certified</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  Qualifies for the Erie, Longmont, Louisville and Lafayette rebates. No subscription fee.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CloudRain className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="text-lg">Erie Drought-Ready</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  Set your city&apos;s watering days once and it keeps to them, including emergency restrictions.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
         </div>
       </section>
 
-      {/* WATER SAVINGS CALCULATOR CTA */}
-      <section className="bg-navy section-padding-y">
-        <div className="container-padding-x mx-auto max-w-4xl text-center">
+      {/* Rebates by city: every card is a link to that city's page */}
+      <section aria-labelledby="controller-rebates" className="bg-background section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader
-            tagline="Water savings calculator"
+            tagline="Rebates"
             taglineAsEyebrow
-            title="How much water will you save?"
-            description="Enter your lawn size and get the gallons and dollars a Rachio 3 saves, using EPA WaterSense averages."
-            tone="dark"
-            className="mb-6"
-          />
-          <Link
-            href="/smart-controllers/water-savings-calculator"
-            className={buttonVariants({ size: "lg" })}
-          >
-            Open the Water Savings Calculator
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
-
-      {/* PRICING TABLE */}
-      <section className="bg-background section-padding-y">
-        <div className="container-padding-x mx-auto max-w-5xl">
-          <SectionHeader
-            tagline="Transparent pricing"
-            taglineAsEyebrow
-            title="Rachio 3, installed"
-            description="Includes the controller, professional installation, Wi-Fi setup, zone naming, and a walkthrough of the app."
-            className="mb-10"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-            <Card className="flex flex-col">
-              <CardHeader>
-                <Badge variant="outline" className="w-fit mb-2">8-Zone</Badge>
-                <CardTitle className="text-2xl">Rachio 3, 8 zone</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col gap-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-foreground">$350</span>
-                  <span className="text-muted-foreground text-sm">installed</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Best for most residential systems with 8 or fewer zones.
-                </p>
-                <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "w-full mt-auto")}>
-                  Book Online
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="flex flex-col border-primary/30">
-              <CardHeader>
-                <Badge variant="green" className="w-fit mb-2">16-Zone</Badge>
-                <CardTitle className="text-2xl">Rachio 3, 16 zone</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col gap-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-foreground">$420</span>
-                  <span className="text-muted-foreground text-sm">installed</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  For larger lots or homes with separate front/back/drip zone systems.
-                </p>
-                <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "w-full mt-auto")}>
-                  Book Online
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* PER-CITY REBATE SNAPSHOT */}
-      <section className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-5xl">
-          <SectionHeader
             title="Rachio rebates by city"
-            description="Every Northern Colorado city runs its own program. Click your city for full details on rebate amounts, eligibility, and your expected net cost."
-            className="mb-10"
+            titleId="controller-rebates"
+            description="Every city runs its own program. Pick yours for the amounts, who qualifies and what the controller costs you after the rebate."
+            align="left"
           />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {CITY_RACHIO.map((city) => {
               const est = estimateNetCost(city, 8)
               return (
-                <Card key={city.slug} className="flex flex-col hover:border-primary/30 transition-colors">
-                  <CardHeader>
-                    <CardTitle className="text-xl">{city.name}, CO</CardTitle>
-                    <Badge variant={city.rebateType === "none" ? "outline" : "green"} className="w-fit">
-                      {city.rebateType === "free-install"
-                        ? "Free install available"
-                        : city.rebateType === "cash-or-free"
-                        ? "Cash rebate or free install"
-                        : city.rebateType === "cash"
-                        ? `Up to $${(city.cashRebate ?? 0) + (city.bonusRebate ?? 0)} rebate`
-                        : "No utility rebate"}
-                    </Badge>
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col gap-4">
-                    <div className="text-sm text-muted-foreground">
-                      {est.isFree ? (
-                        <span className="text-success font-semibold">Net cost: free (Resource Central program)</span>
-                      ) : (
-                        <span>
-                          Net 8-zone cost:{" "}
-                          <span className="font-bold text-foreground">${est.net}</span>
-                        </span>
-                      )}
+                <li key={city.slug}>
+                  <Link
+                    href={`/smart-controllers/${city.slug}`}
+                    className="group flex h-full items-start justify-between gap-3 rounded-lg border border-border bg-background p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
+                      <p className="text-sm text-foreground">{programWords(city)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {est.isFree
+                          ? "Free through the Resource Central program"
+                          : est.rebates > 0
+                            ? `${dollars(est.net)} for 8 zones after the rebate`
+                            : `${dollars(est.net)} installed for 8 zones`}
+                      </p>
                     </div>
-                    <Link
-                      href={`/smart-controllers/${city.slug}`}
-                      className={cn(buttonVariants({ variant: "outline" }), "w-full mt-auto")}
-                    >
-                      See {city.name} details
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </CardContent>
-                </Card>
+                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* COMPARISON */}
-      <section className="bg-background section-padding-y">
-        <div className="container-padding-x mx-auto max-w-5xl">
+      {/* Comparison */}
+      <section aria-labelledby="controller-comparison" className="bg-cream section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader
             tagline="Comparison"
             taglineAsEyebrow
-            title="Rachio 3 vs Hunter Hydrawise vs Rain Bird ESP-Me3"
-            description="All three are WaterSense certified and qualify for Northern Colorado rebates. The differences are the app, the setup and the price."
-            className="mb-10"
+            title="Rachio 3, Hunter Hydrawise and Rain Bird ESP-Me3"
+            titleId="controller-comparison"
+            description="All three are WaterSense certified and qualify for Northern Colorado rebates. The differences are the app and the setup."
+            align="left"
           />
-
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="overflow-x-auto rounded-lg border border-border bg-background">
             <table className="w-full text-left text-sm md:text-base">
-              <thead className="bg-cream">
+              <thead className="bg-stone">
                 <tr>
                   <th scope="col" className="p-4 font-semibold text-foreground">Feature</th>
                   {COMPETITORS.map((c) => (
-                    <th
-                      key={c.name}
-                      scope="col"
-                      className={cn(
-                        "p-4 font-semibold",
-                        c.isHighlight ? "text-primary" : "text-foreground"
-                      )}
-                    >
+                    <th key={c.name} scope="col" className={cn("p-4 font-semibold", c.isHighlight ? "text-primary-dark" : "text-foreground")}>
                       {c.name}
                     </th>
                   ))}
@@ -409,23 +368,17 @@ export default function SmartControllersPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {[
-                  { label: "Setup experience", key: "setup" as const },
-                  { label: "Available models", key: "zones" as const },
-                  { label: "Weather intelligence", key: "weatherIntel" as const },
-                  { label: "Rebate eligibility", key: "rebates" as const },
+                  { label: "Setup", key: "setup" as const },
+                  { label: "Models", key: "zones" as const },
+                  { label: "Weather", key: "weatherIntel" as const },
+                  { label: "Rebates", key: "rebates" as const },
                   { label: "Installed price", key: "installPrice" as const },
                   { label: "Best for", key: "bestFor" as const },
                 ].map((row) => (
                   <tr key={row.label}>
                     <th scope="row" className="p-4 font-medium text-foreground">{row.label}</th>
                     {COMPETITORS.map((c) => (
-                      <td
-                        key={c.name + row.key}
-                        className={cn(
-                          "p-4 text-muted-foreground",
-                          c.isHighlight && "text-foreground"
-                        )}
-                      >
+                      <td key={c.name + row.key} className={cn("p-4 text-muted-foreground", c.isHighlight && "text-foreground")}>
                         {c[row.key]}
                       </td>
                     ))}
@@ -434,33 +387,29 @@ export default function SmartControllersPage() {
               </tbody>
             </table>
           </div>
-
-          <p className="mt-6 text-sm text-muted-foreground text-center max-w-2xl mx-auto">
-            We install Hunter and Rain Bird too. We recommend the Rachio 3 to most Erie homeowners for the simplest app, the broadest rebate eligibility and the most reliable Wi-Fi pairing.
+          <p className="text-sm text-muted-foreground max-w-[60ch]">
+            We install Hunter and Rain Bird too. We recommend the Rachio 3 to most homeowners for the simplest app.
           </p>
         </div>
       </section>
 
-      {/* DEFINITIONS */}
-      <section className="bg-cream section-padding-y" aria-labelledby="rachio-definitions">
-        <div className="container-padding-x mx-auto max-w-5xl">
-          <SectionHeader title="Smart controller terms, explained" titleId="rachio-definitions" className="mb-10" />
-
-          <DefinitionList items={RACHIO_DEFINITIONS} variant="card" itemBg="background" columns={2} />
+      {/* Terms, as plain text */}
+      <section aria-labelledby="rachio-definitions" className="bg-background section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
+          <SectionHeader tagline="Good to know" taglineAsEyebrow title="Smart controller terms, explained" titleId="rachio-definitions" align="left" />
+          <DefinitionList items={RACHIO_DEFINITIONS} variant="plain" columns={2} />
         </div>
       </section>
 
+      {/* Service area map */}
+      <ServiceAreaMap title="Where we install smart controllers" bg="cream" />
+
       {CONTROLLER_REVIEWS.length > 0 && (
         <>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(reviewsJsonLd(CONTROLLER_REVIEWS)),
-            }}
-          />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(CONTROLLER_REVIEWS)) }} />
           <Testimonials
             reviews={CONTROLLER_REVIEWS}
-            heading="What Smart Controller Customers Say"
+            heading="What smart controller customers say"
             description="Google reviews from homeowners running a controller we installed."
             bg="background"
             headingId="controller-reviews"
@@ -468,11 +417,18 @@ export default function SmartControllersPage() {
         </>
       )}
 
-      {/* FAQ */}
-      <section className="bg-cream section-padding-y">
+      {/* FAQs */}
+      <section aria-labelledby="rachio-faq" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Smart controller questions" titleId="rachio-faq" className="mb-10" />
-          <FaqList faqs={SMART_CONTROLLER_FAQS} itemBg="background" />
+          <FaqList faqs={FAQS} itemBg="background" />
+          <p className="text-sm text-muted-foreground text-center mt-8">
+            See{" "}
+            <Link href="/water-rebates" className="text-primary hover:underline font-medium">
+              water rebates by city
+            </Link>{" "}
+            for each program&apos;s amounts and forms.
+          </p>
         </div>
       </section>
 

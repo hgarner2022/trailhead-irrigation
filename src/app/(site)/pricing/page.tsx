@@ -4,10 +4,11 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { ServicePriceCard } from "@/components/sections/ServicePriceCard"
 import { FaqList } from "@/components/sections/FaqList"
+import { CheckList } from "@/components/sections/CheckList"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
-import { Sun, Search, Snowflake, Wrench, CheckCircle2, Clock } from "lucide-react"
+import { Sun, Search, Snowflake } from "lucide-react"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { sitePrices } from "@/lib/catalogue/site"
@@ -57,7 +58,7 @@ const pricingFaqs = (p: Prices) => [
   {
     question: "Are there rebates available for irrigation upgrades?",
     answer:
-      "Yes. Erie, Longmont, Louisville and Lafayette offer rebates on WaterSense smart controllers such as the Rachio 3. Search your zip code at rachio.com/rebates, or see our Water Rebates page for each city's program.",
+      "Yes. Erie, Longmont and Lafayette offer rebates on WaterSense smart controllers such as the Rachio 3. Search your zip code at rachio.com/rebates, or see our Water Rebates page for each city's program.",
     relatedLink: { href: "/water-rebates", label: "Water rebates by city" },
   },
 ]
@@ -109,53 +110,53 @@ export default async function PricingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ServicePriceCard
-              title="Spring Turn-On + System Check"
+              title="Spring turn-on and system check"
               icon={Sun}
               price={dollars(p.turnOn.price)}
               priceUnit={`up to ${p.turnOn.includedZones} zones`}
               perZoneNote={`+${dollars(p.turnOn.extraZonePrice)} per additional zone`}
               features={[
-                "Turn-on & full system check",
-                "Head adjustments & leak check",
+                "Turn-on and full system check",
+                "Head adjustments and leak check",
                 "Controller programming",
                 "Water efficiency check",
               ]}
               footnote="Repairs not included."
               learnMoreLink={{
                 href: "/spring-turn-on",
-                label: "What a turn-on covers & when to book",
+                label: "What a turn-on covers",
               }}
             />
             <ServicePriceCard
-              title="Mid-Season Sprinkler Inspection & Tune-Up"
+              title="Mid-season sprinkler inspection and tune-up"
               icon={Search}
               price={dollars(p.inspection.price)}
               priceUnit={`up to ${p.inspection.includedZones} zones`}
               perZoneNote={`+${dollars(p.inspection.extraZonePrice)} per additional zone`}
               features={[
-                "Full system check & adjustments",
+                "Full system check and adjustments",
                 "Coverage gaps, clogged nozzles, zones running long",
                 "Water efficiency check",
                 "A list of anything that needs fixing, priced",
               ]}
               footnote="Repairs not included."
+              learnMoreLink={{
+                href: "/sprinkler-tune-up",
+                label: "What a tune-up covers",
+              }}
             />
             <ServicePriceCard
-              title="Winterization (Blowout)"
+              title="Winterization (blowout)"
               icon={Snowflake}
-              iconBgClass="bg-blue-500/10"
-              iconColorClass="text-blue-500"
               price={dollars(p.blowout.price)}
               priceUnit={`up to ${p.blowout.includedZones} zones`}
               perZoneNote={`+${dollars(p.blowout.extraZonePrice)} per additional zone`}
               features={[
                 "Every zone blown clear with compressed air",
-                "Drip zones and filters included",
-                "Backflow assembly cleared and protected",
               ]}
               learnMoreLink={{
                 href: "/sprinkler-blowout",
-                label: "How a blowout works & when to book",
+                label: "How a blowout works",
               }}
             />
           </div>
@@ -198,17 +199,14 @@ export default async function PricingPage() {
                 align="left"
                 className="mb-6"
               />
-              <ul className="flex flex-col gap-3 mb-8">
-                <RepairFeature icon={<Wrench className="w-4 h-4" />}>
-                  Troubleshooting &amp; diagnostics
-                </RepairFeature>
-                <RepairFeature icon={<CheckCircle2 className="w-4 h-4" />}>
-                  Heads, valves, lines, controllers &amp; wiring
-                </RepairFeature>
-                <RepairFeature icon={<Clock className="w-4 h-4" />}>
-                  A price before any bigger work starts
-                </RepairFeature>
-              </ul>
+              <CheckList
+                className="mb-8"
+                items={[
+                  "Troubleshooting and diagnostics",
+                  "Heads, valves, lines, controllers and wiring",
+                  "A price before any bigger work starts",
+                ]}
+              />
               <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "w-fit")}>
                 Book Online
               </Link>
@@ -216,13 +214,16 @@ export default async function PricingPage() {
             <div className="flex-1 w-full">
               <div className="bg-background rounded-lg border border-border p-6 md:p-8">
                 <h3 className="font-semibold text-foreground mb-4">Common repairs</h3>
-                <div className="flex flex-col gap-3">
-                  <RepairLine label="Sprinkler head replacement" />
-                  <RepairLine label="Valve repair or replacement" />
-                  <RepairLine label="Line break / pipe repair" />
-                  <RepairLine label="Controller troubleshooting" />
-                  <RepairLine label="Wiring repair" />
-                </div>
+                <CheckList
+                  size="sm"
+                  items={[
+                    "Sprinkler head replacement",
+                    "Valve repair or replacement",
+                    "Line break / pipe repair",
+                    "Controller troubleshooting",
+                    "Wiring repair",
+                  ]}
+                />
                 <div className="mt-5 pt-4 border-t border-border">
                   <p className="text-xs text-muted-foreground">
                     <strong className="text-foreground">Note:</strong> The one setup we don&apos;t work on is PVC pipe run straight to the spray heads. If you don&apos;t know what pipe you have, book anyway and we&apos;ll sort it out on the phone.
@@ -264,9 +265,9 @@ export default async function PricingPage() {
           />
           <Testimonials
             reviews={VALUE_REVIEWS}
-            heading="What Customers Say About Our Pricing"
+            heading="What customers say about our pricing"
             description="Google reviews from homeowners on what the work actually cost them."
-            bg="background"
+            bg="cream"
             headingId="pricing-reviews"
           />
         </>
@@ -275,40 +276,14 @@ export default async function PricingPage() {
       {/* ════════════════════════════════════════════
           FAQs
           ════════════════════════════════════════════ */}
-      <section className="bg-cream section-padding-y">
+      <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Pricing questions" titleId="pricing-faq" className="mb-10" />
-          <FaqList faqs={PRICING_FAQS} itemBg="background" />
+          <FaqList faqs={PRICING_FAQS} itemBg="cream" />
         </div>
       </section>
 
       <CTAStrip />
     </>
-  )
-}
-
-/* ─── Helper Components ─── */
-
-function RepairFeature({
-  children,
-  icon,
-}: {
-  children: React.ReactNode
-  icon: React.ReactNode
-}) {
-  return (
-    <li className="flex items-center gap-3 text-muted-foreground">
-      <span className="text-primary">{icon}</span>
-      <span>{children}</span>
-    </li>
-  )
-}
-
-function RepairLine({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-2 py-2 border-b border-border last:border-0">
-      <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-      <span className="text-foreground font-medium text-sm">{label}</span>
-    </div>
   )
 }

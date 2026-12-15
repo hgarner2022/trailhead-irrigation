@@ -11,11 +11,11 @@ import { ArrowRight } from "lucide-react"
 
 const CITY_NOTES: Record<string, string> = {
   erie: "Sprinkler service, home base",
-  longmont: "Sprinkler repair & rebates",
-  louisville: "Sprinkler repair & rebates",
-  lafayette: "Sprinkler repair & rebates",
+  longmont: "Sprinkler repair and rebates",
+  louisville: "Sprinkler repair and rebates",
+  lafayette: "Sprinkler repair and rebates",
   firestone: "Sprinkler service, Weld County",
-  broomfield: "Sprinkler service & controller rebate",
+  broomfield: "Sprinkler service and controller rebate",
 }
 
 export function ServiceAreaSection() {

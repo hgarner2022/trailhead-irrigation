@@ -13,7 +13,7 @@ import { Testimonials } from "@/components/sections/Testimonials"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
-import { aboutLength, dollars, lengthWords, type Prices } from "@/lib/catalogue/prices"
+import { aboutLength, dollars, type Prices } from "@/lib/catalogue/prices"
 import { sitePrices } from "@/lib/catalogue/site"
 
 // The price, the zone rule and the visit length are read from the service rows Settings edits (`sitePrices`); revalidated daily.
@@ -98,7 +98,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "What does the turn-on include?",
     answer:
-      "Backflow inspection, slow pressurization, a manual run of every zone with head adjustments, a leak check at every visible connection, controller programming and a water efficiency check. Small fixes such as a nozzle or a head adjustment happen during the visit.",
+      "Backflow inspection, slow pressurization, a manual run of every zone with head adjustments, a leak check at every visible connection, controller programming and a water efficiency check. We take care of small fixes where we can, such as a nozzle or a head adjustment.",
   },
   {
     question: "What if something needs a repair?",
@@ -148,15 +148,15 @@ export default async function SpringTurnOnPage() {
         backgroundImage="/images/sprinkler-spring.jpg"
       />
 
-      {/* Answer first: what the visit does on the left; an at-a-glance panel with price, visit, season and the one Book Online on the right */}
+      {/* Answer first: what the visit does on the left; an at-a-glance panel with the price, what is included and the one Book Online on the right */}
       <section aria-labelledby="turn-on-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
-                tagline="Late April through May"
+                tagline="Spring turn-on"
                 taglineAsEyebrow
-                title="Your system, ready for the season in one visit"
+                title="Your system, ready for the season"
                 titleId="turn-on-overview"
                 align="left"
               />
@@ -182,9 +182,8 @@ export default async function SpringTurnOnPage() {
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
                     ["Each additional zone", dollars(p.turnOn.extraZonePrice)],
-                    ["The visit", lengthWords(p.minutes.turnOn)],
-                    ["When", "Late April to early May, once nights stay above freezing for a week"],
-                    ["Booking opens", "Early April"],
+                    ["Included", "Every zone run, heads adjusted, controller programmed"],
+                    ["Repairs", "Priced before any work starts"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -192,7 +191,6 @@ export default async function SpringTurnOnPage() {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-xs text-muted-foreground">Prices and details checked November 6, 2026.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
                   <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
                     Book Online

@@ -191,7 +191,6 @@ export default function SprinklerInstallationPage() {
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
                     ["What moves the price", "Yard size, zone count, controller"],
-                    ["Season", "April through October"],
                     ["Who does the work", "Ryan designs and installs it"],
                     ["Before anyone digs", "Layout and price in writing"],
                   ].map(([k, v]) => (
@@ -201,7 +200,6 @@ export default function SprinklerInstallationPage() {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-xs text-muted-foreground">Prices and details checked November 6, 2026.</p>
                 <div className="mt-auto pt-6">
                   <Link href="/contact" className={buttonVariants({ size: "lg", className: "w-full" })}>
                     Get an installation quote

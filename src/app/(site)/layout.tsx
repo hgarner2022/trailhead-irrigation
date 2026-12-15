@@ -32,7 +32,6 @@ export const metadata: Metadata = {
     "sprinkler contractor Weld County",
     "fix sprinklers Erie",
     "sprinkler leak repair",
-    "backflow testing Erie CO",
     "smart sprinkler controller",
     "drip irrigation Colorado",
     "sprinkler system cost Colorado",

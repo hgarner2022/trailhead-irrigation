@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/aeration`, lastModified: new Date(SERVICE_PAGES_UPDATED), changeFrequency: "monthly" as const, priority: 0.4 },
     { url: `${baseUrl}/sprinkler-blowout`, lastModified: new Date(SERVICE_PAGES_UPDATED), changeFrequency: "weekly" as const, priority: 0.95 },
     { url: `${baseUrl}/spring-turn-on`, lastModified: new Date(TURN_ON_UPDATED), changeFrequency: "monthly" as const, priority: 0.95 },
+    { url: `${baseUrl}/sprinkler-tune-up`, lastModified: new Date("2026-12-15"), changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${baseUrl}/sprinkler-repair`, lastModified: new Date(TURN_ON_UPDATED), changeFrequency: "monthly" as const, priority: 0.95 },
     { url: `${baseUrl}/season-pass`, lastModified: new Date(SEASON_PASS_UPDATED), changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${baseUrl}/water-rebates`, lastModified: new Date(REBATE_PAGES_UPDATED), changeFrequency: "monthly" as const, priority: 0.9 },

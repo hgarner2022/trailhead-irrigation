@@ -5,10 +5,11 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 import Link from "next/link"
-import { Phone, Check } from "lucide-react"
+import { Phone } from "lucide-react"
 import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_TEL } from "@/lib/nav"
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
@@ -228,7 +229,7 @@ export default function ChristmasLightsPage() {
               Get a Free Quote
             </a>
             <p className="text-sm text-white/60 mt-4">
-              Call (970) 692-7270 and we will come look at the house.
+              Call {PHONE_DISPLAY} and we will come look at the house.
             </p>
           </div>
         </div>
@@ -241,12 +242,12 @@ export default function ChristmasLightsPage() {
         className="bg-cream section-padding-y"
       >
         <div className="container-padding-x mx-auto max-w-3xl">
-          <h2
-            id="xmas-pitch"
-            className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-5"
-          >
-            Pull into the driveway in December and it&apos;s already glowing.
-          </h2>
+          <SectionHeader
+            title="Pull into the driveway in December and it's already glowing"
+            titleId="xmas-pitch"
+            align="left"
+            className="mb-5"
+          />
           <p className="text-muted-foreground text-lg leading-relaxed mb-4">
             That&apos;s the whole point of them. It&apos;s also the part that
             tends to get lost somewhere around the second trip up the ladder,
@@ -272,22 +273,15 @@ export default function ChristmasLightsPage() {
             <SectionHeader tagline="What is included" taglineAsEyebrow title="From measuring the house to the January takedown" titleId="xmas-included" align="left" />
           </div>
 
-          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-lg overflow-hidden border border-border">
-            {INCLUDED.map((item) => (
-              <li
-                key={item.title}
-                className="bg-background p-7 flex flex-col gap-2"
-              >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 mb-1">
-                  <Check className="h-4 w-4 text-primary" />
-                </span>
-                <p className="font-bold text-foreground">{item.title}</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.body}
-                </p>
-              </li>
+          <CheckList
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8"
+            items={INCLUDED.map((item) => (
+              <span key={item.title} className="flex flex-col gap-1">
+                <span className="font-bold text-foreground">{item.title}</span>
+                <span className="text-sm text-muted-foreground leading-relaxed">{item.body}</span>
+              </span>
             ))}
-          </ul>
+          />
         </div>
       </section>
 
@@ -299,20 +293,7 @@ export default function ChristmasLightsPage() {
         className="bg-navy relative overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          <div className="relative min-h-[320px] lg:min-h-[560px] order-1 lg:order-none">
-            <Image
-              src="/images/christmas-lights-roofline.jpg"
-              alt="Coloured bulbs clipped along the fascia of a house roofline against a dusk sky"
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-navy/20 lg:bg-gradient-to-r lg:from-navy/60 lg:to-transparent"
-            />
-          </div>
-
+          {/* Text first in the DOM so a phone reads it before the photo; the photo leads from lg. */}
           <div className="flex items-center">
             <div className="container-padding-x mx-auto max-w-xl py-16 md:py-24 lg:py-28">
               <SectionHeader tagline="Why an irrigation company" taglineAsEyebrow title="We already know what is under your lawn" titleId="xmas-why" align="left" tone="dark" className="mb-6" />
@@ -345,6 +326,20 @@ export default function ChristmasLightsPage() {
                 </Link>
               </div>
             </div>
+          </div>
+
+          <div className="relative min-h-[320px] lg:min-h-[560px] lg:order-first">
+            <Image
+              src="/images/christmas-lights-roofline.jpg"
+              alt="Coloured bulbs clipped along the fascia of a house roofline against a dusk sky"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-navy/20 lg:bg-gradient-to-r lg:from-navy/60 lg:to-transparent"
+            />
           </div>
         </div>
       </section>

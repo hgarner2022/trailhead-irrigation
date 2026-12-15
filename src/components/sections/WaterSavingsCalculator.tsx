@@ -2,13 +2,13 @@
 
 import { useState, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { SectionHeader } from "@/components/sections/SectionHeader"
+import { RACHIO_PRICING } from "@/lib/rachio-data"
 import {
   ChevronDown,
-  ArrowRight,
   Droplets,
   Cpu,
   TrendingDown,
@@ -47,8 +47,9 @@ const BASE_GALLONS_PER_ZONE_PER_MONTH = 2000
 const IRRIGATION_MONTHS = 5
 const SMART_CONTROLLER_SAVINGS = 0.27
 const MPR_NOZZLE_SAVINGS = 0.35
-const SMART_CONTROLLER_COST_8 = 350
-const SMART_CONTROLLER_COST_16 = 400
+// The installed Rachio prices, read from the one place they are kept (the 16-zone figure here used to say $400 while every page said $420).
+const SMART_CONTROLLER_COST_8 = RACHIO_PRICING.controller8Zone
+const SMART_CONTROLLER_COST_16 = RACHIO_PRICING.controller16Zone
 const MPR_COST_PER_ZONE = 100
 
 /**
@@ -160,19 +161,14 @@ export function WaterSavingsCalculator() {
       />
 
       <div className="relative container-padding-x mx-auto max-w-7xl">
-        <div className="text-center mb-10">
-          <Badge className="mb-4 bg-primary/20 text-primary-light border-primary/30">
-            <Calculator className="w-3.5 h-3.5 mr-1.5" />
-            Savings Calculator
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold text-white">
-            Estimate Your Water Savings
-          </h2>
-          <p className="mt-3 text-white/70 max-w-2xl mx-auto">
-            See how much water and money you could save based on your city&apos;s
-            actual tiered water rates and your system size.
-          </p>
-        </div>
+        <SectionHeader
+          tagline="Savings calculator"
+          taglineAsEyebrow
+          title="Estimate your water savings"
+          description="See how much water and money you could save, based on your city's tiered water rates and your system size."
+          tone="dark"
+          className="mb-10"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* ─── Inputs ─── */}
@@ -187,7 +183,7 @@ export function WaterSavingsCalculator() {
               }))}
             />
             <SelectField
-              label="Number of Zones"
+              label="Number of zones"
               value={String(zones)}
               onChange={(v) => setZones(Number(v))}
               options={ZONE_OPTIONS.map((z) => ({
@@ -196,21 +192,21 @@ export function WaterSavingsCalculator() {
               }))}
             />
             <SelectField
-              label="Current Controller"
+              label="Current controller"
               value={hasSmartController ? "smart" : "traditional"}
               onChange={(v) => setHasSmartController(v === "smart")}
               options={[
-                { value: "traditional", label: "Traditional Timer" },
-                { value: "smart", label: "Already Have Smart Controller" },
+                { value: "traditional", label: "Traditional timer" },
+                { value: "smart", label: "Already have smart controller" },
               ]}
             />
             <SelectField
-              label="Current Nozzle Type"
+              label="Current nozzle type"
               value={hasMprNozzles ? "mpr" : "standard"}
               onChange={(v) => setHasMprNozzles(v === "mpr")}
               options={[
-                { value: "standard", label: "Standard Spray Nozzles" },
-                { value: "mpr", label: "Already Have MPR Nozzles" },
+                { value: "standard", label: "Standard spray nozzles" },
+                { value: "mpr", label: "Already have MPR nozzles" },
               ]}
             />
           </div>
@@ -226,26 +222,26 @@ export function WaterSavingsCalculator() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <ResultStat
-                      label="Annual Water Savings"
+                      label="Annual water savings"
                       value={`${results.totalSavingsGal.toLocaleString()} gal`}
-                      icon={<Droplets className="w-4 h-4 text-blue-500" />}
+                      icon={<Droplets className="w-4 h-4 text-primary" />}
                     />
                     <ResultStat
-                      label="Annual Cost Savings"
+                      label="Annual cost savings"
                       value={`$${Math.round(results.totalCostSavings).toLocaleString()}`}
                       icon={<TrendingDown className="w-4 h-4 text-success" />}
                     />
                     <ResultStat
-                      label="Upgrade Investment"
+                      label="Upgrade investment"
                       value={`$${results.totalUpgradeCost.toLocaleString()}`}
                       icon={<Cpu className="w-4 h-4 text-primary" />}
                     />
                     <ResultStat
-                      label="Payback Period"
+                      label="Payback period"
                       value={
                         results.paybackMonths > 0
                           ? `~${results.paybackMonths} months`
-                          : "—"
+                          : "n/a"
                       }
                       icon={<Calculator className="w-4 h-4 text-muted" />}
                     />
@@ -254,11 +250,11 @@ export function WaterSavingsCalculator() {
                   {/* Per-upgrade breakdown */}
                   <div className="border-t border-border pt-4 flex flex-col gap-3">
                     <p className="text-sm font-medium text-foreground">
-                      Upgrade Breakdown
+                      Upgrade breakdown
                     </p>
                     {!hasSmartController && (
                       <BreakdownRow
-                        label="Rachio 3 Smart Controller"
+                        label="Rachio 3 smart controller"
                         gallons={results.controllerSavingsGal}
                         dollars={results.controllerCostSavings}
                         cost={results.controllerCost}
@@ -266,7 +262,7 @@ export function WaterSavingsCalculator() {
                     )}
                     {!hasMprNozzles && (
                       <BreakdownRow
-                        label="MPR Nozzle Retrofit"
+                        label="MPR nozzle retrofit"
                         gallons={results.mprSavingsGal}
                         dollars={results.mprCostSavings}
                         cost={results.mprCost}
@@ -279,7 +275,6 @@ export function WaterSavingsCalculator() {
                     className={cn(buttonVariants({ size: "lg" }), "mt-2 w-full")}
                   >
                     Book Online
-                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </>
               ) : (
@@ -288,19 +283,18 @@ export function WaterSavingsCalculator() {
                     <Droplets className="w-6 h-6 text-success" />
                   </div>
                   <h3 className="text-lg font-semibold text-foreground">
-                    Your System Is Already Efficient
+                    Your system is already efficient
                   </h3>
                   <p className="text-sm text-muted-foreground max-w-xs">
-                    You already have a smart controller and MPR nozzles — great
-                    job! Consider a drip zone conversion or yard layout evaluation
-                    for additional savings.
+                    You already have a smart controller and MPR nozzles. A drip
+                    zone conversion or a yard layout evaluation is the next place
+                    to look for savings.
                   </p>
                   <Link
                     href="/book"
                     className={cn(buttonVariants(), "mt-2")}
                   >
                     Book Online
-                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               )}

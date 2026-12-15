@@ -5,6 +5,7 @@ import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/se
 import { FaqList } from "@/components/sections/FaqList"
 import { CalculatorClient } from "./calculator-client"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { StepList } from "@/components/sections/StepList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
@@ -26,7 +27,7 @@ const CALCULATOR_FAQS = [
   {
     question: "Are these Rachio's published numbers?",
     answer:
-      "No. The percentages and gallon figures used here are general industry averages from EPA WaterSense and Cooperative Extension data — they're not pulled from Rachio's own marketing materials. The Rachio 3 is WaterSense-certified, so it falls within this efficiency range, but Trailhead is not citing Rachio-specific savings claims.",
+      "No. The percentages and gallon figures used here are general industry averages from EPA WaterSense and Cooperative Extension data. They're not pulled from Rachio's own marketing materials. The Rachio 3 is WaterSense-certified, so it falls within this efficiency range, but Trailhead is not citing Rachio-specific savings claims.",
   },
   {
     question: "How accurate is this for my specific home?",
@@ -41,7 +42,7 @@ const CALCULATOR_FAQS = [
   {
     question: "Will I really pay back the install cost?",
     answer:
-      "On a typical Front Range home with a moderate-to-large lawn, water-bill savings can often cover the installed cost of a Rachio 3 within a few watering seasons. Adding a city utility rebate (Erie, Longmont, Lafayette) shortens the payback. Confirm rebate eligibility directly with your city — Trailhead does not administer rebates.",
+      "On a typical Front Range home with a moderate-to-large lawn, water-bill savings can often cover the installed cost of a Rachio 3 within a few watering seasons. Adding a city utility rebate (Erie, Longmont, Lafayette) shortens the payback. Confirm rebate eligibility directly with your city. Trailhead does not administer rebates.",
   },
 ]
 
@@ -73,8 +74,8 @@ export default function WaterSavingsCalculatorPage() {
       />
 
       <PageBanner
-        title="Rachio Water Savings Calculator"
-        description="Estimate gallons and dollars a smart controller could save on your lawn. Uses EPA WaterSense industry averages — directional estimate, not a guarantee."
+        title="Rachio water savings calculator"
+        description="Estimate gallons and dollars a smart controller could save on your lawn. Uses EPA WaterSense industry averages. Directional estimate, not a guarantee."
       />
 
       <CalculatorClient />
@@ -83,26 +84,28 @@ export default function WaterSavingsCalculatorPage() {
       <section className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="What this calculator estimates" className="mb-6" />
-          <ol className="flex flex-col gap-4 text-muted-foreground leading-relaxed">
-            <li>
-              <strong className="text-foreground">1. Lawn size → baseline water use.</strong>{" "}
-              EPA WaterSense uses an average of <strong>0.62 gallons / sq ft / week</strong> during the active watering season for cool-season turf in semi-arid climates like the Front Range.
-            </li>
-            <li>
-              <strong className="text-foreground">2. Watering season → annual gallons.</strong>{" "}
-              Northern Colorado&apos;s irrigation season runs roughly mid-April through mid-October — about 26 weeks.
-            </li>
-            <li>
-              <strong className="text-foreground">3. Smart-controller reduction → savings.</strong>{" "}
-              EPA WaterSense&apos;s published range for smart/weather-based controllers is roughly 15–30%. The calculator applies <strong>20%</strong> — the conservative end of that range — to keep the estimate defensible. Note: this is a general WaterSense figure, not a number Rachio publishes specifically.
-            </li>
-            <li>
-              <strong className="text-foreground">4. Local water rate → dollars.</strong>{" "}
-              We apply ~$0.008 per gallon, which is a rough mid-tier residential rate observed across Front Range municipalities in 2026. Your actual rate may differ.
-            </li>
-          </ol>
+          <StepList
+            steps={[
+              {
+                title: "Lawn size to baseline water use",
+                body: "EPA WaterSense uses an average of 0.62 gallons / sq ft / week during the active watering season for cool-season turf in semi-arid climates like the Front Range.",
+              },
+              {
+                title: "Watering season to annual gallons",
+                body: "Northern Colorado's irrigation season runs roughly mid-April through mid-October, about 26 weeks.",
+              },
+              {
+                title: "Smart-controller reduction to savings",
+                body: "EPA WaterSense's published range for smart/weather-based controllers is roughly 15 to 30%. The calculator applies 20%, the conservative end of that range, to keep the estimate defensible. Note: this is a general WaterSense figure, not a number Rachio publishes specifically.",
+              },
+              {
+                title: "Local water rate to dollars",
+                body: "We apply ~$0.008 per gallon, which is a rough mid-tier residential rate observed across Front Range municipalities in 2026. Your actual rate may differ.",
+              },
+            ]}
+          />
           <p className="mt-6 text-xs text-muted-foreground italic">
-            Sources: EPA WaterSense Outdoor Water Use Statistics &amp; smart-controller efficiency range, average 2026 Northern Colorado residential water rates. Not pulled from Rachio&apos;s own marketing data.
+            Sources: EPA WaterSense Outdoor Water Use Statistics and smart-controller efficiency range, average 2026 Northern Colorado residential water rates. Not pulled from Rachio&apos;s own marketing data.
           </p>
         </div>
       </section>
