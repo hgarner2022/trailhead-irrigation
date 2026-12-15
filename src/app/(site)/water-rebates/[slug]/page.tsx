@@ -6,11 +6,12 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
-import { ExternalLink, Check } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
 import { CITIES, SLOW_THE_FLOW } from "@/lib/rebate-data"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
@@ -58,7 +59,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
       />
 
       <PageBanner
-        title={`${city.name} Water Efficiency Rebates`}
+        title={`${city.name} water efficiency rebates`}
         description={city.tagline}
       />
 
@@ -92,14 +93,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ul className="flex flex-col gap-2">
-                    {rebate.details.map((detail) => (
-                      <li key={detail} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <CheckList size="sm" items={rebate.details} />
                   {rebate.brands && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       <span className="text-xs text-muted-foreground font-medium">Approved brands:</span>
@@ -174,7 +168,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                Sign Up at Resource Central
+                Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
               </a>
             </CardContent>
@@ -197,7 +191,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                     rel="noopener noreferrer"
                     className={buttonVariants({ variant: "outline", size: "sm" })}
                   >
-                    Learn More
+                    Learn more
                     <ExternalLink className="h-4 w-4 ml-1" />
                   </a>
                 )}

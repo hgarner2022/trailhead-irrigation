@@ -5,9 +5,10 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { ArrowRight, Sparkles, Droplets, DollarSign, AlertTriangle, Layers } from "lucide-react"
+import { SectionHeader } from "@/components/sections/SectionHeader"
+import { Sparkles, Droplets, DollarSign, AlertTriangle, Layers } from "lucide-react"
 
-// Calculator constants — all are general industry averages, not values
+// Calculator constants: all are general industry averages, not values
 // pulled from Rachio's own published data.
 //   * 0.62 gal/sq ft/week is the cool-season turf irrigation average used
 //     by EPA WaterSense and most state Cooperative Extension programs for
@@ -54,12 +55,12 @@ export function CalculatorClient() {
       <div className="container-padding-x mx-auto max-w-4xl">
         <Card className="border-2 border-primary/20 overflow-hidden">
           <div className="bg-primary/5 border-b border-border px-6 md:px-10 py-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              Water Savings Calculator
-            </p>
-            <h2 className="text-xl md:text-2xl font-bold text-foreground mt-1">
-              See how much your Rachio could save
-            </h2>
+            <SectionHeader
+              taglineAsEyebrow
+              tagline="Water savings calculator"
+              title="See how much your Rachio could save"
+              align="left"
+            />
           </div>
 
           <CardContent className="p-6 md:p-10">
@@ -106,7 +107,7 @@ export function CalculatorClient() {
                 className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <p className="text-xs text-muted-foreground mt-2">
-                Not sure? A typical Erie or Longmont single-family lot has ~3,000–6,000 sq ft of irrigated turf. Most Boulder County HOA homes fall in the 2,500–5,000 sq ft range.
+                Not sure? A typical Erie or Longmont single-family lot has ~3,000 to 6,000 sq ft of irrigated turf. Most Boulder County HOA homes fall in the 2,500 to 5,000 sq ft range.
               </p>
             </div>
 
@@ -170,7 +171,6 @@ export function CalculatorClient() {
                 className={cn(buttonVariants({ size: "lg" }), "flex-1")}
               >
                 Book Online
-                <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/smart-controllers"
@@ -179,17 +179,17 @@ export function CalculatorClient() {
                   "flex-1"
                 )}
               >
-                See pricing &amp; rebate info
+                See pricing and rebate info
               </Link>
             </div>
           </CardContent>
         </Card>
 
         {/* DISCLAIMER */}
-        <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-5 flex gap-3 text-sm text-amber-900 leading-relaxed">
-          <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="mt-6 rounded-lg border border-border bg-cream p-5 flex gap-3 text-sm text-foreground leading-relaxed">
+          <AlertTriangle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div>
-            <strong>Estimate only — not a guarantee.</strong> Calculations use general industry averages: EPA WaterSense outdoor water-use figures for cool-season turf, the lower end of WaterSense&apos;s published smart-controller efficiency range (20%), and a mid-tier Front Range municipal water rate. These are not numbers pulled from Rachio&apos;s own published data. Actual savings depend on your lawn size, soil type, slope, sun exposure, current watering schedule, and your utility&apos;s pricing tiers.
+            <strong>Estimate only, not a guarantee.</strong> Calculations use general industry averages: EPA WaterSense outdoor water-use figures for cool-season turf, the lower end of WaterSense&apos;s published smart-controller efficiency range (20%), and a mid-tier Front Range municipal water rate. These are not numbers pulled from Rachio&apos;s own published data. Actual savings depend on your lawn size, soil type, slope, sun exposure, current watering schedule, and your utility&apos;s pricing tiers.
           </div>
         </div>
       </div>

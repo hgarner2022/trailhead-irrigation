@@ -324,7 +324,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "Do you service sprinkler systems in Firestone?",
-        answer: "Yes. We do sprinkler repair, fall blowouts, spring turn-ons, backflow testing and new installations throughout Firestone.",
+        answer: "Yes. We do sprinkler repair, fall blowouts, spring turn-ons and new installations throughout Firestone.",
       },
       {
         question: "My Firestone home is newer. Does the sprinkler system still need maintenance?",

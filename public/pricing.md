@@ -17,7 +17,7 @@
 | Spring Turn-On + System Check | **$145** (up to 8 zones) | +$10 per additional zone | Turn-on, full system check, head adjustments, leak check, controller programming, water efficiency check |
 | Mid-Season Sprinkler Inspection & Tune-Up | **$145** (up to 8 zones) | +$10 per additional zone | Full system check, adjustments, issue detection, diagnostics, water efficiency check, recommendations report |
 | Core Aeration | **Not offered for the 2026 season** | n/a | Not currently bookable |
-| Winterization (Sprinkler Blowout) | **$95** (up to 6 zones) | +$10 per additional zone | Compressed-air blowout of all zones, backflow protection, winter-ready verification |
+| Winterization (Sprinkler Blowout) | **$95** (up to 6 zones) | +$10 per additional zone | Compressed-air blowout of all zones |
 
 Materials are not included if repairs are needed during a seasonal service.
 

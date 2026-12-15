@@ -114,9 +114,8 @@ export default function ${id.charAt(0).toUpperCase() + id.slice(1)}Page() {
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
                     ["TODO per-zone or hourly", "TODO"],
-                    ["The visit", "TODO how long"],
-                    ["When", "TODO the window and the trigger"],
-                    ["Booking opens", "TODO"],
+                    ["Included", "TODO what the visit covers, in a few words"],
+                    ["Repairs", "TODO how anything extra is priced"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>

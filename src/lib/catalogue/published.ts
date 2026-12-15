@@ -35,7 +35,7 @@ export function pricingMdLines(p: Prices): ManagedLine[] {
     },
     {
       prefix: "| Winterization (Sprinkler Blowout) |",
-      line: `| Winterization (Sprinkler Blowout) | **${dollars(b.price)}** (up to ${b.includedZones} zones) | ${extra(b.extraZonePrice)} per additional zone | Compressed-air blowout of all zones, backflow protection, winter-ready verification |`,
+      line: `| Winterization (Sprinkler Blowout) | **${dollars(b.price)}** (up to ${b.includedZones} zones) | ${extra(b.extraZonePrice)} per additional zone | Compressed-air blowout of all zones |`,
     },
     tableLine("Up to 6", 6),
     tableLine("8", 8),
@@ -99,7 +99,7 @@ export function llmsLines(p: Prices): ManagedLine[] {
     { prefix: "- Rachio 3 (16-zone):", line: `- Rachio 3 (16-zone): ${r16} installed` },
     {
       prefix: "- Louisville:",
-      line: `- Louisville: No city-administered smart-controller rebate. Trailhead's standard installed price applies (${r8} / ${r16}). The financial benefit comes from reduced outdoor water use (20–30% savings, ~8,000–15,000 gallons per year on a typical Front Range home) which usually pays back the install in 2–4 watering seasons.`,
+      line: `- Louisville: No city cash rebate on smart controllers. Trailhead's standard installed price applies (${r8} / ${r16}). Louisville has offered free Rachio installs to eligible water customers through Resource Central; spots are limited each season (resourcecentral.org).`,
     },
   ]
 }

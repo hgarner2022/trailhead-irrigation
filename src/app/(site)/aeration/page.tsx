@@ -60,7 +60,7 @@ const AERATION_FAQS = [
   {
     question: "Why does aeration matter so much on Front Range clay?",
     answer:
-      "Our clay-loam soil compacts hard and absorbs water slowly. Water applied to compacted clay tends to run off rather than soak in, so you can water on schedule and still have grass that never gets a drink. Pulling plugs opens paths for water, air, and fertilizer to reach the root zone. Annual aeration can reduce watering needs by up to 25 percent.",
+      "Our clay-loam soil compacts hard and absorbs water slowly. Water applied to compacted clay tends to run off rather than soak in, so you can water on schedule and still have grass that never gets a drink. Pulling plugs opens paths for water, air, and fertilizer to reach the root zone. Annual aeration can reduce watering needs by up to 25%.",
   },
   {
     question: "What do I do with the plugs left on the lawn?",
@@ -132,7 +132,7 @@ export default function AerationPage() {
       />
 
       <PageBanner
-        title="Core Aeration"
+        title="Core aeration"
         description="Reduce compaction so water, air, and nutrients reach the roots. From $125."
         backgroundImage="/images/aeration.jpg"
       />
@@ -219,7 +219,7 @@ export default function AerationPage() {
                   <p className="text-sm text-muted-foreground">
                     Channels give irrigation somewhere to go. Less runoff onto
                     the sidewalk, more water in the root zone, and annual
-                    aeration can cut what the lawn needs by up to 25 percent.
+                    aeration can cut what the lawn needs by up to 25%.
                   </p>
                 </li>
                 <li>
@@ -260,7 +260,7 @@ export default function AerationPage() {
             align="left"
             className="mb-10"
           />
-          <DefinitionList items={DEFINITIONS} columns={2} />
+          <DefinitionList items={DEFINITIONS} columns={2} variant="plain" />
         </div>
       </section>
 

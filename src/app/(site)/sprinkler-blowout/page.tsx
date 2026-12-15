@@ -81,7 +81,7 @@ export const metadata: Metadata = {
 const why = (p: Prices) => [
   {
     title: "The backflow assembly goes first",
-    body: "It sits above ground and holds water, so it freezes before anything buried. Clearing and protecting it is part of every blowout.",
+    body: "It sits above ground and holds water, so it freezes before anything buried.",
   },
   {
     title: "Cracks stay hidden until spring",
@@ -122,16 +122,6 @@ const blowoutFaqs = (p: Prices) => [
     question: "How late can I book?",
     answer:
       "Through the end of November. September and October fill fast, so book early then. After that, take the next open day and we will come out.",
-  },
-  {
-    question: "What about my backflow preventer?",
-    answer:
-      "It sits above ground and holds water, so it's the first part of the system to freeze. Clearing and protecting the backflow assembly is part of winterization, and it is one of the parts most worth protecting.",
-  },
-  {
-    question: "Do you winterize drip zones as well as spray zones?",
-    answer:
-      "Yes. Drip lines, filters, and pressure regulators hold water and crack in a freeze the same way spray zones do, so they get cleared too.",
   },
   {
     question: "Which cities do you serve for winterization?",
@@ -199,8 +189,8 @@ export default async function SprinklerBlowoutPage() {
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader tagline="Winterization season" taglineAsEyebrow title={season.title} titleId="blowout-overview" align="left" />
               <p className="text-muted-foreground mt-5 mb-4">
-                We blow every zone clear with compressed air before the first hard freeze, including the backflow
-                assembly and any drip zones, so the system sits dry all winter and comes up clean in spring.
+                We blow every zone clear with compressed air before the first hard freeze, so the system sits dry
+                all winter and comes up clean in spring.
               </p>
               <p className="text-muted-foreground">
                 The best time in Northern Colorado is late September through October. If that has passed, book the
@@ -218,9 +208,6 @@ export default async function SprinklerBlowoutPage() {
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
                     ["Each additional zone", dollars(p.blowout.extraZonePrice)],
-                    ["When", "Late September through October"],
-                    ["How late", "Through the end of November"],
-                    ["Drip and backflow", "Cleared on every visit"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -229,7 +216,6 @@ export default async function SprinklerBlowoutPage() {
                   ))}
                 </dl>
                 <p className="mt-4 text-sm text-muted-foreground">{season.now}</p>
-                <p className="mt-4 text-xs text-muted-foreground">Prices and details checked November 6, 2026.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
                   <Link href="/book?service=winterization" className={buttonVariants({ size: "lg", className: "w-full" })}>
                     Book Online

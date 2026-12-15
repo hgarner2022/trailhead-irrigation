@@ -4,13 +4,12 @@ import { JobberEmbed } from "@/components/sections/JobberEmbed"
 import { AERATION_BOOKING_OPEN } from "@/lib/jobber"
 import Link from "next/link"
 import Image from "next/image"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { ArrowRight, Phone } from "lucide-react"
+import { Phone } from "lucide-react"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_TEL } from "@/lib/nav"
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 
 export const metadata: Metadata = {
   // Plain title (no brand). Root layout's title.template appends
@@ -37,7 +36,7 @@ export default function BookPage() {
       />
 
       <PageBanner
-        title="Book Your Service"
+        title="Book your service"
         description="Pick the service, then a time that works for you."
       />
 
@@ -51,11 +50,11 @@ export default function BookPage() {
             </Link>{" "}
             and{" "}
             <Link href="/terms" className="text-primary hover:underline">
-              Terms &amp; Conditions
+              Terms and Conditions
             </Link>
             , including the cancellation policy, and consent to receive
             scheduling and service-related text messages and emails about your
-            appointment. Msg &amp; data rates may apply. Reply STOP to opt out.
+            appointment. Msg and data rates may apply. Reply STOP to opt out.
           </p>
         </div>
       </section>
@@ -84,13 +83,13 @@ export default function BookPage() {
                 />
               </div>
               <div className="flex flex-col items-start gap-3 p-6 sm:p-7">
-                <Badge variant="green">Aeration season is open</Badge>
-                <h2
-                  id="book-aeration-cross"
-                  className="text-xl md:text-2xl font-bold text-foreground"
-                >
-                  Booking core aeration? It has its own form.
-                </h2>
+                <SectionHeader
+                  tagline="Aeration season is open"
+                  taglineAsEyebrow
+                  title="Booking core aeration? It has its own form."
+                  titleId="book-aeration-cross"
+                  align="left"
+                />
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Aeration reduces soil compaction so water, air, and nutrients
                   reach the roots, which on Front Range clay is most of the
@@ -102,7 +101,6 @@ export default function BookPage() {
                   className={cn(buttonVariants(), "mt-1")}
                 >
                   Book core aeration
-                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -124,15 +122,14 @@ export default function BookPage() {
               href="/contact"
               className={buttonVariants({ size: "lg" })}
             >
-              Contact Us
-              <ArrowRight className="w-4 h-4" />
+              Contact us
             </Link>
             <a
               href={PHONE_TEL}
               className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               <Phone className="w-4 h-4" />
-              (970) 692-7270
+              {PHONE_DISPLAY}
             </a>
           </div>
         </div>

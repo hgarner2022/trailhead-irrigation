@@ -216,6 +216,19 @@ const servicesFor = (p: Prices): ServiceDef[] => [
     url: `${SITE_URL}/christmas-lights`,
   },
   {
+    id: "sprinkler-tune-up",
+    name: "Mid-Season Sprinkler Inspection and Tune-Up",
+    description:
+      "A mid-season check of a running sprinkler system: every zone run, heads adjusted, the backflow and manifold checked for leaks, the controller programmed and a water efficiency check, with a priced list of anything that needs fixing. Repairs are quoted separately.",
+    serviceType: "Sprinkler Inspection and Tune-Up",
+    url: `${SITE_URL}/sprinkler-tune-up`,
+    priceSpecification: {
+      price: String(p.inspection.price),
+      priceCurrency: "USD",
+      description: zoneRuleWords(p.inspection),
+    },
+  },
+  {
     id: "spring-turn-on",
     name: "Spring Sprinkler Turn-On",
     description:
@@ -294,7 +307,6 @@ export function personJsonLd() {
       "Irrigation repair",
       "Sprinkler winterization (blowout)",
       "Spring sprinkler turn-on",
-      "Backflow preventer testing",
       "Smart irrigation controllers (Rachio, Hunter Hydrawise, Rain Bird)",
       "Drip irrigation",
       "Water efficiency and conservation",

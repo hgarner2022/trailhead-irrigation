@@ -46,7 +46,7 @@ export function FaqList({ faqs, itemBg = "cream", className }: FaqListProps) {
                 href={faq.relatedLink.href}
                 className="text-sm text-primary hover:underline font-medium w-fit"
               >
-                {faq.relatedLink.label} &rarr;
+                {faq.relatedLink.label}
               </Link>
             )}
           </div>

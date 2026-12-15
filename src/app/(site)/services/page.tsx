@@ -1,18 +1,17 @@
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { SplitSection } from "@/components/sections/SplitSection"
+import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { CTAStrip } from "@/components/sections/CTAStrip"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+import { SERVICES } from "@/lib/nav"
+import { dollars, type Prices } from "@/lib/catalogue/prices"
 
 import { serviceJsonLd, faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { sitePrices } from "@/lib/catalogue/site"
-import { CITY_DATA } from "@/lib/city-data"
-import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { recentReviews } from "@/lib/reviews"
 
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
   // "Sprinkler Services in Erie, CO | Trailhead Lawn & Irrigation" (60 chars).
   title: "Sprinkler Services in Erie, CO",
   description:
-    "Lawn sprinkler installation, repair, winterization & spring turn-on serving Erie, Longmont, Louisville, Lafayette & Weld County, CO.",
+    "Sprinkler repair, spring turn-ons, tune-ups, fall blowouts, new systems, smart controllers and drip, with prices, in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, CO.",
   alternates: { canonical: `${siteConfig.url}/services` },
 }
 
@@ -30,7 +29,7 @@ const SERVICES_FAQS = [
   {
     question: "What does your sprinkler company do?",
     answer:
-      "We're a full-service sprinkler company in Erie, CO. We handle lawn sprinkler installation, sprinkler repair, sprinkler blowout (winterization), and spring sprinkler turn-on. We also install smart controllers, fix sprinkler leaks, replace broken sprinkler heads, and do backflow testing.",
+      "We're a full-service sprinkler company in Erie, CO. We handle lawn sprinkler installation, sprinkler repair, sprinkler blowout (winterization), and spring sprinkler turn-on. We also install smart controllers, fix sprinkler leaks and replace broken sprinkler heads.",
   },
   {
     question: "Do you fix sprinklers in Longmont and Weld County?",
@@ -58,61 +57,40 @@ const SERVICES_FAQS = [
   },
 ]
 
-const SERVICES = [
-  {
-    title: "Sprinkler System Installation",
-    description:
-      "We plan the zone layout from your yard's water pressure and flow, do the trenching and wiring, and walk you through the system when it's done. Most installs run $3,000 to $6,000, and you get the layout and the price before anyone digs.",
-    image: "/images/sprinkler-installation.jpg",
-    features: [
-      "Custom system design for your property",
-      "High-efficiency sprinkler heads and rotors",
-      "Smart Wi-Fi controller options",
-      "Proper zone coverage for even watering",
-      "Full system walkthrough after install",
-    ],
-    imagePosition: "right" as const,
-    cta: { label: "Get an installation quote", href: "/sprinkler-installation" },
+/**
+ * One line and one price per service, keyed by the service's page. The list itself (names, order) is `SERVICES` in src/lib/nav.ts,
+ * so this page, the header and the footer never disagree. Each line is the one the homepage tile or the service's own page uses.
+ */
+const serviceLines = (p: Prices): Record<string, { body: string; price: string }> => ({
+  "/spring-turn-on": {
+    body: "We pressurize the system, run every zone, adjust the heads and program the controller.",
+    price: `${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones`,
   },
-  {
-    title: "Sprinkler Repair & Tune-Ups",
-    description:
-      "A repair visit is $145 and covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are priced before we start.",
-    image: "/images/sprinkler-repair.jpg",
-    features: [
-      "Sprinkler head replacement",
-      "Valve and solenoid repair",
-      "Leak detection and pipe repair",
-      "Controller troubleshooting and programming",
-      "Backflow testing and repair",
-      "Manifold replacement",
-      "Sprinkler layout adjustments / Zone additions",
-      "Adding garden zones",
-      "System upgrades (clocks, rain sensors, water-efficient heads)",
-      "Root problem solutions",
-      "Full system checks",
-      "Seasonal adjustments and tune-ups",
-    ],
-    imagePosition: "left" as const,
-    cta: { label: "See repair pricing and what we fix", href: "/sprinkler-repair" },
+  "/sprinkler-tune-up": {
+    body: "A mid-season check of the whole system, with a priced list of anything that needs fixing.",
+    price: `${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones`,
   },
-  {
-    title: "Winterization & Spring Sprinkler Turn-On",
-    description:
-      "A fall blowout is $95 for up to 6 zones and happens late September through October, before the first hard freeze. A spring turn-on is $145 for up to 8 zones, late April into May, and includes the small fixes we find while running each zone.",
-    image: "/images/sprinkler-spring.jpg",
-    features: [
-      "Complete system blowout",
-      "Zone-by-zone air purge",
-      "Head adjustment and coverage check",
-      "Full system check",
-      "Spring activation includes minor repairs (e.g., declogging heads, nozzle replacements)",
-      "Typical service time: 1/2 \u2013 1 hour",
-    ],
-    imagePosition: "right" as const,
-    cta: { label: "Book Online", href: "/book" },
+  "/sprinkler-repair": {
+    body: "We come out, diagnose the problem and take care of small fixes where we can.",
+    price: `${dollars(p.repair.visit)} a visit`,
   },
-]
+  "/sprinkler-blowout": {
+    body: "We blow every zone clear with compressed air before the first hard freeze.",
+    price: `${dollars(p.blowout.price)} up to ${p.blowout.includedZones} zones`,
+  },
+  "/sprinkler-installation": {
+    body: "We design the system for your yard, and you get the layout and the price before anyone digs.",
+    price: "$3,000 to $6,000",
+  },
+  "/smart-controllers": {
+    body: "We install a Rachio 3, program it and hand it off.",
+    price: `${dollars(p.rachio.controller8Zone)} installed`,
+  },
+  "/water-efficiency": {
+    body: "Drip conversions, rotary nozzles and a zone-by-zone look at where the system wastes water.",
+    price: "By quote",
+  },
+})
 
 const SERVICE_REVIEWS = recentReviews(6)
 
@@ -121,6 +99,7 @@ export const revalidate = 86400
 
 export default async function ServicesPage() {
   const prices = await sitePrices()
+  const lines = serviceLines(prices)
   return (
     <>
       <script
@@ -150,60 +129,55 @@ export default async function ServicesPage() {
         }}
       />
       <PageBanner
-        title="Our Irrigation Services"
-        description="Installation, repair, spring turn-ons and fall blowouts across the Northern Colorado Front Range."
+        title="Sprinkler and irrigation services in Erie, Colorado"
+        description="Turn-ons, tune-ups, repairs, blowouts and new systems across the Northern Colorado Front Range."
         backgroundImage="/images/sprinkler-installation.jpg"
       />
 
-      {SERVICES.map((service, index) => (
-        <section
-          key={service.title}
-          className={cn(
-            index % 2 === 0 ? "bg-background" : "bg-cream",
-            "section-padding-y"
-          )}
-        >
-          <div className="container-padding-x mx-auto max-w-7xl">
-            <SplitSection
-              image={{ src: service.image, alt: service.title }}
-              imageSide={service.imagePosition === "left" ? "left" : "right"}
-            >
-                <SectionHeader title={service.title} description={service.description} align="left" />
-                <CheckList items={service.features} />
-                <Link
-                  href={service.cta.href}
-                  className={cn(buttonVariants({ size: "lg" }), "w-fit mt-2")}
-                >
-                  {service.cta.label}
-                </Link>
-            </SplitSection>
-          </div>
-        </section>
-      ))}
-
-      {/* Service Areas. bg-cream keeps the alternation working: with three
-          services the last one lands on bg-background, so this has to break
-          before the definitions section, which is bg-background too. */}
-      <section className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-3xl text-center">
+      {/* Every service, one row each: the whole row is the link to that service's page */}
+      <section aria-labelledby="services-list" className="bg-background section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader
-            title="Areas we serve"
-            description="We're based in Erie and serve the entire Northern Colorado Front Range. Click your city for local water info, restrictions, and FAQs."
-            className="mb-8"
+            tagline="Services"
+            taglineAsEyebrow
+            title="What we do, and what it costs"
+            titleId="services-list"
+            description="Same prices in all six cities. Pick a service to see what the visit covers."
+            align="left"
           />
-          <div className="flex flex-wrap justify-center gap-4">
-            {CITY_DATA.map((city) => (
-              <Link
-                key={city.slug}
-                href={`/services/${city.slug}`}
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-              >
-                {city.name}, CO
-              </Link>
-            ))}
-          </div>
+          <ul className="border-y border-border divide-y divide-border">
+            {SERVICES.map((service) => {
+              const line = lines[service.href]
+              if (!line) return null
+              return (
+                <li key={service.href}>
+                  <Link
+                    href={service.href}
+                    className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-6 md:grid-cols-[1.1fr_1.4fr_auto_auto] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{service.label}</h3>
+                    <span className="row-span-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white md:order-last md:row-span-1">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="text-muted-foreground leading-relaxed">{line.body}</p>
+                    <p className="font-semibold text-foreground tabular-nums md:text-right md:whitespace-nowrap">{line.price}</p>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="text-sm text-muted-foreground">
+            Want the turn-on and the blowout on one schedule? See the{" "}
+            <Link href="/season-pass" className="text-primary hover:underline font-medium">
+              Season Pass
+            </Link>
+            .
+          </p>
         </div>
       </section>
+
+      {/* Service area map */}
+      <ServiceAreaMap title="Where we work" bg="cream" />
 
       {/* Definition blocks — short 40–60 word answers AI engines can extract
           and cite directly. Mirrors common "what is …" search queries. */}
@@ -211,20 +185,23 @@ export default async function ServicesPage() {
         className="bg-background section-padding-y"
         aria-labelledby="definitions-heading"
       >
-        <div className="container-padding-x mx-auto max-w-5xl">
+        <div className="container-padding-x mx-auto max-w-7xl">
           <SectionHeader
-            title="Sprinkler services explained"
+            tagline="Good to know"
+            taglineAsEyebrow
+            title="Sprinkler services, explained"
             titleId="definitions-heading"
-            description="Quick definitions of every service we offer in Erie and Northern Colorado."
+            align="left"
             className="mb-10"
           />
 
           <DefinitionList
+            variant="plain"
             items={[
               {
                 term: "What is a sprinkler blowout?",
                 definition:
-                  "A sprinkler blowout is a winterization service that uses a high-volume air compressor to push every drop of water out of an irrigation system before winter. In Northern Colorado, blowouts run from late September through October and protect pipes, valves, and backflow assemblies from freeze-thaw damage.",
+                  "A sprinkler blowout is a winterization service that uses a high-volume air compressor to push water out of an irrigation system before winter. In Northern Colorado, blowouts run from late September through October and protect pipes, valves, and backflow assemblies from freeze-thaw damage.",
               },
               {
                 term: "What is a spring sprinkler turn-on?",
@@ -239,12 +216,12 @@ export default async function ServicesPage() {
               {
                 term: "What is a smart sprinkler controller?",
                 definition:
-                  "A smart sprinkler controller is a Wi-Fi-enabled timer that adjusts watering automatically using local weather, soil-moisture data, and evapotranspiration rates. WaterSense-certified models like Rachio, Hunter Hydrawise, and Rain Bird ESP-Me3 can cut outdoor water use by 20–50% and qualify for utility rebates.",
+                  "A smart sprinkler controller is a Wi-Fi-enabled timer that adjusts watering automatically using local weather, soil-moisture data, and evapotranspiration rates. WaterSense-certified models like Rachio, Hunter Hydrawise, and Rain Bird ESP-Me3 can save an average home up to 15,000 gallons of water a year, according to EPA WaterSense.",
               },
               {
                 term: "What is drip irrigation?",
                 definition:
-                  "Drip irrigation delivers water slowly through low-pressure tubing and emitters placed at the base of each plant. It uses 30–50% less water than spray heads, eliminates runoff and evaporation, and is ideal for flower beds, vegetable gardens, tree wells, and xeriscape areas in Colorado's dry climate.",
+                  "Drip irrigation delivers water slowly through low-pressure tubing and emitters placed at the base of each plant. EPA WaterSense says it uses 20 to 50 percent less water than conventional sprinklers. It suits flower beds, vegetable gardens, tree wells, and xeriscape areas in Colorado's dry climate.",
               },
               {
                 term: "What does a sprinkler repair include?",

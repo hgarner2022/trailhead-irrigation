@@ -16,17 +16,17 @@ export type NavLink = {
 /**
  * Services, one plain list in the order of the year. Every entry is a
  * service a customer can book, and every entry links to that service's own
- * page. Nothing else goes in this list.
+ * page. Nothing else goes in this list. Lawn Aeration and Christmas Lights were taken out on Dec 15 2026 (Hannah): their pages
+ * stay up at /aeration and /christmas-lights, but the header, the footer and the seasonal chip no longer link to them.
  */
 export const SERVICES: NavLink[] = [
   { label: "Spring: Turn On and Tune Up", href: "/spring-turn-on" },
+  { label: "Summer: Inspection and Tune Up", href: "/sprinkler-tune-up" },
   { label: "Sprinkler Repair", href: "/sprinkler-repair" },
   { label: "Fall: Blowout and Winterization", href: "/sprinkler-blowout" },
   { label: "New System Installation", href: "/sprinkler-installation" },
   { label: "Smart Controllers", href: "/smart-controllers" },
   { label: "Water Efficiency and Drip", href: "/water-efficiency" },
-  { label: "Lawn Aeration", href: "/aeration" },
-  { label: "Christmas Lights", href: "/christmas-lights" },
 ]
 
 /**
@@ -65,8 +65,7 @@ export const CALL_LINE = `Text or call Ryan at ${PHONE_DISPLAY}.`
 export function getSeasonalPromo(date: Date): NavLink {
   const m = date.getMonth() // 0 = January
   if (m === 10) return { label: "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
-  if (m === 11 || m === 0) return { label: "Now booking: Christmas lights", href: "/christmas-lights" }
-  if (m <= 2) return { label: "Reserve your 2027 Season Pass", href: "/season-pass" }
+  if (m === 11 || m <= 2) return { label: "Book your Season Pass now", href: "/season-pass" }
   if (m <= 4) return { label: "Now booking: spring turn-ons", href: "/book" }
   if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
   return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }

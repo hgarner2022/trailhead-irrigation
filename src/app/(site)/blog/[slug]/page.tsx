@@ -7,6 +7,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft } from "lucide-react"
+import { SectionHeader } from "@/components/sections/SectionHeader"
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 import { blogPostJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 
 export function generateStaticParams() {
@@ -311,9 +313,7 @@ export default async function BlogPostPage({
           <>
             <Separator className="my-12" />
             <div className="mb-12">
-              <h2 className="text-xl font-bold text-foreground mb-6">
-                Related Articles
-              </h2>
+              <SectionHeader title="Related articles" align="left" className="mb-6" />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {relatedPosts.map((related) => (
                   <Link key={related.slug} href={`/blog/${related.slug}`}>
@@ -342,13 +342,10 @@ export default async function BlogPostPage({
 
         {/* CTA */}
         <div className="text-center flex flex-col items-center gap-4">
-          <h2 className="text-2xl font-bold text-foreground">
-            Need Irrigation Help?
-          </h2>
-          <p className="text-muted-foreground">
-            Contact Trailhead Lawn & Irrigation for professional service in
-            Weld County, Erie & Longmont.
-          </p>
+          <SectionHeader
+            title="Need irrigation help?"
+            description="Contact Trailhead Lawn & Irrigation for professional service in Weld County, Erie and Longmont."
+          />
           <div className="flex gap-3">
             <Link
               href="/book"
@@ -357,10 +354,10 @@ export default async function BlogPostPage({
               Book Online
             </Link>
             <a
-              href="tel:9706927270"
+              href={PHONE_TEL}
               className={buttonVariants({ variant: "outline" })}
             >
-              Call (970) 692-7270
+              Call {PHONE_DISPLAY}
             </a>
           </div>
         </div>

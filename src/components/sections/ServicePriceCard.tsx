@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
-import { CheckCircle2 } from "lucide-react"
+import { CheckList } from "@/components/sections/CheckList"
 import { cn } from "@/lib/utils"
 
 type ServicePriceCardProps = {
@@ -83,14 +83,7 @@ export function ServicePriceCard({
             </p>
           )}
         </div>
-        <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-          {features.map((feature) => (
-            <li key={feature} className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
-              <span>{feature}</span>
-            </li>
-          ))}
-        </ul>
+        <CheckList items={features} size="sm" />
         {footnote && (
           <p className="text-xs text-muted-foreground mt-2">{footnote}</p>
         )}
@@ -99,7 +92,7 @@ export function ServicePriceCard({
             href={learnMoreLink.href}
             className="text-sm text-primary hover:underline font-medium mt-auto"
           >
-            {learnMoreLink.label} &rarr;
+            {learnMoreLink.label}
           </Link>
         )}
         <Link

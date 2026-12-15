@@ -72,7 +72,7 @@ function FeaturedCard({ post }: { post: BlogPost }) {
 
       <div className="relative p-6 md:p-8 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wider text-white/90">
-          <span>Latest Post</span>
+          <span>Latest post</span>
           <time dateTime={post.date} className="font-normal normal-case tracking-normal text-white/80">
             {formatDate(post.date)}
           </time>

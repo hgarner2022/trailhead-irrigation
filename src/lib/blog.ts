@@ -1018,7 +1018,7 @@ But here's what you can do on your own:
 
 Most people scramble to get their test done right before the town's deadline, and every backflow tester in the area is booked solid. Schedule it early in the spring when you do your sprinkler startup and you'll avoid the rush.
 
-**Trailhead Lawn & Irrigation offers backflow testing and repair across Erie, Longmont, Louisville, Lafayette, Frederick, Firestone, and Weld County.** We can bundle it with your spring startup so you knock out both in one visit. Give us a call to get on the schedule.`,
+**Trailhead does not test backflow preventers.** The test has to come from a certified backflow tester. We do the spring startup, repairs and the fall blowout.`,
   },
   {
     slug: "summer-watering-tips-colorado-drought",

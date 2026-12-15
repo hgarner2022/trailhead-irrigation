@@ -1,35 +1,63 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { WaterSavingsCalculator } from "@/components/sections/WaterSavingsCalculator"
 import { FaqList } from "@/components/sections/FaqList"
+import { DefinitionList } from "@/components/sections/DefinitionList"
+import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
+import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
-import { reviewsFor } from "@/lib/reviews"
+import { recentReviews } from "@/lib/reviews"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { sitePrices } from "@/lib/catalogue/site"
 
 export const metadata: Metadata = {
-  title: "Water Efficiency Upgrades in Erie, CO",
+  title: "Water Efficiency Upgrades and Drip Irrigation in Erie, CO",
   description:
-    "Save water with smart controllers, MPR nozzles, drip irrigation, and system optimization. Serving Erie, Longmont, Louisville & Lafayette, CO.",
+    "Drip zone conversions, rotary nozzle retrofits, layout evaluations and leak checks for sprinkler systems in Erie, Longmont, Louisville and Lafayette, CO. Request a quote.",
   alternates: { canonical: `${siteConfig.url}/water-efficiency` },
 }
 
-// Whether water efficiency work is quoted or booked at a price, and the Rachio prices, are the service rows Settings edits (`sitePrices`); revalidated daily.
+// Whether water efficiency work is quoted or booked at a price is the service row Settings edits (`sitePrices`); revalidated daily.
 export const revalidate = 86400
 
+/**
+ * Water efficiency and drip, on the service page template (docs/SERVICE_PAGE_TEMPLATE.md), rebuilt Dec 15 2026 (Hannah: "match the
+ * service page", "Request a quote", the smart controller is no longer one of the services here: it has its own page, and this one is
+ * for drip and the other upgrades; the water savings estimate stays). The copy for each upgrade is what the page already said.
+ * Drip figures (researched Dec 15 2026): CSU Extension fact sheet 4.702 "Drip Irrigation for Home Gardens" (over 90 percent efficient,
+ * sprinklers 50 to 70) and EPA WaterSense "Microirrigation" (20 to 50 percent less water). No source supports a combined-upgrades figure.
+ */
+
 /** How the work is priced, in the row's own terms: We quote (the default) or a set visit price. */
-export const efficiencyPriceWords = (p: Prices) =>
+const efficiencyPriceWords = (p: Prices) =>
   p.waterEfficiency.quoted || p.waterEfficiency.price === undefined
-    ? `We quote it. We look at the yard first and give you a price before any work starts. A Rachio install is a set price: ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones, ${dollars(p.rachio.controller16Zone)} for up to 16.`
-    : `A water efficiency visit is ${dollars(p.waterEfficiency.price)}. A Rachio install is ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones, ${dollars(p.rachio.controller16Zone)} for up to 16.`
+    ? "We quote it. We look at the yard first and give you a price before any work starts."
+    : `A water efficiency visit is ${dollars(p.waterEfficiency.price)}.`
+
+const UPGRADES = [
+  {
+    term: "MPR nozzle retrofit",
+    definition:
+      "Rotary nozzles that apply water at a quarter of the rate of standard spray heads, so it soaks in instead of running off. They swap onto the existing spray bodies with no trenching, and they matter most on slopes and clay.",
+  },
+  {
+    term: "Yard layout evaluation",
+    definition:
+      "We walk the whole system zone by zone to find where water is wasted: head spacing, overlapping zones, coverage gaps and run times. You get written recommendations for improvements.",
+  },
+  {
+    term: "Leak check",
+    definition:
+      "Hidden leaks in lines, valves and connections waste water you can't see. We pressure test the system and check the valves, lines and connections to find them.",
+  },
+]
 
 const waterEfficiencyFaqs = (p: Prices) => [
   {
@@ -37,220 +65,164 @@ const waterEfficiencyFaqs = (p: Prices) => [
     answer: efficiencyPriceWords(p),
   },
   {
-    question: "How much water can a smart controller save?",
-    answer:
-      "Smart controllers like the Rachio 3 typically reduce outdoor water use by 20-30%. For a typical Northern Colorado home, that means 8,000-15,000 fewer gallons per year.",
-  },
-  {
     question: "What are MPR nozzles?",
     answer:
       "MPR (Matched Precipitation Rate) nozzles are rotary nozzles that apply water at about 1/4 the rate of standard spray heads. Water soaks in instead of running off, and every part of the zone gets even coverage.",
   },
   {
-    question: "How long does a Rachio installation take?",
+    question: "Which parts of a yard are best on drip?",
     answer:
-      "About 30 minutes if your existing wiring is in good condition. We handle mounting, wiring, Wi-Fi setup, and zone programming.",
+      "Flower beds, shrubs and gardens. Drip runs low-pressure tubing directly to each plant, so there is no overspray, wind drift or runoff.",
   },
   {
     question: "Can I combine multiple upgrades?",
     answer:
-      "Yes. A smart controller plus MPR nozzles plus drip zones can reduce irrigation water use by 40-60%. Each upgrade targets a different source of waste.",
+      "Yes. A smart controller, MPR nozzles and drip zones each target a different source of waste.",
+    relatedLink: { href: "/smart-controllers", label: "Smart controllers" },
   },
   {
-    question: "Are there rebates available for smart controllers?",
+    question: "Are there rebates available?",
     answer:
-      "Yes. Erie, Longmont and Lafayette pay rebates on WaterSense controllers like the Rachio 3. Our Water Rebates page has the amounts and the forms for each city.",
+      "Erie, Longmont and Lafayette pay rebates on WaterSense controllers like the Rachio 3. Our Water Rebates page has the amounts and the forms for each city.",
+    relatedLink: { href: "/water-rebates", label: "Water rebates by city" },
   },
 ]
 
-const EFFICIENCY_REVIEWS = reviewsFor("smart-controller", 3)
+const EFFICIENCY_REVIEWS = recentReviews(3)
 
 export default async function WaterEfficiencyPage() {
   const p = await sitePrices()
-  const WATER_EFFICIENCY_FAQS = waterEfficiencyFaqs(p)
+  const FAQS = waterEfficiencyFaqs(p)
+  const quoted = p.waterEfficiency.quoted || p.waterEfficiency.price === undefined
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd(WATER_EFFICIENCY_FAQS)),
-        }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
               { name: "Home", url: siteConfig.url },
-              {
-                name: "Water Efficiency",
-                url: `${siteConfig.url}/water-efficiency`,
-              },
+              { name: "Water Efficiency", url: `${siteConfig.url}/water-efficiency` },
             ])
           ),
         }}
       />
 
       <PageBanner
-        title="Water Efficiency Upgrades"
-        description="Smart controllers, rotary nozzles and drip conversions that cut outdoor water use on Front Range clay."
+        title="Water efficiency upgrades and drip irrigation in Erie, Colorado"
+        description="Drip conversions, rotary nozzles and a zone-by-zone look at where the system wastes water."
         backgroundImage="/images/raised-bed-garden.jpg"
       />
 
-      {/* ════════════════════════════════════════════
-          1. RACHIO 3 SMART CONTROLLER
-          ════════════════════════════════════════════ */}
-      <section className="bg-cream section-padding-y">
+      {/* Answer first: what the work is on the left; the at-a-glance panel with how it is priced and the one quote action on the right */}
+      <section aria-labelledby="efficiency-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection image={{ src: "/images/healthy-lawn-closeup.jpg", alt: "Healthy green lawn maintained with smart irrigation" }} imageSide="left">
-            <div>
-              <SectionHeader tagline="Save up to 30% on water use" taglineAsEyebrow title="Rachio 3 Smart Controller" description="Replaces your timer with a Wi-Fi controller that adjusts watering based on weather, soil, and plant needs. Control everything from your phone." align="left" className="mb-5" />
-              <CheckList size="sm" className="mb-6" items={["Skips watering before rain, wind, or freeze", "Adjusts run times automatically each season", "EPA WaterSense certified, no subscription fees"]} />
-              <div className="mb-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-foreground">{dollars(p.rachio.controller8Zone)}</span>
-                  <span className="text-muted-foreground text-sm">installed (8-zone)</span>
-                </div>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl font-bold text-foreground">{dollars(p.rachio.controller16Zone)}</span>
-                  <span className="text-muted-foreground text-sm">installed (16-zone)</span>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground mb-6">
-                Includes controller and professional installation
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+            <div className="max-w-[60ch] flex flex-col justify-center">
+              <SectionHeader
+                tagline="Water efficiency and drip"
+                taglineAsEyebrow
+                title="The same yard on less water"
+                titleId="efficiency-overview"
+                align="left"
+              />
+              <p className="text-muted-foreground mt-5 mb-4">
+                We convert beds and gardens to drip, swap spray nozzles for rotary nozzles that soak in on Front
+                Range clay, and walk the system zone by zone to find where water is wasted.
               </p>
-              <div className="flex flex-col sm:flex-row items-start gap-3 flex-wrap">
-                <Link
-                  href="/book"
-                  className={buttonVariants({ size: "lg" })}
-                >
-                  Book Online
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/smart-controllers/water-savings-calculator"
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
-                >
-                  Estimate your water savings
-                </Link>
-                <Link
-                  href="/smart-controllers"
-                  className={buttonVariants({ variant: "link", size: "lg" })}
-                >
-                  Compare smart controllers &rarr;
-                </Link>
-              </div>
+              <p className="text-muted-foreground">
+                Every yard is different, so we look at yours first and give you a price before any work starts.
+              </p>
             </div>
-          </SplitSection>
+
+            <Card className="bg-cream h-full">
+              <CardContent className="p-8 flex flex-col h-full">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
+                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-5xl font-bold text-navy leading-none">
+                    {quoted ? "By quote" : dollars(p.waterEfficiency.price!)}
+                  </span>
+                  <span className="text-muted-foreground">{quoted ? "priced for your yard" : "a visit"}</span>
+                </p>
+                <dl className="mt-6 divide-y divide-border border-y border-border">
+                  {[
+                    ["What we do", "Drip zones, rotary nozzles, layout and leak checks"],
+                    ["First step", "We look at the yard"],
+                    ["Before any work starts", "A price"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-6 py-3">
+                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
+                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-auto pt-6">
+                  <Link href="/contact" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                    Request a quote
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════
-          2. MPR NOZZLE RETROFIT
-          ════════════════════════════════════════════ */}
-      <section className="bg-background section-padding-y">
+      {/* Drip, the lead upgrade, beside the second photo */}
+      <section aria-labelledby="efficiency-drip" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection image={{ src: "/images/lawn-sprinkler-water.jpg", alt: "Sprinkler watering a well-maintained lawn" }} imageSide="right">
+          <SplitSection image={{ src: "/images/micro-spray-garden-bed.jpg", alt: "Low-pressure irrigation watering a garden bed" }} imageSide="left">
             <div>
-              <SectionHeader tagline="30 to 50% less water per zone" taglineAsEyebrow title="MPR Nozzle Retrofit" description="Rotary nozzles that apply water at 1/4 the rate of standard spray heads. Water soaks in instead of running off, which matters most on slopes and clay." align="left" className="mb-5" />
-              <CheckList size="sm" className="mb-6" items={["Even coverage across the whole zone", "Swap onto existing spray bodies, no trenching", "Great for clay soil and sloped yards"]} />
-              <Link
-                href="/book"
-                className={buttonVariants({ size: "lg" })}
-              >
-                Book Online
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <SectionHeader
+                tagline="Drip zone conversion"
+                taglineAsEyebrow
+                title="Water at the roots of each plant"
+                titleId="efficiency-drip"
+                description="Drip delivers water directly to each plant's root zone through low-pressure tubing. Colorado State University Extension puts drip at more than 90 percent efficient, against 50 to 70 percent for sprinklers, and EPA WaterSense says it uses 20 to 50 percent less water than conventional sprinklers."
+                align="left"
+                className="mb-6"
+              />
+              <CheckList
+                items={[
+                  "Low-pressure tubing runs directly to each plant",
+                  "Eliminates overspray, wind drift and runoff",
+                  "Ideal for flower beds, shrubs and gardens",
+                ]}
+              />
             </div>
           </SplitSection>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════
-          3. DRIP ZONE CONVERSION
-          ════════════════════════════════════════════ */}
-      <section className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection image={{ src: "/images/sprinkler-installation.jpg", alt: "Drip irrigation system installation" }} imageSide="left">
-            <div>
-              <SectionHeader tagline="Up to 70% less water than spray heads" taglineAsEyebrow title="Drip Zone Conversion" description="Delivers water directly to each plant's root zone through low-pressure tubing. Drip runs about 90% efficient against 60 to 75% for spray heads, because nothing is thrown into the air to drift or evaporate." align="left" className="mb-5" />
-              <CheckList size="sm" className="mb-6" items={["Low-pressure tubing runs directly to each plant", "Eliminates overspray, wind drift, and runoff", "Ideal for flower beds, shrubs, and gardens"]} />
-              <Link
-                href="/book"
-                className={buttonVariants({ size: "lg" })}
-              >
-                Book Online
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </SplitSection>
+      {/* The other upgrades, as plain text */}
+      <section aria-labelledby="efficiency-upgrades" className="bg-background section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
+          <SectionHeader tagline="Good to know" taglineAsEyebrow title="Other upgrades we quote" titleId="efficiency-upgrades" align="left" />
+          <DefinitionList items={UPGRADES} variant="plain" columns={3} />
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════
-          4. YARD LAYOUT EVALUATION
-          ════════════════════════════════════════════ */}
-      <section className="bg-background section-padding-y">
-        <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection image={{ src: "/images/sprinkler-spring.jpg", alt: "Sprinkler system being evaluated" }} imageSide="right">
-            <div>
-              <SectionHeader tagline="Find where your system wastes water" taglineAsEyebrow title="Yard Layout Evaluation" description="We walk your entire sprinkler system zone by zone to find wasted water — poor head spacing, overlapping zones, coverage gaps, and inefficient run times." align="left" className="mb-5" />
-              <CheckList size="sm" className="mb-6" items={["Zone-by-zone coverage analysis", "Head spacing and arc adjustments", "Written recommendations for improvements"]} />
-              <Link
-                href="/book"
-                className={buttonVariants({ size: "lg" })}
-              >
-                Book Online
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </SplitSection>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════
-          5. CHECK FOR LEAKS
-          ════════════════════════════════════════════ */}
-      <section className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-7xl">
-          <SplitSection image={{ src: "/images/sprinkler-repair.jpg", alt: "Irrigation system leak inspection" }} imageSide="left">
-            <div>
-              <SectionHeader tagline="Stop wasting water you can&apos;t see" taglineAsEyebrow title="Check for Leaks" description="Hidden leaks in your irrigation lines, valves, and connections waste water and can damage your property. We find and fix them before they become expensive problems." align="left" className="mb-5" />
-              <CheckList size="sm" className="mb-6" items={["Full system pressure test", "Check all valves, lines, and connections", "Identify underground leaks before they cause damage"]} />
-              <Link
-                href="/book"
-                className={buttonVariants({ size: "lg" })}
-              >
-                Book Online
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </SplitSection>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════
-          WATER SAVINGS CALCULATOR
-          ════════════════════════════════════════════ */}
+      {/* The water savings estimate (its own navy band) */}
       <WaterSavingsCalculator />
 
-      {/* Reviews sit directly above the FAQ on every interior page. */}
+      {/* Service area map */}
+      <ServiceAreaMap title="Where we do water efficiency work" bg="cream" />
+
+      {/* Reviews sit directly above the FAQ on every interior page. No review is tagged for drip yet, so these are the most recent. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(EFFICIENCY_REVIEWS)) }} />
       <Testimonials
         reviews={EFFICIENCY_REVIEWS}
-        heading="What homeowners say about their upgrades"
-        description="Google reviews from smart controller and efficiency customers."
-        bg="cream"
+        heading="What homeowners say"
+        description="Google reviews from across the Front Range."
+        bg="background"
         headingId="efficiency-reviews"
       />
 
-      {/* ════════════════════════════════════════════
-          FAQs
-          ════════════════════════════════════════════ */}
-      <section className="bg-background section-padding-y">
+      {/* FAQs */}
+      <section aria-labelledby="water-efficiency-faq" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Water efficiency questions" titleId="water-efficiency-faq" className="mb-10" />
-          <FaqList faqs={WATER_EFFICIENCY_FAQS} itemBg="cream" />
+          <FaqList faqs={FAQS} itemBg="background" />
         </div>
       </section>
 
@@ -258,4 +230,3 @@ export default async function WaterEfficiencyPage() {
     </>
   )
 }
-

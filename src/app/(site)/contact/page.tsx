@@ -10,7 +10,7 @@ import { Phone, Mail, MapPin, Clock } from "lucide-react"
 import { useState } from "react"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_TEL } from "@/lib/nav"
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -30,8 +30,8 @@ export default function ContactPage() {
         }}
       />
       <PageBanner
-        title="Contact Us"
-        description="Tell us what the yard needs. Call (970) 692-7270 or use the form."
+        title="Contact us"
+        description={`Tell us what the yard needs. Call ${PHONE_DISPLAY} or use the form.`}
       />
 
       <section className="bg-background section-padding-y">
@@ -62,7 +62,7 @@ export default function ContactPage() {
                       Message sent.
                     </p>
                     <p className="text-muted-foreground">
-                      We&apos;ll call or email you back. If it&apos;s urgent, call (970) 692-7270.
+                      We&apos;ll call or email you back. If it&apos;s urgent, call {PHONE_DISPLAY}.
                     </p>
                   </CardContent>
                 </Card>
@@ -128,7 +128,7 @@ export default function ContactPage() {
                       htmlFor="service"
                       className="text-sm font-medium text-foreground"
                     >
-                      Service Needed
+                      Service needed
                     </label>
                     <select
                       id="service"
@@ -140,7 +140,7 @@ export default function ContactPage() {
                       <option value="Full Irrigation Installs">
                         Full Irrigation Installs
                       </option>
-                      <option value="Season Pass (3 visits)">Season Pass (3 visits)</option>
+                      <option value="Season Pass">Season Pass</option>
                       <option value="Repair">Repair</option>
                       <option value="Winterization">Winterization</option>
                       <option value="Spring Activation and System Check">Spring Activation and System Check</option>
@@ -154,7 +154,7 @@ export default function ContactPage() {
                     rows={5}
                   />
                   {error && (
-                    <p className="text-sm text-red-600">{error}</p>
+                    <p className="text-sm text-destructive">{error}</p>
                   )}
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     By submitting this form, you agree to our{" "}
@@ -163,7 +163,7 @@ export default function ContactPage() {
                     </a>{" "}
                     and{" "}
                     <a href="/terms" className="text-primary hover:underline">
-                      Terms &amp; Conditions
+                      Terms and Conditions
                     </a>
                     , and consent to receive scheduling and service-related
                     text messages and emails from Trailhead Lawn &amp;
@@ -187,7 +187,7 @@ export default function ContactPage() {
                     label="Phone"
                     href={PHONE_TEL}
                   >
-                    (970) 692-7270
+                    {PHONE_DISPLAY}
                   </ContactItem>
                   <ContactItem
                     icon={Mail}
@@ -196,11 +196,11 @@ export default function ContactPage() {
                   >
                     ryan@trailheadirrigation.com
                   </ContactItem>
-                  <ContactItem icon={MapPin} label="Service Area">
-                    Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield &amp; Weld County, CO
+                  <ContactItem icon={MapPin} label="Service area">
+                    Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield and Weld County, CO
                   </ContactItem>
                   <ContactItem icon={Clock} label="Hours">
-                    Mon&ndash;Fri: 7:00 AM &ndash; 6:00 PM
+                    Monday to Friday: 7:00 AM to 6:00 PM
                   </ContactItem>
                 </div>
               </div>
@@ -208,7 +208,7 @@ export default function ContactPage() {
               {/* Service Area Map */}
               <div className="flex flex-col gap-4">
                 <h3 className="text-lg font-semibold text-foreground">
-                  Service Area
+                  Service area
                 </h3>
                 <div className="relative aspect-square rounded-lg overflow-hidden border border-border">
                   <Image

@@ -236,8 +236,8 @@ export default function FirstFreezeDatesPage() {
                 </dl>
                 <p className="mt-4 text-xs text-muted-foreground">Data checked {long(FREEZE_DATA_GENERATED)}.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/sprinkler-blowout" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book a blowout
+                  <Link href="/book?service=winterization" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                    Book Online
                   </Link>
                 </div>
               </CardContent>

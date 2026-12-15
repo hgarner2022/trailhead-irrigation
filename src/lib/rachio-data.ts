@@ -58,8 +58,10 @@ export const CITY_RACHIO: RachioCityProgram[] = [
     name: "Louisville",
     rebateType: "none",
     shortNote:
-      "Louisville doesn't run a city smart-controller rebate. A Rachio still saves a Front Range home 8,000 to 15,000 gallons a year, which pays the install back on water bills within a few seasons.",
-    freeInstallProgram: false,
+      // Checked Dec 15 2026 against resourcecentral.org/sprinklers/residential (Louisville section) and louisvilleco.gov water conservation:
+      // no city cash rebate; Resource Central installs a Rachio at no cost for eligible customers, limited per season, 2026 applications closed Aug 21.
+      "Louisville has no city cash rebate on smart controllers. It has offered free Rachio installs to eligible water customers through Resource Central; spots are limited each season, so check resourcecentral.org for current availability.",
+    freeInstallProgram: true,
   },
   {
     slug: "lafayette",
@@ -79,7 +81,7 @@ export const CITY_RACHIO: RachioCityProgram[] = [
     name: "Firestone",
     rebateType: "none",
     shortNote:
-      "Firestone does not currently run a smart-controller rebate program, but the long-term water savings from a Rachio (typically 20–30% on outdoor water use) usually pay back the install in 2–3 seasons.",
+      "Firestone does not currently run a smart-controller rebate program.",
     freeInstallProgram: false,
   },
 ]
