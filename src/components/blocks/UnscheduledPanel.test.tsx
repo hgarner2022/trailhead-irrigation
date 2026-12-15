@@ -23,33 +23,6 @@ describe("sortJobs", () => {
   })
 })
 
-describe("sortJobs by town and preference", () => {
-  it("sorts Town by town then name, and Preference by the first day of the preference, a visit with none last", () => {
-    expect(sortJobs(UNSCHEDULED, "town").map((j) => j.id)).toEqual(["u-1", "u-4", "u-2", "u-3"])
-    // Andrea's turn-on (Early May) before Carla's blowout (Mid October); Ben and Dev have no preference and follow by name
-    expect(sortJobs(UNSCHEDULED, "preference").map((j) => j.id)).toEqual(["u-1", "u-3", "u-2", "u-4"])
-  })
-})
-
-describe("UnscheduledPanel preference line", () => {
-  it("shows the customer's preference on a Season Pass visit and nothing on the others", () => {
-    stub(true)
-    render(<UnscheduledPanel open onOpenChange={() => {}} jobs={UNSCHEDULED} onSchedule={() => {}} />)
-    expect(screen.getByText("Preference: Early May")).toBeInTheDocument()
-    expect(screen.getByText("Preference: Mid October")).toBeInTheDocument()
-    expect(document.querySelectorAll('[data-slot="preference"]')).toHaveLength(2)
-  })
-  it("offers Town and Preference beside the other sorts once the list is long", async () => {
-    stub(true)
-    const long = [...UNSCHEDULED, ...[5, 6, 7].map((n) => ({ ...UNSCHEDULED[1]!, id: `u-${n}`, customer: `Zed ${n}` }))]
-    render(<UnscheduledPanel open onOpenChange={() => {}} jobs={long} onSchedule={() => {}} />)
-    await userEvent.click(screen.getByRole("radio", { name: "Preference" }))
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Andrea Reyes")
-    await userEvent.click(screen.getByRole("radio", { name: "Town" }))
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Andrea Reyes")
-  })
-})
-
 describe("UnscheduledPanel docked", () => {
   it("is a non-modal aside with the count in its heading and a row per job", () => {
     stub(true)

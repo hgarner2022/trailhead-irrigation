@@ -1,8 +1,8 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn, within } from "storybook/test"
+import { expect, fn } from "storybook/test"
 import { UnscheduledPanel, type UnscheduledPanelProps } from "./UnscheduledPanel"
-import { UNSCHEDULED, from } from "./scheduler-panels-fixtures"
+import { UNSCHEDULED } from "./scheduler-panels-fixtures"
 
 // The Schedule's Unscheduled list, docked at the right from 1280 (the week narrows, nothing is covered) and a sheet from the bottom on a phone. Each state has a 1280 story and a 375 twin.
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } }
@@ -57,24 +57,3 @@ export const RowLitFromOutsidePhone: Story = { ...RowLitFromOutside, globals: PH
 /** The calendar's drag library hands each row its props; the row is marked draggable and shows a grip. */
 export const DraggableRows: Story = { args: { dragProps: (id) => ({ "aria-roledescription": "draggable", id: `drag-${id}` }) } }
 export const DraggableRowsPhone: Story = { ...DraggableRows, globals: PHONE }
-
-const MANY: UnscheduledPanelProps["jobs"] = [
-  ...UNSCHEDULED,
-  { id: "u-5", customer: "Erin Stahl", town: "Louisville", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-24", preference: "Late May", preferenceFrom: from("turn-on", "later") },
-  { id: "u-6", customer: "Faye Ochoa", town: "Erie", service: "Fall blowout", length: "45 min", addedOn: "2026-11-25", preference: "Early October", preferenceFrom: from("blowout", "earlier") },
-  { id: "u-7", customer: "Gil Marsh", town: "Firestone", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-26", preference: "Mid May", preferenceFrom: from("turn-on", "recommended") },
-]
-
-/** A long list: Season Pass visits show the customer's preference and the sort has Town and Preference (turn-ons first). */
-export const Preferences: Story = {
-  args: { jobs: MANY, defaultSort: "preference" },
-  // On a phone the list is a sheet drawn outside the canvas, so the whole page is read.
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body)
-    const rows = (await page.findAllByRole("listitem")).filter((li) => li.getAttribute("data-slot") === "unscheduled-row")
-    await expect(rows[0]).toHaveTextContent("Preference: Early May")
-    await expect(rows[1]).toHaveTextContent("Preference: Mid May")
-    await expect(page.getByRole("radio", { name: "Preference" })).toBeChecked()
-  },
-}
-export const PreferencesPhone: Story = { ...Preferences, globals: PHONE }

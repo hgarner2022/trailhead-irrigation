@@ -2,14 +2,12 @@ import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
 import { clockToMinutes, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { addDays, dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE, preferenceLabel } from "@/lib/admin/format"
-import { preferenceSpan } from "@/lib/scheduling/preference-span"
-import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
 import type { AdminData, BusyBlock, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
-import { trayItems, type TrayItem } from "@/app/(admin)/admin/_screens/schedule-model"
+import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
 import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
 
 // The live Schedule's one translator: the app's own `AdminData` (visits, people, customers, busy blocks) into the world the reviewed Schedule prototype draws (`ProtoWorld`), so the prototype's
@@ -53,15 +51,8 @@ export function timeOffRowsOf(items: readonly TimeOffItem[]): TimeOff[] {
   })
 }
 
-/** A Season Pass visit's preference as the row shows it ("Early May", the customer's own words) and the first day it names (what the Preference sort reads); nothing for any other visit. */
-function preferenceOf(item: Pick<TrayItem, "kind" | "preference" | "passId">, season: number | undefined, timing: SeasonTiming): { preference?: string; preferenceFrom?: string } {
-  if (!item.passId || !item.preference || (item.kind !== "turn-on" && item.kind !== "blowout" && item.kind !== "inspection")) return {}
-  const span = season ? preferenceSpan(item.kind, item.preference, season, timing) : null
-  return { preference: preferenceLabel(item.kind, item.preference, timing), ...(span ? { preferenceFrom: span.from } : {}) }
-}
-
 /** The calendar the live Schedule opens over. `today` is an ISO instant. */
-export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff"> & Partial<Pick<AdminData, "services">>, today: string): ProtoWorld {
+export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff">, today: string): ProtoWorld {
   const people = routePeople(data.settings.people)
   const onSchedule = new Set(people.map((p) => p.id))
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
@@ -87,8 +78,6 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     meta[v.id] = metaOf(v)
   }
   const unscheduled: ProtoJob[] = []
-  // The dates a pass visit's preference names come from the one timing reader, never typed here.
-  const timing = seasonTiming({ services: data.services, windows: data.settings.windows, seasonPass: data.settings.seasonPass })
   for (const item of trayItems(data)) {
     // One number: Unscheduled is the visits the List counts as having no day (a visit row of ours with no day), never a pass visit that has no row yet
     const v = data.visits.find((x) => x.id === item.id)
@@ -98,7 +87,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     meta[item.id] = m
     unscheduled.push({
       id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
-      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, ...preferenceOf(item, data.passes.find((p) => p.id === item.passId)?.season, timing),
+      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng,
     })
   }
   const now = nowIn(today)
