@@ -1,3 +1,5 @@
+import { preferenceSpan } from "@/lib/scheduling/preference-span"
+import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Person, Visit } from "@/lib/admin/types"
 import type { Opening, PlanMove, UnscheduledJob } from "./scheduler-panels-types"
@@ -38,10 +40,13 @@ export const STOPS: Visit[] = [
   stop("v-5", "person_truck-2", "Tom Weber", "Longmont", "blowout", "2026-11-24", 40.1561, -105.0933, 2),
 ]
 
+/** The first day a preference names in 2027, read from the seed timing (the fixtures' stand-in for `scheduleWorldOf`, which reads the saved timing). */
+export const from = (kind: "turn-on" | "blowout", preference: "earlier" | "recommended" | "later") => preferenceSpan(kind, preference, 2027, DEFAULT_TIMING)!.from
+
 export const UNSCHEDULED: UnscheduledJob[] = [
-  { id: "u-1", customer: "Andrea Reyes", town: "Erie", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-09", preference: "Early May", preferenceFrom: "2027-04-15", lat: 40.0508, lng: -105.0471 },
+  { id: "u-1", customer: "Andrea Reyes", town: "Erie", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-09", preference: "Early May", preferenceFrom: from("turn-on", "earlier"), lat: 40.0508, lng: -105.0471 },
   { id: "u-2", customer: "Ben Alder", town: "Lafayette", service: "Repair", length: "1 h 30 min", addedOn: "2026-11-16", lat: 39.9987, lng: -105.0932 },
-  { id: "u-3", customer: "Carla Voss", town: "Longmont", service: "Fall blowout", length: "45 min", addedOn: "2026-11-20", preference: "Mid October", preferenceFrom: "2027-10-01", lat: 40.1704, lng: -105.1121 },
+  { id: "u-3", customer: "Carla Voss", town: "Longmont", service: "Fall blowout", length: "45 min", addedOn: "2026-11-20", preference: "Mid October", preferenceFrom: from("blowout", "recommended"), lat: 40.1704, lng: -105.1121 },
   { id: "u-4", customer: "Dev Patel", town: "Erie", service: "Mid-season inspection", length: "1 h", addedOn: "2026-11-23", lat: 40.0432, lng: -105.0554 },
 ]
 
