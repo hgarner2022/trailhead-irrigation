@@ -1,7 +1,7 @@
 import { googleCalendarUrl } from "./calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "./editable"
 import { ACCOUNT_NAME, BUSINESS, RYAN_DOES, TEXT_RYAN_LINE, longDay, noteLine, timeText, whenText, whoIsComing } from "./format"
-import { button, customerDoc, esc, greetingName, links, paragraph, paragraphHtml, summary, type Part } from "./layout"
+import { EMAIL_COLORS, button, customerDoc, esc, greetingName, links, paragraph, paragraphHtml, summary, type Part } from "./layout"
 import { lastChangeDay } from "@/sms/texts"
 import type { RenderedEmail, VisitData } from "./types"
 
@@ -35,7 +35,7 @@ export const visitSummary = (v: VisitData["visit"]) => summary({ key: { label: "
 /** The line under the summary and the one button: "Need to change it? Text Ryan" past the cut-off (`late`), else the last day to change online, else the account. */
 export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"] }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
   const v = d.visit
-  const phone = `<a class="lnk" href="${esc(BUSINESS.phoneTel)}" style="font-weight:700">${esc(BUSINESS.phone)}</a>`
+  const phone = `<a class="lnk" href="${esc(BUSINESS.phoneTel)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.phone)}</a>`
   const ask: Part = o.late
     ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
     : v.visitUrl
