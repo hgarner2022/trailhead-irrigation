@@ -44,7 +44,7 @@ describe("the Messages catalog", () => {
   it("gives every message a way to render each channel it claims, and marks a not-built renderer as a prototype", () => {
     for (const m of MESSAGES) {
       if (m.channels.includes("text")) expect(m.text, `${m.id} text`).toBeTypeOf("function")
-      if (m.channels.includes("email")) expect(m.proposed, `${m.id} proposed email`).toBeTypeOf("function")
+      if (m.channels.includes("email")) expect(m.email, `${m.id} email`).toBeTypeOf("function")
       if (m.renderer === "not built") expect(m.prototype?.length, `${m.id} prototype`).toBeGreaterThan(0)
       expect(m.when.trim().endsWith("."), `${m.id} when`).toBe(true)
     }

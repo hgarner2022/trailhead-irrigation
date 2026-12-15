@@ -9,7 +9,7 @@ import { SIGN_OFF } from "../format"
 import { greetingLine } from "../layout"
 import type { RenderedEmail } from "../types"
 import { TIMING_CHOICES, TIMING_LABEL, TIMING_NAME, TIMING_NEXT, TIMING_UNANSWERED, timingMonth, type TimingKind } from "@/lib/portal/preference-words"
-import { button, compose, paragraph, summary } from "./frame"
+import { button, compose, paragraph, summary } from "../layout"
 
 export interface PreferenceRequestData {
   origin: string

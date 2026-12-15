@@ -32,7 +32,7 @@ describe("the shipped templates never say a span of hours", () => {
   })
 
   it.each(MESSAGES)("the emails of $name", (m) => {
-    for (const email of [m.current?.(), m.proposed?.()]) {
+    for (const email of [m.email?.()]) {
       if (!email) continue
       range(`${m.id} subject`, email.subject)
       range(`${m.id} text`, email.text)

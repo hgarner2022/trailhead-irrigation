@@ -2,6 +2,7 @@ import "server-only"
 import { and, eq, isNotNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { emailMarketingOn } from "@/lib/consent/email-marketing"
 import { customerHasCard } from "@/lib/customer/card"
 import { changedFields } from "@/lib/events/diff"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -37,6 +38,7 @@ export async function view(ctx: Ctx, customerId: string) {
     lastName: row.lastName,
     email: row.email,
     phone: row.phone,
+    emailOffers: await emailMarketingOn(ctx.db, customerId),
     hasHeldPass: passes.length > 0,
     card: customerHasCard(row) ? { brand: row.cardBrand, last4: row.cardLast4, expires: row.cardExpires, failedAt: row.cardFailedAt?.toISOString() ?? null } : null,
     properties: properties.map((p) => ({ id: p.id, address: p.address, town: p.town, zones: p.zones, controller: p.controller, backflowLocation: p.backflowLocation, gateCode: p.gateCode, mustBeHome: p.mustBeHome, accessNote: p.accessNote, contactName: p.contactName, contactPhone: p.contactPhone })),

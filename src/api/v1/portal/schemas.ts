@@ -96,6 +96,7 @@ export const PortalCustomer = z.object({
   lastName: z.string().nullable(),
   email: z.string().nullable(),
   phone: z.string().nullable(),
+  emailOffers: z.boolean().describe("Tips and offers by email are on: the newest consent record has the email channel on. The switch in Details."),
   hasHeldPass: z.boolean().describe("The customer has bought a Season Pass at some point (a pending one does not count): the Season Pass tab shows only for them."),
   card: z.object({ brand: z.string().nullable(), last4: z.string().nullable(), expires: z.string().nullable(), failedAt: z.string().nullable() }).nullable(),
   properties: z.array(PortalProperty),

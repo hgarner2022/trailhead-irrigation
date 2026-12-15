@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { signOut } from "@/auth"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
+import { consentSetEmailMarketing } from "@/api/v1/consent/handlers"
 import { customersStartCardUpdate, customersUpdateSelf, propertiesUpdateSelf } from "@/api/v1/portal/me"
 import { visitsCancelSelf } from "@/api/v1/portal/cancel"
 import { photosAdd, photosRemove } from "@/api/v1/photos/handlers"
@@ -111,6 +112,17 @@ export async function removeMyPhoto(photoId: string): Promise<Result> {
 export async function saveContact(fields: { firstName: string; lastName: string; phone: string }): Promise<Result> {
   try {
     await callApi(await ctxFromAccount(), customersUpdateSelf, { firstName: fields.firstName, lastName: fields.lastName, ...(fields.phone.trim() ? { phone: fields.phone.trim() } : {}) })
+  } catch (error) {
+    return failure(error, SAVE_FAILED)
+  }
+  revalidatePath("/account", "layout")
+  return { ok: true }
+}
+
+/** The one marketing switch on Details, Tips and offers by email: appends a consent record when it changes. Receipts and visit reminders are never affected. */
+export async function saveEmailOffers(on: boolean): Promise<Result> {
+  try {
+    await callApi(await ctxFromAccount(), consentSetEmailMarketing, { on })
   } catch (error) {
     return failure(error, SAVE_FAILED)
   }

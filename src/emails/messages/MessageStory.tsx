@@ -3,8 +3,8 @@ import { MailFrame } from "./MailFrame"
 import { TextBubble } from "./TextBubble"
 import { byId, type Channel } from "./catalog"
 
-// One message, drawn the way the customer meets it. On a laptop: the text (a phone Messages bubble) beside the line that says when it is sent and why, then the live
-// email (Current) and the new layout (Proposed) side by side. On a phone: the text and the Proposed email alone at 375px. A channel that does not exist yet is badged
+// One message, drawn the way the customer meets it. On a laptop: the text (a phone Messages bubble) beside the line that says when it is sent and why, then the email at 600px.
+// On a phone: the text and the email at 375px. A channel that does not exist yet is badged
 // "Prototype, not built yet". Nothing is sent: the data is made up (./fixtures.ts) and the words come from the real renderers.
 
 export const PROTOTYPE_BADGE = "Prototype, not built yet"
@@ -20,8 +20,7 @@ export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone
   const phone = view === "phone"
   const isProto = (c: Channel) => Boolean(m.prototype?.includes(c))
   const text = m.text?.(Boolean(m.firstText))
-  const current = m.current?.() ?? null
-  const proposedEmail = m.proposed?.() ?? null
+  const email = m.email?.() ?? null
   return (
     <div data-slot="message-story" className={cn("space-y-6", phone ? "mx-auto max-w-[375px]" : "")}>
       <header className="space-y-2">
@@ -44,18 +43,10 @@ export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone
         </section>
       )}
 
-      {(current || proposedEmail) && (
+      {email && (
         <section aria-label="The email" className="space-y-2">
           <div className="flex flex-wrap items-center gap-2"><h2 className="text-sm font-semibold text-foreground">The email</h2>{isProto("email") && <Badge>{PROTOTYPE_BADGE}</Badge>}</div>
-          {phone ? (
-            proposedEmail && <MailFrame label="Proposed" subject={proposedEmail.subject} html={proposedEmail.html} text={proposedEmail.text} width={375} dark />
-          ) : (
-            <div className={cn("grid items-start gap-6", current && proposedEmail ? "xl:grid-cols-2" : "")}>
-              {current && <MailFrame label="Current" subject={current.subject} html={current.html} text={current.text} width={600} />}
-              {proposedEmail && <MailFrame label="Proposed" subject={proposedEmail.subject} html={proposedEmail.html} text={proposedEmail.text} width={600} dark />}
-              {!current && <p className="text-sm text-muted-foreground">There is no current email: this one is new.</p>}
-            </div>
-          )}
+          <MailFrame label="Email" subject={email.subject} html={email.html} text={email.text} width={phone ? 375 : 600} dark />
         </section>
       )}
     </div>

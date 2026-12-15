@@ -23,7 +23,7 @@ export const ConsentOut = z.object({
   termsAcceptedAt: Iso.nullable(),
   marketingOptIn: z.boolean(),
   marketingChannels: MarketingChannels,
-  source: z.enum(["checkout", "booking", "admin", "reply"]),
+  source: z.enum(["checkout", "booking", "admin", "reply", "account"]),
   recordedAt: Iso,
   note: z.string().nullable(),
 })

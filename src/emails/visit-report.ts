@@ -1,4 +1,4 @@
-import { EMAIL_COLORS as C, FONT, SIZES, esc } from "./layout"
+import { EMAIL_COLORS as C, BODY, SIZES, esc } from "./layout"
 
 // "What we did": the visit report an invoice or a receipt can carry (Hannah, Nov 19 2026: sending the invoice also sends the checklist and photos unless the
 // sender unchecks it; Nov 21 2026: the receipt carries it too). The visit's checked items as a list and the photos Ryan shared with the customer as a small grid.
@@ -14,7 +14,7 @@ export interface VisitReportData {
   photos: { url: string }[]
 }
 
-const type = (size: number, line: number, color: string, extra = "") => `font-family:${FONT};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
+const type = (size: number, line: number, color: string, extra = "") => `font-family:${BODY};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
 
 /** Where the photos can also be seen, for the plain-text twin ("3 photos are on your receipt page."). */
 export type ReportPage = "invoice" | "receipt"
@@ -32,7 +32,7 @@ export function visitReport(r: VisitReportData, on: ReportPage = "invoice"): { h
   const items = done
     .map(
       (label) =>
-        `<tr><td width="28" style="width:28px;padding:8px 0;border-top:1px solid ${C.border};${type(SIZES.body, 24, C.primary, "vertical-align:top;font-weight:700")}">&#10003;</td><td style="padding:8px 0;border-top:1px solid ${C.border};${type(SIZES.body, 24, C.text, "vertical-align:top")}">${esc(label)}</td></tr>`,
+        `<tr><td class="rl lnk" width="28" style="width:28px;padding:8px 0;border-top:1px solid ${C.border};${type(SIZES.body, 24, C.primary, "vertical-align:top;font-weight:700")}">&#10003;</td><td class="rl ink" style="padding:8px 0;border-top:1px solid ${C.border};${type(SIZES.body, 24, C.text, "vertical-align:top")}">${esc(label)}</td></tr>`,
     )
     .join("")
   const cell = (p: VisitReportData["photos"][number] | undefined) =>
@@ -42,7 +42,7 @@ export function visitReport(r: VisitReportData, on: ReportPage = "invoice"): { h
   const rows: string[] = []
   for (let i = 0; i < r.photos.length; i += 2) rows.push(`<tr>${cell(r.photos[i])}${cell(r.photos[i + 1])}</tr>`)
   const html =
-    `<h2 style="margin:8px 0 8px;${type(SIZES.lead, 26, C.navy, "font-weight:700")}">What we did</h2>` +
+    `<h2 class="tr" style="margin:8px 0 8px;${type(SIZES.lead, 26, C.navy, "font-weight:700")}">What we did</h2>` +
     (items ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:16px">${items}</table>` : "") +
     (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows.join("")}</table>` : "")
   const text = ["What we did", ...done.map((label) => `[x] ${label}`), ...(r.photos.length ? ["", `${r.photos.length} ${r.photos.length === 1 ? "photo is" : "photos are"} on your ${on} page.`] : []), ""]

@@ -172,7 +172,7 @@ const consentOf = (c: ConsentRow): Consent => ({
   ...(c.termsVersion ? { termsVersion: c.termsVersion } : {}),
   marketingOptIn: c.marketingOptIn,
   marketingChannels: c.marketingChannels,
-  source: c.source === "checkout" ? "checkout" : c.source === "admin" ? "admin" : "form",
+  source: c.source === "checkout" ? "checkout" : c.source === "admin" ? "admin" : c.source === "account" ? "account" : "form",
   recordedAt: iso(c.recordedAt),
 })
 

@@ -80,6 +80,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `customers.startCardUpdate` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.update` | PATCH `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
+| `consent.setEmailMarketing` | PATCH `write` | No | Refused: a customer's own call (the Tips and offers by email switch in Details). | `keeps the admin-only calls closed to a tech`; sweep |
+| `consent.unsubscribe` | POST `write` | No | Refused: only the visitor of a marketing email's signed Unsubscribe link may call it, for that one customer (`own-unsubscribe`). | `keeps the admin-only calls closed to a tech`; sweep |
 | `events.list` | GET `read` | Yes, own records | Each filter id checked; rows through `rowInScope`. A colleague's email reads as their name. | `edits, moves, confirms and notes their visit`; sweep |
 | `events.note` | POST `read` | Yes, own records | `about` + `aboutId`: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; sweep |
 | `invoices.cancel` | POST `admin` | Yes, own records | Invoice resolved to its job. Scope `admin` for a key; a tech is admitted by this policy. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |

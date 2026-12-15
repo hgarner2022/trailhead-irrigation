@@ -29,6 +29,7 @@ function allowed(ctx: Ctx, handler: Handler): boolean {
   if (visitor.kind === "public") {
     if (visitor.invoiceId) return handler.checkout === "own-invoice"
     if (visitor.quoteId) return handler.checkout === "own-quote"
+    if (visitor.unsubscribeCustomerId) return handler.checkout === "own-unsubscribe"
     // the anonymous checkout reaches the handlers marked for it, never the ones bound to one invoice or one quote
     return handler.checkout === true || handler.checkout === "own-pass"
   }
@@ -118,6 +119,8 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
       throw new ApiError("forbidden", "This call is only for the invoice being paid")
     if (visitor.kind === "public" && handler.checkout === "own-quote" && (!visitor.quoteId || (parsed.data as { id?: string }).id !== visitor.quoteId))
       throw new ApiError("forbidden", "This call is only for the quote being read")
+    if (visitor.kind === "public" && handler.checkout === "own-unsubscribe" && (!visitor.unsubscribeCustomerId || (parsed.data as { id?: string }).id !== visitor.unsubscribeCustomerId))
+      throw new ApiError("forbidden", "This call is only for the customer whose link was opened")
     if (visitor.kind === "person" && visitor.onlyVisitId && (parsed.data as { id?: string }).id !== visitor.onlyVisitId) throw new ApiError("forbidden", "This link opens one visit only")
     await checkRate(ctx, parsed.data)
     // A tech sees only the visits assigned to them and what belongs to those visits: read their scope fresh before the handler (`visible.ts`).

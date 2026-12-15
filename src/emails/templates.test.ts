@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { EMAIL_TEMPLATES, renderEmail } from "./render"
 import { googleCalendarUrl, icsFile } from "./calendar"
-import { EMAIL_COLORS, FONT, button, emailLayout, greetingLine, paragraph } from "./layout"
+import { BODY, EMAIL_COLORS, HEAD, button, compose, greetingLine, paragraph } from "./layout"
 import { capitalFirst, withoutGreeting } from "./editable"
 import { signInEmail } from "./sign-in"
 import { SMS_TEMPLATES } from "@/sms/texts"
@@ -63,7 +63,7 @@ describe.each(Object.keys(DATA) as (keyof typeof DATA)[])("%s", (kind) => {
     expect(r.html).toContain('role="presentation"')
     expect(r.html).toContain("137 Morgan Circle North")
     expect(r.html).toContain("(970) 692-7270")
-    expect(r.html).toContain("/images/logo-email.png")
+    expect(r.html).toContain("/images/logo-horizontal-trim.png")
     expect(r.html).not.toMatch(/<(script|link)\b/)
     expect(r.html.match(/<style\b/g)).toHaveLength(1)
   })
@@ -136,7 +136,7 @@ describe("wording per kind", () => {
   it("purchase-confirmation shows what was sold as the money table: a line to a row, quantity when it is not one, and the season total", () => {
     const lines = [{ name: "Spring turn-on, 8 zones", amount: 145, quantity: 1, unitPrice: 145 }, { name: "fall blowout, 8 zones", amount: 95, quantity: 1, unitPrice: 95 }]
     const { html, text } = renderEmail("purchase-confirmation", { ...TWO_DAYS, lines })!
-    expect(text).toContain("Spring turn-on, 8 zones: $145\nFall blowout, 8 zones: $95\nSeason total: $240\n")
+    expect(text).toMatch(/Spring turn-on, 8 zones {2,}\$145\nFall blowout, 8 zones {2,}\$95\nSeason total {2,}\$240\n/)
     expect(text).not.toContain("Subtotal")
     expect(html).toContain("Spring turn-on, 8 zones")
     expect(html).toContain("Season total")
@@ -161,11 +161,11 @@ describe("wording per kind", () => {
       expect(html).toContain("/account/sign-in?email=")
       expect(html).toContain("Open your Trailhead account")
     }
-    if (kind !== "day-before") expect(text).toContain(`Change your day or anything else in your Trailhead account: ${origin}/account`)
+    if (kind !== "day-before") expect(text).toContain(`Open your Trailhead account: ${origin}/account/sign-in?email=`)
   })
   it("the day-before email is past the online cut-off: it says Text Ryan with the phone as a tel link, and never offers another day", () => {
     const { html, text } = get("day-before")
-    expect(html).toContain('Need to change it? Text Ryan at <a href="tel:9706927270"')
+    expect(html).toMatch(/Need to change it\? Text Ryan at <a class="lnk" href="tel:9706927270"/)
     expect(html).toContain(">(970) 692-7270</a>")
     expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
     for (const part of [html, text]) expect(part).not.toMatch(/different day|another day|Change your day/i)
@@ -174,7 +174,7 @@ describe("wording per kind", () => {
     expect(html).toContain(">Text Ryan</a>")
     expect(html).not.toContain("Change this visit")
     // the earlier emails still offer the change online
-    expect(get("date-confirm").text).toContain("Change your day or anything else")
+    expect(get("date-confirm").text).toContain("Change it, or anything else, in your Trailhead account")
   })
   it.each(["date-set", "date-moved", "date-confirm", "booking-confirmation"] as const)("%s links to the signed one-visit page as Change this visit, with the last day to change online", (kind) => {
     const signed = { ...visit, who: "Ryan", visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
@@ -183,13 +183,15 @@ describe("wording per kind", () => {
     expect(html).toContain("Change this visit")
     expect(html).toContain("Last day to change online: Mon, May 3.")
     expect(html).not.toContain("/account/sign-in?email=")
-    expect(text).toContain(`Change this visit (last day to change online: Mon, May 3): ${origin}/account/visits/v1?t=1900000000.sig`)
+    expect(text).toContain("Need another day? Last day to change online: Mon, May 3.")
+    expect(text).toContain(`Change this visit: ${origin}/account/visits/v1?t=1900000000.sig`)
   })
   it("the day-before email shows the visit link only as a plain See your visit line, never as Change this visit", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const { html, text } = renderEmail("day-before", { ...base, visit: signed })!
     expect(html).not.toContain("Change this visit")
-    expect(text).toContain(`Need to change it? Text Ryan at (970) 692-7270. See your visit: ${origin}/account/visits/v1?t=1900000000.sig`)
+    expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
+    expect(text).not.toContain("/account/visits/v1?t=")
   })
   it("day-before names who is coming when the visit has a person, and leaves the sentence out when it has none", () => {
     const named = renderEmail("day-before", { ...base, visit: { ...visit, who: "Ryan" } })!
@@ -237,33 +239,20 @@ describe("wording per kind", () => {
     expect(text).not.toContain("reminder the day before")
     expect(html).not.toContain("reminder the day before")
     const dayOnly = renderEmail("booking-confirmation", { ...repair, visit: { ...repair.visit, startTime: null } })!
-    expect(dayOnly.text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5. We text you a reminder the day before.")
+    // CP 3: "We remind you the day before" is true by text or by email
+    expect(dayOnly.text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5. We remind you the day before.")
+    expect(dayOnly.text).not.toContain("We text you a reminder")
     expect(get("booking-confirmation").text).toContain("Ryan and the crew will be there Wednesday, May 5 at 8:00 am")
-    for (const label of ["Day", "Who is coming", "Where"]) expect(text).toContain(`${label}: `)
+    for (const label of ["Your visit", "Who is coming", "Where"]) expect(text).toContain(`${label}: `)
   })
   it("the receipt for a visit carries what was bought: where, who did it and when, the receipt number, each line, the totals, what was paid and one link to the account", () => {
     const receipt = { ...RECEIPT, paidBy: "check", card: null, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines: [{ name: "repair", amount: 145, quantity: 1, unitPrice: 145 }], subtotal: 145, tax: 0, total: 145, nextLine: "" }
     const { subject, text, html } = renderEmail("receipt", receipt)!
     expect(subject).toBe("Receipt: $145 for your spring turn-on at 412 Ash St")
     expect(html).toContain("Paid, thank you")
-    expect(text.split("\n").slice(0, 16).join("\n")).toBe([
-      "Hi Andrea,",
-      "",
-      "Thank you. Your spring turn-on at 412 Ash St is paid.",
-      "",
-      "Where: 412 Ash St",
-      "Done: Wednesday, May 5, with Ryan",
-      "Receipt: R-1A2B3C4D",
-      "",
-      "Repair: $145",
-      "Subtotal: $145",
-      "Total: $145",
-      "",
-      "Paid: $145, Check",
-      "Paid on: Wednesday, May 5",
-      "",
-      "See it in your account: https://www.trailheadirrigation.com/account",
-    ].join("\n"))
+    expect(text).toContain("Hi Andrea,\n\nThank you. Your spring turn-on at 412 Ash St is paid.\n\nPaid: $145 (Check, Wednesday, May 5)\nWhere: 412 Ash St\nDone: Wednesday, May 5, with Ryan\nReceipt: R-1A2B3C4D\n")
+    expect(text).toMatch(/Repair {2,}\$145\nTotal {2,}\$145\n/)
+    expect(text).toContain("See it in your account: https://www.trailheadirrigation.com/account/sign-in?email=")
     expect(html).toContain(">See it in your account<")
     expect(html).toContain(">View the receipt<")
     expect(html).not.toMatch(/Visit:|paid by check|>check</)
@@ -273,13 +262,14 @@ describe("wording per kind", () => {
     const receipt = { ...RECEIPT, who: null, day: "2027-05-05", number: "R-1A2B3C4D", lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 }], subtotal: 165, tax: 13, total: 178, amount: 178 }
     const { text, html } = renderEmail("receipt", receipt)!
     expect(text).toContain("Done: Wednesday, May 5\n")
-    expect(text).toContain(["Repair: $145", "Extra zones (2 × $10): $20", "Subtotal: $165", "Sales tax: $13", "Total: $178", "", "Paid: $178, Visa ending 4242"].join("\n"))
-    expect(html).toContain("2 × $10")
+    expect(text).toMatch(/Repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nSubtotal {2,}\$165\nSales tax {2,}\$13\nTotal {2,}\$178\n/)
+    expect(text).toContain("Paid: $178 (Visa ending 4242, Wednesday, May 5)")
+    expect(html).toContain("2 x $10")
     expect(text).toContain("Your fall blowout is planned for early October.")
     const untaxed = renderEmail("receipt", { ...receipt, tax: 0, total: 165, amount: 165 })!
     expect(untaxed.text).not.toContain("Sales tax")
     expect(untaxed.html).not.toContain("Sales tax")
-    expect(renderEmail("receipt", { ...receipt, card: null, paidBy: "Venmo" })!.text).toContain("Paid: $178, Venmo")
+    expect(renderEmail("receipt", { ...receipt, card: null, paidBy: "Venmo" })!.text).toContain("Paid: $178 (Venmo, Wednesday, May 5)")
     expect(renderEmail("receipt", { ...receipt, receiptUrl: null })!.html).not.toContain("View the receipt")
   })
   it("the receipt for an invoice paid on the pay page lists its frozen lines and a credit as a minus, with the receipt and invoice numbers", () => {
@@ -287,26 +277,9 @@ describe("wording per kind", () => {
     const { subject, text, html } = renderEmail("receipt", paid)!
     expect(subject).toBe("Receipt: $233 for your repair at 412 Ash St")
     expect(subject).not.toContain("INV-")
-    expect(text.split("\n").slice(0, 18).join("\n")).toBe([
-      "Hi Andrea,",
-      "",
-      "Thank you. Your repair at 412 Ash St is paid.",
-      "",
-      "Where: 412 Ash St",
-      "Done: Wednesday, May 5, with Ryan",
-      "Receipt: R-9F8E7D6C",
-      "Invoice: INV-2027-0001",
-      "",
-      "Repair: $145",
-      "Extra zones (2 × $10): $20",
-      "Payments received: -$45",
-      "Subtotal: $220",
-      "Sales tax: $13",
-      "Total: $233",
-      "",
-      "Paid: $233, Visa ending 4242",
-      "Paid on: Wednesday, May 5",
-    ].join("\n"))
+    expect(text).toContain("Receipt: R-9F8E7D6C\nInvoice: INV-2027-0001\n")
+    expect(text).toMatch(/Repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nPayments received {2,}-\$45\nSubtotal {2,}\$220\nSales tax {2,}\$13\nTotal {2,}\$233\n/)
+    expect(text).toContain("Paid: $233 (Visa ending 4242, Wednesday, May 5)")
     expect(html).toContain("View the receipt")
     copyRules(text)
   })
@@ -318,25 +291,10 @@ describe("wording per kind", () => {
     // the preheader names no "job": the customer's words are invoice and visit (docs/UX_WRITING.md glossary)
     expect(html).toContain("Pay online, or see it in your account.")
     expect(html).not.toContain("see the job")
-    expect(text.split("\n").slice(0, 17).join("\n")).toBe([
-      "Hi Andrea,",
-      "",
-      "Here is your invoice for the repair at 412 Ash St: $145, due Friday, May 21.",
-      "",
-      "Where: 412 Ash St",
-      "Done: Tuesday, May 4, with Ryan",
-      "Invoice: INV-2027-0001",
-      "",
-      "Repair: $145",
-      "Subtotal: $145",
-      "Total: $145",
-      "",
-      "Amount due: $145",
-      "Due: Friday, May 21",
-      "",
-      `Pay here: ${origin}/pay/inv1?token=abc`,
-      "See it in your account: https://www.trailheadirrigation.com/account",
-    ].join("\n"))
+    expect(text).toContain("Hi Andrea,\n\nHere is your invoice for the repair at 412 Ash St: $145, due Friday, May 21.\n\nAmount due: $145 (Due Friday, May 21)\nInvoice: INV-2027-0001\nWhere: 412 Ash St\nDone: Tuesday, May 4, with Ryan\n")
+    expect(text).toContain(`Pay $145: ${origin}/pay/inv1?token=abc`)
+    expect(text).toMatch(/Repair {2,}\$145\nTotal {2,}\$145\n/)
+    expect(text).toContain("See it in your account: https://www.trailheadirrigation.com/account/sign-in?email=")
     expect(text).not.toContain("Sales tax")
     expect(html).not.toMatch(/Sales tax/)
     expect(html).toContain(">Pay $145<")
@@ -344,7 +302,8 @@ describe("wording per kind", () => {
     expect(html).toContain(">See it in your account<")
     const taxed = renderEmail("invoice", { ...INVOICE, lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Spring turn-on", amount: 100, quantity: 1, unitPrice: 100 }], amount: 245, tax: 12, total: 257 })!
     expect(taxed.subject).toBe("Your Trailhead invoice for the repair at 412 Ash St: $257")
-    expect(taxed.text).toContain(["Subtotal: $245", "Sales tax: $12", "Total: $257", "", "Amount due: $257"].join("\n"))
+    expect(taxed.text).toMatch(/Subtotal {2,}\$245\nSales tax {2,}\$12\nTotal {2,}\$257\n/)
+    expect(taxed.text).toContain("Amount due: $257 (Due Friday, May 21)")
     expect(taxed.html).toContain(">Pay $257<")
   })
   it("the reminder is the same invoice under a reminder heading", () => {
@@ -352,14 +311,16 @@ describe("wording per kind", () => {
     expect(subject).toBe("Your Trailhead invoice, $145, is still unpaid")
     expect(html).toContain("A reminder about your invoice")
     expect(text).toContain("Hi Andrea,\n\nA reminder that $145 for the repair is still unpaid, due Friday, May 21")
-    expect(text).toContain(`Pay here: ${origin}/pay/inv1?token=abc`)
+    expect(text).toContain(`Pay $145: ${origin}/pay/inv1?token=abc`)
   })
   it("card-failed says which card, for which visit and where, then how to fix it", () => {
     const { subject, text, html } = get("card-failed")
     expect(subject).toBe("The card for your spring turn-on didn't go through")
     expect(html).toContain("Your card needs a quick update")
     expect(text).toContain("Hi Andrea,\n\nYour spring turn-on at 412 Ash St is done, but your Visa ending 4242 didn't go through for $145.")
-    expect(text).toContain("Add a new card and we'll try it right away.")
+    // CP 2: no "right away", no promise of timing
+    expect(text).toContain("Add a new card.")
+    expect(text).not.toMatch(/right away|takes a minute|we'll help/i)
     expect(text).toContain("https://billing.stripe.com/s/1")
     expect(text).toContain("The link is good for 24 hours. Your Trailhead account can make a new one.")
     expect(html).toContain(">Update your card<")
@@ -370,7 +331,8 @@ describe("wording per kind", () => {
   it("card-expiring names the card, when it ends and what is still to come", () => {
     const { subject, text, html } = get("card-expiring")
     expect(subject).toBe("Your Visa ending 4242 expires in July 2027")
-    expect(text).toContain("Hi Andrea,\n\nThe card we have for your visits expires in July 2027, and $190 of visits are still to come. A new card now keeps them on schedule.")
+    expect(text).toContain("Hi Andrea,\n\nThe card we have for your visits expires in July 2027, and $190 of visits are still to come.")
+    expect(text).not.toContain("on schedule")
     expect(html).toContain(">Add a new card<")
     expect(renderEmail("card-expiring", { ...DATA["card-expiring"], left: 0 })!.text).not.toContain("still to come")
   })
@@ -389,11 +351,20 @@ describe("wording per kind", () => {
     expect(text).toContain("Hi Andrea,\n\nYou can reserve your Erie spring turn-on and fall blowout for 2028 now and pick your days in the same step.")
     expect(text).toContain("You pay after each visit, on the card we have on file.")
     expect(html).toContain(">Reserve 2028<")
+    // a row with no unsubscribe link keeps the old way to stop
     expect(html).toContain("Reply to stop these emails.")
+    expect(html).not.toContain(">Unsubscribe<")
+    // the sender adds the signed link: the footer carries it as Unsubscribe, in the HTML and in the plain text, and the reply line goes
+    const url = `${origin}/unsubscribe?c=cus_1&token=abc`
+    const linked = renderEmail("renewal", { ...DATA.renewal, unsubscribeUrl: url })!
+    expect(linked.html).toContain(`<a href="${url.replace(/&/g, "&amp;")}" style="color:#57534E;text-decoration:underline">Unsubscribe</a>`)
+    expect(linked.text).toContain(`Unsubscribe: ${url}`)
+    expect(linked.html).not.toContain("Reply to stop")
+    expect(linked.text).not.toContain("Reply to stop")
   })
   it("the crew note counts the visits and the office alert opens the admin", () => {
     expect(get("not-closed-crew").subject).toBe("2 visits are late")
-    expect(get("not-closed-crew").text).toContain("Ben, Lafayette: fall blowout on Monday, October 4")
+    expect(get("not-closed-crew").text).toContain("fall blowout: Ben, Lafayette, Monday, October 4")
     expect(get("admin-alert").html).toContain(`${origin}/admin/passes`)
   })
 })
@@ -422,16 +393,16 @@ describe("text versions", () => {
 
 describe("the layout", () => {
   it("keeps the brand colours in one block and uses them", () => {
-    const html = emailLayout({ origin, preheader: "Hello", title: "Hi", body: button(`${origin}/x`, "Go") + paragraph("Hi"), why: "You are getting this because a test ran." })
+    const { html } = compose({ origin, preheader: "Hello", title: "Hi", parts: [button(`${origin}/x`, "Go"), paragraph("Hi")], why: "You are getting this because a test ran." })
     expect(html).toContain(EMAIL_COLORS.navy)
     expect(html).toContain(EMAIL_COLORS.primary)
     expect(html).toContain(EMAIL_COLORS.accent)
-    expect(html).toContain(FONT)
-    expect(html).not.toMatch(/Barlow|Source Sans/)
+    expect(html).toContain(BODY)
+    expect(html).toContain(HEAD)
     expect(html).toContain("Hello")
   })
   it("escapes what goes into the HTML", () => {
-    expect(paragraph('<b>"x"</b> & y')).toContain("&lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; y")
+    expect(paragraph('<b>"x"</b> & y').html).toContain("&lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; y")
   })
 })
 
@@ -492,14 +463,15 @@ describe("every email is on the one template", () => {
     expect(html.match(/class="cta"/g)).toHaveLength(1)
     expect(html.match(/border-radius:8px;background:/g)?.length).toBeGreaterThanOrEqual(1)
   })
-  it.each(kinds)("%s uses only the four sizes, the one font stack and 16px body text", (k) => {
-    const { html } = make(k)
+  it.each(kinds)("%s uses only the five sizes, the one font stacks and 16px body text", (k) => {
+    const { html: whole } = make(k)
+    const html = whole.replace(/<style[\s\S]*?<\/style>/, "")
     const sizes = new Set([...html.matchAll(/font-size:(\d+)px/g)].map((m) => Number(m[1])))
     sizes.delete(1)
-    for (const size of sizes) expect([28, 18, 16, 14]).toContain(size)
+    for (const size of sizes) expect([32, 28, 18, 16, 14]).toContain(size)
     expect(sizes.has(16)).toBe(true)
-    expect(html).toContain(FONT)
-    expect(html).not.toMatch(/Barlow|Source Sans|Arial Narrow/)
+    expect(html).toContain(BODY)
+    expect(html).toContain(HEAD)
     expect(html).not.toMatch(/font-size:(15|17|22|34)px/)
   })
   it.each(kinds)("%s ends with the business name, address, phone and a why line, in the HTML and in the text", (k) => {
@@ -525,13 +497,14 @@ describe("every email is on the one template", () => {
     const pre = html.match(/opacity:0[^>]*>([^<]*)</)![1]!.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/(&zwnj;&nbsp;)+$/, "")
     expect(pre.trim().length).toBeGreaterThan(20)
     expect(pre.trim().length).toBeLessThanOrEqual(100)
-    expect(visible(html)).not.toContain(pre.trim())
+    // the card emails word their preheader as the 24-hour line (inventory CP 2), which the small print repeats on purpose
+    if (k !== "card-failed" && k !== "card-expiring") expect(visible(html)).not.toContain(pre.trim())
   })
   it("the day emails give both calendar actions as text links under the one button, and the money emails give a second action as a link, not a button", () => {
     for (const k of ["booking-confirmation", "date-set", "date-moved", "day-before", "date-confirm"] as const) {
       const { html } = make(k)
       expect(html.indexOf("Open your Trailhead account")).toBeLessThan(html.indexOf("Add to Google Calendar"))
-      expect(html).toMatch(/<a href="[^"]*calendar\.google[^"]*" style="color:#B45309;font-weight:700;text-decoration:underline">Add to Google Calendar/)
+      expect(html).toMatch(/<a class="lnk" href="[^"]*calendar\.google[^"]*" style="color:#B45309;font-weight:700;text-decoration:underline">Add to Google Calendar/)
     }
     expect(make("receipt").html).toMatch(/style="color:#B45309;font-weight:700;text-decoration:underline">View the receipt/)
     expect(make("invoice").html).toMatch(/style="color:#B45309;font-weight:700;text-decoration:underline">See it in your account/)

@@ -102,7 +102,7 @@ export interface Consent {
   termsVersion?: string
   marketingOptIn: boolean
   marketingChannels: MarketingChannel[]
-  source: "checkout" | "form" | "admin"
+  source: "checkout" | "form" | "admin" | "account"
   recordedAt: string
 }
 

@@ -214,14 +214,14 @@ Where the proposed words differ from the live words, it is only for the copy pro
 
 ## 7. The swap plan (after Hannah approves)
 
-Nothing here is done. One pull request, in this order.
+Steps 1, 2, 3 and 5 are done (Dec 15 2026); step 4 (new kinds) is the next builder's and step 6 (fonts) is not wanted. One pull request, in this order.
 
-1. **Frame.** Move `src/emails/design/frame.ts` into `src/emails/layout.ts` (keeping `EMAIL_COLORS`, `esc`, `greetingName`, `greetingLine`, `nameOrThere` where they are, because the senders and texts import them). The design gate's one hex block stays in `layout.ts`.
-2. **Renderers.** Replace the bodies of `account-messages.ts`, `booking-and-staff.ts`, `date-messages.ts`, `invoice.ts`, `purchase-confirmation.ts`, `plain.ts` and `sign-in.ts` with the code in `src/emails/design/messages.ts` (same exported names and signatures, so `render.ts` and every caller are unchanged). Delete `job-table.ts`'s HTML (keep `doneWords`, `paidWords`, `linesOf`, `sentence`) and `visit-block.ts`.
-3. **Corrected words.** Apply copy problems 1, 2, 3, 4, 7, 8, 9 and 12, and CP 4 in `visitCancelledMoney`, which `sms/texts.ts` shares, so the visit-canceled text changes too.
+1. **Frame (done Dec 15 2026).** Move `src/emails/design/frame.ts` into `src/emails/layout.ts` (keeping `EMAIL_COLORS`, `esc`, `greetingName`, `greetingLine`, `nameOrThere` where they are, because the senders and texts import them). The design gate's one hex block stays in `layout.ts`.
+2. **Renderers (done Dec 15 2026).** Replace the bodies of `account-messages.ts`, `booking-and-staff.ts`, `date-messages.ts`, `invoice.ts`, `purchase-confirmation.ts`, `plain.ts` and `sign-in.ts` with the code in `src/emails/design/messages.ts` (same exported names and signatures, so `render.ts` and every caller are unchanged). Delete `job-table.ts`'s HTML (keep `doneWords`, `paidWords`, `linesOf`, `sentence`) and `visit-block.ts`.
+3. **Corrected words (done Dec 15 2026).** Apply copy problems 1, 2, 3, 4, 7, 8, 9 and 12, and CP 4 in `visitCancelledMoney`, which `sms/texts.ts` shares, so the visit-canceled text changes too.
 4. **New kinds.** `refund`, `visit-cancelled` for a visit the office canceled, `tips` and a receipt text, each with a `queueMessage` call at its site (`payments.refund`, `visits.cancel`, a tips send), a row in `SMS_TEMPLATES` or `EMAIL_TEMPLATES`, an entry in `TRANSACTIONAL_KINDS` or `MARKETING_KINDS`, and `message_log` kinds in `MessageKind`. Each waits on the answers in section 8.
-5. **Unsubscribe.** A signed one-click route (or the Details marketing switches) for the link every marketing email carries; the `renewal` kind passes it.
-6. **Fonts (optional).** A Barlow Condensed woff2 under `public/fonts` and an `@font-face` in the head. The email reads right without it.
+5. **Unsubscribe (done Dec 15 2026: `/unsubscribe`, `/api/unsubscribe`, the Details switch, migration 0034).** A signed one-click route (or the Details marketing switches) for the link every marketing email carries; the `renewal` kind passes it.
+6. **Fonts (optional, not wanted).** A Barlow Condensed woff2 under `public/fonts` and an `@font-face` in the head. The email reads right without it.
 
 **Tests that change.** `src/emails/templates.test.ts`: the structure checks (one `<style>` is already allowed; the font-size set becomes 32, 28, 18, 16, 14; the logo is `logo-horizontal-trim.png`; the button is 44px; the colour-scheme meta is "light dark"; the facts rows now sit inside the summary), the exact-string checks for the words changed by section 3, and the `sign-in.test.ts` fixtures. `src/sms/texts.test.ts`: only the visit-canceled text. `src/emails/messages/design.test.ts` then tests the live renderers, and the Current column of every Messages story goes. **Unchanged:** `editable.test.ts` (the words the office edits), `queue.test.ts`, `send.test.ts`, and the data shapes, so a row queued before the swap still renders (the HTML is built at send time from the stored arguments).
 

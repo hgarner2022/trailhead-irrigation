@@ -8,6 +8,8 @@ export interface OutgoingEmail {
   subject: string
   text: string
   html?: string
+  /** extra mail headers: a marketing email carries `List-Unsubscribe` and `List-Unsubscribe-Post` (RFC 8058) */
+  headers?: Record<string, string>
 }
 
 export type EmailSender = (message: OutgoingEmail) => Promise<void>

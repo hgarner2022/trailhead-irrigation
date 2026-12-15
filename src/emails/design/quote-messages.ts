@@ -1,14 +1,12 @@
-// The emails of requests and quotes, on the proposed frame (./frame.ts). Prototypes: nothing sends them and no live renderer is touched. Every sentence is built from a
+// The emails of requests and quotes that are NOT live (a declined quote, the thank-you after a request, the two notes to the office), on the live frame (src/emails/layout.ts). The live quote, reminder and approval are in src/emails/quote.ts. Prototypes: nothing sends them. Every sentence is built from a
 // fact the message holds (the service, the street, the total, the deposit, the number, the link) by `src/lib/portal/quote-words.ts`, or is Hannah's own answer of
 // Nov 20 2026: the thank-you after a request states no call-back time ("Thanks. We've got your request."), a quote is approved or declined from its link, a
 // reminder goes only when Ryan presses Remind, and a deposit's receipt always goes out. No promise of a time, no "free", no guarantee, no refund terms and no
 // expiry appear anywhere.
-import { quoteApprovedLead, quoteApprovedSubject, quoteDeclinedLead, quoteDeclinedSubject, quoteLead, quoteReminderLead, quoteReminderSubject, quoteSubject, REQUEST_THANKS, requestReceivedSubject, type QuoteFacts } from "@/lib/portal/quote-words"
-import { ryanSetsDayLine } from "@/lib/portal/channel-words"
+import { quoteDeclinedLead, quoteDeclinedSubject, REQUEST_THANKS, requestReceivedSubject, type QuoteFacts } from "@/lib/portal/quote-words"
 import { BUSINESS, SIGN_OFF, dollars } from "../format"
-import { greetingLine } from "../layout"
 import type { RenderedEmail } from "../types"
-import { button, compose, paragraph, summary, type Part } from "./frame"
+import { button, compose, customerDoc, greetingLine, paragraph, summary } from "../layout"
 
 export interface QuoteEmailData {
   origin: string
@@ -31,41 +29,8 @@ export interface QuoteEmailData {
 
 const facts = (d: QuoteEmailData): QuoteFacts & { depositPaid?: boolean } => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollars(d.total), ...(d.deposit ? { deposit: dollars(d.deposit) } : {}), number: d.number, link: d.quoteUrl, depositPaid: d.depositPaid })
 
-const customerDoc = (d: QuoteEmailData, o: { preheader: string; title: string; lead: string; parts: Part[]; why: string }) => compose({ origin: d.origin, greeting: greetingLine(d.firstName), accountUrl: d.accountUrl, signOff: SIGN_OFF, ...o })
-
-/** The quote as the customer reads it: the total as the key figure, the lines under it, and the deposit only when there is one. */
-const quoteSummary = (d: QuoteEmailData): Part =>
-  summary({
-    key: { label: "Total", value: dollars(d.total), ...(d.deposit ? { note: `${dollars(d.deposit)} deposit due when you approve` } : {}) },
-    facts: [["Quote", d.number], ["Where", d.address]],
-    lines: d.lines.map((l) => ({ label: l.name, value: dollars(l.amount), ...(l.description ? { detail: l.description } : {}) })),
-  })
 
 const WHY_QUOTE = "You are getting this because Trailhead sent you a quote."
-
-export function quoteEmail(d: QuoteEmailData): RenderedEmail {
-  const f = facts(d)
-  const out = customerDoc(d, { preheader: `${dollars(d.total)} for ${d.serviceName} at ${d.address}.`, title: "Your quote is ready", lead: quoteLead(f), parts: [quoteSummary(d), button(d.quoteUrl, "View your quote")], why: WHY_QUOTE })
-  return { subject: quoteSubject(f), ...out }
-}
-
-export function quoteReminderEmail(d: QuoteEmailData): RenderedEmail {
-  const f = facts(d)
-  const out = customerDoc(d, { preheader: `${dollars(d.total)} for ${d.serviceName} at ${d.address}.`, title: "A reminder about your quote", lead: quoteReminderLead(f), parts: [quoteSummary(d), button(d.quoteUrl, "View your quote")], why: WHY_QUOTE })
-  return { subject: quoteReminderSubject(f), ...out }
-}
-
-export function quoteApprovedEmail(d: QuoteEmailData): RenderedEmail {
-  const f = facts(d)
-  const out = customerDoc(d, {
-    preheader: `${dollars(d.total)} for ${d.serviceName} at ${d.address}.`,
-    title: "Quote approved",
-    lead: quoteApprovedLead(f),
-    parts: [summary({ key: { label: "Approved", value: dollars(d.total), ...(d.depositPaid && d.deposit ? { note: `${dollars(d.deposit)} deposit received` } : {}) }, facts: [["Quote", d.number], ["Where", d.address]] }), paragraph(ryanSetsDayLine("email")), button(d.quoteUrl, "View your quote")],
-    why: WHY_QUOTE,
-  })
-  return { subject: quoteApprovedSubject(f), ...out }
-}
 
 export function quoteDeclinedEmail(d: QuoteEmailData): RenderedEmail {
   const f = facts(d)

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { MessageStory } from "./MessageStory"
 import { MESSAGES } from "./catalog"
 
-// Booking and visits: the texts and emails a customer gets from the booking to the day of the visit, and when a visit is canceled. Each message has two stories: on a laptop (the text, then the Current and Proposed emails side by side) and on a phone (the Proposed email and the text at 375px).
+// Booking and visits: the texts and emails a customer gets from the booking to the day of the visit, and when a visit is canceled. Each message has two stories: on a laptop (the text, then the email) and on a phone (the text and the email at 375px).
 
 const meta = {
   title: "Messages/Booking and visits",

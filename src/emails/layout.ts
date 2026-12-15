@@ -1,9 +1,8 @@
-// The one email frame (docs/plans/2026-11-18-email-template-design.md): table-based HTML that survives Outlook and Gmail.
-// An email supplies its words and picks parts; it never writes a size, a colour or a margin. Four type sizes only (28 heading,
-// 18 lead, 16 everything you read, 14 labels and footer), one web-safe font stack, one filled button, text links for the rest.
-// Email cannot read CSS variables, so the brand hex values live in ONE block below; the design gate allows hex there and
-// nowhere else under src/emails.
-import { BUSINESS } from "./format"
+// The one email frame (docs/plans/2026-11-20-customer-messages-inventory.md section 6, live since Dec 15 2026): table-based HTML that survives Outlook and Gmail.
+// An email supplies its words and picks parts; it never writes a size, a colour or a margin. Five sizes only (32 headline, 28 key figure, 18 lead, 16 everything
+// you read, 14 labels and footer), one filled button, text links for the rest. Every part returns its HTML and its plain-text lines together, so the two never drift.
+// Email cannot read CSS variables, so the brand hex values live in ONE block below; the design gate allows hex there and nowhere else under src/emails.
+import { ACCOUNT_NAME, BUSINESS, SIGN_OFF } from "./format"
 
 // email-colors:start
 export const EMAIL_COLORS = {
@@ -24,17 +23,7 @@ export const EMAIL_COLORS = {
 
 const C = EMAIL_COLORS
 
-/** The one font stack, in every email: no client here loads a web font, so a named one would only make the look differ by client. */
-export const FONT = "'Helvetica Neue',Helvetica,Arial,sans-serif"
-/** The four sizes an email may use. */
-export const SIZES = { heading: 28, lead: 18, body: 16, small: 14 } as const
-
 export const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
-
-/** Outlook for Windows drops margin on a table, so the space after one is a row of its own. */
-const spacer = (px: number, cols = 1) => `<tr><td${cols > 1 ? ` colspan="${cols}"` : ""} height="${px}" style="height:${px}px;font-size:1px;line-height:1px">&nbsp;</td></tr>`
-
-const type = (size: number, line: number, color: string, extra = "") => `font-family:${FONT};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
 
 // ---- the greeting -------------------------------------------------------------------------------------------------------
 
@@ -57,117 +46,170 @@ export const greetingLine = (firstName: string | null | undefined) => `Hi ${gree
 /** What a message says where a name goes in a sentence: the first name, or "there". */
 export const nameOrThere = (firstName: string | null | undefined) => greetingName(firstName) ?? "there"
 
-// ---- parts --------------------------------------------------------------------------------------------------------------
+/** Body face. No client here loads a web font, so Helvetica Neue / Helvetica / Arial is what is read; Source Sans 3 leads the stack for the clients that have it. */
+export const BODY = "'Source Sans 3','Helvetica Neue',Helvetica,Arial,sans-serif"
+/** Headline face: Barlow Condensed is the site's headline face but is not installed on a phone, so Arial Narrow stands in (the clients that have neither show Arial). */
+export const HEAD = "'Barlow Condensed','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"
+/** The five sizes an email may use: the headline, the key figure of the summary, the lead sentence, everything read, labels and the footer. */
+export const SIZES = { headline: 32, key: 28, lead: 18, body: 16, small: 14 } as const
 
-export const heading = (text: string) => `<h1 style="margin:0 0 16px;${type(SIZES.heading, 34, C.navy, "font-weight:700")}">${esc(text)}</h1>`
+/** A part of the body: its HTML and its plain-text lines. */
+export interface Part {
+  html: string
+  text: string[]
+}
 
-/** "Hi Andrea," on its own line. */
-export const greeting = (firstName: string | null | undefined) => `<p style="margin:0 0 12px;${type(SIZES.body, 24, C.text)}">${esc(greetingLine(firstName))}</p>`
+const TNUM = "font-variant-numeric:tabular-nums;font-feature-settings:'tnum'"
+const t = (size: number, line: number, color: string, extra = "") => `font-family:${BODY};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
+const spacer = (px: number) => `<tr><td height="${px}" style="height:${px}px;font-size:1px;line-height:1px">&nbsp;</td></tr>`
+const dot = (text: string) => esc(text)
 
+// ---- text parts -----------------------------------------------------------------------------------------------------------
+
+export const headline = (text: string): Part => ({
+  html: `<h1 class="hl" style="margin:0 0 12px;font-family:${HEAD};mso-font-alt:'Arial Narrow';font-size:${SIZES.headline}px;line-height:36px;font-weight:700;color:${C.navy}">${dot(text)}</h1>`,
+  text: [text, ""],
+})
+export const greeting = (line: string): Part => ({ html: `<p class="ink" style="margin:0 0 12px;${t(SIZES.body, 24, C.text)}">${dot(line)}</p>`, text: [line, ""] })
 /** The one sentence that says what happened, to which service, at which address. */
-export const lead = (text: string) => `<p style="margin:0 0 24px;${type(SIZES.lead, 28, C.text)}">${esc(text)}</p>`
+export const lead = (text: string): Part => ({ html: `<p class="ink" style="margin:0 0 24px;${t(SIZES.lead, 28, C.text)}">${dot(text)}</p>`, text: [text, ""] })
+export const paragraph = (text: string): Part => ({ html: `<p class="ink" style="margin:0 0 16px;${t(SIZES.body, 24, C.text)}">${dot(text)}</p>`, text: [text, ""] })
+/** A paragraph with a phone link inside (the caller escapes what it passes). */
+export const paragraphHtml = (inner: string, plain: string): Part => ({ html: `<p class="ink" style="margin:0 0 16px;${t(SIZES.body, 24, C.text)}">${inner}</p>`, text: [plain, ""] })
+export const small = (text: string): Part => ({ html: `<p class="q" style="margin:0 0 24px;${t(SIZES.small, 21, C.quiet, "overflow-wrap:anywhere;word-break:break-word")}">${dot(text)}</p>`, text: [text, ""] })
 
-/** A 16px paragraph: a note before the button, never after it. */
-export const paragraph = (text: string) => `<p style="margin:0 0 16px;${type(SIZES.body, 24, C.text)}">${esc(text)}</p>`
+// ---- the summary ----------------------------------------------------------------------------------------------------------
 
-/** A paragraph that carries markup the caller already escaped (a phone link inside a sentence). */
-export const paragraphHtml = (inner: string) => `<p style="margin:0 0 16px;${type(SIZES.body, 24, C.text)}">${inner}</p>`
+export interface SummaryInput {
+  /** the figure a person opened the email for: what is owed, what was paid, when someone comes */
+  key?: { label: string; value: string; note?: string }
+  /** label and value rows: Invoice, Where, Done */
+  facts?: [string, string][]
+  /** money rows, each with an optional 14px detail under its name ("2 x $10"), and what comes under them */
+  lines?: { label: string; value: string; detail?: string }[]
+  totals?: { label: string; value: string }[]
+  total?: [string, string]
+}
 
-/** 14px quiet text, only where a fact needs it ("The link is good for 24 hours."). */
-export const smallPrint = (text: string) => `<p style="margin:0 0 24px;${type(SIZES.small, 21, C.quiet, "overflow-wrap:anywhere;word-break:break-word")}">${esc(text)}</p>`
+const WRAP = `border:1px solid ${C.border};border-radius:8px;background:${C.cream};border-collapse:separate`
+
+/** The quiet bordered block: the key figure on top, then facts, then the money rows with a ruled bold total. Amounts are right-aligned in tabular figures. */
+export function summary(s: SummaryInput): Part {
+  const sections: string[] = []
+  const text: string[] = []
+  if (s.key) {
+    sections.push(`<td class="sp" style="padding:20px 20px 16px"><p class="q" style="margin:0 0 4px;${t(SIZES.small, 21, C.quiet)}">${dot(s.key.label)}</p><p class="kf" style="margin:0;${t(SIZES.key, 34, C.navy, `font-weight:700;${TNUM}`)}">${dot(s.key.value)}</p>${s.key.note ? `<p class="ink" style="margin:4px 0 0;${t(SIZES.body, 24, C.text)}">${dot(s.key.note)}</p>` : ""}</td>`)
+    text.push(`${s.key.label}: ${s.key.value}${s.key.note ? ` (${s.key.note})` : ""}`)
+  }
+  const rule = `border-top:1px solid ${C.border}`
+  if (s.facts?.length) {
+    const rows = s.facts
+      .map(([k, v]) => `<tr><td class="k q" width="104" style="width:104px;padding:6px 12px 6px 0;${t(SIZES.small, 24, C.quiet, "vertical-align:top")}">${dot(k)}</td><td class="v ink" style="padding:6px 0;${t(SIZES.body, 24, C.text, `vertical-align:top;${TNUM}`)}">${dot(v)}</td></tr>`)
+      .join("")
+    sections.push(`<td class="sp rl" style="padding:10px 20px 10px;${s.key ? rule : ""}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td>`)
+    text.push(...s.facts.map(([k, v]) => `${k}: ${v}`))
+  }
+  if (s.lines?.length) {
+    const money = (extra: string) => t(SIZES.body, 24, C.text, `${extra};${TNUM}`)
+    const body = s.lines
+      .map((l) => `<tr><td class="ink" style="padding:8px 12px 8px 0;${money("vertical-align:top")}">${dot(l.label)}${l.detail ? `<br><span class="q" style="${t(SIZES.small, 21, C.quiet)}">${dot(l.detail)}</span>` : ""}</td><td class="ink" align="right" style="padding:8px 0;${money("vertical-align:top;white-space:nowrap")}">${dot(l.value)}</td></tr>`)
+      .join("")
+    const totals = (s.totals ?? [])
+      .map((r) => `<tr><td class="q" style="padding:4px 12px 4px 0;${t(SIZES.body, 24, C.quiet, TNUM)}">${dot(r.label)}</td><td class="q" align="right" style="padding:4px 0;${t(SIZES.body, 24, C.quiet, `white-space:nowrap;${TNUM}`)}">${dot(r.value)}</td></tr>`)
+      .join("")
+    const strong = s.total ? `<tr><td class="ink tr" style="padding:10px 12px 0 0;border-top:2px solid ${C.navy};${t(SIZES.body, 24, C.text, `font-weight:700;${TNUM}`)}">${dot(s.total[0])}</td><td class="ink tr" align="right" style="padding:10px 0 0;border-top:2px solid ${C.navy};${t(SIZES.body, 24, C.text, `font-weight:700;white-space:nowrap;${TNUM}`)}">${dot(s.total[1])}</td></tr>` : ""
+    sections.push(`<td class="sp rl" style="padding:12px 20px 14px;${s.key || s.facts?.length ? rule : ""}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${body}${totals}${strong}</table></td>`)
+    const width = 44
+    const pad = (a: string, b: string) => `${a}${" ".repeat(Math.max(2, width - a.length - b.length))}${b}`
+    text.push(...(text.length ? [""] : []), ...s.lines.map((l) => pad(l.label + (l.detail ? ` (${l.detail})` : ""), l.value)), ...(s.totals ?? []).map((r) => pad(r.label, r.value)), ...(s.total ? [pad(s.total[0], s.total[1])] : []))
+  }
+  const html = `<table role="presentation" class="sum" width="100%" cellpadding="0" cellspacing="0" style="${WRAP}">${sections.map((cell) => `<tr>${cell}</tr>`).join("")}</table>${`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${spacer(24)}</table>`}`
+  return { html, text: [...text, ""] }
+}
+
+// ---- actions --------------------------------------------------------------------------------------------------------------
 
 /**
- * The one button of an email: a one-cell table so Outlook paints it, 52px tall (16px of padding round a 20px line), a filled
- * orange-dark cell with white 16px bold text at 5.0:1. Left-aligned; full width on a phone where the media query runs.
+ * The one button: a one-cell table (Outlook paints the cell), 44px tall (12px of padding round a 20px line), filled brand orange with white 16px bold
+ * text at 5.0:1, left-aligned, full width on a phone. The label says what happens.
  */
-export function button(href: string, label: string): string {
-  return `<table role="presentation" class="cta" cellpadding="0" cellspacing="0">${spacer(8)}<tr><td style="border-radius:8px;background:${C.primary};mso-padding-alt:16px 32px"><a href="${esc(href)}" style="display:inline-block;min-width:112px;padding:16px 32px;${type(SIZES.body, 20, C.white, "font-weight:700;text-decoration:none;text-align:center")}">${esc(label)}</a></td></tr>${spacer(16)}</table>`
+export function button(href: string, label: string): Part {
+  return {
+    html: `<table role="presentation" class="cta" cellpadding="0" cellspacing="0">${spacer(4)}<tr><td class="btn" style="border-radius:8px;background:${C.primary};mso-padding-alt:12px 28px"><a href="${esc(href)}" style="display:block;min-width:120px;padding:12px 28px;${t(SIZES.body, 20, C.white, "font-weight:700;text-decoration:none;text-align:center")}">${dot(label)}</a></td></tr>${spacer(20)}</table>`,
+    text: [`${label}: ${href}`, ""],
+  }
 }
 
-/** Secondary actions under the button: text links, one per line. */
-export function links(items: { href: string; label: string }[]): string {
-  if (!items.length) return ""
-  return `<p style="margin:0 0 24px;${type(SIZES.body, 28, C.text)}">${items.map((i) => `<a href="${esc(i.href)}" style="color:${C.primary};font-weight:700;text-decoration:underline">${esc(i.label)}</a>`).join("<br>")}</p>`
+/** Secondary actions under the button: text links, one per line, never buttons. */
+export function links(items: { href: string; label: string }[]): Part {
+  if (!items.length) return { html: "", text: [] }
+  return {
+    html: `<p style="margin:0 0 24px;${t(SIZES.body, 28, C.text)}">${items.map((i) => `<a class="lnk" href="${esc(i.href)}" style="color:${C.primary};font-weight:700;text-decoration:underline">${dot(i.label)}</a>`).join("<br>")}</p>`,
+    text: [...items.map((i) => `${i.label}: ${i.href}`), ""],
+  }
 }
 
-/** A list of facts: a 14px label (112px wide) and a 16px value, the same label column in every table of every email. */
-export function facts(rows: [string, string][]): string {
-  const cells = rows
-    .map(([k, v]) => `<tr><td class="k" width="112" style="width:112px;padding:10px 12px 10px 0;border-top:1px solid ${C.border};${type(SIZES.small, 24, C.quiet, "vertical-align:top")}">${esc(k)}</td><td class="v" style="padding:10px 0;border-top:1px solid ${C.border};${type(SIZES.body, 24, C.text, "vertical-align:top")}">${esc(v)}</td></tr>`)
-    .join("")
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cells}${spacer(24, 2)}</table>`
-}
+/** What to do when the button does not work, for the one-time sign-in link: the address in its own small block, free to wrap. */
+export const fallbackLink = (url: string): Part => ({
+  html: `<p class="q" style="margin:0 0 24px;${t(SIZES.small, 21, C.quiet, "overflow-wrap:anywhere;word-break:break-word")}">If the button doesn't work, paste this link into your browser:<br><a class="lnk" href="${esc(url)}" style="color:${C.primary};text-decoration:underline">${dot(url)}</a></p>`,
+  text: ["If the button doesn't work, paste this link into your browser:", url, ""],
+})
 
-/** One row of the money table: a name (with an optional 14px detail under it) and an amount on the right. `quiet` for Subtotal and Sales tax. */
-export interface MoneyRow {
-  label: string
-  value: string
-  detail?: string
-  quiet?: boolean
-}
+// ---- the frame ------------------------------------------------------------------------------------------------------------
 
-/** The money table: rows, then a bold Total under a 2px navy rule. */
-export function moneyTable(rows: MoneyRow[], total: [string, string]): string {
-  const cell = (quiet: boolean | undefined, extra: string) => `${type(SIZES.body, 24, quiet ? C.quiet : C.text, extra)}`
-  const body = rows
-    .map((r) => `<tr><td style="padding:12px 12px 12px 0;border-top:1px solid ${C.border};${cell(r.quiet, "vertical-align:top")}">${esc(r.label)}${r.detail ? `<br><span style="${type(SIZES.small, 21, C.quiet)}">${esc(r.detail)}</span>` : ""}</td><td align="right" style="padding:12px 0;border-top:1px solid ${C.border};${cell(r.quiet, "vertical-align:top;white-space:nowrap")}">${esc(r.value)}</td></tr>`)
-    .join("")
-  const strong = `border-top:2px solid ${C.navy};${type(SIZES.body, 24, C.text, "font-weight:700")}`
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${body}<tr><td style="padding:12px 12px 12px 0;${strong}">${esc(total[0])}</td><td align="right" style="padding:12px 0;${strong}">${esc(total[1])}</td></tr>${spacer(24, 2)}</table>`
-}
-
-/** A block under a thin rule (one visit on the purchase confirmation): its parts are the ordinary ones above. */
-export const ruled = (inner: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid ${C.border};padding:16px 0 0">${inner}</td></tr></table>`
-
-/** A linked picture the width of the card's text column (the Season Pass card), with its alt text. */
-export const picture = (src: string, alt: string, href: string) => `<p style="margin:0 0 24px"><a href="${esc(href)}"><img src="${esc(src)}" width="536" alt="${esc(alt)}" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:8px"></a></p>`
-
-/** A heading for a block inside the body (a visit on the purchase confirmation): body size, bold, navy. Never a second h1. */
-export const blockTitle = (text: string) => `<p style="margin:0 0 4px;${type(SIZES.body, 24, C.navy, "font-weight:700")}">${esc(text)}</p>`
-
-// ---- the frame ----------------------------------------------------------------------------------------------------------
-
-export interface LayoutInput {
+export interface Doc {
   origin: string
-  /** the grey line an inbox shows beside the subject: 20 to 100 characters that add to the subject and the heading, never the lead; the frame pads it */
+  /** the grey line an inbox shows beside the subject: adds to the subject and the headline, never the lead; the frame pads it */
   preheader: string
-  /** the h1: the fact in a few words */
   title: string
-  /** the customer's stored first name, for the greeting line; leave out on a staff email and on the sign-in link, which carry no greeting */
-  greet?: { firstName: string | null | undefined }
-  /** the one sentence under the greeting */
+  /** "Hi Andrea,": a greeting line; leave out on a staff email and on the sign-in link */
+  greeting?: string
   lead?: string
-  /** the HTML after the lead, built from the parts above: facts, money table, a note, the one button, text links, small print */
-  body: string
-  /** one sentence saying why this arrived ("You are getting this because ..."), always */
+  parts: Part[]
+  /** one sentence saying why this arrived, always */
   why: string
-  /** the line above the footer: "The Trailhead crew" on every customer email, none on the office's own */
+  /** "The Trailhead crew" on every customer email, none on the office's own */
   signOff?: string
+  /** the customer's account page for the footer link; left out on the office's own emails */
+  accountUrl?: string
+  /** marketing only: the opt-out link */
+  unsubscribeUrl?: string
 }
 
 const PAD = "&zwnj;&nbsp;".repeat(40)
 
-/** The phone rules: a progressive enhancement. A client that drops `<style>` still gets a readable two-column layout. */
-const PHONE_CSS = `@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.cta{width:100%!important}.cta a{display:block!important}.k,.v{display:block!important;width:auto!important}.k{padding-bottom:0!important}.v{border-top:0!important;padding-top:0!important}}`
+/** The phone rules and the dark palette. Both are progressive: a client that drops `<style>` still gets the readable light two-column layout from the inline styles. */
+const STYLE = `@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.cta{width:100%!important}.cta td{display:block!important}.k,.v{display:block!important;width:auto!important}.k{padding-bottom:0!important}.v{padding-top:0!important}.hl{font-size:30px!important}}@media (prefers-color-scheme:dark){body,.pg{background:${C.charcoal}!important}.card{background:${C.navy}!important}.hl,.kf,.tr{color:${C.white}!important}.ink{color:${C.cream}!important}.q{color:${C.border}!important}.sum{background:${C.charcoal}!important;border-color:${C.muted}!important}.rl{border-color:${C.muted}!important}.lnk{color:${C.primaryLight}!important}.ft{background:${C.charcoal}!important;border-color:${C.muted}!important}.ft a{color:${C.border}!important}}`
 
-export function emailLayout({ origin, preheader, title, greet, lead: leadText, body, why, signOff }: LayoutInput): string {
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(BUSINESS.name)}</title><style>${PHONE_CSS}</style></head>
-<body style="margin:0;padding:0;background:${C.stone}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${C.stone}">${esc(preheader)}${PAD}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.stone}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${C.white};border-radius:8px;overflow:hidden">
-<tr><td class="px" style="background:${C.white};padding:12px 24px;border-bottom:4px solid ${C.accent}"><a href="${esc(origin)}" style="text-decoration:none"><img src="${esc(origin)}/images/logo-email.png" alt="${esc(BUSINESS.name)}" width="145" height="56" style="display:block;width:145px;height:56px;border:0"></a></td></tr>
-<tr><td class="px" style="padding:32px 32px 8px">${heading(title)}${greet ? greeting(greet.firstName) : ""}${leadText ? lead(leadText) : ""}${body}</td></tr>
-${signOff ? `<tr><td class="px" style="padding:0 32px 32px"><p style="margin:0;${type(SIZES.body, 24, C.text)}">${esc(signOff)}</p></td></tr>` : `<tr><td style="padding:0 0 8px"></td></tr>`}
-<tr><td class="px" style="background:${C.cream};padding:24px 32px;border-top:1px solid ${C.border}">
-<p style="margin:0 0 4px;${type(SIZES.small, 21, C.navy, "font-weight:700")}">${esc(BUSINESS.name)}</p>
-<p style="margin:0;${type(SIZES.small, 21, C.quiet)}">${esc(BUSINESS.address)}<br><a href="${BUSINESS.phoneTel}" style="color:${C.quiet};text-decoration:underline">${esc(BUSINESS.phone)}</a><br>${esc(why)}</p>
+export function compose(d: Doc): { html: string; text: string } {
+  const head = [headline(d.title), ...(d.greeting ? [greeting(d.greeting)] : []), ...(d.lead ? [lead(d.lead)] : []), ...d.parts]
+  const footerLinks = [`<a href="${BUSINESS.phoneTel}" style="color:${C.quiet};text-decoration:underline">${esc(BUSINESS.phone)}</a>`, ...(d.accountUrl ? [`<a href="${esc(d.accountUrl)}" style="color:${C.quiet};text-decoration:underline">Your ${ACCOUNT_NAME}</a>`] : [])]
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(BUSINESS.name)}</title><style>${STYLE}</style></head>
+<body class="pg" style="margin:0;padding:0;background:${C.stone}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${C.stone}">${esc(d.preheader)}${PAD}</div>
+<table role="presentation" class="pg" width="100%" cellpadding="0" cellspacing="0" style="background:${C.stone}"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${C.white};border-radius:8px;overflow:hidden">
+<tr><td class="px" style="background:${C.white};padding:20px 32px 16px"><a href="${esc(d.origin)}" style="text-decoration:none"><img src="${esc(d.origin)}/images/logo-horizontal-trim.png" alt="${esc(BUSINESS.name)}" width="190" height="59" style="display:block;width:190px;height:59px;border:0"></a></td></tr>
+<tr><td style="padding:0;font-size:0;line-height:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="64" height="4" style="width:64px;height:4px;background:${C.accent};font-size:0;line-height:0">&nbsp;</td><td height="4" style="height:4px;background:${C.navy};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
+<tr><td class="px" style="padding:32px 32px 8px">${head.map((p) => p.html).join("")}</td></tr>
+${d.signOff ? `<tr><td class="px ink" style="padding:0 32px 32px;${t(SIZES.body, 24, C.text)}">${esc(d.signOff)}</td></tr>` : `<tr><td style="padding:0 0 8px"></td></tr>`}
+<tr><td class="px ft" style="background:${C.cream};padding:24px 32px;border-top:1px solid ${C.border}">
+<p class="q" style="margin:0 0 4px;${t(SIZES.small, 21, C.navy, "font-weight:700")}">${esc(BUSINESS.name)}</p>
+<p class="q" style="margin:0 0 12px;${t(SIZES.small, 21, C.quiet)}">${esc(BUSINESS.address)}<br>${footerLinks.join(" &nbsp;|&nbsp; ")}</p>
+<p class="q" style="margin:0;${t(SIZES.small, 21, C.quiet)}">${esc(d.why)}${d.unsubscribeUrl ? ` <a href="${esc(d.unsubscribeUrl)}" style="color:${C.quiet};text-decoration:underline">Unsubscribe</a>` : ""}</p>
 </td></tr></table></td></tr></table></body></html>`
+  const text = [
+    ...head.flatMap((p) => p.text),
+    ...(d.signOff ? [d.signOff, ""] : []),
+    BUSINESS.name, BUSINESS.address, BUSINESS.phone,
+    ...(d.accountUrl ? [`Your ${ACCOUNT_NAME}: ${d.accountUrl}`] : []),
+    d.why,
+    ...(d.unsubscribeUrl ? [`Unsubscribe: ${d.unsubscribeUrl}`] : []),
+  ].join("\n")
+  return { html, text }
 }
 
-/** The plain-text twin of an email: the same lines, the sign-off when there is one, then the business footer. */
-export const plainText = (lines: string[], signOff?: string, why?: string) => [...lines, ...(signOff ? ["", signOff] : []), "", BUSINESS.name, BUSINESS.address, BUSINESS.phone, ...(why ? [why] : [])].join("\n")
-
-/** The greeting as plain-text lines: "Hi Andrea," and a blank line. */
-export const greetingText = (firstName: string | null | undefined) => [greetingLine(firstName), ""]
+/** A customer email: the frame with the customer's greeting, the account link and "The Trailhead crew" filled in. */
+export const customerDoc = (d: { origin: string; firstName: string; accountUrl: string }, o: Omit<Doc, "origin" | "greeting" | "accountUrl"> & { signOff?: string }) =>
+  compose({ origin: d.origin, greeting: greetingLine(d.firstName), accountUrl: d.accountUrl, signOff: SIGN_OFF, ...o })

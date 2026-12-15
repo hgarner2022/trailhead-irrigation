@@ -4,17 +4,13 @@ import { COLOURS, contrast } from "./design-rules"
 import { MESSAGES } from "./catalog"
 import { voiceProblems } from "./voice"
 
-// The proposed layout and every message on it: the structure each email must have, that no fact of the live email was lost, and the voice rules on every proposed
-// email and every text (including the prototypes).
+// The live layout and every message on it: the structure each email must have, and the voice rules on every email and every text (including the prototypes).
 
 const PASS = new Set(["purchase-confirmation", "renewal", "cancelled", "not-closed-crew", "admin-alert"])
-const withEmail = MESSAGES.filter((m) => m.proposed)
-/** the numbers, days and times a message states: none may vanish in the redesign */
-const FACTS = /\$\d+(?:,\d{3})*|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, \w+ \d+|\d{1,2}:\d\d [ap]m|INV-[\d-]+|R-[0-9A-Z]+|TH-[\d-]+|\(970\) 692-7270/g
-const tokens = (text: string) => new Set(text.match(FACTS) ?? [])
+const withEmail = MESSAGES.filter((m) => m.email)
 
-describe.each(withEmail)("proposed $name", (m) => {
-  const email = m.proposed!()
+describe.each(withEmail)("the email of $name", (m) => {
+  const email = m.email!()!
   const body = email.html.replace(/<style>[\s\S]*?<\/style>/, "")
 
   it("has the structure: one h1, one primary button or none, lang, both colour schemes, the footer and a plain-text twin", () => {
@@ -41,14 +37,6 @@ describe.each(withEmail)("proposed $name", (m) => {
 
   it("follows the voice rules", () => {
     expect(voiceProblems({ channel: "email", words: `${email.subject}\n${email.text}`, mayNamePass: PASS.has(m.kind), mayNameRequest: m.mayNameRequest })).toEqual([])
-  })
-
-  it("loses no number, day, time, number or phone the live email states", () => {
-    const live = m.current?.()
-    if (!live) return
-    const proposed = tokens(`${email.subject}\n${email.text}`)
-    const lost = [...tokens(`${live.subject}\n${live.text}`)].filter((t) => !proposed.has(t))
-    expect(lost).toEqual([])
   })
 })
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { REPAIR_STEPS } from "@/components/blocks/Checklist"
 import { TRIP_STEPS } from "@/app/(admin)/admin/_screens/design/trip-fixtures"
-import { receiptEmail as proposedReceipt } from "./design/messages"
 import { receiptEmail } from "./account-messages"
 import { EMAIL_FIXTURES, REPORT_STEPS, reportFor } from "./fixtures"
 import { invoiceEmail } from "./invoice"
@@ -48,8 +47,8 @@ describe("visitReport", () => {
 })
 
 describe("the receipt email carries What we did", () => {
-  it("shows it under the money in the live email and in the proposed layout, with a plain-text twin", () => {
-    for (const make of [receiptEmail, proposedReceipt]) {
+  it("shows it under the money in the receipt email, with a plain-text twin", () => {
+    for (const make of [receiptEmail]) {
       const e = make({ ...receipt, report: reportFor("repair", 4, 2) })
       expect(e.html).toContain("What we did")
       expect(e.html).not.toContain("Show you what we did")
@@ -63,7 +62,7 @@ describe("the receipt email carries What we did", () => {
   })
 
   it("has no What we did when the invoice's Include the visit report box was left unchecked", () => {
-    for (const make of [receiptEmail, proposedReceipt]) {
+    for (const make of [receiptEmail]) {
       const e = make({ ...receipt, report: undefined })
       expect(e.html).not.toContain("What we did")
       expect(e.text).not.toContain("What we did")

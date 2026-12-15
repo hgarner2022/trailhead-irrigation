@@ -31,9 +31,9 @@ export interface Handler<I extends z.ZodObject = z.ZodObject, O extends z.ZodTyp
   visitLink?: true
   /**
    * the anonymous checkout visitor (`public` principal) may call it; "own-pass" also needs `input.id` to be the pass the visitor is buying;
-   * "own-invoice" is for the pay page: it needs `input.id` to be the invoice the visitor's signed link opened, and a visitor with such a link may call nothing else; "own-quote" is the same for the quote page and one quote
+   * "own-invoice" is for the pay page: it needs `input.id` to be the invoice the visitor's signed link opened, and a visitor with such a link may call nothing else; "own-quote" is the same for the quote page and one quote; "own-unsubscribe" is the same for the unsubscribe page and one customer
    */
-  checkout?: true | "own-pass" | "own-invoice" | "own-quote"
+  checkout?: true | "own-pass" | "own-invoice" | "own-quote" | "own-unsubscribe"
   /** what a signed-in tech may do with this call; left out, a tech is refused */
   tech?: TechPolicy<z.infer<I>>
   /** the output carries a secret shown once: an Idempotency-Key replay is refused instead of storing it */

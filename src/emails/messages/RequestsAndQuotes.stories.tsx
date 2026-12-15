@@ -4,7 +4,7 @@ import { MESSAGES } from "./catalog"
 
 // Requests and quotes: what a customer gets about a quote. Three messages are built (Dec 8 2026): the quote and its reminder, which go only when a person presses Send or Remind, and the
 // confirmation of an approval. Nothing is sent when a request arrives and nothing when a customer declines (Hannah, Dec 8 2026). Nothing promises a time, a refund, a reassurance or an
-// expiry. The two notes to the office are under To the crew. Each message has two stories: on a laptop (the text, then the Proposed email) and on a phone (the Proposed email and the text at 375px).
+// expiry. The two notes to the office are under To the crew. Each message has two stories: on a laptop (the text, then the email) and on a phone (the email and the text at 375px).
 
 const meta = {
   title: "Messages/Requests and quotes",
