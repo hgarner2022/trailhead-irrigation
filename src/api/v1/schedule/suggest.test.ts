@@ -9,6 +9,8 @@ import { scheduleSuggest, MAX_SUGGESTED } from "./suggest"
 import { visitsAreaDays } from "../visits/handlers"
 import type { OfferOut } from "./offers"
 import { inBookableWindow } from "@/lib/services-window"
+import { preferenceSpan } from "@/lib/scheduling/preference-span"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 
 /**
  * `schedule.suggest` reads the same offer rule `visits.areaDays` does (Ryan's April, as in offers.test.ts), for many visits at once, and writes nothing.
@@ -138,6 +140,56 @@ describe("a Season Pass visit whose service has no dates of its own", () => {
     } finally {
       for (const d of dated) await db.update(s.service).set({ bookableFrom: d.bookableFrom, bookableTo: d.bookableTo }).where(eq(s.service.id, d.id))
       await db.update(s.job).set({ season: job!.season }).where(eq(s.job.id, target!.jobId))
+    }
+  })
+})
+
+describe("a Season Pass visit with a timing preference", () => {
+  const setup = async (preference: "earlier" | "recommended" | "later" | null) => {
+    const [target] = await db.select({ jobId: s.visit.jobId }).from(s.visit).where(eq(s.visit.id, TARGET))
+    const [job] = await db.select({ season: s.job.season }).from(s.job).where(eq(s.job.id, target!.jobId))
+    await db.update(s.job).set({ season: 2027 }).where(eq(s.job.id, target!.jobId))
+    await db.update(s.visit).set({ preference }).where(eq(s.visit.id, TARGET))
+    return async () => {
+      await db.update(s.visit).set({ preference: null }).where(eq(s.visit.id, TARGET))
+      await db.update(s.job).set({ season: job!.season }).where(eq(s.job.id, target!.jobId))
+    }
+  }
+
+  it("is suggested days inside that preference's dates in its season", async () => {
+    const timing = await loadSeasonTiming(ORG, { database: () => db })
+    const span = preferenceSpan("turn-on", "later", 2027, timing)!
+    const undo = await setup("later")
+    try {
+      const days = (await callApi(read(NOVEMBER), scheduleSuggest, { visitIds: [TARGET] })).visits[0]!.days.map((d) => d.day)
+      expect(days.length).toBeGreaterThan(0)
+      expect(days.every((d) => d >= span.from && d <= span.to)).toBe(true)
+    } finally {
+      await undo()
+    }
+  })
+
+  it("falls back to the unrestricted days once the preference's dates have passed", async () => {
+    const LATE = "2027-06-10T15:00:00Z"
+    const undo = await setup(null)
+    const without = (await callApi(read(LATE), scheduleSuggest, { visitIds: [TARGET] })).visits[0]!.days
+    await undo()
+    const undoAgain = await setup("earlier")
+    try {
+      const withPreference = (await callApi(read(LATE), scheduleSuggest, { visitIds: [TARGET] })).visits[0]!.days
+      expect(withPreference).toEqual(without)
+    } finally {
+      await undoAgain()
+    }
+  })
+
+  it("does not change what a customer is offered: visits.areaDays ignores the preference", async () => {
+    const plain = await callApi(read(NOVEMBER), visitsAreaDays, { id: TARGET, count: 5 })
+    const undo = await setup("later")
+    try {
+      expect((await callApi(read(NOVEMBER), visitsAreaDays, { id: TARGET, count: 5 })).days).toEqual(plain.days)
+    } finally {
+      await undo()
     }
   })
 })

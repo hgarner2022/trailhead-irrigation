@@ -10,8 +10,8 @@ import { SidePanel } from "./SidePanel"
 import type { UnscheduledJob } from "./scheduler-panels-types"
 import { sortJobs, type UnscheduledSort } from "./unscheduled-model"
 
-// The Schedule's side list of jobs with no day (docs/plans/2026-11-25-scheduler-design.md, 7.6): the count in the heading, a sort (Oldest, Newest, Name), and per row the
-// customer, town, service and length with a "Schedule" button (which opens the one Schedule dialog) and, when the job has one, a quiet line with the suggested day, time and person;
+// The Schedule's side list of jobs with no day (docs/plans/2026-11-25-scheduler-design.md, 7.6): the count in the heading, a sort (Oldest, Newest, Name, Town, Preference), and per row the
+// customer, town, service and length, a Season Pass visit's timing preference ("Wants Early May", in the customer's own words) with a "Schedule" button (which opens the one Schedule dialog) and, when the job has one, a quiet line with the suggested day, time and person;
 // "Schedule all N" in the footer. A plain list: nothing about who was told is kept here. A docked SidePanel: beside the week from 1280, a sheet from the bottom below. A row reports the pointer or
 // focus on it through `onHover(id | null)` so the map and the calendar can light the same job, and takes `dragProps` for the calendar's drag library (nothing is installed here): the props are
 // spread on the row and the row is marked `data-draggable`. Pure props, client component.
@@ -41,6 +41,7 @@ const words = (job: UnscheduledJob) => (
   <span className="type-admin-body min-w-0 flex-1">
     <span className="block break-words font-semibold text-foreground">{`${job.customer} · ${job.town}`}</span>
     <span className="block tabular-nums text-muted-foreground">{`${job.service} · ${job.length}`}</span>
+    {job.preference && <span data-slot="preference" className="type-admin-meta block text-muted-foreground">{`Wants ${job.preference}`}</span>}
     {job.suggestion && <span data-slot="suggestion" className="type-admin-meta mt-0.5 block tabular-nums text-muted-foreground">{job.suggestion}</span>}
   </span>
 )
@@ -51,6 +52,8 @@ const SORTS = [
   { value: "oldest", label: "Oldest" },
   { value: "newest", label: "Newest" },
   { value: "name", label: "Name" },
+  { value: "town", label: "Town" },
+  { value: "preference", label: "Preference" },
 ] as const
 
 export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, onScheduleAll, className }: UnscheduledPanelProps) {
@@ -72,6 +75,8 @@ export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "olde
             {jobs.length > SORT_FROM && (
               <SegmentedControl
                 label="Sort"
+                dense
+                className="w-full [&>button]:min-w-0 [&>button]:flex-1 [&>button]:px-2"
                 options={SORTS}
                 value={sort}
                 onChange={(v) => {

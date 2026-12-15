@@ -6,6 +6,8 @@ import { defineHandler } from "../../core/handler"
 import { Day, Id, today } from "../shared"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { holderOf } from "@/lib/scheduling/server/holds"
+import { preferenceSpan } from "@/lib/scheduling/preference-span"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
 import { ownOffers } from "../visible"
 
@@ -41,16 +43,22 @@ export const scheduleSuggest = defineHandler({
   async run(ctx, input) {
     const ids = [...new Set(input.visitIds)]
     const rows = await ctx.db
-      .select({ id: s.visit.id, kind: s.visit.kind, day: s.visit.scheduledOn, town: s.property.town, season: s.job.season })
+      .select({ id: s.visit.id, kind: s.visit.kind, day: s.visit.scheduledOn, town: s.property.town, season: s.job.season, preference: s.visit.preference })
       .from(s.visit)
       .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
       .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
       .where(and(eq(s.visit.organizationId, ctx.organizationId), inArray(s.visit.id, ids), inArray(s.visit.status, ["unscheduled", "scheduled"]), isNull(s.job.cancelledAt), isNotNull(s.job.soldOn)))
     const answers = new Map<string, SuggestedVisit>()
+    // A pass visit with a timing preference is suggested days inside that preference's dates in its season (the dates come from the one timing reader); the span being past, or
+    // having no open day, falls back to the unrestricted rule. Only the office's suggestions read this: what a customer is offered is unchanged.
+    const timing = rows.some((r) => r.preference && r.season) ? await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db }) : null
     for (let i = 0; i < rows.length; i += AT_ONCE) {
       await Promise.all(
         rows.slice(i, i + AT_ONCE).map(async (row) => {
-          const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, season: row.season ?? 0, today: today(ctx), count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now })))
+          const base = { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, season: row.season ?? 0, today: today(ctx), count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now }
+          const span = timing && row.preference && row.season ? preferenceSpan(row.kind, row.preference, row.season, timing) : null
+          const within = span && span.to > today(ctx) ? await loadOffers(ctx.db, { ...base, earliest: span.from, latest: span.to }) : []
+          const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, within.length ? within : await loadOffers(ctx.db, base)))
           answers.set(row.id, { id: row.id, days: offers.flatMap((o) => (o.slots[0] ? [{ day: o.day, best: o.best, start: o.slots[0].start, end: o.slots[0].end, personId: o.slots[0].personId, personName: o.slots[0].personName, added: o.slots[0].added }] : [])) })
         }),
       )

@@ -14,6 +14,10 @@ export interface UnscheduledJob {
   length: string
   /** the day the job was made, YYYY-MM-DD: Oldest and Newest sort on it */
   addedOn: string
+  /** a Season Pass visit's timing preference in the customer's words, "Early May" (`preferenceLabel`); the row shows it */
+  preference?: string
+  /** the first day the preference names in the visit's season, YYYY-MM-DD: the Preference sort reads it */
+  preferenceFrom?: string
   lat?: number
   lng?: number
   /** the one quiet line of the best day and time, "Suggested: Thu, Nov 26, 9:00 am with Ryan"; the row's Schedule button opens the Schedule dialog on it */

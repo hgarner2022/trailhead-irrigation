@@ -214,3 +214,20 @@ describe("the edges of section 4.2", () => {
     expect(wed.best).toBe(true)
   })
 })
+
+describe("an earliest and a latest day (a pass visit's preference dates, for the office's suggestions)", () => {
+  it("offers only days inside the span, reaching a span that lies beyond the usual horizon", () => {
+    const far = offerFor(base({ earliest: "2026-09-14", latest: "2026-09-18", booked: [] }))
+    expect(days(far).length).toBeGreaterThan(0)
+    expect(days(far).every((d) => d >= "2026-09-14" && d <= "2026-09-18")).toBe(true)
+    // the first of them is the span's first open day, not tomorrow
+    expect(days(far)[0]).toBe("2026-09-14")
+  })
+  it("offers nothing when the span has no open day, and ignores a bound already behind us", () => {
+    expect(offerFor(base({ earliest: "2026-05-02", latest: "2026-05-03" }))).toEqual([])
+    expect(days(offerFor(base({ earliest: "2026-01-01" })))).toEqual(days(offerFor(base())))
+  })
+  it("stops at the latest day", () => {
+    expect(days(offerFor(base({ latest: "2026-04-28" })))).toEqual(["2026-04-27", "2026-04-28"])
+  })
+})

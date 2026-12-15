@@ -33,6 +33,9 @@ export interface OfferRequest {
   excludeDays?: string[]
   count?: number
   page?: number
+  /** the first and last day that may be offered (a pass visit's preference dates): the office's suggestions only, never what a customer is offered */
+  earliest?: string
+  latest?: string
   /**
    * who is asking (`holderOf`): a slot another caller is holding (`slot_hold`, not expired at `now`) is busy time in the offer, the caller's own holds are not. Left out, every live hold counts as busy.
    */
@@ -147,6 +150,8 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     count: req.count,
     page: req.page,
     excludeDays: req.excludeDays,
+    earliest: req.earliest,
+    latest: req.latest,
   }
 }
 

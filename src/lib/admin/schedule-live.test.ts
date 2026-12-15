@@ -39,6 +39,20 @@ describe("the live Schedule's world", () => {
     expect(w.unscheduled).toEqual([expect.objectContaining({ id: "u1", customer: "Andrea Reyes", service: "Repair", minutes: 90, length: "1 h 30 min" })])
   })
 
+  it("gives a Season Pass visit's preference in the customer's words and the first day it names; a one-off has none", () => {
+    const pv = (id: string, kind: "turn-on" | "blowout") => ({ id, kind, window: kind === "turn-on" ? "May" : "October", status: "unscheduled" as const })
+    const pass = { ...data.passes[0]!, id: "p-carry", status: "active" as const, season: 2028, clientId: data.clients[0]!.id, turnOnPreference: "earlier" as const, blowoutPreference: "recommended" as const, visits: [pv("a", "turn-on"), pv("b", "blowout")] }
+    const passVisit = (id: string, kind: "turn-on" | "blowout") => visit({ id, jobId: "j", isPass: true, passId: "p-carry", kind, status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined })
+    const oneOff = visit({ id: "d", jobId: "j2", status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined })
+    const w = scheduleWorldOf({ ...withVisits([passVisit("a", "turn-on"), passVisit("b", "blowout"), oneOff]), passes: [pass as never] }, TODAY)
+    const by = Object.fromEntries(w.unscheduled.map((j) => [j.id, j]))
+    expect(by.a).toMatchObject({ preference: "Early May" })
+    expect(by.a!.preferenceFrom!.startsWith("2028-04")).toBe(true)
+    expect(by.b).toMatchObject({ preference: "Mid October" })
+    expect(by.b!.preferenceFrom!.startsWith("2028-1")).toBe(true)
+    expect(by.d!.preference).toBeUndefined()
+  })
+
   it("marks a done visit done and carries Waiting on customer", () => {
     const w = scheduleWorldOf(withVisits([visit({ id: "v1", status: "completed", waiting: true })]), TODAY)
     expect(w.visits[0]).toMatchObject({ done: true, waiting: true })

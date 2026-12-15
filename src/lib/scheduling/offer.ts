@@ -87,6 +87,9 @@ export interface OfferInputs {
   page?: number
   /** days never offered (a visit's present day when it is being moved) */
   excludeDays?: string[]
+  /** the first and last day that may be offered, inclusive ("YYYY-MM-DD"): the dates of a Season Pass visit's timing preference, for the office's suggestions only. Left out, the rule is as before. */
+  earliest?: string
+  latest?: string
   /** drive minutes between two places, from a `DriveTimes` (`buildDrive`); the straight-line estimate when missing */
   drive?: DriveLookup
   /** the drive minutes are the estimate, not road times; carried to the office list */
@@ -262,13 +265,16 @@ const tierOf = (same: number, near: number | null): Tier => (same > 0 ? 0 : near
 export function openDaysFor(input: OfferInputs, need: number): Open[] {
   const drive = input.drive ?? driveMinutes
   const dated = Boolean(input.service.bookableFrom || input.service.bookableTo)
-  const first = addDays(input.today, 1)
+  const tomorrow = addDays(input.today, 1)
+  // A bound that lies ahead moves where the walk starts, so a span months away is reached within the horizon; a bound already behind us changes nothing.
+  const first = input.earliest && input.earliest > tomorrow ? input.earliest : tomorrow
   const horizon = dated ? DATED_HORIZON_DAYS : HORIZON_DAYS
   const open: Open[] = []
   // A service with dates is offered through its next run of dates and no further (LAST is `bookable_to`).
   let entered = false
   for (let i = 0; i < horizon && open.length < need; i++) {
     const day = addDays(first, i)
+    if (input.latest && day > input.latest) break
     if (!inBookableWindow(input.service, day)) {
       if (entered) break
       continue

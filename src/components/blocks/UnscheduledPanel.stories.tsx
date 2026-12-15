@@ -57,3 +57,22 @@ export const RowLitFromOutsidePhone: Story = { ...RowLitFromOutside, globals: PH
 /** The calendar's drag library hands each row its props; the row is marked draggable and shows a grip. */
 export const DraggableRows: Story = { args: { dragProps: (id) => ({ "aria-roledescription": "draggable", id: `drag-${id}` }) } }
 export const DraggableRowsPhone: Story = { ...DraggableRows, globals: PHONE }
+
+const MANY: UnscheduledPanelProps["jobs"] = [
+  ...UNSCHEDULED,
+  { id: "u-5", customer: "Erin Stahl", town: "Louisville", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-24", preference: "Late May", preferenceFrom: "2027-05-16" },
+  { id: "u-6", customer: "Faye Ochoa", town: "Erie", service: "Fall blowout", length: "45 min", addedOn: "2026-11-25", preference: "Early October", preferenceFrom: "2027-10-01" },
+  { id: "u-7", customer: "Gil Marsh", town: "Firestone", service: "Spring turn-on", length: "1 h", addedOn: "2026-11-26", preference: "Mid May", preferenceFrom: "2027-05-01" },
+]
+
+/** A long list: Season Pass visits show the customer's preference and the sort has Town and Preference (turn-ons first). */
+export const Preferences: Story = {
+  args: { jobs: MANY, defaultSort: "preference" },
+  play: async ({ canvas }) => {
+    const rows = canvas.getAllByRole("listitem").filter((li) => li.getAttribute("data-slot") === "unscheduled-row")
+    await expect(rows[0]).toHaveTextContent("Wants Early May")
+    await expect(rows[1]).toHaveTextContent("Wants Mid May")
+    await expect(canvas.getByRole("radio", { name: "Preference" })).toBeChecked()
+  },
+}
+export const PreferencesPhone: Story = { ...Preferences, globals: PHONE }
