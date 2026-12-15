@@ -35,8 +35,8 @@ describe("UnscheduledPanel preference line", () => {
   it("shows the customer's preference on a Season Pass visit and nothing on the others", () => {
     stub(true)
     render(<UnscheduledPanel open onOpenChange={() => {}} jobs={UNSCHEDULED} onSchedule={() => {}} />)
-    expect(screen.getByText("Wants Early May")).toBeInTheDocument()
-    expect(screen.getByText("Wants Mid October")).toBeInTheDocument()
+    expect(screen.getByText("Preference: Early May")).toBeInTheDocument()
+    expect(screen.getByText("Preference: Mid October")).toBeInTheDocument()
     expect(document.querySelectorAll('[data-slot="preference"]')).toHaveLength(2)
   })
   it("offers Town and Preference beside the other sorts once the list is long", async () => {

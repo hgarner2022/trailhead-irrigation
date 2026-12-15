@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn } from "storybook/test"
+import { expect, fn, within } from "storybook/test"
 import { UnscheduledPanel, type UnscheduledPanelProps } from "./UnscheduledPanel"
 import { UNSCHEDULED, from } from "./scheduler-panels-fixtures"
 
@@ -68,11 +68,13 @@ const MANY: UnscheduledPanelProps["jobs"] = [
 /** A long list: Season Pass visits show the customer's preference and the sort has Town and Preference (turn-ons first). */
 export const Preferences: Story = {
   args: { jobs: MANY, defaultSort: "preference" },
-  play: async ({ canvas }) => {
-    const rows = canvas.getAllByRole("listitem").filter((li) => li.getAttribute("data-slot") === "unscheduled-row")
-    await expect(rows[0]).toHaveTextContent("Wants Early May")
-    await expect(rows[1]).toHaveTextContent("Wants Mid May")
-    await expect(canvas.getByRole("radio", { name: "Preference" })).toBeChecked()
+  // On a phone the list is a sheet drawn outside the canvas, so the whole page is read.
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    const rows = (await page.findAllByRole("listitem")).filter((li) => li.getAttribute("data-slot") === "unscheduled-row")
+    await expect(rows[0]).toHaveTextContent("Preference: Early May")
+    await expect(rows[1]).toHaveTextContent("Preference: Mid May")
+    await expect(page.getByRole("radio", { name: "Preference" })).toBeChecked()
   },
 }
 export const PreferencesPhone: Story = { ...Preferences, globals: PHONE }
