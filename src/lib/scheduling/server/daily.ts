@@ -5,13 +5,10 @@ import type { Database } from "@/db/types"
 import { mountainDay, addDays } from "@/api/v1/shared"
 import { weekOf } from "@/lib/admin/calendar"
 import { readAppUrl } from "@/lib/env"
-import { windowAt } from "@/lib/services-window"
-import { currentSeason } from "@/lib/pass/season"
 import { kindName } from "@/lib/pass/server/messages"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { DAY_MESSAGE_KINDS, dayToldRecently } from "@/lib/messaging/two-weeks-rule"
-import { enqueue } from "@/lib/queue"
 import { crewSummary } from "../summary"
 import { TIME_ZONE } from "../types"
 
@@ -19,7 +16,6 @@ export interface DailyResult {
   dayBefore: number
   dateConfirm: number
   notClosed: number
-  runsQueued: number
   summaries: number
 }
 
@@ -72,22 +68,6 @@ export async function dateConfirmMessages(db: Database, organizationId: string, 
   return queued
 }
 
-/** Queue a `schedule-run` for each window that is inside its lead weeks with no run recorded for its season. */
-export async function queueDueRuns(db: Database, organizationId: string, today: string): Promise<number> {
-  const [org] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, organizationId))
-  const runs = await db.select({ season: s.scheduleRun.season, window: s.scheduleRun.window }).from(s.scheduleRun).where(eq(s.scheduleRun.organizationId, organizationId))
-  let queued = 0
-  for (const saved of org?.settings.windows ?? []) {
-    // read year-agnostic (`windowAt`): the saved window carries a year nothing rolls, so it is this season's, or the next one to open
-    const w = { ...saved, ...windowAt(saved, today) }
-    const season = Number(w.opensOn.slice(0, 4)) || currentSeason(today)
-    const due = today >= addDays(w.opensOn.slice(0, 10), -w.leadWeeks * 7) && today <= w.closesOn.slice(0, 10)
-    if (!due || runs.some((r) => r.window === w.kind && r.season === season)) continue
-    if (await enqueue(db, organizationId, "schedule-run", `${w.kind}:${season}:first`, { window: w.kind, season, by: "system" })) queued++
-  }
-  return queued
-}
-
 /** The crew note to every admin: one `message` queue row each, sent by the messaging layer. */
 export async function crewSummaryEmails(db: Database, organizationId: string, today: string): Promise<number> {
   const tomorrow = addDays(today, 1)
@@ -136,19 +116,18 @@ export async function customerMessages(db: Database, now: Date = new Date()): Pr
 }
 
 /**
- * The daily run, once a day: flag visits nobody closed, queue a Schedule run for any window now inside its lead weeks that has not run, and send the crew its note
+ * The daily run, once a day: flag visits nobody closed and send the crew its note. It never schedules a visit: the old automatic Schedule run that used to start here was switched off Dec 15 2026 (Hannah: nothing gives a visit a day or texts a customer unless a person presses the button),
  * (the `office` part, 11:00 UTC), and text tomorrow's customers the day before (the `customer` part, which `/api/cron/customer-hour` runs at the customer hour). Every
  * step is idempotent on its day, so a second run the same day adds nothing.
  */
 export async function daily(db: Database, now: Date = new Date(), part: DailyPart = "all"): Promise<DailyResult> {
   const today = mountainDay(now)
   const orgs = await db.select({ id: s.organization.id }).from(s.organization)
-  const total: DailyResult = { dayBefore: 0, dateConfirm: 0, notClosed: 0, runsQueued: 0, summaries: 0 }
+  const total: DailyResult = { dayBefore: 0, dateConfirm: 0, notClosed: 0, summaries: 0 }
   if (part !== "office") Object.assign(total, await customerMessages(db, now))
   if (part === "customer") return total
   for (const { id } of orgs) {
     total.notClosed += await notClosedCheck(db, id, today)
-    total.runsQueued += await queueDueRuns(db, id, today)
     total.summaries += await crewSummaryEmails(db, id, today)
   }
   return total

@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic"
 
 /**
  * The early scheduled job (11:00 UTC, 5 am in Colorado in summer, 4 am in winter): everything for the office and housekeeping, in order: read every person's Jobber calendar feed,
- * run the daily scheduling pass (unclosed visits, due Schedule runs, the crew note), expire unpaid checkouts, queue the card-expiring emails (sixty days ahead), drain the
+ * run the daily pass (unclosed visits, the crew note; it never schedules a visit), expire unpaid checkouts, queue the card-expiring emails (sixty days ahead), drain the
  * queue, then the upkeep steps (texts-paused row, property lookups, Twilio delivery reports). The customer's day-before and two-weeks-out texts are NOT here: they go at the
  * customer hour from `/api/cron/customer-hour`. Vercel's Hobby plan allows daily crons only, any time in the hour named, and the clock change moves nothing (see `docs/CRONS.md`).
  * Nothing here touches invoices: an overdue invoice sits on Home until someone presses Remind. The other routes stay for running one part by hand with the secret.

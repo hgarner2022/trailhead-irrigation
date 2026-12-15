@@ -56,10 +56,8 @@ describe("daily", () => {
     expect((item!.payload as { to: string }).to).toBe("owner@example.com")
   })
 
-  it("queues a Schedule run for a window inside its lead weeks that has not run, once", async () => {
-    const runs = (await db.select().from(s.queueItem)).filter((q) => q.kind === "schedule-run")
-    expect(runs.map((q) => q.key)).toEqual(["turn-on:2027:first"])
-    await db.insert(s.scheduleRun).values({ organizationId: ORG, season: 2027, window: "blowout" })
+  it("never starts a Schedule run by itself, even inside a window's lead weeks (switched off Dec 15 2026)", async () => {
+    expect((await db.select().from(s.queueItem)).filter((q) => q.kind === "schedule-run")).toEqual([])
     await db.delete(s.queueItem)
     await daily(db, new Date("2027-09-20T11:00:00Z"))
     expect((await db.select().from(s.queueItem)).filter((q) => q.kind === "schedule-run")).toEqual([])
