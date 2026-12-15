@@ -1,0 +1,70 @@
+import "server-only"
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm"
+import * as s from "@/db/schema"
+import type { Database } from "@/db/types"
+import { makeCtx, systemPrincipal } from "@/api/core/context"
+import { recordChange } from "@/api/v1/passes/queries"
+import { loadPassVisits } from "@/lib/catalogue/load"
+import { passInspection, passPreferences } from "@/lib/pass/facts"
+import { currentSeason } from "@/lib/pass/season"
+import { makePassRows } from "@/lib/pass/server/rows"
+
+/**
+ * A Season Pass is ongoing (Hannah, Dec 15 2026): every year holds a spring turn-on and a fall blowout until the customer cancels. This makes next
+ * season's pass for each pass job that is finished, by the same rows a renewal makes, but with nothing sent: no confirmation, no consent, no
+ * webhook, no card step, no charge. Its visits have no day, no time and no person; Ryan places them from the Schedule's Unscheduled list.
+ *
+ * A job carries on when it was sold, is not canceled, has no visit still waiting (unscheduled or scheduled) or its year is over, and the customer
+ * holds no other live pass of a later season, so a second run makes nothing. `today` is the Mountain day (`YYYY-MM-DD`). Returns how many passes it made.
+ */
+export async function carryPassesOn(db: Database, input: { organizationId: string; today: string; now: Date }): Promise<number> {
+  const { organizationId: org, today, now } = input
+  const year = Number(today.slice(0, 4))
+  const jobs = await db
+    .select()
+    .from(s.job)
+    .where(and(eq(s.job.organizationId, org), isNotNull(s.job.season), isNull(s.job.cancelledAt)))
+  if (jobs.length === 0) return 0
+  const ids = jobs.map((j) => j.id)
+  const visits = await db.select().from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, ids)))
+  const lines = await db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, org), inArray(s.lineItem.jobId, ids)))
+  const catalogue = await loadPassVisits(org, { database: () => db })
+  const ctx = makeCtx(db, systemPrincipal(org), { now })
+  // The newest season each customer already holds (a canceled pass does not count, a pending one does).
+  const newest = new Map<string, number>()
+  for (const j of jobs) newest.set(j.customerId, Math.max(newest.get(j.customerId) ?? 0, j.season!))
+
+  let made = 0
+  for (const old of jobs) {
+    if (!old.soldOn) continue
+    if (old.season! < (newest.get(old.customerId) ?? 0)) continue
+    const mine = visits.filter((v) => v.jobId === old.id)
+    const waiting = mine.some((v) => v.status === "unscheduled" || v.status === "scheduled")
+    if (waiting && old.season! >= year) continue
+    const [property] = await db.select().from(s.property).where(eq(s.property.id, old.propertyId))
+    if (!property) continue
+    const season = Math.max(currentSeason(today), old.season! + 1)
+    const inspection = passInspection(lines.filter((l) => l.jobId === old.id))
+    // The whole season, whatever today is: next year's turn-on is not dropped because it is autumn now.
+    const keys = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
+    const onSale = keys.map((k) => catalogue.find((v) => v.key === k)).filter((v): v is NonNullable<typeof v> => !!v)
+    const pass = await makePassRows(db, {
+      organizationId: org,
+      customerId: old.customerId,
+      propertyId: old.propertyId,
+      season,
+      onSale,
+      zones: property.zones ?? 6,
+      inspection,
+      ...passPreferences(mine),
+      status: "active",
+      source: "renewal",
+      renewsJobId: old.id,
+      now,
+    })
+    await recordChange(ctx, { customerId: old.customerId, jobId: pass.id, kind: "renewed", detail: { source: "renewal", auto: true, name: "Season Pass", passNumber: pass.number, renewsJobId: old.id, from: old.id, season } })
+    newest.set(old.customerId, season)
+    made++
+  }
+  return made
+}

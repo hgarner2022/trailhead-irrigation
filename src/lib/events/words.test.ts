@@ -5,6 +5,10 @@ import { eventWords, techEvent, whoWords } from "./words"
 const words = (kind: string, detail: Record<string, unknown> = {}, who = "ryan@example.com", whoName: string | null = "Ryan Garner") => eventWords({ kind, detail, who }, whoName).what
 
 describe("eventWords: one sentence per kind", () => {
+  it("job.sold: a pass the app carried on by itself says so", () => {
+    expect(words("job.sold", { source: "renewal", auto: true, name: "Season Pass", passNumber: "TH-2028-0003" })).toBe("Season Pass TH-2028-0003 carried on from the last season")
+  })
+
   it("job.sold: bought online, sold by the office, renewed, and a one-off", () => {
     expect(words("job.sold", { source: "website", name: "Season Pass", passNumber: "TH-2027-0014" })).toBe("Season Pass TH-2027-0014 bought online")
     expect(words("job.sold", { source: "office", name: "Season Pass", passNumber: "TH-2027-0014" })).toBe("Season Pass TH-2027-0014 sold by the office")
