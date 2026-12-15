@@ -96,7 +96,7 @@ const upcoming = (pass: Pass) => pass.visits.find((v) => !v.completedAt)
 /**
  * The one thing that matters to this customer right now, read top to bottom:
  * a failed card first, then cancelled, then the next
- * visit, then a season that is done (the pass renews by itself and we email the customer about it). Hannah, 2026-11-13: "think through the different states".
+ * visit, then a season that is done (the pass renews by itself). Hannah, 2026-11-13: "think through the different states".
  */
 export function passHeadline(pass: Pass, today: string, channel?: ContactChannel | null): Headline {
   if (pass.status === "cancelled") return { title: "This pass is canceled.", line: "We won't charge you again. Book any visit online whenever you like.", action: "book" }

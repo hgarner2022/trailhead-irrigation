@@ -88,3 +88,11 @@ So the build is:
 2. An Unscheduled row shows the preference; the list can sort by town and by preference.
 3. The suggested day falls inside the preference's dates.
 4. The Terms sentence, the retired offer email, the pass page line.
+
+## Built (Dec 15 2026, branch `pass-carries-on`)
+
+- **The pass carries on.** `src/lib/pass/server/carry-on.ts` (`carryPassesOn`), run from `/api/cron/daily`. A finished pass (sold, not canceled, no visit still unscheduled or scheduled, or its year over, and no later non-canceled season held) gets next season's pass: `source: "renewal"`, `renews_job_id`, both visits plus the inspection if the old pass had it, preferences carried, no day, no time, no person. One event, `job.sold` with `auto: true`. Nothing is texted, emailed, charged or raised on Home. No migration.
+- **Unscheduled.** Rows show "Wants Early May" for a pass visit with a preference; sorts Oldest, Newest, Name, Town, Preference.
+- **Suggestions.** `schedule.suggest` keeps a pass visit's suggested days inside its preference's dates in the pass's season, falling back to the unrestricted days when the dates have passed or hold no open day. The customer's own offers are untouched.
+- **Words.** The pass page reads "Your pass renews by itself each year." Not touched, still open: the Terms page ("does not renew on its own"), the renewal email and the `?renew=` checkout.
+- **Known edge.** The daily card-expiry email may now include a carried-on pass among the customer's passes with visits ahead; it is the same one email per customer and card as before.
