@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import type { RowData } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ChevronDown, Download, Search, SlidersHorizontal, X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { ArrowDown, ArrowUp, Download, Search, SlidersHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { FilterChip } from "./FilterChip"
 import { downloadCsv, rowsToCsv } from "./data-grid-csv"
 import { PhoneFilterButton, PhoneFilterSheet } from "./PhoneList"
 import { SELECT_COLUMN, headerText, type GridTable } from "./data-grid-table"
@@ -69,59 +69,10 @@ function SearchBox<T extends RowData>({ table, search, disabled }: Pick<ToolbarP
   )
 }
 
-function FilterChip<T extends RowData>({ table, filter, disabled }: { table: GridTable<T>; filter: GridFilter; disabled?: boolean }) {
+function GridFilterChip<T extends RowData>({ table, filter, disabled }: { table: GridTable<T>; filter: GridFilter; disabled?: boolean }) {
   const column = table.getColumn(filter.column)
   const chosen = (column?.getFilterValue() as string[] | undefined) ?? []
-  const active = chosen.length > 0
-  const summary = filter.options.filter((o) => chosen.includes(o.value)).map((o) => o.label).join(", ")
-  return (
-    <span
-      data-slot="data-grid-chip"
-      className={cn(
-        "inline-flex h-9 items-center rounded-lg border type-admin-label",
-        active ? "border-primary/40 bg-primary/10 text-primary-deep" : "border-border bg-background text-foreground",
-      )}
-    >
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            data-active={active}
-            disabled={disabled}
-            className="inline-flex h-full cursor-pointer items-center gap-1 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {active ? `${filter.label}: ${summary}` : filter.label}
-            <ChevronDown className="size-3.5" aria-hidden />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {filter.options.map((option) => (
-            <DropdownMenuCheckboxItem
-              key={option.value}
-              checked={chosen.includes(option.value)}
-              onSelect={keepOpen}
-              onCheckedChange={(checked) =>
-                column?.setFilterValue(checked ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))
-              }
-            >
-              {option.label}
-            </DropdownMenuCheckboxItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {active && (
-        <button
-          type="button"
-          aria-label={`Clear ${filter.label} filter`}
-          disabled={disabled}
-          onClick={() => column?.setFilterValue(undefined)}
-          className="flex h-full cursor-pointer items-center pr-2 pl-1 hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="size-3.5" aria-hidden />
-        </button>
-      )}
-    </span>
-  )
+  return <FilterChip label={filter.label} options={filter.options} chosen={chosen} disabled={disabled} onChange={(next) => column?.setFilterValue(next)} onClear={() => column?.setFilterValue(undefined)} />
 }
 
 function ColumnsMenu<T extends RowData>({ table, nameId, disabled }: Pick<ToolbarProps<T>, "table" | "nameId" | "disabled">) {
@@ -233,7 +184,7 @@ export function DataGridToolbar<T extends RowData>({ table, nameId, search, filt
     <div data-slot="data-grid-toolbar" className="flex flex-wrap items-center gap-2">
       <SearchBox table={table} search={search} disabled={disabled} />
       {filters.map((filter) => (
-        <FilterChip key={filter.column} table={table} filter={filter} disabled={disabled} />
+        <GridFilterChip key={filter.column} table={table} filter={filter} disabled={disabled} />
       ))}
       {anyActive && (
         <Button variant="ghost" size="compact" onClick={clear} disabled={disabled}>

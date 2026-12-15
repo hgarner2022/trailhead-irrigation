@@ -14,6 +14,8 @@ export interface GridColumn {
   caption?: string
   /** "Erie 3, Lafayette 2": the towns in the day, under the caption */
   towns?: string
+  /** a quiet mark on the day's head, with its words ("Preference: Early May"): the day is one the visit under the pointer was asked for. A bar over the day, never colour alone: the words are its title and are read aloud */
+  mark?: string
   /** each person's own open time and driving for the day, by person id, shown under their name */
   stats?: Record<string, ColumnStat>
 }

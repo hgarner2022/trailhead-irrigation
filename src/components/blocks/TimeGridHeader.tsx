@@ -66,6 +66,12 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
       {column.today && <span className="sr-only">, today</span>}
     </span>
   )
+  const mark = column.mark && (
+    <span data-slot="day-mark" title={column.mark} className="cal-fade pointer-events-none absolute inset-x-0 top-0 flex h-full flex-col bg-primary/8">
+      <span aria-hidden className="h-[3px] w-full bg-primary" />
+      <span className="sr-only">{column.mark}</span>
+    </span>
+  )
   const chipEl = chip && <span data-slot="day-count" className={cn("type-admin-dense truncate tabular-nums", chip === "Full" ? "font-semibold text-warning-ink" : "text-muted-foreground")}>{chip}</span>
   if (variant === "week") {
     const lines = dayDetailLines(column, people)
@@ -78,8 +84,9 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
       <span className="inline-flex min-h-8 items-baseline gap-2 px-2">{label}{chipEl}</span>
     )
     return (
-      <div data-slot="day-head" data-variant="week" className="flex min-w-0 flex-col">
-      <div className="flex min-w-0 items-center justify-center px-1 pb-0.5 pt-1.5">
+      <div data-slot="day-head" data-variant="week" data-marked={column.mark ? "true" : undefined} className="relative flex min-w-0 flex-col">
+      {mark}
+      <div className="relative flex min-w-0 items-center justify-center px-1 pb-0.5 pt-1.5">
         {lines.length ? (
           <HoverCard openDelay={250} closeDelay={80}>
             <HoverCardTrigger asChild>{trigger}</HoverCardTrigger>
@@ -94,8 +101,9 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
     )
   }
   return (
-    <div data-slot="day-head" data-variant="day" className="flex min-w-0 flex-col items-stretch gap-1 px-1 pb-2 pt-2">
-      <div className="flex min-w-0 items-baseline justify-center gap-2">
+    <div data-slot="day-head" data-variant="day" data-marked={column.mark ? "true" : undefined} className="relative flex min-w-0 flex-col items-stretch gap-1 px-1 pb-2 pt-2">
+      {mark}
+      <div className="relative flex min-w-0 items-baseline justify-center gap-2">
         {label}
         {chipEl}
       </div>

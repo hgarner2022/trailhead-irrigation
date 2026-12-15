@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useCalendarKeys } from "@/components/blocks/use-calendar-keys"
 import { useMedia } from "@/components/blocks/use-media"
 import type { ExternalDrop, MoveEvent, ResizeEvent } from "@/components/blocks/time-grid-types"
-import type { UnscheduledJob } from "@/components/blocks/scheduler-panels-types"
+import type { Opening, UnscheduledJob } from "@/components/blocks/scheduler-panels-types"
+import { FOLD_AFTER_DAYS } from "@/components/blocks/unscheduled-worklist-model"
 import type { MoneyOf } from "./schedule-admin-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
 import { openingsOfOffers, suggestionOfOffers, type OffersByVisit } from "@/lib/admin/schedule-offers"
-import { placementProblems, protoStateOf, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
+import { metaOfJob, placementProblems, protoStateOf, visitOfJob, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
@@ -68,6 +69,10 @@ export interface ProtoInitial {
   listFilters?: { column: string; values: string[] }[]
   /** the note for a day outside a service's dates (the walkthrough's Settings); the live page has none yet */
   outside?: (kind: string, day: string) => string | null
+  /** the two older stories of the Schedule all preview keep its footer button; nothing else draws it (Hannah, Dec 14 2026: no Schedule all) */
+  legacyScheduleAll?: boolean
+  /** stories: how the Unscheduled worklist opens (its grouping and filters) */
+  worklist?: { groupBy?: "preference" | "town"; filters?: { service?: string[]; town?: string[]; preference?: string[]; query?: string } }
   /** the view and day are kept in the address (`?view=`, `?day=`, `?week=`) and follow the browser's Back */
   address?: boolean
 }
@@ -216,13 +221,27 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   }, [state, people, today, init.outside, init.live])
 
   /** the Unscheduled rows with their one suggested line: the prototype's own on its fixture world, the server's rule on the live page (none until it answers, none when it has no open day) */
-  const jobs: (UnscheduledJob & { pickId?: string })[] = useMemo(
-    () => state.unscheduled.map((j) => {
-      const s = init.live ? suggestionOfOffers(init.live.offers?.[j.id], people) : suggestionFor(j, { state, people, today, outside: init.outside })
-      return { ...j, suggestion: s?.words, pickId: s?.rowId }
-    }),
-    [state, people, today, init.outside, init.live],
-  )
+  const jobs: (UnscheduledJob & { pickId?: string; pick?: Opening })[] = useMemo(() => {
+    if (init.live) return state.unscheduled.map((j) => { const s = suggestionOfOffers(init.live!.offers?.[j.id], people); return { ...j, suggestion: s?.words, pickId: s?.rowId } })
+    // The prototype recommends one time per row and never the same time twice: the rows are read in the list's order (Preference, town, name) and each takes its time on a calendar that already
+    // holds the times recommended above it, so a town's rows fill a day side by side. Inside the Preference's days where it has one. A season that is still far off gets none yet.
+    const far = (j: UnscheduledJob) => Boolean(j.preference) && (Date.parse(j.preference!.opens) - Date.parse(today)) / 86_400_000 > FOLD_AFTER_DAYS
+    const order = [...state.unscheduled].filter((j) => !far(j)).sort((a, b) => (a.preference?.from ?? "").localeCompare(b.preference?.from ?? "") || a.town.localeCompare(b.town) || a.customer.localeCompare(b.customer))
+    const found = new Map<string, NonNullable<ReturnType<typeof suggestionFor>>>()
+    let visits = state.visits
+    const meta = { ...state.meta }
+    for (const j of order) {
+      const s = suggestionFor(j, { state: { visits, timeOff: state.timeOff, meta }, people, today, outside: init.outside, prefer: j.preference })
+      if (!s) continue
+      found.set(j.id, s)
+      const personId = people.find((x) => x.name === s.row.personName)?.id
+      if (!personId) continue
+      const [h, m] = s.row.start.split(":").map(Number) as [number, number]
+      visits = [...visits, visitOfJob(j, { day: s.row.day, personId, start: h * 60 + m })]
+      meta[j.id] = metaOfJob(j)
+    }
+    return state.unscheduled.map((j) => ({ ...j, suggestion: found.get(j.id)?.words, pickId: found.get(j.id)?.rowId, pick: found.get(j.id)?.row }))
+  }, [state, people, today, init.outside, init.live])
   const jobsRef = useRef(jobs)
   useEffect(() => { jobsRef.current = jobs })
 
@@ -254,6 +273,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
+    legacyScheduleAll: init.legacyScheduleAll, worklistInit: init.worklist,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,
   }
 }

@@ -23,6 +23,8 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const visits = useMemo(() => state.visits.filter((b) => p.shown.some((x) => x.id === b.personId)), [state.visits, p.shown])
   const timeOff = useMemo(() => state.timeOff.filter((o) => p.shown.some((x) => x.id === o.personId)), [state.timeOff, p.shown])
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
+  // the visit under the pointer in Unscheduled: the days its customer asked for (the Preference) carry a quiet mark on their heads
+  const asked = p.live ? undefined : state.unscheduled.find((j) => j.id === p.hoverId)?.preference
   const listData = useMemo(() => adminDataOf({ visits, meta: state.meta }, p.people, p.moneyOf), [visits, state.meta, p.people, p.moneyOf])
   // List is the product's own visits grid over this calendar; a row opens the visit as a block does
   if (view === "list") {
@@ -59,7 +61,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       people={p.shown}
       allPeople={p.people}
       personRow={false}
-      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff)}
+      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: `Preference: ${asked.label}` } : c))}
       blocks={lockedOf(visits.filter((b) => b.start !== null))}
       // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
       anytime={lockedOf(visits.filter((b) => b.start === null))}

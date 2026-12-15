@@ -25,6 +25,8 @@ export interface SidePanelProps {
   pills?: ReactNode
   /** The record this one was opened from: "‹ Andrea Reyes" above the title, which goes back to it */
   back?: { label: string; onClick: () => void }
+  /** Pinned between the header and the scrolling body: the controls of a list that must stay in reach while it scrolls (the Unscheduled list's search, filters and Group by) */
+  toolbar?: ReactNode
   children: ReactNode
   /** Pinned under the scrolling body: the primary button first, then the secondary ones */
   footer?: ReactNode
@@ -107,7 +109,7 @@ export function SidePanelLayout({ panel, children, className }: { panel: ReactNo
 }
 
 /** One header, one body, one footer: the same in the drawer and the sheet. */
-function Frame({ title, description, pills, back, children, footer }: Pick<SidePanelProps, "title" | "description" | "pills" | "back" | "children" | "footer">) {
+function Frame({ title, description, pills, back, toolbar, children, footer }: Pick<SidePanelProps, "title" | "description" | "pills" | "back" | "toolbar" | "children" | "footer">) {
   return (
     <>
       <SheetHeader className="flex-row items-start gap-3 border-b border-border px-6 py-4">
@@ -128,6 +130,7 @@ function Frame({ title, description, pills, back, children, footer }: Pick<SideP
           </Button>
         </SheetClose>
       </SheetHeader>
+      {toolbar ? <div data-slot="side-panel-toolbar" className="border-b border-border px-6 py-3">{toolbar}</div> : null}
       <div role="region" aria-label={`${title} details`} tabIndex={0} className={BODY}>
         {children}
       </div>
@@ -136,7 +139,7 @@ function Frame({ title, description, pills, back, children, footer }: Pick<SideP
   )
 }
 
-function Drawer({ open, onOpenChange, title, description, pills, back, children, footer, className }: SidePanelProps) {
+function Drawer({ open, onOpenChange, title, description, pills, back, toolbar, children, footer, className }: SidePanelProps) {
   const panel = useRef<PanelImperativeHandle>(null)
   const { content, ...handoff } = useFocusHandoff()
   const remember = useCallback(() => {
@@ -183,7 +186,7 @@ function Drawer({ open, onOpenChange, title, description, pills, back, children,
             groupResizeBehavior="preserve-pixel-size"
             className={cn("flex flex-col border-l border-border bg-background shadow-lg", className)}
           >
-            <Frame title={title} description={description} pills={pills} back={back} footer={footer}>
+            <Frame title={title} description={description} pills={pills} back={back} toolbar={toolbar} footer={footer}>
               {children}
             </Frame>
           </ResizablePanel>
@@ -193,7 +196,7 @@ function Drawer({ open, onOpenChange, title, description, pills, back, children,
   )
 }
 
-function PhoneSheet({ open, onOpenChange, title, description, pills, back, children, footer, className, side = "right" }: SidePanelProps & { side?: "right" | "bottom" }) {
+function PhoneSheet({ open, onOpenChange, title, description, pills, back, toolbar, children, footer, className, side = "right" }: SidePanelProps & { side?: "right" | "bottom" }) {
   const { content, ...handoff } = useFocusHandoff()
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -207,7 +210,7 @@ function PhoneSheet({ open, onOpenChange, title, description, pills, back, child
         className={cn("w-full gap-0 outline-none sm:max-w-none", side === "bottom" && "h-[85dvh] rounded-t-lg", className)}
         {...(description ? {} : { "aria-describedby": undefined })}
       >
-        <Frame title={title} description={description} pills={pills} back={back} footer={footer}>
+        <Frame title={title} description={description} pills={pills} back={back} toolbar={toolbar} footer={footer}>
           {children}
         </Frame>
       </SheetContent>
@@ -216,7 +219,7 @@ function PhoneSheet({ open, onOpenChange, title, description, pills, back, child
 }
 
 /** The docked variant from 1280: a plain `aside` beside the page, named by its title, with the same header, body and footer. */
-function Docked({ open, onOpenChange, title, description, pills, children, footer, className }: SidePanelProps) {
+function Docked({ open, onOpenChange, title, description, pills, toolbar, children, footer, className }: SidePanelProps) {
   if (!open) return null
   return (
     <aside aria-label={title} data-slot="side-panel" data-mode="docked" className={cn("flex h-full min-h-0 w-[360px] shrink-0 flex-col border-l border-border bg-background", className)}>
@@ -230,6 +233,7 @@ function Docked({ open, onOpenChange, title, description, pills, children, foote
           <X className="size-4" aria-hidden />
         </Button>
       </header>
+      {toolbar ? <div data-slot="side-panel-toolbar" className="border-b border-border px-4 py-3">{toolbar}</div> : null}
       <div role="region" aria-label={`${title} details`} tabIndex={0} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         {children}
       </div>

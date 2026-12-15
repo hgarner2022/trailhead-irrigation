@@ -303,11 +303,12 @@ export const ScheduleDialogFromBlock: Story = {
 }
 export const ScheduleDialogFromBlockPhone: Story = phone(ScheduleDialogFromBlock)
 
-/** A job with no day: its row says "Suggested: ..." and Schedule opens the same dialog with that row already picked. */
+/** A job with no day: its row says "Recommended: ..." and Schedule opens the same dialog with that row already picked. */
 export const ScheduleFromUnscheduledRow: Story = {
   name: "Schedule from an Unscheduled row (suggestion picked)",
   args: { panels: { unscheduled: true } },
   play: async () => {
+    await expect((await body().findAllByText(/^Recommended: /)).length).toBeGreaterThan(0)
     await userEvent.click(await body().findByRole("button", { name: "Schedule Ana Ruiz" }))
     await expect(await body().findByRole("dialog", { name: "Schedule visit" })).toBeInTheDocument()
     await expect(await within(await body().findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio", { checked: true })).toHaveLength(1)
@@ -349,7 +350,7 @@ export const DropFromUnscheduled: Story = {
   // next week, Tuesday: nothing booked, so a two-hour job fits anywhere
   args: { panels: { unscheduled: true }, toastSeconds: 0, day: "2026-11-16" },
   play: ({ canvasElement }) => explainFailure("Drop a row from Unscheduled", async () => {
-    const row = await within(canvasElement).findByText("Ana Ruiz · Louisville")
+    const row = await within(canvasElement).findByText("Ana Ruiz")
     const handle = row.closest("[data-unscheduled-id]")!.firstElementChild!
     const col = canvasElement.querySelector('[data-slot="time-grid-column"][data-day="2026-11-17"][data-person="person_truck-1"]')!.getBoundingClientRect()
     const from = handle.getBoundingClientRect()
@@ -378,7 +379,8 @@ export const ShortcutsHelp: Story = {
 /** Schedule all N: where each job with no day would go, from the same rule; each row can be removed and the rest are planned again. */
 export const ScheduleAll: Story = {
   name: "Schedule all",
-  args: { panels: { unscheduled: true }, toastSeconds: 0 },
+  // the old preview, kept as it was reviewed; nothing else in the prototype draws its button (Hannah, Dec 14 2026: no Schedule all)
+  args: { panels: { unscheduled: true }, toastSeconds: 0, legacyScheduleAll: true },
   play: async () => {
     // three jobs wait for a day since the admin's Nov 26 merge (the job that waited on a price is a Draft quote now, not a job)
     await userEvent.click(await body().findByRole("button", { name: "Schedule all 3" }))

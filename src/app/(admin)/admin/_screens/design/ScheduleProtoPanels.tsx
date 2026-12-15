@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useState } from "react"
+import { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import { conflictMap } from "@/components/blocks/time-grid-model"
 import { ExternalJobDraggable } from "@/components/blocks/ExternalJobDraggable"
 import { MapPanel } from "@/components/blocks/MapPanel"
@@ -10,9 +10,12 @@ import { VisitPeek } from "@/components/blocks/VisitPeek"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { visitWhen } from "./schedule-prototype-model"
 import { dayLabel } from "@/lib/admin/calendar"
+import { shortDay } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { personDay } from "./schedule-engine"
-import { mapDayOf, mapDayWords, mondayOf, visitsOf, weekDaysShown } from "./schedule-prototype-view"
+import { mapDayOf, mapDayWords, mondayOf, rangeWords, visitsOf, weekDaysShown } from "./schedule-prototype-view"
+import { daysInPreference } from "@/components/blocks/unscheduled-worklist-model"
+import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import type { Proto } from "./use-schedule-prototype"
 
 // Beside and over the calendar (docs/plans/2026-11-25-scheduler-design.md, 7.6). `SchedulePeek` is the peek of the visit just clicked: from 768 a light card that floats over the calendar's own
@@ -22,7 +25,8 @@ import type { Proto } from "./use-schedule-prototype"
 // lights the same visit in both: they read one `hoverId`.
 
 const GRID_HEIGHT = "h-[max(40rem,min(48rem,calc(100dvh-11rem)))]"
-const ASIDE = "h-auto min-h-0 w-full flex-1 basis-0 overflow-hidden border-l-0 border-t first:border-t-0"
+// below 1280 the same classes land on the bottom sheet: it keeps its own height for a short list and stops at 85% of the screen for a long one, where its body scrolls
+const ASIDE = "h-auto min-h-0 w-full flex-1 basis-0 overflow-hidden border-l-0 border-t first:border-t-0 max-xl:max-h-[85dvh]"
 const FLOAT = "cal-enter absolute top-3 right-3 z-30 h-auto max-h-[calc(100%-1.5rem)] w-[360px] overflow-hidden rounded-lg border border-border shadow-xl"
 const ANCHORED = "cal-enter relative h-auto min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border"
 
@@ -88,6 +92,21 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const mapOpen = p.panels.map
   const hover = p.hoverId
   const weekDays = p.view === "week" ? weekDaysShown(mondayOf(p.day), p.shown, state.visits) : []
+  // the Unscheduled worklist (the prototype; the live page keeps the plain list): the rows left after its filters are the pins the map shows
+  const [left, setLeft] = useState<string[] | null>(null)
+  const onFiltered = useCallback((ids: string[] | null) => setLeft(ids), [])
+  const pins = useMemo(() => (left ? state.unscheduled.filter((j) => left.includes(j.id)) : state.unscheduled), [left, state.unscheduled])
+  const { setDay, setPanel, today, worklistInit } = p
+  const onScreen = (p.view === "week" ? weekDays : p.view === "day" ? [p.day] : []).join("|")
+  const byWeek = p.view === "week"
+  // A Preference with no day on screen offers the way to its first days, in the toolbar's own words ("Week of Apr 12"; on the Day view the day, "Thu, Apr 15"). Below 1280 the list is a
+  // sheet over the calendar, so it steps aside to show where the person asked to go.
+  const weekOf = useCallback(
+    (pref: JobPreference) => (!onScreen || daysInPreference(onScreen.split("|"), pref).length ? null : { label: byWeek ? rangeWords("week", pref.from) : shortDay(pref.from), go: () => (setDay(pref.from), wide || setPanel("unscheduled", false)) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setPanel is made on every render and reads nothing that changes what it does here
+    [onScreen, byWeek, setDay, wide],
+  )
+  const worklist = useMemo(() => ({ today, weekOf, onFiltered, defaultGroupBy: worklistInit?.groupBy, defaultFilters: worklistInit?.filters }), [today, weekOf, onFiltered, worklistInit])
   const mapDay = p.view === "week" && p.mapPick && weekDays.includes(p.mapPick) ? p.mapPick : mapDayOf(p.view, p.day, p.today)
   const content = (
     <>
@@ -108,8 +127,9 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
               )
             : undefined
         }
-        // the live Schedule has no Schedule all: the planner's times cannot be sent without telling every customer (docs/DESIGN.md, "The live Schedule")
-        onScheduleAll={p.live ? undefined : () => p.setDialog({ kind: "schedule-all" })}
+        worklist={p.live ? undefined : worklist}
+        // No Schedule all (Hannah, Dec 14 2026): the live Schedule never had it, and the prototype draws it only for the two older stories that still show its preview
+        onScheduleAll={!p.live && p.legacyScheduleAll ? () => p.setDialog({ kind: "schedule-all" }) : undefined}
       />
       <MapPanel
         className={ASIDE}
@@ -118,7 +138,7 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
         stops={visitsOf(state.visits, state.meta, mapDay).filter((v) => p.shown.some((x) => x.id === v.personId))}
         peopleMenu={false}
         people={[...p.people]}
-        unscheduled={unscheduledOpen || !wide ? state.unscheduled : undefined}
+        unscheduled={unscheduledOpen || !wide ? pins : undefined}
         day={mapDayWords(mapDay)}
         days={weekDays.map((d) => ({ day: d, label: dayLabel(d) }))}
         dayValue={mapDay}

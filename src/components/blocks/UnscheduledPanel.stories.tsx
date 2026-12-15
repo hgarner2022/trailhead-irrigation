@@ -1,8 +1,9 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn } from "storybook/test"
+import { expect, fn, within } from "storybook/test"
 import { UnscheduledPanel, type UnscheduledPanelProps } from "./UnscheduledPanel"
 import { UNSCHEDULED } from "./scheduler-panels-fixtures"
+import { SEASON_JOBS, SEASON_TODAY } from "./unscheduled-season-fixture"
 
 // The Schedule's Unscheduled list, docked at the right from 1280 (the week narrows, nothing is covered) and a sheet from the bottom on a phone. Each state has a 1280 story and a 375 twin.
 const LAPTOP = { viewport: { value: "laptop", isRotated: false } }
@@ -57,3 +58,38 @@ export const RowLitFromOutsidePhone: Story = { ...RowLitFromOutside, globals: PH
 /** The calendar's drag library hands each row its props; the row is marked draggable and shows a grip. */
 export const DraggableRows: Story = { args: { dragProps: (id) => ({ "aria-roledescription": "draggable", id: `drag-${id}` }) } }
 export const DraggableRowsPhone: Story = { ...DraggableRows, globals: PHONE }
+
+// The season's worklist (the design of Dec 15 2026): the same panel with `worklist`, over 45 visits with no day in early April. Search, the three filters and Group by are pinned under the
+// heading; the groups' headings stick while their rows scroll; October starts folded. There is no sort and no Schedule all.
+const TIMES = ["Thu, Apr 15 at 1:00 pm · Ryan", "Fri, Apr 16 at 11:00 am · Aaron", "Mon, May 3 at 8:00 am · Ryan", "Tue, May 4 at 9:30 am · Aaron"]
+const worklist: Story = {
+  args: { jobs: SEASON_JOBS.map((j, i) => (j.preference?.label.includes("May") ? { ...j, suggestion: `Recommended: ${TIMES[i % 4]}` } : j)), onScheduleAll: undefined, worklist: { today: SEASON_TODAY } },
+}
+/** The list alone, 45 rows: grouped by Preference, the one-off jobs first, October folded. */
+export const Worklist: Story = {
+  ...worklist,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { name: "Unscheduled (45)" })).toBeInTheDocument()
+    await expect(canvas.getAllByRole("listitem").filter((li) => li.getAttribute("data-slot") === "unscheduled-row")).toHaveLength(39)
+    await expect(canvas.queryByRole("button", { name: /^Schedule all/ })).toBeNull()
+    await expect(canvas.queryByRole("radio", { name: "Oldest" })).toBeNull()
+  },
+}
+export const WorklistPhone: Story = { ...worklist, globals: PHONE }
+/** Grouped by town: the Preference is a chip on the row. */
+export const WorklistByTown: Story = { ...worklist, args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultGroupBy: "town" } } }
+export const WorklistByTownPhone: Story = { ...WorklistByTown, globals: PHONE }
+/** The Town filter open: every town with how many visits it holds; the menu stays open while several are ticked. */
+export const WorklistFilterMenuOpen: Story = {
+  ...worklist,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Town" }))
+    const menu = within(await within(document.body).findByRole("menu"))
+    await userEvent.click(menu.getByRole("menuitemcheckbox", { name: /Erie/ }))
+    await userEvent.click(menu.getByRole("menuitemcheckbox", { name: /Firestone/ }))
+    await expect(await canvas.findByText(`${SEASON_JOBS.filter((j) => j.town === "Erie" || j.town === "Firestone").length} of 45`)).toBeInTheDocument()
+  },
+}
+/** A search that matches nobody. */
+export const WorklistNoMatch: Story = { ...worklist, args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultFilters: { query: "Zimmer" } } } }
+export const WorklistNoMatchPhone: Story = { ...WorklistNoMatch, globals: PHONE }

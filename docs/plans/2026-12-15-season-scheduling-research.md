@@ -109,8 +109,8 @@ Not a design yet. The direction the research supports:
 ## Part 4. Decisions for Hannah, one at a time
 
 1. Switch off the old automatic scheduler now? **Yes (Hannah, Dec 15 2026). Done: the daily job no longer starts it.**
-2. When are next year's visits made: when both of this year's are done, or on one day each year?
-3. Does a pass visit show as "needs a day" only when its time is near? How near?
+2. When are next year's visits made? **When both of this year's are done (Hannah, Dec 15 2026).**
+3. Does a pass visit show as "needs a day" only when its time is near? **Not Hannah's to decide ("I have no idea. Research this."). Decided from the research: yes. Future visits stay off Ryan's to-do until about a month before their Preference, matching the norm (a separate due list) and the lead time the app already used (four weeks for spring). A setting, changeable.**
 4. Who picks the day: Ryan always, or may the customer pick from a link when their time is near?
 5. How much may the app do in one go: one visit at a time with a suggestion, or a previewed batch for one town and week?
 6. When the customer changes the day themselves, are they offered days near their Preference or any open day?

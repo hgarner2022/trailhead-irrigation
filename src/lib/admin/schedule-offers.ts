@@ -47,6 +47,12 @@ export function suggestionWords(row: Pick<Opening, "day" | "start" | "personName
   return `Suggested: ${shortDay(row.day)}, ${clockWords(h * 60 + m)} with ${firstNameOf(row.personName) ?? row.personName}`
 }
 
+/** "Recommended: Tue, May 4 at 9:30 am · Ryan": the same line in the word the Schedule dialog uses for the best time (the Unscheduled worklist, design of Dec 15 2026; the live row still says Suggested). */
+export function recommendedWords(row: Pick<Opening, "day" | "start" | "personName">): string {
+  const [h, m] = row.start.split(":").map(Number) as [number, number]
+  return `Recommended: ${shortDay(row.day)} at ${clockWords(h * 60 + m)} · ${firstNameOf(row.personName) ?? row.personName}`
+}
+
 /** The suggestion for a visit: the rule's preselected day, else nothing (not asked about yet, or no open day in its dates). */
 export function suggestionOfOffers(days: readonly OfferedDay[] | undefined, knownPeople?: readonly { id: string }[]): { rowId: string; words: string } | null {
   if (!days?.length) return null
