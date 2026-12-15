@@ -219,7 +219,7 @@ describe("an invoice's Checkout Session completed", () => {
     expect(more).toEqual([])
     expect(receipt).toMatchObject({ channel: "email", to: "dana@example.com", key: `payment-${row!.id}`, status: "queued", subject: "Receipt: $145 for your repair at 847 Main St" })
     expect(receipt!.body).toContain("Visa ending 4242")
-    expect(receipt!.body).toContain("Repair: $145")
+    expect(receipt!.body).toMatch(/Repair {2,}\$145/)
     expect(await paidEvents(invoice.id)).toHaveLength(1)
     // The story of the payment: the payment row, the invoice it settled, and the card it kept, each by the system.
     expect(await eventsOf(db, { kind: "payment.succeeded", jobId: visit.jobId })).toMatchObject([{ about: "payment", aboutId: row!.id, customerId: "c100", visitId: null, who: "system", detail: { amount: 145, method: "card_now", invoiceNumber: invoice.number, cardKept: true } }])
