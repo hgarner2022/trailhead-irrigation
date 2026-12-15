@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, notInArray } from "drizzle-orm"
+import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { KIND_MINUTES, NOT_DONE_REASONS, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
@@ -9,6 +9,11 @@ import { enqueueGeocode } from "@/lib/geocode"
 import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
+import { readAppUrl } from "@/lib/env"
+import { baseData } from "@/lib/messaging/data"
+import { messageChannel, queueMessage } from "@/lib/messaging/queue"
+import { visitLinkUrl } from "@/lib/messaging/tokens"
+import { kindName } from "@/lib/pass/server/messages"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { serviceCost } from "@/lib/services"
 import { ApiError, notFound } from "../../core/errors"
@@ -122,17 +127,41 @@ export const visitsUpdate = defineHandler({
   },
 })
 
+/** What the customer paid that stays as it is: this visit's own payments and any made on the job as a whole (as the customer's own cancel counts it). */
+async function paidOnVisit(ctx: Parameters<typeof loadVisit>[0], jobId: string, visitId: string): Promise<number> {
+  const rows = await ctx.db.select({ amount: s.charge.amount }).from(s.charge).where(and(eq(s.charge.organizationId, ctx.organizationId), eq(s.charge.jobId, jobId), eq(s.charge.status, "succeeded"), or(eq(s.charge.visitId, visitId), isNull(s.charge.visitId))))
+  return Math.max(rows.reduce((sum, r) => sum + r.amount, 0), 0)
+}
+
+/** The visit's day, read before the cancel clears it, goes in the message. Queues the one "visit canceled by us" message and answers how it goes, or null when the customer cannot be reached (nothing is queued and the cancel is not refused). */
+async function tellCanceledByUs(ctx: Parameters<typeof loadVisit>[0], visit: typeof s.visit.$inferSelect, address: string, note: string | undefined): Promise<"sms" | "email" | null> {
+  const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, visit.customerId), eq(s.customer.organizationId, ctx.organizationId)))
+  if (!customer) return null
+  const channel = await messageChannel(ctx.db, customer, "visit-cancelled-by-us")
+  if (!channel) return null
+  const origin = readAppUrl()
+  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), ...(note ? { note } : {}) }
+  const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled-by-us", key: visit.id, data })
+  return queued ? channel : null
+}
+
 export const visitsCancel = defineHandler({
   name: "visits.cancel",
   tech: { refs: (i) => [["visit", i.id]] },
   method: "POST",
   path: "/visits/{id}/cancel",
   scope: "write",
-  summary: "Cancel one visit. Its day is freed and a charge not yet made is not made. A pass's other visits stay; a job with no visit left is canceled with it.",
-  input: z.object({ id: Id, reason: z.string().trim().max(300).optional() }),
+  summary: "Cancel one visit. Its day is freed and a charge not yet made is not made. A pass's other visits stay; a job with no visit left is canceled with it. A cancel texts no one unless `notify` is true: then the customer gets one \"Visit canceled by us\" message (a text to the mobile, or the email when there is no mobile, a STOP or texts are paused; a customer who cannot be reached is simply not told, and the cancel still goes through), with the optional one-line `note` after the money sentence.",
+  input: z.object({
+    id: Id,
+    reason: z.string().trim().max(300).optional(),
+    notify: z.boolean().optional().describe("Tell the customer the visit is canceled. Default false: a cancel never texts on its own."),
+    note: z.string().trim().max(140).optional().describe("One line from Ryan, said in the message after what was and was not charged. Only with `notify`."),
+  }),
   output: VisitOut,
   async run(ctx, input) {
-    const { visit, isPassVisit } = await loadOpen(ctx, input.id, "cancelled")
+    if (input.note && !input.notify) throw new ApiError("invalid", "The note goes in the text. Leave it out when you do not text the customer.")
+    const { visit, isPassVisit, address } = await loadOpen(ctx, input.id, "cancelled")
     // What it gave up, read before its line is canceled.
     const gaveUp = await loadVisitPrice(ctx.db, ctx.organizationId, visit.id)
     await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false }).where(eq(s.visit.id, visit.id))
@@ -148,7 +177,9 @@ export const visitsCancel = defineHandler({
         await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "job", aboutId: visit.jobId, customerId: visit.customerId, jobId: visit.jobId, kind: "job.cancelled", detail: {}, who: whoOf(ctx), at: ctx.now })
       }
     }
-    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit-cancelled", detail: { name: visitName(visit.kind), reason: input.reason ?? null, day: visit.scheduledOn, amount: gaveUp } })
+    // Told only when a button that says so was pressed: one message per visit (the key), by text or by email, through the queue's own channel and consent rules.
+    const told = input.notify ? await tellCanceledByUs(ctx, visit, address, input.note) : null
+    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit-cancelled", detail: { name: visitName(visit.kind), reason: input.reason ?? null, day: visit.scheduledOn, amount: gaveUp, ...(told ? { told } : {}), ...(told && input.note ? { note: input.note } : {}) } })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
   },
 })

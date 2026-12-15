@@ -8,7 +8,7 @@ import { SMS_TEMPLATES, type SmsKind } from "@/sms/texts"
 import * as f from "./fixtures"
 import * as q from "../design/quote-messages"
 import { preferenceRequestEmail, preferenceRequestText } from "../design/preference-request"
-import { canceledByUsText, crewAssignedText, customerChangedText, quoteApprovedSms, quoteReminderSms, quoteSms, receiptText, refundText } from "./prototype-texts"
+import { crewAssignedText, customerChangedText, quoteApprovedSms, quoteReminderSms, quoteSms, receiptText, refundText } from "./prototype-texts"
 
 export type Journey = "Booking and visits" | "Billing" | "Requests and quotes" | "Season Pass" | "Marketing" | "Account" | "To the crew, not the customer"
 export type Channel = "text" | "email"
@@ -76,8 +76,8 @@ export const MESSAGES: MessageDef[] = [
     when: "When Ryan or the crew presses On my way on a visit that is today, once per visit per day. A text only: it means nothing as a later email.", text: sms("on-the-way", f.VISIT) },
   { id: "visit-cancelled", name: "Visit canceled by you", journey: "Booking and visits", kind: "visit-cancelled", channels: ["text", "email"], klass: "transactional", renderer: "src/sms/texts.ts, src/emails/account-messages.ts", exportName: "CanceledByYou",
     when: "When the customer cancels a visit from their Trailhead account, and when they skip a Season Pass visit. What was and was not charged, and how to add it back.", text: sms("visit-cancelled", f.VISIT_CANCELLED), current: live("visit-cancelled", f.VISIT_CANCELLED), proposed: () => proposed.visitCancelledEmail(f.VISIT_CANCELLED) },
-  { id: "canceled-by-us", name: "Visit canceled by us", journey: "Booking and visits", kind: "none", channels: ["text", "email"], klass: "transactional", renderer: "not built", prototype: ["text", "email"], exportName: "CanceledByUs",
-    when: "When the office cancels a visit. Today nothing is sent: the customer finds out by phone or not at all. Prototype: the fact, what was and was not charged, and the phone.", text: (first) => canceledByUsText(f.CANCELED_BY_US, { optOut: first }), proposed: () => proposed.canceledByUsEmail(f.CANCELED_BY_US) },
+  { id: "canceled-by-us", name: "Visit canceled by us", journey: "Booking and visits", kind: "visit-cancelled-by-us", channels: ["text", "email"], klass: "transactional", renderer: "src/sms/texts.ts, src/emails/design/messages.ts", exportName: "CanceledByUs",
+    when: "When the office cancels a visit and presses Cancel and text the customer (nothing is sent by Cancel without texting). A text to the mobile; an email when there is no mobile, after STOP or while texts are paused; nothing when there is neither. The fact, what was and was not charged, Ryan's one line when he typed one, and the phone.", text: sms("visit-cancelled-by-us", f.CANCELED_BY_US), current: live("visit-cancelled-by-us", f.CANCELED_BY_US), proposed: () => proposed.canceledByUsEmail(f.CANCELED_BY_US) },
   { id: "note-paused", name: "A text sent as an email", journey: "Booking and visits", kind: "any text kind", channels: ["email"], klass: "transactional", renderer: "src/emails/plain.ts", exportName: "TextSentAsEmail",
     when: "While texts are paused (Twilio error 30034): the text's own words go as an email in the same frame, so nothing is dropped.", current: live("on-the-way", f.PAUSED_TEXT), proposed: () => proposed.plainEmail(f.PAUSED_TEXT, "Ryan is on the way to 480 Briggs St for your repair") },
 

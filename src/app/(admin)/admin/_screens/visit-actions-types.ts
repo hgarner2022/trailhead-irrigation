@@ -122,7 +122,8 @@ export interface VisitActions {
   photos?: PhotoActions
   /** the visit's checklist: read when the card mounts, tick, note and a photo for one item */
   checklist?: ChecklistActions
-  cancel: (visitId: string, reason?: string) => Promise<Outcome>
+  /** `visits.cancel`: a cancel tells no one unless `opts.notify` (the dialog's "Cancel and text the customer"), with an optional one-line `note` */
+  cancel: (visitId: string, reason?: string, opts?: { notify?: boolean; note?: string }) => Promise<Outcome>
   /** `properties.update`: the yard's nine facts, from the customer panel's Property block */
   updateProperty: (propertyId: string, changes: YardChanges) => Promise<Outcome>
   /** `messages.refreshDelivery`: ask Twilio what became of the newest texts, from the Messages block's Check delivery button; answers how many were checked */

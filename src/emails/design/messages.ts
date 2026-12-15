@@ -4,7 +4,7 @@
 import { googleCalendarUrl } from "../calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "../editable"
 import {
-  ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, RYAN_DOES, SEE_JOB, SIGN_OFF, TEXT_RYAN_LINE, atVisitMoneyLine, dollars, longDay, moneyLine, timeText, whenText, whoIsComing,
+  ACCOUNT_NAME, ADD_CARD_LINE, BUSINESS, RYAN_DOES, SEE_JOB, SIGN_OFF, TEXT_RYAN_LINE, atVisitMoneyLine, dollars, longDay, moneyLine, noteLine, timeText, whenText, whoIsComing,
 } from "../format"
 import { doneWords, linesOf, sentence } from "../job-table"
 import { greetingLine, greetingName } from "../layout"
@@ -348,6 +348,8 @@ export interface CanceledByUsData {
   /** whole dollars already paid on the job; 0 when nothing was paid */
   paid: number
   visitUrl: string
+  /** Ryan's one line, said after the money sentence; the text carries it the same way */
+  note?: string
 }
 
 /** A visit the office canceled. The fact, what is and is not charged (the same two sentences as a canceled-by-you visit, without the promise), and the phone. */
@@ -358,7 +360,7 @@ export function canceledByUsEmail(d: CanceledByUsData): RenderedEmail {
     preheader: `Text or call Ryan at ${BUSINESS.phone}.`,
     title: `Your ${d.serviceName} is canceled`,
     lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${money}`,
-    parts: [paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
+    parts: [...(noteLine(d.note) ? [paragraph(noteLine(d.note))] : []), paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
     why: "You are getting this because a visit of yours was canceled.",
   })
   return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }

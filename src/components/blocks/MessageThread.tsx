@@ -24,6 +24,7 @@ export const KIND_NAMES: Record<MessageKind, string> = {
   "purchase-confirmation": "Confirmation",
   "booking-confirmation": "Booking confirmation",
   "visit-cancelled": "Visit canceled",
+  "visit-cancelled-by-us": "Visit canceled by us",
   "date-set": "Date set",
   "date-moved": "Date moved",
   "day-before": "Reminder",

@@ -35,10 +35,14 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   "card-expiring": { ...base, card: "Visa ending 4242", cardState: "expires in July 2027", left: 190, updateUrl: "https://billing.stripe.com/s/2" },
   cancelled: { ...base, season: 2027 },
   "visit-cancelled": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0 },
+  "visit-cancelled-by-us": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` },
   renewal: { ...base, season: 2028, town: "Erie", buyUrl: `${origin}/season-pass` },
   "not-closed-crew": { origin, visits: [{ customer: "Andrea", name: "spring turn-on", day: "2027-05-04", town: "Erie" }, { customer: "Ben", name: "fall blowout", day: "2027-10-04", town: "Lafayette" }] },
   "admin-alert": { origin, title: "Season Pass TH-2027-0014 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
 }
+
+/** Kinds whose email is built on the design layer (src/emails/design), which has its own frame and its own rules (src/emails/messages/design.test.ts): the old layout's logo, size and preheader checks do not apply to them. */
+const DESIGN_LAYER: readonly string[] = ["visit-cancelled-by-us"]
 
 const CUSTOMER_KINDS = (Object.keys(DATA) as (keyof typeof DATA)[]).filter((k) => k !== "not-closed-crew" && k !== "admin-alert")
 
@@ -63,7 +67,7 @@ describe.each(Object.keys(DATA) as (keyof typeof DATA)[])("%s", (kind) => {
     expect(r.html).toContain('role="presentation"')
     expect(r.html).toContain("137 Morgan Circle North")
     expect(r.html).toContain("(970) 692-7270")
-    expect(r.html).toContain("/images/logo-email.png")
+    if (!DESIGN_LAYER.includes(kind)) expect(r.html).toContain("/images/logo-email.png")
     expect(r.html).not.toMatch(/<(script|link)\b/)
     expect(r.html.match(/<style\b/g)).toHaveLength(1)
   })
@@ -492,7 +496,7 @@ describe("every email is on the one template", () => {
     expect(html.match(/class="cta"/g)).toHaveLength(1)
     expect(html.match(/border-radius:8px;background:/g)?.length).toBeGreaterThanOrEqual(1)
   })
-  it.each(kinds)("%s uses only the four sizes, the one font stack and 16px body text", (k) => {
+  it.each(kinds.filter((k) => !DESIGN_LAYER.includes(k)))("%s uses only the four sizes, the one font stack and 16px body text", (k) => {
     const { html } = make(k)
     const sizes = new Set([...html.matchAll(/font-size:(\d+)px/g)].map((m) => Number(m[1])))
     sizes.delete(1)
@@ -513,7 +517,7 @@ describe("every email is on the one template", () => {
     expect(html).toContain('href="tel:9706927270"')
     expect(html.indexOf("137 Morgan Circle North")).toBeGreaterThan(html.indexOf("<h1"))
   })
-  it.each(kinds)("%s carries a greeting only when it is a customer email with a name to use, and its preheader is not a line of its body", (k) => {
+  it.each(kinds.filter((k) => !DESIGN_LAYER.includes(k)))("%s carries a greeting only when it is a customer email with a name to use, and its preheader is not a line of its body", (k) => {
     const { html, text } = make(k)
     if (STAFF.includes(k) || k === "sign-in") {
       expect(html).not.toMatch(/>Hi /)

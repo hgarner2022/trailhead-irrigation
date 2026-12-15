@@ -197,7 +197,7 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const note = str(d.note)
       return `${name} marked not complete${why ? `, ${why.charAt(0).toLowerCase()}${why.slice(1)}` : ""}${note ? `: ${note}` : ""}`
     }
-    case "visit.cancelled": return `${name} canceled${e.who === "customer" ? " from the account" : ""}${str(d.reason) ? `, ${d.reason}` : ""}`
+    case "visit.cancelled": return `${name} canceled${e.who === "customer" ? " from the account" : ""}${str(d.reason) ? `, ${d.reason}` : ""}${d.told === "sms" || d.told === "email" ? `, customer told ${d.told === "email" ? "by email" : "by text"}` : ""}`
     case "visit.skipped": return `${name} skipped`
     case "visit.edited": return editWords(d)
     // "added a photo", "added 2 photos" (the timeline folds one person's run into one line and sets `count`); the line shows the actor beside it

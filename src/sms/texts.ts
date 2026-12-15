@@ -6,7 +6,8 @@
 // reminder is what the office may edit (`bodyOf` in src/emails/editable.ts); everything else here is locked.
 import { visitCancelledMoney } from "@/emails/account-messages"
 import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"
-import { ACCOUNT_NAME, TEXT_RYAN_LINE, monthDay, noteLine, shortDay, timeText } from "@/emails/format"
+import { ACCOUNT_NAME, BUSINESS, TEXT_RYAN_LINE, monthDay, noteLine, shortDay, timeText } from "@/emails/format"
+import type { CanceledByUsData } from "@/emails/design/messages"
 import { bodyOf, fillTemplate, type EditableMessage, type Overrides } from "@/emails/editable"
 import type { InvoiceData, QuoteData, VisitCancelledData, VisitData } from "@/emails/types"
 import { quoteApprovedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
@@ -69,6 +70,12 @@ export const invoiceReminderText = (d: InvoiceData, o?: TextOptions) =>
 /** The confirmation after a customer cancels a visit from their account: the fact, what is and is not charged and the account link. Not edited by the office. */
 export const visitCancelledText = (d: VisitCancelledData, o?: TextOptions) => `Trailhead: your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled. ${visitCancelledMoney(d.paid)} ${d.visitUrl ? `See your visit: ${d.visitUrl}` : `Your ${ACCOUNT_NAME}: ${d.accountUrl}`}${tail(o)}`
 
+/** The text after the office cancels a visit (docs/plans/2026-11-20-customer-messages-inventory.md row 8): the fact, what was and was not charged, Ryan's one line when he typed one, the phone and the visit's link. Not edited by the office. */
+export const visitCancelledByUsText = (d: CanceledByUsData, o?: TextOptions) => {
+  const note = noteLine(d.note)
+  return `Trailhead: your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled. ${visitCancelledMoney(d.paid)}${note ? ` ${note}` : ""} Text or call Ryan at ${BUSINESS.phone}. See your visit: ${d.visitUrl}${tail(o)}`
+}
+
 const dollarsOf = (n: number) => `$${n.toLocaleString("en-US")}`
 
 /** The facts a quote text is built from (`src/lib/portal/quote-words.ts`, Hannah's words); the data row is the quote email's. A quote has no deposit yet, so none is named. */
@@ -81,7 +88,7 @@ export const quoteRemindText = (d: QuoteData, o?: TextOptions) => `${quoteRemind
 /** The confirmation after the customer approves from the link. */
 export const quoteApprovedSendText = (d: QuoteData, o?: TextOptions) => `${quoteApprovedText(quoteFacts(d))}${tail(o)}`
 
-export const SMS_TEMPLATES = { "date-set": dateSetText, "date-moved": dateMovedText, "day-before": dayBeforeText, "date-confirm": dateConfirmText, "on-the-way": onTheWayText, invoice: invoiceText, "invoice-reminder": invoiceReminderText, "visit-cancelled": visitCancelledText, quote: quoteSendText, "quote-reminder": quoteRemindText, "quote-approved": quoteApprovedSendText }
+export const SMS_TEMPLATES = { "date-set": dateSetText, "date-moved": dateMovedText, "day-before": dayBeforeText, "date-confirm": dateConfirmText, "on-the-way": onTheWayText, invoice: invoiceText, "invoice-reminder": invoiceReminderText, "visit-cancelled": visitCancelledText, "visit-cancelled-by-us": visitCancelledByUsText, quote: quoteSendText, "quote-reminder": quoteRemindText, "quote-approved": quoteApprovedSendText }
 export type SmsKind = keyof typeof SMS_TEMPLATES
 
 /** Kinds with no email twin: a text or nothing (on my way means nothing a day later). */

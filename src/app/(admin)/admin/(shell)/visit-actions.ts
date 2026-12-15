@@ -125,7 +125,7 @@ export const markNotDone = async (visitId: string, reason: NotDoneReason, note?:
 export const editVisit = async (visitId: string, changes: { durationMinutes?: number; personId?: string; notes?: string; accessNote?: string }): Promise<ActionOutcome> =>
   act((ctx) => nothing(callApi(ctx, visitsUpdate, { id: visitId, ...changes })))
 
-export const cancelVisit = async (visitId: string, reason?: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, visitsCancel, { id: visitId, ...(reason ? { reason } : {}) })))
+export const cancelVisit = async (visitId: string, reason?: string, opts?: { notify?: boolean; note?: string }): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, visitsCancel, { id: visitId, ...(reason ? { reason } : {}), ...(opts?.notify ? { notify: true, ...(opts.note ? { note: opts.note } : {}) } : {}) })))
 
 export const sendText = async (customerId: string, visitId: string | undefined, text: string): Promise<ActionOutcome> =>
   act((ctx) => nothing(callApi(ctx, messagesSend, { customerId, kind: "note", text, ...(visitId ? { visitId } : {}) })), "tech")
