@@ -31,7 +31,7 @@ export interface UnscheduledJob {
   street?: string
   /** a Season Pass visit's Preference; a one-off job has none */
   preference?: JobPreference
-  /** the one quiet line of the best day and time, "Suggested: Thu, Nov 26, 9:00 am with Ryan"; the row's Schedule button opens the Schedule dialog on it */
+  /** the one quiet line of the best day and time, "Recommended: Thu, Nov 26 at 9:00 am · Ryan"; the row's Schedule button opens the Schedule dialog on it */
   suggestion?: string
 }
 

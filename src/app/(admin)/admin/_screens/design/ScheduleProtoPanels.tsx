@@ -92,7 +92,7 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const mapOpen = p.panels.map
   const hover = p.hoverId
   const weekDays = p.view === "week" ? weekDaysShown(mondayOf(p.day), p.shown, state.visits) : []
-  // the Unscheduled worklist (the prototype; the live page keeps the plain list): the rows left after its filters are the pins the map shows
+  // the Unscheduled worklist: the rows left after its filters are the pins the map shows
   const [left, setLeft] = useState<string[] | null>(null)
   const onFiltered = useCallback((ids: string[] | null) => setLeft(ids), [])
   const pins = useMemo(() => (left ? state.unscheduled.filter((j) => left.includes(j.id)) : state.unscheduled), [left, state.unscheduled])
@@ -112,7 +112,7 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
     <>
       <UnscheduledPanel
         // with the map open too, the worklist keeps the larger share of the column: its controls are pinned, so half would leave room for one row
-        className={p.live || !mapOpen ? ASIDE : `${ASIDE} xl:flex-[3]`}
+        className={!mapOpen ? ASIDE : `${ASIDE} xl:flex-[3]`}
         open={unscheduledOpen}
         onOpenChange={(o) => p.setPanel("unscheduled", o)}
         jobs={p.jobs}
@@ -128,12 +128,12 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
               )
             : undefined
         }
-        worklist={p.live ? undefined : worklist}
+        worklist={worklist}
         // No Schedule all (Hannah, Dec 14 2026): the live Schedule never had it, and the prototype draws it only for the two older stories that still show its preview
         onScheduleAll={!p.live && p.legacyScheduleAll ? () => p.setDialog({ kind: "schedule-all" }) : undefined}
       />
       <MapPanel
-        className={p.live || !unscheduledOpen ? ASIDE : `${ASIDE} xl:flex-[2]`}
+        className={!unscheduledOpen ? ASIDE : `${ASIDE} xl:flex-[2]`}
         open={mapOpen}
         onOpenChange={(o) => p.setPanel("map", o)}
         stops={visitsOf(state.visits, state.meta, mapDay).filter((v) => p.shown.some((x) => x.id === v.personId))}

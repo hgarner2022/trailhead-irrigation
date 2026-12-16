@@ -110,6 +110,9 @@ function storedHidden(people: ProtoWorld["people"]): string[] {
 
 export const personIdOf = (people: ProtoWorld["people"], name: string) => people.find((p) => p.name === name)?.id
 
+/** A Season Pass visit whose season opens more than a month from today: its group starts folded and it gets no Recommended time yet. */
+const isFar = (j: UnscheduledJob, today: string) => Boolean(j.preference) && (Date.parse(j.preference!.opens) - Date.parse(today)) / 86_400_000 > FOLD_AFTER_DAYS
+
 export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   const { world } = init
   const [store] = useState<WorldStore>(() => init.store ?? createWorldStore(() => protoStateOf(world, init.state)))
@@ -216,8 +219,10 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     if (!init.live) return best
     // The live page ranks nothing itself (the prototype's engine does not know a service's dates or the API's offer rule): the rows are the server's offered days, only to mark the dots, preselect the
     // rule's own day in the dialog and mark its start Recommended. The calendar stays free: every day and every half hour may be picked.
-    const rows = openingsOfOffers(init.live.offers?.[s.offerId ?? s.excludeId ?? ""] ?? [], people)
-    return { ...best, free: true, rows, forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: rows.some((r) => r.id === s.initialPickId) ? s.initialPickId : undefined }
+    const offered = init.live.offers?.[s.offerId ?? s.excludeId ?? ""] ?? []
+    const rows = openingsOfOffers(offered, people)
+    // a Preference none of whose days has an open time: the server answered the season's open days instead, and the dialog says so
+    return { ...best, free: true, rows, preferFull: offered.some((d) => d.outsidePreference), forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: rows.some((r) => r.id === s.initialPickId) ? s.initialPickId : undefined }
   }, [state, people, today, init.outside, init.live])
 
   /** the Unscheduled rows with their one suggested line: the prototype's own on its fixture world, the server's rule on the live page (none until it answers, none when it has no open day) */
@@ -225,8 +230,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     if (init.live) return state.unscheduled.map((j) => { const s = suggestionOfOffers(init.live!.offers?.[j.id], people); return { ...j, suggestion: s?.words, pickId: s?.rowId } })
     // The prototype recommends one time per row and never the same time twice: the rows are read in the list's order (Preference, town, name) and each takes its time on a calendar that already
     // holds the times recommended above it, so a town's rows fill a day side by side. Inside the Preference's days where it has one. A season that is still far off gets none yet.
-    const far = (j: UnscheduledJob) => Boolean(j.preference) && (Date.parse(j.preference!.opens) - Date.parse(today)) / 86_400_000 > FOLD_AFTER_DAYS
-    const order = [...state.unscheduled].filter((j) => !far(j)).sort((a, b) => (a.preference?.from ?? "").localeCompare(b.preference?.from ?? "") || a.town.localeCompare(b.town) || a.customer.localeCompare(b.customer))
+    const order = [...state.unscheduled].filter((j) => !isFar(j, today)).sort((a, b) => (a.preference?.from ?? "").localeCompare(b.preference?.from ?? "") || a.town.localeCompare(b.town) || a.customer.localeCompare(b.customer))
     const found = new Map<string, NonNullable<ReturnType<typeof suggestionFor>>>()
     let visits = state.visits
     const meta = { ...state.meta }
@@ -247,7 +251,12 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
 
   // the live page reads the server's offers after it has drawn: the Unscheduled rows once the panel is open, a visit when its Schedule dialog opens
   const askOffers = init.live?.askOffers
-  const waitingIds = state.unscheduled.map((j) => j.id).join("|")
+  // In the list's own order (Preference, town, name), because one answer never recommends the same time twice and the rows asked first take their times first. A season still far off is not asked
+  // about: its group is folded and its rows show no time yet.
+  const waitingIds = useMemo(
+    () => state.unscheduled.filter((j) => !isFar(j, today)).sort((a, b) => (a.preference?.from ?? "").localeCompare(b.preference?.from ?? "") || a.town.localeCompare(b.town) || a.customer.localeCompare(b.customer)).map((j) => j.id).join("|"),
+    [state.unscheduled, today],
+  )
   useEffect(() => {
     if (askOffers && panels.unscheduled && waitingIds) askOffers(waitingIds.split("|"))
   }, [askOffers, panels.unscheduled, waitingIds])

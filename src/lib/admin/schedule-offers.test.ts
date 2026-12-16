@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { recommendedId } from "@/components/blocks/find-a-time-model"
-import { openingsOfOffers, suggestionOfOffers, suggestionWords, type OfferedDay } from "./schedule-offers"
+import { openingsOfOffers, recommendedWords, suggestionOfOffers, type OfferedDay } from "./schedule-offers"
 
 const day = (d: string, over: Partial<OfferedDay> = {}): OfferedDay => ({ day: d, best: false, start: "09:00", end: "10:00", personId: "person_ryan", personName: "Ryan Garner", added: 0, ...over })
 const DAYS = [day("2027-04-26"), day("2027-04-27", { best: true, start: "16:30", end: "17:30", added: 4.4 }), day("2027-04-29", { start: "14:30", personId: "person_two", personName: "Tech Two" })]
@@ -31,8 +31,12 @@ describe("the server's offered days as the Schedule's openings", () => {
 
 describe("the suggestion line", () => {
   it("is the prototype's words for the rule's own day", () => {
-    expect(suggestionOfOffers(DAYS, PEOPLE)).toEqual({ rowId: "o-2027-04-27-16:30-person_ryan", words: "Suggested: Tue, Apr 27, 4:30 pm with Ryan" })
-    expect(suggestionWords({ day: "2027-04-26", start: "09:00", personName: "Tech Two" })).toBe("Suggested: Mon, Apr 26, 9:00 am with Tech")
+    expect(suggestionOfOffers(DAYS, PEOPLE)).toEqual({ rowId: "o-2027-04-27-16:30-person_ryan", words: "Recommended: Tue, Apr 27 at 4:30 pm · Ryan" })
+    expect(recommendedWords({ day: "2027-04-26", start: "09:00", personName: "Tech Two" })).toBe("Recommended: Mon, Apr 26 at 9:00 am · Tech")
+  })
+
+  it("is nothing when the days are outside the customer's Preference: that time is the person's call, in the dialog", () => {
+    expect(suggestionOfOffers(DAYS.map((d) => ({ ...d, outsidePreference: true })), PEOPLE)).toBeNull()
   })
 
   it("is nothing before the server answers and nothing when no day is open in the service's dates", () => {

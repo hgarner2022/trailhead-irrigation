@@ -238,7 +238,7 @@ export const UnscheduledSuggestions: Story = {
   globals: laptop,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
-    const lines = await within(document.body).findAllByText(/^Suggested: /)
+    const lines = await within(document.body).findAllByText(/^Recommended: /)
     await expect(lines).toHaveLength(4)
     await expect(within(document.body).getAllByRole("button", { name: /^Schedule / })).toHaveLength(5)
   },
@@ -246,13 +246,42 @@ export const UnscheduledSuggestions: Story = {
 
 export const UnscheduledSuggestionsPhone: Story = { args: { data: withTray, visitActions: suggesting }, globals: phone, play: UnscheduledSuggestions.play }
 
+// Every active pass's visits that have no day, each with its own visit row (the live list holds only visits that have a row), beside the one-off jobs.
+const seasonPasses = data.passes.filter((p) => p.status === "active").map((p) => ({ ...p, visits: p.visits.map((v) => (v.scheduledAt || v.completedAt ? v : { ...v, id: v.id ?? `season-${p.id}-${v.kind}` })) }))
+const season: AdminData = {
+  ...withTray,
+  passes: seasonPasses,
+  visits: [
+    ...withTray.visits,
+    ...seasonPasses.flatMap((p) =>
+      p.visits.filter((v) => !v.scheduledAt && !v.completedAt).map((v): AdminData["visits"][number] => ({ id: v.id!, clientId: p.clientId, clientName: [p.firstName, p.lastName].filter(Boolean).join(" "), town: p.town, kind: v.kind, status: "unscheduled", isPass: true, passId: p.id, jobId: p.id, zones: p.zones } as unknown as AdminData["visits"][number])),
+    ),
+  ],
+}
+
+/** Early April: the season's pass visits wait in Unscheduled in groups by Preference, the one-off jobs first, the fall's groups folded; each spring row carries its Recommended time. */
+export const UnscheduledSeason: Story = {
+  args: { data: season, today: "2027-04-05T15:00:00Z", defaultDay: "2027-04-05", visitActions: { suggest: (async (ids) => ({ ok: true, data: Object.fromEntries(ids.map((id, i) => [id, offered(`2027-04-${15 + (i % 5)}`, [])])) })) satisfies NonNullable<VisitActions["suggest"]> } as unknown as VisitActions },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(\d+\)$/ }))
+    const body = within(document.body)
+    await expect(await body.findByRole("button", { name: /^Late April/ })).toHaveAttribute("aria-expanded", "true")
+    await expect(body.getByRole("button", { name: /^Mid October/ })).toHaveAttribute("aria-expanded", "false")
+    await expect((await body.findAllByText(/^Recommended: /)).length).toBeGreaterThan(0)
+    await expect(body.queryByRole("button", { name: /Schedule all/ })).toBeNull()
+  },
+}
+
+export const UnscheduledSeasonPhone: Story = { args: UnscheduledSeason.args, globals: phone, play: UnscheduledSeason.play }
+
 /** A screen with no way to ask (the catalog): the rows have no suggestion at all. */
 export const UnscheduledNoSuggestions: Story = {
   args: { data: withTray },
   globals: laptop,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
-    await expect(within(document.body).queryByText(/^Suggested: /)).toBeNull()
+    await expect(within(document.body).queryByText(/^Recommended: /)).toBeNull()
   },
 }
 
@@ -262,8 +291,9 @@ export const ScheduleDialogRecommended: Story = {
   globals: laptop,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
-    await within(document.body).findAllByText(/^Suggested: /)
-    await userEvent.click(within(document.body).getAllByRole("button", { name: /^Schedule / })[0]!)
+    // the first row that has a Recommended time (a row whose service has no open day has none)
+    const [line] = await within(document.body).findAllByText(/^Recommended: /)
+    await userEvent.click(within(line!.closest<HTMLElement>('[data-slot="unscheduled-row"]')!).getByRole("button", { name: /^Schedule / }))
     const dialog = await within(document.body).findByRole("dialog")
     await expect(await within(dialog).findByText("Recommended")).toBeInTheDocument()
     await expect(within(dialog).getByRole("button", { name: "Schedule and notify the customer" })).toBeEnabled()
