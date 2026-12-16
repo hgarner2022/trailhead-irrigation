@@ -50,7 +50,7 @@ export const ByPreference: Story = {
     const p = await panel()
     await expect(await p.findByRole("heading", { name: "Unscheduled (45)" })).toBeInTheDocument()
     const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
-    await expect(heads.slice(0, 4)).toEqual(["No Preference", EARLY.label, MID.label, seasonPreference("turn-on", "later").label])
+    await expect(heads.slice(0, 4)).toEqual(["No preference", EARLY.label, MID.label, seasonPreference("turn-on", "later").label])
     await expect(p.getByRole("button", { name: `${EARLY.label} ${count(EARLY.label)} visits` })).toHaveAttribute("aria-expanded", "true")
     const october = seasonPreference("blowout", "earlier").label
     await expect(p.getByRole("button", { name: new RegExp(`^${october}`) })).toHaveAttribute("aria-expanded", "false")
@@ -158,10 +158,10 @@ export const DialogOutsidePreference: Story = {
     const p = await panel()
     await userEvent.click(await p.findByRole("button", { name: "Schedule Andrea Dalton" }))
     const dialog = within(await body().findByRole("dialog", { name: "Schedule visit" }))
-    await expect(dialog.queryByText("Outside the Preference.")).toBeNull()
+    await expect(dialog.queryByText("Outside the preference.")).toBeNull()
     await userEvent.click(await dialog.findByRole("button", { name: "Another day" }))
     await pickDay(dialog, userEvent, addDays(SEASON_TODAY, 3))
-    const note = await dialog.findByText("Outside the Preference.")
+    const note = await dialog.findByText("Outside the preference.")
     await expect(note).toBeInTheDocument()
     note.scrollIntoView({ block: "center" })
   },
@@ -183,9 +183,9 @@ export const DialogPreferenceFull: Story = {
     await expect(within(button.closest<HTMLElement>('[data-slot="unscheduled-row"]')!).queryByText(/^Recommended: /)).toBeNull()
     await userEvent.click(button)
     const dialog = within(await body().findByRole("dialog", { name: "Schedule visit" }))
-    await expect(document.querySelector('[data-slot="schedule-preference"]')).toHaveTextContent(`Preference: ${EARLY.label}. No open time in the Preference.`)
+    await expect(document.querySelector('[data-slot="schedule-preference"]')).toHaveTextContent(`Preference: ${EARLY.label}. No open time in the preference.`)
     await expect((await within(await dialog.findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio")).length).toBeGreaterThan(0)
-    await expect(dialog.queryByText("Outside the Preference.")).toBeNull()
+    await expect(dialog.queryByText("Outside the preference.")).toBeNull()
   },
 }
 export const DialogPreferenceFullPhone: Story = phone(DialogPreferenceFull)

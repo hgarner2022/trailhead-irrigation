@@ -16,7 +16,7 @@ export interface WorklistFilters {
 
 export const NO_FILTERS: WorklistFilters = { service: [], town: [], preference: [], query: "" }
 /** The group, and the filter option, of a job with no Preference. */
-export const NO_PREFERENCE = "No Preference"
+export const NO_PREFERENCE = "No preference"
 /** A season that opens later than this many days from today starts folded. */
 export const FOLD_AFTER_DAYS = 31
 

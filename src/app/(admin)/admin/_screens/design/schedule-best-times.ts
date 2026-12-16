@@ -44,9 +44,9 @@ export function bestTimesFor(i: BestInput): BestTimes {
 }
 
 /** What a day outside the customer's Preference says under the times, quietly; it stops nothing. */
-export const outsidePreference = () => "Outside the Preference."
+export const outsidePreference = () => "Outside the preference."
 /** What the dialog says under the Preference when none of its days has an open time. */
-export const PREFERENCE_FULL = "No open time in the Preference."
+export const PREFERENCE_FULL = "No open time in the preference."
 
 /** The one line an Unscheduled row shows for its job: "Recommended: Thu, Nov 26 at 9:00 am · Ryan", with the opening it names. Null when nothing is open. */
 export function suggestionFor(job: Pick<ProtoJob, "town" | "minutes" | "kind" | "lat" | "lng">, i: Omit<BestInput, "town" | "minutes" | "kind" | "point">): { rowId: string; words: string; row: Opening } | null {

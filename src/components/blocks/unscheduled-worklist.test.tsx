@@ -85,7 +85,7 @@ describe("UnscheduledPanel as a worklist", () => {
     panel()
     await userEvent.click(screen.getByRole("button", { name: /^Early October/ }))
     expect(rows()).toHaveLength(41)
-    await userEvent.click(screen.getByRole("button", { name: /^No Preference/ }))
+    await userEvent.click(screen.getByRole("button", { name: /^No preference/ }))
     expect(rows()).toHaveLength(38)
   })
   it("groups by town with the Preference as a chip on the row", async () => {
@@ -102,7 +102,7 @@ describe("UnscheduledPanel as a worklist", () => {
     const onFiltered = vi.fn()
     panel({ worklist: { today: SEASON_TODAY, onFiltered } })
     expect(onFiltered).toHaveBeenLastCalledWith(null)
-    await userEvent.type(screen.getByRole("searchbox", { name: "Find by name or street" }), "Dalton")
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by name or street" }), "Dalton")
     expect(screen.getByText("2 of 45")).toBeInTheDocument()
     // a filter is a question about every group: the folded October group opens to answer it
     expect(rows()).toHaveLength(2)

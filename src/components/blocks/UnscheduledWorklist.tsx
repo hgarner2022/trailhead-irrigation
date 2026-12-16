@@ -63,7 +63,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
     <div data-slot="worklist-toolbar" className="flex flex-col gap-2">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input type="search" aria-label="Find by name or street" placeholder="Name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-11 pl-9 xl:h-9" />
+        <Input type="search" aria-label="Search by name or street" placeholder="Search by name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-11 pl-9 xl:h-9" />
       </div>
       <div role="group" aria-label="Filters" className="flex flex-wrap gap-2 xl:flex-nowrap xl:gap-1.5">
         <FilterChip touch summary="count" label="Service" options={w.choices.service} chosen={w.filters.service} onChange={(service) => set({ service })} />
