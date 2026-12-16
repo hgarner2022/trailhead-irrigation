@@ -22,17 +22,18 @@ export const fullName = (first: string, last?: string | null) => [first, last].f
 export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "recommended", "later"]
 
 /**
- * The customer's words for a timing preference: one label set, Early, Mid
- * and Late with the month, used the same way on the card, the line, the
- * grid and the checkout. What "Mid" means in detail (the first and second
- * week of May, the second week of October) is said once, in the timing
- * step's helper text.
+ * The customer's month words for a timing preference, used the same way on
+ * the card, the line, the grid and the checkout. They are read from the days
+ * the preference really names (`preferenceWords`; Hannah, Dec 16 2026: keep
+ * the dates, fix the words), so with the seed dates the turn-on reads Late
+ * April, Early May, Late May and the blowout Early October, Late October,
+ * Early November. Never typed, and no screen says the days themselves.
  */
 export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
   return preferenceWords(kind, preference, timing)
 }
 
-/** A preference inside a sentence: "early May", "mid October". */
+/** A preference inside a sentence: "early May", "late October". */
 export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
   const label = preferenceLabel(kind, preference, timing)
   return `${label.charAt(0).toLowerCase()}${label.slice(1)}`

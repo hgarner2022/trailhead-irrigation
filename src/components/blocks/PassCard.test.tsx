@@ -84,14 +84,14 @@ describe("PassCard at full size", () => {
     render(<PassCard pass={pass} />)
     const blowout = card().querySelector('[data-slot="pass-visit"][data-kind="blowout"]')
     expect(blowout?.textContent).toContain("Preference")
-    expect(blowout?.textContent).toContain("Mid October")
+    expect(blowout?.textContent).toContain("Late October")
     expect(screen.queryByText("Reserved")).not.toBeInTheDocument()
   })
 
   it("shows the turn-on preference until the visit has a day, without a chip", () => {
     render(<PassCard pass={fresh} />)
     const turnOn = card().querySelector('[data-slot="pass-visit"][data-kind="turn-on"]')
-    expect(turnOn?.textContent).toContain("Early May")
+    expect(turnOn?.textContent).toContain("Late April")
     expect(turnOn?.textContent).not.toContain("Preference")
     const inspection = card().querySelector('[data-slot="pass-visit"][data-kind="inspection"]')
     expect(inspection?.textContent).toBe("InspectionJuly")
@@ -114,10 +114,10 @@ describe("PassCard at full size", () => {
 
   it("describes the pass with the town and the two preferences", () => {
     const { unmount } = render(<PassCard pass={fresh} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference early May, blowout preference mid October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference late October")
     unmount()
     render(<PassCard pass={pass} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference mid October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference late October")
   })
 
   it("describes a finished season by its blowout date", () => {
@@ -226,7 +226,7 @@ describe("PassCard as a thumbnail", () => {
     expect(screen.queryByText("TH-2027-0001")).not.toBeInTheDocument()
     expect(screen.queryByText("Turn-on")).not.toBeInTheDocument()
     expect(screen.queryByText("Canceled")).not.toBeInTheDocument()
-    expect(card().getAttribute("aria-label")).toContain("blowout preference mid October")
+    expect(card().getAttribute("aria-label")).toContain("blowout preference late October")
   })
 
   it("keeps the sheen but attaches no listeners", () => {

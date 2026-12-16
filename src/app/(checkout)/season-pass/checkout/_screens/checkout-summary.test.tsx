@@ -17,8 +17,8 @@ describe("OrderSummary", () => {
   })
   it("says the customer's own pick under the turn-on and the blowout, never a reserved date", () => {
     render(<OrderSummary state={{ zones: 8, inspection: true, today: "2026-11-12", turnOnPreference: "earlier", blowoutPreference: "later" }} />)
-    expect(screen.getByText("Early May, your preference")).toBeInTheDocument()
-    expect(screen.getByText("Late October, your preference")).toBeInTheDocument()
+    expect(screen.getByText("Late April, your preference")).toBeInTheDocument()
+    expect(screen.getByText("Early November, your preference")).toBeInTheDocument()
     expect(screen.getByText("July")).toBeInTheDocument()
     expect(screen.queryByText(/reserved in July/)).not.toBeInTheDocument()
   })

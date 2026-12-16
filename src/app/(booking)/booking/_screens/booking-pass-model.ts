@@ -33,7 +33,7 @@ export const visitCostWords = (kind: PlanKind, zones: number, rates?: Rates) => 
 /** The Season Pass offer's two price lines for a zone count: each visit of the pass and what it costs, exactly. */
 export const upsellPrices = (today: string, zones: number, rates?: Rates, timing?: SeasonTiming) => passPlanFor(today, false, timing).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
 
-/** "Preference: Our recommended, mid May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
+/** "Preference: Our recommended, early May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
 export const choiceStatement = (kind: PlanKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
 
 /** What a visit with no day yet reads: its preference, or for the July inspection (which takes none) "Not scheduled yet" (`waitingDay`, the account's words). */

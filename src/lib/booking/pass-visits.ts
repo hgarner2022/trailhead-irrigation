@@ -111,7 +111,7 @@ export const preferenceVisits = (plan: PassPlan) => plan.visits.filter((v) => v.
 export const askedPreferences = (plan: PassPlan) => [...preferenceVisits(plan), ...plan.renewal]
 
 /**
- * The days of a visit's window each preference names; the form shows the names only. A kind with a recommended span (the turn-on's is early to mid May) has it as "recommended",
+ * The days of a visit's window each preference names; the form shows the names only. A kind with a recommended span (the turn-on's, May 1 to May 15 in the seed) has it as "recommended",
  * the days before it "earlier" and the days after it "later"; any other window is split in thirds (the last gets the remainder).
  */
 export function preferenceDates(v: Pick<PassVisitPlan, "opens" | "closes"> & { kind?: WindowKind }, timing: SeasonTiming = DEFAULT_TIMING): Record<TimingPreference, { from: string; to: string }> {

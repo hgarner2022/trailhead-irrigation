@@ -4,7 +4,7 @@ import type { Pass } from "@/lib/admin/types"
 import { aprilPass, januaryPass } from "../../_screens/pass-purchase-fixtures"
 import { bookedWhen, cardAction, cardLine, earlierSeasons, expiry, passHeadline, seasonCaption, seasonSummary, visitLineInfo, visitRows, visitStatus } from "./pass-page-model"
 
-// passes[0] is Andrea in Erie: turn-on done May 3, inspection in July, blowout preferred for mid October.
+// passes[0] is Andrea in Erie: turn-on done May 3, inspection in July, blowout preferred for late October.
 // passes[2] has no visit yet, with the turn-on preferred earlier.
 const pass = snapshot.passes[0] as Pass
 const fresh = snapshot.passes[2] as Pass
@@ -23,13 +23,13 @@ describe("visit rows", () => {
     expect(visitRows(pass)).toEqual([
       { kind: "turn-on", name: "Spring turn-on", when: "May 3", status: "charged", label: "Done" },
       { kind: "inspection", name: "Mid-season inspection", when: "July", status: "needs-a-day", label: "July" },
-      { kind: "blowout", name: "Fall blowout", when: "Preference: Our recommended, mid October", status: "needs-a-day", label: "Preference" },
+      { kind: "blowout", name: "Fall blowout", when: "Preference: Our recommended, late October", status: "needs-a-day", label: "Preference" },
     ])
   })
 
   it("shows the turn-on preference until it has a day", () => {
-    expect(visitRows(fresh)[0]).toEqual({ kind: "turn-on", name: "Spring turn-on", when: "Preference: Early season, early May", status: "needs-a-day", label: "Preference" })
-    expect(visitRows({ ...fresh, blowoutPreference: "later" })[2]).toEqual({ kind: "blowout", name: "Fall blowout", when: "Preference: Late season, late October", status: "needs-a-day", label: "Preference" })
+    expect(visitRows(fresh)[0]).toEqual({ kind: "turn-on", name: "Spring turn-on", when: "Preference: Early season, late April", status: "needs-a-day", label: "Preference" })
+    expect(visitRows({ ...fresh, blowoutPreference: "later" })[2]).toEqual({ kind: "blowout", name: "Fall blowout", when: "Preference: Late season, early November", status: "needs-a-day", label: "Preference" })
   })
 
   it("shows the date once a visit is booked", () => {
@@ -76,9 +76,9 @@ describe("season caption", () => {
   })
 
   it("names the preference when the turn-on or the blowout is next", () => {
-    expect(seasonCaption(fresh)).toBe("Preference: Early season, early May. We'll schedule it about two weeks before and tell you the day and time.")
+    expect(seasonCaption(fresh)).toBe("Preference: Early season, late April. We'll schedule it about two weeks before and tell you the day and time.")
     const blowoutNext: Pass = { ...pass, visits: pass.visits.map((v, i) => (i < 2 ? { ...v, completedAt: "2027-07-13T16:05:00Z" } : v)) }
-    expect(seasonCaption(blowoutNext)).toBe("Preference: Our recommended, mid October. We'll schedule it about two weeks before and tell you the day and time.")
+    expect(seasonCaption(blowoutNext)).toBe("Preference: Our recommended, late October. We'll schedule it about two weeks before and tell you the day and time.")
     expect(seasonCaption({ ...blowoutNext, blowoutPreference: "earlier" })).toBe("Preference: Early season, early October. We'll schedule it about two weeks before and tell you the day and time.")
   })
 
@@ -130,11 +130,11 @@ describe("a pass bought in the spring or the winter", () => {
   it("reads the next visit's exact time and the other visit's preference with when it is scheduled", () => {
     const april = aprilPass
     expect(bookedWhen(april.visits[0]!, "10:30")).toBe("Wednesday, April 28 at 10:30 am")
-    expect(visitRows(april)[1]).toMatchObject({ kind: "blowout", when: "Preference: Our recommended, mid October", label: "Preference" })
-    expect(seasonCaption({ ...april, visits: [{ ...april.visits[0]!, completedAt: "2027-04-28T17:00:00Z" }, april.visits[1]!] })).toBe("Preference: Our recommended, mid October. We'll schedule it about two weeks before and tell you the day and time.")
+    expect(visitRows(april)[1]).toMatchObject({ kind: "blowout", when: "Preference: Our recommended, late October", label: "Preference" })
+    expect(seasonCaption({ ...april, visits: [{ ...april.visits[0]!, completedAt: "2027-04-28T17:00:00Z" }, april.visits[1]!] })).toBe("Preference: Our recommended, late October. We'll schedule it about two weeks before and tell you the day and time.")
   })
   it("says the preference and when it is scheduled when no visit has a day", () => {
-    expect(passHeadline(januaryPass, "2027-01-12")).toMatchObject({ title: "Your 2027 season is reserved.", line: "Preference: Early season, early May. We'll schedule it about two weeks before and tell you the day and time." })
+    expect(passHeadline(januaryPass, "2027-01-12")).toMatchObject({ title: "Your 2027 season is reserved.", line: "Preference: Early season, late April. We'll schedule it about two weeks before and tell you the day and time." })
   })
 })
 

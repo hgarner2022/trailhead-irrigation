@@ -10,7 +10,7 @@ type Timing = Partial<Pick<CheckoutFields, "turnOnPreference" | "blowoutPreferen
 
 const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
 
-/** The line under a visit: the customer's own pick for the two they chose a time for ("Mid October, your preference"), July for the add-on. */
+/** The line under a visit: the customer's own pick for the two they chose a time for ("Late October, your preference"), July for the add-on. */
 function whenLine(key: "turn-on" | "inspection" | "blowout", timing: Timing, season?: SeasonTiming): string {
   // a visit booked on a day and a time says so at once, in the words the rest of the product uses
   const held = timing.days?.find((d) => d.kind === key)

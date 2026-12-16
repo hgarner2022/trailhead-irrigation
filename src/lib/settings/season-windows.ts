@@ -75,8 +75,8 @@ export function windowMonths(kind: SeasonKind, timing: SeasonTiming = DEFAULT_TI
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 /**
- * The month a kind's timing words name ("Early May", "Mid October"): the month the recommended span starts in where the kind has one, else the month its window opens, so the words follow the dates
- * and are never typed.
+ * The month a kind's window is known by ("May", "October"), for a visit's stored window word (`windowLabel`, `windowWord`): the month the recommended span starts in where the kind has one, else the
+ * month its window opens. NOT the month words of a timing preference: those are `preferenceWords` (src/lib/scheduling/timing.ts), read from the days the preference names.
  */
 export function timingMonthName(kind: SeasonKind, timing: SeasonTiming = DEFAULT_TIMING): string {
   const md = timing.recommended[kind]?.from ?? timing.windows[kind].opens

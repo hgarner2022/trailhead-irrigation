@@ -7,7 +7,7 @@
  */
 import { addDays, areaIdOf, areaOrder, blockedMinutes, capacityAfterBlocks, capacityFor, isInWindow, weekdayOf } from "./calendar"
 import { capacityKindOf } from "./slots"
-import { timingRanges } from "./timing"
+import { preferenceRanges } from "./timing"
 import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
 import { TIME_ZONE, defaultMinutes, seasonOfKind, type BusyBlock, type Placement, type Preference, type SchedArea, type SchedSettings, type SchedPerson, type SchedVisit, type Taken, type Unplaced } from "./types"
 
@@ -34,18 +34,9 @@ export interface ScheduleResult {
 const RANK: Record<Preference, number> = { earlier: 0, recommended: 1, later: 2 }
 const rank = (p?: Preference | null) => RANK[p ?? "recommended"]
 
-/** The part of a window a preference names: the recommended span where the kind has one (the turn-on's is early to mid May), else a third (the checkout's words: Early, Mid or Late). */
+/** The part of a window a preference names: `preferenceRanges`, the one rule (around the recommended span where the kind has one, else the window in thirds), the same days the booking form and the month words read. */
 export function preferredRange(window: { opensOn: string; closesOn: string; kind?: string }, preference?: Preference | null, timing?: SeasonTiming): { from: string; to: string } {
-  const opens = window.opensOn.slice(0, 10)
-  const closes = window.closesOn.slice(0, 10)
-  const around = timingRanges(window.kind, opens, closes, timing)
-  if (around) return around[preference ?? "recommended"]
-  const length = Math.round((Date.parse(closes) - Date.parse(opens)) / 86_400_000) + 1
-  const third = Math.max(1, Math.ceil(length / 3))
-  const p = preference ?? "recommended"
-  if (p === "earlier") return { from: opens, to: addDays(opens, third - 1) }
-  if (p === "later") return { from: addDays(closes, -(third - 1)), to: closes }
-  return { from: addDays(opens, third), to: addDays(opens, 2 * third - 1) }
+  return preferenceRanges(window.kind, window.opensOn.slice(0, 10), window.closesOn.slice(0, 10), timing)[preference ?? "recommended"]
 }
 
 export function scheduleVisits(input: ScheduleInput): ScheduleResult {

@@ -47,20 +47,23 @@ describe("writtenDate", () => {
 })
 
 describe("timing preferences", () => {
-  it("writes each preference as Early, Mid or Late with the month", () => {
-    expect(preferenceLabel("turn-on", "earlier")).toBe("Early May")
-    expect(preferenceLabel("turn-on", "recommended")).toBe("Mid May")
+  it("writes each preference as the part of the month its own days fall in (Hannah, Dec 16 2026: the words follow the dates)", () => {
+    expect(preferenceLabel("turn-on", "earlier")).toBe("Late April")
+    expect(preferenceLabel("turn-on", "recommended")).toBe("Early May")
     expect(preferenceLabel("turn-on", "later")).toBe("Late May")
     expect(preferenceLabel("blowout", "earlier")).toBe("Early October")
-    expect(preferenceLabel("blowout", "recommended")).toBe("Mid October")
-    expect(preferenceLabel("blowout", "later")).toBe("Late October")
+    expect(preferenceLabel("blowout", "recommended")).toBe("Late October")
+    expect(preferenceLabel("blowout", "later")).toBe("Early November")
+    expect(preferenceLabel("inspection", "earlier")).toBe("Early July")
+    expect(preferenceLabel("inspection", "recommended")).toBe("Mid July")
+    expect(preferenceLabel("inspection", "later")).toBe("Late July")
   })
 
   it("writes a preference inside a sentence in lower case", () => {
-    expect(preferencePhrase("turn-on", "earlier")).toBe("early May")
-    expect(preferencePhrase("turn-on", "recommended")).toBe("mid May")
-    expect(preferencePhrase("blowout", "recommended")).toBe("mid October")
-    expect(preferencePhrase("blowout", "later")).toBe("late October")
+    expect(preferencePhrase("turn-on", "earlier")).toBe("late April")
+    expect(preferencePhrase("turn-on", "recommended")).toBe("early May")
+    expect(preferencePhrase("blowout", "recommended")).toBe("late October")
+    expect(preferencePhrase("blowout", "later")).toBe("early November")
   })
 
   it("reads the pass's preference for a visit kind, and none for the inspection", () => {

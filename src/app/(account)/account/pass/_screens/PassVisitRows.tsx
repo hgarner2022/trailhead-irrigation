@@ -11,7 +11,7 @@ import { cancelConsequence, longDay, textRyanBody, textRyanHref } from "@/lib/po
 import { bookedWhen, canChange, cancelsOnline, visitLineInfo, visitRows } from "./pass-page-model"
 
 // The plan's lines, one per visit the pass holds, for the Season Pass tab: what the plan includes and where each one stands (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)").
-// A visit with a day reads its day and exact time; one that is done reads when; one with no day yet reads the customer's timing ("Preference: Our recommended, mid October") with a Change link until
+// A visit with a day reads its day and exact time; one that is done reads when; one with no day yet reads the customer's timing ("Preference: Our recommended, late October") with a Change link until
 // its day is set. These are plan lines, not visit rows: no money word, no receipt (those are the Visits tab's) and no description of what the visit includes (the visit's own page has it), and the sentence about when we schedule is said once under the list, not on every
 // line. The state pill is Done or Booked; a visit still waiting on a day has none, because its preference line already says so. A visit the customer may still cancel has the visit page's own
 // Cancel visit (`CancelVisitSheet`: the consequence, the reason box, the 24-hour rule), handed the server action bound to the visit; there is no second cancel flow (journeys audit finding 20).

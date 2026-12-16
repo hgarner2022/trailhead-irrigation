@@ -30,8 +30,8 @@ export const defaultWindows = (season: number): OrganizationSettings["windows"] 
 ]
 
 /**
- * SEED DEFAULTS for Settings › Services › Season Pass timing, used when the saved settings have none: the turn-on's "Our recommended" is early to mid May (Hannah, Nov 23 2026), so the days before
- * it are "Early season" and the days after it "Late season"; a visit whose window opens within 14 days is booked as an exact day (Dec 1 2026). Read through `seasonTiming`, never directly.
+ * SEED DEFAULTS for Settings › Services › Season Pass timing, used when the saved settings have none: the turn-on's "Our recommended" is May 1 to May 15 (Hannah, Nov 23 2026), so the days before
+ * it are "Early season" and the days after it "Late season" (the month words beside them, Late April, Early May, Late May, are read from these dates by `preferenceWords`, Dec 16 2026); a visit whose window opens within 14 days is booked as an exact day (Dec 1 2026). Read through `seasonTiming`, never directly.
  */
 export const DEFAULT_SEASON_PASS: SeasonPassSettings = { exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15" }
 

@@ -12,7 +12,7 @@ import { CARD_ART, REST_STYLE, Sheen, useSheen } from "./PassCard"
 export interface BookedVisitLine {
   /** "Spring turn-on" */
   name: string
-  /** "Tuesday, April 27 at 10:30 am" or "Preference: Our recommended, mid May" */
+  /** "Tuesday, April 27 at 10:30 am" or "Preference: Our recommended, early May" */
   when: string
   /** a preference's line of what happens next: "We'll schedule it about two weeks before and tell you the day and time." */
   note?: string

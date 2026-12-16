@@ -32,7 +32,7 @@ export const ANDREA_EVENTS: TimelineEvent[] = [
 ]
 export const ANDREA_MESSAGES: TimelineMessage[] = [msg("m-a1", "2026-11-02T15:11:00Z", "email", "purchase-confirmation"), msg("m-a2", "2026-11-03T14:05:00Z", "sms", "date-set")]
 
-/** Andrea's Season Pass, the job: the sale, her choices, the early May timing she asked for and a note. */
+/** Andrea's Season Pass, the job: the sale, her choices, the Early season timing she asked for and a note. */
 export const PASS_EVENTS: TimelineEvent[] = [
   ev("evt-p1", "2026-11-02T15:10:00Z", "job.sold", "customer", { source: "website", name: "Season Pass", passNumber: "TH-2027-0001" }),
   ev("evt-p2", "2026-11-02T15:10:01Z", "consent", "customer", { marketingOptIn: true, marketingChannels: ["email", "sms"], source: "checkout" }),

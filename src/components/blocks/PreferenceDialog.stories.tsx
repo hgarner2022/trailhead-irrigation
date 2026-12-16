@@ -23,9 +23,9 @@ export const AsButton: Story = {
 export const Saved: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Change when we do your fall blowout/ }))
-    await userEvent.click(await screen.findByRole("button", { name: "Late season Late October" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Late season Early November" }))
     await userEvent.click(await screen.findByRole("button", { name: "Save" }))
-    await expect(await screen.findByRole("dialog", { name: "Got it. You asked for late October for your fall blowout." })).toBeInTheDocument()
+    await expect(await screen.findByRole("dialog", { name: "Got it. You asked for early November for your fall blowout." })).toBeInTheDocument()
     await expect(args.onSave).toHaveBeenCalledWith("blowout", "later")
   },
 }

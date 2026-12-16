@@ -111,7 +111,7 @@ describe("the windows", () => {
   })
 })
 
-describe("the turn-on's preferences (Hannah, Nov 23 2026: our recommended is early to mid May)", () => {
+describe("the turn-on's preferences (Hannah, Nov 23 2026: our recommended is May 1 to May 15)", () => {
   const window = { kind: "turn-on" as const, opens: `2027-${DEFAULT_TIMING.windows["turn-on"].opens}`, closes: `2027-${DEFAULT_TIMING.windows["turn-on"].closes}` }
   it("name May 1 to May 15 as recommended, the days before it as early and the days after it as late", () => {
     const t = preferenceDates(window)

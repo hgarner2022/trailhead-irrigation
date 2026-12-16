@@ -79,15 +79,15 @@ describe("what the review step and the booked card say", () => {
   it("gives each visit its day (day and time) or its preference by name, and what it costs", () => {
     const rows = passReviewRows(plan, picks, { "turn-on": "earlier", blowout: "later" }, noop, 8)
     expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4 at 10:30 am", "$145"])
-    expect(rows.find((r) => r.label === "Fall blowout")?.value).toEqual(["Preference: Late season, late October", "$115"])
+    expect(rows.find((r) => r.label === "Fall blowout")?.value).toEqual(["Preference: Late season, early November", "$115"])
     expect(rows.some((r) => /Renews|Total/.test(r.label))).toBe(false)
   })
   it("names the season when the pass starts next year, and a visit that belongs to next season by its year", () => {
     expect(passReviewRows(passPlanFor("2027-11-20"), {}, {}, noop)[0]).toEqual({ label: "Season", value: "2028" })
     const july = passReviewRows(passPlanFor("2027-07-14"), {}, {}, noop)
     expect(july.map((r) => r.label)).toEqual(["Fall blowout", "Spring turn-on 2028"])
-    expect(july[0]!.value).toContain("Preference: Our recommended, mid October")
-    expect(july[1]!.value).toEqual(["Preference: Our recommended, mid May"])
+    expect(july[0]!.value).toContain("Preference: Our recommended, late October")
+    expect(july[1]!.value).toEqual(["Preference: Our recommended, early May"])
     // the July add-on months away is a preference too, with a Change link
     const january = passReviewRows(passPlanFor("2027-01-12", true), {}, {}, noop)
     expect(january.find((r) => r.label === "Mid-season inspection")?.value).toContain("Preference: Our recommended, mid July")
@@ -103,7 +103,7 @@ describe("what the review step and the booked card say", () => {
     const booked = bookedPassOf("Season Pass 2027", plan, picks, { blowout: "later" })
     expect(booked.lines).toEqual([
       { name: "Spring turn-on", when: "Tuesday, May 4 at 10:30 am" },
-      { name: "Fall blowout", when: "Preference: Late season, late October", note: "We'll schedule it about two weeks before and tell you the day and time." },
+      { name: "Fall blowout", when: "Preference: Late season, early November", note: "We'll schedule it about two weeks before and tell you the day and time." },
     ])
     expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
   })

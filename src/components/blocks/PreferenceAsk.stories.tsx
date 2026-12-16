@@ -28,7 +28,7 @@ export const ChooseWhenPlay: Story = {
     await expect(dialog).toHaveAccessibleDescription(/We'll still set a time for you, and you can change it later\./)
     await userEvent.click(await screen.findByRole("radio", { name: /Late season/ }))
     await userEvent.click(await screen.findByRole("button", { name: "Save" }))
-    await expect(await screen.findByRole("dialog", { name: "Saved: Late season, late October." })).toBeInTheDocument()
+    await expect(await screen.findByRole("dialog", { name: "Saved: Late season, early November." })).toBeInTheDocument()
     await expect(args.onSave).toHaveBeenCalledWith("blowout", "later")
   },
 }

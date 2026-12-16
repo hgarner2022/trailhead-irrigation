@@ -1,8 +1,8 @@
 // The days each timing preference names for one visit kind's window (Early season, Our recommended, Late season), pure.
 //
-// A kind with a recommended span (`seasonTiming().recommended`, from Settings › Services › Season Pass timing: the turn-on's is early to mid May, Hannah, Nov 23 2026) gets three parts around it: the days
+// A kind with a recommended span (`seasonTiming().recommended`, from Settings › Services › Season Pass timing: the turn-on's is May 1 to May 15 in the seed, Hannah, Nov 23 2026) gets three parts around it: the days
 // from the window's start to the day before the span, the span, and the days after it to the window's close. That only splits a window that has days before and after the
-// span; any other window, and any kind with no span, returns null and the caller splits it in thirds as before.
+// span; any other window, and any kind with no span, returns null and `preferenceRanges` splits it in thirds.
 import { DEFAULT_TIMING, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
 
 export type TimingRanges = Record<"earlier" | "recommended" | "later", { from: string; to: string }>
