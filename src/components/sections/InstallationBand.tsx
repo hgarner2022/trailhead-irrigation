@@ -9,7 +9,7 @@ import { SplitSection } from "@/components/sections/SplitSection"
 
 const FACTS = [
   { value: "$3k to $6k", label: "typical residential yard" },
-  { value: "Price first", label: "layout and number before anyone digs" },
+  { value: "A clear plan", label: "the layout and the price before anyone digs" },
   { value: "Clay-soil design", label: "built for Front Range yards" },
   { value: "Licensed and insured", label: "Colorado sprinkler contractor" },
 ]

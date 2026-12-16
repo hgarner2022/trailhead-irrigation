@@ -13,7 +13,7 @@ export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
     question: "What does sprinkler repair cost in Northern Colorado?",
     answer:
       `A sprinkler repair visit is ${dollars(p.repair.visit)} anywhere we serve, which covers the diagnosis, and we take care of small fixes where we can. Larger repairs are quoted before any work starts, with labor at ${dollars(p.repair.hourly)} per hour plus parts.`,
-    relatedLink: { href: "/sprinkler-repair", label: "What a repair visit covers and what common repairs cost" },
+    relatedLink: { href: "/sprinkler-repair", label: "What a repair visit covers" },
   },
   {
     question: "Who do I call to fix sprinklers on the Front Range?",
@@ -53,7 +53,7 @@ export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
   {
     question: "Are there rebates available for smart irrigation upgrades?",
     answer:
-      `Yes. Erie, Longmont, Louisville and Lafayette offer rebates for WaterSense-certified smart controllers such as the Rachio 3 and for high-efficiency rotary nozzles. The Water Rebates page lists each program, and a Rachio install is ${dollars(p.rachio.controller8Zone)} before rebates.`,
+      `Yes. Erie, Longmont and Lafayette offer rebates for WaterSense-certified smart controllers such as the Rachio 3, and Resource Central has offered free Rachio installs to eligible Louisville customers. The Water Rebates page lists each program, and a Rachio install is ${dollars(p.rachio.controller8Zone)} before rebates.`,
     relatedLink: { href: "/water-rebates", label: "Rebates by city" },
   },
 ]

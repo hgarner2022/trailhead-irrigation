@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STEPS = [
   { title: "We bring the right model", body: "An 8-zone or a 16-zone Rachio 3, matched to your zone count. The controller is part of the price." },
-  { title: "Mount it and wire it to your existing valves", body: "It uses the wiring from your existing controller, so no sprinkler valve wires are rerun." },
+  { title: "Mount it and wire it to your existing valves", body: "It connects to the valve wiring your old controller already uses." },
   { title: "Connect the Wi-Fi", body: "We get it online and into the app on your phone." },
   { title: "Name the zones and build the schedules", body: "Each zone is named and scheduled, with your city's watering days set." },
   { title: "Walk you through the app", body: "Before we leave you know how to run a zone, change a schedule and see what it skipped." },
@@ -100,7 +100,7 @@ const smartControllerFaqs = (p: Prices) => [
   {
     question: "Do I need to buy the Rachio before you install it?",
     answer:
-      "No. Trailhead's installed price includes the controller and professional installation. We bring the right model for your zone count, mount it, wire it to your existing valves, set up your Wi-Fi, build your zone schedules, and walk you through the app before we leave.",
+      "You don't need to. Trailhead's installed price includes the controller and professional installation. We bring the right model for your zone count, mount it, wire it to your existing valves, set up your Wi-Fi, build your zone schedules, and walk you through the app before we leave.",
   },
   {
     question: "Will Rachio work with my existing sprinkler valves?",
@@ -221,8 +221,8 @@ export default async function SmartControllersPage() {
 
 
       <PageBanner
-        title="Rachio smart sprinkler controller installation in Erie, Colorado"
-        description="We install a Rachio 3, program it and hand it off."
+        title="Rachio smart sprinkler controller installation in Northern Colorado"
+        description="A Rachio 3 installed, programmed and running from your phone before we leave."
         backgroundImage="/images/lawn-sprinkler-water.jpg"
       />
 
@@ -232,7 +232,7 @@ export default async function SmartControllersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
-                tagline="Smart controllers"
+                tagline="Smart controller installation"
                 taglineAsEyebrow
                 title={`A Rachio 3, installed and programmed, from ${dollars(p.rachio.controller8Zone)}`}
                 titleId="controller-overview"
@@ -244,8 +244,8 @@ export default async function SmartControllersPage() {
                 average home up to 15,000 gallons of water a year.
               </p>
               <p className="text-muted-foreground">
-                The price includes the controller and the installation. Erie, Longmont, Louisville and
-                Lafayette each have a rebate or an install program for it. You can also{" "}
+                The price includes the controller and the installation, and Erie, Longmont, Louisville and
+                Lafayette each have a rebate or an install program that can bring it down. You can also{" "}
                 <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-medium">
                   estimate your water savings
                 </Link>
@@ -262,9 +262,9 @@ export default async function SmartControllersPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
+                    ["What you get", "The controller, installation, Wi-Fi setup and an app walkthrough"],
                     ["Up to 16 zones", `${dollars(p.rachio.controller16Zone)} installed`],
-                    ["Included", "The controller, installation, Wi-Fi setup and an app walkthrough"],
-                    ["Rebates", "Programs in Erie, Longmont, Louisville and Lafayette"],
+                    ["Rebate or install programs", "Erie, Longmont, Louisville and Lafayette"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -409,8 +409,8 @@ export default async function SmartControllersPage() {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(CONTROLLER_REVIEWS)) }} />
           <Testimonials
             reviews={CONTROLLER_REVIEWS}
-            heading="What smart controller customers say"
-            description="Google reviews from homeowners running a controller we installed."
+            heading="What homeowners say about their smart controller"
+            description="Google reviews from customers who had a smart controller installed."
             bg="background"
             headingId="controller-reviews"
           />
@@ -423,11 +423,11 @@ export default async function SmartControllersPage() {
           <SectionHeader title="Smart controller questions" titleId="rachio-faq" className="mb-10" />
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
-            See{" "}
+            For each program&apos;s amounts and forms, see{" "}
             <Link href="/water-rebates" className="text-primary hover:underline font-medium">
               water rebates by city
-            </Link>{" "}
-            for each program&apos;s amounts and forms.
+            </Link>
+            .
           </p>
         </div>
       </section>

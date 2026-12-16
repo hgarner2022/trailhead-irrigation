@@ -29,7 +29,7 @@ const SERVICES_FAQS = [
   {
     question: "What does your sprinkler company do?",
     answer:
-      "We're a full-service sprinkler company in Erie, CO. We handle lawn sprinkler installation, sprinkler repair, sprinkler blowout (winterization), and spring sprinkler turn-on. We also install smart controllers, fix sprinkler leaks and replace broken sprinkler heads.",
+      "We're a full-service sprinkler company in Erie, CO. We do spring sprinkler turn-ons, mid-season tune-ups, sprinkler repair, sprinkler blowouts (winterization) and lawn sprinkler installation. We also install smart controllers, convert beds and gardens to drip, fix sprinkler leaks and replace broken sprinkler heads.",
   },
   {
     question: "Do you fix sprinklers in Longmont and Weld County?",
@@ -39,12 +39,12 @@ const SERVICES_FAQS = [
   {
     question: "How do I know if my sprinkler system needs repair?",
     answer:
-      "Common signs your sprinkler is not working properly include brown spots on your lawn, puddles or soggy areas near heads, a water bill that's too high, sputtering or uneven spray, and zones that won't turn on or off. If you notice any of these, call a sprinkler contractor to take a look.",
+      "Common signs your sprinkler is not working properly include brown spots on your lawn, puddles or soggy areas near heads, a water bill that's too high, sputtering or uneven spray, and zones that won't turn on or off. If you notice any of these, book a repair visit and we will diagnose it.",
   },
   {
     question: "When should I winterize my sprinklers in Colorado?",
     answer:
-      "In Northern Colorado, you should winterize your sprinklers between late September and October, before the first hard freeze. A professional sprinkler blowout clears water from all lines and prevents cracked pipes and broken valves.",
+      "In Northern Colorado, you should winterize your sprinklers between late September and October, before the first hard freeze. A professional sprinkler blowout clears water from all lines and keeps the pipes and valves safe through the winter.",
   },
   {
     question: "How do I get a quote for a sprinkler installation?",
@@ -63,32 +63,32 @@ const SERVICES_FAQS = [
  */
 const serviceLines = (p: Prices): Record<string, { body: string; price: string }> => ({
   "/spring-turn-on": {
-    body: "We pressurize the system, run every zone, adjust the heads and program the controller.",
+    body: "We bring the system up slowly, run every zone, adjust the heads, check for leaks and program the controller for spring.",
     price: `${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones`,
   },
   "/sprinkler-tune-up": {
-    body: "A mid-season check of the whole system, with a priced list of anything that needs fixing.",
+    body: "A mid-season check of the whole system. We walk you through what we found and help you plan what's next.",
     price: `${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones`,
   },
   "/sprinkler-repair": {
-    body: "We come out, diagnose the problem and take care of small fixes where we can.",
+    body: "We diagnose the problem, take care of small fixes where we can and price anything bigger before we start.",
     price: `${dollars(p.repair.visit)} a visit`,
   },
   "/sprinkler-blowout": {
-    body: "We blow every zone clear with compressed air before the first hard freeze.",
+    body: "Every zone blown clear with compressed air before the first hard freeze.",
     price: `${dollars(p.blowout.price)} up to ${p.blowout.includedZones} zones`,
   },
   "/sprinkler-installation": {
-    body: "We design the system for your yard, and you get the layout and the price before anyone digs.",
+    body: "A system designed for your yard, with the zone layout and the price before anyone digs.",
     price: "$3,000 to $6,000",
   },
   "/smart-controllers": {
-    body: "We install a Rachio 3, program it and hand it off.",
+    body: "A Rachio 3 installed, programmed and running from your phone before we leave.",
     price: `${dollars(p.rachio.controller8Zone)} installed`,
   },
   "/water-efficiency": {
-    body: "Drip conversions, rotary nozzles and a zone-by-zone look at where the system wastes water.",
-    price: "By quote",
+    body: "Drip conversions, rotary nozzles and a zone-by-zone look at where your system can save water.",
+    price: "Quoted for your yard",
   },
 })
 
@@ -129,7 +129,7 @@ export default async function ServicesPage() {
         }}
       />
       <PageBanner
-        title="Sprinkler and irrigation services in Erie, Colorado"
+        title="Sprinkler and irrigation services in Northern Colorado"
         description="Turn-ons, tune-ups, repairs, blowouts and new systems across the Northern Colorado Front Range."
         backgroundImage="/images/sprinkler-installation.jpg"
       />
@@ -167,7 +167,7 @@ export default async function ServicesPage() {
             })}
           </ul>
           <p className="text-sm text-muted-foreground">
-            Want the turn-on and the blowout on one schedule? See the{" "}
+            For the turn-on and the blowout on one schedule, see the{" "}
             <Link href="/season-pass" className="text-primary hover:underline font-medium">
               Season Pass
             </Link>
@@ -226,7 +226,7 @@ export default async function ServicesPage() {
               {
                 term: "What does a sprinkler repair include?",
                 definition:
-                  "A sprinkler repair covers diagnosing and fixing any malfunctioning component of an irrigation system: broken or clogged heads, leaking valves, cracked pipes, faulty wiring, and controller programming issues. Trailhead does not service systems with PVC piping running directly to spray heads.",
+                  "A sprinkler repair visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs to heads, valves, lines, controllers and wiring are quoted before we start. The one setup we don't work on is PVC pipe run straight to the spray heads.",
               },
             ]}
           />
@@ -237,8 +237,8 @@ export default async function ServicesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(SERVICE_REVIEWS)) }} />
       <Testimonials
         reviews={SERVICE_REVIEWS}
-        heading="What homeowners say"
-        description="Google reviews from across the Front Range."
+        heading="What homeowners say about Trailhead"
+        description="Google reviews from customers across the Front Range."
         bg="cream"
         headingId="services-reviews"
       />

@@ -36,22 +36,22 @@ function blowoutPhase(date: Date): "early" | "peak" | "late" | "off" {
 const SEASON_COPY = {
   early: {
     title: "Book your blowout for October",
-    now: "We start booking in September and are usually booked solid by mid-October. Booking now gets you the date you want.",
-    banner: "Compressed-air winterization before the first hard freeze.",
+    now: "Blowouts start in late September and we are usually booked solid by mid-October, so booking now gives you the widest choice of days.",
+    banner: "Every zone blown clear with compressed air before the first hard freeze.",
   },
   peak: {
-    title: "October is here. Get on the schedule.",
-    now: "The first hard freeze near Erie usually lands in the second half of October. We are clearing systems every day this month.",
-    banner: "Compressed-air winterization before the first hard freeze.",
+    title: "October is blowout season. Book your day online.",
+    now: "The first hard freeze near Erie usually lands in the second half of October, so this is the month to get your system cleared.",
+    banner: "Every zone blown clear with compressed air before the first hard freeze.",
   },
   late: {
-    title: "There is still time to get your sprinklers blown out this fall.",
+    title: "There's still time for your fall blowout",
     now: "We keep doing blowouts all through November. Book the next open day and we will take care of it.",
-    banner: "Still time for a blowout. We keep going through November.",
+    banner: "There's still time for a blowout. We keep going through November.",
   },
   off: {
     title: "Blowouts start in late September",
-    now: "Book ahead and we put you on the calendar before the October rush. Nothing is charged until the visit is done.",
+    now: "Book ahead and we put you on the calendar before the October rush. You're charged after the visit is done.",
     banner: "Compressed-air winterization every fall, late September through October.",
   },
 } as const
@@ -80,16 +80,16 @@ export const metadata: Metadata = {
 
 const why = (p: Prices) => [
   {
-    title: "The backflow assembly goes first",
-    body: "It sits above ground and holds water, so it freezes before anything buried.",
+    title: "Your system sits dry all winter",
+    body: "With the water pushed out of the lines, your pipes, valves and heads ride out Colorado's freeze-thaw swings.",
   },
   {
-    title: "Cracks stay hidden until spring",
-    body: "A split lateral underground gives no warning. You find it when you pressurize in April and part of the yard turns into a puddle, or when a quiet leak shows up on a water bill.",
+    title: "Spring starts clean",
+    body: "A dry system comes up clean at the spring turn-on, ready for the season ahead.",
   },
   {
-    title: "A blowout costs far less than a repair",
-    body: `A freeze repair means digging a split line out of saturated clay in spring, which takes longer than the original install did. The blowout is ${dollars(p.blowout.price)}.`,
+    title: "A small price for years of watering",
+    body: `The blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, and clearing the lines each fall is the simplest way to keep the system healthy for years.`,
   },
 ]
 
@@ -101,17 +101,17 @@ const blowoutFaqs = (p: Prices) => [
   {
     question: "When should I winterize my sprinklers in Northern Colorado?",
     answer:
-      "Late September through October. The first hard freeze, meaning below 28 degrees for several hours, can arrive any time from mid-October on. At the NOAA stations nearest Erie, the first hard freeze has come as early as October 10 and as late as mid-November, and it usually lands in the second half of October. Some years it holds off until November, so it isn't worth waiting on the forecast. See our first freeze dates by year.",
+      "Late September through October. The first hard freeze, meaning below 28 degrees for several hours, can arrive any time from mid-October on. At the NOAA stations nearest Erie, the first hard freeze has come as early as October 10 and as late as mid-November, and it usually lands in the second half of October. Some years it holds off until November, so booking early is the easy choice. See our first freeze dates by year.",
   },
   {
     question: "What happens if I skip winterization?",
     answer:
-      "Water left in the lines expands when it freezes, which can crack pipes and split valves, and you usually don't find out until spring turn-on. Clearing the lines each fall is the simplest way to keep the system healthy for years.",
+      "Clearing the lines each fall is the simplest way to keep the system healthy for years. Water left in the lines expands when it freezes, which can crack pipes and split valves, and it usually shows up at the spring turn-on.",
   },
   {
     question: "Can I blow out the system myself with a shop compressor?",
     answer:
-      "A typical shop compressor doesn't move enough air volume to clear a residential irrigation system. It builds pressure but not the sustained flow needed to push water out of every lateral and head, so water gets left behind in the places that matter.",
+      "A blowout takes a high-volume compressor that keeps air flowing long enough to push water out of every lateral and head. A typical shop compressor builds pressure but not that sustained flow, so water stays behind in the places that matter.",
   },
   {
     question: "It already froze and I haven't had my blowout. Can you still come?",
@@ -121,7 +121,7 @@ const blowoutFaqs = (p: Prices) => [
   {
     question: "How late can I book?",
     answer:
-      "Through the end of November. September and October fill fast, so book early then. After that, take the next open day and we will come out.",
+      "Through the end of November. September and October are the busy months, so book early then. After that, take the next open day and we will come out.",
   },
   {
     question: "Which cities do you serve for winterization?",
@@ -149,7 +149,7 @@ const DEFINITIONS = [
   {
     term: "Why does freeze-thaw matter in Colorado?",
     definition:
-      "Colorado swings above and below freezing repeatedly through winter rather than staying cold. Water left in a line freezes, expands, thaws, and does it again, so a system that wasn't cleared takes that stress all season instead of once.",
+      "Colorado swings above and below freezing repeatedly through winter rather than staying cold. Water left in a line freezes, expands, thaws, and does it again, so a cleared system is the one that sits dry through all of it.",
   },
 ]
 
@@ -177,7 +177,7 @@ export default async function SprinklerBlowoutPage() {
       />
 
       <PageBanner
-        title="Sprinkler blowout and winterization in Erie, Colorado"
+        title="Sprinkler blowout and winterization in Northern Colorado"
         description={season.banner}
         backgroundImage="/images/fall-blowout-yard-erie.jpg"
       />
@@ -187,14 +187,14 @@ export default async function SprinklerBlowoutPage() {
         <div className="container-padding-x mx-auto max-w-7xl">
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
             <div className="max-w-[60ch] flex flex-col justify-center">
-              <SectionHeader tagline="Winterization season" taglineAsEyebrow title={season.title} titleId="blowout-overview" align="left" />
+              <SectionHeader tagline="Sprinkler blowout" taglineAsEyebrow title={season.title} titleId="blowout-overview" align="left" />
               <p className="text-muted-foreground mt-5 mb-4">
                 We blow every zone clear with compressed air before the first hard freeze, so the system sits dry
                 all winter and comes up clean in spring.
               </p>
               <p className="text-muted-foreground">
-                The best time in Northern Colorado is late September through October. If that has passed, book the
-                next open day. We keep going through November.
+                The best time in Northern Colorado is late September through October, and we keep going through
+                November.
               </p>
             </div>
 
@@ -207,6 +207,7 @@ export default async function SprinklerBlowoutPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
+                    ["What you get", "Every zone blown clear with compressed air"],
                     ["Each additional zone", dollars(p.blowout.extraZonePrice)],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
@@ -234,9 +235,8 @@ export default async function SprinklerBlowoutPage() {
             <div>
               <SectionHeader tagline="Why it matters" taglineAsEyebrow title={`What the ${dollars(p.blowout.price)} protects`} titleId="blowout-risk" align="left" />
               <p className="text-muted-foreground mt-5 max-w-[60ch]">
-                Colorado&apos;s freeze-thaw cycle is harder on irrigation than a steady cold winter. Temperatures
-                climb above freezing and drop back down repeatedly, so water left in a line takes that stress all
-                season rather than once.
+                Colorado winters swing above and below freezing again and again. A system cleared in the fall sits
+                dry through every one of those swings.
               </p>
               <StepList steps={why(p)} className="mt-8" />
             </div>
@@ -262,7 +262,7 @@ export default async function SprinklerBlowoutPage() {
           <Testimonials
             reviews={BLOWOUT_REVIEWS}
             heading="What homeowners say about their blowout"
-            description="Google reviews from winterization visits."
+            description="Google reviews from customers who booked a blowout."
             bg="background"
             headingId="blowout-reviews"
           />
@@ -275,7 +275,7 @@ export default async function SprinklerBlowoutPage() {
           <SectionHeader title="Sprinkler blowout questions" titleId="blowout-faq" className="mb-10" />
           <FaqList faqs={BLOWOUT_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
-            See{" "}
+            For more on timing, see{" "}
             <Link href="/first-freeze-dates" className="text-primary hover:underline font-medium">
               first freeze dates by year
             </Link>{" "}

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 const INCLUDED = [
   "Zone layout based on your actual water pressure and flow",
   "High-efficiency sprinkler heads and rotors, matched per zone",
-  "Head-to-head coverage so there are no dry rings between heads",
+  "Head-to-head coverage for even watering from one head to the next",
   "Smart Wi-Fi controller options",
   "Full system walkthrough after install",
 ]
@@ -100,12 +100,12 @@ const INSTALL_FAQS = [
   {
     question: "How do I get a sprinkler installation quote?",
     answer:
-      "Send a request through the contact page or call. Ryan walks the property, checks your water pressure and flow, and sends a zone layout with a written price. Nothing is dug until you have both.",
+      "Send a request through the contact page or call. Ryan walks the property, checks your water pressure and flow, and sends a zone layout with a written price. You have both before anyone digs.",
   },
   {
     question: "What should be in a sprinkler installation bid?",
     answer:
-      "A zone map, the head and nozzle types for each zone, the controller, the backflow assembly, and one written price for the whole job. A bid that does not list zones and head types cannot be compared with one that does.",
+      "A zone map, the head and nozzle types for each zone, the controller, the backflow assembly, and one written price for the whole job. With the zones and head types listed, you can compare one bid with another line by line.",
   },
 ]
 
@@ -118,7 +118,7 @@ const DEFINITIONS = [
   {
     term: "What is head-to-head coverage?",
     definition:
-      "Spacing heads so each one's spray reaches the next head. It uses more heads than spacing them at the edge of their range, but it prevents the dry rings between heads that appear when water pressure fluctuates.",
+      "Spacing heads so each one's spray reaches the next head. It uses more heads than spacing them at the edge of their range, and it keeps the lawn evenly green between heads when water pressure fluctuates.",
   },
   {
     term: "What is cycle and soak?",
@@ -153,7 +153,7 @@ export default function SprinklerInstallationPage() {
       />
 
       <PageBanner
-        title="Sprinkler and irrigation system installation in Erie, Colorado"
+        title="Sprinkler and irrigation system installation in Northern Colorado"
         description="New sprinkler systems for Erie and the towns around it, designed for clay soil and Front Range watering rules, with the zone layout and price in writing before anyone digs."
         backgroundImage="/images/home-lawn-spring.jpg"
       />
@@ -172,12 +172,12 @@ export default function SprinklerInstallationPage() {
               />
               <p className="text-muted-foreground mt-5 mb-4">
                 Most residential sprinkler installations run{" "}
-                <strong className="text-foreground font-semibold">$3,000 to $6,000</strong>. The number moves with
+                <strong className="text-foreground font-semibold">$3,000 to $6,000</strong>. The price depends on
                 yard size, how many zones your water pressure will support, and the controller you choose.
               </p>
               <p className="text-muted-foreground">
-                Ryan walks the property, designs the zone layout, and does the install himself. You get the layout
-                and a price before anyone digs.
+                Ryan walks the property, designs the zone layout and does the install himself. You see the layout
+                and the price before anyone digs, so you know exactly what you are getting.
               </p>
             </div>
 
@@ -190,9 +190,9 @@ export default function SprinklerInstallationPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["What moves the price", "Yard size, zone count, controller"],
-                    ["Who does the work", "Ryan designs and installs it"],
-                    ["Before anyone digs", "Layout and price in writing"],
+                    ["What you get", "A zone layout and a written price before anyone digs"],
+                    ["What sets the price", "Yard size, zone count and the controller you choose"],
+                    ["Who designs and installs it", "Ryan"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -241,7 +241,7 @@ export default function SprinklerInstallationPage() {
             taglineAsEyebrow
             title="Built for clay soil and Front Range water rules"
             titleId="install-local"
-            description="A system designed for sandy soil and unlimited watering days will not perform here. Two local conditions shape every layout."
+            description="Two local conditions shape every layout we design, so your system fits the yard it waters."
             align="left"
           />
           <DefinitionList items={LOCAL} variant="plain" columns={2} />
@@ -271,7 +271,7 @@ export default function SprinklerInstallationPage() {
           <Testimonials
             reviews={INSTALL_REVIEWS}
             heading="What homeowners say about their new system"
-            description="Google reviews from installations."
+            description="Google reviews from customers who had a new system installed."
             bg="cream"
             headingId="install-reviews"
           />

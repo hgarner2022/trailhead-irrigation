@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = await sitePrices()
   return {
     title: "Sprinkler Inspection and Tune-Up in Erie, CO",
-    description: `Mid-season sprinkler inspection and tune-up in Erie, CO: ${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones. We run every zone, adjust the heads, check for leaks and give you a priced list of anything that needs fixing.`,
+    description: `Mid-season sprinkler inspection and tune-up in Erie, CO: ${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones. We run every zone, adjust the heads, check for leaks and walk you through what we found.`,
     alternates: { canonical: `${siteConfig.url}/sprinkler-tune-up` },
   }
 }
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Mid-season inspection and tune-up landing page, on the service page template (docs/SERVICE_PAGE_TEMPLATE.md), added Dec 15 2026
  * (Hannah: "we need a service page for the tune-ups"). Every fact is one already published: the price card on /pricing (what the
- * visit covers, "Repairs not included"), the inspection's description in the catalogue (Ryan's Jobber wording: head adjustments,
+ * visit covers), the inspection's description in the catalogue (Ryan's Jobber wording: head adjustments,
  * the backflow and manifold checked for leaks, controller programming, a water efficiency evaluation), the Season Pass page (the
  * July add-on) and the spring turn-on FAQ (coverage gaps, clogged nozzles, zones running long). Nothing new is promised here.
  */
@@ -47,7 +47,7 @@ const STEPS = [
   },
   {
     title: "Check the backflow and manifold for leaks",
-    body: "Both get looked over for leaks during the visit.",
+    body: "Both get a careful look for leaks during the visit.",
   },
   {
     title: "Program the controller",
@@ -55,7 +55,7 @@ const STEPS = [
   },
   {
     title: "Tell you what we found",
-    body: "You get a list of anything that needs fixing, with a price on each item. Repairs are quoted separately, and you decide what to do with them.",
+    body: "We walk you through what we found and what it would cost to fix, and help you plan what's next.",
   },
 ]
 
@@ -67,7 +67,7 @@ const definitions = (p: Prices) => [
   },
   {
     term: "How is it different from a repair visit?",
-    definition: `A repair visit starts from a problem you have noticed and is ${dollars(p.repair.visit)}. A tune-up checks the whole system and leaves you with a priced list of anything that needs fixing.`,
+    definition: `A repair visit starts from a problem you have noticed and is ${dollars(p.repair.visit)}. A tune-up checks the whole system, and we walk you through what we found and help you plan what's next.`,
   },
   {
     term: "What is a seasonal adjustment?",
@@ -77,7 +77,7 @@ const definitions = (p: Prices) => [
   {
     term: "Is it part of the Season Pass?",
     definition:
-      "The Season Pass is the spring turn-on and the fall blowout. The July inspection is an add-on at the same per-zone price, and you pay after the visit like the others.",
+      "You can add it. The Season Pass is the spring turn-on and the fall blowout, and the July inspection is an add-on at the same per-zone price, paid after the visit like the others.",
   },
 ]
 
@@ -92,9 +92,9 @@ const tuneUpFaqs = (p: Prices) => [
       "A full system check and adjustments: every zone run, heads adjusted, the backflow and manifold checked for leaks, the controller programmed and a water efficiency check. You get a list of anything that needs fixing, priced.",
   },
   {
-    question: "Are repairs included?",
+    question: "What if something needs a repair?",
     answer:
-      "Repairs are not included. Anything that needs fixing goes on a list with a price, and you decide what to do with it.",
+      "We walk you through what we found, give you a price for the repair and help you plan what's next.",
   },
   {
     question: "Is it the same as the spring turn-on?",
@@ -134,8 +134,8 @@ export default async function SprinklerTuneUpPage() {
       />
 
       <PageBanner
-        title="Sprinkler inspection and tune-up in Erie, Colorado"
-        description="A mid-season check of the whole system: every zone run, heads adjusted, and a priced list of anything that needs fixing."
+        title="Sprinkler inspection and tune-up in Northern Colorado"
+        description="A mid-season check of the whole system: every zone run, heads adjusted, and a clear plan for anything that needs attention."
         backgroundImage="/images/lawn-sprinkler-water.jpg"
       />
 
@@ -147,7 +147,7 @@ export default async function SprinklerTuneUpPage() {
               <SectionHeader
                 tagline="Mid-season inspection and tune-up"
                 taglineAsEyebrow
-                title="A full check of the system while it's running"
+                title="Your system, tuned up for summer"
                 titleId="tune-up-overview"
                 align="left"
               />
@@ -157,8 +157,8 @@ export default async function SprinklerTuneUpPage() {
                 programmed for the season.
               </p>
               <p className="text-muted-foreground">
-                You get a list of anything that needs fixing, with a price on each item. Repairs are not included
-                in the visit, and you decide what to do with the list.
+                Then we go through it with you: what is working well, what needs attention and what it would cost to
+                fix. We help you plan what&apos;s next.
               </p>
             </div>
 
@@ -171,9 +171,8 @@ export default async function SprinklerTuneUpPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
+                    ["What you get", "A full system check, head adjustments and a water efficiency check"],
                     ["Each additional zone", dollars(p.inspection.extraZonePrice)],
-                    ["Included", "Full system check, adjustments and a water efficiency check"],
-                    ["Repairs", "Not included. You get a priced list"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -213,7 +212,7 @@ export default async function SprinklerTuneUpPage() {
       {/* Terms, as plain text */}
       <section aria-labelledby="tune-up-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
-          <SectionHeader tagline="Good to know" taglineAsEyebrow title="Tune-ups, explained" titleId="tune-up-terms" align="left" />
+          <SectionHeader tagline="Good to know" taglineAsEyebrow title="Tune-up terms, explained" titleId="tune-up-terms" align="left" />
           <DefinitionList items={definitions(p)} variant="plain" columns={2} />
         </div>
       </section>
@@ -227,8 +226,8 @@ export default async function SprinklerTuneUpPage() {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(TUNE_UP_REVIEWS)) }} />
           <Testimonials
             reviews={TUNE_UP_REVIEWS}
-            heading="What homeowners say about our system checks"
-            description="Google reviews from customers who booked a seasonal visit."
+            heading="What homeowners say about their system check"
+            description="Google reviews from customers who booked a seasonal system check."
             bg="background"
             headingId="tune-up-reviews"
           />
@@ -238,10 +237,10 @@ export default async function SprinklerTuneUpPage() {
       {/* FAQs */}
       <section aria-labelledby="tune-up-faq" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl">
-          <SectionHeader title="Tune-up questions" titleId="tune-up-faq" className="mb-10" />
+          <SectionHeader title="Sprinkler tune-up questions" titleId="tune-up-faq" className="mb-10" />
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
-            Want the turn-on and the blowout on one schedule? See the{" "}
+            For the turn-on and the blowout on one schedule, see the{" "}
             <Link href="/season-pass" className="text-primary hover:underline font-medium">
               Season Pass
             </Link>

@@ -87,7 +87,7 @@ export default function AboutPage() {
               </span>
               <div>
                 <h3 className="font-display text-2xl font-semibold text-navy">Licensed and insured</h3>
-                <p className="mt-1 text-muted-foreground">General liability coverage on every job. Certificate of insurance available on request.</p>
+                <p className="mt-1 text-muted-foreground">A licensed and insured Colorado sprinkler contractor, with a certificate of insurance available on request.</p>
               </div>
             </div>
           </div>

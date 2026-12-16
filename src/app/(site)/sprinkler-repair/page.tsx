@@ -4,7 +4,7 @@ import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
-import { CheckList } from "@/components/sections/CheckList"
+import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = await sitePrices()
   return {
     title: "Sprinkler Repair in Erie, CO",
-    description: `Sprinkler repair for ${dollars(p.repair.visit)} a visit. We come out, diagnose the problem and take care of small fixes where we can. Heads, valves, leaks and controllers. Erie and the Front Range.`,
+    description: `Sprinkler repair in Erie, CO for ${dollars(p.repair.visit)} a visit. We diagnose the problem, take care of small fixes where we can and price anything bigger before we start. Heads, valves, lines, controllers and wiring.`,
     alternates: { canonical: `${siteConfig.url}/sprinkler-repair` },
   }
 }
@@ -40,62 +40,73 @@ export async function generateMetadata(): Promise<Metadata> {
  * on /pricing, word for word (Hannah, Dec 15 2026). No timing row in the panel (same day: "take the time out"). House style: warm, plain, no em dashes.
  */
 
-// The five repairs /pricing lists, word for word (Hannah, Dec 15 2026: "This is what it is").
-const COMMON_REPAIRS = [
-  "Sprinkler head replacement",
-  "Valve repair or replacement",
-  "Line break / pipe repair",
-  "Controller troubleshooting",
-  "Wiring repair",
+const PROBLEMS = [
+  {
+    term: "Sprinkler head replacement",
+    definition: "A worn or broken head replaced, so the zone is back to watering the lawn.",
+  },
+  {
+    term: "Valve repair or replacement",
+    definition: "A valve repaired, or replaced when it needs it, so the zone runs when the controller calls for it.",
+  },
+  {
+    term: "Line and pipe repair",
+    definition: "A break in the line found and repaired, so the water gets to the heads.",
+  },
+  {
+    term: "Controller troubleshooting",
+    definition: "We work out what the controller needs and get your zones back on their schedule.",
+  },
+  {
+    term: "Wiring repair",
+    definition: "Valve wiring repaired, so every zone answers the controller again.",
+  },
 ]
 
-const steps = () => [
-  { title: "We run every zone", body: "You see the state of the whole system." },
+const steps = (p: Prices) => [
+  {
+    title: "We find the cause",
+    body: "The visit starts with the diagnosis, so you know exactly what your system needs.",
+  },
   {
     title: "We take care of small fixes where we can",
-    body: "A head, a nozzle or an adjustment, where it can be done in the visit.",
+    body: "When it's a small fix, we take care of it during the visit.",
   },
   {
-    title: "Anything bigger gets a price first",
-    body: "A valve rebuild, a line repair or a controller swap is quoted before we start. If you say no, you've paid for the visit and nothing else.",
+    title: "We help you plan anything bigger",
+    body: `For a bigger repair, we walk you through what we found and what it takes to fix. It is quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
   },
-  { title: "We show you what we did", body: "We show you which zone and which head, and what to watch." },
 ]
 
 const repairFaqs = (p: Prices) => [
   {
     question: "How much does sprinkler repair cost?",
     answer:
-      `A repair visit is ${dollars(p.repair.visit)}. That covers the diagnosis, and we take care of small fixes where we can, like a head, a nozzle or an adjustment. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
+      `A repair visit is ${dollars(p.repair.visit)}. The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
   },
   {
     question: "What happens on a repair visit?",
     answer:
-      "We run every zone and find the problem. Small fixes get done in the visit where we can. If a repair needs parts we don't carry or more time, you get a price before any of that work starts, and you decide.",
-  },
-  {
-    question: "Can you find an underground leak?",
-    answer:
-      "Yes. A soggy spot that never dries, a zone with weak pressure at the far end, or a water bill that jumped are the usual signs. We trace it and price the repair before we start.",
+      "We diagnose what's going on and take care of small fixes where we can while we're there. If it needs a bigger repair, we walk you through it and quote it before we start.",
   },
   {
     question: "We just moved in and don't know the system. Where do we start?",
     answer:
-      "Book a repair visit. We run every zone, find the shut-off and the backflow, check the controller, and give you a list of anything that needs fixing with a price on each item. The small things we take care of during the visit where we can.",
+      "Book a repair visit. We diagnose the system, take care of small fixes where we can, and give you a price on anything bigger before we start.",
   },
   {
     question: "Do you work on all sprinkler brands?",
     answer:
-      "Yes. Hunter, Rain Bird, Toro, Orbit and the rest. If you don't know what pipe you have, book anyway and we'll sort it out on the phone. The one setup we don't work on is PVC pipe run straight to the spray heads, and we can usually tell from a photo.",
+      "Yes. Hunter, Rain Bird, Toro, Orbit and the rest. The one setup we don't work on is PVC pipe run straight to the spray heads. If you don't know what pipe you have, book anyway and we'll sort it out on the phone.",
   },
   {
     question: "Do you fix controllers and wiring?",
     answer:
-      "Yes. A controller that lost its program, a zone that won't come on from the controller, and broken or chewed valve wires are all repair-visit work.",
+      "Yes. Controllers and wiring are part of what a repair visit covers, along with heads, valves and lines.",
   },
   {
     question: "Is there a trip fee or a separate diagnostic fee?",
-    answer: `The ${dollars(p.repair.visit)} visit is the diagnosis, and small fixes we can do during it are included. That is the whole charge for the visit.`,
+    answer: `The ${dollars(p.repair.visit)} visit is the diagnosis, and small fixes we can do during it are included. That one price is the whole visit.`,
   },
   {
     question: "Which cities do you serve for sprinkler repair?",
@@ -109,7 +120,7 @@ const REPAIR_REVIEWS = reviewsFor("repair", 3)
 export default async function SprinklerRepairPage() {
   const p = await sitePrices()
   const REPAIR_FAQS = repairFaqs(p)
-  const STEPS = steps()
+  const STEPS = steps(p)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(REPAIR_FAQS)) }} />
@@ -126,8 +137,8 @@ export default async function SprinklerRepairPage() {
       />
 
       <PageBanner
-        title="Sprinkler repair in Erie, Colorado"
-        description="We come out, diagnose the problem and take care of small fixes where we can."
+        title="Sprinkler repair in Northern Colorado"
+        description="Your sprinklers running right again, with a clear price before anything bigger."
         backgroundImage="/images/sprinkler-repair.jpg"
       />
 
@@ -137,19 +148,20 @@ export default async function SprinklerRepairPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
-                tagline="Repairs and service"
+                tagline="Sprinkler repair"
                 taglineAsEyebrow
                 title={`Sprinkler repair, ${dollars(p.repair.visit)} a visit`}
                 titleId="repair-overview"
                 align="left"
               />
               <p className="text-muted-foreground mt-5 mb-4">
-                The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are
-                quoted before we start, at {dollars(p.repair.hourly)} an hour plus parts.
+                One visit gets your system diagnosed, and we take care of small fixes where we can while we&apos;re
+                there. If it needs something bigger, you get the price before we start, at {dollars(p.repair.hourly)} an
+                hour plus parts.
               </p>
               <p className="text-muted-foreground">
-                We work on heads, valves, lines, controllers and wiring. You get a price before any bigger work
-                starts, and you decide what to do with it.
+                We work on heads, valves, lines, controllers and wiring. For anything bigger, we walk you
+                through what we found and help you plan the repair.
               </p>
             </div>
 
@@ -162,9 +174,8 @@ export default async function SprinklerRepairPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["Included", "The diagnosis, and small fixes where we can"],
-                    ["Bigger repairs", `${dollars(p.repair.hourly)} an hour plus parts`],
-                    ["Before bigger work", "A price first"],
+                    ["What you get", "The diagnosis, and small fixes where we can"],
+                    ["Bigger repairs", `Quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts`],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -183,38 +194,23 @@ export default async function SprinklerRepairPage() {
         </div>
       </section>
 
-      {/* Common repairs: the same five /pricing lists, and the one setup we do not work on */}
-      <section aria-labelledby="repair-problems" className="bg-cream section-padding-y">
-        <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-            <SectionHeader
-              tagline="Common repairs"
-              taglineAsEyebrow
-              title="What we fix most"
-              titleId="repair-problems"
-              description="If one of these sounds like your yard, book a visit and we will come take a look."
-              align="left"
-            />
-            <div className="flex flex-col gap-6">
-              <CheckList items={COMMON_REPAIRS} />
-              <p className="text-sm text-muted-foreground max-w-[60ch] border-t border-border pt-5">
-                The one setup we don&apos;t work on is PVC pipe run straight to the spray heads. If you don&apos;t know
-                what pipe you have, book anyway and we&apos;ll sort it out on the phone.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* What happens on the visit */}
-      <section aria-labelledby="repair-visit" className="bg-background section-padding-y">
+      <section aria-labelledby="repair-visit" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
           <SplitSection image={{ src: "/images/sprinkler-head.jpg", alt: "Pop-up sprinkler head being adjusted in a lawn" }} imageSide="left">
             <div>
-              <SectionHeader tagline="The visit" taglineAsEyebrow title="What happens when we come out" titleId="repair-visit" align="left" />
+              <SectionHeader tagline="What happens on the visit" taglineAsEyebrow title="How a repair visit works" titleId="repair-visit" align="left" />
               <StepList steps={STEPS} className="mt-8" />
             </div>
           </SplitSection>
+        </div>
+      </section>
+
+      {/* Good to know: what we fix most, as plain text (the template's terms section) */}
+      <section aria-labelledby="repair-problems" className="bg-background section-padding-y">
+        <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
+          <SectionHeader tagline="Good to know" taglineAsEyebrow title="What we fix most" titleId="repair-problems" align="left" />
+          <DefinitionList items={PROBLEMS} variant="plain" columns={2} />
         </div>
       </section>
 
@@ -227,8 +223,8 @@ export default async function SprinklerRepairPage() {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(REPAIR_REVIEWS)) }} />
           <Testimonials
             reviews={REPAIR_REVIEWS}
-            heading="What homeowners say about our repairs"
-            description="Google reviews from repair visits."
+            heading="What homeowners say about their repair"
+            description="Google reviews from customers who booked a repair visit."
             bg="background"
             headingId="repair-reviews"
           />
@@ -241,7 +237,7 @@ export default async function SprinklerRepairPage() {
           <SectionHeader title="Sprinkler repair questions" titleId="repair-faq" className="mb-10" />
           <FaqList faqs={REPAIR_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
-            Not sure it needs a repair yet? Read{" "}
+            For more on what to look for, read{" "}
             <Link href="/blog/signs-irrigation-system-needs-repair" className="text-primary hover:underline font-medium">
               seven signs your sprinkler system needs repair
             </Link>

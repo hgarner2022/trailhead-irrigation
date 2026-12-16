@@ -11,45 +11,45 @@ import { ArrowUpRight } from "lucide-react"
 const TILES = [
   {
     title: "Spring: Turn On and Tune Up",
-    body: "We pressurize the system, run every zone, adjust the heads and program the controller. A mid-summer tune-up is the same visit.",
+    body: "We bring the system up slowly, run every zone, adjust the heads, check for leaks and program the controller for spring.",
     href: "/spring-turn-on",
     image: { src: "/images/home-lawn-spring.jpg", alt: "Home with a green spring lawn and flower beds" },
   },
   {
     title: "Sprinkler Repair",
-    body: "Heads, valves, leaks and zones that won't come on. We come out, diagnose the problem and take care of small fixes where we can.",
+    body: "We diagnose the problem, take care of small fixes where we can and price anything bigger before we start.",
     href: "/sprinkler-repair",
     image: { src: "/images/sprinkler-spray-head-lawn.jpg", alt: "Pop-up spray head watering a green lawn" },
   },
   {
     title: "Fall: Blowout and Winterization",
-    body: "We blow every zone clear with compressed air before the first hard freeze. Booking takes two minutes online.",
+    body: "Every zone blown clear with compressed air before the first hard freeze.",
     href: "/sprinkler-blowout",
     image: { src: "/images/sprinkler-blowout-erie-co.jpg", alt: "Sprinkler head blowing out compressed air over a leaf-covered lawn in fall" },
   },
   {
     title: "New System Installation",
-    body: "We design the system for your yard's clay soil and your city's watering rules, and you get the layout and the price before anyone digs.",
+    body: "A system designed for your yard's clay soil and your city's watering rules, with the zone layout and the price before anyone digs.",
     href: "/sprinkler-installation",
     // Portrait photo in a wide tile: anchor the crop low so the front spray head stays in frame.
     image: { src: "/images/sprinklers-curved-lawn-edge.jpg", alt: "Spray heads watering a curved lawn edged with river rock", position: "center 78%" },
   },
   {
     title: "Smart Controllers",
-    body: "We install a Rachio 3, program it and hand it off. It skips watering when rain is coming and shows you the hours it saved.",
+    body: "A Rachio 3 installed, programmed and running from your phone before we leave. It skips watering before rain or a freeze.",
     href: "/smart-controllers",
     image: { src: "/images/rachio-3-controller.jpg", alt: "Rachio 3 smart sprinkler controller mounted on a wall" },
   },
   {
     title: "Water Efficiency and Drip",
-    body: "Rotary nozzles soak in on clay, drip lines feed your beds and garden, and we give you a price before any work starts.",
+    body: "Drip conversions, rotary nozzles and a zone-by-zone look at where your system can save water, quoted for your yard.",
     href: "/water-efficiency",
     image: { src: "/images/garden-lettuce-bed.jpg", alt: "Lettuce growing in a raised garden bed with log edging" },
   },
 ]
 
 export function ProblemTiles({
-  title = "How can we help with your system?",
+  title = "What we can do for your yard",
   tagline = "Services",
   bg = "background",
   localNotes,

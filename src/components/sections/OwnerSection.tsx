@@ -28,10 +28,10 @@ export function OwnerSection() {
             />
             <div className="flex flex-col gap-4 text-muted-foreground text-lg">
               <p>
-                I&apos;m Ryan. I started Trailhead here in Erie, and I&apos;ve been doing irrigation work on the Front Range for over ten years.
+                I&apos;m Ryan. I started in irrigation as a kid, working with my dad, and I&apos;ve spent over ten years taking care of Front Range yards. Trailhead is the company I started here in Erie.
               </p>
               <p>
-                Licensed and insured. I live here too, and I run into my customers at the grocery store.
+                I&apos;m licensed and insured, and I live here too, so I run into my customers at the grocery store.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
