@@ -62,7 +62,7 @@ export function filterJobs(jobs: readonly UnscheduledJob[], f: WorklistFilters):
 
 export interface WorklistGroup {
   key: string
-  /** "Early May", "No Preference", "Erie" */
+  /** "Late April", "No Preference", "Erie" */
   label: string
   jobs: UnscheduledJob[]
   /** the group's Preference, when it is grouped by one */

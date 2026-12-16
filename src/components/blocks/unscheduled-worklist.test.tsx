@@ -22,7 +22,7 @@ describe("the season fixture", () => {
     expect(SEASON_JOBS.filter((j) => j.kind === "turn-on")).toHaveLength(36)
     expect(SEASON_JOBS.filter((j) => j.kind === "blowout")).toHaveLength(6)
     expect(SEASON_JOBS.filter((j) => !j.preference)).toHaveLength(3)
-    expect([EARLY.label, MID.label, LATE.label]).toEqual(["Early May", "Mid May", "Late May"])
+    expect([EARLY.label, MID.label, LATE.label]).toEqual(["Late April", "Early May", "Late May"])
     expect(EARLY.to < MID.from && MID.to < LATE.from).toBe(true)
     expect(new Set(SEASON_JOBS.map((j) => j.town)).size).toBe(6)
   })
@@ -31,7 +31,7 @@ describe("the season fixture", () => {
 describe("the worklist model", () => {
   it("groups by Preference in calendar order with the jobs that have none first, and folds a season that opens more than a month away", () => {
     const groups = groupJobs(SEASON_JOBS, "preference", SEASON_TODAY)
-    expect(groups.map((g) => g.label)).toEqual([NO_PREFERENCE, "Early May", "Mid May", "Late May", "Early October", "Mid October", "Late October"])
+    expect(groups.map((g) => g.label)).toEqual([NO_PREFERENCE, "Late April", "Early May", "Late May", "Early October", "Mid October", "Early November"])
     expect(groups.map((g) => g.far)).toEqual([false, false, false, false, true, true, true])
     const early = groups[1]!.jobs
     expect(early.map((j) => j.town)).toEqual([...early.map((j) => j.town)].sort())
@@ -48,8 +48,8 @@ describe("the worklist model", () => {
   it("filters by service, town and Preference together, and searches the name and the street", () => {
     expect(isFiltered(NO_FILTERS)).toBe(false)
     expect(filterJobs(SEASON_JOBS, NO_FILTERS)).toHaveLength(45)
-    const erieMid = filterJobs(SEASON_JOBS, { ...NO_FILTERS, town: ["Erie"], preference: ["Mid May"] })
-    expect(erieMid.every((j) => j.town === "Erie" && j.preference?.label === "Mid May")).toBe(true)
+    const erieMid = filterJobs(SEASON_JOBS, { ...NO_FILTERS, town: ["Erie"], preference: ["Early May"] })
+    expect(erieMid.every((j) => j.town === "Erie" && j.preference?.label === "Early May")).toBe(true)
     expect(erieMid.length).toBeGreaterThan(0)
     expect(filterJobs(SEASON_JOBS, { ...NO_FILTERS, preference: [NO_PREFERENCE] })).toHaveLength(3)
     expect(filterJobs(SEASON_JOBS, { ...NO_FILTERS, query: "briggs" }).map((j) => j.customer)).toEqual(["Andrea Dalton", "Andrea Dalton"])
@@ -57,7 +57,7 @@ describe("the worklist model", () => {
   })
   it("offers each filter's choices with their counts, Preferences in calendar order after No Preference", () => {
     const o = filterOptions(SEASON_JOBS)
-    expect(o.preference.map((x) => x.label)).toEqual([NO_PREFERENCE, "Early May", "Mid May", "Late May", "Early October", "Mid October", "Late October"])
+    expect(o.preference.map((x) => x.label)).toEqual([NO_PREFERENCE, "Late April", "Early May", "Late May", "Early October", "Mid October", "Early November"])
     expect(o.town.map((x) => x.label)).toEqual(["Broomfield", "Erie", "Firestone", "Lafayette", "Longmont", "Louisville"])
     expect(o.service.reduce((n, x) => n + x.count, 0)).toBe(45)
   })
@@ -121,7 +121,7 @@ describe("UnscheduledPanel as a worklist", () => {
   it("offers the way to a Preference's week on its heading only when the host gives one", async () => {
     stub(true)
     const go = vi.fn()
-    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Mid May" ? { label: "Go to Apr 26", go } : null) } })
+    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Early May" ? { label: "Go to Apr 26", go } : null) } })
     const links = screen.getAllByRole("button", { name: /^Go to / })
     expect(links).toHaveLength(1)
     await userEvent.click(links[0]!)

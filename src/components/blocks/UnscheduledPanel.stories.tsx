@@ -63,7 +63,7 @@ export const DraggableRowsPhone: Story = { ...DraggableRows, globals: PHONE }
 // heading; the groups' headings stick while their rows scroll; October starts folded. There is no sort and no Schedule all.
 const TIMES = ["Thu, Apr 15 at 1:00 pm · Ryan", "Fri, Apr 16 at 11:00 am · Aaron", "Mon, May 3 at 8:00 am · Ryan", "Tue, May 4 at 9:30 am · Aaron"]
 const worklist: Story = {
-  args: { jobs: SEASON_JOBS.map((j, i) => (j.preference?.label.includes("May") ? { ...j, suggestion: `Recommended: ${TIMES[i % 4]}` } : j)), onScheduleAll: undefined, worklist: { today: SEASON_TODAY } },
+  args: { jobs: SEASON_JOBS.map((j, i) => (/April|May/.test(j.preference?.label ?? "") ? { ...j, suggestion: `Recommended: ${TIMES[i % 4]}` } : j)), onScheduleAll: undefined, worklist: { today: SEASON_TODAY } },
 }
 /** The list alone, 45 rows: grouped by Preference, the one-off jobs first, October folded. */
 export const Worklist: Story = {
@@ -97,7 +97,7 @@ export const WorklistNoMatchPhone: Story = { ...WorklistNoMatch, globals: PHONE 
 /** All three filters on: each chip shows its count in the chevron's place, so the three stay on one row in the docked panel. */
 export const WorklistThreeFilters: Story = {
   ...worklist,
-  args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultFilters: { service: ["Spring turn-on"], town: ["Erie", "Longmont"], preference: ["Early May", "Mid May"] } } },
+  args: { ...worklist.args, worklist: { today: SEASON_TODAY, defaultFilters: { service: ["Spring turn-on"], town: ["Erie", "Longmont"], preference: ["Late April", "Early May"] } } },
   play: async ({ canvas }) => {
     const chips = [...document.querySelectorAll<HTMLElement>('[data-slot="data-grid-chip"]')]
     await expect(chips).toHaveLength(3)
