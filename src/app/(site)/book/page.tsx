@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   // "| Trailhead Lawn & Irrigation" once.
   title: "Book a Service",
   description:
-    "Book a sprinkler repair, spring turn-on or fall blowout online in about two minutes. Pick the service and a day that works. Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
+    "Book a sprinkler repair, spring turn-on or fall blowout online. Pick the service and a day that works, in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
   alternates: { canonical: `${siteConfig.url}/book` },
 }
 
@@ -54,7 +54,7 @@ export default function BookPage() {
             </Link>
             , including the cancellation policy, and consent to receive
             scheduling and service-related text messages and emails about your
-            appointment. Msg and data rates may apply. Reply STOP to opt out.
+            appointment. Message and data rates may apply. Reply STOP to opt out.
           </p>
         </div>
       </section>
@@ -91,10 +91,10 @@ export default function BookPage() {
                   align="left"
                 />
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Aeration reduces soil compaction so water, air, and nutrients
-                  reach the roots, which on Front Range clay is most of the
-                  battle. From $125, and the window runs from the end of August
-                  through October. You do not have to bundle it with anything.
+                  Aeration opens up compacted soil so water, air and nutrients
+                  reach the roots, which Front Range clay needs. It starts at
+                  $125, the window runs from the end of August through October,
+                  and you can book it on its own.
                 </p>
                 <Link
                   href="/aeration"
@@ -114,7 +114,7 @@ export default function BookPage() {
         <div className="container-padding-x mx-auto max-w-2xl text-center">
           <SectionHeader
             title="Need a new sprinkler system?"
-            description="New installations start with a yard visit. Call or send us the address and we'll come quote it."
+            description="Ryan walks the yard, designs the zone layout and gives you the layout and the price before anyone digs. Call or send us the address to set up the visit."
             className="mb-6"
           />
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -122,7 +122,7 @@ export default function BookPage() {
               href="/contact"
               className={buttonVariants({ size: "lg" })}
             >
-              Contact us
+              Get an installation quote
             </Link>
             <a
               href={PHONE_TEL}

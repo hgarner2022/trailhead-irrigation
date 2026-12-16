@@ -15,22 +15,22 @@ import { CheckList } from "@/components/sections/CheckList"
 export const metadata: Metadata = {
   title: "Water Efficiency Rebates",
   description:
-    "Water efficiency rebates for Erie, Longmont, Louisville, and Lafayette homeowners. Smart controllers, efficient nozzles, drip conversions, and more.",
+    "Water efficiency rebates and free programs for Erie, Longmont, Louisville and Lafayette homeowners, for smart controllers, efficient nozzles, drip conversions and more.",
   alternates: { canonical: `${siteConfig.url}/water-rebates` },
 }
 
 const HOW_IT_WORKS = [
   {
     title: "We do the work",
-    body: "Trailhead installs your smart controller, efficient nozzles, drip conversion, or other qualifying irrigation upgrades.",
+    body: "We install your smart controller, efficient nozzles, drip conversion or other qualifying upgrade.",
   },
   {
-    title: "We provide your receipts",
-    body: "After the job, we give you itemized receipts with the make, model, and purchase details you need for your rebate application.",
+    title: "We give you the receipts",
+    body: "After the job you get itemized receipts with the make, model and purchase details your rebate application asks for.",
   },
   {
     title: "You apply for your rebate",
-    body: "Submit your application through your city's rebate portal. We link you directly to the right forms below.",
+    body: "Submit your application through your city's rebate portal. Each city page above links to its form.",
   },
 ]
 
@@ -50,17 +50,17 @@ export default function WaterRebatesPage() {
       />
       <PageBanner
         title="Water efficiency rebates"
-        description="What Erie, Longmont, Louisville and Lafayette give back on smart controllers, nozzles and drip."
+        description="Rebates and free programs for smart controllers, nozzles and drip in Erie, Longmont, Louisville and Lafayette."
       />
 
       {/* Intro */}
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl text-center">
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Erie, Longmont and Lafayette pay rebates on smart controllers, high-efficiency nozzles and drip conversions, and Resource Central runs a free sprinkler evaluation program across the area. Every program is first-come, first-served while the money lasts.
+            Erie, Longmont and Lafayette pay rebates on smart controllers, high-efficiency nozzles and drip conversions. Resource Central runs a free sprinkler evaluation program across the area and has offered free Rachio installs in Louisville and Lafayette. Every program is first-come, first-served while the money lasts.
           </p>
           <p className="text-lg text-foreground font-medium mt-4">
-            Trailhead does the irrigation work and provides your receipts. You apply for the rebate through your city.
+            We do the irrigation work and give you the receipts, and you apply for the rebate through your city.
           </p>
         </div>
       </section>
@@ -70,7 +70,7 @@ export default function WaterRebatesPage() {
         <div className="container-padding-x mx-auto max-w-7xl">
           <SectionHeader
             title="Find rebates in your city"
-            description="Select your city to see available rebates, eligibility requirements, and how to apply."
+            description="Pick your city for the rebates, who qualifies and how to apply."
             className="mb-10"
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -129,7 +129,7 @@ export default function WaterRebatesPage() {
                 rel="noopener noreferrer"
                 className={buttonVariants({ size: "sm" })}
               >
-                Sign up for 2026
+                Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
               </a>
               <a

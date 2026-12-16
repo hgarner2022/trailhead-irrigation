@@ -35,7 +35,7 @@ export const CITY_RACHIO: RachioCityProgram[] = [
     rebateType: "cash",
     cashRebate: 100,
     shortNote:
-      "Town of Erie offers a $100 utility-bill rebate on any WaterSense-certified smart controller (including the Rachio 3). The rebate followed Erie's early-2026 water supply emergency.",
+      "The Town of Erie offers a $100 utility-bill rebate on any WaterSense-certified smart controller, including the Rachio 3.",
     freeInstallProgram: false,
     utilityRebateUrl: "https://www.erieco.gov/574/Water-Efficiency-Rebates",
   },
@@ -60,7 +60,7 @@ export const CITY_RACHIO: RachioCityProgram[] = [
     shortNote:
       // Checked Dec 15 2026 against resourcecentral.org/sprinklers/residential (Louisville section) and louisvilleco.gov water conservation:
       // no city cash rebate; Resource Central installs a Rachio at no cost for eligible customers, limited per season, 2026 applications closed Aug 21.
-      "Louisville has no city cash rebate on smart controllers. It has offered free Rachio installs to eligible water customers through Resource Central; spots are limited each season, so check resourcecentral.org for current availability.",
+      "Louisville has no city cash rebate on smart controllers. Resource Central has offered free Rachio installs to eligible Louisville water customers, limited each season, so check resourcecentral.org for current availability.",
     freeInstallProgram: true,
   },
   {
@@ -72,7 +72,7 @@ export const CITY_RACHIO: RachioCityProgram[] = [
       "Lafayette offers two paths. The city pays a utility rebate on any WaterSense controller (confirm the current amount with the city before booking), and Resource Central runs a free Rachio install program. Take whichever opens up first.",
     freeInstallProgram: true,
     freeInstallNote:
-      "The free install requires a Slow the Flow evaluation first. Slots fill quickly, so the cash-rebate path is often a better bet.",
+      "The free install starts with a Slow the Flow evaluation. Slots fill quickly, so the cash rebate is often the easier path.",
     utilityRebateUrl:
       "https://www.lafayetteco.gov/3849/Outdoor-Water-Efficiency-Rebates",
   },
@@ -81,7 +81,7 @@ export const CITY_RACHIO: RachioCityProgram[] = [
     name: "Firestone",
     rebateType: "none",
     shortNote:
-      "Firestone does not currently run a smart-controller rebate program.",
+      "Firestone doesn't run a smart-controller rebate program right now.",
     freeInstallProgram: false,
   },
 ]

@@ -56,7 +56,7 @@ export const CITIES: CityRebateData[] = [
         details: [
           "Must be WaterSense-labeled",
           "Limit 1 per household",
-          "Must be connected to permanent in-ground irrigation system",
+          "Must be connected to a permanent in-ground irrigation system",
         ],
       },
       {
@@ -89,7 +89,7 @@ export const CITIES: CityRebateData[] = [
       submissionDeadline: undefined,
     },
     slowTheFlowRequired: false,
-    slowTheFlowNote: "Erie offers free Slow the Flow sprinkler consultations through Resource Central. It is not required for the rebate, but the report shows which zones waste the most water, which is where an upgrade pays back first.",
+    slowTheFlowNote: "Erie offers free Slow the Flow sprinkler consultations through Resource Central. It is optional for the rebate, and the report shows which zones use the most water, a good place to start any upgrade.",
     faqs: [
       {
         question: "Who is eligible for Erie water rebates?",
@@ -97,11 +97,11 @@ export const CITIES: CityRebateData[] = [
       },
       {
         question: "How do I receive my Erie rebate?",
-        answer: "Rebates under $200 are credited to your water bill within one billing cycle. Rebates over $200 are sent as checks. Rebates are processed on a first-come, first-served basis until funding is exhausted.",
+        answer: "Rebates under $200 are credited to your water bill within one billing cycle, and rebates over $200 are sent as checks. Rebates are processed first-come, first-served until the funding runs out.",
       },
       {
         question: "Can renters apply for Erie rebates?",
-        answer: "Renters or HOA-billed customers should email rebates@erieco.gov for specific eligibility guidance.",
+        answer: "Renters and HOA-billed customers can email rebates@erieco.gov to ask about eligibility.",
       },
     ],
   },
@@ -110,10 +110,10 @@ export const CITIES: CityRebateData[] = [
     name: "Lafayette",
     state: "CO",
     tagline: "City of Lafayette residents can claim these while funds last.",
-    badgeText: "Rebates + free installs",
+    badgeText: "Rebates and free installs",
     highlights: [
       "Smart controller rebate available",
-      "Free Rachio + rain sensor install (limited)",
+      "Free Rachio and rain sensor installs (limited)",
       "Nozzle rebates: $3 each",
     ],
     officialUrl: "https://www.lafayetteco.gov/3849/Outdoor-Water-Efficiency-Rebates",
@@ -127,8 +127,8 @@ export const CITIES: CityRebateData[] = [
         icon: Wifi,
         details: [
           "Must be WaterSense certified",
-          "Purchase and install, then submit receipt for rebate",
-          "Credit applied to utility bill",
+          "Buy and install it, then submit the receipt for the rebate",
+          "Credit applied to your utility bill",
           "Separate from the free Rachio install program below",
           "Contact the City of Lafayette for current rebate amounts",
         ],
@@ -178,11 +178,11 @@ export const CITIES: CityRebateData[] = [
     howToApply: {
       steps: [
         "Complete a sprinkler evaluation through Resource Central's Slow the Flow program (required).",
-        "Purchase qualifying equipment within the last 6 months.",
-        "Submit legible purchase receipt identifying the approved product.",
+        "Buy qualifying equipment; it must be purchased within the last 6 months.",
+        "Submit a legible purchase receipt that names the approved product.",
         "Provide a legible copy of your Slow the Flow report.",
         "Include an Affidavit of Lawful Presence and identification copy (per Colorado HB 06S-1023).",
-        "Upon approval, credit is applied to your utility bill.",
+        "Once approved, the credit is applied to your utility bill.",
       ],
       purchaseWindow: "Items purchased within last 6 months",
       submissionDeadline: undefined,
@@ -204,11 +204,11 @@ export const CITIES: CityRebateData[] = [
     faqs: [
       {
         question: "Do I need a Slow the Flow evaluation for Lafayette rebates?",
-        answer: "Yes. Lafayette requires proof of a completed Slow the Flow sprinkler evaluation from Resource Central before you can apply for any outdoor water efficiency rebate. This is a free service for Lafayette residents.",
+        answer: "Lafayette requires proof of a completed Slow the Flow sprinkler evaluation from Resource Central before you can apply for any outdoor water efficiency rebate. The evaluation is free for Lafayette residents.",
       },
       {
-        question: "What's the difference between the free Rachio install and the $100 controller rebate?",
-        answer: "Lafayette offers two paths to a smart controller. The free Rachio install is a limited program through Resource Central where they install a Rachio controller at no cost (slots fill up fast). The $100 rebate lets you buy any WaterSense-certified controller yourself and get up to $100 credited to your utility bill. If the free installs are full, the rebate is a great alternative.",
+        question: "What's the difference between the free Rachio install and the controller rebate?",
+        answer: "Lafayette offers two paths to a smart controller. The free Rachio install is a limited program through Resource Central, which installs a Rachio controller at no cost (slots fill up fast). The rebate lets you buy any WaterSense-certified controller yourself and get a credit on your utility bill; confirm the current amount with the city. If the free installs are full, the rebate is a good path.",
       },
       {
         question: "How do I get a free smart controller or rain sensor in Lafayette?",
@@ -224,10 +224,10 @@ export const CITIES: CityRebateData[] = [
     slug: "louisville",
     name: "Louisville",
     state: "CO",
-    tagline: "Free programs available for City of Louisville water customers.",
-    badgeText: "Free smart controllers & evaluations",
+    tagline: "Free programs through Resource Central for City of Louisville water customers.",
+    badgeText: "Free installs and evaluations",
     highlights: [
-      "Free Rachio 3 smart controller install",
+      "Free Rachio 3 installs for eligible customers (limited each season)",
       "Free rain sensor install",
       "Free Slow the Flow evaluation",
     ],
@@ -241,10 +241,10 @@ export const CITIES: CityRebateData[] = [
         amount: "Free",
         icon: Wifi,
         details: [
-          "WiFi-enabled, auto-adjusts watering based on weather",
-          "Controllable via mobile app",
-          "Limited controllers available per season",
-          "2026 applications currently open",
+          "Wi-Fi controller that adjusts watering to the weather",
+          "Runs from an app on your phone",
+          "For eligible Louisville water customers, limited each season",
+          "Check resourcecentral.org for current availability",
         ],
       },
       {
@@ -262,7 +262,7 @@ export const CITIES: CityRebateData[] = [
         amount: "Free",
         icon: Droplets,
         details: [
-          "60-90 minute on-site sprinkler evaluation",
+          "60 to 90 minute on-site sprinkler evaluation",
           "Custom watering schedule for your property",
           "Efficiency testing and recommendations",
           "Available during irrigation season (starting mid-June)",
@@ -271,7 +271,7 @@ export const CITIES: CityRebateData[] = [
     ],
     howToApply: {
       steps: [
-        "Join the 2026 interest list at slowtheflow.resourcecentral.org.",
+        "Join the interest list at slowtheflow.resourcecentral.org.",
         "Receive a confirmation email with a link to the eligibility application.",
         "Complete the eligibility form for the program(s) you want.",
         "Resource Central reviews applications and schedules appointments (starting mid-June).",
@@ -280,7 +280,7 @@ export const CITIES: CityRebateData[] = [
       submissionDeadline: undefined,
     },
     slowTheFlowRequired: false,
-    slowTheFlowNote: "Louisville offers free Slow the Flow evaluations through Resource Central. Signing up also puts you in the queue for free smart controller and rain sensor installations.",
+    slowTheFlowNote: "Louisville offers free Slow the Flow evaluations through Resource Central. Signing up also puts you in line for the free Rachio and rain sensor installs, which are limited each season.",
     additionalPrograms: [
       {
         name: "Free Waterwise Yard Seminars",
@@ -291,11 +291,11 @@ export const CITIES: CityRebateData[] = [
     faqs: [
       {
         question: "How do I get a free smart controller in Louisville?",
-        answer: "Sign up at slowtheflow.resourcecentral.org to join the 2026 interest list. You will receive a confirmation email with a link to the eligibility application. A limited number of Rachio 3 controllers are available each season, with installations starting mid-June.",
+        answer: "Louisville has no city cash rebate, but Resource Central has offered free Rachio installs to eligible Louisville water customers, limited each season. Sign up at slowtheflow.resourcecentral.org to join the interest list, and you'll get a confirmation email with a link to the eligibility application. Installations start mid-June.",
       },
       {
         question: "What does a Slow the Flow evaluation include in Louisville?",
-        answer: "A trained technician visits your home for 60-90 minutes. They inspect all irrigation zones, run efficiency tests with catch cups, create a custom watering schedule for your property, and provide a detailed report with recommendations. The service is completely free for Louisville water customers.",
+        answer: "A trained technician visits your home for 60 to 90 minutes. They look at every irrigation zone, run efficiency tests with catch cups, build a custom watering schedule for your property and give you a detailed report with recommendations. It's free for Louisville water customers.",
       },
     ],
   },
@@ -331,7 +331,7 @@ export const CITIES: CityRebateData[] = [
         icon: Droplets,
         details: [
           "Minimum of 3 nozzles required",
-          "Slowly deliver multiple rotating streams to reduce waste",
+          "Deliver slow, rotating streams that soak in",
         ],
       },
       {
@@ -349,7 +349,7 @@ export const CITIES: CityRebateData[] = [
         icon: Leaf,
         details: [
           "Must be connected to permanent in-ground system",
-          "Calibrates with controller to irrigate only when moisture is depleted",
+          "Works with the controller to water only when the soil is dry",
         ],
       },
       {
@@ -377,7 +377,7 @@ export const CITIES: CityRebateData[] = [
         icon: Timer,
         details: [
           "Must have automatic shutoff",
-          "Prevents overwatering from hose-end sprinklers",
+          "Keeps hose-end sprinklers from overwatering",
         ],
       },
     ],
@@ -397,19 +397,19 @@ export const CITIES: CityRebateData[] = [
     faqs: [
       {
         question: "How long do I have to submit a Longmont rebate application?",
-        answer: "You must submit your rebate application within 45 days of purchase or installation. Applications are processed on a first-come, first-served basis while funds are available.",
+        answer: "Submit your rebate application within 45 days of purchase or installation. Applications are processed first-come, first-served while funds are available.",
       },
       {
         question: "Can I combine multiple Longmont rebates?",
-        answer: "Yes. You can apply for rebates on multiple qualifying items. Each rebate type has its own limits. For example, you could get rebates on a smart controller, rotary nozzles, and drip conversion equipment all in the same year.",
+        answer: "You can apply for rebates on several qualifying items, and each rebate type has its own limits. For example, you could get rebates on a smart controller, rotary nozzles and drip conversion equipment in the same year.",
       },
       {
         question: "Does Longmont require a Slow the Flow evaluation for rebates?",
-        answer: "No, but it is recommended. A free Slow the Flow evaluation helps identify where upgrades will save the most water. After completing an evaluation, Longmont residents may also qualify for a $50 bonus rebate on a Wi-Fi irrigation controller.",
+        answer: "It's optional and worth doing. A free Slow the Flow evaluation shows where upgrades will save the most water, and afterward Longmont residents may also qualify for a $50 bonus rebate on a Wi-Fi irrigation controller.",
       },
       {
         question: "Is Longmont currently in a drought?",
-        answer: "As of 2026, Longmont is at a Sustainable Conservation Level, which the city calls Drought Watch. No mandatory restrictions are in place, but the city is asking for voluntary cuts.",
+        answer: "As of 2026, Longmont is at a Sustainable Conservation Level, which the city calls Drought Watch. The city is asking for voluntary cuts, with no mandatory restrictions in place.",
       },
     ],
   },
@@ -420,7 +420,7 @@ export const SLOW_THE_FLOW = {
   provider: "Resource Central",
   description: "A free sprinkler evaluation program available to homeowners in participating Colorado communities. A trained technician visits your home, tests your sprinkler system efficiency, and creates a custom watering schedule for your property.",
   includes: [
-    "60-90 minute on-site evaluation",
+    "60 to 90 minute on-site evaluation",
     "Visual inspection of all irrigation zones",
     "Efficiency testing with catch cups",
     "Custom watering schedule creation",
@@ -431,5 +431,5 @@ export const SLOW_THE_FLOW = {
   phone: "303-999-3824",
   email: "water@resourcecentral.org",
   season: "June through August (sign up for 2026 interest list now)",
-  note: "Resource Central runs this program, not Trailhead. Lafayette requires a Slow the Flow evaluation before you can apply for rebates.",
+  note: "Resource Central runs this program, and Trailhead is not affiliated with it. Lafayette requires a Slow the Flow evaluation before you can apply for rebates.",
 }
