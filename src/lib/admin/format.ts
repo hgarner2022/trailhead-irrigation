@@ -9,7 +9,8 @@
  */
 
 import type { Pass, PassVisit, TimingPreference, Visit } from "./types"
-import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { preferenceWords } from "@/lib/scheduling/timing"
 
 /** Where the reader is: every clock and calendar word in the app is in Mountain time. */
 export const TIME_ZONE = "America/Denver"
@@ -28,10 +29,8 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * step's helper text.
  */
 export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
-  return `${PREFERENCE_WORDS[preference]} ${timingMonthName(kind, timing)}`
+  return preferenceWords(kind, preference, timing)
 }
-
-const PREFERENCE_WORDS: Record<TimingPreference, string> = { earlier: "Early", recommended: "Mid", later: "Late" }
 
 /** A preference inside a sentence: "early May", "mid October". */
 export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
