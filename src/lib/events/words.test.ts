@@ -71,7 +71,7 @@ describe("eventWords: one sentence per kind", () => {
   })
   it("pass.cancelled, pass.preference-changed, pass.inspection-added", () => {
     expect(words("pass.cancelled", { reason: "Sold the house", visits: 2, passNumber: "TH-2027-0014" })).toBe("Season Pass TH-2027-0014 canceled, Sold the house")
-    expect(words("pass.preference-changed", { visit: "turn-on", from: "recommended", to: "earlier" })).toBe("Spring turn-on timing changed from mid May to early May")
+    expect(words("pass.preference-changed", { visit: "turn-on", from: "recommended", to: "earlier" })).toBe("Spring turn-on timing changed from early May to late April")
     expect(words("pass.inspection-added", { amount: 145 })).toBe("Mid-season inspection added, $145")
   })
   it("consent: the choice at the purchase, the choices noted at the card step, and a STOP reply", () => {

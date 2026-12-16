@@ -150,7 +150,7 @@ export const OctoberDayLaptop = dayOctober.laptop
 const prefOctober = on(at("october", { step: "preference" }), "October, preference", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Spring turn-on 2028" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: /Mid May$/ })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /Early May$/ })).toBeInTheDocument()
   },
 })
 export const OctoberPreferencePhone = prefOctober.phone
@@ -166,7 +166,7 @@ const prefApril = on(at("april", { step: "preference", picks: picked }), "April,
     await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Early October$/ })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Mid October$/ })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: /Late October$/ })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /Early November$/ })).toBeInTheDocument()
     await expect(canvas.queryByText(/freeze/)).toBeNull()
   },
 })
@@ -252,7 +252,7 @@ const confirmOctober = on(at("october", { step: "confirm", picks: { blowout: { d
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Thursday, October 14 at 9:00 am")).toBeInTheDocument()
     await expect(canvas.getByText("Spring turn-on 2028")).toBeInTheDocument()
-    await expect(canvas.getByText("Preference: Our recommended, mid May")).toBeInTheDocument()
+    await expect(canvas.getByText("Preference: Our recommended, early May")).toBeInTheDocument()
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
   },
 })
@@ -367,7 +367,7 @@ export const WholePassPathPhoneTest: Story = {
     await next()
     await expect(await c.findByText("Charged after each visit.")).toBeInTheDocument()
     await next("Save card")
-    await expect(await c.findByText("Preference: Late season, late October")).toBeInTheDocument()
+    await expect(await c.findByText("Preference: Late season, early November")).toBeInTheDocument()
     // the only Change links are here; a Change comes back to this step when the customer continues
     await userEvent.click(await c.findByRole("button", { name: "Change fall blowout" }))
     await userEvent.click(await c.findByRole("button", { name: /^Our recommended/ }))

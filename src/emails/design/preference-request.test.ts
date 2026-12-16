@@ -27,7 +27,7 @@ describe("the preference request email", () => {
   const email = preferenceRequestEmail(d)
   it("names the visit and the street, lists the three choices with their months, and has one button to the visit's page", () => {
     expect(email.subject).toBe("Tell us when you'd like your fall blowout")
-    for (const w of ["Early season", "Early October", "Our recommended", "Mid October", "Late season", "Late October", "We'll schedule it about two weeks before and tell you the day and time."]) expect(email.text).toContain(w)
+    for (const w of ["Early season", "Early October", "Our recommended", "Mid October", "Late season", "Early November", "We'll schedule it about two weeks before and tell you the day and time."]) expect(email.text).toContain(w)
     expect(email.html.match(/class="cta"/g)).toHaveLength(1)
     expect(email.html).toContain(d.chooseUrl)
   })

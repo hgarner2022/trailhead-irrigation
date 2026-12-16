@@ -99,7 +99,7 @@ describe("SeasonLine in customer mode", () => {
     expect(screen.getByText("Early")).toBeInTheDocument()
     expect(screen.getByText("Mid")).toBeInTheDocument()
     const label = screen.getByRole("img").getAttribute("aria-label") ?? ""
-    expect(label).toContain("turn-on preference early May")
+    expect(label).toContain("turn-on preference late April")
     expect(label).toContain("inspection in July")
     expect(label).toContain("blowout preference mid October")
   })

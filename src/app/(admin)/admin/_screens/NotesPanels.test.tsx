@@ -104,7 +104,7 @@ describe("the job panel", () => {  // Dana's pass, a job of the Jobs screen, car
   it("reads the story of the job after Change the pass", () => {
     render(<JobScreen data={data()} today={JOBS_TODAY} jobId="job_p-office" actions={actions()} />)
     expect(lines()[0]).toBe("Nov 10 · Ryan · Andrea would like the first Monday in May if it can be done.")
-    expect(lines()).toContain("Nov 8 · the customer · Spring turn-on timing changed from mid May to early May")
+    expect(lines()).toContain("Nov 8 · the customer · Spring turn-on timing changed from early May to late April")
     // Change the pass is under More on the page's header, and the story still comes after the season
     expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Season" }).compareDocumentPosition(block()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

@@ -236,7 +236,7 @@ export function passPageOf(state: PassState, renewal?: MultiTripData["renewal"])
  */
 export function passPageBoughtOf(when: "april" | "january"): MultiTripData {
   const spring = when === "april" ? tripOf(SPRING, "t1", "scheduled", { day: "Thu, Apr 29", time: "10:30 am" }) : preferenceTripOf(SPRING, "t1", "Early May")
-  const fall = preferenceTripOf(FALL, "t2", when === "april" ? "Early October" : "Late October")
+  const fall = preferenceTripOf(FALL, "t2", when === "april" ? "Early October" : "Mid October")
   const data = passPageFromTrips([spring, fall])
   return { ...data, detail: `Sold ${when === "april" ? "Apr 14" : "Jan 12"}, website`, columns: data.columns.map((c) => (c.heading === "Season Pass" ? { ...c, rows: c.rows.filter(([k]) => k !== "Timing") } : c)) }
 }

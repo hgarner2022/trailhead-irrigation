@@ -91,7 +91,7 @@ describe("PassCard at full size", () => {
   it("shows the turn-on preference until the visit has a day, without a chip", () => {
     render(<PassCard pass={fresh} />)
     const turnOn = card().querySelector('[data-slot="pass-visit"][data-kind="turn-on"]')
-    expect(turnOn?.textContent).toContain("Early May")
+    expect(turnOn?.textContent).toContain("Late April")
     expect(turnOn?.textContent).not.toContain("Preference")
     const inspection = card().querySelector('[data-slot="pass-visit"][data-kind="inspection"]')
     expect(inspection?.textContent).toBe("InspectionJuly")
@@ -114,7 +114,7 @@ describe("PassCard at full size", () => {
 
   it("describes the pass with the town and the two preferences", () => {
     const { unmount } = render(<PassCard pass={fresh} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference early May, blowout preference mid October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference mid October")
     unmount()
     render(<PassCard pass={pass} />)
     expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference mid October")

@@ -104,7 +104,7 @@ export const NotesAndHistory: Story = {
   args: { data: withStory(passJobId, PASS_EVENTS, []), jobId: passJobId },
   globals: wide,
   play: async () => {
-    await expect(await body.findByText("Spring turn-on timing changed from mid May to early May")).toBeInTheDocument()
+    await expect(await body.findByText("Spring turn-on timing changed from early May to late April")).toBeInTheDocument()
   },
 }
 export const NotesAndHistoryOneOff: Story = { args: { data: withStory(paidJobId, JOE_EVENTS, JOE_MESSAGES), jobId: paidJobId }, globals: wide }

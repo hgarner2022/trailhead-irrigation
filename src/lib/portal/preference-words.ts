@@ -2,8 +2,9 @@
 // Season Pass tab when we ask), and for the "Preference request" message (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)").
 //
 // Hannah, Nov 22 2026: "what they prefer for spring turn-ons: our recommended, mid season, late season". The data model has three values (`TimingPreference`: earlier,
-// recommended, later) and the date words already call the middle one "Mid" (`preferenceLabel`: Early, Mid, Late with the month). There is no fourth value, so "Our recommended"
-// IS the middle of the window: the same value, named for what it is to the customer, with the month under it ("Mid May"). Early and late are "Early season" and "Late season".
+// recommended, later). There is no fourth value, so "Our recommended" IS the middle one: the same value, named for what it is to the customer, with the month words under it.
+// Early and late are "Early season" and "Late season". The month words follow the days each choice really names (`preferenceLabel` over `preferenceWords`; Hannah, Dec 16 2026): with the
+// seed dates the turn-on reads Late April, Early May, Late May and the blowout Early October, Mid October, Early November.
 // The only sentence about scheduling is the one Hannah allowed (`SCHEDULE_NOTE`); nothing here is a promise she did not make.
 import type { TimingPreference } from "@/lib/admin/types"
 import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
@@ -25,10 +26,10 @@ export const TIMING_TITLE: Record<TimingKind, string> = { "turn-on": "Spring tur
 export const TIMING_CHOICES: readonly TimingPreference[] = TIMING_PREFERENCES
 export const TIMING_LABEL: Record<TimingPreference, string> = { earlier: "Early season", recommended: "Our recommended", later: "Late season" }
 
-/** "Mid May": the customer's words for the part of the window a choice names (Hannah's words, Early, Mid or Late; the month is read from the season dates, never typed). */
+/** "Early May": the month words for the days a choice names (Early, Mid or Late with the month, read from the dates the choice really covers, never typed). */
 export const timingMonth = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => preferenceLabel(kind, preference, timing)
 
-/** "Our recommended, mid May": a saved choice in one line. */
+/** "Our recommended, early May": a saved choice in one line. */
 export const timingLine = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => {
   const month = timingMonth(kind, preference, timing)
   return `${TIMING_LABEL[preference]}, ${month.charAt(0).toLowerCase()}${month.slice(1)}`

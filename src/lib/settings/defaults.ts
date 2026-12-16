@@ -30,10 +30,17 @@ export const defaultWindows = (season: number): OrganizationSettings["windows"] 
 ]
 
 /**
- * SEED DEFAULTS for Settings › Services › Season Pass timing, used when the saved settings have none: the turn-on's "Our recommended" is early to mid May (Hannah, Nov 23 2026), so the days before
- * it are "Early season" and the days after it "Late season"; a visit whose window opens within 14 days is booked as an exact day (Dec 1 2026). Read through `seasonTiming`, never directly.
+ * SEED DEFAULTS for Settings › Services › Season Pass timing, used when the saved settings have none: the turn-on's "Our recommended" is May 1 to May 15 (Hannah, Nov 23 2026), so the days before
+ * it are "Early season" and the days after it "Late season" (the month words beside them, Late April, Early May, Late May, are read from these dates by `preferenceWords`, Dec 16 2026); a visit whose window opens within 14 days is booked as an exact day (Dec 1 2026). Read through `seasonTiming`, never directly.
  */
 export const DEFAULT_SEASON_PASS: SeasonPassSettings = { exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15" }
+
+/**
+ * SEED: the fall blowout's "Our recommended" is October 8 to October 20 (Hannah, Dec 16 2026: mid October, so the recommended days end before the usual first hard freeze, which the
+ * first-freeze page puts at about October 19 to 28). The days before it are "Early season" (Early October) and the days after it to the window's close "Late season". Not yet a field in
+ * Settings; read through `seasonTiming`, never directly. A blowout window that does not hold these days on both sides is split in thirds instead.
+ */
+export const DEFAULT_BLOWOUT_RECOMMENDED = { from: "10-08", to: "10-20" } as const
 
 /** Erie anchors a day and the second town rotates (Answers 1). */
 export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [

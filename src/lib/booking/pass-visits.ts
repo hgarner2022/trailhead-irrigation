@@ -8,7 +8,7 @@
 // its `timing` input. Hannah, Nov 22 2026: the old fixture's "Opens Apr 25" was not true, and no opening day is shown to a customer until the dates are confirmed. Nothing here knows about React or the server.
 import type { TimingPreference } from "@/lib/admin/types"
 import { PASS_SEASON_ROLLS, passSeasonOn } from "@/lib/season-pass"
-import { timingRanges } from "@/lib/scheduling/timing"
+import { preferenceRanges } from "@/lib/scheduling/timing"
 import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 
 export type PassVisitKind = "turn-on" | "blowout"
@@ -51,7 +51,6 @@ export interface PassPlan {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const toDays = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86_400_000
-const fromDays = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10)
 
 /** "Apr 25" from "2027-04-25" or "04-25". */
 export function shortDate(iso: string): string {
@@ -112,21 +111,11 @@ export const preferenceVisits = (plan: PassPlan) => plan.visits.filter((v) => v.
 export const askedPreferences = (plan: PassPlan) => [...preferenceVisits(plan), ...plan.renewal]
 
 /**
- * The days of a visit's window each preference names; the form shows the names only. A kind with a recommended span (the turn-on's is early to mid May) has it as "recommended",
+ * The days of a visit's window each preference names; the form shows the names only. A kind with a recommended span (the turn-on's, May 1 to May 15 in the seed) has it as "recommended",
  * the days before it "earlier" and the days after it "later"; any other window is split in thirds (the last gets the remainder).
  */
 export function preferenceDates(v: Pick<PassVisitPlan, "opens" | "closes"> & { kind?: WindowKind }, timing: SeasonTiming = DEFAULT_TIMING): Record<TimingPreference, { from: string; to: string }> {
-  const around = timingRanges(v.kind, v.opens, v.closes, timing)
-  if (around) return around
-  const start = toDays(v.opens)
-  const total = toDays(v.closes) - start + 1
-  const third = Math.floor(total / 3)
-  const at = (offset: number) => fromDays(start + offset)
-  return {
-    earlier: { from: at(0), to: at(third - 1) },
-    recommended: { from: at(third), to: at(2 * third - 1) },
-    later: { from: at(2 * third), to: at(total - 1) },
-  }
+  return preferenceRanges(v.kind, v.opens, v.closes, timing)
 }
 
 /** The part of a visit's window a day falls in: the preference a kind booked exactly starts with, kept for the seasons after. */

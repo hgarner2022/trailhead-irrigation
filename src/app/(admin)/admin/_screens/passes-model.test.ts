@@ -84,7 +84,7 @@ describe("one source: the day on the table, the panel's charges and its jobs", (
     expect(jobRows(dated, TODAY)[0].when).toBe("Apr 26, 8 to 10 am")
   })
 
-  it("never shows a timing preference: a pass asking for early May still reads Unscheduled", () => {
+  it("never shows a timing preference: a pass asking for Early season still reads Unscheduled", () => {
     expect(passes[2].turnOnPreference).toBe("earlier")
     expect(jobRows(passes[2], TODAY)[0].when).toBe("Unscheduled")
     expect(chargeRows(passes[2])[0].when).toBe("Unscheduled")
