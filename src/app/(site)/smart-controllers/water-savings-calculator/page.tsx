@@ -22,27 +22,22 @@ const CALCULATOR_FAQS = [
   {
     question: "How does the water savings calculator work?",
     answer:
-      "It multiplies your lawn size by an industry-average gallons-per-square-foot-per-week figure (about 0.62 gal/sq ft/week for cool-season turf in semi-arid climates per EPA WaterSense) by a typical 26-week Northern Colorado watering season, then applies a conservative 20% efficiency reduction (the lower end of EPA WaterSense's published range for smart controllers). The dollar estimate uses a mid-tier Front Range municipal water rate.",
+      "It multiplies your lawn size by an industry-average watering figure (about 0.62 gallons per square foot per week for cool-season turf in semi-arid climates, per EPA WaterSense) and a typical 26-week Northern Colorado watering season, then applies a 20 percent reduction, the lower end of EPA WaterSense's published range for smart controllers. The dollar estimate uses a mid-tier Front Range water rate.",
   },
   {
     question: "Are these Rachio's published numbers?",
     answer:
-      "No. The percentages and gallon figures used here are general industry averages from EPA WaterSense and Cooperative Extension data. They're not pulled from Rachio's own marketing materials. The Rachio 3 is WaterSense-certified, so it falls within this efficiency range, but Trailhead is not citing Rachio-specific savings claims.",
+      "The percentages and gallon figures here are general industry averages from EPA WaterSense and Cooperative Extension data, not from Rachio's own marketing. The Rachio 3 is WaterSense certified, so it falls within this range, and Trailhead doesn't cite any Rachio-specific savings claims.",
   },
   {
     question: "How accurate is this for my specific home?",
     answer:
-      "Treat it as a directional estimate, not a quote. Actual savings depend on your lawn size, soil type, slope, sun exposure, plant mix, current irrigation schedule, your utility's specific pricing tiers, and how aggressively your previous controller was watering. Two homes with identical lawns can see very different savings.",
+      "Treat it as a rough estimate. Actual savings depend on your lawn size, soil, slope, sun, plant mix, current watering schedule, your utility's pricing tiers and how much your old controller was watering. Two homes with identical lawns can see very different savings.",
   },
   {
     question: "Where do the water rate numbers come from?",
     answer:
-      "The calculator uses approximately $0.008 per gallon, which is a rough mid-tier residential rate observed across Northern Colorado municipalities in 2026. Actual rates vary by city, tier, season, and whether you're inside an HOA-billed boundary. Check your last summer water bill for your real per-gallon rate to refine the estimate.",
-  },
-  {
-    question: "Will I really pay back the install cost?",
-    answer:
-      "On a typical Front Range home with a moderate-to-large lawn, water-bill savings can often cover the installed cost of a Rachio 3 within a few watering seasons. Adding a city utility rebate (Erie, Longmont, Lafayette) shortens the payback. Confirm rebate eligibility directly with your city. Trailhead does not administer rebates.",
+      "The calculator uses about $0.008 per gallon, a rough mid-tier residential rate across Northern Colorado cities in 2026. Actual rates vary by city, tier, season and whether your water is billed through an HOA. Your last summer water bill has your real per-gallon rate if you want to refine the estimate.",
   },
 ]
 
@@ -75,7 +70,7 @@ export default function WaterSavingsCalculatorPage() {
 
       <PageBanner
         title="Rachio water savings calculator"
-        description="Estimate gallons and dollars a smart controller could save on your lawn. Uses EPA WaterSense industry averages. Directional estimate, not a guarantee."
+        description="Estimate the water and money a smart controller could save on your lawn, using EPA WaterSense averages. It is an estimate, not a guarantee."
       />
 
       <CalculatorClient />
@@ -88,7 +83,7 @@ export default function WaterSavingsCalculatorPage() {
             steps={[
               {
                 title: "Lawn size to baseline water use",
-                body: "EPA WaterSense uses an average of 0.62 gallons / sq ft / week during the active watering season for cool-season turf in semi-arid climates like the Front Range.",
+                body: "EPA WaterSense uses an average of 0.62 gallons per square foot per week during the watering season for cool-season turf in semi-arid climates like the Front Range.",
               },
               {
                 title: "Watering season to annual gallons",
@@ -96,11 +91,11 @@ export default function WaterSavingsCalculatorPage() {
               },
               {
                 title: "Smart-controller reduction to savings",
-                body: "EPA WaterSense's published range for smart/weather-based controllers is roughly 15 to 30%. The calculator applies 20%, the conservative end of that range, to keep the estimate defensible. Note: this is a general WaterSense figure, not a number Rachio publishes specifically.",
+                body: "EPA WaterSense's published range for weather-based smart controllers is roughly 15 to 30 percent. The calculator applies 20 percent, near the low end, to keep the estimate conservative. It is a general WaterSense figure, not a number Rachio publishes.",
               },
               {
                 title: "Local water rate to dollars",
-                body: "We apply ~$0.008 per gallon, which is a rough mid-tier residential rate observed across Front Range municipalities in 2026. Your actual rate may differ.",
+                body: "We apply about $0.008 per gallon, a rough mid-tier residential rate across Front Range cities in 2026. Your rate may differ.",
               },
             ]}
           />

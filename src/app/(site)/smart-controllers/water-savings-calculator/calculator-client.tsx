@@ -40,13 +40,11 @@ export function CalculatorClient() {
     const gallonsSaved = Math.round(annualGallons * SMART_CONTROLLER_REDUCTION)
     const dollarsSaved = Math.round(gallonsSaved * WATER_RATE_PER_GALLON)
     const installCost = sqft <= 5000 ? 350 : 420
-    const paybackYears = dollarsSaved > 0 ? installCost / dollarsSaved : 0
     return {
       annualGallons: Math.round(annualGallons),
       gallonsSaved,
       dollarsSaved,
       installCost,
-      paybackYears,
     }
   }, [sqft])
 
@@ -107,7 +105,7 @@ export function CalculatorClient() {
                 className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <p className="text-xs text-muted-foreground mt-2">
-                Not sure? A typical Erie or Longmont single-family lot has ~3,000 to 6,000 sq ft of irrigated turf. Most Boulder County HOA homes fall in the 2,500 to 5,000 sq ft range.
+                Not sure? A typical Erie or Longmont single-family lot has about 3,000 to 6,000 sq ft of irrigated turf, and most Boulder County HOA homes have 2,500 to 5,000 sq ft.
               </p>
             </div>
 
@@ -132,7 +130,7 @@ export function CalculatorClient() {
                     {result.gallonsSaved.toLocaleString()}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Out of ~{result.annualGallons.toLocaleString()} gal annual outdoor use
+                    Out of about {result.annualGallons.toLocaleString()} gal of outdoor use a year
                   </p>
                 </div>
 
@@ -145,21 +143,19 @@ export function CalculatorClient() {
                     ${result.dollarsSaved}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    At ~$0.008/gal mid-tier Front Range rate
+                    At a mid-tier Front Range rate of about $0.008/gal
                   </p>
                 </div>
               </div>
 
               <div className="mt-6 rounded-lg bg-primary/5 border border-primary/20 p-5">
                 <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-1">
-                  Install payback
+                  Installed price
                 </p>
                 <p className="text-foreground leading-relaxed">
-                  At Trailhead&apos;s installed price of{" "}
-                  <strong>${result.installCost}</strong> (Rachio 3 with professional installation),
-                  water-bill savings alone pay back the install in approximately{" "}
-                  <strong>{result.paybackYears.toFixed(1)} watering seasons</strong>.
-                  A city utility rebate (where available) shortens this further.
+                  A Rachio 3 with professional installation is{" "}
+                  <strong>${result.installCost}</strong> installed.
+                  In cities with a utility rebate, the rebate brings that down.
                 </p>
               </div>
             </div>
@@ -189,7 +185,7 @@ export function CalculatorClient() {
         <div className="mt-6 rounded-lg border border-border bg-cream p-5 flex gap-3 text-sm text-foreground leading-relaxed">
           <AlertTriangle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div>
-            <strong>Estimate only, not a guarantee.</strong> Calculations use general industry averages: EPA WaterSense outdoor water-use figures for cool-season turf, the lower end of WaterSense&apos;s published smart-controller efficiency range (20%), and a mid-tier Front Range municipal water rate. These are not numbers pulled from Rachio&apos;s own published data. Actual savings depend on your lawn size, soil type, slope, sun exposure, current watering schedule, and your utility&apos;s pricing tiers.
+            <strong>Estimate only, not a guarantee.</strong> The calculation uses general industry averages: EPA WaterSense outdoor water-use figures for cool-season turf, a 20 percent reduction near the low end of WaterSense&apos;s published smart-controller range, and a mid-tier Front Range water rate. None of these numbers come from Rachio&apos;s own published data. Actual savings depend on your lawn size, soil, slope, sun, current watering schedule and your utility&apos;s pricing tiers.
           </div>
         </div>
       </div>

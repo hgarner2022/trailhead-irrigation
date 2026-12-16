@@ -49,7 +49,7 @@ export function Footer() {
               </Link>
               <p className="font-display text-2xl text-white">Go find your trail.</p>
               <p className="text-sm text-white/70 max-w-xs">
-                Sprinkler installation, repair and winterization. Locally owned and owner-operated in Erie, CO.
+                Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>
               <div className="flex flex-col gap-0 md:gap-2.5 mt-2">
                 <a href={PHONE_TEL} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
