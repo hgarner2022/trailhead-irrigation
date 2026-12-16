@@ -497,7 +497,7 @@ export const ScheduleMoveShowsEverywhereTest: Story = {
   },
 }
 
-/** A job with no day: its Unscheduled row says Suggested: day, time, person, and Schedule opens the dialog on that row. */
+/** A job with no day: its Unscheduled row says Recommended: day, time, person, and Schedule opens the dialog on that row. */
 export const ScheduleUnscheduledRowTest: Story = {
   name: "Schedule, Unscheduled row (test)",
   globals: laptop,
@@ -507,7 +507,7 @@ export const ScheduleUnscheduledRowTest: Story = {
     const c = within(canvasElement)
     const body = within(document.body)
     await userEvent.click(await c.findByRole("button", { name: /^Unscheduled \(\d+\)$/ }))
-    await expect(await c.findAllByText(/^Suggested: /)).not.toHaveLength(0)
+    await expect(await c.findAllByText(/^Recommended: /)).not.toHaveLength(0)
     await userEvent.click(await c.findByRole("button", { name: "Schedule Ana Ruiz" }))
     const dialog = await body.findByRole("dialog", { name: "Schedule visit" })
     await expect(await within(await within(dialog).findByRole("radiogroup", { name: "Openings" })).findAllByRole("radio", { checked: true })).toHaveLength(1)

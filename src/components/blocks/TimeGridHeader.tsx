@@ -66,20 +66,28 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
       {column.today && <span className="sr-only">, today</span>}
     </span>
   )
+  const mark = column.mark && <span aria-hidden data-slot="day-mark-line" className="cal-fade pointer-events-none absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-navy" />
+  const markChip = column.mark && (
+    <span data-slot="day-mark" title={column.mark.title} className="type-admin-dense cal-fade min-w-0 truncate rounded bg-navy/10 px-1.5 py-px font-medium text-navy">
+      <span className="sr-only">{column.mark.title}</span>
+      <span aria-hidden>{column.mark.label}</span>
+    </span>
+  )
   const chipEl = chip && <span data-slot="day-count" className={cn("type-admin-dense truncate tabular-nums", chip === "Full" ? "font-semibold text-warning-ink" : "text-muted-foreground")}>{chip}</span>
   if (variant === "week") {
     const lines = dayDetailLines(column, people)
     const trigger = onOpenDay ? (
-      <button type="button" aria-label={`${column.label}${column.today ? ", today" : ""}${chip ? `, ${chip}` : ""}. Open the day`} onClick={() => onOpenDay(column.day)} className="inline-flex min-h-8 cursor-pointer items-baseline justify-center gap-2 rounded-md px-2 transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
+      <button type="button" aria-label={`${column.label}${column.today ? ", today" : ""}${chip ? `, ${chip}` : ""}. Open the day`} onClick={() => onOpenDay(column.day)} className="inline-flex min-h-8 min-w-0 max-w-full cursor-pointer items-baseline justify-center gap-2 rounded-md px-2 transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
         {label}
-        {chipEl}
+        {markChip || chipEl}
       </button>
     ) : (
-      <span className="inline-flex min-h-8 items-baseline gap-2 px-2">{label}{chipEl}</span>
+      <span className="inline-flex min-h-8 items-baseline gap-2 px-2">{label}{markChip || chipEl}</span>
     )
     return (
-      <div data-slot="day-head" data-variant="week" className="flex min-w-0 flex-col">
-      <div className="flex min-w-0 items-center justify-center px-1 pb-0.5 pt-1.5">
+      <div data-slot="day-head" data-variant="week" data-marked={column.mark ? "true" : undefined} className="relative flex min-w-0 flex-col">
+      {mark}
+      <div className="relative flex min-w-0 items-center justify-center px-1 pb-0.5 pt-1.5">
         {lines.length ? (
           <HoverCard openDelay={250} closeDelay={80}>
             <HoverCardTrigger asChild>{trigger}</HoverCardTrigger>
@@ -94,10 +102,11 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
     )
   }
   return (
-    <div data-slot="day-head" data-variant="day" className="flex min-w-0 flex-col items-stretch gap-1 px-1 pb-2 pt-2">
-      <div className="flex min-w-0 items-baseline justify-center gap-2">
+    <div data-slot="day-head" data-variant="day" data-marked={column.mark ? "true" : undefined} className="relative flex min-w-0 flex-col items-stretch gap-1 px-1 pb-2 pt-2">
+      {mark}
+      <div className="relative flex min-w-0 items-baseline justify-center gap-2">
         {label}
-        {chipEl}
+        {markChip || chipEl}
       </div>
       {column.towns && <span className="type-admin-dense truncate text-center text-muted-foreground">{column.towns}</span>}
       <div className="flex">

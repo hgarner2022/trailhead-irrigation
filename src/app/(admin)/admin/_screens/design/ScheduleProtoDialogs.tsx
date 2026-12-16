@@ -7,6 +7,7 @@ import { useState } from "react"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { ScheduleAllDialog } from "./ScheduleAllDialog"
 import { ScheduleDialog } from "./ScheduleDialog"
+import { PREFERENCE_FULL } from "./schedule-best-times"
 import { windowLines } from "./schedule-window"
 import { scheduleAllPlan } from "./schedule-all"
 import type { Dialog, Proto } from "./use-schedule-prototype"
@@ -30,8 +31,11 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
         const minutes = visit ? visit.minutes : job!.minutes
         const service = visit ? visit.service : job!.service
         const point = meta ? { lat: meta.lat, lng: meta.lng } : null
-        const bestFor = (m: number) => p.bestFor({ town, minutes: m, kind: who.kind, point, excludeId: visit?.id, offerId: d.id, initialPickId: d.pickId, currentDay: visit?.day, current: visit ? { day: visit.day, start: visit.start === null ? null : `${String(Math.floor(visit.start / 60)).padStart(2, "0")}:${String(visit.start % 60).padStart(2, "0")}`, personName: p.people.find((x) => x.id === visit.personId)?.name ?? "" } : undefined })
-        const best = bestFor(minutes)
+        const bestFor = (m: number) => p.bestFor({ town, minutes: m, kind: who.kind, point, excludeId: visit?.id, offerId: d.id, initialPickId: d.pickId, prefer: job?.preference, currentDay: visit?.day, current: visit ? { day: visit.day, start: visit.start === null ? null : `${String(Math.floor(visit.start / 60)).padStart(2, "0")}:${String(visit.start % 60).padStart(2, "0")}`, personName: p.people.find((x) => x.id === visit.personId)?.name ?? "" } : undefined })
+        // the row's own Recommended time leads the list, so the row and the dialog name the same time
+        const pick = job ? p.jobs.find((j) => j.id === job.id)?.pick : undefined
+        const withPick = (b: ReturnType<typeof p.bestFor>, m: number) => (pick && m === minutes && !b.rows.some((r) => r.id === pick.id) ? { ...b, rows: [{ ...pick, score: -1 }, ...b.rows] } : b)
+        const best = withPick(bestFor(minutes), minutes)
         return (
           <ScheduleDialog
             key={d.id}
@@ -43,7 +47,9 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
             address={visit ? `${visit.title}, ${visit.town}` : `${job!.street}, ${job!.town}`}
             minutes={minutes}
             best={best}
-            bestFor={bestFor}
+            bestFor={(m) => withPick(bestFor(m), m)}
+            preference={job?.preference?.label}
+            preferenceFull={best.preferFull ? PREFERENCE_FULL : undefined}
             onClose={() => p.setDialog(null)}
             onConfirm={(r) => p.schedule(d, r)}
           />

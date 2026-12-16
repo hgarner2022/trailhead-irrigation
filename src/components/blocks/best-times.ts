@@ -21,6 +21,8 @@ export interface BestTimes {
   /** quiet notes for a chosen day that do not stop it: "Outside the dates for this service, Oct 1 to Oct 31." */
   notes?: (day: string) => string[]
   problems?: (place: { day: string; person: string; start: number | null }) => string[]
+  /** the visit has a Preference and none of its days has an open time: the rows are every open day instead, and the dialog says so */
+  preferFull?: boolean
   /** a row already picked: the dialog opens on it (a row's suggestion, or the recommended time behind Schedule) */
   initialPickId?: string
   /** the day the visit being moved has now: the dialog opens "Another day" when it is not one of the rows */

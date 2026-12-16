@@ -39,6 +39,13 @@ export interface OfferRequest {
   holder?: string
   /** the instant holds are read at; the clock when left out */
   now?: Date
+  /**
+   * a Season Pass visit's Preference as its first and last day (YYYY-MM-DD): the offer is held to those days instead of the service's whole window. The caller hands only a span that lies inside the
+   * window and has not passed.
+   */
+  within?: { from: string; to: string }
+  /** places taken earlier in the same answer (`schedule.suggest` recommends one time per visit and never the same time twice): booked time the database does not hold yet */
+  alsoBooked?: BookedVisit[]
   /** where drive minutes come from; the straight-line estimate when left out. A road-time provider with the estimate as its fallback is handed in here, no caller changes */
   driveTimes?: DriveTimes
 }
@@ -111,6 +118,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     .from(s.slotHold)
     .where(and(eq(s.slotHold.organizationId, org), gt(s.slotHold.expiresAt, req.now ?? new Date()), gte(s.slotHold.day, first), lte(s.slotHold.day, last), req.holder ? ne(s.slotHold.holder, req.holder) : undefined))
   for (const h of holds) booked.push({ personId: h.personId, day: h.day, start: h.startTime, minutes: h.minutes, kind: h.kind, town: req.town, point: null })
+  for (const b of req.alsoBooked ?? []) if (b.day >= first && b.day <= last) booked.push(b)
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
   // A person's time off is busy time like a Jobber calendar block: nothing is offered in it (docs/plans/2026-11-25-scheduler-design.md, 6.1)
   const timeOff = await loadTimeOff(db, org, first, last)
@@ -124,6 +132,11 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     const window = seasonTiming({ windows: organization?.settings.windows }).windows[req.kind as SeasonKind]
     bookableFrom = window.opens
     bookableTo = window.closes
+  }
+  // The Preference's days stand in for the window: the rule offers "through the next run of the service's dates", so the dates it reads are the Preference's own.
+  if (req.within) {
+    bookableFrom = req.within.from.slice(5)
+    bookableTo = req.within.to.slice(5)
   }
 
   // Drive minutes for the places in play, from `DriveTimes` once per request (the estimate today, every result marked estimated). The rule stays pure and reads the lookup.

@@ -2,7 +2,10 @@ import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
 import { clockToMinutes, type GridBlock, type TimeOff } from "@/components/blocks/time-grid-model"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { addDays, dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE } from "@/lib/admin/format"
+import { preferenceLabel, preferenceOf, TIME_ZONE } from "@/lib/admin/format"
+import { preferenceDates } from "@/lib/booking/pass-visits"
+import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
+import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
 import type { AdminData, BusyBlock, TimeOffItem, Visit } from "@/lib/admin/types"
@@ -52,7 +55,7 @@ export function timeOffRowsOf(items: readonly TimeOffItem[]): TimeOff[] {
 }
 
 /** The calendar the live Schedule opens over. `today` is an ISO instant. */
-export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff">, today: string): ProtoWorld {
+export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff" | "services">, today: string): ProtoWorld {
   const people = routePeople(data.settings.people)
   const onSchedule = new Set(people.map((p) => p.id))
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
@@ -77,6 +80,20 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     })
     meta[v.id] = metaOf(v)
   }
+  // A Season Pass visit's Preference as the list reads it: the words and the days come from the saved season dates (`seasonTiming`), in the pass's own season
+  const timing = seasonTiming({ services: data.services, windows: data.settings.windows, seasonPass: data.settings.seasonPass })
+  const preferenceOfVisit = (v: Visit): JobPreference | undefined => {
+    const pass = v.isPass ? data.passes.find((x) => x.id === v.passId) : undefined
+    if (!pass || !(SEASON_KINDS as readonly string[]).includes(v.kind)) return undefined
+    const kind = v.kind as SeasonKind
+    const which = preferenceOf(pass, kind)
+    const opens = `${pass.season}-${timing.windows[kind].opens}`
+    const closes = `${pass.season}-${timing.windows[kind].closes}`
+    // a pass visit with no choice on file (a July inspection added without one) waits with its season, under the month the pass already names for it ("July"), never among the one-off jobs
+    if (!which) { const month = pass.visits.find((x) => x.kind === kind)?.window; return month ? { label: month, from: opens, to: closes, opens } : undefined }
+    const dates = preferenceDates({ kind, opens, closes }, timing)[which]
+    return { label: preferenceLabel(kind, which, timing), from: dates.from, to: dates.to, opens }
+  }
   const unscheduled: ProtoJob[] = []
   for (const item of trayItems(data)) {
     // One number: Unscheduled is the visits the List counts as having no day (a visit row of ours with no day), never a pass visit that has no row yet
@@ -87,7 +104,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     meta[item.id] = m
     unscheduled.push({
       id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
-      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng,
+      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, preference: preferenceOfVisit(v),
     })
   }
   const now = nowIn(today)

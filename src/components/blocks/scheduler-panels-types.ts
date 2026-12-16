@@ -3,6 +3,17 @@ import type { Town } from "@/lib/admin/types"
 // The shapes the scheduler's side panels, Find a time, Notify and Jev's plan read (docs/plans/2026-11-25-scheduler-design.md, sections 7.6 to 7.11).
 // Plain data in, strings already worded: a block never formats a date or a duration it was not given a word for.
 
+/** The customer's timing choice for a Season Pass visit, as the Unscheduled list reads it. The dates come from the season's settings (`preferenceDates`), never typed. */
+export interface JobPreference {
+  /** "Early May", from `preferenceLabel` */
+  label: string
+  /** the first and last day the Preference names, YYYY-MM-DD */
+  from: string
+  to: string
+  /** the day the visit's season opens: a season that opens far off starts folded in the list */
+  opens: string
+}
+
 /** A job with no day, one row of the Unscheduled panel. */
 export interface UnscheduledJob {
   id: string
@@ -16,7 +27,11 @@ export interface UnscheduledJob {
   addedOn: string
   lat?: number
   lng?: number
-  /** the one quiet line of the best day and time, "Suggested: Thu, Nov 26, 9:00 am with Ryan"; the row's Schedule button opens the Schedule dialog on it */
+  /** the street, "903 Wells St": the list's search reads it beside the name */
+  street?: string
+  /** a Season Pass visit's Preference; a one-off job has none */
+  preference?: JobPreference
+  /** the one quiet line of the best day and time, "Recommended: Thu, Nov 26 at 9:00 am · Ryan"; the row's Schedule button opens the Schedule dialog on it */
   suggestion?: string
 }
 

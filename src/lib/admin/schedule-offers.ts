@@ -19,6 +19,8 @@ export interface OfferedDay {
   personId: string
   personName: string
   added: number
+  /** the visit has a Preference and this day is outside it: none of the Preference's days had an open time, or they have passed */
+  outsidePreference?: boolean
 }
 
 /** The offered days by visit id; a visit with an empty list has no open day in its dates, and one not in it has not been asked about (yet). */
@@ -41,16 +43,16 @@ export function openingsOfOffers(days: readonly OfferedDay[], knownPeople?: read
   }))
 }
 
-/** "Suggested: Thu, Nov 26, 9:00 am with Ryan": the one line under an Unscheduled row. */
-export function suggestionWords(row: Pick<Opening, "day" | "start" | "personName">): string {
+/** "Recommended: Tue, May 4 at 9:30 am · Ryan": the one line under an Unscheduled row, in the word the Schedule dialog uses for the best time. */
+export function recommendedWords(row: Pick<Opening, "day" | "start" | "personName">): string {
   const [h, m] = row.start.split(":").map(Number) as [number, number]
-  return `Suggested: ${shortDay(row.day)}, ${clockWords(h * 60 + m)} with ${firstNameOf(row.personName) ?? row.personName}`
+  return `Recommended: ${shortDay(row.day)} at ${clockWords(h * 60 + m)} · ${firstNameOf(row.personName) ?? row.personName}`
 }
 
-/** The suggestion for a visit: the rule's preselected day, else nothing (not asked about yet, or no open day in its dates). */
+/** The Recommended time for a visit: the rule's preselected day, else nothing (not asked about yet, no open day in its dates, or a Preference with no open time: a time outside what the customer asked for is the person's call, in the dialog). */
 export function suggestionOfOffers(days: readonly OfferedDay[] | undefined, knownPeople?: readonly { id: string }[]): { rowId: string; words: string } | null {
-  if (!days?.length) return null
+  if (!days?.length || days.some((d) => d.outsidePreference)) return null
   const rows = openingsOfOffers(days, knownPeople)
   const row = rows.find((r) => r.id === recommendedId(rows))
-  return row ? { rowId: row.id, words: suggestionWords(row) } : null
+  return row ? { rowId: row.id, words: recommendedWords(row) } : null
 }

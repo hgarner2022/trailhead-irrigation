@@ -141,3 +141,59 @@ describe("a Season Pass visit whose service has no dates of its own", () => {
     }
   })
 })
+
+describe("a Season Pass visit with a Preference", () => {
+  const MAY_20 = "2027-05-20T15:00:00Z"
+  let jobId: string
+  let season: number | null
+  beforeAll(async () => {
+    const [target] = await db.select({ jobId: s.visit.jobId }).from(s.visit).where(eq(s.visit.id, TARGET))
+    jobId = target!.jobId
+    const [job] = await db.select({ season: s.job.season }).from(s.job).where(eq(s.job.id, jobId))
+    season = job!.season
+    await db.update(s.job).set({ season: 2027 }).where(eq(s.job.id, jobId))
+  })
+  afterAll(async () => {
+    await db.update(s.visit).set({ preference: null }).where(eq(s.visit.id, TARGET))
+    await db.update(s.job).set({ season }).where(eq(s.job.id, jobId))
+  })
+
+  it("is offered only the days its Preference names", async () => {
+    await db.update(s.visit).set({ preference: "later" }).where(eq(s.visit.id, TARGET))
+    const days = (await callApi(read(), scheduleSuggest, { visitIds: [TARGET] })).visits[0]!.days
+    expect(days.length).toBeGreaterThan(0)
+    // Late May in the seed: May 16 to May 31
+    expect(days.every((d) => d.day >= "2027-05-16" && d.day <= "2027-05-31")).toBe(true)
+    expect(days.some((d) => d.outsidePreference)).toBe(false)
+    expect(days.filter((d) => d.best)).toHaveLength(1)
+  })
+
+  it("whose days have passed is offered its season's open days, each marked outside the Preference", async () => {
+    await db.update(s.visit).set({ preference: "earlier" }).where(eq(s.visit.id, TARGET))
+    const days = (await callApi(read(MAY_20), scheduleSuggest, { visitIds: [TARGET] })).visits[0]!.days
+    expect(days.length).toBeGreaterThan(0)
+    expect(days.every((d) => d.outsidePreference === true)).toBe(true)
+    expect(days.every((d) => d.day > "2027-05-20" && d.day <= "2027-05-31")).toBe(true)
+  })
+
+  it("never recommends the same time to two visits of one answer", async () => {
+    await db.update(s.visit).set({ preference: "later" }).where(eq(s.visit.id, TARGET))
+    const [target] = await db.select().from(s.visit).where(eq(s.visit.id, TARGET))
+    // a second pass at the same yard with the same Preference
+    const twin = "p3-turn-on-twin"
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, jobId))
+    await db.insert(s.job).values({ ...job!, id: "job_p3_twin", passNumber: "TH-2027-9999", legacyPassId: null })
+    await db.insert(s.visit).values({ ...target!, id: twin, jobId: "job_p3_twin" })
+    try {
+      const out = await callApi(read(), scheduleSuggest, { visitIds: [TARGET, twin] })
+      const [a, b] = out.visits.map((v) => v.days.find((d) => d.best)!)
+      expect(a && b).toBeTruthy()
+      expect(`${a!.day} ${a!.start} ${a!.personId}`).not.toBe(`${b!.day} ${b!.start} ${b!.personId}`)
+      // no day of the second answer starts inside the first one's recommended time
+      for (const d of out.visits[1]!.days) if (d.day === a!.day && d.personId === a!.personId) expect(d.start >= a!.end || d.end <= a!.start).toBe(true)
+    } finally {
+      await db.delete(s.visit).where(eq(s.visit.id, twin))
+      await db.delete(s.job).where(eq(s.job.id, "job_p3_twin"))
+    }
+  })
+})

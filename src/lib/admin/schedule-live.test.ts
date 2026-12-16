@@ -98,3 +98,26 @@ describe("time off as the band", () => {
     ])
   })
 })
+
+describe("an Unscheduled row's Preference", () => {
+  const pass = { ...data.passes[0]!, id: "pass-x", season: 2027, status: "active" as const, turnOnPreference: "earlier" as const, blowoutPreference: "recommended" as const, visits: [{ kind: "turn-on" as const, id: "u-turn-on", window: "May", amount: 145 }, { kind: "blowout" as const, id: "u-blowout", window: "October", amount: 115 }] }
+  const row = (kind: Visit["kind"], isPass = true) => visit({ id: `u-${kind}`, jobId: "j1", kind, isPass, passId: isPass ? "pass-x" : undefined, status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined })
+  const world = (visits: Visit[]) => scheduleWorldOf({ ...withVisits(visits), passes: [pass] }, TODAY)
+
+  it("is the pass's own choice, in the words and the days of the saved season dates, in the pass's season", () => {
+    const [turnOn, blowout] = world([row("turn-on"), row("blowout")]).unscheduled
+    expect(turnOn!.preference).toEqual({ label: "Late April", from: "2027-04-15", to: "2027-04-30", opens: "2027-04-15" })
+    expect(blowout!.preference).toEqual({ label: "Mid October", from: "2027-10-08", to: "2027-10-20", opens: "2027-10-01" })
+  })
+
+  it("of a pass visit with no choice on file is its season's month and whole window, so it waits with its season", () => {
+    const withJuly = { ...pass, visits: [...pass.visits, { kind: "inspection" as const, id: "u-inspection", window: "July", amount: 145 }] }
+    const [job] = scheduleWorldOf({ ...withVisits([row("inspection")]), passes: [withJuly] }, TODAY).unscheduled
+    expect(job!.preference).toEqual({ label: "July", from: "2027-07-01", to: "2027-07-31", opens: "2027-07-01" })
+  })
+
+  it("is absent for a one-off job", () => {
+    expect(world([row("repair", false)]).unscheduled[0]!.preference).toBeUndefined()
+  })
+})
+

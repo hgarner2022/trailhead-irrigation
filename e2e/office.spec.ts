@@ -426,7 +426,7 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     const row = page.locator('[data-slot="unscheduled-row"]', { hasText: "Wilma" })
     const line = row.locator('[data-slot="suggestion"]')
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
-    await expect(line).toContainText("Suggested: ")
+    await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
