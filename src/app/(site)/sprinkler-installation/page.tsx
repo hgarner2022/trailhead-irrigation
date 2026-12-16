@@ -5,8 +5,8 @@ import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
-import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
@@ -166,47 +166,26 @@ export default function SprinklerInstallationPage() {
               <SectionHeader
                 tagline="New system installation"
                 taglineAsEyebrow
-                title="How much does sprinkler installation cost in Erie, CO?"
+                title="A sprinkler system designed for your yard"
                 titleId="install-overview"
                 align="left"
               />
               <p className="text-muted-foreground mt-5 mb-4">
-                Most residential sprinkler installations run{" "}
-                <strong className="text-foreground font-semibold">$3,000 to $6,000</strong>. The price depends on
-                yard size, how many zones your water pressure will support, and the controller you choose.
+                Ryan walks the yard and designs the zone layout around your water pressure, your soil and your
+                city&apos;s watering rules.
               </p>
               <p className="text-muted-foreground">
-                Ryan walks the property, designs the zone layout and does the install himself. You see the layout
-                and the price before anyone digs, so you know exactly what you are getting.
+                You see the layout and the price before anyone digs.
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-5xl font-bold text-navy leading-none">$3,000 to $6,000</span>
-                  <span className="text-muted-foreground">for most yards</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "A zone layout and a written price before anyone digs"],
-                    ["What sets the price", "Yard size, zone count and the controller you choose"],
-                    ["Who designs and installs it", "Ryan"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6">
-                  <Link href="/contact" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Get an installation quote
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline="Quoted"
+              sub="for your yard"
+              points={["A system designed for your yard", "The zone layout and the price before anyone digs"]}
+              cta={{ href: "/contact", label: "Get an installation quote" }}
+              ctaOnPhone
+            />
           </div>
         </div>
       </section>
@@ -244,7 +223,7 @@ export default function SprinklerInstallationPage() {
             description="Two local conditions shape every layout we design, so your system fits the yard it waters."
             align="left"
           />
-          <DefinitionList items={LOCAL} variant="plain" columns={2} />
+          <DefinitionList items={LOCAL} variant="card" itemBg="cream" columns={2} />
           <div>
             <Link href="/water-rebates" className={buttonVariants({ variant: "outline" })}>
               Check local rebates
@@ -257,7 +236,7 @@ export default function SprinklerInstallationPage() {
       <section aria-labelledby="install-terms" className="bg-cream section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Terms you'll see on a sprinkler bid" titleId="install-terms" align="left" />
-          <DefinitionList items={DEFINITIONS} variant="plain" columns={2} />
+          <DefinitionList items={DEFINITIONS} variant="card" itemBg="background" columns={2} />
         </div>
       </section>
 

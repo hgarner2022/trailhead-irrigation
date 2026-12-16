@@ -72,7 +72,7 @@ const serviceLines = (p: Prices): Record<string, { body: string; price: string }
   },
   "/sprinkler-repair": {
     body: "We diagnose the problem, take care of small fixes where we can and price anything bigger before we start.",
-    price: `${dollars(p.repair.visit)} a visit`,
+    price: `${dollars(p.repair.hourly)} an hour`,
   },
   "/sprinkler-blowout": {
     body: "Every zone blown clear with compressed air before the first hard freeze.",
@@ -196,7 +196,7 @@ export default async function ServicesPage() {
           />
 
           <DefinitionList
-            variant="plain"
+            variant="card" itemBg="cream"
             items={[
               {
                 term: "What is a sprinkler blowout?",

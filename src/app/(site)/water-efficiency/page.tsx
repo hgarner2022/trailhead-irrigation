@@ -1,15 +1,13 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { WaterSavingsCalculator } from "@/components/sections/WaterSavingsCalculator"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
-import { Card, CardContent } from "@/components/ui/card"
-import { buttonVariants } from "@/components/ui/button"
 import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -127,31 +125,13 @@ export default function WaterEfficiencyPage() {
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-5xl font-bold text-navy leading-none">Quoted</span>
-                  <span className="text-muted-foreground">for your yard</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "A price for your yard before any work starts"],
-                    ["What we quote", "Drip conversions, rotary nozzle retrofits, layout evaluations and leak checks"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6">
-                  <Link href="/contact" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Request a quote
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline="Quoted"
+              sub="for your yard"
+              points={["Drip conversions, rotary nozzles, layout evaluations and leak checks", "A price for your yard before any work starts"]}
+              cta={{ href: "/contact", label: "Request a quote" }}
+              ctaOnPhone
+            />
           </div>
         </div>
       </section>
@@ -186,7 +166,7 @@ export default function WaterEfficiencyPage() {
       <section aria-labelledby="efficiency-upgrades" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Other upgrades we quote" titleId="efficiency-upgrades" align="left" />
-          <DefinitionList items={UPGRADES} variant="plain" columns={3} />
+          <DefinitionList items={UPGRADES} variant="card" itemBg="cream" columns={3} />
         </div>
       </section>
 

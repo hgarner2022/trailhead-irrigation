@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
@@ -59,7 +58,7 @@ const STEPS = [
   },
 ]
 
-const definitions = (p: Prices) => [
+const definitions = () => [
   {
     term: "What is a mid-season inspection and tune-up?",
     definition:
@@ -67,7 +66,7 @@ const definitions = (p: Prices) => [
   },
   {
     term: "How is it different from a repair visit?",
-    definition: `A repair visit starts from a problem you have noticed and is ${dollars(p.repair.visit)}. A tune-up checks the whole system, and we walk you through what we found and help you plan what's next.`,
+    definition: `A repair visit starts from a problem you have noticed. A tune-up checks the whole system, and we walk you through what we found and help you plan what's next.`,
   },
   {
     term: "What is a seasonal adjustment?",
@@ -162,31 +161,15 @@ export default async function SprinklerTuneUpPage() {
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.inspection.price)}</span>
-                  <span className="text-muted-foreground">for up to {p.inspection.includedZones} zones</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "A full system check, head adjustments and a water efficiency check"],
-                    ["Each additional zone", dollars(p.inspection.extraZonePrice)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline={dollars(p.inspection.price)}
+              sub={`for up to ${p.inspection.includedZones} zones`}
+              points={[
+                "A full system check, head adjustments and a water efficiency check",
+                `${dollars(p.inspection.extraZonePrice)} for each additional zone`,
+              ]}
+              cta={{ href: "/book", label: "Book Online" }}
+            />
           </div>
         </div>
       </section>
@@ -213,7 +196,7 @@ export default async function SprinklerTuneUpPage() {
       <section aria-labelledby="tune-up-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Tune-up terms, explained" titleId="tune-up-terms" align="left" />
-          <DefinitionList items={definitions(p)} variant="plain" columns={2} />
+          <DefinitionList items={definitions()} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

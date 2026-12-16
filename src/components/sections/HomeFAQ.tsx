@@ -12,7 +12,7 @@ export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
   {
     question: "What does sprinkler repair cost in Northern Colorado?",
     answer:
-      `A sprinkler repair visit is ${dollars(p.repair.visit)} anywhere we serve, which covers the diagnosis, and we take care of small fixes where we can. Larger repairs are quoted before any work starts, with labor at ${dollars(p.repair.hourly)} per hour plus parts.`,
+      `Sprinkler repair is ${dollars(p.repair.hourly)} an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.`,
     relatedLink: { href: "/sprinkler-repair", label: "What a repair visit covers" },
   },
   {

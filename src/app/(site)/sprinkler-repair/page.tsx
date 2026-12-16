@@ -6,10 +6,9 @@ import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { Testimonials } from "@/components/sections/Testimonials"
-import { Card, CardContent } from "@/components/ui/card"
-import { buttonVariants } from "@/components/ui/button"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
@@ -23,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = await sitePrices()
   return {
     title: "Sprinkler Repair in Erie, CO",
-    description: `Sprinkler repair in Erie, CO for ${dollars(p.repair.visit)} a visit. We diagnose the problem, take care of small fixes where we can and price anything bigger before we start. Heads, valves, lines, controllers and wiring.`,
+    description: `Sprinkler repair in Erie, CO. We come out, diagnose the problem and take care of small fixes where we can, at ${dollars(p.repair.hourly)} an hour plus parts. Heads, valves, lines, controllers and wiring.`,
     alternates: { canonical: `${siteConfig.url}/sprinkler-repair` },
   }
 }
@@ -82,7 +81,7 @@ const repairFaqs = (p: Prices) => [
   {
     question: "How much does sprinkler repair cost?",
     answer:
-      `A repair visit is ${dollars(p.repair.visit)}. The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
+      `Sprinkler repair is ${dollars(p.repair.hourly)} an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.`,
   },
   {
     question: "What happens on a repair visit?",
@@ -103,10 +102,6 @@ const repairFaqs = (p: Prices) => [
     question: "Do you fix controllers and wiring?",
     answer:
       "Yes. Controllers and wiring are part of what a repair visit covers, along with heads, valves and lines.",
-  },
-  {
-    question: "Is there a trip fee or a separate diagnostic fee?",
-    answer: `The ${dollars(p.repair.visit)} visit is the diagnosis, and small fixes we can do during it are included. That one price is the whole visit.`,
   },
   {
     question: "Which cities do you serve for sprinkler repair?",
@@ -138,7 +133,7 @@ export default async function SprinklerRepairPage() {
 
       <PageBanner
         title="Sprinkler repair in Northern Colorado"
-        description="Your sprinklers running right again, with a clear price before anything bigger."
+        description="Tell us what the yard is doing. We come out, diagnose it and walk you through what we found."
         backgroundImage="/images/sprinkler-repair.jpg"
       />
 
@@ -150,46 +145,26 @@ export default async function SprinklerRepairPage() {
               <SectionHeader
                 tagline="Sprinkler repair"
                 taglineAsEyebrow
-                title={`Sprinkler repair, ${dollars(p.repair.visit)} a visit`}
+                title="We come out and diagnose it"
                 titleId="repair-overview"
                 align="left"
               />
               <p className="text-muted-foreground mt-5 mb-4">
-                One visit gets your system diagnosed, and we take care of small fixes where we can while we&apos;re
-                there. If it needs something bigger, you get the price before we start, at {dollars(p.repair.hourly)} an
-                hour plus parts.
+                We come out and diagnose what&apos;s going on, and we take care of small fixes where we can while
+                we&apos;re there. If there&apos;s more going on, we walk you through what we found and help you plan the
+                repair.
               </p>
               <p className="text-muted-foreground">
-                We work on heads, valves, lines, controllers and wiring. For anything bigger, we walk you
-                through what we found and help you plan the repair.
+                We work on heads, valves, lines, controllers and wiring.
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.repair.visit)}</span>
-                  <span className="text-muted-foreground">a visit</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "The diagnosis, and small fixes where we can"],
-                    ["Bigger repairs", `Quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts`],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline={dollars(p.repair.hourly)}
+              sub="an hour, plus parts"
+              points={["We come out and diagnose the problem", "Small fixes taken care of where we can"]}
+              cta={{ href: "/book", label: "Book Online" }}
+            />
           </div>
         </div>
       </section>
@@ -210,7 +185,7 @@ export default async function SprinklerRepairPage() {
       <section aria-labelledby="repair-problems" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="What we fix most" titleId="repair-problems" align="left" />
-          <DefinitionList items={PROBLEMS} variant="plain" columns={2} />
+          <DefinitionList items={PROBLEMS} variant="card" itemBg="cream" columns={3} />
         </div>
       </section>
 

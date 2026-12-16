@@ -39,7 +39,7 @@ Two visits on one schedule Trailhead keeps for the customer: the spring turn-on 
 
 ## Sprinkler Repairs
 
-Repair visit: $145, which covers the diagnosis; small fixes are taken care of during the visit where possible. Larger repairs are quoted before work starts, with labor at $145 per hour plus parts.
+Repair visit: $145 per hour plus parts. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts.
 
 **Common repairs we handle:**
 - Sprinkler head replacement
@@ -83,7 +83,7 @@ Sprinkler winterization (blowout) costs **$95 for up to 6 zones**, plus $10 for 
 
 ### How do you charge for sprinkler repairs?
 
-A repair visit is **$145**, which covers the diagnosis, and small fixes are taken care of during the visit where possible. Anything bigger is priced before any work begins, at $145 per hour plus parts.
+Sprinkler repair is **$145 per hour plus parts**. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts.
 
 ### How do I get a quote for a new sprinkler installation?
 

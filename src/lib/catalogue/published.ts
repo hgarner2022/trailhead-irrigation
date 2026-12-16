@@ -51,7 +51,7 @@ export function pricingMdLines(p: Prices): ManagedLine[] {
     },
     {
       prefix: "Repair visit:",
-      line: `Repair visit: ${dollars(p.repair.visit)}, which covers the diagnosis; small fixes are taken care of during the visit where possible. Larger repairs are quoted before work starts, with labor at ${dollars(p.repair.hourly)} per hour plus parts.`,
+      line: `Repair visit: ${dollars(p.repair.hourly)} per hour plus parts. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts.`,
     },
     {
       prefix: "Spring turn-on and system check is **",
@@ -62,8 +62,8 @@ export function pricingMdLines(p: Prices): ManagedLine[] {
       line: `Sprinkler winterization (blowout) costs **${dollars(b.price)} for up to ${b.includedZones} zones**, plus ${dollars(b.extraZonePrice)} for each additional zone. Schedule between late September and October, before the first hard freeze.`,
     },
     {
-      prefix: "A repair visit is **",
-      line: `A repair visit is **${dollars(p.repair.visit)}**, which covers the diagnosis, and small fixes are taken care of during the visit where possible. Anything bigger is priced before any work begins, at ${dollars(p.repair.hourly)} per hour plus parts.`,
+      prefix: "Sprinkler repair is **",
+      line: `Sprinkler repair is **${dollars(p.repair.hourly)} per hour plus parts**. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts.`,
     },
   ]
 }
@@ -87,13 +87,13 @@ export function llmsLines(p: Prices): ManagedLine[] {
     },
     {
       prefix: "- Sprinkler Repair:",
-      line: `- Sprinkler Repair: ${dollars(p.repair.visit)} per visit, which covers the diagnosis; small fixes are taken care of during the visit where possible. Larger repairs are quoted before work starts at ${dollars(p.repair.hourly)} per hour plus parts. Details: ${SITE}/sprinkler-repair`,
+      line: `- Sprinkler Repair: ${dollars(p.repair.hourly)} per hour plus parts. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts. Details: ${SITE}/sprinkler-repair`,
     },
     {
       prefix: "- Spring Turn-On & Tune-Up:",
       line: `- Spring Turn-On & Tune-Up: Pressurize the system, run every zone, adjust heads, check for leaks, inspect the backflow, program the controller. ${dollars(t.price)} up to ${t.includedZones} zones, +${dollars(t.extraZonePrice)} per additional zone, ${aboutLength(p.minutes.turnOn)} up to ${p.turnOnBandZones} zones. Available late April through May; a mid-summer tune-up is the same service at the same price. Details: ${SITE}/spring-turn-on`,
     },
-    { prefix: "- Sprinkler Repair (", line: `- Sprinkler Repair (${dollars(p.repair.visit)}/visit): ${SITE}/sprinkler-repair` },
+    { prefix: "- Sprinkler Repair (", line: `- Sprinkler Repair (${dollars(p.repair.hourly)}/hour): ${SITE}/sprinkler-repair` },
     { prefix: "- Spring Turn-On (", line: `- Spring Turn-On (${dollars(t.price)} up to ${t.includedZones} zones): ${SITE}/spring-turn-on` },
     { prefix: "- Rachio 3 (8-zone):", line: `- Rachio 3 (8-zone): ${r8} installed` },
     { prefix: "- Rachio 3 (16-zone):", line: `- Rachio 3 (16-zone): ${r16} installed` },
