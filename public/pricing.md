@@ -19,7 +19,7 @@
 | Core Aeration | **Not offered for the 2026 season** | n/a | Not currently bookable |
 | Winterization (Sprinkler Blowout) | **$95** (up to 6 zones) | +$10 per additional zone | Compressed-air blowout of all zones |
 
-Materials are not included if repairs are needed during a seasonal service.
+Repairs found during a seasonal service are priced before any work starts.
 
 ## Season Pass (spring turn-on and fall blowout on one schedule; July inspection as an add-on)
 

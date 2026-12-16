@@ -14,8 +14,6 @@ import { SplitSection } from "@/components/sections/SplitSection"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { recentReviews } from "@/lib/reviews"
-import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
 
 export const metadata: Metadata = {
   title: "Water Efficiency Upgrades and Drip Irrigation in Erie, CO",
@@ -23,9 +21,6 @@ export const metadata: Metadata = {
     "Drip zone conversions, rotary nozzle retrofits, layout evaluations and leak checks for sprinkler systems in Erie, Longmont, Louisville and Lafayette, CO. Request a quote.",
   alternates: { canonical: `${siteConfig.url}/water-efficiency` },
 }
-
-// Whether water efficiency work is quoted or booked at a price is the service row Settings edits (`sitePrices`); revalidated daily.
-export const revalidate = 86400
 
 /**
  * Water efficiency and drip, on the service page template (docs/SERVICE_PAGE_TEMPLATE.md), rebuilt Dec 15 2026 (Hannah: "match the
@@ -35,11 +30,8 @@ export const revalidate = 86400
  * sprinklers 50 to 70) and EPA WaterSense "Microirrigation" (20 to 50 percent less water). No source supports a combined-upgrades figure.
  */
 
-/** How the work is priced, in the row's own terms: We quote (the default) or a set visit price. */
-const efficiencyPriceWords = (p: Prices) =>
-  p.waterEfficiency.quoted || p.waterEfficiency.price === undefined
-    ? "We quote it. We look at the yard first and give you a price before any work starts."
-    : `A water efficiency visit is ${dollars(p.waterEfficiency.price)}.`
+/** This is a request-a-quote page (Hannah, Dec 15 2026): the work is always quoted for the yard, never shown at a visit price. */
+const EFFICIENCY_PRICE_WORDS = "Every job is quoted for your yard. We look at the yard and give you a price before any work starts."
 
 const UPGRADES = [
   {
@@ -50,19 +42,19 @@ const UPGRADES = [
   {
     term: "Yard layout evaluation",
     definition:
-      "We walk the whole system zone by zone to find where water is wasted: head spacing, overlapping zones, coverage gaps and run times. You get written recommendations for improvements.",
+      "We walk the whole system zone by zone and look at head spacing, overlapping zones, coverage gaps and run times. You get written recommendations for improvements.",
   },
   {
     term: "Leak check",
     definition:
-      "Hidden leaks in lines, valves and connections waste water you can't see. We pressure test the system and check the valves, lines and connections to find them.",
+      "We pressure test the system and check the valves, lines and connections to find hidden leaks, so the water you pay for goes to the yard.",
   },
 ]
 
-const waterEfficiencyFaqs = (p: Prices) => [
+const WATER_EFFICIENCY_FAQS = [
   {
     question: "How is water efficiency work priced?",
-    answer: efficiencyPriceWords(p),
+    answer: EFFICIENCY_PRICE_WORDS,
   },
   {
     question: "What are MPR nozzles?",
@@ -72,12 +64,12 @@ const waterEfficiencyFaqs = (p: Prices) => [
   {
     question: "Which parts of a yard are best on drip?",
     answer:
-      "Flower beds, shrubs and gardens. Drip runs low-pressure tubing directly to each plant, so there is no overspray, wind drift or runoff.",
+      "Flower beds, shrubs and gardens. Drip runs low-pressure tubing directly to each plant, so the water goes to the roots instead of drifting or running off.",
   },
   {
     question: "Can I combine multiple upgrades?",
     answer:
-      "Yes. A smart controller, MPR nozzles and drip zones each target a different source of waste.",
+      "Yes. A smart controller, MPR nozzles and drip zones each save water in a different way, so they work well together.",
     relatedLink: { href: "/smart-controllers", label: "Smart controllers" },
   },
   {
@@ -90,10 +82,8 @@ const waterEfficiencyFaqs = (p: Prices) => [
 
 const EFFICIENCY_REVIEWS = recentReviews(3)
 
-export default async function WaterEfficiencyPage() {
-  const p = await sitePrices()
-  const FAQS = waterEfficiencyFaqs(p)
-  const quoted = p.waterEfficiency.quoted || p.waterEfficiency.price === undefined
+export default function WaterEfficiencyPage() {
+  const FAQS = WATER_EFFICIENCY_FAQS
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }} />
@@ -111,7 +101,7 @@ export default async function WaterEfficiencyPage() {
 
       <PageBanner
         title="Water efficiency upgrades and drip irrigation in Erie, Colorado"
-        description="Drip conversions, rotary nozzles and a zone-by-zone look at where the system wastes water."
+        description="Drip conversions, rotary nozzles and a zone-by-zone look at where your system can save water."
         backgroundImage="/images/raised-bed-garden.jpg"
       />
 
@@ -129,10 +119,11 @@ export default async function WaterEfficiencyPage() {
               />
               <p className="text-muted-foreground mt-5 mb-4">
                 We convert beds and gardens to drip, swap spray nozzles for rotary nozzles that soak in on Front
-                Range clay, and walk the system zone by zone to find where water is wasted.
+                Range clay, and walk the system zone by zone to find where it can save water.
               </p>
               <p className="text-muted-foreground">
-                Every yard is different, so we look at yours first and give you a price before any work starts.
+                Every yard is different, so we look at yours first and give you a price for it before any work
+                starts.
               </p>
             </div>
 
@@ -140,16 +131,13 @@ export default async function WaterEfficiencyPage() {
               <CardContent className="p-8 flex flex-col h-full">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-5xl font-bold text-navy leading-none">
-                    {quoted ? "By quote" : dollars(p.waterEfficiency.price!)}
-                  </span>
-                  <span className="text-muted-foreground">{quoted ? "priced for your yard" : "a visit"}</span>
+                  <span className="font-display text-5xl font-bold text-navy leading-none">Quoted</span>
+                  <span className="text-muted-foreground">for your yard</span>
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
-                    ["What we do", "Drip zones, rotary nozzles, layout and leak checks"],
-                    ["First step", "We look at the yard"],
-                    ["Before any work starts", "A price"],
+                    ["What you get", "A price for your yard before any work starts"],
+                    ["What we quote", "Drip conversions, rotary nozzle retrofits, layout evaluations and leak checks"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -185,7 +173,7 @@ export default async function WaterEfficiencyPage() {
               <CheckList
                 items={[
                   "Low-pressure tubing runs directly to each plant",
-                  "Eliminates overspray, wind drift and runoff",
+                  "Keeps the water on the plants it is meant for",
                   "Ideal for flower beds, shrubs and gardens",
                 ]}
               />
@@ -212,8 +200,8 @@ export default async function WaterEfficiencyPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(EFFICIENCY_REVIEWS)) }} />
       <Testimonials
         reviews={EFFICIENCY_REVIEWS}
-        heading="What homeowners say"
-        description="Google reviews from across the Front Range."
+        heading="What homeowners say about Trailhead"
+        description="Google reviews from customers across the Front Range."
         bg="background"
         headingId="efficiency-reviews"
       />

@@ -92,7 +92,7 @@ export default async function PricingPage() {
 
       <PageBanner
         title="Pricing"
-        description="What we charge for turn-ons, blowouts, repairs and installs. Same prices in all six cities."
+        description="Clear prices for turn-ons, tune-ups, blowouts, repairs and new systems, the same in all six cities."
       />
 
       {/* ════════════════════════════════════════════
@@ -104,7 +104,7 @@ export default async function PricingPage() {
             tagline="Seasonal services"
             taglineAsEyebrow
             title="Individual services"
-            description="Book one visit at a time. The price on the card is what you pay, and there is no trip charge."
+            description="Book one visit at a time. The price on the card is what you pay, with the trip included."
             className="mb-12"
           />
 
@@ -121,7 +121,7 @@ export default async function PricingPage() {
                 "Controller programming",
                 "Water efficiency check",
               ]}
-              footnote="Repairs not included."
+              footnote="We walk you through anything that needs fixing, with a price before we leave."
               learnMoreLink={{
                 href: "/spring-turn-on",
                 label: "What a turn-on covers",
@@ -139,7 +139,7 @@ export default async function PricingPage() {
                 "Water efficiency check",
                 "A list of anything that needs fixing, priced",
               ]}
-              footnote="Repairs not included."
+              footnote="We walk you through what we found and help you plan what's next."
               learnMoreLink={{
                 href: "/sprinkler-tune-up",
                 label: "What a tune-up covers",
@@ -174,7 +174,7 @@ export default async function PricingPage() {
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>
               <p className="text-sm text-muted-foreground">
-                From {dollars(p.seasonPassFrom)} for up to 6 zones, charged per visit at the prices above. Nothing up front.
+                From {dollars(p.seasonPassFrom)} for up to 6 zones, charged after each visit at the prices above.
               </p>
             </div>
             <span className={cn(buttonVariants({ size: "lg" }), "shrink-0 w-fit")}>
@@ -266,7 +266,7 @@ export default async function PricingPage() {
           <Testimonials
             reviews={VALUE_REVIEWS}
             heading="What customers say about our pricing"
-            description="Google reviews from homeowners on what the work actually cost them."
+            description="Google reviews from homeowners on the value they got for the price."
             bg="cream"
             headingId="pricing-reviews"
           />

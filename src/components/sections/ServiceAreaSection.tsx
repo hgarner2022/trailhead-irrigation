@@ -12,10 +12,10 @@ import { ArrowRight } from "lucide-react"
 const CITY_NOTES: Record<string, string> = {
   erie: "Sprinkler service, home base",
   longmont: "Sprinkler repair and rebates",
-  louisville: "Sprinkler repair and rebates",
+  louisville: "Sprinkler repair and service",
   lafayette: "Sprinkler repair and rebates",
   firestone: "Sprinkler service, Weld County",
-  broomfield: "Sprinkler service and controller rebate",
+  broomfield: "Sprinkler repair and service",
 }
 
 export function ServiceAreaSection() {
@@ -32,7 +32,7 @@ export function ServiceAreaSection() {
               taglineAsEyebrow
               title="Serving six Front Range cities"
               titleId="areas-heading"
-              description="Same prices in every city. Each one has its own watering rules and rebates, so each has its own page."
+              description="Same prices in every city, and each city has its own page with its watering rules and rebates."
               align="left"
             />
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">

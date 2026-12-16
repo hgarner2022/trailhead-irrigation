@@ -29,9 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const VISIT_ICONS = [Sun, Search, Snowflake]
 const VISIT_DETAILS = [
-  "Pressurize the system, run every zone, adjust heads, check for leaks, program the controller for spring.",
-  "We look for coverage gaps, clogged nozzles and zones running long, adjust what we can and give you a priced list of the rest.",
-  "Compressed-air blowout of every zone before the first hard freeze. You pick your date when you reserve.",
+  "We bring the system up slowly, run every zone, adjust the heads, check for leaks and program the controller for spring.",
+  "A mid-season check of the whole system, with heads adjusted. We walk you through what we found and help you plan what's next.",
+  "Every zone blown clear with compressed air before the first hard freeze, on the date you pick when you reserve.",
 ]
 
 const faqs = (p: Prices): FaqItem[] => [
@@ -40,24 +40,24 @@ const faqs = (p: Prices): FaqItem[] => [
     answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is $${p.turnOn.price} and the fall blowout is $${p.blowout.price}, each billed after the visit. A mid-season inspection in July can be added for $${p.inspectionFrom}. Each zone beyond the included count adds $${p.turnOn.extraZonePrice} per visit.`,
   },
   {
-    question: "What do I get that I wouldn't get booking each visit on its own?",
+    question: "What are the benefits of the Season Pass?",
     answer:
-      "You pick both days when you reserve, and one card covers every visit.",
+      "You pick both days when you reserve, and one card covers every visit. We schedule your visits every season, so you never have to remember, and you get priority scheduling for repairs.",
   },
   {
     question: "When do I pay?",
     answer:
-      "After each visit. We keep a card on file and charge it once the visit is done. Nothing is paid up front.",
+      "After each visit. We keep a card on file and charge it once the visit is done.",
   },
   {
     question: "What if a repair is needed during a visit?",
     answer:
-      "Small fixes such as a head adjustment or a nozzle are taken care of during the visit where we can. Anything larger is quoted before work starts, at the same repair rates as any other customer, and there is no separate trip fee for a repair found on a pass visit.",
+      "Small fixes such as a head adjustment or a nozzle are taken care of during the visit where we can. Anything larger is quoted before work starts, at the same repair rates as any other customer, and the trip is already covered by your pass visit.",
   },
   {
     question: "Can I cancel?",
     answer:
-      "Yes, any time. Nothing is charged until a visit is done, so cancelling just means no more visits go on the calendar.",
+      "Yes, any time. You're only charged after a visit is done, so cancelling simply takes the remaining visits off the calendar.",
   },
   {
     question: "What is the mid-season inspection, and do I need it?",
@@ -140,7 +140,7 @@ export default async function SeasonPassPage() {
                 Less time in the yard.<br />More time on the trail.
               </p>
               <p className="text-base text-white/80 max-w-xl">
-                Blowouts bunch up in the weeks before the first freeze. Pass customers pick their October date when they reserve, ahead of that rush. You pay after each visit.
+                Pass customers pick their October blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.
               </p>
             </div>
             <SeasonPassCalculator ctaHref={checkoutEnabled() ? "/season-pass/checkout" : "/contact"} carryZones={checkoutEnabled()} ctaLabel="Reserve my season" visits={p.passVisits} />
@@ -236,8 +236,8 @@ export default async function SeasonPassPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(PASS_REVIEWS)) }} />
       <Testimonials
         reviews={PASS_REVIEWS}
-        heading="What homeowners say about our seasonal visits"
-        description="Google reviews from turn-on and blowout customers."
+        heading="What homeowners say about their seasonal visits"
+        description="Google reviews from customers who booked a turn-on or a blowout."
         bg="cream"
         headingId="pass-reviews"
       />

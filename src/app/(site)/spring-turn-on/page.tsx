@@ -41,23 +41,23 @@ export async function generateMetadata(): Promise<Metadata> {
 const STEPS = [
   {
     title: "Inspect the backflow preventer",
-    body: "It sits above ground all winter, so we check it first. Fittings, seals and test cocks, before any water goes through it.",
+    body: "It sits above ground all winter, so it gets our first look. We check the fittings, seals and test cocks before any water goes through it.",
   },
   {
     title: "Pressurize the system slowly",
-    body: "The main valve opens a quarter turn at a time over five to ten minutes. Opening it all at once causes water hammer, which cracks fittings.",
+    body: "We open the main valve a quarter turn at a time over five to ten minutes. Bringing the water up gently keeps every fitting and valve seal in good shape.",
   },
   {
     title: "Run every zone and walk the yard",
-    body: "We look for heads that don't pop up or rotate, water bubbling out of the ground, dry spots and spray on the sidewalk, and adjust what we can during the visit.",
+    body: "We watch every head pop up and rotate, check for water coming up through the ground, dry spots and spray on the sidewalk, and adjust what we can during the visit.",
   },
   {
     title: "Program the controller",
-    body: "A controller that lost power over winter often lost its schedule too. We set it for spring, or set the seasonal adjustment on a smart controller.",
+    body: "We set the schedule for spring, or the seasonal adjustment on a smart controller, so the lawn gets the right amount of water from the start.",
   },
   {
     title: "Tell you what we found",
-    body: "Anything we can't take care of in the visit gets a price before we leave, at our standard repair rates. You decide what to do with it.",
+    body: "We walk you through what we found. Any repair gets a price before we leave, at our standard repair rates, and we help you plan it.",
   },
 ]
 
@@ -70,7 +70,7 @@ const DEFINITIONS = [
   {
     term: "What is water hammer?",
     definition:
-      "The bang in the pipes when water hits a closed valve or a dead end at speed. Opening the main valve all at once sends a slug of water through empty lines, which can crack fittings and blow valve seals. Opening it slowly avoids all of that.",
+      "The bang in the pipes when water hits a closed valve or a dead end at speed. Opening the main valve all at once sends a slug of water through empty lines, which can crack fittings and blow valve seals. Opening it slowly keeps the whole system safe.",
   },
   {
     term: "Why does the backflow preventer matter in spring?",
@@ -88,7 +88,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "How much does a spring sprinkler turn-on cost?",
     answer:
-      `A spring turn-on and system check costs ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} for each additional zone. The visit takes ${aboutLength(p.minutes.turnOn)}. Repairs are quoted before any work starts.`,
+      `A spring turn-on and system check costs ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} for each additional zone. The visit takes ${aboutLength(p.minutes.turnOn)}. Any repair is priced before any work starts.`,
   },
   {
     question: "When should I turn on my sprinklers in Colorado?",
@@ -103,7 +103,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "What if something needs a repair?",
     answer:
-      "You get a price before we leave, at our standard repair rates. Most spring repairs are a cracked fitting, a head a snowplow clipped, or a valve that stuck over the winter, and we take care of the small ones during the visit where we can.",
+      "You get a price before we leave, at our standard repair rates. We take care of the small ones during the visit where we can. The usual spring fixes are a cracked fitting, a head a snowplow clipped or a valve that stuck over the winter.",
   },
   {
     question: "Is a mid-summer tune-up the same thing?",
@@ -113,7 +113,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "How early should I book?",
     answer:
-      "We start booking turn-ons in early April and the schedule fills fast. Booking in April gets you a late-April or early-May date, right when the lawn starts asking for water.",
+      "Turn-on booking opens in early April and the schedule fills fast. Booking in April gets you a late-April or early-May date, right when the lawn starts asking for water.",
   },
   {
     question: "Which cities do you serve for spring turn-ons?",
@@ -161,14 +161,13 @@ export default async function SpringTurnOnPage() {
                 align="left"
               />
               <p className="text-muted-foreground mt-5 mb-4">
-                We pressurize the system slowly, run every zone, adjust the heads, check for leaks and program the
-                controller. Everything runs right from the first week: heads straightened after a winter of
-                snowplows, the controller set for spring, and every zone checked so the lawn gets what it needs from
-                day one.
+                We bring your system up slowly, run every zone, adjust the heads, check for leaks and program the
+                controller for spring. Your lawn gets the water it needs from the first week, with the heads
+                straightened after a winter of snowplows.
               </p>
               <p className="text-muted-foreground">
-                Anything we can&apos;t take care of in the visit gets a price before we leave, at our standard repair
-                rates. You decide what to do with it.
+                We walk you through what we found. Any repair gets a price before we leave, at our standard repair
+                rates, and we help you plan it.
               </p>
             </div>
 
@@ -181,9 +180,8 @@ export default async function SpringTurnOnPage() {
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border">
                   {[
+                    ["What you get", "Every zone run, heads adjusted, leaks checked and the controller programmed"],
                     ["Each additional zone", dollars(p.turnOn.extraZonePrice)],
-                    ["Included", "Every zone run, heads adjusted, controller programmed"],
-                    ["Repairs", "Priced before any work starts"],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
                       <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
@@ -237,8 +235,8 @@ export default async function SpringTurnOnPage() {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(TURN_ON_REVIEWS)) }} />
           <Testimonials
             reviews={TURN_ON_REVIEWS}
-            heading="What homeowners say about spring visits"
-            description="Google reviews from customers who booked a turn-on."
+            heading="What homeowners say about their spring turn-on"
+            description="Google reviews from customers who booked a spring turn-on."
             bg="background"
             headingId="turn-on-reviews"
           />
@@ -251,7 +249,7 @@ export default async function SpringTurnOnPage() {
           <SectionHeader title="Spring turn-on questions" titleId="turn-on-faq" className="mb-10" />
           <FaqList faqs={TURN_ON_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
-            For the full timing breakdown, read our{" "}
+            For more on timing, read our{" "}
             <Link href="/blog/spring-sprinkler-startup-colorado" className="text-primary hover:underline font-medium">
               spring startup guide
             </Link>

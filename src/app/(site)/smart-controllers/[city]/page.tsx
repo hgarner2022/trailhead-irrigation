@@ -86,7 +86,7 @@ export default async function SmartControllerCityPage({
     },
     {
       question: `Why is a smart controller worth it without a rebate?`,
-      answer: `Smart controllers like the Rachio 3 prevent the most common waste pattern in irrigation: running the same fixed schedule from May through September. The Rachio uses live local weather to skip watering before rain and freezes, and adjusts run times each season automatically. That is thousands of gallons a year on a typical lawn, and the grass does better because it gets water when the weather says it needs it.`,
+      answer: `A Rachio 3 waters to the weather instead of running the same fixed schedule from May through September. It uses live local weather to skip watering before rain and freezes, and adjusts run times each season automatically. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year, and the lawn gets water when the weather says it needs it.`,
     },
     {
       question: `Can Trailhead install a Rachio at my ${program.name} address?`,
@@ -112,7 +112,7 @@ export default async function SmartControllerCityPage({
           ? `Yes. ${program.name}'s free Rachio install is run through Resource Central's Slow the Flow program. You'll need to sign up for the 2026 interest list at slowtheflow.resourcecentral.org and complete the eligibility application. Slots fill quickly each season.`
           : program.rebateType === "cash-or-free"
           ? `${program.name} offers two paths. The cash rebate path: buy and install a WaterSense controller, then submit receipts for credit. The free-install path: complete a Slow the Flow evaluation and join the queue for Resource Central's free Rachio install. Take whichever opens up first.`
-          : `Yes. Buy and install a WaterSense-certified controller (Rachio 3 qualifies), then submit your application to ${program.name} with the receipt and model number. Trailhead provides itemized receipts at every install. Most rebates are credited to your water bill within one billing cycle.`,
+          : `Yes. Buy and install a WaterSense-certified controller (Rachio 3 qualifies), then submit your application to ${program.name} with the receipt and model number. Trailhead gives you itemized receipts for the application.`,
     },
     {
       question: `Can Trailhead install a Rachio at my ${program.name} address?`,
@@ -179,7 +179,7 @@ export default async function SmartControllerCityPage({
         title={`Rachio smart controllers in ${program.name}, Colorado`}
         description={`Rachio 3 installed for ${program.name} water customers. ${
           program.rebateType === "none"
-            ? `$${est8.gross} for 8 zones, with your watering schedule set up before we leave. A typical home saves thousands of gallons a year.`
+            ? `$${est8.gross} for 8 zones, with your watering schedule set up before we leave.`
             : est8.isFree
             ? "Free install path available."
             : est8.isUnknown
@@ -369,7 +369,7 @@ export default async function SmartControllerCityPage({
             </p>
             <p>
               <strong className="text-foreground">What a smart controller actually does.</strong>{" "}
-              A Rachio 3 replaces your existing sprinkler timer with a Wi-Fi-connected controller that pulls live local weather and skips watering before rain, freeze, or high winds. It also adjusts run times across the season, so you&apos;re not watering a July schedule in May. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year.
+              A Rachio 3 replaces your existing sprinkler timer with a Wi-Fi-connected controller that pulls live local weather and skips watering before rain, freeze, or high winds. It also adjusts run times across the season, so May gets a May schedule and July gets a July one. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year.
             </p>
             {cityMeta?.soilType && (
               <p>
@@ -379,7 +379,7 @@ export default async function SmartControllerCityPage({
             )}
             <p>
               <strong className="text-foreground">How Trailhead handles it.</strong>{" "}
-              We bring the right Rachio 3 model for your zone count, mount it, swap the wiring from your old controller (no rerunning sprinkler valve wires), set up the app on your phone, and program your zones together with you before we leave.
+              We bring the right Rachio 3 model for your zone count, mount it, connect it to the valve wiring your old controller already uses, set up the app on your phone, and program your zones together with you before we leave.
             </p>
           </div>
         </div>
@@ -402,7 +402,7 @@ export default async function SmartControllerCityPage({
               <Card>
                 <CardContent className="p-6 flex flex-col gap-3 text-muted-foreground leading-relaxed">
                   <p>
-                    {program.freeInstallProgram ? program.shortNote : `${program.name} doesn't run a smart-controller rebate.`} A Rachio ends the fixed-timer habit of running July&apos;s schedule in May.
+                    {program.freeInstallProgram ? program.shortNote : `${program.name} doesn't run a smart-controller rebate.`} A Rachio waters each month to that month&apos;s weather, so May gets a May schedule.
                   </p>
                   <p className="pt-2">
                     <Link
@@ -435,7 +435,7 @@ export default async function SmartControllerCityPage({
                       program.utilityRebateUrl
                         ? `Submit your application and receipts through the ${program.name} water rebate program.`
                         : `Submit your application and receipts to the ${program.name} water rebate program.`
-                    } The city approves and pays the rebate. Trailhead doesn't submit or guarantee it.`,
+                    } The city approves and pays the rebate; the application and the approval are between you and the city.`,
                   },
                 ]}
               />
@@ -480,8 +480,8 @@ export default async function SmartControllerCityPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd(CONTROLLER_REVIEWS)) }} />
       <Testimonials
         reviews={CONTROLLER_REVIEWS}
-        heading="What smart controller customers say"
-        description="Google reviews from homeowners running a controller we installed."
+        heading="What homeowners say about their smart controller"
+        description="Google reviews from customers who had a smart controller installed."
         bg="background"
         headingId="controller-reviews"
       />
