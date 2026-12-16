@@ -252,7 +252,7 @@ export default function AerationPage() {
             align="left"
             className="mb-10"
           />
-          <DefinitionList items={DEFINITIONS} columns={2} variant="plain" />
+          <DefinitionList items={DEFINITIONS} columns={2} variant="card" itemBg="cream" />
         </div>
       </section>
 

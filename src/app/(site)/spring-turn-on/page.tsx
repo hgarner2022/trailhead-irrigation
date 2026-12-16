@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
@@ -171,31 +170,15 @@ export default async function SpringTurnOnPage() {
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.turnOn.price)}</span>
-                  <span className="text-muted-foreground">for up to {p.turnOn.includedZones} zones</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "Every zone run, heads adjusted, leaks checked and the controller programmed"],
-                    ["Each additional zone", dollars(p.turnOn.extraZonePrice)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline={dollars(p.turnOn.price)}
+              sub={`for up to ${p.turnOn.includedZones} zones`}
+              points={[
+                "Every zone run, heads adjusted, leaks checked and the controller programmed",
+                `${dollars(p.turnOn.extraZonePrice)} for each additional zone`,
+              ]}
+              cta={{ href: "/book", label: "Book Online" }}
+            />
           </div>
         </div>
       </section>
@@ -222,7 +205,7 @@ export default async function SpringTurnOnPage() {
       <section aria-labelledby="turn-on-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Spring startup terms, explained" titleId="turn-on-terms" align="left" />
-          <DefinitionList items={DEFINITIONS} variant="plain" columns={2} />
+          <DefinitionList items={DEFINITIONS} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

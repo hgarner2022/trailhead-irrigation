@@ -1,0 +1,44 @@
+import Link from "next/link"
+import { Card, CardContent } from "@/components/ui/card"
+import { buttonVariants } from "@/components/ui/button"
+import { CheckList } from "@/components/sections/CheckList"
+
+/** The two trust facts every card ends with (the homepage trust strip states the same two). */
+export const TRUST_POINTS = ["5.0 on Google", "Licensed and insured"]
+
+type AtAGlanceProps = {
+  /** The big line: a price ("$145") or "Quoted". */
+  headline: string
+  /** The words beside it: "for up to 8 zones", "an hour, plus parts", "for your yard". */
+  sub: string
+  /** Reasons to book, each a positive fact about what the customer gets. The two trust facts are added after them. */
+  points: string[]
+  cta: { href: string; label: string }
+  /** Book Online hides below lg, where the sticky bar carries it; a quote button always shows. */
+  ctaOnPhone?: boolean
+}
+
+/**
+ * The "At a glance" card on every service page (Hannah, Dec 16 2026): always positive, only what would make someone press the
+ * button. The price or "Quoted", a short check list of what you get, the two trust facts, the one button. No timing, no "repairs"
+ * row, no label and value pairs. One component so the seven pages cannot drift.
+ */
+export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: AtAGlanceProps) {
+  return (
+    <Card className="bg-cream h-full">
+      <CardContent className="p-8 flex flex-col h-full">
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-6xl font-bold text-navy leading-none">{headline}</span>
+          <span className="text-muted-foreground">{sub}</span>
+        </p>
+        <CheckList items={[...points, ...TRUST_POINTS]} className="mt-6 border-t border-border pt-6" />
+        <div className={ctaOnPhone ? "mt-auto pt-6" : "mt-auto pt-6 hidden lg:block"}>
+          <Link href={cta.href} className={buttonVariants({ size: "lg", className: "w-full" })}>
+            {cta.label}
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

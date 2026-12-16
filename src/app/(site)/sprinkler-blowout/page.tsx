@@ -5,9 +5,8 @@ import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
-import { Card, CardContent } from "@/components/ui/card"
-import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -198,32 +197,12 @@ export default async function SprinklerBlowoutPage() {
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.blowout.price)}</span>
-                  <span className="text-muted-foreground">for up to {p.blowout.includedZones} zones</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "Every zone blown clear with compressed air"],
-                    ["Each additional zone", dollars(p.blowout.extraZonePrice)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-4 text-sm text-muted-foreground">{season.now}</p>
-                <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book?service=winterization" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline={dollars(p.blowout.price)}
+              sub={`for up to ${p.blowout.includedZones} zones`}
+              points={["Every zone blown clear with compressed air", `${dollars(p.blowout.extraZonePrice)} for each additional zone`]}
+              cta={{ href: "/book?service=winterization", label: "Book Online" }}
+            />
           </div>
         </div>
       </section>
@@ -248,7 +227,7 @@ export default async function SprinklerBlowoutPage() {
       <section aria-labelledby="blowout-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Winterization terms, explained" titleId="blowout-terms" align="left" />
-          <DefinitionList items={DEFINITIONS} variant="plain" columns={2} />
+          <DefinitionList items={DEFINITIONS} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

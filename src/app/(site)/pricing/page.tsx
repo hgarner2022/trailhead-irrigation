@@ -43,7 +43,7 @@ const pricingFaqs = (p: Prices) => [
   {
     question: "How do I get a repair quote?",
     answer:
-      `Book a ${dollars(p.repair.visit)} repair visit. It covers the diagnosis, and we take care of small fixes where we can. Anything bigger is priced before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`,
+      `Book a repair visit. Sprinkler repair is ${dollars(p.repair.hourly)} an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.`,
   },
   {
     question: "Do you install new irrigation systems?",
@@ -194,8 +194,8 @@ export default async function PricingPage() {
               <SectionHeader
                 tagline="Repairs and service"
                 taglineAsEyebrow
-                title={`Sprinkler repair, ${dollars(p.repair.visit)} a visit`}
-                description={`The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at ${dollars(p.repair.hourly)} an hour plus parts.`}
+                title={`Sprinkler repair, ${dollars(p.repair.hourly)} an hour`}
+                description={`We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start. Parts are added to the repair.`}
                 align="left"
                 className="mb-6"
               />

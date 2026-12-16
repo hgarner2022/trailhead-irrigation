@@ -143,7 +143,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How much does sprinkler repair cost in Longmont?",
-        answer: "A repair visit is $145. The visit covers the diagnosis, and we take care of small fixes where we can. Bigger repairs are quoted before we start, at $145 an hour plus parts.",
+        answer: "Sprinkler repair is $145 an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.",
       },
       {
         question: "Does Longmont require backflow testing?",

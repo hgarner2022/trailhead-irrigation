@@ -3,12 +3,11 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
+import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { StepList } from "@/components/sections/StepList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { CTAStrip } from "@/components/sections/CTAStrip"
-import { Card, CardContent } from "@/components/ui/card"
-import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { siteConfig, faqJsonLd, reviewsJsonLd, breadcrumbJsonLd } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -253,32 +252,16 @@ export default async function SmartControllersPage() {
               </p>
             </div>
 
-            <Card className="bg-cream h-full">
-              <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-                <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-6xl font-bold text-navy leading-none">{dollars(p.rachio.controller8Zone)}</span>
-                  <span className="text-muted-foreground">installed, up to 8 zones</span>
-                </p>
-                <dl className="mt-6 divide-y divide-border border-y border-border">
-                  {[
-                    ["What you get", "The controller, installation, Wi-Fi setup and an app walkthrough"],
-                    ["Up to 16 zones", `${dollars(p.rachio.controller16Zone)} installed`],
-                    ["Rebate or install programs", "Erie, Longmont, Louisville and Lafayette"],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
+            <AtAGlance
+              headline={dollars(p.rachio.controller8Zone)}
+              sub="installed, up to 8 zones"
+              points={[
+                "The controller, installation, Wi-Fi setup and an app walkthrough",
+                `${dollars(p.rachio.controller16Zone)} installed for up to 16 zones`,
+                "Rebate or install programs in Erie, Longmont, Louisville and Lafayette",
+              ]}
+              cta={{ href: "/book", label: "Book Online" }}
+            />
           </div>
         </div>
       </section>
@@ -397,7 +380,7 @@ export default async function SmartControllersPage() {
       <section aria-labelledby="rachio-definitions" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Smart controller terms, explained" titleId="rachio-definitions" align="left" />
-          <DefinitionList items={RACHIO_DEFINITIONS} variant="plain" columns={2} />
+          <DefinitionList items={RACHIO_DEFINITIONS} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

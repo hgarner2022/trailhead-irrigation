@@ -188,7 +188,7 @@ const servicesFor = (p: Prices): ServiceDef[] => [
     priceSpecification: {
       price: String(p.repair.visit),
       priceCurrency: "USD",
-      description: `${dollars(p.repair.visit)} per visit, diagnosis and small fixes included; larger repairs ${dollars(p.repair.hourly)} per hour plus parts, priced before work starts`,
+      description: `${dollars(p.repair.visit)} per hour plus parts`,
     },
   },
   {
