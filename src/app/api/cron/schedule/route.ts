@@ -18,8 +18,7 @@ function authorised(request: Request): boolean {
 }
 
 /**
- * The daily scheduling run: flag unclosed visits, queue tomorrow's day-before texts, a Schedule run for any window now inside
- * its lead weeks, and the crew note; then drain the queue so the run happens now. Vercel Hobby allows two cron jobs, once a day
+ * The daily scheduling run: flag unclosed visits, queue tomorrow's day-before texts and the crew note (nothing schedules a visit by itself); then drain the queue. Vercel Hobby allows two cron jobs, once a day
  * each, so `vercel.json` schedules only `/api/cron/daily`, which runs this at 11:00 UTC (5 am in Colorado); this route
  * can also be hit by hand with the secret.
  */

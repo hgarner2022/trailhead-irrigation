@@ -45,16 +45,6 @@ describe("UnscheduledPanel docked", () => {
     await userEvent.click(screen.getByRole("button", { name: "Schedule Zed 7" }))
     expect(onFind).toHaveBeenCalledWith(expect.objectContaining({ id: "u-7" }))
   })
-  it("offers Schedule all N when there are two or more jobs, and not for one", async () => {
-    stub(true)
-    const onAll = vi.fn()
-    const { unmount } = render(<UnscheduledPanel open onOpenChange={() => {}} jobs={UNSCHEDULED} onSchedule={() => {}} onScheduleAll={onAll} />)
-    await userEvent.click(screen.getByRole("button", { name: "Schedule all 4" }))
-    expect(onAll).toHaveBeenCalledOnce()
-    unmount()
-    render(<UnscheduledPanel open onOpenChange={() => {}} jobs={UNSCHEDULED.slice(0, 1)} onSchedule={() => {}} onScheduleAll={onAll} />)
-    expect(screen.queryByRole("button", { name: /^Schedule all/ })).toBeNull()
-  })
   it("reports hover and focus on a row, and marks a row draggable only when given drag props", async () => {
     stub(true)
     const onHover = vi.fn()

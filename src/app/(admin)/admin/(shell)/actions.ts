@@ -11,7 +11,6 @@ import { eventsNote } from "@/api/v1/events/handlers"
 import { invoicesRemind } from "@/api/v1/invoices/handlers"
 import { propertiesUpdate } from "@/api/v1/properties/handlers"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
-import { scheduleRun } from "@/api/v1/schedule/handlers"
 import { servicesUpdate } from "@/api/v1/services/handlers"
 import { areasCreate, areasDelete, areasUpdate } from "@/api/v1/areas/handlers"
 import { peopleCreate, peopleDeactivate, peopleUpdate } from "@/api/v1/people/handlers"
@@ -56,13 +55,6 @@ export const checkDelivery = async (): Promise<ActionOutcome<number>> =>
   act(async (ctx) => (await callApi(ctx, messagesRefreshDelivery, { limit: 50 })).length)
 
 // Schedule ----------------------------------------------------------------------------------------------------------
-
-/** The Schedule button: every pass visit of the window that is due goes onto someone's day and its customer is told the date. */
-export const runSchedule = async (window: "turn-on" | "inspection" | "blowout", season?: number) =>
-  act(async (ctx) => {
-    const { placed, unplaced } = await callApi(ctx, scheduleRun, { window, ...(season ? { season } : {}) })
-    return { placed, unplaced }
-  })
 
 /** Place and drag: give a visit to a person on a day. A refusal comes back in the API's words and the block snaps back. */
 export const moveVisit = async (visitId: string, personId: string, scheduledOn: string) => act((ctx) => nothing(callApi(ctx, visitsMove, { id: visitId, personId, scheduledOn })))

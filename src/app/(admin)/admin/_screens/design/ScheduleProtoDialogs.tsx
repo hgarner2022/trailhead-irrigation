@@ -3,13 +3,9 @@
 import { CalendarKeysHelp } from "@/components/blocks/CalendarKeysHelp"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { firstNameOf } from "@/lib/admin/people"
-import { useState } from "react"
-import { hoursWords } from "@/lib/admin/day-fill"
-import { ScheduleAllDialog } from "./ScheduleAllDialog"
 import { ScheduleDialog } from "./ScheduleDialog"
 import { PREFERENCE_FULL } from "./schedule-best-times"
 import { windowLines } from "./schedule-window"
-import { scheduleAllPlan } from "./schedule-all"
 import type { Dialog, Proto } from "./use-schedule-prototype"
 
 // The dialogs the Schedule prototype opens, one at a time: the one Schedule dialog (Edit for a visit on the calendar, Schedule for a job with no day, the best times inside), "Move anyway?"
@@ -78,25 +74,8 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
           ))}
         </ConfirmDialog>
       )}
-      {d?.kind === "schedule-all" && <ScheduleAll p={p} />}
       <CalendarKeysHelp open={p.keys.helpOpen} onOpenChange={p.keys.setHelpOpen} />
     </>
-  )
-}
-
-/** Schedule all N: where each job with no day would go, planned again whenever a row is removed. */
-function ScheduleAll({ p }: { p: Proto }) {
-  const { state } = p
-  const [removed, setRemoved] = useState<readonly string[]>([])
-  const cal = { people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }
-  const rows = scheduleAllPlan(cal, state.unscheduled.filter((j) => !removed.includes(j.id)), p.today)
-  return (
-    <ScheduleAllDialog
-      rows={rows}
-      onRemove={(id) => setRemoved((r) => [...r, id])}
-      onClose={() => p.setDialog(null)}
-      onConfirm={(notify) => p.dispatch({ type: "place-all", places: rows.flatMap((r) => (r.to ? [{ jobId: r.job.id, to: { day: r.to.day, personId: r.to.personId, start: r.to.start } }] : [])), notified: notify })}
-    />
   )
 }
 

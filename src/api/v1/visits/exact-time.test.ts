@@ -11,7 +11,6 @@ import { scheduleHold } from "../schedule/handlers"
 import type { OfferOut } from "../schedule/offers"
 import { visitsAreaDays, visitsMove, visitsPick } from "./handlers"
 import { orderDay } from "@/lib/scheduling/server/order-day"
-import { runSchedule } from "@/lib/scheduling/server/run"
 import { loadOffers } from "@/lib/scheduling/server/offers"
 import { holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { scheduleChosenDays } from "@/lib/pass/server/chosen-days"
@@ -99,15 +98,6 @@ describe("nothing automatic moves a booked time", () => {
     await db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null }).where(eq(s.visit.id, "p3-blowout"))
   })
 
-  it("the scheduler run never places or changes a booked visit", async () => {
-    const { day, start, personId } = await bookTurnOn()
-    // even a booked visit that is still unscheduled (a held checkout day) is left for its customer
-    await db.update(s.visit).set({ status: "unscheduled" }).where(eq(s.visit.id, "p3-turn-on"))
-    await runSchedule(db, { organizationId: ORG, window: "turn-on", season: 2027, today: "2027-04-20", now: new Date(NOW) })
-    expect(await visitRow("p3-turn-on")).toMatchObject({ status: "unscheduled", scheduledOn: day, startTime: start, personId, startChosenBy: "customer" })
-    await db.update(s.visit).set({ status: "scheduled" }).where(eq(s.visit.id, "p3-turn-on"))
-  })
-
   it("scheduling a pass's held days (the checkout's last step) keeps a booked time on its day", async () => {
     const { day, start, personId } = await bookTurnOn()
     await db.update(s.visit).set({ status: "unscheduled" }).where(eq(s.visit.id, "p3-turn-on"))
@@ -117,7 +107,7 @@ describe("nothing automatic moves a booked time", () => {
 
   it("Place and Place all are the office's own call: a visit still with a booked time keeps it until a person moves it", async () => {
     const { day, start } = await bookTurnOn()
-    // the run and ordering are the only automatic writers, and both leave the fact; the office's move is the one that changes it, and it says so
+    // ordering is the only automatic writer, and it leaves the fact; the office's move is the one that changes it, and it says so
     await orderDay(db, { personId: (await visitRow("p3-turn-on")).personId!, day })
     expect((await visitRow("p3-turn-on")).startTime).toBe(start)
   })

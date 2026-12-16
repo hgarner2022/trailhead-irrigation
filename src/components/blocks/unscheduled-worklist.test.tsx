@@ -72,7 +72,7 @@ describe("UnscheduledPanel as a worklist", () => {
 
   it("shows the groups with October folded, no sort and no Schedule all", () => {
     stub(true)
-    panel({ onScheduleAll: undefined })
+    panel()
     expect(screen.getByRole("complementary", { name: "Unscheduled (45)" })).toBeInTheDocument()
     expect(rows()).toHaveLength(39)
     expect(screen.getByRole("button", { name: /^Early October/ })).toHaveAttribute("aria-expanded", "false")

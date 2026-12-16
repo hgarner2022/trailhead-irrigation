@@ -12,8 +12,8 @@ import { sortJobs, type UnscheduledSort } from "./unscheduled-model"
 import { WorklistBody, WorklistToolbar, useWorklist, type WorklistOptions } from "./UnscheduledWorklist"
 
 // The Schedule's side list of jobs with no day (docs/plans/2026-11-25-scheduler-design.md, 7.6): the count in the heading, a sort (Oldest, Newest, Name), and per row the
-// customer, town, service and length with a "Schedule" button (which opens the one Schedule dialog) and, when the job has one, a quiet line with the suggested day, time and person;
-// "Schedule all N" in the footer. A plain list: nothing about who was told is kept here. A docked SidePanel: beside the week from 1280, a sheet from the bottom below. A row reports the pointer or
+// customer, town, service and length with a "Schedule" button (which opens the one Schedule dialog) and, when the job has one, a quiet line with the recommended day, time and person.
+// There is no Schedule all (Hannah, Dec 14 2026). A plain list: nothing about who was told is kept here. A docked SidePanel: beside the week from 1280, a sheet from the bottom below. A row reports the pointer or
 // focus on it through `onHover(id | null)` so the map and the calendar can light the same job, and takes `dragProps` for the calendar's drag library (nothing is installed here): the props are
 // spread on the row and the row is marked `data-draggable`. Pure props, client component.
 //
@@ -36,8 +36,6 @@ export interface UnscheduledPanelProps {
   dragProps?: (id: string) => HTMLAttributes<HTMLElement>
   /** wraps the row's words (not its button) in the calendar's drag source, `ExternalJobDraggable`: a button cannot sit inside a drag handle */
   dragWrap?: (job: UnscheduledJob, words: ReactElement) => ReactNode
-  /** Schedule all N: the host opens its preview */
-  onScheduleAll?: () => void
   /** the season's worklist in place of the plain sorted list: filters, groups by Preference or town, the Preference on the row */
   worklist?: WorklistOptions
   className?: string
@@ -59,18 +57,13 @@ const SORTS = [
   { value: "name", label: "Name" },
 ] as const
 
-export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, onScheduleAll, worklist, className }: UnscheduledPanelProps) {
+export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, worklist, className }: UnscheduledPanelProps) {
   const [sort, setSort] = useState<UnscheduledSort>(defaultSort)
   const w = useWorklist(jobs, worklist)
   const rows = sortJobs(jobs, sort)
   const hover = (id: string | null) => ({ onMouseEnter: () => onHover?.(id), onMouseLeave: () => onHover?.(null), onFocus: () => onHover?.(id), onBlur: () => onHover?.(null) })
-  const footer = jobs.length > 1 && onScheduleAll ? (
-    <Button type="button" variant="outline" size="touch" onClick={onScheduleAll}>
-      {`Schedule all ${jobs.length}`}
-    </Button>
-  ) : undefined
   return (
-    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} footer={footer} className={className}>
+    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} className={className}>
       <div className="flex flex-col gap-3">
         {jobs.length === 0 ? (
           <EmptyState title="Every job has a day." line="A job with no day waits here until you schedule it." className="py-8" />
