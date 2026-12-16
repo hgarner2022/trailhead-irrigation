@@ -15,7 +15,7 @@ import { addOnOf, visitPrice } from "@/lib/season-pass"
 import { clock12 } from "@/lib/booking/day-time"
 import { timingLine, type PreferenceKind } from "@/lib/portal/preference-words"
 
-/** "Preference: Our recommended, late October": a saved timing in the one phrasing the Season Pass tab uses. */
+/** "Preference: Our recommended, mid October": a saved timing in the one phrasing the Season Pass tab uses. */
 export const prefStatement = (kind: PreferenceKind, preference: TimingPreference) => `Preference: ${timingLine(kind, preference)}`
 
 export const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }

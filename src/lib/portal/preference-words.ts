@@ -4,7 +4,7 @@
 // Hannah, Nov 22 2026: "what they prefer for spring turn-ons: our recommended, mid season, late season". The data model has three values (`TimingPreference`: earlier,
 // recommended, later). There is no fourth value, so "Our recommended" IS the middle one: the same value, named for what it is to the customer, with the month words under it.
 // Early and late are "Early season" and "Late season". The month words follow the days each choice really names (`preferenceLabel` over `preferenceWords`; Hannah, Dec 16 2026): with the
-// seed dates the turn-on reads Late April, Early May, Late May and the blowout Early October, Late October, Early November.
+// seed dates the turn-on reads Late April, Early May, Late May and the blowout Early October, Mid October, Early November.
 // The only sentence about scheduling is the one Hannah allowed (`SCHEDULE_NOTE`); nothing here is a promise she did not make.
 import type { TimingPreference } from "@/lib/admin/types"
 import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"

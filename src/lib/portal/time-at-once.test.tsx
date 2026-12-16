@@ -57,7 +57,7 @@ describe("a visit with a day and no chosen time", () => {
 describe("a visit with no day yet", () => {
   it("shows its preference and the waiting words, and no time", () => {
     const row = portalTimeline(andrea, [passJob], TODAY).upcoming.find((r) => r.visit.id === "v2")!
-    expect(row.dayWords).toBe("Our recommended, late October")
+    expect(row.dayWords).toBe("Our recommended, mid October")
     expect(row.note).toBe("We'll schedule it about two weeks before and tell you the day and time.")
     render(<VisitScreen customer={andrea} job={passJob} visitId="v2" today={TODAY} days={days.v2} />)
     expect(document.body.textContent).toContain("Our recommended")

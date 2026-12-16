@@ -55,7 +55,7 @@ describe("chargeVisit", () => {
     // A success clears the customer's failure mark.
     const [owner] = await db.select().from(s.customer).where(eq(s.customer.id, p.customerId))
     expect(owner!.cardFailedAt).toBeNull()
-    expect(mail!.body).toContain("Your fall blowout is planned for late October")
+    expect(mail!.body).toContain("Your fall blowout is planned for mid October")
     // The card-on-file charge is `payment.succeeded` in the story (the outbound webhook keeps its old `charge.succeeded` name).
     const [paidRow] = await db.select().from(s.charge).where(eq(s.charge.visitId, p.turnOn))
     expect(await eventsOf(db, { kind: "payment.succeeded", visitId: p.turnOn })).toMatchObject([{ about: "payment", aboutId: paidRow!.id, customerId: p.customerId, visitId: p.turnOn, who: "system", detail: { amount: 145, method: "card_on_file", name: "Spring turn-on" } }])

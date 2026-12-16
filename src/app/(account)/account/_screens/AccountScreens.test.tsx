@@ -111,7 +111,7 @@ describe("VisitsScreen", () => {
     const coming = within(screen.getByRole("region", { name: "Coming up" }))
     expect(coming.getAllByRole("link", { name: /Apr 28/ })[0]).toHaveAttribute("href", "/account/visits/v1")
     expect(coming.getByText("Booked")).toBeInTheDocument()
-    expect(coming.getByText("Our recommended, late October")).toBeInTheDocument()
+    expect(coming.getByText("Our recommended, mid October")).toBeInTheDocument()
     expect(coming.queryByText(/pick a day|coming soon/i)).toBeNull()
     expect(coming.getAllByText("$145, charged after the visit")).toHaveLength(1)
     expect(coming.getAllByText("$115, charged after the visit")).toHaveLength(1)

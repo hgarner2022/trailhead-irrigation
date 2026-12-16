@@ -21,9 +21,9 @@ describe("the days each preference names, from the seed dates", () => {
       later: { from: "2027-05-16", to: closesOn },
     })
   })
-  it("splits the blowout in thirds, the last taking the remainder: Oct 1 to Oct 15, Oct 16 to Oct 30, Oct 31 to Nov 15", () => {
+  it("splits the blowout around its recommended span, mid October: Oct 1 to Oct 7, Oct 8 to Oct 20, Oct 21 to Nov 15", () => {
     const { opensOn, closesOn } = seed("blowout")
-    expect(ranges("blowout")).toEqual({ earlier: { from: opensOn, to: "2027-10-15" }, recommended: { from: "2027-10-16", to: "2027-10-30" }, later: { from: "2027-10-31", to: closesOn } })
+    expect(ranges("blowout")).toEqual({ earlier: { from: opensOn, to: "2027-10-07" }, recommended: { from: "2027-10-08", to: "2027-10-20" }, later: { from: "2027-10-21", to: closesOn } })
   })
   it("splits the July inspection in thirds: Jul 1 to Jul 10, Jul 11 to Jul 20, Jul 21 to Jul 31", () => {
     const { opensOn, closesOn } = seed("inspection")
@@ -52,8 +52,8 @@ describe("the month words follow the dates", () => {
   it("spring: Late April, Early May, Late May", () => {
     expect(words("turn-on")).toEqual(["Late April", "Early May", "Late May"])
   })
-  it("fall: Early October, Late October, Early November", () => {
-    expect(words("blowout")).toEqual(["Early October", "Late October", "Early November"])
+  it("fall: Early October, Mid October, Early November", () => {
+    expect(words("blowout")).toEqual(["Early October", "Mid October", "Early November"])
   })
   it("July inspection: Early July, Mid July, Late July", () => {
     expect(words("inspection")).toEqual(["Early July", "Mid July", "Late July"])
@@ -62,7 +62,7 @@ describe("the month words follow the dates", () => {
     expect(preferenceLabel("turn-on", "earlier")).toBe("Late April")
     expect(preferenceLabel("blowout", "later", DEFAULT_TIMING)).toBe("Early November")
     expect(preferencePhrase("turn-on", "recommended")).toBe("early May")
-    expect(preferencePhrase("blowout", "recommended")).toBe("late October")
+    expect(preferencePhrase("blowout", "recommended")).toBe("mid October")
   })
   it("moves with the saved dates: a recommended span of May 10 to May 20 reads Mid May, with Early May before it", () => {
     const timing = seasonTiming({ seasonPass: { recommendedFrom: "05-10", recommendedTo: "05-20" } })

@@ -3,13 +3,13 @@
 // Where each value comes from, first that has it:
 //   a visit's window    the service's own bookable dates ("MM-DD", Settings › Services: `bookable_from` and `bookable_to` on the turn-on, inspection and blowout), else the scheduler's
 //                       older copy `settings.windows.<kind>` (kept in step by migration 0024's logic), else the seed (`defaultWindows`);
-//   recommended span    `settings.seasonPass.recommendedFrom` and `recommendedTo` (the turn-on's "Our recommended"), else the seed;
+//   recommended span    `settings.seasonPass.recommendedFrom` and `recommendedTo` (the turn-on's "Our recommended"), else the seed; the blowout's is the seed's (`DEFAULT_BLOWOUT_RECOMMENDED`, mid October);
 //   exactWithinDays     `settings.seasonPass.exactWithinDays`, else the seed.
 // Everything that decides behaviour (the pass plan, the booking form, Add inspection, the scheduler's preferred range, the month words) takes the result as an input. The seed is data for an
 // empty database and for Storybook; season-literals.test.ts fails when a season date is written anywhere else in src.
 import type { SeasonPassSettings } from "@/lib/admin/types"
 import { isMonthDay } from "@/lib/services-window"
-import { DEFAULT_SEASON_PASS, defaultWindows } from "./defaults"
+import { DEFAULT_BLOWOUT_RECOMMENDED, DEFAULT_SEASON_PASS, defaultWindows } from "./defaults"
 
 export type SeasonKind = "turn-on" | "inspection" | "blowout"
 export const SEASON_KINDS: readonly SeasonKind[] = ["turn-on", "inspection", "blowout"]
@@ -60,7 +60,7 @@ export function seasonTiming(source: SeasonSource = {}): SeasonTiming {
     windows[kind] = service ? { opens: service.bookableFrom!, closes: service.bookableTo! } : saved ? { opens: monthDay(saved.opensOn), closes: monthDay(saved.closesOn) } : SEED[kind]
   }
   const pass = seasonPassOf(source.seasonPass)
-  return { windows, recommended: { "turn-on": { from: pass.recommendedFrom, to: pass.recommendedTo } }, exactWithinDays: pass.exactWithinDays }
+  return { windows, recommended: { "turn-on": { from: pass.recommendedFrom, to: pass.recommendedTo }, blowout: { ...DEFAULT_BLOWOUT_RECOMMENDED } }, exactWithinDays: pass.exactWithinDays }
 }
 
 /** What a caller that has no data gets: the seed. Storybook fixtures and the places not yet handed the real windows read this; the real build passes `seasonTiming(...)` of the loaded rows. */

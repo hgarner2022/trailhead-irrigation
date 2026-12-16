@@ -165,7 +165,7 @@ const prefApril = on(at("april", { step: "preference", picks: picked }), "April,
     await expect(canvas.getByRole("button", { name: /^Late season/ })).toHaveAttribute("aria-pressed", "false")
     await expect(canvas.getByText("We'll schedule it about two weeks before and tell you the day and time.")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Early October$/ })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: /Late October$/ })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /Mid October$/ })).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: /Early November$/ })).toBeInTheDocument()
     await expect(canvas.queryByText(/freeze/)).toBeNull()
   },
@@ -372,9 +372,9 @@ export const WholePassPathPhoneTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: "Change fall blowout" }))
     await userEvent.click(await c.findByRole("button", { name: /^Our recommended/ }))
     await next()
-    await expect(await c.findByText("Preference: Our recommended, late October")).toBeInTheDocument()
+    await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
     await next("Reserve my Season Pass")
     await expect(await c.findByRole("article", { name: /Season Pass 2027, reserved/ })).toBeInTheDocument()
-    await expect(await c.findByText("Preference: Our recommended, late October")).toBeInTheDocument()
+    await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
   },
 }

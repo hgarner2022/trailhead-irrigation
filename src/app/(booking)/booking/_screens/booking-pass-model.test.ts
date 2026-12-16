@@ -86,7 +86,7 @@ describe("what the review step and the booked card say", () => {
     expect(passReviewRows(passPlanFor("2027-11-20"), {}, {}, noop)[0]).toEqual({ label: "Season", value: "2028" })
     const july = passReviewRows(passPlanFor("2027-07-14"), {}, {}, noop)
     expect(july.map((r) => r.label)).toEqual(["Fall blowout", "Spring turn-on 2028"])
-    expect(july[0]!.value).toContain("Preference: Our recommended, late October")
+    expect(july[0]!.value).toContain("Preference: Our recommended, mid October")
     expect(july[1]!.value).toEqual(["Preference: Our recommended, early May"])
     // the July add-on months away is a preference too, with a Change link
     const january = passReviewRows(passPlanFor("2027-01-12", true), {}, {}, noop)

@@ -8,7 +8,7 @@ import { passJob, passOf } from "./account-fixtures"
 const base = snapshot.passes[0] as Pass
 void base
 
-/** April 14 2027: the turn-on is Wednesday, April 28 at 10:30 am; the blowout is "Preference: Our recommended, late October". Read off `passJob`, so the pass card, the next visit and the plan agree. */
+/** April 14 2027: the turn-on is Wednesday, April 28 at 10:30 am; the blowout is "Preference: Our recommended, mid October". Read off `passJob`, so the pass card, the next visit and the plan agree. */
 export const aprilPass: Pass = passOf(passJob)
 export const aprilTimes: BookedTimes = { v1: "10:30" }
 

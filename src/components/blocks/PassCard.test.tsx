@@ -84,7 +84,7 @@ describe("PassCard at full size", () => {
     render(<PassCard pass={pass} />)
     const blowout = card().querySelector('[data-slot="pass-visit"][data-kind="blowout"]')
     expect(blowout?.textContent).toContain("Preference")
-    expect(blowout?.textContent).toContain("Late October")
+    expect(blowout?.textContent).toContain("Mid October")
     expect(screen.queryByText("Reserved")).not.toBeInTheDocument()
   })
 
@@ -114,10 +114,10 @@ describe("PassCard at full size", () => {
 
   it("describes the pass with the town and the two preferences", () => {
     const { unmount } = render(<PassCard pass={fresh} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference late October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference mid October")
     unmount()
     render(<PassCard pass={pass} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference late October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference mid October")
   })
 
   it("describes a finished season by its blowout date", () => {
@@ -226,7 +226,7 @@ describe("PassCard as a thumbnail", () => {
     expect(screen.queryByText("TH-2027-0001")).not.toBeInTheDocument()
     expect(screen.queryByText("Turn-on")).not.toBeInTheDocument()
     expect(screen.queryByText("Canceled")).not.toBeInTheDocument()
-    expect(card().getAttribute("aria-label")).toContain("blowout preference late October")
+    expect(card().getAttribute("aria-label")).toContain("blowout preference mid October")
   })
 
   it("keeps the sheen but attaches no listeners", () => {

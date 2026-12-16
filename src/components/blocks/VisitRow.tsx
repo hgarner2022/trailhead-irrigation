@@ -10,7 +10,7 @@ import { StatusPill } from "./StatusPill"
 export interface VisitRowProps {
   /** the visit page */
   href: string
-  /** "Tue, Apr 28", or for a visit with no day its preference in her words ("Our recommended, late October") */
+  /** "Tue, Apr 28", or for a visit with no day its preference in her words ("Our recommended, mid October") */
   dayWords: string
   /** kept so callers need not change; the row no longer shows it (the pass page says how we schedule, once) */
   note?: string | null

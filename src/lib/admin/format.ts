@@ -26,14 +26,14 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * the card, the line, the grid and the checkout. They are read from the days
  * the preference really names (`preferenceWords`; Hannah, Dec 16 2026: keep
  * the dates, fix the words), so with the seed dates the turn-on reads Late
- * April, Early May, Late May and the blowout Early October, Late October,
+ * April, Early May, Late May and the blowout Early October, Mid October,
  * Early November. Never typed, and no screen says the days themselves.
  */
 export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
   return preferenceWords(kind, preference, timing)
 }
 
-/** A preference inside a sentence: "early May", "late October". */
+/** A preference inside a sentence: "early May", "mid October". */
 export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
   const label = preferenceLabel(kind, preference, timing)
   return `${label.charAt(0).toLowerCase()}${label.slice(1)}`
@@ -42,21 +42,6 @@ export function preferencePhrase(kind: "turn-on" | "blowout" | "inspection", pre
 /** The pass's preference for a visit kind; null for an inspection added with a day. */
 export function preferenceOf(pass: Pick<Pass, "turnOnPreference" | "blowoutPreference"> & { inspectionPreference?: TimingPreference }, kind: PassVisit["kind"]): TimingPreference | null {
   return kind === "turn-on" ? pass.turnOnPreference : kind === "blowout" ? pass.blowoutPreference : (pass.inspectionPreference ?? null)
-}
-
-/**
- * The one-line reason under the recommendation.
- * Fall: the median first hard freeze (28°F) at the NOAA stations behind
- * /first-freeze-dates (src/lib/freeze-data.ts), 2015 to 2025, is Boulder
- * Oct 20, Brighton Oct 19, Northglenn Oct 27 and Longmont Oct 28, so a
- * second-week blowout sits a week or more ahead of it.
- * Spring: freeze-data.ts holds fall data only; "safe by early May" is
- * Ryan's rule of thumb and still needs his confirmation.
- */
-export function preferenceReason(kind: "turn-on" | "blowout"): string {
-  return kind === "turn-on"
-    ? "Front Range systems are usually safe to run by early May."
-    : "The first hard freeze usually arrives between mid and late October, so the second week leaves room."
 }
 
 export const MONTH_NAMES = [

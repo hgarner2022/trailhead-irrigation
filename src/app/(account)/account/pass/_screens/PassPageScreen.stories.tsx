@@ -8,7 +8,7 @@ import { PassEmptyScreen } from "./PassEmptyScreen"
 import { PassPageScreen } from "./PassPageScreen"
 
 // The Season Pass tab at 375 and 1280 (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"): the plan, with the pass card at its full size, "Your season" as plan lines (state and
-// timing, no money, no receipt), how it is paid, and the plan's own actions. passes[0] is Andrea in Erie with the turn-on done and the blowout preferred for late October; passes[2] has had no visit yet. `today` sits
+// timing, no money, no receipt), how it is paid, and the plan's own actions. passes[0] is Andrea in Erie with the turn-on done and the blowout preferred for mid October; passes[2] has had no visit yet. `today` sits
 // before the 2027 season for Active and after it for AllDone. Stories open still; each one that plays a path has a hidden twin (`!dev`, `!autodocs`) that holds the play, still run by `test:stories`.
 const passes = snapshot.passes as Pass[]
 // each visit carries what it includes, as the pass page reads it from the visit's line

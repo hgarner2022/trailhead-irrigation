@@ -170,7 +170,7 @@ export function preferenceTripOf(s: Svc, id: string, preference: string): TripDa
 }
 
 const passColumns: RecordPageColumn[] = [
-  { heading: "Season Pass", rows: [["Season", "2027"], ["Zones", "8"], ["Card", "Visa ending 4242"], ["Timing", "Spring first week of May, fall late October"]] },
+  { heading: "Season Pass", rows: [["Season", "2027"], ["Zones", "8"], ["Card", "Visa ending 4242"], ["Timing", "Spring first week of May, fall mid October"]] },
   { heading: "Where", rows: WHERE },
 ]
 const PASS_LINES: LineItem[] = [{ name: "Spring turn-on", description: "Turn the system on, check every zone and set the controller.", amount: "$145" }, { name: "Fall blowout", description: "Clear the lines with compressed air before the first freeze.", amount: "$115" }]
@@ -236,7 +236,7 @@ export function passPageOf(state: PassState, renewal?: MultiTripData["renewal"])
  */
 export function passPageBoughtOf(when: "april" | "january"): MultiTripData {
   const spring = when === "april" ? tripOf(SPRING, "t1", "scheduled", { day: "Thu, Apr 29", time: "10:30 am" }) : preferenceTripOf(SPRING, "t1", "Early May")
-  const fall = preferenceTripOf(FALL, "t2", when === "april" ? "Early October" : "Late October")
+  const fall = preferenceTripOf(FALL, "t2", when === "april" ? "Early October" : "Mid October")
   const data = passPageFromTrips([spring, fall])
   return { ...data, detail: `Sold ${when === "april" ? "Apr 14" : "Jan 12"}, website`, columns: data.columns.map((c) => (c.heading === "Season Pass" ? { ...c, rows: c.rows.filter(([k]) => k !== "Timing") } : c)) }
 }
