@@ -8,12 +8,13 @@ import { TIMING_PREFERENCES, preferenceLabel } from "@/lib/admin/format"
 import { TIMING_LABEL } from "@/lib/portal/preference-words"
 
 // The three timing choices for a turn-on or a blowout, Early season, Our recommended
-// and Late season, as large buttons with the month under each (Hannah, Nov 22 2026).
+// and Late season, as large buttons with the month words under each (Hannah, Nov 22 2026;
+// the words are read from the days the choice names, `preferenceLabel`, Dec 16 2026).
 // The booking form asks it at purchase; the account asks it again when the customer
 // changes a preference before the day is set. No capacity sits behind any choice, and
 // nothing here says what a choice means in days: that mapping is the scheduler's.
 
-/** The booking form's names for the three answers: names only, no dates and no month (Hannah, Nov 22 2026). "Our recommended" is the stored "recommended", which the rest of the app calls Mid. */
+/** The booking form's names for the three answers: names only, no dates and no month (Hannah, Nov 22 2026). "Our recommended" is the stored "recommended", the middle of the three values. */
 export const PLAIN_NAMES: Record<TimingPreference, string> = TIMING_LABEL
 /** The plain names in the order the booking form shows them: the preselected one first. */
 export const PLAIN_ORDER: readonly TimingPreference[] = ["recommended", "earlier", "later"]
