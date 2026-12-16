@@ -60,6 +60,10 @@ const PROBLEMS = [
     term: "Wiring repair",
     definition: "Valve wiring repaired, so every zone answers the controller again.",
   },
+  {
+    term: "Leak repair",
+    definition: "We find where the system is leaking and repair it, so the water goes to the yard.",
+  },
 ]
 
 const steps = (p: Prices) => [
