@@ -177,7 +177,7 @@ export default async function SprinklerBlowoutPage() {
       />
 
       <PageBanner
-        title="Sprinkler blowout and winterization in Erie, Colorado"
+        title="Sprinkler blowout and winterization in Northern Colorado"
         description={season.banner}
         backgroundImage="/images/fall-blowout-yard-erie.jpg"
       />

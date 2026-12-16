@@ -20,7 +20,7 @@ The exemplar is `/spring-turn-on` (redesigned Nov 4, 2026, approved by Hannah). 
 
 | # | Section | Component | Background | What it needs |
 |---|---|---|---|---|
-| 1 | Banner | `PageBanner` with `backgroundImage` | photo + overlay | H1 in sentence case ("Spring sprinkler turn-on in Erie, Colorado"); one line on what the visit does; a real photo with open space where the text sits. Service pages KEEP the photo banner |
+| 1 | Banner | `PageBanner` with `backgroundImage` | photo + overlay | H1 in sentence case ("Spring sprinkler turn-on in Northern Colorado"; the metadata title keeps "in Erie, CO"); one line on what the visit does; a real photo with open space where the text sits. Service pages KEEP the photo banner |
 | 2 | Answer first | `SectionHeader` + two paragraphs (left) + `Card` "At a glance" panel filling the right column | white | Left: eyebrow (the window), H2 on what the visit does for the yard, what the visit covers, what happens if something needs a repair. Right: cream panel with the price in the display face, a `dl` of facts (per-zone price, what is included, how repairs or extras are priced; NO timing rows: no "When", "Booking opens", season or visit length, Hannah Dec 15 2026) and the one Book Online (desktop only; the phone has the sticky bar). A photo there and a small floating card were both tried and rejected (Hannah, Nov 4 2026) |
 | 3 | What happens on the visit | `Image` (left) + `SectionHeader` + numbered `<ol>` (right) | cream | 4 to 6 steps in the order they happen; the second photo |
 | 4 | Good to know | `SectionHeader` + `DefinitionList variant="plain" columns={2}` | cream | 3 to 4 terms as plain text, no boxes, 40 to 60 words each |
@@ -53,7 +53,7 @@ Collect these before writing a word, and only from a source we control (the pric
 - No same-day, on-the-spot or first-visit promises. "We take care of small fixes where we can."
 - Numbers only where they are already published (pricing page, Jobber, our blog). No part prices.
 - Never "our shop" or a distance line.
-- Headings in sentence case; the banner H1 may carry "in Erie, CO" for search.
+- Headings in sentence case; the banner H1 ends "in Northern Colorado"; Erie stays in the title tag.
 - Title tag: "<Service> in Erie, CO". Meta description: one plain sentence with the price and what the visit does.
 
 ## Registering the page

@@ -100,7 +100,7 @@ export default function WaterEfficiencyPage() {
       />
 
       <PageBanner
-        title="Water efficiency upgrades and drip irrigation in Erie, Colorado"
+        title="Water efficiency upgrades and drip irrigation in Northern Colorado"
         description="Drip conversions, rotary nozzles and a zone-by-zone look at where your system can save water."
         backgroundImage="/images/raised-bed-garden.jpg"
       />

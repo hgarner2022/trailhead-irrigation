@@ -143,7 +143,7 @@ export default async function SpringTurnOnPage() {
       />
 
       <PageBanner
-        title="Spring sprinkler turn-on in Erie, Colorado"
+        title="Spring sprinkler turn-on in Northern Colorado"
         description="We bring the system up slowly, run every zone, set the heads and program the controller for spring."
         backgroundImage="/images/sprinkler-spring.jpg"
       />

@@ -153,7 +153,7 @@ export default function SprinklerInstallationPage() {
       />
 
       <PageBanner
-        title="Sprinkler and irrigation system installation in Erie, Colorado"
+        title="Sprinkler and irrigation system installation in Northern Colorado"
         description="New sprinkler systems for Erie and the towns around it, designed for clay soil and Front Range watering rules, with the zone layout and price in writing before anyone digs."
         backgroundImage="/images/home-lawn-spring.jpg"
       />

@@ -137,7 +137,7 @@ export default async function SprinklerRepairPage() {
       />
 
       <PageBanner
-        title="Sprinkler repair in Erie, Colorado"
+        title="Sprinkler repair in Northern Colorado"
         description="Your sprinklers running right again, with a clear price before anything bigger."
         backgroundImage="/images/sprinkler-repair.jpg"
       />

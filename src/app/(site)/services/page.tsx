@@ -129,7 +129,7 @@ export default async function ServicesPage() {
         }}
       />
       <PageBanner
-        title="Sprinkler and irrigation services in Erie, Colorado"
+        title="Sprinkler and irrigation services in Northern Colorado"
         description="Turn-ons, tune-ups, repairs, blowouts and new systems across the Northern Colorado Front Range."
         backgroundImage="/images/sprinkler-installation.jpg"
       />

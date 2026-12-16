@@ -221,7 +221,7 @@ export default async function SmartControllersPage() {
 
 
       <PageBanner
-        title="Rachio smart sprinkler controller installation in Erie, Colorado"
+        title="Rachio smart sprinkler controller installation in Northern Colorado"
         description="A Rachio 3 installed, programmed and running from your phone before we leave."
         backgroundImage="/images/lawn-sprinkler-water.jpg"
       />

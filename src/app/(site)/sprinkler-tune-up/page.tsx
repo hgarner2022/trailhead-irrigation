@@ -134,7 +134,7 @@ export default async function SprinklerTuneUpPage() {
       />
 
       <PageBanner
-        title="Sprinkler inspection and tune-up in Erie, Colorado"
+        title="Sprinkler inspection and tune-up in Northern Colorado"
         description="A mid-season check of the whole system: every zone run, heads adjusted, and a clear plan for anything that needs attention."
         backgroundImage="/images/lawn-sprinkler-water.jpg"
       />
