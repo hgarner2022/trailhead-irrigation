@@ -94,10 +94,10 @@ export default function ContactPage() {
                           })
                         }
                       } else {
-                        setError("Something went wrong. Please try calling us instead.")
+                        setError("Something went wrong. Please call us instead.")
                       }
                     } catch {
-                      setError("Something went wrong. Please try calling us instead.")
+                      setError("Something went wrong. Please call us instead.")
                     }
                   }}
                 >
@@ -138,19 +138,19 @@ export default function ContactPage() {
                     >
                       <option value="">Select a service...</option>
                       <option value="Full Irrigation Installs">
-                        Full Irrigation Installs
+                        New system installation
                       </option>
                       <option value="Season Pass">Season Pass</option>
-                      <option value="Repair">Repair</option>
-                      <option value="Winterization">Winterization</option>
-                      <option value="Spring Activation and System Check">Spring Activation and System Check</option>
+                      <option value="Repair">Sprinkler repair</option>
+                      <option value="Winterization">Fall blowout</option>
+                      <option value="Spring Activation and System Check">Spring turn-on</option>
                       <option value="Other">Other</option>
                     </select>
                   </div>
                   <Textarea
                     name="message"
                     label="Message"
-                    placeholder="Tell us about your project or issue..."
+                    placeholder="Tell us what your yard or system needs"
                     rows={5}
                   />
                   {error && (
@@ -171,7 +171,7 @@ export default function ContactPage() {
                     apply. Reply STOP at any time to opt out.
                   </p>
                   <Button type="submit" size="lg">
-                    Send Message
+                    Send message
                   </Button>
                 </form>
               )}

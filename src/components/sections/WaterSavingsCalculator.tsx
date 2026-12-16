@@ -197,7 +197,7 @@ export function WaterSavingsCalculator() {
               onChange={(v) => setHasSmartController(v === "smart")}
               options={[
                 { value: "traditional", label: "Traditional timer" },
-                { value: "smart", label: "Already have smart controller" },
+                { value: "smart", label: "I already have a smart controller" },
               ]}
             />
             <SelectField
@@ -206,7 +206,7 @@ export function WaterSavingsCalculator() {
               onChange={(v) => setHasMprNozzles(v === "mpr")}
               options={[
                 { value: "standard", label: "Standard spray nozzles" },
-                { value: "mpr", label: "Already have MPR nozzles" },
+                { value: "mpr", label: "I already have MPR nozzles" },
               ]}
             />
           </div>
@@ -217,7 +217,7 @@ export function WaterSavingsCalculator() {
               {results.needsUpgrades ? (
                 <>
                   <h3 className="text-lg font-semibold text-foreground">
-                    Your Estimated Savings*
+                    Your estimated savings*
                   </h3>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -232,7 +232,7 @@ export function WaterSavingsCalculator() {
                       icon={<TrendingDown className="w-4 h-4 text-success" />}
                     />
                     <ResultStat
-                      label="Upgrade investment"
+                      label="Upgrade cost"
                       value={`$${results.totalUpgradeCost.toLocaleString()}`}
                       icon={<Cpu className="w-4 h-4 text-primary" />}
                     />

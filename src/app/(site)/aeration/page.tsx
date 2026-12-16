@@ -15,7 +15,7 @@ import { reviewsFor } from "@/lib/reviews"
 export const metadata: Metadata = {
   title: "Core Aeration in Erie, CO",
   description:
-    "Core aeration for Front Range clay soil. $125 up to 5,000 sq ft, $160 up to 10,000. Reduces compaction so water, air, and nutrients reach the roots.",
+    "Core aeration for Front Range clay soil, $125 up to 5,000 sq ft and $160 up to 10,000. It opens up compacted soil so water, air and nutrients reach the roots.",
   alternates: { canonical: `${siteConfig.url}/aeration` },
 }
 
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
  * Core aeration landing page.
  *
  * Grounded in Trailhead's own published content rather than invented:
- *   - "Annual aeration can reduce watering needs by up to 25%" comes from the
- *     Erie soilType entry in city-data.ts
+ *   - The "up to 25%" watering claim was removed Dec 16 2026: its source (the
+ *     Erie soilType entry in city-data.ts) no longer says it.
  *   - "the single best thing you can do for your lawn all year", the plugs
  *     guidance and the late-August window opening come from
  *     /blog/erie-lawn-irrigation-month-by-month-guide
@@ -50,7 +50,7 @@ const AERATION_FAQS = [
   {
     question: "How much does core aeration cost?",
     answer:
-      "Core aeration is $125 for lawns up to approximately 5,000 square feet, and $160 for lawns of roughly 5,001 to 10,000 square feet. Online booking is available for properties up to a quarter acre. If your property is larger than that, get in touch and we will quote it.",
+      "Core aeration is $125 for lawns up to about 5,000 square feet and $160 for about 5,001 to 10,000 square feet. For a larger property, get in touch and we'll quote it.",
   },
   {
     question: "When is the best time to aerate a lawn in Colorado?",
@@ -60,27 +60,22 @@ const AERATION_FAQS = [
   {
     question: "Why does aeration matter so much on Front Range clay?",
     answer:
-      "Our clay-loam soil compacts hard and absorbs water slowly. Water applied to compacted clay tends to run off rather than soak in, so you can water on schedule and still have grass that never gets a drink. Pulling plugs opens paths for water, air, and fertilizer to reach the root zone. Annual aeration can reduce watering needs by up to 25%.",
+      "Our clay-loam soil compacts hard and takes in water slowly, so water on compacted clay tends to run off. Pulling plugs opens paths for water, air and fertilizer to reach the root zone.",
   },
   {
     question: "What do I do with the plugs left on the lawn?",
     answer:
-      "Leave them. They break down on their own within a couple of weeks and return soil and organic matter to the surface. Raking them up removes the benefit and makes extra work for no reason.",
+      "Leave them where they fall. They break down on their own within a couple of weeks and return soil and organic matter to the surface.",
   },
   {
     question: "Will aeration damage my sprinkler system?",
     answer:
-      "Not when whoever is aerating knows where the heads and lines are. That is the advantage of having the same person who services your irrigation do the aeration. We already know your zone layout and where everything sits.",
+      "Aeration is safe for a sprinkler system when the person aerating knows where the heads and lines are. The people who service your irrigation already know your zone layout and where everything sits.",
   },
   {
     question: "How often should a lawn be aerated?",
     answer:
       "Once a year is right for most Front Range lawns. Heavy clay, heavy foot traffic, or a lawn that has never been aerated can benefit from twice in a season, spring and fall.",
-  },
-  {
-    question: "Should I get aeration and a blowout together?",
-    answer:
-      "You do not have to. Plenty of people book one or the other and that is completely fine. The way it tends to work best is the blowout first. While we're clearing the zones we're walking the whole lawn anyway, so we can flag the spots that are compacted or thin, then come back and aerate those. That way the aeration is aimed at something rather than guessed at.",
   },
 ]
 
@@ -98,12 +93,12 @@ const DEFINITIONS = [
   {
     term: "What is thatch?",
     definition:
-      "The layer of dead stems and roots that builds up between the grass blades and the soil. A thin layer is healthy. A thick one sheds water and keeps seed and fertilizer from ever reaching soil.",
+      "The layer of dead stems and roots that builds up between the grass blades and the soil. A thin layer is healthy. A thick one sheds water and keeps seed and fertilizer from reaching the soil.",
   },
   {
     term: "Why leave the plugs on the lawn?",
     definition:
-      "They break down within a couple of weeks and put soil and organic matter back on the surface, which helps topdress the lawn. Removing them throws away most of the benefit of the service.",
+      "They break down within a couple of weeks and put soil and organic matter back on the surface, which helps topdress the lawn.",
   },
 ]
 
@@ -133,7 +128,7 @@ export default function AerationPage() {
 
       <PageBanner
         title="Core aeration"
-        description="Reduce compaction so water, air, and nutrients reach the roots. From $125."
+        description="Open up compacted soil so water, air and nutrients reach the roots. From $125."
         backgroundImage="/images/aeration.jpg"
       />
 
@@ -152,9 +147,9 @@ export default function AerationPage() {
       >
         <div className="container-padding-x mx-auto max-w-2xl">
           <SectionHeader
-            tagline="Fall aeration season"
+            tagline="Core aeration"
             taglineAsEyebrow
-            title="Book your aeration"
+            title="Aeration this season"
             titleId="aeration-book"
             align="left"
           />
@@ -166,14 +161,13 @@ export default function AerationPage() {
           ) : (
             <div className="mt-6 rounded-lg border border-border bg-cream p-6">
               <p className="text-foreground font-semibold mb-2">
-                We are not taking aeration bookings this season.
+                Aeration isn&apos;t on our schedule this season.
               </p>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Everything below still applies if you are deciding whether your
-                lawn needs it. For sprinkler winterization, which we are
-                booking now,{" "}
+                The notes below are still a good guide if you&apos;re thinking
+                about your lawn. For your sprinklers,{" "}
                 <Link href="/sprinkler-blowout" className="text-primary hover:underline font-medium">
-                  see blowouts
+                  see the fall blowout
                 </Link>
                 . For anything else,{" "}
                 <Link href="/contact" className="text-primary hover:underline font-medium">
@@ -197,7 +191,7 @@ export default function AerationPage() {
           <SplitSection image={{ src: "/images/aeration.jpg", alt: "Core aerator pulling plugs of soil out of a lawn" }} imageSide="left">
             <div>
               <SectionHeader
-                tagline="Up to 25% less watering needed"
+                tagline="Why aerate"
                 taglineAsEyebrow
                 title="Why aeration matters on Front Range clay"
                 titleId="aeration-why"
@@ -206,20 +200,19 @@ export default function AerationPage() {
                 className="mb-4"
               />
               <p className="text-muted-foreground mb-5">
-                Compacted clay sheds water rather than absorbing it, so a lawn
-                can be watered right on schedule and still never get a proper
-                drink. The window runs from the end of August through
-                October, when cooler soil means faster recovery.
+                Once compacted clay is opened up, the water you put on the lawn
+                soaks in where the roots can use it. The window runs from the
+                end of August through October, when cooler soil means faster
+                recovery.
               </p>
               <ul className="flex flex-col gap-4">
                 <li>
                   <p className="font-semibold text-foreground text-sm mb-1">
-                    Water goes down instead of sideways
+                    Water soaks in
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Channels give irrigation somewhere to go. Less runoff onto
-                    the sidewalk, more water in the root zone, and annual
-                    aeration can cut what the lawn needs by up to 25%.
+                    The channels give irrigation somewhere to go, so more of it
+                    reaches the root zone and less runs onto the sidewalk.
                   </p>
                 </li>
                 <li>
@@ -227,19 +220,18 @@ export default function AerationPage() {
                     Roots get room and air
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Grass roots cannot push through tight clay. Relieving the
-                    compaction lets them grow deeper, which is what carries a
-                    lawn through a hot, dry Front Range July.
+                    Relieving the compaction lets grass roots grow deeper, which
+                    is what carries a lawn through a hot, dry Front Range July.
                   </p>
                 </li>
                 <li>
                   <p className="font-semibold text-foreground text-sm mb-1">
-                    Fertilizer actually gets down there
+                    Fertilizer reaches the roots
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Feed lands in an open hole rather than sitting on a mat of
-                    thatch where it does very little. Fall fertilizer is the
-                    one that matters most, so it is worth it reaching the roots.
+                    Feed drops into the open holes and gets down to the roots.
+                    Fall fertilizer matters most, so that is the one worth
+                    getting down there.
                   </p>
                 </li>
               </ul>

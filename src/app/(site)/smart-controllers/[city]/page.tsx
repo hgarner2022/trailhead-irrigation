@@ -38,10 +38,10 @@ export async function generateMetadata({
   const desc = isNone
     ? `Rachio 3 installation in ${data.name}, CO. Installed price $${eight.gross}. EPA WaterSense says a labeled controller can save an average home up to 15,000 gallons of water a year.`
     : eight.isFree
-    ? `Rachio 3 installation in ${data.name}, CO with a free-install path via Resource Central. We install, you claim the rebate.`
+    ? `Rachio 3 installation in ${data.name}, CO with a free-install path through Resource Central. We install it and you claim the rebate.`
     : eight.isUnknown
     ? `Rachio 3 installation in ${data.name}, CO. Installed price $${eight.gross}; the city runs a rebate program. Confirm the amount before booking.`
-    : `Rachio 3 installation in ${data.name}, CO. Net cost about $${eight.net} after the city utility rebate. We install, you claim the rebate.`
+    : `Rachio 3 installation in ${data.name}, CO. Net cost about $${eight.net} after the city utility rebate. We install it and you claim the rebate.`
 
   return {
     title: `Rachio Smart Controllers in ${data.name}, CO`,
@@ -78,7 +78,7 @@ export default async function SmartControllerCityPage({
   const cityFaqs = program.rebateType === "none" ? [
     {
       question: `How much does a Rachio installation cost in ${program.name}, CO?`,
-      answer: `Trailhead's installed Rachio 3 price is $${RACHIO_PRICING.controller8Zone} for 8 zones or fewer and $${RACHIO_PRICING.controller16Zone} for 9 to 16 zones. The install includes the controller, professional installation, Wi-Fi setup, zone naming, and a walkthrough of the Rachio app.`,
+      answer: `Trailhead's installed Rachio 3 price is $${RACHIO_PRICING.controller8Zone} for 8 zones or fewer and $${RACHIO_PRICING.controller16Zone} for 9 to 16 zones. The price includes the controller, the installation, Wi-Fi setup, zone naming and a walkthrough of the Rachio app.`,
     },
     {
       question: `Does ${program.name} offer a smart-controller rebate?`,
@@ -86,20 +86,20 @@ export default async function SmartControllerCityPage({
     },
     {
       question: `Why is a smart controller worth it without a rebate?`,
-      answer: `A Rachio 3 waters to the weather instead of running the same fixed schedule from May through September. It uses live local weather to skip watering before rain and freezes, and adjusts run times each season automatically. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year, and the lawn gets water when the weather says it needs it.`,
+      answer: `A Rachio 3 waters to the weather. It uses live local weather to skip watering before rain or a freeze and adjusts run times by season, so the lawn gets water when it needs it. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year.`,
     },
     {
       question: `Can Trailhead install a Rachio at my ${program.name} address?`,
-      answer: `Yes. Trailhead is based in Erie and serves ${program.name} regularly. We'll bring the right Rachio 3 model for your zone count, mount it, wire it to your existing valves, and walk you through the app and watering schedule.`,
+      answer: `We do. We bring the right Rachio 3 model for your zone count, mount it, wire it to your existing valves, set up your Wi-Fi, build your zone schedules and walk you through the app before we leave.`,
     },
   ] : [
     {
       question: `How much does a Rachio cost in ${program.name}, CO after rebates?`,
       answer: est8.isFree
-        ? `${program.name} water customers may qualify for a free Rachio 3 install through Resource Central's Slow the Flow program. ${program.freeInstallNote ?? ""} If a paid install fits your timeline better, Trailhead's price is $${RACHIO_PRICING.controller8Zone} for 8-zone or $${RACHIO_PRICING.controller16Zone} for 16-zone, including the controller and professional installation.`
+        ? `${program.name} water customers may qualify for a free Rachio 3 install through Resource Central's Slow the Flow program. ${program.freeInstallNote ?? ""} If a paid install fits your timing better, Trailhead's price is $${RACHIO_PRICING.controller8Zone} for 8 zones or $${RACHIO_PRICING.controller16Zone} for 16 zones, including the controller and the installation.`
         : est8.isUnknown
-        ? `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3 or $${RACHIO_PRICING.controller16Zone} for 16-zone. ${program.name} runs a smart-controller rebate program, but the city does not publish a current dollar amount. Contact ${program.name} to confirm the active rebate amount before booking. Your net cost is the install price minus whatever rebate the city is currently offering.`
-        : `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3. With ${program.name}'s utility rebate ${program.cashRebate ? `of $${program.cashRebate}` : ""}${program.bonusRebate ? ` plus a $${program.bonusRebate} Slow the Flow bonus` : ""}, your estimated net is approximately $${est8.net}. For 16-zone, net is approximately $${est16.net}. The homeowner applies for the rebate directly with the city. Trailhead provides the itemized receipts.`,
+        ? `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3 or $${RACHIO_PRICING.controller16Zone} for 16-zone. ${program.name} runs a smart-controller rebate program, and the city sets the amount, so confirm the current rebate with ${program.name} before booking. Your net cost is the install price minus that rebate.`
+        : `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3. With ${program.name}'s utility rebate ${program.cashRebate ? `of $${program.cashRebate}` : ""}${program.bonusRebate ? ` plus a $${program.bonusRebate} Slow the Flow bonus` : ""}, your estimated net is approximately $${est8.net}. For 16-zone, net is approximately $${est16.net}. You apply for the rebate directly with the city, and we give you the itemized receipts.`,
     },
     {
       question: `What rebate does ${program.name} offer for a smart sprinkler controller?`,
@@ -109,14 +109,14 @@ export default async function SmartControllerCityPage({
       question: `Do I have to do anything special to qualify in ${program.name}?`,
       answer:
         program.rebateType === "free-install"
-          ? `Yes. ${program.name}'s free Rachio install is run through Resource Central's Slow the Flow program. You'll need to sign up for the 2026 interest list at slowtheflow.resourcecentral.org and complete the eligibility application. Slots fill quickly each season.`
+          ? `${program.name}'s free Rachio install runs through Resource Central's Slow the Flow program. Sign up for the 2026 interest list at slowtheflow.resourcecentral.org and complete the eligibility application. Slots fill quickly each season.`
           : program.rebateType === "cash-or-free"
-          ? `${program.name} offers two paths. The cash rebate path: buy and install a WaterSense controller, then submit receipts for credit. The free-install path: complete a Slow the Flow evaluation and join the queue for Resource Central's free Rachio install. Take whichever opens up first.`
-          : `Yes. Buy and install a WaterSense-certified controller (Rachio 3 qualifies), then submit your application to ${program.name} with the receipt and model number. Trailhead gives you itemized receipts for the application.`,
+          ? `${program.name} offers two paths. For the cash rebate, buy and install a WaterSense controller, then submit the receipts for credit. For the free install, complete a Slow the Flow evaluation and join the queue for Resource Central's free Rachio install. Take whichever opens up first.`
+          : `Buy and install a WaterSense-certified controller (the Rachio 3 qualifies), then submit your application to ${program.name} with the receipt and model number. We give you itemized receipts for the application.`,
     },
     {
       question: `Can Trailhead install a Rachio at my ${program.name} address?`,
-      answer: `Yes. Trailhead is based in Erie and serves ${program.name} regularly. We'll bring the right Rachio 3 model for your zone count, mount it, wire it to your existing valves, and walk you through the app and watering schedule.`,
+      answer: `We do. We bring the right Rachio 3 model for your zone count, mount it, wire it to your existing valves, set up your Wi-Fi, build your zone schedules and walk you through the app before we leave.`,
     },
   ]
 
@@ -166,7 +166,7 @@ export default async function SmartControllerCityPage({
               price: String(est8.net),
               priceCurrency: "USD",
               description: est8.isFree
-                ? `Free install path available via Resource Central in ${program.name}`
+                ? `Free install path available through Resource Central in ${program.name}`
                 : est8.isUnknown
                 ? `Trailhead installed price $${RACHIO_PRICING.controller8Zone} (8-zone). ${program.name} rebate amount varies, contact city to confirm.`
                 : `Estimated net ~$${est8.net} after ${program.name} utility rebate. Rebate processed by the city, not Trailhead.`,
@@ -201,7 +201,7 @@ export default async function SmartControllerCityPage({
                 ? "Cash rebate or free install"
                 : program.rebateType === "cash"
                 ? `Up to $${(program.cashRebate ?? 0) + (program.bonusRebate ?? 0)} in rebates`
-                : "Long-term water savings"}
+                : "Water savings"}
               title={`Rachio 3, installed in ${program.name}`}
               titleId="rachio-city-heading"
               description={program.shortNote}
@@ -225,7 +225,7 @@ export default async function SmartControllerCityPage({
                     <>
                       <span className="text-4xl font-bold text-foreground">Free path</span>
                       <p className="text-sm text-success font-medium mt-1">
-                        via Resource Central program (limited slots)
+                        through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est8.isUnknown ? (
@@ -277,7 +277,7 @@ export default async function SmartControllerCityPage({
                     <>
                       <span className="text-4xl font-bold text-foreground">Free path</span>
                       <p className="text-sm text-success font-medium mt-1">
-                        via Resource Central program (limited slots)
+                        through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est16.isUnknown ? (
@@ -334,11 +334,11 @@ export default async function SmartControllerCityPage({
               actually offer a rebate. */}
           {program.rebateType !== "none" && (
             <div className="mt-8 max-w-3xl mx-auto rounded-lg border border-border bg-cream p-4 text-sm text-foreground leading-relaxed">
-              <strong>Estimate only.</strong> Trailhead does not administer, approve, submit, or guarantee any rebate.
-              All rebate programs are run by your city or utility and are{" "}
-              <strong>first-come, first-served while funds last</strong>.
-              Eligibility requirements, dollar amounts, and program availability can change at any time without notice.
-              Always confirm current details with{" "}
+              <strong>Estimate only.</strong> Your city or utility runs the rebate program. Trailhead does not administer, approve, submit or guarantee any rebate.
+              Programs are{" "}
+              <strong>first-come, first-served while funds last</strong>,
+              and eligibility, amounts and availability can change without notice.
+              Please confirm current details with{" "}
               {program.utilityRebateUrl ? (
                 <a
                   href={program.utilityRebateUrl}
@@ -365,11 +365,11 @@ export default async function SmartControllerCityPage({
             <p>
               <strong className="text-foreground">{program.name} water context.</strong>{" "}
               {cityMeta?.cityNote ??
-                `${program.name} is part of the Northern Colorado Front Range, where dry summers and clay-heavy soils make irrigation efficiency the single biggest lever a homeowner can pull on outdoor water use.`}
+                `${program.name} is part of the Northern Colorado Front Range, where dry summers and clay soils make an efficient system the best way to save water outdoors.`}
             </p>
             <p>
-              <strong className="text-foreground">What a smart controller actually does.</strong>{" "}
-              A Rachio 3 replaces your existing sprinkler timer with a Wi-Fi-connected controller that pulls live local weather and skips watering before rain, freeze, or high winds. It also adjusts run times across the season, so May gets a May schedule and July gets a July one. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year.
+              <strong className="text-foreground">What a smart controller does.</strong>{" "}
+              A Rachio 3 replaces your timer with a Wi-Fi controller you run from your phone. It uses live local weather to skip watering before rain or a freeze and adjusts run times across the season, so May gets a May schedule and July gets a July one. EPA WaterSense says replacing a clock-based controller with a WaterSense labeled one can save an average home up to 15,000 gallons of water a year.
             </p>
             {cityMeta?.soilType && (
               <p>
@@ -378,8 +378,8 @@ export default async function SmartControllerCityPage({
               </p>
             )}
             <p>
-              <strong className="text-foreground">How Trailhead handles it.</strong>{" "}
-              We bring the right Rachio 3 model for your zone count, mount it, connect it to the valve wiring your old controller already uses, set up the app on your phone, and program your zones together with you before we leave.
+              <strong className="text-foreground">How we install it.</strong>{" "}
+              We bring the right Rachio 3 model for your zone count, mount it, connect it to the valve wiring your old controller already uses, set up the app on your phone and program your zones with you before we leave.
             </p>
           </div>
         </div>
@@ -423,10 +423,10 @@ export default async function SmartControllerCityPage({
                 steps={[
                   {
                     title: "Book your install",
-                    body: `Trailhead schedules and performs the Rachio installation at your ${program.name} address.`,
+                    body: `We install the Rachio 3 at your ${program.name} address.`,
                   },
                   {
-                    title: "We provide itemized receipts",
+                    title: "We give you itemized receipts",
                     body: `Make, model, serial number, install date and total, which is what ${program.name}'s rebate program asks for.`,
                   },
                   {
@@ -435,7 +435,7 @@ export default async function SmartControllerCityPage({
                       program.utilityRebateUrl
                         ? `Submit your application and receipts through the ${program.name} water rebate program.`
                         : `Submit your application and receipts to the ${program.name} water rebate program.`
-                    } The city approves and pays the rebate; the application and the approval are between you and the city.`,
+                    } The city reviews the application and pays the rebate.`,
                   },
                 ]}
               />
