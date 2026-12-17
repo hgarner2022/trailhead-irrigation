@@ -22,6 +22,9 @@ import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
 import { loadBlocks } from "@/lib/jobber-feed"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
+import { preferenceDates } from "@/lib/booking/pass-visits"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
 import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
 import { AnyOfferOut, readsWhy } from "../schedule/offers"
@@ -272,6 +275,34 @@ async function loadPickable(ctx: Ctx, id: string) {
   return { row, visit, season: job.season ?? 0 }
 }
 
+/**
+ * The days a visit may be moved to, for `visits.areaDays` and `visits.pick` alike, so a day shown is a day accepted. A Season Pass visit that
+ * carries a Preference (Hannah, Dec 16 2026) is offered the open days inside that Preference's dates first; days outside it only fill the list
+ * when the Preference holds fewer than `count`, and it is all the season's open days once the Preference has passed. One time is recommended,
+ * the Preference's own when it has one. A later `page` is the plain rule.
+ */
+async function pickableOffers(ctx: Ctx, p: Awaited<ReturnType<typeof loadPickable>>, opts: { count: number; page?: number; holder?: boolean }) {
+  const { row, visit, season } = p
+  const ask = async (extra: { count: number; within?: { from: string; to: string }; excludeDays?: string[] }) =>
+    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
+  const within = opts.page ? null : await preferenceSpan(ctx, visit, season)
+  if (!within) return ask({ count: opts.count })
+  const inside = await ask({ count: opts.count, within })
+  if (inside.length >= opts.count) return inside
+  const rest = await ask({ count: opts.count, excludeDays: inside.map((o) => o.day) })
+  const filler = rest.slice(0, opts.count - inside.length).map((o) => (inside.length ? { ...o, best: false, slots: o.slots.map((x) => ({ ...x, recommended: false })) } : o))
+  return [...inside, ...filler].sort((a, b) => a.day.localeCompare(b.day))
+}
+
+/** The dates of a Season Pass visit's Preference in its season; null for a visit with none, a kind with no season, or a Preference that has passed. */
+async function preferenceSpan(ctx: Ctx, visit: { kind: string; preference: "earlier" | "recommended" | "later" | null }, season: number) {
+  if (!visit.preference || !season || !(SEASON_KINDS as readonly string[]).includes(visit.kind)) return null
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  const window = timing.windows[visit.kind as SeasonKind]
+  const span = preferenceDates({ kind: visit.kind as SeasonKind, opens: `${season}-${window.opens}`, closes: `${season}-${window.closes}` }, timing)[visit.preference]
+  return span.to > today(ctx) ? span : null
+}
+
 export const visitsAreaDays = defineHandler({
   name: "visits.areaDays",
   tech: { refs: (i) => [["visit", i.id]] },
@@ -280,12 +311,12 @@ export const visitsAreaDays = defineHandler({
   scope: "read",
   customerSelf: true,
   visitLink: true,
-  summary: "The days a visit with a season window (a turn-on, inspection or blowout, on a pass or a one-off job) could take, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length in someone's hours, soonest days first with nearness to work already on the road ordering them. Up to `count` (default three, at most five; the portal's Reschedule asks for five), never the visit's present day. `days` is the dates in order; `offers` adds each day's label, whether it is the one to preselect, and the open start times with the person each belongs to. A customer asks only about their own visit, and only until 24 hours before its day.",
+  summary: "The days a visit with a season window (a turn-on, inspection or blowout, on a pass or a one-off job) could take, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length in someone's hours, soonest days first with nearness to work already on the road ordering them. Up to `count` (default three, at most five; the portal's Reschedule asks for five), never the visit's present day. A Season Pass visit with a Preference is offered the open days inside that Preference's dates first, other days only filling the list. `days` is the dates in order; `offers` adds each day's label, whether it is the one to preselect, and the open start times with the person each belongs to. A customer asks only about their own visit, and only until 24 hours before its day.",
   input: z.object({ id: Id, count: z.coerce.number().int().min(1).max(MAX_OFFERED).optional().describe("How many days to offer; three when left out."), page: z.coerce.number().int().min(0).max(10).optional().describe("0 is the soonest five days; 1 the next five, ranked the same way.") }),
   output: z.object({ days: z.array(Day), offers: z.array(AnyOfferOut).describe("The office reads the full offer; a customer or a one-visit link reads each day's open times with one marked `recommended` and nothing about why.") }),
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: input.count, page: input.page, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [] })))
+    const offers = await pickableOffers(ctx, { row, visit, season }, { count: input.count ?? 3, page: input.page })
     return { days: offers.map((o) => o.day), offers: readsWhy(ctx) ? offers : customerOffers(offers) }
   },
 })
@@ -304,7 +335,7 @@ export const visitsPick = defineHandler({
   async run(ctx, input) {
     const { row, visit, season } = await loadPickable(ctx, input.id)
     // a tech picks only among their own open starts, so the visit stays theirs; the caller's own holds are not busy to them
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), count: MAX_OFFERED, excludeDays: visit.scheduledOn ? [visit.scheduledOn] : [], holder: holderOf(ctx), now: ctx.now })))
+    const offers = await pickableOffers(ctx, { row, visit, season }, { count: MAX_OFFERED, holder: true })
     // With a start the slot is that start's (the person whose slot it is); without one the person whose slot adds the least drive that day, and no time is written (a day is the promise).
     const offer = offers.find((o) => o.day === input.day)
     const best = input.start ? offer?.slots.find((x) => x.start === input.start) : offer?.slots[0]

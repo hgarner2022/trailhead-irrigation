@@ -42,7 +42,6 @@ export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   cancelled: { ...base, season: 2027 },
   "visit-cancelled": { ...base, serviceName: "spring turn-on", address: "480 Briggs St", day: "2027-05-05", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` },
   "visit-cancelled-by-us": { ...base, serviceName: "spring turn-on", address: "480 Briggs St", day: "2027-05-05", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` },
-  renewal: { ...base, season: 2028, town: "Erie", buyUrl: `${ORIGIN}/season-pass` },
   "not-closed-crew": { origin: ORIGIN, visits: [{ customer: "Andrea", name: "spring turn-on", day: "2027-05-04", town: "Erie" }, { customer: "Ben", name: "fall blowout", day: "2027-10-04", town: "Lafayette" }] },
   "admin-alert": { origin: ORIGIN, title: "New Season Pass: Andrea, Erie, 8 zones", detail: "Andrea in Erie bought a 2027 Season Pass.", path: "/admin/jobs" },
 }
@@ -69,7 +68,6 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
   cancelled: "Season Pass canceled",
   "visit-cancelled": "Visit canceled",
   "visit-cancelled-by-us": "Visit canceled by us",
-  renewal: "Renewal",
   "not-closed-crew": "Late visits (crew)",
   "admin-alert": "Admin alert",
   "sign-in": "Sign in link",

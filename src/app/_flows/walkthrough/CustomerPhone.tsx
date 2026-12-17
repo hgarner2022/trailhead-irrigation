@@ -12,7 +12,7 @@ import { PassPageScreen } from "@/app/(account)/account/pass/_screens/PassPageSc
 import { withInspection } from "@/app/(account)/account/pass/_screens/pass-page-model"
 import type { TimingPreference } from "@/lib/admin/types"
 import { PayFlow } from "@/app/(checkout)/pay/[invoiceId]/_screens/PayFlow"
-import { billOf, demoPass, passFor, offers, receiptOf, RENEWAL, renewalFields } from "./walk-data"
+import { billOf, demoPass, passFor, offers, receiptOf } from "./walk-data"
 import { jobFromBooking, jobFromPass } from "./walk-jobs"
 import { AccountNotFound } from "@/app/(account)/account/_screens/AccountNotFound"
 import { bookingProps, checkoutLoading, detailsScene, emptyHome, homeScene, listScene, Nav, oldLink, passScene, payLoading, payOld, visitScene } from "./PhoneScenes"
@@ -254,10 +254,6 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
           )}
         </div>
       )
-      break
-    case "renew":
-      // the renewal email's link: the same pass path, the customer's own details filled in and the pass chosen, with the visits of the season that starts
-      body = <BookingForm key={`renew-${bookRun}`} today="2027-11-16" passEntry={{ zones: RENEWAL.zones }} initial={{ fields: renewalFields }} onOpenAccount={() => open("/account/pass")} />
       break
     case "sign-in":
     case "card-updated":

@@ -588,7 +588,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "lines.add": [one({ jobId: f.job, name: "Hack", unitPrice: 1 })], "lines.update": [one({ id: f.line, unitPrice: 1 })], "lines.cancel": [one({ id: f.line })],
   "messages.list": [one({ customerId: f.customer, limit: 100 }), one({ visitId: f.visit, limit: 100 }), one({ limit: 100 })],
   "messages.refreshDelivery": [one({ limit: 50 })],
-  "messages.send": [one({ customerId: f.customer, kind: "note", text: "hi" }), one({ customerId: mine.customerId, kind: "on-the-way", visitId: f.visit }), one({ customerId: f.customer, kind: "renewal" })],
+  "messages.send": [one({ customerId: f.customer, kind: "note", text: "hi" }), one({ customerId: mine.customerId, kind: "on-the-way", visitId: f.visit })],
   "mirror.upsert": [one({})], "organization.get": [one({})],
   "passes.list": [one({ limit: 100 })],
   "passes.get": [one({ id: f.pass }), ...(f.legacyPass ? [one({ id: f.legacyPass })] : [])],

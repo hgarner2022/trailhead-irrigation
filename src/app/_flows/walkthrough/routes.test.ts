@@ -16,7 +16,8 @@ describe("classifyHref", () => {
     expect(classifyHref("/booking")).toEqual({ where: "book" })
     expect(classifyHref("/book")).toEqual({ where: "book" })
     expect(classifyHref("/account/pass")).toEqual({ where: "pass" })
-    expect(classifyHref("/season-pass/checkout?renew=p1")).toEqual({ where: "renew" })
+    // a renewal link from before the offer was retired (Dec 16 2026) opens the ordinary Season Pass entry
+    expect(classifyHref("/season-pass/checkout?renew=p1")).toEqual({ where: "buypass" })
     expect(classifyHref("/season-pass/checkout?zones=10")).toEqual({ where: "buypass", zones: 10 })
     expect(classifyHref("/season-pass/checkout")).toEqual({ where: "buypass" })
     // the three screens that were stand-ins render as the live screens now; only Contact and an unknown account page are still labelled placeholders
@@ -44,7 +45,6 @@ describe("stepOf", () => {
     expect(stepOf("account", "receipt")).toBe("pay")
     expect(stepOf("account", "details")).toBe("details")
     expect(stepOf("invoice")).toBe("pay")
-    expect(stepOf("renew")).toBe("pass")
     expect(stepOf("receipts")).toBe("receipts")
     expect(stepOf("quote")).toBe("quote")
     expect(stepOf("placeholder")).toBeNull()

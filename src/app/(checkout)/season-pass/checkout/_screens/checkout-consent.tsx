@@ -12,14 +12,14 @@ function TermsLink({ href, children }: { href: string; children: string }) {
 }
 
 export interface TermsLineProps {
-  /** a one-off booking (its terms, and the email offers that come with it) or a Season Pass (its terms, which hold the renewal; no marketing) */
+  /** a one-off booking (its terms, and the email offers that come with it) or a Season Pass (its terms; no marketing) */
   terms?: "booking" | "season-pass"
 }
 
 /**
  * The one line above the Back and Continue bar where the customer agrees to the terms: agreement is pressing Continue (or the final book
  * button). Never a box, never an error (Hannah, Nov 25 2026, kept Nov 30 2026). The booking form's contact step and the Season Pass checkout
- * (its contact step, or the days step of a renewal) both show it; `givenConsent` records what it says.
+ * (its contact step) both show it; `givenConsent` records what it says.
  */
 export function TermsLine({ terms = "booking" }: TermsLineProps) {
   const pass = terms === "season-pass"

@@ -5,7 +5,7 @@ const GA_MEASUREMENT_ID = "G-QZJP9M6LNQ"
 
 /**
  * Google Analytics 4 (gtag.js), loaded after the page is interactive. Used by the root layouts that are measured. The page's location
- * is sent with the `token` parameter taken out (`stripSecretParams`), because the pay page and the renewal link carry a bearer token in it.
+ * is sent with the `token` parameter taken out (`stripSecretParams`), because the pay page and other signed links carry a bearer token in it.
  */
 export function GoogleAnalytics() {
   return (

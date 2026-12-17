@@ -12,11 +12,8 @@ import { consentForApi } from "@/lib/consent/given"
 import { visitsOnSale } from "@/lib/season-pass"
 import type { PassDetail } from "@/api/v1/passes/schemas"
 import * as s from "@/db/schema"
-import type { PersonPrincipal } from "@/lib/auth/types"
-import { mayRenew } from "./renewal"
-import { resolvePassJobAnywhere } from "./resolve"
 import type { DayKind, DayOffer } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
-import type { BeginResult, HoldQuery, OfferQuery, RenewalPrefill, CheckoutConsent, CheckoutProblem, CheckoutSubmission, FinishResult } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
+import type { BeginResult, HoldQuery, OfferQuery, CheckoutConsent, CheckoutProblem, CheckoutSubmission, FinishResult } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
 import { instantOf } from "@/lib/admin/shape"
 import type { Pass, Town } from "@/lib/admin/types"
 import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
@@ -35,7 +32,7 @@ const SESSION_MINUTES = 45
 
 export interface CheckoutDeps {
   /** a context for the public checkout principal; `passId` is the pass `passes.activate` may touch */
-  ctx: (passId?: string, renewPassId?: string) => Promise<Ctx>
+  ctx: (passId?: string) => Promise<Ctx>
   stripe: () => Stripe
 }
 
@@ -222,27 +219,6 @@ export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<
     }
   }
   return offers
-}
-
-/**
- * Reserving the next season on the card already on file: the answers become `passes.create` with `renewOf`, which makes the pass
- * active, schedules the days and queues the confirmation. The visitor must hold the signed link or be signed in as the pass's own
- * customer; that is checked here, and only then does the call carry the right to renew that one pass.
- */
-export async function renewCheckoutWith(deps: CheckoutDeps, renewal: Pick<RenewalPrefill, "passId" | "token">, f: CheckoutSubmission, principal: PersonPrincipal | null): Promise<FinishResult> {
-  try {
-    if (!f.consent.termsAccepted) return { ok: false, problem: "invalid", message: TERMS_MESSAGE }
-    const probe = await deps.ctx()
-    // The signed link is checked against the id as it arrived (a job id, or the old pass id of an earlier link), then the id is resolved.
-    const pass = await resolvePassJobAnywhere(probe.db, renewal.passId)
-    if (!pass || !mayRenew(pass, { passId: renewal.passId, token: renewal.token, principal })) return { ok: false, problem: "invalid", message: "We couldn't match that link to your pass. Sign in to your Trailhead account and reserve from there." }
-    const ctx = await deps.ctx(undefined, renewal.passId)
-    const detail = await callApi(ctx, passesCreate, { ...createInput(f), renewOf: renewal.passId, consent: { ...consentForApi(), source: "checkout" as const } })
-    return { ok: true, pass: passForDone(detail, f.firstName) }
-  } catch (error) {
-    logCheckoutFailure("renewCheckout", "card", renewal.passId, error)
-    return { ok: false, ...problemOf(error) }
-  }
 }
 
 /**

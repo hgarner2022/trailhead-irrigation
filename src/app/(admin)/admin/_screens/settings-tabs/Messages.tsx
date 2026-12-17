@@ -16,7 +16,7 @@ import type { Apply } from "./fields"
 import { Notice } from "@/components/blocks/Notice"
 
 // The messages the office may edit: the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice
-// reminder text, one SettingsList row each. Receipts, invoices, card, cancel, purchase and renewal carry money and consent wording and
+// reminder text, one SettingsList row each. Receipts, invoices, card, cancel and purchase carry money and consent wording and
 // are not listed. Under each field: what the sender always adds. Preview runs the real renderer on a real visit and shows the message as
 // the customer reads it, with a text's length in parts. The words commit when the field is left; a word that breaks a rule shows why
 // and is not saved.

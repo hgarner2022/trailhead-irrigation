@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { MessageStory } from "./MessageStory"
 import { MESSAGES } from "./catalog"
 
-// Marketing: the layout of a marketing email, with its Unsubscribe footer. The renewal offer is marketing too and sits under Season Pass. Each message has two stories: on a laptop (the text, then the email) and on a phone (the text and the email at 375px).
+// Marketing: the layout of a marketing email, with its Unsubscribe footer. Each message has two stories: on a laptop (the text, then the email) and on a phone (the text and the email at 375px).
 
 const meta = {
   title: "Messages/Marketing",

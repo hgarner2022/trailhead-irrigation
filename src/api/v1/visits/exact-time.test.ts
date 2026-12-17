@@ -162,6 +162,8 @@ describe("schedule.hold", () => {
   const key = (n: string) => `booking-key-${n}-0123456789`
   const publicCtx = (ip: string, now = NOW) => makeCtx(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }, { now: new Date(now), clientIp: ip })
   const slotInput = async () => {
+    // these tests compare with the plain offer rule, so the visit carries no Preference (one would narrow its own days to that Preference)
+    await db.update(s.visit).set({ preference: null }).where(eq(s.visit.id, "p3-blowout"))
     const { day, start, personId } = await anOpenSlot("p3-blowout", 4)
     return { kind: "blowout" as const, town: "Erie" as const, zones: 8, season: 2027, day, start, personId }
   }

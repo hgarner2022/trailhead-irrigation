@@ -150,14 +150,6 @@ export interface VisitCancelledData extends Base {
 export interface CancelledData extends Base {
   season: number
 }
-export interface RenewalData extends Base {
-  season: number
-  town: string
-  /** the page that sells the pass */
-  buyUrl: string
-  /** the signed one-click unsubscribe link (`unsubscribeUrl`); added by the sender when the email goes out, so a row queued without it still renders */
-  unsubscribeUrl?: string
-}
 export interface BookingConfirmationData extends Base {
   serviceName: string
   visit: VisitFacts

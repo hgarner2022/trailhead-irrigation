@@ -2,12 +2,12 @@ import { ACCOUNT_NAME, BUSINESS, SEE_JOB, dollars, longDay, noteLine } from "./f
 import { doneWords, linesOf, sentence } from "./job-table"
 import { button, customerDoc, links, paragraph, small, summary, type Part } from "./layout"
 import { visitReport } from "./visit-report"
-import type { CancelledData, CardExpiringData, CardFailedData, EmailLine, ReceiptData, RenderedEmail, RenewalData, VisitCancelledData } from "./types"
+import type { CancelledData, CardExpiringData, CardFailedData, EmailLine, ReceiptData, RenderedEmail, VisitCancelledData } from "./types"
 
 // The money and account emails on the one frame (src/emails/layout.ts), worded as docs/plans/2026-11-18-messages-design.md section 4 writes them, with the copy
 // problems of docs/plans/2026-11-20-customer-messages-inventory.md section 3 corrected (CP 2, 4, 8). The fact first, the service and the address, one button,
 // "The Trailhead crew" above the footer. The greeting ("Hi Andrea,") is its own line under the headline, added by the frame, so no sentence below begins with it.
-// Only the purchase confirmation and the renewal may say "Season Pass" and its number; everything else speaks of the service ("spring turn-on", "repair").
+// Only the purchase confirmation may say "Season Pass" and its number; everything else speaks of the service ("spring turn-on", "repair").
 
 const at = (address?: string | null) => (address ? ` at ${address}` : "")
 const account = `your ${ACCOUNT_NAME}`
@@ -115,19 +115,6 @@ export function visitCancelledEmail(d: VisitCancelledData): RenderedEmail {
     why: "You are getting this because you canceled a visit in your Trailhead account.",
   })
   return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }
-}
-
-/** The renewal is marketing: its footer carries an Unsubscribe link (`unsubscribeUrl`, added by the sender from the customer's id); a row with none keeps the old "Reply to stop these emails." */
-export function renewalEmail(d: RenewalData): RenderedEmail {
-  const out = customerDoc(d, {
-    preheader: `Pick your ${d.season} days in the same step. You pay after each visit.`,
-    title: `Season Pass ${d.season} is open`,
-    lead: `You can reserve your ${d.town} spring turn-on and fall blowout for ${d.season} now and pick your days in the same step.`,
-    parts: [paragraph("You pay after each visit, on the card we have on file."), button(d.buyUrl, `Reserve ${d.season}`)],
-    why: `You are getting this because you chose to hear about next season.${d.unsubscribeUrl ? "" : " Reply to stop these emails."}`,
-    ...(d.unsubscribeUrl ? { unsubscribeUrl: d.unsubscribeUrl } : {}),
-  })
-  return { subject: `Reserve your ${d.season} turn-on and blowout`, ...out }
 }
 
 export interface CanceledByUsData {

@@ -34,6 +34,40 @@ describe("a canceled job", () => {
   })
 })
 
+describe("a Season Pass visit with a Preference", () => {
+  const prefer = (preference: "earlier" | "recommended" | "later" | null) => db.update(s.visit).set({ preference }).where(eq(s.visit.id, "p3-turn-on"))
+
+  it("is offered the open days inside its Preference, with one time recommended, and the plain soonest days without one", async () => {
+    const plain = (await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })).days
+    try {
+      await prefer("later")
+      const { days, offers } = await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })
+      expect(days).toHaveLength(5)
+      for (const d of days) expect(d >= "2027-05-16" && d <= "2027-05-31").toBe(true)
+      expect(days).not.toEqual(plain)
+      expect(offers.flatMap((o) => o.slots).filter((x) => x.recommended)).toHaveLength(1)
+      // a day outside the Preference that the plain rule offers is not accepted while the Preference has days of its own
+      await expect(callApi(me(), visitsPick, { id: "p3-turn-on", day: plain[0]! })).rejects.toMatchObject({ code: "unprocessable" })
+    } finally {
+      await prefer(null)
+    }
+  })
+
+  it("falls back to the season's open days once the Preference has passed", async () => {
+    const plain = (await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })).days
+    const late = ctxFor(db, customerPerson(customerId, "p3@example.com"), "2027-05-20T18:00:00Z")
+    try {
+      await prefer("earlier")
+      const { days } = await callApi(late, visitsAreaDays, { id: "p3-turn-on", count: 5 })
+      expect(days.length).toBeGreaterThan(0)
+      for (const d of days) expect(d > "2027-05-20").toBe(true)
+    } finally {
+      await prefer(null)
+    }
+    expect((await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })).days).toEqual(plain)
+  })
+})
+
 describe("visits.areaDays and visits.pick", () => {
   it("offers up to three days inside the window, none earlier than tomorrow, each with its open starts and exactly one time marked recommended, and nothing about why", async () => {
     const { days } = await callApi(me(), visitsAreaDays, { id: "p3-turn-on" })
