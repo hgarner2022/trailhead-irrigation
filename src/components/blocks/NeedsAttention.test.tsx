@@ -27,6 +27,15 @@ describe("NeedsAttention", () => {
     expect(screen.getByText("10 hours ago")).toBeInTheDocument()
   })
 
+  it("draws Waiting on customer as a row that opens the visit, its kind named once for a screen reader", () => {
+    const waiting: Attention = { kind: "waiting", key: "v4@2026-11-19", visitId: "v4", message: "Waiting on customer: Jim Parker was asked to confirm Thu, Nov 19", since: "2026-11-12T15:10:00Z" }
+    render(<NeedsAttention items={[waiting]} now={now} />)
+    expect(rows()[0]!.querySelector(".sr-only")).toBeNull()
+    expect(screen.getByRole("link", { name: /Waiting on customer: Jim Parker was asked to confirm Thu, Nov 19/ })).toHaveAttribute("href", "/admin/schedule?visit=v4")
+    expect(attentionLabel(waiting)).toBe("Open visit")
+    expect(iconOf(rows()[0]!)).toHaveClass("bg-stone", "text-muted-foreground")
+  })
+
   it("names the kind for a screen reader before the message", () => {
     render(<NeedsAttention items={items} now={now} />)
     const hidden = rows().map((r) => r.querySelector(".sr-only")?.textContent)

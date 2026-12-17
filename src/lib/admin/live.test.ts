@@ -208,8 +208,13 @@ describe("Move's two facts on a visit (step 4)", () => {
     // the day-before text went for its present day: the time is booked
     await db.insert(s.messageLog).values({ organizationId: ORG, customerId: v!.customerId, visitId: v!.id, kind: "day-before", key: "p9-blowout-2027-10-06", channel: "sms", to: "303-555-0100", subject: null, body: "x", data: {}, status: "sent" })
     expect(await read()).toMatchObject({ waiting: true, timeBooked: true })
+    // Home's Needs action has one Waiting on customer row for it, keyed by the visit and its day, opening the visit (the design's words)
+    const home = async () => (await getLiveAdminData(ctx)).attention.filter((a) => a.kind === "waiting")
+    expect(await home()).toMatchObject([{ kind: "waiting", key: "p9-blowout@2027-10-06", visitId: "p9-blowout", since: "2027-04-20T16:02:00.000Z" }])
+    expect((await home())[0]!.message).toMatch(/^Waiting on customer: .+ was asked to confirm Wed, Oct 6$/)
     await callApi(at(3), visitsConfirm, { id: "p9-blowout" })
     expect(await read()).not.toHaveProperty("waiting")
+    expect(await home()).toEqual([])
     // a tech's read has the same facts (the events they may read include visit.*)
     expect((await techDataOn(db, "p9-blowout")).visits.find((x) => x.id === "p9-blowout")).toMatchObject({ timeBooked: true })
   })

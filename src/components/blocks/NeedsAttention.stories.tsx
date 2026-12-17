@@ -100,6 +100,29 @@ export const InCard: Story = {
   ),
 }
 
+/** Waiting on customer (the Nov 18 design's Home row): Ryan moved a visit at a property that must be home and the text asked the customer to reply YES. The row opens the visit; Customer confirmed is under its More. */
+const WAITING: Attention = { kind: "waiting", key: "v4@2026-11-19", visitId: "v4", message: "Waiting on customer: Jim Parker was asked to confirm Thu, Nov 19", since: "2026-11-12T15:10:00Z" }
+
+export const WithWaitingOnCustomer: Story = {
+  args: { items: [WAITING, ...items] },
+  render: (args) => narrow(<NeedsAttention {...args} />),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: /^Open visit: Waiting on customer: Jim Parker/ })).toBeInTheDocument()
+    await expect(within(canvasElement).getByRole("link", { name: /Waiting on customer: Jim Parker was asked to confirm Thu, Nov 19/ })).toHaveAttribute("href", "/admin/schedule?visit=v4")
+  },
+}
+
+/** The same row on a phone: the buttons go under the words. */
+export const WithWaitingOnCustomerOnAPhone: Story = {
+  args: { items: [WAITING, ...items] },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: (args) => (
+    <div className="w-[360px] max-w-full">
+      <NeedsAttention {...args} />
+    </div>
+  ),
+}
+
 export const Phone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
   render: (args) => (

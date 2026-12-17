@@ -2,7 +2,7 @@
 // first with the service and the street, one link, plain ASCII, "Reply STOP to opt out." only on the first text to a number. Every fact is one the message's data holds.
 import { ACCOUNT_NAME, dollars, shortDay, timeText } from "../format"
 import { OPT_OUT } from "@/sms/texts"
-import type { RefundData } from "../prototypes"
+import type { RefundData } from "../account-messages"
 import type { ReceiptData } from "../types"
 import { quoteApprovedText, quoteDeclinedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
 

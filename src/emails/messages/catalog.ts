@@ -3,7 +3,7 @@
 import { storyNameFromExport, toId } from "storybook/internal/csf"
 import { signInEmail as liveSignIn } from "../sign-in"
 import { renderEmail, type RenderedEmail } from "../render"
-import { refundEmail, tipsEmail } from "../prototypes"
+import { tipsEmail } from "../prototypes"
 import { SMS_TEMPLATES, type SmsKind } from "@/sms/texts"
 import * as f from "./fixtures"
 import * as q from "../design/quote-messages"
@@ -92,8 +92,8 @@ export const MESSAGES: MessageDef[] = [
     when: "When the office records a Venmo payment. The method reads \"Venmo @andrea-d\".", ...receipt("venmo") },
   { id: "receipt-cash", name: "Receipt, paid in cash", journey: "Billing", kind: "receipt", channels: ["email", "text"], klass: "transactional", renderer: "src/emails/account-messages.ts", prototype: ["text"], exportName: "ReceiptCash",
     when: "When the office records cash.", ...receipt("cash") },
-  { id: "refund", name: "Refund receipt", journey: "Billing", kind: "none", channels: ["email", "text"], klass: "transactional", renderer: "not built", prototype: ["text", "email"], exportName: "Refund",
-    when: "When the office refunds a payment (a negative payment row). Today nothing is sent. Prototype: the amount, the card, the service and the street, the day, the number, and nothing about how long it takes.", text: (first) => refundText(f.REFUND, { optOut: first }), email: () => refundEmail(f.REFUND) },
+  { id: "refund", name: "Refund receipt", journey: "Billing", kind: "refund", channels: ["email", "text"], klass: "transactional", renderer: "src/emails/account-messages.ts", prototype: ["text"], exportName: "Refund",
+    when: "When the office refunds a card payment (a negative payment row): one email, keyed by the refund row so it goes once. The amount, the card, the service and the street, the day, the number, and nothing about how long it takes. A check, Venmo or cash refund sends nothing (the words are about a card). The text is still a prototype.", text: (first) => refundText(f.REFUND, { optOut: first }), email: live("refund", f.REFUND) },
   { id: "card-failed", name: "Card didn't go through", journey: "Billing", kind: "card-failed", channels: ["email"], klass: "transactional", renderer: "src/emails/account-messages.ts", exportName: "CardFailed",
     when: "When a card charge fails after a visit is marked done: the visit, the card and the amount, and a link to add a new one.", email: live("card-failed", f.CARD_FAILED) },
   { id: "card-link", name: "Update your card (the link)", journey: "Billing", kind: "card-failed", channels: ["email"], klass: "transactional", renderer: "src/emails/account-messages.ts", exportName: "CardLink",

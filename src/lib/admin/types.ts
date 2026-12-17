@@ -464,6 +464,7 @@ export type MessageKind =
   | "on-the-way"
   | "date-confirm"
   | "receipt"
+  | "refund"
   | "invoice"
   | "invoice-reminder"
   | "quote"
@@ -585,7 +586,7 @@ export interface TimeOffItem {
 export interface Attention {
   /** what Dismiss records with `kind`: a stored alert's key, or the pass, visit or task the row is worked out from */
   key?: string
-  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "text-reply" | "texts-paused" | "provider-limit" | "quote-request" | "quote-decided" | "quote-deposit"
+  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "text-reply" | "texts-paused" | "provider-limit" | "quote-request" | "quote-decided" | "quote-deposit" | "waiting"
   passId?: string
   /** a customer's unread reply: the conversation the row opens in the Messages drawer (`customer:<id>` or `phone:<number>`) */
   conversationId?: string

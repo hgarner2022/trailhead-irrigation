@@ -27,13 +27,13 @@ beforeAll(() => {
 beforeEach(() => window.history.replaceState(null, "", "/admin"))
 afterEach(() => window.history.replaceState(null, "", "/admin"))
 
-function Unread({ actions, readOnly = false, children, paused = false }: { actions: ReturnType<typeof fakeActions>; readOnly?: boolean; children: React.ReactNode; paused?: boolean }) {
+function Unread({ actions, readOnly = false, children, paused = false, visitActions }: { actions: ReturnType<typeof fakeActions>; readOnly?: boolean; children: React.ReactNode; paused?: boolean; visitActions?: VisitActions }) {
   const [n, setN] = React.useState(2)
   return (
     <MessagesProvider value={{ actions, unread: n, setUnread: setN, readOnly }}>
       <span data-testid="badge">{n}</span>
       <UndoToastProvider>
-        <RecordHost data={{ ...data, textsPaused: paused }} today={TODAY} readOnly={readOnly}>
+        <RecordHost data={{ ...data, textsPaused: paused }} today={TODAY} readOnly={readOnly} visitActions={visitActions}>
           {children}
         </RecordHost>
       </UndoToastProvider>
@@ -41,6 +41,7 @@ function Unread({ actions, readOnly = false, children, paused = false }: { actio
   )
 }
 import React from "react"
+import type { VisitActions } from "./visit-actions-types"
 
 const open = (search: string) => window.history.replaceState(null, "", `/admin${search}`)
 const box = (first = "Andrea") => screen.findByRole("textbox", { name: `Text to ${first}` })
@@ -143,6 +144,25 @@ describe("the Messages drawer", () => {
     await userEvent.click(screen.getByRole("button", { name: "More" }))
     expect(await screen.findByRole("menuitem", { name: "Mark as unread" })).toBeInTheDocument()
     expect(screen.queryByRole("menuitem", { name: "Open customer" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "New customer" })).toBeNull()
+  })
+
+  it("offers New customer on an unknown number where New job can be opened: the drawer closes and New job opens with a new customer and the number filled in", async () => {
+    open("?conversation=phone%3A%2B17205550999")
+    render(<Unread actions={fakeActions()} visitActions={{} as VisitActions}><p>page</p></Unread>)
+    expect(await screen.findByRole("heading", { name: "Unknown" })).toBeInTheDocument()
+    // still no box: we never text a number no customer has
+    expect(screen.queryByRole("textbox", { name: /^Text to/ })).toBeNull()
+    await userEvent.click(await screen.findByRole("button", { name: "New customer" }))
+    const sheet = within(await screen.findByRole("dialog", { name: "New job" }))
+    expect(sheet.getByRole("textbox", { name: "Phone" })).toHaveValue("(720) 555-0999")
+    expect(sheet.getByRole("textbox", { name: "First name" })).toHaveValue("")
+  })
+
+  it("has no New customer for a tech, who reads the inbox", async () => {
+    open("?conversation=phone%3A%2B17205550999")
+    render(<Unread actions={fakeActions()} readOnly visitActions={{} as VisitActions}><p>page</p></Unread>)
+    expect(await screen.findByRole("heading", { name: "Unknown" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "New customer" })).toBeNull()
   })
 

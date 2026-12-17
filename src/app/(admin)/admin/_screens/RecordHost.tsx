@@ -7,9 +7,12 @@ import { SidePanelLayout } from "@/components/blocks/SidePanel"
 import type { RecordKey, RecordRef } from "@/lib/admin/record-url"
 import { backInAddress } from "@/lib/admin/record-url"
 import type { AdminData } from "@/lib/admin/types"
+import { formatPhone } from "@/lib/format/contact"
+import { EMPTY_PERSON } from "./CustomerPicker"
 import type { JobActions } from "./job-actions-types"
 import { jobUrl } from "@/lib/admin/links"
 import { MessagesPanel } from "./MessagesPanel"
+import { NewJob } from "./NewJob"
 import { recordLabel } from "./record-label"
 import { NumberBlockedProvider, TextsPausedProvider } from "./texts-paused"
 import { useRecordInAddress, type OpenRecord } from "./use-record"
@@ -76,6 +79,9 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, in
     if (!o) close()
   }
   const isOpen = (key: RecordKey) => Boolean(record) && shown?.key === key
+  // "New customer" on a number no customer has (the prototype's drawer): the Messages panel closes and New job opens with a new customer and the number filled in
+  const [newFor, setNewFor] = useState<{ phone: string; key: number } | null>(null)
+  const onNewCustomer = visitActions && !readOnly ? (phone: string) => (close(), setNewFor({ phone, key: Date.now() })) : undefined
   const inbox = shown?.key === "messages" || shown?.key === "conversation"
   const panel = inbox ? (
     <MessagesPanel
@@ -88,6 +94,7 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, in
       onOpenRecord={open}
       fromList={from?.key === "messages"}
       onBack={backInAddress}
+      onNewCustomer={onNewCustomer}
     />
   ) :
     shown?.key === "visit" ? (
@@ -99,6 +106,17 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, in
         <NumberBlockedProvider value={Boolean(data.numberBlocked)}>
           <div data-record-host="" className="contents">
             <SidePanelLayout panel={panel}>{children}</SidePanelLayout>
+            {newFor && (
+              <NewJob
+                key={newFor.key}
+                data={data}
+                today={today}
+                open
+                onOpenChange={(o) => !o && setNewFor(null)}
+                actions={visitActions}
+                initial={{ customer: { chosen: undefined, isNew: true, person: { ...EMPTY_PERSON, phone: formatPhone(newFor.phone) }, query: "", email: "" } }}
+              />
+            )}
           </div>
         </NumberBlockedProvider>
       </TextsPausedProvider>

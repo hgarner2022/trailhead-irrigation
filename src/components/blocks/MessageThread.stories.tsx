@@ -29,3 +29,19 @@ export const Bounced: Story = {
 export const Empty: Story = {
   args: { messages: [] },
 }
+
+/** A card refund the office made: the refund receipt by email (kind `refund`), after the receipt it reverses. */
+export const WithRefundReceipt: Story = {
+  args: {
+    messages: [
+      { id: "m-refund", clientId: "c100", channel: "email", kind: "refund", body: "Refund: $145 to your Visa ending 4242 for your repair at 480 Briggs St", at: "2027-05-07T20:00:00Z", status: "sent" },
+      ...andrea,
+    ],
+  },
+}
+
+/** The same on a phone. */
+export const WithRefundReceiptOnAPhone: Story = {
+  ...WithRefundReceipt,
+  globals: { viewport: { value: "phone", isRotated: false } },
+}

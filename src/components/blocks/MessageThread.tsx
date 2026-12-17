@@ -31,6 +31,7 @@ export const KIND_NAMES: Record<MessageKind, string> = {
   "date-confirm": "Two-week confirmation",
   "on-the-way": "On the way",
   receipt: "Receipt",
+  refund: "Refund receipt",
   invoice: "Invoice",
   "invoice-reminder": "Invoice reminder",
   quote: "Quote",

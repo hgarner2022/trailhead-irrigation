@@ -4,7 +4,12 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { visitName } from "@/lib/events/names"
 import { whoOf } from "@/lib/events/record"
+import { loadJobKind } from "@/lib/jobs/kind-load"
+import { readAppUrl } from "@/lib/env"
+import { baseData, brandWords, jobAddress, receiptNumber } from "@/lib/messaging/data"
+import { queueMessage } from "@/lib/messaging/queue"
 import { recordPaymentRow } from "@/lib/money/record"
+import { kindName } from "@/lib/pass/server/messages"
 import { paidTotal } from "@/lib/money/words"
 import { getStripe, toCents } from "@/lib/stripe/client"
 import { ApiError, notFound } from "../../core/errors"
@@ -82,10 +87,15 @@ export const paymentsRefund = defineHandler({
     if (left <= 0) throw new ApiError("conflict", "This payment was already refunded")
     if (amount > left) throw new ApiError("unprocessable", `Only $${left} is left to refund`, [{ path: "amount", message: `At most $${left}` }])
     let reference = input.reason ?? null
-    if (payment.method === "card_on_file" || payment.method === "card_now") {
+    const byCard = payment.method === "card_on_file" || payment.method === "card_now"
+    // the card the money went back to, for the refund receipt: Stripe's own charge (the customer's card on file may have changed since)
+    let card: string | null = null
+    if (byCard) {
       if (!payment.stripePaymentIntentId) throw new ApiError("unprocessable", "This card payment has no Stripe payment to refund")
-      const refund = await getStripe().refunds.create({ payment_intent: payment.stripePaymentIntentId, amount: toCents(amount), metadata: { paymentId: payment.id } }, { idempotencyKey: `refund-${payment.id}-${earlier.length}-${amount}` })
+      const refund = await getStripe().refunds.create({ payment_intent: payment.stripePaymentIntentId, amount: toCents(amount), metadata: { paymentId: payment.id }, expand: ["charge"] }, { idempotencyKey: `refund-${payment.id}-${earlier.length}-${amount}` })
       reference = refund.id
+      const paidWith = typeof refund.charge === "object" && refund.charge ? refund.charge.payment_method_details?.card : undefined
+      card = paidWith?.last4 ? brandWords(paidWith.brand, paidWith.last4) : null
     }
     const row = await recordPaymentRow(ctx.db, {
       organizationId: ctx.organizationId, jobId: payment.jobId, visitId: payment.visitId, customerId: payment.customerId,
@@ -97,6 +107,20 @@ export const paymentsRefund = defineHandler({
       about: "payment", aboutId: row.id, customerId: payment.customerId, jobId: payment.jobId, visitId: payment.visitId, who: whoOf(ctx), at: ctx.now,
       detail: { amount, method: payment.method, refunds: payment.id, ...(input.reason ? { reason: input.reason } : {}), ...(owner ? { name: visitName(owner.kind) } : {}) },
     })
+    // The refund receipt (inventory row 15), by email, once per refund row: only for a card, the one way the prototype's words ("We refunded $145 to your Visa ending 4242") are written for.
+    // A check, Venmo or cash refund is money the office hands back itself, and sends nothing. queueMessage keeps the consent gate and practice mode.
+    if (byCard) {
+      const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, payment.customerId), eq(s.customer.organizationId, ctx.organizationId)))
+      const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, payment.jobId), eq(s.job.organizationId, ctx.organizationId)))
+      if (customer && job) {
+        // named as the receipt was: the visit, else a Season Pass's season, else the job's work
+        const serviceName = owner ? kindName(owner.kind) : job.season !== null ? "season of visits" : kindName(await loadJobKind(ctx.db, ctx.organizationId, job))
+        await queueMessage(ctx.db, {
+          organizationId: ctx.organizationId, customerId: customer.id, visitId: payment.visitId, kind: "refund", key: `refund-${row.id}`,
+          data: { ...baseData(readAppUrl(), customer), amount, serviceName, address: await jobAddress(ctx.db, job.id), card: card ?? "card", refundedOn: row.paidOn, number: receiptNumber(row.id) },
+        })
+      }
+    }
     return paymentOut(ctx, row)
   },
 })
