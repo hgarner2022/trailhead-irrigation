@@ -45,6 +45,7 @@ export const MESSAGE_KIND_WORDS: Record<string, string> = {
   "day-before": "day-before reminder",
   "date-confirm": "date confirmation",
   receipt: "receipt",
+  refund: "refund receipt",
   invoice: "invoice",
   "invoice-reminder": "invoice reminder",
   quote: "quote",
@@ -60,7 +61,7 @@ export const MESSAGE_KIND_WORDS: Record<string, string> = {
 }
 
 /** The kinds of message a tech never reads in a story: they say what was invoiced or that a card needs attention. */
-export const TECH_HIDDEN_MESSAGE_KINDS: ReadonlySet<string> = new Set(["receipt", "invoice", "invoice-reminder", "quote", "quote-reminder", "quote-approved", "card-failed", "card-expiring"])
+export const TECH_HIDDEN_MESSAGE_KINDS: ReadonlySet<string> = new Set(["receipt", "refund", "invoice", "invoice-reminder", "quote", "quote-reminder", "quote-approved", "card-failed", "card-expiring"])
 
 const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : new Date(d).toISOString())
 

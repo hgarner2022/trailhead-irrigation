@@ -464,6 +464,7 @@ export type MessageKind =
   | "on-the-way"
   | "date-confirm"
   | "receipt"
+  | "refund"
   | "invoice"
   | "invoice-reminder"
   | "quote"

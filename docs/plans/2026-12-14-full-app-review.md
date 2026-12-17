@@ -70,7 +70,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 9 | A job with several visits: rows open the side panel instead of opening in place. |
 | 10 | A visit opened from Home or Jobs opens the big side panel. The prototype's small "peek" exists only on the Schedule. |
 | 11 | "Send a message" (text or email) is "Send a text" only. |
-| 12 | A refund sends the customer nothing. |
+| 12 | A refund sends the customer nothing. Built Dec 17 2026 (branch `office-gaps-b`) for a card refund: one refund receipt email in the prototype's words. A check, Venmo or cash refund still sends nothing. |
 | 13 | A failed card is not retried on day 3. |
 
 **Matches:** Home's Today, money strip, By job / By person, map, Needs action; Jobs list; Job page header, band, lines, billing, messages, property, past visits, notes; Mark complete then "How is this paid?"; invoice and Remind; checklist; photos.
@@ -114,7 +114,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 2 | **No unsubscribe link** in emails; the footer says "Reply to stop these emails". No "Tips and offers by email" switch in the real account. | Decided Nov 25 |
 | 3 | **The email design you reviewed on Nov 20 is not what sends.** Real emails use the older layout. | Prototype |
 | 4 | A text when **we** cancel a visit. Nothing is sent. | Message list, Nov 20 |
-| 5 | Refund receipt; receipt by text. | Message list |
+| 5 | Refund receipt; receipt by text. The refund receipt email built Dec 17 2026 (branch `office-gaps-b`) for card refunds; the refund text and the receipt by text are not. | Message list |
 | 6 | The "which timing do you prefer?" message to a Season Pass customer. | Message list |
 | 7 | Copy fixes from Nov 20 not applied ("right away", "It takes a minute" still in account emails). | Rule: no invented promises |
 | 8 | Messages: **Compose to a new number**; **New customer** from an unknown number; a customer's replies shown in their Messages block. The third part built Dec 17 2026 (branch `office-gaps`): the customer page's Messages card lists their replies as "Replied by text". | Prototype |

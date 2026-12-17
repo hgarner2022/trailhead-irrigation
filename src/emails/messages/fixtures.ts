@@ -8,7 +8,8 @@ import type {
   VisitCancelledData, VisitData,
 } from "../types"
 import type { CanceledByUsData } from "../account-messages"
-import type { RefundData, TipsData } from "../prototypes"
+import type { RefundData } from "../account-messages"
+import type { TipsData } from "../prototypes"
 import type { NewRequestStaffData, QuoteDecidedStaffData, QuoteEmailData, RequestReceivedData } from "../design/quote-messages"
 import type { PreferenceRequestData } from "../design/preference-request"
 

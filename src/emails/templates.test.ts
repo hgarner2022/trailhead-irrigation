@@ -27,6 +27,7 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   "day-before": { ...base, visit },
   "date-confirm": { ...base, visit },
   receipt: RECEIPT,
+  refund: { ...base, amount: 145, serviceName: "repair", address: "412 Ash St", card: "Visa ending 4242", refundedOn: "2027-05-07", number: "R-9F8E7D6C" },
   invoice: INVOICE,
   "invoice-reminder": INVOICE,
   quote: QUOTE,

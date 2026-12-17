@@ -3,7 +3,7 @@ import type { ReceiptOutType } from "@/api/v1/portal/schemas"
 import { receiptEmail } from "@/emails/account-messages"
 import { BUSINESS, dollars, receiptNumber } from "@/emails/format"
 import { REPORT_STEPS, reportFor } from "@/emails/fixtures"
-import { refundEmail } from "@/emails/prototypes"
+import { refundEmail } from "@/emails/account-messages"
 
 // The receipt a customer gets for one payment, in every way it can be paid, built for the walkthroughs (Hannah, Nov 19 2026: "so we can see what it
 // looks like to the user"): the text, the email from the real receipt renderer (src/emails/account-messages.ts), and the receipt page's data

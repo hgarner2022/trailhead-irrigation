@@ -183,6 +183,33 @@ describe("payments.refund", () => {
     expect(stripe.calls.refundsCreate).toHaveBeenCalledTimes(2)
   })
 
+  it("emails the customer one refund receipt for a card refund, in the prototype's words, keyed by the refund row; a cash refund sends nothing", async () => {
+    const receipts = async () => (await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "refund"))).filter((m) => m.customerId === "c100")
+    const before = (await receipts()).length
+    const v = await repair(200)
+    const [card] = await db
+      .insert(s.charge)
+      .values({ organizationId: ORG, jobId: v.jobId, visitId: v.id, customerId: "c100", attempt: 1, amount: 200, status: "succeeded", method: "card_now", paidOn: "2027-05-07", stripePaymentIntentId: "pi_card_receipt" })
+      .returning()
+    // Stripe answers the charge the money went back to (asked with expand), so the receipt names that card, not whatever is on file now
+    stripe.calls.refundsCreate.mockImplementationOnce(async (params: Record<string, unknown>) => ({ id: "re_receipt", status: "succeeded", ...params, charge: { payment_method_details: { card: { brand: "visa", last4: "4242" } } } }))
+    const refund = await callApi(as(), paymentsRefund, { paymentId: card!.id, amount: 80 })
+    expect(stripe.calls.refundsCreate.mock.calls.at(-1)![0]).toMatchObject({ expand: ["charge"] })
+    expect((await receipts()).length - before).toBe(1)
+    const rows = (await receipts()).filter((m) => m.key === `refund-${refund.id}`)
+    expect(rows[0]).toMatchObject({ channel: "email", to: "dana@example.com", visitId: v.id, status: "queued" })
+    expect(rows[0]!.subject).toBe("Refund: $80 to your Visa ending 4242 for your repair at 847 Main St")
+    expect(rows[0]!.body).toContain("We refunded $80 to your Visa ending 4242 for your repair at 847 Main St.")
+    expect(rows[0]!.data).toMatchObject({ amount: 80, serviceName: "repair", card: "Visa ending 4242", refundedOn: "2027-05-07" })
+    // the second refund of the same payment is its own row and its own receipt; a check refund sends none
+    await callApi(as(), paymentsRefund, { paymentId: card!.id })
+    expect((await receipts()).length - before).toBe(2)
+    const w = await repair()
+    const paid = await callApi(as(writeKey), paymentsRecord, { jobId: w.jobId, visitId: w.id, amount: 145, method: "check" })
+    await callApi(as(), paymentsRefund, { paymentId: paid.id })
+    expect((await receipts()).length - before).toBe(2)
+  })
+
   it("refuses an amount above what is left, writing nothing", async () => {
     const v = await repair()
     const paid = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "check" })
