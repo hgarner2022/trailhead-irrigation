@@ -24,7 +24,7 @@ import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate } from "./peop
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { propertiesUpdate } from "./properties/handlers"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./quotes/handlers"
-import { requestsArchive, requestsCreate, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
+import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
 import { consentSetEmailMarketing, consentUnsubscribe } from "./consent/handlers"
@@ -63,7 +63,7 @@ export const handlers: AnyHandler[] = [
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
-  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsArchive,
+  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive,
   quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,

@@ -2,6 +2,8 @@
 const ok = async <T,>(data: T) => ({ ok: true as const, data })
 export const markRequestSeen = async () => ok(undefined)
 export const startQuote = async () => ok({ id: "q-new", number: "Q-2026-0010", customerId: "c-new" })
+export const createJobFromRequest = async () => ok({ jobId: "j-new", customerId: "c-new" })
+export const createQuote = async () => ok({ id: "q-new", number: "Q-2026-0010", customerId: "c-new" })
 export const archiveRequest = async () => ok(undefined)
 export const saveQuoteLines = async () => ok(undefined)
 export const changeQuoteService = async () => ok(undefined)

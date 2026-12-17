@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, within } from "storybook/test"
+import { expect, screen, userEvent, within } from "storybook/test"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 import { knownCustomersOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
 import { timelineOf } from "@/lib/events/timeline"
 import { DesignShell } from "./design/DesignShell"
+import { WALK_DATA } from "./design/walkthrough/walk-new-job"
 import { QuoteScreen } from "./QuoteScreen"
 import { QuotesScreen } from "./QuotesScreen"
 import { RequestScreen } from "./RequestScreen"
@@ -93,6 +94,28 @@ export const RequestArchivedPhone: Story = { render: archivedReq, parameters: ph
 const becameReq = page(request("rq-b", { state: "seen", becameQuoteId: "q-sent", customerId: "c-rosa" }), { quoteNumber: "Q-2026-0007", events: [{ kind: "request.became-quote", at: "2026-11-12T17:00:00.000Z" }] })
 export const RequestBecameQuoteLaptop: Story = { render: becameReq, parameters: laptop, play: heading("This request became a quote") }
 export const RequestBecameQuotePhone: Story = { render: becameReq, parameters: phone }
+
+// A request for a service with a set price (a sprinkler repair visit): Create job leads, Send a quote and Archive beside it. The dialog states the exact effect; the API picks the customer and the service.
+const pricedReq = () => shell("requests", <RequestScreen request={requestDataOf(request("rq-tom", { firstName: "Tom", lastName: "Ellis", email: "tom.ellis@example.com", phone: "(303) 555-0142", street: "77 Linden Ct", town: "Lafayette", serviceKey: "repair", serviceName: "Sprinkler repair visit", state: "seen", contact: "text", words: "Zone 3 will not shut off. I turned the water off at the backflow for now." }))} known={KNOWN} timeline={[]} now={NOW} canCreateJob />)
+const createJobDialog = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Create job" }))
+  await expect(await within(await screen.findByRole("dialog")).findByText("Add Tom Ellis as a customer and create a Sprinkler repair job. Nothing is sent to Tom.")).toBeInTheDocument()
+}
+export const RequestPricedLaptop: Story = { render: pricedReq, parameters: laptop, play: heading("Tom Ellis") }
+export const RequestPricedPhone: Story = { render: pricedReq, parameters: phone, play: heading("Tom Ellis") }
+export const RequestCreateJobLaptop: Story = { render: pricedReq, parameters: laptop, play: createJobDialog }
+export const RequestCreateJobPhone: Story = { render: pricedReq, parameters: phone, play: createJobDialog }
+const becameJobReq = page(request("rq-j", { firstName: "Tom", lastName: "Ellis", serviceName: "Sprinkler repair visit", state: "seen", becameJobId: "j-tom", customerId: "c-tom" }), { events: [{ kind: "request.became-job", at: "2026-11-12T17:00:00.000Z" }] })
+export const RequestBecameJobLaptop: Story = { render: becameJobReq, parameters: laptop, play: heading("This request became a job") }
+export const RequestBecameJobPhone: Story = { render: becameJobReq, parameters: phone }
+
+// New quote: the Quotes list with the sheet open (`?new=1`), from the list's own button (a customer to find) and from a customer's page (the customer fixed).
+const qnew = (customerId?: string) => () => shell("quotes", <QuotesScreen quotes={quotes} ids={ids} now={NOW} newQuote={{ data: WALK_DATA, customerId }} />)
+const sheetOpen = async () => void (await expect(await within(await screen.findByRole("dialog")).findByRole("button", { name: "New quote" })).toBeDisabled())
+export const NewQuoteLaptop: Story = { render: qnew(), parameters: laptop, play: sheetOpen }
+export const NewQuotePhone: Story = { render: qnew(), parameters: phone, play: sheetOpen }
+export const NewQuoteForCustomerLaptop: Story = { render: qnew("andrea"), parameters: laptop, play: sheetOpen }
+export const NewQuoteForCustomerPhone: Story = { render: qnew("andrea"), parameters: phone, play: sheetOpen }
 
 export const QuotesListLaptop: Story = { render: qlist, parameters: laptop, play: heading("Quotes") }
 export const QuotesListPhone: Story = { render: qlist, parameters: phone, play: heading("Quotes") }

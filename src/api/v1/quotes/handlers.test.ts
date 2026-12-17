@@ -16,7 +16,7 @@ import { paymentsRecord } from "../payments/handlers"
 import { visitsCreate } from "../visits/office"
 import { visitsGet } from "../visits/handlers"
 import { visitsMarkClosed } from "../visits/money"
-import { requestsArchive, requestsCreate, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "../requests/handlers"
+import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "../requests/handlers"
 import { MAX_REQUESTS_PER_ADDRESS_PER_HOUR, MAX_REQUESTS_PER_EMAIL_PER_HOUR } from "../requests/create"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./handlers"
 import { getLiveAdminData } from "@/lib/admin/live"
@@ -179,6 +179,92 @@ describe("requests.sendQuote", () => {
     const quote = await callApi(staff(), requestsSendQuote, { id })
     expect(quote.lines).toHaveLength(1)
     expect(quote.lines[0]).toMatchObject({ serviceKey: svc!.key, unitPrice: svc!.price ?? 0 })
+  })
+})
+
+describe("requests.createJob", () => {
+  // saved by the office and dated two days back, so these are not counted against the website's hourly and daily caps in the tests that follow
+  const officeRequest = async (over: Record<string, unknown> = {}) => {
+    const { id } = await callApi(staff(), requestsCreate, requestInput(over))
+    await db.update(s.request).set({ receivedAt: new Date("2027-05-05T20:00:00Z") }).where(eq(s.request.id, id))
+    return id
+  }
+  it("adds the person to Customers, makes one job with an Unscheduled visit and the service's priced line, sends nothing, and the request leaves the list", async () => {
+    const id = await officeRequest({ email: "job.person@example.com", street: "44 Job Lane", serviceKey: "repair", serviceName: undefined, words: "Zone 3 will not shut off." })
+    const customersBefore = (await db.select().from(s.customer)).length
+    const made = await callApi(staff(), requestsCreateJob, { id })
+    expect((await db.select().from(s.customer)).length).toBe(customersBefore + 1)
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, made.jobId))
+    expect(job).toMatchObject({ customerId: made.customerId, source: "office", soldOn: "2027-05-07", season: null, quoteId: null })
+    const [property] = await db.select().from(s.property).where(eq(s.property.id, job!.propertyId))
+    expect(property).toMatchObject({ address: "44 Job Lane", town: "Louisville" })
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, made.jobId))
+    expect(visits).toHaveLength(1)
+    expect(visits[0]).toMatchObject({ kind: "repair", status: "unscheduled", scheduledOn: null, startTime: null, personId: null })
+    const [svc] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "repair")))
+    const lines = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, made.jobId))
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ name: "Repair", unitPrice: svc!.price, visitId: visits[0]!.id, serviceId: svc!.id })
+    // nothing reaches the customer
+    expect((await db.select().from(s.messageLog)).filter((m) => m.customerId === made.customerId)).toEqual([])
+    expect(await callApi(staff(), requestsGet, { id })).toMatchObject({ becameJobId: made.jobId, becameQuoteId: null, customerId: made.customerId, state: "seen" })
+    expect((await callApi(staff(), requestsList, {})).data.some((r) => r.id === id)).toBe(false)
+    expect((await db.select().from(s.adminAlert).where(eq(s.adminAlert.key, id)))[0]!.resolvedAt).not.toBeNull()
+    expect((await eventKinds(id)).filter((k) => k === "request.became-job")).toHaveLength(1)
+    expect(await eventKinds(made.jobId)).toEqual(expect.arrayContaining(["job.sold", "note"]))
+  })
+
+  it("makes one job however often it is pressed, even at the same moment", async () => {
+    const id = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    const jobsBefore = (await db.select().from(s.job)).length
+    const results = await Promise.all([callApi(staff(), requestsCreateJob, { id }), callApi(staff(), requestsCreateJob, { id }), callApi(staff(), requestsCreateJob, { id })])
+    expect(new Set(results.map((r) => r.jobId)).size).toBe(1)
+    expect((await callApi(staff(), requestsCreateJob, { id })).jobId).toBe(results[0]!.jobId)
+    expect((await db.select().from(s.job)).length).toBe(jobsBefore + 1)
+    expect(await db.select().from(s.visit).where(eq(s.visit.jobId, results[0]!.jobId))).toHaveLength(1)
+    expect(await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, results[0]!.jobId))).toHaveLength(1)
+    expect((await eventKinds(id)).filter((k) => k === "request.became-job")).toHaveLength(1)
+  })
+
+  it("goes under the customer already on file, at their property", async () => {
+    const [c] = await db.select().from(s.customer).where(eq(s.customer.id, "c100"))
+    const [p] = await db.select().from(s.property).where(eq(s.property.customerId, "c100"))
+    const customers = (await db.select().from(s.customer)).length
+    const id = await officeRequest({ email: c!.email!.toUpperCase(), street: p!.address, serviceKey: "repair", serviceName: undefined })
+    const made = await callApi(staff(), requestsCreateJob, { id })
+    expect(made.customerId).toBe("c100")
+    expect((await db.select().from(s.job).where(eq(s.job.id, made.jobId)))[0]!.propertyId).toBe(p!.id)
+    expect((await db.select().from(s.customer)).length).toBe(customers)
+  })
+
+  it("refuses a service with no set price, a request that named none, an archived request and one that became a quote, and leaves nothing behind", async () => {
+    const customers = (await db.select().from(s.customer)).length
+    const jobs = (await db.select().from(s.job)).length
+    const lights = await officeRequest({ serviceKey: "lights", serviceName: undefined })
+    await expect(callApi(staff(), requestsCreateJob, { id: lights })).rejects.toMatchObject({ code: "unprocessable", message: "Needs a price. Use Send a quote." })
+    const typed = await officeRequest()
+    await expect(callApi(staff(), requestsCreateJob, { id: typed })).rejects.toMatchObject({ code: "unprocessable" })
+    expect(await callApi(staff(), requestsGet, { id: lights })).toMatchObject({ becameJobId: null, customerId: null })
+    const archived = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await callApi(staff(), requestsArchive, { id: archived, reason: "spam" })
+    await expect(callApi(staff(), requestsCreateJob, { id: archived })).rejects.toMatchObject({ code: "conflict" })
+    expect((await db.select().from(s.customer)).length).toBe(customers)
+    expect((await db.select().from(s.job)).length).toBe(jobs)
+    const quoted = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await callApi(staff(), requestsSendQuote, { id: quoted })
+    await expect(callApi(staff(), requestsCreateJob, { id: quoted })).rejects.toMatchObject({ code: "conflict" })
+    // and the other way round: a request that became a job starts no quote and is not archived
+    const done = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await callApi(staff(), requestsCreateJob, { id: done })
+    await expect(callApi(staff(), requestsSendQuote, { id: done })).rejects.toMatchObject({ code: "conflict" })
+    await expect(callApi(staff(), requestsArchive, { id: done, reason: "duplicate" })).rejects.toMatchObject({ code: "conflict" })
+  })
+
+  it("is closed to the anonymous caller, a read key and a tech", async () => {
+    const id = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await expect(callApi(visitor(), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(ctxFor(db, readKey, NOW), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(ctxFor(db, tech, NOW), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
   })
 })
 

@@ -75,5 +75,8 @@ export function pickedService(p: ServicePick): { name: string; price?: number; q
   return { name: c.name, ...(price !== undefined ? { price } : {}), quoteFirst: price === undefined }
 }
 
+/** The backend service a pick names (a service sold by zone band: its first band), for a call that takes a catalogue key; undefined for "Something else". */
+export const serviceKeyOf = (p: ServicePick): string | undefined => CATALOGUE.find((s) => s.key === p.key && s.kind !== "pass")?.serviceKeys[0]
+
 /** What is missing before the pick can be used, in words, or empty. */
 export const pickMissing = (p: ServicePick): string => (p.key === SOMETHING_ELSE.key ? (p.other.trim() ? "" : "Name the job.") : pickedService(p) ? "" : "Choose what this is for.")
