@@ -54,3 +54,24 @@ describe("byYearDesc", () => {
     expect(sorted.map((i) => i.dataKey)).toEqual(["y2026", "y2025", "y2024"])
   })
 })
+
+describe("the dollars above this year's bars", () => {
+  it("writes whole dollars and a short form", async () => {
+    const { dollarsFull, dollarsShort } = await import("./chart-data")
+    expect([0, 870, 5045, 12340].map(dollarsFull)).toEqual(["$0", "$870", "$5,045", "$12,340"])
+    expect([870, 999, 1000, 5045, 9165, 9960, 12340, 1_250_000, -95].map(dollarsShort)).toEqual(["$870", "$999", "$1.0k", "$5.0k", "$9.2k", "$10k", "$12k", "$1.3M", "-$95"])
+  })
+  it("prints whole dollars when every label fits, the short form for all when one does not, and no label for $0", async () => {
+    const { barLabels } = await import("./chart-data")
+    const values = [870, 0, 2030, 9165]
+    expect(barLabels(values, 60)).toEqual(["$870", null, "$2,030", "$9,165"])
+    expect(barLabels(values, 26)).toEqual(["$870", null, "$2.0k", "$9.2k"])
+    // twelve months on a phone: about 24 px a month, and every month keeps its label
+    expect(barLabels([870, 0, 435, 2030, 2895, 5025, 9165, 4510, 8465, 3190, 5015, 2405], 23.7).filter(Boolean)).toHaveLength(11)
+  })
+  it("labels every second or third bar, counted back from the newest, when even the short form does not fit", async () => {
+    const { barLabels } = await import("./chart-data")
+    const labels = barLabels([1200, 1300, 1400, 1500, 1600, 1700], 9)
+    expect(labels).toEqual([null, null, "$1.4k", null, null, "$1.7k"])
+  })
+})

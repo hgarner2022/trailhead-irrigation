@@ -4,7 +4,7 @@ import type { Outcome as ActionOutcome } from "../action-types"
 export interface InvoiceActions {
   /** `invoices.remind`; refused in words when a reminder already went today */
   remind: (invoiceId: string, number: string) => Promise<ActionOutcome>
-  /** `payments.record` on the invoice's job: a check, Venmo or cash that settles the open invoice */
+  /** `payments.record` on a job: a check, Venmo or cash, which settles the job's open invoice when it has one */
   record: (jobId: string, input: { method: "check" | "venmo" | "cash"; amount: number; reference?: string }) => Promise<ActionOutcome>
   /** `invoices.cancel` (an admin's) */
   cancel: (invoiceId: string) => Promise<ActionOutcome>

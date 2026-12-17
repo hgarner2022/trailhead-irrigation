@@ -184,7 +184,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "screens-job-page--nothing-yet", label: "A job with no visits, lines or payments", look: "The job page with No lines yet. as a quiet line under its heading (a job with no visit has no Visits card) (Billing says Nothing to bill until the visit is complete.)." },
       { id: "screens-home--today-groups-empty", label: "Admin Home, a group with no visits", look: "Late and Complete today each say No visits yet. as one quiet line." },
       { id: "screens-settings--empty", label: "Settings, a new account", look: "Settings with no people, no catalogue and no changes." },
-      { id: "screens-reports--no-data", label: "Reports, no data", look: "The figures, charts and the upcoming list with nothing to draw." },
+      { id: "screens-reports--home-empty", label: "Reports, nothing yet", look: "The Reports home with no payments, no Jobber history and nothing unpaid." },
       { id: "blocks-admin-error-pages--load-failed", label: "Admin, a page that could not load", look: "One line and Try again, in place of the browser's default error." },
       { id: "blocks-admin-error-pages--not-found", label: "Admin, an address that is not a page", look: "One line and Back to Home." },
     ],

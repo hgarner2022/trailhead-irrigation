@@ -3,6 +3,7 @@
  * Pure: `live.ts` fetches, this shapes, and the tests run it on a seeded
  * database. Calendar days are Mountain time; instants are ISO strings.
  */
+import { mountainDay, revenueFacts } from "@/lib/reports/revenue-facts"
 import type { PhotoItem } from "@/lib/photos/types"
 import { lastVisitAt } from "./last-visit"
 import { zonedToUtc } from "./calendar"
@@ -164,7 +165,6 @@ export function instantOf(day: string, time: string | null): string {
   return zonedToUtc(Number(day.slice(0, 4)), Number(day.slice(5, 7)), Number(day.slice(8, 10)), Number(t.slice(0, 2)), Number(t.slice(3, 5)), 0, ZONE).toISOString().replace(".000Z", "Z")
 }
 
-const mountainDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
 const iso = (d: Date) => d.toISOString().replace(".000Z", "Z")
 
 const consentOf = (c: ConsentRow): Consent => ({
@@ -389,9 +389,11 @@ export function monthTotals(i: Pick<ShapeInput, "visits" | "mirror" | "paymentRo
     if (!t) by.set(key, (t = { year: Number(key.slice(0, 4)), month: Number(key.slice(5, 7)), revenue: 0, visits: 0 }))
     return t
   }
-  for (const v of i.mirror.invoices) if (v.status === "paid" && v.issuedAt) bucket(mountainDay(v.issuedAt)).revenue += v.total ?? 0
+  // the money is read by the one reader the Revenue report uses too (`revenueFacts`)
+  const facts = revenueFacts({ paymentRows: i.paymentRows ?? [], mirrorInvoices: i.mirror.invoices })
+  for (const [key, total] of Object.entries(facts.jobber)) bucket(`${key}-01`).revenue += total
   for (const v of i.mirror.visits) if (v.completedAt) bucket(mountainDay(v.completedAt)).visits += 1
-  for (const p of i.paymentRows ?? []) if (p.status === "succeeded") bucket(p.paidOn ?? mountainDay(p.createdAt)).revenue += p.amount
+  for (const p of facts.payments) bucket(p.paidOn).revenue += p.amount
   for (const v of i.visits) if (v.completedOn) bucket(v.completedOn).visits += 1
   return [...by.values()].sort((a, b) => a.year - b.year || a.month - b.month)
 }

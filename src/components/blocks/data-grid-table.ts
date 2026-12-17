@@ -39,6 +39,8 @@ export interface GridColumnMeta {
   csv?(row: object): string
   /** a Tailwind width class for the column's header and cells ("w-20"), so two tables in one card line their amounts and statuses up */
   width?: string
+  /** the column's cell in the grid's total row, already written ("$1,785"), over every row that matches the search and filters on every page; a grid with no such column has no total row */
+  total?(rows: object[]): string
 }
 
 /** A chip filter: the row passes when its value is one of the chosen values. */

@@ -7,7 +7,7 @@ import type { AdminData } from "@/lib/admin/types"
 import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminErrorState } from "@/components/blocks/AdminErrorState"
 import { HomeScreen } from "../../HomeScreen"
-import { ReportsScreen } from "../../ReportsScreen"
+import { ReportsHome } from "../reports/ReportsHome"
 import { ScheduleScreen } from "../../ScheduleScreen"
 import { SettingsScreen } from "../../SettingsScreen"
 import { RecordNotFound, RecordPageLoading } from "../RecordStates"
@@ -54,7 +54,7 @@ export function EmptyView({ initial = "requests" }: { initial?: EmptyKey }) {
         {which === "homeGroups" && <HomeScreen data={LIVE} today={LIVE_TODAY} />}
         {which === "schedule" && <ScheduleScreen data={{ ...LIVE, visits: [] }} today={LIVE_TODAY} />}
         {which === "scheduleTray" && <ScheduleScreen data={NO_TRAY} today={LIVE_TODAY} />}
-        {which === "reports" && <ReportsScreen data={NO_DATA} today={LIVE_TODAY} />}
+        {which === "reports" && <ReportsHome revenue={{ payments: [], jobber: {}, appStart: null }} unpaid={[]} today={LIVE_TODAY.slice(0, 10)} />}
         {which === "settings" && <SettingsScreen data={NOTHING_SET} today={LIVE_TODAY} />}
         {which === "failed" && <AdminErrorState kind="error" onRetry={() => undefined} />}
         {which === "notFound" && <AdminErrorState kind="not-found" />}

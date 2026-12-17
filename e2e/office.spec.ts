@@ -1,4 +1,4 @@
-import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS, dayFromToday, workdayFromToday } from "./harness/data"
+import { COMPANY_NUMBER, CUSTOMERS, ORG_ID, OWNER, TECH, VISIT_IDS, dayFromToday, workdayFromToday } from "./harness/data"
 import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
@@ -531,4 +531,32 @@ test("Cancel and text the customer queues one canceled-by-us text and cancels th
   await page.reload()
   await settled(page)
   await expect(page.getByRole("dialog", { name: "Ned Quill" })).toContainText("customer told by text")
+})
+
+// 15. Reports: the home leads with revenue by month and lists the reports that are real; Aged receivables shows an invoice that is past due.
+// The invoice is this test's own (Rhea Calloway), its days counted from today, so no other walk-through and no date changes what it reads.
+test("Reports opens on revenue by month, and Aged receivables lists a past due invoice", async ({ page }) => {
+  const RHEA = { id: "cus_e2e_rhea", job: "job_e2e_rhea", visit: "vis_e2e_rhea", invoice: "inv_e2e_rhea", number: "INV-2026-0951" }
+  const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
+  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, 'Rhea', 'Calloway', 'rhea.calloway@e2e-customers.test', '+13035550151')", [RHEA.id, ORG_ID])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, '14 Larkspur Ln', 'Erie', 6)", [`prop_${RHEA.id}`, ORG_ID, RHEA.id])
+  await sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, $2, $3, $4, 'office', $5)", [RHEA.job, ORG_ID, RHEA.id, `prop_${RHEA.id}`, dayFromToday(-30)])
+  await sql("insert into visit (id, organization_id, job_id, customer_id, property_id, service_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order, completed_on) values ($1, $2, $3, $4, $5, $6, 'repair', 'completed', $7, $8, '09:00', 60, 1, $8)", [RHEA.visit, ORG_ID, RHEA.job, RHEA.id, `prop_${RHEA.id}`, svc!.id, OWNER.id, dayFromToday(-22)])
+  await sql("insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price) values ('li_e2e_rhea', $1, $2, $3, $4, 'Repair', 145)", [ORG_ID, RHEA.job, svc!.id, RHEA.visit])
+  await sql("insert into invoice (id, organization_id, job_id, customer_id, number, lines, amount, tax, total, sent_on, due_on) values ($1, $2, $3, $4, $5, $6::jsonb, 145, 0, 145, $7, $8)", [RHEA.invoice, ORG_ID, RHEA.job, RHEA.id, RHEA.number, JSON.stringify([{ name: "Repair", description: null, quantity: 1, unitPrice: 145, taxable: false, visitId: RHEA.visit }]), dayFromToday(-20), dayFromToday(-6)])
+
+  await page.goto("/admin/reports")
+  await settled(page)
+  await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible()
+  await expect(page.getByRole("link", { name: /Revenue by month/ })).toBeVisible()
+  await expect(page.locator("[data-slot=paired-bars]")).toBeVisible()
+  // only the reports that are real are listed
+  const list = page.getByRole("navigation", { name: "Reports" })
+  await expect(list.getByRole("link")).toHaveCount(2)
+  await list.getByRole("link", { name: /Aged receivables/ }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Aged receivables" })).toBeVisible()
+  const row = page.getByRole("row", { name: /Rhea Calloway/ })
+  await expect(row).toContainText(RHEA.number)
+  await expect(row).toContainText("6 days")
+  await expect(row.getByRole("button", { name: "Remind" })).toBeVisible()
 })

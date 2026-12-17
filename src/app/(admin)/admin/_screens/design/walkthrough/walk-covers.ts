@@ -117,7 +117,7 @@ export const ADMIN_COVERS: Record<string, string> = {
   "screens-job-page--nothing-yet": empty("bareJob"),
   "screens-home--today-groups-empty": empty("homeGroups"),
   "screens-settings--empty": empty("settings"),
-  "screens-reports--no-data": empty("reports"),
+  "screens-reports--home-empty": empty("reports"),
   "blocks-admin-error-pages--load-failed": empty("failed"),
   "blocks-admin-error-pages--not-found": empty("notFound"),
   "admin-jobs-grid--jobs-grid-no-match": "office:jobs",

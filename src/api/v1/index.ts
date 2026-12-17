@@ -36,6 +36,7 @@ import { scheduleCheck, scheduleFindTime } from "./schedule/find"
 import { scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove } from "./schedule/time-off"
 import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate } from "./services/handlers"
 import { settingsGet, settingsUpdate, settingsChangesList } from "./settings/handlers"
+import { reportsRevenue } from "./reports/revenue"
 import { visitsList, visitsGet, visitsMove, visitsConfirm, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick } from "./visits/handlers"
 import { visitsMarkClosed } from "./visits/money"
 import { visitsNotifyMove, visitsNotifyPreview } from "./visits/notify"
@@ -68,6 +69,7 @@ export const handlers: AnyHandler[] = [
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
   settingsGet, settingsUpdate, settingsChangesList,
+  reportsRevenue,
   visitsList, visitsGet, visitsMove, visitsConfirm, visitsMarkClosed, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick,
   visitsCreate, visitsUpdate, visitsMarkNotDone, visitsCancel, visitsNotifyPreview, visitsNotifyMove,
   webhooksList, webhooksCreate, webhooksDelete, webhooksTest,

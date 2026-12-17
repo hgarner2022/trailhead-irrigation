@@ -21,9 +21,8 @@ import { NewJob } from "../../NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../../CustomerPicker"
 import { formatPhone } from "@/lib/format/contact"
 import { NewJobContext } from "./new-job-context"
-import { ReportsScreen } from "../../ReportsScreen"
+import { ReportsPrototype } from "../reports/ReportsPrototype"
 import { WalkSettings } from "./WalkSettings"
-import { reportsData } from "./walk-reports"
 import { makeNewJobActions, WALK_DATA, WALK_TODAY } from "./walk-new-job"
 import { Placeholder } from "./Placeholder"
 import { RequestRoute, RequestsRoute } from "./WalkRequests"
@@ -198,7 +197,7 @@ function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpe
     case "schedule":
       return <WalkSchedule day={route.id} onOpenJob={(jobId, visitId) => onOpenJob(jobId, jobId === visitId ? undefined : visitId)} onNewJob={onNew} onOpenSettings={() => onOpenSettings?.()} />
     case "reports":
-      return <ReportsScreen data={reportsData()} today={LIVE_TODAY} />
+      return <ReportsPrototype walk />
     case "settings":
       return <WalkSettings />
   }
