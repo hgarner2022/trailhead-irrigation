@@ -5,8 +5,7 @@ import * as s from "@/db/schema"
 import { normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { addDays, byPrincipal, Day, Id, Town, today, VisitKind } from "../shared"
-import { runSchedule } from "@/lib/scheduling/server/run"
+import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
 import { assertHoldOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
@@ -21,21 +20,6 @@ import { PersonIdAlias } from "../visits/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 import { VisitOut } from "../visits/schemas"
 import { inScope, canSeePerson, ownOffers } from "../visible"
-
-export const scheduleRun = defineHandler({
-  name: "schedule.run",
-  tech: "deny",
-  method: "POST",
-  path: "/schedule/run",
-  scope: "admin",
-  summary: "Schedule: place every pass visit of the window that is due within its lead time onto a person's day in one step. Each placed visit is scheduled, its stops ordered and its customer texted the date (emailed with no mobile number); a visit waiting for its customer's pick is left alone. Home gets a line for the run and a row for each visit that could not be placed. Running it again places nothing new.",
-  input: z.object({ window: z.enum(["turn-on", "inspection", "blowout"]), season: z.number().int().optional() }),
-  output: z.object({ placed: z.number().int(), unplaced: z.number().int() }),
-  async run(ctx, input) {
-    const out = await runSchedule(ctx.db, { organizationId: ctx.organizationId, window: input.window, season: input.season, today: today(ctx), now: ctx.now, by: byPrincipal(ctx) })
-    return { placed: out.placed, unplaced: out.unplaced }
-  },
-})
 
 const WeekPerson = z.object({ id: Id, name: z.string(), role: Role, truck: z.string().nullable(), workingDays: z.array(z.string()), active: z.boolean() })
 

@@ -170,7 +170,7 @@ export function preferenceTripOf(s: Svc, id: string, preference: string): TripDa
 }
 
 const passColumns: RecordPageColumn[] = [
-  { heading: "Season Pass", rows: [["Season", "2027"], ["Zones", "8"], ["Card", "Visa ending 4242"], ["Timing", "Spring first week of May, fall mid October"]] },
+  { heading: "Season Pass", rows: [["Season", "2027"], ["Zones", "8"], ["Card", "Visa ending 4242"], ["Timing", "Spring early May, fall mid October"]] },
   { heading: "Where", rows: WHERE },
 ]
 const PASS_LINES: LineItem[] = [{ name: "Spring turn-on", description: "Turn the system on, check every zone and set the controller.", amount: "$145" }, { name: "Fall blowout", description: "Clear the lines with compressed air before the first freeze.", amount: "$115" }]

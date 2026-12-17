@@ -376,31 +376,6 @@ export const ShortcutsHelp: Story = {
   },
 }
 
-/** Schedule all N: where each job with no day would go, from the same rule; each row can be removed and the rest are planned again. */
-export const ScheduleAll: Story = {
-  name: "Schedule all",
-  // the old preview, kept as it was reviewed; nothing else in the prototype draws its button (Hannah, Dec 14 2026: no Schedule all)
-  args: { panels: { unscheduled: true }, toastSeconds: 0, legacyScheduleAll: true },
-  play: async () => {
-    // three jobs wait for a day since the admin's Nov 26 merge (the job that waited on a price is a Draft quote now, not a job)
-    await userEvent.click(await body().findByRole("button", { name: "Schedule all 3" }))
-    const dialog = within(await body().findByRole("dialog", { name: "Schedule all 3" }))
-    await expect(dialog.getAllByRole("listitem")).toHaveLength(3)
-    await userEvent.click(dialog.getByRole("button", { name: "Remove Ana Ruiz" }))
-    await expect(await body().findByRole("dialog", { name: "Schedule all 2" })).toBeInTheDocument()
-    await userEvent.click(await body().findByRole("button", { name: "Schedule and notify the customer" }))
-    await expect(await body().findByText(/^2 visits scheduled/, undefined, { timeout: 4000 })).toBeInTheDocument()
-  },
-}
-// on a phone the Unscheduled sheet is open, so the toast waits for it: the phone twin stops at the preview
-export const ScheduleAllPhone: Story = {
-  ...phone(ScheduleAll),
-  play: async () => {
-    await userEvent.click(await body().findByRole("button", { name: "Schedule all 3" }))
-    await expect(await body().findByRole("dialog", { name: "Schedule all 3" })).toBeInTheDocument()
-  },
-}
-
 /** List is the product's own visits grid over this calendar: a row opens the visit as a block does. */
 export const ListView: Story = {
   name: "List",

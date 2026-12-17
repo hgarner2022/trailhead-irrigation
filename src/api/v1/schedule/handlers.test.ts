@@ -4,9 +4,9 @@ import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
-import { adminKey, apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
+import { apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
 import { visitsMove } from "../visits/handlers"
-import { scheduleDay, scheduleOfferDays, scheduleRun, scheduleSlots, scheduleWeek } from "./handlers"
+import { scheduleDay, scheduleOfferDays, scheduleSlots, scheduleWeek } from "./handlers"
 import type { OfferOut } from "./offers"
 
 let db: TestDb
@@ -109,13 +109,6 @@ describe("schedule.slots on an inactive service", () => {
     await db.update(s.service).set({ active: false }).where(eq(s.service.key, "turn-on-8"))
     await expect(callApi(ctxFor(db, readKey), scheduleSlots, { service: "turn-on-8", town: "Erie" })).rejects.toMatchObject({ code: "unprocessable" })
     await db.update(s.service).set({ active: true }).where(eq(s.service.key, "turn-on-8"))
-  })
-})
-
-describe("schedule.run", () => {
-  it("needs the admin scope and a real window", async () => {
-    await expect(callApi(ctxFor(db, writeKey), scheduleRun, { window: "blowout" })).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(ctxFor(db, adminKey), scheduleRun, { window: "spring" })).rejects.toMatchObject({ code: "invalid" })
   })
 })
 

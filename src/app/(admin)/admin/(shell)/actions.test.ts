@@ -83,7 +83,6 @@ describe("what a tech's press may do is the API's to say, never the screen's", (
     const before = JSON.stringify(await settingsOf())
     state.principal = tech
     expect(await actions.cancelPass("p1")).toEqual({ ok: false, message: "Pass not found" })
-    expect(await actions.runSchedule("turn-on")).toEqual({ ok: false, message: "This is for an admin" })
     expect(await actions.createApiKey("mine", ["read"])).toEqual({ ok: false, message: "This is for an admin" })
     expect(await actions.createPerson({ name: "Me Again", role: "admin", email: "again@example.com" })).toEqual({ ok: false, message: "This is for an admin" })
     expect(await actions.updateService("any", { price: 1 })).toEqual({ ok: false, message: "This is for an admin" })
@@ -180,11 +179,6 @@ describe("schedule", () => {
     expect(sunday).toMatchObject({ ok: false, message: expect.stringMatching(/does not work that day/) })
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, "p4-turn-on"))
     expect(visit!.scheduledOn).toBe("2027-05-05")
-  })
-  it("runs the window and says how many it placed", async () => {
-    const out = await actions.runSchedule("turn-on", 2027)
-    expect(out.ok).toBe(true)
-    if (out.ok) expect(out.data.placed + out.data.unplaced).toBeGreaterThanOrEqual(0)
   })
   it("refuses to close a visit that was canceled", async () => {
     await db.update(s.visit).set({ status: "cancelled" }).where(eq(s.visit.id, "p4-blowout"))

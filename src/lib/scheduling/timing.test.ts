@@ -3,7 +3,6 @@ import { preferenceLabel, preferencePhrase } from "@/lib/admin/format"
 import { preferenceDates } from "@/lib/booking/pass-visits"
 import { DEFAULT_SEASON_PASS, defaultWindows } from "@/lib/settings/defaults"
 import { DEFAULT_TIMING, SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
-import { preferredRange } from "./schedule"
 import { preferenceRanges, preferenceWords } from "./timing"
 
 // Hannah, Dec 16 2026: keep the dates, fix the words. The month words beside a timing preference are read from the days the preference really names, with the seed dates as below.
@@ -39,11 +38,10 @@ describe("the days each preference names, from the seed dates", () => {
       expect(r.later.to).toBe(seed(kind).closesOn)
     }
   })
-  it("is the one rule: the booking form's dates and the scheduler's preferred range are the same days", () => {
+  it("is the one rule: the booking form's dates are the days each Preference names", () => {
     for (const kind of SEASON_KINDS) {
       const w = seed(kind)
       expect(preferenceDates({ kind, opens: w.opensOn, closes: w.closesOn })).toEqual(ranges(kind))
-      for (const p of ["earlier", "recommended", "later"] as const) expect(preferredRange(w, p)).toEqual(ranges(kind)[p])
     }
   })
 })

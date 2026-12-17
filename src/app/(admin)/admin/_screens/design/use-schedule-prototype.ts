@@ -28,8 +28,6 @@ export type Dialog =
   /** the one Schedule dialog: for a visit on the calendar (Move) or a job with no day (Schedule, from a row, with the row's suggestion picked) */
   | { kind: "schedule"; id: string; job: boolean; pickId?: string }
   /** Order the day for one person's day (Day view) */
-  /** Schedule all: the preview of where each job with no day would go */
-  | { kind: "schedule-all" }
 
 export interface ProtoInitial {
   view?: View
@@ -69,8 +67,6 @@ export interface ProtoInitial {
   listFilters?: { column: string; values: string[] }[]
   /** the note for a day outside a service's dates (the walkthrough's Settings); the live page has none yet */
   outside?: (kind: string, day: string) => string | null
-  /** the two older stories of the Schedule all preview keep its footer button; nothing else draws it (Hannah, Dec 14 2026: no Schedule all) */
-  legacyScheduleAll?: boolean
   /** stories: how the Unscheduled worklist opens (its grouping and filters) */
   worklist?: { groupBy?: "preference" | "town"; filters?: { service?: string[]; town?: string[]; preference?: string[]; query?: string } }
   /** the view and day are kept in the address (`?view=`, `?day=`, `?week=`) and follow the browser's Back */
@@ -282,7 +278,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
-    legacyScheduleAll: init.legacyScheduleAll, worklistInit: init.worklist,
+    worklistInit: init.worklist,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,
   }
 }

@@ -169,7 +169,7 @@ describe("the gate", () => {
   it("keeps the admin-only calls closed to a tech, whatever scope they carry", async () => {
     const adminOnly = [
       "settings.update", "settings.changes.list", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate",
-      "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.run", "schedule.hold",
+      "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.hold",
       "areas.create", "areas.update", "areas.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
       "bookings.create", "bookings.cardSession", "bookings.cancel", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
     ]
@@ -612,7 +612,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "quotes.view": [one({ id: f.quote })], "quotes.approve": [one({ id: f.quote })], "quotes.decline": [one({ id: f.quote })],
   "properties.update": [one({ id: f.property, gateCode: "0000" })], "properties.updateSelf": [one({ id: f.property, gateCode: "0000" })],
   "schedule.hold": [one({ bookingKey: "booking-key-0123456789", slots: [{ kind: "turn-on", town: "Erie", day: "2027-05-05", start: "09:00" }] })],
-  "schedule.run": [one({ window: "turn-on" })], "schedule.week": [one({ from: TODAY })],
+  "schedule.week": [one({ from: TODAY })],
   "schedule.day": [one({ day: TODAY }), one({ day: TODAY, personId: f.person }), one({ day: TODAY, truckId: "tech_b" })],
   "schedule.slots": [one({ service: serviceKey, town: "Erie" })], "schedule.offerDays": [one({ town: "Erie", kind: "turn-on", season: 2027, zones: 6 })],
   "schedule.suggest": [one({ visitIds: [f.visit] })],

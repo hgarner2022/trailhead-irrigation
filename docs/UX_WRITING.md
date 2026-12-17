@@ -38,7 +38,7 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | booked, moved | a visit that has a day is Booked (the pill, the booking confirmation, the day emails: "Your spring turn-on is booked for Tuesday, May 5"); a changed day is moved. Hannah's decision, Nov 30 2026 | set, set for, has a day, scheduled (customer side), rescheduled, proposed |
 | Pick another day | the one name for changing a visit's day: the button, the sheet and the texts; "Change this visit" is the email link that also covers canceling. Hannah's decision, Nov 30 2026 | Reschedule, Pick a new day, Need a different day |
 | Unscheduled | a visit with no day (the pill, the filter, the header line "1 unscheduled"); Hannah's word, Nov 17 2026 | no day yet, needs a day, unplaced |
-| Not done | a visit that was tried and came back without a day; the reason follows the pill ("Not done · could not get in") | failed visit, skipped |
+| Not complete | a visit that was tried and came back without a day; the reason follows the pill ("Not complete · could not get in") | failed visit, skipped |
 | Paid | money that arrived, by any method ("Paid this month", "Paid so far", "Paid, Venmo") | charged (a Jobber word) |
 | Past its window | on Home's Today, a visit whose window end has passed and that is not done; the heading counts it ("2 past their window"); Hannah's words, Nov 17 2026 | overdue, late, behind (Past due is an invoice word only) |
 | Ahead today | a visit scheduled today whose window is not over, or that has no window yet ("3 ahead today") | remaining, upcoming, active |
@@ -48,8 +48,8 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | Past due | an invoice whose due day has passed ("$145 · Past due since Dec 1"); never for a visit | overdue |
 | Voided | an invoice that was canceled and stays on record; the button that does it still says Cancel | cancelled invoice |
 | Unpaid | money still to come on a done job or visit, with the amount ("$115 unpaid", "2 of 3 paid, $115 unpaid"); on Home "Done, unpaid"; Hannah's word, Nov 18 2026 | owed |
-| Mark done | the first beat of a finished visit: the button and the dialog; it writes that the visit happened and nothing else, so it never says charge, paid or receipt; when the visit's day is ahead the dialog asks "This visit is scheduled for Friday. Mark it done today?"; Hannah's flow, Nov 18 2026 | Done and record payment, Complete |
-| How is this paid? | the second beat, opened by Mark done or by the footer's "Collect $145"; its choices in this order: "Charge the Visa ending 4242 now" (a Season Pass visit: "Charge the card as agreed"), Check, Venmo, Cash, Send an invoice, Pay later (only with no card); no Tap to pay row is drawn until it exists; its buttons are "Charge $145", "Record $145 paid", "Send the invoice", "Leave it unpaid"; the result reads "Paid, card" and "Receipt emailed to Andrea." | Paid by, Record payment, Collect payment |
+| Mark complete | the first beat of a finished visit: the button and the dialog; it writes that the visit happened and nothing else, so it never says charge, paid or receipt; when the visit's day is ahead the dialog asks "This visit is scheduled for Friday. Mark it complete today?"; Hannah's flow, Nov 18 2026 | Done and record payment, Complete |
+| How is this paid? | the second beat, opened by Mark complete or by the footer's "Collect $145"; its choices in this order: "Charge the Visa ending 4242 now" (a Season Pass visit: "Charge the card as agreed"), Check, Venmo, Cash, Send an invoice, Pay later (only with no card); no Tap to pay row is drawn until it exists; its buttons are "Charge $145", "Record $145 paid", "Send the invoice", "Leave it unpaid"; the result reads "Paid, card" and "Receipt emailed to Andrea." | Paid by, Record payment, Collect payment |
 | Card not charged | the Home row for a done visit whose customer has a card and nobody pressed Charge, from the next morning; its button is "Charge $145" | Uncharged, Not billed |
 | Card failed | the Home row (and the panel's "The card didn't go through. Choose another way.") when a card charge did not go through; the customer was already emailed the card link | Charge failed |
 | Refund | taking a recorded check, Venmo or cash payment back: the button "Refund $145", a refund row, nothing deleted | Reverse, Void payment |
@@ -65,7 +65,7 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | Sent | what the web says after a change: "We sent you the new day.", "Canceled. We sent you a note." It never says "texted" on a screen, because a customer may be reached by email, or by email while texts are paused | We texted you |
 | Expired | a Season Pass whose season has passed without a renewal | Lapsed |
 | marked done | a visit is finished (admin) | closed, completed (in UI) |
-| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Done and Mark done (Hannah, Dec 1 2026). The customer never sees a job status | Done on a job |
+| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Complete and Mark complete too on team screens (Hannah, Dec 3 2026; the customer's screens keep "Done"). The customer never sees a job status | Done on a job |
 | Late | a job or visit whose day passed and was never marked done (admin badge, Home row "Late jobs", "2 jobs are late", the crew note); Hannah, Dec 1 2026. The customer never sees it: they read Booked | Not closed, not marked done, overdue, day passed |
 | "Ryan" | when the person matters: who sets days, who comes | "our team", "a technician" |
 | "we" | Trailhead as a company: emails, texts, charges | "Trailhead will", "the company" |

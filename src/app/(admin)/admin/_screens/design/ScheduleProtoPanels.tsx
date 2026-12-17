@@ -129,8 +129,6 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
             : undefined
         }
         worklist={worklist}
-        // No Schedule all (Hannah, Dec 14 2026): the live Schedule never had it, and the prototype draws it only for the two older stories that still show its preview
-        onScheduleAll={!p.live && p.legacyScheduleAll ? () => p.setDialog({ kind: "schedule-all" }) : undefined}
       />
       <MapPanel
         className={!unscheduledOpen ? ASIDE : `${ASIDE} xl:flex-[2]`}
