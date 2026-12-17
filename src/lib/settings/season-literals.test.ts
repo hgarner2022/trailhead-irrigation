@@ -20,6 +20,8 @@ const ALLOWED: Record<string, string> = {
   "src/lib/reviews.ts": "review dates",
   "src/lib/freeze-data.ts": "NOAA frost dates",
   "src/app/sitemap.ts": "page revision dates",
+  "src/app/(admin)/admin/_screens/design/reports/report-world.ts": "the Reports prototype's sample world (Storybook only): the days its sample visits and invoices fall on",
+  "src/app/(admin)/admin/_screens/design/reports/report-quotes-world.ts": "the Reports prototype's sample quotes (Storybook only): the days they were sent and decided",
 }
 
 function files(dir: string): string[] {

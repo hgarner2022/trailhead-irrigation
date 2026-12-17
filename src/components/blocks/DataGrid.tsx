@@ -14,6 +14,7 @@ import { useMedia } from "./use-media"
 import { SELECT_COLUMN, columnId, gridFeatures, pressName, useScrollCue, withFilterFns, type GridColumnDef } from "./data-grid-table"
 import { TextLink } from "./TextLink"
 import { DataGridEmpty } from "./DataGridEmpty"
+import { DataGridTotalLine, DataGridTotalRow } from "./DataGridTotal"
 
 // The one table of the app (docs/DESIGN.md, Tables): shadcn's TanStack data
 // table recipe on TanStack Table v9, with filter chips, a Columns menu that
@@ -169,6 +170,10 @@ export function DataGrid<T extends RowData>({
   const from = total === 0 ? 0 : pageIndex * size + 1
   const to = Math.min(total, (pageIndex + 1) * size)
   const freeze = (id: string) => frozen(id, nameId, hasSelect)
+  // the total row: each column that gives `meta.total`, over every matching row on every page
+  const leaves = table.getVisibleLeafColumns()
+  const hasTotal = !loading && rows.length > 0 && leaves.some((c) => c.columnDef.meta?.total)
+  const totalOf = (id: string) => table.getColumn(id)?.columnDef.meta?.total?.(table.getPrePaginatedRowModel().rows.map((r) => r.original as object))
 
   return (
     <div data-slot="data-grid" className={cn("flex flex-col gap-3", className)}>
@@ -267,9 +272,11 @@ export function DataGrid<T extends RowData>({
               ))
             )}
           </TableBody>
+          {hasTotal && <DataGridTotalRow cells={leaves.map((c) => ({ id: c.id, text: totalOf(c.id), right: c.columnDef.meta?.align === "right", className: cn(freeze(c.id), inCard && CARD_CELL) }))} />}
         </Table>
       </div>
       )}
+      {asCards && hasTotal && card?.money && totalOf(card.money) && <DataGridTotalLine value={totalOf(card.money)!} />}
       {!loading && table.getPageCount() > 1 && (
         <div data-slot="data-grid-pager" className="flex items-center justify-between gap-3 type-admin-body text-muted-foreground">
           <p>{`Showing ${from} to ${to} of ${total}`}</p>

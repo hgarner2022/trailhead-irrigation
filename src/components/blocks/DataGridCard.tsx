@@ -11,7 +11,7 @@ import { DataGridEmpty } from "./DataGridEmpty"
 // sideways table. The row's name is the title line (never truncated; the money word is always on the title's line at the right, and wraps under the title only when the two cannot share it), `state` is the one line that says where it stands (the status pill; left out when the row has none), `when` is the
 // day or next, `money` is the money word at the right, and `line` is an optional quiet second line (the service, the street). The whole
 // card is the row's open action: a link to the record when the grid's first column has an `href` (the same address the table's name link has), else a button
-// calling the same `onOpen`, with the same cells rendered, so a card and a table row can never disagree. Search, filters, the count and the pager stay in DataGrid.
+// calling the same `onOpen`, with the same cells rendered, so a card and a table row can never disagree. A row that is not a record (a `bare` first cell, no `href`, no `onOpen`: a month of a report) is a plain card. Search, filters, the count and the pager stay in DataGrid.
 
 export interface GridCardSlots {
   /** column id shown as the title; the grid's first column when left out */
@@ -118,6 +118,8 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
         }
         const parts = (ids: string[] | undefined) => (ids ?? []).filter((id) => !silent(id) && !drawsNothing(id)).map((id) => ({ id, node: cell(id) })).filter((p) => p.node !== null && p.node !== undefined && p.node !== false && p.node !== "")
         const href = table.getColumn(nameId)?.columnDef.meta?.href?.(row.original as object)
+        // a row that is not a record (a month of a report: its first cell is `bare` and nothing opens it) is a plain card, never a button that does nothing
+        const inert = !href && !onOpen && Boolean(table.getColumn(nameId)?.columnDef.meta?.bare)
         const body = (
           <>
             <span data-slot="data-grid-card-top" className="flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-1">
@@ -137,6 +139,10 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
               <a href={href} data-slot="data-grid-card" className={cn(CARD, slots.actions && "rounded-b-none border-0 bg-transparent")}>
                 {body}
               </a>
+            ) : inert ? (
+              <div data-slot="data-grid-card" className={cn(CARD, "cursor-default", slots.actions && "rounded-b-none border-0 bg-transparent")}>
+                {body}
+              </div>
             ) : (
               <button type="button" data-slot="data-grid-card" onClick={() => onOpen?.(row.original)} className={cn(CARD, slots.actions && "rounded-b-none border-0 bg-transparent")}>
                 {body}

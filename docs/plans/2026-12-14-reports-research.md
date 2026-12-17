@@ -221,3 +221,28 @@ A home page of Reports with the current tiles trimmed to the money-and-owed stor
 - In this repo: `src/app/(admin)/admin/_screens/ReportsScreen.tsx`, `RevenueScreen.tsx`, `revenue-model.ts`, `home-model.ts`, `src/lib/admin/metrics.ts`, `src/lib/admin/shape.ts`, `src/db/schema.ts`, `docs/DATA_MODEL.md`, `docs/DESIGN.md` ("Charts", "Tables"), `docs/ROLES.md`.
 
 Not verified: any Jobber, Housecall Pro or ServiceTitan page not named in the source list; plan tiers (the pages say "some reports need a higher plan" without naming them); the Housecall Pro and ServiceTitan details that came from search summaries only; whether the live data fills the old `Quote` tile.
+
+---
+
+## Decided Dec 16 2026 (from Jobber and the research; the owner delegated)
+
+The owner's answer to the six questions was "I dunno, look at Jobber", so these follow Jobber and the recommended answers above. They are what the Storybook prototype (`Admin/Reports`, `src/app/(admin)/admin/_screens/design/reports/`) is built on. Nothing is wired.
+
+1. **When a dollar counts.** Money in is counted the day it is paid. Work done is counted the day the visit is complete. The two are never mixed in one figure or one bar, and every report page says in one line how it counts.
+2. **Who sees Reports.** Admin only, as today. A tech has no Reports.
+3. **No goal or target.** "Pace" is this year against last year at the same date.
+4. **No costs or profit.** Work by service and town is revenue, never profit.
+5. **Jobber-era history stays**, labelled as from Jobber by invoice date, and is never silently compared: the Money in page names Jobber's months in a notice and in a "Counted by" column, and the home chart says it under the bars.
+6. **Every report table** has a date range, the Columns control and an Export button that downloads a CSV at once (the existing `DataGrid` export). No emailed or scheduled reports.
+7. **First report to build for real:** "Who owes us" (Jobber's Aged receivables).
+
+Added the same day, the owner: **"I like seeing money month over month."** So the Reports home leads with a month-by-month money chart (the last 12 months, each beside the same month a year earlier, the month in progress marked "so far"), its heading is the link to Money in, and Money in opens By month with each month's change against the month before and against the same month last year.
+
+Also settled by the product since this research was written: a Season Pass carries on by itself once its visits are finished (Dec 16 2026), so the Season Pass report has no renewal offer and no "not yet asked". A pass of last season carried on, has a visit still ahead, or was canceled.
+
+### What the prototype had to choose (for the owner to approve)
+
+- **Report names:** Money in; Who owes us; Work by service and town; Quotes and requests; Season Pass. Groups: Money, Work, Customers, Season Pass (Team has no report designed, so it is not listed).
+- **Age bands:** Not yet due; 1 to 30 days; 31 to 60 days; Over 60 days. A complete job with no invoice has no due day, so it sits in Not yet due and reads "No invoice".
+- **Who owes us has no date range:** it is "as of today", as Jobber's Aged receivables is. The Season Pass report compares seasons, not dates.
+- **A month that is not over** is never given a percent: it reads "so far" and "Month not over".

@@ -566,6 +566,19 @@ Colour highlights; it never encodes magnitude. A bar is orange because it is thi
 
 Stat tiles always name their comparison baseline in words, for example "vs October 2025", never with a bare arrow. The delta is coloured by whether the movement is good for the business, `positive` or `warning`, not by whether the number went up or down. More past due invoices is up and bad; fewer is down and good.
 
+### Reports (prototype, Dec 16 2026; Storybook only, `Admin/Reports`)
+
+Jobber's model: a Reports home, and each report its own page. The decisions are at the end of `docs/plans/2026-12-14-reports-research.md`.
+
+- **One frame, `ReportPage`:** the way back ("‹ Reports"), the report's name and the question it answers (`PageHeader`), one row of controls (the `DateRangeField` first, then a `SegmentedControl` view switch and any `FilterChip`), and ONE line that says how the report counts ("Counted the day it is paid."). A report has no filled button; Export is the grid's own outline button.
+- **One date range, `DateRangeField`:** presets (This month, Last month, This year, Last year, Last 12 months) and Custom range on the one calendar; the days it stands for are always written beside it. `rangePresets(today)` in `date-range.ts` is the only place a preset is worked out.
+- **Totals are a `SummaryBand`** (a band that filters is a button, as on Invoices), and **every report table is a `DataGrid` with a total row**: a column gives `meta.total` and the row follows the search and filters (`DataGridTotal`; one line under the cards on a phone).
+- **A row that is not a record** (a month, a service, a town) has a `bare` first cell and no link; on a phone it is a plain card, never a button. A row that is a record keeps the one-link rule (Who owes us: the customer's name opens the invoice, or the job when there is no invoice).
+- **A change is a `ChangeMark`:** arrow, amount, percent, tabular; the arrow and the spoken word carry the direction, the colour says good or not for the business. A period that is not over says "Month not over", never a percent.
+- **Charts:** `PairedBars` is the same grouped-bars shape as `MonthBars` for any run of periods (the last 12 months beside the 12 before). The period in progress is marked in words under its tick ("so far") and in weight, not by colour. Money in and work done are never in one bar.
+- **The Reports home** leads with money by month (the heading is the link to Money in), then four glance figures in one `SummaryBand`, then `ReportList`: groups, one row a report, the whole row the link. A report that is not designed is not listed.
+- **Jobber's history** is always named: a notice and a "Counted by" column on Money in, a line under the home chart.
+
 ### Status colours
 
 Approved by Hannah, Nov 19 2026 (`docs/plans/2026-11-19-status-colours-research.md`). One table, applied by `StatusPill` and by the status line at the top of a job's Billing.

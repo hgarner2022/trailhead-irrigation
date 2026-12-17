@@ -10,7 +10,8 @@ import { SEASON_MONTHS, byYearDesc, describeBars, monthRows, yearKey, type YearS
 // The two chart shapes the dashboard is allowed to use (DESIGN.md, Charts):
 // grouped bars by month with this year in chart-1 and last year in chart-2
 // drawn dashed, and a single line. No pies, donuts, gauges, treemaps or 3D,
-// so this file exports MonthBars and TrendLine and nothing else. Colour
+// so this file exports MonthBars, PairedBars (the same grouped bars for any
+// run of periods, such as the last twelve months) and TrendLine and nothing else. Colour
 // highlights and never encodes magnitude; the exact numbers live in the
 // tooltip, formatted the way the tiles format them.
 
@@ -68,9 +69,10 @@ function moneyRow(config: ChartConfig) {
   }
 }
 
-/** The numbers behind a chart as a visually hidden table, one row per x value and one column per series. */
+/** The numbers behind a chart as a visually hidden table, one row per x value and one column per series. The hiding is on a wrapper: a table ignores the 1px width of `sr-only` and would make a phone's page scroll sideways. */
 function DataTable({ id, caption, columns, rows }: { id: string; caption: string; columns: string[]; rows: (string | number)[][] }) {
   return (
+    <div className="sr-only">
     <table id={id} data-slot="chart-table" className="sr-only">
       <caption>{caption}</caption>
       <thead>
@@ -90,6 +92,7 @@ function DataTable({ id, caption, columns, rows }: { id: string; caption: string
         ))}
       </tbody>
     </table>
+    </div>
   )
 }
 
@@ -184,6 +187,71 @@ export function TrendLine({ data, label, height = 240, className }: TrendLinePro
         </LineChart>
       </ChartContainer>
       <DataTable id={tableId} caption={label} columns={["Period", "Amount"]} rows={data.map((d) => [d.label, d.value])} />
+    </div>
+  )
+}
+
+/** One period of a `PairedBars` chart: the solid bar and, beside it, the dashed bar it is compared with. */
+export interface PairedBar {
+  /** the tick under the bars: "Nov" */
+  label: string
+  /** the period in full, for the tooltip and the table: "November 2026" */
+  name?: string
+  current: number
+  previous?: number | null
+  /** a word under the tick that marks this period out, in words and in weight: "so far" */
+  mark?: string
+}
+
+interface PairedBarsProps {
+  bars: PairedBar[]
+  /** what the solid bars are and what the dashed bars are: ["Dec 2025 to Nov 2026", "Dec 2024 to Nov 2025"]; with one name only the solid bars are drawn */
+  names: [string, string?]
+  /** the sentence a screen reader gets */
+  label: string
+  height?: number
+  className?: string
+}
+
+type TickProps = { x?: number | string; y?: number | string; payload?: { value?: string } }
+
+/** The tick of a period; a marked one (the month that is not over) is heavier and has its word under it, so it is told apart without colour. */
+function periodTick(bars: PairedBar[]) {
+  return function PeriodTick({ x = 0, y = 0, payload }: TickProps) {
+    // by its label, not its index: on a phone the axis draws only some ticks, and the index is then the tick's, not the bar's
+    const mark = bars.find((b) => b.label === payload?.value)?.mark
+    return (
+      <text x={x} y={y} dy={12} textAnchor="middle" className={cn("font-display", mark ? "fill-navy font-semibold" : "fill-muted-foreground")}>
+        {payload?.value}
+        {mark && (
+          <tspan x={x} dy={13}>
+            {mark}
+          </tspan>
+        )}
+      </text>
+    )
+  }
+}
+
+export function PairedBars({ bars, names, label, height = 240, className }: PairedBarsProps) {
+  const tableId = useId()
+  const paired = names[1] !== undefined
+  const marked = bars.some((b) => b.mark)
+  const config: ChartConfig = { current: { label: names[0], color: "var(--color-chart-1)", icon: ThisYearSwatch }, ...(paired ? { previous: { label: names[1], color: "var(--color-chart-2)", icon: LastYearSwatch } } : {}) }
+  const rows = bars.map((b) => ({ label: b.label, name: b.name ?? b.label, current: b.current, previous: b.previous ?? 0 }))
+  return (
+    <div className={cn("w-full", className)}>
+      <ChartContainer data-slot="paired-bars" role="img" aria-label={label} aria-describedby={tableId} config={config} className={cn("aspect-auto w-full", GRID)} style={{ height }}>
+        <BarChart data={rows} barCategoryGap="15%" barGap={2} margin={margin} accessibilityLayer={false}>
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
+          <XAxis dataKey="label" {...axis} height={marked ? 42 : 30} tick={periodTick(bars)} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={moneyRow(config)} labelFormatter={(_, items) => String(items?.[0]?.payload?.name ?? "")} />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="current" fill="var(--color-current)" radius={[4, 4, 0, 0]} isAnimationActive={false} className="fill-(--color-chart-1)" />
+          {paired && <Bar dataKey="previous" fill="var(--color-previous)" fillOpacity={LAST_YEAR_OPACITY} stroke="var(--color-chart-2)" strokeDasharray="3 3" radius={[4, 4, 0, 0]} isAnimationActive={false} className="fill-(--color-chart-2) stroke-(--color-chart-2)" />}
+        </BarChart>
+      </ChartContainer>
+      <DataTable id={tableId} caption={label} columns={["Period", ...(paired ? [names[0], names[1]!] : [names[0]])]} rows={bars.map((b) => [`${b.name ?? b.label}${b.mark ? `, ${b.mark}` : ""}`, b.current, ...(paired ? [b.previous ?? 0] : [])])} />
     </div>
   )
 }

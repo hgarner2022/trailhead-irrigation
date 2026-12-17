@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { MonthTotal } from "@/lib/admin/types"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { MonthBars, TrendLine } from "./Chart"
+import { MonthBars, PairedBars, TrendLine } from "./Chart"
 
 const y2026 = snapshot.monthTotals as MonthTotal[]
 
@@ -77,5 +77,28 @@ export const InCard: Story = {
         <MonthBars {...args} />
       </CardContent>
     </Card>
+  ),
+}
+
+const TWELVE = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+const NOW = [870, 0, 435, 2030, 2895, 5025, 9165, 4510, 8465, 3190, 5015, 2405]
+const THEN = [580, 0, 290, 1450, 2465, 5510, 6670, 5800, 5945, 3480, 4785, 3335]
+const twelve = TWELVE.map((label, i) => ({ label, current: NOW[i], previous: THEN[i], ...(i === 11 ? { mark: "so far" } : {}) }))
+
+/** The last twelve months, each beside the same month a year earlier. The month that is not over is heavier and says "so far" under it. Invented for the story. */
+export const PairedBarsTwelveMonths: Story = {
+  render: () => (
+    <div className="max-w-3xl">
+      <PairedBars bars={twelve} names={["Dec 2025 to Nov 2026", "Dec 2024 to Nov 2025"]} label="Money in by month, the last 12 months against the 12 before" />
+    </div>
+  ),
+}
+
+/** One series: weeks have no year to compare with. */
+export const PairedBarsOneSeries: Story = {
+  render: () => (
+    <div className="max-w-3xl">
+      <PairedBars bars={weeks.map((w) => ({ label: w.label, current: w.value }))} names={["2026"]} label="Money in by week" />
+    </div>
   ),
 }
