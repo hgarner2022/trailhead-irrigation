@@ -180,7 +180,7 @@ test("a customer approves a quote with a deposit by paying it: nothing is approv
   await page.goto(link)
   await expect(page.getByRole("heading", { level: 1, name: "Your quote" })).toBeVisible()
   await expect(page.getByText("Deposit due when you approve")).toBeVisible()
-  await expect(page.getByText("$300", { exact: true })).toBeVisible()
+  await expect(page.locator("dl").filter({ hasText: "Deposit due when you approve" }).getByText("$300", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0)
 
   // Approve and pay: the customer is handed to Stripe's card page for exactly the deposit
