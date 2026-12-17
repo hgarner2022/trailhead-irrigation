@@ -17,7 +17,7 @@ import { useToast } from "@/components/blocks/Toast"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { NOW, noteOk } from "../job-fixtures"
 import { ArchiveDialog, CreateJobDialog, type ChosenService, type CreateMode } from "./RequestDialogs"
-import { isQuoteFirst, type ServicePick } from "./request-catalogue"
+import { DEFAULT_JOB_CHOICES, isQuoteFirst, pickOf, type JobChoice, type ServicePick } from "./request-catalogue"
 import { REQUEST_PILL, SOURCE_WORDS, cameIn, cameInOn, fullName, matchNote, matchOf, matchWords, serviceWords, stateOf, type ArchiveReason, type Match, type RequestData } from "./request-model"
 import { TextLink } from "@/components/blocks/TextLink"
 import { Notice } from "@/components/blocks/Notice"
@@ -58,10 +58,10 @@ export interface RequestPageProps {
   /** the host takes Ryan to the new job or quote (the request has left the list) and shows the toast there; without it the page shows "This request became a job" or "a quote" in place */
   onJobCreated?: (id: string, message: string, mode: CreateMode) => void
   onArchive?: (request: RequestData, reason: ArchiveReason) => void | { ok: false; message: string } | Promise<void | { ok: false; message: string }>
-  /** the live page: the API picks the customer (by email or phone) and the service (the one the request asked for), and the story has no note box */
+  /** the live page: the API picks the customer (by email or phone), Send a quote quotes the service the request asked for, Create job asks "What is this for?", and the story has no note box */
   live?: boolean
-  /** the live page only: the request's own service has a set price in the catalogue, so Create job leads (the API decides; the prototype reads the catalogue by name) */
-  canCreateJob?: boolean
+  /** the live page only: the services Create job's "What is this for?" offers (the catalogue's, active in Settings), each with whether it has a set price; the catalogue's defaults when left out */
+  jobChoices?: readonly JobChoice[]
   /** the request's story from the events, newest first; the page's own lines when left out */
   timeline?: TimelineLine[]
   /** the dialog a story opens at once */
@@ -88,7 +88,7 @@ function history(r: RequestData, now: string): TimelineLine[] {
   return lines
 }
 
-export function RequestPage({ request, now = NOW.toISOString(), match: matchProp, jobStage = UNSCHEDULED, quoteStage = DRAFT, markSeenOnOpen = true, onSeen, onCreateJob, onJobCreated, onArchive, live = false, canCreateJob = false, timeline, initialDialog = null, initialPick }: RequestPageProps) {
+export function RequestPage({ request, now = NOW.toISOString(), match: matchProp, jobStage = UNSCHEDULED, quoteStage = DRAFT, markSeenOnOpen = true, onSeen, onCreateJob, onJobCreated, onArchive, live = false, jobChoices, timeline, initialDialog = null, initialPick }: RequestPageProps) {
   const toast = useToast()
   const [overlay, setOverlay] = useState<Overlay>({})
   const [dialog, setDialog] = useState<"job" | "quote" | "archive" | null>(initialDialog)
@@ -96,7 +96,10 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
   const state = stateOf(r)
   const name = fullName(r)
   const match = matchProp === undefined ? matchOf(r) : matchProp
-  const quoteFirst = live ? !canCreateJob : isQuoteFirst(r.service)
+  // the live page offers Create job on every open request: its dialog asks "What is this for?", so a request that named no catalogue service (the website contact form) can still become a job
+  // and leads with it only when the service the picker starts on has a set price; a known unpriced service, or one that could not be matched, leads with Send a quote (the prototype's order)
+  const startsOn = (initialPick ?? pickOf(r.service)).key
+  const quoteFirst = live ? !(jobChoices ?? DEFAULT_JOB_CHOICES).find((c) => c.key === startsOn)?.priced : isQuoteFirst(r.service)
 
   // Seen is written once, when a person first opens it
   useEffect(() => {
@@ -136,7 +139,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
   // a service with no price is quoted first: Send a quote is the way out, and Create job is not offered (a job that waits on a price is never made, Hannah, Nov 22 2026)
   const actions =
     state === "new" || state === "seen" ? (
-      <RecordFooter primary={quoteFirst ? quoteAction : jobAction} secondary={quoteFirst ? [archiveAction] : [quoteAction, archiveAction]} more={state === "new" ? [act("Mark as seen", markSeen)] : undefined} />
+      <RecordFooter primary={quoteFirst ? quoteAction : jobAction} secondary={quoteFirst ? (live ? [jobAction, archiveAction] : [archiveAction]) : [quoteAction, archiveAction]} more={state === "new" ? [act("Mark as seen", markSeen)] : undefined} />
     ) : undefined
 
   if (r.becameJob) return <BecameJobPage request={r} stage={jobStage} now={now} />
@@ -167,7 +170,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
         actions={actions}
         aside={
           <>
-            <MatchPanel match={match} request={r} quoteOnly={live && quoteFirst} />
+            <MatchPanel match={match} request={r} />
             <SectionCard title="Contact" id="contact-h">
               <RecordFacts
                 divided
@@ -192,7 +195,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
           </SectionCard>
         )}
       </RecordPage>
-      {(dialog === "job" || dialog === "quote") && <CreateJobDialog request={r} match={match} mode={dialog} live={live} initialPick={initialPick} onClose={() => setDialog(null)} onCreate={create} />}
+      {(dialog === "job" || dialog === "quote") && <CreateJobDialog request={r} match={match} mode={dialog} live={live} jobChoices={jobChoices} initialPick={initialPick} onClose={() => setDialog(null)} onCreate={create} />}
       {dialog === "archive" && <ArchiveDialog request={r} onClose={() => setDialog(null)} onArchive={archive} />}
     </>
   )
@@ -247,13 +250,13 @@ export function BecameQuotePage({ request, stage, now }: { request: RequestData;
 }
 
 /** The Customer match card: "Matches Andrea Dalton" on the one `CustomerCard` every record page has (the page's only link to the customer, with the preview), or "No match". It is a hint to Ryan: making the job is his decision. */
-export function MatchPanel({ match, request, quoteOnly = false }: { match: Match | null; request: RequestData; /** the request can only be quoted (the live page, a service with no set price): the words name the quote, not the job */ quoteOnly?: boolean }) {
+export function MatchPanel({ match, request }: { match: Match | null; request: RequestData }) {
   if (!match) {
     return (
       <SectionCard title="Customer match" id="match-h">
         <div data-slot="match-panel" data-match="no" className="flex flex-col gap-1 text-sm">
           <p className="font-semibold">No match</p>
-          <p className="text-muted-foreground">{quoteOnly ? `No customer has this email or phone. Sending a quote adds ${fullName(request)} as a customer.` : `No customer has this email or phone. Creating the job adds ${fullName(request)} as a customer.`}</p>
+          <p className="text-muted-foreground">{`No customer has this email or phone. Creating the job adds ${fullName(request)} as a customer.`}</p>
         </div>
       </SectionCard>
     )
@@ -269,7 +272,7 @@ export function MatchPanel({ match, request, quoteOnly = false }: { match: Match
             {matchNote(match)}.
           </p>
         )}
-        <p className="text-muted-foreground">{quoteOnly ? "A match is a hint. The request waits until you send a quote." : "A match is a hint. The request waits until you make a job of it."}</p>
+        <p className="text-muted-foreground">A match is a hint. The request waits until you make a job of it.</p>
       </div>
     </CustomerCard>
   )

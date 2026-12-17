@@ -115,13 +115,27 @@ export async function jobServiceOf(ctx: Ctx, r: Pick<RequestRow, "serviceKey">):
   return service && service.active && service.price !== null ? service : null
 }
 
+/** The service the job is for: the one the office chose in "What is this for?" (an active catalogue service with a set price), else the request's own. */
+async function serviceForJob(ctx: Ctx, request: RequestRow, chosenKey: string | undefined): Promise<typeof s.service.$inferSelect> {
+  if (chosenKey) {
+    const [chosen] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, chosenKey)))
+    // the sentence every call that takes a service key answers with
+    if (!chosen || !chosen.active) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
+    if (chosen.price === null) throw new ApiError("unprocessable", NEEDS_A_PRICE)
+    return chosen
+  }
+  const service = await jobServiceOf(ctx, request)
+  if (!service) throw new ApiError("unprocessable", NEEDS_A_PRICE)
+  return service
+}
+
 /**
- * Makes a job of a request, for a service with a set price (Hannah, Dec 8 2026): the person is added to Customers right now (found by email or phone, else made), the property is found or
+ * Makes a job of a request, for a service with a set price (Hannah, Dec 8 2026; the request's own service, or the one the office chose in the dialog's "What is this for?"): the person is added to Customers right now (found by email or phone, else made), the property is found or
  * made, and one job is made the way the office's New job makes one with no day: sold today, one Unscheduled visit, the service's line on it at the service's price. Nothing is sent (a visit
  * with no day sends nothing). The request leaves the Requests list and its words are a note on the job. Done once: the request is claimed first with the job's own id, so two presses, or two
  * calls at once, answer the same job; a call that finds the request claimed but the job not written finishes it.
  */
-export async function startJobFromRequest(ctx: Ctx, requestId: string): Promise<{ jobId: string; customerId: string }> {
+export async function startJobFromRequest(ctx: Ctx, requestId: string, chosenKey?: string): Promise<{ jobId: string; customerId: string }> {
   const org = ctx.organizationId
   const request = await loadRequest(ctx, requestId)
   if (request.archivedAt) throw new ApiError("conflict", "This request was archived")
@@ -137,12 +151,11 @@ export async function startJobFromRequest(ctx: Ctx, requestId: string): Promise<
     }
   }
   // the price is checked before anything is claimed or made, so a refused request leaves nothing behind
-  const service = await jobServiceOf(ctx, request)
-  if (!service) throw new ApiError("unprocessable", NEEDS_A_PRICE)
+  const service = await serviceForJob(ctx, request, chosenKey)
   if (!jobId) {
     jobId = crypto.randomUUID()
     const [claimed] = await ctx.db.update(s.request).set({ becameJobId: jobId, seenAt: request.seenAt ?? ctx.now, updatedAt: ctx.now }).where(and(eq(s.request.id, request.id), isNull(s.request.becameJobId), isNull(s.request.becameQuoteId), isNull(s.request.archivedAt))).returning({ id: s.request.id })
-    if (!claimed) return startJobFromRequest(ctx, requestId)
+    if (!claimed) return startJobFromRequest(ctx, requestId, chosenKey)
   }
 
   const customerId = await customerFor(ctx, request)

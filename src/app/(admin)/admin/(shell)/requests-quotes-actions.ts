@@ -24,8 +24,9 @@ export const startQuote = async (requestId: string): Promise<ActionOutcome<{ id:
     return { id: q.id, number: q.number, customerId: q.customerId }
   })
 
-/** Create job, for a request whose service has a set price: the person is added to Customers and one job is made, with no day. Answers the job and the customer; a second press answers the same job. */
-export const createJobFromRequest = async (requestId: string): Promise<ActionOutcome<{ jobId: string; customerId: string }>> => act((ctx) => callApi(ctx, requestsCreateJob, { id: requestId }))
+/** Create job, for the service chosen in the dialog's "What is this for?" (it must have a set price; left out, the request's own service): the person is added to Customers and one job is made, with no day. Answers the job and the customer; a second press answers the same job. */
+export const createJobFromRequest = async (requestId: string, serviceKey?: string): Promise<ActionOutcome<{ jobId: string; customerId: string }>> =>
+  act((ctx) => callApi(ctx, requestsCreateJob, { id: requestId, ...(serviceKey ? { serviceKey } : {}) }))
 
 /** A customer typed into the New quote sheet: a name and a street, with a phone and an email when given. */
 export interface NewQuoteCustomer {

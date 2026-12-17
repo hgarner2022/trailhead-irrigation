@@ -4,6 +4,8 @@ import type { RequestOutType } from "@/api/v1/requests/schemas"
 import type { EventOutType } from "@/api/v1/events/schemas"
 import type { ApprovedJob, Channel, QuoteLine, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
 import type { ArchiveReason, KnownCustomer, QuoteArchiveReason, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
+import { SERVICE_CHOICES, type JobChoice, type ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
+import { CATALOGUE } from "@/lib/booking/services"
 
 // The live Requests and Quotes read the API's own shapes (`RequestOut`, `QuoteOut`) and hand the reviewed screens what they were built on (`RequestData`, `QuoteRecord`). This is the
 // one place that translates, in both directions, and it is pure: no database, no React. A quote's number is its display id on the screens (a chip says "Q-2026-0007" and links
@@ -42,6 +44,26 @@ export function requestDataOf(r: RequestOutType, o: { events?: readonly Pick<Eve
     ...(r.becameJobId ? { becameJob: { jobId: r.becameJobId, customerId: r.customerId ?? "", at: when(events, "request.became-job") ?? r.receivedAt } } : {}),
     ...(r.state === "archived" && r.archiveReason ? { archived: { reason: reasonWords(r.archiveReason), at: when(events, "request.archived") ?? r.receivedAt } } : {}),
   }
+}
+
+/** The backend services behind a choice of "What is this for?" (a service sold by zone band has one per band). */
+const keysOf = (choiceKey: string): readonly string[] => CATALOGUE.find((e) => e.key === choiceKey)?.serviceKeys ?? []
+
+/**
+ * What the live Create job dialog's "What is this for?" offers: the prototype's own choices (the booking catalogue's services), kept only when Settings has the service active, each with the
+ * backend service a job is made for (a service sold by zone band: its first active band) and whether that service has a set price. `requests.createJob` decides the same way.
+ */
+export function jobChoicesOf(services: readonly { key: string; active: boolean; price: number | null }[]): JobChoice[] {
+  return SERVICE_CHOICES.flatMap((c) => {
+    const row = keysOf(c.key).map((k) => services.find((s) => s.key === k && s.active)).find(Boolean)
+    return row ? [{ ...c, serviceKey: row.key, priced: row.price !== null }] : []
+  })
+}
+
+/** Where the picker starts for a request that carries a catalogue service key: that service's choice. A request with none starts from its name (the dialog reads it), or empty. */
+export function requestPickOf(r: Pick<RequestOutType, "serviceKey">): ServicePick | undefined {
+  const choice = r.serviceKey ? SERVICE_CHOICES.find((c) => keysOf(c.key).includes(r.serviceKey!)) : undefined
+  return choice ? { key: choice.key, other: "" } : undefined
 }
 
 /** The customers a request is matched against (by email or phone, and by address). */

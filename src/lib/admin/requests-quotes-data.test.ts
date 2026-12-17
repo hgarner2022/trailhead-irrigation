@@ -44,12 +44,20 @@ describe("the Requests list and page", () => {
     expect(page.request).toMatchObject({ id: "rq-new", first: "Rosa", words: "The roofline.", seen: false })
     await expect(loadRequestPage(asTech(), "rq-new")).rejects.toMatchObject({ status: 403 })
   })
-  it("says whether a job can be made of it at once: only when its own service has a set price", async () => {
-    await request("rq-priced", { serviceKey: "repair", serviceName: "Sprinkler repair visit", seenAt: new Date("2027-05-06T17:00:00Z") })
-    await request("rq-unpriced", { serviceKey: "lights", seenAt: new Date("2027-05-06T17:00:00Z") })
-    expect((await loadRequestPage(asOwner(), "rq-priced")).canCreateJob).toBe(true)
-    expect((await loadRequestPage(asOwner(), "rq-unpriced")).canCreateJob).toBe(false)
-    expect((await loadRequestPage(asOwner(), "rq-new")).canCreateJob).toBe(false)
+  it("hands Create job the catalogue's active services with whether each has a set price, and where the picker starts", async () => {
+    await request("rq-priced", { serviceKey: "turn-on-12", serviceName: "Spring turn-on, 9 to 12 zones", seenAt: new Date("2027-05-06T17:00:00Z") })
+    const page = await loadRequestPage(asOwner(), "rq-priced")
+    expect(page.jobChoices.find((c) => c.key === "repair")).toEqual({ key: "repair", name: "Sprinkler repair", serviceKey: "repair", priced: true })
+    expect(page.jobChoices.find((c) => c.key === "spring-turn-on")).toMatchObject({ serviceKey: "turn-on-8", priced: true })
+    expect(page.jobChoices.find((c) => c.key === "lights")).toMatchObject({ serviceKey: "lights", priced: false })
+    expect(page.jobChoices.some((c) => c.key === "season-pass")).toBe(false)
+    // a request that carries a catalogue key starts on its service; the contact form's free text does not
+    expect(page.initialPick).toEqual({ key: "spring-turn-on", other: "" })
+    expect((await loadRequestPage(asOwner(), "rq-new")).initialPick).toBeUndefined()
+    // a service turned off in Settings is not offered
+    await db.update(s.service).set({ active: false }).where(eq(s.service.key, "repair"))
+    expect((await loadRequestPage(asOwner(), "rq-new")).jobChoices.some((c) => c.key === "repair")).toBe(false)
+    await db.update(s.service).set({ active: true }).where(eq(s.service.key, "repair"))
   })
   it("says another organization's request is not there", async () => {
     await expect(loadRequestPage(asOwner(), "rq-nobody")).rejects.toMatchObject({ status: 404 })

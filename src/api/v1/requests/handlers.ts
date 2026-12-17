@@ -109,11 +109,11 @@ export const requestsCreateJob = defineHandler({
   scope: "write",
   status: 201,
   summary:
-    "Make a job of a request, for a catalogue service with a set price: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one job is made as the office's own (sold today, one Unscheduled visit, the service's line at its price). Nothing is sent to the customer: a visit with no day sends nothing. The request leaves the Requests list and its words are a note on the job. Called twice for one request it answers the same job. A request whose service has no set price (or that named none) is refused: use `requests.sendQuote`. An archived request, or one that became a quote, is refused.",
-  input: idInput,
+    "Make a job of a request, for a catalogue service with a set price: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one job is made as the office's own (sold today, one Unscheduled visit, the service's line at its price). Nothing is sent to the customer: a visit with no day sends nothing. The request leaves the Requests list and its words are a note on the job. Called twice for one request it answers the same job. `serviceKey` is the service the office chose for it (an active catalogue service; for one sold by zone band, one of its bands); left out, the request's own service is used. A service with no set price (or a request that named none, with none chosen) is refused: use `requests.sendQuote`. An archived request, or one that became a quote, is refused.",
+  input: z.object({ id: idInput.shape.id, serviceKey: z.string().min(1).max(60).optional().describe("The active catalogue service the job is for (`services.list`), when the office chose one; left out, the request's own.") }),
   output: z.object({ jobId: idInput.shape.id, customerId: idInput.shape.id }),
   async run(ctx, input) {
-    return startJobFromRequest(ctx, input.id)
+    return startJobFromRequest(ctx, input.id, input.serviceKey)
   },
 })
 

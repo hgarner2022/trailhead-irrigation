@@ -164,6 +164,12 @@ describe("Create job from a request, through the page's action", () => {
     expect((await db.select().from(s.messageLog)).length).toBe(messages)
     await request("rq-lights")
     expect(await createJobFromRequest("rq-lights")).toEqual({ ok: false, message: "Needs a price. Use Send a quote." })
+    // the service chosen in the dialog: an unpriced one says the same, a priced one makes the job of a request that named no catalogue service
+    expect(await createJobFromRequest("rq-lights", "lights")).toEqual({ ok: false, message: "Needs a price. Use Send a quote." })
+    const chosen = await createJobFromRequest("rq-lights", "repair")
+    expect(chosen).toMatchObject({ ok: true, data: { jobId: expect.any(String) } })
+    if (!chosen.ok) throw new Error("unreachable")
+    expect((await db.select().from(s.visit).where(eq(s.visit.jobId, chosen.data.jobId))).map((v) => v.kind)).toEqual(["repair"])
   })
   it("is refused to a tech in the API's words", async () => {
     await request("rq-tech").then(() => db.update(s.request).set({ serviceKey: "repair" }).where(eq(s.request.id, "rq-tech")))
