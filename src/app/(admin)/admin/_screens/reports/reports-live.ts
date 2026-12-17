@@ -1,4 +1,6 @@
 import type { AdminData } from "@/lib/admin/types"
+import type { SeasonPassFacts } from "@/lib/reports/season-pass-facts"
+import { passTotals } from "../design/reports/report-models"
 import type { UnpaidItem } from "../design/reports/aging"
 import { isOut, type InvoiceRow } from "../invoices/invoices-model"
 import { jobRows } from "../jobs-model"
@@ -7,7 +9,14 @@ import { jobRows } from "../jobs-model"
 // nothing of its own: an invoice is unpaid when the Invoices list says it is out (`invoices.rows`: Invoice sent or Past due, at its total),
 // and work with no invoice is unpaid when the Jobs list's Billing says Unpaid or Failed (`jobRows`, which reads `jobUnpaid`, the one rule:
 // only what is complete and not paid). So Aged receivables, the Invoices tiles, the Jobs list and Home's rows are the same facts.
-// Revenue needs no translating: `reports.revenue` answers `RevenueFacts`, the shape the report reads.
+// Revenue, Products and services, Quotes and Season Pass need no translating: `reports.revenue`, `reports.productsAndServices`, `reports.quotes`
+// and `reports.seasonPass` answer the shapes those reports read (`src/lib/reports/`). The home's Season Passes figure is read by the Season Pass
+// report's own model (`passTotals`), so the home and the report say the same count.
+
+/** The home's Season Passes figure: this season, its passes (canceled ones left out) and last season's. */
+export function passGlanceOf(facts: SeasonPassFacts): { season: number; now: number; then: number } {
+  return { season: facts.season, now: passTotals(facts.passes, facts.season).passes, then: passTotals(facts.passes, facts.season - 1).passes }
+}
 
 /** Everything unpaid as of `today` ("2026-11-12"): every invoice that is out, then every job with complete, unpaid work and no invoice out. */
 export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminData, today: string): UnpaidItem[] {

@@ -2,19 +2,26 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, userEvent, waitFor, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import type { RevenueFacts } from "@/lib/reports/revenue-facts"
+import type { SeasonPassFacts } from "@/lib/reports/season-pass-facts"
 import { AgedReceivablesReport } from "../design/reports/AgedReceivablesReport"
+import { ProductsServicesReport } from "../design/reports/ProductsServicesReport"
+import { QuotesReport } from "../design/reports/QuotesReport"
 import { ReportsHome } from "../design/reports/ReportsHome"
 import { RevenueReport } from "../design/reports/RevenueReport"
+import { SeasonPassReport } from "../design/reports/SeasonPassReport"
 import { LIVE_REPORTS } from "../design/reports/report-list"
-import { JOBBER_MONTHS, TODAY, WORLD, WORLD_REVENUE } from "../design/reports/report-world"
+import { QUOTE_SPECS, REQUEST_SPECS } from "../design/reports/report-quotes-world"
+import { APP_START, JOBBER_MONTHS, TODAY, WORLD, WORLD_REVENUE, WORLD_WORK } from "../design/reports/report-world"
 import { fakeActions } from "../invoices/invoices-fixture"
+import { passGlanceOf } from "./reports-live"
 
-// The three Reports pages the live admin has (Dec 16 2026): the home, Revenue and Aged receivables, each at 1280 (Laptop) and 375 (Phone).
-// They are the prototype's own components (`Admin/Reports`) given what the live pages give them: the facts `reports.revenue` answers, the
-// unpaid items the one translator makes, only the reports that are real in the home's list, and the Invoices list's own actions (pretend
-// ones here: nothing is sent). The other three reports stay prototypes in `Admin/Reports` until the owner has reviewed them.
+// The Reports pages the live admin has (all of them since Dec 17 2026): the home, Revenue, Aged receivables, Products and services, Quotes
+// and Season Pass, each at 1280 (Laptop) and 375 (Phone). They are the prototype's own components (`Admin/Reports`) given what the live pages
+// give them: the facts `reports.revenue`, `reports.productsAndServices`, `reports.quotes` and `reports.seasonPass` answer, the unpaid items
+// the one translator makes, the home's Season Passes figure from the Season Pass report's own model, and the Invoices list's own actions
+// (pretend ones here: nothing is sent).
 
-const meta = { title: "Screens/Reports", parameters: { layout: "fullscreen", docs: { description: { component: "The Reports home, Revenue and Aged receivables as the live admin draws them, over fixtures in the shape the API answers." } } } } satisfies Meta
+const meta = { title: "Screens/Reports", parameters: { layout: "fullscreen", docs: { description: { component: "The Reports home and the five reports as the live admin draws them, over fixtures in the shape the API answers." } } } } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 
@@ -28,24 +35,31 @@ const shell = (children: React.ReactNode) => (
 /** Jobber is still in use: two of the app's own months also hold paid Jobber invoices */
 const WITH_JOBBER: RevenueFacts = { ...WORLD_REVENUE, jobber: { ...JOBBER_MONTHS, "2026-06": 1160, "2026-09": 580 } }
 const NOTHING: RevenueFacts = { payments: [], jobber: {}, appStart: null }
-const home = (revenue = WORLD_REVENUE, unpaid = WORLD.unpaid) => shell(<ReportsHome revenue={revenue} unpaid={unpaid} today={TODAY} reports={LIVE_REPORTS} />)
+/** what `reports.seasonPass` answers on the sample day: the season rolls on November 1, so on Nov 12, 2026 it is 2027 */
+const PASSES: SeasonPassFacts = { season: 2027, passes: WORLD.passes }
+const NO_PASSES: SeasonPassFacts = { season: 2027, passes: [] }
+/** the year after: last season's passes are Expired once their year is over (`passStatus` lapsed), and one that is finished but has not carried on yet says only where it came from */
+const NEXT_YEAR: SeasonPassFacts = { season: 2027, passes: WORLD.passes.map((p, i) => (p.season === 2026 ? { ...p, expired: true, ...(i === 0 ? { next: undefined } : {}) } : p)) }
+const home = (revenue = WORLD_REVENUE, unpaid = WORLD.unpaid, passes = PASSES) => shell(<ReportsHome revenue={revenue} unpaid={unpaid} today={TODAY} passes={passGlanceOf(passes)} reports={LIVE_REPORTS} />)
 const aged = (unpaid = WORLD.unpaid) => shell(<AgedReceivablesReport unpaid={unpaid} today={TODAY} live={{ actions: fakeActions() }} />)
 
-/** Revenue by month with the dollars above this year's bars, three figures as of today, and only the reports that are real. */
+/** Revenue by month with the dollars above this year's bars, four figures as of today (the Season Passes of this season among them), and the five reports in Jobber's three groups. */
 export const Home: Story = {
   globals: laptop,
   render: () => home(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const list = within(await canvas.findByRole("navigation", { name: "Reports" }))
-    await expect(list.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/reports/revenue", "/admin/reports/aged-receivables"])
-    await expect(canvas.queryByText("Season Passes")).toBeNull()
+    await expect(list.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/reports/revenue", "/admin/reports/aged-receivables", "/admin/reports/products-and-services", "/admin/reports/season-pass", "/admin/reports/quotes"])
+    // the Season Passes figure is the Season Pass report's own count, and opens that report
+    await expect(canvas.getByRole("link", { name: /Season Passes/ })).toHaveAttribute("href", "/admin/reports/season-pass")
+    await expect(canvas.getByRole("link", { name: /Season Passes/ })).toHaveTextContent("27")
     await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=bar-label]").length).toBeGreaterThan(8))
   },
 }
 export const HomePhone: Story = { name: "Home, phone", globals: phone, render: () => home() }
 /** A new organization: no payments, no Jobber history, nothing unpaid. */
-export const HomeEmpty: Story = { name: "Home, nothing yet", globals: laptop, render: () => home(NOTHING, []) }
+export const HomeEmpty: Story = { name: "Home, nothing yet", globals: laptop, render: () => home(NOTHING, [], NO_PASSES) }
 
 /** By month on the last 12 months, Jobber's months named in the notice and in Counted by. */
 export const Revenue: Story = { globals: laptop, render: () => shell(<RevenueReport revenue={WORLD_REVENUE} today={TODAY} />) }
@@ -80,3 +94,60 @@ export const AgedReceivables: Story = {
 }
 export const AgedReceivablesPhone: Story = { name: "Aged receivables, phone", globals: phone, render: () => aged() }
 export const AgedReceivablesEmpty: Story = { name: "Aged receivables, nothing unpaid", globals: laptop, render: () => aged([]) }
+
+const products = (visits = WORLD_WORK, since: string | null = APP_START) => shell(<ProductsServicesReport visits={visits} since={since} today={TODAY} />)
+const quotes = (q = QUOTE_SPECS, r = REQUEST_SPECS, since: string | null = APP_START) => shell(<QuotesReport quotes={q} requests={r} since={since} today={TODAY} />)
+const passes = (facts = PASSES) => shell(<SeasonPassReport passes={facts.passes} season={facts.season} today={TODAY} />)
+
+/** Revenue, visits and the average per visit by service, counted on complete visits; the switch groups the same visits by town, to the same total. */
+export const ProductsAndServices: Story = {
+  name: "Products and services",
+  globals: laptop,
+  render: () => products(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText(/Counted on complete visits/)).toBeVisible()
+    await expect(await canvas.findByRole("cell", { name: "Spring turn-on" })).toBeVisible()
+    const total = () => canvasElement.querySelector("[data-slot=data-grid-total]")?.textContent
+    const before = total()
+    await userEvent.click(canvas.getByRole("radio", { name: "By town" }))
+    await expect(await canvas.findByRole("columnheader", { name: /Town/ })).toBeVisible()
+    await expect(total()).toBe(before)
+    await userEvent.click(canvas.getByRole("radio", { name: "By service" }))
+    await expect(await canvas.findByRole("columnheader", { name: /Service/ })).toBeVisible()
+  },
+}
+export const ProductsAndServicesPhone: Story = { name: "Products and services, phone", globals: phone, render: () => products() }
+export const ProductsAndServicesEmpty: Story = { name: "Products and services, nothing yet", globals: laptop, render: () => products([], null) }
+
+/** Requests by what each became, quotes with the conversion rate and the days to a decision, then the months sent. */
+export const Quotes: Story = {
+  globals: laptop,
+  render: () => quotes(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole("heading", { name: "Requests" })).toBeVisible()
+    await expect(canvas.getByRole("heading", { name: "Quotes", level: 2 })).toBeVisible()
+    await expect(await canvas.findByRole("columnheader", { name: /Month sent/ })).toBeVisible()
+  },
+}
+export const QuotesPhone: Story = { name: "Quotes, phone", globals: phone, render: () => quotes() }
+export const QuotesEmpty: Story = { name: "Quotes, nothing yet", globals: laptop, render: () => quotes([], [], null) }
+
+/** This season against last, what became of last season's passes, and every pass: the customer's name opens the pass's job. */
+export const SeasonPass: Story = {
+  name: "Season Pass",
+  globals: laptop,
+  render: () => passes(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvasElement.textContent).not.toMatch(/renew|not yet asked/i)
+    await expect(canvas.getByRole("heading", { name: "Season 2026's passes" })).toBeVisible()
+    const first = WORLD.passes.find((p) => p.season === 2027)!
+    await expect(await canvas.findByRole("link", { name: first.customer.name })).toHaveAttribute("href", `/admin/jobs/${first.id}`)
+  },
+}
+export const SeasonPassPhone: Story = { name: "Season Pass, phone", globals: phone, render: () => passes() }
+export const SeasonPassEmpty: Story = { name: "Season Pass, no passes yet", globals: laptop, render: () => passes(NO_PASSES) }
+/** Once last season's year is over its passes read Expired (the app's word for a pass whose year has passed), and the Status filter offers it. */
+export const SeasonPassNextYear: Story = { name: "Season Pass, last season's year is over", globals: laptop, render: () => passes(NEXT_YEAR) }

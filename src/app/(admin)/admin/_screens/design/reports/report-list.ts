@@ -2,8 +2,8 @@ import type { ReportListGroup } from "@/components/blocks/ReportList"
 
 // The reports, by name. The names and the three groups are Jobber's own (the owner, Dec 16 2026): Financial reports, Work reports, Client
 // reports. One place holds each report's name, the one plain line under it and its address, so the Reports home, each page's header and the
-// way back can never disagree. LIVE_REPORTS are the ones the real admin has; the rest are prototypes in Storybook until the owner has
-// reviewed them, and the live home lists only the live ones. A group with nothing in it is not drawn.
+// way back can never disagree. LIVE_REPORTS are the ones the real admin has, and the live home lists only those: all five since Dec 17 2026.
+// A group with nothing in it is not drawn.
 
 export type ReportId = "revenue" | "aged-receivables" | "products-services" | "quotes" | "season-pass"
 
@@ -17,8 +17,11 @@ export const REPORTS: Record<ReportId, { name: string; line: string; href: strin
 
 /** every report, in the home's order */
 export const ALL_REPORTS: readonly ReportId[] = ["revenue", "aged-receivables", "products-services", "season-pass", "quotes"]
-/** the reports the real admin has (Dec 16 2026) */
-export const LIVE_REPORTS: readonly ReportId[] = ["revenue", "aged-receivables"]
+/** the reports the real admin has: all five since Dec 17 2026 (the owner reviewed the last three and said yes) */
+export const LIVE_REPORTS: readonly ReportId[] = ALL_REPORTS
+
+/** the six towns, in the order the reports list them */
+export const TOWNS = ["Erie", "Longmont", "Lafayette", "Louisville", "Broomfield", "Firestone"] as const
 
 const GROUPS: readonly { title: string; ids: readonly ReportId[] }[] = [
   { title: "Financial reports", ids: ["revenue", "aged-receivables"] },

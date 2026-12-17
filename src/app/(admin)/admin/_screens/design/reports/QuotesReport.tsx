@@ -13,14 +13,14 @@ import { money } from "@/lib/admin/format"
 import { PhoneLabel, RowName } from "./report-cells"
 import { REPORTS, reportsCrumb } from "./report-list"
 import { quoteTotals, quotesByMonth, requestTotals, type QuoteMonthRow } from "./report-models"
-import type { QuoteSpec, RequestSpec } from "./report-quotes-world"
-import { APP_START } from "./report-world"
+import type { QuoteFact, RequestFact } from "@/lib/reports/quote-facts"
 
 // Quotes (requests and quotes): whether they turn into work. Two bands, each under its own heading. Requests: how many came in and what each became (a
 // quote, a job, archived), with the ones still new named under Received. Quotes: sent, approved, the conversion rate (Jobber's formula: the
 // quotes approved over the quotes sent) and the average days from sent to a decision. Then the months as a table: sent, approved, declined,
 // waiting, the rate, and the dollars sent against the dollars approved, with a total row. A quote is counted in the month it was sent, and the
-// page says so. A month is not a record, so nothing in a row is a link. No reason for a decline is stored, so none is shown. Pure props.
+// page says so. A month is not a record, so nothing in a row is a link. No reason for a decline is stored, so none is shown. Pure props: the
+// facts `reports.quotes` answers (the live page), or the sample world in the same shape (the prototype).
 
 const CARD: GridCardSlots = { line: ["sent", "approved", "declined", "waiting"], when: ["rate", "dollarsSent"], money: "dollarsApproved" }
 const sum = (rows: object[], f: (r: QuoteMonthRow) => number) => (rows as QuoteMonthRow[]).reduce((n, r) => n + f(r), 0)
@@ -48,13 +48,15 @@ const COLUMNS: GridColumnDef<QuoteMonthRow>[] = [
 ]
 
 export interface QuotesReportProps {
-  quotes: readonly QuoteSpec[]
-  requests: readonly RequestSpec[]
+  quotes: readonly QuoteFact[]
+  requests: readonly RequestFact[]
   today: string
+  /** the first day the range may reach back to: the first request or sent quote; today while there is neither */
+  since?: string | null
   onBack?: () => void
 }
 
-export function QuotesReport({ quotes, requests, today, onBack }: QuotesReportProps) {
+export function QuotesReport({ quotes, requests, today, since, onBack }: QuotesReportProps) {
   const presets = useMemo(() => rangePresets(today), [today])
   const [choice, setChoice] = useState<RangeChoice>(() => choiceOf(presets, "this-year"))
   const months = useMemo(() => [...quotesByMonth(quotes, choice.range)].reverse(), [quotes, choice])
@@ -77,7 +79,7 @@ export function QuotesReport({ quotes, requests, today, onBack }: QuotesReportPr
       title={REPORTS.quotes.name}
       question={REPORTS.quotes.line}
       crumb={reportsCrumb(onBack)}
-      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={APP_START} max={today} />}
+      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={since ?? today} max={today} />}
       counted="A request is counted the day it came in, a quote in the month it was sent. Conversion rate is the quotes approved over the quotes sent."
     >
       <section aria-labelledby="report-requests" className="flex flex-col gap-2">

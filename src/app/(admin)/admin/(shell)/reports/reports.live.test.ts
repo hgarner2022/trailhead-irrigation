@@ -132,7 +132,7 @@ describe("Revenue on real data", () => {
     for (const page of [ReportsPage, RevenueReportPage, AgedReceivablesPage]) await expect(page()).rejects.toThrow("redirect:/admin")
     state.principal = owner
     const home = await ReportsPage()
-    expect(home.props).toMatchObject({ today: TODAY, reports: ["revenue", "aged-receivables"] })
+    expect(home.props).toMatchObject({ today: TODAY, reports: ["revenue", "aged-receivables", "products-services", "season-pass", "quotes"] })
     expect((await RevenueReportPage()).props.today).toBe(TODAY)
     expect(Object.keys((await AgedReceivablesPage()).props.live.actions).sort()).toEqual(["cancel", "record", "remind"])
   })

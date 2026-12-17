@@ -4,7 +4,7 @@ import { bandOf, bandTotals, daysPastDue, owedRows, owedTotals } from "./aging"
 import { byMethod, change, moneyByMonth, moneyByWeek, periodTotals } from "./revenue-report-model"
 import { carryOn, passTotals, quoteTotals, quotesByMonth, requestTotals, workRows, workTotals } from "./report-models"
 import { QUOTE_SPECS, REQUEST_SPECS } from "./report-quotes-world"
-import { APP_START, JOBBER_MONTHS, TODAY, WORLD, WORLD_INVOICE_ROWS, WORLD_REVENUE } from "./report-world"
+import { APP_START, JOBBER_MONTHS, TODAY, WORLD, WORLD_INVOICE_ROWS, WORLD_REVENUE, WORLD_WORK } from "./report-world"
 
 const presets = rangePresets(TODAY)
 const range = (key: string) => choiceOf(presets, key).range
@@ -115,12 +115,12 @@ describe("revenue while Jobber is still in use", () => {
 describe("work, quotes and the Season Pass", () => {
   it("counts complete visits by service and by town to the same total, Season Pass and one-off apart", () => {
     const year = range("this-year")
-    const service = workTotals(workRows(WORLD.visits, year, "service"))
-    const town = workTotals(workRows(WORLD.visits, year, "town"))
+    const service = workTotals(workRows(WORLD_WORK, year, "service"))
+    const town = workTotals(workRows(WORLD_WORK, year, "town"))
     expect(service).toEqual(town)
     expect(service.revenue).toBe(WORLD.visits.reduce((n, v) => n + v.amount, 0))
-    const pass = workTotals(workRows(WORLD.visits, year, "service", ["pass"]))
-    const oneOff = workTotals(workRows(WORLD.visits, year, "service", ["one-off"]))
+    const pass = workTotals(workRows(WORLD_WORK, year, "service", ["pass"]))
+    const oneOff = workTotals(workRows(WORLD_WORK, year, "service", ["one-off"]))
     expect(pass.revenue + oneOff.revenue).toBe(service.revenue)
     // work that is complete is money in or money unpaid, less nothing else: refunds are the only other row
     const unpaid = owedTotals(owedRows(WORLD.unpaid, TODAY)).unpaid.total
