@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { FIXTURE_KNOWN, accessOf, addressKey, cardToOffer, contactToFill, emailDiffers, fixtureKnown, normalizeStreet, sameEmail } from "./known-address"
+import { FIXTURE_KNOWN, accessOf, addressKey, cardToOffer, contactToFill, emailDiffers, fixtureKnown, knownFromAnswers, normalizeStreet, sameEmail } from "./known-address"
 
 // A repeat customer is recognised by the address alone (Hannah, Nov 23 2026): no sign-in, nothing personal shown back.
 describe("the address key", () => {
@@ -50,5 +50,33 @@ describe("what a found address allows", () => {
     expect(emailDiffers(FIXTURE_KNOWN, "")).toBe(false)
     expect(emailDiffers(null, "andrea@work.example.com")).toBe(false)
     expect(sameEmail("", "")).toBe(false)
+  })
+})
+
+// The live form builds its KnownProperty from the server's two answers, and never holds the email on file.
+describe("knownFromAnswers", () => {
+  const KEY = "480 briggs st|80516"
+  it("an address not on file is not known", () => {
+    expect(knownFromAnswers(KEY, { onFile: false }, null)).toBeNull()
+  })
+  it("an address alone: the yard's facts, no name, no email, no card, so nothing fills in and no card is offered for any email", () => {
+    const k = knownFromAnswers(KEY, { onFile: true, zones: 8, controller: "Rachio 3", mustBeHome: true }, null)!
+    expect(k).toEqual({ key: KEY, zones: 8, controller: "Rachio 3", mustBeHome: true, contact: { firstName: "", lastName: "" }, email: "", card: null })
+    for (const email of ["", "andrea.dalton@example.com", "x@example.com"]) {
+      expect(contactToFill(k, email)).toBeNull()
+      expect(cardToOffer(k, email)).toBeNull()
+    }
+  })
+  it("a matched email fills the name for that email only; the card is still never offered", () => {
+    const k = knownFromAnswers(KEY, { onFile: true }, { email: "Andrea@Example.com", answer: { match: true, firstName: "Andrea", lastName: "Dalton", hasCard: true } })!
+    expect(k.zones).toBeNull()
+    expect(contactToFill(k, "andrea@example.com ")).toEqual({ firstName: "Andrea", lastName: "Dalton" })
+    expect(contactToFill(k, "other@example.com")).toBeNull()
+    expect(cardToOffer(k, "andrea@example.com")).toBeNull()
+  })
+  it("a check that did not match gives nothing", () => {
+    const k = knownFromAnswers(KEY, { onFile: true, zones: 6 }, { email: "x@example.com", answer: { match: false } })!
+    expect(k.email).toBe("")
+    expect(contactToFill(k, "x@example.com")).toBeNull()
   })
 })

@@ -50,7 +50,7 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, timing: givenTiming, cardSlot, photosOff = false }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, timing: givenTiming, cardSlot, photosOff = false, onEmail }: BookingFormProps) {
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
@@ -85,7 +85,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
   const town = townOf(fields)
   // A repeat customer is recognised by the address alone (Hannah, Nov 23 2026): nothing personal is shown, the yard's zone count and controller prefill, and the card on file is offered on the card step to the email on file only.
-  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v) })
+  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v), onEmail })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
   const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
@@ -162,7 +162,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.
     if (step === "address")
       prefillOnce((p, access) => {
-        set("zones", p.zones)
+        if (p.zones) set("zones", p.zones)
         if (fields.access === null) set("access", access)
         if (p.controller) setExtras((x) => ({ ...x, brand: x.brand || p.controller! }))
       })
@@ -257,7 +257,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       )
       break
     case "details":
-      body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
+      body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
       break
     case "day":
       body = <CalendarGroups error={stepError} groups={groups} picks={heldPicks} onPick={(k, p) => setPicks((prev) => ({ ...prev, [k]: p }))} note={when} onNote={setWhen} />

@@ -13,7 +13,8 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { sendBookingPhotos } from "@/lib/photos/upload"
 import type { OffersFor } from "./_screens/booking-groups"
-import { beginBookingCard, confirmBookingPhoto, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers } from "./actions"
+import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress } from "./actions"
+import { useKnownFromServer } from "./use-known-from-server"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
 // customer leaves the day step (and again on every later step), the card step is Stripe's own form, and Book on the review step makes the booking. A browser keeps one key for the whole booking: the same key
@@ -68,6 +69,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const asked = useRef(new Set<string>())
   const clientKey = useRef(newKey())
   const sessionRef = useRef<string | null>(null)
+  const { known, onEmail } = useKnownFromServer({ lookUpAddress, checkEmail })
 
   const offersFor: OffersFor = useCallback(
     (_key, _minutes, town, from, until, ask) => {
@@ -114,8 +116,9 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       catalogue={catalogue}
       today={today}
       places={googlePlaces}
-      // Nothing personal is recognised for an address alone until the server can answer without telling a stranger who lives there.
-      known={() => null}
+      // A repeat customer by the address alone: On file and the yard's facts from the server, the name only once the typed email is the one on file (useKnownFromServer).
+      known={known}
+      onEmail={onEmail}
       offersFor={offersFor}
       onStep={onStep}
       onBook={onBook}

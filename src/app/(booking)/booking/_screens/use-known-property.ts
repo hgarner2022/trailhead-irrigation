@@ -17,12 +17,16 @@ export function useKnownProperty(a: {
   contactStep: boolean
   fields: { firstName: string; lastName: string }
   setField: (field: "firstName" | "lastName", value: string) => void
+  /** the live host: told the email as it is typed, so it can ask the server whether it is the one on file (the form itself never holds the email on file) */
+  onEmail?: (email: string) => void
 }) {
   const { place, email, known } = a
   const property = useMemo(() => (place ? known(place) : null), [place, known])
   const [otherCard, setOtherCard] = useState(a.other ?? false)
   const prefilled = useRef<string | null>(null)
   const filledFor = useRef<string | null>(null)
+  const { onEmail } = a
+  useEffect(() => onEmail?.(email), [onEmail, email])
   const contact = contactToFill(property, email)
   // The name fills in once, the first time the typed email is the one on file; what the customer then types over stays theirs.
   useEffect(() => {

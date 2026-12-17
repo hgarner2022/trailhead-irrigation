@@ -27,7 +27,7 @@ type PropertyRow = typeof s.property.$inferSelect
 export const MATCHED_BY_EMAIL = "Email matches a customer on file; the address is new."
 
 /** The property already held for this street in this town: the normalized street and the town the ZIP names. Nothing but the address decides it (Hannah, Nov 23 2026). */
-async function propertyOnFile(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow | undefined> {
+export async function propertyOnFile(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow | undefined> {
   const number = line1.trim().split(/\s+/)[0] ?? ""
   const near = await ctx.db
     .select()

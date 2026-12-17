@@ -194,5 +194,7 @@ export interface BookingFormProps {
   cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: () => void }) => ReactNode
   /** no "Add photos" on the form: the live form while the photo store is not set up (the photos are sent after the booking is made, through the grant it answers) */
   photosOff?: boolean
+  /** the live form: told the email as it is typed, so the host can ask the server whether it is the one on file for a known address (`bookings.knownEmail`) and answer through `known` */
+  onEmail?: (email: string) => void
 }
 

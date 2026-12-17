@@ -34,7 +34,7 @@ export function signedInFrom(customer: Pick<PortalCustomerType, "firstName" | "l
 }
 
 /** The answers a signed-in customer starts with: the address, who they are and the yard (zones and the access answer). */
-export const signedInFields = (s: SignedIn) => ({ address: s.place.label, place: s.place, town: s.town, firstName: s.firstName, lastName: s.lastName, email: s.email, phone: s.phone, zones: s.property.zones, access: accessOf(s.property) })
+export const signedInFields = (s: SignedIn) => ({ address: s.place.label, place: s.place, town: s.town, firstName: s.firstName, lastName: s.lastName, email: s.email, phone: s.phone, zones: s.property.zones ?? 8, access: accessOf(s.property) })
 
 /** The steps a signed-in customer is never asked: the address and the contact always, the card when one is on file, and Details for a one-off visit (the yard is on file, and a Season Pass keeps it for the July add-on). */
 export function skippedSteps(signedIn: boolean, service: ServiceEntry | null, quote: boolean, cardOnFile: boolean): readonly ("address" | "contact" | "card" | "details")[] {

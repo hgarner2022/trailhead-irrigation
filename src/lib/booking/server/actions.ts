@@ -4,7 +4,8 @@ import * as s from "@/db/schema"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
-import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsPassDays } from "@/api/v1/bookings/handlers"
+import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsKnownAddress, bookingsKnownEmail, bookingsPassDays } from "@/api/v1/bookings/handlers"
+import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
 import { bookingsAddPhoto } from "@/api/v1/photos/request-handlers"
 import { signPhotoGrant } from "@/lib/messaging/tokens"
@@ -185,5 +186,27 @@ export async function addBookingPhoto(ctx: Ctx, grant: string, blobKey: string):
     return { ok: true }
   } catch (error) {
     return { ok: false, message: error instanceof ApiError && Object.values(PHOTO_WORDS).includes(error.message as never) ? error.message : PHOTO_WORDS.uploadFailed }
+  }
+}
+
+/** The address step's repeat-customer answer (`bookings.knownAddress`): on file or not, and the yard's non-sensitive facts; on any trouble (a cap, the flag, an error) "not on file", so the form simply treats the address as new. */
+export async function knownAddress(ctx: Ctx, q: { street: string; zip: string; town: string }): Promise<KnownAddressAnswer> {
+  const zip = zipOf({ zip: q.zip, town: q.town })
+  if (!zip || q.street.trim() === "") return { onFile: false }
+  try {
+    return await callApi(ctx, bookingsKnownAddress, { property: { address: q.street, zip } })
+  } catch {
+    return { onFile: false }
+  }
+}
+
+/** The contact step's check (`bookings.knownEmail`): the name and whether a card is on file, only when the typed email is the one on file for the address; else, and on any trouble, no match. */
+export async function knownEmail(ctx: Ctx, q: { street: string; zip: string; town: string; email: string }): Promise<KnownEmailAnswer> {
+  const zip = zipOf({ zip: q.zip, town: q.town })
+  if (!zip || q.street.trim() === "" || q.email.trim() === "") return { match: false }
+  try {
+    return await callApi(ctx, bookingsKnownEmail, { property: { address: q.street, zip }, email: q.email })
+  } catch {
+    return { match: false }
   }
 }

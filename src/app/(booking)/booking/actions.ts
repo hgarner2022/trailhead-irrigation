@@ -5,12 +5,13 @@ import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { bookingFormEnabled } from "@/lib/flags"
-import { GENERIC, addBookingPhoto, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
+import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
 import type { BookRequest, BookResult, PassBookRequest } from "./_screens/booking-form-types"
+import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 
 // The booking form's server actions. They run as the anonymous `public` principal (scope `checkout`), so they reach only the handlers that principal is allowed
 // (src/api/core/call.ts), and each answers a problem for the screen instead of throwing. The logic is in src/lib/booking/server/actions.ts, tested without Next.
@@ -72,4 +73,16 @@ export async function createPassBooking(request: PassBookRequest, clientKey: str
 export async function confirmBookingPhoto(grant: string, blobKey: string): Promise<{ ok: boolean }> {
   if (closed()) return { ok: false }
   return addBookingPhoto(await ctx(), grant, blobKey)
+}
+
+/** A repeat customer, by the address alone: on file or not, and the yard's zone count, controller and whether someone must be home. Never who lives there. */
+export async function lookUpAddress(q: { street: string; zip: string; town: string }): Promise<KnownAddressAnswer> {
+  if (closed()) return { onFile: false }
+  return knownAddress(await ctx(), q)
+}
+
+/** The typed email against the one on file for the address: the name and whether a card is on file when it is the same; nothing else, and nothing at all when it is not. */
+export async function checkEmail(q: { street: string; zip: string; town: string; email: string }): Promise<KnownEmailAnswer> {
+  if (closed()) return { match: false }
+  return knownEmail(await ctx(), q)
 }
