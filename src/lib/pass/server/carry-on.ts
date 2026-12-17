@@ -21,6 +21,16 @@ import { makePassRows } from "@/lib/pass/server/rows"
  */
 const FINISHED = new Set(["completed", "skipped", "cancelled"])
 
+const PREFERENCES = ["earlier", "recommended", "later"] as const
+type Preference = (typeof PREFERENCES)[number]
+
+/** Next spring's turn-on timing a pass's buyer gave when the pass itself held no turn-on (`renewalTurnOn` on its `job.sold` event), if any. */
+async function renewalPreferences(db: Database, organizationId: string, jobId: string): Promise<{ turnOnPreference?: Preference }> {
+  const sold = await db.select({ detail: s.event.detail }).from(s.event).where(and(eq(s.event.organizationId, organizationId), eq(s.event.jobId, jobId), eq(s.event.kind, "job.sold")))
+  const asked = sold.map((e) => (e.detail as { renewalTurnOn?: string } | null)?.renewalTurnOn).find((p): p is Preference => (PREFERENCES as readonly string[]).includes(p ?? ""))
+  return asked ? { turnOnPreference: asked } : {}
+}
+
 export async function carryPassesOn(db: Database, input: { organizationId: string; today: string; now: Date }): Promise<number> {
   const { organizationId: org, today, now } = input
   const jobs = await db
@@ -50,6 +60,8 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
     // The whole season, whatever today is: next year's turn-on is not dropped because it is autumn now.
     const keys = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
     const onSale = keys.map((k) => catalogue.find((v) => v.key === k)).filter((v): v is NonNullable<typeof v> => !!v)
+    // A pass bought after its spring (the booking form's pass path) holds no turn-on visit: the timing its buyer chose for next spring is kept on the sale's event and read here.
+    const carried = mine.some((v) => v.kind === "turn-on") ? {} : await renewalPreferences(db, org, old.id)
     const pass = await makePassRows(db, {
       organizationId: org,
       customerId: old.customerId,
@@ -59,6 +71,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
       zones: property.zones ?? 6,
       inspection,
       ...passPreferences(mine),
+      ...carried,
       status: "active",
       source: "renewal",
       renewsJobId: old.id,

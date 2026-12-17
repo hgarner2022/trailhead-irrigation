@@ -33,7 +33,7 @@ import { LeaveDialog } from "./booking-leave"
 import { StepField } from "@/components/blocks/StepField"
 import { KnownAddress } from "@/components/blocks/KnownAddress"
 import type { BookingFormProps } from "./booking-form-types"
-import { bookRequestOf, useLiveBooking } from "./use-live-booking"
+import { liveSend, useLiveBooking } from "./use-live-booking"
 import { useKnownProperty } from "./use-known-property"
 import { useStepHistory } from "./use-step-history"
 import { ACTIONS, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, QUOTE_QUESTIONS, SEND_REQUEST, areaState, callbackMode, canContinue, cardWords, hasEntries, happensWords, problemList, reviewRows, stepTotal, stepsFor, townOf, type CardChoice, type Extras, type FormStep } from "./booking-form-model"
@@ -50,14 +50,14 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, cardSlot, photosOff = false }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, timing: givenTiming, cardSlot, photosOff = false }: BookingFormProps) {
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
   // The customer turned a single turn-on or blowout into the pass: the single's key, so turning it off goes back.
   const [upsellFrom, setUpsellFrom] = useState<string | null>(initial.upsellFrom ?? null)
   // The season dates are the catalogue's own bookable dates, the timing numbers Settings' (src/lib/settings/season-windows.ts): one reader for the whole form.
-  const timing = useMemo(() => seasonTiming({ services: catalogue, seasonPass }), [catalogue, seasonPass])
+  const timing = useMemo(() => givenTiming ?? seasonTiming({ services: catalogue, seasonPass }), [catalogue, seasonPass, givenTiming])
   const lists = useMemo(() => ({ bookable: bookingEntries(bookableOf(catalogue), today, timing), quotable: quotableOf(catalogue) }), [catalogue, today, timing])
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
   const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection, timing) : null), [service, today, fields.inspection, timing])
@@ -79,7 +79,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const [termsAt, setTermsAt] = useState<string | null>(initial.termsAt ?? null)
   const [fromConfirm, setFromConfirm] = useState(false)
   // The live form makes the booking on the review step; a refusal stays there with its sentence.
-  const live = useLiveBooking(onBook)
+  const live = useLiveBooking(Boolean(onBook))
   const [addressTyped, setAddressTyped] = useState(false)
   const [typed, setTyped] = useState<TypedValues | undefined>()
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
@@ -117,7 +117,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     go(to)
   }
   useEffect(() => {
-    onStep?.({ step, steps, quote, service, address: street, town, zones: fields.zones, firstName: fields.firstName, email: fields.email, pick })
+    onStep?.({ step, steps, quote, service, address: street, town, zones: fields.zones, firstName: fields.firstName, email: fields.email, pick, passPicks: plan ? heldPicks : {} })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, serviceKey, quote])
   const heading = (done ? (quote || callback ? "Request sent" : "Booked") : step === "preference" && plan ? preferenceQuestion(askedPreferences(plan)) : ((quote ? QUOTE_QUESTIONS[step] : undefined) ?? QUESTIONS[step])) as string
@@ -156,7 +156,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       setAttempted(true)
       return setPresses((n) => n + 1)
     }
-    if (step === "confirm" && onBook) return void live.press(!quote && !callback && service?.kind !== "pass" && service && pick?.day && pick.start ? bookRequestOf({ service, fields, pick: { day: pick.day, start: pick.start }, channel, extras, card: cardNow, termsAt }) : null, () => go("done"))
+    if (step === "confirm" && onBook) return void live.press(quote || callback || !service ? null : liveSend({ service, fields, pick, plan, picks: heldPicks, prefs: heldPrefs, channel, extras, card: cardNow, termsAt, onBook, onBookPass }), () => go("done"))
     if (step === "card" && cardSlot && card !== "saved") return // Stripe's own form saves the card; the button waits for it
     if (termsHere) setTermsAt(new Date().toISOString())
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.

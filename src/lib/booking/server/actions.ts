@@ -4,12 +4,12 @@ import * as s from "@/db/schema"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
-import { bookingsCardSession, bookingsCreate } from "@/api/v1/bookings/handlers"
+import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsPassDays } from "@/api/v1/bookings/handlers"
 import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { PHONE_DISPLAY } from "@/lib/nav"
 import { SERVICE_ZIPS, serviceability } from "@/lib/places"
-import type { BookRequest, BookResult } from "@/app/(booking)/booking/_screens/booking-form-types"
+import type { BookRequest, BookResult, PassBookRequest } from "@/app/(booking)/booking/_screens/booking-form-types"
 
 // What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
 
@@ -99,6 +99,56 @@ export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: str
 export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
   try {
     await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, message: problemWords(error) }
+  }
+}
+
+type PassKind = "turn-on" | "inspection" | "blowout"
+
+/** The open days and exact times for one visit of a Season Pass bought today (`bookings.passDays`), in the calendar's shape; none for a visit that takes a preference, or on any trouble. */
+export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[]> {
+  try {
+    const out = await callApi(ctx, bookingsPassDays, { kind: q.kind, zones: q.zones, town: q.town as never })
+    return out.data.map((d) => ({ day: d.day, ...(d.slots.some((x) => x.recommended) ? { best: true } : {}), times: d.slots.map((x) => (x.recommended ? { start: x.start, best: true } : { start: x.start })) }))
+  } catch {
+    return []
+  }
+}
+
+/** Holds every time the customer tapped for a pass's visits, in one call (every slot or none); a refusal is told nothing (the sale itself refuses a time that is gone). */
+export async function holdPassSlots(ctx: Ctx, q: { clientKey: string; zones: number; town: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
+  if (q.slots.length === 0) return false
+  try {
+    const { season } = await callApi(ctx, bookingsPassDays, { kind: q.slots[0]!.kind, zones: q.zones, town: q.town as never })
+    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, slots: q.slots.map((x) => ({ kind: x.kind, town: q.town as never, zones: q.zones, season, day: x.day, start: x.start })) })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** The form's Season Pass, made as the `bookings.createPass` call: the day and time of each visit that has one, the preference of each that does not (and next spring's turn-on, when asked). */
+export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: string | null) => ({
+  clientKey,
+  zones: r.zones,
+  inspection: r.inspection,
+  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }), city: r.city },
+  contact: { firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone },
+  reach: r.channel,
+  mustBeHome: r.mustBeHome,
+  ...(r.controller ? { controller: r.controller } : {}),
+  ...(r.note ? { note: r.note } : {}),
+  days: r.visits.flatMap((v) => (v.day && v.start ? [{ kind: v.kind, day: v.day, start: v.start }] : [])),
+  preferences: Object.fromEntries([...r.visits.flatMap((v) => (v.preference ? [[v.kind, v.preference] as const] : [])), ...r.renewal.map((v) => [v.kind, v.preference] as const)]),
+  card: r.card === "saved" && sessionId ? { choice: "saved" as const, setupSessionId: sessionId } : { choice: "none" as const },
+  consent: { termsAccepted: true as const },
+})
+
+export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+  try {
+    await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId))
     return { ok: true }
   } catch (error) {
     return { ok: false, message: problemWords(error) }

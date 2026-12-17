@@ -17,8 +17,8 @@ import { loadPassRecord } from "./record"
 export interface PurchaseConsent {
   marketingOptIn: boolean
   marketingChannels: ("email" | "sms")[]
-  /** who recorded it: the checkout's card step, or the office reading the terms to the customer (`passes.sell`) */
-  source?: "checkout" | "admin"
+  /** who recorded it: the checkout's card step, the booking form's pass path, or the office reading the terms to the customer (`passes.sell`) */
+  source?: "checkout" | "admin" | "booking"
 }
 
 export interface PurchaseExtras {

@@ -3,7 +3,7 @@
 import type { TimingPreference } from "@/lib/admin/types"
 import type { DayTimeOffer, DayTimePick } from "@/lib/booking/day-time"
 import { singleRange, visitMinutes } from "@/lib/booking/pass-entry"
-import { exactVisits, preferenceOfDay, type PassPlan } from "@/lib/booking/pass-visits"
+import { exactVisits, preferenceOfDay, type PassPlan, type PlanKind } from "@/lib/booking/pass-visits"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { ServiceEntry } from "@/lib/booking/services"
 import { visitName } from "./booking-pass-model"
@@ -16,6 +16,8 @@ export type OffersFor = (key: string, minutes: number, town: string | null, from
 export interface OffersAsk {
   serviceKey: string
   zones: number
+  /** a Season Pass visit: its kind, so the live form asks the server for that visit's own open days */
+  pass?: PlanKind
 }
 
 export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
@@ -27,7 +29,7 @@ export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | nu
   const tomorrow = addDay(today, 1)
   if (plan)
     // a pass visit that is booked exactly takes a day AND a time like a single visit: where a calendar is shown a time is picked with it (Hannah, Dec 1 2026)
-    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes) }))
+    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes, { serviceKey: v.kind, zones, pass: v.kind }) }))
   const minutes = service.minutesFor?.(zones) ?? service.minutes ?? 60
   const { from, until } = singleRange(service, today, tomorrow, timing)
   return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until, { serviceKey: service.serviceKeys[0] ?? service.key, zones }) }]

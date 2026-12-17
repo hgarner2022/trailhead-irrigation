@@ -27,8 +27,10 @@ export interface PassRowsInput {
   blowoutPreference?: "earlier" | "recommended" | "later"
   /** pending for the checkout (the card step follows, so `sold_on` stays empty); active for a renewal on the card on file and for an office sale (sold today) */
   status: "pending" | "active"
-  /** where the pass was sold: the website checkout or the office */
-  source?: "checkout" | "office" | "renewal"
+  /** where the pass was sold: the website checkout, the booking form (`site`, the source every booking the form makes carries) or the office */
+  source?: "checkout" | "office" | "renewal" | "site"
+  /** the July inspection's own timing, when it was asked (the booking form asks it for an inspection that is months away) */
+  inspectionPreference?: "earlier" | "recommended" | "later"
   /** the job this pass renews (a renewal only) */
   renewsJobId?: string
   now: Date
@@ -43,6 +45,7 @@ export interface PassVisitsFor {
   zones: number
   turnOnPreference?: "earlier" | "recommended" | "later"
   blowoutPreference?: "earlier" | "recommended" | "later"
+  inspectionPreference?: "earlier" | "recommended" | "later"
 }
 
 /**
@@ -65,7 +68,7 @@ export async function makePassRows(db: Database, input: PassRowsInput): Promise<
       if (attempt === 2) throw error
     }
   }
-  await insertPassVisits(db, { ...record!, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference }, input.onSale, now)
+  await insertPassVisits(db, { ...record!, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference, inspectionPreference: input.inspectionPreference }, input.onSale, now)
   return record!
 }
 
@@ -86,7 +89,7 @@ export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale
         kind: v.key,
         window: windowLabel(v.key),
         status: "unscheduled" as const,
-        preference: v.key === "turn-on" ? pass.turnOnPreference : v.key === "blowout" ? pass.blowoutPreference : undefined,
+        preference: v.key === "turn-on" ? pass.turnOnPreference : v.key === "blowout" ? pass.blowoutPreference : pass.inspectionPreference,
         // needsCustomerHome is a note for Ryan; no visit waits for the customer to pick.
         awaitingPick: false,
       })),

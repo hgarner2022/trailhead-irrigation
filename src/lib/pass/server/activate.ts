@@ -55,10 +55,10 @@ export async function markPassActive(db: Database, pass: PassRecord, card: Saved
 const hasSaleEvent = async (db: Database, pass: PassRecord) =>
   Boolean((await db.select({ id: s.event.id }).from(s.event).where(and(eq(s.event.organizationId, pass.organizationId), eq(s.event.jobId, pass.jobId), eq(s.event.kind, "job.sold"))).limit(1))[0])
 
-/** The checkout's sale event, once per job: written when the job has none, under a fixed id so two racing calls write one. */
-async function recordCheckoutSale(db: Database, pass: PassRecord, now: Date, who: string): Promise<void> {
+/** A website sale's event (the checkout's, or the booking form's pass path), once per job: written when the job has none, under a fixed id so two racing calls write one. `more` adds to its detail. */
+export async function recordCheckoutSale(db: Database, pass: PassRecord, now: Date, who: string, more: Record<string, unknown> = {}): Promise<void> {
   if (await hasSaleEvent(db, pass)) return
-  await recordEvent(db, { id: `evt_sold_${pass.jobId}`, organizationId: pass.organizationId, about: "job", aboutId: pass.jobId, customerId: pass.customerId, jobId: pass.jobId, kind: "job.sold", detail: { source: "website", name: "Season Pass", passNumber: pass.number }, who, at: now })
+  await recordEvent(db, { id: `evt_sold_${pass.jobId}`, organizationId: pass.organizationId, about: "job", aboutId: pass.jobId, customerId: pass.customerId, jobId: pass.jobId, kind: "job.sold", detail: { source: "website", name: "Season Pass", passNumber: pass.number, ...more }, who, at: now })
 }
 
 /**

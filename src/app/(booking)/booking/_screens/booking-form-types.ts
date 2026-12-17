@@ -13,6 +13,7 @@ import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_scree
 import type { CardChoice, Extras, FormStep } from "./booking-form-model"
 import type { ReactNode } from "react"
 import type { OffersFor } from "./booking-groups"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 
 // The booking form's public shapes: what it tells its host when a day is booked (`Booked`), what it reports on every step (`BookingProgress`) and the props a story or the walkthrough gives it.
 
@@ -104,6 +105,30 @@ export interface BookRequest {
   consent: GivenConsent
 }
 
+/**
+ * What the live form hands its host when "Reserve my Season Pass" is pressed: the yard, the add-on, and each visit as the customer left it (`BookedPassVisit`: the day and exact time picked for a
+ * visit that is open now, the timing preference for any other), with next spring's turn-on preference when the pass asked it (`renewal`). The host turns it into the `bookings.createPass` call;
+ * the server decides again which visits the pass holds.
+ */
+export interface PassBookRequest {
+  zones: number
+  inspection: boolean
+  street: string
+  zip: string
+  city: string
+  visits: BookedPassVisit[]
+  renewal: { kind: PlanKind; preference: TimingPreference }[]
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  channel: ContactChannel
+  mustBeHome: boolean
+  controller: string
+  note: string
+  card: "saved" | "skipped" | "file" | null
+}
+
 /** The host's answer: booked, or the sentence to show on the review step. */
 export type BookResult = { ok: true } | { ok: false; message: string }
 
@@ -118,6 +143,8 @@ export interface BookingProgress {
   firstName: string
   email: string
   pick: DayTimePick | undefined
+  /** a Season Pass: the day and time held for each visit that is booked on a day now, by visit kind; empty for any other service */
+  passPicks: Record<string, DayTimePick>
 }
 
 export interface BookingFormProps {
@@ -151,6 +178,10 @@ export interface BookingFormProps {
   onStep?: (info: BookingProgress) => void
   /** the live form: makes the booking when Book is pressed on the review step, and answers whether it went through; a refusal stays on the review step with its sentence. Absent in Storybook, where nothing is saved. */
   onBook?: (request: BookRequest) => Promise<BookResult>
+  /** the live form: buys the Season Pass when "Reserve my Season Pass" is pressed on the review step; a refusal stays there with its sentence. Absent, a pass has no write (the stories save nothing). */
+  onBookPass?: (request: PassBookRequest) => Promise<BookResult>
+  /** the live form: the season dates and timing numbers as the server reads them (`loadSeasonTiming`), so the form and the sale hold one rule; absent, the form reads them from the catalogue and `seasonPass` */
+  timing?: SeasonTiming
   /** the live form: Stripe's card form for the card step, given what the host needs to make the session; absent in Storybook, where the card form is drawn */
   cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: () => void }) => ReactNode
   /** the live form takes no photos yet */

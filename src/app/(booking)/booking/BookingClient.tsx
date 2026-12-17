@@ -7,13 +7,15 @@ import { bookableOf, bookingCatalogue } from "@/lib/booking/services"
 import type { ServiceDef } from "@/lib/services"
 import { StripeCard } from "@/app/(checkout)/season-pass/checkout/_screens/StripeCard"
 import { BookingForm } from "./_screens/BookingForm"
-import type { BookingProgress, BookRequest } from "./_screens/booking-form-types"
+import type { BookingProgress, BookRequest, PassBookRequest } from "./_screens/booking-form-types"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { OffersFor } from "./_screens/booking-groups"
-import { beginBookingCard, createBooking, holdSlot, loadOffers } from "./actions"
+import { beginBookingCard, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers } from "./actions"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
 // customer leaves the day step (and again on every later step), the card step is Stripe's own form, and Book on the review step makes the booking. A browser keeps one key for the whole booking: the same key
-// names the hold, the card step and the booking, and a repeated press of Book answers the booking already made.
+// names the hold, the card step and the booking, and a repeated press of Book answers the booking already made. A Season Pass goes the same way: each visit that is booked on a day now asks the
+// server for its own open days, every tapped time is held together, and "Reserve my Season Pass" makes the sale (`bookings.createPass`).
 
 /** What the calendar shows while a service's open days are still on their way: one day with one time, so the form does not read it as "no day is open". */
 const LOADING: DayTimeOffer[] = [{ day: "9999-12-31", times: [{ start: "12:00" }] }]
@@ -27,6 +29,10 @@ export interface BookingClientProps {
   stripeKey?: string
   initialService?: string
   initialZones?: number
+  /** the season dates and timing numbers as the server reads them, so the form's plan and the sale's are one */
+  timing?: SeasonTiming
+  /** the visitor asked for the Season Pass by name (`?service=season-pass`): the pass is chosen already */
+  passEntry?: boolean
 }
 
 function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: () => void }) {
@@ -45,9 +51,11 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
   return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={onSaved} /> : <></>
 }
 
-export function BookingClient({ services, today, stripeKey, initialService, initialZones }: BookingClientProps) {
-  // What this form books today: the services set to Book a day, one visit each (the Season Pass has its own checkout; requests come with Stage 2 step 3).
-  const catalogue = useMemo(() => bookableOf(bookingCatalogue(services)).filter((e) => e.kind === "day"), [services])
+export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry }: BookingClientProps) {
+  // What this form books today: the services set to Book a day, one visit each, and the Season Pass (requests come with Stage 2 step 3). A pass is paid by a card on file, so it is offered
+  // only where the card step can save one.
+  const sellsPass = Boolean(stripeKey)
+  const catalogue = useMemo(() => bookableOf(bookingCatalogue(services)).filter((e) => e.kind === "day" || (e.kind === "pass" && sellsPass)), [services, sellsPass])
   const [offers, setOffers] = useState<Record<string, DayTimeOffer[]>>({})
   const asked = useRef(new Set<string>())
   const clientKey = useRef(newKey())
@@ -56,11 +64,12 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const offersFor: OffersFor = useCallback(
     (_key, _minutes, town, from, until, ask) => {
       if (!ask || !town) return []
-      const id = `${ask.serviceKey}|${ask.zones}|${town}|${from ?? ""}|${until ?? ""}`
+      const id = `${ask.pass ? "pass:" : ""}${ask.serviceKey}|${ask.zones}|${town}|${from ?? ""}|${until ?? ""}`
       if (offers[id]) return offers[id]
       if (!asked.current.has(id)) {
         asked.current.add(id)
-        void loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until })
+        // a pass visit's days are the server's own: it decides the window from the season dates Settings holds
+        void (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until }))
           .catch(() => [] as DayTimeOffer[])
           .then((list) => setOffers((o) => ({ ...o, [id]: list })))
       }
@@ -74,7 +83,14 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const onStep = useCallback(
     (info: BookingProgress) => {
       const { pick, service, town } = info
-      if (info.step === "day" || info.step === "done" || !pick?.day || !pick.start || !service || !town) return
+      if (info.step === "day" || info.step === "done" || !service || !town) return
+      if (service.kind === "pass") {
+        // every time tapped for the pass's visits is held together, and renewed together
+        const slots = Object.entries(info.passPicks).flatMap(([kind, p]) => (p.day && p.start ? [{ kind: kind as "turn-on" | "inspection" | "blowout", day: p.day, start: p.start }] : []))
+        if (slots.length) void holdPassSlots({ clientKey: clientKey.current, zones: info.zones, town, slots })
+        return
+      }
+      if (!pick?.day || !pick.start) return
       held.current = `${pick.day}|${pick.start}`
       void holdSlot({ clientKey: clientKey.current, serviceKey: service.serviceKeys[0] ?? service.key, zones: service.perZone ? info.zones : undefined, town, day: pick.day, start: pick.start })
     },
@@ -82,6 +98,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   )
 
   const onBook = useCallback((request: BookRequest) => createBooking(request, clientKey.current, sessionRef.current), [])
+  const onBookPass = useCallback((request: PassBookRequest) => createPassBooking(request, clientKey.current, sessionRef.current), [])
 
   return (
     <BookingForm
@@ -93,6 +110,9 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       offersFor={offersFor}
       onStep={onStep}
       onBook={onBook}
+      onBookPass={onBookPass}
+      timing={timing}
+      passEntry={passEntry && sellsPass ? { zones: initialZones } : undefined}
       photosOff
       initial={{ ...(initialService ? { service: initialService } : {}), ...(initialZones ? { fields: { zones: initialZones } } : {}) }}
       cardSlot={({ email, firstName, lastName, onSaved }) =>

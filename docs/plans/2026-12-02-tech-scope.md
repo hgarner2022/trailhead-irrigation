@@ -71,6 +71,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `areas.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.cancel` | POST `write` | No | Refused: the legacy alias of `jobs.cancel`, which a tech uses instead. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.create` | POST `write` | No | Refused (not implemented; the checkout's). | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.createPass` | POST `write` | No | Refused: the public booking form's Season Pass sale; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.passDays` | GET `read` | No | Refused: the public booking form's calendar for a pass visit; a tech reads open times with `schedule.slots` and `schedule.findTime`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.consents.list` | GET `read` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.consents.record` | POST `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.create` | POST `write` | Yes, own rows | Makes a new record; `admitCreated`, then the `customer.edited` (created) event names the tech. | `reads and edits their customer and its property`; sweep |
