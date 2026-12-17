@@ -10,7 +10,7 @@ import { ProductsServicesReport } from "./ProductsServicesReport"
 import type { ReportId } from "./report-list"
 import { QUOTE_SPECS, REQUEST_SPECS } from "./report-quotes-world"
 import { passTotals } from "./report-models"
-import { TODAY, WORLD, WORLD_REVENUE } from "./report-world"
+import { APP_START, TODAY, WORLD, WORLD_REVENUE, WORLD_WORK } from "./report-world"
 
 // The Reports prototype over its one sample world: the home, and each report as its own page. `start` is the page a story opens on. With
 // `walk` the home's rows and figures open their report in place and "‹ Reports" comes back, so the owner can click through all of it in one
@@ -24,8 +24,8 @@ export function ReportsPrototype({ start = null, walk = false }: { start?: Repor
   const back = walk ? () => setPage(null) : undefined
   if (page === "revenue") return <RevenueReport revenue={WORLD_REVENUE} today={TODAY} onBack={back} />
   if (page === "aged-receivables") return <AgedReceivablesReport unpaid={WORLD.unpaid} today={TODAY} onBack={back} />
-  if (page === "products-services") return <ProductsServicesReport visits={WORLD.visits} today={TODAY} onBack={back} />
-  if (page === "quotes") return <QuotesReport quotes={QUOTE_SPECS} requests={REQUEST_SPECS} today={TODAY} onBack={back} />
+  if (page === "products-services") return <ProductsServicesReport visits={WORLD_WORK} today={TODAY} since={APP_START} onBack={back} />
+  if (page === "quotes") return <QuotesReport quotes={QUOTE_SPECS} requests={REQUEST_SPECS} today={TODAY} since={APP_START} onBack={back} />
   if (page === "season-pass") return <SeasonPassReport passes={WORLD.passes} season={SEASON} today={TODAY} onBack={back} />
   return <ReportsHome revenue={WORLD_REVENUE} unpaid={WORLD.unpaid} today={TODAY} passes={{ season: SEASON, now: passTotals(WORLD.passes, SEASON).passes, then: passTotals(WORLD.passes, SEASON - 1).passes }} onOpen={walk ? setPage : undefined} />
 }

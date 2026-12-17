@@ -10,35 +10,37 @@ import { StatusPill } from "@/components/blocks/StatusPill"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { recordHref } from "@/components/blocks/record-preview-model"
 import { money, shortDate } from "@/lib/admin/format"
-import { REPORTS, plural, reportsCrumb } from "./report-list"
+import type { PassReportRow } from "@/lib/reports/season-pass-facts"
+import { REPORTS, TOWNS, plural, reportsCrumb } from "./report-list"
 import { PASS_FROM_WORDS, PASS_NEXT_WORDS, carryOn, passTotals } from "./report-models"
-import { TOWNS, type WorldPass } from "./report-world"
 
 // Season Pass: this season against last, and what became of last season's passes. A pass carries on by itself once its visits are all finished
 // (Dec 16 2026): there is no renewal offer and nobody is asked, so a pass of last season carried on, still has a visit ahead (it carries on
 // when that visit is finished), or was canceled. The first band is this season with last season under each figure; the second is last
 // season's passes. The table is every pass, this season's first shown, one link a row: the customer's name opens the pass's job. Committed is
-// the price of the pass's visits; collected is counted the day each visit was paid. Pure props.
+// the price of the pass's visits; collected is counted the day each visit was paid. Pure props: the passes are the facts `reports.seasonPass`
+// answers (the live page), or the sample world in the same shape (the prototype).
 
 const CARD: GridCardSlots = { line: ["pass", "town"], state: "status", when: ["visits", "carried"], money: "committed" }
-const sum = (f: (p: WorldPass) => number) => (rows: object[]) => money((rows as WorldPass[]).reduce((n, p) => n + f(p), 0))
-const carriedWords = (p: WorldPass) => (p.next ? PASS_NEXT_WORDS[p.next] : PASS_FROM_WORDS[p.from])
-const statusWords = (p: WorldPass) => (p.canceledOn ? "Canceled" : p.cardFailed ? "Failed" : "Active")
+const sum = (f: (p: PassReportRow) => number) => (rows: object[]) => money((rows as PassReportRow[]).reduce((n, p) => n + f(p), 0))
+const carriedWords = (p: PassReportRow) => (p.next ? PASS_NEXT_WORDS[p.next] : PASS_FROM_WORDS[p.from])
+/** the Status filter's value; the pill reads Canceled, Card failed, Expired (the season's year is over: `passStatus` lapsed) or Active */
+const statusWords = (p: PassReportRow) => (p.canceledOn ? "Canceled" : p.cardFailed ? "Failed" : p.expired ? "Expired" : "Active")
 
-const COLUMNS: GridColumnDef<WorldPass>[] = [
-  { id: "customer", accessorFn: (p) => `${p.customer.name} ${p.customer.street} ${p.number}`, header: "Customer", meta: { href: (p) => recordHref.job((p as WorldPass).id), csv: (p) => (p as WorldPass).customer.name }, cell: ({ row }) => <span className="whitespace-nowrap">{row.original.customer.name}</span> },
+const COLUMNS: GridColumnDef<PassReportRow>[] = [
+  { id: "customer", accessorFn: (p) => `${p.customer.name} ${p.customer.street} ${p.number}`, header: "Customer", meta: { href: (p) => recordHref.job((p as PassReportRow).id), csv: (p) => (p as PassReportRow).customer.name }, cell: ({ row }) => <span className="whitespace-nowrap">{row.original.customer.name}</span> },
   { id: "pass", accessorFn: (p) => p.number, header: "Pass", cell: ({ row }) => <span className="whitespace-nowrap">{row.original.number}</span> },
   { id: "town", accessorFn: (p) => p.customer.town, header: "Town" },
   { id: "season", accessorFn: (p) => String(p.season), header: "Season" },
-  { id: "status", accessorFn: statusWords, header: "Status", cell: ({ row: { original: p } }) => (p.canceledOn ? <StatusPill status="cancelled" label="Canceled" /> : p.cardFailed ? <StatusPill status="failed" label="Card failed" /> : <StatusPill status="active" />) },
-  { id: "visits", accessorFn: (p) => p.visitsDone, header: "Visits", meta: { csv: (p) => `${(p as WorldPass).visitsDone} of ${(p as WorldPass).visitsTotal} complete` }, cell: ({ row: { original: p } }) => <span className="whitespace-nowrap">{`${p.visitsDone} of ${p.visitsTotal} complete`}</span> },
+  { id: "status", accessorFn: statusWords, header: "Status", cell: ({ row: { original: p } }) => (p.canceledOn ? <StatusPill status="cancelled" label="Canceled" /> : p.cardFailed ? <StatusPill status="failed" label="Card failed" /> : p.expired ? <StatusPill status="lapsed" /> : <StatusPill status="active" />) },
+  { id: "visits", accessorFn: (p) => p.visitsDone, header: "Visits", meta: { csv: (p) => `${(p as PassReportRow).visitsDone} of ${(p as PassReportRow).visitsTotal} complete` }, cell: ({ row: { original: p } }) => <span className="whitespace-nowrap">{`${p.visitsDone} of ${p.visitsTotal} complete`}</span> },
   { id: "committed", accessorFn: (p) => p.committed, header: "Committed", meta: { align: "right", total: sum((p) => p.committed) }, cell: ({ row }) => money(row.original.committed) },
   { id: "collected", accessorFn: (p) => p.collected, header: "Collected", meta: { align: "right", total: sum((p) => p.collected) }, cell: ({ row }) => money(row.original.collected) },
   { id: "carried", accessorFn: carriedWords, header: "Carried on", cell: ({ row }) => <span className="whitespace-nowrap">{carriedWords(row.original)}</span> },
 ]
 
 export interface SeasonPassReportProps {
-  passes: readonly WorldPass[]
+  passes: readonly PassReportRow[]
   /** this season: 2027 */
   season: number
   today: string
@@ -87,7 +89,7 @@ export function SeasonPassReport({ passes, season, today, onBack }: SeasonPassRe
         search={{ column: "customer", placeholder: "Search by name or pass" }}
         filters={[
           { column: "season", label: "Season", options: [season, last].map((s) => ({ value: String(s), label: String(s) })) },
-          { column: "status", label: "Status", options: ["Active", "Canceled", "Failed"].map((s) => ({ value: s, label: s === "Failed" ? "Card failed" : s })) },
+          { column: "status", label: "Status", options: ["Active", "Canceled", "Failed", ...(rows.some((p) => statusWords(p) === "Expired") ? ["Expired"] : [])].map((s) => ({ value: s, label: s === "Failed" ? "Card failed" : s })) },
           { column: "carried", label: "Carried on", options: ["Carried on", "New", "A visit still ahead", "Canceled"].map((s) => ({ value: s, label: s })) },
           { column: "town", label: "Town", options: TOWNS.map((t) => ({ value: t, label: t })) },
         ]}

@@ -56,7 +56,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 
 ## Every handler
 
-99 handlers in `src/api/v1/index.ts`: 34 denied, 3 open, 8 filtered, 54 checked record by record. "Sweep" is
+102 handlers in `src/api/v1/index.ts`: 37 denied, 3 open, 8 filtered, 54 checked record by record. "Sweep" is
 `the sweep: every handler, as a tech, against a colleague's records` in `src/api/v1/tech-scope.test.ts`; the other names are tests in the same file.
 
 | Handler | Method, scope | Tech allowed? | How visibility is checked | Test |
@@ -156,6 +156,9 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `services.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `settings.changes.list` | GET `read` | No | Refused: the change log names who changed what. | `keeps the admin-only calls closed to a tech`; sweep |
 | `reports.revenue` | GET `read` | No | Refused: Reports is an admin's. A tech's own payments would be a part of the picture, read as the whole. | `keeps the admin-only calls closed to a tech`; sweep |
+| `reports.productsAndServices` | GET `read` | No | Refused: Reports is an admin's. A tech's own visits would be a part of the picture, read as the whole. | `keeps the admin-only calls closed to a tech`; sweep |
+| `reports.quotes` | GET `read` | No | Refused: Reports is an admin's. A tech sees only the quotes they made and no request. | `keeps the admin-only calls closed to a tech`; sweep |
+| `reports.seasonPass` | GET `read` | No | Refused: Reports is an admin's. It names every pass holder and what each has paid. | `keeps the admin-only calls closed to a tech`; sweep |
 | `settings.get` | GET `read` | Yes | Read only. The screens price, tax and place from it (windows, billing, templates); it holds no key or secret. Writing is denied. | sweep (answer holds nothing of a colleague's) |
 | `settings.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `visits.areaDays` | GET `read` | Yes, own records | Visit checked; the offers are cut to the tech's own starts (`ownOffers`). | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |

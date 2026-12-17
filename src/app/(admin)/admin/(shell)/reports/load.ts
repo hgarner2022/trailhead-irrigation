@@ -2,22 +2,38 @@ import "server-only"
 import type { Ctx } from "@/api/core/context"
 import { callApi } from "@/api/core/call"
 import { customersGet } from "@/api/v1/customers/handlers"
+import { reportsProductsAndServices } from "@/api/v1/reports/products-and-services"
+import { reportsQuotes } from "@/api/v1/reports/quotes"
 import { reportsRevenue } from "@/api/v1/reports/revenue"
+import { reportsSeasonPass } from "@/api/v1/reports/season-pass"
 import { today } from "@/api/v1/shared"
 import type { UnpaidItem } from "@/app/(admin)/admin/_screens/design/reports/aging"
 import type { InvoiceContact } from "@/app/(admin)/admin/_screens/invoices/invoice-actions-types"
 import { unpaidItemsOf } from "@/app/(admin)/admin/_screens/reports/reports-live"
 import { getLiveAdminData } from "@/lib/admin/live"
 import { formatPhone } from "@/lib/format/contact"
+import type { QuoteReportFacts } from "@/lib/reports/quote-facts"
 import type { RevenueFacts } from "@/lib/reports/revenue-facts"
+import type { SeasonPassFacts } from "@/lib/reports/season-pass-facts"
+import type { WorkFacts } from "@/lib/reports/work-facts"
 import { loadInvoiceList } from "../invoices/load"
 
-// What the Reports pages read, each through the API's own handlers as the signed-in person: money that came in (`reports.revenue`), and
-// everything unpaid (the Invoices list's rows and the admin data's jobs, put together by the one translator). Admin only: the pages send
-// a tech Home before any of this runs, and `reports.revenue` refuses one.
+// What the Reports pages read, each through the API's own handlers as the signed-in person: money that came in (`reports.revenue`),
+// everything unpaid (the Invoices list's rows and the admin data's jobs, put together by the one translator), work done
+// (`reports.productsAndServices`), requests and quotes (`reports.quotes`) and the Season Passes (`reports.seasonPass`). Admin only: the
+// pages send a tech Home before any of this runs, and every `reports.*` handler refuses one.
 
 /** Money that came in: the app's own payments, Jobber's months and the app's first day. */
 export const loadRevenue = async (ctx: Ctx): Promise<RevenueFacts> => callApi(ctx, reportsRevenue, {})
+
+/** Work done: every complete visit on the day it was complete, by service and town, at the price of its lines. */
+export const loadWork = async (ctx: Ctx): Promise<WorkFacts> => callApi(ctx, reportsProductsAndServices, {})
+
+/** Requests by the day each came in and what it became; quotes by the day each was sent and how it was answered. */
+export const loadQuotes = async (ctx: Ctx): Promise<QuoteReportFacts> => callApi(ctx, reportsQuotes, {})
+
+/** The Season Passes of this season and last. */
+export const loadPasses = async (ctx: Ctx): Promise<SeasonPassFacts> => callApi(ctx, reportsSeasonPass, {})
 
 /** Everything unpaid as of today, and today (the Mountain day). */
 export async function loadUnpaid(ctx: Ctx): Promise<{ unpaid: UnpaidItem[]; today: string }> {

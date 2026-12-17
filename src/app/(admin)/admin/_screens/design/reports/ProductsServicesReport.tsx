@@ -13,14 +13,15 @@ import { choiceOf, rangePresets, type RangeChoice } from "@/components/blocks/da
 import { money } from "@/lib/admin/format"
 import { PhoneLabel, RowName } from "./report-cells"
 import { REPORTS, plural, reportsCrumb } from "./report-list"
+import type { WorkVisit } from "@/lib/reports/work-facts"
 import { workRows, workTotals, type WorkBy, type WorkRow, type WorkType } from "./report-models"
-import { APP_START, type WorldVisit } from "./report-world"
 
 // Products and services, with a By town switch (the question a seasonal shop acts on: which work, and which towns, earn the money). Counted on COMPLETE visits, on
 // the day each was complete, at the price of its lines, paid or not (decision 1: work done is never mixed with money in), and the page says so.
 // One switch, By service or By town, over the same visits; a date range; one chip, Job type (Season Pass, One-off). Revenue, visits and the
 // average per visit, with each row's share of the revenue, the largest first, and a total row. A row is a service or a town, not a record,
-// so nothing in it is a link. No costs, so this is revenue and never profit (decision 4). Pure props.
+// so nothing in it is a link. No costs, so this is revenue and never profit (decision 4). Pure props: the visits are the facts
+// `reports.productsAndServices` answers (the live page), or the sample world in the same shape (the prototype).
 
 const VIEWS = [{ value: "service", label: "By service" }, { value: "town", label: "By town" }] as const
 const TYPES = [{ value: "pass", label: "Season Pass" }, { value: "one-off", label: "One-off" }] as const
@@ -37,13 +38,15 @@ const columnsFor = (by: WorkBy): GridColumnDef<WorkRow>[] => [
 ]
 
 export interface ProductsServicesReportProps {
-  visits: readonly WorldVisit[]
+  visits: readonly WorkVisit[]
   today: string
+  /** the first day the range may reach back to: the first complete visit; today while there is none */
+  since?: string | null
   initialBy?: WorkBy
   onBack?: () => void
 }
 
-export function ProductsServicesReport({ visits, today, initialBy = "service", onBack }: ProductsServicesReportProps) {
+export function ProductsServicesReport({ visits, today, since, initialBy = "service", onBack }: ProductsServicesReportProps) {
   const presets = useMemo(() => rangePresets(today), [today])
   const [by, setBy] = useState<WorkBy>(initialBy)
   const [types, setTypes] = useState<WorkType[]>([])
@@ -61,7 +64,7 @@ export function ProductsServicesReport({ visits, today, initialBy = "service", o
       title={REPORTS["products-services"].name}
       question={REPORTS["products-services"].line}
       crumb={reportsCrumb(onBack)}
-      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={APP_START} max={today} />}
+      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={since ?? today} max={today} />}
       controls={
         <>
           <SegmentedControl label="Group by" compact options={VIEWS} value={by} onChange={(v) => setBy(v as WorkBy)} />

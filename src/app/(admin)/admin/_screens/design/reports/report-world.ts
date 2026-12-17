@@ -1,6 +1,8 @@
 import { INVOICE_ROWS, TODAY as INVOICE_TODAY, type InvoiceListRow } from "../invoice-fixtures"
 import type { RevenueFacts } from "@/lib/reports/revenue-facts"
 import type { UnpaidItem } from "./aging"
+import type { WorkVisit } from "@/lib/reports/work-facts"
+import { TOWNS } from "./report-list"
 import { QUOTE_SPECS } from "./report-quotes-world"
 
 // The ONE sample world every Reports prototype page reads (Dec 16 2026; Storybook only, nothing is fetched). Today is Thursday, Nov 12, 2026, the
@@ -12,7 +14,7 @@ import { QUOTE_SPECS } from "./report-quotes-world"
 export const TODAY = INVOICE_TODAY
 /** the first day the app has its own payments and visits (the sample world's first payment is that day or after; the facts say this day) */
 export const APP_START = "2026-04-01"
-export const TOWNS = ["Erie", "Longmont", "Lafayette", "Louisville", "Broomfield", "Firestone"] as const
+export { TOWNS }
 export type Town = (typeof TOWNS)[number]
 export type ServiceKey = "turn-on" | "inspection" | "blowout" | "repair" | "rachio-install" | "install"
 export const SERVICE_ORDER: readonly ServiceKey[] = ["turn-on", "inspection", "blowout", "repair", "rachio-install", "install"]
@@ -152,6 +154,8 @@ function passesOf(customers: WorldCustomer[], visits: WorldVisit[], payments: Wo
 }
 
 export const WORLD: World = build()
+/** the sample world's complete visits as the Products and services report reads them (`reports.productsAndServices`): the service by its line name, the town, the amount */
+export const WORLD_WORK: WorkVisit[] = WORLD.visits.map((v) => ({ id: v.id, day: v.day, service: SERVICE_NAME[v.service], town: v.customer.town, amount: v.amount, pass: v.pass }))
 /** the sample world as the Revenue report and the home read it: its payments, Jobber's months and the app's first day */
 
 /** Jobber's history: month totals by invoice date, Dec 2024 to Mar 2026. Nothing finer exists, so it has no weeks and no way it was paid. */

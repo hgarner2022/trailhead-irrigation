@@ -533,9 +533,11 @@ test("Cancel and text the customer queues one canceled-by-us text and cancels th
   await expect(page.getByRole("dialog", { name: "Ned Quill" })).toContainText("customer told by text")
 })
 
-// 15. Reports: the home leads with revenue by month and lists the reports that are real; Aged receivables shows an invoice that is past due.
-// The invoice is this test's own (Rhea Calloway), its days counted from today, so no other walk-through and no date changes what it reads.
-test("Reports opens on revenue by month, and Aged receivables lists a past due invoice", async ({ page }) => {
+// 15. Reports: the home leads with revenue by month and lists the five reports; Aged receivables shows an invoice that is past due; Products
+// and services, Quotes and Season Pass open on real data. The invoice and the Season Pass are this test's own (Rhea Calloway), their days
+// counted from today, so no other walk-through and no date changes what they read: the pass is of the season today is in (it rolls on
+// November 1) and its one visit was complete and paid today, which is always inside "This year".
+test("Reports lists five reports; Aged receivables, Products and services, Quotes and Season Pass read real data", async ({ page }) => {
   const RHEA = { id: "cus_e2e_rhea", job: "job_e2e_rhea", visit: "vis_e2e_rhea", invoice: "inv_e2e_rhea", number: "INV-2026-0951" }
   const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
   await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, 'Rhea', 'Calloway', 'rhea.calloway@e2e-customers.test', '+13035550151')", [RHEA.id, ORG_ID])
@@ -545,14 +547,50 @@ test("Reports opens on revenue by month, and Aged receivables lists a past due i
   await sql("insert into line_item (id, organization_id, job_id, service_id, visit_id, name, unit_price) values ('li_e2e_rhea', $1, $2, $3, $4, 'Repair', 145)", [ORG_ID, RHEA.job, svc!.id, RHEA.visit])
   await sql("insert into invoice (id, organization_id, job_id, customer_id, number, lines, amount, tax, total, sent_on, due_on) values ($1, $2, $3, $4, $5, $6::jsonb, 145, 0, 145, $7, $8)", [RHEA.invoice, ORG_ID, RHEA.job, RHEA.id, RHEA.number, JSON.stringify([{ name: "Repair", description: null, quantity: 1, unitPrice: 145, taxable: false, visitId: RHEA.visit }]), dayFromToday(-20), dayFromToday(-6)])
 
+  // Rhea's Season Pass of this season: one visit, a spring turn-on, complete and paid by check today
+  const today = dayFromToday(0)
+  const season = Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 11 ? 1 : 0)
+  const PASS = { job: "job_e2e_rhea_pass", visit: "vis_e2e_rhea_pass", number: "TP-E2E-15" }
+  await sql("insert into job (id, organization_id, customer_id, property_id, source, season, pass_number, sold_on) values ($1, $2, $3, $4, 'office', $5, $6, $7)", [PASS.job, ORG_ID, RHEA.id, `prop_${RHEA.id}`, season, PASS.number, today])
+  await sql("insert into visit (id, organization_id, job_id, customer_id, property_id, kind, status, person_id, scheduled_on, start_time, duration_minutes, stop_order, completed_on) values ($1, $2, $3, $4, $5, 'turn-on', 'completed', $6, $7, '08:00', 60, 1, $7)", [PASS.visit, ORG_ID, PASS.job, RHEA.id, `prop_${RHEA.id}`, OWNER.id, today])
+  await sql("insert into line_item (id, organization_id, job_id, visit_id, name, unit_price) values ('li_e2e_rhea_pass', $1, $2, $3, 'Spring turn-on', 165)", [ORG_ID, PASS.job, PASS.visit])
+  await sql("insert into charge (id, organization_id, job_id, customer_id, visit_id, paid_on, amount, status, method) values ('ch_e2e_rhea_pass', $1, $2, $3, $4, $5, 165, 'succeeded', 'check')", [ORG_ID, PASS.job, RHEA.id, PASS.visit, today])
+
   await page.goto("/admin/reports")
   await settled(page)
   await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible()
   await expect(page.getByRole("link", { name: /Revenue by month/ })).toBeVisible()
   await expect(page.locator("[data-slot=paired-bars]")).toBeVisible()
-  // only the reports that are real are listed
+  // the five reports, in Jobber's groups, and the Season Passes figure that opens its report
   const list = page.getByRole("navigation", { name: "Reports" })
-  await expect(list.getByRole("link")).toHaveCount(2)
+  await expect(list.getByRole("link")).toHaveCount(5)
+  await expect(page.getByRole("link", { name: /Season Passes/ })).toHaveAttribute("href", "/admin/reports/season-pass")
+
+  await list.getByRole("link", { name: /Products and services/ }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Products and services" })).toBeVisible()
+  await expect(page.getByText(/Counted on complete visits/)).toBeVisible()
+  await expect(page.getByRole("row", { name: /Spring turn-on/ })).toBeVisible()
+  await page.getByRole("radio", { name: "By town" }).click()
+  await expect(page.getByRole("row", { name: /Erie/ })).toBeVisible()
+
+  await page.goto("/admin/reports/quotes")
+  await settled(page)
+  await expect(page.getByRole("heading", { level: 1, name: "Quotes" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2, name: "Requests" })).toBeVisible()
+  await expect(page.getByText("Conversion rate").first()).toBeVisible()
+
+  await page.goto("/admin/reports/season-pass")
+  await settled(page)
+  await expect(page.getByRole("heading", { level: 1, name: "Season Pass" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2, name: `Season ${season}`, exact: true })).toBeVisible()
+  const pass = page.getByRole("row", { name: /Rhea Calloway/ })
+  await expect(pass).toContainText(PASS.number)
+  await expect(pass).toContainText("1 of 1 complete")
+  await expect(pass).toContainText("$165")
+  await expect(pass.getByRole("link", { name: "Rhea Calloway" })).toHaveAttribute("href", `/admin/jobs/${PASS.job}`)
+
+  await page.goto("/admin/reports")
+  await settled(page)
   await list.getByRole("link", { name: /Aged receivables/ }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Aged receivables" })).toBeVisible()
   const row = page.getByRole("row", { name: /Rhea Calloway/ })

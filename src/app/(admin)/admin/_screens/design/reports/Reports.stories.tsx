@@ -6,7 +6,7 @@ import { ReportsPrototype } from "./ReportsPrototype"
 import { AgedReceivablesReport } from "./AgedReceivablesReport"
 import { ProductsServicesReport } from "./ProductsServicesReport"
 import type { ReportId } from "./report-list"
-import { TODAY, WORLD, WORLD_INVOICE_ROWS, WORLD_REVENUE } from "./report-world"
+import { APP_START, TODAY, WORLD, WORLD_INVOICE_ROWS, WORLD_REVENUE, WORLD_WORK } from "./report-world"
 
 // Reports, the prototype (Dec 16 2026; research in docs/plans/2026-12-14-reports-research.md, the decisions at its end): the home and five
 // reports, each at 1280 (Laptop) and 375 (Phone), over ONE sample world (today is Thursday, Nov 12, 2026). Pure screens over fixtures:
@@ -111,7 +111,7 @@ export const ProductsServices: Story = {
   },
 }
 export const ProductsServicesPhone: Story = { ...page("products-services", phone), name: "Products and services, phone" }
-export const ProductsServicesByTown: Story = { name: "Products and services, by town", globals: laptop, render: () => shell(<ProductsServicesReport visits={WORLD.visits} today={TODAY} initialBy="town" />) }
+export const ProductsServicesByTown: Story = { name: "Products and services, by town", globals: laptop, render: () => shell(<ProductsServicesReport visits={WORLD_WORK} today={TODAY} since={APP_START} initialBy="town" />) }
 export const ProductsServicesByTownPhone: Story = { ...ProductsServicesByTown, name: "Products and services, by town, phone", globals: phone }
 
 /** Requests and what each became, quotes with Jobber's conversion rate and the days to a decision, then the months sent with dollars sent against dollars approved. */
