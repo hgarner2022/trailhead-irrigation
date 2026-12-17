@@ -115,3 +115,19 @@ export const Active: Story = {
   },
 }
 export const ActivePhone: Story = { args: { data: active }, globals: phone }
+
+// Joe's check was refunded in full: his job reads Refunded (Hannah, Nov 19 2026: never Unpaid), and the Billing filter's Refunded shows it alone.
+const refunded = {
+  ...jobsData,
+  jobs: jobsData.jobs!.map((j) => (j.id === "job-e" ? { ...j, money: undefined, payments: [...(j.payments ?? []), { id: "ref-joe", jobId: "job-e", visitId: "office-paid", amount: -145, method: "check", status: "succeeded" as const, paidOn: "2026-11-12", refundsPaymentId: "pay-joe" }] } : j)),
+}
+
+/** The Billing filter on Refunded: the one job whose payment came back in full. */
+export const Refunded: Story = {
+  args: { data: refunded, defaultFilters: [{ column: "billing", values: ["refunded"] }] },
+  globals: wide,
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("Refunded")).length).toBeGreaterThan(0)
+  },
+}
+export const RefundedPhone: Story = { args: { data: refunded, defaultFilters: [{ column: "billing", values: ["refunded"] }] }, globals: phone }

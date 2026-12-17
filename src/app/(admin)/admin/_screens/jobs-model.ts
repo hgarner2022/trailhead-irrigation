@@ -10,7 +10,7 @@ import { money, shortDate, TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
-import { jobMoney as moneyOfJob, METHOD_WORDS } from "@/lib/money/words"
+import { jobMoney as moneyOfJob, METHOD_WORDS, refundWord } from "@/lib/money/words"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { SERVICE_LIST, type ServiceKind } from "@/lib/services"
 import { serviceGroups, type ServiceGroup } from "./new-job-model"
@@ -18,7 +18,8 @@ import { STAGE_WORDS, type JobStage } from "@/lib/jobs/stage"
 import type { TaxRule } from "@/lib/jobs/tax"
 import { dayLabel, dayOfVisit, ruleOfData } from "./visit-panel-model"
 
-export type JobMoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "overdue" | "failed"
+/** `refunded`: every payment came back (`refundWord` reads "Refunded"; Hannah, Nov 19 2026: a refunded job reads Refunded, never Unpaid); a part refund stays Paid */
+export type JobMoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "overdue" | "failed" | "refunded"
 export type JobKind = SoldJob["kind"]
 
 export interface JobRow {
@@ -92,6 +93,8 @@ export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total"
       return `Past due since ${invoice ? shortDate(invoice.dueOn) : "its due day"}`
     case "failed":
       return "Failed"
+    case "refunded":
+      return "Refunded"
     default:
       // nothing is due yet: what arrived beforehand (a deposit), else nothing
       return m.paid ? `${money(m.paid)} paid` : ""
@@ -166,6 +169,8 @@ export function moneyCell(state: JobMoneyState, m: Pick<SoldJobMoney, "total" | 
       return `${money(invoice?.total ?? m.owed)} · Past due since ${invoice ? shortDate(invoice.dueOn) : "its due day"}`
     case "failed":
       return `${money(m.owed)} · Failed`
+    case "refunded":
+      return `${money(m.total)} · Refunded`
     default:
       // nothing is due yet: the price, with what arrived beforehand (a deposit) after it
       return m.total > 0 ? `${money(m.total)}${m.paid ? ` · ${money(m.paid)} paid` : ""}` : "$0"
@@ -207,7 +212,8 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       const m = moneyOf(job, visits, ruleOfData(data))
       // what is unpaid is only what is complete and not paid (`jobUnpaid`, the one rule), never the price of work still ahead
       const owed = jobUnpaid(job, visits)
-      const state = stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
+      // a job whose payments all came back reads Refunded (the one money-words rule), whatever is still unpaid on paper
+      const state: JobMoneyState = refundWord(job.payments ?? visits.flatMap((v) => v.payments ?? [])) === "Refunded" ? "refunded" : stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
       const ahead = live.filter((v) => v.status !== "completed")
       // every day still ahead of the work, a passed one included (a Late visit's day is its Next)
       const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d)).sort()
@@ -258,7 +264,7 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
 /** What Collect payment asks for: the work complete and unpaid, else (a deposit before the work) what is still to pay on the whole job. */
 export const collectAmount = (row: Pick<JobRow, "owed" | "balance">): number => (row.owed > 0 ? row.owed : row.balance)
 
-export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed" }
+export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed", refunded: "Refunded" }
 
 /** The Money values the "invoices out" chip applies: a invoice sent and an invoice past its due day. */
 export const BILLS_OUT: JobMoneyState[] = ["bill-sent", "overdue"]

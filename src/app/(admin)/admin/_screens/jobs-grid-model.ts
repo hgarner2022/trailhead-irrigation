@@ -7,7 +7,7 @@ import { BILLING_WORDS, GRID_BILLING_OPTIONS, GRID_ORDER, GRID_WORDS, type Billi
 import { NO_ONE, type JobMoneyState, type JobRow } from "./jobs-model"
 
 /** The Billing filter's value of a money state: the same word, none while nothing is billed. */
-const BILLING_OF: Record<JobMoneyState, BillingState | null> = { "not-yet": null, owed: "owed", "bill-sent": "bill-sent", overdue: "overdue", paid: "paid", failed: "failed" }
+const BILLING_OF: Record<JobMoneyState, BillingState | null> = { "not-yet": null, owed: "owed", "bill-sent": "bill-sent", overdue: "overdue", paid: "paid", failed: "failed", refunded: "refunded" }
 
 /** One row of the prototype's grid from one job. The id is the job's, so a row opens `/admin/jobs/<id>`. */
 export function gridJobOf(r: JobRow): GridJob {
@@ -47,8 +47,8 @@ export function whoOptionsOf(rows: readonly Pick<GridJob, "who">[]): { value: st
   return names.map((value) => ({ value, label: value }))
 }
 
-/** The Billing filter: the prototype's words for the states a job's payment rows can be in, Failed included, Refunded left out (no job reads it). */
-export const BILLING_OPTIONS = [...GRID_BILLING_OPTIONS.filter((o) => o.value !== "refunded"), { value: "failed", label: BILLING_WORDS.failed }]
+/** The Billing filter: the prototype's words for the states a job's payment rows can be in (Refunded: every payment came back, `refundWord`), Failed added. */
+export const BILLING_OPTIONS = [...GRID_BILLING_OPTIONS, { value: "failed", label: BILLING_WORDS.failed }]
 
 /** The Billing values the "invoices out" chip applies. */
 export const INVOICES_OUT: BillingState[] = ["bill-sent", "overdue"]
