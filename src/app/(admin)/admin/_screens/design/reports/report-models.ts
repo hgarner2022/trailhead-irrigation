@@ -3,7 +3,7 @@ import { monthName } from "@/lib/admin/format"
 import type { QuoteSpec, RequestSpec } from "./report-quotes-world"
 import { SERVICE_NAME, SERVICE_ORDER, TOWNS, type WorldPass, type WorldVisit } from "./report-world"
 
-// The pure models of three Reports prototype pages: Work by service and town, Quotes and requests, Season Pass. Each takes its rows and a
+// The pure models of three Reports prototype pages: Products and services, Quotes, Season Pass. Each takes its rows and a
 // range (or a season) and answers the figures the page draws, so a tile, a table row and the Reports home can never disagree.
 
 // Work (decision 1): counted on complete visits, on the day the visit was complete, at its lines' price. Paid or not does not matter here.
@@ -42,7 +42,7 @@ export function workTotals(rows: readonly WorkRow[]) {
   return { visits, revenue, average: visits ? Math.round(revenue / visits) : 0 }
 }
 
-// Quotes and requests. A quote is counted in the month it was sent. The conversion rate is Jobber's: the quotes that were approved over all the
+// Quotes. A quote is counted in the month it was sent. The conversion rate is Jobber's: the quotes that were approved over all the
 // quotes sent. Days to a decision is from the day it was sent to the day the customer approved or declined.
 
 const DAY = 86_400_000

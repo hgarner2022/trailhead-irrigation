@@ -246,3 +246,9 @@ Also settled by the product since this research was written: a Season Pass carri
 - **Age bands:** Not yet due; 1 to 30 days; 31 to 60 days; Over 60 days. A complete job with no invoice has no due day, so it sits in Not yet due and reads "No invoice".
 - **Who owes us has no date range:** it is "as of today", as Jobber's Aged receivables is. The Season Pass report compares seasons, not dates.
 - **A month that is not over** is never given a percent: it reads "so far" and "Month not over".
+
+### After the owner's review (Dec 16 2026, the same day)
+
+- She approved the pictures of the Reports home, the money report and the unpaid report, and said yes to printing the dollar amount above each bar (this year's bars only).
+- **She rejected the report names above and asked for Jobber's own.** Groups: Financial reports, Work reports, Client reports. "Money in" is **Revenue**, "Who owes us" is **Aged receivables**, "Work by service and town" is **Products and services** (the By town switch stays), "Quotes and requests" is **Quotes**, Season Pass stays (under Work reports).
+- Built for real: the Reports home, Revenue and Aged receivables (`/admin/reports`, `/admin/reports/revenue`, `/admin/reports/aged-receivables`). Products and services, Quotes and Season Pass stay Storybook prototypes until she has reviewed their pictures.

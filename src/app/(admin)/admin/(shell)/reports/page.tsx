@@ -1,19 +1,23 @@
 import "server-only"
 import type { Metadata } from "next"
-import { ReportsScreen } from "@/app/(admin)/admin/_screens/ReportsScreen"
-import { getAdminData } from "@/lib/admin/data"
 import { redirect } from "next/navigation"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
 import { isAdminRole } from "@/lib/roles"
+import { ReportsHome } from "@/app/(admin)/admin/_screens/design/reports/ReportsHome"
+import { LIVE_REPORTS } from "@/app/(admin)/admin/_screens/design/reports/report-list"
+import { loadRevenue, loadUnpaid } from "./load"
 
 export const metadata: Metadata = { title: "Reports" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
+/** The Reports home: revenue by month, the figures worth a glance, and the reports that are real. */
 export default async function ReportsPage() {
   const principal = await requireAdmin()
-  // Reports and revenue are admin-only: a tech is sent Home (their own data would be a part of the picture, read as the whole).
+  // Reports are admin-only: a tech is sent Home (their own data would be a part of the picture, read as the whole).
   if (!isAdminRole(principal.role)) redirect("/admin")
-  const data = await getAdminData("live")
-  return <ReportsScreen data={data} today={new Date().toISOString()} />
+  const ctx = await ctxFromSession()
+  const [revenue, { unpaid, today }] = await Promise.all([loadRevenue(ctx), loadUnpaid(ctx)])
+  return <ReportsHome revenue={revenue} unpaid={unpaid} today={today} reports={LIVE_REPORTS} />
 }

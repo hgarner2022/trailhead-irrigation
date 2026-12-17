@@ -1,8 +1,24 @@
-import type { ServiceKey, Town, UnpaidItem } from "./report-world"
-
-// Who owes us, by how late (Jobber's Aged receivables, in this product's words). Pure: the unpaid things and today come in. An invoice is past
+// Aged receivables: who owes us, by how late (Jobber's report of the same name). Pure: the unpaid things and today come in. An invoice is past
 // due from the day after its due day. A finished job nobody has invoiced has no due day, so it is never past due: it sits in Not yet due and
 // says "No invoice". The order is the report's: the latest first, and inside one age the largest first.
+
+/** One unpaid thing: an invoice that is out, or complete work nobody has invoiced. The prototype's sample world and the live translator (`unpaidItemsOf`) both make these. */
+export interface UnpaidItem {
+  id: string
+  /** the customer's own id, when known: how the live page finds who a reminder reaches */
+  customerId?: string
+  customer: string
+  street: string
+  town: string
+  /** the service by name: "Fall blowout" */
+  service: string
+  amount: number
+  completedOn: string
+  invoice?: { id: string; number: string; sentOn?: string; dueOn: string; remindedToday?: boolean }
+  jobId: string
+  /** the card did not go through */
+  cardFailed?: boolean
+}
 
 export type AgeBand = "not-due" | "1-30" | "31-60" | "over-60"
 export const AGE_BANDS: readonly { key: AgeBand; label: string }[] = [
@@ -33,8 +49,9 @@ export interface OwedRow {
   id: string
   customer: string
   street: string
-  town: Town
-  service: ServiceKey
+  customerId?: string
+  town: string
+  service: string
   /** the invoice that is out; none for a finished job nobody has invoiced */
   invoice?: { id: string; number: string; dueOn: string; remindedToday: boolean }
   jobId: string
@@ -50,7 +67,7 @@ export function owedRows(unpaid: readonly UnpaidItem[], today: string): OwedRow[
   return unpaid
     .map((u): OwedRow => {
       const days = daysPastDue(u.invoice?.dueOn, today)
-      return { id: u.id, customer: u.customer, street: u.street, town: u.town, service: u.service, ...(u.invoice ? { invoice: { id: u.invoice.id, number: u.invoice.number, dueOn: u.invoice.dueOn, remindedToday: Boolean(u.invoice.remindedToday) } } : {}), jobId: u.jobId, completedOn: u.completedOn, days, band: bandOf(days), amount: u.amount, cardFailed: Boolean(u.cardFailed) }
+      return { id: u.id, ...(u.customerId ? { customerId: u.customerId } : {}), customer: u.customer, street: u.street, town: u.town, service: u.service, ...(u.invoice ? { invoice: { id: u.invoice.id, number: u.invoice.number, dueOn: u.invoice.dueOn, remindedToday: Boolean(u.invoice.remindedToday) } } : {}), jobId: u.jobId, completedOn: u.completedOn, days, band: bandOf(days), amount: u.amount, cardFailed: Boolean(u.cardFailed) }
     })
     .sort((a, b) => b.days - a.days || b.amount - a.amount || a.customer.localeCompare(b.customer))
 }

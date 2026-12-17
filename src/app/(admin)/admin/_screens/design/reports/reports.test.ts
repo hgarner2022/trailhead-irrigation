@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { choiceOf, rangePresets, rangeWords, yearBefore } from "@/components/blocks/date-range"
 import { bandOf, bandTotals, daysPastDue, owedRows, owedTotals } from "./aging"
-import { byMethod, change, moneyByMonth, moneyByWeek, periodTotals } from "./money-in-model"
+import { byMethod, change, moneyByMonth, moneyByWeek, periodTotals } from "./revenue-report-model"
 import { carryOn, passTotals, quoteTotals, quotesByMonth, requestTotals, workRows, workTotals } from "./report-models"
 import { QUOTE_SPECS, REQUEST_SPECS } from "./report-quotes-world"
-import { APP_START, JOBBER_MONTHS, TODAY, WORLD, WORLD_INVOICE_ROWS } from "./report-world"
+import { APP_START, JOBBER_MONTHS, TODAY, WORLD, WORLD_INVOICE_ROWS, WORLD_REVENUE } from "./report-world"
 
 const presets = rangePresets(TODAY)
 const range = (key: string) => choiceOf(presets, key).range
@@ -25,7 +25,7 @@ describe("the date range", () => {
   })
 })
 
-describe("who owes us", () => {
+describe("aged receivables", () => {
   it("counts days past due from the day after the due day", () => {
     expect(daysPastDue("2026-11-12", "2026-11-12")).toBe(0)
     expect(daysPastDue("2026-11-11", "2026-11-12")).toBe(1)
@@ -52,7 +52,7 @@ describe("who owes us", () => {
   })
 })
 
-describe("money in", () => {
+describe("revenue", () => {
   it("says a change as an amount and a percent, and no percent against nothing", () => {
     expect(change(1200, 1000)).toEqual({ amount: 200, percent: 20 })
     expect(change(800, 1000)).toEqual({ amount: -200, percent: -20 })
@@ -61,16 +61,16 @@ describe("money in", () => {
   })
   it("counts a payment the day it is paid, and a refund against the day it went back", () => {
     const payments = [
-      { id: "a", paidOn: "2026-10-31", amount: 145, method: "card" as const, visitId: "v" },
-      { id: "b", paidOn: "2026-11-01", amount: 95, method: "check" as const, visitId: "w" },
-      { id: "c", paidOn: "2026-11-03", amount: -95, method: "check" as const, visitId: "w" },
+      { paidOn: "2026-10-31", amount: 145, method: "card" as const },
+      { paidOn: "2026-11-01", amount: 95, method: "check" as const },
+      { paidOn: "2026-11-03", amount: -95, method: "check" as const },
     ]
-    const rows = moneyByMonth(payments, {}, { from: "2026-10-01", to: "2026-11-12" }, "2026-11-12")
+    const rows = moneyByMonth({ payments, jobber: {}, appStart: "2026-10-31" }, { from: "2026-10-01", to: "2026-11-12" }, "2026-11-12")
     expect(rows.map((r) => [r.key, r.collected, r.refunds, r.net, r.partial])).toEqual([["2026-10", 145, 0, 145, false], ["2026-11", 95, 95, 0, true]])
     expect(rows[1]!.before).toBe(145)
   })
   it("reads the last 12 months: Jobber's months before April, the app's after, each beside the same month a year earlier", () => {
-    const rows = moneyByMonth(WORLD.payments, JOBBER_MONTHS, range("last-12-months"), TODAY)
+    const rows = moneyByMonth(WORLD_REVENUE, range("last-12-months"), TODAY)
     expect(rows).toHaveLength(12)
     expect(rows.map((r) => r.source)).toEqual(["jobber", "jobber", "jobber", "jobber", "app", "app", "app", "app", "app", "app", "app", "app"])
     expect(rows[0]).toMatchObject({ key: "2025-12", net: 870, lastYear: 580, lastYearSource: "jobber" })
@@ -79,18 +79,36 @@ describe("money in", () => {
     expect(rows.every((r) => r.net === r.collected - r.refunds)).toBe(true)
     // every app payment is in the app's months
     expect(WORLD.payments.every((p) => p.paidOn >= APP_START && p.paidOn <= TODAY)).toBe(true)
-    const year = periodTotals(moneyByMonth(WORLD.payments, JOBBER_MONTHS, range("this-year"), TODAY))
+    const year = periodTotals(moneyByMonth(WORLD_REVENUE, range("this-year"), TODAY))
     expect(year.net).toBe(WORLD.payments.reduce((n, p) => n + p.amount, 0) + 435 + 2030)
   })
   it("the weeks of a range add up to its months, and the ways it was paid add up to the same", () => {
     const span = { from: APP_START, to: TODAY }
-    const months = periodTotals(moneyByMonth(WORLD.payments, JOBBER_MONTHS, span, TODAY))
-    const weeks = periodTotals(moneyByWeek(WORLD.payments, span, TODAY))
+    const months = periodTotals(moneyByMonth(WORLD_REVENUE, span, TODAY))
+    const weeks = periodTotals(moneyByWeek(WORLD_REVENUE, span, TODAY))
     const methods = byMethod(WORLD.payments, span)
     expect(weeks.net).toBe(months.net)
     expect(weeks.refunds).toBe(months.refunds)
     expect(methods.reduce((n, m) => n + m.net, 0)).toBe(months.net)
     expect(months.refunds).toBeGreaterThan(0)
+  })
+})
+
+describe("revenue while Jobber is still in use", () => {
+  const facts = { payments: [{ paidOn: "2026-10-05", amount: 145, method: "card" as const }, { paidOn: "2026-11-02", amount: 95, method: "other" as const }], jobber: { "2025-10": 400, "2026-09": 900, "2026-10": 300 }, appStart: "2026-10-05" }
+  it("a month with the app's payments and Jobber's paid invoices says both, and a month with nothing inside Jobber's history is $0, not a blank", () => {
+    const rows = moneyByMonth(facts, { from: "2026-08-01", to: "2026-11-12" }, "2026-11-12")
+    expect(rows.map((r) => [r.key, r.source, r.net])).toEqual([["2026-08", "jobber", 0], ["2026-09", "jobber", 900], ["2026-10", "both", 445], ["2026-11", "app", 95]])
+    expect(rows[2]).toMatchObject({ collected: 445, refunds: 0, before: 900, lastYear: 400, lastYearSource: "jobber" })
+    // a month before either has a figure has nothing to compare with
+    expect(moneyByMonth(facts, { from: "2025-10-01", to: "2025-10-31" }, "2026-11-12")[0]).toMatchObject({ before: null, lastYear: null })
+  })
+  it("weeks are the app's own payments only, none at all before it has one, and a way of paying outside the four is Other only when used", () => {
+    expect(periodTotals(moneyByWeek(facts, { from: "2026-01-01", to: "2026-11-12" }, "2026-11-12")).net).toBe(240)
+    expect(moneyByWeek({ payments: [], jobber: facts.jobber, appStart: null }, { from: "2026-01-01", to: "2026-11-12" }, "2026-11-12")).toEqual([])
+    expect(byMethod(facts.payments, { from: "2026-10-01", to: "2026-11-12" }).map((m) => m.method)).toEqual(["card", "check", "venmo", "cash", "other"])
+    expect(byMethod(WORLD.payments, { from: APP_START, to: TODAY }).map((m) => m.method)).toEqual(["card", "check", "venmo", "cash"])
+    expect(Object.keys(JOBBER_MONTHS)).toHaveLength(16)
   })
 })
 

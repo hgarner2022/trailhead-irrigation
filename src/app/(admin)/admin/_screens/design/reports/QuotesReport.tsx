@@ -16,7 +16,7 @@ import { quoteTotals, quotesByMonth, requestTotals, type QuoteMonthRow } from ".
 import type { QuoteSpec, RequestSpec } from "./report-quotes-world"
 import { APP_START } from "./report-world"
 
-// Quotes and requests: whether they turn into work. Two bands, each under its own heading. Requests: how many came in and what each became (a
+// Quotes (requests and quotes): whether they turn into work. Two bands, each under its own heading. Requests: how many came in and what each became (a
 // quote, a job, archived), with the ones still new named under Received. Quotes: sent, approved, the conversion rate (Jobber's formula: the
 // quotes approved over the quotes sent) and the average days from sent to a decision. Then the months as a table: sent, approved, declined,
 // waiting, the rate, and the dollars sent against the dollars approved, with a total row. A quote is counted in the month it was sent, and the

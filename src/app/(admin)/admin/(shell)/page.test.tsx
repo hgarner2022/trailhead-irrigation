@@ -72,11 +72,13 @@ describe("the admin pages", () => {
     await expect(PassesPage(search({ pass: "p1" }))).rejects.toThrow(/NEXT_REDIRECT/)
   })
 
-  it("Reports holds Home's old numbers and Revenue's content, and /admin/revenue redirects to it", async () => {
+  it("Reports is the home that leads with revenue by month and lists the reports that are real, and /admin/revenue redirects to it", async () => {
     const out = html(await ReportsPage())
-    expect(out).toContain('data-slot="reports-screen"')
-    expect(out).toContain('data-slot="revenue-screen"')
-    expect(out).toContain("Revenue this month")
+    expect(out).toContain('data-slot="reports-home"')
+    expect(out).toContain("Revenue by month")
+    expect(out).toContain('href="/admin/reports/revenue"')
+    expect(out).toContain('href="/admin/reports/aged-receivables"')
+    expect(out).not.toContain("/admin/reports/season-pass")
     expect(() => RevenuePage()).toThrow(/NEXT_REDIRECT/)
   })
 

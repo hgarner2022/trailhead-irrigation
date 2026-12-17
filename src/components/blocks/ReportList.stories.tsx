@@ -3,9 +3,9 @@ import { expect, within } from "storybook/test"
 import { ReportList } from "./ReportList"
 
 const GROUPS = [
-  { title: "Money", reports: [{ id: "money-in", name: "Money in", line: "How much came in each month, against last year.", href: "/admin/reports/money-in" }, { id: "who-owes-us", name: "Who owes us", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/who-owes-us" }] },
-  { title: "Work", reports: [{ id: "work", name: "Work by service and town", line: "Which services and towns the work and the revenue come from.", href: "/admin/reports/work" }] },
-  { title: "Team", reports: [] },
+  { title: "Financial reports", reports: [{ id: "revenue", name: "Revenue", line: "What came in each month, against last year.", href: "/admin/reports/revenue" }, { id: "aged-receivables", name: "Aged receivables", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/aged-receivables" }] },
+  { title: "Work reports", reports: [{ id: "products-services", name: "Products and services", line: "Which services and towns the work comes from.", href: "/admin/reports/products-and-services" }] },
+  { title: "Client reports", reports: [] },
 ]
 
 const meta = {
@@ -19,13 +19,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Two groups with reports; Team has none designed, so it is not drawn. */
+/** Two groups with reports; a group with none (Client reports here) is not drawn. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getAllByRole("link")).toHaveLength(3)
-    await expect(canvas.getByRole("link", { name: /Who owes us/ })).toHaveAttribute("href", "/admin/reports/who-owes-us")
-    await expect(canvas.queryByText("Team")).toBeNull()
+    await expect(canvas.getByRole("link", { name: /Aged receivables/ })).toHaveAttribute("href", "/admin/reports/aged-receivables")
+    await expect(canvas.queryByText("Client reports")).toBeNull()
   },
 }
 

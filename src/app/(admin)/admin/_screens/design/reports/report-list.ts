@@ -1,30 +1,34 @@
 import type { ReportListGroup } from "@/components/blocks/ReportList"
 
-// The reports of the prototype, by name (Dec 16 2026). One place holds each report's name, the one line that says the question it answers and
-// its address, so the Reports home, each page's header and the way back can never disagree. A report that is not designed is not in here, and
-// a group with nothing in it (Team, today) is not drawn.
+// The reports, by name. The names and the three groups are Jobber's own (the owner, Dec 16 2026): Financial reports, Work reports, Client
+// reports. One place holds each report's name, the one plain line under it and its address, so the Reports home, each page's header and the
+// way back can never disagree. LIVE_REPORTS are the ones the real admin has; the rest are prototypes in Storybook until the owner has
+// reviewed them, and the live home lists only the live ones. A group with nothing in it is not drawn.
 
-export type ReportId = "money-in" | "who-owes-us" | "work" | "quotes" | "season-pass"
+export type ReportId = "revenue" | "aged-receivables" | "products-services" | "quotes" | "season-pass"
 
 export const REPORTS: Record<ReportId, { name: string; line: string; href: string }> = {
-  "money-in": { name: "Money in", line: "How much came in each month, against last year.", href: "/admin/reports/money-in" },
-  "who-owes-us": { name: "Who owes us", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/who-owes-us" },
-  work: { name: "Work by service and town", line: "Which services and towns the work and the revenue come from.", href: "/admin/reports/work" },
-  quotes: { name: "Quotes and requests", line: "How many requests and quotes turn into work.", href: "/admin/reports/quotes" },
+  revenue: { name: "Revenue", line: "What came in each month, against last year.", href: "/admin/reports/revenue" },
+  "aged-receivables": { name: "Aged receivables", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/aged-receivables" },
+  "products-services": { name: "Products and services", line: "Which services and towns the work comes from.", href: "/admin/reports/products-and-services" },
+  quotes: { name: "Quotes", line: "How many requests and quotes turn into work.", href: "/admin/reports/quotes" },
   "season-pass": { name: "Season Pass", line: "This season against last, and which passes carried on.", href: "/admin/reports/season-pass" },
 }
 
+/** every report, in the home's order */
+export const ALL_REPORTS: readonly ReportId[] = ["revenue", "aged-receivables", "products-services", "season-pass", "quotes"]
+/** the reports the real admin has (Dec 16 2026) */
+export const LIVE_REPORTS: readonly ReportId[] = ["revenue", "aged-receivables"]
+
 const GROUPS: readonly { title: string; ids: readonly ReportId[] }[] = [
-  { title: "Money", ids: ["money-in", "who-owes-us"] },
-  { title: "Work", ids: ["work"] },
-  { title: "Customers", ids: ["quotes"] },
-  { title: "Season Pass", ids: ["season-pass"] },
-  { title: "Team", ids: [] },
+  { title: "Financial reports", ids: ["revenue", "aged-receivables"] },
+  { title: "Work reports", ids: ["products-services", "season-pass"] },
+  { title: "Client reports", ids: ["quotes"] },
 ]
 
-/** the home's list; with `onOpen` a row is a button (the click-through story keeps its place in state) */
-export const reportGroups = (onOpen?: (id: ReportId) => void): ReportListGroup[] =>
-  GROUPS.map((g) => ({ title: g.title, reports: g.ids.map((id) => ({ id, ...REPORTS[id], ...(onOpen ? { onSelect: () => onOpen(id) } : {}) })) }))
+/** the home's list of the reports in `ids`; with `onOpen` a row is a button (the click-through story keeps its place in state) */
+export const reportGroups = (onOpen?: (id: ReportId) => void, ids: readonly ReportId[] = ALL_REPORTS): ReportListGroup[] =>
+  GROUPS.map((g) => ({ title: g.title, reports: g.ids.filter((id) => ids.includes(id)).map((id) => ({ id, ...REPORTS[id], ...(onOpen ? { onSelect: () => onOpen(id) } : {}) })) }))
 
 /** a report page's way back, always the Reports home */
 export const reportsCrumb = (onBack?: () => void) => ({ label: "Reports", href: "/admin/reports", ...(onBack ? { onClick: onBack } : {}) })

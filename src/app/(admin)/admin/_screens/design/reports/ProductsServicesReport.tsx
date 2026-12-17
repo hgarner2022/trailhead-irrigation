@@ -16,7 +16,7 @@ import { REPORTS, plural, reportsCrumb } from "./report-list"
 import { workRows, workTotals, type WorkBy, type WorkRow, type WorkType } from "./report-models"
 import { APP_START, type WorldVisit } from "./report-world"
 
-// Work by service and town (the question a seasonal shop acts on: which work, and which towns, earn the money). Counted on COMPLETE visits, on
+// Products and services, with a By town switch (the question a seasonal shop acts on: which work, and which towns, earn the money). Counted on COMPLETE visits, on
 // the day each was complete, at the price of its lines, paid or not (decision 1: work done is never mixed with money in), and the page says so.
 // One switch, By service or By town, over the same visits; a date range; one chip, Job type (Season Pass, One-off). Revenue, visits and the
 // average per visit, with each row's share of the revenue, the largest first, and a total row. A row is a service or a town, not a record,
@@ -36,14 +36,14 @@ const columnsFor = (by: WorkBy): GridColumnDef<WorkRow>[] => [
   { id: "share", accessorFn: (r) => r.share, header: "Share of revenue", meta: { align: "right" }, cell: ({ row }) => <span className="whitespace-nowrap"><PhoneLabel>Share</PhoneLabel>{row.original.share}%</span> },
 ]
 
-export interface WorkReportProps {
+export interface ProductsServicesReportProps {
   visits: readonly WorldVisit[]
   today: string
   initialBy?: WorkBy
   onBack?: () => void
 }
 
-export function WorkReport({ visits, today, initialBy = "service", onBack }: WorkReportProps) {
+export function ProductsServicesReport({ visits, today, initialBy = "service", onBack }: ProductsServicesReportProps) {
   const presets = useMemo(() => rangePresets(today), [today])
   const [by, setBy] = useState<WorkBy>(initialBy)
   const [types, setTypes] = useState<WorkType[]>([])
@@ -58,8 +58,8 @@ export function WorkReport({ visits, today, initialBy = "service", onBack }: Wor
   ]
   return (
     <ReportPage
-      title={REPORTS.work.name}
-      question={REPORTS.work.line}
+      title={REPORTS["products-services"].name}
+      question={REPORTS["products-services"].line}
       crumb={reportsCrumb(onBack)}
       range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={APP_START} max={today} />}
       controls={

@@ -10,7 +10,7 @@ import { TextLink } from "./TextLink"
 // never mixed (decision 1). A report has no filled button: Export is the table's own outline button. Pure props, server-safe.
 
 export interface ReportPageProps {
-  /** the report's name: "Money in" */
+  /** the report's name: "Revenue" */
   title: string
   /** the question it answers, in one line */
   question?: string

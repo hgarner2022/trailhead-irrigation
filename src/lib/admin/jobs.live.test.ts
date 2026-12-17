@@ -11,7 +11,8 @@ import { paymentsRecord, paymentsRefund } from "@/api/v1/payments/handlers"
 import { visitsMove } from "@/api/v1/visits/handlers"
 import { visitsCreate } from "@/api/v1/visits/office"
 import { alertsDismiss } from "@/api/v1/alerts/handlers"
-import { outstanding } from "@/app/(admin)/admin/_screens/revenue-model"
+import { unpaidItemsOf } from "@/app/(admin)/admin/_screens/reports/reports-live"
+import { loadInvoiceList } from "@/app/(admin)/admin/(shell)/invoices/load"
 import { billsOverdue } from "./metrics"
 import { failedChargeVisits } from "./shape"
 import { passVisitJob, visitJob } from "./jobs"
@@ -224,9 +225,9 @@ describe("the money words, read from the payment rows", () => {
     ])
     // The month's tile and the Visits link count it by the invoice's total, not twice with its owed number.
     expect(billsOverdue(live.jobs, "2027-06-10", TZ)).toEqual({ count: 1, total: 145 })
-    // Outstanding counts this job once, at the invoice's total, whatever the other jobs of the shared database owe.
-    const without = outstanding({ visits: live.visits, jobs: live.jobs!.filter((j) => j.id !== made.jobId) })!
-    expect(outstanding(live)).toEqual({ total: without.total + 145, jobs: without.jobs + 1 })
+    // Aged receivables counts this job once, at the invoice's total, whatever the other jobs of the shared database owe.
+    const unpaid = async (data: AdminData) => unpaidItemsOf((await loadInvoiceList(ctxFor(db, owner, "2027-06-10T15:00:00Z"))).rows, data, "2027-06-10").filter((u) => u.jobId === made.jobId)
+    expect((await unpaid(live)).map((u) => [u.invoice?.id, u.amount])).toEqual([[bill.id, 145]])
 
     // Dismissed for that due day, the row is gone.
     await callApi(ctxFor(db, adminKey, NOW), alertsDismiss, { kind: "overdue", key: `invoice-${bill.id}@2027-05-04` })
@@ -264,6 +265,8 @@ describe("the money words, read from the payment rows", () => {
     expect(live.jobs!.find((j) => j.id === made.jobId)).toMatchObject({ money: { owed: 0, words: "Paid" } })
     expect(live.jobs!.find((j) => j.id === made.jobId)).not.toHaveProperty("invoice")
     expect(overdue(live)).toEqual([])
+    // paid, the job is in Aged receivables no more
+    expect(unpaidItemsOf((await loadInvoiceList(ctxFor(db, owner, later))).rows, live, "2027-06-10").filter((u) => u.jobId === made.jobId)).toEqual([])
 
     // The readers hold even if an invoice is left open: its job owes nothing, so it is no invoice.
     await db.update(s.invoice).set({ paidOn: null, paymentId: null }).where(eq(s.invoice.id, bill.id))
@@ -271,9 +274,7 @@ describe("the money words, read from the payment rows", () => {
     expect(live.jobs!.find((j) => j.id === made.jobId)).not.toHaveProperty("invoice")
     expect(overdue(live)).toEqual([])
     expect(live.visits.find((v) => v.id === made.id)).not.toHaveProperty("invoice")
-    const [count, total] = [billsOverdue(live.jobs, "2027-06-10", TZ), outstanding(live)]
-    const without = outstanding({ visits: live.visits, jobs: live.jobs!.filter((j) => j.id !== made.jobId) })!
-    expect(total).toEqual(without)
+    const count = billsOverdue(live.jobs, "2027-06-10", TZ)
     expect(count.count).toBe(billsOverdue(live.jobs!.filter((j) => j.id !== made.jobId), "2027-06-10", TZ).count)
     await db.update(s.invoice).set({ paidOn: "2027-04-20", paymentId: settled!.paymentId }).where(eq(s.invoice.id, bill.id))
   })

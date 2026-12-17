@@ -1,4 +1,6 @@
 import { INVOICE_ROWS, TODAY as INVOICE_TODAY, type InvoiceListRow } from "../invoice-fixtures"
+import type { RevenueFacts } from "@/lib/reports/revenue-facts"
+import type { UnpaidItem } from "./aging"
 import { QUOTE_SPECS } from "./report-quotes-world"
 
 // The ONE sample world every Reports prototype page reads (Dec 16 2026; Storybook only, nothing is fetched). Today is Thursday, Nov 12, 2026, the
@@ -8,7 +10,7 @@ import { QUOTE_SPECS } from "./report-quotes-world"
 // The rows are made by a seeded generator, so they are the same on every run; the people who have not paid are written by hand below.
 
 export const TODAY = INVOICE_TODAY
-/** the first day the app has its own payments and visits */
+/** the first day the app has its own payments and visits (the sample world's first payment is that day or after; the facts say this day) */
 export const APP_START = "2026-04-01"
 export const TOWNS = ["Erie", "Longmont", "Lafayette", "Louisville", "Broomfield", "Firestone"] as const
 export type Town = (typeof TOWNS)[number]
@@ -17,15 +19,14 @@ export const SERVICE_ORDER: readonly ServiceKey[] = ["turn-on", "inspection", "b
 /** the line names of `src/lib/jobs/lines.ts` */
 export const SERVICE_NAME: Record<ServiceKey, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", "rachio-install": "Rachio controller install", install: "Installation" }
 export type Method = "card" | "check" | "venmo" | "cash"
-export const METHODS: readonly Method[] = ["card", "check", "venmo", "cash"]
-export const METHOD_NAME: Record<Method, string> = { card: "Card", check: "Check", venmo: "Venmo", cash: "Cash" }
 
 export interface WorldCustomer { id: string; name: string; street: string; town: Town; zones: number }
 export interface WorldVisit { id: string; day: string; customer: WorldCustomer; service: ServiceKey; amount: number; pass: boolean; who: string; jobId: string }
 /** money counts the day it is paid; a refund is a negative row on the day it went back */
 export interface WorldPayment { id: string; paidOn: string; amount: number; method: Method; visitId: string }
 export interface WorldPass { id: string; number: string; season: 2026 | 2027; customer: WorldCustomer; soldOn: string; inspection: boolean; canceledOn?: string; cardFailed?: boolean; visitsDone: number; visitsTotal: number; committed: number; collected: number; from: "new" | "carried-on"; next?: "carried-on" | "waiting" | "canceled" }
-export interface UnpaidItem { id: string; customer: string; street: string; town: Town; service: ServiceKey; amount: number; completedOn: string; invoice?: { id: string; number: string; sentOn: string; dueOn: string; remindedToday?: boolean }; jobId: string; cardFailed?: boolean }
+/** an unpaid thing as the sample world makes it: the service by key and the town one of the six; `World.unpaid` holds them as the report reads them (`UnpaidItem`, the service by name) */
+interface WorldUnpaid extends Omit<UnpaidItem, "service" | "town" | "invoice"> { town: Town; service: ServiceKey; invoice?: { id: string; number: string; sentOn: string; dueOn: string; remindedToday?: boolean } }
 
 const FIRST = ["Andrea", "Ben", "Cassie", "Derek", "Elena", "Frank", "Gina", "Hugo", "Iris", "Jon", "Kara", "Luis", "Maya", "Nate", "Olive", "Pete", "Quinn", "Rosa", "Seth", "Tara"]
 const LAST = ["Dalton", "Reyes", "Novak", "Hale", "Ito", "Marsh", "Keane", "Vance", "Lowe", "Brandt", "Soto", "Finch", "Ames", "Coyle", "Rowe", "Pruitt", "Lang", "Stone", "Webb", "Yates", "Doyle", "Nash", "Pike"]
@@ -57,8 +58,8 @@ export const visitPrice = (service: "turn-on" | "inspection" | "blowout", zones:
 const TOWN_OF: Record<string, Town> = { "Reese Holloway": "Erie", "Joe Alvarez": "Longmont", "Marcus Bell": "Lafayette", "Lena Park": "Louisville", "Greg Olsen": "Erie" }
 const serviceOf = (jobName: string): ServiceKey => (jobName === "Fall blowout" ? "blowout" : "repair")
 /** the people who have not paid: the five invoices the Invoices list has out, three older ones, and two finished jobs nobody has invoiced */
-const OPEN_INVOICES: UnpaidItem[] = [
-  ...INVOICE_ROWS.filter((r) => r.balance > 0).map((r): UnpaidItem => ({ id: r.id, customer: r.customer, street: r.street, town: TOWN_OF[r.customer] ?? "Erie", service: serviceOf(r.jobName), amount: r.balance, completedOn: addDays(r.sentOn, -1), invoice: { id: r.id, number: r.number, sentOn: r.sentOn, dueOn: r.dueOn, remindedToday: r.remindedToday }, jobId: r.jobId })),
+const OPEN_INVOICES: WorldUnpaid[] = [
+  ...INVOICE_ROWS.filter((r) => r.balance > 0).map((r): WorldUnpaid => ({ id: r.id, customer: r.customer, street: r.street, town: TOWN_OF[r.customer] ?? "Erie", service: serviceOf(r.jobName), amount: r.balance, completedOn: addDays(r.sentOn, -1), invoice: { id: r.id, number: r.number, sentOn: r.sentOn, dueOn: r.dueOn, remindedToday: r.remindedToday }, jobId: r.jobId })),
   { id: "i23", customer: "Carl Dunn", street: "77 Prairie Way", town: "Longmont", service: "rachio-install", amount: 350, completedOn: "2026-09-30", invoice: { id: "i23", number: "INV-2026-0023", sentOn: "2026-10-01", dueOn: "2026-10-15" }, jobId: "j-i23" },
   { id: "i19", customer: "Hal Brooks", street: "208 Quail Rd", town: "Broomfield", service: "repair", amount: 290, completedOn: "2026-09-18", invoice: { id: "i19", number: "INV-2026-0019", sentOn: "2026-09-21", dueOn: "2026-10-05" }, jobId: "j-i19" },
   { id: "i11", customer: "Nora Whitfield", street: "16 Summit Ave", town: "Firestone", service: "repair", amount: 145, completedOn: "2026-08-12", invoice: { id: "i11", number: "INV-2026-0011", sentOn: "2026-08-14", dueOn: "2026-08-28" }, jobId: "j-i11" },
@@ -86,7 +87,7 @@ function build(): World {
   })
   const visits: WorldVisit[] = []
   const payments: WorldPayment[] = []
-  const unpaid: UnpaidItem[] = [...OPEN_INVOICES]
+  const unpaid: WorldUnpaid[] = [...OPEN_INVOICES]
   const pay = (v: WorldVisit, quoted: boolean) => {
     const roll = rnd()
     // quoted work (an installation, a larger repair) is paid by check
@@ -126,7 +127,7 @@ function build(): World {
   }
   visits.sort((a, b) => a.day.localeCompare(b.day))
   payments.sort((a, b) => a.paidOn.localeCompare(b.paidOn))
-  return { customers, visits, payments, passes: passesOf(customers, visits, payments), unpaid }
+  return { customers, visits, payments, passes: passesOf(customers, visits, payments), unpaid: unpaid.map((u) => ({ ...u, service: SERVICE_NAME[u.service] })) }
 }
 
 function passesOf(customers: WorldCustomer[], visits: WorldVisit[], payments: WorldPayment[]): WorldPass[] {
@@ -151,6 +152,7 @@ function passesOf(customers: WorldCustomer[], visits: WorldVisit[], payments: Wo
 }
 
 export const WORLD: World = build()
+/** the sample world as the Revenue report and the home read it: its payments, Jobber's months and the app's first day */
 
 /** Jobber's history: month totals by invoice date, Dec 2024 to Mar 2026. Nothing finer exists, so it has no weeks and no way it was paid. */
 export const JOBBER_MONTHS: Record<string, number> = {
@@ -158,5 +160,8 @@ export const JOBBER_MONTHS: Record<string, number> = {
   "2025-12": 870, "2026-01": 0, "2026-02": 435, "2026-03": 2030,
 }
 
+/** the sample world as the Revenue report and the home read it: its payments, Jobber's months and the app's first day */
+export const WORLD_REVENUE: RevenueFacts = { payments: WORLD.payments, jobber: JOBBER_MONTHS, appStart: APP_START }
+
 /** the unpaid invoices as the Invoices list's rows, so the rail's count of past due invoices is the report's */
-export const WORLD_INVOICE_ROWS: InvoiceListRow[] = WORLD.unpaid.filter((u) => u.invoice).map((u) => ({ id: u.invoice!.id, number: u.invoice!.number, customerId: `c-${u.id}`, customer: u.customer, street: u.street, jobId: u.jobId, jobName: SERVICE_NAME[u.service], amount: u.amount, balance: u.amount, sentOn: u.invoice!.sentOn, dueOn: u.invoice!.dueOn, status: u.invoice!.dueOn < TODAY ? "past-due" : "sent", who: "Ryan Garner", remindedToday: u.invoice!.remindedToday }))
+export const WORLD_INVOICE_ROWS: InvoiceListRow[] = WORLD.unpaid.filter((u) => u.invoice).map((u) => ({ id: u.invoice!.id, number: u.invoice!.number, customerId: `c-${u.id}`, customer: u.customer, street: u.street, jobId: u.jobId, jobName: u.service, amount: u.amount, balance: u.amount, sentOn: u.invoice!.sentOn ?? u.completedOn, dueOn: u.invoice!.dueOn, status: u.invoice!.dueOn < TODAY ? "past-due" : "sent", who: "Ryan Garner", remindedToday: u.invoice!.remindedToday }))

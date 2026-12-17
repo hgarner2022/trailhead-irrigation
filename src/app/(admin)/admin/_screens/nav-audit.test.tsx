@@ -10,7 +10,12 @@ import { JobScreen } from "./JobScreen"
 import { JobsScreen } from "./JobsScreen"
 import { VisitsScreen } from "./list-fixture"
 import { CustomersScreen } from "./CustomersScreen"
-import { ReportsScreen } from "./ReportsScreen"
+import { AgedReceivablesReport } from "./design/reports/AgedReceivablesReport"
+import { ReportsHome } from "./design/reports/ReportsHome"
+import { RevenueReport } from "./design/reports/RevenueReport"
+import { LIVE_REPORTS } from "./design/reports/report-list"
+import { TODAY as REPORTS_TODAY, WORLD, WORLD_REVENUE } from "./design/reports/report-world"
+import { fakeActions } from "./invoices/invoices-fixture"
 import { SettingsScreen } from "./SettingsScreen"
 import { VISITS_TODAY, noCardVisitId, passVisitId, visitsData } from "./visits-fixture"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
@@ -38,7 +43,7 @@ const external = (href: string) => /^(https?:|tel:|mailto:|#)/.test(href)
 const pathOf = (href: string) => href.split("?")[0]!.split("#")[0]!.replace(/\/$/, "") || "/"
 
 function assertRoutes(found: string[]) {
-  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/jobs/") && !pathOf(h).startsWith("/admin/customers/"))
+  const bad = found.filter((h) => !external(h) && !(ADMIN_ROUTES as readonly string[]).includes(pathOf(h)) && !pathOf(h).startsWith("/admin/invoices/") && !pathOf(h).startsWith("/admin/jobs/") && !pathOf(h).startsWith("/admin/customers/") && !pathOf(h).startsWith("/admin/reports/"))
   expect(bad, `links outside the left column: ${bad.join(", ")}`).toEqual([])
 }
 
@@ -95,7 +100,17 @@ describe("every link on an admin screen goes to a page in the left column", () =
   })
 
   it("Reports", () => {
-    wrap(<ReportsScreen data={snap} today={TODAY} />)
+    const home = wrap(<ReportsHome revenue={WORLD_REVENUE} unpaid={WORLD.unpaid} today={REPORTS_TODAY} reports={LIVE_REPORTS} />)
+    expect(hrefs()).toEqual(expect.arrayContaining(["/admin/reports/revenue", "/admin/reports/aged-receivables"]))
+    // the home lists only the reports that are real
+    expect(hrefs().filter((h) => h.startsWith("/admin/reports/"))).toEqual(expect.not.arrayContaining(["/admin/reports/quotes", "/admin/reports/season-pass", "/admin/reports/products-and-services"]))
+    assertRoutes(hrefs())
+    home.unmount()
+    const revenue = wrap(<RevenueReport revenue={WORLD_REVENUE} today={REPORTS_TODAY} />)
+    assertRoutes(hrefs())
+    revenue.unmount()
+    wrap(<AgedReceivablesReport unpaid={WORLD.unpaid} today={REPORTS_TODAY} live={{ actions: fakeActions() }} />)
+    expect(hrefs()).toContain("/admin/invoices/i11")
     assertRoutes(hrefs())
   })
 

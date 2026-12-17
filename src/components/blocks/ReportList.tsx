@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { focusRingClass } from "./option-styles"
 
 // The list of reports on the Reports home (Dec 16 2026; Jobber lists its reports in groups, each a name and what it shows). One card; inside
-// it each group is a small overline (Money, Work, Customers, Season Pass, Team) over its reports, and each report is ONE row and one link: its
+// it each group is a small overline (Financial reports, Work reports, Client reports) over its reports, and each report is ONE row and one link: its
 // name, one plain line saying the question it answers, and a chevron. The whole row is the target, 56px or taller. A report that is not built
 // is simply not in the list, and a group with no reports is not drawn. With `onSelect` a row is a button (a prototype that keeps its place in
 // state). Pure props, server-safe.

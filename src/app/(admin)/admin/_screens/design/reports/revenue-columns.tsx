@@ -1,11 +1,10 @@
 import { ChangeMark } from "@/components/blocks/ChangeMark"
 import type { GridColumnDef } from "@/components/blocks/DataGrid"
 import { money, monthName } from "@/lib/admin/format"
-import { change, type MethodRow, type PeriodRow } from "./money-in-model"
+import { METHOD_NAME, change, type MethodRow, type PeriodRow } from "./revenue-report-model"
 import { PhoneLabel, RowName } from "./report-cells"
-import { METHOD_NAME } from "./report-world"
 
-// The columns of the Money in tables: the periods (months or weeks) and how it was paid. A period is not a record, so its first cell is plain
+// The columns of the Revenue tables: the periods (months or weeks) and how it was paid. A period is not a record, so its first cell is plain
 // text (`bare`) and no row opens. A change is a `ChangeMark` (arrow, amount, percent); a period that is not over says so instead of a number.
 // On a phone the grid is cards, so each change carries its own short label there ("vs October"); on a laptop the column header says it.
 
@@ -36,7 +35,7 @@ function Versus({ now, was, partial, pending, label }: { now: number; was: numbe
   )
 }
 
-const COUNTED = { app: "Day paid", jobber: "Invoice date, from Jobber" } as const
+const COUNTED = { app: "Day paid", jobber: "Invoice date, from Jobber", both: "Day paid, plus Jobber by invoice date" } as const
 
 export const MONTH_COLUMNS: GridColumnDef<PeriodRow>[] = [
   { id: "period", accessorFn: (r) => r.key, header: "Month", meta: { bare: true, csv: (r) => (r as PeriodRow).label }, cell: ({ row }) => <Period row={row.original} /> },
@@ -46,7 +45,7 @@ export const MONTH_COLUMNS: GridColumnDef<PeriodRow>[] = [
   { id: "before", accessorFn: (r) => (r.before === null ? null : r.net - r.before), header: "Vs month before", sortUndefined: "last", meta: { align: "right", csv: (r) => changeCsv((r as PeriodRow).net, (r as PeriodRow).before) }, cell: ({ row: { original: r } }) => <Versus now={r.net} was={r.before} partial={r.partial} pending="Month not over" label={`vs ${monthBefore(r.key, 1)}`} /> },
   { id: "lastYear", accessorFn: (r) => (r.lastYear === null ? null : r.net - r.lastYear), header: "Vs same month last year", sortUndefined: "last", meta: { align: "right", csv: (r) => changeCsv((r as PeriodRow).net, (r as PeriodRow).lastYear) }, cell: ({ row: { original: r } }) => <Versus now={r.net} was={r.lastYear} partial={r.partial} pending="Month not over" label="vs last year" /> },
   { id: "lastYearNet", accessorFn: (r) => r.lastYear, header: "Same month last year", sortUndefined: "last", meta: { align: "right" }, cell: ({ row: { original: r } }) => (r.lastYear === null ? <span className="text-muted-foreground">No figure</span> : money(r.lastYear)) },
-  { id: "counted", accessorFn: (r) => COUNTED[r.source], header: "Counted by", cell: ({ row: { original: r } }) => <span className={r.source === "jobber" ? "whitespace-nowrap text-muted-foreground" : "whitespace-nowrap"}>{COUNTED[r.source]}</span> },
+  { id: "counted", accessorFn: (r) => COUNTED[r.source], header: "Counted by", cell: ({ row: { original: r } }) => <span className={r.source === "app" ? "whitespace-nowrap" : "whitespace-nowrap text-muted-foreground"}>{COUNTED[r.source]}</span> },
 ]
 
 export const WEEK_COLUMNS: GridColumnDef<PeriodRow>[] = [

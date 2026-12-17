@@ -85,3 +85,33 @@ export function CollectInvoice({ contact, invoice, actions, onClose }: { contact
     </ConfirmDialog>
   )
 }
+
+/** "How is this paid?" for complete work nobody has invoiced (Aged receivables): a check, Venmo or cash is one payment row on the job. The card on file is charged from the job's own page, where the visit is, so it is not offered here. */
+export function CollectJob({ contact, job, actions, onClose }: { contact?: InvoiceContact; job: { jobId: string; jobName: string; unpaid: number }; actions: InvoiceActions; onClose: () => void }) {
+  const toast = useToast()
+  const plan = collectPlan({ amount: job.unpaid, isPass: false, invoiceOpen: false, canInvoice: false, declined: false, charging: false })
+  const first = contact?.first ?? "the customer"
+  const ways = { check: "check", venmo: "Venmo payment", cash: "cash payment" } as const
+  const facts = { first, channel: contact?.channel, phone: contact?.phone ?? "", email: contact?.email, service: job.jobName.toLowerCase(), amount: money(job.unpaid), address: "", dueOn: "", invoiceOpen: false }
+  return (
+    <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="How is this paid?" actions="none" size="md" slot="collect-dialog">
+      <CollectPayment
+        plan={plan}
+        summary={`${job.jobName} · ${money(job.unpaid)} unpaid`}
+        firstName={first}
+        onCharge={async () => ({ ok: false, message: "Charge the card on file from the job." })}
+        onRecord={async (o) => {
+          const out = await actions.record(job.jobId, { method: o.method, amount: o.amount ?? job.unpaid, ...(o.reference ? { reference: o.reference } : {}) })
+          if (out.ok) toast(`Recorded a ${money(o.amount ?? job.unpaid)} ${ways[o.method]}`)
+          return out.ok ? { ok: true } : out
+        }}
+        onInvoice={async () => ({ ok: false, message: "Send the invoice from the job." })}
+        onLater={onClose}
+        onClose={onClose}
+        onSettled={onClose}
+        buttonLabel={(o) => ({ check: "Record the check", venmo: "Record the Venmo payment", cash: "Record the cash" } as Record<string, string>)[o.value] ?? o.button}
+        confirmFor={(o, reference) => collectConfirm(o.value, facts, reference)}
+      />
+    </ConfirmDialog>
+  )
+}

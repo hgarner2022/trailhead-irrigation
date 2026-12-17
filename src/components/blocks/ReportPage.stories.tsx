@@ -17,8 +17,8 @@ const meta = {
   globals: { viewport: { value: "laptop", isRotated: false } },
   decorators: [(Story) => <div className="bg-cream p-6"><Story /></div>],
   args: {
-    title: "Money in",
-    question: "How much came in each month, against last year.",
+    title: "Revenue",
+    question: "What came in each month, against last year.",
     crumb: { label: "Reports", href: "/admin/reports" },
     range,
     controls: view,
@@ -32,7 +32,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole("heading", { level: 1, name: "Money in" })).toBeVisible()
+    await expect(canvas.getByRole("heading", { level: 1, name: "Revenue" })).toBeVisible()
     await expect(canvas.getByRole("link", { name: "Reports" })).toHaveAttribute("href", "/admin/reports")
     await expect(canvas.getByText(/Counted the day it is paid/)).toBeVisible()
   },
