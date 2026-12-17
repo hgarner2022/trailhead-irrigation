@@ -94,9 +94,11 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `events.list` | GET `read` | Yes, own records | Each filter id checked; rows through `rowInScope`. A colleague's email reads as their name. | `edits, moves, confirms and notes their visit`; sweep |
 | `events.note` | POST `read` | Yes, own records | `about` + `aboutId`: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; sweep |
 | `invoices.cancel` | POST `admin` | Yes, own records | Invoice resolved to its job. Scope `admin` for a key; a tech is admitted by this policy. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
+| `invoices.chargeCard` | POST `collect` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. The card on file pays that one open invoice. | `saved-card.test.ts`; sweep |
 | `invoices.get` | GET `read` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.list` | GET `read` | Yes, own records | Filter ids checked; rows through `inScope` on the job. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.payView` | GET `read` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
+| `invoices.payWithSavedCard` | POST `collect` | No | Refused: only the visitor of the invoice's signed pay link may call it (the pay page's one tap). | `keeps the admin-only calls closed to a tech`; sweep |
 | `invoices.remind` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.send` | POST `collect` | Yes, own records | `jobId` as a job: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `jobs.cancel` | POST `write` | Yes, own records | Job checked. Refused (`not_found`) while a colleague holds a visit it would cancel (`assertNoColleagueVisit`). | `books a job for a customer they see`; sweep |

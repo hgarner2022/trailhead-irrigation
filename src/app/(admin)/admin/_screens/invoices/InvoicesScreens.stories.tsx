@@ -36,3 +36,9 @@ export const Paid: Story = { name: "Invoice paid by check", ...page("paid", lapt
 export const PaidPhone: Story = { name: "Invoice paid by check, phone", ...page("paid", phone) }
 export const Canceled: Story = { name: "Invoice canceled", ...page("canceled", laptop) }
 export const CanceledPhone: Story = { name: "Invoice canceled, phone", ...page("canceled", phone) }
+
+/** Collect payment on an invoice that is out, for a customer with a card on file: the card is the first way and charges exactly the invoice's total (`invoices.chargeCard`); the invoice is settled. */
+const withCard = { ...invoicePageFixture("sent"), card: { brand: "visa", last4: "4242" } }
+const collectCard = (globals: typeof laptop): Story => ({ globals, render: () => shell(<InvoiceScreen invoice={withCard} actions={fakeActions({ chargeCard: async () => ({ ok: true, data: undefined }) })} initialDialog="collect" />) })
+export const CollectWithCard: Story = { name: "Collect payment, card on file", ...collectCard(laptop), play: async () => expect(await within(document.body).findByRole("button", { name: "Charge $145 to the Visa ending 4242" })).toBeInTheDocument() }
+export const CollectWithCardPhone: Story = { name: "Collect payment, card on file, phone", ...collectCard(phone) }

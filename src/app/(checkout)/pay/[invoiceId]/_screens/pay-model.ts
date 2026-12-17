@@ -20,7 +20,7 @@ export interface PayBill {
   /** what the invoice is for, as a phrase after "your" ("repair", "spring turn-on"), and the street address; absent when the invoice covers no visit */
   serviceName?: string | null
   address?: string | null
-  /** the card on file, "Visa ending 4242", for a customer who has one: the page then offers to pay with it in one tap */
+  /** the card on file, "Visa ending 4242", for a customer who has one (only the visitor of the link is told, only while it is open): the page then offers to pay with it in one tap */
   savedCard?: string | null
   /** the visit report, present when the invoice's `include_report` is on (the checklist and photos already belong to the visit) */
   report?: import("@/emails/visit-report").VisitReportData
@@ -50,3 +50,9 @@ export const payWithLabel = (bill: Pick<PayBill, "total">, card: string) => `Pay
 
 /** Where "View the receipt" goes once paid: our printable receipt page (the one receipt address, with the card receipt link inside it), through the invoice while the payment is not known yet. */
 export const receiptHref = (bill: Pick<PayBill, "id" | "receiptId">) => (bill.receiptId ? receiptPath(bill.receiptId) : invoiceReceiptPath(bill.id))
+
+/** What shows under the button when the request never arrived (no connection): the button stays so it can be pressed again. */
+export const PAY_RETRY = "Try again."
+
+/** What a declined card on file says on the pay page: the customer account's own sentence for a card that did not go through. "Use a different card" stays under it. */
+export const SAVED_CARD_DECLINED = "Your card didn't go through."

@@ -3,12 +3,13 @@
 import "server-only"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
-import { invoicesCancel, invoicesRemind } from "@/api/v1/invoices/handlers"
+import { invoicesCancel, invoicesChargeCard, invoicesRemind } from "@/api/v1/invoices/handlers"
 import { invoicesRows } from "@/api/v1/invoices/rows"
 import { paymentsRecord } from "@/api/v1/payments/handlers"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
 import { REMINDED_TODAY } from "@/app/(admin)/admin/_screens/invoices/invoices-model"
+import { DECLINED } from "@/api/v1/payments/charge"
 import { act, failure, type ActionOutcome } from "./act"
 
 // The server actions of the Invoices list and the invoice page. Each runs the handler the HTTPS route runs, as the signed-in person (see act.ts).
@@ -29,6 +30,14 @@ export const recordInvoicePayment = async (jobId: string, input: { method: "chec
     await callApi(ctx, paymentsRecord, { jobId, ...input })
     return undefined
   })
+
+/** The card on file pays the open invoice (`invoices.chargeCard`): the payment settles it as a check would. A declined card says the visit panel's words and nothing is written. */
+export const chargeInvoiceCard = async (invoiceId: string): Promise<ActionOutcome> =>
+  act(async (ctx) => {
+    const out = await callApi(ctx, invoicesChargeCard, { id: invoiceId })
+    if (out.outcome === "declined") throw new ApiError("conflict", DECLINED)
+    return undefined
+  }, "tech")
 
 /** `invoices.cancel` (an admin's): the invoice stays on record as Canceled and its pay link closes. */
 export const cancelInvoice = async (invoiceId: string): Promise<ActionOutcome> =>

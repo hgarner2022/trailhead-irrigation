@@ -49,6 +49,19 @@ export const InvoicePhone: Story = { ...phone }
 export const SavedCardLaptop: Story = { ...laptop, args: { bill: saved } }
 export const SavedCardPhone: Story = { ...phone, args: { bill: saved } }
 
+/** 1c. The card on file was declined: the account's sentence under the buttons, and "Use a different card" still opens the card form. */
+const declinedTap = fn(async () => ({ message: "Your card didn't go through." }))
+export const SavedCardDeclinedPhone: Story = {
+  ...phone,
+  args: { bill: saved, payWithSavedAction: declinedTap },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement)
+    await userEvent.click(await c.findByRole("button", { name: "Pay $145 with Visa ending 4242" }))
+    await expect(await c.findByText("Your card didn't go through.")).toBeInTheDocument()
+    await expect(c.getByRole("button", { name: "Use a different card" })).toBeEnabled()
+  },
+}
+
 const card = (processing: boolean): Story => ({ render: () => <StripeCardPage bill={bill} email="andrea.dalton@example.com" processing={processing} onPay={stub} onBack={stub} /> })
 /** 2. Stripe's card page, drawn: the amount and what it is for, card number, expiry and CVC, the unticked "Save my payment method for future use" box and the Pay button. */
 export const StripeCardLaptop: Story = { ...laptop, ...card(false) }

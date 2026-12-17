@@ -27,7 +27,7 @@ import { INVOICE_PILL, type InvoicePageData } from "./invoices-model"
 // then Lines (frozen, with the tax), Payments and Messages; the aside holds the one `CustomerCard` (the page's only link to the customer), the Job (its
 // chip, once) and Notes and history, last, as on every record page. Every action that reaches the customer confirms with the exact effect first.
 // Left out because the data does not exist yet: the Reminders section (there is no reminder schedule; each reminder shows in Messages and in the history),
-// "Resend the invoice" (the API has no resend) and the card on file as a way to pay while an invoice is out (the API refuses it).
+// "Resend the invoice" (the API has no resend). Collect payment offers the card on file (`invoices.chargeCard`) when the customer has one and the person may see it.
 
 const scrollTo = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
 type Dialog = "remind" | "collect" | "cancel" | null
@@ -111,7 +111,7 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
       </RecordPage>
 
       {dialog === "remind" && <ReminderConfirm contact={contact} invoice={{ id: d.id, number: d.number }} actions={actions} onClose={close} />}
-      {dialog === "collect" && <CollectInvoice contact={contact} invoice={{ id: d.id, jobId: d.job.id, number: d.number, jobName: d.jobName, unpaid: d.balance }} actions={actions} onClose={close} />}
+      {dialog === "collect" && <CollectInvoice contact={contact} invoice={{ id: d.id, jobId: d.job.id, number: d.number, jobName: d.jobName, unpaid: d.balance }} {...(d.card ? { card: d.card } : {})} actions={actions} onClose={close} />}
       {dialog === "cancel" && <CancelInvoiceConfirm invoice={{ id: d.id, number: d.number }} actions={actions} onClose={close} />}
     </>
   )

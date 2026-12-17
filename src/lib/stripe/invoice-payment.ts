@@ -54,19 +54,28 @@ export async function applyInvoicePayment(db: Database, stripe: Stripe, organiza
   const [customer] = await db.select().from(s.customer).where(and(eq(s.customer.id, invoice.customerId), eq(s.customer.organizationId, organizationId)))
   // Keep the card only when the customer ticked Stripe's box; a customer who declined keeps whatever card they had, and it is never cleared here.
   if (customer) await keepPaidCard(db, stripe, organizationId, customer, card, session, now)
-  if (customer) {
-    await queueMessage(db, {
-      organizationId, customerId: customer.id, kind: "receipt", key: `payment-${row.id}`,
-      data: {
-        ...baseData(origin, customer), amount: row.amount, serviceName: billName(invoice.lines), address: await jobAddress(db, invoice.jobId), paidOn: paidDay(now), invoiceNumber: invoice.number, number: receiptNumber(row.id), ...(await visitWhoDay(db, invoice.lines.find((l) => l.visitId)?.visitId)),
-        lines: invoice.lines.map(emailLine), subtotal: invoice.amount, tax: invoice.tax, total: invoice.total, card: method?.card ? brandWords(method.card.brand, method.card.last4) : null, nextLine: "", receiptUrl: receiptLink(origin, row.id),
-      },
-    })
-  }
-  if (!invoice.cancelledAt) {
-    // Only the run that marks the invoice paid writes `invoice.paid`, so a redelivered event adds none.
-    const settled = await db.update(s.invoice).set({ paidOn: paidDay(now), paymentId: row.id, stripePaymentIntentId: intentId, updatedAt: now }).where(and(eq(s.invoice.id, invoice.id), eq(s.invoice.organizationId, organizationId), isNull(s.invoice.paidOn), isNull(s.invoice.cancelledAt))).returning({ id: s.invoice.id })
-    if (settled.length) await recordEventSafe(db, { organizationId, about: "invoice", aboutId: invoice.id, customerId: invoice.customerId, jobId: invoice.jobId, kind: "invoice.paid", detail: { number: invoice.number, total: invoice.total, how: "card_now" }, who: "system", at: now })
-  }
+  if (customer) await queueInvoiceReceipt(db, organizationId, invoice, row, customer, method?.card ? brandWords(method.card.brand, method.card.last4) : null, origin, now)
+  await markInvoicePaid(db, organizationId, invoice, row.id, intentId, "card_now", "system", now)
   return inserted ? "recorded" : "already-recorded"
+}
+
+type InvoiceRow = typeof s.invoice.$inferSelect
+
+/** The receipt for a card payment of a whole invoice (the pay page's card form, or the card on file): keyed by the payment row, so a second run queues nothing. */
+export async function queueInvoiceReceipt(db: Database, organizationId: string, invoice: InvoiceRow, row: { id: string; amount: number }, customer: typeof s.customer.$inferSelect, card: string | null, origin: string, now: Date): Promise<void> {
+  await queueMessage(db, {
+    organizationId, customerId: customer.id, kind: "receipt", key: `payment-${row.id}`,
+    data: {
+      ...baseData(origin, customer), amount: row.amount, serviceName: billName(invoice.lines), address: await jobAddress(db, invoice.jobId), paidOn: paidDay(now), invoiceNumber: invoice.number, number: receiptNumber(row.id), ...(await visitWhoDay(db, invoice.lines.find((l) => l.visitId)?.visitId)),
+      lines: invoice.lines.map(emailLine), subtotal: invoice.amount, tax: invoice.tax, total: invoice.total, card, nextLine: "", receiptUrl: receiptLink(origin, row.id),
+    },
+  })
+}
+
+/** Marks the invoice paid by this payment, only while it is unpaid and not canceled; only the run that marks it writes `invoice.paid`, so a second run adds none. */
+export async function markInvoicePaid(db: Database, organizationId: string, invoice: InvoiceRow, paymentId: string, intentId: string, how: "card_now" | "card_on_file", who: string, now: Date): Promise<boolean> {
+  if (invoice.cancelledAt) return false
+  const settled = await db.update(s.invoice).set({ paidOn: paidDay(now), paymentId, stripePaymentIntentId: intentId, updatedAt: now }).where(and(eq(s.invoice.id, invoice.id), eq(s.invoice.organizationId, organizationId), isNull(s.invoice.paidOn), isNull(s.invoice.cancelledAt))).returning({ id: s.invoice.id })
+  if (settled.length) await recordEventSafe(db, { organizationId, about: "invoice", aboutId: invoice.id, customerId: invoice.customerId, jobId: invoice.jobId, kind: "invoice.paid", detail: { number: invoice.number, total: invoice.total, how }, who, at: now })
+  return settled.length > 0
 }
