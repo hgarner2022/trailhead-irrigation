@@ -8,6 +8,7 @@ import type { AdminData, AdminPayment, Client, Consent, Pass, SoldJob, Visit, Ya
 import { customerFactsOf } from "./customer-status-facts"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { formatPhone } from "@/lib/format/contact"
+import { contactByOf, reachChannel } from "@/lib/customers/reach"
 import { INVOICE_LIST_WORDS } from "@/lib/money/words"
 import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { receiptNumber } from "@/emails/format"
@@ -75,7 +76,7 @@ export function propertyFacts(yard: Yard | undefined): RecordFact[] {
 }
 
 /** The consent card's data: what was agreed, each marketing channel with its source and date, and every record newest first. */
-export function consentOf(client: Pick<Client, "consent" | "consentHistory" | "phone">): ConsentData {
+export function consentOf(client: Pick<Client, "consent" | "consentHistory" | "phone" | "email" | "contactBy">): ConsentData {
   const history = client.consentHistory ?? (client.consent ? [client.consent] : [])
   const terms = history.find((c) => c.termsAcceptedAt)
   const now = client.consent
@@ -87,7 +88,7 @@ export function consentOf(client: Pick<Client, "consent" | "consentHistory" | "p
     agreed: terms?.termsAcceptedAt ? `Agreed ${writtenDate(terms.termsAcceptedAt, TIME_ZONE)}${terms.termsVersion ? `, terms ${terms.termsVersion}` : ""}` : "",
     email: channel("email"),
     text: channel("sms"),
-    contactBy: client.phone ? "text" : "email",
+    contactBy: contactByOf(client),
     history: history.map((c, i): ConsentEventRow => ({ id: `consent-${i}`, on: shortDate(c.recordedAt, TIME_ZONE), what: consentLine(c), source: SOURCE_WORDS[c.source], who: c.source === "admin" ? "Office" : "The customer" })),
   }
 }
@@ -205,7 +206,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
     invoices: tech ? [] : invoices.map(invoiceRowOf),
   }
 
-  const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today })
+  const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today, archivedAt: client.archivedAt })
 
   const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status) }))
   const area: PassArea = pass
@@ -221,12 +222,14 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
     id: client.id,
     name,
     firstName: client.firstName,
-    contact: { channel: phone ? "text" : "email", phone: { text: phone ? formatPhone(phone) : "", href: telOf(phone) }, email: client.email ?? "" },
+    contact: { channel: reachChannel(client), phone: { text: phone ? formatPhone(phone) : "", href: telOf(phone) }, email: client.email ?? "" },
     address: [street, town ? `${town}, CO` : ""],
     subtitle: `Customer since ${monthYear(createdAt)}${street ? ` · ${street}, ${town}` : ""}`,
     pills,
     status,
     statusFacts,
+    ...(client.archivedAt ? { archivedOn: shortDate(client.archivedAt, TIME_ZONE) } : {}),
+    ...(client.doNotService ? { doNotService: client.doNotService } : {}),
     band: {
       next: nextVisit ? { value: shortDay(nextVisit.d), sub: [timeOf(nextVisit.v), nextVisit.v.personName?.split(" ")[0]].filter(Boolean).join(", "), ...(nextVisit.v.jobId ? { jobId: nextVisit.v.jobId } : {}) } : { value: "None", sub: "Nothing scheduled" },
       unpaid: unpaidNow > 0 ? { value: dollars(unpaidNow), sub: open ? `${INVOICE_LIST_WORDS[open.status]}, due ${shortDate(open.dueOn)}` : "Not invoiced yet", alert: pastDue, ...(open ? { invoiceId: open.id } : {}) } : { value: "$0", sub: "Nothing unpaid" },

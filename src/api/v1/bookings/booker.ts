@@ -139,15 +139,16 @@ export interface Yard {
  * The customer and the property the booking is on, made when new. The same person again has blanks filled and nothing overwritten; an anonymous caller fills a blank yard fact and never
  * overwrites a value; a different email at a known address changes nothing.
  */
-export async function writeBooker(ctx: Ctx, b: Booker, yard: Yard, made: MadeRows): Promise<{ cust: CustomerRow; property: PropertyRow }> {
+export async function writeBooker(ctx: Ctx, b: Booker, yard: Yard, made: MadeRows, reach?: "text" | "email" | "both"): Promise<{ cust: CustomerRow; property: PropertyRow }> {
   const org = ctx.organizationId
   let customer = b.customer
   if (!customer) {
-    ;[customer] = await ctx.db.insert(s.customer).values({ organizationId: org, ...b.contact, leadSource: "booking" }).returning()
+    ;[customer] = await ctx.db.insert(s.customer).values({ organizationId: org, ...b.contact, leadSource: "booking", ...(reach ? { contactBy: reach } : {}) }).returning()
     made.customerId = customer!.id
   } else if (b.trusted && !b.stranger) {
     // The same person again: blanks are filled, nothing they gave before is overwritten.
-    const fill = { ...(customer.lastName ? {} : { lastName: b.contact.lastName }), ...(customer.phone ? {} : { phone: b.contact.phone }) }
+    // how to reach them is a blank like the others: the first answer is kept, the office changes it on the customer's page
+    const fill = { ...(customer.lastName ? {} : { lastName: b.contact.lastName }), ...(customer.phone ? {} : { phone: b.contact.phone }), ...(customer.contactBy || !reach ? {} : { contactBy: reach }) }
     if (Object.keys(fill).length) await ctx.db.update(s.customer).set({ ...fill, updatedAt: ctx.now }).where(eq(s.customer.id, customer.id))
   }
   const cust = customer!

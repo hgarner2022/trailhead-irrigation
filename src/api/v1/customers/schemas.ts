@@ -44,6 +44,9 @@ export const CustomerOut = z.object({
   phone: z.string().nullable().optional().describe("Only for callers with the write scope."),
   leadSource: z.string().nullable(),
   card: z.object({ brand: z.string().nullable(), last4: z.string().nullable(), expires: z.string().nullable().describe("YYYY-MM"), failedAt: Iso.nullable().describe("When the last charge to this card failed; cleared by the next success or a new card.") }).nullable().describe("The card on file, one per customer, charged after each visit; null when there is none."),
+  archivedAt: Iso.nullable().describe("When the office archived the customer (off the default Customers list until new work brings them back); null when not archived."),
+  doNotService: z.object({ reason: z.string().nullable().describe("Optional, staff only; never shown to the customer.") }).nullable().describe("The office's Do not service mark; null when not marked. It warns and blocks nothing."),
+  contactBy: z.enum(["text", "email", "both"]).nullable().describe("How the customer asked to be reached about visits and billing; null when never asked (then a message goes by text to a mobile, else by email)."),
   createdAt: Iso,
 })
 

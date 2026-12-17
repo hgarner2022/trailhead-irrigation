@@ -7,6 +7,7 @@ import { bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSessi
 import { checklistList, checklistUpdate } from "./checklist/handlers"
 import { conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread } from "./conversations/handlers"
 import { customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
+import { customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy } from "./customers/standing"
 import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesUpdate, linesCancel } from "./lines/handlers"
@@ -49,7 +50,7 @@ export const handlers: AnyHandler[] = [
   bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
-  customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,
+  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,
   eventsList, eventsNote,
   invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,

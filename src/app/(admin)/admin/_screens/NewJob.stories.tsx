@@ -107,6 +107,20 @@ export const SeasonPassCustomerWithCard: Story = {
   },
 }
 
+const marked = { ...visitsData, clients: visitsData.clients.map((c) => (c.id === "c-dana" ? { ...c, doNotService: { reason: "Two unpaid invoices" } } : c)) }
+
+/** Dana is marked Do not service: the warning sits under her in the sheet with the reason, and the job can still be added. */
+export const CustomerMarkedDoNotService: Story = {
+  name: "Customer marked Do not service",
+  args: { data: marked, customerId: "c-dana", initial: { choice: "repair" } },
+  globals: wide,
+  play: async () => {
+    await expect(await screen.findByText("Marked Do not service: Two unpaid invoices. You can still add the job.")).toBeInTheDocument()
+    await expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled()
+  },
+}
+export const CustomerMarkedDoNotServicePhone: Story = { name: "Customer marked Do not service, phone", args: { data: marked, customerId: "c-dana", initial: { choice: "repair" } }, globals: phone }
+
 /** A customer with no email on file (Joe) and the pass chosen: the sheet asks for one before it can sell. */
 export const PassForCustomerWithoutEmail: Story = {
   args: { customerId: "c-joe", initial: { choice: "season-pass" } },

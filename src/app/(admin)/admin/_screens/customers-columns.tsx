@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { MoneyCell } from "@/components/blocks/MoneyCell"
 import { StatusPill } from "@/components/blocks/StatusPill"
+import { DoNotServiceTag } from "@/components/blocks/DoNotServiceTag"
 import type { GridColumnDef } from "@/components/blocks/data-grid-table"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { money } from "@/lib/admin/format"
@@ -38,7 +39,7 @@ export function customerColumns({ onNewJob, showUnpaid = true }: CustomerColumnO
     ),
   }
   return [
-    { id: "name", accessorFn: (r) => `${r.name} ${r.property}`, header: "Customer", cell: ({ row }) => row.original.name, meta: { href: (r) => customerUrl((r as CustomerRow).id), csv: (r) => (r as CustomerRow).name } },
+    { id: "name", accessorFn: (r) => `${r.name} ${r.property}`, header: "Customer", cell: ({ row }) => (row.original.dns ? <span className="inline-flex items-center gap-2">{row.original.name}<DoNotServiceTag size="sm" reason={row.original.dns.reason} /></span> : row.original.name), meta: { href: (r) => customerUrl((r as CustomerRow).id), csv: (r) => (r as CustomerRow).name } },
     {
       id: "status",
       accessorFn: (r) => r.status,

@@ -45,6 +45,9 @@ export const customerOut = (ctx: Ctx, row: CustomerRow) => ({
   ...(canSeeContact(ctx) ? { email: row.email, phone: row.phone } : {}),
   leadSource: row.leadSource,
   card: customerHasCard(row) ? { brand: row.cardBrand, last4: row.cardLast4, expires: row.cardExpires, failedAt: row.cardFailedAt?.toISOString() ?? null } : null,
+  archivedAt: row.archivedAt?.toISOString() ?? null,
+  doNotService: row.doNotServiceAt ? { reason: row.doNotServiceReason } : null,
+  contactBy: row.contactBy,
   createdAt: row.createdAt.toISOString(),
 })
 

@@ -154,6 +154,12 @@ export interface Client {
   consentHistory?: Consent[]
   /** the card on file, one per customer; absent when there is none. Fixtures leave it off and the screens read it from the newest pass. */
   card?: ClientCard
+  /** when the office archived the customer, ISO; absent when not archived */
+  archivedAt?: string
+  /** the office's Do not service mark, with its optional staff-only reason; absent when not marked. It warns and blocks nothing. */
+  doNotService?: { reason?: string }
+  /** how the customer asked to be reached; absent when never asked */
+  contactBy?: "text" | "email" | "both"
 }
 
 /** The card on file as the Customers panel shows it. */

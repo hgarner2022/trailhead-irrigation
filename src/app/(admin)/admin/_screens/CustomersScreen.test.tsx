@@ -37,7 +37,27 @@ describe("CustomersScreen table", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     expect(screen.getAllByRole("button", { name: "Status" }).length).toBeGreaterThan(0)
     expect(screen.getByText(/3 customers, \d+ with a pass\./)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Show archived" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Show archived", pressed: false })).toBeInTheDocument()
+  })
+
+  it("hides an archived customer until Show archived is pressed, and leaves them out of the header's count until then", async () => {
+    const marked: AdminData = { ...data, clients: data.clients.map((c) => (c.id === amy.id ? { ...c, archivedAt: "2026-11-06T17:00:00Z" } : c)) }
+    render(<CustomersScreen data={marked} today={TODAY} />)
+    expect(screen.queryByRole("link", { name: `${amy.firstName} ${amy.lastName}` })).toBeNull()
+    expect(screen.getByText(/2 customers, \d+ with a pass\./)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Show archived" }))
+    expect(within(rowOf(`${amy.firstName} ${amy.lastName}`)).getByText("Archived")).toBeInTheDocument()
+    expect(screen.getByText(/3 customers, \d+ with a pass\./)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show archived", pressed: true })).toBeInTheDocument()
+  })
+
+  it("marks a Do not service customer with the tag beside the name, the reason as its tooltip", () => {
+    const marked: AdminData = { ...data, clients: data.clients.map((c) => (c.id === andrea.id ? { ...c, doNotService: { reason: "Two unpaid invoices" } } : c)) }
+    render(<CustomersScreen data={marked} today={TODAY} />)
+    // the tag is part of the row's one link, so a screen reader hears the mark with the name
+    const link = screen.getByRole("link", { name: new RegExp(`^${andrea.firstName} ${andrea.lastName}\\s*Do not service$`) })
+    expect(within(link.closest("tr")!).getByTitle("Do not service: Two unpaid invoices")).toHaveTextContent("Do not service")
+    expect(screen.getAllByText("Do not service")).toHaveLength(1)
   })
 
   it("shows the name, the status pill, the property and the Season Pass chip of a pass holder", () => {

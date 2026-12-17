@@ -30,12 +30,16 @@ export interface MessageRequest {
 /**
  * The channel a kind of message would go by for this customer, or null when it cannot reach them: a text kind goes to the
  * mobile unless there is none or the customer sent STOP, then by email; a customer with neither gets nothing. While `TEXTS_PAUSED` is on
- * every text kind goes by email or nowhere. The one rule
+ * every text kind goes by email or nowhere. A customer whose `contact_by` is email gets a kind that has an email form by email, never by text
+ * (no stored answer, text or both: as before). The one rule
  * `queueMessage` sends by and `invoices.send` checks before it writes an invoice.
  */
-export async function messageChannel(db: Database, customer: Pick<typeof s.customer.$inferSelect, "id" | "phone" | "email">, kind: string): Promise<"sms" | "email" | null> {
+export async function messageChannel(db: Database, customer: Pick<typeof s.customer.$inferSelect, "id" | "phone" | "email"> & { contactBy?: "text" | "email" | "both" | null }, kind: string): Promise<"sms" | "email" | null> {
   const consent = await currentConsent(db, customer.id)
   const hasPhone = Boolean(customer.phone)
+  // Contact by email (the customer's own answer, or the office's on their page): a message that has an email form never goes by text. It is the
+  // rule only while an email is on file: with none, the answer cannot be kept and the message goes as it would with no answer stored (a text), so the customer is still reached. A text with no email form (on my way) still goes by text.
+  if (customer.contactBy === "email" && customer.email && BY_TEXT.has(kind) && !TEXT_ONLY_KINDS.includes(kind) && !textsPaused()) return customer.email && mayMessage(consent, kind, "email", hasPhone) ? "email" : null
   // Texts are paused (Twilio error 30034): a text kind goes by email when the customer has one and may get it, else nowhere.
   if (BY_TEXT.has(kind) && textsPaused()) return customer.email && mayMessage(consent, kind, "email", hasPhone) ? "email" : null
   if (BY_TEXT.has(kind) && customer.phone && mayMessage(consent, kind, "sms", hasPhone)) return "sms"

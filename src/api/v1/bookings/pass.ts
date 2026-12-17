@@ -160,7 +160,7 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
   let cust: Awaited<ReturnType<typeof writeBooker>>["cust"]
   let pass: Awaited<ReturnType<typeof makePassRows>>
   try {
-    const written = await writeBooker(ctx, booker, yard, made)
+    const written = await writeBooker(ctx, booker, yard, made, input.reach)
     cust = written.cust
     // The rows every pass sale makes, pending until the sale is claimed below; `site` is the source of every booking the form makes, so the form's hourly and daily limits count it.
     pass = await makePassRows(ctx.db, { organizationId: org, customerId: cust.id, propertyId: written.property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: preferenceOf("turn-on"), blowoutPreference: preferenceOf("blowout"), inspectionPreference: preferenceOf("inspection"), status: "pending", source: "site", now: ctx.now })

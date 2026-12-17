@@ -215,6 +215,13 @@ export const customer = pgTable(
     cardLast4: text("card_last4"),
     cardExpires: text("card_expires"),
     cardFailedAt: ts("card_failed_at"),
+    /** the office archived the customer: off the default Customers list until new work brings them back. Nothing is deleted. */
+    archivedAt: ts("archived_at"),
+    /** "Do not service": a mark for the office, with an optional staff-only reason. It warns and blocks nothing. */
+    doNotServiceAt: ts("do_not_service_at"),
+    doNotServiceReason: text("do_not_service_reason"),
+    /** how the customer asked to be reached: "text", "email" or "both"; null for a customer who was never asked (read as before) */
+    contactBy: text("contact_by").$type<"text" | "email" | "both">(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -6,6 +6,7 @@ import { emitEvent } from "@/api/v1/webhooks/deliver"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { cardColumns } from "@/lib/customer/card"
+import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { recordEvent } from "@/lib/events/record"
 import { paymentMethodFromSession, type SavedCard } from "@/lib/stripe/checkout"
 import { loadPassRecord, type PassRecord } from "./record"
@@ -48,6 +49,7 @@ export async function markPassActive(db: Database, pass: PassRecord, card: Saved
   }
   // The card lives on the customer.
   if (card) await saveCard(db, pass, card, now, who)
+  await bringBackForNewWork(db, { organizationId: pass.organizationId, customerId: pass.customerId, who, now })
   await emitEvent(db, pass.organizationId, "pass.bought", { passId: pass.id, number: pass.number })
   return true
 }

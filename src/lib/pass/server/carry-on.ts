@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm"
+import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { makeCtx, systemPrincipal } from "@/api/core/context"
@@ -17,7 +17,8 @@ import { makePassRows } from "@/lib/pass/server/rows"
  * WHEN (Hannah, Dec 15 2026: "when both of this year's are done"): a job carries on once every one of its visits is finished, meaning complete,
  * or skipped or canceled (a customer who skipped the blowout still holds the pass), with at least one visit on it. A visit still waiting for a
  * day, on a day ahead, or left Late holds it back; no date does it instead. The job must be sold and not canceled, and the customer must hold
- * no pass of a later season, so a second run makes nothing. `today` is the Mountain day (`YYYY-MM-DD`). Returns how many passes it made.
+ * no pass of a later season, so a second run makes nothing. Not carried on: a customer marked Do not service (`customer.do_not_service_at`).
+ * The mark is read on every run, so clearing it carries the pass on at the next one. `today` is the Mountain day (`YYYY-MM-DD`). Returns how many passes it made.
  */
 const FINISHED = new Set(["completed", "skipped", "cancelled"])
 
@@ -43,6 +44,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
   const lines = await db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, org), inArray(s.lineItem.jobId, ids)))
   const catalogue = await loadPassVisits(org, { database: () => db })
   const ctx = makeCtx(db, systemPrincipal(org), { now })
+  const marked = new Set((await db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), or(isNotNull(s.customer.doNotServiceAt), isNotNull(s.customer.archivedAt))))).map((c) => c.id))
   // The newest season each customer already holds (a canceled pass does not count, a pending one does).
   const newest = new Map<string, number>()
   for (const j of jobs) newest.set(j.customerId, Math.max(newest.get(j.customerId) ?? 0, j.season!))
@@ -50,6 +52,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
   let made = 0
   for (const old of jobs) {
     if (!old.soldOn) continue
+    if (marked.has(old.customerId)) continue
     if (old.season! < (newest.get(old.customerId) ?? 0)) continue
     const mine = visits.filter((v) => v.jobId === old.id)
     if (mine.length === 0 || mine.some((v) => !FINISHED.has(v.status))) continue

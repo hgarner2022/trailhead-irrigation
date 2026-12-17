@@ -79,7 +79,7 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
           <>
             <CustomerCard
               id="customer-h"
-              customer={{ id: d.customer.id, name: d.customer.name, unpaid: d.unpaid }}
+              customer={{ id: d.customer.id, name: d.customer.name, unpaid: d.unpaid, ...(d.customer.doNotService ? { doNotService: d.customer.doNotService } : {}) }}
               {...(d.customer.phone ? { phone: d.customer.phone } : {})}
               address={[d.customer.street, d.customer.town].filter(Boolean)}
               channel={d.customer.channel}

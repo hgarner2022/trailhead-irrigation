@@ -136,7 +136,7 @@ export interface InvoicePageData {
   number: string
   status: InvoiceListStatus
   jobName: string
-  customer: { id: string; name: string; first: string; phone: string; email: string; street: string; town: string; channel: "text" | "email" }
+  customer: { id: string; name: string; first: string; phone: string; email: string; street: string; town: string; channel: "text" | "email"; doNotService?: { reason?: string } }
   job: { id: string; name: string; statusLabel: string; pill: PillStatus; total: string }
   amount: string
   unpaid: string

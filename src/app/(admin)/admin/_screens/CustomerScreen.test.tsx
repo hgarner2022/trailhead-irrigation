@@ -81,8 +81,9 @@ describe("the live Customer page", () => {
     await userEvent.click(header().getByRole("button", { name: "More" }))
     await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }))
     const dialog = screen.getByRole("dialog", { name: "Edit" })
+    // Contact by is the Consent card's, once; the Do not service box is here
     expect(within(dialog).queryByText("Contact by")).toBeNull()
-    expect(within(dialog).queryByText("Do not service this customer")).toBeNull()
+    expect(within(dialog).getByText("Do not service this customer")).toBeInTheDocument()
     const name = within(dialog).getByRole("textbox", { name: "Name" })
     await userEvent.clear(name)
     await userEvent.type(name, "Dana Q Reed")
@@ -144,6 +145,128 @@ describe("the live Customer page", () => {
     setup()
     const jobs = within(document.getElementById("jobs-h")!.closest("section") ?? document.getElementById("jobs-h")!)
     expect(jobs.getAllByRole("link").every((a) => /^\/admin\/jobs/.test(a.getAttribute("href") ?? ""))).toBe(true)
+  })
+})
+
+describe("archive, Do not service and Contact by on the live Customer page", () => {
+  const nora = { id: "c-nora", firstName: "Nora", lastName: "Ortiz", town: "Erie" as const, address: "9 Oak St", email: "nora@example.com", phone: "+19705550188", jobberUrl: "", hasPass: false, app: true, properties: [{ id: "prop-nora", town: "Erie" as const, address: "9 Oak St", zones: 6, mustBeHome: false }] }
+  function page(mark: Partial<AdminData["clients"][number]> = {}, opts: { tech?: boolean; id?: string } = {}) {
+    const id = opts.id ?? "c-nora"
+    const data: AdminData = { ...jobsData, clients: [...jobsData.clients, nora].map((c) => (c.id === id ? { ...c, ...mark } : c)) }
+    const client = data.clients.find((c) => c.id === id)!
+    const onArchive = vi.fn().mockResolvedValue(ok)
+    const onUnarchive = vi.fn().mockResolvedValue(ok)
+    const onContactBy = vi.fn().mockResolvedValue(ok)
+    const onSaveDetails = vi.fn().mockResolvedValue(ok)
+    const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices: [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: Boolean(opts.tech) })
+    render(
+      <ToastProvider>
+        <UndoToastProvider>
+          <CustomerPage customer={customer} tech={opts.tech} live={{ data, today: JOBS_TODAY, actions: {} as VisitActions, onSaveDetails, onRemind: vi.fn(), ...(opts.tech ? {} : { onArchive, onUnarchive, onContactBy }) }} />
+        </UndoToastProvider>
+      </ToastProvider>,
+    )
+    return { onArchive, onUnarchive, onContactBy, onSaveDetails }
+  }
+
+  it("archives from More after the confirmation, in the page's words, with Undo", async () => {
+    const { onArchive, onUnarchive } = page()
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive customer" }))
+    const dialog = screen.getByRole("dialog", { name: "Archive customer" })
+    expect(within(dialog).getByText("Archive Nora Ortiz? They leave the Customers list until Show archived is on. New work brings them back.")).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Archive customer" }))
+    await waitFor(() => expect(onArchive).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText("Archived Nora Ortiz")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }))
+    await waitFor(() => expect(onUnarchive).toHaveBeenCalledTimes(1))
+  })
+
+  it("shows the API's refusal in the dialog and archives nothing", async () => {
+    const { onArchive } = page()
+    onArchive.mockResolvedValue({ ok: false, message: "Open jobs: Repair. Finish or cancel them first." })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive customer" }))
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Archive customer" })).getByRole("button", { name: "Archive customer" }))
+    expect(await screen.findByText("Open jobs: Repair. Finish or cancel them first.")).toBeInTheDocument()
+    expect(screen.queryByText("Archived Nora Ortiz")).toBeNull()
+  })
+
+  it("refuses in the dialog while a job is open, naming it, with nothing to confirm", async () => {
+    const { onArchive } = page({}, { id: "c-dana" })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Archive customer" }))
+    const dialog = screen.getByRole("dialog", { name: "Archive customer" })
+    expect(within(dialog).getByText(/^Open jobs: .*Finish or cancel them first\.$/)).toBeInTheDocument()
+    expect(within(dialog).queryByRole("button", { name: "Archive customer" })).toBeNull()
+    expect(onArchive).not.toHaveBeenCalled()
+  })
+
+  it("an archived customer reads Archived, with the day in the banner, Unarchive, and no Archive customer under More", async () => {
+    const { onUnarchive } = page({ archivedAt: "2026-11-06T17:00:00Z" })
+    expect(screen.getByText("Archived Nov 6. New work brings them back.")).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="status-pill"]')).toHaveTextContent("Archived")
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    expect(screen.queryByRole("menuitem", { name: "Archive customer" })).toBeNull()
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "Unarchive" }))
+    await waitFor(() => expect(onUnarchive).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText("Nora is back on the Customers list")).toBeInTheDocument()
+  })
+
+  it("shows the Do not service tag, and Edit saves the box and its reason", async () => {
+    const { onSaveDetails } = page({ doNotService: { reason: "Two unpaid invoices" } })
+    expect(screen.getByTitle("Do not service: Two unpaid invoices")).toBeInTheDocument()
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }))
+    const dialog = screen.getByRole("dialog", { name: "Edit" })
+    expect(within(dialog).getByRole("checkbox")).toBeChecked()
+    const reason = within(dialog).getByRole("textbox", { name: /Reason/ })
+    await userEvent.clear(reason)
+    await userEvent.type(reason, "Asked us not to come back")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(onSaveDetails).toHaveBeenCalledWith(expect.objectContaining({ dns: { reason: "Asked us not to come back" } })))
+  })
+
+  it("Edit with the box unticked sends no mark", async () => {
+    const { onSaveDetails } = page({ doNotService: {} })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }))
+    const dialog = screen.getByRole("dialog", { name: "Edit" })
+    await userEvent.click(within(dialog).getByRole("checkbox"))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(onSaveDetails).toHaveBeenCalledTimes(1))
+    expect(onSaveDetails.mock.calls[0]![0]).not.toHaveProperty("dns")
+  })
+
+  it("Contact by shows what happens today for a customer never asked, and saves a change at once", async () => {
+    const { onContactBy } = page()
+    const select = screen.getByRole("combobox", { name: /Contact by/ })
+    expect(select).toHaveValue("both")
+    await userEvent.selectOptions(select, "email")
+    await waitFor(() => expect(onContactBy).toHaveBeenCalledWith("email"))
+    expect(await screen.findByText("Nora will be contacted by email")).toBeInTheDocument()
+  })
+
+  it("Contact by shows the stored answer, and goes back when the API refuses", async () => {
+    const { onContactBy } = page({ contactBy: "email" })
+    onContactBy.mockResolvedValue({ ok: false, message: "This is for an admin" })
+    const select = screen.getByRole("combobox", { name: /Contact by/ })
+    expect(select).toHaveValue("email")
+    await userEvent.selectOptions(select, "text")
+    expect(await screen.findByText("This is for an admin")).toBeInTheDocument()
+    expect(select).toHaveValue("email")
+  })
+
+  it("a technician reads the mark, the banner and Contact by, and changes none of them", async () => {
+    page({ archivedAt: "2026-11-06T17:00:00Z", doNotService: {}, contactBy: "email" }, { tech: true })
+    expect(screen.getByText("Archived Nov 6. New work brings them back.")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Unarchive" })).toBeNull()
+    expect(screen.getByTitle("Do not service")).toBeInTheDocument()
+    expect(screen.queryByRole("combobox", { name: /Contact by/ })).toBeNull()
+    expect(document.querySelector('[data-slot="contact-by"]')).toHaveTextContent("Contact byEmail")
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    expect(screen.queryByRole("menuitem", { name: "Archive customer" })).toBeNull()
   })
 })
 

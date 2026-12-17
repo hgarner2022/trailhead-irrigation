@@ -84,7 +84,7 @@ function Aside({ facts, data, today, focus, readOnly, tech, actions, visitAction
   return (
     <>
       <CustomerCard
-        customer={{ id: row.customerId, name: row.name }}
+        customer={{ id: row.customerId, name: row.name, ...(client?.doNotService ? { doNotService: client.doNotService } : {}) }}
         {...(client?.phone && !readOnly ? { phone: formatPhone(client.phone) } : {})}
         address={[street, town ? `${town}, CO` : ""].filter(Boolean)}
       />

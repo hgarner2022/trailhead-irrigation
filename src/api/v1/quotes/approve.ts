@@ -2,6 +2,7 @@ import "server-only"
 import { and, asc, eq, isNotNull, isNull, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
+import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { canQuote, quoteStateOf } from "@/lib/quotes/rules"
 import type { Ctx } from "../../core/context"
@@ -56,6 +57,7 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
     .onConflictDoNothing()
     .returning({ id: s.job.id })
   if (made) {
+    await bringBackForNewWork(ctx.db, { organizationId: org, customerId: quote.customerId, who: whoOf(ctx), now: ctx.now })
     await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, lines)
     await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: jobId, customerId: quote.customerId, jobId, kind: "job.sold", detail: { source: quote.requestId ? "site" : "office", name: quote.serviceName, quote: quote.number }, who: whoOf(ctx), at: ctx.now })
   }

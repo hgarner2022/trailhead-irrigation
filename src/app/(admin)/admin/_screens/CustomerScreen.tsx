@@ -18,16 +18,21 @@ export interface CustomerScreenProps {
   onSaveDetails: (v: EditedDetails) => Promise<Outcome>
   onRemind: (invoiceId: string, number: string) => Promise<Outcome>
   onOptOut: () => Promise<Outcome>
+  /** Archive customer and Unarchive (`customers.archive`, `customers.unarchive`); without them (a story with no backend) the page offers neither */
+  onArchive?: () => Promise<Outcome>
+  onUnarchive?: () => Promise<Outcome>
+  /** the Consent card's Contact by (`customers.setContactBy`) */
+  onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
 }
 
-export function CustomerScreen({ load, tech, today, actions, onSaveDetails, onRemind, onOptOut }: CustomerScreenProps) {
+export function CustomerScreen({ load, tech, today, actions, onSaveDetails, onRemind, onOptOut, onArchive, onUnarchive, onContactBy }: CustomerScreenProps) {
   return (
     <CustomerPage
       customer={load.page}
       tech={tech}
       onCheckDelivery={async () => (await actions.checkDelivery?.()) ?? { ok: false as const, message: "Not available." }}
       onOptOut={tech ? undefined : onOptOut}
-      live={{ data: load.data, today, actions, property: load.property, passId: load.passId, onSaveDetails, onRemind }}
+      live={{ data: load.data, today, actions, property: load.property, passId: load.passId, onSaveDetails, onRemind, ...(tech ? {} : { onArchive, onUnarchive, onContactBy }) }}
     />
   )
 }
