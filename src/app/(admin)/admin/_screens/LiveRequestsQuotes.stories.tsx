@@ -106,7 +106,7 @@ export const RequestPricedPhone: Story = { render: pricedReq, parameters: phone,
 export const RequestCreateJobLaptop: Story = { render: pricedReq, parameters: laptop, play: createJobDialog }
 export const RequestCreateJobPhone: Story = { render: pricedReq, parameters: phone, play: createJobDialog }
 
-// A post on the website's contact form: the service is the person's own word ("Repair"), not a catalogue service. Create job is still offered, and its dialog asks "What is this for?" before the button works;
+// A post on the website's contact form: the service is the person's own word ("Repair"), not a catalogue service, so Send a quote leads (the one filled button) and Create job is an outline beside it; its dialog asks "What is this for?" before the button works;
 // a service with no set price says the prototype's own line and stays off.
 const typedReq = () => shell("requests", <RequestScreen request={requestDataOf(request("rq-gwen", { firstName: "Gwen", lastName: "Price", email: "gwen.price@example.com", phone: "(303) 555-0177", street: "9 Aspen Way", town: "Erie", zip: "80516", serviceName: "Repair", state: "seen", contact: "both", source: "contact-form", words: "Two heads by the driveway are not popping up." }))} known={KNOWN} timeline={[]} now={NOW} />)
 const openCreateJob = async (canvasElement: HTMLElement) => {
@@ -131,8 +131,15 @@ const pickerUnpriced = async ({ canvasElement }: { canvasElement: HTMLElement })
   await expect(dialog.getByText("Needs a price. Use Send a quote.")).toBeInTheDocument()
   await expect(dialog.getByRole("button", { name: "Create job" })).toBeDisabled()
 }
-export const RequestContactFormLaptop: Story = { render: typedReq, parameters: laptop, play: heading("Gwen Price") }
+/** The header's buttons in the order they are drawn (a phone folds the outlines under More, still in the document). */
+const leads = (first: string, second: string) => async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  await within(canvasElement).findByRole("heading", { level: 1 })
+  const names = [...canvasElement.querySelectorAll('[data-slot="record-footer"] button')].map((b) => b.textContent)
+  await expect(names.slice(0, 3)).toEqual([first, second, "Archive"])
+}
+export const RequestContactFormLaptop: Story = { render: typedReq, parameters: laptop, play: leads("Send a quote", "Create job") }
 export const RequestContactFormPhone: Story = { render: typedReq, parameters: phone, play: heading("Gwen Price") }
+export const RequestPricedLeadsLaptop: Story = { render: pricedReq, parameters: laptop, play: leads("Create job", "Send a quote") }
 export const RequestCreateJobPickerLaptop: Story = { render: typedReq, parameters: laptop, play: pickerEmpty }
 export const RequestCreateJobPickerPhone: Story = { render: typedReq, parameters: phone, play: pickerEmpty }
 export const RequestCreateJobChosenLaptop: Story = { render: typedReq, parameters: laptop, play: pickerChosen }

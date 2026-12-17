@@ -58,7 +58,12 @@ describe("the Request page", () => {
   const known = [{ id: "c9", name: "Rosa Delgado", email: "rosa@example.com", phone: "(970) 555-0166", street: "212 Spruce Ct, Louisville" }]
   it("a request for a service with a set price leads with Create job, whose picker starts on that service; it states the effect, makes the job once and takes Ryan to its page", async () => {
     render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair visit" }))} known={known} timeline={[]} now={NOW} initialPick={{ key: "repair", other: "" }} />)
-    // Create job leads; Send a quote and Archive are still there
+    // its own service has a set price, so Create job is the one filled button and leads; Send a quote and Archive beside it
+    const order = screen.getAllByRole("button").map((b) => b.textContent)
+    expect(order.indexOf("Create job")).toBeLessThan(order.indexOf("Send a quote"))
+    expect(order.indexOf("Send a quote")).toBeLessThan(order.indexOf("Archive"))
+    expect(screen.getByRole("button", { name: "Create job" }).className).toContain("bg-primary-dark")
+    expect(screen.getByRole("button", { name: "Send a quote" }).className).not.toContain("bg-primary-dark")
     expect(screen.getByRole("button", { name: "Send a quote" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Archive" })).toBeInTheDocument()
     expect(screen.getByText("A match is a hint. The request waits until you make a job of it.")).toBeInTheDocument()
@@ -84,10 +89,12 @@ describe("the Request page", () => {
   })
   it("a request from the website's contact form (free text, no catalogue service) has Create job too: the dialog asks what it is for before the button works", async () => {
     render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceName: "Repair" }))} known={[]} timeline={[]} now={NOW} />)
-    // one filled button, in the prototype's order: Create job, Send a quote, Archive
+    // nothing could be matched, so Send a quote is the one filled button and leads; Create job is an outline beside it, then Archive
     const names = screen.getAllByRole("button").map((b) => b.textContent)
-    expect(names.indexOf("Create job")).toBeLessThan(names.indexOf("Send a quote"))
-    expect(names.indexOf("Send a quote")).toBeLessThan(names.indexOf("Archive"))
+    expect(names.indexOf("Send a quote")).toBeLessThan(names.indexOf("Create job"))
+    expect(names.indexOf("Create job")).toBeLessThan(names.indexOf("Archive"))
+    expect(screen.getByRole("button", { name: "Send a quote" }).className).toContain("bg-primary-dark")
+    expect(screen.getByRole("button", { name: "Create job" }).className).not.toContain("bg-primary-dark")
     fireEvent.click(screen.getByRole("button", { name: "Create job" }))
     const dialog = screen.getByRole("dialog")
     const picker = within(dialog).getByLabelText("What is this for?")
@@ -111,6 +118,18 @@ describe("the Request page", () => {
     await waitFor(() => expect(actions.createJobFromRequest).toHaveBeenCalledWith("rq1", "turn-on-8"))
     await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/jobs/j-new"))
     expect(actions.createJobFromRequest).toHaveBeenCalledTimes(1)
+  })
+  it("a request for a known service with no set price (Christmas lights) leads with Send a quote; Create job opens the picker on it, with the button off", () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "lights" }))} known={[]} timeline={[]} now={NOW} initialPick={{ key: "lights", other: "" }} />)
+    const names = screen.getAllByRole("button").map((b) => b.textContent)
+    expect(names.indexOf("Send a quote")).toBeLessThan(names.indexOf("Create job"))
+    expect(screen.getByRole("button", { name: "Send a quote" }).className).toContain("bg-primary-dark")
+    expect(screen.getByRole("button", { name: "Create job" }).className).not.toContain("bg-primary-dark")
+    fireEvent.click(screen.getByRole("button", { name: "Create job" }))
+    const dialog = screen.getByRole("dialog")
+    expect(within(dialog).getByLabelText("What is this for?")).toHaveValue("lights")
+    expect(within(dialog).getByText("Needs a price. Use Send a quote.")).toBeInTheDocument()
+    expect(within(dialog).getByRole("button", { name: "Create job" })).toBeDisabled()
   })
   it("offers only the services the page was handed (the ones active in Settings), and a request that names one that is not among them starts empty", () => {
     const jobChoices = [{ key: "fall-blowout", name: "Fall blowout", serviceKey: "blowout", priced: true }]

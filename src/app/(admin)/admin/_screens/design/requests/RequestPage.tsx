@@ -17,7 +17,7 @@ import { useToast } from "@/components/blocks/Toast"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { NOW, noteOk } from "../job-fixtures"
 import { ArchiveDialog, CreateJobDialog, type ChosenService, type CreateMode } from "./RequestDialogs"
-import { isQuoteFirst, type JobChoice, type ServicePick } from "./request-catalogue"
+import { DEFAULT_JOB_CHOICES, isQuoteFirst, pickOf, type JobChoice, type ServicePick } from "./request-catalogue"
 import { REQUEST_PILL, SOURCE_WORDS, cameIn, cameInOn, fullName, matchNote, matchOf, matchWords, serviceWords, stateOf, type ArchiveReason, type Match, type RequestData } from "./request-model"
 import { TextLink } from "@/components/blocks/TextLink"
 import { Notice } from "@/components/blocks/Notice"
@@ -97,7 +97,9 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
   const name = fullName(r)
   const match = matchProp === undefined ? matchOf(r) : matchProp
   // the live page offers Create job on every open request: its dialog asks "What is this for?", so a request that named no catalogue service (the website contact form) can still become a job
-  const quoteFirst = live ? false : isQuoteFirst(r.service)
+  // and leads with it only when the service the picker starts on has a set price; a known unpriced service, or one that could not be matched, leads with Send a quote (the prototype's order)
+  const startsOn = (initialPick ?? pickOf(r.service)).key
+  const quoteFirst = live ? !(jobChoices ?? DEFAULT_JOB_CHOICES).find((c) => c.key === startsOn)?.priced : isQuoteFirst(r.service)
 
   // Seen is written once, when a person first opens it
   useEffect(() => {
@@ -137,7 +139,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
   // a service with no price is quoted first: Send a quote is the way out, and Create job is not offered (a job that waits on a price is never made, Hannah, Nov 22 2026)
   const actions =
     state === "new" || state === "seen" ? (
-      <RecordFooter primary={quoteFirst ? quoteAction : jobAction} secondary={quoteFirst ? [archiveAction] : [quoteAction, archiveAction]} more={state === "new" ? [act("Mark as seen", markSeen)] : undefined} />
+      <RecordFooter primary={quoteFirst ? quoteAction : jobAction} secondary={quoteFirst ? (live ? [jobAction, archiveAction] : [archiveAction]) : [quoteAction, archiveAction]} more={state === "new" ? [act("Mark as seen", markSeen)] : undefined} />
     ) : undefined
 
   if (r.becameJob) return <BecameJobPage request={r} stage={jobStage} now={now} />
