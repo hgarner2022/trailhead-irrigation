@@ -7,13 +7,14 @@ import * as s from "@/db/schema"
 import { customersGet } from "@/api/v1/customers/handlers"
 import { eventsList } from "@/api/v1/events/handlers"
 import { quotesGet, quotesList } from "@/api/v1/quotes/handlers"
-import { jobServiceOf } from "@/api/v1/requests/convert"
 import { requestsGet, requestsList } from "@/api/v1/requests/handlers"
+import { servicesList } from "@/api/v1/services/handlers"
 import type { ApprovedJob, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
+import type { JobChoice, ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
 import type { KnownCustomer, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
 import { getAdminData } from "./data"
-import { approvedJobOf, knownCustomersOf, quoteRecordOf, requestDataOf, type QuoteParty } from "./requests-quotes"
+import { approvedJobOf, jobChoicesOf, knownCustomersOf, quoteRecordOf, requestDataOf, requestPickOf, type QuoteParty } from "./requests-quotes"
 
 // What the Requests and Quotes pages read, through the API as the signed-in person (`callApi`), never around it. A request or a quote that is not the organization's, or a quote a tech did not make, is
 // not found, exactly as the handlers say. Everything the screens need to draw comes back in one shape per page.
@@ -37,20 +38,22 @@ export interface RequestPageData {
   timeline: TimelineLine[]
   /** the id of the quote the request became, for the plain page that says so */
   quoteId: string | null
-  /** the request's own service is offered and has a set price, so a job can be made of it at once (`requests.createJob` decides the same way) */
-  canCreateJob: boolean
+  /** what Create job's "What is this for?" offers: the catalogue's services that are active, each with whether it has a set price (`requests.createJob` decides the same way) */
+  jobChoices: JobChoice[]
+  /** where that picker starts when the request carries a catalogue service key */
+  initialPick?: ServicePick
 }
 
 /** One request with its story, the customers it matches, and, once it became a quote, that quote's number. */
 export async function loadRequestPage(ctx: Ctx, id: string): Promise<RequestPageData> {
   const r = await callApi(ctx, requestsGet, { id })
-  const [events, data, quote, priced] = await Promise.all([
+  const [events, data, quote, services] = await Promise.all([
     callApi(ctx, eventsList, { about: "request", aboutId: id, limit: 50 }),
     getAdminData("live"),
     r.becameQuoteId ? callApi(ctx, quotesGet, { id: r.becameQuoteId }).catch(() => null) : Promise.resolve(null),
-    jobServiceOf(ctx, r),
+    callApi(ctx, servicesList, {}),
   ])
-  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, []), quoteId: r.becameQuoteId, canCreateJob: Boolean(priced) }
+  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, []), quoteId: r.becameQuoteId, jobChoices: jobChoicesOf(services.data), initialPick: requestPickOf(r) }
 }
 
 /** What the Quotes list and its reminder dialog read: every quote, and the day each was last reminded. */

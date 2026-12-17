@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { FormRow } from "@/components/blocks/FormRow"
-import { choiceOf, pickMissing, pickOf, pickedService, type ServicePick } from "./request-catalogue"
+import { DEFAULT_JOB_CHOICES, NO_PICK, SOMETHING_ELSE, pickMissing, pickOf, pickedService, type JobChoice, type ServicePick } from "./request-catalogue"
 import { ServicePicker } from "./ServicePicker"
 import { ARCHIVE_REASONS, fullName, matchWords, type ArchiveReason, type Match, type RequestData } from "./request-model"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -31,6 +31,8 @@ export function createWords(r: Pick<RequestData, "first" | "last">, match: Match
 export interface ChosenService {
   name: string
   price?: number
+  /** the live Create job: the backend service the job is made for */
+  serviceKey?: string
 }
 
 type Outcome = { ok: true } | { ok: false; message: string }
@@ -42,30 +44,46 @@ export interface CreateJobDialogProps {
   onClose: () => void
   /** `asNew`: Ryan chose to add a new customer although one matches; `service`: what the job is for */
   onCreate: (o: { asNew: boolean; mode: CreateMode; service: ChosenService }) => void | Outcome | Promise<void | Outcome>
-  /** the live page: the API finds the customer by email or phone and quotes the service the request asked for, so there is no customer to choose and no service to pick */
+  /** the live page: the API finds the customer by email or phone, so there is no customer to choose; Send a quote quotes the service the request asked for (no picker), Create job asks "What is this for?" */
   live?: boolean
   /** where the picker starts: the request's own service when the catalogue has it, empty when it did not (a story shows a changed one) */
   initialPick?: ServicePick
+  /** the live Create job: the catalogue's services that are active in Settings, each with the backend service a job is made for and whether it has a set price */
+  jobChoices?: readonly JobChoice[]
 }
 
+const NEEDS_A_PRICE = "Needs a price. Use Send a quote."
+
 /** The convert sheet (docs/plans/2026-11-21-request-conversion-research.md): the customer, the required "What is this for?" and the exact effect. The button stays off until a service is chosen, and one quiet line says what is missing. */
-export function CreateJobDialog({ request, match, mode, onClose, onCreate, initialPick, live = false }: CreateJobDialogProps) {
+export function CreateJobDialog({ request, match, mode, onClose, onCreate, initialPick, live = false, jobChoices = DEFAULT_JOB_CHOICES }: CreateJobDialogProps) {
   const [asNew, setAsNew] = useState(false)
-  const [pick, setPick] = useState<ServicePick>(initialPick ?? pickOf(request.service))
+  // the live Create job picks among the services Settings has active; a request that named one that is not among them starts empty
+  const liveJob = live && mode === "job"
+  const [pick, setPick] = useState<ServicePick>(() => {
+    const first = initialPick ?? pickOf(request.service)
+    return liveJob && !jobChoices.some((c) => c.key === first.key) ? NO_PICK : first
+  })
   const label = mode === "quote" ? "Send a quote" : "Create job"
-  const chosen = pickedService(pick)
+  const liveChoice = liveJob ? jobChoices.find((c) => c.key === pick.key) : undefined
+  const chosen = liveJob && pick.key !== SOMETHING_ELSE.key ? (liveChoice ? { name: liveChoice.name, price: undefined as number | undefined } : null) : pickedService(pick)
   // a job is made at once only for a service with a price; one without is quoted first
-  const missing = live ? "" : pickMissing(pick) || (mode === "job" && chosen && chosen.price === undefined ? "Needs a price. Use Send a quote." : "")
+  const unpriced = liveJob ? Boolean(chosen) && !liveChoice?.priced : mode === "job" && chosen && chosen.price === undefined
+  const missing = live && !liveJob ? "" : pickMissing(pick) || (unpriced ? NEEDS_A_PRICE : "")
+  const confirm = async () => {
+    if (liveJob) return liveChoice ? await onCreate({ asNew: false, mode, service: { name: liveChoice.name, serviceKey: liveChoice.serviceKey } }) : undefined
+    if (live) return await onCreate({ asNew: false, mode, service: { name: request.service || "Quote" } })
+    return chosen ? await onCreate({ asNew, mode, service: { name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) } }) : undefined
+  }
   return (
     <ConfirmDialog
       open
       onOpenChange={(o) => !o && onClose()}
       title={label}
-      message={createWords(request, match, asNew, mode, live ? (mode === "job" && request.service ? (choiceOf(request.service)?.name ?? request.service) : undefined) : chosen?.name)}
+      message={createWords(request, match, asNew, mode, live && !liveJob ? undefined : chosen?.name)}
       confirmLabel={label}
       confirmDisabled={Boolean(missing)}
       slot="create-job-dialog"
-      onConfirm={async () => (live ? await onCreate({ asNew: false, mode, service: { name: request.service || "Quote" } }) : chosen ? await onCreate({ asNew, mode, service: { name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) } }) : undefined) ?? { ok: true }}
+      onConfirm={async () => (await confirm()) ?? { ok: true }}
     >
       <div className="flex flex-col gap-3">
         {match && live ? (
@@ -86,7 +104,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
             <p>New customer</p>
           </div>
         )}
-        {!live && <ServicePicker value={pick} onChange={setPick} />}
+        {liveJob ? <ServicePicker value={pick} onChange={setPick} choices={jobChoices} /> : !live && <ServicePicker value={pick} onChange={setPick} />}
         {missing && <p className="text-sm text-muted-foreground">{missing}</p>}
       </div>
     </ConfirmDialog>

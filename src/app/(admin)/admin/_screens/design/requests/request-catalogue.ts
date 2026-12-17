@@ -78,5 +78,18 @@ export function pickedService(p: ServicePick): { name: string; price?: number; q
 /** The backend service a pick names (a service sold by zone band: its first band), for a call that takes a catalogue key; undefined for "Something else". */
 export const serviceKeyOf = (p: ServicePick): string | undefined => CATALOGUE.find((s) => s.key === p.key && s.kind !== "pass")?.serviceKeys[0]
 
+/** A choice of the live Create job dialog: the catalogue entry, the backend service a job is made for (a service sold by zone band: its first active band) and whether that service has a set price. */
+export interface JobChoice extends ServiceChoice {
+  serviceKey: string
+  priced: boolean
+}
+
+/** The live dialog's choices as the catalogue's own defaults have them (a story, a test); the live page hands over what Settings holds (`jobChoicesOf` in `src/lib/admin/requests-quotes.ts`). */
+export const DEFAULT_JOB_CHOICES: readonly JobChoice[] = SERVICE_CHOICES.flatMap((c) => {
+  const serviceKey = serviceKeyOf({ key: c.key, other: "" })
+  // read by the service's key, as the API does (a name does not find a service sold by zone band)
+  return serviceKey ? [{ ...c, serviceKey, priced: SERVICE_LIST.find((s) => s.key === serviceKey)?.price !== undefined }] : []
+})
+
 /** What is missing before the pick can be used, in words, or empty. */
 export const pickMissing = (p: ServicePick): string => (p.key === SOMETHING_ELSE.key ? (p.other.trim() ? "" : "Name the job.") : pickedService(p) ? "" : "Choose what this is for.")

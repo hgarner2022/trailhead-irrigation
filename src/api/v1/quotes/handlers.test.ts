@@ -260,8 +260,63 @@ describe("requests.createJob", () => {
     await expect(callApi(staff(), requestsArchive, { id: done, reason: "duplicate" })).rejects.toMatchObject({ code: "conflict" })
   })
 
+  it("makes the job for the service the office chose, whatever the request said: a typed service, or another catalogue service", async () => {
+    // the website's contact form: free text, no catalogue key
+    const typed = await officeRequest({ serviceName: "Repair", street: "51 Picker Lane" })
+    const made = await callApi(staff(), requestsCreateJob, { id: typed, serviceKey: "repair" })
+    const [svc] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "repair")))
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, made.jobId))
+    expect(visits).toHaveLength(1)
+    expect(visits[0]).toMatchObject({ kind: "repair", status: "unscheduled", scheduledOn: null })
+    const lines = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, made.jobId))
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ name: "Repair", unitPrice: svc!.price, serviceId: svc!.id })
+    expect(await callApi(staff(), requestsGet, { id: typed })).toMatchObject({ becameJobId: made.jobId, becameQuoteId: null, serviceKey: null, serviceName: "Repair" })
+    expect((await db.select().from(s.messageLog)).filter((m) => m.customerId === made.customerId)).toEqual([])
+    // the chosen service wins over the request's own (here one with no set price)
+    const lights = await officeRequest({ serviceKey: "lights", serviceName: undefined })
+    const other = await callApi(staff(), requestsCreateJob, { id: lights, serviceKey: "blowout" })
+    expect((await db.select().from(s.visit).where(eq(s.visit.jobId, other.jobId)))[0]).toMatchObject({ kind: "blowout", status: "unscheduled" })
+    expect((await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, other.jobId)))[0]).toMatchObject({ name: "Fall blowout" })
+  })
+
+  it("refuses a chosen service with no set price, one that is turned off and one that does not exist, and leaves nothing behind", async () => {
+    const customers = (await db.select().from(s.customer)).length
+    const jobs = (await db.select().from(s.job)).length
+    const id = await officeRequest({ serviceName: "Repair" })
+    await expect(callApi(staff(), requestsCreateJob, { id, serviceKey: "lights" })).rejects.toMatchObject({ code: "unprocessable", message: "Needs a price. Use Send a quote." })
+    await db.update(s.service).set({ active: false }).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "aeration")))
+    await expect(callApi(staff(), requestsCreateJob, { id, serviceKey: "aeration" })).rejects.toMatchObject({ code: "invalid", message: "That service is not offered" })
+    // a request whose own service is priced is refused too when the chosen one is off: the choice is what was asked
+    const priced = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await expect(callApi(staff(), requestsCreateJob, { id: priced, serviceKey: "aeration" })).rejects.toMatchObject({ code: "invalid" })
+    await db.update(s.service).set({ active: true }).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "aeration")))
+    await expect(callApi(staff(), requestsCreateJob, { id, serviceKey: "no-such-service" })).rejects.toMatchObject({ code: "invalid", message: "That service is not offered" })
+    expect(await callApi(staff(), requestsGet, { id })).toMatchObject({ becameJobId: null, customerId: null, state: "new" })
+    expect((await db.select().from(s.customer)).length).toBe(customers)
+    expect((await db.select().from(s.job)).length).toBe(jobs)
+    // and it is still an open request: Send a quote works
+    expect((await callApi(staff(), requestsSendQuote, { id })).state).toBe("draft")
+  })
+
+  it("with a chosen service a double press still makes one job, and a later press with another service answers the same job", async () => {
+    const id = await officeRequest({ serviceName: "Repair" })
+    const jobsBefore = (await db.select().from(s.job)).length
+    const results = await Promise.all([callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" }), callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" }), callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" })])
+    expect(new Set(results.map((r) => r.jobId)).size).toBe(1)
+    expect((await callApi(staff(), requestsCreateJob, { id, serviceKey: "blowout" })).jobId).toBe(results[0]!.jobId)
+    expect((await callApi(staff(), requestsCreateJob, { id })).jobId).toBe(results[0]!.jobId)
+    expect((await db.select().from(s.job)).length).toBe(jobsBefore + 1)
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, results[0]!.jobId))
+    expect(visits).toHaveLength(1)
+    expect(visits[0]!.kind).toBe("repair")
+    expect(await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, results[0]!.jobId))).toHaveLength(1)
+    expect((await eventKinds(id)).filter((k) => k === "request.became-job")).toHaveLength(1)
+  })
+
   it("is closed to the anonymous caller, a read key and a tech", async () => {
     const id = await officeRequest({ serviceKey: "repair", serviceName: undefined })
+    await expect(callApi(ctxFor(db, tech, NOW), requestsCreateJob, { id, serviceKey: "repair" })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(visitor(), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(ctxFor(db, readKey, NOW), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(ctxFor(db, tech, NOW), requestsCreateJob, { id })).rejects.toMatchObject({ code: "forbidden" })
