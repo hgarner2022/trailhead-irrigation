@@ -4,7 +4,7 @@ import type { RecordFact } from "@/components/blocks/RecordPanel"
 import { statusLabel, type PillStatus } from "@/components/blocks/StatusPill"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE, fullName, money, shortDate, shortDay, writtenDate } from "@/lib/admin/format"
-import type { AdminData, AdminPayment, Client, Consent, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
+import type { AdminData, AdminPayment, Client, Consent, Message, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
 import { customerFactsOf } from "./customer-status-facts"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { formatPhone } from "@/lib/format/contact"
@@ -13,7 +13,7 @@ import { INVOICE_LIST_WORDS } from "@/lib/money/words"
 import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { receiptNumber } from "@/emails/format"
 import type { PillData } from "./design/job-fixtures"
-import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea } from "./design/customer-types"
+import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea, SeasonLink } from "./design/customer-types"
 import { INVOICE_PILL } from "./invoices/invoices-model"
 import { jobRows, type JobRow } from "./jobs-model"
 import { cardOf, propertiesOf, unpaidOf } from "./customers-model"
@@ -34,6 +34,18 @@ export interface ApiQuoteRow {
   createdOn: string
 }
 
+/** A text of the customer's conversation as `conversations.get` answers it. */
+export interface ApiReply {
+  id: string
+  direction: "in" | "out"
+  body: string
+  at: string
+}
+
+/** The customer's own texts as rows of the Messages card ("Replied by text"), the way the prototype's card lists them beside what we sent. */
+export const repliesOf = (customerId: string, replies: readonly ApiReply[]): Message[] =>
+  replies.filter((r) => r.direction === "in").map((r) => ({ id: r.id, clientId: customerId, channel: "sms", kind: "note", body: r.body, at: r.at, status: "delivered", direction: "in" }))
+
 export interface CustomerPageInput {
   /** the customer's row in the admin's shaped data */
   client: Client
@@ -43,6 +55,8 @@ export interface CustomerPageInput {
   today: string
   invoices: readonly ApiInvoiceRow[]
   quotes: readonly ApiQuoteRow[]
+  /** the customer's conversation in the shared inbox (`conversations.get`): only their own texts to us are taken, ours are already in the shaped data */
+  replies?: readonly ApiReply[]
   /** when the customer was added, ISO */
   createdAt: string
   /** a technician: no money, no card, no unpaid total */
@@ -170,8 +184,33 @@ export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], 
   })
 }
 
+/**
+ * What the page's Collect payment takes: the invoice still out (past due first, as the band names it), else the oldest job that is complete and unpaid with no invoice.
+ * One at a time: once it is paid the page is read again and offers the next one, if any.
+ */
+export function collectOf(open: ApiInvoiceRow | undefined, rows: readonly JobRow[]): CustomerPageData["collect"] {
+  if (open && open.balance > 0) return { jobId: open.jobId, jobName: open.jobName, unpaid: open.balance, invoice: { id: open.id, number: open.number } }
+  const owed = rows.filter((r) => r.stage !== "cancelled" && r.owed > 0 && r.money !== "bill-sent" && r.money !== "overdue").sort((a, b) => (a.soldOn ?? "").localeCompare(b.soldOn ?? ""))[0]
+  return owed ? { jobId: owed.id, jobName: owed.title, unpaid: owed.owed } : undefined
+}
+
+/**
+ * The prototype's "Renewed from" and "Renewed as" on the Season Pass card: the season a pass carried on from (its job's `renews_job_id`) and the season that carried
+ * on from it, each only when that pass is the customer's and on the page.
+ */
+export function seasonLinksOf(passes: readonly Pass[], jobs: readonly Pick<SoldJob, "id" | "renewsJobId">[]): { from: (id: string) => SeasonLink | undefined; as: (id: string) => SeasonLink | undefined } {
+  const link = (id: string | undefined): SeasonLink | undefined => {
+    const p = id ? passes.find((x) => x.id === id) : undefined
+    return p ? { season: p.season, number: p.number, jobId: p.id } : undefined
+  }
+  return {
+    from: (id) => link(jobs.find((j) => j.id === id)?.renewsJobId),
+    as: (id) => link(jobs.find((j) => j.renewsJobId === id && passes.some((p) => p.id === j.id))?.id),
+  }
+}
+
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
-export function customerPageOf({ client, data, today, invoices, quotes, createdAt, tech }: CustomerPageInput): CustomerPageData {
+export function customerPageOf({ client, data, today, invoices, quotes, replies = [], createdAt, tech }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
   const property = propertiesOf(client, data.passes)[0]
   const card = cardOf(client, data.passes)
@@ -193,6 +232,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
   const outInvoices = invoices.filter((i) => i.status === "sent" || i.status === "past-due").sort((a, b) => (a.status === "past-due" ? 0 : 1) - (b.status === "past-due" ? 0 : 1) || b.sentOn.localeCompare(a.sentOn))
   const open = outInvoices[0]
   const failed = mineRows.some((r) => r.money === "failed")
+  const collect = tech ? undefined : collectOf(open, mineRows)
   const pastDue = outInvoices.some((i) => i.status === "past-due")
   const billing: CustomerBillingData = {
     line: pastDue ? `Past due since ${shortDate(outInvoices.filter((i) => i.status === "past-due").map((i) => i.dueOn).sort()[0]!)}` : unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 && paid >= total ? "Paid in full" : "Not billed yet",
@@ -208,9 +248,10 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
 
   const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today, archivedAt: client.archivedAt })
 
-  const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status) }))
+  const { from, as } = seasonLinksOf(passes, soldJobs)
+  const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status), ...(as(p.id) ? { renewedAs: as(p.id)! } : {}) }))
   const area: PassArea = pass
-    ? { kind: "pass", jobId: pass.id, pass, facts: seasonFacts(pass, undefined, false) as RecordFact[], card: cardWords(pass), earlier }
+    ? { kind: "pass", jobId: pass.id, pass, facts: seasonFacts(pass, undefined, false) as RecordFact[], card: cardWords(pass), earlier, ...(from(pass.id) ? { renewedFrom: from(pass.id)! } : {}), ...(as(pass.id) ? { renewedAs: as(pass.id)! } : {}) }
     : { kind: "sell", label: "Get a Season Pass", line: "", earlier }
 
   const phone = client.phone ?? ""
@@ -237,12 +278,13 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
       card: card ? { value: `${card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "Card"} ${card.last4}`, sub: card.expires ? `Expires ${card.expires.slice(5, 7)}/${card.expires.slice(2, 4)}` : "" } : { value: "No card", sub: "Add one when you collect" },
     },
     ...(unpaidNow > 0 ? { unpaid: dollars(unpaidNow) } : {}),
+    ...(collect ? { collect } : {}),
     ...(open ? { openInvoice: { id: open.id, number: open.number, amount: dollars(open.amount), jobName: open.jobName, due: shortDate(open.dueOn) } } : {}),
     lastVisit,
     jobs,
     quotes: customerQuotes,
     billing,
-    messages: data.messages.filter((m) => m.clientId === client.id),
+    messages: [...data.messages.filter((m) => m.clientId === client.id), ...repliesOf(client.id, replies)],
     photos: [],
     notes: (client.timeline ?? []) as TimelineLine[],
     property: propertyFacts(property),

@@ -25,7 +25,8 @@ import { PastVisitsCard } from "./design/JobPageParts"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar } from "./job-footer-model"
 import { jobCollect, jobFacts, type JobFacts } from "./job-panel-model"
-import { activeHeader, bandOfFacts, billingOf, focusVisitOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { Notice } from "@/components/blocks/Notice"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
 import { JobCollectDialog } from "./JobCollect"
@@ -154,7 +155,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   })
   const { job, row, pass } = facts
   const dayToday = dayOf(today, TIME_ZONE)
-  const active = activeHeader(data, focus, dayToday)
+  const active = activeHeader(data, focus, dayToday), late = row.stage === "cancelled" ? undefined : lateNoticeOf(focus, dayToday)
   const say = (call: () => Promise<{ ok: boolean }>, said?: string) => run(call as never, undefined, said ?? "")
   const openCollect = () => setCollect({ facts, plan: jobCollect(facts, data) })
 
@@ -212,13 +213,15 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
           <>
             {active.since ? <StatusPill status="job-active" data-pill="work" /> : <StagePill stage={row.stage} />}
             {active.note && <span data-slot="on-my-way-sent" className="type-admin-meta text-muted-foreground">{active.note}</span>}
+            {late && <span data-slot="late-note" className="type-admin-meta text-muted-foreground">Late</span>}
             {pass && <StatusPill status={pass.status} size="lg" />}
             <MoneyPill money={row.money} />
           </>
         }
         notice={
-          done || error ? (
+          done || error || late ? (
             <>
+              {late && <Notice tone="page" role="status">{late}</Notice>}
               <p role="status" className="type-admin-body text-muted-foreground empty:hidden">{done}</p>
               <p role="alert" className="type-admin-body text-destructive empty:hidden">{error}</p>
             </>
@@ -288,12 +291,10 @@ export function JobScreen({ defaultVisitId, visitActions, ...rest }: JobScreenPr
   const facts = jobFacts(rest.data, rest.jobId, rest.today)
   if (!facts) return null
   return (
-    <>
-      <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initialRecord({ visitId: defaultVisitId })}>
-        <div data-slot="job-screen">
-          <JobPageBody {...rest} facts={facts} visitActions={visitActions} />
-        </div>
-      </RecordHost>
-    </>
+    <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initialRecord({ visitId: defaultVisitId })}>
+      <div data-slot="job-screen">
+        <JobPageBody {...rest} facts={facts} visitActions={visitActions} />
+      </div>
+    </RecordHost>
   )
 }

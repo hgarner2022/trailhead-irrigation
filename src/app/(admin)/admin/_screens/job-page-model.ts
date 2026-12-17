@@ -8,7 +8,7 @@ import type { PaymentRowData, InvoiceRowData } from "@/components/blocks/Billing
 import type { SummaryItem } from "@/components/blocks/SummaryBand"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
 import type { AdminData, AdminPayment, JobLine, Visit, Yard } from "@/lib/admin/types"
-import { TIME_ZONE, money, moneySigned, shortDate } from "@/lib/admin/format"
+import { TIME_ZONE, money, moneySigned, shortDate, shortDay } from "@/lib/admin/format"
 import { clockWords, visitJob } from "@/lib/admin/jobs"
 import { passService } from "@/lib/admin/record-title"
 import { bandItems } from "./design/JobPageParts"
@@ -18,6 +18,17 @@ import { jobRows } from "./jobs-model"
 import { nextVisitOf } from "./job-footer-model"
 import type { JobFacts } from "./job-panel-model"
 import { dayLabel, dayOfVisit, timeWords } from "./visit-panel-model"
+
+/**
+ * The Late banner of the prototype's late job (`design/job-fixtures.ts`, state "late"): the visit that leads had a day that passed and was never marked complete.
+ * "This visit was Tue, Nov 10 and was never marked complete." The prototype's second sentence ("Mark complete or Skip.") is left out: the live visit's buttons
+ * are Mark complete, Move and Not complete, and Skip is the pass's own. Undefined when the visit is not late.
+ */
+export function lateNoticeOf(focus: Visit | undefined, today: string): string | undefined {
+  if (!focus || focus.status !== "scheduled" || focus.skipped) return undefined
+  const day = dayOfVisit(focus)
+  return day && day < today ? `This visit was ${shortDay(day)} and was never marked complete.` : undefined
+}
 
 /** The visit the page's header acts on: the next one still ahead, else the latest live one (a finished job reads its last visit). */
 export function focusVisitOf(visits: readonly Visit[]): Visit | undefined {

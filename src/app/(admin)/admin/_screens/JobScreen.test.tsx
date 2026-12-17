@@ -5,7 +5,7 @@ import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { JobActions } from "./job-actions-types"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
-import { ANA_PROPERTY, jobPageData, withReturnVisit } from "./job-page-fixture"
+import { ANA_PROPERTY, jobPageData, withLateVisit, withReturnVisit } from "./job-page-fixture"
 import type { VisitActions } from "./visit-actions-types"
 
 beforeAll(() => {
@@ -307,5 +307,18 @@ describe("the job page", () => {
     unmount()
     view("job-a", { data: jobPageData })
     expect(page().getByText("First visit here.")).toBeInTheDocument()
+  })
+})
+
+describe("a Late visit on the job page", () => {
+  it("shows the prototype's banner and Late beside the pill, with Mark complete leading", () => {
+    view("job-a", { data: withLateVisit(jobsData, "job-a"), visitActions: visitActions() as VisitActions })
+    expect(screen.getByText("This visit was Tue, Nov 10 and was never marked complete.")).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="late-note"]')).toHaveTextContent("Late")
+    expect(primary()).toHaveTextContent("Mark complete")
+  })
+  it("has no banner while the visit is ahead", () => {
+    view("job-a", { visitActions: visitActions() as VisitActions })
+    expect(screen.queryByText(/was never marked complete/)).toBeNull()
   })
 })

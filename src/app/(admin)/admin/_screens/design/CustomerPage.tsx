@@ -31,6 +31,7 @@ import type { VisitActions } from "../visit-actions-types"
 import { ConsentCard } from "./ConsentCard"
 import { SeasonPassCard } from "./CustomerPassCard"
 import { CustomerBilling } from "./CustomerBilling"
+import { LiveCollect, LiveRefund, type RecordPayment } from "./CustomerMoneyDialogs"
 import { CollectDialog, CopyDialog, EditDetailsDialog, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
 import { MessagesTable, JobsTable } from "./CustomerTables"
 import { cardLinkCopy, deleteCustomerCopy, mergeCopy, refundCopy } from "./confirm-copy"
@@ -62,7 +63,8 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, Delete, Collect payment here, Refund here, the customer's own Photos, and the consent switches).
+ * yet stays out (Merge, Delete, the customer's own Photos, and the consent switches). Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
+ * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
 export interface LiveCustomer {
   data: AdminData
@@ -75,6 +77,8 @@ export interface LiveCustomer {
   passId?: string
   onSaveDetails: (v: EditedDetails) => Promise<Outcome>
   onRemind: (invoiceId: string, number: string) => Promise<Outcome>
+  /** Collect payment: `payments.record` on a job (a check, Venmo or cash; it settles the job's open invoice); absent for a technician */
+  onRecordPayment?: RecordPayment
   /** Archive customer (`customers.archive`); absent for a technician */
   onArchive?: () => Promise<Outcome>
   /** Unarchive, from the banner and the archive toast's Undo (`customers.unarchive`) */
@@ -126,7 +130,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const [editingYard, setEditingYard] = useState(false)
   const [dialog, setDialog] = useState<CustomerDialog>(initialDialog)
   // the payment or invoice row a refund or a reminder was opened from
-  const [row, setRow] = useState<{ id?: string; number?: string; amount: string; how?: string; due?: string; pastDue?: boolean } | null>(null)
+  const [row, setRow] = useState<{ id?: string; number?: string; amount: string; how?: string; methodLabel?: string; due?: string; pastDue?: boolean } | null>(null)
   const toast = useToast()
   const undoToast = useUndoToast()
   // The status is read from the facts by `customerStatusOf`; Archive is the one status the office sets, so it is the one piece of state here.
@@ -150,7 +154,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive) })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive), canCollect: Boolean(live?.onRecordPayment && d.collect) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -213,7 +217,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         </SectionCard>
         {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
         <SeasonPassCard d={d} today={nowIso} />
-        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live} canCardLink={!live || Boolean(live.passId)} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
+        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live || Boolean(live.actions.refundPayment)} canCardLink={!live || Boolean(live.passId)} onRefund={(r) => (setRow({ id: r.id, amount: r.amount, methodLabel: r.methodLabel, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
@@ -234,9 +238,11 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
       {!live && dialog === "message" && (
         <MessageDialog facts={{ first: d.firstName, channel: d.contact.channel, email: d.contact.email, phone: d.contact.phone.text, service: "job", amount: d.unpaid ?? "$0", address: d.address[0], dueOn: "", customer: d.name }} onClose={close} onSend={(m) => toast(`${m.channel === "text" ? "Text sent" : "Email sent"} to ${d.firstName}`)} />
       )}
-      {dialog === "collect" && <CollectDialog who={c} amount={Number((d.unpaid ?? "$0").replace(/\D/g, ""))} card={d.billing.card} invoice={d.openInvoice} onClose={close} />}
+      {dialog === "collect" && !live && <CollectDialog who={c} amount={Number((d.unpaid ?? "$0").replace(/\D/g, ""))} card={d.billing.card} invoice={d.openInvoice} onClose={close} />}
+      {dialog === "collect" && live?.onRecordPayment && d.collect && <LiveCollect target={d.collect} contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} record={live.onRecordPayment} onClose={() => (close(), router.refresh())} />}
+      {dialog === "refund" && live && row?.id && <LiveRefund payment={{ id: row.id, amount: row.amount, methodLabel: row.methodLabel ?? "" }} refund={live.actions.refundPayment} onClose={() => (close(), router.refresh())} />}
       {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => (live ? void live.actions.sendCardUpdateLink(live.passId!).then((out) => toast(out.ok ? `Card link emailed to ${d.firstName}` : out.message)) : toast(`Card link ${sentVia} to ${d.firstName}`))} />}
-      {dialog === "refund" && pay && <CopyDialog copy={refundCopy(c, pay.amount, pay.how ?? "card")} onClose={close} onDone={(v) => toast(quiet(v) ? `Refunded ${pay.amount}. ${d.firstName} was not notified.` : `Refunded ${pay.amount}. ${d.firstName} was ${sentVia} a notice.`)} />}
+      {dialog === "refund" && !live && pay && <CopyDialog copy={refundCopy(c, pay.amount, pay.how ?? "card")} onClose={close} onDone={(v) => toast(quiet(v) ? `Refunded ${pay.amount}. ${d.firstName} was not notified.` : `Refunded ${pay.amount}. ${d.firstName} was ${sentVia} a notice.`)} />}
       {dialog === "remind" && inv && live && row?.id && <ReminderConfirm contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} invoice={{ id: row.id, number: inv.number! }} actions={{ remind: live.onRemind, record: async () => ({ ok: false, message: "Not from here." }), cancel: async () => ({ ok: false, message: "Not from here." }) }} onClose={close} />}
       {dialog === "remind" && inv && !live && <ReminderDialog who={c} invoice={{ number: inv.number!, amount: inv.amount, service: "job", dueOn: inv.due ?? "", pastDue: inv.pastDue }} onClose={close} onSend={() => toast(`Reminder ${sentVia} to ${d.firstName}`)} />}
       {dialog === "edit" && (

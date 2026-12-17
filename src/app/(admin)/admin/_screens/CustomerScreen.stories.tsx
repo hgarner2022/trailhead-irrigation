@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/blocks/AdminShell"
 import type { AdminData, Client } from "@/lib/admin/types"
 import { customerPageOf, type ApiInvoiceRow } from "./customer-page-model"
 import { CustomerPage, type CustomerDialog } from "./design/CustomerPage"
-import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
 
 // The live Customer page (`/admin/customers/<id>`) at 1280 (Laptop) and 375 (Phone), over fixtures in the shape the live loader builds: a Season Pass customer with an invoice
@@ -20,24 +20,43 @@ const laptop = { viewport: { value: "laptop", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
 
 const ok = async () => ({ ok: true as const, data: undefined })
-const actions = { sendText: ok, updateProperty: ok, addNote: async () => ({ ok: true as const, data: { id: "n", at: JOBS_TODAY, actor: "Ryan", what: "Note", kind: "note" as const } }), sendCardUpdateLink: ok, checkDelivery: async () => ({ ok: true as const, data: 0 }), createVisit: ok, sellPass: ok } as unknown as VisitActions
+const actions = { sendText: ok, updateProperty: ok, addNote: async () => ({ ok: true as const, data: { id: "n", at: JOBS_TODAY, actor: "Ryan", what: "Note", kind: "note" as const } }), sendCardUpdateLink: ok, checkDelivery: async () => ({ ok: true as const, data: 0 }), createVisit: ok, sellPass: ok, refundPayment: ok } as unknown as VisitActions
 const invoice: ApiInvoiceRow = { id: "inv1", number: "INV-2026-0042", customerId: "c-dana", customerName: "Dana Reed", street: "1 Elm St", jobId: "job_p-office", jobName: "Repair", amount: 145, balance: 145, sentOn: "2026-11-06", dueOn: "2026-11-26", paidOn: null, status: "sent", who: null, whoId: null, remindedToday: false }
 const nora: Client = { id: "c-nora", firstName: "Nora", lastName: "Ortiz", town: "Erie", address: "9 Oak St", email: "nora@example.com", phone: "+19705550188", jobberUrl: "", hasPass: false, app: true, properties: [{ id: "prop-nora", town: "Erie", address: "9 Oak St", zones: 6, mustBeHome: false }] }
 
-function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null }: { mark?: Partial<Client>; dialog?: CustomerDialog } = {}) {
-  const withNora: AdminData = id === "c-nora" ? { ...jobsData, clients: [...jobsData.clients, nora] } : jobsData
+/** Dana's pass carried on from her 2026 season (`renews_job_id`), so the card reads Renewed from and the earlier season Renewed as. */
+const renewedData = (): AdminData => {
+  const now = jobsData.passes.find((p) => p.id === "p-office")!
+  const last = { ...now, id: "p-2026", number: "TH-2026-0003", season: 2026, status: "lapsed" as const }
+  return { ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] }
+}
+
+function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean } = {}) {
+  const start = renewed ? renewedData() : jobsData
+  const base: AdminData = paid ? { ...start, jobs: start.jobs!.map((j) => (j.id === paidJobId ? { ...j, customerId: "c-dana" } : j)) } : start
+  const withNora: AdminData = id === "c-nora" ? { ...base, clients: [...base.clients, nora] } : base
   const data: AdminData = { ...withNora, clients: withNora.clients.map((c) => (c.id === id ? { ...c, ...mark } : c)) }
   const client = data.clients.find((c) => c.id === id)!
-  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], createdAt: "2026-04-14T15:00:00Z", tech })
+  // Dana has texted back once: her reply sits in the Messages card as Replied by text (from the shared inbox, `conversations.get`)
+  const replies = id === "c-dana" ? [{ id: "in-dana", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:20:00Z" }] : []
+  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], replies, createdAt: "2026-04-14T15:00:00Z", tech })
   const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
-      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok }) }} />
+      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onRecordPayment: ok }) }} />
     </AdminShell>
   )
 }
 
-export const SeasonPass: Story = { name: "Season Pass customer", globals: laptop, render: () => render("c-dana", false, [invoice]), play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Dana Reed" })).toBeInTheDocument() }
+export const SeasonPass: Story = {
+  name: "Season Pass customer",
+  globals: laptop,
+  render: () => render("c-dana", false, [invoice]),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Dana Reed" })).toBeInTheDocument()
+    await expect(canvas.getAllByText("Replied by text").length).toBeGreaterThan(0)
+  },
+}
 export const SeasonPassPhone: Story = { name: "Season Pass customer, phone", globals: phone, render: () => render("c-dana", false, [invoice]) }
 export const NewCustomer: Story = { name: "New customer", globals: laptop, render: () => render("c-nora", false, []), play: async ({ canvas }) => expect(await canvas.findByText("No jobs yet")).toBeInTheDocument() }
 export const NewCustomerPhone: Story = { name: "New customer, phone", globals: phone, render: () => render("c-nora", false, []) }
@@ -87,6 +106,34 @@ export const ArchiveRefused: Story = {
   render: () => render("c-dana", false, [invoice], { dialog: "archive" }),
   play: async () => expect(await screen.findByText(/^Open jobs: .*Finish or cancel them first\.$/)).toBeInTheDocument(),
 }
+/** Collect payment, with an invoice out: the Invoices list's own "How is this paid?" for that invoice (Dec 17 2026). */
+export const Collect: Story = {
+  name: "Collect payment",
+  globals: laptop,
+  render: () => render("c-dana", false, [invoice], { dialog: "collect" }),
+  play: async () => expect(await screen.findByText("Invoice INV-2026-0042 · Repair · $145 unpaid")).toBeInTheDocument(),
+}
+export const CollectPhone: Story = { name: "Collect payment, phone", globals: phone, render: () => render("c-dana", false, [invoice], { dialog: "collect" }) }
+/** Refund, from a payment row's More: the job page's own confirmation. */
+export const Refund: Story = {
+  name: "Refund a payment",
+  globals: laptop,
+  render: () => render("c-dana", false, [], { paid: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /More for the \$145 payment/ }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Refund \$145/ }))
+    await expect(await screen.findByText("Takes back the $145 recorded by Check #1038. It is a refund row on the job and nothing is deleted.")).toBeInTheDocument()
+  },
+}
+export const RefundPhone: Story = { name: "Refund a payment, phone", globals: phone, render: () => render("c-dana", false, [], { paid: true }) }
+/** A pass that carried on from last season: Renewed from on the Season Pass card, and Renewed as on the earlier season. */
+export const Renewed: Story = {
+  name: "Season Pass, renewed from last season",
+  globals: laptop,
+  render: () => render("c-dana", false, [], { renewed: true }),
+  play: async ({ canvas }) => expect(await canvas.findByText(/^Renewed from/)).toBeInTheDocument(),
+}
+export const RenewedPhone: Story = { name: "Season Pass, renewed from last season, phone", globals: phone, render: () => render("c-dana", false, [], { renewed: true }) }
 /** A technician reads the mark and the archive banner and changes neither. */
 export const TechMarked: Story = {
   name: "Technician, archived and Do not service",

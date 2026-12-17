@@ -56,10 +56,10 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 |---|---|---|
 | 1 | Home rows: **Reminders** ("Fall blowout days open Sep 28"), **Waiting on customer**, a proper **Online bookings** row. | Design, Nov 18 |
 | 2 | **Active** state: pressing On my way should make the visit Active ("Active since 9:12 am"). Built Dec 17 2026 (branch `visit-active`, migration 0036 `visit.started_at`): On my way sets it and the visit reads Active on the Jobs list, the job page, the visit panel and Home's row. | Decided Dec 3 (the five state words); built Dec 17 |
-| 3 | The **Late** banner on a job ("This visit was Tue, Nov 10 and was never marked complete"). | Prototype |
+| 3 | The **Late** banner on a job ("This visit was Tue, Nov 10 and was never marked complete"). Built Dec 17 2026 (branch `office-gaps`), with "Late" beside the pill; the prototype's "Mark complete or Skip." is left out (the live buttons are Mark complete, Move, Not complete). | Prototype |
 | 4 | **New quote** from New job. | Prototype |
 | 5 | **Deposits** on a job. | Prototype; see Quotes |
-| 6 | Season Pass job: **Renewed from / Renewed as** link. | Prototype |
+| 6 | Season Pass job: **Renewed from / Renewed as** link. Built Dec 17 2026 (branch `office-gaps`) where the prototype has it, on the customer page's Season Pass card (the job page has none in the prototype either). | Prototype |
 | 7 | Photos the customer added when booking, shown on the job. | Prototype (booking photos are off) |
 
 **Different**
@@ -89,7 +89,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 4 | **Contact by** (text, email or both) stored per customer. Today the app texts anyone with a mobile. | Decided Nov 19: "get the customer's preference first" |
 | 5 | Consent switches on the customer page. The server side exists; the screen hides it. | Prototype |
 | 6 | **New quote** from the customer page and from the Quotes list. Built Dec 16 2026 (`/admin/quotes?new=1`; New job's own "New quote" button is still not wired). | Decided Nov 22 and 25 |
-| 7 | **Collect payment** and **Refund** from the customer page. | Prototype |
+| 7 | **Collect payment** and **Refund** from the customer page. Built Dec 17 2026 (branch `office-gaps`): Collect payment takes the open invoice, else the oldest complete and unpaid job (check, Venmo or cash; the card is charged from the job); Refund is under a payment row's More. | Prototype |
 | 8 | Update card for a customer with no Season Pass. | Prototype |
 | 9 | **Create job from a request** (for a service with a set price). Only Send a quote and Archive exist. | Decided Dec 8 |
 | 10 | **Photos on a request.** | Decided Dec 8 |
@@ -117,7 +117,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 5 | Refund receipt; receipt by text. | Message list |
 | 6 | The "which timing do you prefer?" message to a Season Pass customer. | Message list |
 | 7 | Copy fixes from Nov 20 not applied ("right away", "It takes a minute" still in account emails). | Rule: no invented promises |
-| 8 | Messages: **Compose to a new number**; **New customer** from an unknown number; a customer's replies shown in their Messages block. | Prototype |
+| 8 | Messages: **Compose to a new number**; **New customer** from an unknown number; a customer's replies shown in their Messages block. The third part built Dec 17 2026 (branch `office-gaps`): the customer page's Messages card lists their replies as "Replied by text". | Prototype |
 | 9 | Settings: **Time off**; "remind me N weeks before a service opens"; staff notification settings. | Design |
 
 **Different, and important**

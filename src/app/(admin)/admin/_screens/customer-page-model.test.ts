@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { consentOf, customerPageOf, propertyFacts, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, propertyFacts, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import type { JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
 // The customer page's data on real data: the pure mapping from the admin's shaped data and the API's invoices and quotes to what the reviewed page draws.
@@ -72,6 +73,58 @@ describe("customerPageOf", () => {
     expect(d.area.kind).toBe("sell")
     expect(d.jobs).toEqual([])
     expect(d.band.next.value).toBe("None")
+  })
+})
+
+describe("collectOf, what Collect payment takes", () => {
+  const row = (over: Partial<JobRow>): JobRow => ({ id: "j1", title: "Repair", stage: "done", money: "owed", owed: 145, soldOn: "2026-11-05", ...over }) as JobRow
+  it("takes the invoice that is out first, at what is left to pay", () => {
+    expect(collectOf(invoice({ balance: 95 }), [row({})])).toEqual({ jobId: "job_p-office", jobName: "Repair", unpaid: 95, invoice: { id: "inv1", number: "INV-2026-0042" } })
+  })
+  it("else the oldest job that is complete and unpaid, never a canceled one or one with an invoice out", () => {
+    const rows = [row({ id: "late", soldOn: "2026-11-09" }), row({ id: "old", title: "Spring turn-on", soldOn: "2026-11-01", owed: 115 }), row({ id: "gone", stage: "cancelled", soldOn: "2026-10-01" }), row({ id: "billed", money: "bill-sent", soldOn: "2026-10-02" })]
+    expect(collectOf(undefined, rows)).toEqual({ jobId: "old", jobName: "Spring turn-on", unpaid: 115 })
+  })
+  it("is nothing when nothing is unpaid, and nothing for a technician", () => {
+    expect(collectOf(undefined, [row({ owed: 0, money: "paid" })])).toBeUndefined()
+    expect(page({ tech: true, invoices: [invoice()] }).collect).toBeUndefined()
+    expect(page({ invoices: [invoice()] }).collect).toMatchObject({ invoice: { id: "inv1" } })
+  })
+})
+
+describe("the customer's replies in the Messages card", () => {
+  const replies = [
+    { id: "in1", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z" },
+    { id: "out1", direction: "out" as const, body: "Trailhead: see you Thursday.", at: "2026-11-11T17:00:00Z" },
+  ]
+  it("takes only the customer's own texts, as inbound rows, beside what we sent", () => {
+    expect(repliesOf("c-dana", replies)).toEqual([{ id: "in1", clientId: "c-dana", channel: "sms", kind: "note", body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z", status: "delivered", direction: "in" }])
+    const d = page({ replies })
+    expect(d.messages.filter((m) => m.direction === "in").map((m) => m.id)).toEqual(["in1"])
+    expect(d.messages.some((m) => m.id === "out1")).toBe(false)
+    expect(page().messages.every((m) => m.direction !== "in")).toBe(true)
+  })
+})
+
+describe("seasonLinksOf, Renewed from and Renewed as", () => {
+  const now = jobsData.passes.find((p) => p.id === "p-office")!
+  const last = { ...now, id: "p-2026", number: "TH-2026-0003", season: 2026, status: "lapsed" as const }
+  const renewed = (): AdminData => ({ ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] })
+  it("links a pass to the season it carried on from, and that season to it", () => {
+    const { from, as } = seasonLinksOf([now, last], [{ id: "p-office", renewsJobId: "p-2026" }])
+    expect(from("p-office")).toEqual({ season: 2026, number: "TH-2026-0003", jobId: "p-2026" })
+    expect(as("p-2026")).toEqual({ season: now.season, number: "TH-2027-0014", jobId: "p-office" })
+    expect(from("p-2026")).toBeUndefined()
+    expect(as("p-office")).toBeUndefined()
+  })
+  it("names no season the customer does not hold", () => {
+    expect(seasonLinksOf([now], [{ id: "p-office", renewsJobId: "someone-elses" }]).from("p-office")).toBeUndefined()
+  })
+  it("fills the Season Pass card's links and the earlier season's", () => {
+    const d = page({ data: renewed() })
+    if (d.area.kind !== "pass") throw new Error("a pass")
+    expect(d.area.renewedFrom).toMatchObject({ number: "TH-2026-0003" })
+    expect(d.area.earlier).toEqual([expect.objectContaining({ number: "TH-2026-0003", renewedAs: expect.objectContaining({ number: "TH-2027-0014" }) })])
   })
 })
 

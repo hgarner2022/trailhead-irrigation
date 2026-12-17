@@ -2,7 +2,9 @@ import "server-only"
 import type { Ctx } from "@/api/core/context"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
+import { conversationsGet } from "@/api/v1/conversations/handlers"
 import { customersGet } from "@/api/v1/customers/handlers"
+import { customerConversationId } from "@/lib/messaging/conversations"
 import { invoicesRows } from "@/api/v1/invoices/rows"
 import { quotesList } from "@/api/v1/quotes/handlers"
 import { customerPageOf } from "@/app/(admin)/admin/_screens/customer-page-model"
@@ -31,17 +33,19 @@ export async function loadCustomerPage(ctx: Ctx, id: string, who: { tech: boolea
     if (error instanceof ApiError && (error.code === "not_found" || error.code === "forbidden")) return null
     throw error
   }
-  const [data, invoices, quotes] = await Promise.all([
+  const [data, invoices, quotes, replies] = await Promise.all([
     getLiveAdminData(ctx),
     callApi(ctx, invoicesRows, { customerId: id, limit: 100 }).then((r) => r.data),
     callApi(ctx, quotesList, { customerId: id }).then((r) => r.data).catch(() => []),
+    // the customer's own texts to us, from the shared inbox (a customer who never replied has no conversation: not found reads as none)
+    callApi(ctx, conversationsGet, { id: customerConversationId(id), limit: 500 }).then((r) => r.messages).catch(() => []),
   ])
   const client = data.clients.find((c) => c.id === id)
   if (!client) return null
   const first = client.properties?.[0]
   const pass = data.passes.find((p) => p.clientId === id && p.status === "active") ?? data.passes.find((p) => p.clientId === id && p.status !== "pending")
   return {
-    page: customerPageOf({ client, data, today: ctx.now.toISOString(), invoices, quotes, createdAt: customer.createdAt, tech: who.tech }),
+    page: customerPageOf({ client, data, today: ctx.now.toISOString(), invoices, quotes, replies, createdAt: customer.createdAt, tech: who.tech }),
     data,
     ...(first ? { property: { id: first.id, yard: first } } : {}),
     ...(pass ? { passId: pass.id } : {}),

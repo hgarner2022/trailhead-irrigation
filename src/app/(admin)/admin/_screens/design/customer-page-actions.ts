@@ -1,6 +1,7 @@
 // The customer page's header actions, pure (docs/plans/2026-11-30-panels-to-pages-plan.md, table 1, "Footer actions"). What is live today: New job,
 // Send a message, Call (the shipped panel's `tel:` button), Edit, Sell a Season Pass, Send card link and Archive customer (Dec 16 2026, `canArchive`). What has no backend yet stays behind `unbuilt`
-// (decision 2): Collect payment from the customer, Merge and Delete customer; New quote is live since Dec 16 2026 (a technician has it too: they may quote a customer they see).
+// (decision 2): Merge and Delete customer; New quote is live since Dec 16 2026 (a technician has it too: they may quote a customer they see); Collect payment is live since
+// Dec 17 2026 (`canCollect`: the open invoice or the oldest complete, unpaid job, never for a technician).
 
 export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | "new-job" | "sell-pass" | null
 
@@ -28,6 +29,8 @@ export interface CustomerHeaderFacts {
   canCardLink?: boolean
   /** the live admin has Archive customer behind it (`customers.archive`) */
   canArchive?: boolean
+  /** the live admin has something to collect and the action behind it (`payments.record` on that job, Dec 17 2026) */
+  canCollect?: boolean
 }
 
 export interface CustomerHeader {
@@ -42,7 +45,7 @@ export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
   if (f.readOnly) return null
   const message: HeaderAct = { label: f.live ? "Send a text" : "Send a message", dialog: "message" }
   const call: HeaderAct | undefined = f.telHref ? { label: "Call", href: f.telHref } : undefined
-  const collect: HeaderAct | undefined = f.unbuilt && f.unpaid && !f.tech ? { label: "Collect payment", dialog: "collect" } : undefined
+  const collect: HeaderAct | undefined = (f.unbuilt || f.canCollect) && f.unpaid && !f.tech ?{ label: "Collect payment", dialog: "collect" } : undefined
   const second = collect ?? call
   const secondary: CustomerHeader["secondary"] = second ? [message, second] : [message]
   // A pass renews itself, so a holder has no sell action at all.
