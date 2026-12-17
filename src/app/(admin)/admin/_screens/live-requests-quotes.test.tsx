@@ -7,7 +7,7 @@ import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 
 // The live Request, Request list, Quote and Quote list screens over the API's own shapes, with the server actions replaced: what each press asks of the API, what the page does with the answer, and what the
-// live page leaves out (a channel to choose, a note box) because the API does not have it.
+// live page leaves out (a channel to choose) because the API does not have it. The note box on a request and a quote is `events.note` about it.
 const push = vi.fn()
 const replace = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh: vi.fn() }), usePathname: () => "/admin/quotes/q1" }))
@@ -25,6 +25,7 @@ const actions = vi.hoisted(() => ({
   reviseQuote: vi.fn(async () => ({ ok: true, data: { id: "q-rev", number: "Q-2027-0004" } })),
   markQuoteApproved: vi.fn(async (_id: string, _tell: boolean, _deposit?: unknown) => ({ ok: true, data: { jobId: "j1" } })),
   archiveQuote: vi.fn(async () => ({ ok: true, data: undefined })),
+  addRecordNote: vi.fn(async (_about: string, _id: string, text: string) => ({ ok: true, data: { id: "evt-n", at: "2027-05-07T20:00:00.000Z", actor: "Ryan", what: text, kind: "event", note: text } }) as { ok: true; data: { id: string; at: string; actor: string; what: string; kind: "event"; note: string } } | { ok: false; message: string }),
 }))
 vi.mock("../(shell)/requests-quotes-actions", () => actions)
 
@@ -145,13 +146,24 @@ describe("the Request page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "This request became a job" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/j7")
   })
-  it("marks a New request seen once when it opens, with Create job and Send a quote both there, and no note box", async () => {
+  it("marks a New request seen once when it opens, with Create job and Send a quote both there", async () => {
     render(<RequestScreen request={requestDataOf(request())} known={[]} timeline={[]} now={NOW} />)
     await waitFor(() => expect(actions.markRequestSeen).toHaveBeenCalledWith("rq1"))
     expect(actions.markRequestSeen).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: "Send a quote" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Create job" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Add note" })).toBeNull()
+  })
+  it("the note box adds a note about the request (`events.note`) and shows it in the story; a refusal keeps the words", async () => {
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} />)
+    await userEvent.type(screen.getByRole("textbox", { name: "Add a note" }), "Called back, no answer")
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }))
+    await waitFor(() => expect(actions.addRecordNote).toHaveBeenCalledWith("request", "rq1", "Called back, no answer"))
+    expect(await screen.findByText("Called back, no answer")).toBeInTheDocument()
+    actions.addRecordNote.mockResolvedValueOnce({ ok: false, message: "Request not found" })
+    await userEvent.type(screen.getByRole("textbox", { name: "Add a note" }), "Second try")
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }))
+    expect(await screen.findByText("Request not found")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Add a note" })).toHaveValue("Second try")
   })
   it("does not mark a request seen that already is", () => {
     render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} />)
@@ -244,6 +256,13 @@ describe("the Requests list", () => {
 })
 
 describe("the Quote page, a Draft", () => {
+  it("the note box adds a note about the quote by its id (`events.note`) and shows it in the story", async () => {
+    render(<QuoteScreen data={pageData()} now={NOW} />)
+    await userEvent.type(screen.getByRole("textbox", { name: "Add a note" }), "Wants white lights")
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }))
+    await waitFor(() => expect(actions.addRecordNote).toHaveBeenCalledWith("quote", "q1", "Wants white lights"))
+    expect(await screen.findByText("Wants white lights")).toBeInTheDocument()
+  })
   it("saves a typed price a moment after the last keystroke, keeping the line's tax flag, and not before", async () => {
     vi.useFakeTimers()
     render(<QuoteScreen data={pageData({}, { meta: { l0: { taxable: true, serviceKey: "lights" } } })} now={NOW} />)

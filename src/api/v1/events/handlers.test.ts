@@ -150,6 +150,22 @@ describe("events.note", () => {
     const [property] = await db.select().from(s.property).where(eq(s.property.id, propertyId))
     expect(property!.notes).toBe("Sprinkler heads along the fence")
   })
+  it("adds a note about a quote (in its story, with its customer) and about a request (with no customer until it has one); a tech adds to their own quote only and to no request", async () => {
+    await db.insert(s.quote).values({ id: "q-note", organizationId: ORG, customerId, propertyId, number: "Q-2027-0901", createdBy: owner.email, serviceName: "Christmas lights", createdOn: "2027-04-10" })
+    await db.insert(s.request).values({ id: "rq-note", organizationId: ORG, firstName: "Rosa", source: "contact-form" })
+    const q = await note({ about: "quote", aboutId: "q-note", text: "Wants white lights" }, owner)
+    expect(q).toMatchObject({ about: "quote", aboutId: "q-note", customerId, jobId: null, visitId: null, kind: "note", detail: { text: "Wants white lights" } })
+    expect((await list({ about: "quote", aboutId: "q-note" }, writeKey)).data.map((e) => e.detail.text)).toContain("Wants white lights")
+    const r = await note({ about: "request", aboutId: "rq-note", text: "Called back, no answer" }, owner)
+    expect(r).toMatchObject({ about: "request", aboutId: "rq-note", customerId: null, jobId: null, kind: "note" })
+    expect((await list({ about: "request", aboutId: "rq-note" }, writeKey)).data.map((e) => e.detail.text)).toContain("Called back, no answer")
+    await expect(note({ about: "request", aboutId: "rq-note", text: "x" }, tech)).rejects.toMatchObject({ code: "not_found" })
+    await expect(note({ about: "quote", aboutId: "q-note", text: "x" }, tech)).rejects.toMatchObject({ code: "not_found" })
+    await db.update(s.quote).set({ createdBy: tech.email }).where(eq(s.quote.id, "q-note"))
+    expect(await note({ about: "quote", aboutId: "q-note", text: "Measured the roofline" }, tech)).toMatchObject({ kind: "note", about: "quote" })
+    await expect(note({ about: "quote", aboutId: "q-missing", text: "x" })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(ctxFor(db, otherAdmin), eventsNote, { about: "request", aboutId: "rq-note", text: "x" })).rejects.toMatchObject({ code: "not_found" })
+  })
   it("shows the note at the top of the story, in full", async () => {
     const text = "Line one\nLine two"
     await callApi(ctxFor(db, adminKey, "2027-04-21T09:00:00Z"), eventsNote, { about: "customer", aboutId: customerId, text })

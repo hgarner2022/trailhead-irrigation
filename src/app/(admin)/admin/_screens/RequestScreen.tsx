@@ -5,7 +5,7 @@ import { useToast } from "@/components/blocks/Toast"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { jobUrl } from "@/lib/admin/links"
 import { reasonKey } from "@/lib/admin/requests-quotes"
-import { archiveRequest, createJobFromRequest, markRequestSeen, startQuote } from "../(shell)/requests-quotes-actions"
+import { addRecordNote, archiveRequest, createJobFromRequest, markRequestSeen, startQuote } from "../(shell)/requests-quotes-actions"
 import { RequestPage } from "./design/requests/RequestPage"
 import type { JobChoice, ServicePick } from "./design/requests/request-catalogue"
 import { matchOf, type KnownCustomer, type RequestData } from "./design/requests/request-model"
@@ -27,6 +27,7 @@ export function RequestScreen({ request, known, timeline, now, jobChoices, initi
       jobStage={{ status: "needs-a-day", label: "Unscheduled" }}
       quoteStage={{ status: "quote-draft", label: "Draft" }}
       onSeen={() => void markRequestSeen(request.id)}
+      onAddNote={async (text) => { const out = await addRecordNote("request", request.id, text); return out.ok ? { ok: true as const, line: out.data } : out }}
       jobChoices={jobChoices}
       initialPick={initialPick}
       onCreateJob={async (_r, o) => {

@@ -6,6 +6,8 @@ import { callApi } from "@/api/core/call"
 import * as s from "@/db/schema"
 import { customersCreate } from "@/api/v1/customers/handlers"
 import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesUpdateLines } from "@/api/v1/quotes/handlers"
+import { eventsNote } from "@/api/v1/events/handlers"
+import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
 import { requestsArchive, requestsCreateJob, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
 import type { ArchiveReasonKey } from "@/lib/admin/requests-quotes"
 import { act, nothing, type ActionOutcome } from "./act"
@@ -93,3 +95,7 @@ export const markQuoteApproved = async (id: string, tell: boolean, deposit?: { h
   })
 
 export const archiveQuote = async (id: string, reason: ArchiveReasonKey): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, quotesArchive, { id, reason })))
+
+/** The note box on a request or a quote: one `note` event about it (`events.note`), answered as the line the Notes and history block adds. Staff only; never sent. */
+export const addRecordNote = async (about: "quote" | "request", id: string, text: string): Promise<ActionOutcome<TimelineLine>> =>
+  act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId: id, text })], [])[0]!)

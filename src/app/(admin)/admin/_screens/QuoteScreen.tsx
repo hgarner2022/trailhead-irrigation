@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useToast } from "@/components/blocks/Toast"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
 import { depositForApi, linesForApi, reasonKey, quoteChannel, type ArchiveReasonKey } from "@/lib/admin/requests-quotes"
-import { archiveQuote, changeQuoteService, markQuoteApproved, remindQuote, reviseQuote, saveQuoteDeposit, saveQuoteLines, sendQuote } from "../(shell)/requests-quotes-actions"
+import { addRecordNote, archiveQuote, changeQuoteService, markQuoteApproved, remindQuote, reviseQuote, saveQuoteDeposit, saveQuoteLines, sendQuote } from "../(shell)/requests-quotes-actions"
 import { QuotePageView, type QuoteActions } from "./design/quotes/QuotePage"
 import { depositOf, linesTotal, VIA_WORDS, type DepositInput, type QuoteLine } from "./design/quotes/quote-model"
 
@@ -134,5 +134,5 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
     },
   }
   const shown = useMemo(() => ({ ...q, lines, depositDraft }), [q, lines, depositDraft])
-  return <QuotePageView quote={shown} job={data.job} others={data.others} timeline={data.timeline} actions={actions} now={now} live autoFocusPrice={justMade} />
+  return <QuotePageView quote={shown} job={data.job} others={data.others} timeline={data.timeline} actions={actions} now={now} live onAddNote={async (text) => { const out = await addRecordNote("quote", data.id, text); return out.ok ? { ok: true as const, line: out.data } : out }} autoFocusPrice={justMade} />
 }
