@@ -107,9 +107,9 @@ export const paymentsRefund = defineHandler({
       about: "payment", aboutId: row.id, customerId: payment.customerId, jobId: payment.jobId, visitId: payment.visitId, who: whoOf(ctx), at: ctx.now,
       detail: { amount, method: payment.method, refunds: payment.id, ...(input.reason ? { reason: input.reason } : {}), ...(owner ? { name: visitName(owner.kind) } : {}) },
     })
-    // The refund receipt (inventory row 15), by email, once per refund row: only for a card, the one way the prototype's words ("We refunded $145 to your Visa ending 4242") are written for.
-    // A check, Venmo or cash refund is money the office hands back itself, and sends nothing. queueMessage keeps the consent gate and practice mode.
-    if (byCard) {
+    // The refund receipt (inventory row 15), by email, once per refund row, for every refund (the owner, Dec 17 2026): a card refund names the card the money went back to
+    // ("We refunded $145 to your Visa ending 4242"); a check, Venmo or cash refund is the same receipt with the card phrase left out and nothing added. queueMessage keeps the consent gate and practice mode.
+    {
       const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, payment.customerId), eq(s.customer.organizationId, ctx.organizationId)))
       const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, payment.jobId), eq(s.job.organizationId, ctx.organizationId)))
       if (customer && job) {
@@ -117,7 +117,7 @@ export const paymentsRefund = defineHandler({
         const serviceName = owner ? kindName(owner.kind) : job.season !== null ? "season of visits" : kindName(await loadJobKind(ctx.db, ctx.organizationId, job))
         await queueMessage(ctx.db, {
           organizationId: ctx.organizationId, customerId: customer.id, visitId: payment.visitId, kind: "refund", key: `refund-${row.id}`,
-          data: { ...baseData(readAppUrl(), customer), amount, serviceName, address: await jobAddress(ctx.db, job.id), card: card ?? "card", refundedOn: row.paidOn, number: receiptNumber(row.id) },
+          data: { ...baseData(readAppUrl(), customer), amount, serviceName, address: await jobAddress(ctx.db, job.id), card: byCard ? (card ?? "card") : null, refundedOn: row.paidOn, number: receiptNumber(row.id) },
         })
       }
     }
