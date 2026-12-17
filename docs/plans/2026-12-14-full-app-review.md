@@ -56,7 +56,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 |---|---|---|
 | 1 | Home rows: **Reminders** ("Fall blowout days open Sep 28"), **Waiting on customer**, a proper **Online bookings** row. | Design, Nov 18 |
 | 2 | **Active** state: pressing On my way should make the visit Active ("Active since 9:12 am"). Built Dec 17 2026 (branch `visit-active`, migration 0036 `visit.started_at`): On my way sets it and the visit reads Active on the Jobs list, the job page, the visit panel and Home's row. | Decided Dec 3 (the five state words); built Dec 17 |
-| 3 | The **Late** banner on a job ("This visit was Tue, Nov 10 and was never marked complete"). | Prototype |
+| 3 | The **Late** banner on a job ("This visit was Tue, Nov 10 and was never marked complete"). Built Dec 17 2026 (branch `office-gaps`), with "Late" beside the pill; the prototype's "Mark complete or Skip." is left out (the live buttons are Mark complete, Move, Not complete). | Prototype |
 | 4 | **New quote** from New job. | Prototype |
 | 5 | **Deposits** on a job. | Prototype; see Quotes |
 | 6 | Season Pass job: **Renewed from / Renewed as** link. | Prototype |

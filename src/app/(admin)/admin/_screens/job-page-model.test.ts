@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bandOfFacts, billingOf, focusVisitOf, lineSubline, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, lineSubline, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
 import { ANA_PROPERTY, ANA_YARD, jobPageData, withReturnVisit } from "./job-page-fixture"
 import { jobFacts } from "./job-panel-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
@@ -113,5 +113,20 @@ describe("the job page's model", () => {
     expect(lineSubline({ quantity: 1, unitPrice: 0 })).toBe("$0")
     expect(lineSubline({ ...base, cancelledAt: "2026-11-10T16:00:00Z" })).toBe("canceled · Compressor hookup and a blowout of every zone.")
     expect(lineSubline({ quantity: 1, unitPrice: 145 })).toBe("")
+  })
+})
+
+describe("lateNoticeOf, the prototype's Late banner", () => {
+  const base = jobsData.visits.find((v) => v.jobId === "job-a")!
+  it("says the day of a visit that passed and was never marked complete", () => {
+    expect(lateNoticeOf({ ...base, status: "scheduled", scheduledOn: "2026-11-10" }, "2026-11-12")).toBe("This visit was Tue, Nov 10 and was never marked complete.")
+  })
+  it("says nothing for a visit today or ahead, a complete, canceled or skipped one, or no visit", () => {
+    expect(lateNoticeOf({ ...base, status: "scheduled", scheduledOn: "2026-11-12" }, "2026-11-12")).toBeUndefined()
+    expect(lateNoticeOf({ ...base, status: "completed", scheduledOn: "2026-11-10", completedOn: "2026-11-10" }, "2026-11-12")).toBeUndefined()
+    expect(lateNoticeOf({ ...base, status: "cancelled", scheduledOn: "2026-11-10" }, "2026-11-12")).toBeUndefined()
+    expect(lateNoticeOf({ ...base, status: "scheduled", scheduledOn: "2026-11-10", skipped: true }, "2026-11-12")).toBeUndefined()
+    expect(lateNoticeOf({ ...base, status: "unscheduled", scheduledOn: undefined, startAt: undefined }, "2026-11-12")).toBeUndefined()
+    expect(lateNoticeOf(undefined, "2026-11-12")).toBeUndefined()
   })
 })

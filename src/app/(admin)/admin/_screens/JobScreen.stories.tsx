@@ -5,7 +5,7 @@ import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, billedJobId, cancelledLineJobId, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"
-import { jobPageData, withReturnVisit } from "./job-page-fixture"
+import { jobPageData, withLateVisit, withReturnVisit } from "./job-page-fixture"
 import { JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf } from "./notes-fixture"
 
 // The job as a page of its own, on the Jobs screen's fixtures (Stage 4 of docs/plans/2026-12-07-build-plan.md), each state at 1280 and 375:
@@ -38,6 +38,13 @@ export const NeedsAQuotePhone: Story = { args: { jobId: quoteJobId }, globals: p
 /** One visit scheduled: the visit's own Move leads; Mark complete, Edit and the rest are under More with Add a line, New visit and Cancel job. */
 export const Scheduled: Story = { args: { jobId: "job-a" }, globals: wide }
 export const ScheduledPhone: Story = { args: { jobId: "job-a" }, globals: phone }
+/** Late: the day passed and the visit was never marked complete; the prototype's banner, Late beside the pill, Mark complete leading. */
+export const Late: Story = {
+  args: { jobId: "job-a", data: withLateVisit(jobPageData, "job-a") },
+  globals: wide,
+  play: async () => expect(await body.findByText("This visit was Tue, Nov 10 and was never marked complete.")).toBeInTheDocument(),
+}
+export const LatePhone: Story = { args: { jobId: "job-a", data: withLateVisit(jobPageData, "job-a") }, globals: phone }
 /** Complete and unpaid: Collect $145 leads and opens How is this paid?. */
 export const CompleteUnpaid: Story = {
   args: { jobId: ownedJobId },

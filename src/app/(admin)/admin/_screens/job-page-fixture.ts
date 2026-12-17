@@ -38,6 +38,11 @@ export function withReturnVisit(data: AdminData, jobId: string, id = `${jobId}-r
   return { ...data, visits: [...data.visits, back], jobs: (data.jobs ?? []).map((j) => (j.id === jobId ? { ...j, visitIds: [...j.visitIds, id] } : j)) }
 }
 
+/** The same data with one job's scheduled visit moved to Tue, Nov 10, two days before the fixtures' today and never marked complete: a Late visit. */
+export function withLateVisit(data: AdminData, jobId: string): AdminData {
+  return { ...data, visits: data.visits.map((v) => (v.jobId === jobId && v.status === "scheduled" ? { ...v, scheduledOn: "2026-11-10", startAt: "2026-11-10T16:00:00Z" } : v)) }
+}
+
 export const jobPageData: AdminData = {
   ...jobsData,
   visits: [
