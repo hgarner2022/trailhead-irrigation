@@ -85,6 +85,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `customers.me` | GET `read` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.setContactBy` | POST `write` | No | Refused: how a customer is reached is the office's to change (Dec 16 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.setDoNotService` | POST `write` | No | Refused: the Do not service mark and its reason are the office's (Dec 16 2026). A tech reads the mark on their own customer. | `keeps the admin-only calls closed to a tech`; sweep |
+| `customers.sendCardUpdateLink` | POST `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. The same card link and email as `passes.sendCardUpdateLink`, for any customer. | `card-link.test.ts`; sweep |
 | `customers.startCardUpdate` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.unarchive` | POST `write` | No | Refused: the office's, as `customers.archive` is. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.update` | PATCH `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |

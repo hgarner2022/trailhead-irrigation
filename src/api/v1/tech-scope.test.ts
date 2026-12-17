@@ -569,7 +569,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "customers.list": [one({ limit: 100 }), one({ q: SECRET.lastName, limit: 100 }), one({ q: SECRET.email, limit: 100 })],
   "customers.get": [one({ id: f.customer })],
   "customers.create": [one({ firstName: "Sweep", lastName: "Newperson", email: "sweep-new@example.com" })],
-  "customers.update": [one({ id: f.customer, firstName: "Hacked" })],
+  "customers.update": [one({ id: f.customer, firstName: "Hacked" })], "customers.sendCardUpdateLink": [one({ id: f.customer })],
   "customers.archive": [one({ id: f.customer })], "customers.unarchive": [one({ id: f.customer })],
   "customers.setDoNotService": [one({ id: f.customer, on: true, reason: "Hacked" })], "customers.setContactBy": [one({ id: f.customer, contactBy: "email" })],
   "customers.consents.list": [one({ id: f.customer })],

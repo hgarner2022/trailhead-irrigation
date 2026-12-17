@@ -24,7 +24,7 @@ export interface CustomerHeaderFacts {
   readOnly?: boolean
   /** a technician: no Edit, no card link, no Collect payment, no Merge, Archive or Delete (Dec 3 2026: the money and the record belong to the office) */
   tech?: boolean
-  /** the live admin: New job and Sell a Season Pass open the New job sheet on the page, the message is the live text, New quote opens the Quotes list's sheet with this customer (`quotes.create`), and Send card link needs a pass to hang on (`canCardLink`) */
+  /** the live admin: New job and Sell a Season Pass open the New job sheet on the page, the message is the live text, New quote opens the Quotes list's sheet with this customer (`quotes.create`), and Send card link needs the card-link action (`customers.sendCardUpdateLink`, any customer) or a pass (`canCardLink`) */
   live?: boolean
   canCardLink?: boolean
   /** the live admin has Archive customer behind it (`customers.archive`) */
