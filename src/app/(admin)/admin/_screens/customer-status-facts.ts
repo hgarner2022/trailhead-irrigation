@@ -16,6 +16,8 @@ export interface CustomerFactsInput {
   /** the pass the customer is shown with: the active one, else the newest */
   pass?: Pass
   today: string
+  /** when the office archived the customer, ISO; the one status nobody derives */
+  archivedAt?: string
 }
 
 export interface CustomerFacts {
@@ -25,7 +27,7 @@ export interface CustomerFacts {
   nextVisit?: { v: Visit; d: string }
 }
 
-export function customerFactsOf({ rows, visits, pass, today }: CustomerFactsInput): CustomerFacts {
+export function customerFactsOf({ rows, visits, pass, today, archivedAt }: CustomerFactsInput): CustomerFacts {
   const day = dayOf(today, TIME_ZONE)
   const nextVisit = visits
     .filter((v) => v.status !== "completed" && v.status !== "cancelled" && !v.skipped)
@@ -37,6 +39,7 @@ export function customerFactsOf({ rows, visits, pass, today }: CustomerFactsInpu
     return { stage: r.stage === "quoted" ? "quote-sent" : r.stage === "cancelled" ? "canceled" : r.stage, on: doneDays[doneDays.length - 1] ?? r.soldOn ?? null }
   })
   const statusFacts: CustomerStatusFacts = {
+    ...(archivedAt ? { archivedAt: dayOf(archivedAt, TIME_ZONE) } : {}),
     jobs: statusJobs,
     visitAhead: visits.some((v) => (v.status === "scheduled" || v.status === "unscheduled") && !v.skipped),
     passInForce: pass?.status === "active",

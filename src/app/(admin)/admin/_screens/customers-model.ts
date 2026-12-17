@@ -24,8 +24,10 @@ export interface CustomerRow {
   phone?: string
   /** "480 Briggs St, Erie": the Property column (the town alone when the street is not sent) */
   property: string
-  /** Active, New or Past customer: `customerStatusOf`, the rule the customer's page reads (`customerFactsOf`) */
+  /** Active, New, Past customer or Archived: `customerStatusOf`, the rule the customer's page reads (`customerFactsOf`) */
   status: CustomerStatus
+  /** the Do not service mark, with its optional reason: the red tag beside the name */
+  dns?: { reason?: string }
   /** the pass's number, "TH-2027-0007", for search */
   passNumber?: string
   /** the season of the pass in force, for the "Season Pass 2027" chip; none when no pass is active */
@@ -48,7 +50,7 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
   // the customer's page shows the active pass, else the newest sold one; a pending pass is no pass there
   const sold = mine.filter((p) => p.status !== "pending").sort((a, b) => b.season - a.season)
   const pass = sold.find((p) => p.status === "active") ?? sold[0]
-  const facts = customerFactsOf({ rows, visits, pass, today })
+  const facts = customerFactsOf({ rows, visits, pass, today, archivedAt: client.archivedAt })
   const next = facts.nextVisit?.d
   const any = mine.find((p) => p.status === "active") ?? mine[0]
   return {
@@ -61,6 +63,7 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
     ...(client.phone ? { phone: client.phone } : {}),
     property: [client.address, client.town].filter(Boolean).join(", "),
     status: facts.status,
+    ...(client.doNotService ? { dns: client.doNotService } : {}),
     ...(any ? { passNumber: any.number } : {}),
     ...(pass?.status === "active" ? { passSeason: pass.season } : {}),
     next: next ? (next === todayDay ? "Today" : shortDay(next)) : "None",

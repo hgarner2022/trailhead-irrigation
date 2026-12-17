@@ -11,6 +11,7 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Notes, photos, checklists | Yes | Yes |
 | Time off (days off and blocked hours) | Anyone's, from the person's name on the Schedule or Settings, People | Their own, from their own name at the top of their column on the Schedule (Dec 14 2026); never a colleague's (the API answers not found, and a colleague's name and band are not pressable). Settings stays admin-only |
 | Gate code and access notes | Every property | Their own visits |
+| Archive a customer, mark Do not service, change Contact by (Dec 16 2026) | Yes | No: reads the Archived banner, the Do not service mark and Contact by on their own customer, changes none (`customers.archive`, `unarchive`, `setDoNotService`, `setContactBy` are `tech: "deny"`) |
 | Reports and revenue | Yes | No |
 | Settings, People and roles, API keys | Yes | No |
 

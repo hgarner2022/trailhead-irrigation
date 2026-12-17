@@ -60,8 +60,9 @@ export type { CustomerDialog }
  * The live admin's side of the page (docs/plans/2026-12-07-build-plan.md, stage 4): the reviewed page on real data. Every button of the old customer panel is here,
  * on the page: New job and Sell a Season Pass open the New job sheet (`data`, `actions.createVisit`, `actions.sellPass`), Send a text is the live text dialog,
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
- * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. What has no backend yet stays out (Archive, Merge,
- * Delete, Do not service, Collect payment here, Refund here, the customer's own Photos, and the consent switches).
+ * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
+ * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
+ * yet stays out (Merge, Delete, Collect payment here, Refund here, the customer's own Photos, and the consent switches).
  */
 export interface LiveCustomer {
   data: AdminData
@@ -74,6 +75,12 @@ export interface LiveCustomer {
   passId?: string
   onSaveDetails: (v: EditedDetails) => Promise<Outcome>
   onRemind: (invoiceId: string, number: string) => Promise<Outcome>
+  /** Archive customer (`customers.archive`); absent for a technician */
+  onArchive?: () => Promise<Outcome>
+  /** Unarchive, from the banner and the archive toast's Undo (`customers.unarchive`) */
+  onUnarchive?: () => Promise<Outcome>
+  /** the Consent card's Contact by (`customers.setContactBy`) */
+  onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
 }
 
 const scrollTo = (id: string) => () => {
@@ -123,8 +130,17 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const toast = useToast()
   const undoToast = useUndoToast()
   // The status is read from the facts by `customerStatusOf`; Archive is the one status the office sets, so it is the one piece of state here.
-  const [archivedAt, setArchivedAt] = useState(unbuilt ? (d.statusFacts.archivedAt ?? null) : null)
-  const [dns, setDns] = useState(unbuilt ? d.doNotService : undefined)
+  // In the live admin both are the customer's own row, read again after each action; in a story they are state.
+  const [archivedState, setArchivedAt] = useState(unbuilt ? (d.statusFacts.archivedAt ?? null) : null)
+  const [dnsState, setDns] = useState(unbuilt ? d.doNotService : undefined)
+  const archivedAt = live ? (d.statusFacts.archivedAt ?? null) : archivedState
+  const dns = live ? d.doNotService : dnsState
+  const unarchive = async () => {
+    if (!live) return (setArchivedAt(null), toast(`${d.firstName} is back on the Customers list`))
+    const out = await live.onUnarchive!()
+    toast(out.ok ? `${d.firstName} is back on the Customers list` : out.message)
+    router.refresh()
+  }
   const [history, setHistory] = useState<typeof d.notes>([])
   const nowIso = live?.today ?? NOW.toISOString()
   const status = customerStatusOf({ ...d.statusFacts, archivedAt }, live ? nowIso.slice(0, 10) : AS_OF)
@@ -134,7 +150,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId) })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined, tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -159,12 +175,14 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           </>
         }
         notice={
-          unbuilt && archivedAt ? (
+          (unbuilt || live) && archivedAt ? (
             <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 text-sm shadow-sm">
-              <span>Archived Nov 14. New work brings them back.</span>
-              <Button size="touch" type="button" variant="outline" onClick={() => (setArchivedAt(null), toast(`${d.firstName} is back on the Customers list`))}>
-                Unarchive
-              </Button>
+              <span>Archived {d.archivedOn ?? "Nov 14"}. New work brings them back.</span>
+              {(!live || live.onUnarchive) && (
+                <Button size="touch" type="button" variant="outline" onClick={() => void unarchive()}>
+                  Unarchive
+                </Button>
+              )}
             </p>
           ) : undefined
         }
@@ -181,7 +199,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
                 <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
               )}
             </SectionCard>
-            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} />}
+            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} />}
           </>
         }
       >
@@ -225,10 +243,12 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         <EditDetailsDialog
           d={d}
           dns={dns}
-          dnsField={unbuilt}
+          dnsField={unbuilt || Boolean(live)}
           onSave={live?.onSaveDetails}
           onClose={close}
           onDone={(v) => {
+            // live: the mark and its line in the history are read back from the customer's own story
+            if (live) return (toast("Details saved"), router.refresh())
             if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-14T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])
             setDns(v.dns)
             toast("Details saved")
@@ -247,7 +267,14 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           confirmLabel="Archive customer"
           destructive
           slot="archive-confirm"
-          onConfirm={async () => (setArchivedAt(AS_OF), undoToast(`Archived ${d.name}`, () => setArchivedAt(null)), { ok: true })}
+          onConfirm={async () => {
+            if (!live) return (setArchivedAt(AS_OF), undoToast(`Archived ${d.name}`, () => setArchivedAt(null)), { ok: true })
+            const out = await live.onArchive!()
+            if (!out.ok) return out
+            undoToast(`Archived ${d.name}`, () => void live.onUnarchive!().then(() => router.refresh()))
+            router.refresh()
+            return { ok: true }
+          }}
         />
       )}
       {dialog === "merge" && <MergeDialog d={d} others={["Andrea Daltons (duplicate)", "A. Dalton"]} copy={(o) => mergeCopy(d.name, o)} onClose={close} onDone={(o) => toast(`Merged ${o} into ${d.name}`)} />}

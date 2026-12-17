@@ -63,11 +63,13 @@ export interface ConsentCardProps {
   onOptOut?: () => Promise<boolean>
   /** A tech reads the consent as facts: no switch, no opt-out button, no Contact by select (Dec 4 2026: a tech does not change what a customer agreed to) */
   readOnly?: boolean
-  /** the live admin: the only change the office makes is Record phone opt-out (the switches and Contact by have no backend), so they are not drawn */
+  /** the live admin: the office records a phone opt-out and sets Contact by (`onContactBy`); the marketing switches have no backend, so they are not drawn */
   live?: boolean
+  /** Contact by in the live admin (`customers.setContactBy`): the select saves at once and the toast says how it went */
+  onContactBy?: (contactBy: ConsentData["contactBy"]) => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
-export function ConsentCard({ consent, firstName, initial = null, onOptOut, readOnly = false, live = false }: ConsentCardProps) {
+export function ConsentCard({ consent, firstName, initial = null, onOptOut, readOnly = false, live = false, onContactBy }: ConsentCardProps) {
   const toast = useToast()
   const undoToast = useUndoToast()
   const [state, setState] = useState(consent)
@@ -97,6 +99,13 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
     // live: the page reads the new consent record back and draws it (the card is keyed by its history), so nothing is invented here
     if (ok === false || live) return
     for (const channel of (["email", "text"] as const).filter((c) => state[c].on)) change(channel, { on: false, note: "Opted out Nov 12, asked by phone, Ryan" }, record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Phone, by the office", "Ryan"))
+  }
+  const contactBy = async (next: ConsentData["contactBy"]) => {
+    const before = state.contactBy
+    setState((s) => ({ ...s, contactBy: next }))
+    const out = await onContactBy?.(next)
+    if (out && !out.ok) return (setState((s) => ({ ...s, contactBy: before })), toast(out.message))
+    toast(`${firstName} will be contacted by ${next}`)
   }
   const close = () => (setOpen(null), setSource(""), setNote(""))
   const turnOn = (channel: Channel) => {
@@ -141,12 +150,12 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
               </Button>
             )}
           </section>
-          {!live && <section>
+          {(!live || onContactBy || readOnly) && <section>
             {readOnly ? (
               <p data-slot="contact-by" className="flex flex-wrap justify-between gap-2"><span className="text-muted-foreground">Contact by</span><span className="font-medium">{CONTACT_WORDS[state.contactBy]}</span></p>
             ) : (
             <FormRow label="Contact by" hint="The channel for receipts, invoices and visit texts.">
-              <SelectField value={state.contactBy} onChange={(e) => (setState((s) => ({ ...s, contactBy: e.target.value as ConsentData["contactBy"] })), toast(`${firstName} will be contacted by ${e.target.value}`))}>
+              <SelectField value={state.contactBy} onChange={(e) => void contactBy(e.target.value as ConsentData["contactBy"])}>
                 <option value="text">Text</option>
                 <option value="email">Email</option>
                 <option value="both">Both</option>

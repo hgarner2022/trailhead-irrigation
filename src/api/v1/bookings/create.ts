@@ -9,6 +9,7 @@ import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { alertBooked } from "@/lib/booking/server/alert"
 import { addressKey } from "@/lib/booking/known-address"
 import { cardColumns, customerHasCard } from "@/lib/customer/card"
+import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { cleanEmail, cleanText } from "@/lib/format/contact"
 import { readAppUrl } from "@/lib/env"
 import { visitName } from "@/lib/events/names"
@@ -98,10 +99,11 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   const price = servicePriceFor(service, input.zones ?? null)
   const yard = { ...(input.zones !== undefined ? { zones: input.zones } : {}), ...(input.mustBeHome !== undefined ? { mustBeHome: input.mustBeHome } : {}), ...(input.controller ? { controller: cleanText(input.controller) } : {}) }
   const made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null } = { jobId: "", visitId: "", customerId: null, propertyId: null }
-  const { cust, property } = await writeBooker(ctx, who0, yard, made)
+  const { cust, property } = await writeBooker(ctx, who0, yard, made, input.reach)
 
   const [job] = await ctx.db.insert(s.job).values({ organizationId: org, customerId: cust.id, propertyId: property.id, source: "site", soldOn: day, createdAt: ctx.now }).returning()
   made.jobId = job!.id
+  await bringBackForNewWork(ctx.db, { organizationId: org, customerId: cust.id, who: whoOf(ctx), now: ctx.now })
   const [visit] = await ctx.db.insert(s.visit).values({ organizationId: org, jobId: job!.id, customerId: cust.id, propertyId: property.id, kind: service.kind, status: "unscheduled", durationMinutes: service.slotMinutes }).returning({ id: s.visit.id })
   made.visitId = visit!.id
   const line = { name: LINE_NAMES[service.kind] ?? service.name, description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: service.kind }

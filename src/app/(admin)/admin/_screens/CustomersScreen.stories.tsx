@@ -50,6 +50,23 @@ export const StatusFilter: Story = {
   },
 }
 
+// two customers the office has marked: the first is archived, the second is marked Do not service
+const markedData: AdminData = { ...data, clients: data.clients.map((c, i) => (i === 0 ? { ...c, archivedAt: "2026-11-06T17:00:00Z" } : i === 1 ? { ...c, doNotService: { reason: "Two unpaid invoices" } } : c)) }
+
+/** An archived customer is off the list until Show archived is pressed; a customer marked Do not service carries the red tag beside the name. */
+export const ShowArchived: Story = {
+  name: "Show archived, Do not service",
+  args: { data: markedData },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await expect((await canvas.findAllByText("Do not service")).length).toBeGreaterThan(0)
+    await expect(canvas.queryByText("Archived", { selector: '[data-slot="status-pill"]' })).toBeNull()
+    await userEvent.click(canvas.getByRole("button", { name: "Show archived" }))
+    await expect((await canvas.findAllByText("Archived", { selector: '[data-slot="status-pill"]' })).length).toBe(1)
+  },
+}
+export const ShowArchivedPhone: Story = { name: "Show archived, Do not service, phone", args: { data: markedData }, globals: { viewport: { value: "phone", isRotated: false } } }
+
 /** A tech's list: no Unpaid column. */
 export const Tech: Story = {
   args: { tech: true },

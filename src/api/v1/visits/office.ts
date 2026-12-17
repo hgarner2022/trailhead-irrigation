@@ -5,6 +5,7 @@ import * as s from "@/db/schema"
 import { KIND_MINUTES, NOT_DONE_REASONS, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
+import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { enqueueGeocode } from "@/lib/geocode"
 import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
@@ -284,6 +285,7 @@ export const visitsCreate = defineHandler({
           .insert(s.job)
           .values({ organizationId: org, customerId, propertyId, source: "office", soldOn: today(ctx) })
           .returning()
+    if (!existingJob) await bringBackForNewWork(ctx.db, { organizationId: org, customerId, who: whoOf(ctx), now: ctx.now })
     const [made] = await ctx.db
       .insert(s.visit)
       .values({ organizationId: org, jobId: job!.id, customerId, propertyId, kind, status: "unscheduled", durationMinutes: input.durationMinutes ?? service?.slotMinutes ?? KIND_MINUTES[kind as (typeof OFFICE_KINDS)[number]] })

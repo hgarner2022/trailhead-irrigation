@@ -1,6 +1,6 @@
 // The customer page's header actions, pure (docs/plans/2026-11-30-panels-to-pages-plan.md, table 1, "Footer actions"). What is live today: New job,
-// Send a message, Call (the shipped panel's `tel:` button), Edit, Sell a Season Pass and Send card link. What has no backend yet stays behind `unbuilt`
-// (decision 2): Collect payment from the customer, New quote, Merge, Archive customer and Delete customer. A technician has no header actions.
+// Send a message, Call (the shipped panel's `tel:` button), Edit, Sell a Season Pass, Send card link and Archive customer (Dec 16 2026, `canArchive`). What has no backend yet stays behind `unbuilt`
+// (decision 2): Collect payment from the customer, New quote, Merge and Delete customer. A technician has no header actions.
 
 export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | "new-job" | "sell-pass" | null
 
@@ -26,6 +26,8 @@ export interface CustomerHeaderFacts {
   /** the live admin: New job and Sell a Season Pass open the New job sheet on the page, the message is the live text, there is no New quote here, and Send card link needs a pass to hang on (`canCardLink`) */
   live?: boolean
   canCardLink?: boolean
+  /** the live admin has Archive customer behind it (`customers.archive`) */
+  canArchive?: boolean
 }
 
 export interface CustomerHeader {
@@ -52,7 +54,8 @@ export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
     ...(f.tech || (f.live && !f.canCardLink) ? [] : [{ label: "Send card link", dialog: "card-link" as const }]),
     // Collect payment took the Call's place beside Send a message: Call stays one menu away
     ...(collect && call ? [call] : []),
-    ...(f.unbuilt && !f.tech ? [{ label: "Merge", dialog: "merge" as const }, ...(f.archived ? [] : [{ label: "Archive customer", dialog: "archive" as const }])] : []),
+    ...(f.unbuilt && !f.tech ? [{ label: "Merge", dialog: "merge" as const }] : []),
+    ...((f.unbuilt || f.canArchive) && !f.tech && !f.archived ? [{ label: "Archive customer", dialog: "archive" as const }] : []),
   ]
   return {
     primary: f.live ? { label: "New job", dialog: "new-job" } : { label: "New job", href: `/admin/jobs?new=1&customer=${f.id}` },

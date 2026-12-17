@@ -101,7 +101,7 @@ function editWords(d: Record<string, unknown>): string {
 }
 
 const FIELD_LABEL: Record<string, string> = {
-  firstName: "name", lastName: "name", email: "email", phone: "phone", leadSource: "lead source",
+  firstName: "name", lastName: "name", email: "email", phone: "phone", leadSource: "lead source", contactBy: "contact by",
   address: "address", town: "town", zones: "zones", controller: "controller", backflowLocation: "backflow location", gateCode: "gate code",
   mustBeHome: "must be home", accessNote: "access note", contactName: "contact name", contactPhone: "contact phone", notes: "notes",
 }
@@ -262,6 +262,11 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
     case "card.removed": return `Card removed, ${cardWords(d)}`
     case "customer.edited": {
       if (d.created) return "Customer added"
+      // the office's marks, in the customer page's own words (design/CustomerPage.tsx)
+      if (d.archived === true) return "Archived"
+      if (d.archived === false) return d.newWork ? "Active again" : "Back on the Customers list"
+      if (d.doNotService === true) return `Marked Do not service${str(d.doNotServiceReason) ? `: ${str(d.doNotServiceReason)}` : ""}`
+      if (d.doNotService === false) return "Cleared Do not service"
       const fields = fieldList(d.changed)
       return fields.length ? `Customer details changed: ${fields.join(", ")}` : "Customer details changed"
     }

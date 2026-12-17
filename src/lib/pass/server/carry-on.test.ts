@@ -89,6 +89,17 @@ describe("carryPassesOn", () => {
     expect((await jobsOf(customer.id)).length).toBe(1)
   })
 
+  it("does not carry on a customer marked Do not service, and does once the mark is cleared", async () => {
+    const { customer, pass } = await customerWithPass("Dot")
+    await finish(pass.jobId)
+    await db.update(s.customer).set({ doNotServiceAt: NOW, doNotServiceReason: "Asked us not to come back" }).where(eq(s.customer.id, customer.id))
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    expect((await jobsOf(customer.id)).length).toBe(1)
+    await db.update(s.customer).set({ doNotServiceAt: null, doNotServiceReason: null }).where(eq(s.customer.id, customer.id))
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    expect((await jobsOf(customer.id)).map((j) => j.season).sort()).toEqual([2027, 2028])
+  })
+
   it("does not carry on a customer who already holds a later season", async () => {
     const { customer, pass } = await customerWithPass("Flo")
     await finish(pass.jobId)

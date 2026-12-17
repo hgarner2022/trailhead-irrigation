@@ -82,10 +82,12 @@ export interface EditedDetails {
   name: string
   phone: string
   email: string
+  /** the Do not service box and its optional reason; absent when the box is not ticked */
+  dns?: { reason?: string }
 }
 
-/** Edit: the name, phone and email. In the live admin (`onSave`) Save writes them through `customers.update` and a refusal shows in the dialog; Contact by and Do not service have nothing behind them there, so they are not drawn. */
-export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, onSave }: { d: CustomerPageData; dns?: { reason?: string }; /** the Do not service box; off while Do not service has no backend */ dnsField?: boolean; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void; onSave?: (v: EditedDetails) => Promise<{ ok: true } | { ok: false; message: string }> }) {
+/** Edit: the name, phone and email, and the Do not service box. In the live admin (`onSave`) Save writes them through `customers.update` and `customers.setDoNotService` and a refusal shows in the dialog; Contact by is the Consent card's there (one place), so it is not drawn here. */
+export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, onSave }: { d: CustomerPageData; dns?: { reason?: string }; /** the Do not service box; off for a story that shows the page without it */ dnsField?: boolean; onClose: () => void; onDone: (v: { dns?: { reason?: string } }) => void; onSave?: (v: EditedDetails) => Promise<{ ok: true } | { ok: false; message: string }> }) {
   const [channel, setChannel] = useState(d.contact.channel)
   const [mark, setMark] = useState(Boolean(dns))
   const [reason, setReason] = useState(dns?.reason ?? "")
@@ -95,7 +97,7 @@ export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, on
   return (
     <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Edit" message={`Save ${d.firstName}'s details. Nobody is notified. Texts and emails already sent keep their old address.`} confirmLabel="Save" size="md" slot="edit-details" onConfirm={async () => {
       if (onSave) {
-        const out = await onSave({ name, phone, email })
+        const out = await onSave({ name, phone, email, ...(dnsField && mark ? { dns: reason.trim() ? { reason: reason.trim() } : {} } : {}) })
         if (!out.ok) return out
       }
       onDone({ dns: mark ? { reason: reason.trim() || undefined } : undefined })

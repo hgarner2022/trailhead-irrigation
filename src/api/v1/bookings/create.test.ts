@@ -83,7 +83,7 @@ describe("bookings.create from the public booking form", () => {
     expect(job).toMatchObject({ source: "site", soldOn: "2027-04-20", season: null })
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, job!.customerId))
     // stored the way it prints
-    expect(customer).toMatchObject({ firstName: "Dana", lastName: "Tester", email: input.contact.email, phone: "+13035550101" })
+    expect(customer).toMatchObject({ firstName: "Dana", lastName: "Tester", email: input.contact.email, phone: "+13035550101", contactBy: "both" })
     const lines = await linesOfJob(db, out.jobId)
     expect(lines).toHaveLength(1)
     expect(lines[0]).toMatchObject({ unitPrice: 145, visitId: out.visitId, serviceKey: "repair" })
@@ -119,6 +119,9 @@ describe("bookings.create from the public booking form", () => {
     expect((await db.select().from(s.messageLog).where(eq(s.messageLog.visitId, email.visitId))).map((r) => r.kind)).toEqual(["booking-confirmation"])
     const text = await book({ reach: "text" }, asVisitor(), 3)
     expect((await db.select().from(s.messageLog).where(eq(s.messageLog.visitId, text.visitId))).map((r) => r.kind)).toEqual(["date-set"])
+    // the answer is kept on the customer, for every later message (`customer.contact_by`)
+    const kept = async (jobId: string) => (await db.select({ contactBy: s.customer.contactBy }).from(s.customer).innerJoin(s.job, eq(s.job.customerId, s.customer.id)).where(eq(s.job.id, jobId)))[0]!.contactBy
+    expect([await kept(email.jobId), await kept(text.jobId)]).toEqual(["email", "text"])
   })
 
   it("is idempotent on the client key: a repeat answers the booking already made", async () => {

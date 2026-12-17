@@ -171,7 +171,7 @@ describe("the gate", () => {
       "settings.update", "settings.changes.list", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.hold",
       "areas.create", "areas.update", "areas.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
-      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cancel", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf",
+      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cancel", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy",
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
@@ -569,6 +569,8 @@ const attempts = (): Record<string, Attempt[]> => ({
   "customers.get": [one({ id: f.customer })],
   "customers.create": [one({ firstName: "Sweep", lastName: "Newperson", email: "sweep-new@example.com" })],
   "customers.update": [one({ id: f.customer, firstName: "Hacked" })],
+  "customers.archive": [one({ id: f.customer })], "customers.unarchive": [one({ id: f.customer })],
+  "customers.setDoNotService": [one({ id: f.customer, on: true, reason: "Hacked" })], "customers.setContactBy": [one({ id: f.customer, contactBy: "email" })],
   "customers.consents.list": [one({ id: f.customer })],
   "customers.consents.record": [one({ id: f.customer, marketingOptIn: true, marketingChannels: ["email"], source: "admin" })],
   "consent.setEmailMarketing": [one({ on: false })], "consent.unsubscribe": [one({ id: f.customer })],

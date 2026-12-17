@@ -14,6 +14,7 @@ import { fullName, money, shortDate } from "@/lib/admin/format"
 import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { timelineOf } from "@/lib/events/timeline"
 import { formatPhone } from "@/lib/format/contact"
+import { reachChannel } from "@/lib/customers/reach"
 import { invoiceListStatus } from "@/lib/money/words"
 import type { PillStatus } from "@/components/blocks/StatusPill"
 
@@ -67,7 +68,7 @@ export async function loadInvoicePage(ctx: Ctx, id: string, who: { tech: boolean
     number: inv.number,
     status,
     jobName: inv.lines[0]?.name ?? "",
-    customer: { id: customer.id, name: fullName(first, customer.lastName), first, phone, email, street: property?.address ?? "", town: property?.town ? `${property.town}, CO` : "", channel: phone ? "text" : "email" },
+    customer: { id: customer.id, name: fullName(first, customer.lastName), first, phone, email, street: property?.address ?? "", town: property?.town ? `${property.town}, CO` : "", channel: reachChannel(customer), ...(customer.doNotService ? { doNotService: customer.doNotService.reason ? { reason: customer.doNotService.reason } : {} } : {}) },
     job: { id: inv.jobId, name: inv.lines[0]?.name ?? "Job", statusLabel: job ? STAGE_WORDS[job.status] : "", pill: job ? (STAGE_PILL[job.status] ?? "job-active") : "job-active", total: money(job?.total ?? inv.total) },
     amount: money(inv.total),
     unpaid: isOut(status) ? money(inv.total) : "$0",

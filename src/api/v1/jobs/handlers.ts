@@ -5,6 +5,7 @@ import * as s from "@/db/schema"
 import { changedFields } from "@/lib/events/diff"
 import { enqueueGeocode } from "@/lib/geocode"
 import { recordEvent, whoOf } from "@/lib/events/record"
+import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { cleanText } from "@/lib/format/contact"
 import { ApiError, notFound } from "../../core/errors"
@@ -109,6 +110,7 @@ export const jobsCreate = defineHandler({
     const soldOn = needsQuote ? null : today(ctx)
     const source = needsQuote ? ("site" as const) : ("office" as const)
     const [job] = await ctx.db.insert(s.job).values({ organizationId: org, customerId, propertyId, source, soldOn }).returning()
+    await bringBackForNewWork(ctx.db, { organizationId: org, customerId, who: whoOf(ctx), now: ctx.now })
     // a tech sees the job they have just made, with its customer and property (the `job.sold` / `job.requested` event below says so from the next call on)
     admitCreated(ctx, { jobId: job!.id, customerId, propertyId })
     // One line from the service. A quote job's is unpriced and carries the customer's words; the office's one-off takes the service's price.

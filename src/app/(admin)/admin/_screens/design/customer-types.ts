@@ -172,6 +172,8 @@ export interface CustomerPageData {
   /** worked out from the customer's jobs by `customerStatusOf`, never typed (the one typed status, Archived, is `statusFacts.archivedAt`) */
   status: CustomerStatus
   statusFacts: CustomerStatusFacts
+  /** the day the office archived the customer, as the banner says it ("Nov 14"); absent when not archived */
+  archivedOn?: string
   /** a mark only: it blocks nothing. The reason stays in the history and is never shown to the customer. */
   doNotService?: { reason?: string }
   band: { next: BandCell; unpaid: BandCell; pass: BandCell; card: BandCell }

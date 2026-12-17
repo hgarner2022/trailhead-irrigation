@@ -7,6 +7,7 @@ import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
 import type { AdminData, Client, Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
+import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
 
 // The customer block New visit and New pass share: find one of the app's customers by name, street or phone, or add a new
 // one (name, street, town, phone, email, access note). The email gets the same slip check as the checkout ("gmail.con"
@@ -128,6 +129,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
               </Button>
             )}
           </p>
+          {client.doNotService && <DoNotServiceLine reason={client.doNotService.reason} className="mt-2" />}
           {emailRequired && !client.email && (
             <div className="mt-2">
               <label htmlFor={`${idPrefix}-email`} className={LABEL}>
