@@ -170,6 +170,16 @@ export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], 
   })
 }
 
+/**
+ * What the page's Collect payment takes: the invoice still out (past due first, as the band names it), else the oldest job that is complete and unpaid with no invoice.
+ * One at a time: once it is paid the page is read again and offers the next one, if any.
+ */
+export function collectOf(open: ApiInvoiceRow | undefined, rows: readonly JobRow[]): CustomerPageData["collect"] {
+  if (open && open.balance > 0) return { jobId: open.jobId, jobName: open.jobName, unpaid: open.balance, invoice: { id: open.id, number: open.number } }
+  const owed = rows.filter((r) => r.stage !== "cancelled" && r.owed > 0 && r.money !== "bill-sent" && r.money !== "overdue").sort((a, b) => (a.soldOn ?? "").localeCompare(b.soldOn ?? ""))[0]
+  return owed ? { jobId: owed.id, jobName: owed.title, unpaid: owed.owed } : undefined
+}
+
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
 export function customerPageOf({ client, data, today, invoices, quotes, createdAt, tech }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
@@ -193,6 +203,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
   const outInvoices = invoices.filter((i) => i.status === "sent" || i.status === "past-due").sort((a, b) => (a.status === "past-due" ? 0 : 1) - (b.status === "past-due" ? 0 : 1) || b.sentOn.localeCompare(a.sentOn))
   const open = outInvoices[0]
   const failed = mineRows.some((r) => r.money === "failed")
+  const collect = tech ? undefined : collectOf(open, mineRows)
   const pastDue = outInvoices.some((i) => i.status === "past-due")
   const billing: CustomerBillingData = {
     line: pastDue ? `Past due since ${shortDate(outInvoices.filter((i) => i.status === "past-due").map((i) => i.dueOn).sort()[0]!)}` : unpaidNow > 0 ? `${dollars(unpaidNow)} unpaid` : total > 0 && paid >= total ? "Paid in full" : "Not billed yet",
@@ -237,6 +248,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
       card: card ? { value: `${card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "Card"} ${card.last4}`, sub: card.expires ? `Expires ${card.expires.slice(5, 7)}/${card.expires.slice(2, 4)}` : "" } : { value: "No card", sub: "Add one when you collect" },
     },
     ...(unpaidNow > 0 ? { unpaid: dollars(unpaidNow) } : {}),
+    ...(collect ? { collect } : {}),
     ...(open ? { openInvoice: { id: open.id, number: open.number, amount: dollars(open.amount), jobName: open.jobName, due: shortDate(open.dueOn) } } : {}),
     lastVisit,
     jobs,

@@ -180,6 +180,8 @@ export interface CustomerPageData {
   /** the amount of the open invoice or unpaid job, when something is unpaid ("$145") */
   unpaid?: string
   openInvoice?: { id: string; number: string; amount: string; jobName: string; due: string }
+  /** the live admin's Collect payment: the open invoice (past due first), else the oldest job that is complete and unpaid; absent when nothing is unpaid and for a technician */
+  collect?: { jobId: string; jobName: string; unpaid: number; invoice?: { id: string; number: string } }
   /** nothing has ever happened for this customer: Delete is offered */
   untouched?: boolean
   /** the day of the customer's last visit done ("Oct 14"), "" when none: the panel's Last visit fact, shown at the top of Jobs */

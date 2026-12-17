@@ -89,7 +89,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 4 | **Contact by** (text, email or both) stored per customer. Today the app texts anyone with a mobile. | Decided Nov 19: "get the customer's preference first" |
 | 5 | Consent switches on the customer page. The server side exists; the screen hides it. | Prototype |
 | 6 | **New quote** from the customer page and from the Quotes list. Built Dec 16 2026 (`/admin/quotes?new=1`; New job's own "New quote" button is still not wired). | Decided Nov 22 and 25 |
-| 7 | **Collect payment** and **Refund** from the customer page. | Prototype |
+| 7 | **Collect payment** and **Refund** from the customer page. Built Dec 17 2026 (branch `office-gaps`): Collect payment takes the open invoice, else the oldest complete and unpaid job (check, Venmo or cash; the card is charged from the job); Refund is under a payment row's More. | Prototype |
 | 8 | Update card for a customer with no Season Pass. | Prototype |
 | 9 | **Create job from a request** (for a service with a set price). Only Send a quote and Archive exist. | Decided Dec 8 |
 | 10 | **Photos on a request.** | Decided Dec 8 |

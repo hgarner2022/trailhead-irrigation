@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { consentOf, customerPageOf, propertyFacts, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, propertyFacts, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import type { JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
 // The customer page's data on real data: the pure mapping from the admin's shaped data and the API's invoices and quotes to what the reviewed page draws.
@@ -72,6 +73,22 @@ describe("customerPageOf", () => {
     expect(d.area.kind).toBe("sell")
     expect(d.jobs).toEqual([])
     expect(d.band.next.value).toBe("None")
+  })
+})
+
+describe("collectOf, what Collect payment takes", () => {
+  const row = (over: Partial<JobRow>): JobRow => ({ id: "j1", title: "Repair", stage: "done", money: "owed", owed: 145, soldOn: "2026-11-05", ...over }) as JobRow
+  it("takes the invoice that is out first, at what is left to pay", () => {
+    expect(collectOf(invoice({ balance: 95 }), [row({})])).toEqual({ jobId: "job_p-office", jobName: "Repair", unpaid: 95, invoice: { id: "inv1", number: "INV-2026-0042" } })
+  })
+  it("else the oldest job that is complete and unpaid, never a canceled one or one with an invoice out", () => {
+    const rows = [row({ id: "late", soldOn: "2026-11-09" }), row({ id: "old", title: "Spring turn-on", soldOn: "2026-11-01", owed: 115 }), row({ id: "gone", stage: "cancelled", soldOn: "2026-10-01" }), row({ id: "billed", money: "bill-sent", soldOn: "2026-10-02" })]
+    expect(collectOf(undefined, rows)).toEqual({ jobId: "old", jobName: "Spring turn-on", unpaid: 115 })
+  })
+  it("is nothing when nothing is unpaid, and nothing for a technician", () => {
+    expect(collectOf(undefined, [row({ owed: 0, money: "paid" })])).toBeUndefined()
+    expect(page({ tech: true, invoices: [invoice()] }).collect).toBeUndefined()
+    expect(page({ invoices: [invoice()] }).collect).toMatchObject({ invoice: { id: "inv1" } })
   })
 })
 

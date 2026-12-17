@@ -6,7 +6,7 @@ import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { customerPageOf, type ApiInvoiceRow } from "./customer-page-model"
 import { CustomerPage, type LiveCustomer } from "./design/CustomerPage"
-import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
 
 // The live Customer page: every button of the old customer panel is on the page and runs its action; a technician gets the page without the money.
@@ -118,13 +118,36 @@ describe("the live Customer page", () => {
     await waitFor(() => expect(actions.sendCardUpdateLink).toHaveBeenCalledWith("p-office"))
   })
 
-  it("reminds about an invoice that is out, from Billing, and offers no Refund or Collect payment here", async () => {
+  it("reminds about an invoice that is out, from Billing; without the record action there is no Collect payment", async () => {
     const { onRemind } = setup({ invoices: [invoice] })
     await userEvent.click(screen.getByRole("button", { name: /Remind/ }))
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send the reminder" }))
     await waitFor(() => expect(onRemind).toHaveBeenCalledWith("inv1", "INV-2026-0042"))
-    expect(screen.queryByRole("button", { name: /Refund/ })).toBeNull()
     expect(header().queryByRole("button", { name: "Collect payment" })).toBeNull()
+  })
+
+  it("Collect payment takes the invoice that is out: a check is one payment row on its job", async () => {
+    const onRecordPayment = vi.fn().mockResolvedValue(ok)
+    setup({ invoices: [invoice], live: { onRecordPayment } })
+    // Collect payment takes the Call's place beside Send a text; Call is one menu away
+    await userEvent.click(header().getByRole("button", { name: "Collect payment" }))
+    const dialog = await screen.findByRole("dialog", { name: "How is this paid?" })
+    expect(within(dialog).getByText("Invoice INV-2026-0042 · Repair · $145 unpaid")).toBeInTheDocument()
+    await userEvent.type(within(dialog).getByLabelText(/check number/i), "2210")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Record the check" }))
+    await waitFor(() => expect(onRecordPayment).toHaveBeenCalledWith("job_p-office", { method: "check", amount: 145, reference: "2210" }))
+  })
+
+  it("refunds a payment from its row after the job page's own confirmation (payments.refund)",async () => {
+    const refundPayment = vi.fn().mockResolvedValue(ok)
+    const data: AdminData = { ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === paidJobId ? { ...j, customerId: "c-dana" } : j)) }
+    setup({ data, actions: { refundPayment } })
+    await userEvent.click(screen.getByRole("button", { name: /More for the \$145 payment/ }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Refund \$145/ }))
+    const dialog = await screen.findByRole("dialog", { name: "Refund $145?" })
+    expect(within(dialog).getByText("Takes back the $145 recorded by Check #1038. It is a refund row on the job and nothing is deleted.")).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Refund $145" }))
+    await waitFor(() => expect(refundPayment).toHaveBeenCalledWith("pay-joe"))
   })
 
   it("Not billed yet is a neutral line with no icon (an arrow back would read as a refund)", () => {
@@ -282,5 +305,10 @@ describe("the live Customer page for a technician", () => {
     await userEvent.click(header().getByRole("button", { name: "More" }))
     expect(screen.queryByRole("menuitem", { name: "Edit" })).toBeNull()
     expect(screen.queryByRole("menuitem", { name: "Send card link" })).toBeNull()
+  })
+
+  it("has no Collect payment even with an invoice out (docs/ROLES.md)", () => {
+    setup({ tech: true, invoices: [invoice], live: { onRecordPayment: vi.fn() } })
+    expect(header().queryByRole("button", { name: "Collect payment" })).toBeNull()
   })
 })
