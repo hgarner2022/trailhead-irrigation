@@ -10,7 +10,7 @@ import { today } from "../shared"
 import { recordChange } from "./queries"
 
 /**
- * What every sale ends with once the pass is active, whoever sold it (the checkout's card step, a renewal, the office): the days
+ * What every sale ends with once the pass is active, whoever sold it (the checkout's card step, the office): the days
  * held on its visits become scheduled visits (a day that filled up since moves to the next open one and is recorded as
  * `day-filled`, which the confirmation reads), then the consent, the `pass-onboard` task and the purchase confirmation.
  */
