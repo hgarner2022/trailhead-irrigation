@@ -8,7 +8,7 @@ import type { PhotoItem } from "@/lib/photos/types"
 import { lastVisitAt } from "./last-visit"
 import { zonedToUtc } from "./calendar"
 import type { YardWire } from "./yard"
-import { fullName, shortDate } from "./format"
+import { fullName, shortDate, shortDay } from "./format"
 import { causeOf, groupAttention, type QueueAttention } from "./attention-groups"
 import { jobTotal, visitPrice } from "@/lib/jobs/lines"
 import { taxRuleOf, type TaxRule } from "@/lib/jobs/tax"
@@ -455,6 +455,13 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
     if (!bill || bill.dueOn >= i.today) continue
     out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} bill of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
   }
+  // Waiting on customer (the Nov 18 design's Home row, docs/plans/2026-11-18-admin-holistic-design.md 5.1): a visit Ryan moved to a property that must be home, whose text asked the customer to reply YES, until
+  // they answer or the office clears it (`waitingVisitIds`, read from the events). One row per visit, keyed by the visit and its day, so a dismissal lasts until the visit moves again; it waits since the move.
+  const askedAt = new Map<string, string>()
+  for (const e of i.events ?? []) if (e.kind === "visit.moved" && e.visitId && !askedAt.has(e.visitId)) askedAt.set(e.visitId, e.at)
+  for (const v of all)
+    if (appIds.has(v.id) && v.waiting && v.scheduledOn)
+      out.push({ kind: "waiting", key: `${v.id}@${v.scheduledOn}`, visitId: v.id, message: `Waiting on customer: ${v.clientName} was asked to confirm ${shortDay(v.scheduledOn)}`, since: askedAt.get(v.id) ?? i.now.toISOString().replace(".000Z", "Z") })
   for (const v of all)
     if (appIds.has(v.id) && !v.isPass && v.status === "unscheduled")
       out.push({ kind: "unplaced", key: v.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is unscheduled`, since: i.now.toISOString().replace(".000Z", "Z") })

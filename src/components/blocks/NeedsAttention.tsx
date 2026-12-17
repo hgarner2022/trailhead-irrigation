@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
+import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, Clock3, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Attention } from "@/lib/admin/types"
 import { customerUrl, jobUrl } from "@/lib/admin/links"
@@ -56,6 +56,8 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "quote-deposit": { icon: ClipboardList, tone: "bg-warning/10 text-warning", name: "Deposit" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
+  // neutral, as the visit's own Waiting on customer pill is (the Nov 18 design's default); the clock is the calendar legend's mark for it
+  waiting: { icon: Clock3, tone: "bg-stone text-muted-foreground", name: "Waiting on customer" },
 }
 
 /** The record a row is about, and the address of its own page: the row opens that record in the one panel over Home (docs/plans/2026-11-18-admin-holistic-design.md, 5.1) and a link opened in a new tab goes to the page. */
@@ -97,7 +99,7 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="type-admin-body text-foreground">
-          <span className="sr-only">{`${name}: `}</span>
+          {!item.message.startsWith(`${name}:`) && <span className="sr-only">{`${name}: `}</span>}
           {item.message}
         </span>
         <time dateTime={item.since} className="type-admin-meta text-muted-foreground">

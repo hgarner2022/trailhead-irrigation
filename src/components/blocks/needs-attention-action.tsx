@@ -33,6 +33,7 @@ export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, str
   "quote-deposit": "Open quote",
   scheduled: "Open Schedule",
   unplaced: "Open visit",
+  waiting: "Open visit",
 }
 
 /** What a server action answers: done, or the words to show. */
