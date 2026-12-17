@@ -124,3 +124,23 @@ export const NothingYet: Story = {
     await expect(body.queryByRole("region", { name: "Visits" })).toBeNull()
   },
 }
+
+// On my way was pressed at 9:12 am for the one visit of the job, which is today: the Active pill, "On my way sent 9:12 am" beside it (the text went),
+// "Active since 9:12 am" in the band under the time, and Mark complete as the one primary action with no second On my way under More.
+const activeData: AdminData = {
+  ...jobPageData,
+  visits: jobPageData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T16:00:00Z", startTime: "09:00", startedAt: "2026-11-12T16:12:00Z", personId: "person_truck-1", personName: "Ryan Garner" } : v)),
+  messages: [...jobPageData.messages, { id: "m-way", clientId: jobPageData.visits.find((v) => v.jobId === "job-a")!.clientId, visitId: jobPageData.visits.find((v) => v.jobId === "job-a")!.id, channel: "sms", kind: "on-the-way", body: "Trailhead: Ryan is on the way.", at: "2026-11-12T16:12:00Z", status: "delivered" }],
+}
+
+/** Active: On my way was pressed and the visit is not complete. */
+export const Active: Story = {
+  args: { data: activeData, jobId: "job-a" },
+  globals: wide,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Active since 9:12 am")).toBeInTheDocument()
+    await expect(await canvas.findByText("On my way sent 9:12 am")).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
+  },
+}
+export const ActivePhone: Story = { args: { data: activeData, jobId: "job-a" }, globals: phone }

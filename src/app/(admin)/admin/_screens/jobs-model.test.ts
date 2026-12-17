@@ -120,10 +120,26 @@ describe("the Money cell, in the words of money/words.ts", () => {
   })
 })
 
+describe("Active: On my way was pressed for a visit of today", () => {
+  // job-a's visit put on today, with On my way pressed at `startedAt`
+  const withStart = (startedAt?: string): AdminData => ({ ...jobsData, visits: jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T16:00:00Z", ...(startedAt ? { startedAt } : {}) } : v)) })
+  const jobA = (data: AdminData) => jobRows(data, JOBS_TODAY).find((r) => r.id === "job-a")!
+  it("reads Active in place of Today, with the Active pill, and Today again without the start", () => {
+    const active = jobA(withStart("2026-11-12T16:12:00Z"))
+    expect(active).toMatchObject({ work: "active", nextText: "Today" })
+    expect(gridJobOf(active).stage).toBe("active")
+    expect(GRID_WORDS[gridJobOf(active).stage]).toBe("Active")
+    expect(jobA(withStart()).work).toBe("today")
+  })
+  it("is not Active for a start left from another day", () => {
+    expect(jobA(withStart("2026-11-10T16:00:00Z")).work).toBe("today")
+  })
+})
+
 describe("filters and the header line", () => {
   it("offers the Billing words, and the Status words in the design's order with the quote's two only when a job is in one", () => {
     expect(BILLING_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
-    expect(statusOptionsOf([]).map((o) => o.label)).toEqual(["Today", "Unscheduled", "Scheduled", "Late", "Complete", "Canceled"])
+    expect(statusOptionsOf([]).map((o) => o.label)).toEqual(["Today", "Active", "Unscheduled", "Scheduled", "Late", "Complete", "Canceled"])
     expect(statusOptionsOf(rows.map(gridJobOf)).map((o) => o.label)).toEqual([...statusOptionsOf([]).map((o) => o.label), GRID_WORDS["needs-a-quote"]])
   })
   it("counts the invoices out as the two bill states and offers them as the chip's filter", () => {

@@ -42,6 +42,8 @@ export interface TodayRow {
   group: TodayGroupKey
   work: WorkState
   workLabel: string
+  /** On my way was pressed: the row's pill reads Active */
+  active?: boolean
   money: MoneyState
   /** "Paid, Venmo", "$95 unpaid", "Invoice sent", "Failed", or nothing before the visit is done */
   moneyWord: string
@@ -145,6 +147,7 @@ export function todayView(data: AdminData, today: string): TodayView {
       group: done ? "done" : end !== null && now > end ? "past" : "ahead",
       work: job.work,
       workLabel: job.workLabel,
+      ...(job.active ? { active: true } : {}),
       money: job.money,
       moneyWord: done ? moneyWordOf(job.money, job.moneyLabel, price) : "",
       price,

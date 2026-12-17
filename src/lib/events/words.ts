@@ -177,6 +177,8 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const to = dayWords(d.day)
       return to ? `Customer told ${name.toLowerCase()} is ${to}, ${how}` : `Customer told ${name.toLowerCase()} moved, ${how}`
     }
+    // On my way was pressed: the visit is Active. "On my way sent" only when the text (or the email, while texts are paused) went.
+    case "visit.started": return `${name} active${d.texted === true ? ", On my way sent" : ""}`
     case "visit.day-filled": {
       const from = dayWords(d.from)
       const to = dayWords(d.to)

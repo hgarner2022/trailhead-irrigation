@@ -18,6 +18,7 @@ export const EVENT_KINDS = [
   "visit.move-requested",
   "visit.confirmed",
   "visit.notified",
+  "visit.started",
   "visit.done",
   "visit.undone",
   "visit.not-done",

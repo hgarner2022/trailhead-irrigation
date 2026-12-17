@@ -6,7 +6,7 @@
  */
 import { TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
-import { MONEY_WORDS, REASON_WORDS, WORK_WORDS, type MoneyState, type WorkState, visitJob } from "@/lib/admin/jobs"
+import { ACTIVE_WORD, MONEY_WORDS, REASON_WORDS, WORK_WORDS, type MoneyState, type WorkState, visitJob } from "@/lib/admin/jobs"
 import { KIND_LABEL, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import type { AdminData, Visit } from "@/lib/admin/types"
 import { personNameOf } from "@/lib/admin/people"
@@ -30,6 +30,8 @@ export interface VisitRow {
   work: WorkState
   /** the pill's word: Unscheduled, Scheduled, Done, Not complete, Canceled */
   workLabel: string
+  /** On my way was pressed and the visit is not complete: the Status pill is the Active pill (the filter still counts it as Scheduled) */
+  active?: boolean
   /** after the pill on a Not complete visit: "could not get in" */
   reason?: string
   money: MoneyState
@@ -93,7 +95,8 @@ export function rowsOf(data: AdminData, visits: Visit[], today: string): VisitRo
       who: personNameOf(v, people),
       personId: v.personId ?? "none",
       ...base,
-      workLabel: WORK_WORDS[states.work],
+      workLabel: states.active ? ACTIVE_WORD : WORK_WORDS[states.work],
+      ...(states.active ? { active: true } : {}),
       ...(states.reason ? { reason: REASON_WORDS[states.reason] ?? states.reason } : {}),
       moneyText: moneyText({ ...base, noCard: Boolean(pass) && !pass?.cardLast4, cardOnFile: Boolean(client?.card || pass?.cardLast4) }),
       dayPassed: states.dayPassed,

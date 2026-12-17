@@ -51,12 +51,13 @@ function JobLine({ facts }: { facts: VisitFacts }) {
 
 /** The facts under the header, in order: When, Who, Minutes, Price, Job (a link up) and the customer's phone (tap to call). */
 function factsOf(facts: VisitFacts): RecordFact[] {
-  const { client, visit } = facts
+  const { client, visit, states } = facts
   const day = dayOfVisit(visit)
   const when = visit.status === "cancelled" ? whenCanceled(visit) : day ? `${dayLabel(day)}, ${timeWords(visit).replace(/^Any time/, "any time")}` : "Unscheduled"
   const was = wasScheduledDay(visit)
   return [
-    ["When", was ? <span key="when">{when}<span className="block text-muted-foreground">{`Was scheduled ${dayLabel(was)}`}</span></span> : when],
+    // an Active visit says since when under its time ("Active since 9:12 am"), as the prototype's page does
+    ["When", was ? <span key="when">{when}<span className="block text-muted-foreground">{`Was scheduled ${dayLabel(was)}`}</span></span> : states.activeSince ? <span key="when">{when}<span data-slot="active-since" className="block font-medium text-navy">{states.activeSince}</span></span> : when],
     ["Who", visit.personName ?? ""],
     ["Minutes", String(visit.minutes ?? 60)],
     ["Price", facts.priceCancelled ? "Canceled" : priceWords({ price: facts.price })],

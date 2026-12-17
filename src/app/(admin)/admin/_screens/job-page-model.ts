@@ -8,7 +8,8 @@ import type { PaymentRowData, InvoiceRowData } from "@/components/blocks/Billing
 import type { SummaryItem } from "@/components/blocks/SummaryBand"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
 import type { AdminData, AdminPayment, JobLine, Visit, Yard } from "@/lib/admin/types"
-import { money, moneySigned, shortDate } from "@/lib/admin/format"
+import { TIME_ZONE, money, moneySigned, shortDate } from "@/lib/admin/format"
+import { clockWords, visitJob } from "@/lib/admin/jobs"
 import { passService } from "@/lib/admin/record-title"
 import { bandItems } from "./design/JobPageParts"
 import type { PastVisit } from "./design/job-fixtures"
@@ -31,7 +32,8 @@ export function pageService(facts: JobFacts): string {
   return facts.pass ? passService(facts.pass.number) : facts.row.title
 }
 
-export function bandOfFacts(facts: JobFacts, focus: Visit | undefined): SummaryItem[] {
+/** `activeSince` is "Active since 9:12 am" while the visit that leads is Active: it sits in the When cell under the time, as the prototype's page has it. */
+export function bandOfFacts(facts: JobFacts, focus: Visit | undefined, activeSince?: string): SummaryItem[] {
   const { row } = facts
   const day = focus ? dayOfVisit(focus) : undefined
   const canceled = row.stage === "cancelled"
@@ -40,7 +42,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined): SummaryI
   const sub = canceled ? "Canceled" : focus && day ? timeWords(focus) : undefined
   const moneyPill = row.money === "not-yet" ? [] : [{ status: row.money }]
   return bandItems({
-    when: { label, value, sub },
+    when: { label, value, sub, ...(activeSince && !canceled ? { activeSince } : {}) },
     who: canceled ? "No one" : focus?.personName || "No one yet",
     address: row.property || undefined,
     total: canceled ? "$0" : row.total > 0 ? money(row.total) : "$0",
@@ -48,6 +50,21 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined): SummaryI
     statusText: row.money === "not-yet" ? undefined : row.moneyText,
     canceled,
   })
+}
+
+/** "On my way sent 9:12 am": the note beside the Active pill, only when the on-the-way message really went out for the visit (never for a skipped or failed one). */
+export function onMyWaySent(messages: AdminData["messages"], visitId: string): string | undefined {
+  const sent = messages.filter((m) => m.visitId === visitId && m.kind === "on-the-way" && !m.direction && (m.status === "sent" || m.status === "delivered" || m.status === "queued")).sort((a, b) => b.at.localeCompare(a.at))[0]
+  return sent ? `On my way sent ${clockWords(sent.at)}` : undefined
+}
+
+/**
+ * On my way was pressed for the visit that leads the page: `since` is "Active since 9:12 am" (the page shows the Active pill in place of the stage,
+ * and the words in the band under the time) and `note` is "On my way sent 9:12 am" beside the pill. Both absent while that visit is not Active.
+ */
+export function activeHeader(data: Pick<AdminData, "messages">, focus: Visit | undefined, day: string): { since?: string; note?: string } {
+  const since = focus ? visitJob(focus, day, TIME_ZONE).activeSince : undefined
+  return since && focus ? { since, note: onMyWaySent(data.messages, focus.id) } : {}
 }
 
 const METHODS: Record<string, PaymentRowData["method"]> = { check: "check", venmo: "venmo", cash: "cash" }

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import type { PassStatus } from "@/lib/admin/types"
-import { JOB_WORDS, REASON_WORDS, WORK_WORDS, type Job, type JobState, type MoneyState, type WorkState } from "@/lib/admin/jobs"
+import { ACTIVE_WORD, JOB_WORDS, REASON_WORDS, WORK_WORDS, type Job, type JobState, type MoneyState, type WorkState } from "@/lib/admin/jobs"
 
 // The only status chip in the app (docs/DESIGN.md, "The recipe"), coloured by what the status
 // means for the business (docs/DESIGN.md, Copy): good outcomes green, a
@@ -131,12 +131,12 @@ export interface StatusPillsProps {
  * A visit's two pills (owner, 14 Nov): WORK says what happened to the stop (Unscheduled, Scheduled, Done, Not complete with its reason after
  * the pill, Canceled) and MONEY says whether it was paid (nothing until the visit is done, then Paid with how, Unpaid, Invoice sent,
  * Failed, all read from the payment rows by src/lib/money/words.ts). A Scheduled visit whose day has passed keeps its state and gains
- * a small "Late" note.
+ * a small "Late" note. A visit On my way was pressed for reads Active (solid navy) in place of Scheduled until it is marked complete.
  */
 export function StatusPills({ job, waiting, className }: StatusPillsProps) {
   return (
     <span data-slot="job-pill" className={cn("inline-flex flex-wrap items-center gap-1", className)}>
-      <StatusPill status={job.work} label={WORK_WORDS[job.work]} data-pill="work" />
+      <StatusPill status={job.active ? "job-active" : job.work} label={job.active ? ACTIVE_WORD : WORK_WORDS[job.work]} data-pill="work" />
       {waiting && <StatusPill status="waiting" data-pill="waiting" />}
       {job.reason && (
         <span data-slot="not-done-reason" className="type-admin-meta text-muted-foreground">

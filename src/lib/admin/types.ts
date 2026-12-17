@@ -199,6 +199,8 @@ export interface Visit {
   passId?: string
   scheduledOn?: string
   startTime?: string
+  /** when On my way was pressed for the visit's present day (an instant): the visit is Active from then until it is marked complete (`activeOf` in `jobs.ts`) */
+  startedAt?: string
   completedOn?: string
   chargeFailed?: boolean
   /** the visit's own payment rows, oldest first (a charged visit has one succeeded row); absent in the fixtures for a visit nothing was paid for */
@@ -323,6 +325,8 @@ export interface PassVisit {
   /** the Mountain day and start time behind `scheduledAt`, for the calendar links */
   scheduledOn?: string
   startTime?: string
+  /** when On my way was pressed for the visit's present day (staff's data only; the customer's pass never carries it) */
+  startedAt?: string
   /** `startTime` is a time the customer (or the office) chose, not the stack the day was ordered in: the customer's screens state it at once (docs/review/2026-12-03-time-at-once). Absent means unknown, so a screen states the day only. */
   timeChosen?: boolean
   /** how long the window runs from `startTime`, in minutes; two hours when the row says nothing */

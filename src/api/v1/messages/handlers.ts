@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { randomUUID } from "node:crypto"
@@ -8,7 +8,8 @@ import { refreshDelivery } from "@/lib/messaging/delivery-refresh"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { NOTE_MAX, queueMessage, queueNote } from "@/lib/messaging/queue"
 import { markConversationRead } from "@/lib/messaging/conversations"
-import { whoOf } from "@/lib/events/record"
+import { recordEvent, whoOf } from "@/lib/events/record"
+import { visitName } from "@/lib/events/names"
 import { textsPaused } from "@/lib/messaging/paused"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { hasScope } from "@/lib/auth/principal"
@@ -102,7 +103,7 @@ export const messagesSend = defineHandler({
       queued = true
     } else if (input.kind === "date-set" || input.kind === "date-moved" || input.kind === "day-before" || input.kind === "on-the-way") {
       if (!input.visitId) throw new ApiError("invalid", "A visit is needed for this message")
-      const [visit] = await ctx.db.select({ id: s.visit.id, customerId: s.visit.customerId, status: s.visit.status }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
+      const [visit] = await ctx.db.select({ id: s.visit.id, customerId: s.visit.customerId, jobId: s.visit.jobId, kind: s.visit.kind, status: s.visit.status }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
       if (!visit || visit.customerId !== customer.id) throw new ApiError("not_found", "Visit not found")
       // On my way names the person (and any window) itself: it is the moment Ryan tells the customer who is coming.
       const facts = await loadVisitFacts(ctx.db, visit.id, origin, undefined, { told: input.kind === "on-the-way" })
@@ -112,9 +113,20 @@ export const messagesSend = defineHandler({
         if (visit.status !== "scheduled") throw new ApiError("unprocessable", "On my way is for a visit that is scheduled, not one that is done or canceled")
         if (facts.day !== today(ctx)) throw new ApiError("unprocessable", "On my way is for a visit that is today")
         const sentKey = `on-the-way-${visit.id}-${facts.day}`
+        // On my way starts the visit (owner, Dec 3 2026): it is Active from this press until it is marked complete, whether or not a text can go
+        // (no mobile, STOP, texts paused: the refusal below keeps its words and the visit is Active all the same). Once per visit: a second
+        // press never moves the time. One line in the story, which says the text went only when it did.
+        const start = async (texted: boolean) => {
+          const [began] = await ctx.db.update(s.visit).set({ startedAt: ctx.now }).where(and(eq(s.visit.id, visit.id), eq(s.visit.organizationId, ctx.organizationId), isNull(s.visit.startedAt))).returning({ id: s.visit.id })
+          if (began) await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit.started", detail: { name: visitName(visit.kind), day: facts.day, ...(texted ? { texted: true } : {}) }, who: whoOf(ctx), at: ctx.now })
+        }
         const [already] = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.key, sentKey)))
-        if (already) throw new ApiError("conflict", "This customer was already told you are on the way today")
+        if (already) {
+          await start(false)
+          throw new ApiError("conflict", "This customer was already told you are on the way today")
+        }
         const sentNow = await queueMessage(ctx.db, { ...base, key: sentKey, visitId: visit.id, kind: input.kind, data: { ...baseData(origin, customer), visit: facts } })
+        await start(sentNow)
         if (!sentNow) {
           const [raced] = await ctx.db.select({ id: s.messageLog.id, status: s.messageLog.status }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.key, sentKey)))
           throw raced?.status === "skipped" && textsPaused() ? new ApiError("unprocessable", "Texts are paused and this customer has no email.") : raced ? new ApiError("conflict", "This customer was already told you are on the way today") : new ApiError("unprocessable", "This customer has no mobile to text, or replied STOP")

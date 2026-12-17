@@ -44,6 +44,8 @@ export const JOB_WORDS: Record<JobState, string> = {
 }
 
 export const LATE_WORD = "Late"
+/** A visit somebody is on the way to or working at: On my way was pressed (owner, Dec 3 2026: Unscheduled, Scheduled, Late, Active, Complete). */
+export const ACTIVE_WORD = "Active"
 
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
 export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
@@ -63,6 +65,13 @@ export interface VisitStates {
   workLabel: string
   /** the visit is Scheduled and its day has passed: a note under the pill, never a state */
   dayPassed: boolean
+  /**
+   * The visit is Active: scheduled, not complete, and On my way was pressed (`started_at`) on the day it is scheduled for, which has not passed.
+   * `work` stays "scheduled" (every rule about a scheduled visit still holds); the pill reads Active (`workPill`). A day that passed reads Late.
+   */
+  active: boolean
+  /** "Active since 9:12 am" while the visit is Active, else absent */
+  activeSince?: string
   reason?: string
 }
 
@@ -75,6 +84,8 @@ export interface JobRow {
   scheduledOn?: string | null
   startTime?: string | null
   completedOn?: string | null
+  /** when On my way was pressed for the visit's present day (an instant) */
+  startedAt?: string | null
   /** the visit this row is, for matching its payment rows; the payments given are the visit's own */
   visitId?: string | null
   /** what the visit costs, whole dollars (its live lines); the money reads Paid only once the payments reach it. Absent for an unpriced visit. */
@@ -142,14 +153,28 @@ export function statesOf(row: JobRow, today: string): VisitStates {
   const reason = !done && !row.scheduledOn && row.notDoneReason ? row.notDoneReason : undefined
   const work: WorkState = gone ? "cancelled" : done ? "done" : row.scheduledOn || row.status === "scheduled" || row.status === "not-closed" ? "scheduled" : reason ? "not-done" : "needs-a-day"
   const money = moneyOf(row)
+  const dayPassed = work === "scheduled" && Boolean(row.scheduledOn) && row.scheduledOn! < today
+  const active = work === "scheduled" && !dayPassed && Boolean(row.startedAt) && Boolean(row.scheduledOn) && dayOf(row.startedAt!, TIME_ZONE) === row.scheduledOn
   return {
     work,
     money: money.state,
     moneyLabel: money.label,
-    workLabel: reason ? `Not complete, ${REASON_WORDS[reason] ?? reason}` : WORK_WORDS[work],
-    dayPassed: work === "scheduled" && Boolean(row.scheduledOn) && row.scheduledOn! < today,
+    workLabel: reason ? `Not complete, ${REASON_WORDS[reason] ?? reason}` : active ? ACTIVE_WORD : WORK_WORDS[work],
+    dayPassed,
+    active,
+    ...(active ? { activeSince: activeSince(row.startedAt!) } : {}),
     ...(reason ? { reason } : {}),
   }
+}
+
+const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit", hour12: true })
+
+/** "9:12 am": an instant as the exact Mountain time of day. */
+export const clockWords = (instant: string): string => CLOCK.format(new Date(instant)).replace(/\s+/g, " ").toLowerCase()
+
+/** "Active since 9:12 am": the exact Mountain time On my way was pressed. */
+export function activeSince(startedAt: string): string {
+  return `${ACTIVE_WORD} since ${clockWords(startedAt)}`
 }
 
 /**
@@ -198,6 +223,7 @@ export function visitJob(visit: Visit, today: string, timeZone: string, cardFail
       status: visit.skipped ? "skipped" : visit.status,
       scheduledOn: visit.startAt ? dayOf(visit.startAt, timeZone) : visit.scheduledOn,
       startTime: visit.startTime,
+      startedAt: visit.startedAt,
       completedOn: visit.completedOn,
       visitId: visit.id,
       price: visit.price,
@@ -219,6 +245,7 @@ export function passVisitJob(pass: Pick<Pass, "cardFailedAt">, visit: PassVisit,
       status: visit.completedAt ? "completed" : visit.scheduledOn || visit.scheduledAt ? "scheduled" : "unscheduled",
       scheduledOn: visit.scheduledOn ?? (visit.scheduledAt ? dayOf(visit.scheduledAt, timeZone) : undefined),
       startTime: visit.startTime,
+      startedAt: visit.startedAt,
       completedOn: visit.completedAt ? dayOf(visit.completedAt, timeZone) : undefined,
       visitId: visit.id,
       price: visit.amount,

@@ -140,6 +140,31 @@ describe("jobCounts", () => {
   })
 })
 
+describe("statesOf: Active (On my way was pressed)", () => {
+  // 16:12 UTC on Nov 12 is 9:12 am Mountain
+  const started = "2026-11-12T16:12:00Z"
+  const s = (row: JobRow, today = TODAY) => statesOf(row, today)
+  it("is Active from On my way on its day until it is marked complete, and says since when as an exact time", () => {
+    expect(s({ status: "scheduled", scheduledOn: TODAY, startedAt: started })).toMatchObject({ work: "scheduled", active: true, workLabel: "Active", activeSince: "Active since 9:12 am", dayPassed: false })
+    expect(s({ status: "scheduled", scheduledOn: TODAY })).toMatchObject({ active: false, workLabel: "Scheduled" })
+    expect(s({ status: "scheduled", scheduledOn: TODAY }).activeSince).toBeUndefined()
+    const done = s({ status: "completed", scheduledOn: TODAY, completedOn: TODAY, startedAt: started })
+    expect(done).toMatchObject({ work: "done", active: false, workLabel: "Complete" })
+    expect(done.activeSince).toBeUndefined()
+  })
+  it("is never Active off its day: a start left from another day, a day that passed (Late), a canceled or unscheduled visit", () => {
+    expect(s({ status: "scheduled", scheduledOn: "2026-11-13", startedAt: started })).toMatchObject({ active: false, workLabel: "Scheduled" })
+    expect(s({ status: "scheduled", scheduledOn: TODAY, startedAt: started }, "2026-11-13")).toMatchObject({ active: false, dayPassed: true, workLabel: "Scheduled" })
+    expect(s({ status: "not-closed", scheduledOn: TODAY, startedAt: started }, "2026-11-13")).toMatchObject({ active: false, dayPassed: true })
+    expect(s({ status: "cancelled", scheduledOn: TODAY, startedAt: started }).active).toBe(false)
+    expect(s({ status: "unscheduled", startedAt: started }).active).toBe(false)
+  })
+  it("reads the same off a calendar visit and a pass visit", () => {
+    expect(visitJob({ id: "v", status: "scheduled", scheduledOn: TODAY, startedAt: started } as Visit, TODAY, TZ)).toMatchObject({ active: true, activeSince: "Active since 9:12 am" })
+    expect(passVisitJob({}, { id: "v", kind: "turn-on", window: "May", amount: 145, scheduledOn: TODAY, startedAt: started } as PassVisit, TODAY, TZ)).toMatchObject({ active: true })
+  })
+})
+
 describe("statesOf: the work pill and the money pill", () => {
   const s = (row: JobRow) => statesOf(row, TODAY)
   it("reads the work from the day and the money from the charge", () => {
