@@ -44,7 +44,7 @@ describe("the live booking form's Season Pass", () => {
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_PASS }))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(SLOT_REFUSAL))
     expect(screen.getByRole("heading", { level: 1, name: "Review" })).toBeTruthy()
-    expect(onBookPass.mock.calls[0]).toMatchObject([{ visits: [{ kind: "blowout", day: null, start: null, preference: "earlier" }], renewal: [{ kind: "turn-on", preference: "later" }] }])
+    expect(onBookPass.mock.calls[0]).toMatchObject([{ visits: [{ kind: "blowout", day: null, start: null, preference: "earlier" }], renewal: [{ kind: "turn-on", preference: "later" }] }, []])
   })
 
   it("tells the host on every step which times to hold, and asks the server for a pass visit's own days", () => {

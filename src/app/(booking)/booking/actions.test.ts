@@ -35,7 +35,7 @@ describe("the booking server actions", () => {
     m.make.mockResolvedValue({ ok: false, message: "x" })
     await createBooking({} as never, "key-12345678", null)
     expect(m.ctxFor).toHaveBeenCalledWith(undefined, { clientIp: "203.0.113.9" })
-    expect(m.make).toHaveBeenCalledWith("context", {}, "key-12345678", null)
+    expect(m.make).toHaveBeenCalledWith("context", {}, "key-12345678", null, false)
   })
   it("send the booking's messages after the response when it was made, and drain nothing when it was refused", async () => {
     m.make.mockResolvedValue({ ok: false, message: "That day is not one of the days on offer; pick another." })
@@ -52,7 +52,7 @@ describe("the booking server actions", () => {
     expect(m.after).not.toHaveBeenCalled()
     m.makePass.mockResolvedValue({ ok: true })
     await expect(createPassBooking({} as never, "key-12345678", "cs_1")).resolves.toEqual({ ok: true })
-    expect(m.makePass).toHaveBeenLastCalledWith("context", {}, "key-12345678", "cs_1")
+    expect(m.makePass).toHaveBeenLastCalledWith("context", {}, "key-12345678", "cs_1", false)
     expect(m.after).toHaveBeenCalledTimes(1)
     await expect(loadPassOffers({ kind: "turn-on", zones: 8, town: "Erie" })).resolves.toEqual(["pass day"])
     await expect(holdPassSlots({ clientKey: "key-12345678", zones: 8, town: "Erie", slots: [{ kind: "turn-on", day: "2027-05-05", start: "09:00" }] })).resolves.toBe(true)

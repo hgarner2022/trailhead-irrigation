@@ -14,6 +14,15 @@ vi.mock("@/api/v1/photos/authorize", async () => {
   return { authorizeUpload: async (_contexts: unknown[], visitId: string) => { state.asked.push({ pathname: visitId, payload: null }); if (!state.allow) throw new ApiError("forbidden", "Photos are for the person who had the visit") } }
 })
 vi.mock("../contexts", () => ({ photoContexts: async () => state.contexts }))
+const grants = vi.hoisted(() => ({ asked: [] as string[], target: { kind: "request", id: "r1" } as { kind: "visit" | "request"; id: string } | null, requests: [] as string[] }))
+vi.mock("@/api/v1/photos/request-photos", async () => {
+  const { ApiError } = await import("@/api/core/errors")
+  return {
+    grantRoom: async (_ctx: unknown, grant: string) => { grants.asked.push(grant); if (!grants.target) throw new ApiError("forbidden", "That upload link is not valid any more"); return grants.target },
+    authorizeRequestUpload: async (_contexts: unknown[], requestId: string) => { grants.requests.push(requestId); if (!state.allow) throw new ApiError("not_found", "Request not found") },
+  }
+})
+vi.mock("@/lib/admin/api-ctx", () => ({ ctxForCheckout: async () => ({ clientIp: "203.0.113.1", now: new Date() }) }))
 
 import { POST } from "./route"
 
@@ -23,7 +32,38 @@ const post = (pathname: string, clientPayload: unknown) =>
 beforeEach(() => {
   state.asked.length = 0
   state.allow = true
+  grants.asked.length = 0
+  grants.requests.length = 0
+  grants.target = { kind: "request", id: "r1" }
   vi.stubEnv("BLOB_READ_WRITE_TOKEN", "test-token")
+  vi.stubEnv("APP_BOOKING_FORM", "on")
+})
+
+describe("POST /api/photos/upload with a booking's grant", () => {
+  it("issues a token only for the folder of the one record the grant names", async () => {
+    const res = await post("request-photos/r1/a.jpg", { grant: "request.r1.1.sig" })
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { options: { tokenPayload: string } }).options.tokenPayload).toBe(JSON.stringify({ requestId: "r1" }))
+    expect((await post("request-photos/r2/a.jpg", { grant: "request.r1.1.sig" })).status).toBe(400)
+    grants.target = { kind: "visit", id: "v9" }
+    expect((await post("photos/v9/a.jpg", { grant: "visit.v9.1.sig" })).status).toBe(200)
+    expect((await post("request-photos/v9/a.jpg", { grant: "visit.v9.1.sig" })).status).toBe(400)
+  })
+  it("refuses a grant that is not valid, and every grant while online booking is off (before reading it)", async () => {
+    grants.target = null
+    expect((await post("request-photos/r1/a.jpg", { grant: "forged" })).status).toBe(403)
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    grants.asked.length = 0
+    expect((await post("request-photos/r1/a.jpg", { grant: "request.r1.1.sig" })).status).toBe(404)
+    expect(grants.asked).toHaveLength(0)
+  })
+  it("lets staff add to a request's own folder only, after the request rule admits them", async () => {
+    expect((await post("request-photos/r1/a.jpg", { requestId: "r1" })).status).toBe(200)
+    expect((await post("request-photos/r2/a.jpg", { requestId: "r1" })).status).toBe(400)
+    state.allow = false
+    expect((await post("request-photos/r1/a.jpg", { requestId: "r1" })).status).toBe(404)
+    expect(grants.requests).toEqual(["r1", "r1"])
+  })
 })
 
 describe("POST /api/photos/upload", () => {

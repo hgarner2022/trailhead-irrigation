@@ -1,4 +1,5 @@
 import { findReadablePhoto } from "@/api/v1/photos/authorize"
+import { findReadableRequestPhoto } from "@/api/v1/photos/request-photos"
 import { readStoredFile } from "@/lib/photos/store"
 import { photoContexts } from "../contexts"
 
@@ -17,7 +18,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
   const { db } = await import("@/db")
   const token = new URL(request.url).searchParams.get("t")
-  const photo = await findReadablePhoto(db(), id, (visitId) => photoContexts(visitId, token))
+  // a request's photo (`rphoto_`): staff who may read requests, signed in; a text's link never opens one
+  const photo = id.startsWith("rphoto_")
+    ? await findReadableRequestPhoto(db(), id, () => photoContexts(id, null))
+    : await findReadablePhoto(db(), id, (visitId) => photoContexts(visitId, token))
   if (!photo) return notFound()
   const file = await readStoredFile(photo.blobKey, request.headers.get("if-none-match"))
   if (!file) return notFound()

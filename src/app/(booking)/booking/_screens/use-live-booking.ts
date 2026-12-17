@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
+import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { givenConsent } from "@/lib/consent/given"
 import type { ServiceEntry } from "@/lib/booking/services"
 import { PHONE_DISPLAY } from "@/lib/nav"
@@ -80,34 +81,39 @@ export function liveSend(a: {
   extras: Extras
   card: CardChoice
   termsAt: string | null
-  onBook: (r: BookRequest) => Promise<BookResult>
-  onBookPass?: (r: PassBookRequest) => Promise<BookResult>
+  /** the photos picked on Details, handed to the host with the booking (it sends them once the booking is made) */
+  photos?: readonly PickedPhoto[]
+  onBook: (r: BookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
+  onBookPass?: (r: PassBookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
 }): (() => Promise<BookResult>) | null {
-  const { service, fields, pick, plan, onBookPass } = a
+  const { service, fields, pick, plan, onBookPass, photos = [] } = a
   if (service.kind === "pass") {
     if (!plan || !onBookPass) return null
     const street = fields.place?.line1 ?? fields.address
     const pass = passSummaryOf(plan, a.picks, a.prefs, { zones: fields.zones, street, town: fields.town ?? fields.place?.town ?? "", firstName: fields.firstName, email: fields.email, phone: fields.phone, channel: a.channel, card: "" })
     const request = passRequestOf({ fields, pass, renewal: plan.renewal.map((v) => ({ kind: v.kind, preference: a.prefs[v.kind] ?? "recommended" })), extras: a.extras, card: a.card })
-    return () => onBookPass(request)
+    return () => onBookPass(request, photos)
   }
   if (!pick?.day || !pick.start) return null
   const request = bookRequestOf({ service, fields, pick: { day: pick.day, start: pick.start }, channel: a.channel, extras: a.extras, card: a.card, termsAt: a.termsAt })
-  return () => a.onBook(request)
+  return () => a.onBook(request, photos)
 }
 
 export function useLiveBooking(live: boolean) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  /** Book was pressed: `send` is null when there is nothing the host can book (no day open, a quote); `done` runs once the host says it went through. */
-  const press = async (send: (() => Promise<BookResult>) | null, done: () => void) => {
+  /**
+   * Book was pressed: `send` is null when there is nothing the host can book (no day open, a quote); `done` runs once the host says it went through, with its answer (the form keeps only
+   * as many photos as the host says it kept, so "You added 2 photos." counts only those).
+   */
+  const press = async (send: (() => Promise<BookResult>) | null, done: (result: Extract<BookResult, { ok: true }>) => void) => {
     if (busy || !live) return
     if (!send) return setError(CALL_RYAN)
     setBusy(true)
     setError(null)
     const result = await send().catch((): BookResult => ({ ok: false, message: `Something went wrong. ${CALL_RYAN}` }))
     setBusy(false)
-    if (result.ok) done()
+    if (result.ok) done(result)
     else setError(result.message)
   }
   return { error, press }

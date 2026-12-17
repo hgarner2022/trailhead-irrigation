@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, screen, userEvent, within } from "storybook/test"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
+import type { RequestPhotoOutType } from "@/api/v1/photos/schemas"
+import { photo } from "./design/job-fixtures"
 import { knownCustomersOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
 import { timelineOf } from "@/lib/events/timeline"
@@ -85,6 +87,17 @@ export const RequestsEmptyPhone: Story = { render: emptyList, parameters: phone 
 const newReq = page(REQUESTS[1]!)
 export const RequestNewLaptop: Story = { render: newReq, parameters: laptop, play: heading("Andrea Dalton") }
 export const RequestNewPhone: Story = { render: newReq, parameters: phone, play: heading("Andrea Dalton") }
+/** A request that came with two photos (`requests.photos`): the prototype's Photos card, "From Andrea", each "Added when booked", no Remove. */
+const sentPhoto = (n: number): RequestPhotoOutType => ({ id: `rphoto_${n}`, requestId: REQUESTS[1]!.id, url: photo(n, {}).url, contentType: "image/jpeg", bytes: 2_000_000, addedBy: "customer", addedByName: null, byCustomer: true, createdAt: REQUESTS[1]!.receivedAt })
+const photosReq = page(REQUESTS[1]!, { photos: [sentPhoto(1), sentPhoto(2)] })
+const photosCard = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const c = within(canvasElement)
+  await expect(await c.findByRole("heading", { name: "Photos" })).toBeInTheDocument()
+  await expect(c.getAllByRole("img", { name: /Added when booked/ })).toHaveLength(2)
+  await expect(c.queryByRole("button", { name: "Remove" })).toBeNull()
+}
+export const RequestWithPhotosLaptop: Story = { render: photosReq, parameters: laptop, play: photosCard }
+export const RequestWithPhotosPhone: Story = { render: photosReq, parameters: phone, play: photosCard }
 const seenReq = page(REQUESTS[2]!)
 export const RequestSeenLaptop: Story = { render: seenReq, parameters: laptop }
 export const RequestSeenPhone: Story = { render: seenReq, parameters: phone }

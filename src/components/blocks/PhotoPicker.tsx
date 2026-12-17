@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils"
 export interface PickedPhoto {
   name: string
   src: string
+  /** the file itself, when the customer chose one (a sample has none): the live form sends it after the booking is made */
+  file?: File
 }
 
 export interface PhotoPickerProps {
@@ -43,7 +45,7 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
             disabled={room <= 0}
             aria-label="Add photos"
             onChange={(e) => {
-              onAdd(fresh(Array.from(e.target.files ?? []).map((f) => ({ name: f.name, src: URL.createObjectURL(f) }))))
+              onAdd(fresh(Array.from(e.target.files ?? []).map((f) => ({ name: f.name, src: URL.createObjectURL(f), file: f }))))
               e.target.value = ""
             }}
             className="peer sr-only"

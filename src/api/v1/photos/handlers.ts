@@ -5,8 +5,10 @@ import * as s from "@/db/schema"
 import { hasScope } from "@/lib/auth/principal"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { visitName } from "@/lib/events/names"
-import { isPhotoType, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_VISIT, photoFolder, PHOTO_WORDS } from "@/lib/photos/rules"
-import { photosConfigured, removeStoredFile, storedFile } from "@/lib/photos/store"
+import { MAX_PHOTOS_PER_VISIT, photoFolder, PHOTO_WORDS } from "@/lib/photos/rules"
+import { photosConfigured, removeStoredFile } from "@/lib/photos/store"
+import { checkedStoredPhoto } from "./stored"
+import { markBooked, requestPhotosForJobs } from "./request-photos"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Id } from "../shared"
@@ -60,17 +62,8 @@ export const photosAdd = defineHandler({
       return (await shapePhotos(ctx, [already], new Map([[visit.id, visit]])))[0]!
     }
 
-    const file = await storedFile(input.blobKey)
-    if (!file) throw new ApiError("unprocessable", PHOTO_WORDS.uploadFailed)
     // The size and type the store reports are the truth; what the browser claimed is never trusted.
-    if (file.size > MAX_PHOTO_BYTES) {
-      await removeStoredFile(input.blobKey)
-      throw new ApiError("invalid", PHOTO_WORDS.tooBig, [{ path: "blobKey", message: "too-big" }])
-    }
-    if (!isPhotoType(file.contentType)) {
-      await removeStoredFile(input.blobKey)
-      throw new ApiError("invalid", PHOTO_WORDS.wrongType, [{ path: "blobKey", message: "wrong-type" }])
-    }
+    const file = await checkedStoredPhoto(input.blobKey)
     const [{ n } = { n: 0 }] = await ctx.db.select({ n: sql<number>`count(*)::int` }).from(s.photo).where(and(eq(s.photo.visitId, visit.id), isNull(s.photo.deletedAt)))
     if (n >= MAX_PHOTOS_PER_VISIT) {
       await removeStoredFile(input.blobKey)
@@ -108,7 +101,7 @@ export const photosList = defineHandler({
 export const photosListForJob = defineHandler({
   name: "photos.listForJob",
   tech: { refs: (i) => [["job", i.id]] }, method: "GET", path: "/jobs/{id}/photos", scope: "read",
-  summary: "Every photo on a job's visits, oldest first, each with its `visitId` (the job panel groups them by visit). Staff only: a tech gets the photos of the visits they have had, never the rest.",
+  summary: "Every photo on a job's visits, oldest first, each with its `visitId` (the job panel groups them by visit), then the photos of the request the job came from (`fromRequest`, read through the request and never copied, placed on the job's first visit). Staff only: a tech gets the photos of the visits they have had, never the rest and never a request's.",
   input: z.object({ id: Id.describe("The job's id.") }),
   output: PhotoList,
   async run(ctx, input) {
@@ -130,7 +123,9 @@ export const photosListForJob = defineHandler({
       }
     }
     if (allowed.length === 0 && visits.length > 0 && (isTech(ctx) || !hasScope(ctx.principal, "write"))) await assertCanRead(ctx, visits[0]!)
-    return { data: await shapePhotos(ctx, await photoRowsOf(ctx, { visitIds: allowed.map((v) => v.id) }), new Map(allowed.map((v) => [v.id, v]))) }
+    const own = await markBooked(ctx, await shapePhotos(ctx, await photoRowsOf(ctx, { visitIds: allowed.map((v) => v.id) }), new Map(allowed.map((v) => [v.id, v]))))
+    // the photos of the request this job came from, read through the request (staff who read requests only; never a tech)
+    return { data: [...own, ...(await requestPhotosForJobs(ctx, [job.id]))] }
   },
 })
 

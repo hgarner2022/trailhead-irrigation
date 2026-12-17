@@ -200,7 +200,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   const card = facts.client?.card ?? (pass?.cardLast4 ? { last4: pass.cardLast4 } : undefined)
   const billing = billingOf(facts, card ? { brand: "brand" in card ? (card.brand ?? undefined) : undefined, last4: card.last4 ?? undefined } : undefined, canAct && Boolean(visitActions), canAct && Boolean(visitActions?.remindBill))
   const canceled = row.stage === "cancelled"
-  const photosShown = showJobPhotos(data, facts.visits, canceled)
+  const photosShown = showJobPhotos(data, facts.visits, canceled, job.id)
   const messages = data.messages.filter((m) => facts.visits.some((v) => v.id === m.visitId) || (m.jobId === job.id && (m.kind === "invoice" || m.kind === "invoice-reminder")))
   const refundRow = refunding ? facts.payments.find((p) => p.id === refunding) : undefined
   return (
@@ -247,7 +247,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
         {focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}
         {photosShown && (
           <SectionCard title="Photos" id="photos-h">
-            <JobPhotos headless data={data} visits={facts.visits} readOnly={readOnly} actions={actions?.photos} first={row.name.split(" ")[0] ?? row.name} canceled={canceled} />
+            <JobPhotos headless data={data} visits={facts.visits} jobId={job.id} readOnly={readOnly} actions={actions?.photos} first={row.name.split(" ")[0] ?? row.name} canceled={canceled} />
           </SectionCard>
         )}
         <BillingCard data={{ billing }} onRefund={visitActions ? (r) => setRefunding(r.id) : undefined} onRemind={visitActions?.remindBill && canAct ? () => setReminding(true) : undefined} />
