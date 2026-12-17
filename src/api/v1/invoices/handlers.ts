@@ -16,7 +16,7 @@ import { assertOwnsCustomer, Id, idInput, today } from "../shared"
 import { cancelOpenBill } from "./cancel"
 import { invoiceOut, loadInvoice } from "./queries"
 import { InvoiceCardOut, InvoiceOut, PayViewOut } from "./schemas"
-import { remindBill, sendBill } from "./send"
+import { remindBill, resendBill, sendBill } from "./send"
 import { assertSees, inScope } from "../visible"
 
 export const invoicesSend = defineHandler({
@@ -167,6 +167,20 @@ export const invoicesRemind = defineHandler({
   output: InvoiceOut,
   async run(ctx, input) {
     return invoiceOut(ctx, await remindBill(ctx, input.id))
+  },
+})
+
+export const invoicesResend = defineHandler({
+  name: "invoices.resend",
+  tech: { refs: (i) => [["invoice", i.id]] },
+  method: "POST",
+  path: "/invoices/{id}/resend",
+  scope: "write",
+  summary: "Send the same invoice to the customer again, with the same pay link: no new invoice, number or due day. Once a day per invoice (a second press the same day is refused and sends nothing). A paid or canceled invoice is refused.",
+  input: idInput,
+  output: InvoiceOut,
+  async run(ctx, input) {
+    return invoiceOut(ctx, await resendBill(ctx, input.id))
   },
 })
 

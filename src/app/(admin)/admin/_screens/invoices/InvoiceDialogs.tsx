@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { useToast } from "@/components/blocks/Toast"
 import { collectPlan } from "@/lib/money/collect"
 import { money } from "@/lib/admin/format"
-import { collectConfirm, reminderCopy, type ConfirmCopy, type Reach } from "../design/confirm-copy"
+import { collectConfirm, reminderCopy, resendInvoiceCopy, type ConfirmCopy, type Reach } from "../design/confirm-copy"
 import type { InvoiceActions, InvoiceContact } from "./invoice-actions-types"
 
 // The dialogs behind the Invoices list and the invoice page: the prototype's words (`design/confirm-copy.ts`), over the real actions. Every one states its
@@ -29,6 +29,29 @@ export function ReminderConfirm({ contact, invoice, actions, onClose }: { contac
       onConfirm={async () => {
         const out = await actions.remind(invoice.id, invoice.number)
         if (out.ok) toast(`Reminder ${sentVia} to ${contact?.first ?? "the customer"}`)
+        return out
+      }}
+    />
+  )
+}
+
+/** "Resend the invoice": the prototype's words; the same invoice and the same pay link go again (`invoices.resend`, once a day). */
+export function ResendConfirm({ contact, invoice, actions, onClose }: { contact?: InvoiceContact; invoice: { id: string; number: string; amount: string }; actions: InvoiceActions; onClose: () => void }) {
+  const toast = useToast()
+  const copy: ConfirmCopy = contact && (contact.phone || contact.email) ? resendInvoiceCopy(reach(contact), invoice) : { title: "Resend the invoice", message: `Send invoice ${invoice.number} for ${invoice.amount} to the customer again, with the same pay link.`, confirmLabel: "Resend the invoice" }
+  const sentVia = contact?.channel === "email" ? "emailed" : "texted"
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={copy.title}
+      message={copy.message}
+      confirmLabel={copy.confirmLabel}
+      slot="resend-dialog"
+      onConfirm={async () => {
+        if (!actions.resend) return { ok: false, message: "Resend is not available here." }
+        const out = await actions.resend(invoice.id)
+        if (out.ok) toast(`Invoice ${sentVia} to ${contact?.first ?? "the customer"} again`)
         return out
       }}
     />

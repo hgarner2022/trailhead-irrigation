@@ -585,7 +585,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "invoices.list": [one({ jobId: f.job }), one({ customerId: f.customer }), one({ status: "sent" }), one({ status: "overdue" })],
   "invoices.rows": [one({}), one({ customerId: f.customer }), one({ jobId: f.job }), one({ search: SECRET.lastName })],
   "invoices.get": [one({ id: f.invoice })], "invoices.payView": [one({ id: f.invoice })], "invoices.remind": [one({ id: f.invoice })], "invoices.cancel": [one({ id: f.invoice })],
-  "invoices.chargeCard": [one({ id: f.invoice })], "invoices.payWithSavedCard": [one({ id: f.invoice })],
+  "invoices.chargeCard": [one({ id: f.invoice })], "invoices.resend": [one({ id: f.invoice })], "invoices.payWithSavedCard": [one({ id: f.invoice })],
   "jobs.create": [one({ customerId: f.customer, serviceKey }), one({ customerId: mine.customerId, propertyId: f.property, serviceKey })],
   "jobs.cancel": [one({ id: f.job })], "jobs.list": [one({ customerId: f.customer })], "jobs.get": [one({ id: f.job })],
   "visits.cancelSelf": [one({ id: f.visit })],

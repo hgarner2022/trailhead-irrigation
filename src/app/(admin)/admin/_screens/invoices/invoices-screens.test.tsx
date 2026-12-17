@@ -119,6 +119,19 @@ describe("the invoice page", () => {
     expect(within(dialog).queryByText(/Charge/)).toBeNull()
   })
 
+  it("resends the invoice from More with the prototype's words: the same pay link, by the customer's channel", async () => {
+    const resend = vi.fn().mockResolvedValue({ ok: true, data: undefined })
+    render(<InvoiceScreenStandalone invoice={invoicePageFixture("sent")} actions={fakeActions({ resend })} />)
+    const more = screen.getAllByRole("button", { name: /More/ })[0]!
+    fireEvent.pointerDown(more, { button: 0, ctrlKey: false })
+    fireEvent.click(more)
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Resend the invoice" }))
+    const dialog = await screen.findByRole("dialog", { name: "Resend the invoice" })
+    expect(within(dialog).getByText(/Send invoice INV-2026-0042 for \$145 to the customer again .*with the same pay link\./)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Resend the invoice" }))
+    await waitFor(() => expect(resend).toHaveBeenCalledWith("i42"))
+  })
+
   it("cancels through a destructive confirmation that says nobody is notified", async () => {
     const cancel = vi.fn().mockResolvedValue({ ok: true, data: undefined })
     render(<InvoiceScreenStandalone invoice={invoicePageFixture("past-due")} actions={fakeActions({ cancel })} />)

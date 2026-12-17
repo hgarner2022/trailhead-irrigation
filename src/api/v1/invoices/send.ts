@@ -2,7 +2,7 @@ import "server-only"
 import { and, desc, eq, isNull, like, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
-import { whoOf } from "@/lib/events/record"
+import { recordEvent, whoOf } from "@/lib/events/record"
 import { baseData, emailLine, jobAddress, visitWhoDay } from "@/lib/messaging/data"
 import { billName } from "@/lib/money/bill-name"
 import { messageChannel, queueMessage } from "@/lib/messaging/queue"
@@ -148,5 +148,29 @@ export async function remindBill(ctx: Ctx, invoiceId: string): Promise<InvoiceRo
     about: "invoice", aboutId: row.id, customerId: customer.id, jobId: row.jobId, who: whoOf(ctx), at: ctx.now,
     detail: { number: row.number, total: row.total, dueOn: row.dueOn },
   })
+  return row
+}
+
+/** What a second Resend the same day answers: the customer already has the link from today's. */
+export const RESENT_TODAY = "This invoice was already resent today."
+
+/**
+ * Sends the same invoice message again (kind `invoice`, the same words, lines, total, due day and the same signed pay link): no new invoice, no new number, no change to
+ * the due day. Once a day per invoice, by the key `invoice-<id>-resend-<today>`; a second press the same day sends nothing and is refused. One `invoice.sent` event marked
+ * `resent` (the story reads "Invoice INV-2026-0001 sent, due Dec 1"); no outbound webhook, since nothing new was sent to be paid. A paid or canceled invoice is refused.
+ */
+export async function resendBill(ctx: Ctx, invoiceId: string): Promise<InvoiceRow> {
+  const row = await loadInvoice(ctx, invoiceId)
+  if (!invoiceOpen(row)) throw new ApiError("conflict", row.paidOn ? "This invoice is already paid" : "This invoice was voided")
+  const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, row.customerId), eq(s.customer.organizationId, ctx.organizationId)))
+  if (!customer) throw notFound("Customer")
+  const key = `invoice-${row.id}-resend-${today(ctx)}`
+  const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind: "invoice", key, data: billData(readAppUrl(), customer, row, await jobAddress(ctx.db, row.jobId), await visitWhoDay(ctx.db, row.lines.find((l) => l.visitId)?.visitId)) })
+  if (!queued) {
+    const [sent] = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.kind, "invoice"), eq(s.messageLog.key, key)))
+    if (!sent) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the invoice to`)
+    throw new ApiError("conflict", RESENT_TODAY)
+  }
+  await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "invoice", aboutId: row.id, customerId: customer.id, jobId: row.jobId, kind: "invoice.sent", detail: { number: row.number, total: row.total, dueOn: row.dueOn, resent: true }, who: whoOf(ctx), at: ctx.now })
   return row
 }

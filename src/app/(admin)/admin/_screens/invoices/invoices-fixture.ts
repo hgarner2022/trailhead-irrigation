@@ -144,6 +144,7 @@ export function invoicePageFixture(which: PageFixture): InvoicePageData {
 export const fakeActions = (over: Partial<InvoiceActions> = {}): InvoiceActions => ({
   remind: async () => ({ ok: true, data: undefined }),
   record: async () => ({ ok: true, data: undefined }),
+  resend: async () => ({ ok: true, data: undefined }),
   cancel: async () => ({ ok: true, data: undefined }),
   ...over,
 })

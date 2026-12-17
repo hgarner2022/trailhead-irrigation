@@ -3,7 +3,7 @@
 import "server-only"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
-import { invoicesCancel, invoicesChargeCard, invoicesRemind } from "@/api/v1/invoices/handlers"
+import { invoicesCancel, invoicesChargeCard, invoicesRemind, invoicesResend } from "@/api/v1/invoices/handlers"
 import { invoicesRows } from "@/api/v1/invoices/rows"
 import { paymentsRecord } from "@/api/v1/payments/handlers"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
@@ -38,6 +38,13 @@ export const chargeInvoiceCard = async (invoiceId: string): Promise<ActionOutcom
     if (out.outcome === "declined") throw new ApiError("conflict", DECLINED)
     return undefined
   }, "tech")
+
+/** `invoices.resend`: the same invoice and pay link again, refused in words the second time in a day. */
+export const resendInvoice = async (invoiceId: string): Promise<ActionOutcome> =>
+  act(async (ctx) => {
+    await callApi(ctx, invoicesResend, { id: invoiceId })
+    return undefined
+  })
 
 /** `invoices.cancel` (an admin's): the invoice stays on record as Canceled and its pay link closes. */
 export const cancelInvoice = async (invoiceId: string): Promise<ActionOutcome> =>

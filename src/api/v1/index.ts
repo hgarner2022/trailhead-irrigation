@@ -13,7 +13,7 @@ import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesUpdate, linesCancel } from "./lines/handlers"
 import { eventsList, eventsNote } from "./events/handlers"
-import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard } from "./invoices/handlers"
+import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard, invoicesResend } from "./invoices/handlers"
 import { mirrorUpsert } from "./mirror/handlers"
 import { messagesList, messagesRefreshDelivery, messagesSend } from "./messages/handlers"
 import { organizationGet } from "./organization/handlers"
@@ -58,7 +58,7 @@ export const handlers: AnyHandler[] = [
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
   customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate, customersSendCardUpdateLink,
   eventsList, eventsNote,
-  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard,
+  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard, invoicesResend,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,
   linesAdd, linesUpdate, linesCancel,
   messagesList, messagesRefreshDelivery, messagesSend,
