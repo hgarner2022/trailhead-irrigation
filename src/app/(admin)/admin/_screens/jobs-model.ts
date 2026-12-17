@@ -65,7 +65,7 @@ export interface JobRow {
   nextDay?: string
   /** "Thu, Nov 19", "Today", "Unscheduled" or "None" */
   nextText: string
-  /** where the work stands today, read from the visits ahead: Today, Late, Scheduled, Unscheduled, else the stage's own word */
+  /** where the work stands today, read from the visits ahead: Today, Active (On my way was pressed for a visit of today), Late, Scheduled, Unscheduled, else the stage's own word */
   work: JobWork
   /** the person on the job's next visit (the last one's for a finished job), "No one yet" when nobody has it */
   who: string
@@ -73,7 +73,7 @@ export interface JobRow {
   billing: string
 }
 
-export type JobWork = "today" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled" | "needs-a-quote" | "quoted"
+export type JobWork = "today" | "active" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled" | "needs-a-quote" | "quoted"
 export const NO_ONE = "No one yet"
 
 /** The Billing column's words (no amount in front of an invoice: the Total column has it). Paid says how when one way paid it all. */
@@ -212,7 +212,7 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       // every day still ahead of the work, a passed one included (a Late visit's day is its Next)
       const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d)).sort()
       const lead = ahead.length ? ahead.reduce((a, b) => ((dayOfVisit(b) ?? "9999") < (dayOfVisit(a) ?? "9999") ? b : a)) : live[live.length - 1]
-      const work: JobWork = stage === "open" ? (days.length === 0 ? "unscheduled" : days[0]! < day ? "late" : days[0] === day ? "today" : "scheduled") : stage
+      const work: JobWork = stage === "open" ? (days.length === 0 ? "unscheduled" : days[0]! < day ? "late" : days[0] === day ? (states.some((s) => s.active) ? "active" : "today") : "scheduled") : stage
       const season = pass?.season ?? (job.soldOn ? Number(job.soldOn.slice(0, 4)) : Number(day.slice(0, 4)))
       const street = clientAddress(client)
       return {

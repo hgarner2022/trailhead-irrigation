@@ -32,7 +32,7 @@ const DAY_MS = 86_400_000
 export interface ApiVisit {
   id: string; jobId?: string; propertyId?: string; notes?: string | null; passId: string | null; customerId: string; firstName: string; town: Town; kind: string; status: string
   window: string | null; amount: number; preference: string | null; awaitingPick: boolean; personId: string | null; personName?: string | null; scheduledOn: string | null
-  notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
+  notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; startedAt?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
   /** the visit's own payment rows as `visits.list` sends them; `ShapeInput.paymentRows` (the whole organization's) wins when given */
   payments?: { id: string; jobId: string | null; visitId: string | null; amount: number; method: string; status: string; paidOn: string | null; refundsPaymentId: string | null; createdAt?: string }[]
   exception: { kind: "moved-in-jobber"; at: string; note: string } | null; lat: number | null; lng: number | null
@@ -246,7 +246,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
     return {
       id: v.id, clientId: v.customerId, clientName: fullName(v.firstName, lastNameOf(v.customerId)), town: v.town, kind: toKind(v.kind), status: toStatus(v.status),
       ...(v.scheduledOn ? { startAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
-      ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.completedOn ? { completedOn: v.completedOn } : {}), payments: paymentsOfVisit(v.id),
+      ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.startedAt ? { startedAt: v.startedAt } : {}), ...(v.completedOn ? { completedOn: v.completedOn } : {}), payments: paymentsOfVisit(v.id),
       ...(failed.has(v.id) ? { chargeFailed: true } : {}), ...(v.status === "skipped" ? { skipped: true } : {}), ...(v.passId ? { passId: v.passId } : {}),
       isPass: v.passId !== null, jobberUrl: "",
       ...(v.jobId ? { jobId: v.jobId } : {}), ...(v.propertyId ? { propertyId: v.propertyId } : {}), ...(billFor(v.jobId, v.id) ? { invoice: billFor(v.jobId, v.id) } : {}), ...reasonOf(v), price: lineAmountOf(v, rule), ...(v.durationMinutes ? { minutes: v.durationMinutes } : {}), ...(v.notes ? { notes: v.notes } : {}),
@@ -319,7 +319,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       .map((v) => ({
         kind: v.kind as PassVisit["kind"], window: v.window ?? windowWord(v.kind), amount: v.amount, id: v.id,
         ...(v.scheduledOn ? { scheduledAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
-        ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.durationMinutes ? { windowMinutes: v.durationMinutes } : {}),
+        ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.startedAt ? { startedAt: v.startedAt } : {}), ...(v.durationMinutes ? { windowMinutes: v.durationMinutes } : {}),
         ...(failed.has(v.id) ? { chargeFailed: true } : {}),
         ...(v.personName ? { personName: v.personName } : {}),
         ...(v.completedOn ? { completedAt: instantOf(v.completedOn, "12:00") } : {}),

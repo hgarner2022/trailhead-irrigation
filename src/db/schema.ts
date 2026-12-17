@@ -339,6 +339,8 @@ export const visit = pgTable(
     startChosenBy: text("start_chosen_by"),
     /** the database clock at the moment the time was booked; it orders two bookings that raced for one slot */
     startChosenAt: ts("start_chosen_at"),
+    /** when On my way was pressed for the visit's present day: the visit is Active from then until it is marked complete. Null before, and cleared when the visit leaves that day (moved, Not complete, canceled, skipped, another person). Staff only. */
+    startedAt: ts("started_at"),
     durationMinutes: integer("duration_minutes"),
     /** why the last attempt did not happen (could-not-get-in, no-water, customer-asked-to-wait, other); cleared when the visit is given a day */
     notDoneReason: text("not_done_reason"),

@@ -22,6 +22,8 @@ export interface TodayVisitRowProps {
   areaIndex: number
   work: WorkState
   workLabel: string
+  /** On my way was pressed and the visit is not complete: the work pill is the Active pill */
+  active?: boolean
   money: MoneyState
   /** "Paid, Venmo", "$95 unpaid", "Invoice sent": only on a Done visit */
   moneyWord: string
@@ -40,7 +42,7 @@ export interface TodayVisitRowProps {
   className?: string
 }
 
-export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, money, moneyWord, route, hidePerson, edge, personLine, street, pills, onOpen, className }: TodayVisitRowProps) {
+export function TodayVisitRow({ id, window, firstName, town, service, personName, initials, areaIndex, work, workLabel, active, money, moneyWord, route, hidePerson, edge, personLine, street, pills, onOpen, className }: TodayVisitRowProps) {
   const done = work === "done"
   return (
     <li data-slot="today-visit-row" data-work={work} className={cn("bg-card", edge === null ? "" : cn("border-l-4", edge ?? areaBorder(areaIndex)), className)}>
@@ -78,7 +80,7 @@ export function TodayVisitRow({ id, window, firstName, town, service, personName
           <span className="sr-only">{personName}</span>
         </span>}
         <span className={cn("ml-auto flex flex-wrap items-center justify-end gap-1 empty:hidden", !street && "sm:min-w-44")}>
-          {pills?.work !== false && <StatusPill status={work} label={workLabel} data-pill="work" />}
+          {pills?.work !== false && <StatusPill status={active ? "job-active" : work} label={workLabel} data-pill="work" />}
           {moneyWord && <StatusPill status={money} label={moneyWord} data-pill="money" />}
         </span>
       </button>

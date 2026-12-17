@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Attention, Visit } from "@/lib/admin/types"
-import { expect } from "storybook/test"
+import { expect, within } from "storybook/test"
 import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { HomeScreen } from "./HomeScreen"
@@ -232,3 +232,28 @@ export const TodayGroupsEmpty: Story = {
     await expect((await canvas.findAllByText("No visits yet.")).length).toBe(2)
   },
 }
+
+// Ryan pressed On my way for Ethan's 1:00 pm blowout at 12:41 pm: the row's pill reads Active in place of Scheduled; the groups and their words are unchanged.
+const withActive: AdminData = { ...busy, visits: busy.visits.map((v) => (v.id === "b3" ? { ...v, startedAt: "2026-11-12T19:41:00Z" } : v)) }
+
+/** Today with one Active visit (On my way pressed, not complete). */
+export const ActiveVisit: Story = {
+  args: { data: withActive },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Active")).toBeInTheDocument()
+  },
+}
+export const ActiveVisitPhone: Story = { args: { data: withActive }, globals: { viewport: { value: "phone", isRotated: false } } }
+
+/** The Active visit's panel: the Active pill, "Active since 12:41 pm" under its time, Mark complete leading and no second On my way under More. */
+export const ActiveVisitPanel: Story = {
+  args: { data: withActive, defaultVisitId: "b3" },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await expect(await body.findByText("Active since 12:41 pm")).toBeInTheDocument()
+    await expect(await body.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
+  },
+}
+export const ActiveVisitPanelPhone: Story = { args: { data: withActive, defaultVisitId: "b3" }, globals: { viewport: { value: "phone", isRotated: false } } }

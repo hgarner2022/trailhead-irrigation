@@ -253,6 +253,13 @@
       "when": 1797468259978,
       "tag": "0035_customer_standing",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797518891918,
+      "tag": "0036_visit_started_at",
+      "breakpoints": true
     }
   ]
 }

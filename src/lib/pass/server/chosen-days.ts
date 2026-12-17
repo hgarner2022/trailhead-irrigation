@@ -147,11 +147,11 @@ export async function scheduleChosenDays(db: Database, jobId: string, town: stri
     const stillOpen = slots.some((x) => x.day === v.scheduledOn && x.personId === v.personId)
     const slot = stillOpen ? { personId: v.personId, day: v.scheduledOn } : nextOpen(slots, v.scheduledOn)
     if (!slot) {
-      await db.update(s.visit).set({ personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, v.id))
+      await db.update(s.visit).set({ personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null }).where(eq(s.visit.id, v.id))
       shifted.push({ visitId: v.id, kind: v.kind, from: v.scheduledOn, to: "" })
       continue
     }
-    await db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: slot.day, stopOrder: null, ...(stillOpen ? {} : { startTime: null, startChosenBy: null, startChosenAt: null }) }).where(eq(s.visit.id, v.id))
+    await db.update(s.visit).set({ status: "scheduled", personId: slot.personId, scheduledOn: slot.day, stopOrder: null, ...(stillOpen ? {} : { startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null }) }).where(eq(s.visit.id, v.id))
     touched.set(`${slot.personId}|${slot.day}`, { personId: slot.personId, day: slot.day })
     if (!stillOpen) shifted.push({ visitId: v.id, kind: v.kind, from: v.scheduledOn, to: slot.day })
     await emitEvent(db, v.organizationId, "visit.scheduled", { visitId: v.id, ...who(slot.personId), scheduledOn: slot.day, from: null }, {

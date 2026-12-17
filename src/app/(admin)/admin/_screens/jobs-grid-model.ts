@@ -32,12 +32,12 @@ export function gridJobOf(r: JobRow): GridJob {
 }
 
 /**
- * The Status filter: the prototype's list in its order, less Active (nothing stores when a visit started, so no live job is Active), with a
- * quote's two stages added only when a job is in one.
+ * The Status filter: the prototype's list in its order (Today, Active, Unscheduled, Scheduled, Late, Complete, Canceled), with a quote's two
+ * stages added only when a job is in one. A job is Active while On my way has been pressed for its visit of today (`visit.started_at`).
  */
 export function statusOptionsOf(rows: readonly Pick<GridJob, "stage">[]): { value: string; label: string }[] {
   const quote = (["needs-a-quote", "quoted"] as const).filter((s) => rows.some((r) => r.stage === s))
-  return [...GRID_ORDER.filter((s) => s !== "active"), ...quote].map((value) => ({ value, label: GRID_WORDS[value] }))
+  return [...GRID_ORDER, ...quote].map((value) => ({ value, label: GRID_WORDS[value] }))
 }
 
 /** The Who filter: each person who has a job, then No one yet when a job has nobody. */

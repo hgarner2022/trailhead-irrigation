@@ -102,3 +102,16 @@ export const ReadOnly: Story = {
 
 /** No jobs yet, on a phone: the card list's empty state. */
 export const EmptyPhone: Story = { args: { data: { ...jobsData, jobs: [], visits: [], passes: [] } }, globals: phone }
+
+// On my way was pressed at 9:12 am for the visit of today: the job reads Active (solid navy) in place of Today, and Status has Active to filter by.
+const active = { ...jobsData, visits: jobsData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T16:00:00Z", startTime: "09:00", startedAt: "2026-11-12T16:12:00Z", personId: "person_truck-1", personName: "Ryan Garner" } : v)) }
+
+/** A job whose visit is Active: On my way was pressed and the visit is not complete yet. */
+export const Active: Story = {
+  args: { data: active },
+  globals: wide,
+  play: async ({ canvas }) => {
+    await expect((await canvas.findAllByText("Active")).length).toBeGreaterThan(0)
+  },
+}
+export const ActivePhone: Story = { args: { data: active }, globals: phone }

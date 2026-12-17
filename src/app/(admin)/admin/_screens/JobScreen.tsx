@@ -25,7 +25,7 @@ import { PastVisitsCard } from "./design/JobPageParts"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar } from "./job-footer-model"
 import { jobCollect, jobFacts, type JobFacts } from "./job-panel-model"
-import { bandOfFacts, billingOf, focusVisitOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { activeHeader, bandOfFacts, billingOf, focusVisitOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
 import { JobCollectDialog } from "./JobCollect"
@@ -154,6 +154,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   })
   const { job, row, pass } = facts
   const dayToday = dayOf(today, TIME_ZONE)
+  const active = activeHeader(data, focus, dayToday)
   const say = (call: () => Promise<{ ok: boolean }>, said?: string) => run(call as never, undefined, said ?? "")
   const openCollect = () => setCollect({ facts, plan: jobCollect(facts, data) })
 
@@ -209,7 +210,8 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
         {...heading}
         badges={
           <>
-            <StagePill stage={row.stage} />
+            {active.since ? <StatusPill status="job-active" data-pill="work" /> : <StagePill stage={row.stage} />}
+            {active.note && <span data-slot="on-my-way-sent" className="type-admin-meta text-muted-foreground">{active.note}</span>}
             {pass && <StatusPill status={pass.status} size="lg" />}
             <MoneyPill money={row.money} />
           </>
@@ -222,7 +224,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
             </>
           ) : undefined
         }
-        band={<SummaryBand items={bandOfFacts(facts, focus)} />}
+        band={<SummaryBand items={bandOfFacts(facts, focus, active.since)} />}
         aside={<Aside facts={facts} data={data} today={today} focus={focus} readOnly={readOnly} tech={tech} actions={actions} visitActions={visitActions} />}
         actions={actionsNode}
       >

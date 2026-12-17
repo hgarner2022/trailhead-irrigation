@@ -52,7 +52,7 @@ export const visitsMarkNotDone = defineHandler({
     const { visit } = await loadOpen(ctx, input.id, "marked not done")
     if (visit.status !== "scheduled") throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
     if (input.reason === "other" && !input.note) throw new ApiError("invalid", "Say what happened when the reason is something else", [{ path: "note", message: "Add a short note" }])
-    await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
+    await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "not-done", detail: { name: visitName(visit.kind), reason: input.reason, note: input.note ?? null, day: visit.scheduledOn, personId: visit.personId } })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
@@ -97,7 +97,7 @@ export const visitsUpdate = defineHandler({
     let reorder: { personId: string; day: string }[] = []
     if (input.unscheduled) {
       if (visit.status !== "scheduled") throw new ApiError("unprocessable", "This visit has no day to take back")
-      Object.assign(set, { status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null })
+      Object.assign(set, { status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null })
       changed.unscheduled = { from: visit.scheduledOn }
       if (visit.personId && visit.scheduledOn) reorder = [{ personId: visit.personId, day: visit.scheduledOn }]
     }
@@ -110,6 +110,8 @@ export const visitsUpdate = defineHandler({
         set.startTime = null
         set.startChosenBy = null
         set.startChosenAt = null
+        // the visit is another person's now: it is no longer the first person's active work
+        set.startedAt = null
         set.stopOrder = null
         changed.personId = { from: visit.personId, to: person.id }
         reorder = [{ personId: person.id, day: visit.scheduledOn }, ...(visit.personId ? [{ personId: visit.personId, day: visit.scheduledOn }] : [])]
@@ -165,7 +167,7 @@ export const visitsCancel = defineHandler({
     const { visit, isPassVisit, address } = await loadOpen(ctx, input.id, "cancelled")
     // What it gave up, read before its line is canceled.
     const gaveUp = await loadVisitPrice(ctx.db, ctx.organizationId, visit.id)
-    await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, stopOrder: null, awaitingPick: false }).where(eq(s.visit.id, visit.id))
+    await ctx.db.update(s.visit).set({ status: "cancelled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     // A charge asked for but not yet made: leave it undone (the charge task also refuses a canceled visit).

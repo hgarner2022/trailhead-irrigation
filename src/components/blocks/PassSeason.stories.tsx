@@ -12,7 +12,7 @@ import { PassSeason, type PassSeasonProps } from "./PassSeason"
 const passes = snapshot.passes as Pass[]
 const base = { today: "2026-11-12T19:56:30Z", onOpenVisit: fn() }
 
-const state = (over: Partial<Job>): Job => ({ state: "needs-a-day", notClosed: false, work: "needs-a-day", money: "not-yet", moneyLabel: "", workLabel: "Unscheduled", dayPassed: false, ...over })
+const state = (over: Partial<Job>): Job => ({ state: "needs-a-day", notClosed: false, work: "needs-a-day", money: "not-yet", moneyLabel: "", workLabel: "Unscheduled", dayPassed: false, active: false, ...over })
 const done = state({ state: "charged", work: "done", money: "paid", moneyLabel: "Paid, card", workLabel: "Complete" })
 const booked = state({ state: "scheduled", work: "scheduled", workLabel: "Scheduled", day: "2027-05-04" })
 const open = state({})

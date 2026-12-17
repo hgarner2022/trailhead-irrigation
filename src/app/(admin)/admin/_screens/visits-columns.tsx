@@ -27,7 +27,7 @@ export const visitColumns: GridColumnDef<VisitRow>[] = [
     header: "Status",
     cell: ({ row }) => (
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        <StatusPill status={row.original.work} label={row.original.workLabel} data-pill="work" />
+        <StatusPill status={row.original.active ? "job-active" : row.original.work} label={row.original.workLabel} data-pill="work" />
         {row.original.reason && <span className="type-admin-meta text-muted-foreground">{`· ${row.original.reason}`}</span>}
         {row.original.dayPassed && <span className="type-admin-meta text-muted-foreground">Late</span>}
       </span>

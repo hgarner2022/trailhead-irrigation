@@ -69,15 +69,17 @@ export interface BookTimeInput {
 export async function bookVisitTime(db: Database, input: BookTimeInput): Promise<void> {
   const [before] = await db.select().from(s.visit).where(eq(s.visit.id, input.visitId))
   if (!before) return
+  // On my way made the visit Active on its day with its person (`started_at`): another day or another person and it is no longer active work. A new time on the same day keeps it.
+  const leftItsDay = before.scheduledOn !== input.day || before.personId !== input.personId
   await db
     .update(s.visit)
-    .set({ status: "scheduled", personId: input.personId, scheduledOn: input.day, ...bookedTimeColumns(input.start, input.by), awaitingPick: false, stopOrder: null, exception: null, notDoneReason: null })
+    .set({ status: "scheduled", personId: input.personId, scheduledOn: input.day, ...bookedTimeColumns(input.start, input.by), awaitingPick: false, stopOrder: null, exception: null, notDoneReason: null, ...(leftItsDay ? { startedAt: null } : {}) })
     .where(eq(s.visit.id, input.visitId))
   if (!input.start || !input.guardRace) return
   if (await lostTheRace(db, input.visitId)) {
     await db
       .update(s.visit)
-      .set({ status: before.status, personId: before.personId, scheduledOn: before.scheduledOn, startTime: before.startTime, startChosenBy: before.startChosenBy, startChosenAt: before.startChosenAt, awaitingPick: before.awaitingPick, stopOrder: before.stopOrder, exception: before.exception, notDoneReason: before.notDoneReason })
+      .set({ status: before.status, personId: before.personId, scheduledOn: before.scheduledOn, startTime: before.startTime, startChosenBy: before.startChosenBy, startChosenAt: before.startChosenAt, startedAt: before.startedAt, awaitingPick: before.awaitingPick, stopOrder: before.stopOrder, exception: before.exception, notDoneReason: before.notDoneReason })
       .where(eq(s.visit.id, input.visitId))
     throw new ApiError("unprocessable", SLOT_REFUSAL)
   }
