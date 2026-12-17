@@ -3,7 +3,7 @@ import type { AnyHandler } from "../core/handler"
 import { alertsDismiss } from "./alerts/handlers"
 import { apiKeysList, apiKeysCreate, apiKeysRevoke } from "./apikeys/handlers"
 import { areasList, areasCreate, areasUpdate, areasDelete } from "./areas/handlers"
-import { bookingsCreate, bookingsCardSession, bookingsCancel } from "./bookings/handlers"
+import { bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel } from "./bookings/handlers"
 import { checklistList, checklistUpdate } from "./checklist/handlers"
 import { conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread } from "./conversations/handlers"
 import { customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
@@ -46,7 +46,7 @@ export const handlers: AnyHandler[] = [
   alertsDismiss,
   apiKeysList, apiKeysCreate, apiKeysRevoke,
   areasList, areasCreate, areasUpdate, areasDelete,
-  bookingsCreate, bookingsCardSession, bookingsCancel,
+  bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
   customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,

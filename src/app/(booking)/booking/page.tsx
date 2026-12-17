@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { loadCatalogue } from "@/lib/catalogue/load"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { readOptionalEnv } from "@/lib/env"
 import { bookingFormEnabled } from "@/lib/flags"
 import { BOOKING_KEYS } from "@/lib/nav"
@@ -17,7 +18,8 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
   const { service, zones } = await searchParams
   
   const services = await loadCatalogue()
+  const timing = await loadSeasonTiming()
   const wanted = (BOOKING_KEYS as readonly string[]).includes(service ?? "") && service !== "season-pass" ? service : undefined
   const parsed = Number(zones)
-  return <BookingClient services={services} today={mountainDay(new Date())} stripeKey={readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") ?? undefined} initialService={wanted} initialZones={Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : undefined} />
+  return <BookingClient services={services} today={mountainDay(new Date())} stripeKey={readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") ?? undefined} timing={timing} passEntry={service === "season-pass"} initialService={wanted} initialZones={Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : undefined} />
 }

@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, gt, ilike, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
@@ -7,11 +7,9 @@ import { defineHandler } from "../../core/handler"
 import { hashRequest, withIdempotency } from "../../core/idempotency"
 import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { alertBooked } from "@/lib/booking/server/alert"
-import { addressKey, normalizeStreet, sameEmail } from "@/lib/booking/known-address"
+import { addressKey } from "@/lib/booking/known-address"
 import { cardColumns, customerHasCard } from "@/lib/customer/card"
-import { emailDomainReachable } from "@/lib/pass/server/create"
-import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
-import { enqueueGeocode } from "@/lib/geocode"
+import { cleanEmail, cleanText } from "@/lib/format/contact"
 import { readAppUrl } from "@/lib/env"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
@@ -27,24 +25,17 @@ import { loadOpenDays } from "@/lib/scheduling/server/offers"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { inBookableWindow } from "@/lib/services-window"
 import { getStripe } from "@/lib/stripe/client"
-import { createBookingSetupSession, paymentMethodFromSession } from "@/lib/stripe/checkout"
-import { assertSiteBookingRoom } from "../../core/public-caps"
+import { createBookingSetupSession } from "@/lib/stripe/checkout"
 import { today } from "../shared"
 import { createRequest } from "../requests/create"
 import { servicePriceFor } from "../visits/office"
 import { emitEvent } from "../webhooks/deliver"
+import { assertBookerRoom, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker } from "./booker"
 import { bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
 
-/** The limits on top of the public caller's per-address (20 a minute) and per-email (10 a minute) brakes in `callApi`, counted in the database: bookings the site has made for one email, and for one address, in the last hour. */
-export const MAX_BOOKINGS_PER_EMAIL_PER_HOUR = 3
-export const MAX_BOOKINGS_PER_ADDRESS_PER_HOUR = 3
+export { MAX_BOOKINGS_PER_ADDRESS_PER_HOUR, MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./booker"
 
 type ServiceRow = typeof s.service.$inferSelect
-type CustomerRow = typeof s.customer.$inferSelect
-type PropertyRow = typeof s.property.$inferSelect
-
-/** The system note, and the Home row's words, for an anonymous booking whose email is on file and whose address is not. */
-const MATCHED_BY_EMAIL = "Email matches a customer on file; the address is new."
 
 /** The refusal for a booking that cannot be made right now, in the app's own sentence for a slot that is gone. */
 const GONE = "That day is not one of the days on offer; pick another."
@@ -65,27 +56,6 @@ export async function resolveBookableService(ctx: Pick<Ctx, "db" | "organization
   return row
 }
 
-/** The property already held for this street in this town: the normalized street and the town the ZIP names. Nothing but the address decides it (Hannah, Nov 23 2026). */
-async function propertyOnFile(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow | undefined> {
-  const number = line1.trim().split(/\s+/)[0] ?? ""
-  const near = await ctx.db
-    .select()
-    .from(s.property)
-    .where(and(eq(s.property.organizationId, ctx.organizationId), eq(s.property.town, town), ilike(s.property.address, `${number.replace(/[%_\\]/g, "")}%`)))
-  const want = normalizeStreet(line1)
-  return near.find((p) => normalizeStreet(p.address) === want)
-}
-
-const hourAgo = (ctx: Pick<Ctx, "now">) => new Date(ctx.now.getTime() - 3_600_000)
-
-async function bookingsInTheLastHour(ctx: Ctx, by: { customerId: string } | { propertyId: string }): Promise<number> {
-  const rows = await ctx.db
-    .select({ id: s.job.id })
-    .from(s.job)
-    .where(and(eq(s.job.organizationId, ctx.organizationId), eq(s.job.source, "site"), gt(s.job.createdAt, hourAgo(ctx)), "customerId" in by ? eq(s.job.customerId, by.customerId) : eq(s.job.propertyId, by.propertyId)))
-  return rows.length
-}
-
 /** Takes back the rows a booking made when its time was lost to another booking made at the same moment: nothing of the refused booking stays. */
 async function takeBack(ctx: Ctx, made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null }) {
   await ctx.db.delete(s.lineItem).where(eq(s.lineItem.visitId, made.visitId))
@@ -104,17 +74,9 @@ type BookedInput = BookingCreateInput & { day: string; start: string }
 async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   const org = ctx.organizationId
   const day = today(ctx)
-  const visitor = ctx.principal.kind === "public"
-  const email = cleanEmail(input.contact.email)
-  const contact = { firstName: cleanName(input.contact.firstName), lastName: cleanName(input.contact.lastName), email, phone: normalizePhone(input.contact.phone) ?? input.contact.phone }
-
-  // The ZIP decides whether Trailhead serves the yard and which town it is in; a typed city that disagrees with it is only a note on the form.
-  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip })
-  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where), [{ path: "reason", message: "out-of-area" }])
-  const town = where.town
-  const line1 = cleanText(input.property.address)
-  if (!addressKey({ line1, zip: input.property.zip })) throw new ApiError("invalid", "Give the street address", [{ path: "property.address", message: "An address is needed" }])
-  if (visitor && !(await emailDomainReachable(email))) throw new ApiError("unprocessable", "We can't find that email's mail server. Check the spelling.", [{ path: "reason", message: "email-unreachable" }])
+  // Where and who: the ZIP decides the town, the address alone decides the property (and so the customer), else the email, else a new customer (booker.ts).
+  const who0 = await resolveBooker(ctx, input)
+  const { town, line1, emailDiffers, trusted, stranger, matchedByEmail } = who0
 
   const service = await resolveBookableService(ctx, input.service, input.zones)
   if (!inBookableWindow(service, input.day)) throw new ApiError("unprocessable", GONE)
@@ -128,62 +90,15 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   const held = await ctx.db.select({ personId: s.slotHold.personId }).from(s.slotHold).where(and(eq(s.slotHold.organizationId, org), eq(s.slotHold.holder, holder), eq(s.slotHold.day, input.day), eq(s.slotHold.startTime, input.start)))
   const personId = (offered.find((x) => held.some((h) => h.personId === x.personId)) ?? offered[0]!).personId
 
-  // Who the booking is for: the address alone decides the property (and so the customer); else the email decides the customer; else a new one.
-  const [byEmail] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).limit(1)
-  const onFile = await propertyOnFile(ctx, line1, town)
-  let customer: CustomerRow | undefined
-  if (onFile) [customer] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, onFile.customerId))
-  else customer = byEmail
-  // A different email at an address we know books as the same property and customer; the office is told, and nothing the customer holds is changed by someone who is not them.
-  const emailDiffers = Boolean(onFile && customer && !sameEmail(customer.email ?? "", email))
-  const trusted = !customer || !emailDiffers
-  // The email is never verified, so an anonymous caller who gives one that is on file is not thereby that customer: what the customer holds (the card, the yard, the marketing opt-in) is not
-  // changed by it. A staff caller keeps the plain rules above.
-  const stranger = visitor && Boolean(customer)
-  const matchedByEmail = visitor && !onFile && Boolean(byEmail)
-
-  if (visitor) {
-    await assertSiteBookingRoom(ctx)
-    // counted by the email given (its customer, when one holds it) and by the customer the address belongs to
-    if (byEmail && (await bookingsInTheLastHour(ctx, { customerId: byEmail.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
-    if (customer && (await bookingsInTheLastHour(ctx, { customerId: customer.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
-    if (onFile && (await bookingsInTheLastHour(ctx, { propertyId: onFile.id })) >= MAX_BOOKINGS_PER_ADDRESS_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
-  }
+  await assertBookerRoom(ctx, who0)
 
   // The card is read before any row is made, so a card step that did not finish leaves nothing behind. It is kept only for a customer who is new or whose email is the one on file.
-  let card: Awaited<ReturnType<typeof paymentMethodFromSession>> | null = null
-  if (input.card.choice === "saved") {
-    try {
-      card = await paymentMethodFromSession(getStripe(), input.card.setupSessionId)
-    } catch {
-      throw new ApiError("unprocessable", "The card step did not finish. Save the card again or choose Not now.", [{ path: "card", message: "card-not-saved" }])
-    }
-    if (card.purpose !== "booking-setup" || card.bookingKey !== input.clientKey) throw new ApiError("unprocessable", "This card step belongs to a different booking.", [{ path: "card", message: "card-not-this-booking" }])
-  }
+  const card = await readBookingCard(input.card, input.clientKey)
 
   const price = servicePriceFor(service, input.zones ?? null)
   const yard = { ...(input.zones !== undefined ? { zones: input.zones } : {}), ...(input.mustBeHome !== undefined ? { mustBeHome: input.mustBeHome } : {}), ...(input.controller ? { controller: cleanText(input.controller) } : {}) }
   const made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null } = { jobId: "", visitId: "", customerId: null, propertyId: null }
-  let property: PropertyRow
-  if (!customer) {
-    ;[customer] = await ctx.db.insert(s.customer).values({ organizationId: org, ...contact, leadSource: "booking" }).returning()
-    made.customerId = customer!.id
-  } else if (trusted && !stranger) {
-    // The same person again: blanks are filled, nothing they gave before is overwritten.
-    const fill = { ...(customer.lastName ? {} : { lastName: contact.lastName }), ...(customer.phone ? {} : { phone: contact.phone }) }
-    if (Object.keys(fill).length) await ctx.db.update(s.customer).set({ ...fill, updatedAt: ctx.now }).where(eq(s.customer.id, customer.id))
-  }
-  const cust = customer!
-  if (onFile) {
-    property = onFile
-    // An anonymous caller fills a blank yard fact and never overwrites a value (must-be-home always holds a value).
-    const set = !stranger ? yard : { ...(onFile.zones === null && yard.zones !== undefined ? { zones: yard.zones } : {}), ...(!onFile.controller && yard.controller ? { controller: yard.controller } : {}) }
-    if (trusted && Object.keys(set).length) property = (await ctx.db.update(s.property).set({ ...set, updatedAt: ctx.now }).where(eq(s.property.id, onFile.id)).returning())[0]!
-  } else {
-    property = (await ctx.db.insert(s.property).values({ organizationId: org, customerId: cust.id, address: line1, town, ...yard }).returning())[0]!
-    made.propertyId = property.id
-    await enqueueGeocode(ctx.db, org, property.id, ctx.now)
-  }
+  const { cust, property } = await writeBooker(ctx, who0, yard, made)
 
   const [job] = await ctx.db.insert(s.job).values({ organizationId: org, customerId: cust.id, propertyId: property.id, source: "site", soldOn: day, createdAt: ctx.now }).returning()
   made.jobId = job!.id

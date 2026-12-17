@@ -306,7 +306,7 @@ describe("what the public can reach", () => {
   it("is only the form's own calls and the three read-only lookups, and none of them a staff or own-record handler", () => {
     const source = readFileSync(fileURLToPath(new URL("../../lib/booking/server/actions.ts", import.meta.url)), "utf8")
     const formCalls = new Set([...source.matchAll(/callApi\(ctx, (\w+),/g)].map((m) => m[1]!))
-    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession" }
+    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession", bookingsCreatePass: "bookings.createPass", bookingsPassDays: "bookings.passDays" }
     const formNames = new Set([...formCalls].map((id) => byIdentifier[id]))
     expect(formNames.has(undefined as never)).toBe(false)
     for (const tool of PUBLIC_TOOLS) {

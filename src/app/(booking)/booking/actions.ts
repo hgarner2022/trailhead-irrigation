@@ -5,12 +5,12 @@ import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { bookingFormEnabled } from "@/lib/flags"
-import { GENERIC, beginBookingCard as begin, bookingOffers, holdBookingSlot, makeBooking } from "@/lib/booking/server/actions"
+import { GENERIC, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
-import type { BookRequest, BookResult } from "./_screens/booking-form-types"
+import type { BookRequest, BookResult, PassBookRequest } from "./_screens/booking-form-types"
 
 // The booking form's server actions. They run as the anonymous `public` principal (scope `checkout`), so they reach only the handlers that principal is allowed
 // (src/api/core/call.ts), and each answers a problem for the screen instead of throwing. The logic is in src/lib/booking/server/actions.ts, tested without Next.
@@ -42,6 +42,28 @@ export async function beginBookingCard(q: { clientKey: string; email: string; fi
 export async function createBooking(request: BookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
   if (closed()) return { ok: false, message: GENERIC }
   const result = await makeBooking(await ctx(), request, clientKey, sessionId)
+  if (result.ok) after(() => drain(db(), handlers))
+  return result
+}
+
+type PassKind = "turn-on" | "inspection" | "blowout"
+
+/** The open days and exact times for one visit of a Season Pass bought today. */
+export async function loadPassOffers(q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[]> {
+  if (closed()) return []
+  return passOffers(await ctx(), q)
+}
+
+/** Holds the times tapped for a Season Pass's visits while the customer finishes. */
+export async function holdPassSlots(q: { clientKey: string; zones: number; town: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
+  if (closed()) return false
+  return holdPass(await ctx(), q)
+}
+
+/** Reserve my Season Pass: the sale, then the messages it queued go out after the response. */
+export async function createPassBooking(request: PassBookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+  if (closed()) return { ok: false, message: GENERIC }
+  const result = await makePassBooking(await ctx(), request, clientKey, sessionId)
   if (result.ok) after(() => drain(db(), handlers))
   return result
 }
