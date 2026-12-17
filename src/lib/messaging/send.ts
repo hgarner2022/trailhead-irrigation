@@ -5,7 +5,7 @@ import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
 import { TEXT_ONLY_KINDS } from "@/sms/texts"
 import { enqueue, MAX_ATTEMPTS } from "@/lib/queue"
-import { currentConsent, mayMessage, MARKETING_KINDS } from "./consent"
+import { currentConsent, mayMessage, MARKETING_KINDS, RETIRED_KINDS } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { savedTemplates } from "./saved"
 import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
@@ -66,6 +66,8 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
   const now = opts.now ?? new Date()
   const [row] = await db.select().from(s.messageLog).where(eq(s.messageLog.id, messageId))
   if (!row || row.status !== "queued") return "gone"
+  // A message the app no longer sends, still waiting from before it was retired: kept as not sent, and nothing goes in its place.
+  if ((RETIRED_KINDS as readonly string[]).includes(row.kind)) { await skip(db, row, "retired"); return "skipped" }
   const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, row.customerId))
   if (!customer) { await skip(db, row, "no-customer"); return "skipped" }
 

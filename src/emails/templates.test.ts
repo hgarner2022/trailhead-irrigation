@@ -4,6 +4,7 @@ import { googleCalendarUrl, icsFile } from "./calendar"
 import { BODY, EMAIL_COLORS, HEAD, button, compose, greetingLine, paragraph } from "./layout"
 import { capitalFirst, withoutGreeting } from "./editable"
 import { signInEmail } from "./sign-in"
+import { tipsEmail } from "./prototypes"
 import { SMS_TEMPLATES } from "@/sms/texts"
 import type { VisitFacts } from "./format"
 
@@ -36,7 +37,6 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   cancelled: { ...base, season: 2027 },
   "visit-cancelled": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0 },
   "visit-cancelled-by-us": { ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` },
-  renewal: { ...base, season: 2028, town: "Erie", buyUrl: `${origin}/season-pass` },
   "not-closed-crew": { origin, visits: [{ customer: "Andrea", name: "spring turn-on", day: "2027-05-04", town: "Erie" }, { customer: "Ben", name: "fall blowout", day: "2027-10-04", town: "Lafayette" }] },
   "admin-alert": { origin, title: "Season Pass TH-2027-0014 is new", detail: "Andrea in Erie bought a pass.", path: "/admin/passes" },
 }
@@ -73,13 +73,13 @@ describe.each(Object.keys(DATA) as (keyof typeof DATA)[])("%s", (kind) => {
 })
 
 describe("every customer email", () => {
-  it.each(CUSTOMER_KINDS)("%s is signed by the crew, and says no pass number or 'your pass' unless it is the purchase or the renewal", (kind) => {
+  it.each(CUSTOMER_KINDS)("%s is signed by the crew, and says no pass number or 'your pass' unless it is the purchase", (kind) => {
     const { text, html } = renderEmail(kind, DATA[kind])!
     const signOff = kind === "purchase-confirmation" ? "Less time in the yard. More time on the trail." : "The Trailhead crew"
     expect(text).toContain(signOff)
     expect(html).toContain(signOff)
     expect(html.indexOf(signOff)).toBeLessThan(html.indexOf("137 Morgan Circle North"))
-    if (kind !== "purchase-confirmation" && kind !== "renewal") for (const part of [text, html, renderEmail(kind, DATA[kind])!.subject]) expect(part).not.toMatch(/TH-\d{4}|\byour pass\b|pass page|pass number/i)
+    if (kind !== "purchase-confirmation") for (const part of [text, html, renderEmail(kind, DATA[kind])!.subject]) expect(part).not.toMatch(/TH-\d{4}|\byour pass\b|pass page|pass number/i)
   })
   it.each(CUSTOMER_KINDS.filter((k) => k !== "booking-confirmation"))("%s never says bill, owed, overdue, cancelled or a truck", (kind) => {
     const r = renderEmail(kind, DATA[kind])!
@@ -347,23 +347,15 @@ describe("wording per kind", () => {
     expect(html).toContain(">Book Online<")
     expect(html).toContain(`${origin}/book`)
   })
-  it("renewal names the season, the town and the two visits, with a way to stop", () => {
-    const { subject, text, html } = get("renewal")
-    expect(subject).toBe("Reserve your 2028 turn-on and blowout")
-    expect(html).toContain("Season Pass 2028 is open")
-    expect(text).toContain("Hi Andrea,\n\nYou can reserve your Erie spring turn-on and fall blowout for 2028 now and pick your days in the same step.")
-    expect(text).toContain("You pay after each visit, on the card we have on file.")
-    expect(html).toContain(">Reserve 2028<")
-    // a row with no unsubscribe link keeps the old way to stop
-    expect(html).toContain("Reply to stop these emails.")
-    expect(html).not.toContain(">Unsubscribe<")
-    // the sender adds the signed link: the footer carries it as Unsubscribe, in the HTML and in the plain text, and the reply line goes
+  it("the renewal offer is retired: a stored row of that kind has no template, so nothing is rendered for it", () => {
+    expect(renderEmail("renewal", { ...base, season: 2028, town: "Erie", buyUrl: `${origin}/season-pass` })).toBeNull()
+  })
+  it("a marketing email's footer carries the signed link as Unsubscribe, in the HTML and in the plain text", () => {
     const url = `${origin}/unsubscribe?c=cus_1&token=abc`
-    const linked = renderEmail("renewal", { ...DATA.renewal, unsubscribeUrl: url })!
+    const linked = tipsEmail({ origin, firstName: "Andrea", accountUrl: `${origin}/account`, unsubscribeUrl: url })
     expect(linked.html).toContain(`<a href="${url.replace(/&/g, "&amp;")}" style="color:#57534E;text-decoration:underline">Unsubscribe</a>`)
     expect(linked.text).toContain(`Unsubscribe: ${url}`)
     expect(linked.html).not.toContain("Reply to stop")
-    expect(linked.text).not.toContain("Reply to stop")
   })
   it("the crew note counts the visits and the office alert opens the admin", () => {
     expect(get("not-closed-crew").subject).toBe("2 visits are late")

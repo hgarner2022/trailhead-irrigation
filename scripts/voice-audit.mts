@@ -4,7 +4,7 @@ import { voiceProblems } from "../src/emails/messages/voice"
 import { renderEmail, type EmailKind } from "../src/emails/render"
 import { SMS_TEMPLATES } from "../src/sms/texts"
 
-const PASS = ["purchase-confirmation", "cancelled", "renewal", "admin-alert", "not-closed-crew"]
+const PASS = ["purchase-confirmation", "cancelled", "admin-alert", "not-closed-crew"]
 let n = 0
 for (const kind of Object.keys(EMAIL_FIXTURES) as EmailKind[]) {
   const r = renderEmail(kind, EMAIL_FIXTURES[kind])!

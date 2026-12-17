@@ -46,7 +46,7 @@ const at = (month: keyof typeof TODAY, initial: NonNullable<Args["initial"]>): A
 // May 4 is a Tuesday inside the turn-on's window; October 14 is inside the blowout's.
 const picked = { "turn-on": { day: "2027-05-04", start: "10:30" } }
 
-/** From the website: the Season Pass button (the page, the calculator with ?zones=10, the renewal email) opens THIS form with the pass already chosen. The Service step is never asked: address, then Details with the calculator's 10 zones, then the visits. */
+/** From the website: the Season Pass button (the page, the calculator with ?zones=10) opens THIS form with the pass already chosen. The Service step is never asked: address, then Details with the calculator's 10 zones, then the visits. */
 const fromWebsite = on({ today: "2027-08-10", passEntry: { zones: 10 }, initial: { step: "details", fields: home } }, "From the website, details", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()

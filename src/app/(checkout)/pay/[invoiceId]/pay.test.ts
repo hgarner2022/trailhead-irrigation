@@ -62,7 +62,7 @@ describe("the pay page", () => {
     await expect(page(a.invoice.id, undefined)).rejects.toThrow("NEXT_NOT_FOUND")
     await expect(page(a.invoice.id, "nope")).rejects.toThrow("NEXT_NOT_FOUND")
     await expect(page(a.invoice.id, signToken("invoice-pay", b.invoice.id))).rejects.toThrow("NEXT_NOT_FOUND")
-    await expect(page(a.invoice.id, signToken("renew-pass", a.invoice.id))).rejects.toThrow("NEXT_NOT_FOUND")
+    await expect(page(a.invoice.id, signToken("quote-view", a.invoice.id))).rejects.toThrow("NEXT_NOT_FOUND")
     // A signed id that is no invoice is a 404 too.
     await expect(page("no-such-bill", signToken("invoice-pay", "no-such-bill"))).rejects.toThrow("NEXT_NOT_FOUND")
   })
@@ -123,7 +123,7 @@ describe("startBillPayment", () => {
   it("refuses a missing or wrong token without touching Stripe", async () => {
     const { invoice } = await sentBill()
     const { stripe, calls } = stubStripe()
-    for (const token of [null, "nope", signToken("renew-pass", invoice.id)]) expect(await startBillPayment(db, stripe, { invoiceId: invoice.id, token, origin, now })).toMatchObject({ ok: false })
+    for (const token of [null, "nope", signToken("quote-view", invoice.id)]) expect(await startBillPayment(db, stripe, { invoiceId: invoice.id, token, origin, now })).toMatchObject({ ok: false })
     expect(calls.sessionCreate).not.toHaveBeenCalled()
     expect(calls.customersCreate).not.toHaveBeenCalled()
   })

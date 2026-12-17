@@ -11,7 +11,7 @@ import { callApi } from "../../core/call"
 import { ApiError } from "../../core/errors"
 import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
-import { apiDb, jobIdOfPassId, ORG, passJobOf } from "../../test-helpers"
+import { apiDb, ORG, passJobOf } from "../../test-helpers"
 import { scheduleHold, scheduleOfferDays } from "../schedule/handlers"
 import type { OfferOut } from "../schedule/offers"
 import { passesCreate } from "./handlers"
@@ -149,30 +149,6 @@ describe("the checkout's holds and passes.create", () => {
     const [first] = await slotsOf("turn-on")
     const pass = await create(as("8.1.1.1"), [first])
     expect((await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))).find((v) => v.kind === "turn-on")).toMatchObject({ startTime: first!.start })
-  })
-})
-
-describe("the renewal checkout", () => {
-  const RENEWED = "2027-11-02T17:00:00Z"
-  const renewCtx = (ip: string) => as(ip, RENEWED, { renewPassId: "p1" })
-  const renewSlots = async (kind: Kind) => {
-    const { offers } = await callApi(as("9.9.9.9", RENEWED), scheduleOfferDays, { town: "Erie", kind, season: 2028, zones: 6 })
-    const staff = await staffView(kind, 2028, 6, RENEWED)
-    return offers.flatMap((o) => o.slots.map((x) => ({ kind, day: o.day, personId: personAt(staff, o.day, x.start) ?? "", start: x.start })))
-  }
-  const renew = (ctx: ReturnType<typeof renewCtx>, days: { kind: Kind; day: string; personId: string; start: string }[]) =>
-    callApi(ctx, passesCreate, { renewOf: "p1", customer: { firstName: "Andrea", lastName: "Anderson", email: "p1@example.com", phone: "3035550101" }, property: { address: "5 Pine St", town: "Erie", state: "CO", zip: "80516" }, zones: 6, days, consent: { termsAccepted: true as const, marketingOptIn: false, marketingChannels: [] } })
-
-  it("consumes the hold and books the exact time; a taken time is refused before the season is sold", async () => {
-    const [a, b] = await renewSlots("turn-on")
-    await callApi(renewCtx("1.2.3.4"), scheduleHold, { bookingKey: key("renew"), purpose: "season-pass", slots: [{ ...holdBody(a!), zones: 6, season: 2028 }] })
-    await expect(renew(renewCtx("4.3.2.1"), [a!])).rejects.toMatchObject({ code: "unprocessable", message: SLOT_REFUSAL })
-    const jobs = (await db.select().from(s.job).where(eq(s.job.renewsJobId, await jobIdOfPassId(db, "p1")))).length
-    expect(jobs).toBe(0)
-    const pass = await renew(renewCtx("1.2.3.4"), [a!])
-    expect(pass.visits.find((v) => v.kind === "turn-on")).toMatchObject({ status: "scheduled", scheduledOn: a!.day, startTime: a!.start })
-    expect(await heldRows()).toHaveLength(0)
-    expect(b).toBeDefined()
   })
 })
 

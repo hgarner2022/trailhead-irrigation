@@ -99,7 +99,7 @@ describe("PassPageScreen", () => {
     expect(screen.queryByRole("button", { name: "Cancel my pass" })).not.toBeInTheDocument()
   })
 
-  it("never offers to reserve next season: the pass renews by itself and the customer is told by email", () => {
+  it("never offers to reserve next season: the pass renews by itself", () => {
     const done: Pass = { ...pass, visits: pass.visits.map((v) => ({ ...v, completedAt: v.completedAt ?? "2027-10-05T16:40:00Z" })) }
     for (const [p, today] of [[done, "2027-11-02"], [pass, "2027-11-02"], [pass, "2027-10-20"]] as const) {
       document.body.innerHTML = ""

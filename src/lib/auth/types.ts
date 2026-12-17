@@ -39,8 +39,6 @@ export interface PublicPrincipal {
   quoteId?: string
   /** the customer whose marketing email this visitor may turn off: set only by server code that checked the signed unsubscribe link. With it the visitor may call `own-unsubscribe` handlers for this one customer and nothing else */
   unsubscribeCustomerId?: string
-  /** the pass this visitor may renew (job id or old pass id, resolved the same way): set only by server code that checked the signed link or the signed-in customer, never from a request */
-  renewPassId?: string
 }
 
 export type Principal = PersonPrincipal | ApiKeyPrincipal | PublicPrincipal

@@ -6,7 +6,7 @@ import { voiceProblems } from "./voice"
 
 // The live layout and every message on it: the structure each email must have, and the voice rules on every email and every text (including the prototypes).
 
-const PASS = new Set(["purchase-confirmation", "renewal", "cancelled", "not-closed-crew", "admin-alert"])
+const PASS = new Set(["purchase-confirmation", "cancelled", "not-closed-crew", "admin-alert"])
 const withEmail = MESSAGES.filter((m) => m.email)
 
 describe.each(withEmail)("the email of $name", (m) => {

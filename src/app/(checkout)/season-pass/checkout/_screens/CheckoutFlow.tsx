@@ -13,11 +13,10 @@ import { TermsLine } from "./checkout-consent"
 import { DoneStep } from "./checkout-done"
 import { ContactStep, ZonesStep, useReveal } from "./checkout-steps"
 import { useCheckoutState } from "./use-checkout-state"
-import { renewalAnswers } from "./checkout-renewal"
 import { useCheckoutServer } from "./use-checkout-server"
 import { useCheckoutStorage } from "./use-checkout-storage"
 import { CardStep } from "./checkout-card"
-import type { BeginCheckout, FinishCheckout, HoldDays, OfferQuery, RenewCheckout, RenewalPrefill } from "./checkout-submit"
+import type { BeginCheckout, FinishCheckout, HoldDays, OfferQuery } from "./checkout-submit"
 import { savePassImage } from "@/lib/pass-card-image"
 import { InspectionStep } from "./checkout-inspection"
 import { visitsOnSale } from "@/lib/season-pass"
@@ -54,10 +53,6 @@ export interface CheckoutFlowProps {
   passVisits?: readonly SeasonPassVisit[]
   /** finds the days to offer for each visit; the fixture days until the server is wired */
   onOffer?: (query: OfferQuery) => Promise<Offers>
-  /** a renewal: the checkout opens filled in from the last pass (address, zones, add-on, contact) */
-  renewal?: RenewalPrefill
-  /** reserves the next season on the card on file; without it the prototype just moves to Done */
-  onRenew?: RenewCheckout
   /** called once, when the card step is passed; Done is terminal, so the card step is never passed twice */
   onComplete?: (pass: Pass) => void
   /** saves the pass card as an image; defaults to rendering the card on screen to a PNG download */
@@ -84,8 +79,8 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, renewal, onRenew, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
-  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(renewal ? renewalAnswers(renewal) : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
+  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
   const section = useRef<HTMLElement>(null)
@@ -96,14 +91,13 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
   const current = STEPS[step - 1]
   const done = current.key === "done"
   const valid = canContinue(state)
-  // A renewal has no contact or card step: five steps, and Done is the fifth.
-  const total = state.skipCard ? STEP_COUNT - 2 : STEP_COUNT
-  const shown = state.skipCard && done ? total : step
+  const total = STEP_COUNT
+  const shown = step
   const attempted = attempt?.step === step
   const wired = Boolean(stripeKey && onBegin && onFinish)
   const markMoved = useCallback(() => setMoved(true), [])
-  const { busy, begin, finishCard, retry, reserve } = useCheckoutServer({ state, dispatch, onBegin, onFinish, onComplete, onRenew, renewal, season, moved: markMoved })
-  useCheckoutStorage(state, dispatch, wired && !renewal)
+  const { busy, begin, finishCard, retry } = useCheckoutServer({ state, dispatch, onBegin, onFinish, onComplete, moved: markMoved })
+  useCheckoutStorage(state, dispatch, wired)
 
   const onDays = current.key === "days"
   const offersLoading = state.offers === null
@@ -120,11 +114,6 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
     }
     if (wired && current.key === "contact") {
       await begin()
-      return
-    }
-    // A renewal has its card: the last question reserves the season, with no contact or card step after it.
-    if (state.skipCard && current.key === "days") {
-      await reserve()
       return
     }
     if (current.key === "card") onComplete?.(toPass({ ...state, cardSaved: true }, season))
@@ -191,7 +180,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       body = <InspectionStep state={state} set={set} />
       break
     case "days":
-      body = <DaysStep state={state} offers={state.offers} set={set} renewal={state.skipCard ? renewal : undefined} attempted={attempted} />
+      body = <DaysStep state={state} offers={state.offers} set={set} attempted={attempted} />
       break
     case "contact":
       body = <ContactStep state={state} set={set} attempted={attempted} />
@@ -267,8 +256,8 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
           // Sticky, so Continue is always on screen however tall the step is at 375px; the padding clears the phone's home indicator.
           <div data-slot="checkout-actions" className="sticky bottom-0 z-10 max-sm:border-t max-sm:border-border/60 max-sm:bg-cream/95 max-sm:backdrop-blur-sm">
             <div className={cn(COLUMN, "flex flex-wrap items-center justify-between gap-y-3 pb-8 max-sm:pt-3 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]", current.key === "days" && "lg:max-w-3xl")}>
-              {/* Pressing Continue on the contact step (or Reserve on a renewal's days) agrees to the terms, said in one line above the buttons; there is no box (Nov 25 2026, kept Nov 30 2026). */}
-              {(current.key === "contact" || (state.skipCard && onDays)) && <TermsLine terms="season-pass" />}
+              {/* Pressing Continue on the contact step agrees to the terms, said in one line above the buttons; there is no box (Nov 25 2026, kept Nov 30 2026). */}
+              {current.key === "contact" && <TermsLine terms="season-pass" />}
               {step > 1 ? (
                 <Button variant="ghost" data-nav onClick={back}>
                   Back
@@ -278,7 +267,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
               )}
               {!(wired && current.key === "card") && (
                 <Button size="lg" data-nav disabled={busy} aria-busy={busy || undefined} onClick={next}>
-                  {busy ? "One moment" : state.skipCard && onDays ? `Reserve ${season}` : current.action}
+                  {busy ? "One moment" : current.action}
                 </Button>
               )}
             </div>

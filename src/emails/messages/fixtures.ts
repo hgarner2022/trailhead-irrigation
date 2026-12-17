@@ -4,7 +4,7 @@ import type { PlainData } from "../plain"
 import { receiptNumber } from "../format"
 import { reportFor } from "../fixtures"
 import type {
-  AdminAlertData, BookingConfirmationData, CancelledData, CardExpiringData, CardFailedData, InvoiceData, NotClosedCrewData, PurchaseConfirmationData, ReceiptData, RenewalData, SignInData,
+  AdminAlertData, BookingConfirmationData, CancelledData, CardExpiringData, CardFailedData, InvoiceData, NotClosedCrewData, PurchaseConfirmationData, ReceiptData, SignInData,
   VisitCancelledData, VisitData,
 } from "../types"
 import type { CanceledByUsData } from "../account-messages"
@@ -68,7 +68,6 @@ export const PURCHASE: PurchaseConfirmationData = {
 }
 /** The fall blowout of the pass, a visit with no day yet: the signed link opens that visit's page, where the timing choice is. */
 export const PREFERENCE_REQUEST: PreferenceRequestData = { ...base, kind: "blowout", address: STREET, chooseUrl: `${ORIGIN}/account/visits/v3?t=def` }
-export const RENEWAL: RenewalData = { ...base, season: 2028, town: "Erie", buyUrl: `${ORIGIN}/season-pass` }
 export const CANCELLED: CancelledData = { ...base, season: 2027 }
 export const VISIT_CANCELLED: VisitCancelledData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
 export const CANCELED_BY_US: CanceledByUsData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }

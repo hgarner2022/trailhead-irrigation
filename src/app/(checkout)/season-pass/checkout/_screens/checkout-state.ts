@@ -92,8 +92,6 @@ export interface CheckoutState extends CheckoutFields {
   offers: Offers | null
   /** counts the times the server's offers were thrown away and must be asked for again while the days step stays open (a tapped time was taken) */
   offersTick?: number
-  /** a renewal on the card already on file: no contact or card step, and the terms are accepted on the days step */
-  skipCard?: boolean
   /** a line that is not an error, such as "your saved checkout timed out"; cleared when the customer moves on */
   notice?: string
 }
@@ -253,7 +251,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
   }
 }
 
-/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the Season Pass terms (which hold the renewal) as agreed at Continue, with their version and time; no marketing, no texts. */
+/** The consent the purchase records, the one pattern both flows share (`givenConsent`): the Season Pass terms as agreed at Continue, with their version and time; no marketing, no texts. */
 export function toConsent(at: string): Consent {
   const given = givenConsent("checkout", at, { pass: true })
   const api = consentForApi()

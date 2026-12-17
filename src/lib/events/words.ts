@@ -120,6 +120,7 @@ function soldWords(d: Record<string, unknown>): string {
   const source = str(d.source)
   if (number) {
     const name = `${str(d.name) ?? "Season Pass"} ${number}`
+    if (source === "renewal" && d.auto === true) return `${name} carried on from the last season`
     return `${name} ${source === "office" ? "sold by the office" : source === "renewal" ? "renewed" : "bought online"}`
   }
   const name = str(d.name) ?? "Job"

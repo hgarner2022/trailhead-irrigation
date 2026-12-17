@@ -129,7 +129,7 @@ describe("sendMessageRow", () => {
 
   it("skips a marketing message without the opt-in", async () => {
     const d = deps()
-    const [r] = await db.insert(s.messageLog).values({ organizationId: ORG, customerId: "c121", kind: "renewal", key: "m1", channel: "email", to: "x@example.com", subject: "Renew", body: "Renew", status: "queued" }).returning()
+    const [r] = await db.insert(s.messageLog).values({ organizationId: ORG, customerId: "c121", kind: "pre-sell", key: "m1", channel: "email", to: "x@example.com", subject: "Tips", body: "Tips", status: "queued" }).returning()
     await db.insert(s.consent).values({ organizationId: ORG, customerId: "c121", marketingOptIn: false, marketingChannels: [], source: "checkout" })
     expect(await sendMessageRow(db, r!.id, { deps: d })).toBe("skipped")
     expect(d.email).not.toHaveBeenCalled()

@@ -10,7 +10,6 @@ import { NOTE_MAX, queueMessage, queueNote } from "@/lib/messaging/queue"
 import { markConversationRead } from "@/lib/messaging/conversations"
 import { whoOf } from "@/lib/events/record"
 import { textsPaused } from "@/lib/messaging/paused"
-import { renewUrl } from "@/lib/messaging/tokens"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { hasScope } from "@/lib/auth/principal"
 import type { Ctx } from "../../core/context"
@@ -20,7 +19,7 @@ import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
 import { assertSees, inScope, isTech } from "../visible"
 
-export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "renewal", "note"] as const
+export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "note"] as const
 
 const MessageOut = z.object({
   id: Id, customerId: Id, visitId: Id.nullable(), jobId: Id.nullable().optional().describe("The job an invoice message is about (an invoice text is queued on the job, not a visit); null for any other message."), channel: Channel, kind: z.string(), subject: z.string().nullable(), body: z.string(),
@@ -74,7 +73,7 @@ export const messagesRefreshDelivery = defineHandler({
 export const messagesSend = defineHandler({
   name: "messages.send",
   tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "POST", path: "/messages", scope: "collect", status: 201,
-  summary: "A tech may send only On my way and a free-text text, and only to a customer and about a visit they see; every other kind needs a manager. Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP, renewal only with the opt-in. Receipts and card messages go out on their own events and are not sent here.",
+  summary: "A tech may send only On my way and a free-text text, and only to a customer and about a visit they see; every other kind needs a manager. Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP. Receipts and card messages go out on their own events and are not sent here.",
   input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
@@ -133,14 +132,10 @@ export const messagesSend = defineHandler({
       // A pass that is not pending (sold or canceled) speaks for the customer; a canceled message needs the canceled one.
       const found = passes.find((p) => (input.kind === "cancelled" ? p.job.cancelledAt !== null : p.job.soldOn !== null || p.job.cancelledAt !== null))
       const pass = found?.job
-      if (input.kind === "purchase-confirmation" || input.kind === "cancelled" || input.kind === "renewal") {
+      if (input.kind === "purchase-confirmation" || input.kind === "cancelled") {
         if (!pass) throw new ApiError("unprocessable", "This customer has no pass for that message")
         if (input.kind === "purchase-confirmation") queued = await queuePurchaseConfirmation(ctx.db, pass.id, origin, key, { organizationId: ctx.organizationId })
-        else if (input.kind === "cancelled") queued = await queueMessage(ctx.db, { ...base, kind: "cancelled", data: { ...baseData(origin, customer), season: pass.season } })
-        else {
-          const [prop] = await ctx.db.select({ town: s.property.town }).from(s.property).where(eq(s.property.id, pass.propertyId))
-          queued = await queueMessage(ctx.db, { ...base, kind: "renewal", data: { ...baseData(origin, customer), season: (pass.season ?? 0) + 1, town: prop?.town ?? "your home", buyUrl: renewUrl(origin, pass.id) } })
-        }
+        else queued = await queueMessage(ctx.db, { ...base, kind: "cancelled", data: { ...baseData(origin, customer), season: pass.season } })
       } else throw new ApiError("unprocessable", "That message goes out on its own event: a receipt after a visit is charged, a card message when a card fails or is removed")
     }
     if (!queued) throw new ApiError("unprocessable", "The customer has not agreed to that message, or has no address or number for it")

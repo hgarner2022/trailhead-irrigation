@@ -278,7 +278,7 @@ describe("a tech sending texts", () => {
   it("cannot message a customer who is not theirs, nor send any other kind, nor mark a thread read or unread", async () => {
     await expect(callApi(asTech(), messagesSend, { customerId: "c-bob", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "not_found", message: "Customer not found" })
     await expect(callApi(asTech(), messagesSend, { customerId: "nope", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "not_found", message: "Customer not found" })
-    for (const kind of ["date-set", "date-moved", "day-before", "receipt", "cancelled", "renewal", "purchase-confirmation"] as const) {
+    for (const kind of ["date-set", "date-moved", "day-before", "receipt", "cancelled", "purchase-confirmation"] as const) {
       await expect(callApi(asTech(), messagesSend, { customerId: "c100", kind })).rejects.toMatchObject({ code: "forbidden" })
     }
     await expect(callApi(asTech(), messagesSend, { customerId: `phone:${UNKNOWN}`, kind: "note", text: "hi" })).rejects.toMatchObject({ code: "not_found" })

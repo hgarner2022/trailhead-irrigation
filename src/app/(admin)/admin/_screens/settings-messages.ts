@@ -1,7 +1,7 @@
 /**
  * Settings › Messages, as pure functions: the rows the office may edit (the day-of voice and the invoice reminder text), the
  * reducer that saves one, the rules that stop a save, and the preview, which runs the same renderer a customer's message goes
- * through on a real visit. Receipts, invoices, card, cancel, purchase and renewal are not here: they carry money and consent
+ * through on a real visit. Receipts, invoices, card, cancel and purchase are not here: they carry money and consent
  * wording (docs/plans/2026-11-18-messages-design.md section 5). The words and rules live in `src/emails/editable.ts`.
  */
 import { EDITABLE_MESSAGES, templateProblem, textParts, type Channel, type Overrides } from "@/emails/editable"

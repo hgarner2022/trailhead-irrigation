@@ -97,8 +97,9 @@ describe("messages.send", () => {
     expect((await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "on-the-way")))).toHaveLength(1)
   })
 
-  it("will not send a renewal to a customer without the opt-in", async () => {
-    await db.insert(s.consent).values({ organizationId: ORG, customerId: "c100", marketingOptIn: false, marketingChannels: [], source: "checkout" })
-    await expect(callApi(ctxFor(db, writeKey), messagesSend, { customerId: "c100", kind: "renewal" })).rejects.toMatchObject({ code: "unprocessable" })
+  it("cannot send the retired renewal offer: the kind is not one the API takes", async () => {
+    await db.insert(s.consent).values({ organizationId: ORG, customerId: "c100", marketingOptIn: true, marketingChannels: ["email"], source: "checkout" })
+    await expect(callApi(ctxFor(db, writeKey), messagesSend, { customerId: "c100", kind: "renewal" as never })).rejects.toMatchObject({ code: "invalid" })
+    expect(await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "renewal"))).toHaveLength(0)
   })
 })

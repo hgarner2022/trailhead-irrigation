@@ -157,7 +157,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "messages-booking-and-visits--day-set", label: "Booking and visits", look: "The day set, moved, two weeks out, day before, on my way and the two cancels: the text in a phone bubble, then the live email beside the proposed one." },
       { id: "messages-billing--invoice", label: "Billing", look: "The invoice puts the amount and the due day in one block above the Pay button; the receipt comes for card, check, Venmo and cash, each with what we did, and the refund is a prototype." },
       { id: "messages-archive-of-every-live-email--receipt-with-visit-report", label: "The receipt email with what we did", look: "The checked items and the photos under the money; an unchecked item is never shown, and with the invoice's Include the visit report box left unchecked the section is absent." },
-      { id: "messages-season-pass--purchase-confirmation", label: "Season Pass", look: "The purchase confirmation, the renewal offer with its Unsubscribe link and the cancel message." },
+      { id: "messages-season-pass--purchase-confirmation", label: "Season Pass", look: "The purchase confirmation and the cancel message." },
       { id: "messages-season-pass--preference-request", label: "The Preference request", look: "A prototype: the text and the email ask when you would like the visit, with the three choices and one sentence about scheduling, and a link to that visit's page." },
       { id: "messages-marketing--tips-email", label: "Marketing", look: "The layout of the tips email with its Unsubscribe footer; the words are placeholders for Ryan to write." },
       { id: "messages-account--sign-in", label: "Account", look: "The sign-in link with the address to copy if the button fails." },

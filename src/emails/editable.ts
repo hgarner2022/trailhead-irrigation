@@ -1,7 +1,7 @@
 // The words the office may change (Settings › Messages), pure like the rest of src/emails so the admin screen, the
 // API and the senders share one definition. The office edits the day-of voice (date set, date moved, the two-week
-// check, the day before, on the way) and the invoice reminder text; receipts, invoices, card, cancel, purchase and
-// renewal carry money and consent wording and are never edited (docs/plans/2026-11-18-messages-design.md section 5).
+// check, the day before, on the way) and the invoice reminder text; receipts, invoices, card, cancel and purchase
+// carry money and consent wording and are never edited (docs/plans/2026-11-18-messages-design.md section 5).
 import { ACCOUNT_NAME } from "./format"
 
 export type Channel = "sms" | "email"
