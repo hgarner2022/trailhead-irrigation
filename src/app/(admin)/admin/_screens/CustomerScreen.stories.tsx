@@ -37,7 +37,9 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   const withNora: AdminData = id === "c-nora" ? { ...base, clients: [...base.clients, nora] } : base
   const data: AdminData = { ...withNora, clients: withNora.clients.map((c) => (c.id === id ? { ...c, ...mark } : c)) }
   const client = data.clients.find((c) => c.id === id)!
-  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], createdAt: "2026-04-14T15:00:00Z", tech })
+  // Dana has texted back once: her reply sits in the Messages card as Replied by text (from the shared inbox, `conversations.get`)
+  const replies = id === "c-dana" ? [{ id: "in-dana", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:20:00Z" }] : []
+  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], replies, createdAt: "2026-04-14T15:00:00Z", tech })
   const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
@@ -46,7 +48,15 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   )
 }
 
-export const SeasonPass: Story = { name: "Season Pass customer", globals: laptop, render: () => render("c-dana", false, [invoice]), play: async ({ canvas }) => expect(await canvas.findByRole("heading", { level: 1, name: "Dana Reed" })).toBeInTheDocument() }
+export const SeasonPass: Story = {
+  name: "Season Pass customer",
+  globals: laptop,
+  render: () => render("c-dana", false, [invoice]),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Dana Reed" })).toBeInTheDocument()
+    await expect(canvas.getAllByText("Replied by text").length).toBeGreaterThan(0)
+  },
+}
 export const SeasonPassPhone: Story = { name: "Season Pass customer, phone", globals: phone, render: () => render("c-dana", false, [invoice]) }
 export const NewCustomer: Story = { name: "New customer", globals: laptop, render: () => render("c-nora", false, []), play: async ({ canvas }) => expect(await canvas.findByText("No jobs yet")).toBeInTheDocument() }
 export const NewCustomerPhone: Story = { name: "New customer, phone", globals: phone, render: () => render("c-nora", false, []) }

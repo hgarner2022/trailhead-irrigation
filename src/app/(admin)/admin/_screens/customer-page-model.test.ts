@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { collectOf, consentOf, customerPageOf, propertyFacts, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, propertyFacts, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
 import type { JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
@@ -89,6 +89,20 @@ describe("collectOf, what Collect payment takes", () => {
     expect(collectOf(undefined, [row({ owed: 0, money: "paid" })])).toBeUndefined()
     expect(page({ tech: true, invoices: [invoice()] }).collect).toBeUndefined()
     expect(page({ invoices: [invoice()] }).collect).toMatchObject({ invoice: { id: "inv1" } })
+  })
+})
+
+describe("the customer's replies in the Messages card", () => {
+  const replies = [
+    { id: "in1", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z" },
+    { id: "out1", direction: "out" as const, body: "Trailhead: see you Thursday.", at: "2026-11-11T17:00:00Z" },
+  ]
+  it("takes only the customer's own texts, as inbound rows, beside what we sent", () => {
+    expect(repliesOf("c-dana", replies)).toEqual([{ id: "in1", clientId: "c-dana", channel: "sms", kind: "note", body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z", status: "delivered", direction: "in" }])
+    const d = page({ replies })
+    expect(d.messages.filter((m) => m.direction === "in").map((m) => m.id)).toEqual(["in1"])
+    expect(d.messages.some((m) => m.id === "out1")).toBe(false)
+    expect(page().messages.every((m) => m.direction !== "in")).toBe(true)
   })
 })
 

@@ -4,7 +4,7 @@ import type { RecordFact } from "@/components/blocks/RecordPanel"
 import { statusLabel, type PillStatus } from "@/components/blocks/StatusPill"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE, fullName, money, shortDate, shortDay, writtenDate } from "@/lib/admin/format"
-import type { AdminData, AdminPayment, Client, Consent, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
+import type { AdminData, AdminPayment, Client, Consent, Message, Pass, SoldJob, Visit, Yard } from "@/lib/admin/types"
 import { customerFactsOf } from "./customer-status-facts"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { formatPhone } from "@/lib/format/contact"
@@ -34,6 +34,18 @@ export interface ApiQuoteRow {
   createdOn: string
 }
 
+/** A text of the customer's conversation as `conversations.get` answers it. */
+export interface ApiReply {
+  id: string
+  direction: "in" | "out"
+  body: string
+  at: string
+}
+
+/** The customer's own texts as rows of the Messages card ("Replied by text"), the way the prototype's card lists them beside what we sent. */
+export const repliesOf = (customerId: string, replies: readonly ApiReply[]): Message[] =>
+  replies.filter((r) => r.direction === "in").map((r) => ({ id: r.id, clientId: customerId, channel: "sms", kind: "note", body: r.body, at: r.at, status: "delivered", direction: "in" }))
+
 export interface CustomerPageInput {
   /** the customer's row in the admin's shaped data */
   client: Client
@@ -43,6 +55,8 @@ export interface CustomerPageInput {
   today: string
   invoices: readonly ApiInvoiceRow[]
   quotes: readonly ApiQuoteRow[]
+  /** the customer's conversation in the shared inbox (`conversations.get`): only their own texts to us are taken, ours are already in the shaped data */
+  replies?: readonly ApiReply[]
   /** when the customer was added, ISO */
   createdAt: string
   /** a technician: no money, no card, no unpaid total */
@@ -196,7 +210,7 @@ export function seasonLinksOf(passes: readonly Pass[], jobs: readonly Pick<SoldJ
 }
 
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
-export function customerPageOf({ client, data, today, invoices, quotes, createdAt, tech }: CustomerPageInput): CustomerPageData {
+export function customerPageOf({ client, data, today, invoices, quotes, replies = [], createdAt, tech }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
   const property = propertiesOf(client, data.passes)[0]
   const card = cardOf(client, data.passes)
@@ -270,7 +284,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
     jobs,
     quotes: customerQuotes,
     billing,
-    messages: data.messages.filter((m) => m.clientId === client.id),
+    messages: [...data.messages.filter((m) => m.clientId === client.id), ...repliesOf(client.id, replies)],
     photos: [],
     notes: (client.timeline ?? []) as TimelineLine[],
     property: propertyFacts(property),

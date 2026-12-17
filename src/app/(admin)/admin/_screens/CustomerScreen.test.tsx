@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { ToastProvider } from "@/components/blocks/Toast"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
-import { customerPageOf, type ApiInvoiceRow } from "./customer-page-model"
+import { customerPageOf, type ApiInvoiceRow, type ApiReply } from "./customer-page-model"
 import { CustomerPage, type LiveCustomer } from "./design/CustomerPage"
 import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -24,14 +24,14 @@ beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 1024px)", media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
 })
 
-function setup(opts: { tech?: boolean; data?: AdminData; invoices?: ApiInvoiceRow[]; actions?: Partial<VisitActions>; live?: Partial<LiveCustomer> } = {}) {
+function setup(opts: { tech?: boolean; data?: AdminData; invoices?: ApiInvoiceRow[]; replies?: ApiReply[]; actions?: Partial<VisitActions>; live?: Partial<LiveCustomer> } = {}) {
   const data = opts.data ?? jobsData
   const actions = { sendText: vi.fn().mockResolvedValue(ok), updateProperty: vi.fn().mockResolvedValue(ok), addNote: vi.fn().mockResolvedValue({ ok: true, data: { id: "n1", at: JOBS_TODAY, actor: "Ryan", what: "A note", kind: "note" } }), sendCardUpdateLink: vi.fn().mockResolvedValue(ok), checkDelivery: vi.fn().mockResolvedValue({ ok: true, data: 0 }), createVisit: vi.fn(), sellPass: vi.fn(), ...opts.actions } as unknown as VisitActions
   const onSaveDetails = vi.fn().mockResolvedValue(ok)
   const onRemind = vi.fn().mockResolvedValue(ok)
   const onOptOut = vi.fn().mockResolvedValue(ok)
   const client = data.clients.find((c) => c.id === "c-dana")!
-  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices: opts.invoices ?? [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: Boolean(opts.tech) })
+  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices: opts.invoices ?? [], quotes: [], replies: opts.replies, createdAt: "2026-04-14T15:00:00Z", tech: Boolean(opts.tech) })
   const first = client.properties?.[0]
   render(
     <ToastProvider>
@@ -157,6 +157,13 @@ describe("the live Customer page", () => {
     const card = within(screen.getByRole("heading", { name: "Season Pass" }).closest("section")!)
     expect(card.getByText(/^Renewed from/)).toBeInTheDocument()
     expect(card.getAllByRole("link", { name: /Season Pass 2026, TH-2026-0003/ })[0]).toHaveAttribute("href", expect.stringContaining("p-2026"))
+  })
+
+  it("lists the customer's replies in the Messages card as Replied by text, beside what we sent", () => {
+    setup({ replies: [{ id: "in1", direction: "in", body: "Gate will be unlocked.", at: "2026-11-12T16:00:00Z" }] })
+    const card = within(screen.getByRole("heading", { name: "Messages" }).closest("section")!)
+    expect(card.getAllByText("Replied by text").length).toBeGreaterThan(0)
+    expect(card.getAllByText("Gate will be unlocked.").length).toBeGreaterThan(0)
   })
 
   it("Not billed yet is a neutral line with no icon (an arrow back would read as a refund)", () => {
