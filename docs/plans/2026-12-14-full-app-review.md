@@ -117,7 +117,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 5 | Refund receipt; receipt by text. The refund receipt email built Dec 17 2026 (branch `office-gaps-b`) for card refunds; the refund text and the receipt by text are not. | Message list |
 | 6 | The "which timing do you prefer?" message to a Season Pass customer. | Message list |
 | 7 | Copy fixes from Nov 20 not applied ("right away", "It takes a minute" still in account emails). | Rule: no invented promises |
-| 8 | Messages: **Compose to a new number**; **New customer** from an unknown number; a customer's replies shown in their Messages block. The third part built Dec 17 2026 (branch `office-gaps`): the customer page's Messages card lists their replies as "Replied by text". | Prototype |
+| 8 | Messages: **Compose to a new number**; **New customer** from an unknown number; a customer's replies shown in their Messages block. The third part built Dec 17 2026 (branch `office-gaps`): the customer page's Messages card lists their replies as "Replied by text". **New customer** built Dec 17 2026 (branch `office-gaps-b`): it opens New job with the number filled in. Compose to a new number is not built (it would text a number no customer has, with no consent record). | Prototype |
 | 9 | Settings: **Time off**; "remind me N weeks before a service opens"; staff notification settings. | Design |
 
 **Different, and important**

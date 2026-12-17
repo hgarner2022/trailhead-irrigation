@@ -34,6 +34,8 @@ export interface MessagesPanelProps {
   /** whether the list was what this thread was opened from (Back goes there in place) */
   fromList?: boolean
   onBack?: () => void
+  /** a number no customer has: the drawer's "New customer" opens the app's New job with the number filled in (the prototype's way); a manager's only */
+  onNewCustomer?: (phone: string) => void
   /** milliseconds between refreshes while open; 0 turns the poll off (tests) */
   pollMs?: number
 }
@@ -43,7 +45,7 @@ const nowIso = () => new Date().toISOString()
 /** The job whose open invoice this is: the drawer carries only open invoices, so a paid one has no button. */
 const jobOfInvoice = (data: Pick<AdminData, "jobs">, invoiceId: string): string | undefined => data.jobs?.find((j) => j.invoice?.id === invoiceId)?.id
 
-export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpenConversation, onOpenList, onOpenRecord, fromList, onBack, pollMs = POLL_MS }: MessagesPanelProps) {
+export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpenConversation, onOpenList, onOpenRecord, fromList, onBack, onNewCustomer, pollMs = POLL_MS }: MessagesPanelProps) {
   const messages = useMessages()
   const paused = useTextsPaused()
   const blocked = useNumberBlocked() && !paused
@@ -190,6 +192,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
       canOpenVisit={() => true}
       onOpenVisit={(id) => onOpenRecord("visit", id)}
       onOpenInvoice={(id) => onOpenRecord("job", id)}
+      onNewCustomer={readOnly ? undefined : onNewCustomer}
       listStatus={{ loading: listState === "loading", error: listState === "error" ? listError : undefined, onRetry: () => void loadList() }}
       threadStatus={conversationId ? { loading: !here?.read && !here?.error, error: here?.error, onRetry: () => void loadThread(conversationId) } : undefined}
       threadReady={Boolean(thread)}

@@ -7,6 +7,7 @@ import { fakeActions } from "@/components/blocks/conversation-fixture"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { HomeScreen } from "./HomeScreen"
 import { RecordHost } from "./RecordHost"
+import type { VisitActions } from "./visit-actions-types"
 
 // The Messages drawer in the real admin frame (docs/plans/2026-12-04-two-way-texting-backend.md): the top bar's icon with its badge, the ONE docked panel
 // with the list, a thread, the composer pinned in its footer, and Home's "{Name} texted: ..." row that opens a thread. The actions are in memory.
@@ -19,15 +20,18 @@ const reply: Attention = { kind: "text-reply", key: "customer:c-andrea", convers
 const data: AdminData = { ...snap, clients: [...clients, ...snap.clients], attention: [reply, { ...reply, key: "phone:+17205550999", conversationId: "phone:+17205550999", message: "Unknown texted: Is this the sprinkler company?", since: "2026-12-04T15:02:00Z" }] }
 
 type Opts = Parameters<typeof fakeActions>[0]
-function Frame({ initial, opts, tech, textsPaused, children }: { initial?: { key: "messages" | "conversation"; id: string }; opts?: Opts; tech?: boolean; textsPaused?: boolean; children?: React.ReactNode }) {
+function Frame({ initial, opts, tech, textsPaused, newJob, children }: { initial?: { key: "messages" | "conversation"; id: string }; opts?: Opts; tech?: boolean; textsPaused?: boolean; newJob?: boolean; children?: React.ReactNode }) {
   return (
     <AdminShell current="home" user={{ initials: "HG", name: "Hannah" }} messages={{ actions: fakeActions({ ...opts, tech }), unread: 2, readOnly: tech }}>
-      <RecordHost data={{ ...data, textsPaused }} today={TODAY} initial={initial ? { key: initial.key, id: initial.id } : undefined} readOnly={tech}>
+      <RecordHost data={{ ...data, textsPaused }} today={TODAY} initial={initial ? { key: initial.key, id: initial.id } : undefined} readOnly={tech} visitActions={newJob ? NEW_JOB_ACTIONS : undefined}>
         {children ?? <PageHeader title="Today" context="Friday, December 4" />}
       </RecordHost>
     </AdminShell>
   )
 }
+
+/** New job's one action, in memory: the catalog's sheet logs what it would make. */
+const NEW_JOB_ACTIONS = { createVisit: async () => ({ ok: true as const, data: { id: "v-new", jobId: "j-new" } }) } as unknown as VisitActions
 
 const meta = { title: "Screens/Messages", component: Frame, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Frame>
 export default meta
@@ -132,6 +136,21 @@ export const UnknownNumber: Story = {
     await expect(canvas.queryByRole("textbox")).toBeNull()
   },
 }
+
+/** A number no customer has, where New job can be opened (the office): still no box, and New customer in its place opens New job with the number filled in. */
+export const UnknownNumberNewCustomer: Story = {
+  args: { initial: { key: "conversation", id: "phone:+17205550999" }, newJob: true },
+  ...wide,
+  play: async ({ userEvent }) => {
+    const canvas = within(document.body)
+    await userEvent.click(await canvas.findByRole("button", { name: "New customer" }))
+    const sheet = within(await canvas.findByRole("dialog", { name: "New job" }))
+    await expect(sheet.getByRole("textbox", { name: "Phone" })).toHaveValue("(720) 555-0999")
+  },
+}
+
+/** The same on a phone. */
+export const UnknownNumberNewCustomerPhone: Story = { args: { initial: { key: "conversation", id: "phone:+17205550999" }, newJob: true }, ...phone }
 
 /** Texts are paused: the box says the words go by email. */
 export const Paused: Story = { args: { initial: { key: "conversation", id: "customer:c-andrea" }, textsPaused: true }, ...wide }
