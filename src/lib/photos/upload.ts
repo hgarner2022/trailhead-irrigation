@@ -1,7 +1,7 @@
 "use client"
 
 import { upload } from "@vercel/blob/client"
-import { photoFolder, photoProblem, photoTypeOf, PHOTO_WORDS, safeFileName } from "./rules"
+import { grantFolder, grantTarget, photoFolder, photoProblem, photoTypeOf, PHOTO_WORDS, safeFileName } from "./rules"
 import type { PhotoItem } from "./types"
 
 // The browser's half of adding a photo: check the file, ask `/api/photos/upload` for a token for this visit's folder, send the file straight to the
@@ -34,6 +34,36 @@ async function sendToStore(file: File, visitId: string, link?: string): Promise<
     contentType: photoTypeOf(file),
   })
   return blob.pathname
+}
+
+async function sendWithGrant(file: File, grant: string): Promise<string> {
+  const target = grantTarget(grant)
+  if (!target) throw new Error(PHOTO_WORDS.uploadFailed)
+  const blob = await upload(`${grantFolder(target)}${safeFileName(file.name)}`, file, {
+    access: "private",
+    handleUploadUrl: "/api/photos/upload",
+    clientPayload: JSON.stringify({ grant }),
+    contentType: photoTypeOf(file),
+  })
+  return blob.pathname
+}
+
+/**
+ * The booking form's photos, sent once the booking is made: each file is checked, sent straight to the private store under the upload grant the booking answered (bound to the one visit or
+ * request it made), then `confirm` (the `bookings.addPhoto` call) writes it. One at a time, so a slow phone never races itself. Never throws; answers how many were kept.
+ */
+export async function sendBookingPhotos(files: readonly File[], grant: string, confirm: (grant: string, blobKey: string) => Promise<{ ok: boolean }>, send: (file: File, grant: string) => Promise<string> = sendWithGrant): Promise<number> {
+  let kept = 0
+  for (const file of files) {
+    if (photoProblem(file)) continue
+    try {
+      const key = await send(file, grant)
+      if ((await confirm(grant, key)).ok) kept += 1
+    } catch {
+      // a file that did not make it is left out of the count
+    }
+  }
+  return kept
 }
 
 /** Adds one file to a visit end to end. Never throws: a refused or failed file answers the words to show. */

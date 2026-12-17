@@ -9,6 +9,7 @@ import { eventsList } from "@/api/v1/events/handlers"
 import { quotesGet, quotesList } from "@/api/v1/quotes/handlers"
 import { requestsGet, requestsList } from "@/api/v1/requests/handlers"
 import { servicesList } from "@/api/v1/services/handlers"
+import { requestsPhotos } from "@/api/v1/photos/request-handlers"
 import type { ApprovedJob, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
 import type { JobChoice, ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
 import type { KnownCustomer, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
@@ -47,13 +48,15 @@ export interface RequestPageData {
 /** One request with its story, the customers it matches, and, once it became a quote, that quote's number. */
 export async function loadRequestPage(ctx: Ctx, id: string): Promise<RequestPageData> {
   const r = await callApi(ctx, requestsGet, { id })
-  const [events, data, quote, services] = await Promise.all([
+  const [events, data, quote, services, photos] = await Promise.all([
     callApi(ctx, eventsList, { about: "request", aboutId: id, limit: 50 }),
     getAdminData("live"),
     r.becameQuoteId ? callApi(ctx, quotesGet, { id: r.becameQuoteId }).catch(() => null) : Promise.resolve(null),
     callApi(ctx, servicesList, {}),
+    // the photos the request carries; the page still draws when they cannot be read
+    callApi(ctx, requestsPhotos, { id }).catch(() => ({ data: [] })),
   ])
-  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, []), quoteId: r.becameQuoteId, jobChoices: jobChoicesOf(services.data), initialPick: requestPickOf(r) }
+  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number, photos: photos.data }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, []), quoteId: r.becameQuoteId, jobChoices: jobChoicesOf(services.data), initialPick: requestPickOf(r) }
 }
 
 /** What the Quotes list and its reminder dialog read: every quote, and the day each was last reminded. */

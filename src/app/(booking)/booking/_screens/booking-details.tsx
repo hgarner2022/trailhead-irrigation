@@ -37,7 +37,7 @@ interface Shared {
   onRemovePhoto: (name: string) => void
   /** Storybook only: "Add 2 sample photos". Never in the customer screen. */
   prototype?: boolean
-  /** the live form does not take photos yet (they have no visit to belong to until it is booked): the section is left out */
+  /** the live form while the photo store is not set up: the section is left out */
   photosOff?: boolean
 }
 

@@ -62,6 +62,36 @@ export function verifyVisitLink(visitId: string, customerId: string, token: stri
   return given.length === want.length && timingSafeEqual(given, want)
 }
 
+const photoGrantSig = (kind: string, id: string, exp: number) => {
+  const { API_KEY_PEPPER } = readEnv(["API_KEY_PEPPER"])
+  return createHmac("sha256", API_KEY_PEPPER).update(`photo-grant:${kind}:${id}:${exp}`).digest("base64url").slice(0, 32)
+}
+
+/**
+ * The upload grant a booking hands back to the browser that made it: `<kind>.<id>.<expiry seconds>.<signature>`, an HMAC over the purpose, the target (one visit the booking made, or one
+ * request) and the expiry. It lets that browser add photos to that one record for a short while and nothing else: it reads nothing (not the visit, the customer or a photo), opens no
+ * page, and a grant for one record never fits another. It is made only after the booking or request exists, so a stranger can never write to the store without one.
+ */
+export function signPhotoGrant(target: { kind: "visit" | "request"; id: string }, now = new Date(), minutes = 30): string {
+  const exp = Math.floor(now.getTime() / 1000) + minutes * 60
+  return `${target.kind}.${target.id}.${exp}.${photoGrantSig(target.kind, target.id, exp)}`
+}
+
+/** The record a valid, unexpired grant names, or null for a wrong, forged, expired or another purpose's token. */
+export function readPhotoGrant(grant: string | null | undefined, now = new Date()): { kind: "visit" | "request"; id: string } | null {
+  if (!grant || grant.length > 300) return null
+  const parts = grant.split(".")
+  if (parts.length < 4) return null
+  const kind = parts[0]
+  const sig = parts[parts.length - 1]!
+  const exp = Number(parts[parts.length - 2])
+  const id = parts.slice(1, -2).join(".")
+  if ((kind !== "visit" && kind !== "request") || !id || !Number.isInteger(exp) || exp * 1000 < now.getTime()) return null
+  const want = Buffer.from(photoGrantSig(kind, id, exp))
+  const given = Buffer.from(sig)
+  return given.length === want.length && timingSafeEqual(given, want) ? { kind, id } : null
+}
+
 /** The link in a text about a visit: that visit's page, already signed in as its customer. */
 export const visitLinkUrl = (origin: string, visitId: string, customerId: string, now = new Date()) => `${origin}/account/visits/${visitId}?t=${signVisitLink(visitId, customerId, now)}`
 

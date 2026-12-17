@@ -6,6 +6,8 @@ const state = vi.hoisted(() => ({ photo: null as null | { blobKey: string; conte
 vi.mock("@/db", () => ({ db: () => ({}) }))
 vi.mock("@/api/v1/photos/authorize", () => ({ findReadablePhoto: async (_db: unknown, _id: string, contexts: (v: string) => Promise<unknown>) => { await contexts("v1"); return state.photo } }))
 vi.mock("@/lib/photos/store", () => ({ readStoredFile: async () => state.file }))
+const rp = vi.hoisted(() => ({ photo: null as null | { blobKey: string; contentType: string }, asked: 0 }))
+vi.mock("@/api/v1/photos/request-photos", () => ({ findReadableRequestPhoto: async (_db: unknown, _id: string, contexts: () => Promise<unknown>) => { rp.asked += 1; await contexts(); return rp.photo } }))
 vi.mock("../contexts", () => ({ photoContexts: async (_v: string, token?: string | null) => { state.linkSeen = token ?? null; return [] } }))
 
 import { GET } from "./route"
@@ -47,5 +49,18 @@ describe("GET /api/photos/[id]", () => {
   it("hands a text link's token to the rules, from the query only", async () => {
     await call("http://localhost/api/photos/photo_1?t=abc.def")
     expect(state.linkSeen).toBe("abc.def")
+  })
+  it("serves a request's photo by the request rule, with the same headers, never by a text link, and the same plain 404 when refused", async () => {
+    const asRequest = (url: string) => GET(new Request(url), { params: Promise.resolve({ id: "rphoto_1" }) })
+    rp.photo = { blobKey: "request-photos/r1/a.jpg", contentType: "image/png" }
+    const res = await asRequest("http://localhost/api/photos/rphoto_1?t=abc.def")
+    expect(res.status).toBe(200)
+    expect(res.headers.get("content-type")).toBe("image/png")
+    expect(res.headers.get("content-security-policy")).toBe("default-src 'none'; sandbox")
+    expect(state.linkSeen).toBeNull()
+    rp.photo = null
+    const refused = await asRequest("http://localhost/api/photos/rphoto_1")
+    expect(refused.status).toBe(404)
+    expect(await refused.text()).toBe("Not found")
   })
 })

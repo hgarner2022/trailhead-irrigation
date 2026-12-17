@@ -156,7 +156,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       setAttempted(true)
       return setPresses((n) => n + 1)
     }
-    if (step === "confirm" && onBook) return void live.press(quote || callback || !service ? null : liveSend({ service, fields, pick, plan, picks: heldPicks, prefs: heldPrefs, channel, extras, card: cardNow, termsAt, onBook, onBookPass }), () => go("done"))
+    if (step === "confirm" && onBook) return void live.press(quote || callback || !service ? null : liveSend({ service, fields, pick, plan, picks: heldPicks, prefs: heldPrefs, channel, extras, card: cardNow, termsAt, photos: photosOff ? [] : photos, onBook, onBookPass }), (r) => (setPhotos((p) => p.slice(0, r.photos ?? p.length)), go("done")))
     if (step === "card" && cardSlot && card !== "saved") return // Stripe's own form saves the card; the button waits for it
     if (termsHere) setTermsAt(new Date().toISOString())
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.

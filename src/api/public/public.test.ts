@@ -306,8 +306,10 @@ describe("what the public can reach", () => {
   it("is only the form's own calls and the three read-only lookups, and none of them a staff or own-record handler", () => {
     const source = readFileSync(fileURLToPath(new URL("../../lib/booking/server/actions.ts", import.meta.url)), "utf8")
     const formCalls = new Set([...source.matchAll(/callApi\(ctx, (\w+),/g)].map((m) => m[1]!))
-    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession", bookingsCreatePass: "bookings.createPass", bookingsPassDays: "bookings.passDays" }
+    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession", bookingsCreatePass: "bookings.createPass", bookingsPassDays: "bookings.passDays", bookingsAddPhoto: "bookings.addPhoto" }
     const formNames = new Set([...formCalls].map((id) => byIdentifier[id]))
+    // the form's photo step is its own (upload grant), never a public agent tool
+    expect(PUBLIC_TOOLS.some((t) => t.name === "bookings.addPhoto")).toBe(false)
     expect(formNames.has(undefined as never)).toBe(false)
     for (const tool of PUBLIC_TOOLS) {
       expect(formNames.has(tool.name) || PUBLIC_LOOKUPS.includes(tool.name), `${tool.name} is neither a call the booking form makes nor one of the lookups`).toBe(true)

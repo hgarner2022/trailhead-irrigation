@@ -18,4 +18,6 @@ export interface PhotoItem {
   createdAt: string
   /** the customer attached it when they booked (the booking flow's optional Add photos): staff see "Added when booked" */
   addedAtBooking?: boolean
+  /** a photo of the request the job came from (read through the request, never copied): the job page shows it with the customer's own */
+  fromRequest?: boolean
 }

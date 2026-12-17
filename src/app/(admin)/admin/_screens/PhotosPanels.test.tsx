@@ -129,6 +129,16 @@ describe("the job page's Photos", () => {
     expect(within(section).getByRole("button", { name: "Add photo" })).toBeInTheDocument()
   })
 
+  it("shows the photos of the request the job came from with the customer's, Added when booked, with no Show to customer box and no Remove", () => {
+    const fromRequest = photo(7, "office-paid", { id: "rphoto_7", addedBy: "customer", addedByName: null, byCustomer: true, canRemove: false, fromRequest: true, addedAtBooking: true })
+    view(dataWith(jobsData, [fromRequest, photo(2, "office-paid")]), jobActions(photoActions()))
+    const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
+    const theirs = within(section).getByRole("heading", { name: "From Joe" }).parentElement!
+    expect(within(theirs).getByRole("img", { name: /Joe · Added when booked/ })).toBeInTheDocument()
+    expect(within(theirs).queryByText("Show to customer")).toBeNull()
+    expect(within(theirs).queryByRole("button", { name: "Remove" })).toBeNull()
+  })
+
   it("a job with several visits keeps one group per visit and no Add photo (adding is on each visit)", () => {
     view(withReturnVisit(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), "job-e"), jobActions(photoActions()))
     const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!

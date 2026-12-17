@@ -130,7 +130,15 @@ export interface PassBookRequest {
 }
 
 /** The host's answer: booked, or the sentence to show on the review step. */
-export type BookResult = { ok: true } | { ok: false; message: string }
+export type BookResult =
+  | {
+      ok: true
+      /** the server's answer to a booking with photos: the short-lived upload grant for the visit (or request) it made; the host sends the photos with it */
+      photoGrant?: string
+      /** the host's answer to the form: how many of the picked photos were kept, for "You added 2 photos." (all of them when left out) */
+      photos?: number
+    }
+  | { ok: false; message: string }
 
 export interface BookingProgress {
   step: FormStep
@@ -177,14 +185,14 @@ export interface BookingFormProps {
   /** told on every step change with where the form is; the clickable flow story reads it */
   onStep?: (info: BookingProgress) => void
   /** the live form: makes the booking when Book is pressed on the review step, and answers whether it went through; a refusal stays on the review step with its sentence. Absent in Storybook, where nothing is saved. */
-  onBook?: (request: BookRequest) => Promise<BookResult>
+  onBook?: (request: BookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
   /** the live form: buys the Season Pass when "Reserve my Season Pass" is pressed on the review step; a refusal stays there with its sentence. Absent, a pass has no write (the stories save nothing). */
-  onBookPass?: (request: PassBookRequest) => Promise<BookResult>
+  onBookPass?: (request: PassBookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
   /** the live form: the season dates and timing numbers as the server reads them (`loadSeasonTiming`), so the form and the sale hold one rule; absent, the form reads them from the catalogue and `seasonPass` */
   timing?: SeasonTiming
   /** the live form: Stripe's card form for the card step, given what the host needs to make the session; absent in Storybook, where the card form is drawn */
   cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: () => void }) => ReactNode
-  /** the live form takes no photos yet */
+  /** no "Add photos" on the form: the live form while the photo store is not set up (the photos are sent after the booking is made, through the grant it answers) */
   photosOff?: boolean
 }
 

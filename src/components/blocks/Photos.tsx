@@ -76,7 +76,8 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
     setLast(photo.shownToCustomer)
     setShown(photo.shownToCustomer)
   }
-  const staffOwn = audience === "staff" && !photo.byCustomer && canShow
+  // a request's photo is read through the request and never shown to the customer from here
+  const staffOwn = audience === "staff" && !photo.byCustomer && !photo.fromRequest && canShow
   const toggle = async (next: boolean) => {
     setShown(next)
     setProblem("")

@@ -8,9 +8,12 @@ import type { ServiceDef } from "@/lib/services"
 import { StripeCard } from "@/app/(checkout)/season-pass/checkout/_screens/StripeCard"
 import { BookingForm } from "./_screens/BookingForm"
 import type { BookingProgress, BookRequest, PassBookRequest } from "./_screens/booking-form-types"
+import { withPhotos } from "./with-photos"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
+import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
+import { sendBookingPhotos } from "@/lib/photos/upload"
 import type { OffersFor } from "./_screens/booking-groups"
-import { beginBookingCard, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers } from "./actions"
+import { beginBookingCard, confirmBookingPhoto, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers } from "./actions"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
 // customer leaves the day step (and again on every later step), the card step is Stripe's own form, and Book on the review step makes the booking. A browser keeps one key for the whole booking: the same key
@@ -33,6 +36,8 @@ export interface BookingClientProps {
   timing?: SeasonTiming
   /** the visitor asked for the Season Pass by name (`?service=season-pass`): the pass is chosen already */
   passEntry?: boolean
+  /** the private photo store is set up here: Details offers "Add photos" (off, the section is left out) */
+  photosOn?: boolean
 }
 
 function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: () => void }) {
@@ -51,7 +56,10 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
   return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={onSaved} /> : <></>
 }
 
-export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry }: BookingClientProps) {
+/** The photos picked on Details, sent under the booking's grant: each straight to the private store, then written by `bookings.addPhoto`. */
+const sendPhotos = (files: readonly File[], grant: string) => sendBookingPhotos(files, grant, confirmBookingPhoto)
+
+export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry, photosOn = false }: BookingClientProps) {
   // What this form books today: the services set to Book a day, one visit each, and the Season Pass (requests come with Stage 2 step 3). A pass is paid by a card on file, so it is offered
   // only where the card step can save one.
   const sellsPass = Boolean(stripeKey)
@@ -97,8 +105,9 @@ export function BookingClient({ services, today, stripeKey, initialService, init
     [],
   )
 
-  const onBook = useCallback((request: BookRequest) => createBooking(request, clientKey.current, sessionRef.current), [])
-  const onBookPass = useCallback((request: PassBookRequest) => createPassBooking(request, clientKey.current, sessionRef.current), [])
+  // Book, then the photos (with-photos.ts): nothing is uploaded before the booking exists, so an abandoned booking leaves no photo anywhere.
+  const onBook = useCallback((request: BookRequest, photos?: readonly PickedPhoto[]) => withPhotos(photos, (has) => createBooking(request, clientKey.current, sessionRef.current, has), sendPhotos), [])
+  const onBookPass = useCallback((request: PassBookRequest, photos?: readonly PickedPhoto[]) => withPhotos(photos, (has) => createPassBooking(request, clientKey.current, sessionRef.current, has), sendPhotos), [])
 
   return (
     <BookingForm
@@ -113,7 +122,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       onBookPass={onBookPass}
       timing={timing}
       passEntry={passEntry && sellsPass ? { zones: initialZones } : undefined}
-      photosOff
+      photosOff={!photosOn}
       initial={{ ...(initialService ? { service: initialService } : {}), ...(initialZones ? { fields: { zones: initialZones } } : {}) }}
       cardSlot={({ email, firstName, lastName, onSaved }) =>
         stripeKey ? <LiveCard stripeKey={stripeKey} clientKey={clientKey.current} sessionRef={sessionRef} email={email} firstName={firstName} lastName={lastName} onSaved={onSaved} /> : <></>

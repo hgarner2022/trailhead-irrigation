@@ -9,6 +9,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { selfCustomerId } from "../portal/self"
 import { isTech } from "../visible"
 import type { PhotoOutType } from "./schemas"
+import { markBooked, requestPhotosForJobs } from "./request-photos"
 
 // Who may see, add and delete a photo. One place, read by `photos.*`, the upload-token route and the serving route, so they never disagree:
 //   an admin and a write key: every photo of the organization;
@@ -134,7 +135,9 @@ export async function loadAdminPhotos(ctx: Ctx, limit = 3000): Promise<PhotoOutT
     .where(and(eq(s.photo.organizationId, ctx.organizationId), isNull(s.photo.deletedAt), mine))
     .orderBy(desc(s.photo.createdAt), desc(s.photo.id))
     .limit(limit)
-  return shapePhotos(ctx, rows.reverse(), new Map())
+  // the customer's booking photos read "Added when booked"; a request's photos are shown on the job it became, read through the request (never for a tech, who sees no request)
+  const own = await markBooked(ctx, await shapePhotos(ctx, rows.reverse(), new Map()))
+  return [...own, ...(await requestPhotosForJobs(ctx, null))]
 }
 
 /** The names of the people behind some staff `added_by` emails, in one query. */

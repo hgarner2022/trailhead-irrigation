@@ -6,6 +6,10 @@ import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsPassDays } from "@/api/v1/bookings/handlers"
 import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
+import { bookingsAddPhoto } from "@/api/v1/photos/request-handlers"
+import { signPhotoGrant } from "@/lib/messaging/tokens"
+import { PHOTO_GRANT_MINUTES, PHOTO_WORDS } from "@/lib/photos/rules"
+import { photosConfigured } from "@/lib/photos/store"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { PHONE_DISPLAY } from "@/lib/nav"
 import { SERVICE_ZIPS, serviceability } from "@/lib/places"
@@ -96,13 +100,29 @@ export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: str
   consent: { termsAccepted: true as const, termsVersion: r.consent.termsVersion, marketingEmail: r.consent.marketingEmail },
 })
 
-export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+/** Book one service. `withPhotos`: the browser holds photos to send, so the answer carries the upload grant for the visit the booking made (or the request it became). */
+export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
-    await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
-    return { ok: true }
+    const out = await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
+    if (!withPhotos) return { ok: true }
+    const grant = out.status === "booked" ? await visitGrant(ctx, out.visitId, r.email) : grantFor(ctx, { kind: "request", id: out.requestId })
+    return grant ? { ok: true, photoGrant: grant } : { ok: true }
   } catch (error) {
     return { ok: false, message: problemWords(error) }
   }
+}
+
+/** The upload grant for a record the booking just made (`signPhotoGrant`), or none while photos are not set up. */
+const grantFor = (ctx: Ctx, target: { kind: "visit" | "request"; id: string }): string | undefined => (photosConfigured() ? signPhotoGrant(target, ctx.now, PHOTO_GRANT_MINUTES) : undefined)
+
+/**
+ * The grant for a booked visit, only when the person booking is the visit's customer by the email they typed. A booking at an address already on file with a different email books as that
+ * property's customer (booker.ts); their photos would then appear on someone else's visit as that customer's own, so no grant is given and the photos stay in the browser.
+ */
+async function visitGrant(ctx: Ctx, visitId: string, email: string): Promise<string | undefined> {
+  const [row] = await ctx.db.select({ email: s.customer.email }).from(s.visit).innerJoin(s.customer, eq(s.customer.id, s.visit.customerId)).where(and(eq(s.visit.id, visitId), eq(s.visit.organizationId, ctx.organizationId)))
+  if (!row?.email || row.email.trim().toLowerCase() !== email.trim().toLowerCase()) return undefined
+  return grantFor(ctx, { kind: "visit", id: visitId })
 }
 
 type PassKind = "turn-on" | "inspection" | "blowout"
@@ -146,11 +166,24 @@ export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: st
   consent: { termsAccepted: true as const },
 })
 
-export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+/** Reserve a Season Pass. `withPhotos`: the photos go on the pass's first visit, by the same grant and the same rule as a single booking. */
+export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
-    await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId))
-    return { ok: true }
+    const out = await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId))
+    const first = out.visits[0]?.visitId
+    const grant = withPhotos && first ? await visitGrant(ctx, first, r.email) : undefined
+    return grant ? { ok: true, photoGrant: grant } : { ok: true }
   } catch (error) {
     return { ok: false, message: problemWords(error) }
+  }
+}
+
+/** Records one photo the booking browser sent through its grant (`bookings.addPhoto`); true when it is kept. */
+export async function addBookingPhoto(ctx: Ctx, grant: string, blobKey: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    await callApi(ctx, bookingsAddPhoto, { grant, blobKey })
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, message: error instanceof ApiError && Object.values(PHOTO_WORDS).includes(error.message as never) ? error.message : PHOTO_WORDS.uploadFailed }
   }
 }

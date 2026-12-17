@@ -55,9 +55,13 @@ export function VisitPhotos({ data, visitId, visitDone, readOnly, actions }: Com
   )
 }
 
+/** The photos of the request a job came from, for a job with no visit yet (a job made from an approved quote): they have no visit to sit on, so they are read by the job's id. */
+const requestOnly = (data: Pick<AdminData, "photos">, jobId: string | undefined) => (jobId ? (data.photos ?? []).filter((p) => p.fromRequest && p.jobId === jobId) : [])
+
 /** Whether the job page's Photos card is drawn: a one-visit job always has one (the crew adds to it, or it says photos are not set up), a job with several only when something was added. */
-export function showJobPhotos(data: Pick<AdminData, "photos">, visits: readonly Visit[], canceled: boolean): boolean {
+export function showJobPhotos(data: Pick<AdminData, "photos">, visits: readonly Visit[], canceled: boolean, jobId?: string): boolean {
   if (!data.photos) return false
+  if (visits.length === 0) return requestOnly(data, jobId).length > 0
   const has = data.photos.some((p) => visits.some((v) => v.id === p.visitId))
   return visits.length === 1 ? has || !canceled : has
 }
@@ -69,15 +73,16 @@ export function showJobPhotos(data: Pick<AdminData, "photos">, visits: readonly 
  */
 function OneVisitPhotos({ data, visit, first, canceled, readOnly, actions }: Common & { visit: Visit; first: string; canceled: boolean }) {
   const photos = data.photos!.filter((p) => p.visitId === visit.id)
-  const theirs = photos.filter((p) => p.byCustomer)
-  const ours = photos.filter((p) => !p.byCustomer)
+  // the customer's own, and what they sent with the request this job came from (read through the request)
+  const theirs = photos.filter((p) => p.byCustomer || p.fromRequest)
+  const ours = photos.filter((p) => !p.byCustomer && !p.fromRequest)
   const configured = data.photosConfigured !== false
   return (
     <div className="flex flex-col gap-5" data-slot="job-photos">
       {theirs.length > 0 && (
         <div className="flex flex-col gap-2">
           <SectionHeading id="photos-theirs-h">{`From ${first}`}</SectionHeading>
-          <Photos bare heading={`From ${first}`} customerName={first} photos={theirs} audience="staff" configured={configured} canShow={!readOnly} className="[&_ul]:mt-0" />
+          <Photos bare heading={`From ${first}`} customerName={first} photos={theirs} audience="staff" configured={configured} canShow={false} className="[&_ul]:mt-0" />
         </div>
       )}
       {!canceled && (
@@ -104,8 +109,15 @@ function OneVisitPhotos({ data, visit, first, canceled, readOnly, actions }: Com
 }
 
 /** Every visit's photos on the job (the job page): a one-visit job is grouped From the customer and Ours, with Add photo; a job with several has one group per visit that has any, and adding is on each visit's own panel. */
-export function JobPhotos({ data, visits, readOnly, actions, headless, first = "Customer", canceled = false }: Common & { visits: Visit[]; /** inside a card with its own title */ headless?: boolean; /** the customer's first name, for "From Andrea" */ first?: string; canceled?: boolean }) {
-  if (!showJobPhotos(data, visits, canceled)) return null
+export function JobPhotos({ data, visits, jobId, readOnly, actions, headless, first = "Customer", canceled = false }: Common & { visits: Visit[]; /** the job's id: a job with no visit yet still shows what came with its request */ jobId?: string; /** inside a card with its own title */ headless?: boolean; /** the customer's first name, for "From Andrea" */ first?: string; canceled?: boolean }) {
+  if (!showJobPhotos(data, visits, canceled, jobId)) return null
+  if (visits.length === 0)
+    return (
+      <div className="flex flex-col gap-2" data-slot="job-photos">
+        <SectionHeading id="photos-theirs-h">{`From ${first}`}</SectionHeading>
+        <Photos bare heading={`From ${first}`} customerName={first} photos={requestOnly(data, jobId)} audience="staff" configured={data.photosConfigured !== false} canShow={false} className="[&_ul]:mt-0" />
+      </div>
+    )
   if (visits.length === 1) return <OneVisitPhotos data={data} visit={visits[0]!} first={first} canceled={canceled} readOnly={readOnly} actions={actions} />
   return (
     <section aria-labelledby={headless ? undefined : "job-photos"} data-slot="job-photos">

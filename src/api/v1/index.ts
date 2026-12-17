@@ -22,6 +22,7 @@ import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handler
 import { paymentsChargeCard } from "./payments/charge"
 import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate } from "./people/handlers"
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
+import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
 import { propertiesUpdate } from "./properties/handlers"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./quotes/handlers"
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
@@ -51,7 +52,7 @@ export const handlers: AnyHandler[] = [
   alertsDismiss,
   apiKeysList, apiKeysCreate, apiKeysRevoke,
   areasList, areasCreate, areasUpdate, areasDelete,
-  bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel,
+  bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel, bookingsAddPhoto,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
   customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,
@@ -67,7 +68,7 @@ export const handlers: AnyHandler[] = [
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
-  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive,
+  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
   quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,

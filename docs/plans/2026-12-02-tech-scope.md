@@ -69,6 +69,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `areas.delete` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `areas.list` | GET `read` | Yes | Reference data: no customer record is named or returned. | sweep (answer holds nothing of a colleague's) |
 | `areas.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.addPhoto` | POST `write` | No | Refused: the booking browser's own second step (a photo through its upload grant); a tech adds a visit photo with `photos.add`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.cancel` | POST `write` | No | Refused: the legacy alias of `jobs.cancel`, which a tech uses instead. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.create` | POST `write` | No | Refused (not implemented; the checkout's). | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.createPass` | POST `write` | No | Refused: the public booking form's Season Pass sale; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
@@ -139,7 +140,9 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `photos.update` | PATCH `write` | No | Refused: showing a photo to the customer stays the office's (`access.ts`). | `keeps the admin-only calls closed to a tech`; sweep |
 | `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
+| `requests.addPhoto` | POST `write` | No | Refused: a tech sees no request, so adds no photo to one. | `keeps the admin-only calls closed to a tech`; sweep |
 | `requests.createJob` | POST `write` | No | Refused: a tech sees no request (Dec 16 2026); the office makes a job of one. | `keeps the admin-only calls closed to a tech`; sweep |
+| `requests.photos` | GET `read` | No | Refused: a tech sees no request, so no request photo; on a job a request's photos are left out of a tech's `photos.listForJob` and `AdminData.photos` too. | `keeps the admin-only calls closed to a tech`; sweep; `request-photos.test` |
 | `schedule.check` | POST `read` | Yes, own records | `refs` names the visit, the property and the person: a colleague's answers not found for the whole call. Only reports; writes nothing. | sweep |
 | `schedule.findTime` | GET `read` | Yes, own rows | `refs` names the property, the person and the visit; the rows are cut to the tech's own schedule (`canSeePerson`), so no colleague is named and the neighbour line and the conflict words come from the tech's own visits only. Writes nothing. | sweep (the answer holds nothing of a colleague's) |
 | `schedule.day` | GET `read` | Yes, own records | `inScope` on the visit; a person filter must be themselves. | `edits, moves, confirms and notes their visit`; sweep |

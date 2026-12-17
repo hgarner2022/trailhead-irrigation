@@ -10,8 +10,20 @@ import { apiDb, ORG } from "@/api/test-helpers"
 import type { BookRequest, PassBookRequest } from "@/app/(booking)/booking/_screens/booking-form-types"
 import { givenConsent } from "@/lib/consent/given"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
-import { beginBookingCard, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers, problemWords, zipOf } from "./actions"
+import { readPhotoGrant } from "@/lib/messaging/tokens"
+import { addBookingPhoto, beginBookingCard, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers, problemWords, zipOf } from "./actions"
 
+// the photo store is mocked: nothing reaches the real one
+const { blobFiles } = vi.hoisted(() => ({ blobFiles: new Map<string, { size: number; contentType: string }>() }))
+vi.mock("@vercel/blob", () => ({
+  head: async (key: string) => {
+    const f = blobFiles.get(key)
+    if (!f) throw new Error("not found")
+    return f
+  },
+  del: async (key: string) => void blobFiles.delete(key),
+  get: async () => null,
+}))
 const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
 vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
@@ -55,6 +67,31 @@ describe("the booking page's server logic", () => {
     // two people work the day, so a second visitor may hold the same time with the other person; a third finds none left
     expect(await holdBookingSlot(ctx("198.51.100.31"), { clientKey: "page-hold-key-2", serviceKey: "repair", town: "Erie", ...pick })).toBe(true)
     expect(await holdBookingSlot(ctx("198.51.100.32"), { clientKey: "page-hold-key-3", serviceKey: "repair", town: "Erie", ...pick })).toBe(false)
+  })
+
+  it("answers an upload grant for the visit it booked only when photos are coming, the store is set up and the email is the visit customer's own; the grant adds a photo there and nowhere else", async () => {
+    vi.stubEnv("API_KEY_PEPPER", "test-pepper")
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "test-token")
+    const offers = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-23", until: "2027-05-05" })
+    const at = (i: number) => ({ day: offers[i]!.day, start: offers[i]!.times[0]!.start })
+    // no photos: no grant
+    await expect(makeBooking(ctx("198.51.100.60"), request({ ...at(1), email: "photo.none@example.com", street: "61 Photo Ave" }), "page-photo-key-0", null)).resolves.toEqual({ ok: true })
+    const made = await makeBooking(ctx("198.51.100.61"), request({ ...at(2), email: "photo.owner@example.com", street: "62 Photo Ave" }), "page-photo-key-1", null, true)
+    expect(made).toEqual({ ok: true, photoGrant: expect.stringMatching(/^visit\./) })
+    const grant = (made as { photoGrant: string }).photoGrant
+    const visitId = readPhotoGrant(grant, new Date("2027-04-20T15:00:00Z"))!.id
+    const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, visitId))
+    const [owner] = await db.select().from(s.customer).where(eq(s.customer.id, visit!.customerId))
+    expect(owner!.email).toBe("photo.owner@example.com")
+    blobFiles.set(`photos/${visitId}/a.jpg`, { size: 1000, contentType: "image/jpeg" })
+    expect(await addBookingPhoto(ctx("198.51.100.62"), grant, `photos/${visitId}/a.jpg`)).toEqual({ ok: true })
+    expect(await addBookingPhoto(ctx("198.51.100.62"), grant, "photos/another-visit/a.jpg")).toEqual({ ok: false, message: "Upload failed. Try again." })
+    expect(await db.select().from(s.photo).where(eq(s.photo.visitId, visitId))).toEqual([expect.objectContaining({ addedBy: "customer", blobKey: `photos/${visitId}/a.jpg` })])
+    // the same address with another email books as that customer: no grant, so nothing of this person lands on their visit
+    await expect(makeBooking(ctx("198.51.100.63"), request({ ...at(3), email: "someone.else@example.com", street: "62 Photo Ave" }), "page-photo-key-2", null, true)).resolves.toEqual({ ok: true })
+    // the store not set up: no grant
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "")
+    await expect(makeBooking(ctx("198.51.100.64"), request({ ...at(4), email: "photo.nostore@example.com", street: "64 Photo Ave" }), "page-photo-key-3", null, true)).resolves.toEqual({ ok: true })
   })
 
   it("books from the form's request, and a refusal is a sentence", async () => {

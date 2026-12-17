@@ -5,7 +5,7 @@ import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { bookingFormEnabled } from "@/lib/flags"
-import { GENERIC, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
+import { GENERIC, addBookingPhoto, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
@@ -38,10 +38,10 @@ export async function beginBookingCard(q: { clientKey: string; email: string; fi
   return begin(await ctx(), q)
 }
 
-/** Book: the answers, then the messages queued by the booking go out after the response. */
-export async function createBooking(request: BookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+/** Book: the answers, then the messages queued by the booking go out after the response. `withPhotos`: the answer carries the upload grant for the photos the browser holds. */
+export async function createBooking(request: BookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   if (closed()) return { ok: false, message: GENERIC }
-  const result = await makeBooking(await ctx(), request, clientKey, sessionId)
+  const result = await makeBooking(await ctx(), request, clientKey, sessionId, withPhotos)
   if (result.ok) after(() => drain(db(), handlers))
   return result
 }
@@ -61,9 +61,15 @@ export async function holdPassSlots(q: { clientKey: string; zones: number; town:
 }
 
 /** Reserve my Season Pass: the sale, then the messages it queued go out after the response. */
-export async function createPassBooking(request: PassBookRequest, clientKey: string, sessionId: string | null): Promise<BookResult> {
+export async function createPassBooking(request: PassBookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   if (closed()) return { ok: false, message: GENERIC }
-  const result = await makePassBooking(await ctx(), request, clientKey, sessionId)
+  const result = await makePassBooking(await ctx(), request, clientKey, sessionId, withPhotos)
   if (result.ok) after(() => drain(db(), handlers))
   return result
+}
+
+/** One photo the booking browser sent to the store under its grant: written on the visit (or request) the booking made. */
+export async function confirmBookingPhoto(grant: string, blobKey: string): Promise<{ ok: boolean }> {
+  if (closed()) return { ok: false }
+  return addBookingPhoto(await ctx(), grant, blobKey)
 }

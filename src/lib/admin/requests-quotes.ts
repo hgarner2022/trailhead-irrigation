@@ -2,6 +2,8 @@ import { formatPhone } from "@/lib/format/contact"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 import type { EventOutType } from "@/api/v1/events/schemas"
+import type { RequestPhotoOutType } from "@/api/v1/photos/schemas"
+import type { PhotoItem } from "@/lib/photos/types"
 import type { ApprovedJob, Channel, QuoteLine, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
 import type { ArchiveReason, KnownCustomer, QuoteArchiveReason, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
 import { SERVICE_CHOICES, type JobChoice, type ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
@@ -22,8 +24,14 @@ export const dayAt = (day: string): string => `${day}T12:00:00Z`
 
 const when = (events: readonly Pick<EventOutType, "kind" | "at">[], kind: string): string | undefined => events.find((e) => e.kind === kind)?.at
 
-/** A request as the Requests screens read it. `events` are the request's own (for the moments it was archived or became a quote), `quoteNumber` the number of the quote it became. */
-export function requestDataOf(r: RequestOutType, o: { events?: readonly Pick<EventOutType, "kind" | "at">[]; quoteNumber?: string } = {}): RequestData {
+/** A request's photo as the Photos block reads it: staff view, the customer's own ("Added when booked" when they sent it with the request), never removable from here. */
+export const requestPhotoItem = (p: RequestPhotoOutType): PhotoItem => ({
+  id: p.id, visitId: "", jobId: "", customerId: "", url: p.url, contentType: p.contentType, bytes: p.bytes, addedBy: p.addedBy, addedByName: p.addedByName,
+  byCustomer: p.byCustomer, shownToCustomer: false, checklistItemId: null, canRemove: false, createdAt: p.createdAt, addedAtBooking: p.byCustomer, fromRequest: true,
+})
+
+/** A request as the Requests screens read it. `events` are the request's own (for the moments it was archived or became a quote), `quoteNumber` the number of the quote it became, `photos` what it carries. */
+export function requestDataOf(r: RequestOutType, o: { events?: readonly Pick<EventOutType, "kind" | "at">[]; quoteNumber?: string; photos?: readonly RequestPhotoOutType[] } = {}): RequestData {
   const events = o.events ?? []
   return {
     id: r.id,
@@ -38,7 +46,7 @@ export function requestDataOf(r: RequestOutType, o: { events?: readonly Pick<Eve
     town: r.town ?? "",
     service: r.serviceName ?? "",
     words: r.words ?? "",
-    photos: [],
+    photos: (o.photos ?? []).map(requestPhotoItem),
     seen: r.state !== "new",
     ...(r.becameQuoteId ? { becameQuote: { quoteId: o.quoteNumber ?? r.becameQuoteId, customerId: r.customerId ?? "", at: when(events, "request.became-quote") ?? r.receivedAt } } : {}),
     ...(r.becameJobId ? { becameJob: { jobId: r.becameJobId, customerId: r.customerId ?? "", at: when(events, "request.became-job") ?? r.receivedAt } } : {}),
