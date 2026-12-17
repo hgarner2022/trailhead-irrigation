@@ -56,7 +56,7 @@ export interface MirrorJob { id: string; clientId: string | null; jobberUrl: str
 export interface MirrorQuote { id: string; clientName: string | null; town: Town | null; total: number | null; sentAt: Date | null; status: Quote["status"] | null; jobberUrl: string | null }
 export interface MirrorInvoice { id: string; clientName: string | null; total: number | null; issuedAt: Date | null; dueAt: Date | null; status: Invoice["status"] | null; jobberUrl: string | null }
 /** A `job` row as live.ts reads it. `kind` is the derived kind (`loadJobKinds`); the stage, price and notes are worked out here from the lines, the visits and the events. */
-export interface JobRow { id: string; customerId: string; kind: SoldJob["kind"]; legacyPassId?: string | null; source: SoldJob["source"]; passNumber?: string | null; soldOn: string | null; quoteSentOn: string | null; quoteAcceptedOn: string | null; cancelledAt: Date | null; createdAt?: Date }
+export interface JobRow { id: string; customerId: string; kind: SoldJob["kind"]; legacyPassId?: string | null; renewsJobId?: string | null; source: SoldJob["source"]; passNumber?: string | null; soldOn: string | null; quoteSentOn: string | null; quoteAcceptedOn: string | null; cancelledAt: Date | null; createdAt?: Date }
 export interface LineRow { id: string; jobId: string; visitId: string | null; name: string; description: string | null; quantity: number; unitPrice: number; taxable: boolean; cancelledAt: Date | null }
 /** A payment row (`charge`) as live.ts reads it: refunds are negative; `attempt` numbers a visit's tries. */
 export interface PaymentRow { id: string; jobId: string | null; visitId: string | null; amount: number; method: string; status: string; paidOn: string | null; refundsPaymentId: string | null; reference?: string | null; attempt: number; createdAt: Date }
@@ -367,7 +367,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       ...(i.lineRows ? { lines: lines.map((l) => ({ id: l.id, name: l.name, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, ...(l.description ? { description: l.description } : {}), ...(l.cancelledAt ? { cancelledAt: iso(l.cancelledAt) } : {}), ...(l.visitId ? { visitId: l.visitId } : {}) })), total, payments, money } : {}),
       ...(total > 0 ? { price: total } : {}), ...(note ? { notes: note } : {}), ...(j.soldOn ? { soldOn: j.soldOn } : {}),
       ...(j.quoteSentOn ? { quoteSentOn: j.quoteSentOn } : {}), ...(j.quoteAcceptedOn ? { quoteAcceptedOn: j.quoteAcceptedOn } : {}),
-      ...(pass ? { passId: pass.id, passNumber: j.passNumber ?? pass.number } : {}), ...(j.legacyPassId ? { legacyPassId: j.legacyPassId } : {}),
+      ...(pass ? { passId: pass.id, passNumber: j.passNumber ?? pass.number } : {}), ...(j.legacyPassId ? { legacyPassId: j.legacyPassId } : {}), ...(j.renewsJobId ? { renewsJobId: j.renewsJobId } : {}),
       visitIds: i.visits.filter((v) => v.jobId === j.id).map((v) => v.id),
     }
   })

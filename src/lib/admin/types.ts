@@ -279,6 +279,8 @@ export interface SoldJob {
   /** the id the job's pass had before the pass became the job; an old link or alert key still opens it */
   legacyPassId?: string
   passNumber?: string
+  /** a Season Pass carried on from an earlier season: that season's pass job (`renews_job_id`) */
+  renewsJobId?: string
   /** the Mountain day the job was sold (`sold_on`), "2026-11-03"; absent while a pass is pending or a quote has not been accepted */
   soldOn?: string
   /** the days a quote went out and was accepted, when they have */

@@ -59,7 +59,7 @@ This is the biggest gap. The calendar is real. The brain behind it is the older,
 | 3 | The **Late** banner on a job ("This visit was Tue, Nov 10 and was never marked complete"). Built Dec 17 2026 (branch `office-gaps`), with "Late" beside the pill; the prototype's "Mark complete or Skip." is left out (the live buttons are Mark complete, Move, Not complete). | Prototype |
 | 4 | **New quote** from New job. | Prototype |
 | 5 | **Deposits** on a job. | Prototype; see Quotes |
-| 6 | Season Pass job: **Renewed from / Renewed as** link. | Prototype |
+| 6 | Season Pass job: **Renewed from / Renewed as** link. Built Dec 17 2026 (branch `office-gaps`) where the prototype has it, on the customer page's Season Pass card (the job page has none in the prototype either). | Prototype |
 | 7 | Photos the customer added when booking, shown on the job. | Prototype (booking photos are off) |
 
 **Different**

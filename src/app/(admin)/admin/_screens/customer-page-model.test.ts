@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { collectOf, consentOf, customerPageOf, propertyFacts, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, propertyFacts, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
 import type { JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
@@ -89,6 +89,28 @@ describe("collectOf, what Collect payment takes", () => {
     expect(collectOf(undefined, [row({ owed: 0, money: "paid" })])).toBeUndefined()
     expect(page({ tech: true, invoices: [invoice()] }).collect).toBeUndefined()
     expect(page({ invoices: [invoice()] }).collect).toMatchObject({ invoice: { id: "inv1" } })
+  })
+})
+
+describe("seasonLinksOf, Renewed from and Renewed as", () => {
+  const now = jobsData.passes.find((p) => p.id === "p-office")!
+  const last = { ...now, id: "p-2026", number: "TH-2026-0003", season: 2026, status: "lapsed" as const }
+  const renewed = (): AdminData => ({ ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] })
+  it("links a pass to the season it carried on from, and that season to it", () => {
+    const { from, as } = seasonLinksOf([now, last], [{ id: "p-office", renewsJobId: "p-2026" }])
+    expect(from("p-office")).toEqual({ season: 2026, number: "TH-2026-0003", jobId: "p-2026" })
+    expect(as("p-2026")).toEqual({ season: now.season, number: "TH-2027-0014", jobId: "p-office" })
+    expect(from("p-2026")).toBeUndefined()
+    expect(as("p-office")).toBeUndefined()
+  })
+  it("names no season the customer does not hold", () => {
+    expect(seasonLinksOf([now], [{ id: "p-office", renewsJobId: "someone-elses" }]).from("p-office")).toBeUndefined()
+  })
+  it("fills the Season Pass card's links and the earlier season's", () => {
+    const d = page({ data: renewed() })
+    if (d.area.kind !== "pass") throw new Error("a pass")
+    expect(d.area.renewedFrom).toMatchObject({ number: "TH-2026-0003" })
+    expect(d.area.earlier).toEqual([expect.objectContaining({ number: "TH-2026-0003", renewedAs: expect.objectContaining({ number: "TH-2027-0014" }) })])
   })
 })
 

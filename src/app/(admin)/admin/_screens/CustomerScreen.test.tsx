@@ -150,6 +150,15 @@ describe("the live Customer page", () => {
     await waitFor(() => expect(refundPayment).toHaveBeenCalledWith("pay-joe"))
   })
 
+  it("the Season Pass card says which season it was renewed from, as a link to that pass's job", () => {
+    const now = jobsData.passes.find((p) => p.id === "p-office")!
+    const last = { ...now, id: "p-2026", number: "TH-2026-0003", season: 2026, status: "lapsed" as const }
+    setup({ data: { ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] } })
+    const card = within(screen.getByRole("heading", { name: "Season Pass" }).closest("section")!)
+    expect(card.getByText(/^Renewed from/)).toBeInTheDocument()
+    expect(card.getAllByRole("link", { name: /Season Pass 2026, TH-2026-0003/ })[0]).toHaveAttribute("href", expect.stringContaining("p-2026"))
+  })
+
   it("Not billed yet is a neutral line with no icon (an arrow back would read as a refund)", () => {
     setup()
     const line = document.querySelector('[data-slot="settled-line"]')!

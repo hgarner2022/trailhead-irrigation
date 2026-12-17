@@ -13,7 +13,7 @@ import { INVOICE_LIST_WORDS } from "@/lib/money/words"
 import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { receiptNumber } from "@/emails/format"
 import type { PillData } from "./design/job-fixtures"
-import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea } from "./design/customer-types"
+import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea, SeasonLink } from "./design/customer-types"
 import { INVOICE_PILL } from "./invoices/invoices-model"
 import { jobRows, type JobRow } from "./jobs-model"
 import { cardOf, propertiesOf, unpaidOf } from "./customers-model"
@@ -180,6 +180,21 @@ export function collectOf(open: ApiInvoiceRow | undefined, rows: readonly JobRow
   return owed ? { jobId: owed.id, jobName: owed.title, unpaid: owed.owed } : undefined
 }
 
+/**
+ * The prototype's "Renewed from" and "Renewed as" on the Season Pass card: the season a pass carried on from (its job's `renews_job_id`) and the season that carried
+ * on from it, each only when that pass is the customer's and on the page.
+ */
+export function seasonLinksOf(passes: readonly Pass[], jobs: readonly Pick<SoldJob, "id" | "renewsJobId">[]): { from: (id: string) => SeasonLink | undefined; as: (id: string) => SeasonLink | undefined } {
+  const link = (id: string | undefined): SeasonLink | undefined => {
+    const p = id ? passes.find((x) => x.id === id) : undefined
+    return p ? { season: p.season, number: p.number, jobId: p.id } : undefined
+  }
+  return {
+    from: (id) => link(jobs.find((j) => j.id === id)?.renewsJobId),
+    as: (id) => link(jobs.find((j) => j.renewsJobId === id && passes.some((p) => p.id === j.id))?.id),
+  }
+}
+
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
 export function customerPageOf({ client, data, today, invoices, quotes, createdAt, tech }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
@@ -219,9 +234,10 @@ export function customerPageOf({ client, data, today, invoices, quotes, createdA
 
   const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today, archivedAt: client.archivedAt })
 
-  const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status) }))
+  const { from, as } = seasonLinksOf(passes, soldJobs)
+  const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status), ...(as(p.id) ? { renewedAs: as(p.id)! } : {}) }))
   const area: PassArea = pass
-    ? { kind: "pass", jobId: pass.id, pass, facts: seasonFacts(pass, undefined, false) as RecordFact[], card: cardWords(pass), earlier }
+    ? { kind: "pass", jobId: pass.id, pass, facts: seasonFacts(pass, undefined, false) as RecordFact[], card: cardWords(pass), earlier, ...(from(pass.id) ? { renewedFrom: from(pass.id)! } : {}), ...(as(pass.id) ? { renewedAs: as(pass.id)! } : {}) }
     : { kind: "sell", label: "Get a Season Pass", line: "", earlier }
 
   const phone = client.phone ?? ""
