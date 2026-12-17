@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
 import * as s from "@/db/schema"
 import { customersCreate } from "@/api/v1/customers/handlers"
-import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines } from "@/api/v1/quotes/handlers"
+import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesUpdateLines } from "@/api/v1/quotes/handlers"
 import { requestsArchive, requestsCreateJob, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
 import type { ArchiveReasonKey } from "@/lib/admin/requests-quotes"
 import { act, nothing, type ActionOutcome } from "./act"
@@ -59,6 +59,9 @@ export interface LineIn {
 /** A Draft quote's lines, replaced. */
 export const saveQuoteLines = async (id: string, lines: LineIn[]): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, quotesUpdateLines, { id, lines })))
 
+/** A Draft quote's deposit: whole dollars, a percent of the total, or null for none. */
+export const saveQuoteDeposit = async (id: string, deposit: { amount: number } | { percent: number } | null): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, quotesSetDeposit, { id, deposit })))
+
 /** Change service: the service's name on the quote and the line it is priced from, in one press. */
 export const changeQuoteService = async (id: string, serviceName: string, lines: LineIn[], at: number): Promise<ActionOutcome> =>
   act(async (ctx) => {
@@ -82,10 +85,10 @@ export const reviseQuote = async (id: string): Promise<ActionOutcome<{ id: strin
     return { id: q.id, number: q.number }
   })
 
-/** Mark approved after a call: the job is made. Answers the job's id. */
-export const markQuoteApproved = async (id: string, tell: boolean): Promise<ActionOutcome<{ jobId: string | null }>> =>
+/** Mark approved after a call: the job is made, and a deposit handed over (check, cash or Venmo) is recorded on it. Answers the job's id. */
+export const markQuoteApproved = async (id: string, tell: boolean, deposit?: { how: "check" | "cash" | "venmo"; reference?: string }): Promise<ActionOutcome<{ jobId: string | null }>> =>
   act(async (ctx) => {
-    const q = await callApi(ctx, quotesMarkApproved, { id, tell })
+    const q = await callApi(ctx, quotesMarkApproved, { id, tell, ...(deposit ? { deposit } : {}) })
     return { jobId: q.jobId }
   })
 

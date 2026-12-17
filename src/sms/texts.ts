@@ -78,8 +78,8 @@ export const visitCancelledByUsText = (d: CanceledByUsData, o?: TextOptions) => 
 
 const dollarsOf = (n: number) => `$${n.toLocaleString("en-US")}`
 
-/** The facts a quote text is built from (`src/lib/portal/quote-words.ts`, Hannah's words); the data row is the quote email's. A quote has no deposit yet, so none is named. */
-const quoteFacts = (d: QuoteData): QuoteFacts => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollarsOf(d.total), number: d.number, link: d.quoteUrl })
+/** The facts a quote text is built from (`src/lib/portal/quote-words.ts`, Hannah's words); the data row is the quote email's. The deposit is named only when the quote asks for one. */
+const quoteFacts = (d: QuoteData): QuoteFacts & { depositPaid?: boolean } => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollarsOf(d.total), ...(d.deposit ? { deposit: dollarsOf(d.deposit) } : {}), number: d.number, link: d.quoteUrl, depositPaid: d.depositPaid })
 
 /** The text that carries a quote's link, sent only when a person presses Send. Not edited by the office. */
 export const quoteSendText = (d: QuoteData, o?: TextOptions) => `${quoteText(quoteFacts(d))}${tail(o)}`

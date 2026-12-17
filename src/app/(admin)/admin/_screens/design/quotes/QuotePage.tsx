@@ -65,7 +65,7 @@ export interface QuotePageViewProps {
   photos?: PhotoItem[]
   /** the quote's story from the events, newest first; the prototype's own history lines when left out */
   timeline?: TimelineLine[]
-  /** the live page: no deposit anywhere (deposits are not built), the channel is the one the API picks, a reminder takes no extra line, and the story has no note box */
+  /** the live page: the channel is the one the API picks, a reminder takes no extra line, and the story has no note box */
   live?: boolean
   /** a dialog a story opens at once; a line is `{ line: "new" }` or a line's id */
   initialDialog?: Dialog
@@ -196,7 +196,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
         {...quoteHeading({ number: q.id, service: q.service, customer: q.customer, detail: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "Made by the office" })}
         badges={<StatusPill status={pill.status} label={pill.label} size="lg" />}
         notice={notice ? <Notice tone="page" role="status">{notice}</Notice> : undefined}
-        band={<SummaryBand items={quoteBand(q, { deposits: !live })} />}
+        band={<SummaryBand items={quoteBand(q)} />}
         asideLabel="About this quote"
         actions={actionsBar}
         aside={
@@ -213,7 +213,6 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
           <QuoteEditor
             quote={q}
             autoFocusPrice={autoFocusPrice}
-            deposits={!live}
             sendOnPhone={phone}
             onPrice={actions.price}
             onCancelLine={(id) => actions.setLineCanceled(id, true)}
@@ -225,7 +224,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
           />
         ) : (
           <>
-            <QuoteCard quote={q} now={now} deposits={!live} />
+            <QuoteCard quote={q} now={now} />
             <QuoteLines quote={q} />
           </>
         )}

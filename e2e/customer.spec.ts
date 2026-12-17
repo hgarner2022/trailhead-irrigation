@@ -1,5 +1,5 @@
 import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
-import { expect, payLink, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test } from "./fixtures"
+import { expect, payLink, payStripeSession, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test } from "./fixtures"
 
 // 1. A customer signs in by emailed link and reads their account.
 test("a customer asks for a sign-in link, signs in, reads Home and Visits and opens a visit", async ({ page }) => {
@@ -162,3 +162,84 @@ test("a customer opens a quote's signed link, approves it, and the office sees t
   await expect(office.getByRole("link", { name: new RegExp(`Tom Okafor approved quote ${quote.number}, \\$1,200`) })).toBeVisible()
   await office.context().close()
 })
+
+// 9b. A quote that asks for a deposit: "Approve and pay" hands the customer to Stripe, a closed card page approves nothing, and the payment approves the quote exactly once,
+// whether the customer's return or the webhook comes first. The sent quote is written the way `quotes.send` leaves it, with its deposit fixed as dollars.
+test("a customer approves a quote with a deposit by paying it: nothing is approved until the payment went through, and it is approved and recorded once", async ({ page, browser }) => {
+  const grace = CUSTOMERS.grace
+  const quote = { id: "quo_e2e_grace_deposit", number: "Q-2099-0003" }
+  const lines = JSON.stringify([{ name: "Roofline lights", description: "Front of the house.", quantity: 1, unitPrice: 900, taxable: false }, { name: "Porch columns", description: null, quantity: 1, unitPrice: 300, taxable: false }])
+  await sql(
+    "insert into quote (id, organization_id, customer_id, property_id, number, created_by, service_name, lines, amount, tax, total, deposit_amount, created_on, sent_on, sent_via) values ($1, 'org_trailhead', $2, $3, $4, $5, 'Christmas lights', $6::jsonb, 1200, 0, 1200, 300, $7, $7, 'none')",
+    [quote.id, grace.id, `prop_${grace.id}`, quote.number, OWNER.email, lines, dayFromToday(-1)],
+  )
+  const link = quoteLink(quote.id, quote.number)
+  const jobs = async () => (await sql<{ n: string }>("select count(*)::text as n from job where quote_id = $1", [quote.id]))[0]?.n
+  const deposits = () => sql<{ amount: number; method: string; status: string }>("select amount, method, status::text from charge where customer_id = $1 and stripe_payment_intent_id = 'pi_e2e_grace_deposit'", [grace.id])
+
+  await page.goto(link)
+  await expect(page.getByRole("heading", { level: 1, name: "Your quote" })).toBeVisible()
+  await expect(page.getByText("Deposit due when you approve")).toBeVisible()
+  await expect(page.getByText("$300", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0)
+
+  // Approve and pay: the customer is handed to Stripe's card page for exactly the deposit
+  await page.getByRole("button", { name: "Approve and pay $300" }).click()
+  await page.waitForURL(/checkout\.stripe\.com\/c\/pay\/(cs_test_e2e_\d+)/)
+  const sessionId = page.url().match(/cs_test_e2e_\d+/)?.[0]
+  expect(sessionId).toBeTruthy()
+  const session = (await stripeCalls()).filter((c) => c.method === "POST" && c.path === "/v1/checkout/sessions").at(-1)
+  expect(session?.form["mode"]).toBe("payment")
+  expect(session?.form["line_items[0][price_data][unit_amount]"]).toBe("30000")
+  expect(session?.form["line_items[0][price_data][product_data][name]"]).toBe(`Deposit for quote ${quote.number}`)
+  expect(session?.form["metadata[purpose]"]).toBe("quote")
+  expect(session?.form["metadata[quoteId]"]).toBe(quote.id)
+  expect(session?.form["saved_payment_method_options[payment_method_save]"]).toBe("enabled")
+  expect(session?.form["success_url"]).toContain(`/quote/${quote.number}?token=`)
+  expect(session?.form["success_url"]).toMatch(/&paid=1$/)
+
+  // the customer closes the card page and comes back, even to the address a payer is returned to: nothing is approved and nothing is written
+  await page.goto(`${link}&paid=1`)
+  await expect(page.getByRole("button", { name: "Approve and pay $300" })).toBeVisible()
+  expect(await jobs()).toBe("0")
+  expect(await deposits()).toEqual([])
+  // pressing again hands back the same card page, never a second one
+  await page.getByRole("button", { name: "Approve and pay $300" }).click()
+  await page.waitForURL(new RegExp(`checkout\\.stripe\\.com/c/pay/${sessionId}$`))
+  expect((await stripeCalls()).filter((c) => c.method === "POST" && c.path === "/v1/checkout/sessions" && c.form["metadata[quoteId]"] === quote.id)).toHaveLength(1)
+
+  // the customer pays, and is back on the quote page before any webhook has arrived: the page reads the session and says what is true
+  await payStripeSession(sessionId!, "pi_e2e_grace_deposit")
+  await page.goto(`${link}&paid=1`)
+  await expect(page.getByText("Approved", { exact: true })).toBeVisible()
+  await expect(page.getByText(/^We sent a receipt for your \$300 deposit to g\*\*\*@e2e-customers\.test\.$/)).toBeVisible()
+  await expect(page.getByRole("link", { name: "View the receipt" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Approve/ })).toHaveCount(0)
+  expect(await jobs()).toBe("1")
+  expect(await deposits()).toEqual([{ amount: 300, method: "card_now", status: "succeeded" }])
+  const [approved] = await sql<{ outcome: string; decided_by: string; job_id: string; deposit_payment_id: string | null }>("select outcome, decided_by, job_id, deposit_payment_id from quote where id = $1", [quote.id])
+  expect(approved).toMatchObject({ outcome: "approved", decided_by: "customer" })
+  expect(approved?.deposit_payment_id).toBeTruthy()
+
+  // the webhook arrives afterwards, twice: still one job and one payment, on that job
+  for (const id of ["evt_e2e_grace_deposit", "evt_e2e_grace_deposit"]) {
+    const response = await postStripe({
+      id, object: "event", type: "checkout.session.completed", api_version: "2025-01-01", created: Math.floor(Date.now() / 1000),
+      data: { object: { id: sessionId, object: "checkout.session", mode: "payment", status: "complete", payment_status: "paid", payment_intent: "pi_e2e_grace_deposit", customer: "cus_e2e_stripe", amount_total: 30000, metadata: { purpose: "quote", quoteId: quote.id } } },
+    })
+    expect(response.status).toBe(200)
+  }
+  await page.reload()
+  await expect(page.getByText("Approved", { exact: true })).toBeVisible()
+  expect(await jobs()).toBe("1")
+  expect(await deposits()).toHaveLength(1)
+  expect(await sql<{ amount: number }>("select amount from charge where job_id = $1", [approved!.job_id])).toEqual([{ amount: 300 }])
+
+  // the office: the Home row for the approval, and the job reads the deposit as paid toward its total
+  const office = await (await browser.newContext()).newPage()
+  await signIn(office, OWNER.email, "/admin")
+  await settled(office)
+  await expect(office.getByRole("link", { name: new RegExp(`Grace Lindqvist approved quote ${quote.number}, \\$1,200`) })).toBeVisible()
+  await office.context().close()
+})
+

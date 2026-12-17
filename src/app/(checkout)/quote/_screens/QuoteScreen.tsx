@@ -32,7 +32,7 @@ export interface QuoteScreenProps {
   onApprove?: () => void
   onDecline?: () => void
   onAddCard?: () => void
-  /** the live page has no card step yet (deposits and saved cards are not built): false leaves "Add your card" out. Default true, the prototype. */
+  /** the live page has no "Add your card" step (the saved-card page is not built): false leaves it out. Default true, the prototype. */
   addCard?: boolean
   /** a decision is on its way: the two buttons wait */
   pending?: boolean
@@ -115,9 +115,12 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard, addCard }: Pick<Qu
       <p data-slot="quote-next" className="mt-2 text-base text-foreground">{ryanSetsDayLine(quote.channel)}</p>
       {depositPaid && quote.deposit ? (
         <>
-          <p data-slot="quote-receipt-line" className="mt-2 text-base text-foreground">
-            {`We sent a receipt for your ${money(quote.deposit)} deposit to ${quote.email}.`}
-          </p>
+          {/* only when there is an address the receipt went to (the live page: a customer with no email gets none) */}
+          {quote.email && (
+            <p data-slot="quote-receipt-line" className="mt-2 text-base text-foreground">
+              {`We sent a receipt for your ${money(quote.deposit)} deposit to ${quote.email}.`}
+            </p>
+          )}
           {quote.depositPaymentId && (
             <Button asChild variant="outline" size="lg" className="mt-4 w-full">
               <Link href={receiptPath(quote.depositPaymentId)}>View the receipt</Link>

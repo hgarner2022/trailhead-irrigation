@@ -522,7 +522,9 @@ describe("the customer's own link", () => {
     const view = await callApi(asLink(q.id), quotesView, { id: q.id })
     expect(view).toMatchObject({ number: q.number, firstName: "Andrea", serviceName: "Christmas lights", total: 1200, status: "open", decidedOn: null })
     expect(view.lines.map((l) => l.name)).toEqual(["Roofline lights", "Porch columns"])
-    expect(Object.keys(view).sort()).toEqual(["address", "amount", "decidedOn", "firstName", "id", "lines", "number", "serviceName", "status", "tax", "total"])
+    expect(Object.keys(view).sort()).toEqual(["address", "amount", "decidedOn", "deposit", "depositPaid", "depositPaymentId", "firstName", "id", "lines", "number", "receiptEmail", "serviceName", "status", "tax", "total"])
+    // a quote with no deposit says so and names no address
+    expect(view).toMatchObject({ deposit: null, depositPaid: false, depositPaymentId: null, receiptEmail: null })
     expect(JSON.stringify(view)).not.toMatch(/c100|createdBy|customerId|requestId/)
   })
 

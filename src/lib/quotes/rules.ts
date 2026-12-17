@@ -60,6 +60,38 @@ export function quoteMoney(lines: readonly QuoteLine[], rule: TaxRule): { amount
   return { amount, tax, total: amount + tax }
 }
 
+export interface DepositFacts {
+  /** whole dollars, typed as dollars or fixed at send; null when none or typed as a percent on a Draft */
+  depositAmount: number | null
+  /** the percent it was typed as; null when it was typed as dollars */
+  depositPercent: number | null
+}
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`
+
+/**
+ * The deposit a quote asks for, in whole dollars, against `total` (the quote's total as the quote computes it, sales tax included): the dollars typed, or the percent of the
+ * total rounded to the dollar. Null for none. A Draft is read this way every time (its lines may still change); sending fixes the dollars.
+ */
+export function depositOfQuote(total: number, d: DepositFacts): number | null {
+  if (d.depositPercent !== null && d.depositAmount === null) return Math.round((total * d.depositPercent) / 100)
+  return d.depositAmount
+}
+
+/** What is wrong with a deposit, in the Quote editor's own words, or empty: more than $0, never above the total, whole dollars. */
+export function depositProblem(total: number, d: DepositFacts): string {
+  if (d.depositAmount === null && d.depositPercent === null) return ""
+  if (d.depositPercent !== null) {
+    if (!(d.depositPercent > 0)) return "A deposit is more than 0%."
+    if (d.depositPercent > 100) return "A deposit cannot be more than 100% of the total."
+  }
+  const amount = depositOfQuote(total, d)!
+  if (!Number.isInteger(amount)) return "Use whole dollars."
+  if (amount <= 0) return d.depositPercent !== null ? "That percent comes to less than $1." : "A deposit is more than $0."
+  if (amount > total) return `A deposit cannot be more than the total, ${usd(total)}.`
+  return ""
+}
+
 export type RequestState = "new" | "seen" | "archived"
 
 export interface RequestFacts {

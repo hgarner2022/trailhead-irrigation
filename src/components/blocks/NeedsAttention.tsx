@@ -53,6 +53,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "provider-limit": { icon: Clock, tone: "bg-stone text-muted-foreground", name: "Drive times" },
   "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
   "quote-decided": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote decided" },
+  "quote-deposit": { icon: ClipboardList, tone: "bg-warning/10 text-warning", name: "Deposit" },
   scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
 }
@@ -60,7 +61,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
 /** The record a row is about, and the address of its own page: the row opens that record in the one panel over Home (docs/plans/2026-11-18-admin-holistic-design.md, 5.1) and a link opened in a new tab goes to the page. */
 export function attentionRecord(item: Attention): { kind: RecordKey; id: string; href: string } | undefined {
   // a request or a quote is a page of its own, never a panel: its row is a plain link to it (`attentionHref`)
-  if (item.kind === "quote-request" || item.kind === "quote-decided") return undefined
+  if (item.kind === "quote-request" || item.kind === "quote-decided" || item.kind === "quote-deposit") return undefined
   // a customer's reply opens its thread in the Messages drawer (the whole row is the link: no button repeats it)
   if (item.kind === "text-reply" && item.conversationId) return { kind: "conversation", id: item.conversationId, href: `/admin?conversation=${encodeURIComponent(item.conversationId)}` }
   if (item.kind === "overdue" && item.jobId) return { kind: "job", id: item.jobId, href: jobUrl(item.jobId) }
@@ -76,6 +77,8 @@ export function attentionHref(item: Attention): string | undefined {
   // a new request opens its page; a decided quote opens its page (which links the job it made)
   if (item.kind === "quote-request" && item.key) return `/admin/requests/${encodeURIComponent(item.key)}`
   if (item.kind === "quote-decided" && item.key) return `/admin/quotes/${encodeURIComponent(item.key)}`
+  // a deposit nobody was waiting for opens its quote (the key is `<quote id>:<payment id>`)
+  if (item.kind === "quote-deposit" && item.key) return `/admin/quotes/${encodeURIComponent(item.key.split(":")[0]!)}`
   const record = attentionRecord(item)
   if (record) return record.href
   // a customer's text opens its conversation (the Messages drawer or tab); the host takes the press

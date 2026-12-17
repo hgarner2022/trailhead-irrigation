@@ -13,6 +13,17 @@ export interface StripeCall {
 export const calls: StripeCall[] = []
 let counter = 0
 
+/** The Checkout Sessions the app opened, as Stripe would answer them when asked again: open and unpaid until a spec says the pretend customer paid (`paySession`). */
+const sessions = new Map<string, Record<string, unknown>>()
+
+/** The pretend customer paid on Stripe's page: the session reads complete and paid from now on, as `checkout.sessions.retrieve` would answer it. */
+export function paySession(id: string, paymentIntent: string): boolean {
+  const session = sessions.get(id)
+  if (!session) return false
+  sessions.set(id, { ...session, status: "complete", payment_status: "paid", payment_intent: paymentIntent, url: null })
+  return true
+}
+
 async function readForm(req: IncomingMessage): Promise<Record<string, string>> {
   const chunks: Buffer[] = []
   for await (const chunk of req) chunks.push(chunk as Buffer)
@@ -38,7 +49,29 @@ export async function fakeStripe(req: IncomingMessage, res: ServerResponse): Pro
   if (req.method === "POST" && path === "/checkout/sessions") {
     counter += 1
     const id = `cs_test_e2e_${counter}`
-    return json(res, 200, { id, object: "checkout.session", url: `https://checkout.stripe.com/c/pay/${id}`, mode: form.mode ?? "payment", metadata: { ...Object.fromEntries(Object.entries(form).filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) } }), true
+    const session = {
+      id, object: "checkout.session", url: `https://checkout.stripe.com/c/pay/${id}`, mode: form.mode ?? "payment", status: "open", payment_status: "unpaid", customer: form.customer ?? null,
+      amount_total: Number(form["line_items[0][price_data][unit_amount]"] ?? 0) || null,
+      metadata: { ...Object.fromEntries(Object.entries(form).filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) },
+    }
+    sessions.set(id, session)
+    return json(res, 200, session), true
+  }
+  // The session the app holds, read again (a quote's deposit: "is it paid, is the page still open?").
+  const held = path.match(/^\/checkout\/sessions\/(cs_[\w-]+)$/)
+  if (req.method === "GET" && held) {
+    const session = sessions.get(held[1]!)
+    if (!session) return json(res, 404, { error: { type: "invalid_request_error", message: `No such checkout.session: ${held[1]}` } }), true
+    return json(res, 200, session), true
+  }
+  // Closing a session (a quote revised, archived, declined or approved by hand; an invoice canceled).
+  const closing = path.match(/^\/checkout\/sessions\/(cs_[\w-]+)\/expire$/)
+  if (req.method === "POST" && closing) {
+    const session = sessions.get(closing[1]!)
+    if (!session) return json(res, 404, { error: { type: "invalid_request_error", message: `No such checkout.session: ${closing[1]}` } }), true
+    const expired = { ...session, status: session.status === "complete" ? "complete" : "expired", url: null }
+    sessions.set(closing[1]!, expired)
+    return json(res, 200, expired), true
   }
   const intent = path.match(/^\/payment_intents\/(pi_[\w-]+)$/)
   if (req.method === "GET" && intent) {

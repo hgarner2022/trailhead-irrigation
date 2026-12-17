@@ -100,7 +100,7 @@ export interface InvoiceData extends Base {
   /** the visit report (checklist, notes, photos), present when the invoice's `include_report` is on */
   report?: import("./visit-report").VisitReportData
 }
-/** A quote the office sent (or sent a reminder of, or the customer approved): the frozen lines, the total, the number and the signed quote link. A quote has no deposit yet. */
+/** A quote the office sent (or sent a reminder of, or the customer approved): the frozen lines, the total, the deposit when the quote asks for one, the number and the signed quote link. */
 export interface QuoteData extends Base {
   /** "Q-2027-0007" */
   number: string
@@ -113,6 +113,10 @@ export interface QuoteData extends Base {
   /** the sales tax; its row shows only above zero (0 while no sales tax is collected) */
   tax?: number
   total: number
+  /** whole dollars due when the customer approves; absent when the quote asks for none (and on every row queued before quotes had deposits) */
+  deposit?: number
+  /** the deposit arrived with the approval: the confirmation says it was received */
+  depositPaid?: boolean
   /** the signed quote link */
   quoteUrl: string
 }

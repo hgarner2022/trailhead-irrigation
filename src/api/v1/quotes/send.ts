@@ -5,19 +5,19 @@ import { readAppUrl } from "@/lib/env"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { baseData } from "@/lib/messaging/data"
 import { messageChannel, queueMessage, type MessageKind } from "@/lib/messaging/queue"
-import { canQuote, quoteMoney, quoteStateOf } from "@/lib/quotes/rules"
+import { canQuote, depositOfQuote, depositProblem, quoteMoney, quoteStateOf } from "@/lib/quotes/rules"
 import type { QuoteData } from "@/emails/types"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { today } from "../shared"
 import { loadQuote, quoteLinkOf, taxRuleFor, type QuoteRow } from "./queries"
 
-/** The message's arguments: the frozen lines, the tax, the total, the number and the signed quote link. */
-export function quoteData(origin: string, customer: { firstName: string; email: string | null }, quote: QuoteRow, address: string): QuoteData {
+/** The message's arguments: the frozen lines, the tax, the total, the deposit when the quote asks for one (and whether it was received), the number and the signed quote link. */
+export function quoteData(origin: string, customer: { firstName: string; email: string | null }, quote: QuoteRow, address: string, o: { depositPaid?: boolean } = {}): QuoteData {
   return {
     ...baseData(origin, customer), number: quote.number, serviceName: quote.serviceName, address,
     lines: quote.lines.map((l) => ({ name: l.name, amount: l.quantity * l.unitPrice, quantity: l.quantity, unitPrice: l.unitPrice })),
-    ...(quote.tax > 0 ? { tax: quote.tax } : {}), total: quote.total, quoteUrl: quoteLinkOf(quote) ?? `${origin}/quote/${quote.number}`,
+    ...(quote.tax > 0 ? { tax: quote.tax } : {}), total: quote.total, ...(quote.depositAmount ? { deposit: quote.depositAmount, ...(o.depositPaid ? { depositPaid: true } : {}) } : {}), quoteUrl: quoteLinkOf(quote) ?? `${origin}/quote/${quote.number}`,
   }
 }
 
@@ -33,14 +33,14 @@ export async function peopleOf(ctx: Ctx, quote: Pick<QuoteRow, "customerId" | "p
 }
 
 /** Queues one quote message (a text by the customer's mobile, else email) with the key given, once. Returns whether a row was added. */
-export async function queueQuoteMessage(ctx: Ctx, kind: Extract<MessageKind, "quote" | "quote-reminder" | "quote-approved">, quote: QuoteRow, key: string): Promise<boolean> {
+export async function queueQuoteMessage(ctx: Ctx, kind: Extract<MessageKind, "quote" | "quote-reminder" | "quote-approved">, quote: QuoteRow, key: string, o: { depositPaid?: boolean } = {}): Promise<boolean> {
   const { customer, property } = await peopleOf(ctx, quote)
-  return queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind, key, data: quoteData(readAppUrl(), customer, quote, property.address) as unknown as Record<string, unknown> })
+  return queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind, key, data: quoteData(readAppUrl(), customer, quote, property.address, o) as unknown as Record<string, unknown> })
 }
 
 /**
  * Sends a Draft quote: at least one line has a price, the lines and what they come to (the tax by Settings › Billing, per line) are fixed as they are now, it is sent today
- * (Mountain), and one message with the quote link goes out by the customer's mobile or email. `tell: false` is "Send without telling" (Ryan called and will hand over the link himself).
+ * (Mountain), the deposit (when one was set) is fixed as whole dollars against that total (more than $0, never above it), and one message with the quote link goes out by the customer's mobile or email. `tell: false` is "Send without telling" (Ryan called and will hand over the link himself).
  * Done once: the Draft becomes Sent in one update that only a Draft passes, so two presses send one message. A customer who cannot be reached is refused before anything is written.
  */
 export async function sendQuote(ctx: Ctx, quoteId: string, tell: boolean): Promise<QuoteRow> {
@@ -52,14 +52,17 @@ export async function sendQuote(ctx: Ctx, quoteId: string, tell: boolean): Promi
   const channel = await messageChannel(ctx.db, customer, "quote")
   if (tell && !channel) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the quote to.`)
   const money = quoteMoney(quote.lines, await taxRuleFor(ctx))
+  // The deposit is against the total as the quote computes it (the lines with their sales tax), and is fixed as dollars with the lines.
+  const problem = depositProblem(money.total, quote)
+  if (problem) throw new ApiError("unprocessable", problem, [{ path: "deposit", message: problem }])
   const [sent] = await ctx.db
     .update(s.quote)
-    .set({ ...money, sentOn: today(ctx), sentVia: tell ? (channel === "sms" ? "text" : "email") : "none", updatedAt: ctx.now })
+    .set({ ...money, depositAmount: depositOfQuote(money.total, quote), sentOn: today(ctx), sentVia: tell ? (channel === "sms" ? "text" : "email") : "none", updatedAt: ctx.now })
     .where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId), isNull(s.quote.sentOn), isNull(s.quote.archivedAt)))
     .returning()
   if (!sent) throw new ApiError("conflict", "This quote was already sent")
   if (tell) await queueQuoteMessage(ctx, "quote", sent, `quote-${sent.id}`)
-  await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: sent.id, customerId: sent.customerId, jobId: sent.jobId, kind: "quote.sent", detail: { number: sent.number, total: sent.total, via: sent.sentVia }, who: whoOf(ctx), at: ctx.now })
+  await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: sent.id, customerId: sent.customerId, jobId: sent.jobId, kind: "quote.sent", detail: { number: sent.number, total: sent.total, via: sent.sentVia, ...(sent.depositAmount ? { deposit: sent.depositAmount } : {}) }, who: whoOf(ctx), at: ctx.now })
   return sent
 }
 

@@ -15,7 +15,8 @@ export const paidDay = (at: Date) => denver.format(at)
 
 export interface PaymentRowInput {
   organizationId: string
-  jobId: string
+  /** null only for money that arrived for a quote that was no longer open (a deposit paid as the quote was revised, archived or declined): a payment on the customer, with no job */
+  jobId: string | null
   visitId?: string | null
   customerId: string
   /** whole dollars; negative for a refund */

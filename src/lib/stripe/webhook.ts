@@ -3,6 +3,7 @@ import { and, desc, eq, isNotNull, isNull } from "drizzle-orm"
 import type Stripe from "stripe"
 import { callApi } from "@/api/core/call"
 import { passesActivate } from "@/api/v1/passes/handlers"
+import { applyQuoteDeposit } from "@/api/v1/quotes/deposit"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { ctxForJob } from "@/lib/admin/api-ctx"
@@ -28,7 +29,13 @@ export async function organizationOfEvent(db: Database, event: Stripe.Event): Pr
   const obj = event.data.object as unknown as { id?: string; metadata?: Record<string, string> | null }
   const passId = obj.metadata?.passId
   const invoiceId = obj.metadata?.invoiceId
+  const quoteId = obj.metadata?.quoteId
   if (event.type === "checkout.session.completed" || event.type.startsWith("payment_intent.")) {
+    // A quote's deposit session and its payment intent both carry the quote's id (`startQuoteDeposit` sets it on each).
+    if (quoteId) {
+      const [quote] = await db.select({ org: s.quote.organizationId }).from(s.quote).where(eq(s.quote.id, quoteId))
+      if (quote) return quote.org
+    }
     // An invoice's session and its payment intent both carry the invoice id (the pay page sets it on each).
     if (invoiceId) {
       const [bill] = await db.select({ org: s.invoice.organizationId }).from(s.invoice).where(eq(s.invoice.id, invoiceId))
@@ -76,6 +83,8 @@ export async function handleStripeEvent(db: Database, stripe: Stripe, organizati
       const session = event.data.object
       if (session.metadata?.purpose === "card-update") await applyCardUpdate(db, stripe, session.id, now, organizationId)
       else if (session.metadata?.purpose === "invoice") await applyInvoicePayment(db, stripe, organizationId, session, origin, now)
+      // A quote's deposit: the payment is what approves the quote (one job, once) and is written on that job.
+      else if (session.metadata?.purpose === "quote") await applyQuoteDeposit(await ctxForJob(organizationId, { database: () => db, now: () => now }), stripe, session, origin)
       else if (session.metadata?.purpose === "pass-setup" && session.metadata.passId) {
         const ctx = await ctxForJob(organizationId, { database: () => db, now: () => now })
         await callApi(ctx, passesActivate, { id: session.metadata.passId, setupSessionId: session.id })

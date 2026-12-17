@@ -35,6 +35,12 @@ export async function stripeCalls(): Promise<{ method: string; path: string; for
   return (await fetch(`${STACK_ORIGIN}/__e2e/stripe-calls`)).json() as Promise<{ method: string; path: string; form: Record<string, string> }[]>
 }
 
+/** The pretend customer pays on Stripe's page: from now on the pretend Stripe answers that session as complete and paid, with `intent` as its payment. No webhook is sent; a spec posts that itself. */
+export async function payStripeSession(sessionId: string, intent: string): Promise<void> {
+  const response = await fetch(`${STACK_ORIGIN}/__e2e/stripe-pay?session=${encodeURIComponent(sessionId)}&intent=${encodeURIComponent(intent)}`, { method: "POST" })
+  if (!response.ok) throw new Error(`the pretend Stripe has no session ${sessionId}`)
+}
+
 /**
  * Signs `email` in the way a person would after pressing the link in their email, without an inbox: the sign-in email is blocked by practice mode
  * (and could never reach a mailbox here), so this writes the one-time token Auth.js would have stored (hashed with the secret, as Auth.js does) and opens

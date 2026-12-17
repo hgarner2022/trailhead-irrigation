@@ -11,7 +11,7 @@ const request = (over: Partial<RequestOutType> = {}): RequestOutType => ({
 const quote = (over: Partial<QuoteOutType> = {}): QuoteOutType => ({
   id: "q1", number: "Q-2026-0007", state: "draft", customerId: "c1", propertyId: "p1", requestId: "rq1", jobId: null, createdBy: "ryan@example.com", serviceName: "Christmas lights", words: "The roofline.",
   lines: [{ name: "Roofline", description: "All of it", quantity: 1, unitPrice: 900, taxable: true, serviceKey: "lights" }, { name: "Trees", description: null, quantity: 2, unitPrice: 150, taxable: false, serviceKey: null }],
-  amount: 1200, tax: 0, total: 1200, createdOn: "2026-12-09", sentOn: null, sentVia: null, decidedOn: null, outcome: null, decidedBy: null, replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2026-12-09T15:00:00.000Z", ...over,
+  amount: 1200, tax: 0, total: 1200, deposit: null, createdOn: "2026-12-09", sentOn: null, sentVia: null, decidedOn: null, outcome: null, decidedBy: null, replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2026-12-09T15:00:00.000Z", ...over,
 })
 
 const party = { customerName: "Rosa Delgado", first: "Rosa", phone: "(970) 555-0166", email: "rosa@example.com", street: "212 Spruce Ct", town: "Louisville" }
@@ -84,5 +84,29 @@ describe("the lines the API takes", () => {
   })
   it("gives a line added on the page no tax and no service", () => {
     expect(linesForApi([{ id: "n1", name: "Lights on the fence", amount: 200 }], {})).toEqual([{ name: "Lights on the fence", description: null, quantity: 1, unitPrice: 200, taxable: false }])
+  })
+})
+
+describe("a quote's deposit on the screens", () => {
+  it("a Draft reads what was typed, dollars or a percent, and none is no draft at all", async () => {
+    const { depositDraftOf, depositForApi } = await import("./requests-quotes")
+    expect(quoteRecordOf(quote(), party).depositDraft).toBeUndefined()
+    expect(quoteRecordOf(quote({ deposit: { amount: 300, percent: null, paymentId: null, paid: null } }), party).depositDraft).toEqual({ mode: "dollars", value: "300" })
+    expect(quoteRecordOf(quote({ deposit: { amount: 300, percent: 25, paymentId: null, paid: null } }), party).depositDraft).toEqual({ mode: "percent", value: "25" })
+    expect(depositDraftOf(null)).toBeUndefined()
+    // and back to what the API takes
+    expect(depositForApi(undefined)).toBeNull()
+    expect(depositForApi({ mode: "none", value: "" })).toBeNull()
+    expect(depositForApi({ mode: "dollars", value: " 300 " })).toEqual({ amount: 300 })
+    expect(depositForApi({ mode: "percent", value: "12.5" })).toEqual({ percent: 12.5 })
+  })
+  it("a sent quote reads the fixed dollars, and how it was paid once it was", () => {
+    const due = quoteRecordOf(quote({ state: "sent", sentOn: "2026-12-09", deposit: { amount: 300, percent: 25, paymentId: null, paid: null } }), party)
+    expect(due.deposit).toEqual({ amount: 300, percent: 25 })
+    expect(due.depositDraft).toBeUndefined()
+    const paid = quoteRecordOf(quote({ state: "approved", sentOn: "2026-12-09", outcome: "approved", deposit: { amount: 300, percent: null, paymentId: "pay_1", paid: { how: "check", paidOn: "2026-12-10", reference: "2210", refunded: false } } }), party)
+    expect(paid.deposit).toEqual({ amount: 300, paid: { how: "check", reference: "2210", on: dayAt("2026-12-10") } })
+    const refunded = quoteRecordOf(quote({ state: "approved", sentOn: "2026-12-09", outcome: "approved", deposit: { amount: 300, percent: null, paymentId: "pay_1", paid: { how: "card", paidOn: "2026-12-10", refunded: true } } }), party)
+    expect(refunded.deposit?.paid?.refundedOn).toBeTruthy()
   })
 })
