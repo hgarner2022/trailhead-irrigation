@@ -52,7 +52,7 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
-      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onRecordPayment: ok }) }} />
+      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onEmailOffers: ok, onRecordPayment: ok }) }} />
     </AdminShell>
   )
 }
@@ -166,3 +166,16 @@ export const CustomerPhotos: Story = {
   },
 }
 export const CustomerPhotosPhone: Story = { name: "Photos from the customer, phone", globals: phone, render: () => render("c-dana", false, [], { photos: true }) }
+
+/** The Consent card's email switch: the office records that Nora said yes (the dialog asks how she said it and a line of what she said); no switch for texts (nothing sends marketing texts). */
+export const EmailOffersOptIn: Story = {
+  name: "Tips and offers by email, opt in",
+  globals: laptop,
+  render: () => render("c-nora", false, []),
+  play: async () => {
+    await expect(screen.queryByRole("switch", { name: "Marketing text" })).toBeNull()
+    ;(await screen.findByRole("switch", { name: "Marketing email" })).click()
+    await expect(await screen.findByRole("dialog", { name: "Opt Nora in to marketing email" })).toBeInTheDocument()
+  },
+}
+export const EmailOffersOptInPhone: Story = { ...EmailOffersOptIn, name: "Tips and offers by email, opt in, phone", globals: phone }

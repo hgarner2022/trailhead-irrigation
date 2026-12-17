@@ -10,7 +10,7 @@ import { currentConsent } from "@/lib/messaging/consent"
 import { customerOfUnsubscribeToken, unsubscribeToken, unsubscribeUrl } from "@/lib/messaging/tokens"
 import { customersCreate } from "../customers/handlers"
 import { customersMe } from "../portal/me"
-import { consentSetEmailMarketing, consentUnsubscribe } from "./handlers"
+import { consentSetEmailMarketing, consentUnsubscribe, customersSetEmailMarketing, OWN_YES } from "./handlers"
 
 let db: TestDb
 let dana: string
@@ -24,6 +24,7 @@ beforeAll(async () => {
   eve = await make("Eve", "eve@example.com")
 })
 afterAll(() => db.close())
+const office = () => ctxFor(db, owner, at())
 
 let tick = 0
 /** Every call is a minute after the last, so the newest consent row is the newest call (the rows are ordered by their time). */
@@ -107,5 +108,26 @@ describe("consent.unsubscribe (the link in a marketing email)", () => {
 
   it("answers not found for a customer that does not exist", async () => {
     await expect(callApi(visitor("nobody"), consentUnsubscribe, { id: "nobody" })).rejects.toMatchObject({ code: "not_found" })
+  })
+})
+
+describe("customers.setEmailMarketing (the office records the customer's answer)", () => {
+  it("turns it on only with how they said yes (source admin, the note), off at once, writes nothing for the state already held, and keeps the terms", async () => {
+    const id = (await callApi(ctxFor(db, writeKey), customersCreate, { firstName: "Olga", lastName: "Tester", email: "olga@example.com", property: { address: "3 Aspen Ct", town: "Erie" } })).id
+    await db.insert(s.consent).values({ organizationId: ORG, customerId: id, termsVersion: "2026-11", termsAcceptedAt: new Date("2027-04-01T15:00:00Z"), marketingOptIn: false, marketingChannels: [], source: "booking", recordedAt: new Date("2027-04-01T15:00:00Z") })
+    await expect(callApi(office(), customersSetEmailMarketing, { id, on: true })).rejects.toMatchObject({ code: "invalid", message: OWN_YES })
+    expect(await callApi(office(), customersSetEmailMarketing, { id, on: true, note: "They asked me by phone. Wants the spring tips." })).toEqual({ emailOffers: true })
+    const [on] = await rows(id)
+    expect(on).toMatchObject({ source: "admin", note: "office: They asked me by phone. Wants the spring tips.", marketingOptIn: true, marketingChannels: ["email"], termsVersion: "2026-11" })
+    const before = (await rows(id)).length
+    await callApi(office(), customersSetEmailMarketing, { id, on: true, note: "again" })
+    expect((await rows(id)).length).toBe(before)
+    await callApi(office(), customersSetEmailMarketing, { id, on: false })
+    expect((await rows(id))[0]).toMatchObject({ source: "admin", note: "office", marketingOptIn: false, marketingChannels: [] })
+    expect((await eventsOf(db, { kind: "consent", about: "customer", aboutId: id })).at(-1)).toMatchObject({ who: owner.email, detail: { source: "admin", how: "office", marketingOptIn: false } })
+  })
+  it("refuses a customer of another organization or none, and a signed-in customer", async () => {
+    await expect(callApi(office(), customersSetEmailMarketing, { id: "cus_missing", on: false })).rejects.toMatchObject({ code: "not_found" })
+    await expect(callApi(me(dana), customersSetEmailMarketing, { id: dana, on: false })).rejects.toMatchObject({ code: "forbidden" })
   })
 })

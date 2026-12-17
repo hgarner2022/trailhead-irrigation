@@ -63,7 +63,7 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, Delete, and the consent switches). Since Dec 17 2026: the customer's own Photos (`customerPhotosOf`, no Remove); Collect payment (`onRecordPayment`, the open invoice
+ * yet stays out (Merge, Delete, and the marketing text switch: nothing sends marketing texts). The email marketing switch (`onEmailOffers`) is live since Dec 17 2026. Since Dec 17 2026: the customer's own Photos (`customerPhotosOf`, no Remove); Collect payment (`onRecordPayment`, the open invoice
  * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
 export interface LiveCustomer {
@@ -85,6 +85,8 @@ export interface LiveCustomer {
   onUnarchive?: () => Promise<Outcome>
   /** the Consent card's Contact by (`customers.setContactBy`) */
   onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
+  /** the Consent card's email marketing switch (`customers.setEmailMarketing`): on with how the customer said yes, off at once; the page reads the new consent back */
+  onEmailOffers?: (on: boolean, note?: string) => Promise<Outcome>
 }
 
 const scrollTo = (id: string) => () => {
@@ -203,7 +205,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
                 <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
               )}
             </SectionCard>
-            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} />}
+            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers && (async (on, note) => { const out = await live.onEmailOffers!(on, note); if (out.ok) router.refresh(); return out })} />}
           </>
         }
       >

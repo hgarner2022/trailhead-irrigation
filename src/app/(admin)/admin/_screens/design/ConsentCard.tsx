@@ -63,13 +63,15 @@ export interface ConsentCardProps {
   onOptOut?: () => Promise<boolean>
   /** A tech reads the consent as facts: no switch, no opt-out button, no Contact by select (Dec 4 2026: a tech does not change what a customer agreed to) */
   readOnly?: boolean
-  /** the live admin: the office records a phone opt-out and sets Contact by (`onContactBy`); the marketing switches have no backend, so they are not drawn */
+  /** the live admin: the office records a phone opt-out, sets Contact by (`onContactBy`) and the email switch (`onEmailMarketing`); the product sends no marketing texts, so the text row has no switch */
   live?: boolean
+  /** the live admin's email switch (`customers.setEmailMarketing`): on through the dialog with how they said yes, off at once; the page reads the new consent back */
+  onEmailMarketing?: (on: boolean, note?: string) => Promise<{ ok: true } | { ok: false; message: string }>
   /** Contact by in the live admin (`customers.setContactBy`): the select saves at once and the toast says how it went */
   onContactBy?: (contactBy: ConsentData["contactBy"]) => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
-export function ConsentCard({ consent, firstName, initial = null, onOptOut, readOnly = false, live = false, onContactBy }: ConsentCardProps) {
+export function ConsentCard({ consent, firstName, initial = null, onOptOut, readOnly = false, live = false, onContactBy, onEmailMarketing }: ConsentCardProps) {
   const toast = useToast()
   const undoToast = useUndoToast()
   const [state, setState] = useState(consent)
@@ -85,6 +87,8 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
   const change = (channel: Channel, next: { on: boolean; note?: string }, row: ConsentEventRow) => setState((s) => ({ ...s, [channel]: next, history: [row, ...s.history] }))
 
   const turnOff = (channel: Channel) => {
+    // live: the office's answer is recorded at once (no Undo: turning it back on needs the customer's yes and its dialog); the page draws the new consent
+    if (live) return void onEmailMarketing?.(false).then((out) => toast(out.ok ? `Marketing email turned off for ${firstName}` : out.message))
     const before = state[channel]
     const row = record(`Opted out of marketing ${channel === "email" ? "email" : "texts"}`, "Office", "Ryan")
     change(channel, { on: false, note: "Opted out Nov 12, asked by the office, Ryan" }, row)
@@ -122,7 +126,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
           <span className="block font-medium">{CHANNEL_WORDS[channel]}</span>
           <span className="block text-muted-foreground">{c.note ?? (c.on ? "On" : "Off, never asked")}</span>
         </span>
-        {!readOnly && !live && <Switch checked={c.on} label={`Marketing ${channel === "email" ? "email" : "text"}`} onChange={(next) => (next ? setOpen(channel) : turnOff(channel))} />}
+        {!readOnly && (!live || (channel === "email" && onEmailMarketing)) && <Switch checked={c.on} label={`Marketing ${channel === "email" ? "email" : "text"}`} onChange={(next) => (next ? setOpen(channel) : turnOff(channel))} />}
       </li>
     )
   }
@@ -176,7 +180,13 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
           confirmDisabled={!source || !note.trim()}
           size="md"
           slot="opt-in-dialog"
-          onConfirm={async () => (turnOn(channelOpen), close(), { ok: true })}
+          onConfirm={async () => {
+            if (!live) return (turnOn(channelOpen), close(), { ok: true })
+            const out = await onEmailMarketing!(true, `${source}. ${note.trim()}`)
+            if (!out.ok) return out
+            toast(`Marketing email turned on for ${firstName}`)
+            return (close(), { ok: true })
+          }}
         >
           <div className="flex flex-col gap-3">
             <FormRow label="How did they say yes?">

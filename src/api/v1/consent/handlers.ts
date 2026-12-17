@@ -49,3 +49,26 @@ export const consentUnsubscribe = defineHandler({
     return { emailOffers: false }
   },
 })
+
+/** The office's line on a marketing change: how the customer said it ("They asked me by phone. Wants the spring tips."). */
+const OFFICE_NOTE_MAX = 300
+/** Turning marketing on needs the customer's own yes, so the office says how they said it (the prototype's dialog hint). */
+export const OWN_YES = "Marketing needs the customer's own yes."
+
+export const customersSetEmailMarketing = defineHandler({
+  name: "customers.setEmailMarketing",
+  tech: "deny",
+  method: "POST",
+  path: "/customers/{id}/email-marketing",
+  scope: "write",
+  summary: "The office records a customer's answer about tips and offers by email (the Consent card of the customer's page): on only with a note of how the customer said yes, off at once. Appends one consent record (source admin, the note) and one consent event when the state changes; asking for the state the customer is already in writes nothing. Receipts, invoices and visit texts are not affected, and neither are texts or a STOP. A tech does not change what a customer agreed to.",
+  input: z.object({ id: Id, on: z.boolean(), note: z.string().trim().max(OFFICE_NOTE_MAX, `A note can be ${OFFICE_NOTE_MAX} characters at most`).optional() }),
+  output: Done,
+  async run(ctx, input) {
+    const [row] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, input.id), eq(s.customer.organizationId, ctx.organizationId)))
+    if (!row) throw notFound("Customer")
+    if (input.on && !input.note) throw new ApiError("invalid", OWN_YES, [{ path: "note", message: OWN_YES }])
+    await setEmailMarketing(ctx.db, { organizationId: ctx.organizationId, customerId: row.id, on: input.on, how: "office", office: { ...(input.note ? { note: input.note } : {}) }, who: whoOf(ctx), now: ctx.now })
+    return { emailOffers: input.on }
+  },
+})

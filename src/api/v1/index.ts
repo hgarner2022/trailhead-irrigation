@@ -28,7 +28,7 @@ import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotes
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
-import { consentSetEmailMarketing, consentUnsubscribe } from "./consent/handlers"
+import { consentSetEmailMarketing, consentUnsubscribe, customersSetEmailMarketing } from "./consent/handlers"
 import { customersMe, customersStartCardUpdate, customersUpdateSelf, propertiesUpdateSelf } from "./portal/me"
 import { paymentsReceipt } from "./portal/receipt"
 import { scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold } from "./schedule/handlers"
@@ -55,7 +55,7 @@ export const handlers: AnyHandler[] = [
   bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel, bookingsAddPhoto, bookingsKnownAddress, bookingsKnownEmail,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
-  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,
+  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersSetEmailMarketing, customersMe, customersUpdateSelf, customersStartCardUpdate,
   eventsList, eventsNote,
   invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,

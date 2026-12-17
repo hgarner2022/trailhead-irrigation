@@ -5,7 +5,7 @@ import { RecordNotFound } from "@/app/(admin)/admin/_screens/design/RecordStates
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
 import { recordMarketingOptOut } from "../../actions"
-import { archiveCustomer, setCustomerContactBy, unarchiveCustomer, updateCustomerDetails } from "../../customer-actions"
+import { archiveCustomer, setCustomerContactBy, setCustomerEmailOffers, unarchiveCustomer, updateCustomerDetails } from "../../customer-actions"
 import { recordInvoicePayment, remindInvoice } from "../../invoice-actions"
 import { visitActions } from "../../visit-action-set"
 import { loadCustomerPage } from "../load"
@@ -36,6 +36,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       onArchive={archiveCustomer.bind(null, id)}
       onUnarchive={unarchiveCustomer.bind(null, id)}
       onContactBy={setCustomerContactBy.bind(null, id)}
+      onEmailOffers={setCustomerEmailOffers.bind(null, id)}
     />
   )
 }
