@@ -24,4 +24,13 @@ describe("ReceiptScreen", () => {
     expect(screen.getAllByText("$1,200").length).toBe(2)
     expect(screen.queryByText("$1200")).toBeNull()
   })
+
+  it("draws What we did under the amount when the receipt carries a report, and nothing of it without one", () => {
+    const { unmount } = render(<ReceiptScreen receipt={{ ...receipt, report: { items: [{ label: "Replaced a head", done: true }], photos: [{ url: "/api/photos/photo_2" }] } }} />)
+    expect(screen.getByRole("region", { name: "What we did" })).toHaveTextContent("Replaced a head")
+    expect(screen.getByRole("img", { name: "Photo 1 of 1 from the visit" })).toHaveAttribute("src", "/api/photos/photo_2")
+    unmount()
+    render(<ReceiptScreen receipt={receipt} />)
+    expect(screen.queryByText("What we did")).toBeNull()
+  })
 })

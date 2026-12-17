@@ -110,7 +110,8 @@ export interface VisitActions {
   /** `payments.refund`: the whole of what is left of a check, Venmo or cash payment, as a negative row; nothing is deleted */
   refundPayment: (paymentId: string) => Promise<Outcome>
   /** `invoices.send`: an invoice for a done job that still owes money, with its pay link; the message goes by text or email */
-  sendBill: (jobId: string) => Promise<Outcome>
+  /** `report: false` when "Include the visit report" was unticked */
+  sendBill: (jobId: string, options?: { report?: boolean }) => Promise<Outcome>
   /** `invoices.remind`: the reminder of an open invoice (two presses in a day send one) */
   remindBill: (invoiceId: string) => Promise<Outcome>
   markNotDone: (visitId: string, reason: NotDoneReason, note?: string) => Promise<Outcome<Where>>

@@ -12,6 +12,7 @@ import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
 import { sendEmailLogged, type LoggedEmailSender } from "./resend"
 import { unsubscribePostUrl, unsubscribeUrl } from "./tokens"
 import { recordTwilioHealth } from "./health"
+import { reportForMessage } from "@/lib/checklist/server/report-message"
 import { readTwilioEnv, sendTextNow, TwilioRejectedError, type TextSender } from "./twilio"
 
 export type MessageRow = typeof s.messageLog.$inferSelect
@@ -95,6 +96,9 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
     if (row.channel === "sms") providerId = (await deps.sms({ to: row.to, body: row.body })).id
     else {
       const extras = marketingExtras(row.kind, row.data, customer.id)
+      // "What we did" on the receipt and invoice emails, read now (`reportForMessage`); a row whose data already carries one keeps it, and a report that cannot be read never holds the email up
+      const report = extras.data && !extras.data.report ? await reportForMessage(db, row).catch(() => null) : null
+      if (report) extras.data = { ...extras.data, report }
       const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId))
       providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, ...(extras.headers ? { headers: extras.headers } : {}) })).id
     }

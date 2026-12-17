@@ -2,6 +2,8 @@ import "server-only"
 import { and, asc, eq, isNull, lt } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { reportForInvoice } from "@/lib/checklist/server/report"
+import { reportPhotoUrl } from "@/lib/messaging/tokens"
 import { invoiceOpen, invoiceStatus } from "@/lib/money/invoice"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
@@ -22,11 +24,11 @@ export const invoicesSend = defineHandler({
   status: 201,
   summary:
     "Send an invoice for a job that is done and still owes money. The job's lines are frozen as they are now, the tax comes from the billing settings, the invoice is due the settings' number of days after today, and one message with the pay link goes to the customer (a text when they have a mobile, an email otherwise). A job with an invoice already open refuses a second one.",
-  input: z.object({ jobId: Id }),
+  input: z.object({ jobId: Id, includeReport: z.boolean().optional().describe("\"Include the visit report (the checklist and photos)\": on unless false. The invoice email and the pay page then carry \"What we did\": the done checklist items and the photos shown to the customer.") }),
   output: InvoiceOut,
   async run(ctx, input) {
     assertSees(ctx, "job", input.jobId)
-    return invoiceOut(ctx, await sendBill(ctx, { jobId: input.jobId, requireAllDone: true }))
+    return invoiceOut(ctx, await sendBill(ctx, { jobId: input.jobId, requireAllDone: true, ...(input.includeReport === false ? { includeReport: false } : {}) }))
   },
 })
 
@@ -97,10 +99,13 @@ export const invoicesPayView = defineHandler({
     const row = await loadInvoice(ctx, input.id)
     const [customer] = await ctx.db.select({ firstName: s.customer.firstName }).from(s.customer).where(and(eq(s.customer.id, row.customerId), eq(s.customer.organizationId, ctx.organizationId)))
     // The card receipt is a link anyone holding it can open, so only the visitor of the signed pay link is given it (an office view of the page reads none).
+    // "What we did": each photo at a link bound to this invoice (`reportPhotoUrl`), so the visitor of the pay link loads exactly the photos the report shows
+    const report = await reportForInvoice(ctx.db, row, (photoId) => reportPhotoUrl("", { invoiceId: row.id }, photoId))
     const [payment] = row.paymentId && ctx.principal.kind === "public" ? await ctx.db.select({ receiptUrl: s.charge.receiptUrl }).from(s.charge).where(and(eq(s.charge.id, row.paymentId), eq(s.charge.organizationId, ctx.organizationId))) : []
     return {
       id: row.id, number: row.number, firstName: customer?.firstName ?? "", lines: row.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice })),
       amount: row.amount, tax: row.tax, total: row.total, dueOn: row.dueOn, paidOn: row.paidOn, status: invoiceStatus(row, today(ctx)), receiptUrl: payment?.receiptUrl ?? null, receiptId: payment ? row.paymentId : null,
+      ...(report ? { report } : {}),
     }
   },
 })
