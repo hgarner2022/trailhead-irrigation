@@ -20,7 +20,7 @@ describe("passStatus", () => {
   it("is lapsed once the season is over", () => {
     expect(passStatus(job({ season: 2025 }), "2026-06-01")).toBe("lapsed")
   })
-  it("stays active after November 1 of its own year, so the renewal offer still has an active pass to hang on", () => {
+  it("stays active after November 1 of its own year, so the pass carries on by itself from an active one", () => {
     expect(passStatus(job(), "2026-11-17")).toBe("active")
   })
 })

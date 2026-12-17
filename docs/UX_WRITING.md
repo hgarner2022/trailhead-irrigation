@@ -79,7 +79,7 @@ Written Nov 18 2026 from `docs/plans/2026-11-18-messages-design.md`. The words o
 ### The six rules
 
 1. **The fact first.** The subject and the first line say what happened, to which service, at which address: "Fall blowout at 480 Briggs St."
-2. **Sprinklers, not paperwork.** Say turn-on, blowout, zones, lines, yard. The pass number appears only in the purchase confirmation's footer; "Season Pass" is named only by the purchase confirmation, the cancel and the renewal; no other message says a pass number or "your pass".
+2. **Sprinklers, not paperwork.** Say turn-on, blowout, zones, lines, yard. The pass number appears only in the purchase confirmation's footer; "Season Pass" is named only by the purchase confirmation, the cancel and the renewal (the renewal email is retired Dec 16 2026); no other message says a pass number or "your pass".
 3. **Ryan when a person comes, we otherwise.** The person on the visit is named ("Ryan is coming tomorrow"); with no one it reads "We're coming". Never a truck label.
 4. **One link, one button.** An email has one button and it says what happens ("Open your Trailhead account", "Pay $145", "Update your card"). Every other action is a text link under it; the link to a job or receipt reads "See it in your account", and a sentence that names the page says "your Trailhead account".
 5. **Money has three parts.** Amount, what for and where, how it was paid. An invoice number is one quiet row on invoices and their receipts, never in a subject or headline.
@@ -115,7 +115,7 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 | Card didn't go through | The card for your spring turn-on didn't go through |
 | Card expiring | Your Visa ending 4242 expires in July 2027 |
 | Canceled | Your 2027 Season Pass is canceled |
-| Renewal | Reserve your 2028 turn-on and blowout |
+| Renewal (retired Dec 16 2026, no longer sent) | Reserve your 2028 turn-on and blowout |
 
 ### What the office may edit
 
@@ -134,7 +134,7 @@ The owner accepted every proposal from the Nov 30 2026 language audit (`docs/aud
 | That page is not here. | the admin's not-found page, with Back to Home |
 | Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
 
-Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
+Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
 ## Exception: the quote page
 

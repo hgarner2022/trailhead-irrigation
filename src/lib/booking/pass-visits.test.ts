@@ -4,7 +4,7 @@ import { preferenceLabel } from "@/lib/admin/format"
 import { SEASON_ROLLS, askedPreferences, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
 
 // What a pass bought on a day holds, month by month and on the edge days (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so it holds this year's turn-on and blowout whose
-// window has not closed; next spring's turn-on is not held, only its timing is asked (`renewal`) and carried into the January renewal. Each held visit takes a day when its window is open now or
+// window has not closed; next spring's turn-on is not held, only its timing is asked (`renewal`) and kept for when the pass carries on by itself. Each held visit takes a day when its window is open now or
 // opens within 14 days, else a preference. The windows are the scheduler's settings (turn-on April 15 to May 31, inspection July 1 to 31, blowout October 1 to November 15).
 type Row = [string, string, string[], string[], string[], number, boolean]
 const MONTH_TABLE: Row[] = [
@@ -32,13 +32,13 @@ describe("passPlanFor, month by month", () => {
     expect(plan.season).toBe(season)
     expect(plan.startsNextSeason).toBe(next)
   })
-  it("gives a July buyer this year's blowout only, and asks next spring's turn-on for the renewal", () => {
+  it("gives a July buyer this year's blowout only, and asks next spring's turn-on's timing", () => {
     const july = passPlanFor("2027-07-14")
     expect(july.visits.map((v) => `${v.kind}:${v.season}:${v.opens}:${v.nextSeason}`)).toEqual(["blowout:2027:2027-10-01:false"])
     expect(july.renewal.map((v) => `${v.kind}:${v.season}:${v.opens}:${v.nextSeason}:${v.mode}`)).toEqual(["turn-on:2028:2028-04-15:true:preference"])
     expect(askedPreferences(july).map((v) => v.kind)).toEqual(["blowout", "turn-on"])
   })
-  it("never holds a visit outside its calendar year, and asks a renewal turn-on only once this year's has closed", () => {
+  it("never holds a visit outside its calendar year, and asks next spring's turn-on timing only once this year's has closed", () => {
     for (const [today] of MONTH_TABLE) {
       const plan = passPlanFor(today)
       expect(plan.visits.every((v) => v.season === plan.season)).toBe(true)

@@ -1,8 +1,8 @@
 // Which visits a Season Pass bought today holds, and how each one gets its day (docs/plans/2026-11-20-season-pass-booking-research.md, and Hannah's decisions of Nov 20, 21 and 22 2026), pure.
 //
 // **Which visits** and **how each is booked** are the rule in docs/plans/2026-12-01-pass-timing-rule.md: the next two of the turn-on and the blowout whose window has not closed (the calendar year: a July buyer's pass holds this year's blowout, and next spring's turn-on is asked as a
-// preference for the January renewal), and the July inspection when added. A visit whose window is open now or opens within two weeks (`timing.exactWithinDays`) takes a day AND an exact time now ("exact", both tapped by the customer and shown at once);
-// every other visit takes only a preference ("preference") and is scheduled about two weeks before. The preference is kept per visit kind for every season, so a renewal schedules the
+// preference, kept for when the pass carries on by itself), and the July inspection when added. A visit whose window is open now or opens within two weeks (`timing.exactWithinDays`) takes a day AND an exact time now ("exact", both tapped by the customer and shown at once);
+// every other visit takes only a preference ("preference") and is scheduled about two weeks before. The preference is kept per visit kind for every season, so the carried-on pass schedules the
 // visit without asking again; for a kind booked exactly it defaults to the part of the window of the day picked (`preferenceOfDay`). **The windows are the scheduler's own settings**
 // (Settings › Services' bookable dates and Season Pass timing, read through `seasonTiming` in src/lib/settings/season-windows.ts; Hannah, Dec 1 2026: backend data, never typed here), taken by every function below as
 // its `timing` input. Hannah, Nov 22 2026: the old fixture's "Opens Apr 25" was not true, and no opening day is shown to a customer until the dates are confirmed. Nothing here knows about React or the server.
@@ -45,7 +45,7 @@ export interface PassPlan {
   visits: PassVisitPlan[]
   /** nothing is left this year, so the pass is next year's and every visit is next season's */
   startsNextSeason: boolean
-  /** next spring's turn-on when this year's has closed: not part of this pass, only its timing preference is asked now and kept for the January renewal (always a preference) */
+  /** next spring's turn-on when this year's has closed: not part of this pass, only its timing preference is asked now and kept for when the pass carries on by itself (always a preference) */
   renewal: PassVisitPlan[]
 }
 
@@ -84,7 +84,7 @@ function planVisit(kind: PlanKind, season: number, today: string, timing: Season
 /**
  * The visits a pass bought today holds (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so it holds the turn-on, the inspection (when added) and the blowout of THIS year
  * whose window has not closed. Once the blowout window has closed (after Nov 15) nothing is left, so the pass is next year's and holds both of next season. A buyer whose turn-on has passed also gives
- * next spring's turn-on timing (`renewal`): not held by this pass, carried into the January renewal. Each held visit has its mode: a day when its window is open now or opens within
+ * next spring's turn-on timing (`renewal`): not held by this pass, kept for when the pass carries on by itself. Each held visit has its mode: a day when its window is open now or opens within
  * `timing.exactWithinDays`, else a preference. `today` is YYYY-MM-DD in Mountain time.
  */
 export function passPlanFor(today: string, inspection = false, timing: SeasonTiming = DEFAULT_TIMING): PassPlan {
@@ -107,7 +107,7 @@ export const nextVisitPlan = (kind: PlanKind, today: string, timing: SeasonTimin
 /** The visits that take a day now, and those that take a preference (the turn-on, the blowout and the July inspection when added). */
 export const exactVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "exact")
 export const preferenceVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "preference")
-/** Every visit whose timing is asked: the held visits that take a preference, then next spring's turn-on carried to the renewal. */
+/** Every visit whose timing is asked: the held visits that take a preference, then next spring's turn-on, kept for when the pass carries on by itself. */
 export const askedPreferences = (plan: PassPlan) => [...preferenceVisits(plan), ...plan.renewal]
 
 /**

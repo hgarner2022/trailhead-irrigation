@@ -7,10 +7,10 @@ import { bookingCatalogue } from "@/lib/booking/services"
 import { BookingForm, type BookingFormProps } from "./BookingForm"
 
 // The Season Pass path of the booking form, over fixtures at 375 (Phone) and 1280 (Laptop); nothing is sent. The pass holds this year's visits whose window has not closed
-// (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so a July buyer's pass holds this year's blowout only and next spring's turn-on is asked as a preference for the January renewal. A visit whose window is open now or opens within 14 days takes a calendar DAY only ("We'll
+// (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so a July buyer's pass holds this year's blowout only and next spring's turn-on is asked as a preference, kept for when the pass carries on by itself. A visit whose window is open now or opens within 14 days takes a calendar DAY only ("We'll
 // send you the time the day before."); every other visit takes Our recommended, Early season or Late season by name and is scheduled about two weeks before. The July inspection, when added, follows the
 // same rule. Each visit shows what it costs and the season total follows. No opening day is shown. One purchase per story: January (two preferences), April (the turn-on's day, the blowout a preference),
-// July (the blowout a preference, next spring's turn-on asked for the renewal), October (the blowout's day, next spring's turn-on a preference), December (next season's two, both preferences).
+// July (the blowout a preference, next spring's turn-on its timing asked), October (the blowout's day, next spring's turn-on a preference), December (next season's two, both preferences).
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
 
@@ -182,7 +182,7 @@ const prefJanuary = on(at("january", { step: "preference" }), "January, preferen
 })
 export const JanuaryPreferencePhone = prefJanuary.phone
 export const JanuaryPreferenceLaptop = prefJanuary.laptop
-/** July asks this year's blowout and, for the January renewal, next spring's turn-on: one section each. */
+/** July asks this year's blowout and, next spring's turn-on timing: one section each. */
 const prefJuly = on(at("july", { step: "preference" }), "July, preference", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Preferences" })).toBeInTheDocument()
