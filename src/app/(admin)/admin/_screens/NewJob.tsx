@@ -16,6 +16,7 @@ import { money } from "@/lib/admin/format"
 import { bandFor, defaultZones, serviceGroupId, serviceGroups, zoneCountOf } from "./new-job-model"
 import type { VisitActions } from "./visit-actions-types"
 import { useOpenRecord } from "./RecordHost"
+import { NewJobQuote } from "./NewJobQuote"
 
 // New job: one sheet for everything the office sells by phone or at the door. The customer, then "What are we doing?": the
 // Season Pass first, then the active services, each with what the visit includes and its price from the rule under the
@@ -53,9 +54,10 @@ export interface NewJobProps {
   initial?: NewJobInitial
   /** after Add job: the screen opens the record it shows; without it the new job's panel opens in place of the sheet */
   onCreated?: (made: { visitId: string; jobId: string }) => void
-  /** offers "New quote" (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved); the live admin has no quotes yet and leaves it off */
+  /** offers "New quote" (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved); left out, it is on when `actions.createQuote` is there (the live admin) */
   quotes?: boolean
-  /** New quote: the sheet closes and the host opens its New quote sheet with the customer and the service chosen here */
+  /** New quote: the sheet closes and the host opens its New quote sheet with the customer and the service chosen here; left out with `actions.createQuote`, the sheet opens its own New quote sheet
+   * (the customer, chosen or typed in, carried in memory) and goes to the quote's page once it is made */
   onNewQuote?: (o: { customer: CustomerChoice; serviceName: string }) => void
   /** opened from a day on the Schedule (yyyy-mm-dd): the sheet says "Tuesday, Nov 24" at the top and the day is set */
   day?: string
@@ -82,6 +84,10 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
   // The zones box picks the band; the sheet keeps the exact band row so `createVisit` gets its key.
   const service = group ? bandFor(group, zoneCountOf(zones ?? "", group)) : undefined
   const isPass = what === SEASON_PASS
+  // the live admin: New quote opens the reviewed New quote sheet here, with what this sheet had (never through the address: a typed customer is personal data)
+  const ownQuote = !onNewQuote && actions?.createQuote ? actions.createQuote : undefined
+  const quotesOn = quotes ?? Boolean(ownQuote)
+  const [quoteFrom, setQuoteFrom] = useState<{ customer: CustomerChoice; serviceName: string } | null>(null)
   // Closing the sheet, by Close, Escape or Add job, forgets the chosen service as the customer is forgotten: the next New job starts blank.
   const change = (next: boolean) => {
     if (!next) {
@@ -96,7 +102,8 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
   const openWhenKnown = (jobId: string) => host?.open("job", jobId)
 
   return (
-    <Sheet open={open} onOpenChange={change}>
+    <>
+    <Sheet open={open && !quoteFrom} onOpenChange={change}>
       <SheetContent side="right" className={cn("w-full gap-0 sm:max-w-md", field && FIELD_HIT)} data-slot="new-job" data-density={field ? "field" : undefined}>
         <SheetHeader className="border-b border-border">
           <SheetTitle className="font-display text-2xl font-semibold text-navy">New job</SheetTitle>
@@ -169,14 +176,17 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
               service={service}
               actions={actions}
               initialDay={day}
-              quotes={quotes}
+              quotes={quotesOn}
               field={Boolean(field)}
               defaultPersonId={field?.personId}
               onOpenJob={field?.onOpenJob}
               bestTimes={bestTimes}
               onNewQuote={() => {
+                const from = { customer: choice, serviceName: service.name }
+                // the live admin keeps this sheet mounted (hidden) while the New quote sheet is up, so a host that unmounts a closed sheet does not lose the customer
+                if (ownQuote) return setQuoteFrom(from)
                 done()
-                onNewQuote?.({ customer: choice, serviceName: service.name })
+                onNewQuote?.(from)
               }}
               onDone={(made) => {
                 done()
@@ -188,6 +198,8 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
         </div>
       </SheetContent>
     </Sheet>
+    {ownQuote && quoteFrom && <NewJobQuote data={data} from={quoteFrom} createQuote={ownQuote} onClose={() => (setQuoteFrom(null), done())} />}
+    </>
   )
 }
 

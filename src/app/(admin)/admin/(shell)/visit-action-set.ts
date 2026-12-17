@@ -3,6 +3,7 @@ import type { VisitActions } from "@/app/(admin)/admin/_screens/visit-actions-ty
 import { addNote, checkDelivery, resendConfirmation, sendCardUpdateLink, updateProperty } from "./actions"
 import { addChecklistPhoto, loadChecklist, updateChecklistItem } from "./checklist-actions"
 import { addPhoto, removePhoto, showPhoto } from "./photo-actions"
+import { createQuote } from "./requests-quotes-actions"
 import { checkPlace, findDayTimes, findTimes, suggestDays } from "./schedule-actions"
 import { cancelVisit, confirmDay, createVisit, editVisit, chargeCard, markDone, markNotDone, moveVisitTo, notifyMove, notifyPreview, checkMove, putBack, recordPayment, refundPayment, remindBill, sellPass, sendBill, sendOnTheWay, sendText, undoDone } from "./visit-actions"
 
@@ -36,5 +37,6 @@ export const visitActions: VisitActions = {
   suggest: suggestDays,
   times: { find: findTimes, day: findDayTimes, check: checkPlace },
   createVisit,
+  createQuote,
   sellPass,
 }

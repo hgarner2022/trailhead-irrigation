@@ -3,6 +3,14 @@ import type { OfferedDay } from "@/lib/admin/schedule-offers"
 import type { FindQuery, FoundTimes, PlaceProblems } from "@/lib/admin/find-times"
 import type { AddNote, ChecklistActions, Outcome, PhotoActions } from "./action-types"
 
+/** A New quote sheet's quote: a customer on file or one typed in, and the service (a catalogue key with its plain name, or a name typed by hand). */
+export interface NewQuoteInput {
+  customerId?: string
+  newCustomer?: { firstName: string; lastName: string; email?: string; phone?: string; property: { address: string; town: "Erie" | "Longmont" | "Louisville" | "Lafayette" | "Firestone" | "Broomfield" } }
+  serviceKey?: string
+  serviceName: string
+}
+
 /** Where a visit was before a routine action, so Undo can put it back. */
 export interface Where {
   day: string | null
@@ -148,6 +156,8 @@ export interface VisitActions {
     check: (q: FindQuery & { day: string; personId: string; start?: string }) => Promise<Outcome<PlaceProblems>>
   }
   createVisit: (input: NewVisitInput) => Promise<Outcome<{ id: string; jobId: string }>>
+  /** New job's "New quote": one Draft quote (`customers.create` first for a customer typed in, then `quotes.create`); nothing is sent. Without it New job offers no New quote */
+  createQuote?: (input: NewQuoteInput) => Promise<Outcome<{ id: string; number: string; customerId: string }>>
   /** New pass: `passes.sell`, the pass active from the start with no card step */
   sellPass: (input: NewPassInput) => Promise<Outcome<SoldPass>>
 }
