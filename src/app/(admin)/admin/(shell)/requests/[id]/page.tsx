@@ -21,5 +21,5 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
     throw error
   })
   if (!data) return <RecordNotFound section="requests" />
-  return <RequestScreen key={data.request.id} request={data.request} known={data.known} timeline={data.timeline} now={new Date().toISOString()} />
+  return <RequestScreen key={data.request.id} request={data.request} known={data.known} timeline={data.timeline} now={new Date().toISOString()} canCreateJob={data.canCreateJob} />
 }

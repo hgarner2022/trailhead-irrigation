@@ -44,6 +44,13 @@ describe("the Requests list and page", () => {
     expect(page.request).toMatchObject({ id: "rq-new", first: "Rosa", words: "The roofline.", seen: false })
     await expect(loadRequestPage(asTech(), "rq-new")).rejects.toMatchObject({ status: 403 })
   })
+  it("says whether a job can be made of it at once: only when its own service has a set price", async () => {
+    await request("rq-priced", { serviceKey: "repair", serviceName: "Sprinkler repair visit", seenAt: new Date("2027-05-06T17:00:00Z") })
+    await request("rq-unpriced", { serviceKey: "lights", seenAt: new Date("2027-05-06T17:00:00Z") })
+    expect((await loadRequestPage(asOwner(), "rq-priced")).canCreateJob).toBe(true)
+    expect((await loadRequestPage(asOwner(), "rq-unpriced")).canCreateJob).toBe(false)
+    expect((await loadRequestPage(asOwner(), "rq-new")).canCreateJob).toBe(false)
+  })
   it("says another organization's request is not there", async () => {
     await expect(loadRequestPage(asOwner(), "rq-nobody")).rejects.toMatchObject({ status: 404 })
   })

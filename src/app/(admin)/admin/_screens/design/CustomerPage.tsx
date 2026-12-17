@@ -211,7 +211,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button size="touch" asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
-        {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} canCreate={!live} />}
+        {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
         <SeasonPassCard d={d} today={nowIso} />
         {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live} canCardLink={!live || Boolean(live.passId)} onRefund={(r) => (setRow({ amount: r.amount, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>

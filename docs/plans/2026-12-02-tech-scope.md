@@ -139,6 +139,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `photos.update` | PATCH `write` | No | Refused: showing a photo to the customer stays the office's (`access.ts`). | `keeps the admin-only calls closed to a tech`; sweep |
 | `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
+| `requests.createJob` | POST `write` | No | Refused: a tech sees no request (Dec 16 2026); the office makes a job of one. | `keeps the admin-only calls closed to a tech`; sweep |
 | `schedule.check` | POST `read` | Yes, own records | `refs` names the visit, the property and the person: a colleague's answers not found for the whole call. Only reports; writes nothing. | sweep |
 | `schedule.findTime` | GET `read` | Yes, own rows | `refs` names the property, the person and the visit; the rows are cut to the tech's own schedule (`canSeePerson`), so no colleague is named and the neighbour line and the conflict words come from the tech's own visits only. Writes nothing. | sweep (the answer holds nothing of a colleague's) |
 | `schedule.day` | GET `read` | Yes, own records | `inScope` on the visit; a person filter must be themselves. | `edits, moves, confirms and notes their visit`; sweep |

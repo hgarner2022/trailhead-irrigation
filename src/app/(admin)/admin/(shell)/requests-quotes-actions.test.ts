@@ -20,7 +20,7 @@ vi.mock("@/lib/admin/api-ctx", async () => {
 vi.mock("@/lib/queue/drain-after", () => ({ drainAfter: () => undefined }))
 
 import { openJobQuote } from "./job-actions"
-import { archiveQuote, archiveRequest, changeQuoteService, markQuoteApproved, markRequestSeen, remindQuote, reviseQuote, saveQuoteLines, sendQuote, startQuote } from "./requests-quotes-actions"
+import { archiveQuote, archiveRequest, changeQuoteService, createJobFromRequest, createQuote, markQuoteApproved, markRequestSeen, remindQuote, reviseQuote, saveQuoteLines, sendQuote, startQuote } from "./requests-quotes-actions"
 
 let db: TestDb
 const line = (name: string, unitPrice: number) => ({ name, description: null, quantity: 1, unitPrice, taxable: false })
@@ -147,5 +147,58 @@ describe("a request to a quote, through the page's actions", () => {
     expect(await openJobQuote(job.id)).toEqual(first)
     state.principal = tech
     expect(await openJobQuote(job.id)).toMatchObject({ ok: false })
+  })
+})
+
+describe("Create job from a request, through the page's action", () => {
+  it("makes one job with no day for a priced service however often it is pressed, and says why for a service with no set price", async () => {
+    await request("rq-job").then(() => db.update(s.request).set({ serviceKey: "repair", serviceName: "Sprinkler repair visit", phone: "(303) 555-0190" }).where(eq(s.request.id, "rq-job")))
+    const messages = (await db.select().from(s.messageLog)).length
+    const made = await createJobFromRequest("rq-job")
+    expect(made).toMatchObject({ ok: true, data: { jobId: expect.any(String), customerId: expect.any(String) } })
+    if (!made.ok) throw new Error("unreachable")
+    expect(await createJobFromRequest("rq-job")).toMatchObject({ ok: true, data: { jobId: made.data.jobId } })
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, made.data.jobId))
+    expect(visits).toHaveLength(1)
+    expect(visits[0]).toMatchObject({ status: "unscheduled", scheduledOn: null })
+    expect((await db.select().from(s.messageLog)).length).toBe(messages)
+    await request("rq-lights")
+    expect(await createJobFromRequest("rq-lights")).toEqual({ ok: false, message: "Needs a price. Use Send a quote." })
+  })
+  it("is refused to a tech in the API's words", async () => {
+    await request("rq-tech").then(() => db.update(s.request).set({ serviceKey: "repair" }).where(eq(s.request.id, "rq-tech")))
+    await db.insert(s.person).values({ id: "person_action_tech", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", createdAt: new Date("2026-01-01T00:00:00Z") }).onConflictDoNothing()
+    state.principal = tech
+    expect(await createJobFromRequest("rq-tech")).toEqual({ ok: false, message: expect.stringMatching(/admin/i) })
+    expect((await db.select().from(s.request).where(eq(s.request.id, "rq-tech")))[0]!.becameJobId).toBeNull()
+  })
+})
+
+describe("New quote, through the page's action", () => {
+  it("makes a Draft for a customer on file: a catalogue service by its key under its plain name, or a name typed by hand", async () => {
+    const made = await createQuote({ customerId: "c100", serviceKey: "repair", serviceName: "Sprinkler repair" })
+    expect(made).toMatchObject({ ok: true, data: { customerId: "c100", number: expect.stringMatching(/^Q-\d{4}-\d{4}$/) } })
+    if (!made.ok) throw new Error("unreachable")
+    const [q] = await db.select().from(s.quote).where(eq(s.quote.id, made.data.id))
+    const [svc] = await db.select().from(s.service).where(eq(s.service.key, "repair"))
+    expect(q).toMatchObject({ serviceName: "Sprinkler repair", sentOn: null, total: svc!.price })
+    expect(q!.lines[0]).toMatchObject({ name: "Sprinkler repair", unitPrice: svc!.price, serviceKey: "repair" })
+    const typed = await createQuote({ customerId: "c100", serviceName: "Fence line drip" })
+    if (!typed.ok) throw new Error("unreachable")
+    expect((await db.select().from(s.quote).where(eq(s.quote.id, typed.data.id)))[0]).toMatchObject({ serviceName: "Fence line drip", total: 0 })
+  })
+  it("adds a customer typed into the sheet first, with their property", async () => {
+    const customers = (await db.select().from(s.customer)).length
+    const made = await createQuote({ newCustomer: { firstName: "Nora", lastName: "Quill", phone: "3035550177", property: { address: "9 Typed Way", town: "Erie" } }, serviceName: "Christmas lights", serviceKey: "lights" })
+    expect(made).toMatchObject({ ok: true })
+    if (!made.ok) throw new Error("unreachable")
+    expect((await db.select().from(s.customer)).length).toBe(customers + 1)
+    const [q] = await db.select().from(s.quote).where(eq(s.quote.id, made.data.id))
+    expect((await db.select().from(s.property).where(eq(s.property.id, q!.propertyId)))[0]).toMatchObject({ address: "9 Typed Way", customerId: made.data.customerId })
+  })
+  it("a tech is told nothing of a customer they do not see", async () => {
+    await db.insert(s.person).values({ id: "person_action_tech", organizationId: ORG, name: "Tess Tech", initials: "TT", email: tech.email, role: "tech", createdAt: new Date("2026-01-01T00:00:00Z") }).onConflictDoNothing()
+    state.principal = tech
+    expect(await createQuote({ customerId: "c100", serviceName: "Christmas lights" })).toEqual({ ok: false, message: "Customer not found" })
   })
 })

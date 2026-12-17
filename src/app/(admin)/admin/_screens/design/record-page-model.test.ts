@@ -74,4 +74,9 @@ describe("the unbuilt switch", () => {
     expect(all(customerHeader({ ...facts, unbuilt: true })!)).toEqual(["New job", "Send a message", "Collect payment", "Edit", "New quote", "Send card link", "Call", "Merge", "Archive customer", "Delete customer"])
     expect(customerHeader({ ...facts, readOnly: true })).toBeNull()
   })
+  it("the live customer page has New quote under More, for a technician too, leading to the Quotes list's sheet with the customer", () => {
+    const facts = { id: "c-1", telHref: "tel:+19705550123", unpaid: false, hasPass: true, archived: false, untouched: false, live: true }
+    expect(customerHeader(facts)!.more).toContainEqual({ label: "New quote", href: "/admin/quotes?new=1&customer=c-1" })
+    expect(customerHeader({ ...facts, tech: true })!.more.map((a) => a.label)).toEqual(["New quote"])
+  })
 })

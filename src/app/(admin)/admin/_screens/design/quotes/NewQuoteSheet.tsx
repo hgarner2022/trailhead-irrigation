@@ -21,7 +21,8 @@ export interface NewQuoteSheetProps {
   customerId?: string
   /** what the sheet opens with: New job's choice carried over, or a story's filled-in sheet */
   initial?: { customer?: CustomerChoice; pick?: ServicePick }
-  onCreate: (o: { choice: CustomerChoice; service: ChosenService }) => void
+  /** makes the quote. A host with a backend answers when it is done: a refusal keeps the sheet open with its words under the button */
+  onCreate: (o: { choice: CustomerChoice; service: ChosenService; pick: ServicePick }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
 }
 
 export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, onCreate }: NewQuoteSheetProps) {
@@ -30,11 +31,14 @@ export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, o
   const service = pickedService(pick)
   const ready = choiceReady(choice, data.clients)
   const missing = !ready ? "Choose a customer." : pickMissing(pick)
+  const [pending, setPending] = useState(false)
+  const [refused, setRefused] = useState("")
   // closing the sheet forgets what was chosen, as New job does: the next one starts blank
   const change = (next: boolean) => {
     if (!next) {
       setChoice(initial?.customer ?? emptyChoice(customerId))
       setPick(initial?.pick ?? NO_PICK)
+      setRefused("")
     }
     onOpenChange(next)
   }
@@ -49,11 +53,15 @@ export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, o
           <Button size="touch"
             type="button"
             className="w-full sm:w-fit"
-            disabled={Boolean(missing)}
-            aria-describedby={missing ? "new-quote-missing" : undefined}
-            onClick={() => {
+            disabled={Boolean(missing) || pending}
+            aria-describedby={missing ? "new-quote-missing" : refused ? "new-quote-refused" : undefined}
+            onClick={async () => {
               if (!service) return
-              onCreate({ choice, service: { name: service.name, ...(service.price !== undefined ? { price: service.price } : {}) } })
+              setPending(true)
+              setRefused("")
+              const out = await onCreate({ choice, pick, service: { name: service.name, ...(service.price !== undefined ? { price: service.price } : {}) } })
+              setPending(false)
+              if (out && !out.ok) return setRefused(out.message)
               change(false)
             }}>
             New quote
@@ -61,6 +69,11 @@ export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, o
           {missing && (
             <p id="new-quote-missing" className="text-sm text-muted-foreground">
               {missing}
+            </p>
+          )}
+          {!missing && refused && (
+            <p id="new-quote-refused" role="alert" className="text-sm text-destructive">
+              {refused}
             </p>
           )}
         </div>

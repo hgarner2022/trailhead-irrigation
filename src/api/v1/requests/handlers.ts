@@ -10,7 +10,7 @@ import { idInput } from "../shared"
 import { QuoteOut } from "../quotes/schemas"
 import { quoteOut } from "../quotes/queries"
 import { createRequest } from "./create"
-import { startQuoteFromRequest } from "./convert"
+import { startJobFromRequest, startQuoteFromRequest } from "./convert"
 import { loadRequest, requestOut, type RequestRow } from "./queries"
 import { ArchiveReason, RequestOut, requestCreateInput, requestCreated } from "./schemas"
 
@@ -98,6 +98,22 @@ export const requestsSendQuote = defineHandler({
   async run(ctx, input) {
     const quote = await startQuoteFromRequest(ctx, input.id)
     return quoteOut(ctx, quote)
+  },
+})
+
+export const requestsCreateJob = defineHandler({
+  name: "requests.createJob",
+  tech: "deny",
+  method: "POST",
+  path: "/requests/{id}/job",
+  scope: "write",
+  status: 201,
+  summary:
+    "Make a job of a request, for a catalogue service with a set price: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one job is made as the office's own (sold today, one Unscheduled visit, the service's line at its price). Nothing is sent to the customer: a visit with no day sends nothing. The request leaves the Requests list and its words are a note on the job. Called twice for one request it answers the same job. A request whose service has no set price (or that named none) is refused: use `requests.sendQuote`. An archived request, or one that became a quote, is refused.",
+  input: idInput,
+  output: z.object({ jobId: idInput.shape.id, customerId: idInput.shape.id }),
+  async run(ctx, input) {
+    return startJobFromRequest(ctx, input.id)
   },
 })
 

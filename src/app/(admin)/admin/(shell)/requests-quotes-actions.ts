@@ -4,8 +4,9 @@ import "server-only"
 import { and, eq } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
 import * as s from "@/db/schema"
-import { quotesArchive, quotesChangeService, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines } from "@/api/v1/quotes/handlers"
-import { requestsArchive, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
+import { customersCreate } from "@/api/v1/customers/handlers"
+import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines } from "@/api/v1/quotes/handlers"
+import { requestsArchive, requestsCreateJob, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
 import type { ArchiveReasonKey } from "@/lib/admin/requests-quotes"
 import { act, nothing, type ActionOutcome } from "./act"
 
@@ -20,6 +21,26 @@ export const markRequestSeen = async (id: string): Promise<ActionOutcome> => act
 export const startQuote = async (requestId: string): Promise<ActionOutcome<{ id: string; number: string; customerId: string }>> =>
   act(async (ctx) => {
     const q = await callApi(ctx, requestsSendQuote, { id: requestId })
+    return { id: q.id, number: q.number, customerId: q.customerId }
+  })
+
+/** Create job, for a request whose service has a set price: the person is added to Customers and one job is made, with no day. Answers the job and the customer; a second press answers the same job. */
+export const createJobFromRequest = async (requestId: string): Promise<ActionOutcome<{ jobId: string; customerId: string }>> => act((ctx) => callApi(ctx, requestsCreateJob, { id: requestId }))
+
+/** A customer typed into the New quote sheet: a name and a street, with a phone and an email when given. */
+export interface NewQuoteCustomer {
+  firstName: string
+  lastName: string
+  email?: string
+  phone?: string
+  property: { address: string; town: "Erie" | "Longmont" | "Louisville" | "Lafayette" | "Firestone" | "Broomfield" }
+}
+
+/** New quote: one Draft quote for a customer (one on file, or the one typed, who is added first) and a service (a catalogue key with its plain name, or a name typed by hand). Nothing is sent. */
+export const createQuote = async (o: { customerId?: string; newCustomer?: NewQuoteCustomer; serviceKey?: string; serviceName: string }): Promise<ActionOutcome<{ id: string; number: string; customerId: string }>> =>
+  act(async (ctx) => {
+    const customerId = o.customerId ?? (o.newCustomer ? (await callApi(ctx, customersCreate, { ...o.newCustomer, leadSource: "office" })).id : "")
+    const q = await callApi(ctx, quotesCreate, { customerId, serviceName: o.serviceName, ...(o.serviceKey ? { serviceKey: o.serviceKey } : {}) })
     return { id: q.id, number: q.number, customerId: q.customerId }
   })
 

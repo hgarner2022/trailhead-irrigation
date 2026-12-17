@@ -28,7 +28,7 @@ export const quotesCreate = defineHandler({
   scope: "write",
   status: 201,
   summary:
-    "Make a Draft quote by hand for an existing customer: a catalogue service (its line, with the service's price and tax flag) or a service named by hand with one unpriced line. Where the work is: one of the customer's properties, else their newest. It takes the next number of the year (Q-2027-0007). Nothing is sent. A tech may make one for a customer they see and then sees only the quotes they made.",
+    "Make a Draft quote by hand for an existing customer: a catalogue service (its line, with the service's price and tax flag; a `serviceName` given with it is the name the quote and the line carry, so a service sold by zone band reads by its plain name) or a service named by hand with one unpriced line. Where the work is: one of the customer's properties, else their newest. It takes the next number of the year (Q-2027-0007). Nothing is sent. A tech may make one for a customer they see and then sees only the quotes they made.",
   input: z.object({
     customerId: Id,
     propertyId: Id.optional(),
@@ -49,10 +49,11 @@ export const quotesCreate = defineHandler({
     if (!property) throw new ApiError("unprocessable", "This customer has no property to quote for yet")
     const [service] = input.serviceKey ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, org), eq(s.service.key, input.serviceKey))) : []
     if (input.serviceKey && (!service || !service.active)) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
-    const line = { name: service?.name ?? input.serviceName!, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, ...(service ? { serviceKey: service.key } : {}) }
+    const name = input.serviceName ?? service!.name
+    const line = { name, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, ...(service ? { serviceKey: service.key } : {}) }
     const day = today(ctx)
     const quote = await insertQuote(ctx, Number(day.slice(0, 4)), {
-      customerId: customer.id, propertyId: property.id, createdBy: whoOf(ctx), serviceName: service?.name ?? input.serviceName!, words: input.words ?? null,
+      customerId: customer.id, propertyId: property.id, createdBy: whoOf(ctx), serviceName: name, words: input.words ?? null,
       lines: [line], ...quoteMoney([line], await taxRuleFor(ctx)), createdOn: day, createdAt: ctx.now, updatedAt: ctx.now,
     })
     await recordEvent(ctx.db, { organizationId: org, about: "quote", aboutId: quote.id, customerId: customer.id, kind: "quote.created", detail: { number: quote.number }, who: whoOf(ctx), at: ctx.now })

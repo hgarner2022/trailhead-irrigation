@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { FormRow } from "@/components/blocks/FormRow"
-import { pickMissing, pickOf, pickedService, type ServicePick } from "./request-catalogue"
+import { choiceOf, pickMissing, pickOf, pickedService, type ServicePick } from "./request-catalogue"
 import { ServicePicker } from "./ServicePicker"
 import { ARCHIVE_REASONS, fullName, matchWords, type ArchiveReason, type Match, type RequestData } from "./request-model"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -61,7 +61,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
       open
       onOpenChange={(o) => !o && onClose()}
       title={label}
-      message={createWords(request, match, asNew, mode, live ? undefined : chosen?.name)}
+      message={createWords(request, match, asNew, mode, live ? (mode === "job" && request.service ? (choiceOf(request.service)?.name ?? request.service) : undefined) : chosen?.name)}
       confirmLabel={label}
       confirmDisabled={Boolean(missing)}
       slot="create-job-dialog"
