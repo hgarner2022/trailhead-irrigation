@@ -8,9 +8,10 @@ import { CommandSearch, type CommandSearchProps } from "./CommandSearch"
 // Cmd or Ctrl+K: one box that finds a customer, a job or a day's work and opens the record. The matching is the server's; these stories answer from a short list.
 
 const HITS: SearchHit[] = [
-  { kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie", contact: "(303) 555-0111 · andrea@example.com", href: "/admin/customers/c1" },
+  { kind: "customer", id: "c1", title: "Andrea Reyes", detail: "12 Elm St, Erie · Active", contact: "(303) 555-0111 · andrea@example.com", href: "/admin/customers/c1" },
   { kind: "job", id: "j1", title: "Andrea Reyes, Season Pass TH-2027-0014", detail: "12 Elm St, Erie · Open", href: "/admin/jobs?job=j1" },
   { kind: "visit", id: "v1", title: "Andrea Reyes", detail: "Spring turn-on, Tue, Nov 24", href: "/admin/schedule?visit=v1" },
+  { kind: "customer", id: "c2", title: "Gus Andersen", detail: "40 Pine St, Lafayette · Archived · Do not service", href: "/admin/customers/c2" },
 ]
 const find = async (query: string) => HITS.filter((h) => `${h.title} ${h.detail}`.toLowerCase().includes(query.toLowerCase().split(" ")[0]!))
 
@@ -87,3 +88,14 @@ export const Empty: Story = {
 }
 
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } } }
+
+/** A customer hit says the customer's status (an archived customer is still found and reads Archived) and Do not service when marked, as the prototype's search does. */
+export const ArchivedAndDoNotService: Story = {
+  name: "Archived and Do not service",
+  globals: { viewport: { value: "wide", isRotated: false } },
+  play: async ({ userEvent }) => {
+    await userEvent.type(await body.findByRole("combobox", { name: "Search" }), "gus")
+    await expect(await body.findByText(/Archived · Do not service/)).toBeInTheDocument()
+  },
+}
+export const ArchivedAndDoNotServicePhone: Story = { ...ArchivedAndDoNotService, name: "Archived and Do not service, phone", globals: { viewport: { value: "phone", isRotated: false } } }

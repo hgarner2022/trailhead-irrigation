@@ -49,6 +49,12 @@ describe("the Invoices list", () => {
     expect(within(paid).queryByRole("button")).toBeNull()
   })
 
+  it("marks a customer who is Do not service beside the name in the Customer cell, as the prototype does", () => {
+    const rows = INVOICE_ROWS.map((r, i) => (i === 0 ? { ...r, doNotService: true } : r))
+    render(<InvoicesScreenStandalone rows={rows} totals={INVOICE_TOTALS} monthName="November" actions={fakeActions()} />)
+    expect(document.querySelectorAll("[data-slot=do-not-service-dot]").length).toBeGreaterThan(0)
+    expect(screen.getAllByText(", Do not service").length).toBeGreaterThan(0)
+  })
   it("reads the four tiles and says so when there is nothing", () => {
     render(<InvoicesScreenStandalone rows={[]} totals={NO_TOTALS} monthName="November" actions={fakeActions()} />)
     expect(screen.getByText("No invoices yet.")).toBeInTheDocument()

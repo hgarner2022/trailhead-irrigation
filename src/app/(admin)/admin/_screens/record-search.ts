@@ -2,6 +2,7 @@ import { customerUrl, jobUrl, visitUrl } from "@/lib/admin/links"
 import type { SearchHit } from "@/lib/admin/search-hit"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
+import { CUSTOMER_STATUS_WORDS } from "@/lib/customers/status"
 import { customerRows } from "./customers-model"
 import { jobRows } from "./jobs-model"
 import { dayLabel } from "./visit-panel-model"
@@ -38,7 +39,9 @@ export function searchRecords(data: AdminData, today: string, query: string): Se
     .slice(0, CUSTOMERS)
     .map((r): SearchHit => {
       const contact = [r.phone ? formatPhone(r.phone) : "", r.email ?? ""].filter(Boolean).join(" · ")
-      return { kind: "customer", id: r.id, title: r.name, detail: [r.address, r.town].filter(Boolean).join(", "), href: customerUrl(r.id), ...(contact ? { contact } : {}) }
+      // the prototype's hit: "480 Briggs St, Erie · Active", "· Do not service" when marked; an archived customer is still found and says so
+      const detail = [[r.address, r.town].filter(Boolean).join(", "), CUSTOMER_STATUS_WORDS[r.status], ...(r.dns ? ["Do not service"] : [])].filter(Boolean).join(" · ")
+      return { kind: "customer", id: r.id, title: r.name, detail, href: customerUrl(r.id), ...(contact ? { contact } : {}) }
     })
   const allJobs = jobRows(data, today)
   // An invoice that is out is found by its number ("INV-2026-0042", or just "0042") or its customer (Hannah, Nov 25 2026, as Jobber's search finds one).

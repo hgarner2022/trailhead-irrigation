@@ -60,6 +60,7 @@ export const InvoiceRowOut = z.object({
   number: z.string(),
   customerId: Id,
   customerName: z.string(),
+  doNotService: z.boolean().optional().describe("The customer is marked Do not service (the red mark beside the name)."),
   street: z.string().nullable().describe("The street of the job's property."),
   jobId: Id,
   jobName: z.string().describe("The first line the invoice froze, which is the service."),
