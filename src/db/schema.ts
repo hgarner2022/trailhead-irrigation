@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -577,6 +578,15 @@ export const quote = pgTable(
     replacesQuoteId: text("replaces_quote_id"),
     archivedAt: ts("archived_at"),
     archiveReason: text("archive_reason", { enum: ["no-answer", "not-a-fit", "duplicate", "spam", "question-answered"] }),
+    /** the deposit in whole dollars; null for none. A Draft holds what was typed (dollars here, or a percent beside it and nothing here); sending fixes it as dollars */
+    depositAmount: integer("deposit_amount"),
+    /** the percent the deposit was typed as, kept for display once the dollars are fixed; null when it was typed as dollars */
+    depositPercent: doublePrecision("deposit_percent"),
+    /** the payment row that paid the deposit (no foreign key: the row is in `charge`) */
+    depositPaymentId: text("deposit_payment_id"),
+    /** the Checkout Session the customer was last handed for the deposit, and the payment intent that paid it (as on `invoice`) */
+    stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

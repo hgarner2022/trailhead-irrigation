@@ -1,9 +1,9 @@
 import "server-only"
-import { and, desc, eq, like, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, like, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
 import { quoteUrl } from "@/lib/messaging/tokens"
-import { nextQuoteNumber, quoteStateOf } from "@/lib/quotes/rules"
+import { depositOfQuote, nextQuoteNumber, quoteStateOf } from "@/lib/quotes/rules"
 import { taxRuleOf, type TaxRule } from "@/lib/jobs/tax"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
@@ -23,13 +23,52 @@ export function quoteLinkOf(row: Pick<QuoteRow, "id" | "number">): string | unde
   }
 }
 
-/** A quote as the API shows it. The link is a bearer link: only a key or person that may write gets it, and only once the quote was sent. */
-export function quoteOut(ctx: Ctx, r: QuoteRow): QuoteOutType {
+/** How a deposit was paid, read from its payment row and the refunds against it. */
+export interface DepositPaid {
+  how: "card" | "check" | "cash" | "venmo"
+  paidOn: string | null
+  reference: string | null
+  refunded: boolean
+}
+
+/** The deposit payments of these quotes, by payment id: one read for the rows and one for their refunds. Empty when none of them was paid. */
+export async function depositPaidOf(ctx: Ctx, rows: readonly Pick<QuoteRow, "depositPaymentId">[]): Promise<Map<string, DepositPaid>> {
+  const ids = rows.map((r) => r.depositPaymentId).filter((id): id is string => Boolean(id))
+  const out = new Map<string, DepositPaid>()
+  if (ids.length === 0) return out
+  const org = ctx.organizationId
+  const [payments, refunds] = await Promise.all([
+    ctx.db.select().from(s.charge).where(and(eq(s.charge.organizationId, org), inArray(s.charge.id, ids))),
+    ctx.db.select({ of: s.charge.refundsPaymentId, amount: s.charge.amount }).from(s.charge).where(and(eq(s.charge.organizationId, org), inArray(s.charge.refundsPaymentId, ids), eq(s.charge.status, "succeeded"))),
+  ])
+  for (const p of payments) {
+    const back = refunds.filter((r) => r.of === p.id).reduce((sum, r) => sum + r.amount, 0)
+    out.set(p.id, { how: p.method === "check" || p.method === "cash" || p.method === "venmo" ? p.method : "card", paidOn: p.paidOn, reference: p.reference, refunded: p.amount + back <= 0 })
+  }
+  return out
+}
+
+/** The deposit as the API shows it: the dollars (a Draft typed as a percent reads the percent of its total as it is now) and how it was paid. A tech and a read key never get the reference. */
+function depositOut(ctx: Ctx, r: QuoteRow, paid?: ReadonlyMap<string, DepositPaid>): QuoteOutType["deposit"] {
+  const amount = depositOfQuote(r.total, r)
+  if (amount === null) return null
+  const p = r.depositPaymentId ? paid?.get(r.depositPaymentId) : undefined
+  return {
+    amount, percent: r.depositPercent, paymentId: r.depositPaymentId,
+    paid: p ? { how: p.how, paidOn: p.paidOn, refunded: p.refunded, ...(canSeeContact(ctx) && !isTech(ctx) ? { reference: p.reference } : {}) } : null,
+  }
+}
+
+/** One quote as the API shows it, with how its deposit was paid read from the payment rows. */
+export const quoteOutPaid = async (ctx: Ctx, r: QuoteRow): Promise<QuoteOutType> => quoteOut(ctx, r, await depositPaidOf(ctx, [r]))
+
+/** A quote as the API shows it. The link is a bearer link: only a key or person that may write gets it, and only once the quote was sent. `paid` is `depositPaidOf` for the rows shown (left out, a paid deposit reads its payment id only). */
+export function quoteOut(ctx: Ctx, r: QuoteRow, paid?: ReadonlyMap<string, DepositPaid>): QuoteOutType {
   const link = canSeeContact(ctx) && r.sentOn ? quoteLinkOf(r) : undefined
   return {
     id: r.id, number: r.number, state: quoteStateOf(r), customerId: r.customerId, propertyId: r.propertyId, requestId: r.requestId, jobId: r.jobId, createdBy: r.createdBy,
     serviceName: r.serviceName, words: r.words, lines: r.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, serviceKey: l.serviceKey ?? null })),
-    amount: r.amount, tax: r.tax, total: r.total, createdOn: r.createdOn, sentOn: r.sentOn, sentVia: r.sentVia, decidedOn: r.decidedOn, outcome: r.outcome, decidedBy: r.decidedBy,
+    amount: r.amount, tax: r.tax, total: r.total, deposit: depositOut(ctx, r, paid), createdOn: r.createdOn, sentOn: r.sentOn, sentVia: r.sentVia, decidedOn: r.decidedOn, outcome: r.outcome, decidedBy: r.decidedBy,
     replacedByQuoteId: r.replacedByQuoteId, replacesQuoteId: r.replacesQuoteId, archivedAt: r.archivedAt ? r.archivedAt.toISOString() : null, archiveReason: r.archiveReason,
     ...(link ? { quoteUrl: link } : {}), createdAt: r.createdAt.toISOString(),
   }

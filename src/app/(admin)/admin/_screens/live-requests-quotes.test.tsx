@@ -7,7 +7,7 @@ import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 
 // The live Request, Request list, Quote and Quote list screens over the API's own shapes, with the server actions replaced: what each press asks of the API, what the page does with the answer, and what the
-// live page leaves out (deposits, a channel to choose, a note box) because the API does not have it.
+// live page leaves out (a channel to choose, a note box) because the API does not have it.
 const push = vi.fn()
 const replace = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh: vi.fn() }), usePathname: () => "/admin/quotes/q1" }))
@@ -18,11 +18,12 @@ const actions = vi.hoisted(() => ({
   createJobFromRequest: vi.fn(async () => ({ ok: true, data: { jobId: "j-new", customerId: "c-new" } }) as { ok: true; data: { jobId: string; customerId: string } } | { ok: false; message: string }),
   createQuote: vi.fn(async (_o: unknown) => ({ ok: true, data: { id: "q-made", number: "Q-2027-0009", customerId: "c9" } }) as { ok: true; data: { id: string; number: string; customerId: string } } | { ok: false; message: string }),
   saveQuoteLines: vi.fn(async () => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
+  saveQuoteDeposit: vi.fn(async (_id: string, _deposit: unknown) => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
   changeQuoteService: vi.fn(async () => ({ ok: true, data: undefined })),
   sendQuote: vi.fn(async () => ({ ok: true, data: undefined }) as { ok: true; data: undefined } | { ok: false; message: string }),
   remindQuote: vi.fn(async () => ({ ok: true, data: undefined })),
   reviseQuote: vi.fn(async () => ({ ok: true, data: { id: "q-rev", number: "Q-2027-0004" } })),
-  markQuoteApproved: vi.fn(async () => ({ ok: true, data: { jobId: "j1" } })),
+  markQuoteApproved: vi.fn(async (_id: string, _tell: boolean, _deposit?: unknown) => ({ ok: true, data: { jobId: "j1" } })),
   archiveQuote: vi.fn(async () => ({ ok: true, data: undefined })),
 }))
 vi.mock("../(shell)/requests-quotes-actions", () => actions)
@@ -39,7 +40,7 @@ const request = (over: Partial<RequestOutType> = {}): RequestOutType => ({
 })
 const quote = (over: Partial<QuoteOutType> = {}): QuoteOutType => ({
   id: "q1", number: "Q-2027-0001", state: "draft", customerId: "c1", propertyId: "p1", requestId: null, jobId: null, createdBy: "ryan@example.com", serviceName: "Christmas lights", words: null,
-  lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, createdOn: "2027-05-07", sentOn: null, sentVia: null, decidedOn: null,
+  lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, deposit: null, createdOn: "2027-05-07", sentOn: null, sentVia: null, decidedOn: null,
   outcome: null, decidedBy: null, replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2027-05-07T15:00:00.000Z", ...over,
 })
 const party: QuoteParty = { customerName: "Rosa Delgado", first: "Rosa", phone: "(970) 555-0166", email: "rosa@example.com", street: "212 Spruce Ct", town: "Louisville" }
@@ -256,10 +257,58 @@ describe("the Quote page, a Draft", () => {
     expect(actions.saveQuoteLines).toHaveBeenCalledTimes(1)
     expect(actions.saveQuoteLines).toHaveBeenCalledWith("q1", [{ name: "Roofline", description: null, quantity: 1, unitPrice: 900, taxable: true, serviceKey: "lights" }])
   })
-  it("draws no deposit anywhere (deposits are not built)", () => {
-    render(<QuoteScreen data={pageData({}, {})} now={NOW} />)
-    expect(screen.queryByText("Deposit")).toBeNull()
-    expect(screen.queryByRole("radio", { name: "Dollars" })).toBeNull()
+  const priced = { lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 1200, taxable: false, serviceKey: null }], total: 1200, amount: 1200 }
+  it("draws the prototype's deposit control, None by default, and reads a saved deposit back as it was typed", () => {
+    const { unmount } = render(<QuoteScreen data={pageData(priced)} now={NOW} />)
+    expect(screen.getByRole("radio", { name: "None" })).toBeChecked()
+    expect(screen.queryByLabelText("Deposit in dollars")).toBeNull()
+    unmount()
+    render(<QuoteScreen data={pageData({ ...priced, deposit: { amount: 300, percent: 25, paymentId: null, paid: null } })} now={NOW} />)
+    expect(screen.getByRole("radio", { name: "Percent" })).toBeChecked()
+    expect(screen.getByLabelText("Deposit as a percent of the total")).toHaveValue("25")
+    expect(screen.getByText("$300 of $1,200. Frozen as dollars when you send.")).toBeInTheDocument()
+  })
+  it("saves a typed deposit with the lines, a moment after the last keystroke, and after them", async () => {
+    vi.useFakeTimers()
+    render(<QuoteScreen data={pageData(priced)} now={NOW} />)
+    fireEvent.click(screen.getByRole("radio", { name: "Dollars" }))
+    fireEvent.change(screen.getByLabelText("Deposit in dollars"), { target: { value: "300" } })
+    await act(async () => void (await vi.advanceTimersByTimeAsync(300)))
+    expect(actions.saveQuoteDeposit).not.toHaveBeenCalled()
+    await act(async () => void (await vi.advanceTimersByTimeAsync(400)))
+    expect(actions.saveQuoteDeposit).toHaveBeenCalledTimes(1)
+    expect(actions.saveQuoteDeposit).toHaveBeenCalledWith("q1", { amount: 300 })
+    expect(actions.saveQuoteLines.mock.invocationCallOrder.at(-1)!).toBeLessThan(actions.saveQuoteDeposit.mock.invocationCallOrder[0]!)
+    // a percent is sent as a percent, and None takes the deposit away
+    fireEvent.click(screen.getByRole("radio", { name: "Percent" }))
+    fireEvent.change(screen.getByLabelText("Deposit as a percent of the total"), { target: { value: "25" } })
+    await act(async () => void (await vi.advanceTimersByTimeAsync(700)))
+    expect(actions.saveQuoteDeposit).toHaveBeenLastCalledWith("q1", { percent: 25 })
+    fireEvent.click(screen.getByRole("radio", { name: "None" }))
+    await act(async () => void (await vi.advanceTimersByTimeAsync(700)))
+    expect(actions.saveQuoteDeposit).toHaveBeenLastCalledWith("q1", null)
+  })
+  it("never sends the API a deposit above the total: the editor says what is wrong and Send waits", async () => {
+    vi.useFakeTimers()
+    render(<QuoteScreen data={pageData(priced)} now={NOW} />)
+    fireEvent.click(screen.getByRole("radio", { name: "Dollars" }))
+    fireEvent.change(screen.getByLabelText("Deposit in dollars"), { target: { value: "1500" } })
+    await act(async () => void (await vi.advanceTimersByTimeAsync(700)))
+    expect(actions.saveQuoteDeposit).not.toHaveBeenCalled()
+    expect(screen.getByText("A deposit cannot be more than the total, $1,200.")).toBeInTheDocument()
+    for (const send of screen.getAllByRole("button", { name: "Send a quote" })) expect(send).toBeDisabled()
+  })
+  it("Send saves the deposit that is waiting before it sends, and the dialog says the customer pays it when approving", async () => {
+    render(<QuoteScreen data={pageData(priced)} now={NOW} />)
+    fireEvent.click(screen.getByRole("radio", { name: "Dollars" }))
+    fireEvent.change(screen.getByLabelText("Deposit in dollars"), { target: { value: "300" } })
+    fireEvent.click(screen.getAllByRole("button", { name: "Send a quote" })[0]!)
+    const dialog = screen.getByRole("dialog")
+    expect(within(dialog).getByText(/Rosa pays the \$300 deposit when approving\./)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send the quote" }))
+    await waitFor(() => expect(actions.sendQuote).toHaveBeenCalledWith("q1", true))
+    expect(actions.saveQuoteDeposit).toHaveBeenCalledWith("q1", { amount: 300 })
+    expect(actions.saveQuoteDeposit.mock.invocationCallOrder[0]!).toBeLessThan(actions.sendQuote.mock.invocationCallOrder[0]!)
   })
   it("Send saves what is waiting first, then sends, telling the customer", async () => {
     render(<QuoteScreen data={pageData({}, {})} now={NOW} />)
@@ -312,6 +361,18 @@ describe("the Quote page, once it is out", () => {
     await waitFor(() => expect(actions.reviseQuote).toHaveBeenCalledWith("q1"))
     await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/quotes/q-rev"))
   })
+  it("Mark approved on a quote with a deposit asks how it was paid and records it with the approval", async () => {
+    render(<QuoteScreen data={sent({ deposit: { amount: 200, percent: null, paymentId: null, paid: null } })} now={NOW} />)
+    expect(screen.getByText("$200, due when Rosa approves")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Mark approved" }))
+    const dialog = screen.getByRole("dialog")
+    // the deposit was handed over some way: the button waits until it is said
+    expect(within(dialog).getByRole("button", { name: /Mark approved and tell Rosa/ })).toBeDisabled()
+    fireEvent.change(within(dialog).getByLabelText("How was the $200 deposit paid?"), { target: { value: "check" } })
+    fireEvent.change(within(dialog).getByLabelText("Check number"), { target: { value: "2210" } })
+    fireEvent.click(within(dialog).getByRole("button", { name: /Mark approved and tell Rosa/ }))
+    await waitFor(() => expect(actions.markQuoteApproved).toHaveBeenCalledWith("q1", true, { how: "check", reference: "2210" }))
+  })
   it("Mark approved with or without telling the customer", async () => {
     render(<QuoteScreen data={sent()} now={NOW} />)
     fireEvent.click(screen.getByRole("button", { name: "Mark approved" }))
@@ -335,11 +396,12 @@ describe("the Quote page, once it is out", () => {
 })
 
 describe("the Quotes list", () => {
-  it("opens a quote by its id and has no Deposit column", () => {
-    const q = quoteRecordOf(quote({ state: "sent", sentOn: "2027-05-06", sentVia: "text", total: 700, amount: 700 }), party)
+  it("opens a quote by its id and shows its deposit in the Deposit column", () => {
+    const q = quoteRecordOf(quote({ state: "sent", sentOn: "2027-05-06", sentVia: "text", total: 700, amount: 700, deposit: { amount: 150, percent: null, paymentId: null, paid: null } }), party)
     render(<QuotesScreen quotes={[q]} ids={{ "Q-2027-0001": "q1" }} now={NOW} />)
     expect(screen.getByRole("link", { name: "Q-2027-0001" })).toHaveAttribute("href", "/admin/quotes/q1")
-    expect(screen.queryByRole("columnheader", { name: "Deposit" })).toBeNull()
+    expect(screen.getByRole("columnheader", { name: "Deposit" })).toBeInTheDocument()
+    expect(screen.getAllByText("$150").length).toBeGreaterThan(0)
   })
   it("says there are none yet", () => {
     render(<QuotesScreen quotes={[]} ids={{}} now={NOW} />)

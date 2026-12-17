@@ -6,7 +6,7 @@ import { QuoteLive } from "./QuoteLive"
 const view: QuoteViewOutType = {
   id: "q1", number: "Q-2027-0001", firstName: "Andrea", serviceName: "Christmas lights", address: "212 Spruce Ct",
   lines: [{ name: "Roofline lights", description: "Front of the house.", quantity: 1, unitPrice: 900 }, { name: "Porch columns", description: null, quantity: 1, unitPrice: 300 }],
-  amount: 1200, tax: 0, total: 1200, status: "open", decidedOn: null,
+  amount: 1200, tax: 0, total: 1200, deposit: null, depositPaid: false, depositPaymentId: null, receiptEmail: null, status: "open", decidedOn: null,
 }
 const done = (status: QuoteViewOutType["status"]) => async () => ({ ok: true as const, view: { ...view, status } })
 
@@ -69,5 +69,45 @@ describe("the live quote page", () => {
     render(<QuoteLive view={{ ...view, status }} approve={done("approved")} decline={done("declined")} />)
     expect(screen.getByText(words)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull()
+  })
+
+  it("a quote with a deposit shows its line and one button, Approve and pay, which is the pay action and never a plain approval", async () => {
+    const approve = vi.fn(done("approved"))
+    const paidView: QuoteViewOutType = { ...view, deposit: 300, status: "approved", depositPaid: true, depositPaymentId: "pay_1", receiptEmail: "a***@example.com" }
+    const pay = vi.fn(async () => ({ ok: true as const, view: paidView }))
+    render(<QuoteLive view={{ ...view, deposit: 300 }} approve={approve} decline={done("declined")} pay={pay} />)
+    expect(screen.getByText("Deposit due when you approve")).toBeInTheDocument()
+    expect(screen.getAllByText("$300").length).toBeGreaterThan(0)
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull()
+    const button = screen.getByRole("button", { name: "Approve and pay $300" })
+    // a double tap asks once
+    fireEvent.click(button)
+    fireEvent.click(button)
+    await waitFor(() => expect(screen.getByText("Approved")).toBeInTheDocument())
+    expect(pay).toHaveBeenCalledTimes(1)
+    expect(approve).not.toHaveBeenCalled()
+    // back from the card page: the receipt line, the receipt, and no deposit line or card step
+    expect(screen.getByText("We sent a receipt for your $300 deposit to a***@example.com.")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "View the receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
+    expect(screen.queryByText("Deposit due when you approve")).toBeNull()
+    expect(screen.queryByRole("button", { name: "Add your card" })).toBeNull()
+  })
+
+  it("a card page that would not open says so and leaves the quote as it was", async () => {
+    const pay = vi.fn(async () => ({ ok: false as const, message: "Try again. Text or call Ryan at (970) 692-7270." }))
+    render(<QuoteLive view={{ ...view, deposit: 300 }} approve={done("approved")} decline={done("declined")} pay={pay} />)
+    fireEvent.click(screen.getByRole("button", { name: "Approve and pay $300" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Try again. Text or call Ryan at (970) 692-7270.")
+    expect(screen.getByRole("button", { name: "Approve and pay $300" })).toBeEnabled()
+  })
+
+  it("approved by the office with no deposit paid, or paid by a customer with no email, draws no receipt sentence", () => {
+    const { unmount } = render(<QuoteLive view={{ ...view, deposit: 300, status: "approved" }} approve={done("approved")} decline={done("declined")} />)
+    expect(screen.getByText("Approved")).toBeInTheDocument()
+    expect(screen.queryByText(/receipt/i)).toBeNull()
+    unmount()
+    render(<QuoteLive view={{ ...view, deposit: 300, status: "approved", depositPaid: true, depositPaymentId: "pay_2", receiptEmail: null }} approve={done("approved")} decline={done("declined")} />)
+    expect(screen.queryByText(/We sent a receipt/)).toBeNull()
+    expect(screen.getByRole("link", { name: "View the receipt" })).toBeInTheDocument()
   })
 })

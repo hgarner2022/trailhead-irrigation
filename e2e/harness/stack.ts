@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/pglite"
 import { migrate } from "drizzle-orm/pglite/migrator"
 import * as schema from "@/db/schema"
 import { migrationsFolder } from "@/db/test-db"
-import { calls, fakeStripe } from "./fake-stripe"
+import { calls, fakeStripe, paySession } from "./fake-stripe"
 import { startNeonProxy } from "./neon-proxy"
 import { seedE2e } from "./seed"
 
@@ -26,6 +26,11 @@ async function main() {
       if (await fakeStripe(req, res)) return true
       if (path === "/__e2e/health") return res.writeHead(200).end("ok"), true
       if (path === "/__e2e/stripe-calls") return res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(calls)), true
+      // the pretend customer pays on Stripe's page: the session then reads paid when the app asks Stripe for it
+      if (path === "/__e2e/stripe-pay" && req.method === "POST") {
+        const query = new URL(req.url ?? "/", "http://127.0.0.1").searchParams
+        return res.writeHead(paySession(query.get("session") ?? "", query.get("intent") ?? "pi_e2e") ? 200 : 404).end(), true
+      }
       if (path === "/__e2e/query" && req.method === "POST") {
         const chunks: Buffer[] = []
         for await (const chunk of req) chunks.push(chunk as Buffer)

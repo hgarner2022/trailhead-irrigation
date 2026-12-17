@@ -6,13 +6,15 @@ export function quoteViewFromApi(v: QuoteViewOutType): QuoteView {
   return {
     number: v.number,
     firstName: v.firstName,
-    email: "",
+    // where the deposit's receipt went, masked by the API; empty until a deposit was paid (and for a customer with no email)
+    email: v.receiptEmail ?? "",
     service: v.serviceName,
     address: v.address,
     lines: v.lines.map((l) => ({ name: l.name, ...(l.description ? { description: l.description } : {}), amount: l.quantity * l.unitPrice })),
     tax: v.tax,
     total: v.total,
-    deposit: null,
+    deposit: v.deposit,
+    ...(v.depositPaymentId ? { depositPaymentId: v.depositPaymentId } : {}),
   }
 }
 

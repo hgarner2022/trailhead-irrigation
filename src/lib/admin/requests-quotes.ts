@@ -4,7 +4,7 @@ import type { RequestOutType } from "@/api/v1/requests/schemas"
 import type { EventOutType } from "@/api/v1/events/schemas"
 import type { RequestPhotoOutType } from "@/api/v1/photos/schemas"
 import type { PhotoItem } from "@/lib/photos/types"
-import type { ApprovedJob, Channel, QuoteLine, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
+import type { ApprovedJob, Channel, Deposit, DepositInput, QuoteLine, QuoteRecord } from "@/app/(admin)/admin/_screens/design/quotes/quote-model"
 import type { ArchiveReason, KnownCustomer, QuoteArchiveReason, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
 import { SERVICE_CHOICES, type JobChoice, type ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
 import { CATALOGUE } from "@/lib/booking/services"
@@ -92,12 +92,31 @@ export interface QuoteParty {
 /** The channel the API sends a quote by: the customer's mobile, else their email. */
 export const quoteChannel = (p: Pick<QuoteParty, "phone" | "email">): Channel => (p.phone ? "text" : "email")
 
+/** A Draft's deposit as the Quote editor holds it (what was typed: dollars or a percent), or undefined for none. */
+export const depositDraftOf = (d: QuoteOutType["deposit"]): DepositInput | undefined => (d ? (d.percent !== null ? { mode: "percent", value: String(d.percent) } : { mode: "dollars", value: String(d.amount) }) : undefined)
+
+/** A sent quote's deposit as the screens read it: the fixed dollars, the percent it was typed as, and how it was paid once it was (a refund reads from the day it was paid: the screens show only that it was refunded). */
+export function depositOfQuoteOut(d: QuoteOutType["deposit"]): Deposit | undefined {
+  if (!d) return undefined
+  const on = d.paid?.paidOn ? dayAt(d.paid.paidOn) : ""
+  return { amount: d.amount, ...(d.percent !== null ? { percent: d.percent } : {}), ...(d.paid ? { paid: { how: d.paid.how, ...(d.paid.reference ? { reference: d.paid.reference } : {}), on, ...(d.paid.refunded ? { refundedOn: on || "refunded" } : {}) } } : {}) }
+}
+
+/** What the API takes for a deposit typed in the Quote editor: null for none, whole dollars or a percent. Only a deposit the editor accepts is given (`depositOf` says what is wrong with the rest). */
+export function depositForApi(input: DepositInput | undefined): { amount: number } | { percent: number } | null {
+  if (!input || input.mode === "none") return null
+  const n = Number(input.value.trim())
+  return input.mode === "percent" ? { percent: n } : { amount: n }
+}
+
 /** A quote as the Quote screens read it. `numberOf` turns a quote id into its number (the revision links), `events` are the quote's own (its reminders). */
 export function quoteRecordOf(q: QuoteOutType, p: QuoteParty, o: { numberOf?: (id: string) => string | undefined; events?: readonly Pick<EventOutType, "kind" | "at">[] } = {}): QuoteRecord {
   const numberOf = o.numberOf ?? (() => undefined)
   const lines: QuoteLine[] = q.lines.map((l, i) => ({ id: `l${i}`, name: l.name, ...(l.description ? { description: l.description } : {}), amount: l.unitPrice, ...(l.quantity > 1 ? { quantity: l.quantity } : {}) }))
   const replaces = q.replacesQuoteId ? numberOf(q.replacesQuoteId) : undefined
   const replacedBy = q.replacedByQuoteId ? numberOf(q.replacedByQuoteId) : undefined
+  const draftDeposit = q.state === "draft" ? depositDraftOf(q.deposit) : undefined
+  const deposit = q.state === "draft" ? undefined : depositOfQuoteOut(q.deposit)
   return {
     id: q.number,
     customerId: q.customerId,
@@ -114,6 +133,8 @@ export function quoteRecordOf(q: QuoteOutType, p: QuoteParty, o: { numberOf?: (i
     ...(q.words ? { words: q.words } : {}),
     lines,
     total: q.total,
+    ...(draftDeposit ? { depositDraft: draftDeposit } : {}),
+    ...(deposit ? { deposit } : {}),
     createdOn: dayAt(q.createdOn),
     ...(q.sentOn ? { sentOn: dayAt(q.sentOn) } : {}),
     ...(q.sentVia ? { sentVia: q.sentVia } : {}),

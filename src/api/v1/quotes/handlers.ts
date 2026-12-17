@@ -3,16 +3,21 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
-import { canQuote, quoteMoney, quoteStateOf } from "@/lib/quotes/rules"
+import { maskEmail } from "@/lib/auth/mask-email"
+import { canQuote, depositProblem, quoteMoney, quoteStateOf } from "@/lib/quotes/rules"
+import { getStripe } from "@/lib/stripe/client"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Id, idInput, today } from "../shared"
+import { expireCheckoutSession } from "../invoices/cancel"
+import { recordOfficePayment } from "../payments/record"
 import { resolveRequestAlert } from "../requests/handlers"
 import { ArchiveReason } from "../requests/schemas"
 import { canSee, isTech, ownProperties } from "../visible"
 import { approveQuote, declineQuote } from "./approve"
-import { insertQuote, loadQuote, quoteOut, taxRuleFor, type QuoteRow } from "./queries"
-import { QuoteLineIn, QuoteOut, QuoteViewOut, type QuoteViewOutType } from "./schemas"
+import { depositReceipt, settleQuoteDeposit, startQuoteDeposit } from "./deposit"
+import { depositPaidOf, insertQuote, loadQuote, quoteOut, quoteOutPaid, taxRuleFor, type QuoteRow } from "./queries"
+import { QuoteDepositIn, QuoteLineIn, QuoteOut, QuoteViewOut, type QuoteViewOutType } from "./schemas"
 import { peopleOf, remindQuote, sendQuote } from "./send"
 
 const lineRow = (l: z.infer<typeof QuoteLineIn>) => ({ name: l.name, description: l.description ?? null, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, ...(l.serviceKey ? { serviceKey: l.serviceKey } : {}) })
@@ -121,9 +126,10 @@ export const quotesList = defineHandler({
       .orderBy(desc(s.quote.createdAt), desc(s.quote.id))
       .limit(500)
     const words = (input.search ?? "").toLowerCase().split(/\s+/).filter(Boolean)
+    const paid = await depositPaidOf(ctx, rows.map((r) => r.quote))
     const data = rows
       .filter((r) => (!input.state || quoteStateOf(r.quote) === input.state) && words.every((w) => `${r.quote.number} ${r.firstName} ${r.lastName ?? ""} ${r.address} ${r.quote.serviceName}`.toLowerCase().includes(w)))
-      .map((r) => ({ ...quoteOut(ctx, r.quote), customerName: [r.firstName, r.lastName].filter(Boolean).join(" "), address: r.address }))
+      .map((r) => ({ ...quoteOut(ctx, r.quote, paid), customerName: [r.firstName, r.lastName].filter(Boolean).join(" "), address: r.address }))
     return { data }
   },
 })
@@ -134,11 +140,11 @@ export const quotesGet = defineHandler({
   method: "GET",
   path: "/quotes/{id}",
   scope: "read",
-  summary: "One quote with its lines, what they come to, every date and id its state is read from, and (once sent, for a key or person that may write) the customer's quote link.",
+  summary: "One quote with its lines, what they come to, its deposit (and how it was paid, once it was), every date and id its state is read from, and (once sent, for a key or person that may write) the customer's quote link.",
   input: idInput,
   output: QuoteOut,
   async run(ctx, input) {
-    return quoteOut(ctx, await loadQuote(ctx, input.id))
+    return quoteOutPaid(ctx, await loadQuote(ctx, input.id))
   },
 })
 
@@ -156,6 +162,28 @@ export const quotesUpdateLines = defineHandler({
     if (!canQuote(quoteStateOf(quote), "edit")) throw new ApiError("conflict", "Only a draft quote can be changed. Revise it instead.")
     const lines = input.lines.map(lineRow)
     const [updated] = await ctx.db.update(s.quote).set({ lines, ...quoteMoney(lines, await taxRuleFor(ctx)), updatedAt: ctx.now }).where(draftOnly(ctx, quote.id)).returning()
+    if (!updated) throw new ApiError("conflict", "This quote was sent a moment ago. Revise it instead.")
+    return quoteOut(ctx, updated)
+  },
+})
+
+export const quotesSetDeposit = defineHandler({
+  name: "quotes.setDeposit",
+  tech: { refs: (i) => [["quote", i.id]] },
+  method: "PATCH",
+  path: "/quotes/{id}/deposit",
+  scope: "write",
+  summary:
+    "Set, change or take away a Draft quote's deposit: whole dollars (`{ amount }`), a percent of the total (`{ percent }`, read against the lines as they are and fixed as whole dollars when the quote is sent), or `null` for none (the default). A deposit is more than $0 and never above the quote's total. Only a Draft changes: a sent quote's deposit is fixed with its lines, and to change it you revise the quote.",
+  input: z.object({ id: Id, deposit: QuoteDepositIn.nullable() }),
+  output: QuoteOut,
+  async run(ctx, input) {
+    const quote = await loadQuote(ctx, input.id)
+    if (!canQuote(quoteStateOf(quote), "edit")) throw new ApiError("conflict", "Only a draft quote can be changed. Revise it instead.")
+    const next = input.deposit === null ? { depositAmount: null, depositPercent: null } : "amount" in input.deposit ? { depositAmount: input.deposit.amount, depositPercent: null } : { depositAmount: null, depositPercent: input.deposit.percent }
+    const problem = depositProblem(quoteMoney(quote.lines, await taxRuleFor(ctx)).total, next)
+    if (problem) throw new ApiError("unprocessable", problem, [{ path: "deposit", message: problem }])
+    const [updated] = await ctx.db.update(s.quote).set({ ...next, updatedAt: ctx.now }).where(draftOnly(ctx, quote.id)).returning()
     if (!updated) throw new ApiError("conflict", "This quote was sent a moment ago. Revise it instead.")
     return quoteOut(ctx, updated)
   },
@@ -187,7 +215,7 @@ export const quotesSend = defineHandler({
   path: "/quotes/{id}/send",
   scope: "write",
   summary:
-    "Send a Draft quote. At least one line must have a price. The lines and what they come to (the tax from Settings › Billing, per line) are fixed as they are now, the quote is sent today, and one message with the signed quote link goes to the customer (a text when they have a mobile, an email otherwise; the queue's consent, practice-mode and paused-number rules apply). With `tell: false` (\"Send without telling\") nothing is sent and the link is for the office to hand over. A customer with no mobile or email is refused. A quote already sent is refused.",
+    "Send a Draft quote. At least one line must have a price. The lines and what they come to (the tax from Settings › Billing, per line) are fixed as they are now, the deposit (when one was set) is fixed as whole dollars against that total and refused when it is above it, the quote is sent today, and one message with the signed quote link goes to the customer (a text when they have a mobile, an email otherwise; the queue's consent, practice-mode and paused-number rules apply). With `tell: false` (\"Send without telling\") nothing is sent and the link is for the office to hand over. A customer with no mobile or email is refused. A quote already sent is refused.",
   input: z.object({ id: Id, tell: z.boolean().default(true) }),
   output: QuoteOut,
   async run(ctx, input) {
@@ -216,7 +244,7 @@ export const quotesRevise = defineHandler({
   path: "/quotes/{id}/revise",
   scope: "write",
   status: 201,
-  summary: "Revise a Sent quote: the old quote becomes Replaced (its link opens a page that says so) and a new Draft is made under a new number with the same lines, to change and send. Only a Sent quote is revised; two presses make one revision.",
+  summary: "Revise a Sent quote: the old quote becomes Replaced (its link opens a page that says so) and a new Draft is made under a new number with the same lines and deposit, to change and send. Only a Sent quote is revised; two presses make one revision.",
   input: idInput,
   output: QuoteOut,
   async run(ctx, input) {
@@ -245,7 +273,11 @@ export const quotesRevise = defineHandler({
     const revised = await insertQuote(ctx, Number(day.slice(0, 4)), {
       id: newId, customerId: quote.customerId, propertyId: quote.propertyId, requestId: quote.requestId, jobId: quote.jobId, createdBy: whoOf(ctx), serviceName: quote.serviceName, words: quote.words,
       lines: quote.lines, amount: quote.amount, tax: quote.tax, total: quote.total, createdOn: day, replacesQuoteId: quote.id, createdAt: ctx.now, updatedAt: ctx.now,
+      // the replaced quote's deposit is where the next one starts: the percent when it was typed as one, else the dollars
+      depositAmount: quote.depositPercent !== null ? null : quote.depositAmount, depositPercent: quote.depositPercent,
     })
+    // The card page the customer may still have open for the old quote's deposit is closed, so nothing is paid on a quote that was replaced.
+    await expireCheckoutSession(claimed.stripeCheckoutSessionId)
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: quote.id, customerId: quote.customerId, kind: "quote.revised", detail: { number: quote.number, newNumber: revised.number, newQuoteId: revised.id }, who: whoOf(ctx), at: ctx.now })
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: revised.id, customerId: quote.customerId, kind: "quote.created", detail: { number: revised.number, replaces: quote.number }, who: whoOf(ctx), at: ctx.now })
     return quoteOut(ctx, revised)
@@ -258,12 +290,24 @@ export const quotesMarkApproved = defineHandler({
   method: "POST",
   path: "/quotes/{id}/mark-approved",
   scope: "write",
-  summary: "Mark a Sent quote approved after the customer said yes by phone: the same approval as the customer's own tap (one job is made, once, with the quote's lines). With `tell: true` the customer gets the one approval confirmation; by default nothing is sent. Only a Sent quote is approved.",
-  input: z.object({ id: Id, tell: z.boolean().default(false) }),
+  summary:
+    "Mark a Sent quote approved after the customer said yes by phone: the same approval as the customer's own tap (one job is made, once, with the quote's lines). With `tell: true` the customer gets the one approval confirmation; by default nothing is sent. A quote that asks for a deposit may carry how it was handed over (`deposit`: check, cash or Venmo, with a check number or handle): the deposit is then recorded as a payment on the new job, exactly as `payments.record` would, and its receipt goes out. Without `deposit` the quote is approved with no deposit paid, and the money is taken later like any payment on the job. The deposit is recorded only by the call that approves the quote, so a repeat never records it twice. Only a Sent quote is approved.",
+  input: z.object({
+    id: Id,
+    tell: z.boolean().default(false),
+    deposit: z.object({ how: z.enum(["check", "cash", "venmo"]), reference: z.string().trim().max(60).optional().describe("A check number or a Venmo handle.") }).optional(),
+  }),
   output: QuoteOut,
   async run(ctx, input) {
-    const { quote } = await approveQuote(ctx, input.id, { by: "staff", tell: input.tell })
-    return quoteOut(ctx, quote)
+    const before = await loadQuote(ctx, input.id)
+    if (input.deposit && !before.depositAmount) throw new ApiError("invalid", "This quote asks for no deposit", [{ path: "deposit", message: "No deposit was set on this quote" }])
+    const { quote, jobId, fresh } = await approveQuote(ctx, input.id, { by: "staff", tell: input.tell, depositPaid: Boolean(input.deposit) })
+    // The card page the customer may still have open is closed: the quote is decided, and a deposit handed over must not be paid again by card.
+    if (fresh) await expireCheckoutSession(quote.stripeCheckoutSessionId)
+    if (!fresh || !input.deposit || !quote.depositAmount || !jobId) return quoteOutPaid(ctx, quote)
+    const row = await recordOfficePayment(ctx, { jobId, amount: quote.depositAmount, method: input.deposit.how, reference: input.deposit.reference ?? null, receipt: depositReceipt(quote, quote.depositAmount) })
+    const [named] = await ctx.db.update(s.quote).set({ depositPaymentId: row.id, updatedAt: ctx.now }).where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId), isNull(s.quote.depositPaymentId))).returning()
+    return quoteOutPaid(ctx, named ?? quote)
   },
 })
 
@@ -287,6 +331,7 @@ export const quotesArchive = defineHandler({
       .where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId), isNull(s.quote.archivedAt), isNull(s.quote.replacedByQuoteId), sql`(${s.quote.outcome} is null or ${s.quote.outcome} = 'declined')`))
       .returning()
     if (!archived) throw new ApiError("conflict", "This quote was decided a moment ago")
+    await expireCheckoutSession(archived.stripeCheckoutSessionId)
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: archived.id, customerId: archived.customerId, kind: "quote.archived", detail: { number: archived.number, reason: input.reason }, who: whoOf(ctx), at: ctx.now })
     if (archived.requestId) {
       const [request] = await ctx.db.update(s.request).set({ archivedAt: ctx.now, archiveReason: input.reason, seenAt: ctx.now, updatedAt: ctx.now }).where(and(eq(s.request.id, archived.requestId), eq(s.request.organizationId, ctx.organizationId), isNull(s.request.archivedAt))).returning({ id: s.request.id })
@@ -307,7 +352,10 @@ async function viewOf(ctx: Parameters<typeof peopleOf>[0], quote: QuoteRow): Pro
   return {
     id: quote.id, number: quote.number, firstName: customer.firstName, serviceName: quote.serviceName, address: property.address,
     lines: quote.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice })),
-    amount: quote.amount, tax: quote.tax, total: quote.total, status: state === "sent" ? "open" : (state as Exclude<typeof state, "draft" | "sent">), decidedOn: quote.decidedOn,
+    amount: quote.amount, tax: quote.tax, total: quote.total,
+    deposit: quote.depositAmount, depositPaid: Boolean(quote.depositAmount && quote.depositPaymentId), depositPaymentId: quote.depositAmount ? quote.depositPaymentId : null,
+    receiptEmail: quote.depositAmount && quote.depositPaymentId && customer.email ? maskEmail(customer.email) : null,
+    status: state === "sent" ? "open" : (state as Exclude<typeof state, "draft" | "sent">), decidedOn: quote.decidedOn,
   }
 }
 
@@ -323,7 +371,7 @@ export const quotesView = defineHandler({
   path: "/quotes/{id}/view",
   scope: "read",
   checkout: "own-quote",
-  summary: "The quote as its customer reads it on the quote page: the service, the street, the lines, the total and whether it is still waiting (`open`), approved, declined, replaced or archived (the old link of a replaced or archived quote says so). A draft was never sent, so its link does not exist. The page calls it as the visitor of the signed link, who may read only the one quote that link opens.",
+  summary: "The quote as its customer reads it on the quote page: the service, the street, the lines, the total, the deposit due at approval (only when one was set, and whether it was paid) and whether it is still waiting (`open`), approved, declined, replaced or archived (the old link of a replaced or archived quote says so). A draft was never sent, so its link does not exist. The page calls it as the visitor of the signed link, who may read only the one quote that link opens.",
   input: idInput,
   output: QuoteViewOut,
   async run(ctx, input) {
@@ -339,13 +387,56 @@ export const quotesApprove = defineHandler({
   scope: "admin",
   checkout: "own-quote",
   summary:
-    "The customer approves from their quote link. The quote becomes Approved and its job is made in the same moment: one job, with the quote's lines (or, for a quote made from a job that was waiting, that job, sold now), once however many times it is pressed or called at the same time. The customer gets one short confirmation (a text or an email by their contact preference, facts only) and the office gets a Home row and an email. A quote that is replaced, archived or declined is refused with its words. Only the visitor of the signed quote link may call it.",
+    "The customer approves from their quote link. The quote becomes Approved and its job is made in the same moment: one job, with the quote's lines (or, for a quote made from a job that was waiting, that job, sold now), once however many times it is pressed or called at the same time. The customer gets one short confirmation (a text or an email by their contact preference, facts only) and the office gets a Home row and an email. A quote that is replaced, archived or declined is refused with its words. A quote that asks for a deposit is refused here: it is approved when its deposit is paid (`quotes.startDeposit`). Only the visitor of the signed quote link may call it.",
   input: idInput,
   output: QuoteViewOut,
   async run(ctx, input) {
     customerLinkOnly(ctx)
+    const before = await loadQuote(ctx, input.id)
+    if (quoteStateOf(before) === "sent" && before.depositAmount) throw new ApiError("conflict", "This quote asks for a deposit. It is approved when the deposit is paid.")
     const { quote } = await approveQuote(ctx, input.id, { by: "customer", tell: true })
     return viewOf(ctx, quote)
+  },
+})
+
+const DepositStartOut = z.object({
+  url: z.string().nullable().describe("Stripe's card page for the deposit; null when the deposit was already paid and the quote is approved."),
+  view: QuoteViewOut,
+})
+
+export const quotesStartDeposit = defineHandler({
+  name: "quotes.startDeposit",
+  tech: "deny",
+  method: "POST",
+  path: "/quotes/{id}/deposit/start",
+  scope: "admin",
+  checkout: "own-quote",
+  summary:
+    "The customer's \"Approve and pay\": opens Stripe's card page (a Checkout Session in payment mode) for exactly the deposit the quote fixed when it was sent, a card only, with Stripe's own unticked box for keeping the card. The quote is approved only when that payment goes through; a closed card page changes nothing. One live page per quote: a second press answers the same page, and a press after the deposit was paid answers the approved quote and no page. A quote with no deposit, or one that is no longer open, is refused. Only the visitor of the signed quote link may call it.",
+  input: idInput,
+  output: DepositStartOut,
+  async run(ctx, input) {
+    customerLinkOnly(ctx)
+    const started = await startQuoteDeposit(ctx, getStripe(), input.id)
+    if ("url" in started) return { url: started.url, view: await viewOf(ctx, await loadQuote(ctx, input.id)) }
+    return { url: null, view: await viewOf(ctx, started.approved) }
+  },
+})
+
+export const quotesFinishDeposit = defineHandler({
+  name: "quotes.finishDeposit",
+  tech: "deny",
+  method: "POST",
+  path: "/quotes/{id}/deposit/finish",
+  scope: "admin",
+  checkout: "own-quote",
+  summary:
+    "The customer came back from Stripe's card page: reads the deposit session the quote holds and, when Stripe says it was paid, approves the quote and records the deposit at once (the same work the webhook does, done once whichever comes first). A session that was not paid, or no session at all, changes nothing. Answers the quote as it stands. Only the visitor of the signed quote link may call it.",
+  input: idInput,
+  output: QuoteViewOut,
+  async run(ctx, input) {
+    customerLinkOnly(ctx)
+    return viewOf(ctx, await settleQuoteDeposit(ctx, getStripe(), input.id))
   },
 })
 
@@ -361,7 +452,9 @@ export const quotesDecline = defineHandler({
   output: QuoteViewOut,
   async run(ctx, input) {
     customerLinkOnly(ctx)
-    return viewOf(ctx, await declineQuote(ctx, input.id))
+    const declined = await declineQuote(ctx, input.id)
+    await expireCheckoutSession(declined.stripeCheckoutSessionId)
+    return viewOf(ctx, declined)
   },
 })
 

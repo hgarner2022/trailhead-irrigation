@@ -141,6 +141,9 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `requests.addPhoto` | POST `write` | No | Refused: a tech sees no request, so adds no photo to one. | `keeps the admin-only calls closed to a tech`; sweep |
+| `quotes.finishDeposit` | POST `admin` | No | Refused: only the visitor of the customer's signed quote link calls it (the return from Stripe's card page). | `keeps the admin-only calls closed to a tech`; sweep |
+| `quotes.setDeposit` | PATCH `write` | Yes, own records | `id` as a quote: a quote they did not make answers not found before the handler runs; a Draft only, as its lines are. | `quotes/deposit.test` ("a tech sets one on a quote they made"); sweep |
+| `quotes.startDeposit` | POST `admin` | No | Refused: only the visitor of the customer's signed quote link opens the card page for a deposit. | `keeps the admin-only calls closed to a tech`; sweep |
 | `requests.createJob` | POST `write` | No | Refused: a tech sees no request (Dec 16 2026); the office makes a job of one. | `keeps the admin-only calls closed to a tech`; sweep |
 | `requests.photos` | GET `read` | No | Refused: a tech sees no request, so no request photo; on a job a request's photos are left out of a tech's `photos.listForJob` and `AdminData.photos` too. | `keeps the admin-only calls closed to a tech`; sweep; `request-photos.test` |
 | `schedule.check` | POST `read` | Yes, own records | `refs` names the visit, the property and the person: a colleague's answers not found for the whole call. Only reports; writes nothing. | sweep |

@@ -13,7 +13,7 @@ import { loadQuote, type QuoteRow } from "./queries"
 import { peopleOf, queueQuoteMessage } from "./send"
 
 /** The words a refused decision answers with, by what the quote is now. */
-function closedWords(quote: QuoteRow): string {
+export function closedWords(quote: QuoteRow): string {
   const state = quoteStateOf(quote)
   if (state === "declined") return "This quote was declined."
   if (state === "approved") return "This quote was already approved."
@@ -67,21 +67,24 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
 export interface Approved {
   quote: QuoteRow
   jobId: string
+  /** this call is the one that approved it (a repeat, a race lost to another approval and a retry answer false) */
+  fresh: boolean
 }
 
 /**
  * Approves a Sent quote and makes its job, exactly once. The quote becomes Approved in one update that only a Sent, undecided, unreplaced, unarchived quote passes, and that update also fixes the
  * job's id, so a double tap, two calls at once and a retry after a failure partway all land on one job. `by` is `customer` for the customer's own tap or the person who marked it after a call.
+ * `depositPaid` says the deposit arrived with the approval (the card payment that approved it, or the office recording it), so the confirmation says it was received.
  * `tell` queues the one confirmation message (by the customer's mobile or email, through the queue's consent, practice-mode and paused-number rules); a customer's own approval raises the
  * Home row and the email to the owners and admins, a decision the office made itself raises neither. Called again on an approved quote it finishes anything left undone and changes nothing else.
  */
-export async function approveQuote(ctx: Ctx, quoteId: string, o: { by: "customer" | "staff"; tell: boolean }): Promise<Approved> {
+export async function approveQuote(ctx: Ctx, quoteId: string, o: { by: "customer" | "staff"; tell: boolean; depositPaid?: boolean }): Promise<Approved> {
   const org = ctx.organizationId
   const quote = await loadQuote(ctx, quoteId)
   const state = quoteStateOf(quote)
   if (state === "approved") {
     // already decided: a repeat is the same answer, after finishing a job that a failure left unmade
-    return { quote, jobId: quote.jobId ? await ensureJob(ctx, quote) : "" }
+    return { quote, jobId: quote.jobId ? await ensureJob(ctx, quote) : "", fresh: false }
   }
   if (!canQuote(state, "approve")) throw new ApiError("conflict", closedWords(quote))
   const jobId = quote.jobId ?? crypto.randomUUID()
@@ -93,17 +96,17 @@ export async function approveQuote(ctx: Ctx, quoteId: string, o: { by: "customer
   if (!claimed) {
     // someone decided at the same moment: if it was an approval it is the same answer, anything else is refused with its words
     const [now] = await ctx.db.select().from(s.quote).where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, org)))
-    if (now && quoteStateOf(now) === "approved") return { quote: now, jobId: now.jobId ? await ensureJob(ctx, now) : "" }
+    if (now && quoteStateOf(now) === "approved") return { quote: now, jobId: now.jobId ? await ensureJob(ctx, now) : "", fresh: false }
     throw new ApiError("conflict", closedWords(now ?? quote))
   }
   const made = await ensureJob(ctx, claimed)
-  await recordEvent(ctx.db, { organizationId: org, about: "quote", aboutId: claimed.id, customerId: claimed.customerId, jobId: made, kind: "quote.approved", detail: { number: claimed.number, total: claimed.total, by: claimed.decidedBy }, who: whoOf(ctx), at: ctx.now })
-  if (o.tell) await queueQuoteMessage(ctx, "quote-approved", claimed, `quote-approved-${claimed.id}`)
+  await recordEvent(ctx.db, { organizationId: org, about: "quote", aboutId: claimed.id, customerId: claimed.customerId, jobId: made, kind: "quote.approved", detail: { number: claimed.number, total: claimed.total, by: claimed.decidedBy, ...(claimed.depositAmount ? { deposit: claimed.depositAmount } : {}) }, who: whoOf(ctx), at: ctx.now })
+  if (o.tell) await queueQuoteMessage(ctx, "quote-approved", claimed, `quote-approved-${claimed.id}`, { depositPaid: o.depositPaid })
   if (o.by === "customer") {
     const { customer } = await peopleOf(ctx, claimed)
     await alertDecided(ctx, claimed, [customer.firstName, customer.lastName].filter(Boolean).join(" "), "approved", made)
   }
-  return { quote: claimed, jobId: made }
+  return { quote: claimed, jobId: made, fresh: true }
 }
 
 /**

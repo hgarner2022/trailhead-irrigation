@@ -29,6 +29,8 @@ export interface OfficePayment {
   method: ReceivedBy
   reference?: string | null
   paidOn?: string
+  /** what the receipt says the money was for, when it is not the visit or the job as a whole (a quote's deposit: its own name and its one line) */
+  receipt?: { serviceName: string; lines: { name: string; amount: number }[]; subtotal: number; tax: number; total: number }
 }
 
 /**
@@ -109,7 +111,7 @@ export async function recordOfficePayment(ctx: Ctx, input: OfficePayment) {
     const name = visit ? kindName(visit.kind) : job.season !== null ? "season of visits" : kindName(await loadJobKind(ctx.db, ctx.organizationId, job))
     await queueMessage(ctx.db, {
       organizationId: ctx.organizationId, customerId: customer.id, visitId: visit?.id ?? null, kind: "receipt", key: `payment-${row.id}`,
-      data: { ...baseData(readAppUrl(), customer), amount: input.amount, serviceName: name, address: await jobAddress(ctx.db, job.id), paidOn: row.paidOn, number: receiptNumber(row.id), ...(await visitWhoDay(ctx.db, visit?.id)), ...(await receiptLines(ctx.db, ctx.organizationId, job.id, visit?.id)), card: null, paidBy: RECEIVED_BY[input.method], nextLine: "", receiptUrl: receiptLink(readAppUrl(), row.id) },
+      data: { ...baseData(readAppUrl(), customer), amount: input.amount, serviceName: name, address: await jobAddress(ctx.db, job.id), paidOn: row.paidOn, number: receiptNumber(row.id), ...(await visitWhoDay(ctx.db, visit?.id)), ...(input.receipt ?? (await receiptLines(ctx.db, ctx.organizationId, job.id, visit?.id))), card: null, paidBy: RECEIVED_BY[input.method], nextLine: "", receiptUrl: receiptLink(readAppUrl(), row.id) },
     })
   }
   await emitEvent(ctx.db, ctx.organizationId, "payment.succeeded", { paymentId: row.id, jobId: job.id, ...(visit ? { visitId: visit.id } : {}), amount: input.amount, method: input.method }, {

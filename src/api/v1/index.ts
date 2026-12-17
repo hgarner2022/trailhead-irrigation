@@ -24,7 +24,7 @@ import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate } from "./peop
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
 import { propertiesUpdate } from "./properties/handlers"
-import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./quotes/handlers"
+import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesFinishDeposit, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesStartDeposit, quotesUpdateLines, quotesView } from "./quotes/handlers"
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
@@ -69,7 +69,7 @@ export const handlers: AnyHandler[] = [
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
   requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
-  quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline,
+  quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
   settingsGet, settingsUpdate, settingsChangesList,

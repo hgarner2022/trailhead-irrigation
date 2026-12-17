@@ -8,12 +8,13 @@ import { quoteViewFromApi, statusFromApi } from "./quote-from-api"
 import { money, quoteOf } from "./quote-view"
 
 // The live quote page: the prototype's `QuoteScreen` over the API's view. Approve is one tap and the server decides once (a double tap answers the same approved quote); Decline asks first, as the
-// prototype's does, and tells Ryan. The two actions come bound to this one quote and its link by the page (`.bind`), and answer the quote as it stands, so a quote decided or changed a
-// moment ago shows what is true. Deposits and saved cards are not built: no deposit line, no "Add your card".
+// prototype's does, and tells Ryan. A quote with a deposit shows its line and "Approve and pay $300": that press is `pay`, which sends the customer to Stripe's card page (the action redirects
+// and never answers) and the quote is approved only when the payment went through; it answers the quote as it stands when the deposit was already paid. The actions come bound to this one quote
+// and its link by the page (`.bind`), and answer the quote as it stands, so a quote decided or changed a moment ago shows what is true. The saved-card page is not built: no "Add your card".
 
 export type QuoteAction = () => Promise<{ ok: true; view: QuoteViewOutType } | { ok: false; message: string }>
 
-export function QuoteLive({ view: first, approve, decline }: { view: QuoteViewOutType; approve: QuoteAction; decline: QuoteAction }) {
+export function QuoteLive({ view: first, approve, decline, pay }: { view: QuoteViewOutType; approve: QuoteAction; decline: QuoteAction; /** "Approve and pay": Stripe's card page for the deposit */ pay?: QuoteAction }) {
   const [view, setView] = useState(first)
   const [asking, setAsking] = useState(false)
   const [pending, setPending] = useState(false)
@@ -42,7 +43,7 @@ export function QuoteLive({ view: first, approve, decline }: { view: QuoteViewOu
 
   return (
     <>
-      <QuoteScreen quote={quote} status={statusFromApi(view.status)} addCard={false} pending={pending} problem={problem} onApprove={() => void run(approve)} onDecline={() => setAsking(true)} />
+      <QuoteScreen quote={quote} status={statusFromApi(view.status)} depositPaid={view.depositPaid} addCard={false} pending={pending} problem={problem} onApprove={() => void run(quote.deposit && pay ? pay : approve)} onDecline={() => setAsking(true)} />
       {asking && (
         <ConfirmDialog
           open

@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/blocks/Toast"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
-import { linesForApi, reasonKey, quoteChannel, type ArchiveReasonKey } from "@/lib/admin/requests-quotes"
-import { archiveQuote, changeQuoteService, markQuoteApproved, remindQuote, reviseQuote, saveQuoteLines, sendQuote } from "../(shell)/requests-quotes-actions"
+import { depositForApi, linesForApi, reasonKey, quoteChannel, type ArchiveReasonKey } from "@/lib/admin/requests-quotes"
+import { archiveQuote, changeQuoteService, markQuoteApproved, remindQuote, reviseQuote, saveQuoteDeposit, saveQuoteLines, sendQuote } from "../(shell)/requests-quotes-actions"
 import { QuotePageView, type QuoteActions } from "./design/quotes/QuotePage"
-import { VIA_WORDS, type QuoteLine } from "./design/quotes/quote-model"
+import { depositOf, linesTotal, VIA_WORDS, type DepositInput, type QuoteLine } from "./design/quotes/quote-model"
 
 // The live Quote page: the reviewed page over one quote, its buttons wired to the API. While the quote is a Draft its lines are held here as they are typed and saved a moment after the last keystroke
-// (a price is typed, not submitted); Send saves what is waiting first. A canceled line is struck through until the page is left and is not saved. Every result is a toast, and the page changes state.
+// (a price is typed, not submitted); Send saves what is waiting first. The deposit is held and saved the same way, with the lines, and only while the editor accepts it (a deposit above the total is
+// never sent to the API: the editor says what is wrong and Send waits). A canceled line is struck through until the page is left and is not saved. Every result is a toast, and the page changes state.
 
 const SAVE_AFTER_MS = 600
 
@@ -22,9 +23,15 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
   const key = `${id}:${q.state}`
   const [local, setLocal] = useState<{ key: string; lines: QuoteLine[] } | null>(null)
   const lines = q.state === "draft" && local?.key === key ? local.lines : q.lines
+  // the deposit as it is typed, for this quote in this state; `undefined` is "none"
+  const [typed, setTyped] = useState<{ key: string; deposit: DepositInput | undefined } | null>(null)
+  const depositDraft = q.state === "draft" && typed?.key === key ? typed.deposit : q.depositDraft
   const meta = data.meta
   // the lines as they stand, for a save that fires a moment after the keystroke that made them
   const latest = useRef(lines)
+  // the deposit a save should write, and whether one is waiting
+  const latestDeposit = useRef(depositDraft)
+  const depositWaiting = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const chain = useRef<Promise<unknown>>(Promise.resolve())
   const added = useRef(0)
@@ -33,6 +40,9 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
   useEffect(() => {
     latest.current = lines
   }, [lines])
+  useEffect(() => {
+    latestDeposit.current = depositDraft
+  }, [depositDraft])
   useEffect(() => () => clearTimeout(timer.current), [])
 
   /** Saves the lines as they are now, after any save already on its way; answers the API's words when it refuses. */
@@ -40,7 +50,14 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
     clearTimeout(timer.current)
     const next = linesForApi(latest.current, meta)
     if (next.length === 0) return undefined
-    const run = chain.current.then(() => saveQuoteLines(id, next))
+    // the deposit goes with the lines (after them: it is checked against what they come to), and only one the editor accepts
+    const deposit = latestDeposit.current
+    const withDeposit = depositWaiting.current && depositOf(linesTotal(latest.current), deposit ?? { mode: "none", value: "" }).problem === ""
+    if (withDeposit) depositWaiting.current = false
+    const run = chain.current.then(async () => {
+      const saved = await saveQuoteLines(id, next)
+      return saved.ok && withDeposit ? saveQuoteDeposit(id, depositForApi(deposit)) : saved
+    })
     chain.current = run.catch(() => undefined)
     const out = await run
     if (!out.ok) toast(out.message)
@@ -70,7 +87,13 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
       edit((l) => l.filter((x) => x.id !== lid))
       toast("Line removed")
     },
-    setDeposit: () => undefined,
+    setDeposit: (input) => {
+      const next = input.mode === "none" ? undefined : input
+      latestDeposit.current = next
+      depositWaiting.current = true
+      setTyped({ key, deposit: next })
+      soon()
+    },
     send: async ({ via }) => {
       const saved = await save()
       if (saved) return saved
@@ -97,8 +120,10 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
       toast(`Quote ${q.id} is Replaced. ${out.data.number} is a new Draft.`)
       router.push(`/admin/quotes/${encodeURIComponent(out.data.id)}`)
     },
-    approve: async ({ tell }) => {
-      const out = await markQuoteApproved(id, tell)
+    approve: async ({ deposit, tell }) => {
+      // the card is never recorded by hand: a deposit handed over is a check, cash or Venmo
+      const handed = deposit && deposit.how !== "card" ? { how: deposit.how, ...(deposit.reference ? { reference: deposit.reference } : {}) } : undefined
+      const out = handed ? await markQuoteApproved(id, tell, handed) : await markQuoteApproved(id, tell)
       if (!out.ok) return fail(out)
       toast(tell ? `Quote ${q.id} approved. Job created. ${q.first} was told.` : `Quote ${q.id} approved. Job created. ${q.first} was not told.`)
     },
@@ -108,6 +133,6 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
       toast(`Archived as ${reason}`)
     },
   }
-  const shown = useMemo(() => ({ ...q, lines }), [q, lines])
+  const shown = useMemo(() => ({ ...q, lines, depositDraft }), [q, lines, depositDraft])
   return <QuotePageView quote={shown} job={data.job} others={data.others} timeline={data.timeline} actions={actions} now={now} live autoFocusPrice={justMade} />
 }

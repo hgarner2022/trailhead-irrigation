@@ -6,6 +6,7 @@ export const createJobFromRequest = async () => ok({ jobId: "j-new", customerId:
 export const createQuote = async () => ok({ id: "q-new", number: "Q-2026-0010", customerId: "c-new" })
 export const archiveRequest = async () => ok(undefined)
 export const saveQuoteLines = async () => ok(undefined)
+export const saveQuoteDeposit = async () => ok(undefined)
 export const changeQuoteService = async () => ok(undefined)
 export const sendQuote = async () => ok(undefined)
 export const remindQuote = async () => ok(undefined)

@@ -49,7 +49,7 @@ export interface QuotesListProps {
   onRemind?: (quote: QuoteRecord, o: { via: Channel; line: string }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
   /** where a quote's number leads; the prototype's own address by default (the live page links straight to the quote's id) */
   hrefOf?: (number: string) => string
-  /** the live page: no Deposit column (deposits are not built) and the reminder is the API's one fixed message */
+  /** the live page: the reminder is the API's one fixed message */
   live?: boolean
   /** New quote, the page's one filled button: opens the sheet (customer, what it is for) */
   onNewQuote?: () => void
@@ -165,7 +165,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         data={data}
         getRowId={(r) => r.id}
         search={{ column: "number", placeholder: "Search by number or name" }}
-        hiddenColumns={live ? ["datesText", "deposit"] : ["datesText"]}
+        hiddenColumns={["datesText"]}
         rowOpens
         exportName="quotes"
         pageSize={25}

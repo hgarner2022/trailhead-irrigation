@@ -14,7 +14,7 @@ Both are read at the moment of use (`src/lib/contact-nobody.ts`), so changing th
 The guard is in the three senders, never at a call site:
 - **Texts** (Twilio): `sendTextNow` in `src/lib/messaging/twilio.ts`.
 - **Emails** (Resend): `sendEmailLogged` and `sendContactFormEmail` in `src/lib/messaging/resend.ts`, which covers sign-in links, receipts, confirmations, invoices, staff emails and the website contact form.
-- **Money** (Stripe): the client from `getStripe()` (`src/lib/stripe/client.ts`) refuses `paymentIntents.create/confirm/capture`, `charges.create/capture`, `refunds.create` and `checkout.sessions.create`. With a test key (`sk_test_`) they run, because no real money moves. With a live key they are blocked outright.
+- **Money** (Stripe): the client from `getStripe()` (`src/lib/stripe/client.ts`) refuses `paymentIntents.create/confirm/capture`, `charges.create/capture`, `refunds.create` and `checkout.sessions.create`. With a test key (`sk_test_`) they run, because no real money moves. With a live key they are blocked outright. The card page for a quote's deposit (`quotes.startDeposit`) is a `checkout.sessions.create` like the invoice pay page's, so the same guard stops it.
 
 A recipient on `CONTACT_ALLOW` goes through normally. Anything else never reaches the provider. `src/lib/contact-nobody-sweep.test.ts` fails if a module reaches Twilio, Resend or Stripe any other way.
 

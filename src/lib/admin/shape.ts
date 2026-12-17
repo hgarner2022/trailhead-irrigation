@@ -496,6 +496,11 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
       out.push({ key: a.key, kind: "quote-decided", ...(a.passId ? { jobId: a.passId } : {}), message: a.message, since: iso(a.createdAt) })
       continue
     }
+    // A deposit that arrived for a quote that was no longer open, or a second one (key: `<quote id>:<payment id>`; the row opens the quote, and the money is refunded by hand).
+    if (a.kind === "quote-deposit") {
+      out.push({ key: a.key, kind: "quote-deposit", ...(a.passId ? { jobId: a.passId } : {}), message: a.message, since: iso(a.createdAt) })
+      continue
+    }
     // A text Twilio reported undelivered: the key is `<visit id or "->:<customer id>:<message id>`, so the row opens that visit, or the customer when the message had none.
     if (a.kind === "text-undelivered") {
       const [visitId, customerId] = (a.key ?? "").split(":")

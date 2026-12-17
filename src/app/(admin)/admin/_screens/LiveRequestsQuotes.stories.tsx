@@ -40,7 +40,7 @@ const KNOWN = knownCustomersOf([{ id: "c-andrea", firstName: "Andrea", lastName:
 
 const quote = (id: string, number: string, over: Partial<QuoteOutType> = {}): QuoteOutType => ({
   id, number, state: "draft", customerId: "c-rosa", propertyId: "p-rosa", requestId: "rq-rosa", jobId: null, createdBy: "ryan@example.com", serviceName: "Christmas lights", words: "We would like the roofline and the two front trees done for the first weekend of December.",
-  lines: [{ name: "Christmas lights", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, createdOn: "2026-11-12", sentOn: null, sentVia: null, decidedOn: null, outcome: null, decidedBy: null,
+  lines: [{ name: "Christmas lights", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: null }], amount: 0, tax: 0, total: 0, deposit: null, createdOn: "2026-11-12", sentOn: null, sentVia: null, decidedOn: null, outcome: null, decidedBy: null,
   replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2026-11-12T15:00:00.000Z", ...over,
 })
 const priced = { lines: [{ name: "Roofline lights", description: "Front of the house.", quantity: 1, unitPrice: 900, taxable: false, serviceKey: null }, { name: "Porch columns", description: null, quantity: 1, unitPrice: 300, taxable: false, serviceKey: null }], amount: 1200, total: 1200 }
@@ -76,6 +76,11 @@ const page = (r: RequestOutType, o: Parameters<typeof requestDataOf>[1] = {}) =>
 const qlist = () => shell("quotes", <QuotesScreen quotes={quotes} ids={ids} now={NOW} />)
 const qempty = () => shell("quotes", <QuotesScreen quotes={[]} ids={{}} now={NOW} />)
 const qpage = (q: QuoteOutType, extra: Partial<QuotePageData> = {}) => () => shell("quotes", <QuoteScreen data={data(q, extra)} now={NOW} />)
+
+// A quote with a deposit, as `quotes.get` answers it: a Draft typed as 25 percent, the same quote out and waiting, and approved with the deposit paid by card.
+const draftDeposit = qpage(quote("q-dep-draft", "Q-2026-0011", { ...priced, deposit: { amount: 300, percent: 25, paymentId: null, paid: null } }))
+const sentDeposit = qpage(quote("q-dep-sent", "Q-2026-0012", { state: "sent", ...priced, ...out, deposit: { amount: 300, percent: 25, paymentId: null, paid: null } }))
+const paidDeposit = qpage(quote("q-dep-paid", "Q-2026-0013", { state: "approved", ...priced, ...out, outcome: "approved", decidedOn: "2026-11-11", decidedBy: "customer", jobId: "j-rosa", deposit: { amount: 300, percent: 25, paymentId: "pay_dep", paid: { how: "card", paidOn: "2026-11-11", refunded: false } } }))
 
 const heading = (name: string) => async ({ canvasElement }: { canvasElement: HTMLElement }) => void (await expect(await within(canvasElement).findByRole("heading", { level: 1, name: new RegExp(name) })).toBeInTheDocument())
 
@@ -197,3 +202,22 @@ export const QuoteReplacedPhone: Story = { render: replaced, parameters: phone }
 const archived = qpage(QUOTES[4]!)
 export const QuoteArchivedLaptop: Story = { render: archived, parameters: laptop }
 export const QuoteArchivedPhone: Story = { render: archived, parameters: phone }
+
+/** The deposit on the live quote page: the editor's control on a Draft (saved with the lines), read-only once the quote is out, and paid once the customer approved and paid. */
+const depositControl = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const c = within(canvasElement)
+  await expect(await c.findByLabelText("Deposit as a percent of the total")).toHaveValue("25")
+  await expect(c.getByText("$300 of $1,200. Frozen as dollars when you send.")).toBeInTheDocument()
+}
+const depositDue = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const c = within(canvasElement)
+  await expect(await c.findByText("$300 (25%), due when Rosa approves")).toBeInTheDocument()
+  await expect(c.queryByLabelText("Deposit as a percent of the total")).toBeNull()
+}
+const depositPaidFact = async ({ canvasElement }: { canvasElement: HTMLElement }) => void (await expect(await within(canvasElement).findByText("$300 (25%), paid by card")).toBeInTheDocument())
+export const QuoteDraftDepositLaptop: Story = { render: draftDeposit, parameters: laptop, play: depositControl }
+export const QuoteDraftDepositPhone: Story = { render: draftDeposit, parameters: phone, play: depositControl }
+export const QuoteSentDepositLaptop: Story = { render: sentDeposit, parameters: laptop, play: depositDue }
+export const QuoteSentDepositPhone: Story = { render: sentDeposit, parameters: phone, play: depositDue }
+export const QuoteDepositPaidLaptop: Story = { render: paidDeposit, parameters: laptop, play: depositPaidFact }
+export const QuoteDepositPaidPhone: Story = { render: paidDeposit, parameters: phone, play: depositPaidFact }

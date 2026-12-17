@@ -30,6 +30,7 @@ export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, str
   "provider-limit": "Open Schedule",
   "quote-request": "Open request",
   "quote-decided": "Open quote",
+  "quote-deposit": "Open quote",
   scheduled: "Open Schedule",
   unplaced: "Open visit",
 }

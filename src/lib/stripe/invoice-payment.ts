@@ -5,12 +5,12 @@ import type Stripe from "stripe"
 import { emitEvent } from "@/api/v1/webhooks/deliver"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
-import { cardColumns } from "@/lib/customer/card"
 import { recordEventSafe } from "@/lib/events/record"
 import { baseData, brandWords, emailLine, jobAddress, receiptNumber, visitWhoDay } from "@/lib/messaging/data"
 import { billName } from "@/lib/money/bill-name"
 import { queueMessage } from "@/lib/messaging/queue"
 import { paidDay, recordPaymentRow } from "@/lib/money/record"
+import { keepPaidCard, paidCardOf } from "./kept-card"
 
 export type InvoicePaymentResult = "recorded" | "already-recorded" | "ignored"
 
@@ -36,15 +36,9 @@ export async function applyInvoicePayment(db: Database, stripe: Stripe, organiza
   // Settled already: the row is there and the invoice is marked (or was canceled and is left alone).
   if (taken && (invoice.paidOn || invoice.cancelledAt)) return "already-recorded"
 
-  const intent = await stripe.paymentIntents.retrieve(intentId, { expand: ["latest_charge", "payment_method"] })
-  const charge = typeof intent.latest_charge === "object" ? intent.latest_charge : null
-  const method = typeof intent.payment_method === "object" ? intent.payment_method : null
-  const receiptUrl = charge?.receipt_url ?? null
-  // The customer's choice at Stripe's "Save my payment method for future use" box, which the invoice session offers unticked. Two signals, either one
-  // means ticked: the payment intent carries `setup_future_usage` (Stripe sets it when the box is ticked), or the payment method is attached to the Stripe
-  // customer (an unticked one-time payment leaves it unattached). A card the customer kept before also reads as kept, which changes nothing below.
-  const methodCustomer = method && (typeof method.customer === "string" ? method.customer : method.customer?.id ?? null)
-  const cardKept = Boolean(method?.card) && (Boolean(intent.setup_future_usage) || Boolean(methodCustomer))
+  // The card, Stripe's receipt and the customer's choice at Stripe's "Save my payment method for future use" box, which the invoice session offers unticked (`paidCardOf`).
+  const card = await paidCardOf(stripe, intentId)
+  const { method, receiptUrl, cardKept } = card
 
   const inserted = await recordPaymentRow(db, {
     organizationId, jobId: invoice.jobId, visitId: null, customerId: invoice.customerId, amount: invoice.total, method: "card_now", status: "succeeded",
@@ -59,14 +53,7 @@ export async function applyInvoicePayment(db: Database, stripe: Stripe, organiza
 
   const [customer] = await db.select().from(s.customer).where(and(eq(s.customer.id, invoice.customerId), eq(s.customer.organizationId, organizationId)))
   // Keep the card only when the customer ticked Stripe's box; a customer who declined keeps whatever card they had, and it is never cleared here.
-  if (customer && method?.card && cardKept && customer.stripePaymentMethodId !== method.id) {
-    const columns = cardColumns({ paymentMethodId: method.id, brand: method.card.brand, last4: method.card.last4, expires: `${method.card.exp_year}-${String(method.card.exp_month).padStart(2, "0")}` })
-    const stripeCustomerId = customer.stripeCustomerId ?? (typeof session.customer === "string" ? session.customer : session.customer?.id ?? null)
-    await db.update(s.customer).set({ ...(stripeCustomerId ? { stripeCustomerId } : {}), ...columns, updatedAt: now }).where(and(eq(s.customer.id, customer.id), eq(s.customer.organizationId, organizationId)))
-    await recordEventSafe(db, { organizationId, about: "customer", aboutId: customer.id, customerId: customer.id, kind: "card.saved", detail: { brand: method.card.brand, last4: method.card.last4 }, who: "system", at: now })
-    if (stripeCustomerId) await stripe.customers.update(stripeCustomerId, { invoice_settings: { default_payment_method: method.id } })
-    if (customer.stripePaymentMethodId) await stripe.paymentMethods.detach(customer.stripePaymentMethodId).catch(() => undefined)
-  }
+  if (customer) await keepPaidCard(db, stripe, organizationId, customer, card, session, now)
   if (customer) {
     await queueMessage(db, {
       organizationId, customerId: customer.id, kind: "receipt", key: `payment-${row.id}`,
