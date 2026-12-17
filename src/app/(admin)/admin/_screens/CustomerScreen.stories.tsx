@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, screen } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import type { AdminData, Client } from "@/lib/admin/types"
+import type { PhotoItem } from "@/lib/photos/types"
 import { customerPageOf, type ApiInvoiceRow } from "./customer-page-model"
 import { CustomerPage, type CustomerDialog } from "./design/CustomerPage"
 import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
@@ -31,8 +32,16 @@ const renewedData = (): AdminData => {
   return { ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] }
 }
 
-function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean } = {}) {
-  const start = renewed ? renewedData() : jobsData
+/** Two photos Dana sent: one on a visit of hers, one with the request her job came from (each the site's sample picture), and one of ours, which the card leaves out. */
+const sentPhotos = (data: AdminData): AdminData => {
+  const v = data.visits.find((x) => x.clientId === "c-dana")!
+  const at = (id: string, o: Partial<PhotoItem>): PhotoItem => ({ id, visitId: v.id, jobId: v.jobId ?? "", customerId: "c-dana", url: "/images/sprinkler-spray-head-lawn.jpg", contentType: "image/jpeg", bytes: 180000, addedBy: "customer", addedByName: null, byCustomer: true, shownToCustomer: false, canRemove: true, createdAt: "2026-11-06T20:00:00Z", ...o })
+  return { ...data, photos: [at("ph-visit", {}), at("ph-request", { fromRequest: true, addedAtBooking: true, canRemove: false, createdAt: "2026-11-05T20:00:00Z" }), at("ph-ours", { byCustomer: false, addedBy: "ryan@example.com", addedByName: "Ryan" })] }
+}
+
+function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false, photos = false }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean; /** the photos Dana sent */ photos?: boolean } = {}) {
+  const begin = renewed ? renewedData() : jobsData
+  const start = photos ? sentPhotos(begin) : begin
   const base: AdminData = paid ? { ...start, jobs: start.jobs!.map((j) => (j.id === paidJobId ? { ...j, customerId: "c-dana" } : j)) } : start
   const withNora: AdminData = id === "c-nora" ? { ...base, clients: [...base.clients, nora] } : base
   const data: AdminData = { ...withNora, clients: withNora.clients.map((c) => (c.id === id ? { ...c, ...mark } : c)) }
@@ -144,3 +153,16 @@ export const TechMarked: Story = {
     await expect(canvas.queryByRole("button", { name: "Unarchive" })).toBeNull()
   },
 }
+
+/** The Photos card: what Dana sent, on a visit and with her request, staff only and with no Remove (ours stay on the job's page). */
+export const CustomerPhotos: Story = {
+  name: "Photos from the customer",
+  globals: laptop,
+  render: () => render("c-dana", false, [], { photos: true }),
+  play: async () => {
+    const card = (await screen.findByRole("heading", { name: "Photos" })).closest("section")!
+    await expect(card.querySelectorAll("img")).toHaveLength(2)
+    await expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull()
+  },
+}
+export const CustomerPhotosPhone: Story = { name: "Photos from the customer, phone", globals: phone, render: () => render("c-dana", false, [], { photos: true }) }

@@ -63,7 +63,7 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, Delete, the customer's own Photos, and the consent switches). Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
+ * yet stays out (Merge, Delete, and the consent switches). Since Dec 17 2026: the customer's own Photos (`customerPhotosOf`, no Remove); Collect payment (`onRecordPayment`, the open invoice
  * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
 export interface LiveCustomer {
@@ -221,7 +221,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
-        {unbuilt && d.photos.length > 0 && (
+        {(unbuilt || live) && d.photos.length > 0 && (
           <SectionCard title="Photos" id="photos-h">
             <Photos photos={d.photos} audience="staff" customerName={d.firstName} bare canShow={false} camera={false} heading="Photos from the customer" />
           </SectionCard>

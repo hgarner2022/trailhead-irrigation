@@ -5,6 +5,8 @@ import { ToastProvider } from "@/components/blocks/Toast"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { customerPageOf, type ApiInvoiceRow, type ApiReply } from "./customer-page-model"
+import { customerPhotosOf } from "./customer-photos"
+import type { PhotoItem } from "@/lib/photos/types"
 import { CustomerPage, type LiveCustomer } from "./design/CustomerPage"
 import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -178,6 +180,20 @@ describe("the live Customer page", () => {
     setup()
     await userEvent.click(header().getByRole("button", { name: "New job" }))
     expect(await screen.findByRole("dialog", { name: /New job/ })).toBeInTheDocument()
+  })
+
+  it("shows the Photos card with the photos the customer sent (their visits' and their request's), never ours or another customer's, and no Remove", () => {
+    const photo = (id: string, customerId: string, o: Partial<PhotoItem>): PhotoItem => ({ id, visitId: "v-x", jobId: "job-x", customerId, url: `/api/photos/${id}`, contentType: "image/jpeg", bytes: 1000, addedBy: "customer", addedByName: null, byCustomer: true, shownToCustomer: false, canRemove: true, createdAt: "2026-11-06T20:00:00Z", ...o })
+    const photos = [photo("ph-own", "c-dana", {}), photo("ph-req", "c-dana", { byCustomer: true, fromRequest: true, canRemove: false }), photo("ph-ours", "c-dana", { byCustomer: false, addedBy: "ryan@example.com" }), photo("ph-other", "c-other", {})]
+    expect(customerPhotosOf({ photos }, "c-dana").map((p) => p.id)).toEqual(["ph-own", "ph-req"])
+    setup({ data: { ...jobsData, photos } })
+    const card = within(screen.getByRole("heading", { name: "Photos" }).closest("section")!)
+    expect(card.getAllByRole("img")).toHaveLength(2)
+    expect(card.queryByRole("button", { name: /Remove/ })).toBeNull()
+  })
+  it("has no Photos card when the customer sent none", () => {
+    setup()
+    expect(screen.queryByRole("heading", { name: "Photos" })).toBeNull()
   })
 
   it("lists this customer's jobs with each job's name as its row's link to the job's page", () => {
