@@ -73,6 +73,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `bookings.cancel` | POST `write` | No | Refused: the legacy alias of `jobs.cancel`, which a tech uses instead. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.create` | POST `write` | No | Refused (not implemented; the checkout's). | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.createPass` | POST `write` | No | Refused: the public booking form's Season Pass sale; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.knownAddress` | POST `read` | No | Refused: the public booking form's repeat-customer address lookup (Dec 17 2026); a tech reads their own customer's property on the visit. | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.knownEmail` | POST `read` | No | Refused: the public booking form's repeat-customer email check (Dec 17 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.passDays` | GET `read` | No | Refused: the public booking form's calendar for a pass visit; a tech reads open times with `schedule.slots` and `schedule.findTime`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.archive` | POST `write` | No | Refused: archiving a customer is the office's (Dec 16 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.consents.list` | GET `read` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |

@@ -33,7 +33,44 @@ export function publicCallAllowed(clientIp: string | undefined, email: string | 
   return ip && mail
 }
 
+/**
+ * The repeat-customer lookups of the booking form (`bookings.knownAddress`, `bookings.knownEmail`) are capped by the hour as well, much tighter than the minute's brake, so the
+ * two answers cannot be used to walk a street to learn which houses are customers or to try email after email against one address. A person picks one address (two with a
+ * slip) and types one email (a few with typos); a script hits the cap at once. In memory, like the brake above: each instance counts what it sees.
+ *   KNOWN_ADDRESS_PER_HOUR (10) address lookups an hour per client address;
+ *   KNOWN_EMAIL_PER_HOUR (10) email checks an hour per client address;
+ *   KNOWN_EMAIL_PER_ADDRESS_PER_HOUR (5) email checks an hour against one street and ZIP, whoever sends them.
+ */
+export const KNOWN_ADDRESS_PER_HOUR = 10
+export const KNOWN_EMAIL_PER_HOUR = 10
+export const KNOWN_EMAIL_PER_ADDRESS_PER_HOUR = 5
+const HOUR_MS = 3_600_000
+const hourly = new Map<string, number[]>()
+
+function allowHourly(key: string, limit: number, now: number): boolean {
+  const recent = (hourly.get(key) ?? []).filter((t) => now - t < HOUR_MS)
+  if (recent.length >= limit) {
+    hourly.set(key, recent)
+    return false
+  }
+  recent.push(now)
+  hourly.set(key, recent)
+  if (hourly.size > MAX_KEYS) for (const [k, times] of hourly) if (times.every((t) => now - t >= HOUR_MS)) hourly.delete(k)
+  return true
+}
+
+/** True when this repeat-customer lookup is within the hour's caps. A caller with no client address is counted under one shared key, so it is held tighter, never looser. */
+export function knownLookupAllowed(kind: "address" | "email", clientIp: string | undefined, address: string, now: Date): boolean {
+  const t = now.getTime()
+  const ip = clientIp ?? "unknown"
+  if (kind === "address") return allowHourly(`known-address:${ip}`, KNOWN_ADDRESS_PER_HOUR, t)
+  const byIp = allowHourly(`known-email:${ip}`, KNOWN_EMAIL_PER_HOUR, t)
+  const byAddress = allowHourly(`known-email-at:${address}`, KNOWN_EMAIL_PER_ADDRESS_PER_HOUR, t)
+  return byIp && byAddress
+}
+
 /** Forgets every count; for tests. */
 export function resetPublicRate(): void {
   hits.clear()
+  hourly.clear()
 }

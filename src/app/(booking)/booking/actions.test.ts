@@ -12,6 +12,8 @@ const m = vi.hoisted(() => ({
   makePass: vi.fn(),
   passOffers: vi.fn(async () => ["pass day"]),
   holdPass: vi.fn(async () => true),
+  knownAddress: vi.fn(async () => ({ onFile: true })),
+  knownEmail: vi.fn(async () => ({ match: false })),
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("next/server", () => ({ after: m.after }))
@@ -20,9 +22,9 @@ vi.mock("@/db", () => ({ db: () => "database" }))
 vi.mock("@/lib/admin/api-ctx", () => ({ ctxForCheckout: m.ctxFor }))
 vi.mock("@/lib/queue", () => ({ drain: m.drain }))
 vi.mock("@/lib/queue/handlers", () => ({ handlers: { handlers: true } }))
-vi.mock("@/lib/booking/server/actions", () => ({ GENERIC: "generic", makeBooking: m.make, bookingOffers: m.offers, holdBookingSlot: m.hold, beginBookingCard: m.card, makePassBooking: m.makePass, passOffers: m.passOffers, holdPassSlots: m.holdPass }))
+vi.mock("@/lib/booking/server/actions", () => ({ GENERIC: "generic", makeBooking: m.make, bookingOffers: m.offers, holdBookingSlot: m.hold, beginBookingCard: m.card, makePassBooking: m.makePass, passOffers: m.passOffers, holdPassSlots: m.holdPass, knownAddress: m.knownAddress, knownEmail: m.knownEmail }))
 
-import { beginBookingCard, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers } from "./actions"
+import { beginBookingCard, checkEmail, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress } from "./actions"
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -70,7 +72,11 @@ describe("with the booking form off", () => {
       await expect(createPassBooking({} as never, "key-12345678", "cs_1")).resolves.toEqual({ ok: false, message: "generic" })
       await expect(loadPassOffers({ kind: "turn-on", zones: 8, town: "Erie" })).resolves.toEqual([])
       await expect(holdPassSlots({ clientKey: "key-12345678", zones: 8, town: "Erie", slots: [{ kind: "turn-on", day: "2027-05-05", start: "09:00" }] })).resolves.toBe(false)
+      await expect(lookUpAddress({ street: "480 Briggs St", zip: "80516", town: "Erie" })).resolves.toEqual({ onFile: false })
+      await expect(checkEmail({ street: "480 Briggs St", zip: "80516", town: "Erie", email: "a@example.com" })).resolves.toEqual({ match: false })
     }
+    expect(m.knownAddress).not.toHaveBeenCalled()
+    expect(m.knownEmail).not.toHaveBeenCalled()
     expect(m.makePass).not.toHaveBeenCalled()
     expect(m.passOffers).not.toHaveBeenCalled()
     expect(m.holdPass).not.toHaveBeenCalled()
@@ -84,5 +90,7 @@ describe("with the booking form off", () => {
   it("with it on they reach the logic as before", async () => {
     await expect(loadOffers({ serviceKey: "repair", town: "Erie" })).resolves.toEqual(["open"])
     await expect(holdSlot({ clientKey: "key-12345678", serviceKey: "repair", town: "Erie", day: "2027-05-05", start: "09:00" })).resolves.toBe(true)
+    await expect(lookUpAddress({ street: "480 Briggs St", zip: "80516", town: "Erie" })).resolves.toEqual({ onFile: true })
+    await expect(checkEmail({ street: "480 Briggs St", zip: "80516", town: "Erie", email: "a@example.com" })).resolves.toEqual({ match: false })
   })
 })

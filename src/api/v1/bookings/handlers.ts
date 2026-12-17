@@ -13,6 +13,7 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 
 export { bookingsCardSession, bookingsCreate } from "./create"
 export { bookingsCreatePass, bookingsPassDays } from "./pass"
+export { bookingsKnownAddress, bookingsKnownEmail } from "./known"
 
 export const bookingsCancel = defineHandler({
   name: "bookings.cancel",

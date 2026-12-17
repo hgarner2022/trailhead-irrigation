@@ -11,7 +11,7 @@ export interface KnownProperty {
   /** the normalized street and ZIP (`addressKey`) */
   key: string
   /** non-sensitive yard facts that prefill */
-  zones: number
+  zones: number | null
   controller: string | null
   /** the property needs someone home: the access question starts answered "No, I'll be there" when true, "Yes" when false */
   mustBeHome: boolean
@@ -55,6 +55,41 @@ export const accessOf = (known: KnownProperty): "yes" | "no" => (known.mustBeHom
 
 /** A found address with another email: it books as the same property, and the office is told. */
 export const emailDiffers = (known: KnownProperty | null, email: string): boolean => known !== null && email.trim() !== "" && !sameEmail(email, known.email)
+
+/** What the server answers for an address alone (`bookings.knownAddress`): on file or not and the yard's non-sensitive facts, nothing about who. */
+export interface KnownAddressAnswer {
+  onFile: boolean
+  zones?: number
+  controller?: string
+  mustBeHome?: boolean
+}
+
+/** What the server answers for the address and a typed email (`bookings.knownEmail`): the name and whether a card is on file, only on a match; `{ match: false }` alone otherwise. */
+export interface KnownEmailAnswer {
+  match: boolean
+  firstName?: string
+  lastName?: string
+  hasCard?: boolean
+}
+
+/**
+ * The live form's `KnownProperty`, built from the server's answers. The browser never holds the email on file: until the server has said the typed email matches, `email` is empty (so
+ * `contactToFill` and `cardToOffer` answer nothing); once it has, `email` is the email the customer typed and the server matched, and the name is the one it answered. The card is never
+ * offered here (`card: null`): the server does not answer its brand and last four before a sign-in, and `bookings.create` has no way to book with the card on file.
+ */
+export function knownFromAnswers(key: string, address: KnownAddressAnswer, matched: { email: string; answer: KnownEmailAnswer } | null): KnownProperty | null {
+  if (!address.onFile) return null
+  const m = matched?.answer.match ? matched : null
+  return {
+    key,
+    zones: address.zones ?? null,
+    controller: address.controller ?? null,
+    mustBeHome: address.mustBeHome ?? false,
+    contact: { firstName: m?.answer.firstName ?? "", lastName: m?.answer.lastName ?? "" },
+    email: m ? m.email : "",
+    card: null,
+  }
+}
 
 /** The prototype's stand-in: one property, 480 Briggs St in Erie (80516), Andrea Dalton's. The live form asks the server, which answers the same way for every visitor. */
 export const FIXTURE_KNOWN: KnownProperty = { key: "480 briggs st|80516", zones: 8, controller: "Rachio 3", mustBeHome: true, contact: { firstName: "Andrea", lastName: "Dalton" }, email: "andrea.dalton@example.com", card: "Visa ending 4242" }
