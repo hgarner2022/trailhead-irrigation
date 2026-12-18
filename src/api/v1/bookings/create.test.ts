@@ -12,6 +12,8 @@ import { apiDb, ctxFor, eventsOf, linesOfJob, ORG, readKey, writeKey } from "../
 import { scheduleHold, scheduleSlots } from "../schedule/handlers"
 import { bookingsCardSession, bookingsCreate } from "./handlers"
 import type { BookedOutput } from "./schemas"
+import { nextRun } from "@/lib/booking/pass-visits"
+import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
 import { MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./create"
 import { MAX_PUBLIC_REQUESTS_PER_DAY, MAX_PUBLIC_REQUESTS_PER_HOUR, MAX_SITE_BOOKINGS_PER_DAY, MAX_SITE_BOOKINGS_PER_HOUR } from "../../core/public-caps"
 
@@ -415,6 +417,28 @@ describe("two bookings for one time", () => {
     const loser = results[0]!.status === "rejected" ? a.contact.email : b.contact.email
     expect(loserEmail).toBe(loser)
     expect(await db.select().from(s.customer).where(eq(s.customer.email, loser))).toHaveLength(0)
+  })
+})
+
+describe("a turn-on or blowout whose service has no dates of its own", () => {
+  // The booking form offers such a service in its season's window (singleRange: the saved windows, else the seed), so the booking, the hold and the "no day open" check read the same days.
+  // Found walking /booking in December: the form offered a fall blowout on October 1 and the booking refused it ("That day is not one of the days on offer").
+  it("books and holds a day in the season's window the form offered, months ahead, and does not take the 'no day open' path while the window has days", async () => {
+    const before = await db.select({ id: s.service.id, from: s.service.bookableFrom, to: s.service.bookableTo }).from(s.service).where(eq(s.service.kind, "blowout"))
+    await db.update(s.service).set({ bookableFrom: null, bookableTo: null }).where(eq(s.service.kind, "blowout"))
+    try {
+      const run = nextRun("blowout", "2027-04-20", DEFAULT_TIMING)
+      const offered = await callApi(asVisitor(), scheduleSlots, { service: "blowout", town: "Erie", zones: 6, from: run.opens, days: 30 })
+      const pick = offered.data.flatMap((d) => d.starts.map((start) => ({ day: d.day, start })))[0]!
+      expect(pick.day >= run.opens && pick.day <= run.closes).toBe(true)
+      const input = { ...fresh({ service: "blowout", zones: 6 }), ...pick }
+      await callApi(asVisitor(), scheduleHold, { bookingKey: input.clientKey, slots: [{ kind: "blowout", service: "blowout", town: "Erie", zones: 6, day: pick.day, start: pick.start }] })
+      const out = await callBooking(asVisitor(), input)
+      expect(out).toMatchObject({ status: "booked", day: pick.day, start: pick.start })
+      await expect(callApi(asVisitor(), bookingsCreate, fresh({ service: "blowout", zones: 6 }))).rejects.toMatchObject({ code: "invalid", issues: [{ path: "day" }] })
+    } finally {
+      for (const row of before) await db.update(s.service).set({ bookableFrom: row.from, bookableTo: row.to }).where(eq(s.service.id, row.id))
+    }
   })
 })
 

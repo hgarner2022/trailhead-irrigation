@@ -1,9 +1,11 @@
 import { OWNER } from "./harness/data"
-import { expect, signIn, sql, test } from "./fixtures"
+import type { Page } from "playwright/test"
+import { expect, saveStripeCard, signIn, sql, test } from "./fixtures"
 
 // The new booking form, wired to the real backend and open here only (APP_BOOKING_FORM=on is set in e2e/harness/env.mjs and nowhere else).
 // 1. A new customer books a repair at an exact time, and the office sees it. 2. A request for a quote ("Send to Ryan") lands in the office's Requests and makes nothing else.
-// 3. Nothing on the website leads to the form.
+// 3. Nothing on the website leads to the form. 4. A card saved through the pretend Stripe is kept on the customer. 5. A fall blowout (a service with no dates of its own) is
+// booked inside its season. 6. A service we quote named in the address opens the request path. 7. With no day open, "Send to Ryan" lands as a request.
 
 test("a new customer books a repair at an exact time and the office sees it", async ({ page, browser }) => {
   await page.goto("/booking")
@@ -36,7 +38,7 @@ test("a new customer books a repair at an exact time and the office sees it", as
   await page.getByLabel("Phone").fill("(303) 555-0188")
   await page.getByRole("button", { name: "Continue" }).click()
 
-  // No card form is wired here (no publishable key), so the customer chooses Not now, which a one-off may.
+  // The customer chooses Not now, which a one-off may (test 4 saves a card).
   await expect(page.getByRole("heading", { level: 1, name: "Card" })).toBeVisible()
   await page.getByRole("button", { name: "Not now" }).click()
 
@@ -118,4 +120,134 @@ test("nothing on the website leads to the new booking form, and it asks search e
   const form = await request.get("/booking")
   expect(form.status()).toBe(200)
   expect(await form.text()).toMatch(/<meta name="robots" content="noindex, nofollow"/)
+})
+
+// Every walk here comes from this one machine, and the public brake allows 20 calls a minute per address (each step renews the held time), so each test
+// is given its own documentation address (TEST-NET-2), as separate customers would have.
+let caller = 10
+test.beforeEach(async ({ page }) => {
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${caller++}` })
+})
+
+/** The address step with typed fields (no address search is wired in the end-to-end app). */
+async function typeAddress(page: Page, street: string, path = "/booking") {
+  await page.goto(path)
+  await page.getByRole("combobox", { name: "Street address" }).fill(street)
+  await expect(page.getByText("We can't find it. Enter it here.")).toBeVisible()
+  await page.getByLabel("City").fill("Erie")
+  await page.getByLabel("ZIP").fill("80516")
+  await page.getByRole("button", { name: "Continue" }).click()
+}
+
+async function pickFirstTime(page: Page) {
+  await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
+  const times = page.getByRole("radio", { name: /\d{1,2}:\d{2} (am|pm)/ })
+  await expect(times.first()).toBeVisible()
+  await times.first().check({ force: true })
+  await page.getByRole("button", { name: "Continue" }).click()
+}
+
+async function fillContact(page: Page, first: string, last: string, email: string, phone: string) {
+  await expect(page.getByRole("heading", { level: 1, name: "Contact" })).toBeVisible()
+  await page.getByLabel("First name").fill(first)
+  await page.getByLabel("Last name").fill(last)
+  await page.getByLabel("Email").fill(email)
+  await page.getByLabel("Phone").fill(phone)
+}
+
+test("a card saved on the card step is kept on the customer and nothing is charged", async ({ page }) => {
+  await typeAddress(page, "2220 E2E Card Way")
+  await page.getByRole("button", { name: /^Sprinkler repair/ }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByText("Yes", { exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await pickFirstTime(page)
+  await fillContact(page, "Carla", "Card", "carla.card@example.com", "(303) 555-0191")
+  await page.getByRole("button", { name: "Continue" }).click()
+
+  // Stripe's own form is the pretend one (e2e/fixtures.ts); the session is saved on the pretend Stripe API first, as Stripe's servers would.
+  await expect(page.getByRole("heading", { level: 1, name: "Card" })).toBeVisible()
+  // the pretend form is drawn once this booking's setup session exists, so the session saved is this one
+  await expect(page.getByRole("button", { name: "Save card (pretend Stripe)" })).toBeVisible()
+  await saveStripeCard()
+  await page.getByRole("button", { name: "Save card (pretend Stripe)" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
+  await page.getByRole("button", { name: "Confirm and book" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
+
+  const [customer] = await sql<{ card_last4: string | null; stripe_payment_method_id: string | null }>("select card_last4, stripe_payment_method_id from customer where email = 'carla.card@example.com'")
+  expect(customer).toMatchObject({ card_last4: "4242" })
+  expect(customer?.stripe_payment_method_id).toMatch(/^pm_/)
+  expect(await sql("select c.id from charge c join customer u on u.id = c.customer_id where u.email = 'carla.card@example.com'")).toEqual([])
+})
+
+test("a fall blowout, a service with no dates of its own, is offered and booked inside its season", async ({ page }) => {
+  // The seed's blowout has no bookable dates, so the form offers days in the blowout's season window; the server must accept the same days (it used to look
+  // only 56 days ahead and refuse every one of them outside the season). Today's date does not matter: the season ahead is always in the offer.
+  await sql("update service set bookable_from = null, bookable_to = null where key = 'blowout'")
+  await typeAddress(page, "2224 E2E Blowout Way")
+  await page.getByRole("button", { name: /^Fall blowout/ }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByText("Yes", { exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await pickFirstTime(page)
+  await fillContact(page, "Bea", "Blowout", "bea.blowout@example.com", "(303) 555-0192")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Not now" }).click()
+  await page.getByRole("button", { name: "Confirm and book" }).click()
+  await page.getByRole("heading", { level: 1, name: "Booked" }).waitFor({ timeout: 10_000 }).catch(() => undefined)
+  expect(await page.locator("[data-slot=book-error]").allInnerTexts()).toEqual([])
+  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible()
+
+  const [visit] = await sql<{ kind: string; status: string; month: number }>(
+    "select v.kind::text, v.status::text, extract(month from v.scheduled_on)::int as month from visit v join customer c on c.id = v.customer_id where c.email = 'bea.blowout@example.com'",
+  )
+  expect(visit).toMatchObject({ kind: "blowout", status: "scheduled" })
+  // the seed's blowout window is October and November
+  expect([10, 11]).toContain(visit?.month)
+})
+
+test("a service we quote named in the address opens the request path and ends with Send to Ryan", async ({ page }) => {
+  await typeAddress(page, "2226 E2E Lights Way", "/booking?service=lights")
+  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+  await expect(page.getByRole("radio", { name: "Christmas lights" })).toBeChecked()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await fillContact(page, "Lia", "Lights", "lia.lights@example.com", "(303) 555-0193")
+  await page.getByRole("button", { name: "Send to Ryan" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+  const saved = await sql<{ service_key: string; customer_id: string | null }>("select service_key, customer_id from request where email = 'lia.lights@example.com'")
+  expect(saved).toEqual([{ service_key: "lights", customer_id: null }])
+})
+
+test("with no day open, Send to Ryan sends a request with what would suit the customer and books nothing", async ({ page }) => {
+  // Every person is off every day the repair could be offered (it looks 56 days ahead); the rows are removed after, so the other walks keep their days.
+  await sql(
+    `insert into time_off (id, organization_id, person_id, from_day, to_day, created_by)
+     select 'off_e2e_full_' || p.id || '_' || d::date::text, p.organization_id, p.id, d::date, d::date, 'e2e'
+       from person p, generate_series(current_date, current_date + 70, interval '1 day') d`,
+  )
+  try {
+    await typeAddress(page, "2228 E2E Full Way")
+    await page.getByRole("button", { name: /^Sprinkler repair/ }).click()
+    await page.getByRole("button", { name: "Continue" }).click()
+    await page.getByText("Yes", { exact: true }).click()
+    await page.getByRole("button", { name: "Continue" }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
+    await expect(page.getByText("These days are full. We'll call you to find one.")).toBeVisible()
+    await page.getByLabel(/When would suit you\?/).fill("Any weekday morning")
+    await page.getByRole("button", { name: "Continue" }).click()
+    await fillContact(page, "Fae", "Full", "fae.full@example.com", "(303) 555-0194")
+    await page.getByRole("button", { name: "Continue" }).click()
+    // no card step: nothing is charged until a day is set
+    await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
+    await page.getByRole("button", { name: "Send to Ryan" }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+    const saved = await sql<{ source: string; words: string; customer_id: string | null }>("select source, words, customer_id from request where email = 'fae.full@example.com'")
+    expect(saved).toEqual([{ source: "booking-quote", words: "When would suit you? Any weekday morning", customer_id: null }])
+    expect(await sql("select id from customer where email = 'fae.full@example.com'")).toEqual([])
+  } finally {
+    await sql("delete from time_off where created_by = 'e2e'")
+  }
 })

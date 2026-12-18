@@ -17,7 +17,9 @@ describe("the end-to-end environment", () => {
   })
   it("uses only fake keys, a test Stripe key and no Sentry, Places, Blob, geocoder or Vercel setting", () => {
     expect(env.STRIPE_SECRET_KEY).toMatch(/^sk_test_/)
-    for (const name of ["SENTRY_DSN", "NEXT_PUBLIC_SENTRY_DSN", "GOOGLE_PLACES_KEY", "BLOB_READ_WRITE_TOKEN", "GEOCODE_CONTACT", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "VERCEL"]) expect(env[name], name).toBe("")
+    expect(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY).toBe(FAKE.stripePublishable)
+    expect(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY).toMatch(/^pk_test_/)
+    for (const name of ["SENTRY_DSN", "NEXT_PUBLIC_SENTRY_DSN", "GOOGLE_PLACES_KEY", "BLOB_READ_WRITE_TOKEN", "GEOCODE_CONTACT", "VERCEL"]) expect(env[name], name).toBe("")
     expect(env.TWILIO_ACCOUNT_SID).toBe(FAKE.twilioAccountSid)
   })
   it("points the database, Stripe and the app only at this machine", () => {
