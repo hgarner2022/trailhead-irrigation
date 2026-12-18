@@ -29,7 +29,7 @@ export const publicServices = defineHandler({
       service: z.string().describe("The service key to send as `service` to schedule.slots, schedule.hold and bookings.create."),
       name: z.string(),
       how: z.enum(["book", "request-quote"]),
-      price: z.string().describe("As the booking form words it: \"$145\", \"From $145\" or \"Price set at the visit\"; empty for a quoted service."),
+      price: z.string().describe("As the booking form words it: \"$145\", \"$145 an hour\" (an hourly rate; hours and parts are added at the visit), \"From $145\" or \"Price set at the visit\"; empty for a quoted service."),
       needsZones: z.boolean().describe("The price and the visit's length depend on the zone count: send `zones` (1 to 16)."),
       minutes: z.number().int().nullable().describe("How long a visit takes, for the smallest yard; null for a quoted service."),
       length: z.string().nullable(),

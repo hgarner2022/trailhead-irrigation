@@ -189,6 +189,8 @@ export const service = pgTable(
     includedZones: integer("included_zones"),
     price: integer("price"),
     extraZonePrice: integer("extra_zone_price"),
+    /** how the price is charged: "fixed" (the price, with its zones rule) or "hour" (the price is the hourly rate; the hours and parts are lines the office adds) */
+    priceUnit: text("price_unit").$type<"fixed" | "hour">().notNull().default("fixed"),
     slotMinutes: integer("slot_minutes").notNull(),
     /** the span of the year a visit's day may fall in, "MM-DD" repeating yearly; both null is all year, a "to" before the "from" wraps New Year */
     bookableFrom: text("bookable_from"),

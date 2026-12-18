@@ -1,7 +1,6 @@
 // What a service card on the booking form says, read from the catalogue and never retyped (src/lib/booking/services.ts over the backend rows). Pure, no React.
-import { includedList, money, shortLength, type ServiceEntry } from "@/lib/booking/services"
+import { includedList, shortLength, type ServiceEntry } from "@/lib/booking/services"
 import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
-import { SERVICE_LIST } from "@/lib/services"
 
 const upperFirst = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
 
@@ -13,11 +12,9 @@ export function describe(included?: string): { lead: string; items: string[] } {
   return { lead: [first.slice(0, colon), ...rest].map((s) => `${s}.`).join(" "), items: first.slice(colon + 2).split(", ").map(upperFirst) }
 }
 
-/** "$95 up to 6 zones, then $10 a zone", from the service's own row; the card's price where the row has no zone rule. */
+/** "$95 up to 6 zones, then $10 a zone", from the service's own rule (`priceRuleWords`, carried on the entry as `rule`); the card's price where the row has no zone rule. */
 export function priceRule(entry: ServiceEntry): string {
-  const row = SERVICE_LIST.find((s) => s.key === entry.serviceKeys[0])
-  if (row?.price !== undefined && row.includedZones && row.extraZonePrice) return `${money(row.price)} up to ${row.includedZones} zones, then ${money(row.extraZonePrice)} a zone`
-  return entry.price
+  return entry.rule ?? entry.price
 }
 
 /** The closed card's one meta line, short enough never to wrap at 375: "From $145 · 1 hr 30 min"; the Season Pass names its visits. */

@@ -34,7 +34,7 @@ describe("the booking form reads the rows it is given", () => {
   })
   it("shows a price saved in Settings", () => {
     const rows = catalogueOf(edited("repair", { price: 165 }))
-    expect(entry(rows, "repair")).toMatchObject({ price: "$165", amount: 165 })
+    expect(entry(rows, "repair")).toMatchObject({ price: "$165 an hour", amount: 165 })
     const blowout = catalogueOf(edited("blowout", { price: 105, extraZonePrice: 12 }))
     expect((entry(blowout, "fall-blowout").amount as (z: number) => number)(8)).toBe(105 + 2 * 12)
   })

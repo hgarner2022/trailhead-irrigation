@@ -12,7 +12,7 @@
 import type { CapacityKind, OrganizationSettings, ServiceItem, SettingsChange, Weekday } from "@/lib/admin/types"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { isMonthDay } from "@/lib/services-window"
-import { onlineModeOf } from "@/lib/services"
+import { isPriceUnit, onlineModeOf } from "@/lib/services"
 
 /** One API key as the list shows it; the secret is shown once at creation and never kept. */
 export interface ApiKey {
@@ -122,9 +122,9 @@ export function revokeKey(state: SettingsState, keyId: string, actor: Actor): Se
 }
 
 /** The service fields the Services tab edits. */
-export type ServiceField = "name" | "description" | "price" | "includedZones" | "extraZonePrice" | "slotMinutes" | "taxable" | "active" | "online" | "bookableFrom" | "bookableTo"
+export type ServiceField = "name" | "description" | "price" | "priceUnit" | "includedZones" | "extraZonePrice" | "slotMinutes" | "taxable" | "active" | "online" | "bookableFrom" | "bookableTo"
 export const SERVICE_WORDS: Record<ServiceField, string> = {
-  name: "name", description: "what's included", price: "price", includedZones: "included zones", extraZonePrice: "per extra zone", slotMinutes: "minutes", taxable: "taxable", active: "active",
+  name: "name", description: "what's included", price: "price", priceUnit: "price", includedZones: "included zones", extraZonePrice: "per extra zone", slotMinutes: "minutes", taxable: "taxable", active: "active",
   online: "online", bookableFrom: "bookable from", bookableTo: "bookable to",
 }
 /** How a service is offered online: a day to book, a quote, or off. The two flags behind it are `bookable` and `quoteOnly`. */
@@ -136,6 +136,11 @@ export const onlineOf = (s: ServiceItem): Online => onlineModeOf({ bookable: s.b
 export const hasZoneRule = (s: ServiceItem) => s.extraZonePrice !== undefined
 /** A quote-only service with no price stays without one. */
 export const priceIsFixed = (s: ServiceItem) => !(s.quoteOnly && s.price === undefined)
+
+/** How a price reads in the change log, the same on both sides (`serviceLeaves`): "$145", or "$145 an hour" for an hourly price, so a change of unit is a change of the price's words. */
+export const loggedPrice = (price: number | null | undefined, unit: string | null | undefined): string => (price === undefined || price === null ? "None" : `$${price}${unit === "hour" ? " an hour" : ""}`)
+/** An hourly price has no zone rule: a service with a price per extra zone stays fixed (services.update refuses it too). */
+export const canBeHourly = (s: Pick<ServiceItem, "extraZonePrice">) => s.extraZonePrice === undefined || s.extraZonePrice === null
 
 /** The limits services.update enforces, so a value it would refuse snaps back instead of failing at Save. */
 const wholeIn = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max
@@ -151,11 +156,12 @@ export function setServiceField(state: SettingsState, key: string, field: Servic
   const next: ServiceItem = { ...service }
   const show = (s: ServiceItem): string => {
     if (field === "online") return ONLINE_WORDS[onlineOf(s)]
+    if (field === "price" || field === "priceUnit") return loggedPrice(s.price, s.priceUnit)
     if (field === "bookableFrom" || field === "bookableTo") return s[field] || "All year"
     const v = field === "active" ? (s.active ?? true) : field === "taxable" ? (s.taxable ?? false) : s[field]
     if (v === undefined || v === null || v === "") return "None"
     if (typeof v === "boolean") return v ? "Yes" : "No"
-    return field === "price" || field === "extraZonePrice" ? `$${v}` : String(v)
+    return field === "extraZonePrice" ? `$${v}` : String(v)
   }
   if (field === "name" || field === "description") {
     const text = String(raw).trim()
@@ -166,6 +172,9 @@ export function setServiceField(state: SettingsState, key: string, field: Servic
       if (text.length > 1000 || text.includes("$")) return state
       next.description = text || null
     }
+  } else if (field === "priceUnit") {
+    if (!isPriceUnit(raw) || (raw === "hour" && !canBeHourly(service))) return state
+    next.priceUnit = raw
   } else if (field === "online") {
     if (raw !== "book" && raw !== "quote" && raw !== "off") return state
     next.bookable = raw === "book"

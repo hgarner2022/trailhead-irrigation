@@ -22,7 +22,7 @@ export interface ServiceGroup {
 
 const BAND = /^(.*), up to (\d+) zones$/
 
-const facts = (s: ServiceItem) => JSON.stringify([s.price, s.includedZones, s.extraZonePrice, s.description ?? null, s.taxable ?? false, s.active ?? true, s.bookable ?? true, s.bookableFrom ?? null, s.bookableTo ?? null, s.quoteOnly])
+const facts = (s: ServiceItem) => JSON.stringify([s.price, s.includedZones, s.extraZonePrice, s.priceUnit ?? "fixed", s.description ?? null, s.taxable ?? false, s.active ?? true, s.bookable ?? true, s.bookableFrom ?? null, s.bookableTo ?? null, s.quoteOnly])
 
 /** The catalogue in order, the bands of a service folded into its first row's place. Of a kind's bands, the largest set that agree on every fact folds; a band that differs stays its own row. */
 export function groupServices(services: ServiceItem[]): ServiceGroup[] {

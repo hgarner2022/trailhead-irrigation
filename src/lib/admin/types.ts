@@ -639,6 +639,8 @@ export interface ServiceItem {
   /** whole dollars; absent when the service is quoted */
   price?: number
   extraZonePrice?: number
+  /** how the price is charged, "fixed" or "hour" (`PriceUnit`, src/lib/services.ts); read as fixed when absent */
+  priceUnit?: "fixed" | "hour"
   slotMinutes: number
   quoteOnly: boolean
   /** the span of the year a visit's day may fall in, "MM-DD" each, repeating yearly; both empty is all year (`src/lib/services-window.ts`) */

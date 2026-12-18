@@ -13,6 +13,8 @@ const money = (v: number | null) => (v === null ? "None" : `$${v}`)
 const yes = (v: boolean) => (v ? "Yes" : "No")
 const online = (r: Row) => (r.quoteOnly ? "We quote" : r.bookable ? "Book a day" : "Off")
 const date = (v: string | null) => v || "All year"
+// "$145", or "$145 an hour" for an hourly price, the Settings screen's own words (`loggedPrice`): a change of unit is a change of how the price reads
+const price = (r: Row) => (r.price === null ? "None" : `$${r.price}${r.priceUnit === "hour" ? " an hour" : ""}`)
 
 export function serviceLeaves(before: Row, after: Row): Leaf[] {
   const leaves: Leaf[] = []
@@ -21,7 +23,7 @@ export function serviceLeaves(before: Row, after: Row): Leaf[] {
   }
   add("name", before.name, after.name)
   add("what's included", text(before.description), text(after.description))
-  add("price", money(before.price), money(after.price))
+  add("price", price(before), price(after))
   add("included zones", String(before.includedZones ?? "None"), String(after.includedZones ?? "None"))
   add("per extra zone", money(before.extraZonePrice), money(after.extraZonePrice))
   add("minutes", String(before.slotMinutes), String(after.slotMinutes))

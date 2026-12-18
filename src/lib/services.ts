@@ -6,7 +6,7 @@ import { checklistFor } from "@/lib/checklists"
 /**
  * The services Trailhead sells, as data. Prices come from the site's own
  * modules (`season-pass.ts`, `rachio-data.ts`) and /pricing; nothing here is
- * a copied number except the repair visit ($145, /pricing and public/pricing.md,
+ * a copied number except the repair's hourly rate ($145, /pricing and public/pricing.md,
  * which have no shared constant). The database `service` table is seeded from
  * this list, and the Jobber catalogue is aligned to it once. Hannah settled
  * 2026-11-12 that the site's prices win. No secrets: marketing may import it.
@@ -32,6 +32,8 @@ export interface ServiceDef {
   /** whole dollars; undefined when the service is quoted */
   price?: number
   extraZonePrice?: number
+  /** how the price is charged; the defaults leave it out for a fixed price (`PriceUnit`) */
+  priceUnit?: PriceUnit
   slotMinutes: number
   quoteOnly: boolean
   /** the row's taxable flag; the defaults leave it out (false) */
@@ -43,6 +45,30 @@ export interface ServiceDef {
   bookableTo?: string | null
   /** the visit's checklist template, item labels in order (src/lib/checklists.ts); copied to each visit when it is made. Empty or absent: no template */
   checklist?: readonly string[]
+}
+
+/**
+ * How a service's price is charged (`service.price_unit`, Settings > Services, the owner's words "Fixed" and "Hourly"): "fixed" is the price, with its
+ * zones rule when it has one (a blowout); "hour" is the hourly rate (repair). An hourly job's hours and its parts are lines the office adds to the job,
+ * quote or invoice; the unit changes only how the price reads, never how a line's money is counted (quantity x unit price).
+ */
+export type PriceUnit = "fixed" | "hour"
+export const PRICE_UNITS: readonly PriceUnit[] = ["fixed", "hour"]
+export const PRICE_UNIT_WORDS: Record<PriceUnit, string> = { fixed: "Fixed", hour: "Hourly" }
+export const isPriceUnit = (v: unknown): v is PriceUnit => v === "fixed" || v === "hour"
+
+const dollars = (n: number) => `$${n.toLocaleString("en-US")}`
+
+/**
+ * THE words for a service's price rule, read by every screen that names a catalogue price (the booking form, the account's offers, New job, Settings):
+ * "$145 an hour" (the site's own "Sprinkler repair is $145 an hour, plus parts"), "$95 up to 6 zones, then $10 a zone", or "$145". Undefined when the
+ * service has no price; each caller says that in its own words.
+ */
+export function priceRuleWords(s: Pick<ServiceDef, "price" | "includedZones" | "extraZonePrice" | "priceUnit">): string | undefined {
+  if (s.price === undefined) return undefined
+  if (s.priceUnit === "hour") return `${dollars(s.price)} an hour`
+  if (s.includedZones && s.extraZonePrice) return `${dollars(s.price)} up to ${s.includedZones} zones, then ${dollars(s.extraZonePrice)} a zone`
+  return dollars(s.price)
 }
 
 /**
@@ -76,7 +102,7 @@ const DESCRIPTION: Record<Exclude<ServiceKind, "other"> | "repair-large", string
   aeration: "Core aeration of the lawn: plugs pulled out of the compacted clay so water, air and fertilizer can get down to the roots. The plugs stay on the lawn and break down within a couple of weeks.",
   lights: "C9 bulbs on socket wire, cut to length for each run of the house and hung along the rooflines and peaks, with trees, bushes, walkways and railings lit if you want them. We supply the lights, and the takedown in January is included.",
 }
-const REPAIR_VISIT_PRICE = 145
+const REPAIR_HOURLY_PRICE = 145
 const WATER_EFFICIENCY_PRICE = 145
 const WATER_EFFICIENCY_DESCRIPTION = "A visit to look at your yard and what you want to improve."
 const REPAIR_SLOT_MINUTES = 120
@@ -121,7 +147,8 @@ const RAW: ServiceDef[] = [
     slotMinutes: 30,
     quoteOnly: false,
   },
-  { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_VISIT_PRICE, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
+  // Charged by the hour (the owner: "Sprinkler repair is $145 an hour, plus parts"); the hours and parts are lines on the job.
+  { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_HOURLY_PRICE, priceUnit: "hour", slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
   // Off for the web form (Hannah, Nov 22 2026: "get rid of the free consultation"); the office can still make one. The audit's $75 assessment was a Jobber test value.
   { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
   // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:
@@ -154,7 +181,7 @@ const RAW: ServiceDef[] = [
   // Quoted, never booked online. (Hannah, Nov 20 2026, wanted the installation bookable as a design visit with no price; Settings > Services cannot yet show a bookable service with no price, so it stays
   // quoted until it can. The booking form reads this row: `bookingCatalogue({ install: "bookable" })` is what it looks like flipped.)
   { key: "install", name: "New sprinkler system installation", description: DESCRIPTION.install, kind: "install", bookable: false, slotMinutes: 120, quoteOnly: true },
-  { key: "repair-large", name: "Larger sprinkler repair", description: DESCRIPTION["repair-large"], kind: "repair", bookable: false, slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: true },
+  { key: "repair-large", name: "Larger sprinkler repair", description: DESCRIPTION["repair-large"], kind: "repair", bookable: false, priceUnit: "hour", slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: true },
   // Not offered for the 2026 season (/pricing); listed so the catalogue is whole.
   { key: "aeration", name: "Core aeration", description: DESCRIPTION.aeration, kind: "aeration", bookable: false, slotMinutes: 60, quoteOnly: false },
   { key: "lights", name: "Christmas lights", description: DESCRIPTION.lights, kind: "lights", bookable: false, slotMinutes: 120, quoteOnly: true },

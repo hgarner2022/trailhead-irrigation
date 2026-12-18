@@ -58,7 +58,7 @@ describe("the card's words come from the catalogue", () => {
     const [turnOn, repair] = homeOffers({ today: "2027-04-02", catalogue: CATALOGUE, jobs: [] }).offers
     expect(turnOn).toMatchObject({ name: "Spring turn-on", line: "Complete system activation and check.", href: "/spring-turn-on", icon: "spring-turn-on" })
     expect(turnOn!.price).toMatch(/^\$\d+ up to \d+ zones, then \$\d+ a zone$/)
-    expect(repair).toMatchObject({ name: "Sprinkler repair", line: "A visit to find the fault and fix what can be fixed on the spot.", href: "/sprinkler-repair", price: "$145" })
+    expect(repair).toMatchObject({ name: "Sprinkler repair", line: "A visit to find the fault and fix what can be fixed on the spot.", href: "/sprinkler-repair", price: "$145 an hour" })
   })
   it("never offers more than three", () => {
     expect(homeOffers({ today: "2027-04-02", catalogue: CATALOGUE, jobs: [] }).offers.length).toBeLessThanOrEqual(MAX_OFFERS)

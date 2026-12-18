@@ -127,6 +127,32 @@ export const ServicesPhone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 }
 
+/** Settings › Services, a price is Fixed or Hourly: repair is $145 an hour; switched to Fixed its row reads $145 and the change waits for Save. A service priced by its zones (the blowout) has no choice. */
+export const ServicesPriceUnit: Story = {
+  args: { defaultTab: "services" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const unit = await canvas.findByRole("combobox", { name: "Sprinkler repair visit Fixed or Hourly" })
+    await expect(unit).toHaveValue("hour")
+    await expect(canvas.getByText(/^\$145 an hour\./)).toBeInTheDocument()
+    await expect(canvas.queryByRole("combobox", { name: /^Fall blowout.* Fixed or Hourly$/ })).toBeNull()
+    await userEvent.selectOptions(unit, "fixed")
+    await expect(await canvas.findByText("1 unsaved change")).toBeInTheDocument()
+    unit.scrollIntoView({ block: "center" })
+  },
+}
+
+/** The same choice on a phone: the label above the price and its Fixed or Hourly select. */
+export const ServicesPriceUnitPhone: Story = {
+  args: { defaultTab: "services" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    const unit = await canvas.findByRole("combobox", { name: "Sprinkler repair visit Fixed or Hourly" })
+    await expect(unit).toHaveValue("hour")
+    unit.scrollIntoView({ block: "center" })
+  },
+}
+
 /** Settings › Services › Changes online: the closed days before a visit (1, the day before, until saved); 2 moves the customer's last minute online one day earlier. */
 export const ServicesChangesOnline: Story = {
   args: { defaultTab: "services" },

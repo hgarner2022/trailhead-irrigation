@@ -274,6 +274,13 @@
       "when": 1797548942126,
       "tag": "0038_person_start_point",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797611786174,
+      "tag": "0039_service_price_unit",
+      "breakpoints": true
     }
   ]
 }

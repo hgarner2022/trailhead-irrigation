@@ -42,6 +42,17 @@ describe("groupServices", () => {
   })
 })
 
+describe("price unit", () => {
+  it("folds only bands that share a unit, and a single-row service switches with one logged line", () => {
+    const split = { ...state, services: state.services.map((s) => (s.key === "turn-on-12" ? { ...s, priceUnit: "hour" as const } : s)) }
+    expect(groupServices(split.services).filter((g) => g.name.startsWith("Spring turn-on"))).toHaveLength(2)
+    const repair = groups().find((g) => g.rows[0]!.key === "repair")!
+    const next = setGroupField(state, repair, "priceUnit", "fixed", actor)
+    expect(next.services.find((s) => s.key === "repair")!.priceUnit).toBe("fixed")
+    expect(next.changes).toEqual([expect.objectContaining({ field: "Sprinkler repair visit price", from: "$145 an hour", to: "$145" })])
+  })
+})
+
 describe("group edits", () => {
   it("writes the price to every band and logs one line, in the service's name", () => {
     const next = setGroupField(state, group("Spring turn-on & system check"), "price", 155, actor)

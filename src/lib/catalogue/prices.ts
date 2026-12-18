@@ -7,10 +7,10 @@ import { inspectionFrom, passVisitsFrom, seasonPassFrom, type SeasonPassVisit } 
 import { SERVICE_LIST, type ServiceDef, type ServiceKind } from "@/lib/services"
 
 /**
- * The hourly labour rate for a repair bigger than the visit covers, in whole dollars. The `service` table has no hourly field (adding one is a
- * migration), so this constant is the one place it is written: the repair page, /pricing, pricing.md and llms.txt all read it.
+ * The repair's hourly rate at the defaults, in whole dollars: the default repair row, priced by the hour (`priceUnit` "hour"). `pricesOf` reads the
+ * loaded repair row's price when that row is hourly (Settings > Services, Price, Hourly), and this only when it is not; pricing.md and llms.txt are written from it.
  */
-export const REPAIR_HOURLY_RATE = 145
+export const REPAIR_HOURLY_RATE = SERVICE_LIST.find((s) => s.key === "repair")!.price!
 
 /** A per-zone price: `price` for up to `includedZones`, then `extraZonePrice` for each zone past them. */
 export interface ZoneRule {
@@ -57,7 +57,7 @@ export function pricesOf(catalogue: readonly ServiceDef[] = SERVICE_LIST): Price
     passVisits: visits,
     seasonPassFrom: seasonPassFrom(visits),
     inspectionFrom: inspectionFrom(visits),
-    repair: { visit: repair?.price ?? 0, hourly: REPAIR_HOURLY_RATE },
+    repair: { visit: repair?.price ?? 0, hourly: repair?.priceUnit === "hour" && repair.price !== undefined ? repair.price : REPAIR_HOURLY_RATE },
     waterEfficiency: water ? { ...(water.price !== undefined && !water.quoteOnly ? { price: water.price } : {}), quoted: water.quoteOnly || !water.bookable } : { quoted: true },
     rachio: { controller8Zone: fallback("rachio-install-8")?.price ?? RACHIO_PRICING.controller8Zone, controller16Zone: fallback("rachio-install-16")?.price ?? RACHIO_PRICING.controller16Zone },
     minutes: { turnOn: minutesOf("turn-on"), blowout: minutesOf("blowout"), repair: repair?.slotMinutes ?? 60, inspection: minutesOf("inspection") },

@@ -191,7 +191,7 @@ export const ServicePassOpenLaptop: Story = { ...passOpen.laptop, name: "Service
 const detailsRepair = on({ initial: { step: "details", service: "repair", fields: home } }, "Details, repair", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()
-    await expect(canvas.getByText("$145")).toBeInTheDocument()
+    await expect(canvas.getByText("$145 an hour")).toBeInTheDocument()
     // the note and the photos are plain sections on the form, in order after access: no fold, no accordion
     await expect(canvas.getByRole("textbox", { name: "Note for the crew" })).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: "Photos" })).toBeInTheDocument()
@@ -604,7 +604,7 @@ const confirm = on({ initial: { step: "confirm", service: "repair", fields: full
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("We'll text a confirmation to (970) 555-0123.")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
-    await expect(canvas.getByText("$145")).toBeInTheDocument()
+    await expect(canvas.getByText("$145 an hour")).toBeInTheDocument()
     await expect(canvas.queryByText(/charged after the visit/i)).toBeNull()
     await expect(canvas.getByRole("button", { name: "Confirm and book" })).toBeEnabled()
   },
