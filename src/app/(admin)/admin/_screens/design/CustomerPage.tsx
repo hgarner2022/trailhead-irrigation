@@ -32,7 +32,7 @@ import { ConsentCard } from "./ConsentCard"
 import { SeasonPassCard } from "./CustomerPassCard"
 import { CustomerBilling } from "./CustomerBilling"
 import { LiveCollect, LiveRefund, type RecordPayment } from "./CustomerMoneyDialogs"
-import { CollectDialog, CopyDialog, EditDetailsDialog, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
+import { CollectDialog, CopyDialog, EditDetailsDialog, LiveDelete, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
 import { MessagesTable, JobsTable } from "./CustomerTables"
 import { cardLinkCopy, deleteCustomerCopy, mergeCopy, refundCopy } from "./confirm-copy"
 import { AS_OF, STATUS_PILL, type CustomerPageData } from "./customer-fixtures"
@@ -63,7 +63,8 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, Delete, and the marketing text switch: nothing sends marketing texts). The email marketing switch (`onEmailOffers`) is live since Dec 17 2026. Since Dec 17 2026: the customer's own Photos (`customerPhotosOf`, no Remove); Collect payment (`onRecordPayment`, the open invoice
+ * yet stays out (Merge, and the marketing text switch: nothing sends marketing texts). The email marketing switch (`onEmailOffers`) is live since Dec 17 2026, and the customer's own Photos (`customerPhotosOf`, no Remove). Since Dec 17 2026: Delete customer (`onDelete`, `customers.delete`), offered as in the
+ * prototype only while nothing has happened (`untouched`, from `customers.get`'s `deletable`), then the Customers list with the prototype's toast. Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
  * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
 export interface LiveCustomer {
@@ -87,6 +88,8 @@ export interface LiveCustomer {
   onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
   /** the Consent card's email marketing switch (`customers.setEmailMarketing`): on with how the customer said yes, off at once; the page reads the new consent back */
   onEmailOffers?: (on: boolean, note?: string) => Promise<Outcome>
+  /** Delete customer (`customers.delete`): only a customer with nothing yet; absent for a technician */
+  onDelete?: () => Promise<Outcome>
 }
 
 const scrollTo = (id: string) => () => {
@@ -156,7 +159,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive), canCollect: Boolean(live?.onRecordPayment && d.collect) })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId || live?.actions.sendCustomerCardLink), canArchive: Boolean(live?.onArchive), canDelete: Boolean(live?.onDelete), canCollect: Boolean(live?.onRecordPayment && d.collect) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -219,7 +222,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         </SectionCard>
         {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
         <SeasonPassCard d={d} today={nowIso} />
-        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live || Boolean(live.actions.refundPayment)} canCardLink={!live || Boolean(live.passId)} onRefund={(r) => (setRow({ id: r.id, amount: r.amount, methodLabel: r.methodLabel, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
+        {!readOnly && !tech && <CustomerBilling billing={d.billing} onUpdateCard={open("card-link")} canRefund={!live || Boolean(live.actions.refundPayment)} canCardLink={!live || Boolean(live.passId || live.actions.sendCustomerCardLink)} onRefund={(r) => (setRow({ id: r.id, amount: r.amount, methodLabel: r.methodLabel, how: r.methodLabel.split(" ")[0]!.toLowerCase() }), setDialog("refund"))} onRemind={(r) => (setRow({ id: r.id, number: r.number, amount: r.amount, due: r.due, pastDue: r.status === "overdue" }), setDialog("remind"))} />}
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
@@ -243,7 +246,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
       {dialog === "collect" && !live && <CollectDialog who={c} amount={Number((d.unpaid ?? "$0").replace(/\D/g, ""))} card={d.billing.card} invoice={d.openInvoice} onClose={close} />}
       {dialog === "collect" && live?.onRecordPayment && d.collect && <LiveCollect target={d.collect} contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} record={live.onRecordPayment} onClose={() => (close(), router.refresh())} />}
       {dialog === "refund" && live && row?.id && <LiveRefund payment={{ id: row.id, amount: row.amount, methodLabel: row.methodLabel ?? "" }} refund={live.actions.refundPayment} onClose={() => (close(), router.refresh())} />}
-      {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => (live ? void live.actions.sendCardUpdateLink(live.passId!).then((out) => toast(out.ok ? `Card link emailed to ${d.firstName}` : out.message)) : toast(`Card link ${sentVia} to ${d.firstName}`))} />}
+      {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => (live ? void (live.actions.sendCustomerCardLink ? live.actions.sendCustomerCardLink(d.id) : live.actions.sendCardUpdateLink(live.passId!)).then((out) => toast(out.ok ? `Card link emailed to ${d.firstName}` : out.message)) : toast(`Card link ${sentVia} to ${d.firstName}`))} />}
       {dialog === "refund" && !live && pay && <CopyDialog copy={refundCopy(c, pay.amount, pay.how ?? "card")} onClose={close} onDone={(v) => toast(quiet(v) ? `Refunded ${pay.amount}. ${d.firstName} was not notified.` : `Refunded ${pay.amount}. ${d.firstName} was ${sentVia} a notice.`)} />}
       {dialog === "remind" && inv && live && row?.id && <ReminderConfirm contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} invoice={{ id: row.id, number: inv.number! }} actions={{ remind: live.onRemind, record: async () => ({ ok: false, message: "Not from here." }), cancel: async () => ({ ok: false, message: "Not from here." }) }} onClose={close} />}
       {dialog === "remind" && inv && !live && <ReminderDialog who={c} invoice={{ number: inv.number!, amount: inv.amount, service: "job", dueOn: inv.due ?? "", pastDue: inv.pastDue }} onClose={close} onSend={() => toast(`Reminder ${sentVia} to ${d.firstName}`)} />}
@@ -286,7 +289,8 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         />
       )}
       {dialog === "merge" && <MergeDialog d={d} others={["Andrea Daltons (duplicate)", "A. Dalton"]} copy={(o) => mergeCopy(d.name, o)} onClose={close} onDone={(o) => toast(`Merged ${o} into ${d.name}`)} />}
-      {dialog === "delete" && <CopyDialog copy={deleteCustomerCopy(d.name)} onClose={close} onDone={() => toast(`Deleted ${d.name}`)} />}
+      {dialog === "delete" && !live && <CopyDialog copy={deleteCustomerCopy(d.name)} onClose={close} onDone={() => toast(`Deleted ${d.name}`)} />}
+      {dialog === "delete" && live?.onDelete && <LiveDelete name={d.name} remove={live.onDelete} onClose={close} onDeleted={() => (toast(`Deleted ${d.name}`), router.push("/admin/customers"))} />}
     </>
   )
 }

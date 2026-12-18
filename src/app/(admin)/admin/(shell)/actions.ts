@@ -10,6 +10,7 @@ import { consentsRecord } from "@/api/v1/customers/handlers"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { invoicesRemind } from "@/api/v1/invoices/handlers"
 import { propertiesUpdate } from "@/api/v1/properties/handlers"
+import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { servicesUpdate } from "@/api/v1/services/handlers"
 import { areasCreate, areasDelete, areasUpdate } from "@/api/v1/areas/handlers"
@@ -37,6 +38,9 @@ import { saveSettings as writeSettings } from "./settings-save"
 export const resendConfirmation = async (passId: string) => act((ctx) => nothing(callApi(ctx, passesResendConfirmation, { id: passId })))
 
 export const sendCardUpdateLink = async (passId: string) => act((ctx) => nothing(callApi(ctx, passesSendCardUpdateLink, { id: passId })))
+
+/** The card link for any customer, with or without a pass: `customers.sendCardUpdateLink`. */
+export const sendCustomerCardLink = async (customerId: string) => act((ctx) => nothing(callApi(ctx, customersSendCardUpdateLink, { id: customerId })))
 
 export const cancelPass = async (passId: string, reason?: string) => act((ctx) => nothing(callApi(ctx, passesCancel, { id: passId, ...(reason ? { reason } : {}) })))
 

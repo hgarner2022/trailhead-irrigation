@@ -1,6 +1,6 @@
 import "server-only"
 import type { VisitActions } from "@/app/(admin)/admin/_screens/visit-actions-types"
-import { addNote, checkDelivery, resendConfirmation, sendCardUpdateLink, updateProperty } from "./actions"
+import { addNote, checkDelivery, resendConfirmation, sendCardUpdateLink, sendCustomerCardLink, updateProperty } from "./actions"
 import { addChecklistPhoto, loadChecklist, updateChecklistItem } from "./checklist-actions"
 import { addPhoto, removePhoto, showPhoto } from "./photo-actions"
 import { createQuote } from "./requests-quotes-actions"
@@ -34,6 +34,7 @@ export const visitActions: VisitActions = {
   sendOnTheWay,
   resendConfirmation,
   sendCardUpdateLink,
+  sendCustomerCardLink,
   suggest: suggestDays,
   times: { find: findTimes, day: findDayTimes, check: checkPlace },
   createVisit,

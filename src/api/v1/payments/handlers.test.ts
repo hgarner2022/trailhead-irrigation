@@ -183,7 +183,7 @@ describe("payments.refund", () => {
     expect(stripe.calls.refundsCreate).toHaveBeenCalledTimes(2)
   })
 
-  it("emails the customer one refund receipt for a card refund, in the prototype's words, keyed by the refund row; a cash refund sends nothing", async () => {
+  it("emails the customer one refund receipt for a card refund, in the prototype's words, keyed by the refund row", async () => {
     const receipts = async () => (await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "refund"))).filter((m) => m.customerId === "c100")
     const before = (await receipts()).length
     const v = await repair(200)
@@ -201,13 +201,30 @@ describe("payments.refund", () => {
     expect(rows[0]!.subject).toBe("Refund: $80 to your Visa ending 4242 for your repair at 847 Main St")
     expect(rows[0]!.body).toContain("We refunded $80 to your Visa ending 4242 for your repair at 847 Main St.")
     expect(rows[0]!.data).toMatchObject({ amount: 80, serviceName: "repair", card: "Visa ending 4242", refundedOn: "2027-05-07" })
-    // the second refund of the same payment is its own row and its own receipt; a check refund sends none
+    // the second refund of the same payment is its own row and its own receipt
     await callApi(as(), paymentsRefund, { paymentId: card!.id })
     expect((await receipts()).length - before).toBe(2)
-    const w = await repair()
-    const paid = await callApi(as(writeKey), paymentsRecord, { jobId: w.jobId, visitId: w.id, amount: 145, method: "check" })
-    await callApi(as(), paymentsRefund, { paymentId: paid.id })
-    expect((await receipts()).length - before).toBe(2)
+  })
+
+  it.each(["check", "venmo", "cash"] as const)("emails one refund receipt for a %s refund too: the same words with the card phrase left out and nothing added", async (method) => {
+    const receipts = async () => (await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "refund"))).filter((m) => m.customerId === "c100")
+    const before = (await receipts()).length
+    const w = await repair(145)
+    const paid = await callApi(as(writeKey), paymentsRecord, { jobId: w.jobId, visitId: w.id, amount: 145, method, ...(method === "check" ? { reference: "1042" } : {}) })
+    const first = await callApi(as(), paymentsRefund, { paymentId: paid.id, amount: 45 })
+    const second = await callApi(as(), paymentsRefund, { paymentId: paid.id })
+    const rows = await receipts()
+    expect(rows.length - before).toBe(2)
+    const one = rows.filter((m) => m.key === `refund-${first.id}`)
+    expect(one).toHaveLength(1)
+    expect(rows.filter((m) => m.key === `refund-${second.id}`)).toHaveLength(1)
+    expect(one[0]).toMatchObject({ channel: "email", to: "dana@example.com", visitId: w.id, status: "queued" })
+    expect(one[0]!.subject).toBe("Refund: $45 for your repair at 847 Main St")
+    expect(one[0]!.body).toContain("We refunded $45 for your repair at 847 Main St.")
+    expect(one[0]!.data).toMatchObject({ amount: 45, card: null })
+    // nothing about how the money went back or how long it takes
+    expect(one[0]!.body).not.toMatch(/check|venmo|cash|card|days/i)
+    expect(stripe.calls.refundsCreate).not.toHaveBeenCalled()
   })
 
   it("refuses an amount above what is left, writing nothing", async () => {

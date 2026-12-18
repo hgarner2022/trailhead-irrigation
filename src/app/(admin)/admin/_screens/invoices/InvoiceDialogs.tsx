@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { useToast } from "@/components/blocks/Toast"
 import { collectPlan } from "@/lib/money/collect"
 import { money } from "@/lib/admin/format"
-import { collectConfirm, reminderCopy, type ConfirmCopy, type Reach } from "../design/confirm-copy"
+import { collectConfirm, reminderCopy, resendInvoiceCopy, type ConfirmCopy, type Reach } from "../design/confirm-copy"
 import type { InvoiceActions, InvoiceContact } from "./invoice-actions-types"
 
 // The dialogs behind the Invoices list and the invoice page: the prototype's words (`design/confirm-copy.ts`), over the real actions. Every one states its
@@ -35,6 +35,29 @@ export function ReminderConfirm({ contact, invoice, actions, onClose }: { contac
   )
 }
 
+/** "Resend the invoice": the prototype's words; the same invoice and the same pay link go again (`invoices.resend`, once a day). */
+export function ResendConfirm({ contact, invoice, actions, onClose }: { contact?: InvoiceContact; invoice: { id: string; number: string; amount: string }; actions: InvoiceActions; onClose: () => void }) {
+  const toast = useToast()
+  const copy: ConfirmCopy = contact && (contact.phone || contact.email) ? resendInvoiceCopy(reach(contact), invoice) : { title: "Resend the invoice", message: `Send invoice ${invoice.number} for ${invoice.amount} to the customer again, with the same pay link.`, confirmLabel: "Resend the invoice" }
+  const sentVia = contact?.channel === "email" ? "emailed" : "texted"
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={copy.title}
+      message={copy.message}
+      confirmLabel={copy.confirmLabel}
+      slot="resend-dialog"
+      onConfirm={async () => {
+        if (!actions.resend) return { ok: false, message: "Resend is not available here." }
+        const out = await actions.resend(invoice.id)
+        if (out.ok) toast(`Invoice ${sentVia} to ${contact?.first ?? "the customer"} again`)
+        return out
+      }}
+    />
+  )
+}
+
 /** "Cancel invoice": the pay link closes and the invoice stays on record as Canceled; the API sends no notice, so nobody is told. */
 export function CancelInvoiceConfirm({ invoice, actions, onClose }: { invoice: { id: string; number: string }; actions: InvoiceActions; onClose: () => void }) {
   const toast = useToast()
@@ -56,20 +79,29 @@ export function CancelInvoiceConfirm({ invoice, actions, onClose }: { invoice: {
   )
 }
 
-/** "How is this paid?" for an invoice that is out: a check, Venmo or cash is one payment row that settles the invoice and closes its pay link. (The card on file is not offered: the API charges a card only when no invoice is out.) */
-export function CollectInvoice({ contact, invoice, actions, onClose }: { contact?: InvoiceContact; invoice: { id: string; jobId: string; number: string; jobName: string; unpaid: number }; actions: InvoiceActions; onClose: () => void }) {
+/**
+ * "How is this paid?" for an invoice that is out: the card on file (when the page has one and the action, `invoices.chargeCard`) charges exactly the invoice's total, and a
+ * check, Venmo or cash is one payment row; either settles the invoice and closes its pay link (the prototype's invoice page, `design/InvoicePanel.tsx`).
+ */
+export function CollectInvoice({ contact, invoice, card, actions, onClose }: { contact?: InvoiceContact; invoice: { id: string; jobId: string; number: string; jobName: string; unpaid: number }; card?: { brand: string | null; last4: string }; actions: InvoiceActions; onClose: () => void }) {
   const toast = useToast()
-  const plan = collectPlan({ amount: invoice.unpaid, isPass: false, invoiceOpen: true, canInvoice: false, declined: false, charging: false, dueDays: 14 })
+  const chargeable = card && actions.chargeCard ? card : undefined
+  const plan = collectPlan({ amount: invoice.unpaid, ...(chargeable ? { card: chargeable } : {}), payingInvoice: true, isPass: false, invoiceOpen: true, canInvoice: false, declined: false, charging: false, dueDays: 14 })
   const first = contact?.first ?? "the customer"
   const ways = { check: "check", venmo: "Venmo payment", cash: "cash payment" } as const
-  const facts = { first, channel: contact?.channel, phone: contact?.phone ?? "", email: contact?.email, service: invoice.jobName.toLowerCase(), amount: money(invoice.unpaid), address: "", dueOn: "", invoiceOpen: true, invoiceNumber: invoice.number }
+  const facts = { first, channel: contact?.channel, phone: contact?.phone ?? "", email: contact?.email, service: invoice.jobName.toLowerCase(), amount: money(invoice.unpaid), address: "", dueOn: "", invoiceOpen: true, invoiceNumber: invoice.number, cardWords: plan.cardWords }
   return (
     <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="How is this paid?" actions="none" size="md" slot="collect-dialog">
       <CollectPayment
         plan={plan}
         summary={`Invoice ${invoice.number} · ${invoice.jobName} · ${money(invoice.unpaid)} unpaid`}
         firstName={first}
-        onCharge={async () => ({ ok: false, message: "The card on file is not charged while an invoice is out." })}
+        onCharge={async () => {
+          if (!actions.chargeCard) return { ok: false, message: "This customer has no card on file. Pick another way." }
+          const out = await actions.chargeCard(invoice.id)
+          if (out.ok) toast(`Charged ${money(invoice.unpaid)} to the ${plan.cardWords ?? "card"}, invoice ${invoice.number} settled`)
+          return out.ok ? { ok: true } : out
+        }}
         onRecord={async (o) => {
           const out = await actions.record(invoice.jobId, { method: o.method, amount: o.amount ?? invoice.unpaid, ...(o.reference ? { reference: o.reference } : {}) })
           if (out.ok) toast(`Recorded a ${money(o.amount ?? invoice.unpaid)} ${ways[o.method]}, invoice ${invoice.number} settled`)
@@ -79,7 +111,7 @@ export function CollectInvoice({ contact, invoice, actions, onClose }: { contact
         onLater={onClose}
         onClose={onClose}
         onSettled={onClose}
-        buttonLabel={(o) => ({ check: "Record the check", venmo: "Record the Venmo payment", cash: "Record the cash" } as Record<string, string>)[o.value] ?? o.button}
+        buttonLabel={(o) => (o.value === "card" ? `Charge ${money(invoice.unpaid)} to the ${plan.cardWords}` : ({ check: "Record the check", venmo: "Record the Venmo payment", cash: "Record the cash" } as Record<string, string>)[o.value] ?? o.button)}
         confirmFor={(o, reference) => collectConfirm(o.value, facts, reference)}
       />
     </ConfirmDialog>

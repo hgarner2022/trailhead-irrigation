@@ -85,8 +85,10 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `customers.me` | GET `read` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.setContactBy` | POST `write` | No | Refused: how a customer is reached is the office's to change (Dec 16 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.setDoNotService` | POST `write` | No | Refused: the Do not service mark and its reason are the office's (Dec 16 2026). A tech reads the mark on their own customer. | `keeps the admin-only calls closed to a tech`; sweep |
+| `customers.sendCardUpdateLink` | POST `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. The same card link and email as `passes.sendCardUpdateLink`, for any customer. | `card-link.test.ts`; sweep |
 | `customers.startCardUpdate` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.unarchive` | POST `write` | No | Refused: the office's, as `customers.archive` is. | `keeps the admin-only calls closed to a tech`; sweep |
+| `customers.delete` | DELETE `write` | No | Refused: deleting a customer with nothing yet is the office's (Dec 17 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.update` | PATCH `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `consent.setEmailMarketing` | PATCH `write` | No | Refused: a customer's own call (the Tips and offers by email switch in Details). | `keeps the admin-only calls closed to a tech`; sweep |
@@ -95,10 +97,13 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `events.list` | GET `read` | Yes, own records | Each filter id checked; rows through `rowInScope`. A colleague's email reads as their name. | `edits, moves, confirms and notes their visit`; sweep |
 | `events.note` | POST `read` | Yes, own records | `about` + `aboutId`: checked by `callApi` before the handler runs. | `edits, moves, confirms and notes their visit`; sweep |
 | `invoices.cancel` | POST `admin` | Yes, own records | Invoice resolved to its job. Scope `admin` for a key; a tech is admitted by this policy. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
+| `invoices.chargeCard` | POST `collect` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. The card on file pays that one open invoice. | `saved-card.test.ts`; sweep |
 | `invoices.get` | GET `read` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.list` | GET `read` | Yes, own records | Filter ids checked; rows through `inScope` on the job. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.payView` | GET `read` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
+| `invoices.payWithSavedCard` | POST `collect` | No | Refused: only the visitor of the invoice's signed pay link may call it (the pay page's one tap). | `keeps the admin-only calls closed to a tech`; sweep |
 | `invoices.remind` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
+| `invoices.resend` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs (the `invoices.remind` rule). | `resend.test.ts`; sweep |
 | `invoices.send` | POST `collect` | Yes, own records | `jobId` as a job: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `jobs.cancel` | POST `write` | Yes, own records | Job checked. Refused (`not_found`) while a colleague holds a visit it would cancel (`assertNoColleagueVisit`). | `books a job for a customer they see`; sweep |
 | `jobs.create` | POST `write` | Yes, own records | `customerId` and `propertyId` checked. The yard defaults only to one they see (`ownProperties`); a customer whose yards they do not see is `not_found`. An email on file with a customer they do not see makes a NEW customer, the same answer as a new address. `admitCreated`, then `job.sold` / `job.requested` names the tech. | `books a job for a customer they see`; sweep |

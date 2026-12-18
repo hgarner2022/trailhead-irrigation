@@ -118,7 +118,8 @@ export interface VisitActions {
   /** `payments.refund`: the whole of what is left of a check, Venmo or cash payment, as a negative row; nothing is deleted */
   refundPayment: (paymentId: string) => Promise<Outcome>
   /** `invoices.send`: an invoice for a done job that still owes money, with its pay link; the message goes by text or email */
-  sendBill: (jobId: string) => Promise<Outcome>
+  /** `report: false` when "Include the visit report" was unticked */
+  sendBill: (jobId: string, options?: { report?: boolean }) => Promise<Outcome>
   /** `invoices.remind`: the reminder of an open invoice (two presses in a day send one) */
   remindBill: (invoiceId: string) => Promise<Outcome>
   markNotDone: (visitId: string, reason: NotDoneReason, note?: string) => Promise<Outcome<Where>>
@@ -142,6 +143,8 @@ export interface VisitActions {
   resendConfirmation: (passId: string) => Promise<Outcome>
   /** `passes.sendCardUpdateLink`: the card link by email, from the customer panel's Card line */
   sendCardUpdateLink: (passId: string) => Promise<Outcome>
+  /** `customers.sendCardUpdateLink`: the same card link and email for any customer, pass or not (the customer page's Send card link) */
+  sendCustomerCardLink?: (customerId: string) => Promise<Outcome>
   /** `schedule.check` for a visit put on a person's day (a start, or any time): what it breaks in the server's words, so a drop warns with the same words the move would refuse with. It only reads */
   checkMove?: (visitId: string, to: { day: string; personId: string; start: string | null; minutes?: number }) => Promise<Outcome<string[]>>
   /** Notify the customer of a move: the ready-written message (`visits.notifyPreview`), then Send (`visits.notifyMove`, with the words as edited) */

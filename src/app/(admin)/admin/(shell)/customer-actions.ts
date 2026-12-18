@@ -2,6 +2,7 @@
 
 import "server-only"
 import { callApi } from "@/api/core/call"
+import { customersDelete } from "@/api/v1/customers/delete"
 import { customersUpdate } from "@/api/v1/customers/handlers"
 import { customersArchive, customersSetContactBy, customersSetDoNotService, customersUnarchive } from "@/api/v1/customers/standing"
 import { customersSetEmailMarketing } from "@/api/v1/consent/handlers"
@@ -29,6 +30,9 @@ export const updateCustomerDetails = async (customerId: string, v: { name: strin
 
 /** Archive customer, on the customer's page: `customers.archive` as the signed-in person. The API refuses it while a job is open, in the dialog's own words, and refuses a tech. */
 export const archiveCustomer = async (customerId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, customersArchive, { id: customerId })))
+
+/** Delete customer, on the customer's page: `customers.delete` as the signed-in person. The API reads its rule again (a customer with nothing yet) and refuses a tech. */
+export const deleteCustomer = async (customerId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, customersDelete, { id: customerId })))
 
 /** Unarchive, from the archived banner and the archive toast's Undo: `customers.unarchive`. */
 export const unarchiveCustomer = async (customerId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, customersUnarchive, { id: customerId })))

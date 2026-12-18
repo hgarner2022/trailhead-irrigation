@@ -62,6 +62,8 @@ export interface CustomerPageInput {
   createdAt: string
   /** a technician: no money, no card, no unpaid total */
   tech: boolean
+  /** `customers.get`'s `deletable`: the customer has nothing yet, so the page offers Delete customer */
+  deletable?: boolean
 }
 
 const STAGE_TONE: Record<JobRow["stage"], PillStatus> = { "needs-a-quote": "needs-a-day", quoted: "pending", open: "scheduled", done: "done", cancelled: "cancelled" }
@@ -211,7 +213,7 @@ export function seasonLinksOf(passes: readonly Pass[], jobs: readonly Pick<SoldJ
 }
 
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
-export function customerPageOf({ client, data, today, invoices, quotes, replies = [], createdAt, tech }: CustomerPageInput): CustomerPageData {
+export function customerPageOf({ client, data, today, invoices, quotes, replies = [], createdAt, tech, deletable }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
   const property = propertiesOf(client, data.passes)[0]
   const card = cardOf(client, data.passes)
@@ -271,6 +273,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
     status,
     statusFacts,
     ...(client.archivedAt ? { archivedOn: shortDate(client.archivedAt, TIME_ZONE) } : {}),
+    ...(deletable && !tech ? { untouched: true } : {}),
     ...(client.doNotService ? { doNotService: client.doNotService } : {}),
     band: {
       next: nextVisit ? { value: shortDay(nextVisit.d), sub: [timeOf(nextVisit.v), nextVisit.v.personName?.split(" ")[0]].filter(Boolean).join(", "), ...(nextVisit.v.jobId ? { jobId: nextVisit.v.jobId } : {}) } : { value: "None", sub: "Nothing scheduled" },

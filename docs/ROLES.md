@@ -13,6 +13,7 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Gate code and access notes | Every property | Their own visits |
 | Archive a customer, mark Do not service, change Contact by (Dec 16 2026) | Yes | No: reads the Archived banner, the Do not service mark and Contact by on their own customer, changes none (`customers.archive`, `unarchive`, `setDoNotService`, `setContactBy` are `tech: "deny"`) |
 | Record a customer's answer about tips and offers by email (Dec 17 2026) | Yes | No: reads the Consent card as facts, no switch (`customers.setEmailMarketing` is `tech: "deny"`) |
+| Delete a customer who has nothing yet: no job, visit, quote, payment, invoice, message, consent or card (Dec 17 2026) | Yes | No (`customers.delete` is `tech: "deny"`; the page offers it only to the office) |
 | Reports and revenue | Yes | No |
 | Settings, People and roles, API keys | Yes | No |
 

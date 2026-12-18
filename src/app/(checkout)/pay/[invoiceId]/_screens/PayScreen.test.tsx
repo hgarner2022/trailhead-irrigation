@@ -123,4 +123,18 @@ describe("pay-model words", () => {
     expect(paidWords({ paidOn: "2026-11-20" })).toBe("Paid Nov 20, thank you")
     expect(payLabel({ total: 1234 })).toBe("Pay $1,234 by card")
   })
+
+  it("draws What we did (the ticked items and the photos) when the invoice carries the report, open or paid, and nothing of it without one", () => {
+    const report = { items: [{ label: "Checked every zone", done: true }], photos: [{ url: "/api/photos/photo_1?invoice=inv_1&k=sig" }] }
+    const { unmount } = render(<PayScreen bill={{ ...sent, report }} payAction={ok} />)
+    const block = screen.getByRole("region", { name: "What we did" })
+    expect(block).toHaveTextContent("Checked every zone")
+    expect(screen.getByRole("img", { name: "Photo 1 of 1 from the visit" })).toHaveAttribute("src", "/api/photos/photo_1?invoice=inv_1&k=sig")
+    unmount()
+    const paid = render(<PayScreen bill={{ ...sent, status: "paid", paidOn: "2026-11-20", report }} payAction={ok} />)
+    expect(screen.getByRole("region", { name: "What we did" })).toBeInTheDocument()
+    paid.unmount()
+    render(<PayScreen bill={sent} payAction={ok} />)
+    expect(screen.queryByText("What we did")).toBeNull()
+  })
 })

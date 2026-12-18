@@ -43,6 +43,8 @@ export interface CollectInput {
   dueDays?: number
   /** false when a card is on file but cannot be charged from here (a job with several unpaid visits: each visit is charged from its own panel); no card choice, and still no Pay later */
   cardChargeable?: boolean
+  /** the open invoice is what is paid (its own "How is this paid?"): the card on file pays it through `invoices.chargeCard`, so the card is offered while it is out */
+  payingInvoice?: boolean
 }
 
 export interface CollectPlan {
@@ -80,7 +82,7 @@ const handed = (value: "check" | "venmo" | "cash", amount: number): PayOption =>
 export function collectPlan(i: CollectInput): CollectPlan {
   const needsAmount = i.amount <= 0
   const cardWords = i.card ? cardWordsOf(i.card) : undefined
-  const useCard = Boolean(i.card) && i.cardChargeable !== false && !i.declined && !i.invoiceOpen && !needsAmount
+  const useCard = Boolean(i.card) && i.cardChargeable !== false && !i.declined && (!i.invoiceOpen || Boolean(i.payingInvoice)) && !needsAmount
   const ways = (["check", "venmo", "cash"] as const).map((v) => handed(v, i.amount))
   const asAgreed = useCard && i.isPass
   const card: PayOption[] = useCard

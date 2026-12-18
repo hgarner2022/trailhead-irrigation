@@ -19,6 +19,7 @@ import { resolvePassJobAnywhere } from "@/lib/pass/server/resolve"
 import { enqueue } from "@/lib/queue"
 import { applyCardUpdate, createCardUpdateSession } from "./card-update"
 import { applyInvoicePayment } from "./invoice-payment"
+import { applyInvoiceCardIntent } from "./invoice-card-on-file"
 
 export type ReceiveResult = { status: 200; queued: boolean } | { status: 400 | 503; error: string }
 
@@ -95,6 +96,8 @@ export async function handleStripeEvent(db: Database, stripe: Stripe, organizati
     case "payment_intent.payment_failed": {
       const intent = event.data.object
       const [charge] = await db.select().from(s.charge).where(and(eq(s.charge.stripePaymentIntentId, intent.id), eq(s.charge.organizationId, organizationId)))
+      // An invoice paid with the card on file whose page never wrote the payment (it died after Stripe said yes): written here the one way the page writes it.
+      if (!charge && event.type === "payment_intent.succeeded") await applyInvoiceCardIntent(db, stripe, organizationId, intent, origin, now)
       if (!charge) return
       if (event.type === "payment_intent.succeeded" && charge.status !== "succeeded") {
         // A row written before payments carried their job (a pending attempt from the old charge) is completed from its visit; paid_on is the day the money arrived.
