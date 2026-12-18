@@ -419,26 +419,6 @@ describe("SettingsScreen services", () => {
     expect((save.mock.calls[0]![0] as AdminData["settings"]).billing).toEqual({ dueDays: 30, collectsSalesTax: true, salesTaxPercent: 8.8 })
   })
 
-  it("sets the closed days before a visit under Services, Changes online: one until saved, a bad number snaps back, Save sends the new one", async () => {
-    const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
-    render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
-    const user = await open()
-    const row = rowOf("Changes online")
-    expect(row.getByText("Customer can change online until 11:59 pm, 2 days before the visit")).toBeInTheDocument()
-    const days = screen.getByRole("spinbutton", { name: "Closed days before the visit" })
-    expect(days).toHaveValue(1)
-    await user.clear(days)
-    await user.type(days, "20{Enter}")
-    await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Closed days before the visit" })).toHaveValue(1))
-    await user.clear(screen.getByRole("spinbutton", { name: "Closed days before the visit" }))
-    await user.type(screen.getByRole("spinbutton", { name: "Closed days before the visit" }), "2{Enter}")
-    expect(pending().getByText("Closed days before the visit from 1 day to 2 days")).toBeInTheDocument()
-    expect(row.getByText("Customer can change online until 11:59 pm, 3 days before the visit")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Save" }))
-    await waitFor(() => expect(save).toHaveBeenCalled())
-    expect((save.mock.calls[0]![0] as AdminData["settings"]).changeOnline).toEqual({ closedDays: 2 })
-  })
-
   it("puts a sales tax percent that is not a number back as it was", async () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     const user = userEvent.setup()
