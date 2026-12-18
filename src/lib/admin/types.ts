@@ -8,13 +8,12 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import type { TaxRule } from "@/lib/jobs/tax"
 import type { PhotoItem } from "@/lib/photos/types"
 
-export type Town =
-  | "Erie"
-  | "Longmont"
-  | "Louisville"
-  | "Lafayette"
-  | "Firestone"
-  | "Broomfield"
+/**
+ * The towns a property can be in: the database's `town` enum (src/db/schema.ts), so a seventh town needs a migration. Which of them Trailhead serves, and by which ZIP codes, is
+ * Settings data (`settings.serviceArea`, read through `serviceAreaOf`); this list is only what can be stored.
+ */
+export const TOWN_NAMES = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"] as const
+export type Town = (typeof TOWN_NAMES)[number]
 
 export type VisitKind =
   | "turn-on"
@@ -551,6 +550,15 @@ export interface OrganizationSettings {
   changeOnline?: ChangeOnlineSettings
   /** the business's own details (Settings, Company settings): what every text, email and customer page says for the name, phone, email and address; absent in a row that never saved it, which reads the defaults (`companyOf`) */
   company?: CompanySettings
+  /** the ZIP codes Trailhead serves, each with its town (Settings, Service area); absent in a row that never saved it, which reads the seed (`serviceAreaOf`) */
+  serviceArea?: ServiceAreaSettings
+  /** how many Google reviews the business has (the review schema's `reviewCount`); absent in a row that never saved it, which reads the seed (`reviewCountOf`). On no screen yet. */
+  reviewCount?: number
+}
+
+/** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */
+export interface ServiceAreaSettings {
+  zips: Record<string, Town>
 }
 
 /**

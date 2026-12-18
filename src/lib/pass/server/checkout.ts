@@ -1,6 +1,8 @@
 import "server-only"
 import { callLine, DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
+import { DEFAULT_SERVICE_AREA_DETAILS } from "@/lib/settings/service-area"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { createHash } from "node:crypto"
 import { eq } from "drizzle-orm"
 import type Stripe from "stripe"
@@ -47,7 +49,8 @@ const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting 
 export const tooManyLine = (company?: Company) => `We've started a few passes for that email this hour. Try again in an hour. ${callLine(company)}`
 
 const MESSAGE: Record<CheckoutProblem, string> = {
-  "out-of-area": "We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
+  // the seed's towns; `beginCheckoutWith` says the saved service area's (Settings, Service area)
+  "out-of-area": DEFAULT_SERVICE_AREA_DETAILS.sentence,
   "email-unreachable": "We can't find that email's mail server. Check the spelling.",
   "slow-down": "That was a lot of requests at once. Wait a minute and try again.",
   "too-many": tooManyLine(),
@@ -127,6 +130,13 @@ export async function beginCheckoutWith(deps: CheckoutDeps, f: CheckoutSubmissio
   } catch (error) {
     logCheckoutFailure("beginCheckout", "contact", known, error)
     const problem = problemOf(error)
+    if (problem.problem === "out-of-area") {
+      const area = await deps
+        .ctx()
+        .then((ctx) => loadServiceArea(ctx.db, ctx.organizationId))
+        .catch(() => DEFAULT_SERVICE_AREA_DETAILS)
+      return { ok: false, ...problem, message: area.sentence }
+    }
     if (problem.problem !== "too-many") return { ok: false, ...problem }
     const company = await deps
       .ctx()

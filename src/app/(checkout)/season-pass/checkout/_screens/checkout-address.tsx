@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
 import { Textarea } from "@/components/ui/textarea"
 import { AddressSearch } from "@/components/blocks/AddressSearch"
-import { SERVICE_ZIPS, isTypedPlace, needsDetails, serviceability, type PlaceProvider, type PlaceSuggestion } from "@/lib/places"
+import { isServedZip, isTypedPlace, needsDetails, serviceability, type PlaceProvider, type PlaceSuggestion } from "@/lib/places"
+import { useServiceArea } from "@/components/blocks/service-area-context"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { googlePlaceDetails } from "@/lib/places/google"
 import { ACCESS_PROBLEM, addressProblem, type CheckoutFields } from "./checkout-state"
@@ -58,6 +59,8 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
   // `asked`: a pick came back with no city we can read, so the fields open with the city already asked for.
   const [typed, setTyped] = useState<{ open: boolean; line1: string; opened: boolean; asked: boolean }>(() => ({ open: !!state.place && isTypedPlace(state.place.id), line1: "", opened: false, asked: false }))
   const latestPick = useRef<string | null>(null)
+  const given = useServiceArea()
+  const area = state.serviceArea ?? given
   const picked = state.place !== null
   const accessMissing = attempted && picked && state.access === null
 
@@ -83,7 +86,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
   }
   // An address with no city we can read and no zip we serve is not turned away: the typed fields open with the street filled in and ask for the city.
   const askCity = (place: PlaceSuggestion) => {
-    if (place.town.trim() !== "" || SERVICE_ZIPS[place.zip]) return
+    if (place.town.trim() !== "" || isServedZip(place.zip, area)) return
     type(place.line1)
     setTyped({ open: true, line1: place.line1, opened: true, asked: true })
   }
@@ -110,12 +113,12 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
           onChange={type}
           onPick={pick}
           onNoMatch={openTyped}
-          problem={addressProblem(state, attempted)}
+          problem={addressProblem({ ...state, serviceArea: area }, attempted)}
         />
       )}
-      {typed.open && state.place && !serviceability(state.place).ok && (
+      {typed.open && state.place && !serviceability(state.place, area).ok && (
         <p id="address-outside" role="alert" className="mt-3 text-sm text-destructive">
-          {addressProblem(state, false)}
+          {addressProblem({ ...state, serviceArea: area }, false)}
         </p>
       )}
       {picked && showAccess && (

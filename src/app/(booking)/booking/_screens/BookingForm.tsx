@@ -16,6 +16,7 @@ import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
 import { CATALOGUE, bookableOf, quotableOf } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
 import { useCompany } from "@/components/blocks/company-context"
+import { useServiceArea } from "@/components/blocks/service-area-context"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { AddressStep } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address"
 import type { TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
@@ -50,8 +51,8 @@ const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
 export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
-  const company = useCompany()
-  const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
+  const company = useCompany(), area = useServiceArea()
+  const [fields, dispatch] = useCheckoutState({ today, serviceArea: area, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? Boolean(initial.service && quotableOf(catalogue).some((e) => e.key === initial.service))) // `?service=lights` is a request, never "Booked" with nothing sent
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
   // The customer turned a single turn-on or blowout into the pass: the single's key, so turning it off goes back.
@@ -91,7 +92,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
   const heldPicks = heldPicksOf(groups, picks)
   const heldPrefs = heldPrefsOf(plan, heldPicks, prefs, timing)
-  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs }
+  const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, area }
   const valid = canContinue(step, answers)
   // No open day is known only once the service has an address to ask days for; before that the counter follows the booking's own steps ("Step 1 of 7").
   const callback = !quote && Boolean(service && town) && callbackMode(answers)
@@ -222,7 +223,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const confirmLabel = quote || callback ? SEND_REQUEST : service?.kind === "pass" ? CONFIRM_PASS : CONFIRM_BOOK
   const label = step === "confirm" ? confirmLabel : step === "contact" && quote ? SEND_REQUEST : step === "card" && (card === "saved" || (offered && !otherCard)) ? "Continue" : (ACTIONS[step] ?? "Continue")
   // Continue is never off and no hint sits above it (Hannah, Nov 25 2026): a press with something missing puts the message under its field, focuses that field and outlines it, and the message clears as the choice is made.
-  const deadEnd = step === "address" && areaState(fields.place) === "outside"
+  const deadEnd = step === "address" && areaState(fields.place, area) === "outside"
   const stepError = problems[0]?.message
   const details = { note: fields.accessNote, onNote: (t: string) => set("accessNote", t), photos, onAddPhotos: addPhotos, onRemovePhoto: (n: string) => setPhotos((prev) => prev.filter((p) => p.name !== n)), prototype, photosOff }
   let body: React.ReactNode

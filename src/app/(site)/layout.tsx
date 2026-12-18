@@ -67,13 +67,13 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   // The company's details and the prices (Settings), read once when the page is built or revalidated; see src/lib/site/facts.ts.
-  const { company, prices } = await loadSiteFacts()
+  const { company, prices, reviewCount } = await loadSiteFacts()
   return (
     <html lang="en" className={fontClassName}>
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(prices, company)) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(prices, company, reviewCount)) }}
         />
         <script
           type="application/ld+json"

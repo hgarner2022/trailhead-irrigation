@@ -1,4 +1,5 @@
 import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
+import { DEFAULT_REVIEW_COUNT } from "@/lib/settings/reviews"
 import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
 
 const SITE_URL = "https://www.trailheadirrigation.com"
@@ -38,7 +39,7 @@ const postalAddress = (c: Company) => ({
 })
 
 /** The business, with its price range from the cheapest published visit (the blowout) to the top of the installation range. */
-export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES, company: Company = DEFAULT_COMPANY_DETAILS) {
+export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES, company: Company = DEFAULT_COMPANY_DETAILS, reviewCount: number = DEFAULT_REVIEW_COUNT) {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -90,10 +91,10 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES, company: Company
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "5.0",
-      // Verified against the public Google Business Profile on 2026-10-28.
-      // Re-check this whenever reviews are added; a count that drifts from
-      // Google's real total is a structured-data mismatch.
-      reviewCount: "39",
+      // Settings data (settings.reviewCount, read through loadSiteFacts; the seed 39 was verified against the
+      // public Google Business Profile on 2026-10-28). Re-check it whenever reviews are added; a count that
+      // drifts from Google's real total is a structured-data mismatch.
+      reviewCount: String(reviewCount),
       bestRating: "5",
       worstRating: "1",
     },

@@ -13,8 +13,10 @@ import type { ReviewItem, ReviewTopic } from "./seo"
  * Last full sync: 2026-10-28, read from Business Profile Manager while signed
  * in as an owner of the profile. At that point Google reported 5.0 from 39
  * ratings. Two of those 39 are star-only with no written text, so 37 appear
- * below. The 39 figure is what `aggregateRating.reviewCount` in seo.ts must
- * match -- it counts ratings, not written reviews.
+ * below. That rating count is what `aggregateRating.reviewCount` in seo.ts must
+ * match -- it counts ratings, not written reviews. It is Settings data
+ * (`settings.reviewCount`, read through `reviewCountOf` in
+ * src/lib/settings/reviews.ts, seeded by `DEFAULT_REVIEW_COUNT`).
  *
  * About the dates: Google never exposes an exact timestamp, only a relative
  * one ("15 weeks ago"). Every date below is derived from that relative value
@@ -26,8 +28,9 @@ import type { ReviewItem, ReviewTopic } from "./seo"
  *     public source exactly so schema data is verifiable.
  *
  * To re-sync: sign in to business.google.com as a profile owner, open
- * Reviews, page through the list, and update both this file and the
- * `reviewCount` in src/lib/seo.ts.
+ * Reviews, page through the list, and update both this file and the saved
+ * review count (`settings.reviewCount`, `settings.update` section
+ * `reviewCount`).
  */
 export const REVIEWS: ReviewItem[] = [
   {

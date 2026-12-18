@@ -27,9 +27,9 @@ const starts = (field: string) => new RegExp(`^${field.replace(/[.*+?^${}()|[\]\
 const rowOf = (name: string) => within(screen.getByRole("heading", { level: 3, name }).closest("li") as HTMLElement)
 
 describe("SettingsScreen shell", () => {
-  it("lists the six entries and nothing else: People, Services, Billing, Messages, API keys, Company settings", () => {
+  it("lists the seven entries and nothing else: People, Services, Billing, Messages, API keys, Company settings, Service area", () => {
     render(<SettingsScreen data={data} today={TODAY} />)
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Services", "Billing", "Messages", "API keys", "Company settings"])
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Services", "Billing", "Messages", "API keys", "Company settings", "Service area"])
     for (const gone of ["Areas", "Capacity and windows", "Seasons"]) expect(screen.queryByRole("tab", { name: gone })).toBeNull()
   })
 
@@ -232,7 +232,7 @@ describe("SettingsScreen messages and keys on the list", () => {
   it("draws one change log under every entry, never two", async () => {
     const user = userEvent.setup()
     render(<SettingsScreen data={data} today={TODAY} />)
-    for (const name of ["People", "Services", "Billing", "Messages", "API keys", "Company settings"]) {
+    for (const name of ["People", "Services", "Billing", "Messages", "API keys", "Company settings", "Service area"]) {
       await user.click(screen.getByRole("tab", { name }))
       expect(document.querySelectorAll('[data-slot="change-log"]')).toHaveLength(1)
     }
@@ -518,6 +518,25 @@ describe("SettingsScreen time off (live)", () => {
     await user.type(phone, "303-555-0199")
     await user.tab()
     expect(phone).toHaveValue("(303) 555-0199")
+    expect(screen.getByText("1 unsaved change")).toBeInTheDocument()
+  })
+
+  it("Service area: one row per town with its ZIP codes, an added ZIP counted as an unsaved change and a bad list refused", async () => {
+    const user = userEvent.setup()
+    render(<SettingsScreen data={data} today={TODAY} />)
+    await user.click(screen.getByRole("tab", { name: "Service area" }))
+    for (const town of ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]) expect(screen.getByRole("heading", { level: 3, name: town })).toBeInTheDocument()
+    const erie = screen.getByRole("textbox", { name: "Erie Zip code" })
+    expect(erie).toHaveValue("80516")
+    expect(screen.getByRole("textbox", { name: "Longmont Zip code" })).toHaveValue("80501, 80503, 80504")
+    await user.clear(erie)
+    await user.type(erie, "80516, Dacono")
+    await user.tab()
+    expect(erie).toHaveValue("80516")
+    await user.clear(erie)
+    await user.type(erie, "80516 80514")
+    await user.tab()
+    expect(erie).toHaveValue("80514, 80516")
     expect(screen.getByText("1 unsaved change")).toBeInTheDocument()
   })
 })

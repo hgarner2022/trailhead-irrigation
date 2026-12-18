@@ -2,6 +2,7 @@ import { InvoiceBanner } from "@/components/blocks/InvoiceBanner"
 import { NextVisitCard } from "@/components/blocks/NextVisitCard"
 import { PassCard } from "@/components/blocks/PassCard"
 import { PassSellCard } from "@/components/blocks/PassSellCard"
+import type { SeasonPassVisit } from "@/lib/season-pass"
 import { PreferenceAsk } from "@/components/blocks/PreferenceAsk"
 import { Grid, GridCol, Stack } from "@/components/ui/grid"
 import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
@@ -49,9 +50,11 @@ export interface HomeScreenProps extends VisitActions {
   onSavePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
   /** the booking catalogue as Settings holds it (`bookingCatalogue(await loadCatalogue())`); the defaults when absent */
   catalogue?: readonly ServiceEntry[]
+  /** the Season Pass's visits priced from the same rows (`passVisitsFrom`), for the sell card; the defaults when absent */
+  passVisits?: readonly SeasonPassVisit[]
 }
 
-export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
+export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
@@ -128,7 +131,7 @@ export function HomeScreen({ company, customer, jobs, today, pass, days = {}, ti
             )}
           </Grid>
         </Stack>
-        {offer?.sellPass && <PassSellCard href="/book?service=season-pass" buttonVariant="outline" />}
+        {offer?.sellPass && <PassSellCard href="/book?service=season-pass" buttonVariant="outline" visits={passVisits} />}
         {latest.length > 0 && (
           <section aria-labelledby="home-visits-heading" data-slot="home-visits" className="hidden lg:block">
             <Stack gap="md">

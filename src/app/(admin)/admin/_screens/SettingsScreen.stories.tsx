@@ -209,7 +209,31 @@ export const WithChanges: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
-/** On a phone Settings is a list of its six entries; pressing one opens it with a way back. */
+/** Service area: each town's ZIP codes in one box under Jobber's label for a ZIP; the booking form, the Season Pass checkout and the public check read them. */
+export const ServiceArea: Story = {
+  args: { defaultTab: "serviceArea" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const erie = await canvas.findByRole("textbox", { name: "Erie Zip code" })
+    await expect(erie).toHaveValue("80516")
+    await userEvent.clear(erie)
+    await userEvent.type(erie, "80516 80514")
+    await userEvent.tab()
+    await expect(erie).toHaveValue("80514, 80516")
+    await expect(await canvas.findByText("1 unsaved change")).toBeInTheDocument()
+  },
+}
+
+/** On a phone, Service area open, with "Settings" to go back. */
+export const PhoneServiceArea: Story = {
+  args: { defaultTab: "serviceArea" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("textbox", { name: "Longmont Zip code" })).toHaveValue("80501, 80503, 80504")
+  },
+}
+
+/** On a phone Settings is a list of its seven entries; pressing one opens it with a way back. */
 export const Phone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 }

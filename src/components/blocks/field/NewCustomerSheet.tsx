@@ -3,8 +3,7 @@
 import { FormRow } from "@/components/blocks/FormRow"
 import { Input } from "@/components/ui/input"
 import { SelectField } from "@/components/blocks/SelectField"
-
-const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
+import { TOWN_NAMES as TOWNS } from "@/lib/admin/types"
 
 // New customer from the "+" (the research, 2.1: a new customer is a name, a mobile and the street; the type-ahead and the ZIP rule are the Places provider's). Three fields, 56 px, the right keyboard for each.
 
