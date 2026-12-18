@@ -88,8 +88,9 @@ export interface BookRequest {
   street: string
   zip: string
   city: string
-  day: string
-  start: string
+  /** the day and exact start picked; both left out when no day was open, and the booking then lands as a request for the office (`bookings.create`) */
+  day?: string
+  start?: string
   firstName: string
   lastName: string
   email: string
@@ -127,6 +128,26 @@ export interface PassBookRequest {
   controller: string
   note: string
   card: "saved" | "skipped" | "file" | null
+}
+
+/**
+ * What the live form hands its host when "Send to Ryan" is pressed on a request the host cannot send as a booking: a service we quote (sent from the contact step) or a Season Pass with no open day
+ * (sent from the review step). The host makes it one request (`requests.create`): no customer, no job, nothing on the schedule.
+ */
+export interface RequestSend {
+  /** the backend service key (a service we quote); absent for a Season Pass, which is named instead */
+  serviceKey?: string
+  serviceName: string
+  street: string
+  zip: string
+  city: string
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  channel: ContactChannel
+  /** what the customer wrote: the Details note, and for no open day what would suit them */
+  words: string
 }
 
 /** The host's answer: booked, or the sentence to show on the review step. */
@@ -186,6 +207,8 @@ export interface BookingFormProps {
   onStep?: (info: BookingProgress) => void
   /** the live form: makes the booking when Book is pressed on the review step, and answers whether it went through; a refusal stays on the review step with its sentence. Absent in Storybook, where nothing is saved. */
   onBook?: (request: BookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
+  /** the live form: sends a request ("Send to Ryan") the booking call cannot carry, a service we quote or a Season Pass with no open day; a refusal stays on the step with its sentence. Absent with `onBook`, the form offers no request. */
+  onRequest?: (request: RequestSend, photos?: readonly PickedPhoto[]) => Promise<BookResult>
   /** the live form: buys the Season Pass when "Reserve my Season Pass" is pressed on the review step; a refusal stays there with its sentence. Absent, a pass has no write (the stories save nothing). */
   onBookPass?: (request: PassBookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
   /** the live form: the season dates and timing numbers as the server reads them (`loadSeasonTiming`), so the form and the sale hold one rule; absent, the form reads them from the catalogue and `seasonPass` */

@@ -3,23 +3,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { googlePlaces } from "@/lib/places/google"
-import { bookableOf, bookingCatalogue } from "@/lib/booking/services"
+import { bookingCatalogue } from "@/lib/booking/services"
 import type { ServiceDef } from "@/lib/services"
 import { StripeCard } from "@/app/(checkout)/season-pass/checkout/_screens/StripeCard"
 import { BookingForm } from "./_screens/BookingForm"
-import type { BookingProgress, BookRequest, PassBookRequest } from "./_screens/booking-form-types"
+import type { BookingProgress, BookRequest, PassBookRequest, RequestSend } from "./_screens/booking-form-types"
 import { withPhotos } from "./with-photos"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { sendBookingPhotos } from "@/lib/photos/upload"
 import type { OffersFor } from "./_screens/booking-groups"
-import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress } from "./actions"
+import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, createRequest, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress } from "./actions"
 import { useKnownFromServer } from "./use-known-from-server"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
 // customer leaves the day step (and again on every later step), the card step is Stripe's own form, and Book on the review step makes the booking. A browser keeps one key for the whole booking: the same key
 // names the hold, the card step and the booking, and a repeated press of Book answers the booking already made. A Season Pass goes the same way: each visit that is booked on a day now asks the
-// server for its own open days, every tapped time is held together, and "Reserve my Season Pass" makes the sale (`bookings.createPass`).
+// server for its own open days, every tapped time is held together, and "Reserve my Season Pass" makes the sale (`bookings.createPass`). "Send to Ryan" makes a request: a service we quote and a Season
+// Pass with no open day through `requests.create`, one service with no open day through `bookings.create` with no day.
 
 /** What the calendar shows while a service's open days are still on their way: one day with one time, so the form does not read it as "no day is open". */
 const LOADING: DayTimeOffer[] = [{ day: "9999-12-31", times: [{ start: "12:00" }] }]
@@ -61,10 +62,10 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
 const sendPhotos = (files: readonly File[], grant: string) => sendBookingPhotos(files, grant, confirmBookingPhoto)
 
 export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry, photosOn = false }: BookingClientProps) {
-  // What this form books today: the services set to Book a day, one visit each, and the Season Pass (requests come with Stage 2 step 3). A pass is paid by a card on file, so it is offered
-  // only where the card step can save one.
+  // The whole catalogue as Settings holds it: the form books what is set to Book a day and asks for a quote on what is set to We quote ("Need a quote?"). A pass is paid by a card on file, so it
+  // is offered only where the card step can save one.
   const sellsPass = Boolean(stripeKey)
-  const catalogue = useMemo(() => bookableOf(bookingCatalogue(services)).filter((e) => e.kind === "day" || (e.kind === "pass" && sellsPass)), [services, sellsPass])
+  const catalogue = useMemo(() => bookingCatalogue(services).filter((e) => e.kind !== "pass" || sellsPass), [services, sellsPass])
   const [offers, setOffers] = useState<Record<string, DayTimeOffer[]>>({})
   const asked = useRef(new Set<string>())
   const clientKey = useRef(newKey())
@@ -109,6 +110,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
 
   // Book, then the photos (with-photos.ts): nothing is uploaded before the booking exists, so an abandoned booking leaves no photo anywhere.
   const onBook = useCallback((request: BookRequest, photos?: readonly PickedPhoto[]) => withPhotos(photos, (has) => createBooking(request, clientKey.current, sessionRef.current, has), sendPhotos), [])
+  const onRequest = useCallback((request: RequestSend, photos?: readonly PickedPhoto[]) => withPhotos(photos, (has) => createRequest(request, clientKey.current, has), sendPhotos), [])
   const onBookPass = useCallback((request: PassBookRequest, photos?: readonly PickedPhoto[]) => withPhotos(photos, (has) => createPassBooking(request, clientKey.current, sessionRef.current, has), sendPhotos), [])
 
   return (
@@ -123,6 +125,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       onStep={onStep}
       onBook={onBook}
       onBookPass={onBookPass}
+      onRequest={onRequest}
       timing={timing}
       passEntry={passEntry && sellsPass ? { zones: initialZones } : undefined}
       photosOff={!photosOn}

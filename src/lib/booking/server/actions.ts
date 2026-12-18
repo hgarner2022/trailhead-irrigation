@@ -8,13 +8,14 @@ import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsKnownA
 import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
 import { bookingsAddPhoto } from "@/api/v1/photos/request-handlers"
+import { requestsCreate } from "@/api/v1/requests/handlers"
 import { signPhotoGrant } from "@/lib/messaging/tokens"
 import { PHOTO_GRANT_MINUTES, PHOTO_WORDS } from "@/lib/photos/rules"
 import { photosConfigured } from "@/lib/photos/store"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { PHONE_DISPLAY } from "@/lib/nav"
 import { SERVICE_ZIPS, serviceability } from "@/lib/places"
-import type { BookRequest, BookResult, PassBookRequest } from "@/app/(booking)/booking/_screens/booking-form-types"
+import type { BookRequest, BookResult, PassBookRequest, RequestSend } from "@/app/(booking)/booking/_screens/booking-form-types"
 
 // What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
 
@@ -90,8 +91,8 @@ export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: str
   service: r.serviceKey,
   ...(r.zones !== undefined ? { zones: r.zones } : {}),
   property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }), city: r.city },
-  day: r.day,
-  start: r.start,
+  // no day was open: both left out, and the booking lands as a request
+  ...(r.day && r.start ? { day: r.day, start: r.start } : {}),
   contact: { firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone },
   reach: r.channel,
   mustBeHome: r.mustBeHome,
@@ -124,6 +125,40 @@ async function visitGrant(ctx: Ctx, visitId: string, email: string): Promise<str
   const [row] = await ctx.db.select({ email: s.customer.email }).from(s.visit).innerJoin(s.customer, eq(s.customer.id, s.visit.customerId)).where(and(eq(s.visit.id, visitId), eq(s.visit.organizationId, ctx.organizationId)))
   if (!row?.email || row.email.trim().toLowerCase() !== email.trim().toLowerCase()) return undefined
   return grantFor(ctx, { kind: "visit", id: visitId })
+}
+
+/** The form's request, made as the `requests.create` call: source "booking-quote", idempotent on the booking's key (one request for a double press). */
+export const requestInputOf = (r: RequestSend, clientKey: string) => {
+  const zip = zipOf({ zip: r.zip, town: r.city })
+  const town = serviceability({ town: r.city, state: "CO", zip })
+  return {
+    clientKey,
+    source: "booking-quote" as const,
+    firstName: r.firstName,
+    lastName: r.lastName,
+    email: r.email,
+    phone: r.phone,
+    contact: r.channel,
+    street: r.street,
+    ...(town.ok ? { town: town.town } : r.city ? { town: r.city } : {}),
+    ...(zip ? { zip } : {}),
+    ...(r.serviceKey ? { serviceKey: r.serviceKey } : { serviceName: r.serviceName }),
+    ...(r.words.trim() ? { words: r.words.trim().slice(0, 2000) } : {}),
+  }
+}
+
+/**
+ * Send a request: a service we quote, or a Season Pass with no open day. One `request` row and nothing else (no customer, job or visit); the office gets its Home row and email. `withPhotos`:
+ * the answer carries the upload grant for the request, so the photos land as request photos.
+ */
+export async function makeRequest(ctx: Ctx, r: RequestSend, clientKey: string, withPhotos = false): Promise<BookResult> {
+  try {
+    const out = await callApi(ctx, requestsCreate, requestInputOf(r, clientKey))
+    const grant = withPhotos ? grantFor(ctx, { kind: "request", id: out.id }) : undefined
+    return grant ? { ok: true, photoGrant: grant } : { ok: true }
+  } catch (error) {
+    return { ok: false, message: problemWords(error) }
+  }
 }
 
 type PassKind = "turn-on" | "inspection" | "blowout"

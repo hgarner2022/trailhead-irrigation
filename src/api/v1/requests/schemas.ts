@@ -19,6 +19,7 @@ export const requestCreateInput = z.object({
   serviceName: z.string().trim().max(120).optional().describe("The service as the person named it, when it is not one of the catalogue's."),
   words: z.string().trim().max(2000).optional().describe("What they wrote, kept exactly."),
   source: z.enum(REQUEST_SOURCES),
+  clientKey: z.string().min(8).max(64).optional().describe("The booking form's own key for the booking it came from: a repeat call with it answers the request already made (the same key space as `bookings.create`)."),
 })
 export type RequestCreateInput = z.infer<typeof requestCreateInput>
 
