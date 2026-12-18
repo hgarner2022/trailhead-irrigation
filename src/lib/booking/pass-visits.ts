@@ -104,6 +104,9 @@ export function passPlanFor(today: string, inspection = false, timing: SeasonTim
 /** The next run of one kind's window not yet closed, and how it is booked for a buyer today: the July inspection the account adds follows the same two-week rule as the booking form. */
 export const nextVisitPlan = (kind: PlanKind, today: string, timing: SeasonTiming = DEFAULT_TIMING): PassVisitPlan => planVisit(kind, +nextRun(kind, today, timing).opens.slice(0, 4), today, timing)
 
+/** One kind's window in a given season (a pass already sold for that season) and how it is booked for a buyer today: the account's "Add July inspection" reads it on the server for the pass's own season. */
+export const seasonVisitPlan = (kind: PlanKind, season: number, today: string, timing: SeasonTiming = DEFAULT_TIMING): PassVisitPlan => planVisit(kind, season, today, timing)
+
 /** The visits that take a day now, and those that take a preference (the turn-on, the blowout and the July inspection when added). */
 export const exactVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "exact")
 export const preferenceVisits = (plan: PassPlan) => plan.visits.filter((v) => v.mode === "preference")

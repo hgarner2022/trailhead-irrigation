@@ -8,7 +8,8 @@ import { preferenceOf } from "@/lib/admin/format"
 import { CancelPassDialog, type ActionResult } from "./CancelPassDialog"
 import { EarlierSeasons } from "./EarlierSeasons"
 import { PassActions } from "@/components/blocks/PassActions"
-import type { InspectionChoice } from "@/components/blocks/AddInspectionDialog"
+import type { AddInspectionDialogProps } from "@/components/blocks/AddInspectionDialog"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { DayAtTime } from "@/components/blocks/DayAtTime"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { PassVisitRows } from "./PassVisitRows"
@@ -34,7 +35,11 @@ export interface PassPageScreenProps {
   /** called when the customer saves a timing for the turn-on or the blowout (a preference is kept for every season) */
   onChangePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
   /** the customer added the July inspection, with the day they picked or the timing they gave (the two-week rule) */
-  onAddInspection?: (passId: string, choice?: InspectionChoice) => void
+  onAddInspection?: AddInspectionDialogProps["onAdd"]
+  /** the open days and start times for the July inspection when it is added on a day: the server's offer (`passes.inspectionDays`) on the live page, sample days in a story */
+  inspectionDays?: AddInspectionDialogProps["days"]
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), so the day-or-Preference choice matches the booking form; absent reads the defaults */
+  timing?: SeasonTiming
   /** the visit page's cancel (`cancelMyVisit`): each visit the customer may still cancel opens the same Cancel visit sheet; a pass visit becomes the pass skip */
   onCancelVisit?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
   /** the customer picked one of the offered days for a visit that has no day */
@@ -59,7 +64,7 @@ function Title({ children }: { children: string }) {
   return <h2 className="type-heading text-navy">{children}</h2>
 }
 
-export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChangePreference, onAddInspection, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
+export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
   const cancelled = pass.status === "cancelled"
   const earlier = earlierSeasons(passes, pass)
   const headline = passHeadline(pass, today)
@@ -113,7 +118,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
                 Your pass renews by itself each year.
               </p>
               <div data-slot="plan-actions" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <PassActions pass={pass} today={today} include={["inspection"]} onAddInspection={onAddInspection} />
+                <PassActions pass={pass} today={today} timing={timing} inspectionDays={inspectionDays} include={["inspection"]} onAddInspection={onAddInspection} />
                 <CancelPassDialog onConfirm={onCancel} />
               </div>
             </CardContent>

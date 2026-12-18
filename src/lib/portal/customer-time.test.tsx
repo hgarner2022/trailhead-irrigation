@@ -9,6 +9,7 @@ import { fixtureOffers } from "@/app/(checkout)/season-pass/checkout/_screens/ch
 import { AddInspectionDialog } from "@/components/blocks/AddInspectionDialog"
 import { pickDay, pickTime } from "@/components/blocks/day-calendar-kit"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
+import { sampleInspectionDays } from "@/lib/booking/inspection-sample"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import { timeLaterLine } from "./channel-words"
 
@@ -72,7 +73,7 @@ describe("the account's Reschedule", () => {
 describe("the July inspection added from the account", () => {
   it("within the exact window asks a day and a time, and says both when it is added", async () => {
     const onAdd = vi.fn()
-    render(<AddInspectionDialog pass={passOf(passJob)} voice="customer" today="2027-06-20" onAdd={onAdd} />)
+    render(<AddInspectionDialog pass={passOf(passJob)} voice="customer" today="2027-06-20" days={sampleInspectionDays("2027-06-20")} onAdd={onAdd} />)
     const user = userEvent.setup()
     await user.click(screen.getByRole("button", { name: "Add July inspection" }))
     const dialog = within(await screen.findByRole("dialog"))

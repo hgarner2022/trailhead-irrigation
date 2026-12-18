@@ -10,7 +10,7 @@ import { preferenceOf, writtenDate } from "@/lib/admin/format"
 import { cn } from "@/lib/utils"
 import { FormRow } from "./FormRow"
 import { optionClass } from "./option-styles"
-import { AddInspectionDialog, type InspectionChoice } from "./AddInspectionDialog"
+import { AddInspectionDialog, type AddInspectionDialogProps } from "./AddInspectionDialog"
 import { PreferenceDialog } from "./PreferenceDialog"
 
 // The things that can be done to a live pass, the same for the customer on
@@ -25,7 +25,9 @@ import { PreferenceDialog } from "./PreferenceDialog"
 
 export interface PassActionsProps {
   pass: Pass
-  onAddInspection?: (passId: string, choice?: InspectionChoice) => void
+  onAddInspection?: AddInspectionDialogProps["onAdd"]
+  /** the open days and start times for adding the July inspection on a day (the server's offer on the live page; sample days in a story) */
+  inspectionDays?: AddInspectionDialogProps["days"]
   /** the Mountain day: with it, adding the July inspection asks a day or a preference by the two-week rule; without it, nothing is asked */
   today?: string
   /** the season dates and timing numbers (`seasonTiming`) for Add inspection; absent reads the defaults */
@@ -153,12 +155,12 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
   )
 }
 
-export function PassActions({ pass, today, timing, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
+export function PassActions({ pass, today, timing, inspectionDays, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
   if (pass.status !== "active") return null
   const changeable = pass.visits.filter(canChange)
   return (
     <div data-slot="pass-actions" className={cn("flex flex-wrap gap-2", className)}>
-      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} timing={timing} onAdd={onAddInspection} />}
+      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} timing={timing} days={inspectionDays} onAdd={onAddInspection} />}
       {include.includes("preference") &&
         changeable.map((visit) => {
           const value = preferenceOf(pass, visit.kind)

@@ -4,6 +4,7 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import type { Pass } from "@/lib/admin/types"
 import { serviceFor } from "@/lib/services"
+import { sampleInspectionDays } from "@/lib/booking/inspection-sample"
 import { PassEmptyScreen } from "./PassEmptyScreen"
 import { PassPageScreen } from "./PassPageScreen"
 
@@ -122,7 +123,7 @@ export const AddInspectionLater: Story = {
 /** "Add July inspection" on June 20: July opens in 11 days, so the dialog asks a day and a time on the calendar. */
 export const AddInspectionNow: Story = {
   name: "Add July inspection, within two weeks",
-  args: { today: "2027-06-20" },
+  args: { today: "2027-06-20", inspectionDays: sampleInspectionDays("2027-06-20") },
   globals: wide,
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))

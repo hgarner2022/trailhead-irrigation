@@ -8,7 +8,7 @@ import { visitName } from "@/lib/events/names"
 import { enqueueGeocode } from "@/lib/geocode"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
-import { assertBeforeCutoff } from "../portal/cutoff"
+import { assertBeforeCutoff, isCustomerCaller } from "../portal/cutoff"
 import { currentSeason } from "@/lib/pass/season"
 import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
 import { loadPassVisits } from "@/lib/catalogue/load"
@@ -21,6 +21,11 @@ import { emailDomainReachable, failedCheckoutStep, MAX_PENDING_PER_HOUR, newestP
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import { inspectionDays } from "@/lib/pass/server/inspection-days"
+import { customerOffers } from "@/lib/scheduling/customer-view"
+import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
+import { consumeHold } from "@/lib/scheduling/server/holds"
+import { orderDay } from "@/lib/scheduling/server/order-day"
 import { insertPassVisits, makePassRows, windowLabel } from "@/lib/pass/server/rows"
 import { loadPassRecord, type PassRecord } from "@/lib/pass/server/record"
 import { CONSENT_SNAPSHOT, consentSnapshot } from "@/lib/pass/server/consent-snapshot"
@@ -37,7 +42,7 @@ import { randomUUID } from "node:crypto"
 import { ApiError, notImplemented } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
-import { addDays, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
+import { addDays, Day, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
 import { finishPurchase } from "./finish"
 import { chosenDay, PassDetail, PassOut, passActivateInput, passConsentInput, passCreateInput } from "./schemas"
 import { loadPass, passDetail, passesQuery, passOut, passScope, recordChange, withPassFacts } from "./queries"
@@ -383,6 +388,42 @@ export const passesUpdatePreference = defineHandler({
   },
 })
 
+const Start = z.string().regex(/^\d{2}:\d{2}$/)
+
+/** The pass's own timing for the inspection: the open pass, no inspection yet, and still before the last day the caller may add it (a customer until the day before July opens; an admin while it is open). */
+async function inspectionContext(ctx: Ctx, id: string) {
+  const row = await loadPass(ctx, id)
+  if (!OPEN.includes(row.facts.status as (typeof OPEN)[number])) throw new ApiError("unprocessable", "This pass is no longer open")
+  if (row.facts.inspection) throw new ApiError("conflict", "This pass already has the inspection")
+  const day = today(ctx)
+  const season = row.job.season ?? 0
+  // the inspection's own dates, from Settings › Services (never typed here)
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  const span = timing.windows.inspection
+  const lastDay = hasScope(ctx.principal, "write") ? `${season}-${span.closes}` : addDays(`${season}-${span.opens}`, -1)
+  if (day > lastDay) throw new ApiError("unprocessable", "The inspection can no longer be added to this pass")
+  return { row, day, season, timing, zones: row.yard.zones ?? 0 }
+}
+
+export const passesInspectionDays = defineHandler({
+  name: "passes.inspectionDays",
+  tech: { refs: (i) => [["pass", i.id]] },
+  method: "GET",
+  path: "/passes/{id}/inspection-days",
+  scope: "read",
+  customerSelf: true,
+  summary:
+    "How the July inspection would be booked if added to this pass now, by the booking form's rule on the season dates Settings holds: `mode` is `exact` when the inspection's window in the pass's season is open or opens within the days Settings says, else `preference`. For `exact`, the open days and start times for the pass's yard from the later of tomorrow and the opening day to the closing day (the one offer rule; the caller's own holds count as free), one time marked `recommended`, never who is free or why. A pass that is not open, already has the inspection, or is past the last day it may be added is refused as `passes.addInspection` refuses it.",
+  input: idInput,
+  output: z.object({ mode: z.enum(["exact", "preference"]), data: z.array(z.object({ day: Day, slots: z.array(z.object({ start: z.string(), end: z.string(), recommended: z.boolean() })) })) }),
+  async run(ctx, input) {
+    const { row, day, season, timing, zones } = await inspectionContext(ctx, input.id)
+    const { plan, open, best } = await inspectionDays(ctx, { season, town: row.town, zones }, timing, day)
+    const data = customerOffers(open.map((o) => ({ day: o.day, slots: o.slots.map((x) => ({ start: x.start, end: x.end, recommended: best?.day === o.day && best.start === x.start && best.personId === x.personId })) })))
+    return { mode: plan.mode, data }
+  },
+})
+
 export const passesAddInspection = defineHandler({
   name: "passes.addInspection",
   tech: { refs: (i) => [["pass", i.id]] },
@@ -390,27 +431,45 @@ export const passesAddInspection = defineHandler({
   path: "/passes/{id}/inspection",
   scope: "write",
   customerSelf: true,
-  summary: "Add the July inspection to an open pass. A customer may until July 1; an admin while July is open.",
-  input: idInput,
+  summary:
+    "Add the July inspection to an open pass. A customer may until the day before its window opens; an admin while it is open. Optionally with what the customer picked by the booking form's rule (`passes.inspectionDays`): a `day` and `start` from the open times, booked on that person's day and saved as chosen (nothing automatic moves it; a time taken a moment ago is refused and nothing is added), or a `preference` kept on the inspection visit for the office to schedule about two weeks before. With neither the visit is added with no day, as before.",
+  input: z.object({
+    id: Id,
+    day: Day.optional().describe("With `start`: one of the open days of `passes.inspectionDays`."),
+    start: Start.optional().describe("HH:MM, Mountain: one of the open start times offered for `day`."),
+    preference: Preference.optional().describe("The inspection's timing when it takes no day now."),
+  }),
   output: z.object({ id: Id, inspection: z.literal(true), visitId: Id, amount: z.number().int() }),
   async run(ctx, input) {
-    const row = await loadPass(ctx, input.id)
-    if (!OPEN.includes(row.facts.status as (typeof OPEN)[number])) throw new ApiError("unprocessable", "This pass is no longer open")
-    if (row.facts.inspection) throw new ApiError("conflict", "This pass already has the inspection")
-    const day = today(ctx)
-    const season = row.job.season ?? 0
-    // the inspection's own dates, from Settings › Services (never typed here)
-    const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
-    const span = timing.windows.inspection
-    const lastDay = hasScope(ctx.principal, "write") ? `${season}-${span.closes}` : addDays(`${season}-${span.opens}`, -1)
-    if (day > lastDay) throw new ApiError("unprocessable", "The inspection can no longer be added to this pass")
-    const zones = row.yard.zones ?? 0
+    if (Boolean(input.day) !== Boolean(input.start)) throw new ApiError("invalid", "A day and a start time go together", [{ path: "start", message: "Send both or neither" }])
+    if (input.day && input.preference) throw new ApiError("invalid", "Send a day or a preference, not both", [{ path: "preference", message: "Send a day or a preference" }])
+    const { row, day, season, timing, zones } = await inspectionContext(ctx, input.id)
+    // A picked time must still be open by the rule the dialog was shown (the exact-day window, the open times), checked before anything is written.
+    let slot: { personId: string } | null = null
+    if (input.day && input.start) {
+      const { plan, open } = await inspectionDays(ctx, { season, town: row.town, zones }, timing, day)
+      const found = plan.mode === "exact" ? open.find((o) => o.day === input.day)?.slots.find((x) => x.start === input.start) : undefined
+      if (!found) throw new ApiError("unprocessable", SLOT_REFUSAL)
+      slot = { personId: found.personId }
+    }
     const addOn = addOnOf(await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     const amount = visitPrice(addOn, zones)
     const [visit] = await ctx.db
       .insert(s.visit)
-      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing) })
+      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing), ...(input.preference ? { preference: input.preference } : {}) })
       .returning({ id: s.visit.id })
+    if (slot && input.day && input.start) {
+      try {
+        // the one writer of a booked time, with the race guard: two callers who take the same time at once cannot both have it
+        await bookVisitTime(ctx.db, { visitId: visit!.id, personId: slot.personId, day: input.day, start: input.start, by: isCustomerCaller(ctx) ? "customer" : "office", guardRace: true })
+      } catch (error) {
+        // lost the time a moment ago: nothing of the inspection stays
+        await ctx.db.delete(s.visit).where(eq(s.visit.id, visit!.id))
+        throw error
+      }
+      await consumeHold(ctx.db, ctx, { personId: slot.personId, day: input.day, start: input.start })
+      await orderDay(ctx.db, { personId: slot.personId, day: input.day }, { stack: false })
+    }
     const lines = linesForPassVisits([addOn], zones).map((line) => ({ ...line, visitId: visit!.id }))
     await insertLines(ctx.db, { organizationId: ctx.organizationId, jobId: row.pass.id, now: ctx.now, untaxed: true }, lines)
     await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit!.id, kind: "inspection-added", detail: { amount } })

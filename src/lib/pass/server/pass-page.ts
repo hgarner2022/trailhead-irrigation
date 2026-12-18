@@ -1,12 +1,16 @@
 import "server-only"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
-import { passesGet, passesList } from "@/api/v1/passes/handlers"
+import { passesGet, passesInspectionDays, passesList } from "@/api/v1/passes/handlers"
 import { visitsAreaDays } from "@/api/v1/visits/handlers"
 import { today } from "@/api/v1/shared"
 import { passFromApi } from "@/app/(account)/account/pass/pass-from-api"
 import type { Pass } from "@/lib/admin/types"
 import { timeShown } from "@/lib/portal/window-told"
+import type { DayTimeOffer } from "@/lib/booking/day-time"
+import { timeOffersOf } from "@/lib/portal/time-offers"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 
 const SEASONS_SHOWN = 6
 
@@ -49,4 +53,22 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
     }
   }
   return { pass: passes[0]!, passes, today: today(ctx), pickDays }
+}
+
+export interface InspectionChoiceData {
+  /** the season dates and timing numbers Settings holds: the dialog's day-or-Preference rule reads them, as the booking form does */
+  timing: SeasonTiming
+  /** the server's open days and start times for the inspection on this pass's yard (empty when it takes a Preference, already has one, or cannot be added any more) */
+  days: DayTimeOffer[]
+}
+
+/**
+ * What "Add July inspection" on the pass page offers, read through the API as the customer: `passes.inspectionDays` (the booking form's rule on the pass's season and yard), turned into the
+ * calendar's days, and the saved timing (`loadSeasonTiming`). Never sample days: a refusal (the pass has the inspection, or it is too late) is simply no days.
+ */
+export async function loadInspectionChoice(ctx: Ctx, pass: Pick<Pass, "id" | "visits">): Promise<InspectionChoiceData> {
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  if (pass.visits.some((v) => v.kind === "inspection")) return { timing, days: [] }
+  const answer = await callApi(ctx, passesInspectionDays, { id: pass.id }).catch(() => null)
+  return { timing, days: answer?.mode === "exact" ? timeOffersOf(answer.data) : [] }
 }

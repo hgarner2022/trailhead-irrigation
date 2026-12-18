@@ -16,7 +16,7 @@ import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel
 import { mirrorUpsert } from "./mirror/handlers"
 import { messagesList, messagesRefreshDelivery, messagesSend } from "./messages/handlers"
 import { organizationGet } from "./organization/handlers"
-import { passesList, passesGet, passesCreate, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesSkipVisit } from "./passes/handlers"
+import { passesList, passesGet, passesCreate, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit } from "./passes/handlers"
 import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { paymentsChargeCard } from "./payments/charge"
@@ -63,7 +63,7 @@ export const handlers: AnyHandler[] = [
   messagesList, messagesRefreshDelivery, messagesSend,
   mirrorUpsert,
   organizationGet,
-  passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesSkipVisit,
+  passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit,
   paymentsList, paymentsRecord, paymentsRefund, paymentsChargeCard, paymentsReceipt,
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,

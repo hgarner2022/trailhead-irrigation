@@ -35,6 +35,7 @@ import type { Way } from "./receipt-data"
 import { ReceiptsStep } from "./ReceiptsStep"
 import { Plain } from "./Plain"
 import { LiveScreen } from "./LiveScreens"
+import { sampleInspectionDays } from "@/lib/booking/inspection-sample"
 
 /** The day each "When is it bought?" choice is set on (nothing is sent). */
 const BUY_DATES: Record<string, string> = { april: "2027-04-14", january: "2027-01-12", july: "2027-07-14", october: "2027-10-12", december: "2027-12-14", website: "2027-08-10" }
@@ -243,6 +244,7 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
               <PassPageScreen
                 pass={inspection ? withInspection(passFor(s.jobs, passBought?.zones) ?? demoPass, inspection) : (passFor(s.jobs, passBought?.zones) ?? demoPass)}
                 today={passBought?.on ?? TODAY}
+                inspectionDays={sampleInspectionDays(passBought?.on ?? TODAY)}
                 onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The July inspection is added to your pass. It is charged after the visit."))}
                 onCancelVisit={async () => ({ ok: true as const })}
                 onCancel={async () => ({ ok: true as const })}
