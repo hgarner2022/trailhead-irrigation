@@ -15,8 +15,6 @@ import { setSeasonPass } from "../settings-season"
 import { DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
 import { seasonPassOf } from "@/lib/settings/season-windows"
 import { SelectField } from "@/components/blocks/SelectField"
-import { setClosedDays } from "../settings-change-online"
-import { CHANGE_ONLINE_WORDS, MAX_CUTOFF_DAYS, MIN_CUTOFF_DAYS, cutoffDaysOf } from "@/lib/portal/change-day"
 
 // The catalogue is rows of a SettingsList, one per service: what it is called, what the visit includes (the text the New job sheet and
 // the pass page show, with no price in it), the price and the zone rule, the minutes the visit holds on the schedule, how it is offered
@@ -144,21 +142,8 @@ function SeasonPassTiming({ state, apply }: { state: SettingsState; apply: Apply
   )
 }
 
-/** "Customer can change online until 11:59 pm, 2 days before the visit": the visit panel's own words for the saved closed days (1 closes the day before). */
-export const changeOnlineWords = (closedDays: number) => `Customer can change online until 11:59 pm, ${closedDays + 1} days before the visit`
-
-/** How long before a visit the customer may still change or cancel it online, read by the account, the texts, the visit panel and the Schedule (`cutoffDaysOf`, `loadCutoffDays`). */
-function ChangesOnline({ closedDays, apply }: { closedDays: number; apply: Apply }) {
-  return (
-    <FormRow label={CHANGE_ONLINE_WORDS.closedDays} inline htmlFor="change-online-days" hint={`The visit reads "Closed, texts only" on these days. 1 is the day before the visit.`}>
-      <CommitInput id="change-online-days" type="number" min={MIN_CUTOFF_DAYS} max={MAX_CUTOFF_DAYS} label={CHANGE_ONLINE_WORDS.closedDays} className="w-28" value={closedDays} onCommit={(n) => apply((s, a) => setClosedDays(s, Number(n), a))} />
-    </FormRow>
-  )
-}
-
 export function Services({ state, apply }: { state: SettingsState; apply: Apply }) {
   const groups = groupServices(state.services)
-  const closedDays = cutoffDaysOf(state.settings)
   return (
     <SettingsList
       title="Services"
@@ -172,7 +157,6 @@ export function Services({ state, apply }: { state: SettingsState; apply: Apply 
         children: <ServiceFacts group={group} apply={apply} set={(field, value) => apply((s, a) => setGroupField(s, group, field, value, a))} />,
       })),
         { id: "season-pass-timing", title: "Season Pass timing", subtitle: "When a pass visit takes a day and when a preference", children: <SeasonPassTiming state={state} apply={apply} /> },
-        { id: "change-online", title: "Changes online", subtitle: changeOnlineWords(closedDays), children: <ChangesOnline closedDays={closedDays} apply={apply} /> },
       ]}
     />
   )

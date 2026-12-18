@@ -3,7 +3,6 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
 import { settingsProblems } from "../(shell)/settings-save"
 import { changeWords } from "./settings-tabs/change-words"
-import { changeOnlineWords } from "./settings-tabs/Services"
 import { setClosedDays } from "./settings-change-online"
 import type { Actor, SettingsState } from "./settings-model"
 
@@ -31,9 +30,5 @@ describe("setClosedDays", () => {
     const settings = (snapshot as AdminData).settings
     expect(settingsProblems({ ...settings, changeOnline: { closedDays: 2 } })).not.toContain("Closed days before the visit is a whole number from 1 to 14.")
     expect(settingsProblems({ ...settings, changeOnline: { closedDays: 20 } })).toContain("Closed days before the visit is a whole number from 1 to 14.")
-  })
-  it("the row's line says the last minute in the visit panel's words", () => {
-    expect(changeOnlineWords(1)).toBe("Customer can change online until 11:59 pm, 2 days before the visit")
-    expect(changeOnlineWords(2)).toBe("Customer can change online until 11:59 pm, 3 days before the visit")
   })
 })

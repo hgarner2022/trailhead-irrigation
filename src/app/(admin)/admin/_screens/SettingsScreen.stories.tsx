@@ -153,32 +153,6 @@ export const ServicesPriceUnitPhone: Story = {
   },
 }
 
-/** Settings › Services › Changes online: the closed days before a visit (1, the day before, until saved); 2 moves the customer's last minute online one day earlier. */
-export const ServicesChangesOnline: Story = {
-  args: { defaultTab: "services" },
-  globals: { viewport: { value: "laptop", isRotated: false } },
-  play: async ({ canvas, userEvent }) => {
-    const days = await canvas.findByRole("spinbutton", { name: "Closed days before the visit" })
-    await expect(days).toHaveValue(1)
-    await expect(canvas.getByText("Customer can change online until 11:59 pm, 2 days before the visit")).toBeInTheDocument()
-    await userEvent.clear(days)
-    await userEvent.type(days, "2{Enter}")
-    await expect(await canvas.findByText("Customer can change online until 11:59 pm, 3 days before the visit")).toBeInTheDocument()
-    days.scrollIntoView({ block: "center" })
-  },
-}
-
-/** The same row on a phone: the label above the box. */
-export const ServicesChangesOnlinePhone: Story = {
-  args: { defaultTab: "services" },
-  globals: { viewport: { value: "phone", isRotated: false } },
-  play: async ({ canvas }) => {
-    const days = await canvas.findByRole("spinbutton", { name: "Closed days before the visit" })
-    await expect(days).toHaveValue(1)
-    days.scrollIntoView({ block: "center" })
-  },
-}
-
 /** The Billing tab: invoices are due in 14 days and sales tax is off, so the percent is not asked for. */
 export const Billing: Story = {
   args: { defaultTab: "billing" },
