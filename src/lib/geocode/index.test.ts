@@ -6,7 +6,7 @@ import type { TestDb } from "@/db/test-db"
 import { apiDb, ORG } from "@/api/test-helpers"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
-import { enqueueGeocode, geocodeProperty, mapPoint } from "./index"
+import { enqueueGeocode, enqueuePersonStartGeocode, geocodePersonStart, geocodeProperty, mapPoint, startAddressQuery } from "./index"
 import { resetThrottle, searchAddress } from "./nominatim"
 
 let db: TestDb
@@ -96,5 +96,32 @@ describe("mapPoint", () => {
   it("falls back to the town centre, flagged inexact, when there is no point", () => {
     expect(mapPoint({ lat: 40.1, lng: -105.2, town: "Erie" })).toEqual({ lat: 40.1, lng: -105.2, exact: true })
     expect(mapPoint({ lat: null, lng: null, town: "Erie" })).toEqual({ lat: 40.05, lng: -105.05, exact: false })
+  })
+})
+
+describe("a person's start point (Settings, People, Start point)", () => {
+  const person = (id: string) => db.select().from(s.person).where(eq(s.person.id, id)).then((r) => r[0]!)
+  it("is looked up like a property (Google first when given, Nominatim otherwise), written only while the address is still the one asked", async () => {
+    const [p] = await db.select({ id: s.person.id }).from(s.person).where(eq(s.person.organizationId, ORG)).limit(1)
+    await db.update(s.person).set({ startAddress: "12 Main St, Longmont", startLat: null, startLng: null }).where(eq(s.person.id, p!.id))
+    const places = vi.fn(async () => ({ lat: 40.17, lng: -105.1 }))
+    expect(await geocodePersonStart(db, p!.id, "12 Main St, Longmont", { places })).toEqual({ lat: 40.17, lng: -105.1 })
+    expect(places).toHaveBeenCalledWith("12 Main St, Longmont, CO, USA")
+    expect(await person(p!.id)).toMatchObject({ startLat: 40.17, startLng: -105.1 })
+    // an address edited since it was queued is not looked up
+    const stale = vi.fn(async () => ({ lat: 1, lng: 1 }))
+    expect(await geocodePersonStart(db, p!.id, "an older address", { places: stale })).toBeNull()
+    expect(stale).not.toHaveBeenCalled()
+    // the queue's geocode task takes the person payload, through Nominatim when there is no Google key
+    await db.update(s.person).set({ startAddress: "5 Oak Ave, Erie, CO", startLat: null, startLng: null }).where(eq(s.person.id, p!.id))
+    await enqueuePersonStartGeocode(db, ORG, p!.id, "5 Oak Ave, Erie, CO")
+    vi.stubGlobal("fetch", answer([{ lat: "40.05", lon: "-105.04" }]))
+    try {
+      await drain(db, handlers)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(await person(p!.id)).toMatchObject({ startLat: 40.05, startLng: -105.04 })
+    expect(startAddressQuery("5 Oak Ave, Erie, CO")).toBe("5 Oak Ave, Erie, CO")
   })
 })

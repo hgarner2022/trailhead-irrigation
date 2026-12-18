@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { driveMinutes, emptyDayDrive, offerFor, START_POINT, type BookedVisit, type OfferInputs, type OfferPerson, type OfferSlot } from "./offer"
+import { driveMinutes, emptyDayDrive, nearestTown, offerFor, personStart, START_POINT, startOf, type BookedVisit, type OfferInputs, type OfferPerson, type OfferSlot } from "./offer"
 
 // The one score of docs/plans/2026-11-25-scheduler-design.md sections 2.2 to 2.4, on Ryan's April (engine doc 4.3).
 const week = ["mon", "tue", "wed", "thu", "fri"] as const
@@ -80,6 +80,41 @@ describe("EMPTY_DAY_DRIVE", () => {
   it("an injected drive changes the round trip, and the start point is one constant", () => {
     expect(emptyDayDrive({ town: "Longmont" }, () => 7)).toBe(14)
     expect(START_POINT.town).toBe("Erie")
+  })
+})
+
+describe("each person's own start point (Settings, People, Start point)", () => {
+  const longmontHome = { lat: 40.1672, lng: -105.1019 }
+  const tech: OfferPerson = { id: "tech", workingDays: [...week], hoursStart: "12:00", hoursEnd: "18:00", capsByKind: {} }
+  const longmontCustomer = { town: "Longmont" as const, point: { lat: 40.17, lng: -105.1 } }
+  const emptyDay = (people: OfferPerson[]) => offerFor(base({ property: longmontCustomer, people, booked: [], count: 1 }))[0]!.slots
+
+  it("no start point of their own reads the Erie fallback, unchanged", () => {
+    const [slot] = emptyDay([{ ...ryan, start: null }])
+    expect(slot!.added).toBeCloseTo(2 * driveMinutes(START_POINT, longmontCustomer), 0)
+    expect(emptyDay([ryan])[0]!.added).toBe(slot!.added)
+    expect(startOf({})).toBe(START_POINT)
+  })
+
+  it("two people starting from different places cost the same empty day differently, each from their own start", () => {
+    const fromErie = { ...ryan, id: "a-erie" }
+    const fromLongmont = { ...tech, id: "b-longmont", start: personStart({ startLat: longmontHome.lat, startLng: longmontHome.lng }) }
+    const slots = emptyDay([fromErie, fromLongmont])
+    // one person per start: the one whose day adds the least drive wins the start, and that is the Longmont start
+    expect(slots.every((x) => x.personId === "b-longmont")).toBe(true)
+    expect(slots[0]!.added).toBeLessThan(2)
+    const erieOnly = emptyDay([fromErie])
+    expect(erieOnly[0]!.added).toBeGreaterThan(40)
+    expect(erieOnly[0]!.score).toBeGreaterThan(slots[0]!.score)
+  })
+
+  it("emptyDayDrive takes the start it is given; a stored pair becomes a place in the nearest town, an empty one none", () => {
+    const start = personStart({ startLat: longmontHome.lat, startLng: longmontHome.lng })!
+    expect(start.town).toBe("Longmont")
+    expect(emptyDayDrive(longmontCustomer, driveMinutes, start)).toBe(2 * driveMinutes(start, longmontCustomer))
+    expect(personStart({ startLat: null, startLng: -105 })).toBeNull()
+    expect(personStart({})).toBeNull()
+    expect(nearestTown({ lat: 40.0503, lng: -105.0498 })).toBe("Erie")
   })
 })
 

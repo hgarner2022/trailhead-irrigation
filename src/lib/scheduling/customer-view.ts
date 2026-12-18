@@ -34,5 +34,5 @@ function dedupe(slots: readonly { start: string; end: string; recommended: boole
 }
 
 /** The keys and words a customer-scope answer must never carry (the test reads every answer for them). */
-export const CUSTOMER_FORBIDDEN_KEYS: readonly string[] = ["label", "tier", "same", "near", "best", "added", "addedMinutes", "score", "personId", "personName", "person", "nextTo", "neighbour", "neighbor", "town", "estimated", "startIndex", "conflicts", "forced"]
+export const CUSTOMER_FORBIDDEN_KEYS: readonly string[] = ["label", "tier", "same", "near", "best", "added", "addedMinutes", "score", "personId", "personName", "person", "nextTo", "neighbour", "neighbor", "town", "estimated", "startIndex", "conflicts", "forced", "startAddress", "startPointFound", "startLat", "startLng"]
 export const CUSTOMER_FORBIDDEN_WORDS: RegExp = /already in|next to|close by|close to|near|soonest|route|drive/i

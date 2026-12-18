@@ -10,7 +10,7 @@ import type { Town } from "@/lib/admin/types"
 import { addDays } from "../calendar"
 import { buildDrive, estimateDriveTimes, pruneLoci, type DriveTimes } from "../drive-times"
 import { driveTimesFor } from "./mapbox"
-import { offerFor, openDaysFor, START_POINT, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferLocus,type OfferPerson, type Open } from "../offer"
+import { offerFor, openDaysFor, personStart, startOf, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferLocus,type OfferPerson, type Open } from "../offer"
 import { defaultMinutes, TIME_ZONE } from "../types"
 import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 
@@ -84,6 +84,19 @@ export async function serviceForOffer(db: Database, organizationId: string, req:
   return banded ?? ofKind[0]
 }
 
+/** A person row as the offer rule reads it: days, hours, caps, season and their own start point (`personStart`; the Erie fallback when they have none). */
+export const offerPersonOf = (p: typeof s.person.$inferSelect): OfferPerson => ({
+  id: p.id,
+  workingDays: p.workingDays,
+  hoursStart: p.hoursStart,
+  hoursEnd: p.hoursEnd,
+  capsByKind: p.capacityByKind,
+  active: p.active,
+  from: p.seasonStart?.slice(0, 10) ?? null,
+  to: p.seasonEnd?.slice(0, 10) ?? null,
+  start: personStart(p),
+})
+
 /** The rule's inputs, read from the database: people and their hours and caps, every booked visit with its place and length, busy time, the service's dates. */
 export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<OfferInputs> {
   const org = req.organizationId
@@ -142,11 +155,13 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   // Drive minutes for the places in play, from `DriveTimes` once per request (the estimate today, every result marked estimated). The rule stays pure and reads the lookup.
   const place = { town: req.town, point }
   // Mapbox (with the estimate as its fallback) answers when its token is set, otherwise the estimate; a road-time provider is asked about the pruned places only (3.3).
+  const offerPeople: OfferPerson[] = people.map(offerPersonOf)
+  // each person's day starts from their own start point (the Erie fallback for anyone without one), so each distinct start is a place in play
+  const starts: OfferLocus[] = offerPeople.length ? offerPeople.map(startOf) : [startOf(null)]
   const provider = req.driveTimes ?? driveTimesFor(db, org)
-  const loci: OfferLocus[] = provider ? pruneLoci(START_POINT, place, booked.map((b) => ({ locus: { town: b.town, point: b.point }, day: b.day }))) : [START_POINT, place, ...booked]
-  const times = loci.length <= MAX_DRIVE_PLACES ? await buildDrive(provider ?? estimateDriveTimes, loci, undefined, { place, start: START_POINT }) : null
+  const loci: OfferLocus[] = provider ? pruneLoci(starts, place, booked.map((b) => ({ locus: { town: b.town, point: b.point }, day: b.day }))) : [...starts, place, ...booked]
+  const times = loci.length <= MAX_DRIVE_PLACES ? await buildDrive(provider ?? estimateDriveTimes, loci, undefined, { place, starts }) : null
 
-  const offerPeople: OfferPerson[] = people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))
   return {
     today,
     service: { minutes, kind: req.kind, bookableFrom, bookableTo },

@@ -11,7 +11,7 @@ always backs them up. Design: `docs/plans/2026-11-25-scheduler-design.md` sectio
 
 ## What is sent
 
-- Coordinates (longitude, latitude to five places) of the start, the customer's place and at most four booked stops per candidate day, 25 places at most.
+- Coordinates (longitude, latitude to five places) of each person's start point (Settings, People, Start point; the centre of Erie for anyone without one, so usually one or two distinct places), the customer's place and at most four booked stops per candidate day, 25 places at most, the start points counted inside the 25.
 - The Mapbox token, in the request, never logged. The profile is `driving`; `annotations=duration`.
 
 ## What is never sent or kept
@@ -36,9 +36,11 @@ instance (Mapbox allows 60), five requests per matrix call.
 
 ## Elements per search
 
-The offer rule reads only three kinds of pair: the customer to a stop and a stop to the customer, and the start to the customer. A search asks Mapbox for exactly
-those in two thin requests (the customer to each stop; each stop and the start to the customer): 2N+1 elements for N stops, not N squared. For 5, 10 and 25 places
-that is 7, 17 and 47 elements. A stop to the next stop is always the straight-line estimate, so the Find a time line "Drive times are estimates." shows only when no
+The offer rule reads only three kinds of pair: the customer to a stop and a stop to the customer, and each person's start point to the customer. A search asks
+Mapbox for exactly those in two thin requests (the customer to each stop; each stop and each distinct start point to the customer): 2N+S elements for N stops and
+S distinct start points, not N squared. Everyone without a start point shares the Erie fallback, so S is 1 until a start is set, and the elements are 7, 17 and 47
+for 5, 10 and 25 places as before; with two different start points each search costs one element more (the start points are inside the 25 places, so a search
+is never more than 47 elements, 2 x (24 - S) + S, and the caps and the stop below are unchanged). A start point to a stop is never asked (the estimate answers it). A stop to the next stop is always the straight-line estimate, so the Find a time line "Drive times are estimates." shows only when no
 asked pair came from Mapbox (`roadTimes` false). `added` minutes are clamped at 0 because the mix can read slightly off.
 
 A failure never blocks an offer, a drop or a booking: an error, timeout, 401, 403, 429, 5xx, a malformed body or a pair Mapbox cannot route answers the estimate.

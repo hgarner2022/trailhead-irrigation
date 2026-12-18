@@ -426,6 +426,10 @@ export interface Person {
   /** the weekly working hours, "HH:MM"; absent reads as 09:00 to 17:00 (`hoursOf`) */
   hoursStart?: string
   hoursEnd?: string
+  /** where their day starts (Settings, People, "Start point"); staff only, absent for a tech; the scheduler starts their day from Erie without one */
+  startAddress?: string
+  /** read only: the start address has been looked up to a point the scheduler uses */
+  startPointFound?: boolean
 }
 
 /** The towns a person works on one day: one town or two or three that sit together. */

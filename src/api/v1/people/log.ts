@@ -30,5 +30,6 @@ export function personLeaves(before: PersonRow, after: PersonRow): Leaf[] {
   for (const kind of Object.keys(KINDS) as (keyof typeof KINDS)[]) add(`most ${KINDS[kind]} per day`, String(before.capacityByKind[kind]), String(after.capacityByKind[kind]))
   add("season from", before.seasonStart || "All year", after.seasonStart || "All year")
   add("season to", before.seasonEnd || "All year", after.seasonEnd || "All year")
+  add("start point", text(before.startAddress), text(after.startAddress))
   return leaves
 }

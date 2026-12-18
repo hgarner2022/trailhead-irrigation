@@ -48,7 +48,7 @@ export function initialsOf(name: string): string {
 }
 
 /** The longest a person's text field may be, the API's own caps; the reducers refuse a longer value and `settingsProblems` checks once more before Save. */
-export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80 } as const
+export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80, startAddress: 200 } as const
 
 /** The one rule behind "Keep at least one admin.": an admin in the list other than `exceptId`; with no id, any admin at all (a legacy owner counts). */
 export const hasAnotherAdmin = (people: readonly { id: string; role: string }[], exceptId?: string): boolean => people.some((p) => p.id !== exceptId && isAdminRole(p.role))

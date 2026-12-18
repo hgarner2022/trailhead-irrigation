@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { eq } from "drizzle-orm"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
-import { adminKey, apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
+import * as s from "@/db/schema"
+import { adminKey, apiDb, ctxFor, ORG, readKey, tech, writeKey } from "../../test-helpers"
 import { peopleCreate, peopleDeactivate, peopleList, peopleUpdate, personByAnyId, resolvePersonId } from "./handlers"
 
 let db: TestDb
@@ -104,6 +106,36 @@ describe("people", () => {
     await expect(callApi(ctxFor(db, adminKey), peopleCreate, { name: "T", email: "not-an-email" })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(db, adminKey), peopleCreate, { name: "T", workingDays: [] })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(db, adminKey), peopleCreate, { name: "T", seasonStart: "April 1" })).rejects.toMatchObject({ code: "invalid" })
+  })
+  it("takes a start point: saved as written, its point forgotten and looked up again on the geocode task, cleared with null, logged in words", async () => {
+    const made = await callApi(ctxFor(db, adminKey), peopleCreate, { name: "Start Tech", startAddress: "  12 Main St, Longmont, CO 80501 " })
+    expect(made).toMatchObject({ startAddress: "12 Main St, Longmont, CO 80501", startPointFound: false })
+    const queued = await db.select().from(s.queueItem)
+    expect(queued.filter((q) => q.kind === "geocode" && (q.payload as { personId?: string }).personId === made.id)).toHaveLength(1)
+    // the lookup answered
+    await db.update(s.person).set({ startLat: 40.17, startLng: -105.1 }).where(eq(s.person.id, made.id))
+    expect((await callApi(ctxFor(db, adminKey), peopleUpdate, { id: made.id, name: "Start Tech" })).startPointFound).toBe(true)
+    // a new address forgets the point at once (Erie until the lookup answers) and queues a second lookup
+    const moved = await callApi(ctxFor(db, adminKey), peopleUpdate, { id: made.id, startAddress: "5 Oak Ave, Erie, CO" })
+    expect(moved).toMatchObject({ startAddress: "5 Oak Ave, Erie, CO", startPointFound: false })
+    const again = (await db.select().from(s.queueItem)).filter((q) => q.kind === "geocode" && (q.payload as { personId?: string }).personId === made.id)
+    expect(again.map((q) => (q.payload as { address: string }).address)).toEqual(["12 Main St, Longmont, CO 80501", "5 Oak Ave, Erie, CO"])
+    expect(await callApi(ctxFor(db, adminKey), peopleUpdate, { id: made.id, startAddress: null })).toMatchObject({ startAddress: null, startPointFound: false })
+    await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: made.id, startAddress: "" })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: made.id, startAddress: "x".repeat(201) })).rejects.toMatchObject({ code: "invalid" })
+    const log = (await db.select().from(s.settingsChange)).filter((r) => r.field === "Start Tech start point")
+    expect(log.map((r) => [r.fromValue, r.toValue])).toEqual([["12 Main St, Longmont, CO 80501", "5 Oak Ave, Erie, CO"], ["5 Oak Ave, Erie, CO", "None"]])
+  })
+  it("never gives a tech a start address, their own included; a key with read scope reads it", async () => {
+    await db.insert(s.person).values({ id: "person_tess_start", organizationId: ORG, name: "Tess Start", initials: "TS", email: tech.email, role: "tech", truck: "Truck 7", startAddress: "9 Secret Rd, Erie, CO", startLat: 40.05, startLng: -105.05 })
+    const mine = await callApi(ctxFor(db, tech), peopleList, {})
+    expect(mine.data.map((p) => p.id)).toEqual(["person_tess_start"])
+    expect(mine.data[0]).not.toHaveProperty("startAddress")
+    expect(mine.data[0]).not.toHaveProperty("startPointFound")
+    expect(JSON.stringify(mine)).not.toContain("Secret Rd")
+    const office = await callApi(ctxFor(db, readKey), peopleList, {})
+    expect(office.data.find((p) => p.id === "person_tess_start")).toMatchObject({ startAddress: "9 Secret Rd, Erie, CO", startPointFound: true })
+    await expect(callApi(ctxFor(db, tech), peopleUpdate, { id: "person_tess_start", startAddress: "1 Other St" })).rejects.toMatchObject({ code: "forbidden" })
   })
   it("understands an old truck id for one season: the person's id, or that id with the person_ prefix", async () => {
     const ctx = { db, organizationId: ORG }

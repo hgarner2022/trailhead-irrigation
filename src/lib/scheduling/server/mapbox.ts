@@ -208,14 +208,15 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         const toL = req.to.map(locate)
         // the distinct located places asked about, each once
         const uniq = (xs: (Located | undefined)[]) => [...new Map(xs.filter((x): x is Located => !!x).map((x) => [x.key, x])).values()]
-        // With `near` (the pairs the offer rule reads) two thin requests: the customer to each stop, and each stop and the start to the customer, about 2N+1 elements.
-        // Stop to stop is never asked: the estimate answers it. Without `near`, the whole square.
+        // With `near` (the pairs the offer rule reads) two thin requests: the customer to each stop, and each stop and each person's start point to the customer,
+        // 2N+S elements for N stops and S distinct start points. Stop to stop is never asked: the estimate answers it. Without `near`, the whole square.
         const customer = req.near ? locate(req.near.place) : undefined
-        const startPt = req.near ? locate(req.near.start) : undefined
-        const stops = req.near ? uniq([...fromL, ...toL]).filter((p) => p.key !== customer?.key && p.key !== startPt?.key) : []
+        const starts = req.near ? uniq(req.near.starts.map(locate)).filter((p) => p.key !== customer?.key) : []
+        const startKeys = new Set(starts.map((p) => p.key))
+        const stops = req.near ? uniq([...fromL, ...toL]).filter((p) => p.key !== customer?.key && !startKeys.has(p.key)) : []
         const chunks = req.near
-          ? customer && startPt
-            ? [...buildChunks([customer], stops), ...buildChunks([...stops, startPt], [customer])]
+          ? customer && starts.length
+            ? [...buildChunks([customer], stops), ...buildChunks([...stops, ...starts], [customer])]
             : []
           : buildChunks(uniq(fromL), uniq(toL))
         const elements = chunks.reduce((n, c) => n + elementsOf(c), 0)
