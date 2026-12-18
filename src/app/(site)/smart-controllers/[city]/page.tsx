@@ -9,11 +9,11 @@ import { MapPin, Calculator } from "lucide-react"
 import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/seo"
 import {
   CITY_RACHIO,
-  RACHIO_PRICING,
   estimateNetCost,
   getCityRachio,
 } from "@/lib/rachio-data"
 import { getCityData } from "@/lib/city-data"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { FaqList } from "@/components/sections/FaqList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { StepList } from "@/components/sections/StepList"
@@ -33,7 +33,9 @@ export async function generateMetadata({
   const data = getCityRachio(city)
   if (!data) return { title: "Not Found" }
 
-  const eight = estimateNetCost(data, 8)
+  // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`).
+  const { rachio } = (await loadSiteFacts()).prices
+  const eight = estimateNetCost(data, 8, rachio)
   const isNone = data.rebateType === "none"
   const desc = isNone
     ? `Rachio 3 installation in ${data.name}, CO. Installed price $${eight.gross}. EPA WaterSense says a labeled controller can save an average home up to 15,000 gallons of water a year.`
@@ -65,8 +67,10 @@ export default async function SmartControllerCityPage({
 
   const cityMeta = getCityData(slug) // optional, provides soil, restrictions, etc.
 
-  const est8 = estimateNetCost(program, 8)
-  const est16 = estimateNetCost(program, 16)
+  // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`).
+  const { rachio } = (await loadSiteFacts()).prices
+  const est8 = estimateNetCost(program, 8, rachio)
+  const est16 = estimateNetCost(program, 16, rachio)
 
   const lastUpdatedISO = new Date().toISOString()
   const lastUpdatedLabel = new Date().toLocaleDateString("en-US", {
@@ -78,7 +82,7 @@ export default async function SmartControllerCityPage({
   const cityFaqs = program.rebateType === "none" ? [
     {
       question: `How much does a Rachio installation cost in ${program.name}, CO?`,
-      answer: `Trailhead's installed Rachio 3 price is $${RACHIO_PRICING.controller8Zone} for 8 zones or fewer and $${RACHIO_PRICING.controller16Zone} for 9 to 16 zones. The price includes the controller, the installation, Wi-Fi setup, zone naming and a walkthrough of the Rachio app.`,
+      answer: `Trailhead's installed Rachio 3 price is $${rachio.controller8Zone} for 8 zones or fewer and $${rachio.controller16Zone} for 9 to 16 zones. The price includes the controller, the installation, Wi-Fi setup, zone naming and a walkthrough of the Rachio app.`,
     },
     {
       question: `Does ${program.name} offer a smart-controller rebate?`,
@@ -96,10 +100,10 @@ export default async function SmartControllerCityPage({
     {
       question: `How much does a Rachio cost in ${program.name}, CO after rebates?`,
       answer: est8.isFree
-        ? `${program.name} water customers may qualify for a free Rachio 3 install through Resource Central's Slow the Flow program. ${program.freeInstallNote ?? ""} If a paid install fits your timing better, Trailhead's price is $${RACHIO_PRICING.controller8Zone} for 8 zones or $${RACHIO_PRICING.controller16Zone} for 16 zones, including the controller and the installation.`
+        ? `${program.name} water customers may qualify for a free Rachio 3 install through Resource Central's Slow the Flow program. ${program.freeInstallNote ?? ""} If a paid install fits your timing better, Trailhead's price is $${rachio.controller8Zone} for 8 zones or $${rachio.controller16Zone} for 16 zones, including the controller and the installation.`
         : est8.isUnknown
-        ? `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3 or $${RACHIO_PRICING.controller16Zone} for 16-zone. ${program.name} runs a smart-controller rebate program, and the city sets the amount, so confirm the current rebate with ${program.name} before booking. Your net cost is the install price minus that rebate.`
-        : `Trailhead's installed price is $${RACHIO_PRICING.controller8Zone} for an 8-zone Rachio 3. With ${program.name}'s utility rebate ${program.cashRebate ? `of $${program.cashRebate}` : ""}${program.bonusRebate ? ` plus a $${program.bonusRebate} Slow the Flow bonus` : ""}, your estimated net is approximately $${est8.net}. For 16-zone, net is approximately $${est16.net}. You apply for the rebate directly with the city, and we give you the itemized receipts.`,
+        ? `Trailhead's installed price is $${rachio.controller8Zone} for an 8-zone Rachio 3 or $${rachio.controller16Zone} for 16-zone. ${program.name} runs a smart-controller rebate program, and the city sets the amount, so confirm the current rebate with ${program.name} before booking. Your net cost is the install price minus that rebate.`
+        : `Trailhead's installed price is $${rachio.controller8Zone} for an 8-zone Rachio 3. With ${program.name}'s utility rebate ${program.cashRebate ? `of $${program.cashRebate}` : ""}${program.bonusRebate ? ` plus a $${program.bonusRebate} Slow the Flow bonus` : ""}, your estimated net is approximately $${est8.net}. For 16-zone, net is approximately $${est16.net}. You apply for the rebate directly with the city, and we give you the itemized receipts.`,
     },
     {
       question: `What rebate does ${program.name} offer for a smart sprinkler controller?`,
@@ -168,7 +172,7 @@ export default async function SmartControllerCityPage({
               description: est8.isFree
                 ? `Free install path available through Resource Central in ${program.name}`
                 : est8.isUnknown
-                ? `Trailhead installed price $${RACHIO_PRICING.controller8Zone} (8-zone). ${program.name} rebate amount varies, contact city to confirm.`
+                ? `Trailhead installed price $${rachio.controller8Zone} (8-zone). ${program.name} rebate amount varies, contact city to confirm.`
                 : `Estimated net ~$${est8.net} after ${program.name} utility rebate. Rebate processed by the city, not Trailhead.`,
             },
           }),

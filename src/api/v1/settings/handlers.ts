@@ -13,6 +13,7 @@ import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/c
 import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
+import { revalidateSiteFacts } from "@/lib/site/revalidate"
 
 const Window = z.object({ kind: z.enum(["turn-on", "inspection", "blowout"]), opensOn: Day, closesOn: Day, leadWeeks: z.number().int().min(0).max(12) })
 const Template = z.object({ key: z.string().min(1).max(60), channel: z.enum(["email", "sms"]), subject: z.string().max(200).optional(), body: z.string().min(1).max(2000), enabled: z.boolean() })
@@ -214,6 +215,7 @@ export const settingsUpdate = defineHandler({
     const settings = { ...org.settings, [input.section]: parsed.data }
     await ctx.db.update(s.organization).set({ settings }).where(eq(s.organization.id, org.id))
     await logSettingsChanges(ctx, leaves)
+    if (input.section === "company") revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)
     return settingsOut({ ...org, settings }, true)
   },
 })

@@ -8,12 +8,11 @@ import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import { Menu, X, ChevronDown } from "lucide-react"
 import { SeasonalPill } from "@/components/sections/SeasonalPill"
+import type { Company } from "@/lib/settings/company"
 import {
   CITY_LINKS,
   PRIMARY_LINKS,
   SERVICES,
-  PHONE_DISPLAY,
-  PHONE_TEL,
 } from "@/lib/nav"
 
 // Header: logo · Services ▾ · Service Areas ▾ · Pricing · About ·
@@ -86,7 +85,8 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
   )
 }
 
-export function Header() {
+/** The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. */
+export function Header({ company }: { company: Pick<Company, "phoneDisplay" | "phoneTel"> }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
 
@@ -160,8 +160,8 @@ export function Header() {
               </ul>
 
               <div className="ml-6 flex items-center gap-5">
-                <a href={PHONE_TEL} className="text-sm font-semibold text-navy hover:text-primary transition-colors whitespace-nowrap">
-                  {PHONE_DISPLAY}
+                <a href={company.phoneTel} className="text-sm font-semibold text-navy hover:text-primary transition-colors whitespace-nowrap">
+                  {company.phoneDisplay}
                 </a>
                 <Link href="/book" className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 text-sm")}>
                   Book Online

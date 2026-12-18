@@ -11,7 +11,8 @@ import { pickReviews, reviewsFor } from "@/lib/reviews"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, siteConfig } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
-import { CITY_DATA, getCityData } from "@/lib/city-data"
+import { CITY_DATA, cityFaqs, getCityData } from "@/lib/city-data"
+import { loadSiteFacts } from "@/lib/site/facts"
 
 export function generateStaticParams() {
   return CITY_DATA.map((city) => ({ city: city.slug }))
@@ -41,6 +42,8 @@ export default async function CityPage({
   const { city } = await params
   const data = getCityData(city)
   if (!data) notFound()
+  // The answers that state a price read the service rows Settings edits (`loadSiteFacts`).
+  const faqs = cityFaqs(data, (await loadSiteFacts()).prices)
   const g = data.guide
   // Reviews from customers in this town when we have them (matched to Jobber
   // job addresses), otherwise recent repair reviews from across the area.
@@ -70,7 +73,7 @@ export default async function CityPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd(data.faqs)),
+          __html: JSON.stringify(faqJsonLd(faqs)),
         }}
       />
       <script
@@ -140,7 +143,7 @@ export default async function CityPage({
       <section className="bg-background section-padding-y" aria-labelledby={`faq-${data.slug}`}>
         <div className="container-padding-x mx-auto max-w-3xl flex flex-col gap-10">
           <SectionHeader title={`${data.name} sprinkler questions`} titleId={`faq-${data.slug}`} />
-          <FaqList faqs={data.faqs} itemBg="cream" />
+          <FaqList faqs={faqs} itemBg="cream" />
         </div>
       </section>
 

@@ -1,14 +1,15 @@
 import { FaqList, type FaqItem } from "@/components/sections/FaqList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { DEFAULT_PRICES, dollars, type Prices } from "@/lib/catalogue/prices"
+import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 
 // Homepage FAQ. The first three are worded the way Google's "People also ask"
 // box words them under our own result, because that is what AI answers lift.
 // Each answer gives the fact in the first sentence, detail second, and stays
 // in the 40 to 80 word range. Pairs with FAQPage JSON-LD in src/app/(site)/page.tsx.
 
-/** The homepage questions at the prices given (`sitePrices`, from the service rows); the defaults when left out. */
-export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
+/** The homepage questions at the prices and the company's name and phone given (`loadSiteFacts`, from Settings); the defaults when left out. */
+export const homeFaqs = (p: Prices = DEFAULT_PRICES, company: Company = DEFAULT_COMPANY_DETAILS): FaqItem[] => [
   {
     question: "What does sprinkler repair cost in Northern Colorado?",
     answer:
@@ -18,7 +19,7 @@ export const homeFaqs = (p: Prices = DEFAULT_PRICES): FaqItem[] => [
   {
     question: "Who do I call to fix sprinklers on the Front Range?",
     answer:
-      "Trailhead Lawn & Irrigation at (970) 692-7270, a licensed and insured, owner-operated sprinkler company based in Erie, CO. Repairs, spring turn-ons and fall blowouts can be booked online; new system installs start with a quick yard visit.",
+      `${company.name} at ${company.phoneDisplay}, a licensed and insured, owner-operated sprinkler company based in Erie, CO. Repairs, spring turn-ons and fall blowouts can be booked online; new system installs start with a quick yard visit.`,
   },
   {
     question: "When should sprinklers be turned off in Colorado?",

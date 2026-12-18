@@ -6,7 +6,6 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { RACHIO_PRICING } from "@/lib/rachio-data"
 import {
   ChevronDown,
   Droplets,
@@ -47,9 +46,6 @@ const BASE_GALLONS_PER_ZONE_PER_MONTH = 2000
 const IRRIGATION_MONTHS = 5
 const SMART_CONTROLLER_SAVINGS = 0.27
 const MPR_NOZZLE_SAVINGS = 0.35
-// The installed Rachio prices, read from the one place they are kept (the 16-zone figure here used to say $400 while every page said $420).
-const SMART_CONTROLLER_COST_8 = RACHIO_PRICING.controller8Zone
-const SMART_CONTROLLER_COST_16 = RACHIO_PRICING.controller16Zone
 const MPR_COST_PER_ZONE = 100
 
 /**
@@ -78,7 +74,8 @@ function calculateWaterCost(
   return cost
 }
 
-export function WaterSavingsCalculator() {
+/** `rachio` is the installed price of each Rachio service row (Settings, Services; `Prices.rachio`), handed in by the page from `loadSiteFacts`. */
+export function WaterSavingsCalculator({ rachio }: { rachio: { controller8Zone: number; controller16Zone: number } }) {
   const [city, setCity] = useState("erie")
   const [zones, setZones] = useState(8)
   const [hasSmartController, setHasSmartController] = useState(false)
@@ -96,7 +93,7 @@ export function WaterSavingsCalculator() {
     // Smart controller savings: percentage of total
     if (!hasSmartController) {
       controllerSavingsGal = Math.round(totalBaseline * SMART_CONTROLLER_SAVINGS)
-      controllerCost = zones <= 8 ? SMART_CONTROLLER_COST_8 : SMART_CONTROLLER_COST_16
+      controllerCost = zones <= 8 ? rachio.controller8Zone : rachio.controller16Zone
     }
 
     // MPR nozzle savings: percentage of remaining water per zone
@@ -147,7 +144,7 @@ export function WaterSavingsCalculator() {
       mprCost,
       needsUpgrades: !hasSmartController || !hasMprNozzles,
     }
-  }, [city, zones, hasSmartController, hasMprNozzles])
+  }, [city, zones, hasSmartController, hasMprNozzles, rachio])
 
   return (
     <section className="relative bg-navy section-padding-y overflow-hidden">

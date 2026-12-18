@@ -13,13 +13,13 @@ import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/se
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// The visit price is the repair row Settings edits; no visit length is published (nobody has said how long a repair takes, Hannah Nov 30 2026), the hourly rate is REPAIR_HOURLY_RATE (`sitePrices`); revalidated daily.
+// The visit price is the repair row Settings edits; no visit length is published (nobody has said how long a repair takes, Hannah Nov 30 2026), the hourly rate is REPAIR_HOURLY_RATE (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   return {
     title: "Sprinkler Repair in Erie, CO",
     description: `Sprinkler repair in Erie, CO. We come out, diagnose the problem and take care of small fixes where we can, at ${dollars(p.repair.hourly)} an hour plus parts. Heads, valves, lines, controllers and wiring.`,
@@ -117,7 +117,7 @@ const repairFaqs = (p: Prices) => [
 const REPAIR_REVIEWS = reviewsFor("repair", 3)
 
 export default async function SprinklerRepairPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const REPAIR_FAQS = repairFaqs(p)
   const STEPS = steps(p)
   return (

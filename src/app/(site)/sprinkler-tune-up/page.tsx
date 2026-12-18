@@ -13,13 +13,13 @@ import { StepList } from "@/components/sections/StepList"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// The price and the zone rule are the inspection rows Settings edits (`sitePrices`); revalidated daily.
+// The price and the zone rule are the inspection rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   return {
     title: "Sprinkler Inspection and Tune-Up in Erie, CO",
     description: `Mid-season sprinkler inspection and tune-up in Erie, CO: ${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones. We run every zone, adjust the heads, check for leaks and walk you through what we found.`,
@@ -115,7 +115,7 @@ const tuneUpFaqs = (p: Prices) => [
 const TUNE_UP_REVIEWS = reviewsFor("turn-on", 3)
 
 export default async function SprinklerTuneUpPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const FAQS = tuneUpFaqs(p)
   return (
     <>

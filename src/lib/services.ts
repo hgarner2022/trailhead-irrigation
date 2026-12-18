@@ -6,7 +6,7 @@ import { checklistFor } from "@/lib/checklists"
 /**
  * The services Trailhead sells, as data. Prices come from the site's own
  * modules (`season-pass.ts`, `rachio-data.ts`) and /pricing; nothing here is
- * a copied number except the repair's hourly rate ($145, /pricing and public/pricing.md,
+ * a copied number except the repair's hourly rate ($145, /pricing and /pricing.md,
  * which have no shared constant). The database `service` table is seeded from
  * this list, and the Jobber catalogue is aligned to it once. Hannah settled
  * 2026-11-12 that the site's prices win. No secrets: marketing may import it.

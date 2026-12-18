@@ -10,9 +10,6 @@ const LITERAL = /692-?7270|6927270|Morgan Circle|ryan@trailheadirrigation\.com/
 
 const ALLOWED: Record<string, string> = {
   "src/lib/settings/defaults.ts": "the seed: DEFAULT_COMPANY, what an organization with no saved company reads",
-  "src/app/(site)/privacy/page.tsx": "marketing (static): the privacy policy's legal text names the address and email; the owner rewrites it",
-  "src/app/(site)/terms/page.tsx": "marketing (static): the terms' legal text names the address and email; the owner rewrites it",
-  "src/components/sections/HomeFAQ.tsx": "marketing (static): an FAQ answer written as one sentence, also in the page's FAQ schema",
   "src/lib/blog.ts": "marketing (static): blog post prose",
   "src/app/_flows/walkthrough/walk-data.ts": "the walkthrough's sample texts (Storybook only)",
   "src/components/blocks/messages/messages-sample.ts": "the Messages drawer's sample texts (Storybook only)",

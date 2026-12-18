@@ -98,5 +98,5 @@ Rules the layout follows (from `.local-data/research/2026-11-04-layout-ux-brief.
 ## After it ships
 
 - Request indexing in Google Search Console (Google ignores IndexNow).
-- Add the town to `public/llms.txt`.
+- Add the town to the llms.txt text in `src/lib/site/published-text.ts`.
 - If the town has rebates, add it to `src/lib/rebate-data.ts` and `src/lib/rachio-data.ts` too.

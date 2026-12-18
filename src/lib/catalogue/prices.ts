@@ -1,4 +1,4 @@
-// The published prices, in ONE place: every number the marketing pages, the JSON-LD, public/pricing.md and public/llms.txt say about a
+// The published prices, in ONE place: every number the marketing pages, the JSON-LD, /pricing.md and /llms.txt say about a
 // service, read from the catalogue (`loadCatalogue`'s rows, the defaults when none are passed). A page renders its strings from `pricesOf`
 // and never types a price. Pure, no secrets: marketing imports it.
 import { lengthWords } from "@/lib/booking/services"

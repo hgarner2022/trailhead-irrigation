@@ -11,7 +11,7 @@ import { SERVICES } from "@/lib/nav"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 
 import { serviceJsonLd, faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { recentReviews } from "@/lib/reviews"
 
@@ -94,11 +94,11 @@ const serviceLines = (p: Prices): Record<string, { body: string; price: string }
 
 const SERVICE_REVIEWS = recentReviews(6)
 
-// The JSON-LD prices follow the service rows Settings edits (`sitePrices`); revalidated daily.
+// The JSON-LD prices follow the service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 export default async function ServicesPage() {
-  const prices = await sitePrices()
+  const prices = (await loadSiteFacts()).prices
   const lines = serviceLines(prices)
   return (
     <>

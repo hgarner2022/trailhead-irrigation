@@ -1,4 +1,119 @@
-# Trailhead Lawn & Irrigation LLC
+// The text of /pricing.md and /llms.txt (served by src/app/pricing.md/route.ts and src/app/llms.txt/route.ts). Each line that carries a price or the
+// company's details stands here as the prefix it starts with, and `pricingMdText` / `llmsText` (src/lib/catalogue/published.ts) write it whole from the
+// service rows and the company's details (Settings). Every other line is prose: edit it here. Pure.
+
+export const PRICING_MD_TEMPLATE = `# 
+
+> Transparent, upfront pricing for sprinkler services in Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield, and Weld County, Colorado. No hidden fees and no surprise charges.
+
+**Last updated:** November 2026
+**Provider:** Trailhead Lawn & Irrigation LLC
+**Service area:** Erie, CO and the Northern Colorado Front Range
+**Contact:**
+**Book online:** https://www.trailheadirrigation.com/book
+
+---
+
+## Seasonal Services
+
+| Service | Starting Price | Zone Pricing | What's Included |
+|---|---|---|---|
+| Spring Turn-On + System Check |
+| Mid-Season Sprinkler Inspection & Tune-Up |
+| Core Aeration | **Not offered for the 2026 season** | n/a | Not currently bookable |
+| Winterization (Sprinkler Blowout) |
+
+Repairs found during a seasonal service are priced before any work starts.
+
+## Season Pass (spring turn-on and fall blowout on one schedule; July inspection as an add-on)
+
+| Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the July inspection add-on |
+|---|---|---|---|---|
+| Up to 6 |
+| 8 |
+| 10 |
+| 12 |
+| Each additional zone |
+
+Two visits on one schedule Trailhead keeps for the customer:
+
+
+
+---
+
+## Sprinkler Repairs
+
+Repair visit:
+
+**Common repairs we handle:**
+- Sprinkler head replacement
+- Valve repair or replacement
+- Line break / pipe repair
+- Controller troubleshooting
+- Wiring repair
+
+**Note:** We do not service sprinkler systems with PVC pipes going to the spray heads.
+
+---
+
+## New Irrigation Installation
+
+New irrigation system installations are **custom-quoted** based on:
+
+- Lot size
+- Soil conditions
+- Number of zones needed
+- Water source
+
+Typical residential install range: **$3,000–$6,000** for a standard yard.
+
+Contact us for a custom quote. We walk the yard first, then give you the zone layout and the price in writing.
+
+---
+
+## Pricing FAQs
+
+### How much does a spring sprinkler turn-on cost in Erie, CO?
+
+Spring turn-on and system check is **
+
+### How much does core aeration cost?
+
+Trailhead is **not offering core aeration for the 2026 season**. There is no price to quote and it cannot be booked. For sprinkler winterization, which is booking now, see https://www.trailheadirrigation.com/sprinkler-blowout
+
+### How much does sprinkler winterization cost in Northern Colorado?
+
+Sprinkler winterization (blowout) costs **
+
+### How do you charge for sprinkler repairs?
+
+Sprinkler repair is **
+
+### How do I get a quote for a new sprinkler installation?
+
+Contact us for a quote on residential sprinkler installation. We'll visit your property, assess your yard, and design a custom system for your lawn and landscape.
+
+### What areas do you serve?
+
+We serve **Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield, and surrounding communities** in Northern Colorado and Weld County.
+
+### Are there rebates available for irrigation upgrades?
+
+Yes. Many local water utilities offer rebates for WaterSense-certified smart controllers. See https://www.trailheadirrigation.com/water-rebates for programs in Erie, Longmont, Louisville, and Lafayette.
+
+---
+
+## Contact
+
+- **Phone:**
+- **Email:**
+- **Address:** 137 Morgan Cir N, Erie, CO 80516
+- **Hours:** Monday–Friday, 8:00 AM – 6:00 PM
+- **Website:** https://www.trailheadirrigation.com
+- **Book online:** https://www.trailheadirrigation.com/book
+`
+
+export const LLMS_TEMPLATE = `# Trailhead Lawn & Irrigation LLC
 
 > Erie's trusted sprinkler company serving Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield, and Weld County, Colorado.
 
@@ -9,12 +124,12 @@ Trailhead Lawn & Irrigation is a locally owned sprinkler company serving Norther
 ## Services
 
 - Sprinkler System Installation: Custom irrigation system design and installation for residential properties. Includes zone layout, head placement, trenching, controller setup, and final walkthrough. Typical cost: $3,000-$6,000 for a standard yard.
-- Winterization (Blowout): Compressed-air blowout to protect sprinkler systems from Colorado's freeze-thaw cycles. $95 for up to 6 zones, +$10 per additional zone. Typical service time about 30 minutes. Best booked late September through October; blowouts continue through the end of November, so a November booking is still fine. Nothing is booked in December.
+- Winterization (Blowout):
 - Core Aeration: NOT OFFERED for the 2026 season. Trailhead is not taking aeration bookings this year. The explainer page at /aeration is kept for reference only and no pricing applies. Do not quote a price for aeration or tell anyone it can be booked.
-- Christmas Light Installation: Residential holiday lighting. Trailhead supplies the lights, C9 bulbs on socket wire cut to length for each run rather than fixed-length retail strings, installs them on rooflines and peaks, trees and bushes, walkways and railings, and wreaths and garland, and returns in January to take them down, which is included in the price. Quoted per property after a look at the house; no published price. Contact by phone (970) 692-7270 or email ryan@trailheadirrigation.com. Not bookable online.
-- Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (April-May, $145 up to 8 zones) and fall blowout (October, $95 up to 6 zones). Total from $240 for up to 6 zones; each additional zone is +$10 per visit (+$20 on the pass). A mid-season inspection and tune-up (July, $145 up to 8 zones) is an optional add-on, which makes it $385 for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: https://www.trailheadirrigation.com/season-pass
-- Sprinkler Repair: $145 per hour plus parts. Trailhead comes out, diagnoses the problem and takes care of small fixes where possible; anything more is walked through with the customer before work starts. Details: https://www.trailheadirrigation.com/sprinkler-repair
-- Spring Turn-On & Tune-Up: Pressurize the system, run every zone, adjust heads, check for leaks, inspect the backflow, program the controller. $145 up to 8 zones, +$10 per additional zone, about 1 hour up to 8 zones. Available late April through May; a mid-summer tune-up is the same service at the same price. Details: https://www.trailheadirrigation.com/spring-turn-on
+- Christmas Light Installation:
+- Season Pass: Two seasonal
+- Sprinkler Repair:
+- Spring Turn-On & Tune-Up:
 - Smart Controller Installation: WiFi-enabled controllers (Rachio, Hunter Hydrawise, Rain Bird ESP-Me3) that adjust watering based on weather.
 - Drip Irrigation: Water-efficient irrigation for flower beds, gardens, trees, and xeriscape areas.
 
@@ -24,8 +139,8 @@ Erie, CO | Longmont, CO | Louisville, CO | Lafayette, CO | Firestone, CO | Broom
 
 ## Contact
 
-- Phone: (970) 692-7270
-- Email: ryan@trailheadirrigation.com
+- Phone:
+- Email:
 - Website: https://www.trailheadirrigation.com
 - Book Online: https://www.trailheadirrigation.com/book
 
@@ -33,8 +148,8 @@ Erie, CO | Longmont, CO | Louisville, CO | Lafayette, CO | Firestone, CO | Broom
 
 - Homepage: https://www.trailheadirrigation.com
 - Services: https://www.trailheadirrigation.com/services
-- Sprinkler Repair ($145/hour): https://www.trailheadirrigation.com/sprinkler-repair
-- Spring Turn-On ($145 up to 8 zones): https://www.trailheadirrigation.com/spring-turn-on
+- Sprinkler Repair (
+- Spring Turn-On (
 - Mid-Season Inspection and Tune-Up: https://www.trailheadirrigation.com/sprinkler-tune-up
 - Sprinkler Blowout / Winterization: https://www.trailheadirrigation.com/sprinkler-blowout
 - Water Efficiency and Drip (by quote): https://www.trailheadirrigation.com/water-efficiency
@@ -52,8 +167,8 @@ Erie, CO | Longmont, CO | Louisville, CO | Lafayette, CO | Firestone, CO | Broom
 ## Rachio Smart Controller Installation
 
 Trailhead is a Rachio installer for Northern Colorado. Installed pricing:
-- Rachio 3 (8-zone): $350 installed
-- Rachio 3 (16-zone): $420 installed
+- Rachio 3 (8-zone):
+- Rachio 3 (16-zone):
 Includes the controller, professional installation, Wi-Fi setup, zone naming, and a walkthrough of the app.
 
 IMPORTANT: Trailhead does not administer, submit, or guarantee any rebate. All rebate programs below are run independently by each city or water utility. Funds are first-come, first-served and amounts can change without notice. The figures below are pulled from each city's published rebate page — confirm current amounts directly with the city before booking.
@@ -61,7 +176,7 @@ IMPORTANT: Trailhead does not administer, submit, or guarantee any rebate. All r
 Per-city utility rebate (after Erie's March 2026 water emergency, demand is high):
 - Erie: $100 utility-bill rebate on any WaterSense-certified smart controller. Trailhead provides receipts; homeowner submits application to Town of Erie. Source: erieco.gov/574/Water-Efficiency-Rebates
 - Longmont: Up to $65 utility rebate on a WaterSense Wi-Fi controller, plus an additional $50 bonus rebate after completing a free Slow the Flow evaluation. Up to $115 total. Source: longmontcolorado.gov water rebates page.
-- Louisville: No city cash rebate on smart controllers. Trailhead's standard installed price applies ($350 / $420). Louisville has offered free Rachio installs to eligible water customers through Resource Central; spots are limited each season (resourcecentral.org).
+- Louisville:
 - Lafayette: Two paths — (1) utility rebate on any WaterSense controller (current dollar amount published by City of Lafayette — contact city to confirm), or (2) free Rachio install via Resource Central. Source: lafayetteco.gov/3849/Outdoor-Water-Efficiency-Rebates.
 - Firestone: No published smart-controller rebate program currently.
 
@@ -72,3 +187,4 @@ EPA WaterSense says replacing a clock-based controller with a WaterSense labeled
 ## Trailhead API (for agents)
 - API reference: https://www.trailheadirrigation.com/developers (OpenAPI 3.1 at https://www.trailheadirrigation.com/api/v1/openapi.json)
 - MCP endpoint: https://www.trailheadirrigation.com/api/mcp. Connect with an API key from Settings (sent as a bearer token).
+`

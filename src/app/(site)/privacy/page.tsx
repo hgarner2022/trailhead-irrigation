@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { loadSiteFacts } from "@/lib/site/facts"
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "June 12, 2026"
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
+  const { company } = await loadSiteFacts()
   return (
     <>
       <script
@@ -44,7 +46,7 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-foreground mt-6">1. Who we are</h2>
           <p>
-            Trailhead Lawn &amp; Irrigation LLC is a licensed and insured sprinkler contractor based in Erie, Colorado, serving homeowners across Erie, Longmont, Louisville, Lafayette, Firestone, and the surrounding Weld County area. Our business address is 137 Morgan Circle North, Erie, CO 80516.
+            {`Trailhead Lawn & Irrigation LLC is a licensed and insured sprinkler contractor based in Erie, Colorado, serving homeowners across Erie, Longmont, Louisville, Lafayette, Firestone, and the surrounding Weld County area. Our business address is ${company.addressLine}.`}
           </p>
 
           <h2 className="text-2xl font-bold text-foreground mt-6">2. Information we collect</h2>
@@ -83,7 +85,7 @@ export default function PrivacyPage() {
             <strong className="text-foreground">Opt-out.</strong> You can opt out of SMS communications at any time by replying <strong className="text-foreground">STOP</strong> to any message you receive from us. You will receive a confirmation message that you have been unsubscribed and will not receive further messages.
           </p>
           <p>
-            <strong className="text-foreground">Help.</strong> Reply <strong className="text-foreground">HELP</strong> to any message for assistance, or contact us directly at {PHONE_DISPLAY} or ryan@trailheadirrigation.com.
+            <strong className="text-foreground">Help.</strong> Reply <strong className="text-foreground">HELP</strong> to any message for assistance, or contact us directly at {company.phoneDisplay}{` or ${company.email}.`}
           </p>
           <p>
             <strong className="text-foreground">No third-party sharing of SMS data.</strong> We will not share your phone number, SMS opt-in status, or any text message content with third parties or affiliates for marketing or promotional purposes. We share this information only with the platform providers and carriers necessary to deliver our messages to you, including Jobber Software Inc., which we use to send and manage service-related text messages.
@@ -115,7 +117,7 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-foreground mt-6">8. Your choices and Colorado privacy rights</h2>
           <p>
-            Colorado residents have certain rights under the Colorado Privacy Act, including the right to access, correct, or delete personal data we hold about you, and the right to opt out of targeted advertising or the sale of personal data. We do not sell your personal data. To exercise any of these rights, contact us at ryan@trailheadirrigation.com.
+            {`Colorado residents have certain rights under the Colorado Privacy Act, including the right to access, correct, or delete personal data we hold about you, and the right to opt out of targeted advertising or the sale of personal data. We do not sell your personal data. To exercise any of these rights, contact us at ${company.email}.`}
           </p>
           <p>
             You can opt out of SMS messages at any time by replying STOP. You can unsubscribe from email communications by replying or contacting us. You can ask us to delete your records by contacting us directly, subject to our legal record-keeping obligations.
@@ -142,9 +144,9 @@ export default function PrivacyPage() {
           </p>
           <ul className="list-disc pl-6 flex flex-col gap-2">
             <li><strong className="text-foreground">Trailhead Lawn &amp; Irrigation LLC</strong></li>
-            <li>137 Morgan Circle North, Erie, CO 80516</li>
-            <li>Phone: <a href={PHONE_TEL} className="text-primary hover:underline">{PHONE_DISPLAY}</a></li>
-            <li>Email: <a href="mailto:ryan@trailheadirrigation.com" className="text-primary hover:underline">ryan@trailheadirrigation.com</a></li>
+            <li>{company.addressLine}</li>
+            <li>Phone: <a href={company.phoneTel} className="text-primary hover:underline">{company.phoneDisplay}</a></li>
+            <li>Email: <a href={`mailto:${company.email}`} className="text-primary hover:underline">{company.email}</a></li>
           </ul>
         </div>
       </section>
