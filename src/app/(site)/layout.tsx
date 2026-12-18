@@ -3,6 +3,8 @@ import "../globals.css"
 import { Header } from "@/components/sections/Header"
 import { Footer } from "@/components/sections/Footer"
 import { StickyBar } from "@/components/sections/StickyBar"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
@@ -68,6 +70,8 @@ export default async function RootLayout({
 }>) {
   // The company's details and the prices (Settings), read once when the page is built or revalidated; see src/lib/site/facts.ts.
   const { company, prices } = await loadSiteFacts()
+  // Book Online in the header, the phone bar and the footer, through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   return (
     <html lang="en" className={fontClassName}>
       <head>
@@ -81,10 +85,10 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} />
+        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} />
         {children}
-        <StickyBar company={{ phoneTel: company.phoneTel }} />
-        <Footer company={company} />
+        <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} />
+        <Footer company={company} bookHref={bookLink(book)} />
         <Analytics />
         <ConversionTracking />
         <GoogleAnalytics />

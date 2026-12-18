@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { Menu, X, ChevronDown } from "lucide-react"
 import { SeasonalPill } from "@/components/sections/SeasonalPill"
 import type { Company } from "@/lib/settings/company"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import {
   CITY_LINKS,
   PRIMARY_LINKS,
@@ -21,6 +22,8 @@ import {
 // Dropdowns are hand-rolled rather than a Radix NavigationMenu so the panel
 // markup (and its links) is always in the server HTML; Radix unmounts closed
 // panels. Hover and click open, Escape / focus-out / mouse-leave close.
+
+const HEADER_BOOK_OFF = { online: bookLink(BOOK_LINKS_OFF), turnOn: bookLink(BOOK_LINKS_OFF, "spring-turn-on") }
 
 function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/" && pathname.startsWith(href))
@@ -85,8 +88,11 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
   )
 }
 
-/** The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. */
-export function Header({ company }: { company: Pick<Company, "phoneDisplay" | "phoneTel"> }) {
+/**
+ * The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. So do the booking links
+ * (`bookLink`, src/lib/booking-links.ts): Book Online and the spring chip's turn-on, /book while APP_BOOKING_LINKS is off.
+ */
+export function Header({ company, book = HEADER_BOOK_OFF }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string } }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
 
@@ -163,7 +169,7 @@ export function Header({ company }: { company: Pick<Company, "phoneDisplay" | "p
                 <a href={company.phoneTel} className="text-sm font-semibold text-navy hover:text-primary transition-colors whitespace-nowrap">
                   {company.phoneDisplay}
                 </a>
-                <Link href="/book" className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 text-sm")}>
+                <Link href={book.online} className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 text-sm")}>
                   Book Online
                 </Link>
               </div>
@@ -213,7 +219,7 @@ export function Header({ company }: { company: Pick<Company, "phoneDisplay" | "p
             if ((e.target as HTMLElement).closest("a")) setMobileOpen(false)
           }}
         >
-          <SeasonalPill className="w-fit" />
+          <SeasonalPill className="w-fit" turnOnHref={book.turnOn} />
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Services</h3>
             <ul className="flex flex-col">

@@ -14,6 +14,8 @@ import { checkoutEnabled } from "@/lib/flags"
 import { seasonPassTable } from "@/lib/season-pass"
 import { type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // Every price is the turn-on, inspection and blowout rows Settings edits (`loadSiteFacts`), the same the checkout charges; revalidated daily.
 export const revalidate = 86400
@@ -76,6 +78,9 @@ const PASS_REVIEWS = reviewsFor("value", 3)
 
 export default async function SeasonPassPage() {
   const p = (await loadSiteFacts()).prices
+  // The card's button, through the one booking helper (src/lib/booking-links.ts): today the checkout (SEASON_PASS_CHECKOUT) or /contact; with
+  // APP_BOOKING_LINKS on, the booking form's Season Pass. The checkout and the form open on the zones chosen; /contact does not take them.
+  const reserve = bookLink(await loadBookLinks(), "season-pass", { today: checkoutEnabled() ? "/season-pass/checkout" : "/contact" })
   const FAQS = faqs(p)
   const schema = {
     "@context": "https://schema.org",
@@ -143,7 +148,7 @@ export default async function SeasonPassPage() {
                 Pass customers pick their October blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.
               </p>
             </div>
-            <SeasonPassCalculator ctaHref={checkoutEnabled() ? "/season-pass/checkout" : "/contact"} carryZones={checkoutEnabled()} ctaLabel="Reserve my season" visits={p.passVisits} />
+            <SeasonPassCalculator ctaHref={reserve} carryZones={reserve !== "/contact"} ctaLabel="Reserve my season" visits={p.passVisits} />
           </div>
         </div>
       </section>

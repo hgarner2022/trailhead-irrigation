@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import type { LucideIcon } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
@@ -22,7 +23,7 @@ type ServicePriceCardProps = {
   features: string[]
   /** Small note in muted color above the CTA (e.g. "Materials not included if repairs are needed."). */
   footnote?: string
-  /** Booking link. Defaults to /book. */
+  /** Booking link: the one booking helper's (`bookLink`, src/lib/booking-links.ts), handed in by the page. Defaults to today's, /book. */
   bookHref?: string
   /** CTA button text. Defaults to "Book Online". */
   ctaLabel?: string
@@ -44,7 +45,7 @@ export function ServicePriceCard({
   perZoneNote,
   features,
   footnote,
-  bookHref = "/book",
+  bookHref = bookLink(BOOK_LINKS_OFF),
   ctaLabel = "Book Online",
   learnMoreLink,
   className,

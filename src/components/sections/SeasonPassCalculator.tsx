@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { CheckList } from "@/components/sections/CheckList"
 import { cn } from "@/lib/utils"
+import { withZones } from "@/lib/booking-links"
 import {
   type SeasonPassVisit,
   MAX_ZONES,
@@ -35,7 +36,7 @@ export function SeasonPassCalculator({
   className?: string
   ctaHref?: string
   ctaLabel?: string
-  /** add the chosen zone count to the link (`?zones=8`), for the checkout, which opens on it */
+  /** add the chosen zone count to the link (`?zones=8`, `&zones=8` after a service), for the checkout or the booking form, which open on it */
   carryZones?: boolean
   /** the pass's visits priced from the service rows; the defaults when left out */
   visits?: readonly SeasonPassVisit[]
@@ -103,7 +104,7 @@ export function SeasonPassCalculator({
             ))}
           />
         </div>
-        <Link href={carryZones ? `${ctaHref}?zones=${zones}` : ctaHref} className={cn(buttonVariants({ size: "lg" }), "mt-auto w-full")}>
+        <Link href={carryZones ? withZones(ctaHref, zones) : ctaHref} className={cn(buttonVariants({ size: "lg" }), "mt-auto w-full")}>
           {ctaLabel}
         </Link>
       </CardContent>

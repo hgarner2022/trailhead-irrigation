@@ -9,6 +9,8 @@ import Image from "next/image"
 import { ArrowLeft } from "lucide-react"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink, bookLinkForPath, type BookLinks } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 import { blogPostJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 
 export function generateStaticParams() {
@@ -78,7 +80,8 @@ function slugify(text: string): string {
     .replace(/(^-|-$)/g, "")
 }
 
-function renderInlineFormatting(text: string) {
+// A booking link inside a post's words (`/book`, `/book?service=winterization`) goes through the one booking helper like every button.
+function renderInlineFormatting(text: string, book: BookLinks) {
   const parts = text.split(/(\*\*.*?\*\*|\[[^\]]+\]\([^)]+\))/g)
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
@@ -90,7 +93,8 @@ function renderInlineFormatting(text: string) {
     }
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
     if (linkMatch) {
-      const [, label, href] = linkMatch
+      const [, label, written] = linkMatch
+      const href = bookLinkForPath(book, written)
       const isExternal = /^https?:\/\//.test(href)
       if (isExternal) {
         return (
@@ -136,6 +140,7 @@ export default async function BlogPostPage({
 }) {
   // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
   const { company } = await loadSiteFacts()
+  const book = await loadBookLinks()
   const { slug } = await params
   const post = getBlogPost(slug)
   if (!post) notFound()
@@ -276,7 +281,7 @@ export default async function BlogPostPage({
                 >
                   {items.map((item, j) => (
                     <li key={j} className="text-muted-foreground">
-                      {renderInlineFormatting(item)}
+                      {renderInlineFormatting(item, book)}
                     </li>
                   ))}
                 </ul>
@@ -293,7 +298,7 @@ export default async function BlogPostPage({
                 >
                   {items.map((item, j) => (
                     <li key={j} className="text-muted-foreground">
-                      {renderInlineFormatting(item)}
+                      {renderInlineFormatting(item, book)}
                     </li>
                   ))}
                 </ol>
@@ -304,7 +309,7 @@ export default async function BlogPostPage({
                 key={i}
                 className="text-muted-foreground leading-relaxed"
               >
-                {renderInlineFormatting(block)}
+                {renderInlineFormatting(block, book)}
               </p>
             )
           })}
@@ -350,7 +355,7 @@ export default async function BlogPostPage({
           />
           <div className="flex gap-3">
             <Link
-              href="/book"
+              href={bookLink(book)}
               className={buttonVariants()}
             >
               Book Online

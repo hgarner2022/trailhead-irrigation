@@ -4,6 +4,7 @@ import { useState, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import Link from "next/link"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import {
@@ -75,7 +76,8 @@ function calculateWaterCost(
 }
 
 /** `rachio` is the installed price of each Rachio service row (Settings, Services; `Prices.rachio`), handed in by the page from `loadSiteFacts`. */
-export function WaterSavingsCalculator({ rachio }: { rachio: { controller8Zone: number; controller16Zone: number } }) {
+/** `bookHref` is the one booking helper's link (src/lib/booking-links.ts), handed in by the page; /book while APP_BOOKING_LINKS is off. */
+export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }: { rachio: { controller8Zone: number; controller16Zone: number }; bookHref?: string }) {
   const [city, setCity] = useState("erie")
   const [zones, setZones] = useState(8)
   const [hasSmartController, setHasSmartController] = useState(false)
@@ -268,7 +270,7 @@ export function WaterSavingsCalculator({ rachio }: { rachio: { controller8Zone: 
                   </div>
 
                   <Link
-                    href="/book"
+                    href={bookHref}
                     className={cn(buttonVariants({ size: "lg" }), "mt-2 w-full")}
                   >
                     Book Online
@@ -288,7 +290,7 @@ export function WaterSavingsCalculator({ rachio }: { rachio: { controller8Zone: 
                     to look for savings.
                   </p>
                   <Link
-                    href="/book"
+                    href={bookHref}
                     className={cn(buttonVariants(), "mt-2")}
                   >
                     Book Online

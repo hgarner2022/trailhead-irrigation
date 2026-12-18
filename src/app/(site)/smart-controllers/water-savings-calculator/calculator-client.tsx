@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { Sparkles, Droplets, DollarSign, AlertTriangle, Layers } from "lucide-react"
 
@@ -33,7 +34,8 @@ const LAWN_PRESETS = [
 ]
 
 /** `rachio` is the installed price of each Rachio service row (Settings, Services), handed in by the page from `loadSiteFacts`. */
-export function CalculatorClient({ rachio }: { rachio: { controller8Zone: number; controller16Zone: number } }) {
+/** `bookHref` is the one booking helper's link (src/lib/booking-links.ts), handed in by the page; /book while APP_BOOKING_LINKS is off. */
+export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }: { rachio: { controller8Zone: number; controller16Zone: number }; bookHref?: string }) {
   const [sqft, setSqft] = useState<number>(3500)
 
   const result = useMemo(() => {
@@ -164,7 +166,7 @@ export function CalculatorClient({ rachio }: { rachio: { controller8Zone: number
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Link
-                href="/book"
+                href={bookHref}
                 className={cn(buttonVariants({ size: "lg" }), "flex-1")}
               >
                 Book Online

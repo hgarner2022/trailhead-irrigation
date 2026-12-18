@@ -14,6 +14,8 @@ import {
 } from "@/lib/rachio-data"
 import { getCityData } from "@/lib/city-data"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 import { FaqList } from "@/components/sections/FaqList"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { StepList } from "@/components/sections/StepList"
@@ -68,6 +70,8 @@ export default async function SmartControllerCityPage({
   const cityMeta = getCityData(slug) // optional, provides soil, restrictions, etc.
 
   // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`).
+  // Book Online opens the Rachio install through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const { rachio } = (await loadSiteFacts()).prices
   const est8 = estimateNetCost(program, 8, rachio)
   const est16 = estimateNetCost(program, 16, rachio)
@@ -322,7 +326,7 @@ export default async function SmartControllerCityPage({
           </div>
 
           <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
-            <Link href="/book" className={buttonVariants({ size: "lg" })}>
+            <Link href={bookLink(book, "rachio-install")} className={buttonVariants({ size: "lg" })}>
               Book Online
             </Link>
             <Link

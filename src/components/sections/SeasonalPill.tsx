@@ -1,20 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import { useSyncExternalStore } from "react"
+import { useCallback, useSyncExternalStore } from "react"
 import { cn } from "@/lib/utils"
 import { getSeasonalPromo } from "@/lib/nav"
 
 const noopSubscribe = () => () => {}
-const promoKey = () => {
-  const p = getSeasonalPromo(new Date())
-  return `${p.href}|${p.label}`
-}
 
 // Resolved on the client so a page built in one month never shows a stale
 // promo. The server snapshot is empty, which is the sanctioned way to let
 // server and client render differently without a hydration mismatch.
-export function SeasonalPill({ className, onDark }: { className?: string; onDark?: boolean }) {
+// The spring chip books a turn-on: `turnOnHref` is the one booking helper's link (src/lib/booking-links.ts), handed in by a server parent; the
+// Jobber page when none is given.
+export function SeasonalPill({ className, onDark, turnOnHref }: { className?: string; onDark?: boolean; turnOnHref?: string }) {
+  const promoKey = useCallback(() => {
+    const p = getSeasonalPromo(new Date(), turnOnHref)
+    return `${p.href}|${p.label}`
+  }, [turnOnHref])
   const key = useSyncExternalStore(noopSubscribe, promoKey, () => "")
   if (!key) return null
   const [href, label] = key.split("|")

@@ -12,6 +12,8 @@ import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/se
 import { pickReviews } from "@/lib/reviews"
 import { FREEZE_STATIONS, FREEZE_DATA_GENERATED, type FreezeStation } from "@/lib/freeze-data"
 import { cn } from "@/lib/utils"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 export const metadata: Metadata = {
   title: "First Freeze Dates Near Erie, CO, by Year",
@@ -144,7 +146,9 @@ function Cell({ y }: { y?: { firstFrost: string | null; hardFreeze: string | nul
   )
 }
 
-export default function FirstFreezeDatesPage() {
+export default async function FirstFreezeDatesPage() {
+  // Book Online opens the blowout through the one booking helper (src/lib/booking-links.ts): /book?service=winterization while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -236,7 +240,7 @@ export default function FirstFreezeDatesPage() {
                 </dl>
                 <p className="mt-4 text-xs text-muted-foreground">Data checked {long(FREEZE_DATA_GENERATED)}.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href="/book?service=winterization" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                  <Link href={bookLink(book, "winterization")} className={buttonVariants({ size: "lg", className: "w-full" })}>
                     Book Online
                   </Link>
                 </div>

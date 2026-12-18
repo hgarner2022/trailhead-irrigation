@@ -13,6 +13,8 @@ import { breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, siteConfig } from "@/lib/se
 import { FaqList } from "@/components/sections/FaqList"
 import { CITY_DATA, cityFaqs, getCityData } from "@/lib/city-data"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 export function generateStaticParams() {
   return CITY_DATA.map((city) => ({ city: city.slug }))
@@ -99,7 +101,7 @@ export default async function CityPage({
         title={`Sprinkler service in ${data.name}, Colorado`}
         description={`Repairs, spring turn-ons, fall blowouts and new systems for ${data.name} yards.`}
       >
-        <SeasonalPill onDark />
+        <SeasonalPill onDark turnOnHref={bookLink(await loadBookLinks(), "spring-turn-on")} />
       </PageBanner>
       {/* Watering rules, backflow, provider, rebate */}
       <CityLocalSign data={data} />

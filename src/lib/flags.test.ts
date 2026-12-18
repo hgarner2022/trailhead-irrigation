@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { bookingEnabled, bookingFormEnabled, checkoutEnabled } from "./flags"
+import { bookingEnabled, bookingFormEnabled, bookingLinksEnabled, checkoutEnabled } from "./flags"
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -47,5 +47,19 @@ describe("bookingFormEnabled", () => {
     vi.stubEnv("APP_BOOKING_FORM", "")
     expect(bookingEnabled()).toBe(true)
     expect(bookingFormEnabled()).toBe(false)
+  })
+})
+
+describe("bookingLinksEnabled", () => {
+  it("is on only for \"on\", and only while the form itself is on (never a button to a not-found page)", () => {
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+    for (const v of ["", "true", "1", "off"]) {
+      vi.stubEnv("APP_BOOKING_LINKS", v)
+      expect(bookingLinksEnabled(), v).toBe(false)
+    }
+    vi.stubEnv("APP_BOOKING_LINKS", "on")
+    expect(bookingLinksEnabled()).toBe(true)
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    expect(bookingLinksEnabled()).toBe(false)
   })
 })

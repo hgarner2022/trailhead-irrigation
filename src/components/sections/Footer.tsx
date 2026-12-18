@@ -5,15 +5,17 @@ import { Phone, Mail, MapPin } from "lucide-react"
 import { AccountLink } from "@/components/sections/AccountLink"
 import type { Company } from "@/lib/settings/company"
 import { CITY_LINKS, PRIMARY_LINKS, RESOURCE_LINKS, SERVICES } from "@/lib/nav"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 
 // Every link the header keeps inside a dropdown is rendered here as plain
 // HTML. This is the crawlable copy of the navigation; see src/lib/nav.ts.
 
-const COMPANY_LINKS = [
+/** Book Online is the one booking helper's plain link (src/lib/booking-links.ts), handed in by the layout; /book while APP_BOOKING_LINKS is off. */
+const companyLinks = (bookHref: string) => [
   ...PRIMARY_LINKS,
   { label: "All Services", href: "/services" },
   ...RESOURCE_LINKS,
-  { label: "Book Online", href: "/book" },
+  { label: "Book Online", href: bookHref },
   { label: "Contact", href: "/contact" },
 ]
 
@@ -38,7 +40,7 @@ function FooterLinks({ heading, links, account }: { heading: string; links: { la
 }
 
 /** The phone, email and address are the company's (Settings, Company settings), read by the layout through `loadSiteFacts` and handed in. */
-export function Footer({ company }: { company: Company }) {
+export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { company: Company; bookHref?: string }) {
   return (
     <footer className="bg-charcoal text-white" role="contentinfo" aria-label="Site footer">
       <div className="container-padding-x mx-auto max-w-7xl section-padding-y">
@@ -71,7 +73,7 @@ export function Footer({ company }: { company: Company }) {
 
             <FooterLinks heading="Services" links={SERVICES} />
             <FooterLinks heading="Service areas" links={CITY_LINKS} />
-            <FooterLinks heading="Company" links={COMPANY_LINKS} account />
+            <FooterLinks heading="Company" links={companyLinks(bookHref)} account />
           </div>
 
           <Separator className="bg-white/10" />

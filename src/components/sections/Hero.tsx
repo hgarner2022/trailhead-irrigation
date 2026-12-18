@@ -3,6 +3,8 @@ import { cn } from "@/lib/utils"
 import Image from "next/image"
 import Link from "next/link"
 import { SeasonalPill } from "@/components/sections/SeasonalPill"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // The tagline is display text; the H1 is still the keyword sentence. Google
 // reads tags, not font sizes, so search gets its sentence and people get a
@@ -59,7 +61,9 @@ export function heroSeason(date: Date) {
   }
 }
 
-export function Hero() {
+export async function Hero() {
+  // Book Online and the spring chip go through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const season = heroSeason(new Date())
   return (
     <section className="relative flex items-end min-h-[560px] md:min-h-[640px] lg:min-h-[720px]" aria-labelledby="hero-heading">
@@ -87,7 +91,7 @@ export function Hero() {
         <div className="flex flex-col gap-5 max-w-2xl">
           {/* The chip is desktop-only; on a phone it is the first line of the
               mobile menu, and the hero has to stay short. */}
-          <SeasonalPill onDark className="order-first hidden md:flex w-fit" />
+          <SeasonalPill onDark className="order-first hidden md:flex w-fit" turnOnHref={bookLink(book, "spring-turn-on")} />
           {/* The H1 comes first in the DOM so search engines read it before the
               tagline; `order-first` on the tagline keeps it visually on top. */}
           <h1
@@ -109,7 +113,7 @@ export function Hero() {
               so the hero carries no buttons there: one Book Online on screen,
               not two. Desktop has no sticky bar, so it gets both buttons. */}
           <div className="hidden lg:flex flex-row gap-3 mt-1">
-            <Link href="/book" className={buttonVariants({ size: "lg" })}>
+            <Link href={bookLink(book)} className={buttonVariants({ size: "lg" })}>
               Book Online
             </Link>
             <Link
