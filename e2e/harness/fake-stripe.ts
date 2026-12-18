@@ -15,6 +15,8 @@ let counter = 0
 
 /** The Checkout Sessions the app opened, as Stripe would answer them when asked again: open and unpaid until a spec says the pretend customer paid (`paySession`). */
 const sessions = new Map<string, Record<string, unknown>>()
+/** Off-session payments made, by idempotency key. */
+const charged = new Map<string, Record<string, unknown>>()
 
 /** The pretend customer paid on Stripe's page: the session reads complete and paid from now on, as `checkout.sessions.retrieve` would answer it. */
 export function paySession(id: string, paymentIntent: string): boolean {
@@ -72,6 +74,20 @@ export async function fakeStripe(req: IncomingMessage, res: ServerResponse): Pro
     const expired = { ...session, status: session.status === "complete" ? "complete" : "expired", url: null }
     sessions.set(closing[1]!, expired)
     return json(res, 200, expired), true
+  }
+  // An off-session charge of the card on file (an invoice's one tap): succeeds, and the same idempotency key answers the same payment, as Stripe does.
+  if (req.method === "POST" && path === "/payment_intents") {
+    const key = String(req.headers["idempotency-key"] ?? "")
+    const known = key ? charged.get(key) : undefined
+    if (known) return json(res, 200, known), true
+    counter += 1
+    const made = {
+      id: `pi_test_e2e_${counter}`, object: "payment_intent", status: "succeeded", amount: Number(form.amount ?? 0), customer: form.customer ?? null, payment_method: form.payment_method ?? null,
+      metadata: Object.fromEntries(Object.entries(form).filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])),
+      latest_charge: { id: `ch_e2e_${counter}`, object: "charge", receipt_url: "https://pay.stripe.com/receipts/e2e-on-file" },
+    }
+    if (key) charged.set(key, made)
+    return json(res, 200, made), true
   }
   const intent = path.match(/^\/payment_intents\/(pi_[\w-]+)$/)
   if (req.method === "GET" && intent) {

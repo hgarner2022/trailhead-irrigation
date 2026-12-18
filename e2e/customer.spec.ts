@@ -120,6 +120,39 @@ test("a customer opens the pay link, is handed to Stripe, and the signed webhook
   await expect(page.getByText("$145").first()).toBeVisible()
 })
 
+// 3b. A customer with a card on file pays an open invoice in one tap: exactly the invoice's total, off-session, one payment, the invoice paid, the receipt.
+test("a customer with a card on file pays the invoice in one tap, once", async ({ page }) => {
+  const id = "cus_e2e_onfile"
+  const invoiceId = "inv_e2e_onfile"
+  const jobId = "job_e2e_onfile"
+  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone, stripe_customer_id, stripe_payment_method_id, card_brand, card_last4) values ($1, 'org_trailhead', 'Rosa', 'Lind', 'rosa.lind@e2e-customers.test', '+13035550120', 'cus_e2e_rosa', 'pm_e2e_rosa', 'visa', '4242')", [id])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, 'org_trailhead', $2, '14 Aspen Ct', 'Erie', 6)", [`prop_${id}`, id])
+  await sql("insert into job (id, organization_id, customer_id, property_id, source, sold_on) values ($1, 'org_trailhead', $2, $3, 'office', $4)", [jobId, id, `prop_${id}`, dayFromToday(-10)])
+  await sql("insert into line_item (id, organization_id, job_id, name, unit_price) values ('li_e2e_onfile', 'org_trailhead', $1, 'Repair', 160)", [jobId])
+  await sql(
+    "insert into invoice (id, organization_id, job_id, customer_id, number, lines, amount, tax, total, sent_on, due_on) values ($1, 'org_trailhead', $2, $3, 'INV-2026-0091', $4::jsonb, 160, 0, 160, $5, $6)",
+    [invoiceId, jobId, id, JSON.stringify([{ name: "Repair", description: null, quantity: 1, unitPrice: 160, taxable: false, visitId: null }]), dayFromToday(-1), dayFromToday(13)],
+  )
+
+  await page.goto(payLink(invoiceId))
+  await expect(page.getByRole("button", { name: "Use a different card" })).toBeVisible()
+  await page.getByRole("button", { name: "Pay $160 with Visa ending 4242" }).click()
+  await page.waitForURL(new RegExp(`/pay/${invoiceId}/paid$`))
+
+  const charges = (await stripeCalls()).filter((c) => c.path === "/v1/payment_intents" && c.form["metadata[invoiceId]"] === invoiceId)
+  expect(charges).toHaveLength(1)
+  expect(charges[0]!.form).toMatchObject({ amount: "16000", customer: "cus_e2e_rosa", payment_method: "pm_e2e_rosa", off_session: "true", confirm: "true", "metadata[purpose]": "invoice-card" })
+  const payments = await sql<{ amount: number; method: string }>("select amount, method from charge where job_id = $1", [jobId])
+  expect(payments).toEqual([{ amount: 160, method: "card_on_file" }])
+  expect((await sql<{ paid_on: string | null }>("select paid_on::text from invoice where id = $1", [invoiceId]))[0]?.paid_on).not.toBeNull()
+  expect(await sql("select id from message_log where customer_id = $1 and kind = 'receipt'", [id])).toHaveLength(1)
+
+  // The same link now says it is paid, with no button to pay again.
+  await page.goto(payLink(invoiceId))
+  await expect(page.locator("[data-slot=pay-paid]")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Pay \$160/ })).toHaveCount(0)
+})
+
 // 9. A customer opens the link in a quote's text, with no sign-in, and approves: the quote becomes a job exactly once and Home shows it.
 // The office screens for making and sending a quote are not built yet (the handler tests walk them), so the sent quote is written the way `quotes.send` leaves it: lines frozen, sent today.
 test("a customer opens a quote's signed link, approves it, and the office sees the job and a Home row", async ({ page, browser }) => {

@@ -50,10 +50,10 @@ export const SavedCardLaptop: Story = { ...laptop, args: { bill: saved } }
 export const SavedCardPhone: Story = { ...phone, args: { bill: saved } }
 
 /** 1c. The card on file was declined: the account's sentence under the buttons, and "Use a different card" still opens the card form. */
-const declinedTap = fn(async () => ({ message: "Your card didn't go through." }))
+const declinedTap = async () => ({ message: "Your card didn't go through." })
 export const SavedCardDeclinedPhone: Story = {
   ...phone,
-  args: { bill: saved, payWithSavedAction: declinedTap },
+  render: () => <PayScreen bill={saved} payAction={stub} payWithSavedAction={declinedTap} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await userEvent.click(await c.findByRole("button", { name: "Pay $145 with Visa ending 4242" }))
