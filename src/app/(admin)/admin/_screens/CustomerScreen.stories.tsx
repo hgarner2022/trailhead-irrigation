@@ -11,6 +11,7 @@ import type { VisitActions } from "./visit-actions-types"
 // out, a new customer with nothing yet, and a technician's view of the same customer. The page is the reviewed prototype's (`Admin/Customer page`); these show it with the live
 // buttons (New job, Send a text, Edit, Archive customer) and without what has no backend. Dec 16 2026: an archived customer (the banner and Unarchive), a customer marked
 // Do not service (the red tag, the box in Edit), the Archive dialog, its refusal while a job is open, and Contact by in the Consent card. Nothing is sent.
+// Dec 17 2026: Delete customer, under More only for a customer with nothing yet (`customers.delete`), its destructive confirmation and the API's refusal in the dialog.
 
 const meta = { title: "Screens/Customer page", parameters: { layout: "fullscreen", docs: { description: { component: "The Customer page as the live admin draws it, over fixtures in the shape the live loader builds." } } } } satisfies Meta
 export default meta
@@ -31,7 +32,7 @@ const renewedData = (): AdminData => {
   return { ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] }
 }
 
-function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean } = {}) {
+function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false, deletable = false, onDelete = ok }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean; /** `customers.get`'s `deletable`: nothing has happened, so Delete customer is offered */ deletable?: boolean; onDelete?: () => Promise<{ ok: true; data: undefined } | { ok: false; message: string }> } = {}) {
   const start = renewed ? renewedData() : jobsData
   const base: AdminData = paid ? { ...start, jobs: start.jobs!.map((j) => (j.id === paidJobId ? { ...j, customerId: "c-dana" } : j)) } : start
   const withNora: AdminData = id === "c-nora" ? { ...base, clients: [...base.clients, nora] } : base
@@ -39,11 +40,11 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   const client = data.clients.find((c) => c.id === id)!
   // Dana has texted back once: her reply sits in the Messages card as Replied by text (from the shared inbox, `conversations.get`)
   const replies = id === "c-dana" ? [{ id: "in-dana", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:20:00Z" }] : []
-  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], replies, createdAt: "2026-04-14T15:00:00Z", tech })
+  const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], replies, createdAt: "2026-04-14T15:00:00Z", tech, deletable })
   const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
-      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onRecordPayment: ok }) }} />
+      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onRecordPayment: ok, onDelete }) }} />
     </AdminShell>
   )
 }
@@ -142,5 +143,42 @@ export const TechMarked: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Archived Nov 6. New work brings them back.")).toBeInTheDocument()
     await expect(canvas.queryByRole("button", { name: "Unarchive" })).toBeNull()
+  },
+}
+
+const DELETE_WORDS = "Delete Nora Ortiz? Nothing has happened for this customer: no jobs, no messages, no payments. This cannot be undone."
+/** A customer with nothing yet: Delete customer is the destructive item under More, and opens the prototype's confirmation. */
+export const DeleteCustomer: Story = {
+  name: "Delete customer",
+  globals: laptop,
+  render: () => render("c-nora", false, [], { deletable: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete customer" }))
+    await expect(await screen.findByText(DELETE_WORDS)).toBeInTheDocument()
+    await expect(screen.getByRole("button", { name: "Delete customer" })).toBeInTheDocument()
+  },
+}
+export const DeleteCustomerPhone: Story = { name: "Delete customer, phone", globals: phone, render: () => render("c-nora", false, [], { deletable: true, dialog: "delete" }), play: async () => expect(await screen.findByText(DELETE_WORDS)).toBeInTheDocument() }
+/** The API reads the rule again at the press: a customer who got something since the page was drawn is refused, in its words, inside the dialog. */
+export const DeleteRefused: Story = {
+  name: "Delete customer, refused",
+  globals: laptop,
+  render: () => render("c-nora", false, [], { deletable: true, dialog: "delete", onDelete: async () => ({ ok: false as const, message: "Only a customer with nothing yet can be deleted: no jobs, no messages, no payments. Archive the customer instead." }) }),
+  play: async ({ userEvent }) => {
+    await userEvent.click(await screen.findByRole("button", { name: "Delete customer" }))
+    await expect(await screen.findByText(/^Only a customer with nothing yet can be deleted/)).toBeInTheDocument()
+  },
+}
+/** A customer with work: no Delete customer anywhere. */
+export const NoDeleteWithHistory: Story = {
+  name: "Customer with jobs, no Delete",
+  globals: laptop,
+  render: () => render("c-dana", false, [invoice]),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "More" }))
+    await expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeInTheDocument()
+    await expect(screen.queryByRole("menuitem", { name: "Delete customer" })).toBeNull()
+    await userEvent.keyboard("{Escape}")
   },
 }

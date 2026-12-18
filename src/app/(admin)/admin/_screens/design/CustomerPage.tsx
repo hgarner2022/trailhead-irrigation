@@ -32,7 +32,7 @@ import { ConsentCard } from "./ConsentCard"
 import { SeasonPassCard } from "./CustomerPassCard"
 import { CustomerBilling } from "./CustomerBilling"
 import { LiveCollect, LiveRefund, type RecordPayment } from "./CustomerMoneyDialogs"
-import { CollectDialog, CopyDialog, EditDetailsDialog, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
+import { CollectDialog, CopyDialog, EditDetailsDialog, LiveDelete, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
 import { MessagesTable, JobsTable } from "./CustomerTables"
 import { cardLinkCopy, deleteCustomerCopy, mergeCopy, refundCopy } from "./confirm-copy"
 import { AS_OF, STATUS_PILL, type CustomerPageData } from "./customer-fixtures"
@@ -63,7 +63,8 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, Delete, the customer's own Photos, and the consent switches). Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
+ * yet stays out (Merge, the customer's own Photos, and the consent switches). Since Dec 17 2026: Delete customer (`onDelete`, `customers.delete`), offered as in the
+ * prototype only while nothing has happened (`untouched`, from `customers.get`'s `deletable`), then the Customers list with the prototype's toast. Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
  * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
 export interface LiveCustomer {
@@ -85,6 +86,8 @@ export interface LiveCustomer {
   onUnarchive?: () => Promise<Outcome>
   /** the Consent card's Contact by (`customers.setContactBy`) */
   onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
+  /** Delete customer (`customers.delete`): only a customer with nothing yet; absent for a technician */
+  onDelete?: () => Promise<Outcome>
 }
 
 const scrollTo = (id: string) => () => {
@@ -154,7 +157,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive), canCollect: Boolean(live?.onRecordPayment && d.collect) })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId), canArchive: Boolean(live?.onArchive), canDelete: Boolean(live?.onDelete), canCollect: Boolean(live?.onRecordPayment && d.collect) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -284,7 +287,8 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         />
       )}
       {dialog === "merge" && <MergeDialog d={d} others={["Andrea Daltons (duplicate)", "A. Dalton"]} copy={(o) => mergeCopy(d.name, o)} onClose={close} onDone={(o) => toast(`Merged ${o} into ${d.name}`)} />}
-      {dialog === "delete" && <CopyDialog copy={deleteCustomerCopy(d.name)} onClose={close} onDone={() => toast(`Deleted ${d.name}`)} />}
+      {dialog === "delete" && !live && <CopyDialog copy={deleteCustomerCopy(d.name)} onClose={close} onDone={() => toast(`Deleted ${d.name}`)} />}
+      {dialog === "delete" && live?.onDelete && <LiveDelete name={d.name} remove={live.onDelete} onClose={close} onDeleted={() => (toast(`Deleted ${d.name}`), router.push("/admin/customers"))} />}
     </>
   )
 }

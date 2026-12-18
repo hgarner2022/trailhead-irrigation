@@ -1,6 +1,6 @@
 // The customer page's header actions, pure (docs/plans/2026-11-30-panels-to-pages-plan.md, table 1, "Footer actions"). What is live today: New job,
 // Send a message, Call (the shipped panel's `tel:` button), Edit, Sell a Season Pass, Send card link and Archive customer (Dec 16 2026, `canArchive`). What has no backend yet stays behind `unbuilt`
-// (decision 2): Merge and Delete customer; New quote is live since Dec 16 2026 (a technician has it too: they may quote a customer they see); Collect payment is live since
+// (decision 2): Merge; Delete customer is live since Dec 17 2026 (`canDelete`, `customers.delete`, still only while nothing has happened); New quote is live since Dec 16 2026 (a technician has it too: they may quote a customer they see); Collect payment is live since
 // Dec 17 2026 (`canCollect`: the open invoice or the oldest complete, unpaid job, never for a technician).
 
 export type CustomerDialog = "archive" | "message" | "collect" | "card-link" | "refund" | "remind" | "edit" | "merge" | "delete" | "new-job" | "sell-pass" | null
@@ -27,6 +27,8 @@ export interface CustomerHeaderFacts {
   /** the live admin: New job and Sell a Season Pass open the New job sheet on the page, the message is the live text, New quote opens the Quotes list's sheet with this customer (`quotes.create`), and Send card link needs a pass to hang on (`canCardLink`) */
   live?: boolean
   canCardLink?: boolean
+  /** the live admin has Delete customer behind it (`customers.delete`); offered, as in the prototype, only while `untouched` */
+  canDelete?: boolean
   /** the live admin has Archive customer behind it (`customers.archive`) */
   canArchive?: boolean
   /** the live admin has something to collect and the action behind it (`payments.record` on that job, Dec 17 2026) */
@@ -64,6 +66,6 @@ export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
     primary: f.live ? { label: "New job", dialog: "new-job" } : { label: "New job", href: `/admin/jobs?new=1&customer=${f.id}` },
     secondary,
     more,
-    destructive: f.unbuilt && f.untouched && !f.tech ? { label: "Delete customer", dialog: "delete" } : undefined,
+    destructive: (f.unbuilt || f.canDelete) && f.untouched && !f.tech ? { label: "Delete customer", dialog: "delete" } : undefined,
   }
 }

@@ -15,6 +15,7 @@ import { canSeeContact, canSeeYard, idInput, iso, today } from "../shared"
 import { admitCreated, assertSees, canSeeRow, inScope, isTech } from "../visible"
 import { hasScope } from "@/lib/auth/principal"
 import { customerHasCard } from "@/lib/customer/card"
+import { deleteBlocked } from "@/lib/customers/deletable"
 import { ConsentOut, consentInput, CustomerDetail, CustomerListItem, CustomerOut, customerFields, propertyInput } from "./schemas"
 import { loadJobKinds } from "@/lib/jobs/kind-load"
 import { jobTotal, linesOfVisit, visitPrice } from "@/lib/jobs/lines"
@@ -221,6 +222,8 @@ export const customersGet = defineHandler({
       consent: consent ? consentOut(consent) : null,
       jobs: await jobsOf(ctx, row.id),
       events: await recentEvents(ctx, { customerId: row.id }, 50),
+      // the office's Delete customer is offered by the same rule `customers.delete` holds to at the moment of deletion
+      ...(hasScope(ctx.principal, "write") && !isTech(ctx) ? { deletable: (await deleteBlocked(ctx.db, ctx.organizationId, row.id)) === false } : {}),
     }
   },
 })
