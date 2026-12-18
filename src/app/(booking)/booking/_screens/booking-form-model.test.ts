@@ -95,9 +95,9 @@ describe("one catalogue, built on the backend rows", () => {
     expect(QUOTE_SERVICES.map((s) => s.key)).toEqual(["water-efficiency", "install", "big-repair", "lights"])
     expect([...SERVICES, ...QUOTE_SERVICES].some((s) => s.key === "aeration" || s.key === "consult")).toBe(false)
   })
-  it("reads prices from the backend: water efficiency and drip is $145, the repair visit $145", () => {
+  it("reads prices from the backend: water efficiency and drip is $145, repair $145 an hour", () => {
     expect(svc("water-efficiency").price).toBe("$145")
-    expect(svc("repair").price).toBe("$145")
+    expect(svc("repair").price).toBe("$145 an hour")
     // the installation is quote-only in the backend, so it is on the request path; flipped to Book a day it is a design visit with no price
     expect(QUOTE_SERVICES.find((s) => s.key === "install")?.price).toBe("")
     expect(bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable" })).find((s) => s.key === "install")?.price).toBe("Price set at the visit")
@@ -114,7 +114,9 @@ describe("the price and the review words", () => {
     expect(priceFor(svc("fall-blowout"), 6)).toBe(95)
     expect(priceFor(svc("fall-blowout"), 14)).toBe(175)
     expect(priceWords(svc("spring-turn-on"), 10)).toBe("$165")
-    expect(priceWords(svc("repair"), 6)).toBe("$145")
+    // an hourly rate is said as one (the price unit on the row); the amount stays the rate, a line for one hour
+    expect(priceWords(svc("repair"), 6)).toBe("$145 an hour")
+    expect(priceFor(svc("repair"), 6)).toBe(145)
   })
   it("sizes the start times to the zone count where the catalogue's length depends on it", () => {
     expect(svc("spring-turn-on").minutesFor?.(8)).toBe(60)

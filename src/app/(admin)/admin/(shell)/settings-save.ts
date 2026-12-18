@@ -69,7 +69,7 @@ async function updateOnePerson(ctx: Ctx, p: Person): Promise<void> {
 /** people.create takes no nulls: a field the person does not have is left out. */
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as T
 
-const SERVICE_FIELDS = ["name", "description", "price", "includedZones", "extraZonePrice", "slotMinutes", "taxable", "active", "bookable", "quoteOnly", "bookableFrom", "bookableTo"] as const
+const SERVICE_FIELDS = ["name", "description", "price", "priceUnit", "includedZones", "extraZonePrice", "slotMinutes", "taxable", "active", "bookable", "quoteOnly", "bookableFrom", "bookableTo"] as const
 /** The fields a service can have cleared: the screen holds null for them and the API takes null. */
 const CLEARABLE = new Set<string>(["description", "bookableFrom", "bookableTo"])
 

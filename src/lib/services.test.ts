@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { SERVICES, SERVICE_LIST, serviceCost, serviceFor } from "./services"
+import { SERVICES, SERVICE_LIST, priceRuleWords, serviceCost, serviceFor } from "./services"
 import { MAX_ZONES, MIN_ZONES, SEASON_PASS_VISITS, visitPrice } from "./season-pass"
 import { RACHIO_PRICING } from "./rachio-data"
 
@@ -44,5 +44,24 @@ describe("SERVICES", () => {
 
   it("has unique keys", () => {
     expect(new Set(SERVICE_LIST.map((s) => s.key)).size).toBe(SERVICE_LIST.length)
+  })
+})
+
+describe("priceRuleWords, the one price rule", () => {
+  it("reads an hourly rate as the site does: $145 an hour", () => {
+    expect(priceRuleWords(SERVICES.repair!)).toBe("$145 an hour")
+    expect(priceRuleWords({ price: 1450, priceUnit: "hour" })).toBe("$1,450 an hour")
+  })
+  it("reads a fixed price with its zones rule, or alone", () => {
+    expect(priceRuleWords(SERVICES.blowout)).toBe("$95 up to 6 zones, then $10 a zone")
+    expect(priceRuleWords({ price: 145, priceUnit: "fixed" })).toBe("$145")
+    expect(priceRuleWords({ price: 145 })).toBe("$145")
+  })
+  it("an hourly rate never carries a zones rule, and no price has no words", () => {
+    expect(priceRuleWords({ price: 145, includedZones: 6, extraZonePrice: 10, priceUnit: "hour" })).toBe("$145 an hour")
+    expect(priceRuleWords({ price: undefined, priceUnit: "hour" })).toBeUndefined()
+  })
+  it("prices the repairs by the hour and every other default service as fixed", () => {
+    expect(SERVICE_LIST.filter((s) => s.priceUnit === "hour").map((s) => s.key)).toEqual(["repair", "repair-large"])
   })
 })

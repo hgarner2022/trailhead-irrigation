@@ -87,6 +87,7 @@ export async function seed(db: Database, snapshot: AdminData, options: SeedOptio
         includedZones: v.includedZones,
         price: v.price,
         extraZonePrice: v.extraZonePrice,
+        priceUnit: v.priceUnit ?? "fixed",
         slotMinutes: v.slotMinutes,
         quoteOnly: v.quoteOnly,
       })),

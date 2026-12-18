@@ -127,7 +127,7 @@ describe("the tools", () => {
   it("lists the services as the form words them, with quoted ones as request-quote", async () => {
     const { out } = await call("public.services", {})
     const byName = new Map((out.data as { name: string; how: string; price: string; needsZones: boolean; service: string }[]).map((x) => [x.name, x]))
-    expect(byName.get("Sprinkler repair")).toMatchObject({ how: "book", price: "$145", needsZones: false, service: "repair" })
+    expect(byName.get("Sprinkler repair")).toMatchObject({ how: "book", price: "$145 an hour", needsZones: false, service: "repair" })
     expect(byName.get("Spring turn-on")).toMatchObject({ how: "book", needsZones: true })
     expect(byName.get("Spring turn-on")!.price).toMatch(/^From \$\d+/)
     expect(byName.get("Christmas lights")).toMatchObject({ how: "request-quote", price: "" })

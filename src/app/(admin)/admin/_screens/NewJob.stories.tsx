@@ -49,12 +49,12 @@ export const Empty: Story = {
   },
 }
 
-/** Repair for Dana: what the visit includes and $145 under the select, the day, Add job. */
+/** Repair for Dana: what the visit includes and $145 an hour under the select, the day, Add job. */
 export const Repair: Story = {
   args: { customerId: "c-dana", initial: { choice: "repair" } },
   globals: wide,
   play: async () => {
-    await expect(await screen.findByText("$145")).toBeInTheDocument()
+    await expect(await screen.findByText("$145 an hour")).toBeInTheDocument()
     await expect(await screen.findByRole("button", { name: "Add job" })).toBeEnabled()
   },
 }
