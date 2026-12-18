@@ -6,6 +6,8 @@ import { ORG, adminKey, apiDb, ctxFor, owner, readKey, writeKey } from "../../te
 import { settingsChangesList, settingsGet, settingsUpdate } from "./handlers"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 import { loadCompany } from "@/lib/settings/server/company"
+import { loadReviewCount, loadServiceArea } from "@/lib/settings/server/service-area"
+import { serviceability } from "@/lib/places"
 import { cutoffRefusal } from "@/lib/portal/words"
 
 let db: TestDb
@@ -115,6 +117,32 @@ describe("settings", () => {
     for (const bad of [{ phone: "555-0199" }, { email: "office@" }, { name: "  " }, { zip: "8051" }, { state: "Colorado" }])
       await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...seed, ...bad } })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "company", value: seed })).rejects.toMatchObject({ code: "forbidden" })
+    await fresh.close()
+  })
+  it("reads the service area at the seed until anyone saves it, logs one row per changed town, reaches every server reader and refuses a bad value", async () => {
+    const fresh = await apiDb()
+    const before = (await callApi(ctxFor(fresh, readKey), settingsGet, {})).serviceArea.zips
+    expect(Object.keys(before)).toHaveLength(10)
+    expect(before["80516"]).toBe("Erie")
+    expect(serviceability({ town: "", state: "CO", zip: "80514" }, await loadServiceArea(fresh, ORG)).ok).toBe(false)
+    const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "serviceArea", value: { zips: { ...before, "80514": "Erie" } } })
+    expect(out.serviceArea.zips["80514"]).toBe("Erie")
+    const log = (await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data
+    expect(log.map((c) => ({ field: c.field, from: c.from, to: c.to }))).toEqual([{ field: "serviceArea.Erie", from: "80516", to: "80514, 80516" }])
+    expect(serviceability({ town: "", state: "CO", zip: "80514" }, await loadServiceArea(fresh, ORG))).toEqual({ ok: true, town: "Erie" })
+    for (const bad of [{}, { "8051": "Erie" }, { "80302": "Boulder" }])
+      await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "serviceArea", value: { zips: bad } })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "serviceArea", value: { zips: before } })).rejects.toMatchObject({ code: "forbidden" })
+    await fresh.close()
+  })
+  it("reads the Google review count at the seed, 39, until it is saved", async () => {
+    const fresh = await apiDb()
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).reviewCount).toBe(39)
+    expect(await loadReviewCount(fresh, ORG)).toBe(39)
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "reviewCount", value: 41 })).reviewCount).toBe(41)
+    expect(await loadReviewCount(fresh, ORG)).toBe(41)
+    expect((await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data[0]).toMatchObject({ field: "reviewCount", from: "39", to: "41" })
+    for (const bad of [-1, 1.5, "40"]) await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "reviewCount", value: bad })).rejects.toMatchObject({ code: "invalid" })
     await fresh.close()
   })
   it("lists the ten messages the office edits before anyone saves one, then logs a changed message by name and refuses words that break a rule", async () => {

@@ -4,6 +4,8 @@ import { monthDayOfDate, monthDayWords } from "@/lib/services-window"
 import { SEASON_PASS_WORDS } from "@/lib/settings/season-windows"
 import { CHANGE_ONLINE_WORDS } from "@/lib/portal/change-day"
 import { COMPANY_WORDS } from "@/lib/settings/company"
+import { zipFieldWords } from "@/lib/settings/service-area"
+import { TOWN_NAMES, type Town } from "@/lib/admin/types"
 
 /**
  * The change log's words. The reducers write their lines in the screen's own words, but a line the API logged from `settings.update` keeps
@@ -34,6 +36,7 @@ export function changeWords(c: SettingsChange): SettingsChange {
   }
   if (parts[0] === "seasonPass" && parts.length === 2 && parts[1]! in SEASON_PASS_WORDS) return { ...c, field: SEASON_PASS_WORDS[parts[1] as keyof typeof SEASON_PASS_WORDS] }
   if (parts[0] === "company" && parts.length === 2 && parts[1]! in COMPANY_WORDS) return { ...c, field: COMPANY_WORDS[parts[1] as keyof typeof COMPANY_WORDS] }
+  if (parts[0] === "serviceArea" && parts.length === 2 && (TOWN_NAMES as readonly string[]).includes(parts[1]!)) return { ...c, field: zipFieldWords(parts[1] as Town) }
   if (parts[0] === "changeOnline" && parts.length === 2 && parts[1]! in CHANGE_ONLINE_WORDS) return { ...c, field: CHANGE_ONLINE_WORDS[parts[1] as keyof typeof CHANGE_ONLINE_WORDS] }
   return { ...c, field: sentence(parts.map(spaced).join(" ")), from: dayWords(c.from), to: dayWords(c.to) }
 }

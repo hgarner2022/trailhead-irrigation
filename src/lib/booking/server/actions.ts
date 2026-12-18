@@ -19,7 +19,9 @@ import { googleCalendarUrl } from "@/emails/calendar"
 import { readAppUrl } from "@/lib/env"
 import { brandWords, loadVisitFacts } from "@/lib/messaging/data"
 import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
-import { SERVICE_ZIPS, serviceability } from "@/lib/places"
+import { serviceability } from "@/lib/places"
+import { DEFAULT_SERVICE_AREA_DETAILS, firstZipOf, type ServiceArea } from "@/lib/settings/service-area"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import type { BookedVisitFacts, BookRequest, BookResult, PassBookRequest, RequestSend } from "@/app/(booking)/booking/_screens/booking-form-types"
 
 // What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
@@ -57,11 +59,11 @@ async function bookedVisit(ctx: Ctx, visitId: string, kind: string): Promise<Boo
 
 const savedCardWords = (card: { brand: string | null; last4: string } | null | undefined) => (card ? brandWords(card.brand, card.last4) : null)
 
-/** The five digit ZIP of a place, or the first ZIP of its town when a picked address has no ZIP yet (the town is then the ZIP's own). */
-export function zipOf(place: { zip: string; town: string }): string {
+/** The five digit ZIP of a place, or the first ZIP of its town when a picked address has no ZIP yet (the town is then the ZIP's own). `area` is the saved service area (`loadServiceArea`). */
+export function zipOf(place: { zip: string; town: string }, area: ServiceArea = DEFAULT_SERVICE_AREA_DETAILS): string {
   if (/^\d{5}$/.test(place.zip.trim())) return place.zip.trim()
-  const town = serviceability({ town: place.town, state: "CO", zip: "" })
-  return town.ok ? (Object.entries(SERVICE_ZIPS).find(([, t]) => t === town.town)?.[0] ?? "") : ""
+  const town = serviceability({ town: place.town, state: "CO", zip: "" }, area)
+  return town.ok ? firstZipOf(area, town.town) : ""
 }
 
 /** The open days for a service at an address, from the one offer rule (`schedule.slots`), one list: each day with every start a person has open, soonest day first. */
@@ -125,11 +127,11 @@ export async function bookingCardSaved(ctx: Ctx, q: { clientKey: string; session
 }
 
 /** The booking form's request, made as the `bookings.create` call. */
-export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: string | null) => ({
+export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: string | null, area?: ServiceArea) => ({
   clientKey,
   service: r.serviceKey,
   ...(r.zones !== undefined ? { zones: r.zones } : {}),
-  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }), city: r.city },
+  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }, area), city: r.city },
   // no day was open: both left out, and the booking lands as a request
   ...(r.day && r.start ? { day: r.day, start: r.start } : {}),
   contact: { firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone },
@@ -144,7 +146,7 @@ export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: str
 /** Book one service. `withPhotos`: the browser holds photos to send, so the answer carries the upload grant for the visit the booking made (or the request it became). */
 export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
-    const out = await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
+    const out = await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId, await loadServiceArea(ctx.db, ctx.organizationId)))
     const booked = out.status === "booked" ? await bookedVisit(ctx, out.visitId, out.service.key) : null
     const facts = out.status === "booked" ? { card: savedCardWords(out.card), ...(booked ? { visits: [booked] } : {}) } : {}
     if (!withPhotos) return { ok: true, ...facts }
@@ -169,9 +171,9 @@ async function visitGrant(ctx: Ctx, visitId: string, email: string): Promise<str
 }
 
 /** The form's request, made as the `requests.create` call: source "booking-quote", idempotent on the booking's key (one request for a double press). */
-export const requestInputOf = (r: RequestSend, clientKey: string) => {
-  const zip = zipOf({ zip: r.zip, town: r.city })
-  const town = serviceability({ town: r.city, state: "CO", zip })
+export const requestInputOf = (r: RequestSend, clientKey: string, area?: ServiceArea) => {
+  const zip = zipOf({ zip: r.zip, town: r.city }, area)
+  const town = serviceability({ town: r.city, state: "CO", zip }, area)
   return {
     clientKey,
     source: "booking-quote" as const,
@@ -194,7 +196,7 @@ export const requestInputOf = (r: RequestSend, clientKey: string) => {
  */
 export async function makeRequest(ctx: Ctx, r: RequestSend, clientKey: string, withPhotos = false): Promise<BookResult> {
   try {
-    const out = await callApi(ctx, requestsCreate, requestInputOf(r, clientKey))
+    const out = await callApi(ctx, requestsCreate, requestInputOf(r, clientKey, await loadServiceArea(ctx.db, ctx.organizationId)))
     const grant = withPhotos ? grantFor(ctx, { kind: "request", id: out.id }) : undefined
     return grant ? { ok: true, photoGrant: grant } : { ok: true }
   } catch (error) {
@@ -227,11 +229,11 @@ export async function holdPassSlots(ctx: Ctx, q: { clientKey: string; zones: num
 }
 
 /** The form's Season Pass, made as the `bookings.createPass` call: the day and time of each visit that has one, the preference of each that does not (and next spring's turn-on, when asked). */
-export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: string | null) => ({
+export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: string | null, area?: ServiceArea) => ({
   clientKey,
   zones: r.zones,
   inspection: r.inspection,
-  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }), city: r.city },
+  property: { address: r.street, zip: zipOf({ zip: r.zip, town: r.city }, area), city: r.city },
   contact: { firstName: r.firstName, lastName: r.lastName, email: r.email, phone: r.phone },
   reach: r.channel,
   mustBeHome: r.mustBeHome,
@@ -246,7 +248,7 @@ export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: st
 /** Reserve a Season Pass. `withPhotos`: the photos go on the pass's first visit, by the same grant and the same rule as a single booking. */
 export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
-    const out = await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId))
+    const out = await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId, await loadServiceArea(ctx.db, ctx.organizationId)))
     const visits = (await Promise.all(out.visits.filter((v) => v.day && v.start).map((v) => bookedVisit(ctx, v.visitId, v.kind)))).filter((v): v is BookedVisitFacts => v !== null)
     const facts = { card: savedCardWords(out.card), visits, purchase: { number: out.number, zones: out.zones, passTotal: out.price, inspection: r.inspection } }
     const first = out.visits[0]?.visitId
@@ -269,7 +271,7 @@ export async function addBookingPhoto(ctx: Ctx, grant: string, blobKey: string):
 
 /** The address step's repeat-customer answer (`bookings.knownAddress`): on file or not, and the yard's non-sensitive facts; on any trouble (a cap, the flag, an error) "not on file", so the form simply treats the address as new. */
 export async function knownAddress(ctx: Ctx, q: { street: string; zip: string; town: string }): Promise<KnownAddressAnswer> {
-  const zip = zipOf({ zip: q.zip, town: q.town })
+  const zip = zipOf({ zip: q.zip, town: q.town }, await loadServiceArea(ctx.db, ctx.organizationId))
   if (!zip || q.street.trim() === "") return { onFile: false }
   try {
     return await callApi(ctx, bookingsKnownAddress, { property: { address: q.street, zip } })
@@ -280,7 +282,7 @@ export async function knownAddress(ctx: Ctx, q: { street: string; zip: string; t
 
 /** The contact step's check (`bookings.knownEmail`): the name and whether a card is on file, only when the typed email is the one on file for the address; else, and on any trouble, no match. */
 export async function knownEmail(ctx: Ctx, q: { street: string; zip: string; town: string; email: string }): Promise<KnownEmailAnswer> {
-  const zip = zipOf({ zip: q.zip, town: q.town })
+  const zip = zipOf({ zip: q.zip, town: q.town }, await loadServiceArea(ctx.db, ctx.organizationId))
   if (!zip || q.street.trim() === "" || q.email.trim() === "") return { match: false }
   try {
     return await callApi(ctx, bookingsKnownEmail, { property: { address: q.street, zip }, email: q.email })

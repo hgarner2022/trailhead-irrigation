@@ -8,6 +8,7 @@ import { apiDb, ORG } from "@/api/test-helpers"
 import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
 import { SERVICE_LIST } from "@/lib/services"
 import { pricingMdText } from "@/lib/catalogue/published"
+import { localBusinessJsonLd } from "@/lib/seo"
 
 // Next's data cache is not here: the cached read runs every time, as a first build does. `@/db` answers the test database, or throws like a build with no DATABASE_URL.
 const held = vi.hoisted(() => ({ db: null as unknown, broken: false, tags: [] as string[] }))
@@ -90,6 +91,19 @@ describe("a price or phone saved in Settings reaches the page", () => {
     } finally {
       await saveCompany(undefined)
       await setBlowout(95)
+    }
+  })
+  it("the LocalBusiness schema states the saved Google review count, 39 until one is saved", async () => {
+    expect((await loadSiteFacts()).reviewCount).toBe(39)
+    const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))
+    await db.update(s.organization).set({ settings: { ...org!.settings, reviewCount: 42 } as never }).where(eq(s.organization.id, ORG))
+    try {
+      const facts = await readSiteFacts(db as never)
+      expect(facts.reviewCount).toBe(42)
+      expect(localBusinessJsonLd(DEFAULT_SITE_FACTS.prices, facts.company, facts.reviewCount).aggregateRating.reviewCount).toBe("42")
+      expect(localBusinessJsonLd().aggregateRating.reviewCount).toBe("39")
+    } finally {
+      await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
     }
   })
   it("reads Trailhead's organization as the other readers do", async () => {

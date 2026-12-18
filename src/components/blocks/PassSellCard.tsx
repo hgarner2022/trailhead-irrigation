@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Stack } from "@/components/ui/grid"
 import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
-import { EXTRA_ZONE_PRICE, SEASON_PASS_CORE, SEASON_PASS_FROM, MIN_ZONES } from "@/lib/season-pass"
+import { MIN_ZONES, SEASON_PASS_VISITS, passVisits, seasonPassFrom, type SeasonPassVisit } from "@/lib/season-pass"
 import { cn } from "@/lib/utils"
 
 // What a customer with no Season Pass finds on the Season Pass tab: the place the pass is explained to them, and on Home only when nothing is booked (docs/plans/2026-11-19-customer-side-design.md,
@@ -17,11 +17,15 @@ export interface PassSellCardProps {
   href?: string
   /** "outline" where the screen already has its one filled button (account Home with nothing booked, where Book a visit is it) */
   buttonVariant?: "default" | "outline"
+  /** the pass's visits priced from the service rows Settings edits (`loadPassVisits` / `passVisitsFrom`); the defaults when absent (stories) */
+  visits?: readonly SeasonPassVisit[]
   className?: string
 }
 
-export function PassSellCard({ href = "/season-pass", buttonVariant = "default", className }: PassSellCardProps) {
-  const perExtraZone = EXTRA_ZONE_PRICE * SEASON_PASS_CORE.length
+export function PassSellCard({ href = "/season-pass", buttonVariant = "default", visits = SEASON_PASS_VISITS, className }: PassSellCardProps) {
+  // the two visits every pass has, each with its own price per extra zone (Settings › Services)
+  const perExtraZone = passVisits(false, visits).reduce((sum, v) => sum + v.extraZonePrice, 0)
+  const from = seasonPassFrom(visits)
   return (
     <Card data-slot="pass-sell" className={cn("overflow-hidden", className)}>
       <CardContent className="grid items-center gap-6 p-4 sm:p-6 md:grid-cols-2">
@@ -33,7 +37,7 @@ export function PassSellCard({ href = "/season-pass", buttonVariant = "default",
                 {line}
               </p>
             ))}
-            <p className="text-base text-muted-foreground">{`From $${SEASON_PASS_FROM} for ${MIN_ZONES} zones, $${perExtraZone} more for each extra zone.`}</p>
+            <p className="text-base text-muted-foreground">{`From $${from} for ${MIN_ZONES} zones, $${perExtraZone} more for each extra zone.`}</p>
           </Stack>
           <div>
             <Button asChild variant={buttonVariant}>

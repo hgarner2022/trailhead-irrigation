@@ -6,6 +6,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { passRecordOf } from "./record"
 import { canContinue, initialState, STEPS, type CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { ServiceArea } from "@/lib/settings/service-area"
 
 /** An unpaid checkout lives 60 minutes (the Stripe session itself expires at 30). */
 export const PENDING_PASS_MINUTES = 60
@@ -22,10 +23,11 @@ export interface CheckoutAnswers {
 
 /**
  * The first checkout step before the card whose rule the answers fail, or null. It runs the reducer's own
- * `canContinue` over a state built from the answers, so the browser and the server hold one rule.
+ * `canContinue` over a state built from the answers, so the browser and the server hold one rule. `area` is the saved service area (`loadServiceArea`), the seed's when left out.
  */
-export function failedCheckoutStep(a: CheckoutAnswers): (typeof STEPS)[number]["key"] | null {
+export function failedCheckoutStep(a: CheckoutAnswers, area?: ServiceArea): (typeof STEPS)[number]["key"] | null {
   const base = initialState({
+    ...(area ? { serviceArea: area } : {}),
     today: a.today,
     address: a.property.address,
     place: { id: "", label: a.property.address, line1: a.property.address, town: a.property.town, state: a.property.state ?? "CO", zip: a.property.zip ?? "" },

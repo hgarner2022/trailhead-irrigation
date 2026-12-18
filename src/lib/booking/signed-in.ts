@@ -3,7 +3,8 @@
 // address step, no card means the card step. Pure, no React. The customer's own facts are filled in and are never shown back beyond the "On file" marks the form already draws.
 import type { PortalCustomerType } from "@/api/v1/portal/schemas"
 import { accessOf, addressKey, type KnownProperty } from "@/lib/booking/known-address"
-import { SERVICE_ZIPS, serviceability, type PlaceSuggestion } from "@/lib/places"
+import { serviceability, type PlaceSuggestion } from "@/lib/places"
+import { DEFAULT_SERVICE_AREA_DETAILS, firstZipOf, type ServiceArea } from "@/lib/settings/service-area"
 import type { Town } from "@/lib/admin/types"
 import type { ServiceEntry } from "@/lib/booking/services"
 
@@ -21,12 +22,12 @@ export interface SignedIn {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** The customer's first property as the form's address, or null when they have none we can serve (the form then asks for the address). Their card is "Visa ending 4242" when one is on file. */
-export function signedInFrom(customer: Pick<PortalCustomerType, "firstName" | "lastName" | "email" | "phone" | "card" | "properties">): SignedIn | null {
+export function signedInFrom(customer: Pick<PortalCustomerType, "firstName" | "lastName" | "email" | "phone" | "card" | "properties">, area: ServiceArea = DEFAULT_SERVICE_AREA_DETAILS): SignedIn | null {
   const p = customer.properties[0]
   if (!p?.address || !p.town) return null
-  const zip = Object.entries(SERVICE_ZIPS).find(([, town]) => town === p.town)?.[0] ?? ""
+  const zip = firstZipOf(area, p.town)
   const place: PlaceSuggestion = { id: `property-${p.id}`, label: `${p.address}, ${p.town}, CO ${zip}`.trim(), line1: p.address, town: p.town, state: "CO", zip }
-  const served = serviceability(place)
+  const served = serviceability(place, area)
   if (!served.ok || !addressKey(place)) return null
   const card = customer.card?.last4 ? `${cap(customer.card.brand ?? "Card")} ending ${customer.card.last4}` : null
   const property: KnownProperty = { key: addressKey(place)!, zones: p.zones ?? 8, controller: p.controller ?? null, mustBeHome: p.mustBeHome, contact: { firstName: customer.firstName ?? "", lastName: customer.lastName ?? "" }, email: customer.email ?? "", card }

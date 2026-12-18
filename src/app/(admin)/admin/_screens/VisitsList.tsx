@@ -5,7 +5,7 @@ import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { DataGrid } from "@/components/blocks/DataGrid"
 import { routePeople } from "@/lib/admin/people"
-import type { AdminData } from "@/lib/admin/types"
+import { TOWN_NAMES, type AdminData } from "@/lib/admin/types"
 import { useOpenVisit } from "./RecordHost"
 import { visitColumns, visitCard } from "./visits-columns"
 import { KIND_OPTIONS, MONEY_OPTIONS, WORK_OPTIONS, visitRows, visitsContext, type VisitRow } from "./visits-model"
@@ -30,7 +30,7 @@ export interface VisitsListProps {
   rowOpens?: boolean
 }
 
-const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
+const TOWNS = TOWN_NAMES
 
 /** The line over the grid when the list is filtered to one job: which job and how many visits. */
 const jobLine = (rows: VisitRow[]) => (rows.length === 0 ? "No visits on that job." : `${rows[0]!.jobLabel}: ${rows.length} ${rows.length === 1 ? "visit" : "visits"}.`)

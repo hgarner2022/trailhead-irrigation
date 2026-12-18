@@ -19,6 +19,7 @@ import { insertLines } from "@/lib/jobs/write-lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage } from "@/lib/messaging/queue"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { TERMS_VERSION } from "@/lib/season-pass"
 import { bookVisitTime } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
@@ -191,8 +192,9 @@ async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreat
   const quoted = Boolean(asked && asked.active && asked.quoteOnly)
   if (!quoted && input.day && input.start) return book(ctx, input as BookedInput)
 
-  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip })
-  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where), [{ path: "reason", message: "out-of-area" }])
+  const area = await loadServiceArea(ctx.db, ctx.organizationId)
+  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip }, area)
+  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where, area), [{ path: "reason", message: "out-of-area" }])
   const line1 = cleanText(input.property.address)
   if (!addressKey({ line1, zip: input.property.zip })) throw new ApiError("invalid", "Give the street address", [{ path: "property.address", message: "An address is needed" }])
   let service = asked

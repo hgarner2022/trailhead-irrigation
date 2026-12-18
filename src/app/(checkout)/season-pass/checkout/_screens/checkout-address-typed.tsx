@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { isTypedPlace, typedPlace, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
+import { useServiceArea } from "@/components/blocks/service-area-context"
+import type { ServiceArea } from "@/lib/settings/service-area"
 
 // The typed fallback, shown only after a search found nothing ("We can't find it. Enter it here."): street, city and a required ZIP. The ZIP decides whether we serve the yard and the city is
 // checked against it (a mismatch is a quiet line under the city, Hannah, Nov 22 2026). It works with no lookup
@@ -48,8 +50,8 @@ export interface TypedValues {
 }
 
 /** What is missing from the three fields, in the words beside each field and the selector of the field, in the order they appear. */
-export function typedProblems(v: TypedValues): { message: string; field: string }[] {
-  const mismatch = v.city.trim() && zipOk(v.zip) ? zipCityMismatch(typedPlace(v.line1, v.city, v.zip)) : null
+export function typedProblems(v: TypedValues, area?: ServiceArea): { message: string; field: string }[] {
+  const mismatch = v.city.trim() && zipOk(v.zip) ? zipCityMismatch(typedPlace(v.line1, v.city, v.zip), area) : null
   return [
     ...(streetOk(v.line1) ? [] : [{ message: STREET_PROBLEM, field: "[name=address]" }]),
     ...(v.city.trim() ? (mismatch ? [{ message: mismatch, field: "[name=city]" }] : []) : [{ message: CITY_PROBLEM, field: "[name=city]" }]),
@@ -66,6 +68,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
   const [touched, setTouched] = useState<Set<string>>(() => new Set())
   const street = useRef<HTMLInputElement>(null)
   const cityBox = useRef<HTMLInputElement>(null)
+  const area = useServiceArea()
 
   useEffect(() => {
     onValues?.({ line1, city, zip })
@@ -92,7 +95,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
   const touch = (field: string) => setTouched((prev) => new Set(prev).add(field))
   const show = (field: string) => attempted || touched.has(field) || (field === "city" && !!cityAsked)
 
-  const mismatch = city.trim() && zipOk(zip) ? zipCityMismatch(typedPlace(line1, city, zip)) : null
+  const mismatch = city.trim() && zipOk(zip) ? zipCityMismatch(typedPlace(line1, city, zip), area) : null
   const problems = {
     line1: show("line1") && !streetOk(line1) ? STREET_PROBLEM : null,
     city: show("city") && !city.trim() ? CITY_PROBLEM : show("city") && mismatch ? mismatch : null,

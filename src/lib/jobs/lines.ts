@@ -57,9 +57,9 @@ export function linesForPassVisits(visits: readonly SeasonPassVisit[], zones: nu
   return visits.map((visit) => lineForVisit(visit, zones))
 }
 
-/** The lines of a whole Season Pass: one per visit, in season order. */
-export function linesForPass(zones: number, inspection: boolean): Line[] {
-  return linesForPassVisits(passVisits(inspection), zones)
+/** The lines of a whole Season Pass: one per visit, in season order. `visits` are the visits priced from the service rows (`loadPassVisits`); the defaults when left out (tests). */
+export function linesForPass(zones: number, inspection: boolean, visits?: readonly SeasonPassVisit[]): Line[] {
+  return linesForPassVisits(passVisits(inspection, visits), zones)
 }
 
 /** One line for a visit of a kind at a price: Repair, Installation, the pass visit names, or the catalogue name. Zones are needed for a banded kind to find its service (see `catalogue`). */

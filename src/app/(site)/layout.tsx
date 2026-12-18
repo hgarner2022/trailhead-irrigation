@@ -69,7 +69,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   // The company's details and the prices (Settings), read once when the page is built or revalidated; see src/lib/site/facts.ts.
-  const { company, prices } = await loadSiteFacts()
+  const { company, prices, reviewCount } = await loadSiteFacts()
   // Book Online in the header, the phone bar and the footer, through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
   return (
@@ -77,7 +77,7 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(prices, company)) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(prices, company, reviewCount)) }}
         />
         <script
           type="application/ld+json"

@@ -13,6 +13,7 @@ import { TermsLine } from "./checkout-consent"
 import { DoneStep } from "./checkout-done"
 import { ContactStep, ZonesStep, useReveal } from "./checkout-steps"
 import { useCheckoutState } from "./use-checkout-state"
+import { useServiceArea } from "@/components/blocks/service-area-context"
 import { useCheckoutServer } from "./use-checkout-server"
 import { useCheckoutStorage } from "./use-checkout-storage"
 import { CardStep } from "./checkout-card"
@@ -80,7 +81,8 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
 }
 
 export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
-  const [state, dispatch] = useCheckoutState({ ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
+  const area = useServiceArea()
+  const [state, dispatch] = useCheckoutState({ serviceArea: area, ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
   const section = useRef<HTMLElement>(null)
