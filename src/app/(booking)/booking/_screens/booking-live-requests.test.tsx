@@ -42,6 +42,24 @@ describe("a request for a quote from the live form", () => {
     expect(screen.getByText(QUOTE_DONE)).toBeTruthy()
   })
 
+  it("opens on the request path when the address names a service we quote (?service=lights), and Send to Ryan sends it", async () => {
+    const props = live({ initial: { service: "lights", fields: { ...fields, accessNote: "" } } })
+    render(<BookingForm {...props} />)
+    expect(screen.getByRole("heading", { level: 1, name: "Address" })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Christmas lights" })).toBeTruthy())
+    expect((screen.getByRole("radio", { name: "Christmas lights" }) as HTMLInputElement).checked).toBe(true)
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeTruthy())
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Contact" })).toBeTruthy())
+    fireEvent.click(screen.getByRole("button", { name: SEND_REQUEST }))
+    await waitFor(() => expect(props.onRequest).toHaveBeenCalledTimes(1))
+    expect((props.onRequest as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toMatchObject({ serviceKey: "lights", serviceName: "Christmas lights" })
+    expect(props.onBook).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Request sent" })).toBeTruthy())
+  })
+
   it("keeps a refusal on the contact step as the host's sentence", async () => {
     const onRequest = vi.fn(async (): Promise<BookResult> => ({ ok: false, message: "Too many requests from this email in the last hour. Try again later or call us." }))
     render(<BookingForm {...live({ onRequest, initial: { step: "contact", quote: true, service: "lights", fields } })} />)

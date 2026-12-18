@@ -19,6 +19,7 @@ export const FAKE = {
   twilioAccountSid: "ACe2e00000000000000000000000000000",
   twilioFrom: "+13035550199",
   stripeSecret: "sk_test_e2e_not_a_real_key",
+  stripePublishable: "pk_test_e2e_not_a_real_key",
   stripeWebhookSecret: "whsec_e2e_not_a_real_secret",
   cronSecret: "e2e-cron-secret",
   apiKeyPepper: "e2e-pepper-not-a-real-secret",
@@ -67,6 +68,9 @@ export function e2eEnv(root = process.cwd()) {
     TWILIO_FROM: FAKE.twilioFrom,
     STRIPE_SECRET_KEY: FAKE.stripeSecret,
     STRIPE_WEBHOOK_SECRET: FAKE.stripeWebhookSecret,
+    // Read by the booking form's page on each request (not built in): with it the form offers the Season Pass and its card step mounts Stripe's embedded form, which the browser gets
+    // as the pretend Stripe.js in e2e/fixtures.ts (js.stripe.com is never reached).
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: FAKE.stripePublishable,
     // The new booking form is on here only: it is off by default everywhere else, and nothing on the website links to it.
     APP_BOOKING_FORM: "on",
     CONTACT_NOBODY: "on",

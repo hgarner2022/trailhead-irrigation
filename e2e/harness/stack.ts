@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/pglite"
 import { migrate } from "drizzle-orm/pglite/migrator"
 import * as schema from "@/db/schema"
 import { migrationsFolder } from "@/db/test-db"
-import { calls, fakeStripe, paySession } from "./fake-stripe"
+import { calls, fakeStripe, paySession, saveSetupCard } from "./fake-stripe"
 import { startNeonProxy } from "./neon-proxy"
 import { seedE2e } from "./seed"
 
@@ -30,6 +30,11 @@ async function main() {
       if (path === "/__e2e/stripe-pay" && req.method === "POST") {
         const query = new URL(req.url ?? "/", "http://127.0.0.1").searchParams
         return res.writeHead(paySession(query.get("session") ?? "", query.get("intent") ?? "pi_e2e") ? 200 : 404).end(), true
+      }
+      // the pretend customer finishes Stripe's embedded card form (setup mode): that session saves a card from now on
+      if (path === "/__e2e/stripe-save-card" && req.method === "POST") {
+        const saved = saveSetupCard(new URL(req.url ?? "/", "http://127.0.0.1").searchParams.get("session") ?? undefined)
+        return res.writeHead(saved ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify({ session: saved })), true
       }
       if (path === "/__e2e/query" && req.method === "POST") {
         const chunks: Buffer[] = []

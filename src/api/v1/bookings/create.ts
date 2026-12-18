@@ -84,7 +84,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   // The day and time must be one of the open starts by the one offer rule; this caller's own hold on it does not count against it.
   const holder = holderOf(ctx)
-  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, holder, now: ctx.now }, 120)
+  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, holder, now: ctx.now, seasonWindow: true }, 120)
   const offered = open.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
   if (offered.length === 0) throw new ApiError("unprocessable", GONE)
   // The person this caller holds the slot for, else the first whose slot it is.
@@ -198,7 +198,7 @@ async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreat
   let service = asked
   if (!quoted) {
     service = await resolveBookableService(ctx, input.service, input.zones)
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: where.town, zones: input.zones, today: today(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: where.town, zones: input.zones, today: today(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
     if (open.length > 0) throw new ApiError("invalid", "Pick a day and a time", [{ path: "day", message: "A day and a start time are needed" }])
   }
   const row = await createRequest(ctx, {

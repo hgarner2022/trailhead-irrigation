@@ -73,7 +73,7 @@ export async function holdSlots(ctx: Ctx, bookingKey: string, slots: HoldRequest
 
   const resolved: { req: HoldRequest; personId: string; minutes: number; kind: string }[] = []
   for (const req of slots) {
-    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, zones: req.zones, season: req.season, today: today(ctx), holder, now }, 120)
+    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, zones: req.zones, season: req.season, seasonWindow: true, today: today(ctx), holder, now }, 120)
     const slot = open.find((o) => o.day === req.day)?.slots.find((x) => x.start === req.start && (!req.personId || x.personId === req.personId))
     if (!slot) throw new ApiError("unprocessable", SLOT_REFUSAL)
     resolved.push({ req, personId: slot.personId, minutes: inputs.service.minutes, kind: req.kind })

@@ -28,6 +28,12 @@ export interface OfferRequest {
   visitId?: string
   /** a pass for a later season starts on January 1 of it */
   season?: number
+  /**
+   * a customer booking one turn-on, inspection or blowout (the booking form, its holds and `bookings.create`): a service with no dates of its own is held to its season's window, the
+   * same days the form offers it (`singleRange` in src/lib/booking/pass-entry.ts), instead of the 56 days ahead an undated service gets. Without it the form offered a fall blowout on
+   * October 1 and the booking refused the day it had offered.
+   */
+  seasonWindow?: boolean
   today: string
   /** days never offered (the visit's present day) */
   excludeDays?: string[]
@@ -140,7 +146,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
   let bookableFrom = service?.bookableFrom ?? null
   let bookableTo = service?.bookableTo ?? null
-  if (req.season && (!bookableFrom || !bookableTo) && (SEASON_KINDS as readonly string[]).includes(req.kind)) {
+  if ((req.season || req.seasonWindow) && (!bookableFrom || !bookableTo) && (SEASON_KINDS as readonly string[]).includes(req.kind)) {
     const [organization] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org))
     const window = seasonTiming({ windows: organization?.settings.windows }).windows[req.kind as SeasonKind]
     bookableFrom = window.opens

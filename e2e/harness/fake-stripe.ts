@@ -26,6 +26,22 @@ export function paySession(id: string, paymentIntent: string): boolean {
   return true
 }
 
+/**
+ * The pretend customer finished Stripe's embedded card form for a setup session (the booking form's card step): from now on the session reads complete, with a Stripe customer and the
+ * saved card, as `checkout.sessions.retrieve(id, { expand: ["setup_intent.payment_method"] })` answers it. No id: the newest open setup session. Returns the id, or null when there is none.
+ */
+export function saveSetupCard(id?: string): string | null {
+  const open = [...sessions.values()].filter((x) => x.mode === "setup" && x.status === "open")
+  const session = id ? sessions.get(id) : open[open.length - 1]
+  if (!session || session.mode !== "setup") return null
+  const sid = String(session.id)
+  sessions.set(sid, {
+    ...session, status: "complete", customer: "cus_e2e_stripe",
+    setup_intent: { id: `seti_${sid}`, object: "setup_intent", status: "succeeded", payment_method: { id: `pm_${sid}`, object: "payment_method", type: "card", customer: "cus_e2e_stripe", card: CARD } },
+  })
+  return sid
+}
+
 async function readForm(req: IncomingMessage): Promise<Record<string, string>> {
   const chunks: Buffer[] = []
   for await (const chunk of req) chunks.push(chunk as Buffer)
@@ -55,6 +71,8 @@ export async function fakeStripe(req: IncomingMessage, res: ServerResponse): Pro
       id, object: "checkout.session", url: `https://checkout.stripe.com/c/pay/${id}`, mode: form.mode ?? "payment", status: "open", payment_status: "unpaid", customer: form.customer ?? null,
       amount_total: Number(form["line_items[0][price_data][unit_amount]"] ?? 0) || null,
       metadata: { ...Object.fromEntries(Object.entries(form).filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) },
+      // the booking form's card step is Stripe's embedded form in setup mode: it needs the session's client secret, and saves a card only once the pretend customer finishes it (`saveSetupCard`)
+      ...(form.mode === "setup" ? { client_secret: `${id}_secret_e2e`, ui_mode: form.ui_mode ?? null, setup_intent: null } : {}),
     }
     sessions.set(id, session)
     return json(res, 200, session), true

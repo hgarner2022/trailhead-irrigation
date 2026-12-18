@@ -8,7 +8,7 @@ const env = e2eEnv()
 // Fail fast, before anything starts: the app under test must run in practice mode and may reach nothing but this machine.
 if (env.CONTACT_NOBODY !== "on") throw new Error("The end-to-end app must run with CONTACT_NOBODY=on")
 if (!isLoopbackUrl(env.E2E_NEON_PROXY_URL!) || !isLoopbackUrl(env.E2E_STRIPE_API_URL!)) throw new Error("The end-to-end database and Stripe must be on this machine")
-if (!env.STRIPE_SECRET_KEY!.startsWith("sk_test_")) throw new Error("The end-to-end Stripe key must be a test key")
+if (!env.STRIPE_SECRET_KEY!.startsWith("sk_test_") || !env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!.startsWith("pk_test_")) throw new Error("The end-to-end Stripe keys must be test keys")
 
 export default defineConfig({
   testDir: "./e2e",

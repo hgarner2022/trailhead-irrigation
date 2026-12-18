@@ -9,6 +9,40 @@ export { expect } from "playwright/test"
 /** The one place a browser is sent to an address that is not this app: Stripe's hosted card form, which a spec answers itself. */
 export const STRIPE_CHECKOUT = "https://checkout.stripe.com/**"
 
+/** Stripe.js, which the booking form's card step loads for Stripe's embedded card form. */
+export const STRIPE_JS = "https://js.stripe.com/**"
+
+/**
+ * A pretend Stripe.js, just enough for `@stripe/react-stripe-js`'s embedded checkout: the form it mounts is one button, "Save card (pretend Stripe)", which finishes the form the way Stripe's own would
+ * (its `onComplete`). The session itself is marked saved on the pretend Stripe API by the spec (`saveStripeCard`) before the button is pressed, as Stripe's servers would have done.
+ */
+const PRETEND_STRIPE_JS = `window.Stripe = function () {
+  var none = function () { return Promise.resolve({}); };
+  return {
+    // what @stripe/react-stripe-js checks before it uses the object
+    elements: function () { return {}; },
+    createToken: none,
+    createPaymentMethod: none,
+    confirmCardPayment: none,
+    _registerWrapper: function () {},
+    registerAppInfo: function () {},
+    createEmbeddedCheckoutPage: function (options) {
+      return Promise.resolve({
+        mount: function (el) {
+          var node = typeof el === "string" ? document.querySelector(el) : el;
+          var button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Save card (pretend Stripe)";
+          button.onclick = function () { if (options && options.onComplete) options.onComplete(); };
+          node.appendChild(button);
+        },
+        unmount: function () {},
+        destroy: function () {},
+      });
+    },
+  };
+};`
+
 /**
  * Every browser context may talk to this app and nobody else: anything outside it (analytics, fonts, map tiles, the Jobber embed's script, Stripe)
  * is cut off before it leaves the machine, so a page can never reach a real provider and a slow outside host can never slow a test. The Stripe
@@ -19,6 +53,7 @@ export const test = base.extend({
     const appHost = new URL(APP_ORIGIN).host
     await context.route((url) => url.host !== appHost, (route) => route.abort())
     await context.route(STRIPE_CHECKOUT, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Stripe Checkout (pretend)</title><h1>Pretend Stripe Checkout</h1>" }))
+    await context.route(STRIPE_JS, (route) => route.fulfill({ contentType: "application/javascript", body: PRETEND_STRIPE_JS }))
     await provide(context)
   },
 })
@@ -39,6 +74,13 @@ export async function stripeCalls(): Promise<{ method: string; path: string; for
 export async function payStripeSession(sessionId: string, intent: string): Promise<void> {
   const response = await fetch(`${STACK_ORIGIN}/__e2e/stripe-pay?session=${encodeURIComponent(sessionId)}&intent=${encodeURIComponent(intent)}`, { method: "POST" })
   if (!response.ok) throw new Error(`the pretend Stripe has no session ${sessionId}`)
+}
+
+/** The pretend customer finishes Stripe's embedded card form: the newest open setup session (the booking form's card step) saves Visa 4242 from now on. Returns its id. */
+export async function saveStripeCard(): Promise<string> {
+  const response = await fetch(`${STACK_ORIGIN}/__e2e/stripe-save-card`, { method: "POST" })
+  if (!response.ok) throw new Error("the pretend Stripe has no open setup session")
+  return ((await response.json()) as { session: string }).session
 }
 
 /**
