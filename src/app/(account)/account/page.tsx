@@ -1,4 +1,5 @@
 import "server-only"
+import { loadCompany } from "@/lib/settings/server/company"
 import type { Metadata } from "next"
 import { cancelMyVisit, changeMyTime, holdMyTime } from "./actions"
 import { customerCtx, loadAccount, loadNewestPass } from "./account-data"
@@ -20,5 +21,5 @@ export default async function AccountHomePage() {
   const { customer, jobs, today } = await loadAccount(ctx)
   const next = nextRow(portalTimeline(customer, jobs, today))
   const [offers, passData, rows] = await Promise.all([next?.visit.reschedule === "yes" ? loadTimeOffers(ctx, [next.id]) : {}, customer.hasHeldPass ? loadNewestPass(ctx) : null, next ? null : loadCatalogue(ctx.organizationId)])
-  return <HomeScreen customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows) } : {})} />
+  return <HomeScreen company={await loadCompany()} customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows) } : {})} />
 }

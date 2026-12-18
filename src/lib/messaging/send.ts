@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
+import { loadCompany } from "@/lib/settings/server/company"
 import { TEXT_ONLY_KINDS } from "@/sms/texts"
 import { enqueue, MAX_ATTEMPTS } from "@/lib/queue"
 import { currentConsent, mayMessage, MARKETING_KINDS, RETIRED_KINDS } from "./consent"
@@ -48,7 +49,7 @@ export function marketingExtras(kind: string, data: Record<string, unknown> | nu
 /** A text that cannot go becomes the same message by email, once: key `<key>~email`, so a replay adds nothing. */
 async function emailInstead(db: Database, row: MessageRow, customer: typeof s.customer.$inferSelect): Promise<void> {
   if (!customer.email || row.kind === "note" || TEXT_ONLY_KINDS.includes(row.kind)) return
-  const rendered = renderEmail(row.kind, row.data, await savedTemplates(db, row.organizationId))
+  const rendered = renderEmail(row.kind, row.data, await savedTemplates(db, row.organizationId), await loadCompany(db, row.organizationId))
   const added = await db
     .insert(s.messageLog)
     .values({ organizationId: row.organizationId, customerId: row.customerId, visitId: row.visitId, channel: "email", kind: row.kind, key: `${row.key}~email`, to: customer.email, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", body: row.body, data: row.data, status: "queued" })
@@ -99,7 +100,7 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
       // "What we did" on the receipt and invoice emails, read now (`reportForMessage`); a row whose data already carries one keeps it, and a report that cannot be read never holds the email up
       const report = extras.data && !extras.data.report ? await reportForMessage(db, row).catch(() => null) : null
       if (report) extras.data = { ...extras.data, report }
-      const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId))
+      const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId), await loadCompany(db, row.organizationId))
       providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, ...(extras.headers ? { headers: extras.headers } : {}) })).id
     }
     if (row.channel === "sms") await recordTwilioHealth(db, row.organizationId, "ok", now)

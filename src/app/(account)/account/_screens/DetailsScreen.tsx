@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import type { PortalCustomerType } from "@/api/v1/portal/schemas"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { SCHEDULE_NOTE_EACH } from "@/lib/booking/pass-words"
 import { TIMING_KEPT } from "@/lib/portal/preference-words"
 import { ContactForm, PreferencesForm, YardForm, type SaveResult, type TimingPreferences } from "./DetailsForms"
@@ -13,6 +13,8 @@ import { DetailsMarketing } from "./DetailsMarketing"
 
 export interface DetailsScreenProps {
   customer: PortalCustomerType
+  /** the business's details (Settings, Company settings) for "text us at"; the seed's when absent */
+  company?: Company
   onSaveContact?: (fields: { firstName: string; lastName: string; phone: string }) => Promise<SaveResult> | SaveResult
   /** the timing the customer prefers for each visit we schedule for them; our recommended until they say otherwise. Shown only to someone who holds a Season Pass. */
   preferences?: TimingPreferences
@@ -37,7 +39,7 @@ function Title({ id, children }: { id: string; children: string }) {
 
 const RECOMMENDED: TimingPreferences = { "turn-on": "recommended", blowout: "recommended" }
 
-export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
+export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
   const card = customer.card
   return (
     <main data-slot="account-details" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
@@ -54,10 +56,10 @@ export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePrefe
             <p className="text-base text-foreground">{customer.email ?? "No email on file"}</p>
             <p className="text-sm text-muted-foreground">
               {"To change your email, "}
-              <a href={`sms:${PHONE_TEL.replace("tel:", "")}`} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
+              <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
                 text us
               </a>
-              {` at ${PHONE_DISPLAY}.`}
+              {` at ${company.phoneDisplay}.`}
             </p>
           </div>
         </CardContent>
@@ -82,7 +84,7 @@ export function DetailsScreen({ customer, preferences = RECOMMENDED, onSavePrefe
             <p className="text-base text-foreground">{`${p.address}, ${p.town}`}</p>
             <p className="text-sm text-muted-foreground">
               {"To change the address, "}
-              <a href={`sms:${PHONE_TEL.replace("tel:", "")}`} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
+              <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
                 text us
               </a>
               .

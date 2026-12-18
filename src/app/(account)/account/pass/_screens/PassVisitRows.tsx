@@ -7,7 +7,7 @@ import { preferenceOf } from "@/lib/admin/format"
 import type { BookedTimes } from "@/lib/portal/booked-time"
 import { TIMING_NEXT, type TimingKind } from "@/lib/portal/preference-words"
 import { AddToCalendar } from "./AddToCalendar"
-import { cancelConsequence, longDay, textRyanBody, textRyanHref } from "@/lib/portal/words"
+import { cancelConsequence, longDay } from "@/lib/portal/words"
 import { bookedWhen, canChange, cancelsOnline, visitLineInfo, visitRows } from "./pass-page-model"
 
 // The plan's lines, one per visit the pass holds, for the Season Pass tab: what the plan includes and where each one stands (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)").
@@ -72,7 +72,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
                     service={row.name}
                     dayWords={visit.scheduledOn ? longDay(visit.scheduledOn) : "No day yet"}
                     consequence={cancelConsequence({ pass: true, otherVisits: 0, paid: 0 })}
-                    textHref={textRyanHref(textRyanBody({ name: [pass.firstName, pass.lastName].filter(Boolean).join(" "), address: pass.town, service: row.name, day: visit.scheduledOn ?? null }))}
+                    textAbout={{ name: [pass.firstName, pass.lastName].filter(Boolean).join(" "), address: pass.town, service: row.name, day: visit.scheduledOn ?? null }}
                     onCancel={onCancelVisit?.bind(null, visit.id)}
                   />
                 )}

@@ -9,7 +9,7 @@ import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { InvoiceBanner } from "./InvoiceBanner"
 import { StatusPill, type PillStatus } from "./StatusPill"
 import { SummaryBand } from "./SummaryBand"
-import { TextRyan } from "./TextRyan"
+import { ContactName, TextName, TextRyan } from "./TextRyan"
 
 // One visit's page, laid out like a record page (docs/plans/2026-11-19-customer-side-polish-research.md, section 1e): the invoice waiting if there is one, the title with its status
 // badge and Reschedule as the one primary action at the top right, a summary band of the key facts (when with its exact time, who, where, the money badge), one white card for
@@ -109,7 +109,9 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
               {/* only a visit whose day is changed by text; a visit with no day yet is never told to pick another day */}
               {m.reschedule === "text" && (
                 <>
-                  <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
+                  <p className="text-base text-muted-foreground">
+                    To pick another day, text <ContactName />.
+                  </p>
                   <TextRyan textHref={m.textHref} why={false} quiet={Boolean(m.invoice)} />
                 </>
               )}
@@ -128,7 +130,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           <p className="text-base text-foreground">
             {`${CANCEL_CHANGED_MIND} `}
             <a href={m.textHref} className="-my-3 inline-block py-3 font-semibold text-primary-deep underline underline-offset-2">
-              Text Ryan
+              <TextName />
             </a>
             {` ${ADD_IT_BACK}`}
           </p>

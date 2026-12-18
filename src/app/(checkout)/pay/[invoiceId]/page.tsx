@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { loadCompany } from "@/lib/settings/server/company"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { callApi } from "@/api/core/call"
@@ -29,5 +30,5 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     throw error
   })
   // The one tap is offered only when `invoices.payView` told this visitor the card on file (an open invoice, a card Stripe can charge).
-  return <PayScreen bill={bill} payAction={startPayment.bind(null, invoiceId, token)} payWithSavedAction={bill.savedCard ? payWithSavedCard.bind(null, invoiceId, token) : undefined} />
+  return <PayScreen company={await loadCompany()} bill={bill} payAction={startPayment.bind(null, invoiceId, token)} payWithSavedAction={bill.savedCard ? payWithSavedCard.bind(null, invoiceId, token) : undefined} />
 }

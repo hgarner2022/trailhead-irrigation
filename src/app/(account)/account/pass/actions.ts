@@ -1,5 +1,7 @@
 "use server"
 
+import { loadCompany } from "@/lib/settings/server/company"
+import { callLine } from "@/lib/settings/company"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { callApi } from "@/api/core/call"
@@ -19,15 +21,16 @@ const PAGE = "/account/pass"
 type Result = { ok: true } | { ok: false; message: string }
 
 const failure = (error: unknown, fallback: string): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : fallback })
-const CANCEL_FAILED = "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270."
-const DAY_FAILED = "We couldn't save that day. Try another. Text or call Ryan at (970) 692-7270."
+/** The fallbacks, with the company's first name and phone (Settings, Company settings). */
+const cancelFailed = async () => `We couldn't cancel your pass. Try again. ${callLine(await loadCompany())}`
+const dayFailed = async () => `We couldn't save that day. Try another. ${callLine(await loadCompany())}`
 
 /** Ends the pass: unstarted visits come off the schedule, nothing further is charged, the customer is emailed. */
 export async function cancelPass(passId: string): Promise<Result> {
   try {
     await callApi(await ctxFromAccount(), passesCancel, { id: passId })
   } catch (error) {
-    return failure(error, CANCEL_FAILED)
+    return failure(error, await cancelFailed())
   }
   drainAfter()
   revalidatePath(PAGE)
@@ -58,7 +61,7 @@ export async function addInspection(passId: string, choice?: InspectionChoice): 
     await callApi(await ctxFromAccount(), passesAddInspection, { id: passId, ...pick })
   } catch (error) {
     revalidatePath(PAGE)
-    return failure(error, DAY_FAILED)
+    return failure(error, await dayFailed())
   }
   drainAfter()
   revalidatePath(PAGE)

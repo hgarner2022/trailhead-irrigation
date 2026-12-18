@@ -15,7 +15,7 @@ import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-addres
 import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
 import { CATALOGUE, bookableOf, quotableOf } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { useCompany } from "@/components/blocks/company-context"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { AddressStep } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address"
 import type { TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
@@ -50,6 +50,7 @@ const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
 export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
+  const company = useCompany()
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? Boolean(initial.service && quotableOf(catalogue).some((e) => e.key === initial.service))) // `?service=lights` is a request, never "Booked" with nothing sent
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
@@ -244,9 +245,9 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
           {property && <KnownAddress />}
           {deadEnd && (
             <p data-slot="address-help" className="mt-4 text-base text-muted-foreground">
-              {"Not sure? Call Ryan at "}
-              <a href={PHONE_TEL} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
-                {PHONE_DISPLAY}
+              {`Not sure? Call ${company.contactName} at `}
+              <a href={company.phoneTel} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
+                {company.phoneDisplay}
               </a>
               .
             </p>

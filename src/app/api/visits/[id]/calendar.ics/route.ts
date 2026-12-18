@@ -6,6 +6,7 @@ import { icsFile } from "@/emails/calendar"
 import { readAppUrl } from "@/lib/env"
 import { loadVisitFacts } from "@/lib/messaging/data"
 import { verifyToken } from "@/lib/messaging/tokens"
+import { loadCompany } from "@/lib/settings/server/company"
 
 export const dynamic = "force-dynamic"
 
@@ -19,10 +20,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!verifyToken("visit-calendar", id, new URL(request.url).searchParams.get("token"))) return new Response("Not found", { status: 404 })
   const origin = readAppUrl()
   const database = db()
-  const [row] = await database.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.id, id))
+  const [row] = await database.select({ id: s.visit.id, organizationId: s.visit.organizationId }).from(s.visit).where(eq(s.visit.id, id))
   const facts = row && (await loadVisitFacts(database, id, origin))
   if (!facts) return new Response("Not found", { status: 404 })
-  return new Response(icsFile(facts, new Date(), `${origin}/account`), {
+  return new Response(icsFile(facts, new Date(), `${origin}/account`, await loadCompany(database, row.organizationId)), {
     headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `attachment; filename="trailhead-${facts.day}.ics"`, "cache-control": "private, no-store" },
   })
 }

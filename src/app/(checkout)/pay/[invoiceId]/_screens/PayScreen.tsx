@@ -2,7 +2,7 @@ import Image from "next/image"
 import { Tick } from "@/components/blocks/Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { BUSINESS } from "@/emails/format"
+import { DEFAULT_COMPANY_DETAILS, textName, type Company } from "@/lib/settings/company"
 import { textRyanHref } from "@/lib/portal/words"
 import { VisitReport } from "@/components/blocks/VisitReport"
 import { PayForm, type PayAction } from "./PayForm"
@@ -20,6 +20,8 @@ export interface PayScreenProps {
   payAction: PayAction
   /** pays with the card on file in one tap, for a bill that carries `savedCard` (the live page binds `payWithSavedCard`; left out when the visitor was told no card) */
   payWithSavedAction?: PayAction
+  /** the business's details (Settings, Company settings) for Text Ryan on a canceled invoice; the seed's when absent */
+  company?: Company
 }
 
 function Lines({ bill }: { bill: PayBill }) {
@@ -68,19 +70,19 @@ function Paid({ bill }: { bill: PayBill }) {
   )
 }
 
-function Canceled() {
+function Canceled({ company }: { company: Company }) {
   const link = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
     <div data-slot="pay-cancelled" className="border-y border-border py-6">
       <p className="text-base font-medium text-foreground">This invoice was canceled.</p>
       <p className="mt-1 text-sm text-muted-foreground">
         {"Nothing is due. "}
-        <a href={textRyanHref("Hi Ryan, I have a question about a canceled invoice.")} className={link}>
-          Text Ryan
+        <a href={textRyanHref(`Hi ${company.contactName}, I have a question about a canceled invoice.`, company)} className={link}>
+          {textName(company)}
         </a>
         {" if you have a question, at "}
-        <a href={BUSINESS.phoneTel} className={link}>
-          {BUSINESS.phone}
+        <a href={company.phoneTel} className={link}>
+          {company.phoneDisplay}
         </a>
         .
       </p>
@@ -88,7 +90,7 @@ function Canceled() {
   )
 }
 
-export function PayScreen({ bill, payAction, payWithSavedAction }: PayScreenProps) {
+export function PayScreen({ bill, payAction, payWithSavedAction, company = DEFAULT_COMPANY_DETAILS }: PayScreenProps) {
   return (
     <main data-slot="pay-screen" className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
       <Card className="h-fit w-full max-w-md">
@@ -98,7 +100,7 @@ export function PayScreen({ bill, payAction, payWithSavedAction }: PayScreenProp
           <p className="mt-2 mb-6 text-base text-muted-foreground">
             {introWords(bill)}
           </p>
-          {bill.status === "cancelled" ? <Canceled /> : bill.status === "paid" ? <Paid bill={bill} /> : <Open bill={bill} payAction={payAction} payWithSavedAction={payWithSavedAction} />}
+          {bill.status === "cancelled" ? <Canceled company={company} /> : bill.status === "paid" ? <Paid bill={bill} /> : <Open bill={bill} payAction={payAction} payWithSavedAction={payWithSavedAction} />}
         </CardContent>
       </Card>
     </main>

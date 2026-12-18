@@ -6,7 +6,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { Textarea } from "@/components/ui/textarea"
 import { TimeChips } from "@/components/blocks/TimeChips"
 import { DAYS_FULL, type DayTimeOffer, type DayTimePick, type StartOption } from "@/lib/booking/day-time"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { useCompany } from "./company-context"
 import { longDay } from "@/lib/portal/words"
 import { cn } from "@/lib/utils"
 
@@ -87,6 +87,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   const Month = headingLevel === 2 ? "h2" : "h3"
   const id = useId()
   const grid = useRef<HTMLTableElement>(null)
+  const company = useCompany()
   const open = new Map(offers.filter((o) => !timed || o.times.length > 0).map((o) => [o.day, o]))
   const days = [...open.keys()].sort()
   const soonest = days[0] ?? null
@@ -115,9 +116,9 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
           </FormRow>
         )}
         <p className="text-base text-muted-foreground">
-          {"Or call Ryan at "}
-          <a href={PHONE_TEL} className={LINK}>
-            {PHONE_DISPLAY}
+          {`Or call ${company.contactName} at `}
+          <a href={company.phoneTel} className={LINK}>
+            {company.phoneDisplay}
           </a>
           .
         </p>

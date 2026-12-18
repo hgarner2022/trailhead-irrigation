@@ -1,5 +1,7 @@
 "use client"
 
+import { useCompany } from "@/components/blocks/company-context"
+import { callLine } from "@/lib/settings/company"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DIALOG_TITLE } from "@/components/blocks/dialog-styles"
@@ -22,6 +24,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
   const [confirmed, setConfirmed] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const failed = `We couldn't cancel your pass. Try again. ${callLine(useCompany())}`
   const confirm = async () => {
     setError(null)
     const run = onConfirm?.()
@@ -30,17 +33,17 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
       try {
         const result = await run
         if (result && result.ok === false) {
-          setError(result.message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
+          setError(result.message ?? failed)
           return
         }
       } catch {
-        setError("We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
+        setError(failed)
         return
       } finally {
         setPending(false)
       }
     } else if (run && (run as { ok?: boolean }).ok === false) {
-      setError((run as { message?: string }).message ?? "We couldn't cancel your pass. Try again. Text or call Ryan at (970) 692-7270.")
+      setError((run as { message?: string }).message ?? failed)
       return
     }
     setConfirmed(true)

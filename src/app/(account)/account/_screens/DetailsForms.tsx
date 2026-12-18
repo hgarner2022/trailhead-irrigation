@@ -1,5 +1,7 @@
 "use client"
 
+import { useCompany } from "@/components/blocks/company-context"
+import { saveFailedLine } from "@/lib/settings/company"
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -21,6 +23,7 @@ type Property = PortalCustomerType["properties"][number]
 function useSave(onSave: () => Promise<SaveResult> | SaveResult | undefined) {
   const [pending, start] = useTransition()
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)
+  const company = useCompany()
   const save = () =>
     start(async () => {
       setNote(null)
@@ -28,7 +31,7 @@ function useSave(onSave: () => Promise<SaveResult> | SaveResult | undefined) {
         const out = await onSave()
         setNote(out && out.ok === false ? { ok: false, text: out.message } : { ok: true, text: "Saved." })
       } catch {
-        setNote({ ok: false, text: "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270." })
+        setNote({ ok: false, text: saveFailedLine(company) })
       }
     })
   return { pending, note, save }

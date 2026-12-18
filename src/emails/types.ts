@@ -1,4 +1,4 @@
-import type { VisitFacts } from "./format"
+import type { Company, VisitFacts } from "./format"
 
 export type { VisitFacts }
 
@@ -16,6 +16,8 @@ export interface Base {
   accountUrl: string
   /** the account behind the sign-in page with the customer's email filled in, so the button lands signed out people on a pre-filled form */
   signInUrl: string
+  /** the business's details (Settings, Company settings), laid on by `renderEmail` and the text sender at send time, never stored on a row; absent reads the seed */
+  company?: Company
 }
 
 /** One line of a job as an email shows it: the name, what it came to, and quantity and unit price (whole dollars) for the "2 × $10" under the name. */
@@ -160,11 +162,15 @@ export interface BookingConfirmationData extends Base {
 }
 export interface NotClosedCrewData {
   origin: string
+  /** the business's details, laid on at send time; absent reads the seed */
+  company?: Company
   /** the visits whose day passed with no completion */
   visits: { customer: string; name: string; day: string; town: string }[]
 }
 export interface AdminAlertData {
   origin: string
+  /** the business's details, laid on at send time; absent reads the seed */
+  company?: Company
   title: string
   detail: string
   /** an admin page path, "/admin/passes" */

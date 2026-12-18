@@ -6,6 +6,7 @@
  */
 import { EDITABLE_MESSAGES, templateProblem, textParts, type Channel, type Overrides } from "@/emails/editable"
 import { renderEmail } from "@/emails/render"
+import { companyOf } from "@/lib/settings/company"
 import { SMS_TEMPLATES, type SmsKind } from "@/sms/texts"
 import { dayOf } from "@/lib/admin/calendar"
 import { KIND_WORDS, TIME_ZONE } from "@/lib/admin/format"
@@ -80,10 +81,10 @@ export function previewMessage(message: MessageTemplate, data: AdminData): Messa
   const invoiceData = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: visitData.visit.address, lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/sample?token=sample` }
   const input = message.key === "invoice-reminder" ? invoiceData : visitData
   if (message.channel === "sms") {
-    const text = SMS_TEMPLATES[message.key as SmsKind](input as never, { optOut: true, templates })
+    const text = SMS_TEMPLATES[message.key as SmsKind](input as never, { optOut: true, templates, company: companyOf(data.settings.company) })
     return { subject: null, text, parts: textParts(text), length: text.length }
   }
-  const email = renderEmail(message.key, input, templates)
+  const email = renderEmail(message.key, input, templates, companyOf(data.settings.company))
   const text = email?.text ?? ""
   return { subject: email?.subject ?? null, text, parts: null, length: text.length }
 }

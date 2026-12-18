@@ -136,3 +136,14 @@ describe("every text", () => {
     for (const t of all.slice(0, 7)) expect(t).toContain("Your Trailhead account: ")
   })
 })
+
+describe("the business's details come from Settings, Company settings", () => {
+  it("a saved phone and first name reach the day-before text and the canceled-by-us text", async () => {
+    const { companyOf } = await import("@/lib/settings/company")
+    const company = companyOf({ phone: "+13035550199", contactName: "Sam" })
+    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, { company })).toContain("Need to change it? Text Sam at (303) 555-0199.")
+    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, { company })).not.toContain("692-7270")
+    // at the seed the words are what they always were
+    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, {})).toContain("Need to change it? Text Ryan at (970) 692-7270.")
+  })
+})

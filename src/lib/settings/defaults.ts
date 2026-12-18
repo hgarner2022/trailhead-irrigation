@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { AreaGroup, BillingSettings, CompanySettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -52,6 +52,22 @@ export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
 
 /** Invoices due in two weeks and no sales tax, until the office saves Settings › Billing (Ryan has not yet said whether he collects Colorado sales tax). */
 export const DEFAULT_BILLING: BillingSettings = { dueDays: 14, collectsSalesTax: false, salesTaxPercent: 0 }
+
+/**
+ * SEED: the business's own details (Settings, Company settings) until the office saves them: the name the messages carry, the phone, the email and the address, and the first name in "Text Ryan".
+ * This is the ONE place they are typed in code; everything else reads them through `companyOf` (src/lib/settings/company.ts) or `loadCompany`, and company-literals.test.ts fails when the phone,
+ * the email or the street is typed anywhere else in src.
+ */
+export const DEFAULT_COMPANY: CompanySettings = {
+  name: "Trailhead Lawn & Irrigation",
+  phone: "+19706927270",
+  email: "ryan@trailheadirrigation.com",
+  street: "137 Morgan Circle North",
+  city: "Erie",
+  state: "CO",
+  zip: "80516",
+  contactName: "Ryan",
+}
 
 /** The settings an organization starts with for `season`. People and areas are rows, so they are not here. */
 export const defaultSettings = (season: number): Omit<OrganizationSettings, "people" | "areas"> => ({

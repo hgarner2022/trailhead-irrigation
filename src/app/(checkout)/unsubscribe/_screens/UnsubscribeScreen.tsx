@@ -1,5 +1,7 @@
 "use client"
 
+import { useCompany } from "@/components/blocks/company-context"
+import { saveFailedLine } from "@/lib/settings/company"
 import Image from "next/image"
 import { useState, useTransition } from "react"
 import { Tick } from "@/components/blocks/Tick"
@@ -12,7 +14,8 @@ import { Card, CardContent } from "@/components/ui/card"
 export const UNSUBSCRIBE_TITLE = "Unsubscribe from tips and offers by email"
 export const UNSUBSCRIBE_DONE = "You are unsubscribed."
 export const STILL_GET = "You'll still get receipts and visit reminders either way."
-export const UNSUBSCRIBE_FAILED = "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270."
+/** At the seed's company; the screen says `saveFailedLine` with the company's first name and phone (Settings, Company settings). */
+export const UNSUBSCRIBE_FAILED = saveFailedLine()
 
 export type UnsubscribeResult = { ok: true } | { ok: false; message: string }
 
@@ -20,6 +23,7 @@ export function UnsubscribeScreen({ onUnsubscribe }: { onUnsubscribe: () => Prom
   const [done, setDone] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, start] = useTransition()
+  const company = useCompany()
   const press = () =>
     start(async () => {
       setFailed(null)
@@ -28,7 +32,7 @@ export function UnsubscribeScreen({ onUnsubscribe }: { onUnsubscribe: () => Prom
         if (out.ok) setDone(true)
         else setFailed(out.message)
       } catch {
-        setFailed(UNSUBSCRIBE_FAILED)
+        setFailed(saveFailedLine(company))
       }
     })
   return (

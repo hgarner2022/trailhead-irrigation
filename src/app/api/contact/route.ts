@@ -1,11 +1,11 @@
 import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
+import { loadCompany } from "@/lib/settings/server/company"
 import { requestsCreate } from "@/api/v1/requests/handlers"
 import { callApi } from "@/api/core/call"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { sendContactFormEmail } from "@/lib/messaging/resend"
 import { NextResponse } from "next/server"
 
-const TO_EMAIL = "ryan@trailheadirrigation.com"
 
 interface Inquiry {
   name: string
@@ -65,7 +65,8 @@ export async function POST(request: Request) {
 
     const { error: sendError } = await sendContactFormEmail({
       from: "Trailhead Website <contact@trailheadirrigation.com>",
-      to: TO_EMAIL,
+      // the company's email address (Settings, Company settings)
+      to: (await loadCompany()).email,
       subject: `New Contact: ${service} — ${name}`,
       replyTo: email,
       text: [

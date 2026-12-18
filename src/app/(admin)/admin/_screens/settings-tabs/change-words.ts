@@ -3,6 +3,7 @@ import { LINE_NAMES } from "@/lib/jobs/lines"
 import { monthDayOfDate, monthDayWords } from "@/lib/services-window"
 import { SEASON_PASS_WORDS } from "@/lib/settings/season-windows"
 import { CHANGE_ONLINE_WORDS } from "@/lib/portal/change-day"
+import { COMPANY_WORDS } from "@/lib/settings/company"
 
 /**
  * The change log's words. The reducers write their lines in the screen's own words, but a line the API logged from `settings.update` keeps
@@ -32,6 +33,7 @@ export function changeWords(c: SettingsChange): SettingsChange {
     return { ...c, field: `${name} ${window}`, from: dayWords(c.from), to: dayWords(c.to) }
   }
   if (parts[0] === "seasonPass" && parts.length === 2 && parts[1]! in SEASON_PASS_WORDS) return { ...c, field: SEASON_PASS_WORDS[parts[1] as keyof typeof SEASON_PASS_WORDS] }
+  if (parts[0] === "company" && parts.length === 2 && parts[1]! in COMPANY_WORDS) return { ...c, field: COMPANY_WORDS[parts[1] as keyof typeof COMPANY_WORDS] }
   if (parts[0] === "changeOnline" && parts.length === 2 && parts[1]! in CHANGE_ONLINE_WORDS) return { ...c, field: CHANGE_ONLINE_WORDS[parts[1] as keyof typeof CHANGE_ONLINE_WORDS] }
   return { ...c, field: sentence(parts.map(spaced).join(" ")), from: dayWords(c.from), to: dayWords(c.to) }
 }

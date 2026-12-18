@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import "../app.css"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
+import { CompanyProvider } from "@/components/blocks/company-context"
+import { loadCompany } from "@/lib/settings/server/company"
 import { fontClassName } from "@/lib/fonts"
 
 // The booking group is empty until the app form replaces the Jobber iframe at
@@ -10,11 +12,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={fontClassName}>
       <body className="font-sans antialiased bg-cream text-foreground">
-        {children}
+        <CompanyProvider company={await loadCompany()}>{children}</CompanyProvider>
         <GoogleAnalytics />
       </body>
     </html>

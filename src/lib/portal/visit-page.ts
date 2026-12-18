@@ -2,6 +2,7 @@
 // or what was paid with its receipts, the invoice waiting, and the buttons the 24-hour rule allows. Every line reads the customer-safe `PortalJob`
 // the API sends; the words come from `./words`.
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
+import type { Company } from "@/lib/settings/company"
 import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, usd, visitPill, type MoneyTone, type VisitPill } from "./words"
 import { channelOf } from "./channel-words"
 
@@ -55,14 +56,14 @@ export interface VisitPageModel {
 
 const cardWords = (card: PortalCustomerType["card"]) => (card?.last4 ? `${card.brand ? `${card.brand[0]!.toUpperCase()}${card.brand.slice(1)}` : "Card"} ending ${card.last4}` : null)
 
-export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer: PortalCustomerType, today: string): VisitPageModel {
+export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer: PortalCustomerType, today: string, company?: Company): VisitPageModel {
   const own = job.lines.filter((l) => l.visitId === visit.id && !l.cancelledAt)
   const descriptions = own.map((l) => l.description).filter((d): d is string => Boolean(d))
   const upcoming = visit.status === "scheduled" || visit.status === "unscheduled"
   const open = job.invoices.find((i) => i.status !== "paid" && i.payUrl)
   const card = cardWords(customer.card)
   const priceLine = upcoming && visit.price > 0 ? (card ? `${usd(visit.price)}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
-  const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn })
+  const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn }, company)
   const day = dayParts(visit, today, channelOf(customer))
   const owes = visit.status === "completed" || visit.money.tone === "invoice-sent" || visit.money.tone === "past-due"
   return {
@@ -88,6 +89,6 @@ export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer
     canCalendar: visit.status === "scheduled" && Boolean(visit.scheduledOn),
     changeLine: visit.status === "scheduled" && visit.cancelsBy && (visit.reschedule === "yes" || visit.cancel === "yes") ? `You can ${visit.reschedule === "yes" ? "change" : "cancel"} this${visit.reschedule === "yes" ? "" : " online"} until ${visit.cancelsBy}.` : null,
     textBody: body,
-    textHref: textRyanHref(body),
+    textHref: textRyanHref(body, company),
   }
 }

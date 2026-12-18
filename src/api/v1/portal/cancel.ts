@@ -11,7 +11,8 @@ import { queueMessage } from "@/lib/messaging/queue"
 import { kindName } from "@/lib/pass/server/messages"
 import { passStatus } from "@/lib/pass/facts"
 import { alertCustomerChange } from "@/lib/portal/alerts"
-import { CANCEL_REFUSED } from "@/lib/portal/words"
+import { cancelRefused } from "@/lib/portal/words"
+import { loadCompany } from "@/lib/settings/server/company"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
@@ -45,7 +46,7 @@ export const visitsCancelSelf = defineHandler({
     if (!job) throw notFound("Job")
     // A second call on a canceled visit answers the same and writes nothing.
     if ((FINAL as readonly string[]).includes(visit.status)) return { id: visit.id, status: visit.status as (typeof FINAL)[number], jobCancelled: Boolean(job.cancelledAt) }
-    if (visit.status !== "unscheduled" && visit.status !== "scheduled") throw new ApiError("unprocessable", CANCEL_REFUSED)
+    if (visit.status !== "unscheduled" && visit.status !== "scheduled") throw new ApiError("unprocessable", cancelRefused(await loadCompany(ctx.db, ctx.organizationId)))
     if (isPassVisit ? passStatus(job, today(ctx)) !== "active" : !job.soldOn || job.cancelledAt) throw new ApiError("unprocessable", isPassVisit ? "This pass is not open" : "This job is not open")
     await assertBeforeCutoff(ctx, visit)
 

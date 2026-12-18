@@ -3,7 +3,7 @@
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
 import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
-import { CALL_LINE } from "@/lib/nav"
+import { DEFAULT_COMPANY_DETAILS, callLine, type Company } from "@/lib/settings/company"
 import type { TimingPreference } from "@/lib/admin/types"
 import { waitingDay } from "./preference-words"
 import { timeLaterLine, type ContactChannel } from "./channel-words"
@@ -54,10 +54,12 @@ export const usd = (n: number): string => `$${n.toLocaleString("en-US")}`
 export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `${usd(price)}, ${hasCard ? "charged" : "paid"} after the visit` : "")
 
 export { CALL_LINE } from "@/lib/nav"
-/** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. */
-export const CUTOFF_REFUSAL = `This visit is within 24 hours, so it can't be changed online. ${CALL_LINE}`
+/** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. The company's name and phone (Settings, Company settings); the constant is the seed's. */
+export const cutoffRefusal = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit is within 24 hours, so it can't be changed online. ${callLine(c)}`
+export const CUTOFF_REFUSAL = cutoffRefusal()
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
-export const CANCEL_REFUSED = `This visit can't be canceled online. ${CALL_LINE}`
+export const cancelRefused = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit can't be canceled online. ${callLine(c)}`
+export const CANCEL_REFUSED = cancelRefused()
 /** The one line under Text Ryan and Call Ryan: why it is not changed online. */
 export const TEXT_RYAN_WHY = "This visit is within 24 hours, so it can't be changed online."
 export const DAY_FAILED = "We couldn't save that day."
@@ -199,7 +201,7 @@ export const CANCEL_CHANGED_MIND = "Changed your mind?"
 export const ADD_IT_BACK = "to add it back."
 
 /** The body of the text Text Ryan opens: who, where and what, with no ids. */
-export const textRyanBody = (p: { name: string; address: string; service: string; day: string | null }): string => `Hi Ryan, it's ${p.name} at ${p.address} about my ${p.service.toLowerCase()}${p.day ? ` on ${longDay(p.day)}` : ""}.`
+export const textRyanBody = (p: { name: string; address: string; service: string; day: string | null }, c: Company = DEFAULT_COMPANY_DETAILS): string => `Hi ${c.contactName}, it's ${p.name} at ${p.address} about my ${p.service.toLowerCase()}${p.day ? ` on ${longDay(p.day)}` : ""}.`
 
 /** The `sms:` link for Text Ryan; the text lands in the two-way thread by phone number. */
-export const textRyanHref = (body: string): string => `sms:+19706927270?&body=${encodeURIComponent(body)}`
+export const textRyanHref = (body: string, c: Company = DEFAULT_COMPANY_DETAILS): string => `sms:${c.phone}?&body=${encodeURIComponent(body)}`

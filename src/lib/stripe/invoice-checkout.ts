@@ -3,7 +3,8 @@ import { and, eq } from "drizzle-orm"
 import type Stripe from "stripe"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
-import { BUSINESS } from "@/emails/format"
+import { noCardFormLine, noInvoiceLine } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { signToken, verifyToken } from "@/lib/messaging/tokens"
 import { invoiceStatus } from "@/lib/money/invoice"
 import { paidDay } from "@/lib/money/record"
@@ -14,7 +15,6 @@ import { ensureStripeCustomer } from "./customer"
 
 export type StartBillPayment = { ok: true; url: string } | { ok: false; message: string }
 
-const NO_FORM = `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.`
 
 /**
  * Whether an invoice can be paid now, and the one sentence when it cannot: paid or canceled, paid by check, Venmo or cash in the meantime, part paid another way, or nothing to
@@ -51,7 +51,7 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
   const now = input.now ?? new Date()
   if (!verifyToken("invoice-pay", input.invoiceId, input.token)) return { ok: false, message: "This link didn't work. Use the link in your text or email." }
   const [invoice] = await db.select().from(s.invoice).where(eq(s.invoice.id, input.invoiceId))
-  if (!invoice) return { ok: false, message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
+  if (!invoice) return { ok: false, message: noInvoiceLine(await loadCompany(db)) }
   const payable = await invoicePayable(db, invoice, now)
   if (!payable.ok) return payable
   const org = invoice.organizationId
@@ -75,11 +75,11 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
       // Two presses of the button in one minute open one session.
       { idempotencyKey: `bill-${invoice.id}-${Math.floor(now.getTime() / 60_000)}` },
     )
-    if (!session.url) return { ok: false, message: NO_FORM }
+    if (!session.url) return { ok: false, message: noCardFormLine(await loadCompany(db, org)) }
     await db.update(s.invoice).set({ stripeCheckoutSessionId: session.id, updatedAt: now }).where(and(eq(s.invoice.id, invoice.id), eq(s.invoice.organizationId, org)))
     return { ok: true, url: session.url }
   } catch (error) {
     console.error("Could not open the card form for an invoice", error instanceof Error ? error.message : "unknown error")
-    return { ok: false, message: NO_FORM }
+    return { ok: false, message: noCardFormLine(await loadCompany(db, org)) }
   }
 }

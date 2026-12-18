@@ -27,9 +27,9 @@ const starts = (field: string) => new RegExp(`^${field.replace(/[.*+?^${}()|[\]\
 const rowOf = (name: string) => within(screen.getByRole("heading", { level: 3, name }).closest("li") as HTMLElement)
 
 describe("SettingsScreen shell", () => {
-  it("lists the five entries and nothing else: People, Services, Billing, Messages, API keys", () => {
+  it("lists the six entries and nothing else: People, Services, Billing, Messages, API keys, Company settings", () => {
     render(<SettingsScreen data={data} today={TODAY} />)
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Services", "Billing", "Messages", "API keys"])
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["People", "Services", "Billing", "Messages", "API keys", "Company settings"])
     for (const gone of ["Areas", "Capacity and windows", "Seasons"]) expect(screen.queryByRole("tab", { name: gone })).toBeNull()
   })
 
@@ -232,7 +232,7 @@ describe("SettingsScreen messages and keys on the list", () => {
   it("draws one change log under every entry, never two", async () => {
     const user = userEvent.setup()
     render(<SettingsScreen data={data} today={TODAY} />)
-    for (const name of ["People", "Services", "Billing", "Messages", "API keys"]) {
+    for (const name of ["People", "Services", "Billing", "Messages", "API keys", "Company settings"]) {
       await user.click(screen.getByRole("tab", { name }))
       expect(document.querySelectorAll('[data-slot="change-log"]')).toHaveLength(1)
     }
@@ -501,5 +501,23 @@ describe("SettingsScreen time off (live)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add time off for Tech Two" }))
     await userEvent.click(within(screen.getByRole("dialog", { name: "Time off" })).getByRole("button", { name: "Add time off" }))
     expect(await screen.findByRole("status")).toHaveTextContent("That did not go through.")
+  })
+
+  it("Company settings: Jobber's labels, the seed's values, an edit counted as an unsaved change and a bad phone refused", async () => {
+    const user = userEvent.setup()
+    render(<SettingsScreen data={data} today={TODAY} />)
+    await user.click(screen.getByRole("tab", { name: "Company settings" }))
+    for (const label of ["Company name", "Phone number", "Email address", "Street 1", "City", "State", "Zip code"]) expect(screen.getByLabelText(label)).toBeInTheDocument()
+    expect(screen.getByLabelText("Phone number")).toHaveValue("(970) 692-7270")
+    const phone = screen.getByLabelText("Phone number")
+    await user.clear(phone)
+    await user.type(phone, "555-0199")
+    await user.tab()
+    expect(phone).toHaveValue("(970) 692-7270")
+    await user.clear(phone)
+    await user.type(phone, "303-555-0199")
+    await user.tab()
+    expect(phone).toHaveValue("(303) 555-0199")
+    expect(screen.getByText("1 unsaved change")).toBeInTheDocument()
   })
 })

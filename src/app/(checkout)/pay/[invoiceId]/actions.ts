@@ -6,7 +6,8 @@ import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
 import { invoicesPayWithSavedCard } from "@/api/v1/invoices/handlers"
 import { db } from "@/db"
-import { BUSINESS } from "@/emails/format"
+import { noCardFormLine, noInvoiceLine } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { ctxForInvoice } from "@/lib/admin/api-ctx"
 import { readAppUrl } from "@/lib/env"
 import { verifyToken } from "@/lib/messaging/tokens"
@@ -25,7 +26,7 @@ export async function startPayment(invoiceId: string, token: string): Promise<{ 
   try {
     result = await startBillPayment(db(), getStripe(), { invoiceId, token, origin: readAppUrl() })
   } catch {
-    result = { ok: false, message: `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.` }
+    result = { ok: false, message: noCardFormLine(await loadCompany()) }
   }
   if (result.ok) redirect(result.url)
   return { message: result.message }
@@ -42,7 +43,7 @@ export async function payWithSavedCard(invoiceId: string, token: string): Promis
   let paid = false
   try {
     const ctx = await ctxForInvoice(invoiceId, { clientIp: clientIpFrom(await headers()) })
-    if (!ctx) return { message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
+    if (!ctx) return { message: noInvoiceLine(await loadCompany()) }
     const out = await callApi(ctx, invoicesPayWithSavedCard, { id: invoiceId })
     if (out.outcome === "declined") return { message: SAVED_CARD_DECLINED }
     paid = true

@@ -1,7 +1,8 @@
+"use client"
+
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { TextRyan } from "@/components/blocks/TextRyan"
 import { Button } from "@/components/ui/button"
-import { textRyanHref } from "@/lib/portal/words"
 
 // What a customer's page says when it broke on our side (an error boundary, not a missing page): the compass drawing at page size, one title, an optional line, Try again,
 // and the way to a person, Text Ryan and Call Ryan, the same pair AccountNotFound and PayNotFound end on. Nothing new moves; the drawing is TrailIcon's own and is off under
@@ -35,7 +36,7 @@ export function CustomerError({ title = CUSTOMER_ERROR_TITLE, line, onRetry, cla
           <Button size="lg" onClick={onRetry}>
             Try again
           </Button>
-          <TextRyan textHref={textRyanHref(CUSTOMER_ERROR_TEXT)} why={false} quiet />
+          <TextRyan message={CUSTOMER_ERROR_TEXT.replace(/^Hi Ryan, /, "")} why={false} quiet />
         </div>
       }
     />

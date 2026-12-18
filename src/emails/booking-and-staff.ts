@@ -11,7 +11,7 @@ export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEm
     preheader: v.startTime ? "Add it to your calendar below." : "We remind you the day before. Add it to your calendar below.",
     title: `Your ${v.name} is booked`,
     lead: `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}.${v.startTime ? "" : " We remind you the day before."}`,
-    parts: [visitSummary(v), ask, action, calendarLinks(v)],
+    parts: [visitSummary(v), ask, action, calendarLinks(v, d.company)],
     why: "You are getting this because you booked a visit with Trailhead.",
   })
   return { subject: `Your ${d.serviceName} is booked for ${longDay(v.day)}`, ...out }
@@ -22,6 +22,7 @@ export function notClosedCrewEmail(d: NotClosedCrewData): RenderedEmail {
   const n = d.visits.length
   const out = compose({
     origin: d.origin,
+    company: d.company,
     preheader: n === 1 ? "Open Home to mark it done." : "Open Home to mark them done.",
     title: "Late",
     lead: n === 1 ? "One visit is late. It had its day and was not marked done. Nothing charges until it is." : `${n} visits are late. They had their day and were not marked done. Nothing charges until they are.`,
@@ -32,6 +33,6 @@ export function notClosedCrewEmail(d: NotClosedCrewData): RenderedEmail {
 }
 
 export function adminAlertEmail(d: AdminAlertData): RenderedEmail {
-  const out = compose({ origin: d.origin, preheader: "Open it in the admin to see the rest.", title: d.title, lead: d.detail, parts: [button(`${d.origin}${d.path}`, "Open it in the admin")], why: "A note for the Trailhead office." })
+  const out = compose({ origin: d.origin, company: d.company, preheader: "Open it in the admin to see the rest.", title: d.title, lead: d.detail, parts: [button(`${d.origin}${d.path}`, "Open it in the admin")], why: "A note for the Trailhead office." })
   return { subject: d.title, ...out }
 }

@@ -7,13 +7,15 @@ import { ApiError } from "@/api/core/errors"
 import { quotesApprove, quotesDecline, quotesStartDeposit, quotesView } from "@/api/v1/quotes/handlers"
 import type { QuoteViewOutType } from "@/api/v1/quotes/schemas"
 import { ctxForQuote } from "@/lib/admin/api-ctx"
-import { BUSINESS } from "@/emails/format"
+import { callLine } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { clientIpFrom } from "../../season-pass/checkout/client-ip"
 import { resolveQuoteLink } from "../quote-link"
 
 export type QuoteDecision = { ok: true; view: QuoteViewOutType } | { ok: false; message: string }
 
-const TRY_AGAIN = `Try again. Text or call Ryan at ${BUSINESS.phone}.`
+/** "Try again. Text or call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings). */
+const tryAgain = async () => `Try again. ${callLine(await loadCompany())}`
 
 /**
  * The page's two buttons. Each checks the signed link again, then calls the API as the visitor of that one quote (the only call that visitor may make, and only for that quote). A repeat press, a
@@ -21,9 +23,9 @@ const TRY_AGAIN = `Try again. Text or call Ryan at ${BUSINESS.phone}.`
  */
 async function decide(number: string, token: string, handler: typeof quotesApprove | typeof quotesDecline): Promise<QuoteDecision> {
   const found = await resolveQuoteLink(number, token)
-  if (!found) return { ok: false, message: TRY_AGAIN }
+  if (!found) return { ok: false, message: await tryAgain() }
   const ctx = await ctxForQuote(found.id, { clientIp: clientIpFrom(await headers()) })
-  if (!ctx) return { ok: false, message: TRY_AGAIN }
+  if (!ctx) return { ok: false, message: await tryAgain() }
   try {
     return { ok: true, view: await callApi(ctx, handler, { id: found.id }) }
   } catch (error) {
@@ -31,10 +33,10 @@ async function decide(number: string, token: string, handler: typeof quotesAppro
       try {
         return { ok: true, view: await callApi(ctx, quotesView, { id: found.id }) }
       } catch {
-        return { ok: false, message: TRY_AGAIN }
+        return { ok: false, message: await tryAgain() }
       }
     }
-    return { ok: false, message: TRY_AGAIN }
+    return { ok: false, message: await tryAgain() }
   }
 }
 
@@ -45,9 +47,9 @@ async function decide(number: string, token: string, handler: typeof quotesAppro
  */
 export async function payQuoteDeposit(number: string, token: string): Promise<QuoteDecision> {
   const found = await resolveQuoteLink(number, token)
-  if (!found) return { ok: false, message: TRY_AGAIN }
+  if (!found) return { ok: false, message: await tryAgain() }
   const ctx = await ctxForQuote(found.id, { clientIp: clientIpFrom(await headers()) })
-  if (!ctx) return { ok: false, message: TRY_AGAIN }
+  if (!ctx) return { ok: false, message: await tryAgain() }
   let url: string | null = null
   let view: QuoteViewOutType
   try {
@@ -55,11 +57,11 @@ export async function payQuoteDeposit(number: string, token: string): Promise<Qu
     url = started.url
     view = started.view
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 409) return { ok: false, message: TRY_AGAIN }
+    if (!(error instanceof ApiError) || error.status !== 409) return { ok: false, message: await tryAgain() }
     try {
       view = await callApi(ctx, quotesView, { id: found.id })
     } catch {
-      return { ok: false, message: TRY_AGAIN }
+      return { ok: false, message: await tryAgain() }
     }
   }
   if (url) redirect(url)
