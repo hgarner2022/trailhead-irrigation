@@ -13,7 +13,7 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { sendBookingPhotos } from "@/lib/photos/upload"
 import type { OffersFor } from "./_screens/booking-groups"
-import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, createRequest, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress } from "./actions"
+import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, createRequest, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress, savedBookingCard } from "./actions"
 import { useKnownFromServer } from "./use-known-from-server"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
@@ -42,7 +42,7 @@ export interface BookingClientProps {
   photosOn?: boolean
 }
 
-function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: () => void }) {
+function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: (card: string | null) => void }) {
   const [secret, setSecret] = useState<string | null>(null)
   useEffect(() => {
     let live = true
@@ -55,7 +55,12 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
       live = false
     }
   }, [clientKey, sessionRef, email, firstName, lastName])
-  return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={onSaved} /> : <></>
+  // Stripe says the card is saved: its brand and last four are read back from this booking's own session, so Review and Booked name the real card
+  const saved = useCallback(() => {
+    const sessionId = sessionRef.current
+    void (sessionId ? savedBookingCard({ clientKey, sessionId }).catch(() => null) : Promise.resolve(null)).then(onSaved)
+  }, [clientKey, sessionRef, onSaved])
+  return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={saved} /> : <></>
 }
 
 /** The photos picked on Details, sent under the booking's grant: each straight to the private store, then written by `bookings.addPhoto`. */
@@ -68,6 +73,8 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const catalogue = useMemo(() => bookingCatalogue(services).filter((e) => e.kind !== "pass" || sellsPass), [services, sellsPass])
   const [offers, setOffers] = useState<Record<string, DayTimeOffer[]>>({})
   const asked = useRef(new Set<string>())
+  // the open days asked again after a time was taken: the ones on screen stay until the new ones arrive, so the calendar never empties
+  const stale = useRef(new Set<string>())
   const clientKey = useRef(newKey())
   const sessionRef = useRef<string | null>(null)
   const { known, onEmail } = useKnownFromServer({ lookUpAddress, checkEmail })
@@ -76,15 +83,18 @@ export function BookingClient({ services, today, stripeKey, initialService, init
     (_key, _minutes, town, from, until, ask) => {
       if (!ask || !town) return []
       const id = `${ask.pass ? "pass:" : ""}${ask.serviceKey}|${ask.zones}|${town}|${from ?? ""}|${until ?? ""}`
-      if (offers[id]) return offers[id]
+      if (offers[id] && !stale.current.has(id)) return offers[id]
       if (!asked.current.has(id)) {
         asked.current.add(id)
         // a pass visit's days are the server's own: it decides the window from the season dates Settings holds
         void (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until }))
           .catch(() => [] as DayTimeOffer[])
-          .then((list) => setOffers((o) => ({ ...o, [id]: list })))
+          .then((list) => {
+            stale.current.delete(id)
+            setOffers((o) => ({ ...o, [id]: list }))
+          })
       }
-      return LOADING
+      return offers[id] ?? LOADING
     },
     [offers],
   )
@@ -126,6 +136,12 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       onBook={onBook}
       onBookPass={onBookPass}
       onRequest={onRequest}
+      // a time taken before Book: the open days are asked again, so the day step shows what is open now
+      onSlotTaken={() => {
+        stale.current = new Set(Object.keys(offers))
+        asked.current.clear()
+        setOffers((o) => ({ ...o }))
+      }}
       timing={timing}
       passEntry={passEntry && sellsPass ? { zones: initialZones } : undefined}
       photosOff={!photosOn}

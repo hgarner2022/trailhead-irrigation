@@ -22,6 +22,8 @@ export interface FlowShellProps {
   /** one quiet line directly above the button bar, such as the terms an action agrees to */
   legal?: ReactNode
   busy?: boolean
+  /** no Continue on this step: its own control moves the flow on (Stripe's card form saves the card and goes on), so the bar keeps only Back */
+  hideNext?: boolean
   /** the last screen: no button pair, no progress bar, the question as a small eyebrow */
   done?: boolean
   /** kept for the Season Pass days story; the column is 640px for every step now */
@@ -35,7 +37,7 @@ export interface FlowShellProps {
 
 const COLUMN = "mx-auto w-full max-w-[640px]"
 
-export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, done, homeHref = "/", onClose, className }: FlowShellProps) {
+export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
   const close = (
     <>
@@ -86,9 +88,11 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
                   Back
                 </Button>
               )}
-              <Button type="button" size="lg" disabled={busy} aria-busy={busy || undefined} onClick={onNext} className={cn("max-sm:flex-1 sm:min-w-44", step <= 1 && "sm:ml-auto")}>
-                {busy ? "One moment" : nextLabel}
-              </Button>
+              {!hideNext && (
+                <Button type="button" size="lg" disabled={busy} aria-busy={busy || undefined} onClick={onNext} className={cn("max-sm:flex-1 sm:min-w-44", step <= 1 && "sm:ml-auto")}>
+                  {busy ? "One moment" : nextLabel}
+                </Button>
+              )}
             </div>
           )}
         </section>

@@ -14,8 +14,10 @@ import { CARD_SAVED, cardCharged } from "./booking-form-model"
 const BOX = "flex min-h-12 items-center rounded-lg border border-border bg-background px-4 text-base text-muted-foreground"
 
 export interface BookingCardProps {
-  /** the card is already kept: "Visa ending 4242" instead of the form */
+  /** the card is already kept: its words instead of the form */
   saved: boolean
+  /** the live form: the card Stripe saved, read back ("Mastercard ending 4444"); the stories leave it out and show the sample Visa */
+  savedWords?: string
   /** a Season Pass needs the card; a one-off may say "Not now" */
   pass: boolean
   onSkip: () => void
@@ -33,7 +35,7 @@ export interface BookingCardProps {
 /** A text action beside the form ("Use a different card", "Not now"): the button set's `link` variant, underlined, 44px tall. */
 const TEXT_ACTION = "h-auto min-h-11 px-0 text-base font-semibold text-primary-deep underline underline-offset-2"
 
-export function BookingCard({ saved, pass, onSkip, onFile, other = false, onOther, prototype = false, slot }: BookingCardProps) {
+export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = false, onOther, prototype = false, slot }: BookingCardProps) {
   const useFile = Boolean(onFile) && !other
   return (
     <div data-slot="booking-card" className="space-y-6">
@@ -48,7 +50,7 @@ export function BookingCard({ saved, pass, onSkip, onFile, other = false, onOthe
       ) : saved ? (
         <p data-slot="card-saved" className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-4 type-body text-foreground">
           <Tick className="size-5" />
-          {CARD_SAVED}
+          {savedWords ?? CARD_SAVED}
         </p>
       ) : slot ? (
         <div data-slot="card-form">{slot}</div>

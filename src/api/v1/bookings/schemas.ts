@@ -71,3 +71,7 @@ export const bookingCardSessionInput = z.object({
   contact: z.object({ email: z.email(), firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().max(80).optional() }),
 })
 export const bookingCardSessionOutput = z.object({ sessionId: z.string(), clientSecret: z.string() })
+
+/** `bookings.cardSaved`: the booking's own finished setup session, read back so the form can name the card it saved before Book is pressed. */
+export const bookingCardSavedInput = z.object({ clientKey: z.string().min(8).max(64), setupSessionId: z.string().min(1).max(200) })
+export const bookingCardSavedOutput = z.object({ brand: z.string().nullable(), last4: z.string() })

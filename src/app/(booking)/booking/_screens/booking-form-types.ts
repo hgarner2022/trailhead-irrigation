@@ -14,6 +14,7 @@ import type { CardChoice, Extras, FormStep } from "./booking-form-model"
 import type { ReactNode } from "react"
 import type { OffersFor } from "./booking-groups"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
+import type { PurchaseDetails } from "@/lib/analytics"
 
 // The booking form's public shapes: what it tells its host when a day is booked (`Booked`), what it reports on every step (`BookingProgress`) and the props a story or the walkthrough gives it.
 
@@ -158,8 +159,26 @@ export type BookResult =
       photoGrant?: string
       /** the host's answer to the form: how many of the picked photos were kept, for "You added 2 photos." (all of them when left out) */
       photos?: number
+      /** the card the booking kept on the customer, "Visa ending 4242"; null when it kept none (Not now, or the card on file stays) */
+      card?: string | null
+      /** each visit booked on a day and a time: its kind, who is coming as the messages may say it (null until the day-before message is sent, so never at booking) and its calendar links */
+      visits?: BookedVisitFacts[]
+      /** a Season Pass: what `season_pass_purchase` carries (the pass number, zones, the season total, the inspection), measured once from the Booked screen */
+      purchase?: PurchaseDetails
     }
-  | { ok: false; message: string }
+  | {
+      ok: false
+      message: string
+      /** the time was taken by someone else between the pick and Book: the form goes back to the day step with fresh offers and this sentence */
+      problem?: "slot-taken"
+    }
+
+/** A visit the booking made, as the Booked screen shows it. */
+export interface BookedVisitFacts {
+  kind: string
+  who: string | null
+  calendar: { googleHref: string; icsHref: string }
+}
 
 export interface BookingProgress {
   step: FormStep
@@ -214,7 +233,9 @@ export interface BookingFormProps {
   /** the live form: the season dates and timing numbers as the server reads them (`loadSeasonTiming`), so the form and the sale hold one rule; absent, the form reads them from the catalogue and `seasonPass` */
   timing?: SeasonTiming
   /** the live form: Stripe's card form for the card step, given what the host needs to make the session; absent in Storybook, where the card form is drawn */
-  cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: () => void }) => ReactNode
+  cardSlot?: (a: { email: string; firstName: string; lastName: string; onSaved: (card?: string | null) => void }) => ReactNode
+  /** the live form: the time picked was taken before Book; the host forgets the open days it has, so the day step asks again */
+  onSlotTaken?: () => void
   /** no "Add photos" on the form: the live form while the photo store is not set up (the photos are sent after the booking is made, through the grant it answers) */
   photosOff?: boolean
   /** the live form: told the email as it is typed, so the host can ask the server whether it is the one on file for a known address (`bookings.knownEmail`) and answer through `known` */

@@ -9,14 +9,30 @@ import { photoCount } from "@/components/blocks/PhotoPicker"
 import { DAYS_FULL, clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { fillTemplate } from "@/emails/editable"
 import { longDay } from "@/lib/portal/words"
 import { CARD_NONE, phoneWords } from "./booking-form-model"
+import type { BookedVisitFacts } from "./booking-form-types"
 
 // The last screen: no Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
 // Add to calendar, the way into your Trailhead account. A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
 // request." and the contact the customer gave, never a time we do not know; a request for a quote adds Ryan's number as plain help. The words follow how the customer asked to be reached. Pure props.
 
-const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+// 44px tall, as every account link is (min-h-11)
+const LINK = "inline-flex min-h-11 items-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+
+/** Who is coming in the day-before reminder's own words (Settings › Messages, "{who} is coming tomorrow at {time}"): the first name, or "We're coming" while the name may not be told. */
+const coming = (who: string | null, time: string | null, service?: string) => fillTemplate(`{who} is coming tomorrow at {time}${service ? " for your {service}" : ""}.`, { who, time, service })
+
+/** The calendar row for one booked visit: the stories draw sample links; the live form has the visit's own (Google's link and the signed .ics), and none when it was not given. */
+function Calendar({ facts, sample }: { facts?: BookedVisitFacts; sample: boolean }) {
+  const calendar = facts?.calendar ?? (sample ? { googleHref: "https://calendar.google.com/calendar/render?action=TEMPLATE", icsHref: "/api/visits/v1/calendar.ics?token=t" } : null)
+  return calendar ? (
+    <div className="mt-6">
+      <AddToCalendarLinks googleHref={calendar.googleHref} icsHref={calendar.icsHref} />
+    </div>
+  ) : null
+}
 
 /** What happens after a visit paid by the card saved here: the same line the Season Pass uses, the receipt by the customer's channel. */
 const cardCharged = (c: ContactChannel) => `Your card is charged and we send your receipt by ${channelWords(c)}.`
@@ -53,7 +69,7 @@ export interface BookedPass {
   detail?: string
   lines: BookedVisitLine[]
   /** the pass visits booked on a day and a time (the far visit holds only its preference), for the reminder and the calendar */
-  exact: { name: string; day: string; start?: string | null }[]
+  exact: { kind?: string; name: string; day: string; start?: string | null }[]
 }
 
 export interface BookingBookedProps {
@@ -73,9 +89,13 @@ export interface BookingBookedProps {
   pass?: BookedPass
   /** "Visa ending 4242" or "No card" */
   card?: string
+  /** the live form: what the booking answered for each visit it booked on a day (who is coming, the calendar links); absent in the stories, which show Ryan and sample links */
+  visits?: BookedVisitFacts[]
 }
 
-export function BookingBooked({ service, where, channel, phone, email, pick, photos, callback, quote, onOpenAccount, pass, card }: BookingBookedProps) {
+export function BookingBooked({ service, where, channel, phone, email, pick, photos, callback, quote, onOpenAccount, pass, card, visits }: BookingBookedProps) {
+  const sample = visits === undefined
+  const whoOf = (kind?: string) => (sample ? "Ryan" : ((kind ? visits.find((v) => v.kind === kind) : visits[0])?.who ?? null))
   const links = (
     <div data-slot="done-links" className="mt-8 flex flex-col items-start">
       <p data-slot="done-account" className="text-base text-muted-foreground">
@@ -106,15 +126,12 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         <Trail
           lines={[
             { key: "now", lead: "Now", text: sent },
-            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow${v.start ? ` at ${clock12(v.start)}` : ""} for your ${v.name.toLowerCase()}.` })),
+            ...pass.exact.map((v) => ({ key: v.name, lead: longDay(dayBefore(v.day)), text: `A reminder by ${channelWords(channel)}: ${coming(whoOf(v.kind), v.start ? clock12(v.start) : null, v.name.toLowerCase())}` })),
             { key: "after", lead: "After each visit", text: cardCharged(channel) },
           ]}
         />
-        {pass.exact.length > 0 && (
-          <div className="mt-6">
-            <AddToCalendarLinks googleHref="https://calendar.google.com/calendar/render?action=TEMPLATE" icsHref="/api/visits/v1/calendar.ics?token=t" />
-          </div>
-        )}
+        {/* one visit on a day has its calendar row; with two there would be two rows nobody could tell apart, so the live form leaves them to the confirmation email */}
+        {pass.exact.length === 1 && <Calendar facts={sample ? undefined : visits.find((v) => v.kind === pass.exact[0]!.kind)} sample={sample} />}
         {links}
       </div>
     )
@@ -145,20 +162,18 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   return (
     <div>
       <h2 className="mb-5 type-title text-navy">{`Your ${service.toLowerCase()} is booked.`}</h2>
-      <BookedCard service={service} day={longDay(pick.day)} time={clock12(pick.start)} where={where} />
+      <BookedCard service={service} day={longDay(pick.day)} time={clock12(pick.start)} where={where} who={whoOf()} />
       {photoLine}
       {cardLine}
       <Trail
         lines={[
           { key: "now", lead: "Now", text: now },
-          { key: "before", lead: longDay(dayBefore(pick.day)), text: `A reminder by ${channelWords(channel)}: Ryan is coming tomorrow at ${clock12(pick.start)}.` },
+          { key: "before", lead: longDay(dayBefore(pick.day)), text: `A reminder by ${channelWords(channel)}: ${coming(whoOf(), clock12(pick.start))}` },
           // A saved card is charged after the visit, as the card step said; with no card the customer pays as they like.
           { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? cardCharged(channel) : `You pay by card, check, Venmo or cash. ${receiptLine(channel)}` },
         ]}
       />
-      <div className="mt-6">
-        <AddToCalendarLinks googleHref="https://calendar.google.com/calendar/render?action=TEMPLATE" icsHref="/api/visits/v1/calendar.ics?token=t" />
-      </div>
+      <Calendar facts={sample ? undefined : visits[0]} sample={sample} />
       {links}
     </div>
   )

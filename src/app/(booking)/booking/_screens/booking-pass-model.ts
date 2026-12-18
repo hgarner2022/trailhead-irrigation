@@ -62,7 +62,7 @@ export function passSummaryOf(plan: PassPlan, picks: Picks, prefs: Prefs, who: O
 }
 
 /** The booked card's lines and the visits with an exact day, from what the customer chose. */
-export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { name: string; day: string; start: string | null }[] } {
+export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { kind: string; name: string; day: string; start: string | null }[] } {
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
     if (v.mode === "exact") return { name: visitName(v), when: p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet" }
@@ -71,7 +71,7 @@ export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: 
   const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: RENEWAL_NOTE }))
   const exact = exactVisits(plan).flatMap((v) => {
     const p = picks[v.kind]
-    return p?.day ? [{ name: visitName(v), day: p.day, start: p.start }] : []
+    return p?.day ? [{ kind: v.kind, name: visitName(v), day: p.day, start: p.start }] : []
   })
   return { name, lines: [...lines, ...carried], exact }
 }

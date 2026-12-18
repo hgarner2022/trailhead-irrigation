@@ -105,7 +105,7 @@ describe("what the review step and the booked card say", () => {
       { name: "Spring turn-on", when: "Tuesday, May 4 at 10:30 am" },
       { name: "Fall blowout", when: "Preference: Late season, early November", note: "We'll schedule it about two weeks before and tell you the day and time." },
     ])
-    expect(booked.exact).toEqual([{ name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
+    expect(booked.exact).toEqual([{ kind: "turn-on", name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
   })
   it("adds the pass's rows to the booking's rows and ends with the season total, as the checkout shows it", () => {
     const fields = { zones: 8, access: "yes", accessNote: "", firstName: "A", lastName: "D", email: "a@b.co", phone: "9705550123", place: null, address: "", town: "Erie" } as never

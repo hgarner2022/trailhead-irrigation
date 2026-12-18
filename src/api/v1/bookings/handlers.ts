@@ -11,7 +11,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 
-export { bookingsCardSession, bookingsCreate } from "./create"
+export { bookingsCardSaved, bookingsCardSession, bookingsCreate } from "./create"
 export { bookingsCreatePass, bookingsPassDays } from "./pass"
 export { bookingsKnownAddress, bookingsKnownEmail } from "./known"
 

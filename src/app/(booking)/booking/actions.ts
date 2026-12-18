@@ -5,7 +5,7 @@ import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { bookingFormEnabled } from "@/lib/flags"
-import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, makeRequest, passOffers } from "@/lib/booking/server/actions"
+import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as begin, bookingCardSaved, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, makeRequest, passOffers } from "@/lib/booking/server/actions"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
@@ -37,6 +37,12 @@ export async function holdSlot(q: { clientKey: string; serviceKey: string; zones
 export async function beginBookingCard(q: { clientKey: string; email: string; firstName: string; lastName: string }) {
   if (closed()) return { ok: false as const, message: GENERIC }
   return begin(await ctx(), q)
+}
+
+/** The card Stripe's form just saved for this booking, "Visa ending 4242", for Review; null when it cannot be read. */
+export async function savedBookingCard(q: { clientKey: string; sessionId: string }): Promise<string | null> {
+  if (closed()) return null
+  return bookingCardSaved(await ctx(), q)
 }
 
 /** Book: the answers, then the messages queued by the booking go out after the response. `withPhotos`: the answer carries the upload grant for the photos the browser holds. */

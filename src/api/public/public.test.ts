@@ -306,7 +306,7 @@ describe("what the public can reach", () => {
   it("is only the form's own calls and the three read-only lookups, and none of them a staff or own-record handler", () => {
     const source = readFileSync(fileURLToPath(new URL("../../lib/booking/server/actions.ts", import.meta.url)), "utf8")
     const formCalls = new Set([...source.matchAll(/callApi\(ctx, (\w+),/g)].map((m) => m[1]!))
-    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession", bookingsCreatePass: "bookings.createPass", bookingsPassDays: "bookings.passDays", bookingsAddPhoto: "bookings.addPhoto", bookingsKnownAddress: "bookings.knownAddress", bookingsKnownEmail: "bookings.knownEmail", requestsCreate: "requests.create" }
+    const byIdentifier: Record<string, string> = { scheduleSlots: "schedule.slots", scheduleHold: "schedule.hold", bookingsCreate: "bookings.create", bookingsCardSession: "bookings.cardSession", bookingsCardSaved: "bookings.cardSaved", bookingsCreatePass: "bookings.createPass", bookingsPassDays: "bookings.passDays", bookingsAddPhoto: "bookings.addPhoto", bookingsKnownAddress: "bookings.knownAddress", bookingsKnownEmail: "bookings.knownEmail", requestsCreate: "requests.create" }
     const formNames = new Set([...formCalls].map((id) => byIdentifier[id]))
     // the form's photo step is its own (upload grant), never a public agent tool
     expect(PUBLIC_TOOLS.some((t) => t.name === "bookings.addPhoto")).toBe(false)
