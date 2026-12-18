@@ -51,8 +51,8 @@ export interface RecordHostProps {
   jobActions?: JobActions
   /** the record open on first render: what the page read from the address, or the catalog's default (it has no address) */
   initial?: RecordRef
-  /** a visit opens somewhere else (the prototype's job page) instead of the panel */
-  onOpenVisit?: (visitId: string) => void
+  /** a visit opens somewhere else (the prototype's job page) instead of the panel; answering `false` leaves that visit to the panel */
+  onOpenVisit?: (visitId: string) => boolean | void
   children: ReactNode
 }
 
@@ -61,7 +61,7 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, in
   const router = useRouter()
   // A job is a page of its own: opening one goes there, and an old `?job=` address anywhere lands there too.
   const host = useMemo<OpenRecord>(
-    () => ({ ...inAddress, open: (key, id) => (key === "job" ? router.push(jobUrl(id)) : key === "visit" && onOpenVisit ? onOpenVisit(id) : inAddress.open(key, id)) }),
+    () => ({ ...inAddress, open: (key, id) => (key === "job" ? router.push(jobUrl(id)) : key === "visit" && onOpenVisit && onOpenVisit(id) !== false ? undefined : inAddress.open(key, id)) }),
     [inAddress, onOpenVisit, router],
   )
   const jobInAddress = inAddress.record?.key === "job" ? inAddress.record.id : undefined

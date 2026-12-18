@@ -1,17 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { BillingCard } from "./design/BillingCard"
 import { MessageTable } from "@/components/blocks/MessageTable"
 import { RecordPage } from "@/components/blocks/RecordPage"
 import type { FooterAction } from "@/components/blocks/RecordFooter"
-import { RecordFacts } from "@/components/blocks/RecordPanel"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { StatusPill } from "@/components/blocks/StatusPill"
-import { TextLink } from "@/components/blocks/TextLink"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { dayOf } from "@/lib/admin/calendar"
@@ -19,25 +15,22 @@ import { TIME_ZONE, money, shortDate } from "@/lib/admin/format"
 import { routePeople } from "@/lib/admin/people"
 import { jobHeading } from "@/lib/admin/record-title"
 import { withoutTextsForOthers, visitBar } from "./visit-bar-model"
-import type { AdminData, Visit } from "@/lib/admin/types"
+import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
-import { PastVisitsCard } from "./design/JobPageParts"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar } from "./job-footer-model"
 import { jobCollect, jobFacts, type JobFacts } from "./job-panel-model"
-import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageService, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
 import { JobCollectDialog } from "./JobCollect"
 import { JobLinesSection } from "./JobLinesSection"
-import { JobQuoteLink } from "./JobQuoteLink"
-import { JobVisits } from "./JobVisits"
+import { JobVisitTrips } from "./JobVisitTrips"
+import { JobAside } from "./JobAside"
 import { MoneyPill, StagePill } from "./JobPills"
-import { PanelNotes } from "./PanelNotes"
 import { JobPhotos, showJobPhotos } from "./PanelPhotos"
 import { VisitChecklist } from "./VisitChecklist"
-import { PropertyFields } from "./PropertyFields"
 import { CancelDialog, ChangePassDialog, PassSeasonView } from "./PassPanel"
 import { RecordHost } from "./RecordHost"
 import { useRunner } from "./use-runner"
@@ -55,7 +48,9 @@ import { initialRecord } from "@/lib/admin/record-url"
 // Photos, Billing and Messages; the aside holds the one CustomerCard, the Property and Notes and history, last. The visit that leads the job (the next one
 // ahead, else the last) is acted on in place: its own buttons (Schedule, Move, Mark complete, On my way, Collect, Undo complete, Refund, Edit, Send a text,
 // Cancel visit) are the page's, with the job's own (Add a line, New visit, Change the pass, Send card link, Resend confirmation, Cancel job or pass) under More.
-// A job waiting on a quote leads with Add a line. Every visit row opens that visit in place (the visit panel stays available from the Schedule).
+// A job waiting on a quote leads with Add a line. A job with more than one visit, and every Season Pass, has the prototype's Visits card instead
+// (`JobVisitTrips`, `design/JobPageTrips.tsx`): each visit a row that opens in place with its own buttons, checklist, photos and notes, one at a time,
+// and the header holds only the job's (or the pass's) own buttons. `?visit=` opens that row; a visit of another job opens in the panel.
 // Client; the route's page.tsx supplies the data and the actions.
 
 export interface JobScreenProps {
@@ -71,53 +66,7 @@ export interface JobScreenProps {
   visitActions?: VisitActions
 }
 
-function Aside({ facts, data, today, focus, readOnly, tech, actions, visitActions }: { facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
-  const router = useRouter()
-  const [editingYard, setEditingYard] = useState(false)
-  const { row, client, job } = facts
-  const { id: propertyId, yard } = propertyOfJob(facts, focus)
-  const rows = propertyRowsOf(yard, !readOnly)
-  const canEditYard = !readOnly && !tech && Boolean(propertyId && yard && visitActions)
-  const past = pastVisitsOf(data, job.id, propertyId, today)
-  const street = row.property.split(", ")[0] ?? ""
-  const town = row.property.split(", ").slice(1).join(", ")
-  const quote = !readOnly && actions?.openQuote && (row.stage === "needs-a-quote" || row.stage === "quoted")
-  return (
-    <>
-      <CustomerCard
-        customer={{ id: row.customerId, name: row.name, ...(client?.doNotService ? { doNotService: client.doNotService } : {}) }}
-        {...(client?.phone && !readOnly ? { phone: formatPhone(client.phone) } : {})}
-        address={[street, town ? `${town}, CO` : ""].filter(Boolean)}
-      />
-      {quote && (
-        <SectionCard title="Quote" id="quote-h">
-          <JobQuoteLink jobId={row.id} openQuote={actions!.openQuote!} />
-        </SectionCard>
-      )}
-      {(rows.length > 0 || editingYard) && (
-        <SectionCard title="Property" id="property-h" action={canEditYard && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined}>
-          {editingYard && propertyId && yard ? (
-            <PropertyFields propertyId={propertyId} yard={yard} actions={visitActions} onDone={() => (setEditingYard(false), router.refresh())} onCancel={() => setEditingYard(false)} />
-          ) : (
-            <RecordFacts divided rows={rows} />
-          )}
-        </SectionCard>
-      )}
-      {propertyId && <PastVisitsCard street={street || "this property"} visits={past.visits} total={past.total} customerId={row.customerId} />}
-      {job.timeline ? (
-        <SectionCard title="Notes and history" id="notes-h">
-          <PanelNotes bare about="job" aboutId={job.id} timeline={job.timeline} addNote={actions?.addNote} />
-        </SectionCard>
-      ) : job.notes ? (
-        <SectionCard title="Notes" id="notes-h">
-          <p className="whitespace-pre-line type-admin-body">{job.notes}</p>
-        </SectionCard>
-      ) : null}
-    </>
-  )
-}
-
-function JobPageBody({ facts, data, today, readOnly = false, tech = false, actions, visitActions }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts }) {
+function JobPageBody({ facts, data, today, readOnly = false, tech = false, actions, visitActions, openTrip, onOpenTrip, scrollToTrip }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts; openTrip: string | null; onOpenTrip: (id: string | null) => void; scrollToTrip: boolean }) {
   const { pending, error, done, run } = useRunner()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -130,7 +79,10 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   // How is this paid? keeps what it opened with, so after the money arrives it stays to say what happened until it is closed
   const [collect, setCollect] = useState<{ facts: JobFacts; plan: ReturnType<typeof jobCollect> } | null>(null)
   const canAct = !readOnly
-  const plan = footerPlan(facts, canAct)
+  // the visits open in place: the header holds the job's own buttons, and Open visit is the row itself
+  const inPlace = showVisitsCard(facts)
+  const planned = footerPlan(facts, canAct)
+  const plan = inPlace && planned.primary === "open-visit" ? { primary: null } : planned
   const passOpen = Boolean(canAct && facts.pass?.status === "active")
   const bar = jobBar(facts, plan, canAct, facts.pass, passOpen)
   const focus = focusVisitOf(facts.visits)
@@ -160,7 +112,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   const openCollect = () => setCollect({ facts, plan: jobCollect(facts, data) })
 
   // Who leads the header: a visit when one is ahead (or the last one), unless the job is waiting on a quote line
-  const visitLed = canAct && plan.primary !== "add-line" && focus
+  const visitLed = canAct && !inPlace && plan.primary !== "add-line" && focus
   let actionsNode: React.ReactNode
   if (visitLed) {
     const vf = visitFacts(data, focus.id, today)
@@ -228,27 +180,26 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
           ) : undefined
         }
         band={<SummaryBand items={bandOfFacts(facts, focus, active.since)} />}
-        aside={<Aside facts={facts} data={data} today={today} focus={focus} readOnly={readOnly} tech={tech} actions={actions} visitActions={visitActions} />}
+        aside={<JobAside facts={facts} data={data} today={today} focus={focus} readOnly={readOnly} tech={tech} actions={actions} visitActions={visitActions} />}
         actions={actionsNode}
       >
-        {pass ? (
-          <SectionCard title="Season Pass" id="pass-h">
-            <PassSeasonView pass={pass} today={today} money={row.moneyText} idPrefix="job-pass" withAccess={false} />
+        {inPlace && (
+          <SectionCard title="Visits" id="visits-h" flush>
+            <JobVisitTrips data={data} today={today} visits={facts.visits} pass={pass} money={row.money} openId={openTrip} onOpenChange={onOpenTrip} scrollToOpen={scrollToTrip} readOnly={readOnly} tech={tech} visitActions={visitActions} onCollect={openCollect} onMarkedDone={() => setWantCollect(true)} />
           </SectionCard>
-        ) : (
-          <>
-            {showVisitsCard(facts) && (
-              <SectionCard title="Visits" id="visits-h" flush>
-                <JobVisits visits={facts.visits} today={today} pass={pass} money={row.money} />
-              </SectionCard>
-            )}
-            <SectionCard title="What's included" id="included-h">
-              <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
-            </SectionCard>
-          </>
         )}
-        {focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}
-        {photosShown && (
+        {pass && (
+          <SectionCard title="Season Pass" id="pass-h">
+            <PassSeasonView pass={pass} today={today} money={row.moneyText} idPrefix="job-pass" withAccess={false} variant={inPlace ? "customer" : undefined} />
+          </SectionCard>
+        )}
+        {(!pass || inPlace) && (
+          <SectionCard title="What's included" id="included-h">
+            <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
+          </SectionCard>
+        )}
+        {!inPlace && focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}
+        {!inPlace && photosShown && (
           <SectionCard title="Photos" id="photos-h">
             <JobPhotos headless data={data} visits={facts.visits} jobId={job.id} readOnly={readOnly} actions={actions?.photos} first={row.name.split(" ")[0] ?? row.name} canceled={canceled} />
           </SectionCard>
@@ -289,11 +240,19 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
 
 export function JobScreen({ defaultVisitId, visitActions, ...rest }: JobScreenProps) {
   const facts = jobFacts(rest.data, rest.jobId, rest.today)
+  const inPlace = Boolean(facts && showVisitsCard(facts))
+  const ownVisit = (id: string | undefined) => Boolean(id && facts?.visits.some((v) => v.id === id))
+  // one visit open at a time in the Visits card: the address's when it is this job's, else the one that leads
+  const [openTrip, setOpenTrip] = useState<string | null>(() => (facts && inPlace ? openTripOf(facts.visits, defaultVisitId) : null))
+  const [scrollToTrip, setScrollToTrip] = useState(() => inPlace && ownVisit(defaultVisitId))
   if (!facts) return null
+  // a visit of this job opens its row on the page (Open visit, a note's link); any other visit opens in the panel
+  const onOpenVisit = inPlace ? (id: string) => (ownVisit(id) ? (setOpenTrip(id), setScrollToTrip(true)) : false) : undefined
+  const initial = inPlace && ownVisit(defaultVisitId) ? undefined : initialRecord({ visitId: defaultVisitId })
   return (
-    <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initialRecord({ visitId: defaultVisitId })}>
+    <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initial} onOpenVisit={onOpenVisit}>
       <div data-slot="job-screen">
-        <JobPageBody {...rest} facts={facts} visitActions={visitActions} />
+        <JobPageBody {...rest} facts={facts} visitActions={visitActions} openTrip={openTrip} onOpenTrip={(id) => (setOpenTrip(id), setScrollToTrip(false))} scrollToTrip={scrollToTrip} />
       </div>
     </RecordHost>
   )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, lineSubline, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard } from "./job-page-model"
+import { bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, lineSubline, pageService, pastVisitsOf, propertyOfJob, propertyRowsOf, showVisitsCard, openTripOf } from "./job-page-model"
 import { ANA_PROPERTY, ANA_YARD, jobPageData, withReturnVisit } from "./job-page-fixture"
 import { jobFacts } from "./job-panel-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
@@ -74,11 +74,22 @@ describe("the job page's model", () => {
     expect(bandOfFacts(f, focusVisitOf(f.visits)).find((i) => i.label === "Total")).toMatchObject({ value: "$240", sub: "$145 unpaid" })
   })
 
-  it("draws the Visits card only for a job with more than one visit, never for a Season Pass", () => {
+  it("draws the Visits card for a job with more than one visit and for a Season Pass with a visit, never for a one-visit job", () => {
     expect(showVisitsCard(facts("job-a"))).toBe(false)
     expect(showVisitsCard(jobFacts(withReturnVisit(jobsData, "job-a"), "job-a", JOBS_TODAY)!)).toBe(true)
-    expect(showVisitsCard(facts("job_p-office"))).toBe(false)
+    expect(showVisitsCard(facts("job_p-office"))).toBe(true)
+    expect(showVisitsCard({ ...facts("job_p-office"), visits: [] })).toBe(false)
     expect(showVisitsCard({ pass: undefined, visits: [] })).toBe(false)
+  })
+
+  it("opens the visit the address names when it is this job's, else the visit that leads", () => {
+    const visits = jobFacts(withReturnVisit(jobsData, "job-a"), "job-a", JOBS_TODAY)!.visits
+    const lead = focusVisitOf(visits)!.id
+    const other = visits.find((v) => v.id !== lead)!.id
+    expect(openTripOf(visits)).toBe(lead)
+    expect(openTripOf(visits, other)).toBe(other)
+    expect(openTripOf(visits, "someone-else")).toBe(lead)
+    expect(openTripOf([])).toBeNull()
   })
 
   it("finds the property id and yard on the lead visit, and falls back to the customer's only property", () => {
