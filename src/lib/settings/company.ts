@@ -61,7 +61,7 @@ export const DEFAULT_COMPANY_DETAILS: Company = companyOf()
 /** The stored shape of a company, without the printed forms. */
 export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName })
 
-/** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name borrows People's "Name". */
+/** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name is "Contact name" (the owner, Dec 18 2026). */
 export const COMPANY_WORDS: Record<CompanyField, string> = {
   name: "Company name",
   phone: "Phone number",
@@ -70,7 +70,7 @@ export const COMPANY_WORDS: Record<CompanyField, string> = {
   city: "City",
   state: "State",
   zip: "Zip code",
-  contactName: "Name",
+  contactName: "Contact name",
 }
 
 /** A field's value as the change log prints it. */
