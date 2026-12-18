@@ -14,6 +14,7 @@ import type { OfferPerson } from "@/lib/scheduling/offer"
 import { holderOf } from "@/lib/scheduling/server/holds"
 import { loadOfferInputs, offerPersonOf, serviceForOffer } from "@/lib/scheduling/server/offers"
 import { defaultMinutes } from "@/lib/scheduling/types"
+import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 
 /** One problem a place has, in the engine design's words (section 6). */
 export const ConflictOut = z.object({
@@ -183,6 +184,7 @@ export async function checkPlacement(ctx: Ctx, input: CheckInput) {
       visitStatus: visit?.status,
       customerWindow: Boolean(visit?.scheduledOn),
       currentDay: visit?.scheduledOn ?? null,
+      cutoffDays: visit?.scheduledOn ? await loadCutoffDays(ctx.db, ctx.organizationId) : undefined,
       now: { day: today(ctx), minutes: mountainMinute(ctx.now) },
       drive: inputs.drive,
     })

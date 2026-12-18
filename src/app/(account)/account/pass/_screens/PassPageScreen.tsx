@@ -30,6 +30,8 @@ export interface PassPageScreenProps {
   passes?: Pass[]
   /** ISO date the plan lines are read from */
   today: string
+  /** the saved closed days before a visit (Settings › Services, "Changes online"), for which visits may still be canceled online; absent reads the default */
+  cutoffDays?: number
   /** called when the customer confirms the cancel dialog */
   onCancel?: () => ActionResult | Promise<ActionResult>
   /** called when the customer saves a timing for the turn-on or the blowout (a preference is kept for every season) */
@@ -64,7 +66,7 @@ function Title({ children }: { children: string }) {
   return <h2 className="type-heading text-navy">{children}</h2>
 }
 
-export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
+export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
   const cancelled = pass.status === "cancelled"
   const earlier = earlierSeasons(passes, pass)
   const headline = passHeadline(pass, today)
@@ -107,7 +109,7 @@ export function PassPageScreen({ pass, passes = [pass], today, onCancel, onChang
               <Title>Your season</Title>
             </CardHeader>
             <CardContent className="space-y-4">
-              <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} today={today} onCancelVisit={onCancelVisit} />
+              <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} today={today} cutoffDays={cutoffDays} onCancelVisit={onCancelVisit} />
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4">
                 <p data-slot="charge-line" className="type-meta text-muted-foreground">
                   {chargeLine(pass)}

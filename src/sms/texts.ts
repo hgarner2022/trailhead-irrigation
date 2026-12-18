@@ -23,8 +23,8 @@ export interface TextOptions {
 
 const tail = (o?: TextOptions) => (o?.optOut === false ? "" : ` ${OPT_OUT}`)
 
-/** "Mon, Apr 26": the last day a customer may change the visit online (the day before the cut-off midnight, so a Wednesday visit reads Monday). */
-export const lastChangeDay = (day: string) => shortDay(mountainDayOf(new Date(cutoffAt({ scheduledOn: day }).getTime() - 1)))
+/** "Mon, Apr 26": the last day a customer may change the visit online (the day before the cut-off midnight, so a Wednesday visit reads Monday at the default; `days` is the saved closed days, `VisitFacts.cutoffDays`). */
+export const lastChangeDay = (day: string, days?: number) => shortDay(mountainDayOf(new Date(cutoffAt({ scheduledOn: day }, days).getTime() - 1)))
 
 
 /**
@@ -38,7 +38,7 @@ const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accou
   if (!url) return `Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (key === "on-the-way") return `See your visit: ${url}`
   if (asked) return `Reply YES or pick another day: ${url}`
-  if (key === "date-confirm") return `Last day to change online: ${lastChangeDay(v.day)}. Pick another day: ${url}`
+  if (key === "date-confirm") return `Last day to change online: ${lastChangeDay(v.day, v.cutoffDays)}. Pick another day: ${url}`
   return `Doesn't work? Pick another day: ${url}`
 }
 

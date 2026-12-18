@@ -72,6 +72,13 @@ describe("placementProblems: the conflict table of engine design section 6", () 
     expect(placementProblems(base({ customerWindow: true })).soft).toEqual([])
   })
 
+  it("follows the saved closed days before a visit, and says closed days when they are not the default", () => {
+    // Mon Apr 27 from Fri Apr 24: outside the one closed day (Sun), inside three (Fri, Sat, Sun)
+    expect(placementProblems(base({ customerWindow: true, cutoffDays: 1 })).soft).toEqual([])
+    expect(words(placementProblems(base({ customerWindow: true, cutoffDays: 3 })))).toEqual(["This is inside the customer's closed days, so they can no longer change the day online."])
+    expect(placementProblems(base({ customerWindow: true, cutoffDays: 2 })).soft).toEqual([])
+  })
+
   it("hard: a visit that is done, canceled or skipped, and a person not on the schedule", () => {
     expect(placementProblems(base({ visitStatus: "completed" })).hard).toEqual([{ rule: "visit-closed", words: "This visit is done." }])
     expect(placementProblems(base({ visitStatus: "cancelled" })).hard[0]!.words).toBe("This visit is canceled.")

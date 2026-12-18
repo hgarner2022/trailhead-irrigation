@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
-import { apiDb, ctxFor, customerPerson, eventsOf, linesOfJob, passJobOf, setPass, writeKey } from "../../test-helpers"
+import { adminKey, apiDb, ctxFor, customerPerson, eventsOf, linesOfJob, passJobOf, setPass, writeKey } from "../../test-helpers"
 import { customersCreate } from "../customers/handlers"
 import { paymentsRecord } from "../payments/handlers"
 import { passesSkipVisit } from "../passes/handlers"
@@ -12,6 +12,8 @@ import { visitsPick } from "../visits/handlers"
 import { visitsCreate } from "../visits/office"
 import { visitsCancelSelf } from "./cancel"
 import { jobsGet } from "./jobs"
+import { settingsUpdate } from "../settings/handlers"
+import { loadVisitFacts } from "@/lib/messaging/data"
 
 let db: TestDb
 let dana: string // one-off jobs, a mobile number and an email
@@ -75,6 +77,30 @@ describe("visits.cancelSelf: who and when", () => {
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: DAY, personId: "person_truck-1" }).where(eq(s.visit.id, "p3-turn-on"))
     await expect(callApi(me(andrea, TOO_LATE), passesSkipVisit, { id: "p3", kind: "turn-on" })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("within 24 hours") })
     await expect(callApi(office(TOO_LATE), passesSkipVisit, { id: "p3", kind: "turn-on" })).resolves.toMatchObject({ status: "skipped" })
+  })
+
+  it("follows the saved closed days (Settings › Services, Changes online): with 2, the cancel, the pick, the account's words and the text's last day all move one day earlier", async () => {
+    // Tuesday June 22: two closed days are Sunday the 20th and Monday the 21st, so Saturday 11:59 pm MDT is the last minute
+    const day = "2027-06-22"
+    const lastOk = "2027-06-20T05:59:00Z"
+    const tooLate = "2027-06-20T06:00:00Z"
+    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "repair", scheduledOn: day, price: 145, confirm: true })
+    const t = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: day, price: 145, confirm: true })
+    // at the default a Sunday morning is still open
+    expect((await callApi(me(dana, tooLate), jobsGet, { id: v.jobId })).visits[0]).toMatchObject({ cancel: "yes", cancelsBy: "Sunday, June 20, 11:59 pm" })
+    await callApi(ctxFor(db, adminKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 2 } })
+    try {
+      expect((await callApi(me(dana, tooLate), jobsGet, { id: v.jobId })).visits[0]).toMatchObject({ reschedule: "text", cancel: "text", cancelsBy: "Saturday, June 19, 11:59 pm" })
+      await expect(callApi(me(dana, tooLate), visitsCancelSelf, { id: v.id })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("(970) 692-7270") })
+      await expect(callApi(me(dana, tooLate), visitsPick, { id: t.id, day: "2027-06-29" })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("(970) 692-7270") })
+      // the two-weeks-out text reads the last day from the visit's facts
+      expect(await loadVisitFacts(db, v.id, "https://site.test")).toMatchObject({ cutoffDays: 2 })
+      await expect(callApi(me(dana, lastOk), visitsCancelSelf, { id: v.id })).resolves.toMatchObject({ status: "cancelled" })
+    } finally {
+      await callApi(ctxFor(db, adminKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 1 } })
+    }
+    // back at the default, the facts carry nothing, as before the setting
+    expect(await loadVisitFacts(db, t.id, "https://site.test")).not.toHaveProperty("cutoffDays")
   })
 })
 

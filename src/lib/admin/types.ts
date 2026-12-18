@@ -547,6 +547,13 @@ export interface OrganizationSettings {
   billing: BillingSettings
   /** Season Pass timing (Settings › Services); absent in a row that never saved it, which reads the defaults (`seasonTiming`) */
   seasonPass?: SeasonPassSettings
+  /** how long before a visit the customer may still change it online (Settings › Services, "Changes online"); absent in a row that never saved it, which reads the default (`cutoffDaysOf`) */
+  changeOnline?: ChangeOnlineSettings
+}
+
+/** The whole days before a visit's day on which the customer may no longer change or cancel it online: 1 closes the day before (a Wednesday visit changes until Monday 11:59 pm). */
+export interface ChangeOnlineSettings {
+  closedDays: number
 }
 
 /** How the Season Pass books a visit: a visit whose window opens within this many days takes an exact day, and the turn-on's "Our recommended" part of its window ("MM-DD", repeating every year). */

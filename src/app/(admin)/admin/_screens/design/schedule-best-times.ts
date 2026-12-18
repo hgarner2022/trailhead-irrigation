@@ -15,7 +15,9 @@ export interface BestInput { /** the live Schedule: the id the server's offers a
   /** a Season Pass visit's Preference: the ranked times are days inside it (every open day when it has none left), and a day outside it carries a quiet note */
   prefer?: Pick<JobPreference, "label" | "from" | "to">
   /** the note for a day outside the service's dates (the walkthrough's Settings, Services); the live page has none until the dates reach the Schedule */
-  outside?: (kind: string, day: string) => string | null }
+  outside?: (kind: string, day: string) => string | null
+  /** the saved closed days before a visit (Settings › Services, "Changes online"); absent reads the default */
+  cutoffDays?: number }
 
 export function bestTimesFor(i: BestInput): BestTimes {
   const state = { visits: i.state.visits.filter((b) => b.id !== i.excludeId), timeOff: i.state.timeOff, meta: i.state.meta }
@@ -38,7 +40,7 @@ export function bestTimesFor(i: BestInput): BestTimes {
     current: i.current,
     stopsOf: (iso) => state.visits.filter((b) => b.day === iso && b.start !== null).map((b) => ({ start: b.start!, minutes: b.minutes, name: b.name, town: b.town, person: nameOf(b.personId) })),
     dayRows: (iso) => { const d = dayOpenings(find, iso); return { rows: d.openings, forced: d.forced } },
-    notes: (day) => { const n = i.kind && i.outside ? i.outside(i.kind, day) : null; return [...off(day), ...(n && !i.dates ? [n] : []), ...windowLines(i.today, { old: i.currentDay, next: day })] },
+    notes: (day) => { const n = i.kind && i.outside ? i.outside(i.kind, day) : null; return [...off(day), ...(n && !i.dates ? [n] : []), ...windowLines(i.today, { old: i.currentDay, next: day }, i.cutoffDays)] },
     problems: ({ day, person, start }) => placementProblems(state, i.people, { id: i.excludeId ?? "new", day, personId: idOf(person), start, minutes: i.minutes, town: i.town, kind: i.kind, point: i.point, driving: false }),
   }
 }

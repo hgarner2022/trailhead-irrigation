@@ -35,6 +35,8 @@ export interface MoveTarget {
 export interface MoveDialogProps {
   visit: Visit
   today: string
+  /** the saved closed days before a visit the customer may not change it online (Settings › Services, "Changes online"); absent reads the default */
+  cutoffDays?: number
   actions?: VisitActions
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -44,7 +46,7 @@ export interface MoveDialogProps {
   onMoved?: (day: string, personId: string | undefined) => void
 }
 
-export function MoveDialog({ visit, today, actions, open, onOpenChange, target, onMoved }: MoveDialogProps) {
+export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChange, target, onMoved }: MoveDialogProps) {
   const placed = Boolean(dayOfVisit(visit))
   const [day, setDay] = useState(target?.day ?? dayOfVisit(visit) ?? dayAfter(today))
   // A pass visit's start time is only the stack its day was ordered in: it is offered back as a time only when it was booked.
@@ -56,8 +58,8 @@ export function MoveDialog({ visit, today, actions, open, onOpenChange, target, 
   const current = dayOfVisit(visit)
   // a move that changes nothing is a no-op: both buttons wait until the day, the time or the person differs from the visit's
   const unchanged = placed && day === current && time === startTime && (!target?.personId || target.personId === visit.personId)
-  // the customer can no longer change a day online from the day before it: the old day, or the new one, is inside that window
-  const locked = placed && (withinCutoffOn(current, today) || withinCutoffOn(day, today))
+  // the customer can no longer change a day online from the first closed day before it (the day before, by default): the old day, or the new one, is inside that window
+  const locked = placed && (withinCutoffOn(current, today, cutoffDays) || withinCutoffOn(day, today, cutoffDays))
   // What the server found wrong with the place (`schedule.check`): shown in the server's words, and the next press books it anyway
   const [conflicts, setConflicts] = useState<string[]>([])
   const asks = placed && Boolean(visit.property?.mustBeHome)

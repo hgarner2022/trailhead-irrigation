@@ -95,6 +95,8 @@ export interface VisitFacts {
   asked?: boolean
   /** a move that kept the day and gave or changed the time: the date-moved messages say "still {day}, now at {time}" */
   sameDay?: boolean
+  /** the saved closed days before a visit (Settings › Services, "Changes online"), for "Last day to change online"; absent (an older row, or the default of 1) reads the default */
+  cutoffDays?: number
 }
 
 /** Ryan's note as a text carries it: plain ASCII (smart quotes and dashes made plain), one line, ending in a full stop. "" when there is none. */

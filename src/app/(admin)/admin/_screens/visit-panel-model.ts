@@ -11,7 +11,7 @@ import { jobTotal } from "@/lib/jobs/lines"
 import { NO_TAX, type TaxRule } from "@/lib/jobs/tax"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitDayOf } from "@/lib/admin/visit-day"
-import { cutoffShortWords, hasSelfServeDays, withinCutoff } from "@/lib/portal/change-day"
+import { cutoffDaysOf, cutoffShortWords, hasSelfServeDays, withinCutoff } from "@/lib/portal/change-day"
 import { jobMoney, visitJob, type Job } from "@/lib/admin/jobs"
 import { KIND_LABEL, type OfficeKind } from "@/lib/admin/visit-defaults"
 import { billState, type BillState } from "./bill-model"
@@ -91,15 +91,17 @@ export interface VisitFacts {
   messages: Message[]
   /** what the customer's account allows for this booked visit: "Customer can change online until Sun, Apr 26, 11:59 pm" or "Closed, texts only"; null when the visit is not booked */
   customerChange: string | null
+  /** the saved closed days before a visit (Settings › Services, "Changes online"), for the Move dialog's warning; absent reads the default */
+  cutoffDays?: number
 }
 
 /** The line under a booked visit about the customer's own changes (the 24-hour rule, `withinCutoff`): open until its last minute, then closed and texts only. */
-export function customerChangeLine(visit: Pick<Visit, "scheduledOn" | "startAt">, booked: boolean, today: string, selfServeDays = true): string | null {
+export function customerChangeLine(visit: Pick<Visit, "scheduledOn" | "startAt">, booked: boolean, today: string, selfServeDays = true, cutoffDays?: number): string | null {
   const day = dayOfVisit(visit as Visit)
   if (!booked || !day) return null
   // Noon on the Mountain day `today` falls on the same Mountain day in both daylight and standard time.
   const now = new Date(`${dayOf(today, TIME_ZONE)}T19:00:00Z`)
-  return withinCutoff({ scheduledOn: day }, now) ? "Closed, texts only" : `Customer can ${selfServeDays ? "change" : "cancel"} online until ${cutoffShortWords({ scheduledOn: day })}`
+  return withinCutoff({ scheduledOn: day }, now, cutoffDays) ? "Closed, texts only" : `Customer can ${selfServeDays ? "change" : "cancel"} online until ${cutoffShortWords({ scheduledOn: day }, cutoffDays)}`
 }
 
 /** A canceled visit's When: "Canceled, was Fri, Apr 30", or "Canceled" when it never had a day. Never "Unscheduled", which reads as work that needs a day. */
@@ -132,7 +134,8 @@ export function visitFacts(data: AdminData, visitId: string, today: string): Vis
     bill: billState(job, siblings, Boolean(pass?.cardLast4) && states.money !== "failed"),
     // what was sent about this visit, plus the invoice texts of its job (an invoice is queued on the job, not a visit); the customer panel keeps the customer-wide list
     messages: data.messages.filter((m) => m.visitId === visit.id || (Boolean(m.jobId) && m.jobId === visit.jobId && (m.kind === "invoice" || m.kind === "invoice-reminder"))),
-    customerChange: customerChangeLine(visit, states.work === "scheduled", day, hasSelfServeDays(visit.kind, data.settings?.windows ?? [])),
+    customerChange: customerChangeLine(visit, states.work === "scheduled", day, hasSelfServeDays(visit.kind, data.settings?.windows ?? []), cutoffDaysOf(data.settings)),
+    ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}),
   }
 }
 

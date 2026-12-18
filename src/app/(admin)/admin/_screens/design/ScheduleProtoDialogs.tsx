@@ -82,5 +82,5 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
 /** The day the visit is on and the day it is going to, said when either is inside the customer's 24 hours. */
 function windowOf(p: Proto, action: Extract<Dialog, { kind: "confirm" }>["action"]): string[] {
   const here = "id" in action ? p.state.visits.find((b) => b.id === action.id)?.day : undefined
-  return windowLines(p.today, { old: action.type === "move" || action.type === "resize" ? here : null, next: action.type === "move" || action.type === "place" ? action.to.day : null })
+  return windowLines(p.today, { old: action.type === "move" || action.type === "resize" ? here : null, next: action.type === "move" || action.type === "place" ? action.to.day : null }, p.cutoffDays)
 }

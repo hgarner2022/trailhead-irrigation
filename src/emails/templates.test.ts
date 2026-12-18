@@ -190,6 +190,10 @@ describe("wording per kind", () => {
     expect(text).toContain("Need another day? Last day to change online: Mon, May 3.")
     expect(text).toContain(`Change this visit: ${origin}/account/visits/v1?t=1900000000.sig`)
   })
+  it("says the last day to change online one day earlier with two closed days before the visit", () => {
+    const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig`, cutoffDays: 2 }
+    expect(renderEmail("date-confirm", { ...DATA["date-confirm"], visit: signed })!.text).toContain("Need another day? Last day to change online: Sun, May 2.")
+  })
   it("the day-before email shows the visit link only as a plain See your visit line, never as Change this visit", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const { html, text } = renderEmail("day-before", { ...base, visit: signed })!

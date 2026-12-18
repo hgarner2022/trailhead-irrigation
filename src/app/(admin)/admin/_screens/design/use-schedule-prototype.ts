@@ -211,7 +211,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
 
   /** the best times for a job with no day or a visit being moved, over the calendar as it stands */
   const bestFor = useCallback((s: Omit<Parameters<typeof bestTimesFor>[0], "state" | "people" | "today">) => {
-    const best = bestTimesFor({ state, people, today, outside: init.outside, ...s })
+    const best = bestTimesFor({ state, people, today, outside: init.outside, cutoffDays: world.cutoffDays, ...s })
     if (!init.live) return best
     // The live page ranks nothing itself (the prototype's engine does not know a service's dates or the API's offer rule): the rows are the server's offered days, only to mark the dots, preselect the
     // rule's own day in the dialog and mark its start Recommended. The calendar stays free: every day and every half hour may be picked.
@@ -219,7 +219,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     const rows = openingsOfOffers(offered, people)
     // a Preference none of whose days has an open time: the server answered the season's open days instead, and the dialog says so
     return { ...best, free: true, rows, preferFull: offered.some((d) => d.outsidePreference), forced: [], dayRows: () => ({ rows: [], forced: [] }), initialPickId: rows.some((r) => r.id === s.initialPickId) ? s.initialPickId : undefined }
-  }, [state, people, today, init.outside, init.live])
+  }, [state, people, today, init.outside, init.live, world.cutoffDays])
 
   /** the Unscheduled rows with their one suggested line: the prototype's own on its fixture world, the server's rule on the live page (none until it answers, none when it has no open day) */
   const jobs: (UnscheduledJob & { pickId?: string; pick?: Opening })[] = useMemo(() => {
@@ -277,7 +277,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
   return {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
-    moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
+    moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, cutoffDays: world.cutoffDays, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     worklistInit: init.worklist,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,
   }
