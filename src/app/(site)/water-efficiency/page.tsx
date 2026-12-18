@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { WaterSavingsCalculator } from "@/components/sections/WaterSavingsCalculator"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
@@ -80,7 +81,9 @@ const WATER_EFFICIENCY_FAQS = [
 
 const EFFICIENCY_REVIEWS = recentReviews(3)
 
-export default function WaterEfficiencyPage() {
+export default async function WaterEfficiencyPage() {
+  // The calculator's installed controller prices are the Rachio service rows Settings edits (`loadSiteFacts`).
+  const { rachio } = (await loadSiteFacts()).prices
   const FAQS = WATER_EFFICIENCY_FAQS
   return (
     <>
@@ -171,7 +174,7 @@ export default function WaterEfficiencyPage() {
       </section>
 
       {/* The water savings estimate (its own navy band) */}
-      <WaterSavingsCalculator />
+      <WaterSavingsCalculator rachio={rachio} />
 
       {/* Service area map */}
       <ServiceAreaMap title="Where we do water efficiency work" bg="cream" />

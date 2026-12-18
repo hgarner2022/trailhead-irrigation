@@ -1,8 +1,11 @@
-// The price lines of public/pricing.md and public/llms.txt, written from the same prices the pages render (`pricesOf`). Each managed line is
-// found by the text it starts with; `npm run sync-pricing` rewrites those lines and `published.test.ts` fails when a file has drifted from
-// this module. Every other line of both files is prose and stays hand-written. Pure.
+// The lines of /pricing.md and /llms.txt that carry a price or the company's details, written from the same prices the pages render (`pricesOf`)
+// and the company's details (`companyOf`). Each managed line is found by the text it starts with in the file's template (src/lib/site/published-text.ts,
+// where it stands as its prefix alone) and written whole here; every other line is prose and stays as the template has it. The route handlers
+// src/app/pricing.md/route.ts and src/app/llms.txt/route.ts serve the result (`pricingMdText`, `llmsText`). Pure.
 import { seasonPassTable } from "@/lib/season-pass"
+import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { aboutLength, dollars, type Prices } from "./prices"
+import { LLMS_TEMPLATE, PRICING_MD_TEMPLATE } from "@/lib/site/published-text"
 
 /** One line a file must hold, found by its opening text. */
 export interface ManagedLine {
@@ -12,8 +15,8 @@ export interface ManagedLine {
 
 const SITE = "https://www.trailheadirrigation.com"
 
-/** The price lines of public/pricing.md. */
-export function pricingMdLines(p: Prices): ManagedLine[] {
+/** The price and contact lines of /pricing.md. */
+export function pricingMdLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): ManagedLine[] {
   const table = seasonPassTable(p.passVisits)
   const row = (zones: number) => table.find((r) => r.zones === zones)!
   const tableLine = (label: string, zones: number) => {
@@ -25,6 +28,10 @@ export function pricingMdLines(p: Prices): ManagedLine[] {
   const i = p.inspection
   const b = p.blowout
   return [
+    { prefix: "# ", line: `# ${c.name} — Pricing` },
+    { prefix: "**Contact:**", line: `**Contact:** ${c.phoneDisplay} · ${c.email}` },
+    { prefix: "- **Phone:**", line: `- **Phone:** ${c.phoneDisplay}` },
+    { prefix: "- **Email:**", line: `- **Email:** ${c.email}` },
     {
       prefix: "| Spring Turn-On + System Check |",
       line: `| Spring Turn-On + System Check | **${dollars(t.price)}** (up to ${t.includedZones} zones) | ${extra(t.extraZonePrice)} per additional zone | Turn-on, full system check, head adjustments, leak check, controller programming, water efficiency check |`,
@@ -68,8 +75,8 @@ export function pricingMdLines(p: Prices): ManagedLine[] {
   ]
 }
 
-/** The price lines of public/llms.txt. */
-export function llmsLines(p: Prices): ManagedLine[] {
+/** The price and contact lines of /llms.txt. */
+export function llmsLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): ManagedLine[] {
   const t = p.turnOn
   const i = p.inspection
   const b = p.blowout
@@ -77,6 +84,12 @@ export function llmsLines(p: Prices): ManagedLine[] {
   const r16 = dollars(p.rachio.controller16Zone)
   const withInspection = seasonPassTable(p.passVisits)[0]!.totalWithInspection
   return [
+    { prefix: "- Phone:", line: `- Phone: ${c.phoneDisplay}` },
+    { prefix: "- Email:", line: `- Email: ${c.email}` },
+    {
+      prefix: "- Christmas Light Installation:",
+      line: `- Christmas Light Installation: Residential holiday lighting. Trailhead supplies the lights, C9 bulbs on socket wire cut to length for each run rather than fixed-length retail strings, installs them on rooflines and peaks, trees and bushes, walkways and railings, and wreaths and garland, and returns in January to take them down, which is included in the price. Quoted per property after a look at the house; no published price. Contact by phone ${c.phoneDisplay} or email ${c.email}. Not bookable online.`,
+    },
     {
       prefix: "- Winterization (Blowout):",
       line: `- Winterization (Blowout): Compressed-air blowout to protect sprinkler systems from Colorado's freeze-thaw cycles. ${dollars(b.price)} for up to ${b.includedZones} zones, +${dollars(b.extraZonePrice)} per additional zone. Typical service time ${aboutLength(p.minutes.blowout)}. Best booked late September through October; blowouts continue through the end of November, so a November booking is still fine. Nothing is booked in December.`,
@@ -126,3 +139,9 @@ export function applyManaged(text: string, managed: readonly ManagedLine[]): str
   }
   return lines.join("\n")
 }
+
+/** /pricing.md as it is served: the template with every price and contact line written from `p` and `c`. */
+export const pricingMdText = (p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): string => applyManaged(PRICING_MD_TEMPLATE, pricingMdLines(p, c))
+
+/** /llms.txt as it is served: the template with every price and contact line written from `p` and `c`. */
+export const llmsText = (p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): string => applyManaged(LLMS_TEMPLATE, llmsLines(p, c))

@@ -8,7 +8,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft } from "lucide-react"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { blogPostJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 
 export function generateStaticParams() {
@@ -134,6 +134,8 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ slug: string }>
 }) {
+  // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
+  const { company } = await loadSiteFacts()
   const { slug } = await params
   const post = getBlogPost(slug)
   if (!post) notFound()
@@ -354,10 +356,10 @@ export default async function BlogPostPage({
               Book Online
             </Link>
             <a
-              href={PHONE_TEL}
+              href={company.phoneTel}
               className={buttonVariants({ variant: "outline" })}
             >
-              Call {PHONE_DISPLAY}
+              Call {company.phoneDisplay}
             </a>
           </div>
         </div>

@@ -6,7 +6,7 @@ import { StickyBar } from "@/components/sections/StickyBar"
 import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { Analytics } from "@vercel/analytics/react"
 import { fontClassName } from "@/lib/fonts"
 
@@ -66,23 +66,25 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // The company's details and the prices (Settings), read once when the page is built or revalidated; see src/lib/site/facts.ts.
+  const { company, prices } = await loadSiteFacts()
   return (
     <html lang="en" className={fontClassName}>
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(await sitePrices())) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(prices, company)) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(company)) }}
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Header />
+        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} />
         {children}
-        <StickyBar />
-        <Footer />
+        <StickyBar company={{ phoneTel: company.phoneTel }} />
+        <Footer company={company} />
         <Analytics />
         <ConversionTracking />
         <GoogleAnalytics />

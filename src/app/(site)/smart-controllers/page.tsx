@@ -16,13 +16,13 @@ import { CITY_RACHIO, estimateNetCost, type RachioCityProgram } from "@/lib/rach
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList, type DefinitionItem } from "@/components/sections/DefinitionList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// The installed prices are the Rachio service rows Settings edits (`sitePrices`); revalidated daily.
+// The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   return {
     title: "Rachio Smart Controllers in Erie, CO",
     description: `Rachio 3 smart controller installation in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones. We install, you claim the rebate.`,
@@ -155,7 +155,7 @@ const SERVICE_AREA_CITIES = [
 const CONTROLLER_REVIEWS = pickReviews("Brian Taylor", "Jeremy Hampton")
 
 export default async function SmartControllersPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const FAQS = smartControllerFaqs(p)
   const COMPETITORS = competitors(p)
   return (
@@ -297,7 +297,7 @@ export default async function SmartControllersPage() {
           />
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {CITY_RACHIO.map((city) => {
-              const est = estimateNetCost(city, 8)
+              const est = estimateNetCost(city, 8, p.rachio)
               return (
                 <li key={city.slug}>
                   <Link

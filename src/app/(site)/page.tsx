@@ -7,7 +7,7 @@ import { OwnerSection } from "@/components/sections/OwnerSection"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { ServiceAreaSection } from "@/components/sections/ServiceAreaSection"
 import { HomeFAQ, homeFaqs } from "@/components/sections/HomeFAQ"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import {
   serviceJsonLd,
@@ -34,12 +34,12 @@ const HOME_REVIEWS = pickReviews(
   "Ed K",
 )
 
-// Re-rendered once a day so the seasonal hero reads the calendar and the prices follow the service rows Settings edits (`sitePrices`).
+// Re-rendered once a day so the seasonal hero reads the calendar and the prices follow the service rows Settings edits (`loadSiteFacts`).
 export const revalidate = 86400
 
 export default async function HomePage() {
-  const prices = await sitePrices()
-  const faqs = homeFaqs(prices)
+  const { prices, company } = await loadSiteFacts()
+  const faqs = homeFaqs(prices, company)
   // Single JSON-LD @graph payload combining:
   //  - 4 individual Service entities (installation / repair / blowout / turn-on)
   //  - Person schema for Ryan (E-E-A-T)

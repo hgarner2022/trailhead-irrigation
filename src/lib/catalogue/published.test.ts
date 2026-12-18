@@ -1,33 +1,41 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 import { SERVICE_LIST } from "@/lib/services"
 import { serviceJsonLd, localBusinessJsonLd } from "@/lib/seo"
 import { catalogueOf, rowOfDef, type ServiceRowLike } from "./rows"
 import { DEFAULT_PRICES, REPAIR_HOURLY_RATE, pricesOf } from "./prices"
-import { applyManaged, driftOf, llmsLines, pricingMdLines } from "./published"
+import { DEFAULT_COMPANY_DETAILS, companyOf } from "@/lib/settings/company"
+import { LLMS_TEMPLATE, PRICING_MD_TEMPLATE } from "@/lib/site/published-text"
+import { driftOf, llmsLines, llmsText, pricingMdLines, pricingMdText } from "./published"
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(`../../../public/${path}`, import.meta.url)), "utf8")
 const edited = (edit: (r: ServiceRowLike) => ServiceRowLike) => pricesOf(catalogueOf(SERVICE_LIST.map(rowOfDef).map(edit)))
 
-describe("public/pricing.md and public/llms.txt say what the price module says", () => {
-  // If this fails, a default price changed in code (or someone edited a price line by hand): run `npm run sync-pricing`.
-  it("pricing.md has every managed price line, exactly", () => {
-    expect(driftOf(read("pricing.md"), pricingMdLines(DEFAULT_PRICES))).toEqual([])
+describe("/pricing.md and /llms.txt are written from the price module and the company's details", () => {
+  it("every managed line is in the template exactly once, as its prefix", () => {
+    for (const [template, lines] of [[PRICING_MD_TEMPLATE, pricingMdLines(DEFAULT_PRICES)], [LLMS_TEMPLATE, llmsLines(DEFAULT_PRICES)]] as const)
+      for (const { prefix } of lines) expect(template.split("\n").filter((l) => l.startsWith(prefix)), prefix).toEqual([prefix])
   })
-  it("llms.txt has every managed price line, exactly", () => {
-    expect(driftOf(read("llms.txt"), llmsLines(DEFAULT_PRICES))).toEqual([])
+  it("the served text holds every managed line, written whole", () => {
+    expect(driftOf(pricingMdText(DEFAULT_PRICES), pricingMdLines(DEFAULT_PRICES))).toEqual([])
+    expect(driftOf(llmsText(DEFAULT_PRICES), llmsLines(DEFAULT_PRICES))).toEqual([])
   })
-  it("a price changed in the rows changes the lines, and the files would then be out of sync", () => {
+  it("a price changed in the rows changes the served text", () => {
     const p = edited((r) => (r.kind === "blowout" ? { ...r, price: 105 } : r))
-    expect(driftOf(read("pricing.md"), pricingMdLines(p)).length).toBeGreaterThan(0)
-    const rewritten = applyManaged(read("llms.txt"), llmsLines(p))
-    expect(rewritten).toContain("$105 for up to 6 zones")
-    expect(driftOf(rewritten, llmsLines(p))).toEqual([])
+    expect(llmsText(p)).toContain("$105 for up to 6 zones")
+    expect(pricingMdText(p)).toContain("| Winterization (Sprinkler Blowout) | **$105** (up to 6 zones)")
+    expect(pricingMdText(p)).not.toContain("**$95**")
+  })
+  it("a phone or email saved in Settings changes the served text", () => {
+    const c = companyOf({ phone: "+13035550188", email: "office@example.com" })
+    for (const text of [pricingMdText(DEFAULT_PRICES, c), llmsText(DEFAULT_PRICES, c)]) {
+      expect(text).toContain("(303) 555-0188")
+      expect(text).toContain("office@example.com")
+      expect(text).not.toContain(DEFAULT_COMPANY_DETAILS.phoneDisplay)
+      expect(text).not.toContain(DEFAULT_COMPANY_DETAILS.email)
+    }
   })
   it("no longer contradicts itself on repairs or offers a free consultation", () => {
-    const md = read("pricing.md")
+    const md = pricingMdText(DEFAULT_PRICES)
     expect(md).not.toMatch(/free consultation/i)
     expect(md).not.toContain("We provide a quote based on the scope")
     expect(md.match(new RegExp(`\\$${REPAIR_HOURLY_RATE} per hour plus parts`, "g"))?.length).toBe(2)

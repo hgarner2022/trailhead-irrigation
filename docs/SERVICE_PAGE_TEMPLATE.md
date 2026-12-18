@@ -61,7 +61,7 @@ Collect these before writing a word, and only from a source we control (the pric
 1. `src/lib/nav.ts` → `SERVICES`: add the label and href in Hannah's order (the Services dropdown, the homepage tiles and the city cards all read it).
 2. `src/app/sitemap.ts`: add the URL with a `lastModified` date and priority.
 3. `src/lib/seo.ts`: add a Service entity to `serviceJsonLd()` with the offer if priced.
-4. `public/llms.txt` and `public/pricing.md`: add the service line and the URL.
+4. `src/lib/site/published-text.ts` (served as `/llms.txt` and `/pricing.md`): add the service line and the URL; a price line is written from the catalogue in `src/lib/catalogue/published.ts`.
 5. If the homepage tiles should show it, add a tile to `src/components/sections/ProblemTiles.tsx` (photo, no price).
 6. If city pages should carry a local line for it, add the href to each city's `guide.serviceNotes` in `src/lib/city-data.ts`.
 

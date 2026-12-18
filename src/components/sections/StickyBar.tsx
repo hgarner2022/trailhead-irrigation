@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { PHONE_TEL } from "@/lib/nav"
+import type { Company } from "@/lib/settings/company"
 
 // Phone-only bottom bar with the two actions that convert on mobile.
 // Hidden on the pages that carry a form, so it can never sit on top of a
@@ -13,7 +13,8 @@ import { PHONE_TEL } from "@/lib/nav"
 // before). Rendered on the server so it never pops in after load.
 const HIDDEN_ON = ["/book", "/contact", "/aeration"]
 
-export function StickyBar() {
+/** The phone comes from the company's details (Settings), handed in by the layout (`loadSiteFacts`). */
+export function StickyBar({ company }: { company: Pick<Company, "phoneTel"> }) {
   const pathname = usePathname()
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
 
@@ -27,7 +28,7 @@ export function StickyBar() {
       >
         <div className="container-padding-x mx-auto flex items-center gap-3 h-16">
           <a
-            href={PHONE_TEL}
+            href={company.phoneTel}
             className={cn(buttonVariants({ variant: "outline", size: "lg" }), "flex-1 border-navy/30 text-navy")}
           >
             <Phone className="h-4 w-4" aria-hidden="true" />

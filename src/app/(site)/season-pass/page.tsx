@@ -13,13 +13,13 @@ import { reviewsFor } from "@/lib/reviews"
 import { checkoutEnabled } from "@/lib/flags"
 import { seasonPassTable } from "@/lib/season-pass"
 import { type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// Every price is the turn-on, inspection and blowout rows Settings edits (`sitePrices`), the same the checkout charges; revalidated daily.
+// Every price is the turn-on, inspection and blowout rows Settings edits (`loadSiteFacts`), the same the checkout charges; revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   return {
     title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
     description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
@@ -75,7 +75,7 @@ const faqs = (p: Prices): FaqItem[] => [
 const PASS_REVIEWS = reviewsFor("value", 3)
 
 export default async function SeasonPassPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const FAQS = faqs(p)
   const schema = {
     "@context": "https://schema.org",

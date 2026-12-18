@@ -12,6 +12,7 @@ import { PRICE_UNITS, type PriceUnit } from "@/lib/services"
 import { Id, idInput, mountainDay, VisitKind } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { serviceLeaves } from "./log"
+import { revalidateSiteFacts } from "@/lib/site/revalidate"
 
 export const ServiceOut = z.object({
   id: Id, key: z.string(), name: z.string(), description: z.string().nullable().describe("What the visit includes, with no price in it."),
@@ -112,6 +113,7 @@ export const servicesCreate = defineHandler({
     assertOneOnlineMode(values)
     if (values.priceUnit === "hour" && values.extraZonePrice !== undefined) throw new ApiError("unprocessable", HOURLY_WITH_ZONES)
     const [row] = await ctx.db.insert(s.service).values({ organizationId: ctx.organizationId, ...values }).returning()
+    revalidateSiteFacts() // the website prices from these rows (src/lib/site/facts.ts)
     return out(row!)
   },
 })
@@ -146,6 +148,7 @@ export const servicesUpdate = defineHandler({
     const after = await load(ctx, id)
     if ("bookableFrom" in defined || "bookableTo" in defined) await mirrorWindow(ctx, after)
     await logSettingsChanges(ctx, serviceLeaves(before, after))
+    revalidateSiteFacts() // the website prices from these rows (src/lib/site/facts.ts)
     return out(after)
   },
 })
@@ -157,6 +160,7 @@ export const servicesDeactivate = defineHandler({
   async run(ctx, input) {
     await load(ctx, input.id)
     await ctx.db.update(s.service).set({ active: false, bookable: false }).where(eq(s.service.id, input.id))
+    revalidateSiteFacts() // the website prices from these rows (src/lib/site/facts.ts)
     return out(await load(ctx, input.id))
   },
 })

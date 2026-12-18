@@ -3,11 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { Phone, Mail, MapPin } from "lucide-react"
 import { AccountLink } from "@/components/sections/AccountLink"
-import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
-import { CITY_LINKS, PRIMARY_LINKS, RESOURCE_LINKS, SERVICES, PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
-
-// The business's email and address: the seed's (a marketing page is static, so it never reads Settings; see `DEFAULT_COMPANY` in src/lib/settings/defaults.ts).
-const COMPANY = DEFAULT_COMPANY_DETAILS
+import type { Company } from "@/lib/settings/company"
+import { CITY_LINKS, PRIMARY_LINKS, RESOURCE_LINKS, SERVICES } from "@/lib/nav"
 
 // Every link the header keeps inside a dropdown is rendered here as plain
 // HTML. This is the crawlable copy of the navigation; see src/lib/nav.ts.
@@ -40,7 +37,8 @@ function FooterLinks({ heading, links, account }: { heading: string; links: { la
   )
 }
 
-export function Footer() {
+/** The phone, email and address are the company's (Settings, Company settings), read by the layout through `loadSiteFacts` and handed in. */
+export function Footer({ company }: { company: Company }) {
   return (
     <footer className="bg-charcoal text-white" role="contentinfo" aria-label="Site footer">
       <div className="container-padding-x mx-auto max-w-7xl section-padding-y">
@@ -56,17 +54,17 @@ export function Footer() {
                 Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>
               <div className="flex flex-col gap-0 md:gap-2.5 mt-2">
-                <a href={PHONE_TEL} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={company.phoneTel} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Phone className="h-4 w-4 shrink-0" />
-                  {PHONE_DISPLAY}
+                  {company.phoneDisplay}
                 </a>
-                <a href={`mailto:${COMPANY.email}`} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={`mailto:${company.email}`} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Mail className="h-4 w-4 shrink-0" />
-                  {COMPANY.email}
+                  {company.email}
                 </a>
                 <div className="flex items-start gap-2 text-sm text-white/70">
                   <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
-                  {COMPANY.addressLine}
+                  {company.addressLine}
                 </div>
               </div>
             </div>

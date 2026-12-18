@@ -51,6 +51,6 @@ describe("nothing on the website leads to the new booking form", () => {
     expect(users).toEqual([])
   })
   it("the sitemap, llms.txt, robots.txt and pricing.md do not name it", () => {
-    for (const f of ["src/app/sitemap.ts", "public/llms.txt", "public/robots.txt", "public/pricing.md"]) expect(readFileSync(join(root, f), "utf8"), f).not.toMatch(/\/booking(?![a-z])/)
+    for (const f of ["src/app/sitemap.ts", "src/lib/site/published-text.ts", "public/robots.txt"]) expect(readFileSync(join(root, f), "utf8"), f).not.toMatch(/\/booking(?![a-z])/)
   })
 })

@@ -100,12 +100,14 @@ export type NetCostResult = {
 }
 
 /** Estimated net cost after rebates for a given city + zone count. */
+/** `pricing` is the installed price of each Rachio service row (Settings, Services; `Prices.rachio`), the defaults when left out. */
 export function estimateNetCost(
   city: RachioCityProgram,
-  zones: number
+  zones: number,
+  pricing: { controller8Zone: number; controller16Zone: number } = RACHIO_PRICING
 ): NetCostResult {
   const gross =
-    zones <= 8 ? RACHIO_PRICING.controller8Zone : RACHIO_PRICING.controller16Zone
+    zones <= 8 ? pricing.controller8Zone : pricing.controller16Zone
 
   if (city.rebateType === "free-install" && !city.cashRebate) {
     return { gross, rebates: gross, net: 0, isFree: true, isUnknown: false }

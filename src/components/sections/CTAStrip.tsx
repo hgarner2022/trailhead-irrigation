@@ -1,14 +1,15 @@
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { RidgeEdge } from "@/components/sections/RidgeEdge"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
-import { siteConfig } from "@/lib/seo"
+import { loadSiteFacts } from "@/lib/site/facts"
 
 // One primary action, one quiet secondary. The phone number is a text link
 // rather than a second button so the block never reads as a choice. The
 // brand line is the heading; the sentence under it stays short and plain.
 
-export function CTAStrip() {
+// The phone and the address are the company's (Settings, Company settings), read when the page is built (`loadSiteFacts`).
+export async function CTAStrip() {
+  const { company } = await loadSiteFacts()
   return (
     <>
       {/* The page ends at the Front Range skyline. The edge overlaps only
@@ -31,14 +32,14 @@ export function CTAStrip() {
                 Book Online
               </Link>
               <a
-                href={PHONE_TEL}
+                href={company.phoneTel}
                 className="text-sm font-semibold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white"
               >
-                or call {PHONE_DISPLAY}
+                or call {company.phoneDisplay}
               </a>
             </div>
             <p className="text-xs text-white/60">
-              Licensed and insured &middot; {siteConfig.address.street}, {siteConfig.address.locality}, CO {siteConfig.address.postalCode}
+              Licensed and insured &middot; {company.street}, {company.city}{`, ${company.state} `}{company.zip}
             </p>
           </div>
         </div>

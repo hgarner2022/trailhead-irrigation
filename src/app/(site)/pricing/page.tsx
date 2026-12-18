@@ -11,7 +11,7 @@ import Link from "next/link"
 import { Sun, Search, Snowflake } from "lucide-react"
 import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/pricing` },
 }
 
-// Every price on the page is read from the service rows Settings edits (`sitePrices`); revalidated daily.
+// Every price on the page is read from the service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 const pricingFaqs = (p: Prices) => [
@@ -68,7 +68,7 @@ const pricingFaqs = (p: Prices) => [
 const VALUE_REVIEWS = pickReviews("Lori Ginn", "Lauren Shields", "Nicole Duke")
 
 export default async function PricingPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const PRICING_FAQS = pricingFaqs(p)
   return (
     <>
