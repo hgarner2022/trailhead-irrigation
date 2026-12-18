@@ -114,6 +114,8 @@ describe("every text", () => {
     expect(dayBeforeText({ ...base, visit })).toContain("Need to change it? Text Ryan at (970) 692-7270. Your Trailhead account:")
     // the two-week text keeps its ask and says the last day to change online (the Monday before a Wednesday visit)
     expect(dateConfirmText({ ...base, visit: v })).toContain(`Last day to change online: Mon, May 3. Pick another day: ${urlText}`)
+    // two closed days (Settings › Services, "Changes online") move the last day one earlier
+    expect(dateConfirmText({ ...base, visit: { ...v, cutoffDays: 2 } })).toContain(`Last day to change online: Sun, May 2. Pick another day: ${urlText}`)
     expect(onTheWayText({ ...base, visit: v })).toContain(`See your visit: ${urlText}`)
     expect(visitCancelledText({ ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: urlText })).toContain(`See your visit: ${urlText}`)
     // without a signed link (an older row) it is the plain account link

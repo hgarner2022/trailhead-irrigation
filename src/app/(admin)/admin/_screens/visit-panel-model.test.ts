@@ -80,6 +80,12 @@ describe("customerChangeLine (the 24-hour rule as the office reads it)", () => {
     expect(customerChangeLine(booked, true, "2027-04-27")).toBe("Closed, texts only")
     expect(customerChangeLine(booked, true, "2027-04-28")).toBe("Closed, texts only")
   })
+  it("follows the saved closed days: with 2 the line ends a day earlier and closes a day earlier", () => {
+    expect(customerChangeLine(booked, true, "2027-04-20", true, 1)).toBe("Customer can change online until Mon, Apr 26, 11:59 pm")
+    expect(customerChangeLine(booked, true, "2027-04-20", true, 2)).toBe("Customer can change online until Sun, Apr 25, 11:59 pm")
+    expect(customerChangeLine(booked, true, "2027-04-26", true, 2)).toBe("Closed, texts only")
+    expect(customerChangeLine(booked, true, "2027-04-25", true, 2)).toBe("Customer can change online until Sun, Apr 25, 11:59 pm")
+  })
   it("says nothing for a visit that is not booked", () => {
     expect(customerChangeLine(booked, false, "2027-04-20")).toBeNull()
     expect(customerChangeLine({} as Visit, true, "2027-04-20")).toBeNull()

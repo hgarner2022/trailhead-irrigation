@@ -261,7 +261,7 @@ const PICKABLE = ["unscheduled", "scheduled"] as const
 /**
  * The visit and its open job, for the two calls a customer makes about their own day. Any visit of a kind with a season window (turn-on,
  * inspection, blowout) may be moved, on a pass or on a one-off job; the job must be sold and open (a pass: `passStatus` active). A customer's
- * booked day may change until 24 hours before its day (`withinCutoff`, the one rule); office staff are not held to that.
+ * booked day may change until the closed days before its day (`withinCutoff`, the one rule; 24 hours by default); office staff are not held to that.
  */
 async function loadPickable(ctx: Ctx, id: string) {
   const row = await loadVisit(ctx, id)
@@ -271,7 +271,7 @@ async function loadPickable(ctx: Ctx, id: string) {
   if (!job) throw notFound("Job")
   if (row.isPassVisit ? passStatus(job, today(ctx)) !== "active" : !job.soldOn || job.cancelledAt) throw new ApiError("unprocessable", row.isPassVisit ? "This pass is not open" : "This job is not open")
   if (!(PICKABLE as readonly string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit has no day to pick`)
-  assertBeforeCutoff(ctx, visit)
+  await assertBeforeCutoff(ctx, visit)
   return { row, visit, season: job.season ?? 0 }
 }
 

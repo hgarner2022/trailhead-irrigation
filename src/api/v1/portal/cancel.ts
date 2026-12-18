@@ -47,7 +47,7 @@ export const visitsCancelSelf = defineHandler({
     if ((FINAL as readonly string[]).includes(visit.status)) return { id: visit.id, status: visit.status as (typeof FINAL)[number], jobCancelled: Boolean(job.cancelledAt) }
     if (visit.status !== "unscheduled" && visit.status !== "scheduled") throw new ApiError("unprocessable", CANCEL_REFUSED)
     if (isPassVisit ? passStatus(job, today(ctx)) !== "active" : !job.soldOn || job.cancelledAt) throw new ApiError("unprocessable", isPassVisit ? "This pass is not open" : "This job is not open")
-    assertBeforeCutoff(ctx, visit)
+    await assertBeforeCutoff(ctx, visit)
 
     const org = ctx.organizationId
     // The job's money decides whether the job can be canceled with it (the `jobs.cancel` rule); what the customer and Ryan are told is what is held on this visit: its own

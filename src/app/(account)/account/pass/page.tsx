@@ -4,6 +4,7 @@ import { PassEmptyScreen } from "./_screens/PassEmptyScreen"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { requireCustomer } from "@/lib/auth/guard"
 import { loadInspectionChoice, loadPassPage } from "@/lib/pass/server/pass-page"
+import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 import { cancelMyVisit } from "../actions"
 import { addInspection, cancelPass, changePreference, startCardUpdate } from "./actions"
 import { PassPageScreen } from "./_screens/PassPageScreen"
@@ -22,11 +23,14 @@ export default async function PassPage() {
   const { pass, passes, today } = data
   // "Add July inspection": the server's open times for this yard and the saved timing, never sample days
   const inspection = await loadInspectionChoice(ctx, pass)
+  // how many days before a visit it can no longer be canceled online (Settings › Services, "Changes online")
+  const cutoffDays = await loadCutoffDays(ctx.db, ctx.organizationId)
   return (
     <PassPageScreen
       pass={pass}
       passes={passes}
       today={today}
+      cutoffDays={cutoffDays}
       onCancel={cancelPass.bind(null, pass.id)}
       onUpdateCard={startCardUpdate.bind(null, pass.id)}
       onChangePreference={changePreference.bind(null, pass.id)}

@@ -8,7 +8,7 @@
  */
 import { TOWN_CENTRES } from "@/components/blocks/day-map-helpers"
 import { clock12 } from "@/lib/booking/day-time"
-import { withinCutoffOn } from "@/lib/portal/change-day"
+import { DEFAULT_CUTOFF_DAYS, withinCutoffOn } from "@/lib/portal/change-day"
 import { inBookableWindow, monthDayWords, windowWords } from "@/lib/services-window"
 import { weekdayOf } from "./calendar"
 import { DEFAULT_HOURS, driveMinutes, emptyDayDrive, gap, startOf, type BlockedSpan, type BookedVisit, type OfferLocus, type OfferPerson } from "./offer"
@@ -62,6 +62,8 @@ export interface PlacementInput {
   customerWindow?: boolean
   /** the visit's present day: a move that leaves a day already inside the customer's 24 hours warns too */
   currentDay?: string | null
+  /** the saved closed days before a visit the customer may not change it online (Settings › Services, "Changes online"); absent reads the default */
+  cutoffDays?: number
   /** the request's clock: today's Mountain day and minute. A start of today earlier than the next half hour after it has passed */
   now?: { day: string; minutes: number }
   drive?: DriveLookup
@@ -160,7 +162,8 @@ export function placementProblems(p: PlacementInput): PlacementResult {
     soft.push({ rule: "bookable-dates", words: from && !after ? `${p.service.name} opens ${monthDayWords(from)}.` : `${p.service.name} days are ${windowWords(p.service)}.` })
   }
   if (!(p.place.town in TOWN_CENTRES)) soft.push({ rule: "outside-towns", words: "Outside the six towns." })
-  if (p.customerWindow && (withinCutoffOn(p.day, p.today) || withinCutoffOn(p.currentDay, p.today))) soft.push({ rule: "within-24-hours", words: "This is inside the customer's 24-hour window, so they can no longer change the day online." })
+  if (p.customerWindow && (withinCutoffOn(p.day, p.today, p.cutoffDays) || withinCutoffOn(p.currentDay, p.today, p.cutoffDays)))
+    soft.push({ rule: "within-24-hours", words: (p.cutoffDays ?? DEFAULT_CUTOFF_DAYS) === DEFAULT_CUTOFF_DAYS ? "This is inside the customer's 24-hour window, so they can no longer change the day online." : "This is inside the customer's closed days, so they can no longer change the day online." })
 
   // Added drive: between the two timed neighbours, one-sided next to one, the nearest stop when the day has only Any time visits, the round trip from the start point on an empty day.
   let added = 0

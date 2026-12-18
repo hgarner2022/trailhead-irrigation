@@ -35,6 +35,8 @@ export interface ProtoWorld {
   timeOff: TimeOff[]
   /** where a visit was before its last move */
   was?: Record<string, Place>
+  /** the saved closed days before a visit the customer may not change it online (Settings › Services, "Changes online"); absent reads the default */
+  cutoffDays?: number
 }
 export type Action =
   | { type: "move"; id: string; to: Target; notified?: boolean; /** the person saw "Move anyway?" and pressed it: the live page sends the move with `confirm` */ confirmed?: boolean; /** the new length too (Edit) */ minutes?: number }

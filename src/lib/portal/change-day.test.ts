@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { changeFor, cutoffAt, cutoffWords, withinCutoff } from "./change-day"
+import { DEFAULT_CUTOFF_DAYS, changeFor, closedDaysWords, cutoffAt, cutoffDaysOf, cutoffDaysProblem, cutoffShortWords, cutoffWords, lastChangeDayOf, withinCutoff, withinCutoffOn } from "./change-day"
 
 // Tuesday, April 27 2027 (Mountain daylight time, UTC-6): the cut-off is midnight Mountain at the start of Monday the 26th,
 // so the customer may change it until Sunday the 25th, 11:59 pm.
@@ -69,5 +69,42 @@ describe("changeFor", () => {
   it("offers nothing for a done, canceled or skipped visit or a job that is not open", () => {
     for (const status of ["completed", "cancelled", "skipped"]) expect(changeFor({ ...base, status }, now("2027-04-01T12:00:00Z"))).toEqual({ reschedule: "no", cancel: "no" })
     expect(changeFor({ ...base, jobOpen: false }, now("2027-04-01T12:00:00Z"))).toEqual({ reschedule: "no", cancel: "no" })
+  })
+})
+
+// The closed days are a setting (Settings › Services, "Changes online"); 1, the default, is the rule above.
+describe("closed days before the visit", () => {
+  it("at the default reads exactly as without it", () => {
+    expect(DEFAULT_CUTOFF_DAYS).toBe(1)
+    expect(cutoffAt(visit, 1).toISOString()).toBe(cutoffAt(visit).toISOString())
+    expect(cutoffWords(visit, 1)).toBe(cutoffWords(visit))
+    expect(cutoffShortWords(visit, 1)).toBe(cutoffShortWords(visit))
+    expect(withinCutoffOn("2027-04-27", "2027-04-26", 1)).toBe(withinCutoffOn("2027-04-27", "2027-04-26"))
+  })
+  it("2 moves the cut-off one day earlier, in every reader", () => {
+    expect(cutoffAt(visit, 2).toISOString()).toBe("2027-04-25T06:00:00.000Z") // Sun Apr 25 00:00 MDT
+    expect(withinCutoff(visit, at("2027-04-25T05:59:00Z"), 2)).toBe(false) // Sat 11:59 pm
+    expect(withinCutoff(visit, at("2027-04-25T06:00:00Z"), 2)).toBe(true) // Sun 12:00 am
+    expect(withinCutoff(visit, at("2027-04-25T06:00:00Z"))).toBe(false) // the default still lets Sunday through
+    expect(cutoffWords(visit, 2)).toBe("Saturday, April 24, 11:59 pm")
+    expect(cutoffShortWords(visit, 2)).toBe("Sat, Apr 24, 11:59 pm")
+    expect(lastChangeDayOf("2027-04-27", 2)).toBe("2027-04-24")
+    expect(withinCutoffOn("2027-04-27", "2027-04-25", 2)).toBe(true)
+    expect(withinCutoffOn("2027-04-27", "2027-04-24", 2)).toBe(false)
+    const facts = { status: "scheduled", scheduledOn: "2027-04-27", hasWindow: true, jobOpen: true }
+    expect(changeFor(facts, at("2027-04-25T15:00:00Z"))).toEqual({ reschedule: "yes", cancel: "yes" })
+    expect(changeFor(facts, at("2027-04-25T15:00:00Z"), 2)).toEqual({ reschedule: "text", cancel: "text" })
+  })
+  it("reads a saved number, and the default for none or one the rule refuses", () => {
+    expect(cutoffDaysOf(undefined)).toBe(1)
+    expect(cutoffDaysOf({})).toBe(1)
+    expect(cutoffDaysOf({ changeOnline: { closedDays: 3 } })).toBe(3)
+    for (const n of [0, 15, 1.5, -1]) expect(cutoffDaysOf({ changeOnline: { closedDays: n } })).toBe(1)
+  })
+  it("takes a whole number from 1 to 14", () => {
+    for (const n of [1, 2, 14]) expect(cutoffDaysProblem(n)).toBeNull()
+    for (const n of [0, 15, 2.5, "2", null]) expect(cutoffDaysProblem(n)).toBe("Closed days before the visit is a whole number from 1 to 14.")
+    expect(closedDaysWords(1)).toBe("1 day")
+    expect(closedDaysWords(2)).toBe("2 days")
   })
 })

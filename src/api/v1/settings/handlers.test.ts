@@ -2,8 +2,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
-import { adminKey, apiDb, ctxFor, owner, readKey, writeKey } from "../../test-helpers"
+import { ORG, adminKey, apiDb, ctxFor, owner, readKey, writeKey } from "../../test-helpers"
 import { settingsChangesList, settingsGet, settingsUpdate } from "./handlers"
+import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 
 let db: TestDb
 beforeAll(async () => {
@@ -78,6 +79,23 @@ describe("settings", () => {
     expect(log.find((c) => c.field === "seasonPass.recommendedTo")).toMatchObject({ from: "May 15", to: "May 20" })
     for (const value of [{ exactWithinDays: 0, recommendedFrom: "05-01", recommendedTo: "05-15" }, { exactWithinDays: 61, recommendedFrom: "05-01", recommendedTo: "05-15" }, { exactWithinDays: 14, recommendedFrom: "05-15", recommendedTo: "05-01" }, { exactWithinDays: 14, recommendedFrom: "13-01", recommendedTo: "05-15" }])
       await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "seasonPass", value })).rejects.toMatchObject({ code: "invalid" })
+    await fresh.close()
+  })
+  it("reads one closed day before a visit until anyone saves it, keeps what is saved, logs it in days and refuses a number outside 1 to 14", async () => {
+    const fresh = await apiDb()
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).changeOnline).toEqual({ closedDays: 1 })
+    expect(await loadCutoffDays(fresh, ORG)).toBe(1)
+    const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 2 } })
+    expect(out.changeOnline).toEqual({ closedDays: 2 })
+    expect(await loadCutoffDays(fresh, ORG)).toBe(2)
+    const log = (await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data
+    expect(log).toHaveLength(1)
+    expect(log[0]).toMatchObject({ field: "changeOnline.closedDays", from: "1 day", to: "2 days" })
+    await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 2 } })
+    expect((await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data).toHaveLength(1)
+    for (const value of [{ closedDays: 0 }, { closedDays: 15 }, { closedDays: 1.5 }, { closedDays: "2" }, {}])
+      await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "changeOnline", value })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 3 } })).rejects.toMatchObject({ code: "forbidden" })
     await fresh.close()
   })
   it("lists the ten messages the office edits before anyone saves one, then logs a changed message by name and refuses words that break a rule", async () => {

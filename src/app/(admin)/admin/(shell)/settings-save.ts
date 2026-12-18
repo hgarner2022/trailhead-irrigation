@@ -10,6 +10,7 @@ import { emailProblem } from "@/lib/email-check"
 import { TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf } from "@/lib/admin/people"
 import type { AreaGroup, OrganizationSettings, Person, ServiceItem } from "@/lib/admin/types"
 import { seasonPassProblem } from "@/lib/settings/season-windows"
+import { cutoffDaysProblem } from "@/lib/portal/change-day"
 import { messageProblems } from "../_screens/settings-messages"
 
 // Settings Save: the screen holds the whole `OrganizationSettings` and sends it once. This turns the difference
@@ -18,7 +19,7 @@ import { messageProblems } from "../_screens/settings-messages"
 // themselves (settings.update for a section, people.* for a person), so a save logs exactly what it changed.
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-const SECTIONS = ["windows", "bufferPercentEarly", "bufferPercentLate", "fallTownOrder", "springTownOrder", "messages", "billing", "seasonPass"] as const
+const SECTIONS = ["windows", "bufferPercentEarly", "bufferPercentLate", "fallTownOrder", "springTownOrder", "messages", "billing", "seasonPass", "changeOnline"] as const
 
 /** What would stop a save: said before anything is written, so a half-made area or a bad person row never half-saves. The same rules the reducers keep, run once more here. */
 export function settingsProblems(after: OrganizationSettings): string[] {
@@ -36,6 +37,8 @@ export function settingsProblems(after: OrganizationSettings): string[] {
   problems.push(...messageProblems(after))
   const season = after.seasonPass ? seasonPassProblem(after.seasonPass) : null
   if (season) problems.push(season)
+  const closed = after.changeOnline ? cutoffDaysProblem(after.changeOnline.closedDays) : null
+  if (closed) problems.push(closed)
   for (const a of after.areas) if (a.towns.length === 0) problems.push(`Pick at least one town for ${a.name} before saving.`)
   const seen = new Map<string, string>()
   for (const a of after.areas)

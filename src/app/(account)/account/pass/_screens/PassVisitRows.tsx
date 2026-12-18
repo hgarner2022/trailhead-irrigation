@@ -26,11 +26,13 @@ export interface PassVisitRowsProps {
   note?: boolean
   /** the Mountain day, for the 24-hour rule */
   today?: string
+  /** the saved closed days before a visit (Settings › Services, "Changes online"); absent reads the default */
+  cutoffDays?: number
   /** the visit page's cancel (`cancelMyVisit`, `visits.cancelSelf`): a pass visit becomes the pass skip; bound to the visit here */
   onCancelVisit?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
 }
 
-export function PassVisitRows({ pass, onChangePreference, times, note = true, today, onCancelVisit }: PassVisitRowsProps) {
+export function PassVisitRows({ pass, onChangePreference, times, note = true, today, cutoffDays, onCancelVisit }: PassVisitRowsProps) {
   const rows = visitRows(pass)
   const asking = pass.visits.some((v) => canChange(v))
   return (
@@ -65,7 +67,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
               <span className="flex flex-wrap items-center gap-3 empty:hidden">
                 {row.label !== "Preference" && <StatusPill status={row.status} label={row.label} />}
                 <AddToCalendar pass={pass} visit={visit} name={row.name} />
-                {today && visit.id && cancelsOnline(visit, today) && (
+                {today && visit.id && cancelsOnline(visit, today, cutoffDays) && (
                   <CancelVisitSheet
                     service={row.name}
                     dayWords={visit.scheduledOn ? longDay(visit.scheduledOn) : "No day yet"}

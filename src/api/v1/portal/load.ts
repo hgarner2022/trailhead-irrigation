@@ -11,7 +11,7 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 import { jobMoney, jobOwed } from "@/lib/money/words"
 import { portalVisitMoney } from "./visit-money"
 import { passStatus } from "@/lib/pass/facts"
-import { changeFor, cutoffWords, hasSelfServeDays, mountainDayOf } from "@/lib/portal/change-day"
+import { changeFor, cutoffDaysOf, cutoffWords, hasSelfServeDays, mountainDayOf } from "@/lib/portal/change-day"
 import { timeChosen, windowTold } from "@/lib/portal/window-told"
 import { customerFacingFirstName, timePhrase } from "@/lib/portal/words"
 import type { Ctx } from "../../core/context"
@@ -53,6 +53,8 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
     loadTaxRule(db, org),
     db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org)),
   ])
+  // how many days before a visit the customer may no longer change it online (Settings › Services, "Changes online")
+  const closedDays = cutoffDaysOf(orgRow?.settings)
   const lineRows = allLines.filter((l) => canSeeRow(ctx, l))
   const paymentRows = allPayments.filter((p) => canSeeRow(ctx, p))
   const kinds = await loadJobKinds(db, org, jobs)
@@ -134,8 +136,8 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         mustBeHome: properties.find((p) => p.id === v.propertyId)?.mustBeHome ?? false,
         notDoneReason: v.status === "unscheduled" ? v.notDoneReason : null,
         preference: v.status === "unscheduled" && j.season !== null && (v.kind === "turn-on" || v.kind === "blowout") ? (v.preference ?? "recommended") : null,
-        ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, hasWindow: hasSelfServeDays(v.kind, orgRow?.settings.windows ?? []), jobOpen }, now),
-        cancelsBy: v.status === "scheduled" && v.scheduledOn ? cutoffWords({ scheduledOn: v.scheduledOn }) : null,
+        ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, hasWindow: hasSelfServeDays(v.kind, orgRow?.settings.windows ?? []), jobOpen }, now, closedDays),
+        cancelsBy: v.status === "scheduled" && v.scheduledOn ? cutoffWords({ scheduledOn: v.scheduledOn }, closedDays) : null,
       })),
       payments: payments
         .filter((p) => p.status === "succeeded")

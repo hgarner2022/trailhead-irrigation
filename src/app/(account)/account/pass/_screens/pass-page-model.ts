@@ -56,9 +56,9 @@ const OPEN: readonly RowStatus[] = ["needs-a-day", "scheduled", "routed"]
 
 /**
  * Whether the customer may cancel this visit from the Season Pass tab: the visit page's one flow (`CancelVisitSheet`, `visits.cancelSelf`, which makes a pass visit the pass skip), offered on a
- * visit that has not happened and is not canceled or skipped, until the 24-hour cut-off (`withinCutoffOn`); inside it the visit's own page offers Text Ryan.
+ * visit that has not happened and is not canceled or skipped, until the cut-off (`withinCutoffOn`, the saved closed days; 24 hours by default); inside it the visit's own page offers Text Ryan.
  */
-export const cancelsOnline = (visit: PassVisit, today: string): boolean => Boolean(visit.id) && OPEN.includes(visitStatus(visit)) && !withinCutoffOn(visit.scheduledOn, today)
+export const cancelsOnline = (visit: PassVisit, today: string, cutoffDays?: number): boolean => Boolean(visit.id) && OPEN.includes(visitStatus(visit)) && !withinCutoffOn(visit.scheduledOn, today, cutoffDays)
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 

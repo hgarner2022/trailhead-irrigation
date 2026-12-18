@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import { DEFAULT_BILLING, DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
+import { DEFAULT_CHANGE_ONLINE } from "@/lib/portal/change-day"
 import { SERVICE_LIST } from "@/lib/services"
 import { checklistFor } from "@/lib/checklists"
 import type { Outcome, TimeOffActions } from "./action-types"
@@ -80,7 +81,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
 
 export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture" }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
-  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
+  const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS, changeOnline: data.settings.changeOnline ?? DEFAULT_CHANGE_ONLINE }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
     // the live data carries each service's checklist (the saved template, else the default); the catalogue's fixtures carry the default
     services: (data.services ?? SERVICE_LIST).map((s) => ({ ...s, checklist: s.checklist ?? checklistFor(s) })) })
   const [state, setState] = useState<SettingsState>(fresh)

@@ -8,6 +8,7 @@ import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/seas
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
+import { cutoffDaysOf } from "@/lib/portal/change-day"
 import type { AdminData, BusyBlock, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
@@ -108,5 +109,5 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     })
   }
   const now = nowIn(today)
-  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {} }
+  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {}, ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}) }
 }

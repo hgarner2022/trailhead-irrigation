@@ -10,6 +10,8 @@ import { customerFacingFirstName } from "@/lib/portal/words"
 import { kindName } from "@/lib/pass/server/messages"
 import { serviceFor, type ServiceKind } from "@/lib/services"
 import { timeChosen, windowTold } from "@/lib/portal/window-told"
+import { DEFAULT_CUTOFF_DAYS } from "@/lib/portal/change-day"
+import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 import { visitCalendarUrl, visitLinkUrl } from "./tokens"
 
 /** What every customer message carries: links built from the site origin, the account link and the sign-in link with the customer's email filled in. */
@@ -47,6 +49,7 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
   const placed = { id: row.visit.id, scheduledOn: when, startTime: row.visit.startTime, isPass: row.season !== null }
   const told = opts?.told ?? (await windowTold(db, row.visit.organizationId, [placed])).has(row.visit.id)
   const shown = told || (await timeChosen(db, row.visit.organizationId, [placed])).has(row.visit.id)
+  const cutoffDays = await loadCutoffDays(db, row.visit.organizationId)
   return {
     id: row.visit.id,
     name: kindName(row.visit.kind),
@@ -62,6 +65,8 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
     location: `${row.address}, ${row.town}`,
     icsUrl: visitCalendarUrl(origin, row.visit.id),
     visitUrl: visitLinkUrl(origin, row.visit.id, row.visit.customerId),
+    // the last day to change online follows the saved closed days; carried only when it is not the default, so a row reads as it always has
+    ...(cutoffDays !== DEFAULT_CUTOFF_DAYS ? { cutoffDays } : {}),
   }
 }
 

@@ -39,7 +39,7 @@ export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"] }, o:
   const ask: Part = o.late
     ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
     : v.visitUrl
-      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day)}.`)
+      ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day, v.cutoffDays)}.`)
       : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
   const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   return { ask, action }
