@@ -18,12 +18,18 @@ export interface DriveMatrix {
   roadTimes?: boolean
 }
 
+/** The pairs the offer rule reads: the customer's place, and the distinct start points of the people in play (each person's own, else the Erie fallback). */
+export interface Near {
+  place: OfferLocus
+  starts: readonly OfferLocus[]
+}
+
 export interface DriveTimes {
   /**
-   * `near` says which pairs the offer rule reads: customer to a stop and a stop to the customer, and the start to the customer. A provider that charges by the pair
-   * asks only those (about 2N+1 elements instead of N squared); every other pair is the estimate.
+   * `near` says which pairs the offer rule reads: customer to a stop and a stop to the customer, and each person's start point to the customer. A provider that
+   * charges by the pair asks only those (2N+S elements for N stops and S distinct start points, instead of N squared); every other pair is the estimate.
    */
-  matrix(req: { from: OfferLocus[]; to: OfferLocus[]; near?: { place: OfferLocus; start: OfferLocus } }, opts: { timeoutMs: number }): Promise<DriveMatrix>
+  matrix(req: { from: OfferLocus[]; to: OfferLocus[]; near?: Near }, opts: { timeoutMs: number }): Promise<DriveMatrix>
 }
 
 /** The straight line at 1.95 minutes a kilometre between two points, or between town centres when either has no point (`driveMinutes`). Always estimated. */
@@ -53,11 +59,11 @@ export const PRUNE_PER_DAY = 4
 export const PRUNE_MAX_PLACES = 25
 
 /**
- * The places worth asking a road-time provider about (docs/plans/2026-11-25-scheduler-design.md 3.3): the start, the customer's place, and for each day the
+ * The places worth asking a road-time provider about (docs/plans/2026-11-25-scheduler-design.md 3.3): the people's distinct start points, the customer's place, and for each day the
  * `PRUNE_PER_DAY` booked stops nearest the customer by the straight-line estimate, never more than `PRUNE_MAX_PLACES` in all (nearest first). A pair that
  * is not asked about reads the estimate in the lookup. Pure.
  */
-export function pruneLoci(start: OfferLocus, place: OfferLocus, stops: readonly { locus: OfferLocus; day: string }[]): OfferLocus[] {
+export function pruneLoci(starts: readonly OfferLocus[], place: OfferLocus, stops: readonly { locus: OfferLocus; day: string }[]): OfferLocus[] {
   const byDay = new Map<string, { locus: OfferLocus; d: number }[]>()
   for (const s of stops) {
     const list = byDay.get(s.day) ?? []
@@ -66,7 +72,9 @@ export function pruneLoci(start: OfferLocus, place: OfferLocus, stops: readonly 
   }
   const picked = [...byDay.values()].flatMap((l) => l.sort((a, b) => a.d - b.d).slice(0, PRUNE_PER_DAY)).sort((a, b) => a.d - b.d)
   const out = new Map<string, OfferLocus>()
-  for (const l of [start, place]) out.set(locusKey(l), l)
+  // the start points and the customer always go in (the start points first, capped so the customer and at least one stop still fit)
+  for (const l of starts.slice(0, PRUNE_MAX_PLACES - 2)) out.set(locusKey(l), l)
+  out.set(locusKey(place), place)
   for (const p of picked) {
     if (out.size >= PRUNE_MAX_PLACES) break
     out.set(locusKey(p.locus), p.locus)
@@ -81,7 +89,7 @@ export const DRIVE_TIMEOUT_MS = 1500
  * Asks `times` once for every pair among the distinct `loci` and returns the lookup. A pair it was not asked about, or a provider that throws, is
  * answered by the estimate and the result says `estimated`. A drive time never blocks a booking.
  */
-export async function buildDrive(times: DriveTimes, loci: readonly OfferLocus[], timeoutMs = DRIVE_TIMEOUT_MS, near?: { place: OfferLocus; start: OfferLocus }): Promise<BuiltDrive> {
+export async function buildDrive(times: DriveTimes, loci: readonly OfferLocus[], timeoutMs = DRIVE_TIMEOUT_MS, near?: Near): Promise<BuiltDrive> {
   const distinct = new Map<string, OfferLocus>()
   for (const l of loci) distinct.set(locusKey(l), l)
   const list = [...distinct.values()]

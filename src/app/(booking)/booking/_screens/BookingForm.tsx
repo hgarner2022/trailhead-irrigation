@@ -50,7 +50,7 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, timing: givenTiming, cardSlot, photosOff = false, onEmail }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail }: BookingFormProps) {
   const [fields, dispatch] = useCheckoutState({ today, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? false)
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
@@ -78,7 +78,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   // Agreement to the terms is pressing Continue on the contact step: the time and the version are recorded then, source "booking" (Hannah, Nov 23 2026).
   const [termsAt, setTermsAt] = useState<string | null>(initial.termsAt ?? null)
   const [fromConfirm, setFromConfirm] = useState(false)
-  // The live form makes the booking on the review step; a refusal stays there with its sentence.
+  // The live form makes the booking on the review step (a request for a quote on its contact step); a refusal stays there with its sentence.
   const live = useLiveBooking(Boolean(onBook))
   const [addressTyped, setAddressTyped] = useState(false)
   const [typed, setTyped] = useState<TypedValues | undefined>()
@@ -156,7 +156,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       setAttempted(true)
       return setPresses((n) => n + 1)
     }
-    if (step === "confirm" && onBook) return void live.press(quote || callback || !service ? null : liveSend({ service, fields, pick, plan, picks: heldPicks, prefs: heldPrefs, channel, extras, card: cardNow, termsAt, photos: photosOff ? [] : photos, onBook, onBookPass }), (r) => (setPhotos((p) => p.slice(0, r.photos ?? p.length)), go("done")))
+    if (onBook && (step === "confirm" || (step === "contact" && quote))) return void live.press(!service ? null : liveSend({ service, fields, pick, plan, picks: heldPicks, prefs: heldPrefs, channel, extras, card: cardNow, termsAt, photos: photosOff ? [] : photos, quote, callback, when, onBook, onBookPass, onRequest }), (r) => (setPhotos((p) => p.slice(0, r.photos ?? p.length)), go("done")))
     if (step === "card" && cardSlot && card !== "saved") return // Stripe's own form saves the card; the button waits for it
     if (termsHere) setTermsAt(new Date().toISOString())
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.
@@ -232,7 +232,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       body = (
         <>
           <p className="-mt-3 mb-6 text-base text-muted-foreground">How can we help?</p>
-          <StepField error={stepError}><ServicePicker entries={lists.bookable} value={serviceKey} onChange={choose} onRequestQuote={onBook ? undefined : startQuote} /></StepField>
+          <StepField error={stepError}><ServicePicker entries={lists.bookable} value={serviceKey} onChange={choose} onRequestQuote={(onBook && !onRequest) || lists.quotable.length === 0 ? undefined : startQuote} /></StepField>
         </>
       )
       break
@@ -278,7 +278,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
             onChannel={setChannel}
             attempted={attempted} welcome={welcomeName}
           />
-          {quote && <p data-slot="quote-happens" className="mt-8 text-base text-foreground">{happensWords({ channel, phone: fields.phone, email: fields.email, quote: true, callback: false })}</p>}
+          {quote && <p data-slot="quote-happens" className="mt-8 text-base text-foreground">{happensWords({ channel, phone: fields.phone, email: fields.email, quote: true, callback: false })}</p>}{quote && live.error && <p role="alert" data-slot="book-error" className="mt-4 text-base font-semibold text-destructive">{live.error}</p>}
         </>
       )
       break

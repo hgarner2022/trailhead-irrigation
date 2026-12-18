@@ -2,7 +2,8 @@ import { OWNER } from "./harness/data"
 import { expect, signIn, sql, test } from "./fixtures"
 
 // The new booking form, wired to the real backend and open here only (APP_BOOKING_FORM=on is set in e2e/harness/env.mjs and nowhere else).
-// 1. A new customer books a repair at an exact time, and the office sees it. 2. Nothing on the website leads to the form.
+// 1. A new customer books a repair at an exact time, and the office sees it. 2. A request for a quote ("Send to Ryan") lands in the office's Requests and makes nothing else.
+// 3. Nothing on the website leads to the form.
 
 test("a new customer books a repair at an exact time and the office sees it", async ({ page, browser }) => {
   await page.goto("/booking")
@@ -64,6 +65,47 @@ test("a new customer books a repair at an exact time and the office sees it", as
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner, OWNER.email, "/admin")
   await expect(owner.getByRole("link", { name: /Customer change: Booking Walker booked Repair/ })).toBeVisible()
+  await owner.context().close()
+})
+
+test("a request for a quote is sent to Ryan and the office sees it in Requests, with no customer or job made", async ({ page, browser }) => {
+  const email = "quote.asker@example.com"
+  const counts = () => sql<{ customers: number; jobs: number }>("select (select count(*) from customer)::int as customers, (select count(*) from job)::int as jobs")
+  const before = await counts()
+  await page.goto("/booking")
+  await page.getByRole("combobox", { name: "Street address" }).fill("2214 E2E Quote Way")
+  await expect(page.getByText("We can't find it. Enter it here.")).toBeVisible()
+  await page.getByLabel("City").fill("Erie")
+  await page.getByLabel("ZIP").fill("80516")
+  await page.getByRole("button", { name: "Continue" }).click()
+
+  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+  await page.getByRole("button", { name: "Need a quote? Request one" }).click()
+  await page.getByText("Christmas lights", { exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await page.getByLabel("What do you need?").fill("The roofline and two front trees.")
+  await page.getByRole("button", { name: "Continue" }).click()
+
+  await expect(page.getByRole("heading", { level: 1, name: "Contact" })).toBeVisible()
+  await page.getByLabel("First name").fill("Quinn")
+  await page.getByLabel("Last name").fill("Asker")
+  await page.getByLabel("Email").fill(email)
+  await page.getByLabel("Phone").fill("(303) 555-0189")
+  await page.getByRole("button", { name: "Send to Ryan" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+  await expect(page.getByText("Thanks. We've got your request.")).toBeVisible()
+
+  const [saved] = await sql<{ id: string; source: string; service_name: string; words: string; customer_id: string | null }>("select id, source, service_name, words, customer_id from request where email = $1", [email])
+  expect(saved).toMatchObject({ source: "booking-quote", service_name: "Christmas lights", words: "The roofline and two front trees.", customer_id: null })
+  expect(await counts()).toEqual(before)
+
+  const owner = await (await browser.newContext()).newPage()
+  await signIn(owner, OWNER.email, "/admin/requests")
+  await owner.getByRole("button", { name: "Quinn Asker" }).click()
+  await expect(owner).toHaveURL(new RegExp(`/admin/requests/${saved!.id}$`))
+  await expect(owner.getByText("The roofline and two front trees.")).toBeVisible()
+  await expect(owner.getByText("Booking form").first()).toBeVisible()
   await owner.context().close()
 })
 

@@ -6,6 +6,8 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { requestOnList, requestStateOf } from "@/lib/quotes/rules"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
+import { hashRequest, withIdempotency } from "../../core/idempotency"
+import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { idInput } from "../shared"
 import { QuoteOut } from "../quotes/schemas"
 import { quoteOut } from "../quotes/queries"
@@ -27,12 +29,14 @@ export const requestsCreate = defineHandler({
   checkout: true,
   status: 201,
   summary:
-    "Save a request: a message from someone who is not yet a customer (the website's contact form, the booking form's quote path, an agent). It is kept exactly as sent and held outside Customers, Jobs and the schedule until a person acts: no customer, job or visit is made, and nothing is sent to the person. The office gets one Home row and one email. A phone or an email is needed. The anonymous caller is also held to a mail server for the email and to three requests per email and three per address an hour; it learns only the new request's id and can never read one back.",
+    "Save a request: a message from someone who is not yet a customer (the website's contact form, the booking form's quote path and its no-day-open Season Pass, an agent). It is kept exactly as sent and held outside Customers, Jobs and the schedule until a person acts: no customer, job or visit is made, and nothing is sent to the person. The office gets one Home row and one email. A phone or an email is needed. The anonymous caller is also held to a mail server for the email and to three requests per email and three per address an hour; it learns only the new request's id and can never read one back. With `clientKey` (the booking form's key) a repeat call answers the request already made; a request from the booking form (`source: booking-quote`) is refused to the anonymous caller while the booking form is off.",
   input: requestCreateInput,
   output: requestCreated,
   async run(ctx, input) {
-    const row = await createRequest(ctx, input)
-    return { id: row.id, received: true as const }
+    // The booking form's requests are held to its flag (the contact form's are not); with the booking's key a double press makes one request.
+    if (input.source === "booking-quote") assertBookingOpen(ctx)
+    const make = async () => ({ id: (await createRequest(ctx, input)).id, received: true as const })
+    return input.clientKey ? withIdempotency(ctx.db, ctx.organizationId, ctx.principal.id, `booking:${input.clientKey}`, hashRequest("requests.create", input), make) : make()
   },
 })
 

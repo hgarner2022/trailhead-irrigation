@@ -8,7 +8,7 @@ import { chargeVisit } from "@/lib/pass/server/charge-visit"
 import { sendMessageRow, sendStaffMessage, MAX_ATTEMPTS } from "@/lib/messaging/send"
 import { getStripe } from "@/lib/stripe/client"
 import { handleStripeEvent } from "@/lib/stripe/webhook"
-import { geocodeProperty } from "@/lib/geocode"
+import { geocodePersonStart, geocodeProperty } from "@/lib/geocode"
 import { syncPersonFeed } from "@/lib/jobber-feed"
 import type Stripe from "stripe"
 import type { QueueHandler, QueueKind } from "./index"
@@ -22,12 +22,14 @@ export const jobberFeedSync: QueueHandler = async (db, item) => {
   if (person) await syncPersonFeed(db, person)
 }
 
-/** `geocode`: payload `{ propertyId }`; one Nominatim lookup, cached on the property. */
+/** `geocode`: payload `{ propertyId }` (one lookup, cached on the property) or `{ personId, address }` (a person's start point, Settings, People). */
 export const geocode: QueueHandler = async (db, item) => {
-  const { propertyId } = item.payload as { propertyId: string }
+  const { propertyId, personId, address } = item.payload as { propertyId?: string; personId?: string; address?: string }
   const key = readOptionalEnv("GOOGLE_PLACES_KEY")
   const google = key ? { key, referer: readOptionalEnv("APP_URL") ?? "https://www.trailheadirrigation.com" } : null
-  await geocodeProperty(db, propertyId, google ? { places: (query) => placePoint(google, query) } : {})
+  const deps = google ? { places: (query: string) => placePoint(google, query) } : {}
+  if (personId && address) await geocodePersonStart(db, personId, address, deps)
+  else if (propertyId) await geocodeProperty(db, propertyId, deps)
 }
 
 /** `pass-charge`: payload `{ visitId, afterCardUpdate?, retry? }`; the retries of a failed charge (after a card update, and the one three days on). A charge is never queued by Done: it starts only from a button. */

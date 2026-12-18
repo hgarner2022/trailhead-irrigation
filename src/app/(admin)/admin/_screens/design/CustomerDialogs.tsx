@@ -9,7 +9,8 @@ import { useToast } from "@/components/blocks/Toast"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { collectPlan } from "@/lib/money/collect"
-import { collectConfirm, type ConfirmCopy, type Reach } from "./confirm-copy"
+import type { Outcome } from "../action-types"
+import { collectConfirm, deleteCustomerCopy, type ConfirmCopy, type Reach } from "./confirm-copy"
 import type { CustomerPageData } from "./customer-fixtures"
 import { money } from "@/lib/admin/format"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -37,6 +38,27 @@ export function CopyDialog({ copy, onClose, onDone, children, size }: { copy: Co
       {copy.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 text-sm">{copy.body}</p>}
       {children}
     </ConfirmDialog>
+  )
+}
+
+/**
+ * The live Delete customer: the prototype's destructive confirmation over `customers.delete`. The API reads the rule again at this moment, so a customer who got
+ * anything since the page was drawn is refused in its words, here in the dialog; on success the page goes back to the Customers list (`onDeleted`).
+ */
+export function LiveDelete({ name, remove, onClose, onDeleted }: { name: string; remove: () => Promise<Outcome>; onClose: () => void; onDeleted: () => void }) {
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      {...deleteCustomerCopy(name)}
+      slot="action-confirm"
+      onConfirm={async () => {
+        const out = await remove()
+        if (!out.ok) return out
+        onDeleted()
+        return { ok: true }
+      }}
+    />
   )
 }
 

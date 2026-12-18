@@ -48,6 +48,8 @@ export interface OfferPerson {
   /** the days this person works the season, "YYYY-MM-DD" inclusive; open ended when missing */
   from?: string | null
   to?: string | null
+  /** where this person's day starts from (Settings, People, Start point); `START_POINT` when missing or not looked up yet */
+  start?: OfferLocus | null
 }
 
 export interface BookedVisit extends OfferLocus {
@@ -132,16 +134,41 @@ export const gap = (d: number): number => Math.max(10, ceil5(1.25 * d))
 const centre = (town: Town): LatLng => ({ lat: TOWN_CENTRES[town][1], lng: TOWN_CENTRES[town][0] })
 
 /**
- * Where a person's day starts from, until a person carries their own start point: the centre of Erie, the one place the code already treats as home.
- * A later per-person point replaces this constant's use in `emptyDayDrive`.
+ * Where a person's day starts from when they have no start point of their own (Settings, People, "Start point", not set or not looked up yet): the
+ * centre of Erie, the one place the code already treated as home. Behaviour is unchanged until someone sets one.
  */
 export const START_POINT: OfferLocus = { town: "Erie", point: centre("Erie") }
 
+/** The town whose centre is nearest a point: the town a start point reads as when the other place has no point of its own. */
+export function nearestTown(point: LatLng): Town {
+  let best: Town = "Erie"
+  let d = Infinity
+  for (const town of Object.keys(TOWN_CENTRES) as Town[]) {
+    const x = haversine(point, centre(town))
+    if (x < d) {
+      d = x
+      best = town
+    }
+  }
+  return best
+}
+
+/** A person's own start point from its stored pair (`person.start_lat`, `start_lng`), or null when it has none: readers fall back to `START_POINT`. */
+export function personStart(p: { startLat?: number | null; startLng?: number | null }): OfferLocus | null {
+  if (p.startLat === null || p.startLat === undefined || p.startLng === null || p.startLng === undefined) return null
+  const point = { lat: p.startLat, lng: p.startLng }
+  return { town: nearestTown(point), point }
+}
+
+/** Where a person's day starts: their own start point, else `START_POINT`. */
+export const startOf = (person?: Pick<OfferPerson, "start"> | null): OfferLocus => person?.start ?? START_POINT
+
 /**
  * EMPTY_DAY_DRIVE (scheduler design 2.2): a day with nothing booked for a person is not free. Its added drive is the round trip from the person's start point
- * to the customer, so a Longmont customer is not pulled to an empty Monday when a Wednesday already goes through Longmont.
+ * to the customer, so a Longmont customer is not pulled to an empty Monday when a Wednesday already goes through Longmont. `start` is that person's
+ * (`startOf`); left out, the Erie fallback.
  */
-export const emptyDayDrive = (property: OfferLocus, drive: DriveLookup = driveMinutes): number => 2 * drive(START_POINT, property)
+export const emptyDayDrive = (property: OfferLocus, drive: DriveLookup = driveMinutes, start: OfferLocus = START_POINT): number => 2 * drive(start, property)
 
 /** Drive minutes between two places: the straight line between their points, else between their town centres (zero inside one town). */
 export function driveMinutes(a: OfferLocus, b: OfferLocus): number {
@@ -217,8 +244,8 @@ function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine:
       }
       added = nearest!.d
     } else {
-      // nothing booked for this person today: the round trip from their start point, not zero
-      added = emptyDayDrive(input.property, drive)
+      // nothing booked for this person today: the round trip from THEIR start point, not zero
+      added = emptyDayDrive(input.property, drive, startOf(person))
     }
     const label = nearest ? (nearest.at.town === input.property.town ? `Next to another ${input.property.town} visit.` : nearest.d <= NEAR_MINUTES ? "Close to another visit." : null) : null
     out.push({ start: clock(start), end: clock(end), personId: person.id, added: round1(Math.max(0, added)), label, startIndex: startIndexOf(clock(start), person.hoursStart ?? DEFAULT_HOURS.start, GRID_MINUTES), score: 0, recommended: false })

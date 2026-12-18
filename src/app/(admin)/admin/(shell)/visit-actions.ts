@@ -109,8 +109,9 @@ export const recordPayment = async (visitId: string, paidBy: PaidBy): Promise<Ac
     return undefined
   }, "tech")
 
-/** Send an invoice for a done job that still owes money: `invoices.send` freezes the lines and sends one message with the pay link. */
-export const sendBill = async (jobId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, invoicesSend, { jobId })), "tech")
+/** Send an invoice for a done job that still owes money: `invoices.send` freezes the lines and sends one message with the pay link; `report: false` is "Include the visit report" unticked. */
+export const sendBill = async (jobId: string, options?: { report?: boolean }): Promise<ActionOutcome> =>
+  act((ctx) => nothing(callApi(ctx, invoicesSend, { jobId, ...(options?.report === false ? { includeReport: false } : {}) })), "tech")
 
 /** Remind: `invoices.remind` sends the open invoice's reminder; two presses in one day send one. */
 export const remindBill = async (invoiceId: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, invoicesRemind, { id: invoiceId })))

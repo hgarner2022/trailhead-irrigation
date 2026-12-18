@@ -45,7 +45,7 @@ export async function loadCustomerPage(ctx: Ctx, id: string, who: { tech: boolea
   const first = client.properties?.[0]
   const pass = data.passes.find((p) => p.clientId === id && p.status === "active") ?? data.passes.find((p) => p.clientId === id && p.status !== "pending")
   return {
-    page: customerPageOf({ client, data, today: ctx.now.toISOString(), invoices, quotes, replies, createdAt: customer.createdAt, tech: who.tech }),
+    page: customerPageOf({ client, data, today: ctx.now.toISOString(), invoices, quotes, replies, createdAt: customer.createdAt, tech: who.tech, deletable: customer.deletable }),
     data,
     ...(first ? { property: { id: first.id, yard: first } } : {}),
     ...(pass ? { passId: pass.id } : {}),

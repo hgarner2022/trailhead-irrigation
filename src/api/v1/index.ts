@@ -9,6 +9,7 @@ import { conversationsList, conversationsGet, conversationsMarkRead, conversatio
 import { customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
 import { customersSendCardUpdateLink } from "./customers/card-link"
 import { customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy } from "./customers/standing"
+import { customersDelete } from "./customers/delete"
 import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesUpdate, linesCancel } from "./lines/handlers"
@@ -17,7 +18,7 @@ import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel
 import { mirrorUpsert } from "./mirror/handlers"
 import { messagesList, messagesRefreshDelivery, messagesSend } from "./messages/handlers"
 import { organizationGet } from "./organization/handlers"
-import { passesList, passesGet, passesCreate, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesSkipVisit } from "./passes/handlers"
+import { passesList, passesGet, passesCreate, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit } from "./passes/handlers"
 import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { paymentsChargeCard } from "./payments/charge"
@@ -56,7 +57,7 @@ export const handlers: AnyHandler[] = [
   bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel, bookingsAddPhoto, bookingsKnownAddress, bookingsKnownEmail,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
-  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate, customersSendCardUpdateLink,
+  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, customersDelete, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate, customersSendCardUpdateLink,
   eventsList, eventsNote,
   invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard, invoicesResend,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,
@@ -64,7 +65,7 @@ export const handlers: AnyHandler[] = [
   messagesList, messagesRefreshDelivery, messagesSend,
   mirrorUpsert,
   organizationGet,
-  passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesSkipVisit,
+  passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit,
   paymentsList, paymentsRecord, paymentsRefund, paymentsChargeCard, paymentsReceipt,
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,

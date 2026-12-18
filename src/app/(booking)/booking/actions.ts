@@ -5,12 +5,12 @@ import { after } from "next/server"
 import { db } from "@/db"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { bookingFormEnabled } from "@/lib/flags"
-import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, passOffers } from "@/lib/booking/server/actions"
+import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as begin, bookingOffers, holdBookingSlot, holdPassSlots as holdPass, makeBooking, makePassBooking, makeRequest, passOffers } from "@/lib/booking/server/actions"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
-import type { BookRequest, BookResult, PassBookRequest } from "./_screens/booking-form-types"
+import type { BookRequest, BookResult, PassBookRequest, RequestSend } from "./_screens/booking-form-types"
 import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 
 // The booking form's server actions. They run as the anonymous `public` principal (scope `checkout`), so they reach only the handlers that principal is allowed
@@ -43,6 +43,14 @@ export async function beginBookingCard(q: { clientKey: string; email: string; fi
 export async function createBooking(request: BookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   if (closed()) return { ok: false, message: GENERIC }
   const result = await makeBooking(await ctx(), request, clientKey, sessionId, withPhotos)
+  if (result.ok) after(() => drain(db(), handlers))
+  return result
+}
+
+/** "Send to Ryan": a request (a service we quote, or a Season Pass with no open day), then its Home row and email go out after the response. */
+export async function createRequest(request: RequestSend, clientKey: string, withPhotos = false): Promise<BookResult> {
+  if (closed()) return { ok: false, message: GENERIC }
+  const result = await makeRequest(await ctx(), request, clientKey, withPhotos)
   if (result.ok) after(() => drain(db(), handlers))
   return result
 }

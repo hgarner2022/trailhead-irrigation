@@ -116,7 +116,7 @@ export async function expirePendingPasses(db: Database, now: Date, minutes = PEN
   const jobIds = stale.map((r) => r.id)
   const orgs = [...new Set(stale.map((r) => r.organizationId))]
   // Foreign-key order: events, lines, visits, alerts, then the job.
-  // The events of a checkout that never finished are not history: they go with the pass (the one place anything leaves `event`).
+  // The events of a checkout that never finished are not history: they go with the pass (with `customers.delete` of a customer who has nothing yet, the only places anything leaves `event`).
   // One unit: a failure at any step leaves every row where it was, never a job with its visits and lines already gone.
   await atomically(db, (d) => [
     d.delete(s.event).where(and(inArray(s.event.organizationId, orgs), inArray(s.event.jobId, jobIds))),

@@ -161,10 +161,10 @@ describe("the request builder", () => {
   })
   it("pruning keeps the start, the customer and the nearest four stops a day, at most 25 places", () => {
     const stops = Array.from({ length: 200 }, (_, i) => ({ locus: at(40 + i / 500, -105 - i / 500), day: `2026-12-${String(15 + (i % 9)).padStart(2, "0")}` }))
-    const out = pruneLoci(START_POINT, A, stops)
+    const out = pruneLoci([START_POINT], A, stops)
     expect(out.length).toBeLessThanOrEqual(25)
     expect(out[0]).toEqual(START_POINT)
-    expect(pruneLoci(START_POINT, A, stops.slice(0, 3)).length).toBeLessThanOrEqual(5)
+    expect(pruneLoci([START_POINT], A, stops.slice(0, 3)).length).toBeLessThanOrEqual(5)
   })
 })
 
@@ -175,7 +175,7 @@ describe("elements per search", () => {
       const { f, calls } = okStub()
       const stops = stopsOf(places - 2)
       const list = [START_POINT, B, ...stops]
-      const built = await buildDrive(make(f), list, 1500, { place: B, start: START_POINT })
+      const built = await buildDrive(make(f), list, 1500, { place: B, starts: [START_POINT] })
       const urls = calls.map((c) => new URL(`https://x${c}`))
       const elements = urls.reduce((n, u) => n + u.searchParams.get("sources")!.split(";").length * u.searchParams.get("destinations")!.split(";").length, 0)
       expect(elements).toBeLessThanOrEqual(3 * places + 2)
@@ -191,14 +191,33 @@ describe("elements per search", () => {
       expect(row!.used).toBe(elements)
     })
   }
+  it("two people's start points ask 2N+S elements: each start to the customer, never start to stop", async () => {
+    const { f, calls } = okStub()
+    const stops = stopsOf(4)
+    const other = at(40.17, -105.1)
+    const built = await buildDrive(make(f), [START_POINT, other, B, ...stops], 1500, { place: B, starts: [START_POINT, other, START_POINT] })
+    const urls = calls.map((c) => new URL(`https://x${c}`))
+    const elements = urls.reduce((n, u) => n + u.searchParams.get("sources")!.split(";").length * u.searchParams.get("destinations")!.split(";").length, 0)
+    expect(elements).toBe(2 * 4 + 2)
+    expect(built.drive(START_POINT, B)).toBe(10)
+    expect(built.drive(other, B)).toBe(10)
+    expect(built.drive(other, stops[0]!)).toBeCloseTo(driveMinutes(other, stops[0]!))
+  })
+  it("pruning keeps every distinct start point and still at most 25 places", () => {
+    const stops = Array.from({ length: 200 }, (_, i) => ({ locus: at(40 + i / 500, -105 - i / 500), day: `2026-12-${String(15 + (i % 9)).padStart(2, "0")}` }))
+    const other = at(40.17, -105.1)
+    const out = pruneLoci([START_POINT, other, START_POINT], C, stops)
+    expect(out.length).toBeLessThanOrEqual(25)
+    expect(out.slice(0, 3)).toEqual([START_POINT, other, C])
+  })
   it("roadTimes is false when Mapbox failed, so the office line shows", async () => {
-    const built = await buildDrive(make((async () => json({}, 429)) as unknown as typeof fetch), [START_POINT, B, C], 1500, { place: B, start: START_POINT })
+    const built = await buildDrive(make((async () => json({}, 429)) as unknown as typeof fetch), [START_POINT, B, C], 1500, { place: B, starts: [START_POINT] })
     expect(built.roadTimes).toBe(false)
   })
   it("the demo stop refuses at 5,000", async () => {
     await reserve(db, ORG, "mapbox-matrix", STOP, NOW)
     const { f } = okStub()
-    const built = await buildDrive(make(f), [START_POINT, B, C], 1500, { place: B, start: START_POINT })
+    const built = await buildDrive(make(f), [START_POINT, B, C], 1500, { place: B, starts: [START_POINT] })
     expect(f).not.toHaveBeenCalled()
     expect(built.roadTimes).toBe(false)
   })

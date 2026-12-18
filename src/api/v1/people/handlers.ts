@@ -10,7 +10,8 @@ import { defineHandler } from "../../core/handler"
 import { Day, Id, idInput } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { personLeaves } from "./log"
-import { canSeePerson } from "../visible"
+import { canSeePerson, isTech } from "../visible"
+import { enqueuePersonStartGeocode } from "@/lib/geocode"
 
 // A person who works here: an admin or a tech. The truck is a label on them, and an email
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
@@ -35,6 +36,8 @@ export const PersonOut = z.object({
   hoursStart: z.string().nullable().describe("The weekly working hours, \"HH:MM\"; null reads as 09:00."), hoursEnd: z.string().nullable().describe("The end of the working day, \"HH:MM\"; null reads as 17:00."),
   active: z.boolean(),
   canSignIn: z.boolean().describe("True when the person has an email and is active."),
+  startAddress: z.string().nullable().optional().describe("Where their day starts, as typed or picked (Settings, People, Start point). Staff data: never in a tech's answer. Null: the scheduler starts their day from Erie."),
+  startPointFound: z.boolean().optional().describe("True once the start address has been looked up to a point the scheduler can use; false while it waits or when it was not found (their day is then costed from Erie). Never in a tech's answer."),
 })
 export type PersonOut = z.infer<typeof PersonOut>
 
@@ -49,27 +52,34 @@ const JobberUserId = z.string().max(80)
 const CalendarFeedUrl = z.string().url().max(500).nullable().describe("The person's Jobber calendar subscription (iCal) URL; null clears it.")
 const WorkingDays = z.array(Weekday).min(1)
 const Hours = z.string().regex(HHMM, "Use a time like 09:00")
+const StartAddress = z.string().trim().min(1).max(200).describe("Where the person's day starts (Settings, People, Start point): an address. Looked up to a point after saving; until then, and when it cannot be found, the scheduler starts their day from Erie.")
 const fields = {
   name: Name, initials: Initials.optional(),
   email: Email.optional().describe("Lets the person sign in; unique in the organization, ignoring case."),
   phone: Phone.optional(), role: RoleIn.default("tech"), truck: Truck.optional(), jobberUserId: JobberUserId.optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
   workingDays: WorkingDays.default(WEEKDAYS_DEFAULT), capacityByKind: Capacity.default(CAPACITY_DEFAULT),
-  seasonStart: Day.optional(), seasonEnd: Day.optional(), hoursStart: Hours.optional(), hoursEnd: Hours.optional(),
+  seasonStart: Day.optional(), seasonEnd: Day.optional(), hoursStart: Hours.optional(), hoursEnd: Hours.optional(), startAddress: StartAddress.optional(),
 }
 const changes = {
   name: Name.optional(), initials: Initials.optional(),
   email: Email.nullable().optional(), phone: Phone.nullable().optional(), role: RoleIn.optional(), truck: Truck.nullable().optional(), jobberUserId: JobberUserId.nullable().optional(), calendarFeedUrl: CalendarFeedUrl.optional(),
   workingDays: WorkingDays.optional(), capacityByKind: Capacity.optional(),
   seasonStart: Day.nullable().optional(), seasonEnd: Day.nullable().optional(), hoursStart: Hours.nullable().optional(), hoursEnd: Hours.nullable().optional(),
+  startAddress: StartAddress.nullable().optional(),
 }
 
 export type PersonRow = typeof s.person.$inferSelect
 type Ctx = { db: import("@/db/types").Database; organizationId: string }
 
-export const personOut = (r: PersonRow): PersonOut => ({
+/**
+ * A person as the API answers. The start address (where their day starts) is the office's: `staff` false (a tech, who reads only themselves) leaves
+ * `startAddress` and `startPointFound` out of the answer altogether.
+ */
+export const personOut = (r: PersonRow, opts: { staff: boolean } = { staff: true }): PersonOut => ({
   id: r.id, name: r.name, initials: r.initials, email: r.email, phone: r.phone, role: normalizeRole(r.role), truck: r.truck, jobberUserId: r.jobberUserId,
   hasCalendarFeed: Boolean(r.calendarFeedUrl), workingDays: r.workingDays, capacityByKind: r.capacityByKind,
   seasonStart: r.seasonStart, seasonEnd: r.seasonEnd, hoursStart: r.hoursStart, hoursEnd: r.hoursEnd, active: r.active, canSignIn: r.email !== null && r.active,
+  ...(opts.staff ? { startAddress: r.startAddress, startPointFound: r.startLat !== null && r.startLng !== null } : {}),
 })
 
 export { initialsOf }
@@ -134,6 +144,7 @@ export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof f
   if (!hoursInOrder(input.hoursStart ?? hoursOf({}).start, input.hoursEnd ?? hoursOf({}).end)) throw new ApiError("unprocessable", HOURS_ORDER)
   if (input.email) await assertEmailFree(ctx, input.email)
   const [row] = await ctx.db.insert(s.person).values({ organizationId: ctx.organizationId, ...input, initials: input.initials ?? initialsOf(input.name) }).returning()
+  if (row!.startAddress) await enqueuePersonStartGeocode(ctx.db, ctx.organizationId, row!.id, row!.startAddress)
   return row!
 }
 
@@ -151,8 +162,12 @@ export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObj
   // The hours are checked as they will stand: a null clears one back to its 09:00 or 17:00.
   const now = hoursOf({ hoursStart: input.hoursStart === undefined ? person.hoursStart : input.hoursStart, hoursEnd: input.hoursEnd === undefined ? person.hoursEnd : input.hoursEnd })
   if ((input.hoursStart !== undefined || input.hoursEnd !== undefined) && !hoursInOrder(now.start, now.end)) throw new ApiError("unprocessable", HOURS_ORDER)
-  const defined = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined))
+  const defined: Record<string, unknown> = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined))
+  // A new start address forgets the old point (the scheduler reads Erie until the lookup answers) and is looked up like a property's address.
+  const newStart = input.startAddress !== undefined && input.startAddress !== person.startAddress
+  if (newStart) Object.assign(defined, { startLat: null, startLng: null })
   if (Object.keys(defined).length) await ctx.db.update(s.person).set(defined).where(eq(s.person.id, id))
+  if (newStart && input.startAddress) await enqueuePersonStartGeocode(ctx.db, ctx.organizationId, id, input.startAddress)
   return loadPerson(ctx, id)
 }
 
@@ -171,7 +186,8 @@ export const peopleList = defineHandler({
   async run(ctx, input) {
     const rows = await listPeople(ctx, { active: input.active === undefined ? undefined : input.active === "true" })
     // People and roles are the office's: a tech reads only the people whose schedules they may open (`schedulePeopleFor`: themselves)
-    return { data: rows.filter((r) => canSeePerson(ctx, r.id)).map(personOut) }
+    // and never a start address, their own included (staff data on an admin page)
+    return { data: rows.filter((r) => canSeePerson(ctx, r.id)).map((r) => personOut(r, { staff: !isTech(ctx) })) }
   },
 })
 

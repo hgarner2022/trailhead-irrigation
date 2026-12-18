@@ -47,6 +47,8 @@ export interface SendBill {
   requireAllDone: boolean
   /** a visit about to be marked done, counted as done by the checks (Done's own pre-check, before the visit's status is written) */
   assumeDone?: string
+  /** the office's "Include the visit report" box; on unless false, and kept on the `invoice.sent` event as `report: false` when off */
+  includeReport?: boolean
 }
 
 /** Everything an invoice needs, worked out with nothing written: the row to insert and the customer and link its message goes with. */
@@ -120,11 +122,12 @@ export async function sendBill(ctx: Ctx, input: SendBill): Promise<InvoiceRow> {
     if (!row && (await openInvoiceOf(ctx.db, org, job.id))) throw new ApiError("conflict", "An invoice is already open for this job")
   }
   if (!row) throw new ApiError("conflict", "Another bill was being made at the same moment. Try again.")
-  await queueMessage(ctx.db, { organizationId: org, customerId: customer.id, kind: "invoice", key: `invoice-${row.id}`, data: billData(origin, customer, row, await jobAddress(ctx.db, job.id), await visitWhoDay(ctx.db, row.lines.find((l) => l.visitId)?.visitId)) })
+  // the event first: it holds whether the report is included, which the invoice email reads when it is sent
   await emitEvent(ctx.db, org, "invoice.sent", { invoiceId: row.id, number: row.number, jobId: job.id, customerId: customer.id, total: row.total, sentOn: row.sentOn, dueOn: row.dueOn }, {
     about: "invoice", aboutId: row.id, customerId: customer.id, jobId: job.id, who: whoOf(ctx), at: ctx.now,
-    detail: { number: row.number, total: row.total, dueOn: row.dueOn },
+    detail: { number: row.number, total: row.total, dueOn: row.dueOn, ...(input.includeReport === false ? { report: false } : {}) },
   })
+  await queueMessage(ctx.db, { organizationId: org, customerId: customer.id, kind: "invoice", key: `invoice-${row.id}`, data: billData(origin, customer, row, await jobAddress(ctx.db, job.id), await visitWhoDay(ctx.db, row.lines.find((l) => l.visitId)?.visitId)) })
   return row
 }
 

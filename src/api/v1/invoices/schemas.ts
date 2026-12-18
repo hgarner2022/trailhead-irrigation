@@ -50,6 +50,10 @@ export const PayViewOut = z.object({
   receiptUrl: z.string().nullable().describe("The card receipt of the payment that settled the invoice, once there is one."),
   receiptId: Id.nullable().describe("The payment that settled the invoice, whose printable receipt page is the one receipt the customer is sent to, once there is one."),
   savedCard: z.string().nullable().describe("The card on file, \"Visa ending 4242\", told only to the visitor of the signed pay link and only while the invoice is open and the customer has a card Stripe can charge: the page then offers to pay with it in one tap."),
+  report: z
+    .object({ items: z.array(z.object({ label: z.string(), done: z.boolean() })), photos: z.array(z.object({ url: z.string() })) })
+    .optional()
+    .describe("\"What we did\": the done checklist items and the photos the customer may see of the visits the invoice covers, each photo at a link bound to this invoice. Absent when the office left the report out, the invoice was voided, or there is nothing to show."),
 })
 export type PayViewOutType = z.infer<typeof PayViewOut>
 

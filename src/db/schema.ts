@@ -141,6 +141,11 @@ export const person = pgTable(
     /** the weekly working hours, "HH:MM"; null reads as 09:00 to 17:00 (docs/DATA_MODEL.md, person) */
     hoursStart: text("hours_start"),
     hoursEnd: text("hours_end"),
+    /** where their day starts (Settings, People, "Start point"): an address as typed or picked; staff only, never shown to a tech or a customer */
+    startAddress: text("start_address"),
+    /** the start address's point, looked up like a property's (the `geocode` task); both null until found, and the scheduler then starts their day from Erie */
+    startLat: real("start_lat"),
+    startLng: real("start_lng"),
     active: boolean("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

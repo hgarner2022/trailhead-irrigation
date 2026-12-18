@@ -5,7 +5,7 @@ import { SERVICE_LIST } from "@/lib/services"
 import {
   setServiceField, createKey, revokeKey, secretFor, SAMPLE_KEYS, clip, daysWords, type SettingsState,
 } from "./settings-model"
-import { addPerson, removePerson, setCapacity, setHours, setPersonName, setTakesVisits, setPersonRole, setPersonText, setSeason, peopleProblems, toggleWorkingDay } from "./settings-people"
+import { addPerson, removePerson, setCapacity, setHours, setPersonName, setTakesVisits, setPersonRole, setPersonText, setSeason, setStartAddress, peopleProblems, toggleWorkingDay } from "./settings-people"
 
 const data = snapshot as AdminData
 const state: SettingsState = { settings: data.settings, changes: [], keys: SAMPLE_KEYS, services: SERVICE_LIST as ServiceItem[] }
@@ -29,6 +29,18 @@ describe("words", () => {
 })
 
 describe("people", () => {
+  it("sets a start point, logs it as an address, clears it with a blank and forgets whether the old one was found", () => {
+    const next = setStartAddress(state, "person_truck-2", "  12 Main St,   Longmont, CO 80501 ", actor)
+    const tech = next.settings.people.find((p) => p.id === "person_truck-2")!
+    expect(tech.startAddress).toBe("12 Main St, Longmont, CO 80501")
+    expect(tech.startPointFound).toBeUndefined()
+    expect(last(next)).toMatchObject({ field: "Tech Two start point", from: "None", to: "12 Main St, Longmont, CO 80501" })
+    expect(setStartAddress(next, "person_truck-2", "12 Main St, Longmont, CO 80501", actor)).toBe(next)
+    expect(setStartAddress(next, "person_truck-2", "x".repeat(201), actor)).toBe(next)
+    const cleared = setStartAddress(next, "person_truck-2", "", actor)
+    expect(cleared.settings.people.find((p) => p.id === "person_truck-2")!.startAddress).toBeUndefined()
+    expect(last(cleared)).toMatchObject({ from: "12 Main St, Longmont, CO 80501", to: "None" })
+  })
   it("renames a person and logs it", () => {
     const next = setPersonName(state, "person_truck-2", "Blowout truck", actor)
     expect(next.settings.people[1].name).toBe("Blowout truck")

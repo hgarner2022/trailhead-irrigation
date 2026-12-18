@@ -77,7 +77,7 @@ export const JobOut = z.object({
 })
 
 export const CustomerListItem = CustomerOut.extend({ town: Town.nullable(), address: z.string().nullable().optional().describe("The first property's street line. Only for callers with the write scope."), hasPass: z.boolean(), next: NextOut })
-export const CustomerDetail = CustomerOut.extend({ properties: z.array(PropertyOut), consent: ConsentOut.nullable(), jobs: z.array(JobOut), events: z.array(EventOut).describe("The customer's story: their newest 50 events and notes, newest first (events.list has the rest)."), preference: Preference.optional() }).omit({ preference: true })
+export const CustomerDetail = CustomerOut.extend({ properties: z.array(PropertyOut), consent: ConsentOut.nullable(), jobs: z.array(JobOut), events: z.array(EventOut).describe("The customer's story: their newest 50 events and notes, newest first (events.list has the rest)."), preference: Preference.optional(), deletable: z.boolean().optional().describe("Only for a caller who may delete customers (write scope, not a tech): true when the customer has nothing yet and `customers.delete` would delete them.") }).omit({ preference: true })
 
 /** A text field of the yard: trimmed, and an empty answer is stored as null. */
 const yardText = (max: number) => z.string().max(max).transform((v) => v.trim() || null).nullable().optional()

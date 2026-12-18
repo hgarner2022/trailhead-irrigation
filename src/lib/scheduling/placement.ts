@@ -11,7 +11,7 @@ import { clock12 } from "@/lib/booking/day-time"
 import { withinCutoffOn } from "@/lib/portal/change-day"
 import { inBookableWindow, monthDayWords, windowWords } from "@/lib/services-window"
 import { weekdayOf } from "./calendar"
-import { DEFAULT_HOURS, driveMinutes, emptyDayDrive, gap, type BlockedSpan, type BookedVisit, type OfferLocus, type OfferPerson } from "./offer"
+import { DEFAULT_HOURS, driveMinutes, emptyDayDrive, gap, startOf, type BlockedSpan, type BookedVisit, type OfferLocus, type OfferPerson } from "./offer"
 import type { DriveLookup } from "./drive-times"
 
 export type ConflictRule =
@@ -165,7 +165,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   // Added drive: between the two timed neighbours, one-sided next to one, the nearest stop when the day has only Any time visits, the round trip from the start point on an empty day.
   let added = 0
   if (p.start === null) {
-    added = mine.length ? Math.min(...mine.map((v) => drive(v, p.place))) : emptyDayDrive(p.place, drive)
+    added = mine.length ? Math.min(...mine.map((v) => drive(v, p.place))) : emptyDayDrive(p.place, drive, startOf(p.person))
   } else {
     const start = minutesOf(p.start)
     const end = start + p.minutes
@@ -174,7 +174,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
     if (prev && next) added = drive(prev.v, p.place) + drive(p.place, next.v) - drive(prev.v, next.v)
     else if (prev || next) added = drive((prev ?? next)!.v, p.place)
     else if (mine.length) added = Math.min(...mine.map((v) => drive(v, p.place)))
-    else added = emptyDayDrive(p.place, drive)
+    else added = emptyDayDrive(p.place, drive, startOf(p.person))
   }
   return { ok: hard.length === 0 && soft.length === 0, hard, soft, addedMinutes: round1(Math.max(0, added)) }
 }

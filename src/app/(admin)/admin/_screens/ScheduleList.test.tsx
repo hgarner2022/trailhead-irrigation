@@ -359,8 +359,10 @@ describe("VisitsScreen", () => {
     await userEvent.click(collect().getByLabelText("Send an invoice", { exact: false }))
     expect(collect().getByText("Texts a pay link, due in 14 days")).toBeInTheDocument()
     expect(a.sendBill).not.toHaveBeenCalled()
+    // "Include the visit report" sits under it, ticked: the invoice goes with "What we did"
+    expect(collect().getByRole("checkbox", { name: "Include the visit report (the checklist and photos)" })).toBeChecked()
     await userEvent.click(collect().getByRole("button", { name: "Send the invoice" }))
-    expect(a.sendBill).toHaveBeenCalledWith("ju")
+    expect(a.sendBill).toHaveBeenCalledWith("ju", { report: true })
   })
 
   it("offers no invoice when the job cannot be invoiced yet", async () => {

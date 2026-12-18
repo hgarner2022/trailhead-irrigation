@@ -45,6 +45,27 @@ function problemsIn(value: unknown, path = "$"): string[] {
   return []
 }
 
+describe("a person's start point (Settings, People) never reaches a customer, a visit link or the anonymous caller", () => {
+  it("with a start address and point set on everyone, no customer-scoped or public answer carries the keys or the address", async () => {
+    const SECRET = "77 Hidden Start Ln, Longmont, CO"
+    await db.update(s.person).set({ startAddress: SECRET, startLat: 40.17, startLng: -105.1 }).where(eq(s.person.organizationId, ORG))
+    try {
+      const answers = [
+        await callApi(ctxFor(db, customer(), NOW), visitsAreaDays, { id: "p3-turn-on", count: 5 }),
+        await callApi(ctxFor(db, link(), NOW), visitsAreaDays, { id: "p3-turn-on", count: 5 }),
+        await callApi(asVisitor("5.5.6.1"), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 }),
+        await callApi(asVisitor("5.5.6.2"), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-04-21", days: 14 }),
+      ]
+      for (const out of answers) {
+        expect(problemsIn(out)).toEqual([])
+        expect(JSON.stringify(out)).not.toContain("Hidden Start")
+      }
+    } finally {
+      await db.update(s.person).set({ startAddress: null, startLat: null, startLng: null }).where(eq(s.person.organizationId, ORG))
+    }
+  })
+})
+
 describe("the customer's view of an offer", () => {
   it("visits.areaDays for a signed-in customer and for a signed one-visit link: day, open starts and one recommended time", async () => {
     for (const principal of [customer(), link()]) {

@@ -8,6 +8,8 @@ vi.mock("@/api/v1/photos/authorize", () => ({ findReadablePhoto: async (_db: unk
 vi.mock("@/lib/photos/store", () => ({ readStoredFile: async () => state.file }))
 const rp = vi.hoisted(() => ({ photo: null as null | { blobKey: string; contentType: string }, asked: 0 }))
 vi.mock("@/api/v1/photos/request-photos", () => ({ findReadableRequestPhoto: async (_db: unknown, _id: string, contexts: () => Promise<unknown>) => { rp.asked += 1; await contexts(); return rp.photo } }))
+const rep = vi.hoisted(() => ({ photo: null as null | { blobKey: string; contentType: string }, asked: [] as unknown[] }))
+vi.mock("@/lib/checklist/server/report", () => ({ findReportPhoto: async (_db: unknown, id: string, source: unknown, k: string | null) => { rep.asked.push({ id, source, k }); return rep.photo } }))
 vi.mock("../contexts", () => ({ photoContexts: async (_v: string, token?: string | null) => { state.linkSeen = token ?? null; return [] } }))
 
 import { GET } from "./route"
@@ -60,6 +62,21 @@ describe("GET /api/photos/[id]", () => {
     expect(state.linkSeen).toBeNull()
     rp.photo = null
     const refused = await asRequest("http://localhost/api/photos/rphoto_1")
+    expect(refused.status).toBe(404)
+    expect(await refused.text()).toBe("Not found")
+  })
+  it("serves a report-bound link (the pay page, an invoice or receipt email) only by the report rule, never by the session, and the same plain 404 when refused", async () => {
+    rep.asked = []
+    rep.photo = { blobKey: "photos/v1/b.jpg", contentType: "image/png" }
+    const res = await call("http://localhost/api/photos/photo_1?invoice=inv_1&k=sig")
+    expect(res.status).toBe(200)
+    expect(res.headers.get("content-type")).toBe("image/png")
+    expect(rep.asked).toEqual([{ id: "photo_1", source: { invoiceId: "inv_1" }, k: "sig" }])
+    expect(state.linkSeen).toBeNull()
+    await call("http://localhost/api/photos/photo_1?payment=pay_1&k=sig2")
+    expect(rep.asked[1]).toEqual({ id: "photo_1", source: { paymentId: "pay_1" }, k: "sig2" })
+    rep.photo = null
+    const refused = await call("http://localhost/api/photos/photo_1?invoice=inv_1&k=wrong")
     expect(refused.status).toBe(404)
     expect(await refused.text()).toBe("Not found")
   })

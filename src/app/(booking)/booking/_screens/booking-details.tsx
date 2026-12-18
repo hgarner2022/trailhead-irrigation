@@ -180,12 +180,14 @@ export function QuoteDetails(shared: Shared) {
       <FormRow label="What do you need?">
         <Textarea value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-28 text-base" data-autofocus />
       </FormRow>
-      <section aria-labelledby="photos-heading">
-        <h2 id="photos-heading" className="mb-3 type-heading text-navy">
-          Photos
-        </h2>
-        <PhotoPicker photos={shared.photos} onAdd={shared.onAddPhotos} onRemove={shared.onRemovePhoto} samples={shared.prototype ? SAMPLES : undefined} />
-      </section>
+      {!shared.photosOff && (
+        <section aria-labelledby="photos-heading">
+          <h2 id="photos-heading" className="mb-3 type-heading text-navy">
+            Photos
+          </h2>
+          <PhotoPicker photos={shared.photos} onAdd={shared.onAddPhotos} onRemove={shared.onRemovePhoto} samples={shared.prototype ? SAMPLES : undefined} />
+        </section>
+      )}
     </div>
   )
 }

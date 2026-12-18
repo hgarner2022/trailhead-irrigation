@@ -2,7 +2,7 @@ import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { readEnv } from "@/lib/env"
 
-type Purpose = "pass-image" | "visit-calendar" | "invoice-pay" | "quote-view" | "unsubscribe"
+type Purpose = "pass-image" | "visit-calendar" | "invoice-pay" | "quote-view" | "unsubscribe" | "report-photo"
 
 /**
  * The signed token on a link in a message: an HMAC of the purpose and the row id with `API_KEY_PEPPER`, so a pass image or a
@@ -24,6 +24,23 @@ export function verifyToken(purpose: Purpose, id: string, token: string | null):
 /** The pass card in an email. New links sign the pass's job id; a link signed over an old pass id still verifies over that id as it arrives and is then resolved (`resolvePassJob`). */
 export const passImageUrl = (origin: string, passId: string) => `${origin}/api/pass-image/${passId}?token=${signToken("pass-image", passId)}`
 export const visitCalendarUrl = (origin: string, visitId: string) => `${origin}/api/visits/${visitId}/calendar.ics?token=${signToken("visit-calendar", visitId)}`
+
+/** What a "What we did" photo link is bound to: the invoice or the payment whose report shows it. */
+export type ReportSource = { invoiceId: string } | { paymentId: string }
+
+const reportSourceKey = (source: ReportSource) => ("invoiceId" in source ? `invoice:${source.invoiceId}` : `payment:${source.paymentId}`)
+
+/**
+ * A photo of "What we did" on the pay page and in the invoice and receipt emails: our own serving route with the invoice (or payment) it belongs to and a
+ * signature over the source AND the photo id, purpose `report-photo`. It opens that one photo, and only while the source's report still shows it (the route
+ * recomputes the report, `findReportPhoto`); a guessed photo id, another photo's signature or another invoice's never opens anything.
+ */
+export function reportPhotoUrl(origin: string, source: ReportSource, photoId: string): string {
+  const [param, id] = "invoiceId" in source ? ["invoice", source.invoiceId] : ["payment", source.paymentId]
+  return `${origin}/api/photos/${photoId}?${param}=${encodeURIComponent(id)}&k=${signToken("report-photo", `${reportSourceKey(source)}:${photoId}`)}`
+}
+
+export const verifyReportPhoto = (source: ReportSource, photoId: string, token: string | null): boolean => verifyToken("report-photo", `${reportSourceKey(source)}:${photoId}`, token)
 
 /** The pay link in an invoice: the pay page for that one invoice, with the token that stands in for signing in. It opens that invoice and nothing else. */
 export const payUrl = (origin: string, invoiceId: string) => `${origin}/pay/${invoiceId}?token=${signToken("invoice-pay", invoiceId)}`
