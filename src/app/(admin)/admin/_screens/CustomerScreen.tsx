@@ -28,16 +28,18 @@ export interface CustomerScreenProps {
   onDelete?: () => Promise<Outcome>
   /** the Consent card's Contact by (`customers.setContactBy`) */
   onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
+  /** the Consent card's email marketing switch (`customers.setEmailMarketing`): the office records the customer's answer */
+  onEmailOffers?: (on: boolean, note?: string) => Promise<Outcome>
 }
 
-export function CustomerScreen({ load, tech, today, actions, onSaveDetails, onRemind, onOptOut, onRecordPayment, onArchive, onUnarchive, onDelete, onContactBy }: CustomerScreenProps) {
+export function CustomerScreen({ load, tech, today, actions, onSaveDetails, onRemind, onOptOut, onRecordPayment, onArchive, onUnarchive, onDelete, onContactBy, onEmailOffers }: CustomerScreenProps) {
   return (
     <CustomerPage
       customer={load.page}
       tech={tech}
       onCheckDelivery={async () => (await actions.checkDelivery?.()) ?? { ok: false as const, message: "Not available." }}
       onOptOut={tech ? undefined : onOptOut}
-      live={{ data: load.data, today, actions, property: load.property, passId: load.passId, onSaveDetails, onRemind, ...(tech ? {} : { onArchive, onUnarchive, onDelete, onContactBy, onRecordPayment }) }}
+      live={{ data: load.data, today, actions, property: load.property, passId: load.passId, onSaveDetails, onRemind, ...(tech ? {} : { onArchive, onUnarchive, onDelete, onContactBy, onEmailOffers, onRecordPayment }) }}
     />
   )
 }

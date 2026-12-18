@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react"
 import { CustomerCard } from "@/components/blocks/CustomerCard"
-import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
+import { NotesAndHistory, type NoteOutcome } from "@/components/blocks/NotesAndHistory"
 import { Photos } from "@/components/blocks/Photos"
 import { recordHref } from "@/components/blocks/record-preview-model"
 import { money } from "@/lib/admin/format"
@@ -65,8 +65,10 @@ export interface QuotePageViewProps {
   photos?: PhotoItem[]
   /** the quote's story from the events, newest first; the prototype's own history lines when left out */
   timeline?: TimelineLine[]
-  /** the live page: the channel is the one the API picks, a reminder takes no extra line, and the story has no note box */
+  /** the live page: the channel is the one the API picks and a reminder takes no extra line */
   live?: boolean
+  /** the live page's note box (`events.note` about the quote); a story's adds the note at once */
+  onAddNote?: (text: string) => Promise<NoteOutcome>
   /** a dialog a story opens at once; a line is `{ line: "new" }` or a line's id */
   initialDialog?: Dialog
   /** where Change service's picker starts (a story that shows the service being changed) */
@@ -148,7 +150,7 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
   return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} initialServicePick={initialServicePick} autoFocusPrice={autoFocusPrice} />
 }
 
-export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, initialDialog = null, initialServicePick, autoFocusPrice }: QuotePageViewProps) {
+export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, initialServicePick, autoFocusPrice }: QuotePageViewProps) {
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
@@ -203,7 +205,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
           <>
             <CustomerCard customer={{ id: q.customerId, name: q.customer }} phone={q.phone} address={[q.street, `${q.town}, CO`]} channel={q.contact} />
             <SectionCard title="Notes and history" id="notes-h">
-              <NotesAndHistory bare lines={timeline ?? historyLines(q.history)} onAddNote={live ? undefined : noteOk} now={NOW} />
+              <NotesAndHistory bare lines={timeline ?? historyLines(q.history)} onAddNote={live ? onAddNote : noteOk} now={NOW} />
             </SectionCard>
           </>
         }

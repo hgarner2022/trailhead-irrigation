@@ -32,7 +32,7 @@ export interface ChecklistActions {
 }
 
 /** What a note can be added to (`events.note`), and the action that adds one: it answers the note as a line of the story. */
-export type NoteAbout = "customer" | "property" | "job" | "visit"
+export type NoteAbout = "customer" | "property" | "job" | "visit" | "quote" | "request"
 export type AddNote = (about: NoteAbout, aboutId: string, text: string) => Promise<Outcome<TimelineLine>>
 
 /** What People's Time off can do (`(shell)/time-off-actions.ts`): `add` makes the days and hours (answering the visits already inside, which stay where they are), `remove` takes one day away. */

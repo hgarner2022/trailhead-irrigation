@@ -21,6 +21,15 @@ describe("searchRecords", () => {
     expect(hits.some((h) => h.kind === "job" && h.title.startsWith(fullName(first)))).toBe(true)
   })
 
+  it("a customer hit says the street and the customer's status, and Do not service when marked; an archived customer is still found and reads Archived", () => {
+    const c = jobsData.clients.find((x) => x.address)!
+    const data = { ...jobsData, clients: jobsData.clients.map((x) => (x.id === c.id ? { ...x, archivedAt: "2026-11-01T15:00:00Z", doNotService: { reason: "Dog bites" } } : x)) }
+    const hit = searchRecords(data, JOBS_TODAY, c.address!.split(" ").slice(0, 2).join(" ")).find((h) => h.kind === "customer" && h.id === c.id)!
+    expect(hit.detail).toBe(`${c.address}, ${c.town} · Archived · Do not service`)
+    const plain = searchRecords(jobsData, JOBS_TODAY, c.address!.split(" ").slice(0, 2).join(" ")).find((h) => h.kind === "customer" && h.id === c.id)!
+    expect(plain.detail).toMatch(new RegExp(`^${c.address}, ${c.town} · (Active|New|Past customer)$`))
+  })
+
   it("finds by street and by phone, in any format", () => {
     const withStreet = jobsData.clients.find((c) => c.address && c.phone)!
     const street = searchRecords(jobsData, JOBS_TODAY, withStreet.address!.split(" ").slice(0, 2).join(" "))

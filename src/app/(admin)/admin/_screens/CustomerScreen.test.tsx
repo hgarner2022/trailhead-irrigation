@@ -5,6 +5,8 @@ import { ToastProvider } from "@/components/blocks/Toast"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { customerPageOf, type ApiInvoiceRow, type ApiReply } from "./customer-page-model"
+import { customerPhotosOf } from "./customer-photos"
+import type { PhotoItem } from "@/lib/photos/types"
 import { CustomerPage, type LiveCustomer } from "./design/CustomerPage"
 import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
 import type { VisitActions } from "./visit-actions-types"
@@ -196,6 +198,20 @@ describe("the live Customer page", () => {
     expect(await screen.findByRole("dialog", { name: /New job/ })).toBeInTheDocument()
   })
 
+  it("shows the Photos card with the photos the customer sent (their visits' and their request's), never ours or another customer's, and no Remove", () => {
+    const photo = (id: string, customerId: string, o: Partial<PhotoItem>): PhotoItem => ({ id, visitId: "v-x", jobId: "job-x", customerId, url: `/api/photos/${id}`, contentType: "image/jpeg", bytes: 1000, addedBy: "customer", addedByName: null, byCustomer: true, shownToCustomer: false, canRemove: true, createdAt: "2026-11-06T20:00:00Z", ...o })
+    const photos = [photo("ph-own", "c-dana", {}), photo("ph-req", "c-dana", { byCustomer: true, fromRequest: true, canRemove: false }), photo("ph-ours", "c-dana", { byCustomer: false, addedBy: "ryan@example.com" }), photo("ph-other", "c-other", {})]
+    expect(customerPhotosOf({ photos }, "c-dana").map((p) => p.id)).toEqual(["ph-own", "ph-req"])
+    setup({ data: { ...jobsData, photos } })
+    const card = within(screen.getByRole("heading", { name: "Photos" }).closest("section")!)
+    expect(card.getAllByRole("img")).toHaveLength(2)
+    expect(card.queryByRole("button", { name: /Remove/ })).toBeNull()
+  })
+  it("has no Photos card when the customer sent none", () => {
+    setup()
+    expect(screen.queryByRole("heading", { name: "Photos" })).toBeNull()
+  })
+
   it("lists this customer's jobs with each job's name as its row's link to the job's page", () => {
     setup()
     const jobs = within(document.getElementById("jobs-h")!.closest("section") ?? document.getElementById("jobs-h")!)
@@ -223,6 +239,44 @@ describe("archive, Do not service and Contact by on the live Customer page", () 
     )
     return { onArchive, onUnarchive, onContactBy, onSaveDetails }
   }
+
+  it("records the customer's answer about tips and offers by email: on through the dialog with how they said yes, off at once; no switch for texts, none for a tech", async () => {
+    const onEmailOffers = vi.fn().mockResolvedValue(ok)
+    const data: AdminData = { ...jobsData, clients: [...jobsData.clients, nora] }
+    const customer = customerPageOf({ client: nora, data, today: JOBS_TODAY, invoices: [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: false })
+    const { unmount } = render(
+      <ToastProvider>
+        <UndoToastProvider>
+          <CustomerPage customer={customer} live={{ data, today: JOBS_TODAY, actions: {} as VisitActions, onSaveDetails: vi.fn(), onRemind: vi.fn(), onEmailOffers }} />
+        </UndoToastProvider>
+      </ToastProvider>,
+    )
+    expect(screen.queryByRole("switch", { name: "Marketing text" })).toBeNull()
+    await userEvent.click(screen.getByRole("switch", { name: "Marketing email" }))
+    const dialog = screen.getByRole("dialog", { name: "Opt Nora in to marketing email" })
+    await userEvent.selectOptions(within(dialog).getByRole("combobox", { name: "How did they say yes?" }), "They asked me by phone")
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Note" }), "Wants the spring tips")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Opt in to email" }))
+    await waitFor(() => expect(onEmailOffers).toHaveBeenCalledWith(true, "They asked me by phone. Wants the spring tips"))
+    expect(await screen.findByText("Marketing email turned on for Nora")).toBeInTheDocument()
+    unmount()
+    // on: off is at once
+    const onCustomer = customerPageOf({ client: { ...nora, consent: { marketingOptIn: true, marketingChannels: ["email"], source: "admin", recordedAt: "2026-11-10T15:00:00Z" } } as typeof nora, data, today: JOBS_TODAY, invoices: [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: false })
+    render(
+      <ToastProvider>
+        <UndoToastProvider>
+          <CustomerPage customer={onCustomer} live={{ data, today: JOBS_TODAY, actions: {} as VisitActions, onSaveDetails: vi.fn(), onRemind: vi.fn(), onEmailOffers }} />
+        </UndoToastProvider>
+      </ToastProvider>,
+    )
+    await userEvent.click(screen.getByRole("switch", { name: "Marketing email" }))
+    await waitFor(() => expect(onEmailOffers).toHaveBeenLastCalledWith(false, undefined))
+    expect(await screen.findByText("Marketing email turned off for Nora")).toBeInTheDocument()
+  })
+  it("a tech gets no marketing switch", () => {
+    page({}, { tech: true })
+    expect(screen.queryByRole("switch")).toBeNull()
+  })
 
   it("archives from More after the confirmation, in the page's words, with Undo", async () => {
     const { onArchive, onUnarchive } = page()

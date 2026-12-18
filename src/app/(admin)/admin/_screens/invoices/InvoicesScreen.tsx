@@ -59,7 +59,7 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
         meta: { href: (r) => href((r as InvoiceRow).id), csv: (r) => (r as InvoiceRow).number },
         cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{r.number}</span>,
       },
-      { id: "customer", accessorFn: (r) => r.customerName, header: "Customer", cell: ({ row: { original: r } }) => <CustomerText name={r.customerName} /> },
+      { id: "customer", accessorFn: (r) => r.customerName, header: "Customer", cell: ({ row: { original: r } }) => <CustomerText name={r.customerName} doNotService={r.doNotService} /> },
       { id: "jobName", accessorFn: (r) => r.jobName, header: "Job" },
       { id: "amount", accessorFn: (r) => r.amount, header: "Amount", meta: { align: "right", csv: (r) => String((r as InvoiceRow).amount) }, cell: ({ row: { original: r } }) => money(r.amount) },
       { id: "datesText", accessorFn: (r) => `Sent ${shortDate(r.sentOn)}, due ${shortDate(r.dueOn)}`, header: "Sent and due" },

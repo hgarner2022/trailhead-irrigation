@@ -138,7 +138,7 @@ describe("Active: On my way was pressed for a visit of today", () => {
 
 describe("filters and the header line", () => {
   it("offers the Billing words, and the Status words in the design's order with the quote's two only when a job is in one", () => {
-    expect(BILLING_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Failed"])
+    expect(BILLING_OPTIONS.map((o) => o.label)).toEqual(["Unpaid", "Invoice sent", "Past due", "Paid", "Refunded", "Failed"])
     expect(statusOptionsOf([]).map((o) => o.label)).toEqual(["Today", "Active", "Unscheduled", "Scheduled", "Late", "Complete", "Canceled"])
     expect(statusOptionsOf(rows.map(gridJobOf)).map((o) => o.label)).toEqual([...statusOptionsOf([]).map((o) => o.label), GRID_WORDS["needs-a-quote"]])
   })
@@ -248,7 +248,21 @@ describe("where the work stands, who has it and the Billing word", () => {
     expect(row("job-h").billing).toBe("")
     expect(row("job-install").billing).toBe("$500 paid")
     expect(billingWords("failed", { total: 145, owed: 145, words: "", paid: 0 }, undefined, [])).toBe("Failed")
+    expect(billingWords("refunded", { total: 145, owed: 145, words: "$145 unpaid", paid: 0 }, undefined, [])).toBe("Refunded")
     expect(billingWords("paid", { total: 145, owed: 0, words: "Paid", paid: 145 }, undefined, [{ amount: 100, method: "check", status: "succeeded" }, { amount: 45, method: "cash", status: "succeeded" }])).toBe("Paid")
+  })
+})
+
+describe("Refunded: every payment came back (Hannah, Nov 19 2026: never Unpaid)", () => {
+  const refund = (amount: number) => ({ id: `ref-${amount}`, jobId: "job-e", visitId: "office-paid", amount: -amount, method: "check", status: "succeeded" as const, paidOn: "2026-11-12", refundsPaymentId: "pay-joe" })
+  const withRefund = (amount: number): AdminData => ({ ...jobsData, jobs: jobsData.jobs!.map((j) => (j.id === "job-e" ? { ...j, payments: [...(j.payments ?? []), refund(amount)], money: undefined } : j)) })
+  it("a job whose payment was refunded in full reads Refunded, in the Billing cell and the filter; a part refund stays Paid", () => {
+    const full = jobRows(withRefund(145), JOBS_TODAY).find((r) => r.id === "job-e")!
+    expect(full).toMatchObject({ money: "refunded", billing: "Refunded" })
+    expect(gridJobOf(full).billingState).toBe("refunded")
+    const part = jobRows(withRefund(45), JOBS_TODAY).find((r) => r.id === "job-e")!
+    expect(part.money).not.toBe("refunded")
+    expect(gridJobOf(part).billingState).not.toBe("refunded")
   })
 })
 

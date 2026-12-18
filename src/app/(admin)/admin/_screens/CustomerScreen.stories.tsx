@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, screen } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import type { AdminData, Client } from "@/lib/admin/types"
+import type { PhotoItem } from "@/lib/photos/types"
 import { customerPageOf, type ApiInvoiceRow } from "./customer-page-model"
 import { CustomerPage, type CustomerDialog } from "./design/CustomerPage"
 import { JOBS_TODAY, jobsData, paidJobId } from "./jobs-fixture"
@@ -32,8 +33,16 @@ const renewedData = (): AdminData => {
   return { ...jobsData, passes: [...jobsData.passes, last], jobs: [...jobsData.jobs!, { id: "p-office", customerId: "c-dana", kind: "pass", status: "open", source: "renewal", visitIds: [], renewsJobId: "p-2026" }] }
 }
 
-function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false, deletable = false, onDelete = ok }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean; /** `customers.get`'s `deletable`: nothing has happened, so Delete customer is offered */ deletable?: boolean; onDelete?: () => Promise<{ ok: true; data: undefined } | { ok: false; message: string }> } = {}) {
-  const start = renewed ? renewedData() : jobsData
+/** Two photos Dana sent: one on a visit of hers, one with the request her job came from (each the site's sample picture), and one of ours, which the card leaves out. */
+const sentPhotos = (data: AdminData): AdminData => {
+  const v = data.visits.find((x) => x.clientId === "c-dana")!
+  const at = (id: string, o: Partial<PhotoItem>): PhotoItem => ({ id, visitId: v.id, jobId: v.jobId ?? "", customerId: "c-dana", url: "/images/sprinkler-spray-head-lawn.jpg", contentType: "image/jpeg", bytes: 180000, addedBy: "customer", addedByName: null, byCustomer: true, shownToCustomer: false, canRemove: true, createdAt: "2026-11-06T20:00:00Z", ...o })
+  return { ...data, photos: [at("ph-visit", {}), at("ph-request", { fromRequest: true, addedAtBooking: true, canRemove: false, createdAt: "2026-11-05T20:00:00Z" }), at("ph-ours", { byCustomer: false, addedBy: "ryan@example.com", addedByName: "Ryan" })] }
+}
+
+function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[], { mark = {}, dialog = null, paid = false, renewed = false, photos = false, deletable = false, onDelete = ok }: { mark?: Partial<Client>; dialog?: CustomerDialog; /** give Dana the paid check job, so Billing has a payment to refund */ paid?: boolean; renewed?: boolean; /** the photos Dana sent */ photos?: boolean; /** `customers.get`'s `deletable`: nothing has happened, so Delete customer is offered */ deletable?: boolean; onDelete?: () => Promise<{ ok: true; data: undefined } | { ok: false; message: string }> } = {}) {
+  const begin = renewed ? renewedData() : jobsData
+  const start = photos ? sentPhotos(begin) : begin
   const base: AdminData = paid ? { ...start, jobs: start.jobs!.map((j) => (j.id === paidJobId ? { ...j, customerId: "c-dana" } : j)) } : start
   const withNora: AdminData = id === "c-nora" ? { ...base, clients: [...base.clients, nora] } : base
   const data: AdminData = { ...withNora, clients: withNora.clients.map((c) => (c.id === id ? { ...c, ...mark } : c)) }
@@ -44,7 +53,7 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
-      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onRecordPayment: ok, onDelete }) }} />
+      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onEmailOffers: ok, onRecordPayment: ok, onDelete }) }} />
     </AdminShell>
   )
 }
@@ -145,6 +154,32 @@ export const TechMarked: Story = {
     await expect(canvas.queryByRole("button", { name: "Unarchive" })).toBeNull()
   },
 }
+
+/** The Photos card: what Dana sent, on a visit and with her request, staff only and with no Remove (ours stay on the job's page). */
+export const CustomerPhotos: Story = {
+  name: "Photos from the customer",
+  globals: laptop,
+  render: () => render("c-dana", false, [], { photos: true }),
+  play: async () => {
+    const card = (await screen.findByRole("heading", { name: "Photos" })).closest("section")!
+    await expect(card.querySelectorAll("img")).toHaveLength(2)
+    await expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull()
+  },
+}
+export const CustomerPhotosPhone: Story = { name: "Photos from the customer, phone", globals: phone, render: () => render("c-dana", false, [], { photos: true }) }
+
+/** The Consent card's email switch: the office records that Nora said yes (the dialog asks how she said it and a line of what she said); no switch for texts (nothing sends marketing texts). */
+export const EmailOffersOptIn: Story = {
+  name: "Tips and offers by email, opt in",
+  globals: laptop,
+  render: () => render("c-nora", false, []),
+  play: async () => {
+    await expect(screen.queryByRole("switch", { name: "Marketing text" })).toBeNull()
+    ;(await screen.findByRole("switch", { name: "Marketing email" })).click()
+    await expect(await screen.findByRole("dialog", { name: "Opt Nora in to marketing email" })).toBeInTheDocument()
+  },
+}
+export const EmailOffersOptInPhone: Story = { ...EmailOffersOptIn, name: "Tips and offers by email, opt in, phone", globals: phone }
 
 const DELETE_WORDS = "Delete Nora Ortiz? Nothing has happened for this customer: no jobs, no messages, no payments. This cannot be undone."
 /** A customer with nothing yet: Delete customer is the destructive item under More, and opens the prototype's confirmation. */

@@ -6,12 +6,11 @@ import { useToast } from "@/components/blocks/Toast"
 import { createQuote, remindQuote } from "../(shell)/requests-quotes-actions"
 import { quoteChannel } from "@/lib/admin/requests-quotes"
 import type { AdminData } from "@/lib/admin/types"
-import { fullName, newCustomerFrom } from "./CustomerPicker"
+import { quoteFor, quoteInputOf } from "./NewJobQuote"
 import { NewQuoteSheet } from "./design/quotes/NewQuoteSheet"
 import { QuotesList } from "./design/quotes/QuotesList"
 import type { QuoteTab } from "./design/quotes/quote-list-model"
 import { VIA_WORDS, type QuoteRecord } from "./design/quotes/quote-model"
-import { serviceKeyOf } from "./design/requests/request-catalogue"
 
 // The live Quotes list: the reviewed list over the organization's quotes (a tech's: only the ones they made). A number opens the quote's own page; Remind sends the reminder of a quote that is waiting.
 // New quote, the page's one filled button, is the address `?new=1` (a customer's page leads here too, with `&customer=<id>`): the page then hands the reviewed New quote sheet the customers to search
@@ -56,11 +55,9 @@ export function QuotesScreen({ quotes, ids, now, initialTab, newQuote }: QuotesS
           customerId={newQuote.customerId}
           onOpenChange={(open) => !open && !made.current && router.replace("/admin/quotes")}
           onCreate={async ({ choice, service, pick }) => {
-            const key = serviceKeyOf(pick)
-            const out = await createQuote({ ...(choice.isNew ? { newCustomer: newCustomerFrom(choice.person) } : { customerId: choice.chosen }), serviceName: service.name, ...(key ? { serviceKey: key } : {}) })
+            const out = await createQuote(quoteInputOf(choice, service, pick))
             if (!out.ok) return { ok: false as const, message: out.message }
-            const client = newQuote.data.clients.find((c) => c.id === choice.chosen)
-            const who = choice.isNew ? `${choice.person.firstName.trim()} ${choice.person.lastName.trim()}` : client ? fullName(client) : "the customer"
+            const who = quoteFor(choice, newQuote.data)
             made.current = true
             router.push(`/admin/quotes/${encodeURIComponent(out.data.id)}?new=1`)
             toast(`Quote created for ${who}`)

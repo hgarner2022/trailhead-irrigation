@@ -63,7 +63,7 @@ export type { CustomerDialog }
  * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
- * yet stays out (Merge, the customer's own Photos, and the consent switches). Since Dec 17 2026: Delete customer (`onDelete`, `customers.delete`), offered as in the
+ * yet stays out (Merge, and the marketing text switch: nothing sends marketing texts). The email marketing switch (`onEmailOffers`) is live since Dec 17 2026, and the customer's own Photos (`customerPhotosOf`, no Remove). Since Dec 17 2026: Delete customer (`onDelete`, `customers.delete`), offered as in the
  * prototype only while nothing has happened (`untouched`, from `customers.get`'s `deletable`), then the Customers list with the prototype's toast. Since Dec 17 2026: Collect payment (`onRecordPayment`, the open invoice
  * or the oldest complete and unpaid job) and Refund on a payment row (`actions.refundPayment`), both through `CustomerMoneyDialogs.tsx`.
  */
@@ -86,6 +86,8 @@ export interface LiveCustomer {
   onUnarchive?: () => Promise<Outcome>
   /** the Consent card's Contact by (`customers.setContactBy`) */
   onContactBy?: (contactBy: "text" | "email" | "both") => Promise<Outcome>
+  /** the Consent card's email marketing switch (`customers.setEmailMarketing`): on with how the customer said yes, off at once; the page reads the new consent back */
+  onEmailOffers?: (on: boolean, note?: string) => Promise<Outcome>
   /** Delete customer (`customers.delete`): only a customer with nothing yet; absent for a technician */
   onDelete?: () => Promise<Outcome>
 }
@@ -206,7 +208,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
                 <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
               )}
             </SectionCard>
-            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} />}
+            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers && (async (on, note) => { const out = await live.onEmailOffers!(on, note); if (out.ok) router.refresh(); return out })} />}
           </>
         }
       >
@@ -224,7 +226,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         <SectionCard title="Messages" id="messages-h" action={readOnly ? undefined : <CheckDeliveryButton onCheck={onCheckDelivery} />}>
           <MessagesTable messages={d.messages} to={{ sms: d.contact.phone.text, email: d.contact.email }} />
         </SectionCard>
-        {unbuilt && d.photos.length > 0 && (
+        {(unbuilt || live) && d.photos.length > 0 && (
           <SectionCard title="Photos" id="photos-h">
             <Photos photos={d.photos} audience="staff" customerName={d.firstName} bare canShow={false} camera={false} heading="Photos from the customer" />
           </SectionCard>

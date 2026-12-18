@@ -5,6 +5,7 @@ import { callApi } from "@/api/core/call"
 import { customersDelete } from "@/api/v1/customers/delete"
 import { customersUpdate } from "@/api/v1/customers/handlers"
 import { customersArchive, customersSetContactBy, customersSetDoNotService, customersUnarchive } from "@/api/v1/customers/standing"
+import { customersSetEmailMarketing } from "@/api/v1/consent/handlers"
 import { act, nothing, type ActionOutcome } from "./act"
 
 /**
@@ -38,3 +39,7 @@ export const unarchiveCustomer = async (customerId: string): Promise<ActionOutco
 
 /** The Consent card's Contact by: `customers.setContactBy`. */
 export const setCustomerContactBy = async (customerId: string, contactBy: "text" | "email" | "both"): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, customersSetContactBy, { id: customerId, contactBy })))
+
+/** The Consent card's Tips and offers by email: the office records what the customer said (`customers.setEmailMarketing`): on with how they said yes, off at once. */
+export const setCustomerEmailOffers = async (customerId: string, on: boolean, note?: string): Promise<ActionOutcome> =>
+  act((ctx) => nothing(callApi(ctx, customersSetEmailMarketing, { id: customerId, on, ...(note ? { note } : {}) })))

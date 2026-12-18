@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Clock, ClipboardList, MapPin, MessageSquare } from "lucide-react"
 import { CustomerCard, telHref } from "@/components/blocks/CustomerCard"
-import { NotesAndHistory } from "@/components/blocks/NotesAndHistory"
+import { NotesAndHistory, type NoteOutcome } from "@/components/blocks/NotesAndHistory"
 import { Photos } from "@/components/blocks/Photos"
 import { RecordChip } from "@/components/blocks/RecordChip"
 import { recordHref } from "@/components/blocks/record-preview-model"
@@ -58,8 +58,10 @@ export interface RequestPageProps {
   /** the host takes Ryan to the new job or quote (the request has left the list) and shows the toast there; without it the page shows "This request became a job" or "a quote" in place */
   onJobCreated?: (id: string, message: string, mode: CreateMode) => void
   onArchive?: (request: RequestData, reason: ArchiveReason) => void | { ok: false; message: string } | Promise<void | { ok: false; message: string }>
-  /** the live page: the API picks the customer (by email or phone), Send a quote quotes the service the request asked for, Create job asks "What is this for?", and the story has no note box */
+  /** the live page: the API picks the customer (by email or phone), Send a quote quotes the service the request asked for, Create job asks "What is this for?" */
   live?: boolean
+  /** the live page's note box (`events.note` about the request); a story's adds the note at once */
+  onAddNote?: (text: string) => Promise<NoteOutcome>
   /** the live page only: the services Create job's "What is this for?" offers (the catalogue's, active in Settings), each with whether it has a set price; the catalogue's defaults when left out */
   jobChoices?: readonly JobChoice[]
   /** the request's story from the events, newest first; the page's own lines when left out */
@@ -88,7 +90,7 @@ function history(r: RequestData, now: string): TimelineLine[] {
   return lines
 }
 
-export function RequestPage({ request, now = NOW.toISOString(), match: matchProp, jobStage = UNSCHEDULED, quoteStage = DRAFT, markSeenOnOpen = true, onSeen, onCreateJob, onJobCreated, onArchive, live = false, jobChoices, timeline, initialDialog = null, initialPick }: RequestPageProps) {
+export function RequestPage({ request, now = NOW.toISOString(), match: matchProp, jobStage = UNSCHEDULED, quoteStage = DRAFT, markSeenOnOpen = true, onSeen, onCreateJob, onJobCreated, onArchive, live = false, onAddNote, jobChoices, timeline, initialDialog = null, initialPick }: RequestPageProps) {
   const toast = useToast()
   const [overlay, setOverlay] = useState<Overlay>({})
   const [dialog, setDialog] = useState<"job" | "quote" | "archive" | null>(initialDialog)
@@ -181,7 +183,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
               />
             </SectionCard>
             <SectionCard title="Notes and history" id="notes-h">
-              <NotesAndHistory bare lines={timeline ?? history(r, now)} onAddNote={live ? undefined : noteOk} now={NOW} />
+              <NotesAndHistory bare lines={timeline ?? history(r, now)} onAddNote={live ? onAddNote : noteOk} now={NOW} />
             </SectionCard>
           </>
         }

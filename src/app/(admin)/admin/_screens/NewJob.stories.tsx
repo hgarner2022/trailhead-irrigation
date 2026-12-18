@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import type { ComponentProps } from "react"
-import { expect, screen } from "storybook/test"
+import { expect, screen, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { NewJob, type NewJobInitial } from "./NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "./CustomerPicker"
@@ -184,3 +184,23 @@ export const FindATimeRepair: Story = {
   },
 }
 export const FindATimeRepairPhone: Story = { args: { customerId: "c-dana", initial: { choice: "repair" }, actions: findActions }, globals: phone }
+
+// The live admin's New quote: the host's actions can make a quote (`actions.createQuote`, here answering a made-up quote), so the sheet offers New quote itself and, pressed, opens the reviewed New quote
+// sheet with the customer and the service it had (a customer typed in is carried in memory, never in the address). Christmas lights has no catalogue price, so New quote is the only button.
+const quoteActions = {
+  createVisit: async () => ({ ok: true as const, data: { id: "v-new", jobId: "j-new" } }),
+  createQuote: async () => ({ ok: true as const, data: { id: "q-new", number: "Q-2026-0010", customerId: "c-new" } }),
+} as unknown as ComponentProps<typeof NewJob>["actions"]
+
+/** Live: Christmas lights for a customer typed in; New quote opens the New quote sheet with Maya and the service already chosen. */
+export const LiveNewQuote: Story = {
+  args: { initial: { choice: "lights", customer: maya }, actions: quoteActions },
+  globals: wide,
+  play: async () => {
+    await expect(screen.queryByRole("button", { name: "Add job" })).toBeNull()
+    ;(await screen.findByRole("button", { name: "New quote" })).click()
+    const sheet = await screen.findByRole("dialog", { name: "New quote" })
+    await expect(within(sheet).getByDisplayValue("Maya")).toBeInTheDocument()
+  },
+}
+export const LiveNewQuotePhone: Story = { ...LiveNewQuote, globals: phone }

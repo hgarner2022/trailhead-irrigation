@@ -5,17 +5,20 @@ import type { Database } from "@/db/types"
 import { recordEvent } from "@/lib/events/record"
 
 // "Tips and offers by email": the ONE switch a customer has (Dec 15 2026; CLAUDE.md "Consent (Nov 25 2026)"). It is the `email` channel of the newest consent row. Turning it on or off,
-// in the account's Details or by the Unsubscribe link in a marketing email, appends one `consent` row (source `account`, the note says which) and one `consent` event, and never
+// in the account's Details or by the Unsubscribe link in a marketing email, appends one `consent` row (source `account`, the note says which) and one `consent` event; the office recording
+// what the customer told them (the Customer page's Consent card, Dec 17 2026) is the third door, source `admin`, note "office: <how they said it>". It never
 // touches the other channel or the texts: the new row copies the newest row's terms and its other channels, and the STOP state is read from the newest `reply` row, which this never writes.
 // Idempotent: a customer already in the state asked for gets no new row.
 
-export type EmailMarketingHow = "account switch" | "unsubscribe link"
+export type EmailMarketingHow = "account switch" | "unsubscribe link" | "office"
 
 export interface EmailMarketingChange {
   organizationId: string
   customerId: string
   on: boolean
   how: EmailMarketingHow
+  /** the office recording what the customer said (the Customer page's Consent card): source `admin`, with the office's line; the customer's own doors are source `account` */
+  office?: { note?: string }
   /** the event's `who`: "customer" for the customer's own action */
   who: string
   now: Date
@@ -43,11 +46,11 @@ export async function setEmailMarketing(db: Database, c: EmailMarketingChange): 
       termsAcceptedAt: newest?.termsAcceptedAt ?? null,
       marketingOptIn: channels.length > 0,
       marketingChannels: channels,
-      source: "account",
-      note: c.how,
+      source: c.office ? "admin" : "account",
+      note: c.office?.note ? `${c.how}: ${c.office.note}` : c.how,
       recordedAt: c.now,
     })
     .returning()
-  await recordEvent(db, { organizationId: c.organizationId, about: "customer", aboutId: c.customerId, customerId: c.customerId, kind: "consent", detail: { marketingOptIn: row!.marketingOptIn, marketingChannels: row!.marketingChannels, source: "account", how: c.how }, who: c.who, at: c.now })
+  await recordEvent(db, { organizationId: c.organizationId, about: "customer", aboutId: c.customerId, customerId: c.customerId, kind: "consent", detail: { marketingOptIn: row!.marketingOptIn, marketingChannels: row!.marketingChannels, source: row!.source, how: c.how }, who: c.who, at: c.now })
   return { changed: true }
 }

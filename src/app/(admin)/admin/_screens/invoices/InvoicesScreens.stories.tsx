@@ -25,6 +25,10 @@ const page = (which: PageFixture, globals: typeof laptop) => ({ globals, render:
 /** Ryan sees four tiles and every invoice, past due first, with Remind on the rows that are out. */
 export const List: Story = { globals: laptop, render: () => list(), play: async ({ canvas }) => expect(await canvas.findByText("INV-2026-0035")).toBeInTheDocument() }
 export const ListPhone: Story = { name: "List, phone", globals: phone, render: () => list() }
+/** A customer marked Do not service: the red mark beside the name in the Customer cell (`CustomerText`), as the prototype's list has it. */
+const marked = INVOICE_ROWS.map((r, i) => (i === 0 ? { ...r, doNotService: true } : r))
+export const ListDoNotService: Story = { name: "List, Do not service", globals: laptop, render: () => list(marked), play: async ({ canvas }) => expect((await canvas.findAllByText(", Do not service")).length).toBeGreaterThan(0) }
+export const ListDoNotServicePhone: Story = { name: "List, Do not service, phone", globals: phone, render: () => list(marked) }
 export const ListEmpty: Story = { name: "List empty", globals: laptop, render: () => list([], NO_TOTALS) }
 export const ListEmptyPhone: Story = { name: "List empty, phone", globals: phone, render: () => list([], NO_TOTALS) }
 

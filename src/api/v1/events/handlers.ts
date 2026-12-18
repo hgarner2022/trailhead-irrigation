@@ -34,12 +34,12 @@ export const eventsList = defineHandler({
   },
 })
 
-const NOTE_ABOUT = ["customer", "property", "job", "visit"] as const
+const NOTE_ABOUT = ["customer", "property", "job", "visit", "quote", "request"] as const
 
 export const eventsNote = defineHandler({
   name: "events.note",
   tech: { refs: (i) => [[i.about, i.aboutId]] }, method: "POST", path: "/events/note", scope: "read", status: 201,
-  summary: "Add a note to a customer, a property, a job or a visit. A note is an event of kind note and shows in the story; it is never sent to the customer. A tech may add one; a read-only key may not. The text of the newest note about a visit or a job is what that record's `notes` reads (there is no notes column); a note on a property is not that (the property's notes are a standing fact, edited with the property).",
+  summary: "Add a note to a customer, a property, a job, a visit, a quote or a request. A note is an event of kind note and shows in the story; it is never sent to the customer. A tech may add one; a read-only key may not. The text of the newest note about a visit or a job is what that record's `notes` reads (there is no notes column); a note on a property is not that (the property's notes are a standing fact, edited with the property). A note on a quote is in the quote's story (and carries its customer); a note on a request is in the request's story, with its customer only once it has one; a tech sees no request and only the quotes they made.",
   input: z.object({
     about: z.enum(NOTE_ABOUT),
     aboutId: Id,
@@ -51,7 +51,7 @@ export const eventsNote = defineHandler({
     const p = ctx.principal
     if (!hasScope(p, "write") && !(p.kind === "person" && p.type === "admin")) throw new ApiError("forbidden", "A read key cannot add notes")
     const org = ctx.organizationId
-    let customerId: string
+    let customerId: string | null
     let jobId: string | null = null
     let visitId: string | null = null
     if (input.about === "customer") {
@@ -67,6 +67,17 @@ export const eventsNote = defineHandler({
       if (!row || !canSee(ctx, "job", input.aboutId)) throw notFound("Job")
       customerId = row.customerId
       jobId = input.aboutId
+    } else if (input.about === "quote") {
+      // the tech check (callApi, before this runs) keeps a tech to the quotes they made
+      const [row] = await ctx.db.select({ customerId: s.quote.customerId, jobId: s.quote.jobId }).from(s.quote).where(and(eq(s.quote.id, input.aboutId), eq(s.quote.organizationId, org)))
+      if (!row) throw notFound("Quote")
+      customerId = row.customerId
+      jobId = row.jobId
+    } else if (input.about === "request") {
+      // a request is held outside Customers until a person acts on it: its customer only once it has one
+      const [row] = await ctx.db.select({ customerId: s.request.customerId }).from(s.request).where(and(eq(s.request.id, input.aboutId), eq(s.request.organizationId, org)))
+      if (!row) throw notFound("Request")
+      customerId = row.customerId
     } else {
       const [row] = await ctx.db.select({ customerId: s.visit.customerId, jobId: s.visit.jobId }).from(s.visit).where(and(eq(s.visit.id, input.aboutId), eq(s.visit.organizationId, org)))
       if (!row || !canSee(ctx, "visit", input.aboutId)) throw notFound("Visit")

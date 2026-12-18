@@ -36,7 +36,7 @@ export const invoicesRows = defineHandler({
     const org = ctx.organizationId
     const day = today(ctx)
     const found = await ctx.db
-      .select({ inv: s.invoice, firstName: s.customer.firstName, lastName: s.customer.lastName, street: s.property.address })
+      .select({ inv: s.invoice, firstName: s.customer.firstName, lastName: s.customer.lastName, doNotServiceAt: s.customer.doNotServiceAt, street: s.property.address })
       .from(s.invoice)
       .innerJoin(s.customer, eq(s.customer.id, s.invoice.customerId))
       .innerJoin(s.job, eq(s.job.id, s.invoice.jobId))
@@ -77,14 +77,14 @@ export const invoicesRows = defineHandler({
     )
 
     const month = day.slice(0, 7)
-    const all = found.map(({ inv, firstName, lastName, street }) => {
+    const all = found.map(({ inv, firstName, lastName, doNotServiceAt, street }) => {
       const status = invoiceListStatus(inv, day, inv.paymentId ? (settled.get(inv.paymentId) ?? null) : null)
       const whoId = whoOf(inv.jobId, inv.lines.find((l) => l.visitId)?.visitId ?? undefined)
       return {
         status,
         inv,
         row: {
-          id: inv.id, number: inv.number, customerId: inv.customerId, customerName: [firstName, lastName].filter(Boolean).join(" "), street: street ?? null, jobId: inv.jobId,
+          id: inv.id, number: inv.number, customerId: inv.customerId, customerName: [firstName, lastName].filter(Boolean).join(" "), doNotService: Boolean(doNotServiceAt), street: street ?? null, jobId: inv.jobId,
           jobName: inv.lines[0]?.name ?? "", amount: inv.total, balance: OPEN.includes(status) ? inv.total : 0, sentOn: inv.sentOn, dueOn: inv.dueOn, paidOn: inv.paidOn,
           status, who: whoId ? (people.get(whoId) ?? null) : null, whoId, remindedToday: reminded.has(`invoice-${inv.id}-${day}`),
         },
