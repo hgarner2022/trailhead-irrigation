@@ -87,6 +87,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `customers.setDoNotService` | POST `write` | No | Refused: the Do not service mark and its reason are the office's (Dec 16 2026). A tech reads the mark on their own customer. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.startCardUpdate` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.unarchive` | POST `write` | No | Refused: the office's, as `customers.archive` is. | `keeps the admin-only calls closed to a tech`; sweep |
+| `customers.delete` | DELETE `write` | No | Refused: deleting a customer with nothing yet is the office's (Dec 17 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.update` | PATCH `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `consent.setEmailMarketing` | PATCH `write` | No | Refused: a customer's own call (the Tips and offers by email switch in Details). | `keeps the admin-only calls closed to a tech`; sweep |
