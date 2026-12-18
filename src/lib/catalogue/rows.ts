@@ -17,6 +17,8 @@ export interface ServiceRowLike {
   includedZones: number | null
   price: number | null
   extraZonePrice: number | null
+  /** absent from an older reader's row: read as fixed */
+  priceUnit?: string | null
   slotMinutes: number
   quoteOnly: boolean
   bookableFrom: string | null
@@ -38,6 +40,7 @@ export function serviceDefOfRow(r: ServiceRowLike): ServiceDef {
     ...(opt(r.includedZones) !== undefined ? { includedZones: r.includedZones! } : {}),
     ...(opt(r.price) !== undefined ? { price: r.price! } : {}),
     ...(opt(r.extraZonePrice) !== undefined ? { extraZonePrice: r.extraZonePrice! } : {}),
+    ...(r.priceUnit === "hour" ? { priceUnit: "hour" as const } : {}),
     slotMinutes: r.slotMinutes,
     quoteOnly: r.quoteOnly,
     taxable: r.taxable,
@@ -61,7 +64,7 @@ export function rowOfDef(d: ServiceDef): ServiceRowLike {
   return {
     key: d.key, name: d.name, description: d.description, kind: d.kind, bookable: d.bookable, taxable: d.taxable ?? false, active: d.active ?? true,
     minZones: d.minZones ?? null, maxZones: d.maxZones ?? null, includedZones: d.includedZones ?? null, price: d.price ?? null,
-    extraZonePrice: d.extraZonePrice ?? null, slotMinutes: d.slotMinutes, quoteOnly: d.quoteOnly, bookableFrom: d.bookableFrom ?? null, bookableTo: d.bookableTo ?? null,
+    extraZonePrice: d.extraZonePrice ?? null, priceUnit: d.priceUnit ?? "fixed", slotMinutes: d.slotMinutes, quoteOnly: d.quoteOnly, bookableFrom: d.bookableFrom ?? null, bookableTo: d.bookableTo ?? null,
   }
 }
 

@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
 import type { BestTimes } from "@/components/blocks/best-times"
 import { routePeople } from "@/lib/admin/people"
-import { serviceCost } from "@/lib/services"
+import { priceRuleWords, serviceCost } from "@/lib/services"
 import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
 import type { NewVisitInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
@@ -24,12 +24,11 @@ import { asksZones, defaultZones, zoneCountOf, type ServiceGroup } from "./new-j
 // notes under "More details". Adding it makes the job and its first visit; with a day and a customer who can be texted,
 // the date goes out. The service is one entry; `service` is the band the zones box lands on, and its key is what is sent.
 
-/** What the service costs, from its rule: "$145", "$95 up to 6 zones, then $10 a zone", "Free", or "Quote on site". */
-export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" | "extraZonePrice">): string {
+/** What the service costs, from its rule (`priceRuleWords`): "$145", "$145 an hour", "$95 up to 6 zones, then $10 a zone", "Free", or "Quote on site". */
+export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" | "extraZonePrice" | "priceUnit">): string {
   if (s.price === undefined) return "Quote on site"
   if (s.price === 0) return "Free"
-  if (s.includedZones && s.extraZonePrice) return `$${s.price} up to ${s.includedZones} zones, then $${s.extraZonePrice} a zone`
-  return `$${s.price}`
+  return priceRuleWords(s)!
 }
 
 /** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, no day yet." without one (nothing is sent). */

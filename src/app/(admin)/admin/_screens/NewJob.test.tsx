@@ -140,11 +140,11 @@ describe("New job", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it("choosing Repair shows what it includes and $145, then the day and Add job", async () => {
+  it("choosing Repair shows what it includes and $145 an hour, then the day and Add job", async () => {
     open()
     await choose("repair")
     expect(screen.getByText(SERVICES.repair!.description)).toBeInTheDocument()
-    expect(screen.getByText("$145")).toBeInTheDocument()
+    expect(screen.getByText("$145 an hour")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled()
     expect(screen.queryByLabelText("Zones")).toBeNull()
   })
@@ -230,7 +230,8 @@ describe("Pays by for a customer who has a card", () => {
 
 describe("servicePriceLine", () => {
   it("reads the rule: a flat price, a base with per-zone, free, or quote on site", () => {
-    expect(servicePriceLine(SERVICES.repair!)).toBe("$145")
+    expect(servicePriceLine(SERVICES.repair!)).toBe("$145 an hour")
+    expect(servicePriceLine({ ...SERVICES.repair!, priceUnit: "fixed" })).toBe("$145")
     expect(servicePriceLine(SERVICES.blowout!)).toBe("$95 up to 6 zones, then $10 a zone")
     expect(servicePriceLine(SERVICES.consult!)).toBe("Free")
     expect(servicePriceLine(SERVICES.install!)).toBe("Quote on site")

@@ -256,9 +256,19 @@ describe("setServiceField", () => {
     expect(setServiceField(state, "blowout", "description", "x".repeat(1001), actor)).toBe(state)
   })
 
+  it("switches a price between Fixed and Hourly, logs it as the price's words, and keeps a zones-priced service Fixed", () => {
+    const fixed = setServiceField(state, "repair", "priceUnit", "fixed", actor)
+    expect(edit(fixed, "repair").priceUnit).toBe("fixed")
+    expect(last(fixed)).toMatchObject({ field: "Sprinkler repair visit price", from: "$145 an hour", to: "$145" })
+    expect(last(setServiceField(fixed, "repair", "priceUnit", "hour", actor))).toMatchObject({ from: "$145", to: "$145 an hour" })
+    expect(setServiceField(state, "repair", "priceUnit", "hour", actor)).toBe(state)
+    expect(setServiceField(state, "repair", "priceUnit", "visit", actor)).toBe(state)
+    expect(setServiceField(state, "blowout", "priceUnit", "hour", actor)).toBe(state)
+  })
+
   it("keeps the price in whole dollars and refuses a negative or fractional one", () => {
     expect(edit(setServiceField(state, "repair", "price", "160", actor), "repair").price).toBe(160)
-    expect(last(setServiceField(state, "repair", "price", 160, actor)).to).toBe("$160")
+    expect(last(setServiceField(state, "repair", "price", 160, actor)).to).toBe("$160 an hour")
     expect(setServiceField(state, "repair", "price", "145.5", actor)).toBe(state)
     expect(setServiceField(state, "repair", "price", -1, actor)).toBe(state)
     expect(setServiceField(state, "repair", "price", "", actor)).toBe(state)

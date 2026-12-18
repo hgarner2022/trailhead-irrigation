@@ -4,7 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SettingsList } from "@/components/blocks/SettingsList"
 import { windowWords } from "@/lib/services-window"
-import { ONLINE_WORDS, hasZoneRule, onlineOf, priceIsFixed, setServiceField, type Online, type ServiceField, type SettingsState } from "../settings-model"
+import { PRICE_UNITS, PRICE_UNIT_WORDS, priceRuleWords, type PriceUnit } from "@/lib/services"
+import { ONLINE_WORDS, canBeHourly, hasZoneRule, onlineOf, priceIsFixed, setServiceField, type Online, type ServiceField, type SettingsState } from "../settings-model"
 import { bandWords, groupServices, renameGroup, setGroupField, type ServiceGroup } from "../settings-services"
 import { ChecklistEditor } from "./ChecklistEditor"
 import { checklistOf, setChecklist } from "../settings-checklist"
@@ -25,13 +26,11 @@ import { CHANGE_ONLINE_WORDS, MAX_CUTOFF_DAYS, MIN_CUTOFF_DAYS, cutoffDaysOf } f
 // nothing (the screen disables the fieldset).
 
 
-/** "$145 up to 8 zones, then $10 a zone", "$145", "Quoted". */
+/** "$145 up to 8 zones, then $10 a zone", "$145 an hour", "$145", "Quoted": the one price rule (`priceRuleWords`). */
 export function priceWords(g: ServiceGroup): string {
   const s = g.rows[0]!
   if (!priceIsFixed(s)) return "Quoted"
-  if (s.price === undefined) return "No price"
-  if (hasZoneRule(s) && s.includedZones !== undefined) return `$${s.price} up to ${s.includedZones} zones, then $${s.extraZonePrice ?? 0} a zone`
-  return `$${s.price}`
+  return priceRuleWords(s) ?? "No price"
 }
 
 function ServiceFacts({ group, set, apply }: { group: ServiceGroup; set: (field: ServiceField, value: string | number | boolean | null) => void; apply: Apply }) {
@@ -60,7 +59,19 @@ function ServiceFacts({ group, set, apply }: { group: ServiceGroup; set: (field:
       </FormRow>
       {priceIsFixed(first) && (
         <FormRow label="Price" inline hint={zones ? "For the included zones" : undefined}>
-          <CommitInput type="number" min={0} max={100000} label={`${name} price`} value={first.price ?? 0} className="w-28" onCommit={(v) => set("price", Number(v))} />
+          <div className="flex flex-wrap items-center gap-3">
+            <CommitInput type="number" min={0} max={100000} label={`${name} price`} value={first.price ?? 0} className="w-28" onCommit={(v) => set("price", Number(v))} />
+            {/* Fixed or Hourly (the owner's words); a service priced by its zones is always Fixed */}
+            {canBeHourly(first) && (
+              <SelectField density="compact" aria-label={`${name} Fixed or Hourly`} className="w-32" value={first.priceUnit ?? "fixed"} onChange={(e) => set("priceUnit", e.target.value as PriceUnit)}>
+                {PRICE_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {PRICE_UNIT_WORDS[u]}
+                  </option>
+                ))}
+              </SelectField>
+            )}
+          </div>
         </FormRow>
       )}
       {zones && (

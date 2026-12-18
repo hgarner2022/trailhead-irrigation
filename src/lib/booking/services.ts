@@ -3,7 +3,7 @@
 // on the form (its name, whether it asks for zones, the questions that belong to it). Every entry carries `online`, the same three as Settings > Services' Online select: "bookable" (Book a day) is
 // in the booking list, "quote" (We quote) is on the request path only, "off" appears nowhere. `online` is worked out from the rows (`onlineModeOf`, the one reading Settings uses too: We quote first) unless an override says otherwise, so turning
 // a service Off in Settings is `bookingCatalogue({ repair: "off" })` and the card is gone. A price the catalogue does not have is never invented: it reads "Price set at the visit". Pure.
-import { SERVICE_LIST, onlineModeOf, serviceCost, type ServiceDef } from "@/lib/services"
+import { SERVICE_LIST, onlineModeOf, priceRuleWords, serviceCost, type ServiceDef } from "@/lib/services"
 import { passVisitsFrom, type SeasonPassVisit } from "@/lib/season-pass"
 import type { PlanKind, VisitMode } from "@/lib/booking/pass-visits"
 
@@ -40,8 +40,12 @@ export interface ServiceEntry {
   serviceKeys: readonly string[]
   /** where the service is offered; the form's two lists are derived from this */
   online: Online
-  /** "$145", "From $145" or "Price set at the visit" */
+  /** "$145", "$145 an hour", "From $145" or "Price set at the visit" */
   price: string
+  /** the first row's whole price rule (`priceRuleWords`) where it says more than `price`: "$95 up to 6 zones, then $10 a zone", "$145 an hour" */
+  rule?: string
+  /** the price is an hourly rate (`service.price_unit`): the amount is per hour and the hours and parts are added at the visit */
+  hourly?: boolean
   /** "About 2 hours" */
   length?: string
   /** what a visit includes, the catalogue's own text */
@@ -146,12 +150,17 @@ function entryOf(p: Presentation, list: readonly ServiceDef[], overrides: Partia
   const amount = !first || !priced ? undefined : p.perZone ? (zones: number) => serviceCost(rowFor(rows, zones), zones)! : first.price
   const lowest = typeof amount === "function" ? amount(1) : amount
   const quoted = online === "quote" || p.kind === "quote"
+  const hourly = first?.priceUnit === "hour"
+  // the whole rule only where it says more than the price: a zones rule, or an hourly rate
+  const rule = first && (hourly || (first.includedZones && first.extraZonePrice)) ? priceRuleWords(first) : undefined
   return {
     key: p.key,
     name: p.name,
     serviceKeys: p.serviceKeys,
     online,
-    price: p.kind === "pass" ? "" : quoted ? "" : lowest === undefined ? PRICE_AT_VISIT : `${p.perZone ? "From " : ""}${money(lowest)}`,
+    price: p.kind === "pass" ? "" : quoted ? "" : lowest === undefined ? PRICE_AT_VISIT : hourly ? rule! : `${p.perZone ? "From " : ""}${money(lowest)}`,
+    ...(rule && !quoted && p.kind !== "pass" ? { rule } : {}),
+    ...(hourly ? { hourly: true } : {}),
     ...(first && !quoted ? { length: lengthWords(first.slotMinutes) } : {}),
     ...(first ? { included: includedWords(first.description) } : {}),
     kind: online === "quote" ? "quote" : p.kind === "quote" ? "day" : p.kind,
