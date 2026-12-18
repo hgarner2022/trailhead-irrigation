@@ -72,6 +72,36 @@ export const PhonePeopleTimeOff: Story = {
   },
 }
 
+// One person with a start point already found, one with none (their day is costed from Erie).
+const withStart: AdminData = {
+  ...data,
+  settings: { ...data.settings, people: data.settings.people.map((p) => (p.id === "person_truck-1" ? { ...p, startAddress: "480 Briggs St, Erie, CO 80516", startPointFound: true } : p)) },
+}
+
+/** Each person's Start point: Ryan's found address, Tech Two's empty box; picking from the type-ahead marks one unsaved change and says the address is found after Save. */
+export const PeopleStartPoint: Story = {
+  args: { data: withStart },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByRole("combobox", { name: "Ryan Garner start point" })).toHaveValue("480 Briggs St, Erie, CO 80516")
+    const box = await canvas.findByRole("combobox", { name: "Tech Two start point" })
+    await userEvent.type(box, "480 Briggs")
+    await userEvent.click(await canvas.findByRole("option", { name: /480 Briggs St/ }, { timeout: 5000 }))
+    await expect(box).toHaveValue("480 Briggs St, Erie, CO 80516")
+    await expect(await canvas.findByText("Found after Save. Until then, the Schedule counts their drive from Erie.")).toBeInTheDocument()
+    await expect(await canvas.findByText(/1 unsaved change/)).toBeInTheDocument()
+  },
+}
+
+/** The same at a phone width. */
+export const PhonePeopleStartPoint: Story = {
+  args: { data: withStart, defaultTab: "people" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("combobox", { name: "Ryan Garner start point" })).toBeInTheDocument()
+  },
+}
+
 /** The Services tab: the catalogue with what each visit includes, the price rule, minutes, taxable and active. */
 export const Services: Story = {
   args: { defaultTab: "services" },

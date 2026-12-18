@@ -42,6 +42,22 @@ export function setPersonText(state: SettingsState, personId: string, field: Per
   return record(state, actor, `${person.name} ${TEXT_WORDS[field]}`, person[field] || "None", value || "None", replacePerson(state.settings, next))
 }
 
+/**
+ * Where a person's day starts (Settings, People, "Start point"): an address picked from the type-ahead or typed; a blank clears it (their day is then
+ * costed from Erie). The point is looked up after Save, so a new address reads as not found until then.
+ */
+export function setStartAddress(state: SettingsState, personId: string, raw: string, actor: Actor): SettingsState {
+  const person = personOf(state, personId)
+  if (!person) return state
+  const value = raw.trim().replace(/\s+/g, " ")
+  if (value.length > TEXT_MAX.startAddress || value === (person.startAddress ?? "")) return state
+  const next = { ...person }
+  delete next.startPointFound
+  if (value) next.startAddress = value
+  else delete next.startAddress
+  return record(state, actor, `${person.name} start point`, person.startAddress || "None", value || "None", replacePerson(state.settings, next))
+}
+
 /** The last admin stays an admin: a change that would leave none is refused. */
 export function setPersonRole(state: SettingsState, personId: string, role: PersonRole, actor: Actor): SettingsState {
   const person = personOf(state, personId)

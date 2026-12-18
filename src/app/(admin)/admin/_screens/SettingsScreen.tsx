@@ -23,6 +23,8 @@ import { ApiKeys } from "./settings-tabs/ApiKeys"
 import { messageProblems } from "./settings-messages"
 import { Messages } from "./settings-tabs/Messages"
 import { People, type PeopleTimeOff } from "./settings-tabs/People"
+import { googlePlaces } from "@/lib/places/google"
+import { fixturePlaces } from "@/lib/places/fixture"
 import { peopleProblems } from "./settings-people"
 import { Services } from "./settings-tabs/Services"
 import type { Apply } from "./settings-tabs/fields"
@@ -58,6 +60,8 @@ export interface SettingsScreenProps {
   timeOff?: PeopleTimeOff
   /** the live time off: Add and Remove, server actions in the app. The rows come from `data.timeOff`. Without them (and without `timeOff`) People draws no Time off row. */
   timeOffActions?: TimeOffActions
+  /** where People's Start point type-ahead asks: Google Places behind /api/places on the live page, the fixture addresses in the catalog */
+  places?: "google" | "fixture"
 }
 
 export interface SettingsActions {
@@ -74,7 +78,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "keys", label: "API keys" },
 ]
 
-export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions }: SettingsScreenProps) {
+export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture" }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
   const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
     // the live data carries each service's checklist (the saved template, else the default); the catalogue's fixtures carry the default
@@ -205,7 +209,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           </Button>
           <TabsContent value="people">
             <fieldset disabled={readOnly} className="min-w-0">
-              <People state={shown} apply={apply} timeOff={timeOff} />
+              <People state={shown} apply={apply} timeOff={timeOff} places={places === "google" ? googlePlaces : fixturePlaces} />
             </fieldset>
           </TabsContent>
           <TabsContent value="services">

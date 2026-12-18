@@ -21,5 +21,5 @@ export default async function SettingsPage() {
   // Settings (services, billing, messages, API keys, people and roles) is admin-only: a tech is sent Home, and the API refuses the calls too.
   if (!isAdminRole(principal.role)) redirect("/admin")
   const [data, keys] = await Promise.all([getAdminData("live"), loadKeys(principal)])
-  return <SettingsScreen data={data} today={new Date().toISOString()} who={principal.email} keys={keys} actions={actions} timeOffActions={timeOffActions} />
+  return <SettingsScreen data={data} today={new Date().toISOString()} who={principal.email} keys={keys} actions={actions} timeOffActions={timeOffActions} places="google" />
 }

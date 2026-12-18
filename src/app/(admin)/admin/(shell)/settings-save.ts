@@ -31,7 +31,7 @@ export function settingsProblems(after: OrganizationSettings): string[] {
     if (p.workingDays.length === 0) problems.push(`Give ${who} at least one working day.`)
     if (!hoursInOrder(hoursOf(p).start, hoursOf(p).end)) problems.push(`${who}'s day ends after it starts.`)
     for (const [field, max] of Object.entries(TEXT_MAX) as [keyof typeof TEXT_MAX, number][])
-      if ((p[field] ?? "").length > max) problems.push(`${who}'s ${field === "jobberUserId" ? "Jobber user" : field} is longer than ${max} characters.`)
+      if ((p[field] ?? "").length > max) problems.push(`${who}'s ${field === "jobberUserId" ? "Jobber user" : field === "startAddress" ? "start point" : field} is longer than ${max} characters.`)
   }
   problems.push(...messageProblems(after))
   const season = after.seasonPass ? seasonPassProblem(after.seasonPass) : null
@@ -51,11 +51,12 @@ export function settingsProblems(after: OrganizationSettings): string[] {
 const personFields = (p: Person) => ({
   name: p.name, initials: p.initials, email: p.email ?? null, phone: p.phone ?? null, role: p.role, truck: p.truck ?? null, jobberUserId: p.jobberUserId ?? null,
   workingDays: p.workingDays, capacityByKind: p.capacityByKind, seasonStart: p.seasonStart ?? null, seasonEnd: p.seasonEnd ?? null,
-  hoursStart: p.hoursStart ?? null, hoursEnd: p.hoursEnd ?? null,
+  hoursStart: p.hoursStart ?? null, hoursEnd: p.hoursEnd ?? null, startAddress: p.startAddress ?? null,
 })
 const apiFields = (p: PersonOut) => ({
   name: p.name, initials: p.initials, email: p.email, phone: p.phone, role: p.role, truck: p.truck, jobberUserId: p.jobberUserId,
   workingDays: p.workingDays, capacityByKind: p.capacityByKind, seasonStart: p.seasonStart, seasonEnd: p.seasonEnd, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd,
+  startAddress: p.startAddress ?? null,
 })
 /** One people.update, then a check that the row the API read back is the one sent: a save that did not take is an error the screen shows, never "Saved". */
 async function updateOnePerson(ctx: Ctx, p: Person): Promise<void> {

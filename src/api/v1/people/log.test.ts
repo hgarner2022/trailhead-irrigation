@@ -8,7 +8,7 @@ import { personLeaves } from "./log"
 const row = (over: Partial<PersonRow> = {}): PersonRow =>
   ({
     id: "p1", organizationId: "o", name: "Hannahn.garner", initials: "HA", email: "h@example.com", phone: null, role: "admin", truck: null, jobberUserId: null, calendarFeedUrl: null,
-    workingDays: ["mon", "tue"], capacityByKind: { "turn-on": 8, inspection: 8, blowout: 10, repair: 4, other: 2 }, seasonStart: null, seasonEnd: null, hoursStart: null, hoursEnd: null, active: true,
+    workingDays: ["mon", "tue"], capacityByKind: { "turn-on": 8, inspection: 8, blowout: 10, repair: 4, other: 2 }, seasonStart: null, seasonEnd: null, hoursStart: null, hoursEnd: null, startAddress: null, startLat: null, startLng: null, active: true,
     createdAt: new Date(0), updatedAt: new Date(0), ...over,
   }) as PersonRow
 
@@ -33,5 +33,10 @@ describe("personLeaves", () => {
       { field: "Hannahn.garner most turn-ons per day", from: "8", to: "9" },
       { field: "Hannahn.garner season from", from: "All year", to: "2027-04-01" },
     ])
+  })
+  it("says a start point by its address, None when cleared, and never its looked-up point", () => {
+    expect(personLeaves(row(), row({ startAddress: "1 Main St, Longmont, CO" }))).toEqual([{ field: "Hannahn.garner start point", from: "None", to: "1 Main St, Longmont, CO" }])
+    expect(personLeaves(row({ startAddress: "1 Main St, Longmont, CO" }), row())).toEqual([{ field: "Hannahn.garner start point", from: "1 Main St, Longmont, CO", to: "None" }])
+    expect(personLeaves(row({ startAddress: "1 Main St" }), row({ startAddress: "1 Main St", startLat: 40.1, startLng: -105.1 }))).toEqual([])
   })
 })

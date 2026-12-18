@@ -267,6 +267,13 @@
       "when": 1797523428010,
       "tag": "0037_quote_deposit",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797548942126,
+      "tag": "0038_person_start_point",
+      "breakpoints": true
     }
   ]
 }

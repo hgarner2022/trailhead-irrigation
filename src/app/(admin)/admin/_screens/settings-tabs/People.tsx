@@ -14,7 +14,10 @@ import { WEEKDAYS } from "@/lib/admin/calendar"
 import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
 import type { CapacityKind, Person, PersonRole, Weekday } from "@/lib/admin/types"
 import { KIND_PLURALS, MAX_CAPACITY, type SettingsState } from "../settings-model"
-import { addPerson, removePerson, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setTakesVisits, toggleWorkingDay } from "../settings-people"
+import { addPerson, removePerson, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setStartAddress, setTakesVisits, toggleWorkingDay } from "../settings-people"
+import type { PlaceProvider } from "@/lib/places"
+import { fixturePlaces } from "@/lib/places/fixture"
+import { StartPointField } from "./StartPointField"
 import { CommitInput, ConfirmButton, TAP_TARGET, type Apply } from "./fields"
 import { SelectField } from "@/components/blocks/SelectField"
 
@@ -62,7 +65,11 @@ function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
   )
 }
 
-function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply; timeOff?: PeopleTimeOff }) {
+/** The hint under Start point: what it is for, and while a new address waits for its lookup (after Save) or was not found, that Erie still stands in. */
+const startHint = (person: Person) =>
+  person.startAddress && !person.startPointFound ? "Found after Save. Until then, the Schedule counts their drive from Erie." : "Where their day starts. The Schedule counts the drive from here; with none, from Erie."
+
+function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply: Apply; timeOff?: PeopleTimeOff; places: PlaceProvider }) {
   const { name } = person
   const hours = hoursOf(person)
   return (
@@ -107,6 +114,9 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
           <TimeField label={`${name} day ends`} value={hours.end} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursEnd", v, a))} />
         </div>
       </FormRow>
+      <FormRow label="Start point" inline className="lg:col-span-2" hint={startHint(person)}>
+        <StartPointField name={name} value={person.startAddress ?? ""} provider={places} onCommit={(v) => apply((s, a) => setStartAddress(s, person.id, v, a))} />
+      </FormRow>
       {timeOff && <TimeOffRow person={person} t={timeOff} />}
       <FormRow label="Most per day, by kind" inline className="lg:col-span-2" htmlFor={`${person.id}-most-turn-on`} hint="The most of each kind in one day. 0 means this person takes none of that kind.">
         <div className="grid max-w-md grid-cols-2 gap-3 sm:grid-cols-4">
@@ -143,7 +153,7 @@ function PersonFacts({ person, apply, timeOff }: { person: Person; apply: Apply;
   )
 }
 
-export function People({ state, apply, timeOff }: { state: SettingsState; apply: Apply; timeOff?: PeopleTimeOff }) {
+export function People({ state, apply, timeOff, places = fixturePlaces }: { state: SettingsState; apply: Apply; timeOff?: PeopleTimeOff; places?: PlaceProvider }) {
   const { people } = state.settings
   return (
     <SettingsList
@@ -170,7 +180,7 @@ export function People({ state, apply, timeOff }: { state: SettingsState; apply:
             onConfirm={() => apply((s, a) => removePerson(s, person.id, a))}
           />
         ),
-        children: <PersonFacts person={person} apply={apply} timeOff={timeOff} />,
+        children: <PersonFacts person={person} apply={apply} timeOff={timeOff} places={places} />,
       }))}
     />
   )

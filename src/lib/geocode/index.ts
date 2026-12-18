@@ -34,6 +34,32 @@ export async function enqueueGeocode(db: Database, organizationId: string, prope
   return enqueue(db, organizationId, "geocode", propertyId, { propertyId }, runAfter)
 }
 
+/** The lookup query for a person's start address: the address as written, with the state added when it does not name one. */
+export const startAddressQuery = (address: string) => (/\b(CO|Colorado)\b/i.test(address) ? address : `${address}, CO, USA`)
+
+/**
+ * Queue the lookup of a person's start address (Settings, People, Start point) on the same `geocode` task a property uses. The key is new for each change,
+ * so a later edit is looked up again; the task looks up only the address the person still has.
+ */
+export async function enqueuePersonStartGeocode(db: Database, organizationId: string, personId: string, address: string, now = new Date()) {
+  return enqueue(db, organizationId, "geocode", `person-start:${personId}:${crypto.randomUUID()}`, { personId, address }, now)
+}
+
+/**
+ * Look up a person's start address the way a property is looked up (Google Places first when the site has its key, Nominatim otherwise or on a miss)
+ * and keep the point on the person. An address the person no longer has (edited again since it was queued) is skipped. A miss leaves the point empty, so
+ * the scheduler keeps starting their day from Erie. Returns the point, or null.
+ */
+export async function geocodePersonStart(db: Database, personId: string, address: string, deps: NominatimDeps & { places?: (query: string) => Promise<{ lat: number; lng: number } | null> } = {}) {
+  const [p] = await db.select({ startAddress: s.person.startAddress }).from(s.person).where(eq(s.person.id, personId))
+  if (!p || !p.startAddress || p.startAddress !== address) return null
+  const query = startAddressQuery(address)
+  const point = (deps.places ? await deps.places(query) : null) ?? (await searchAddress(query, deps))
+  // written only while the address is still the one looked up
+  await db.update(s.person).set({ startLat: point?.lat ?? null, startLng: point?.lng ?? null }).where(and(eq(s.person.id, personId), eq(s.person.startAddress, address)))
+  return point
+}
+
 /** The most properties one cron pass queues for a first lookup. */
 export const GEOCODE_BACKFILL_LIMIT = 50
 

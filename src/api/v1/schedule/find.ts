@@ -12,7 +12,7 @@ import { findTimeRows, FIND_LIMIT_DEFAULT, FIND_LIMIT_MAX } from "@/lib/scheduli
 import { placementProblems, type Conflict } from "@/lib/scheduling/placement"
 import type { OfferPerson } from "@/lib/scheduling/offer"
 import { holderOf } from "@/lib/scheduling/server/holds"
-import { loadOfferInputs, serviceForOffer } from "@/lib/scheduling/server/offers"
+import { loadOfferInputs, offerPersonOf, serviceForOffer } from "@/lib/scheduling/server/offers"
 import { defaultMinutes } from "@/lib/scheduling/types"
 
 /** One problem a place has, in the engine design's words (section 6). */
@@ -27,7 +27,7 @@ const mountainMinute = (at: Date): number => {
   return Number(p.hour) * 60 + Number(p.minute)
 }
 
-const offerPerson =(p: PersonRow): OfferPerson => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd, capsByKind: p.capacityByKind, active: p.active, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null })
+const offerPerson = (p: PersonRow): OfferPerson => offerPersonOf(p)
 
 /** The place a find or a check is about: a property by id, or a town (with a point when given); a visit supplies its own property when none is named. */
 async function placeOf(ctx: Ctx, input: { propertyId?: string; customerId?: string; visitId?: string; town?: string; lat?: number; lng?: number }) {
