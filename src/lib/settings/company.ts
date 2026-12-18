@@ -1,0 +1,98 @@
+import type { CompanySettings } from "@/lib/admin/types"
+import { formatPhone, normalizePhone } from "@/lib/format/contact"
+import { emailProblem } from "@/lib/email-check"
+import { DEFAULT_COMPANY } from "./defaults"
+
+// The business's own details (Settings, Company settings; Dec 18 2026, the owner: "All this should be back-end data. All these things can change."), read in ONE place. The saved
+// `settings.company` (no migration: a key in the organization's settings JSON) is laid over the seed (`DEFAULT_COMPANY`), field by field, so a row that never saved it, or a field that
+// fails its rule, reads today's values and every message, page and button says what it said before. Pure, no I/O: the server loader is `loadCompany`
+// (src/lib/settings/server/company.ts), the client screens read it through `useCompany` (src/components/blocks/company-context.tsx).
+
+export type CompanyField = keyof CompanySettings
+
+/** The company as every reader takes it: the saved fields over the seed, and the forms a sentence, a link and a footer print. */
+export interface Company extends CompanySettings {
+  /** "(970) 692-7270" */
+  phoneDisplay: string
+  /** "tel:9706927270" */
+  phoneTel: string
+  /** "sms:9706927270": opens the customer's messages to the company */
+  phoneSms: string
+  /** "137 Morgan Circle North, Erie, CO 80516" */
+  addressLine: string
+}
+
+const tenDigits = (e164: string) => e164.replace(/\D/g, "").slice(-10)
+
+/** Why a value cannot be saved for this field, in words already used in this repo; null when it can. */
+export function companyProblem(field: CompanyField, raw: unknown): string | null {
+  if (typeof raw !== "string") return "That value is not valid"
+  const value = raw.trim()
+  if (field === "phone") return normalizePhone(value) ? null : "A phone number has ten digits. Check yours."
+  if (field === "email") return emailProblem(value)
+  if (field === "state") return /^[A-Za-z]{2}$/.test(value) ? null : "That value is not valid"
+  if (field === "zip") return /^\d{5}(-\d{4})?$/.test(value) ? null : "That value is not valid"
+  return value.length > 0 && value.length <= 120 ? null : "That value is not valid"
+}
+
+/** A field as it is stored: the phone in E.164, the email lower case, the state in capitals, the rest trimmed. */
+export function cleanCompanyField(field: CompanyField, raw: string): string {
+  const value = raw.trim().replace(/\s+/g, " ")
+  if (field === "phone") return normalizePhone(value) ?? value
+  if (field === "email") return value.toLowerCase()
+  if (field === "state") return value.toUpperCase()
+  return value
+}
+
+/** The saved details over the seed: a field missing or failing its rule reads the seed's. */
+export function companyOf(saved?: Partial<CompanySettings> | null): Company {
+  const pick = (field: CompanyField) => {
+    const v = saved?.[field]
+    return typeof v === "string" && !companyProblem(field, v) ? cleanCompanyField(field, v) : DEFAULT_COMPANY[field]
+  }
+  const c: CompanySettings = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName") }
+  const digits = tenDigits(c.phone)
+  return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${digits}`, phoneSms: `sms:${digits}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
+}
+
+/** The company at the seed's values: what a story, a test and a page with no database read. */
+export const DEFAULT_COMPANY_DETAILS: Company = companyOf()
+
+/** The stored shape of a company, without the printed forms. */
+export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName })
+
+/** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name borrows People's "Name". */
+export const COMPANY_WORDS: Record<CompanyField, string> = {
+  name: "Company name",
+  phone: "Phone number",
+  email: "Email address",
+  street: "Street 1",
+  city: "City",
+  state: "State",
+  zip: "Zip code",
+  contactName: "Name",
+}
+
+/** A field's value as the change log prints it. */
+export const companyValueWords = (field: CompanyField, value: string) => (field === "phone" ? formatPhone(value) : value)
+
+// ---- the sentences that carry the details, worded exactly as they were typed before ------------------------------------------------
+
+/** "Text or call Ryan at (970) 692-7270." */
+export const callLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Text or call ${c.contactName} at ${c.phoneDisplay}.`
+/** "Need to change it? Text Ryan at (970) 692-7270.": the day-before text and email, past the online cut-off. */
+export const textLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Need to change it? Text ${c.contactName} at ${c.phoneDisplay}.`
+/** "Call Ryan at (970) 692-7270." */
+export const callAtLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Call ${c.contactName} at ${c.phoneDisplay}.`
+/** "Text Ryan", the button that opens the customer's messages. */
+export const textName = (c: Company = DEFAULT_COMPANY_DETAILS) => `Text ${c.contactName}`
+/** "Call Ryan", the button that dials. */
+export const callName = (c: Company = DEFAULT_COMPANY_DETAILS) => `Call ${c.contactName}`
+/** "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270." */
+export const saveFailedLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `We couldn't save that. Try again. ${callLine(c)}`
+
+/** "We couldn't open the card form. Try again. Text or call Ryan at (970) 692-7270." (the pay page and a quote's deposit) */
+export const noCardFormLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `We couldn't open the card form. Try again. ${callLine(c)}`
+
+/** "We couldn't find this invoice. Text or call Ryan at (970) 692-7270." (the pay page) */
+export const noInvoiceLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `We couldn't find this invoice. ${callLine(c)}`

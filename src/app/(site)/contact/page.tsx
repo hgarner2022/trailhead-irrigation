@@ -1,5 +1,6 @@
 "use client"
 
+import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -192,9 +193,9 @@ export default function ContactPage() {
                   <ContactItem
                     icon={Mail}
                     label="Email"
-                    href="mailto:ryan@trailheadirrigation.com"
+                    href={`mailto:${DEFAULT_COMPANY_DETAILS.email}`}
                   >
-                    ryan@trailheadirrigation.com
+                    {DEFAULT_COMPANY_DETAILS.email}
                   </ContactItem>
                   <ContactItem icon={MapPin} label="Service area">
                     Erie, Longmont, Louisville, Lafayette, Firestone, Broomfield and Weld County, CO

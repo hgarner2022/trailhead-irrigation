@@ -13,7 +13,8 @@ import { signPhotoGrant } from "@/lib/messaging/tokens"
 import { PHOTO_GRANT_MINUTES, PHOTO_WORDS } from "@/lib/photos/rules"
 import { photosConfigured } from "@/lib/photos/store"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
-import { PHONE_DISPLAY } from "@/lib/nav"
+import { callAtLine, type Company } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { googleCalendarUrl } from "@/emails/calendar"
 import { readAppUrl } from "@/lib/env"
 import { brandWords, loadVisitFacts } from "@/lib/messaging/data"
@@ -23,17 +24,19 @@ import type { BookedVisitFacts, BookRequest, BookResult, PassBookRequest, Reques
 
 // What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
 
-export const GENERIC = `Something went wrong. Call Ryan at ${PHONE_DISPLAY}.`
+/** "Something went wrong. Call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings); `GENERIC` is the seed's. */
+export const genericLine = (company?: Company) => `Something went wrong. ${callAtLine(company)}`
+export const GENERIC = genericLine()
 
 /** The sentence for a refusal: the app's own sentence when the handler gave one the customer can act on, else the generic line with Ryan's number. */
-export function problemWords(error: unknown): string {
+export function problemWords(error: unknown, company?: Company): string {
   if (error instanceof ApiError && ["unprocessable", "rate_limited", "conflict"].includes(error.code)) return error.message
-  return GENERIC
+  return genericLine(company)
 }
 
 /** A refused booking for the screen: the sentence, and `slot-taken` when the time is gone (the form goes back to the day step with fresh offers, as the Season Pass checkout does). */
-export function refusal(error: unknown): Extract<BookResult, { ok: false }> {
-  const message = problemWords(error)
+export function refusal(error: unknown, company?: Company): Extract<BookResult, { ok: false }> {
+  const message = problemWords(error, company)
   return message === SLOT_REFUSAL ? { ok: false, message, problem: "slot-taken" } : { ok: false, message }
 }
 
@@ -46,7 +49,7 @@ async function bookedVisit(ctx: Ctx, visitId: string, kind: string): Promise<Boo
   try {
     const facts = await loadVisitFacts(ctx.db, visitId, readAppUrl())
     if (!facts) return null
-    return { kind, who: facts.who ?? null, calendar: { googleHref: googleCalendarUrl(facts), icsHref: facts.icsUrl } }
+    return { kind, who: facts.who ?? null, calendar: { googleHref: googleCalendarUrl(facts, await loadCompany(ctx.db, ctx.organizationId)), icsHref: facts.icsUrl } }
   } catch {
     return null
   }
@@ -108,7 +111,7 @@ export async function beginBookingCard(ctx: Ctx, q: { clientKey: string; email: 
     const out = await callApi(ctx, bookingsCardSession, { clientKey: q.clientKey, contact: { email: q.email, firstName: q.firstName, lastName: q.lastName } })
     return { ok: true, ...out }
   } catch (error) {
-    return { ok: false, message: problemWords(error) }
+    return { ok: false, message: problemWords(error, await loadCompany(ctx.db, ctx.organizationId)) }
   }
 }
 
@@ -148,7 +151,7 @@ export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, s
     const grant = out.status === "booked" ? await visitGrant(ctx, out.visitId, r.email) : grantFor(ctx, { kind: "request", id: out.requestId })
     return grant ? { ok: true, photoGrant: grant, ...facts } : { ok: true, ...facts }
   } catch (error) {
-    return refusal(error)
+    return refusal(error, await loadCompany(ctx.db, ctx.organizationId))
   }
 }
 
@@ -195,7 +198,7 @@ export async function makeRequest(ctx: Ctx, r: RequestSend, clientKey: string, w
     const grant = withPhotos ? grantFor(ctx, { kind: "request", id: out.id }) : undefined
     return grant ? { ok: true, photoGrant: grant } : { ok: true }
   } catch (error) {
-    return { ok: false, message: problemWords(error) }
+    return { ok: false, message: problemWords(error, await loadCompany(ctx.db, ctx.organizationId)) }
   }
 }
 
@@ -250,7 +253,7 @@ export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: s
     const grant = withPhotos && first ? await visitGrant(ctx, first, r.email) : undefined
     return grant ? { ok: true, photoGrant: grant, ...facts } : { ok: true, ...facts }
   } catch (error) {
-    return refusal(error)
+    return refusal(error, await loadCompany(ctx.db, ctx.organizationId))
   }
 }
 

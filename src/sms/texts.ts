@@ -6,7 +6,8 @@
 // reminder is what the office may edit (`bodyOf` in src/emails/editable.ts); everything else here is locked.
 import { visitCancelledMoney } from "@/emails/account-messages"
 import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"
-import { ACCOUNT_NAME, BUSINESS, TEXT_RYAN_LINE, monthDay, noteLine, shortDay, timeText } from "@/emails/format"
+import { ACCOUNT_NAME, businessOf, monthDay, noteLine, shortDay, timeText, type Company } from "@/emails/format"
+import { callLine, textLine } from "@/lib/settings/company"
 import type { CanceledByUsData } from "@/emails/account-messages"
 import { bodyOf, fillTemplate, type EditableMessage, type Overrides } from "@/emails/editable"
 import type { InvoiceData, QuoteData, VisitCancelledData, VisitData } from "@/emails/types"
@@ -19,6 +20,8 @@ export interface TextOptions {
   optOut?: boolean
   /** saved words from Settings › Messages */
   templates?: Overrides
+  /** the business's details (Settings, Company settings), read when the text is queued; absent reads the seed */
+  company?: Company
 }
 
 const tail = (o?: TextOptions) => (o?.optOut === false ? "" : ` ${OPT_OUT}`)
@@ -32,9 +35,10 @@ export const lastChangeDay = (day: string, days?: number) => shortDay(mountainDa
  * "Doesn't work? Pick another day:"; the two-weeks-out text adds the last day to change online; the day-before text says "Need to change it? Text Ryan"
  * (the cut-off has passed by then); on my way says "See your visit:". Without a signed link (an older row) it is the plain account link.
  */
-const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accountUrl: string, asked = false) => {
+const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accountUrl: string, asked = false, company?: Company) => {
   const url = v.visitUrl
-  if (key === "day-before") return url ? `${TEXT_RYAN_LINE} See your visit: ${url}` : `${TEXT_RYAN_LINE} Your ${ACCOUNT_NAME}: ${accountUrl}`
+  const line = textLine(businessOf(company).company)
+  if (key === "day-before") return url ? `${line} See your visit: ${url}` : `${line} Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (!url) return `Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (key === "on-the-way") return `See your visit: ${url}`
   if (asked) return `Reply YES or pick another day: ${url}`
@@ -51,7 +55,7 @@ const visitText = (key: EditableMessage["key"], d: VisitData, o?: TextOptions) =
   let middle = sameDay && v.startTime ? `your ${v.name} is still ${shortDay(v.day)}, now at ${timeText(v.startTime)}.` : fillTemplate(bodyOf(o?.templates, key, "sms"), { service: v.name, address: v.address, day: shortDay(v.day), time: v.startTime ? timeText(v.startTime) : null, who: v.who })
   if (asked && !sameDay) middle = middle.replace(/\s*Another day\?\s*$/, "")
   const note = key === "date-moved" ? noteLine(v.note) : ""
-  return `Trailhead: ${middle}${note ? ` ${note}` : ""} ${visitLinkTail(key, v, d.accountUrl, asked)}${tail(o)}`
+  return `Trailhead: ${middle}${note ? ` ${note}` : ""} ${visitLinkTail(key, v, d.accountUrl, asked, o?.company)}${tail(o)}`
 }
 
 export const dateSetText = (d: VisitData, o?: TextOptions) => visitText("date-set", d, o)
@@ -73,7 +77,7 @@ export const visitCancelledText = (d: VisitCancelledData, o?: TextOptions) => `T
 /** The text after the office cancels a visit (docs/plans/2026-11-20-customer-messages-inventory.md row 8): the fact, what was and was not charged, Ryan's one line when he typed one, the phone and the visit's link. Not edited by the office. */
 export const visitCancelledByUsText = (d: CanceledByUsData, o?: TextOptions) => {
   const note = noteLine(d.note)
-  return `Trailhead: your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled. ${visitCancelledMoney(d.paid)}${note ? ` ${note}` : ""} Text or call Ryan at ${BUSINESS.phone}. See your visit: ${d.visitUrl}${tail(o)}`
+  return `Trailhead: your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled. ${visitCancelledMoney(d.paid)}${note ? ` ${note}` : ""} ${callLine(businessOf(o?.company).company)} See your visit: ${d.visitUrl}${tail(o)}`
 }
 
 const dollarsOf = (n: number) => `$${n.toLocaleString("en-US")}`

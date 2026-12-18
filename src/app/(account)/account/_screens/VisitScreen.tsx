@@ -6,6 +6,7 @@ import type { TimingKind } from "@/lib/portal/preference-words"
 import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
 import type { PhotoItem } from "@/lib/photos/types"
 import { visitPageOf } from "@/lib/portal/visit-page"
+import type { Company } from "@/lib/settings/company"
 import { VisitPhotos, type VisitPhotosProps } from "./VisitPhotos"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
@@ -20,6 +21,8 @@ export interface VisitScreenProps extends VisitActions {
   job: PortalJobType
   visitId: string
   today: string
+  /** the business's details (Settings, Company settings) for the Text Ryan link; the seed's when absent */
+  company?: Company
   /** the days `visits.areaDays` offers, up to five */
   days?: string[]
   /** with slots: the booked start of each visit ("10:30"), and the open days with their times for Reschedule */
@@ -33,11 +36,11 @@ export interface VisitScreenProps extends VisitActions {
   photos?: { items: PhotoItem[]; configured: boolean; link?: string; onAdd: VisitPhotosProps["onAdd"]; onRemove?: VisitPhotosProps["onRemove"] }
 }
 
-export function VisitScreen({ customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel }: VisitScreenProps) {
+export function VisitScreen({ company, customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel }: VisitScreenProps) {
   const visit = job.visits.find((v) => v.id === visitId)
   if (!visit) return null
   const start = visit.window ? undefined : times?.[visit.id]
-  const page = withBookedTime(visitPageOf(job, visit, customer, today), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
+  const page = withBookedTime(visitPageOf(job, visit, customer, today, company), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
   // while we ask for this visit's timing, the banner above says when it is scheduled; the line under the band would say it a second time (as Home does, Nov 30 2026)
   const model = ask ? { ...page, dayDetail: null } : page
   const props = { job, visit, today, days, offers, currentStart: start ?? startOfPhrase(visit.window), textHref: model.textHref, onReschedule, onRescheduleTime, onHold, onCancel }

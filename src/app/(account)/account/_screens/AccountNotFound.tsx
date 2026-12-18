@@ -1,15 +1,19 @@
+"use client"
+
 import Link from "next/link"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { Button } from "@/components/ui/button"
 import { TextRyan } from "@/components/blocks/TextRyan"
-import { textRyanHref } from "@/lib/portal/words"
+import { useCompany } from "@/components/blocks/company-context"
 
 // What /account/* says when a visit (or receipt) cannot be opened (UX audit row 3): the account header comes from the account layout around it, this is the body. The way on is
-// the customer's visits, or Ryan. Pure render, server component.
+// the customer's visits, or Ryan. Pure render; a client component for the company's first name (`useCompany`).
 
-export const ACCOUNT_NOT_FOUND_LINE = "We can't open that visit. Go to your visits, or text Ryan."
+export const accountNotFoundLine = (name: string) => `We can't open that visit. Go to your visits, or text ${name}.`
+export const ACCOUNT_NOT_FOUND_LINE = accountNotFoundLine("Ryan")
 
 export function AccountNotFound() {
+  const company = useCompany()
   return (
     <main data-slot="account-not-found" className="mx-auto max-w-xl container-padding-x py-10">
       <EmptyState
@@ -17,13 +21,13 @@ export function AccountNotFound() {
         size="page"
         titleAs="h1"
         title="We can't open that"
-        line={ACCOUNT_NOT_FOUND_LINE}
+        line={accountNotFoundLine(company.contactName)}
         action={
           <div className="space-y-4">
             <Button asChild size="lg">
               <Link href="/account/visits">Go to your visits</Link>
             </Button>
-            <TextRyan textHref={textRyanHref("Hi Ryan, a link in my Trailhead account did not open.")} why={false} quiet />
+            <TextRyan message="a link in my Trailhead account did not open." why={false} quiet />
           </div>
         }
       />

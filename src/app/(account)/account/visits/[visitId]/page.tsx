@@ -1,4 +1,5 @@
 import "server-only"
+import { loadCompany } from "@/lib/settings/server/company"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -64,10 +65,11 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const visit = job?.visits.find((v) => v.id === visitId)
   if (!job || !visit) notFound()
   const offers = visit.reschedule === "yes" ? ((await loadTimeOffers(here, [visitId]))[visitId] ?? []) : undefined
+  const company = await loadCompany()
   // A booked visit adds to a calendar as an all-day event: its day is a promise, its window is a message.
   const calendar =
     visit.status === "scheduled" && visit.scheduledOn
-      ? { googleHref: googleCalendarUrl({ id: visit.id, name: visit.name.toLowerCase(), day: visit.scheduledOn, startTime: null, location: `${job.address}, ${job.town}`, icsUrl: "" }), icsHref: visitCalendarUrl(origin, visit.id) }
+      ? { googleHref: googleCalendarUrl({ id: visit.id, name: visit.name.toLowerCase(), day: visit.scheduledOn, startTime: null, location: `${job.address}, ${job.town}`, icsUrl: "" }, company), icsHref: visitCalendarUrl(origin, visit.id) }
       : undefined
   const onRescheduleTime = byLink ? changeMyTimeByLink.bind(null, t!) : changeMyTime
   // a link may call only the handlers marked for it, and holding a time is not one: a link's pick still checks the time is open
@@ -81,7 +83,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const photos = { items: photoItems, configured: photosConfigured(), onAdd: byLink ? addMyPhotoByLink.bind(null, t!) : addMyPhoto, ...(byLink ? { link: t! } : { onRemove: removeMyPhoto }) }
   return (
     <>
-      <VisitScreen customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
+      <VisitScreen company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
       {byLink && (
         <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">

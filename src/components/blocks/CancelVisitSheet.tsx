@@ -1,5 +1,8 @@
 "use client"
 
+import { textRyanBody, textRyanHref } from "@/lib/portal/words"
+import { useCompany } from "./company-context"
+import { textName } from "@/lib/settings/company"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -21,15 +24,19 @@ export interface CancelVisitSheetProps {
   dayWords: string
   /** what is and is not charged, from `cancelConsequence` */
   consequence: string
-  /** the `sms:` link for "Text Ryan to add it back" */
-  textHref: string
+  /** the `sms:` link for "Text Ryan to add it back"; or give `textAbout` and the link is built here with the company's phone and first name */
+  textHref?: string
+  /** who, where and what the text names (`textRyanBody`), for a screen with no company in hand */
+  textAbout?: Parameters<typeof textRyanBody>[0]
   onCancel?: (reason: string) => SheetResult | Promise<SheetResult>
   className?: string
 }
 
 const FAILED = "We couldn't cancel that."
 
-export function CancelVisitSheet({ service, dayWords, consequence, textHref, onCancel, className }: CancelVisitSheetProps) {
+export function CancelVisitSheet({ service, dayWords, consequence, textHref: given, textAbout, onCancel, className }: CancelVisitSheetProps) {
+  const company = useCompany()
+  const textHref = given ?? (textAbout ? textRyanHref(textRyanBody(textAbout, company), company) : company.phoneSms)
   const [reason, setReason] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +73,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
               <DialogDescription className="text-base">
                 {`${CANCEL_CHANGED_MIND} `}
                 <a href={textHref} className="font-semibold text-primary-deep underline underline-offset-2">
-                  Text Ryan
+                  {textName(company)}
                 </a>
                 {` ${ADD_IT_BACK}`}
               </DialogDescription>
@@ -91,7 +98,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref, onC
             <p id="cancel-why-hint" className="-mt-2 type-meta text-muted-foreground">Optional.</p>
             {error && (
               <p role="alert" className="text-sm text-destructive">
-                {error === FAILED ? `${error} Try again, or text Ryan.` : error}
+                {error === FAILED ? `${error} Try again, or text ${company.contactName}.` : error}
               </p>
             )}
             <DialogFooter>

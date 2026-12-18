@@ -1,5 +1,7 @@
 "use client"
 
+import { useCompany } from "./company-context"
+import { callAtLine } from "@/lib/settings/company"
 import Image from "next/image"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -46,12 +48,14 @@ const COPY = {
   customer: {
     title: "Sign in to your account",
     lead: "Enter the email we have for you and we'll send you a link.",
-    denied: "We don't have that email. Call Ryan at (970) 692-7270.",
+    // the company's first name and phone (Settings, Company settings) are put in where the card is drawn
+    denied: "We don't have that email.",
   },
 } as const
 
 export function SignInCard({ audience, state = "form", email = "", action, retryHref, resendAction, className }: SignInCardProps) {
-  const copy = COPY[audience]
+  const company = useCompany()
+  const copy = audience === "customer" ? { ...COPY.customer, denied: `${COPY.customer.denied} ${callAtLine(company)}` } : COPY[audience]
   const [problem, setProblem] = useState<string | null>(null)
   const sent = state === "sent"
   const error = problem ?? (state === "denied" ? copy.denied : state === "failed" ? FAILED : null)

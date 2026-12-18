@@ -8,7 +8,7 @@ import { channelWords, receiptLine, type ContactChannel } from "@/lib/portal/cha
 import { photoCount } from "@/components/blocks/PhotoPicker"
 import { DAYS_FULL, clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { useCompany } from "@/components/blocks/company-context"
 import { fillTemplate } from "@/emails/editable"
 import { longDay } from "@/lib/portal/words"
 import { CARD_NONE, phoneWords } from "./booking-form-model"
@@ -94,6 +94,7 @@ export interface BookingBookedProps {
 }
 
 export function BookingBooked({ service, where, channel, phone, email, pick, photos, callback, quote, onOpenAccount, pass, card, visits }: BookingBookedProps) {
+  const company = useCompany()
   const sample = visits === undefined
   const whoOf = (kind?: string) => (sample ? "Ryan" : ((kind ? visits.find((v) => v.kind === kind) : visits[0])?.who ?? null))
   const links = (
@@ -148,9 +149,9 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
         </p>
         {quote && (
           <p data-slot="done-help" className="mt-4 text-base text-muted-foreground">
-            {"Questions? Call Ryan at "}
-            <a href={PHONE_TEL} className={LINK}>
-              {PHONE_DISPLAY}
+            {`Questions? Call ${company.contactName} at `}
+            <a href={company.phoneTel} className={LINK}>
+              {company.phoneDisplay}
             </a>
             .
           </p>

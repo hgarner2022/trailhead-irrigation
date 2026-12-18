@@ -6,7 +6,8 @@ import { MessageSquareText, Phone } from "lucide-react"
 import { Tick } from "@/components/blocks/Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { BUSINESS } from "@/emails/format"
+import { useCompany } from "@/components/blocks/company-context"
+import { callName, textName } from "@/lib/settings/company"
 import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 import { receiptPath } from "@/lib/portal/receipt-path"
 import { textRyanHref } from "@/lib/portal/words"
@@ -57,23 +58,24 @@ function Total({ quote, deposit = true }: { quote: QuoteView; deposit?: boolean 
 
 /** Text Ryan and Call Ryan: the way to a person, beside Approve and Decline. */
 function Reach({ quote }: { quote: QuoteView }) {
-  return <ReachButtons className="mt-3" text={`Hi Ryan, I have a question about quote ${quote.number} for ${quoteOf(quote)}.`} />
+  return <ReachButtons className="mt-3" text={`I have a question about quote ${quote.number} for ${quoteOf(quote)}.`} />
 }
 
 /** The two buttons, side by side: Text Ryan (with the words it opens with) and Call Ryan. */
 function ReachButtons({ text, className }: { text: string; className?: string }) {
+  const company = useCompany()
   return (
     <div data-slot="quote-reach" className={cn("grid grid-cols-2 gap-3", className)}>
       <Button asChild variant="outline" size="lg">
-        <a href={textRyanHref(text)}>
+        <a href={textRyanHref(`Hi ${company.contactName}, ${text}`, company)}>
           <MessageSquareText aria-hidden className="size-4" />
-          Text Ryan
+          {textName(company)}
         </a>
       </Button>
       <Button asChild variant="outline" size="lg">
-        <a href={BUSINESS.phoneTel}>
+        <a href={company.phoneTel}>
           <Phone aria-hidden className="size-4" />
-          Call Ryan
+          {callName(company)}
         </a>
       </Button>
     </div>
@@ -169,7 +171,7 @@ function Gone({ title, line, quote }: { title: string; line: string; quote: Quot
           <Button asChild size="lg" className="w-full">
             <a href="/account">Sign in</a>
           </Button>
-          <ReachButtons text="Hi Ryan, my quote link did not open." />
+          <ReachButtons text="my quote link did not open." />
         </div>
       )}
     </>
@@ -179,6 +181,7 @@ function Gone({ title, line, quote }: { title: string; line: string; quote: Quot
 const HEADLINE: Record<QuoteStatus, string> = { open: "Your quote", approved: "Your quote", declined: "Your quote", replaced: "Your quote", "old-link": "We can't open that quote" }
 
 export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, onDecline, onAddCard, addCard, pending, problem }: QuoteScreenProps) {
+  const name = useCompany().contactName
   return (
     <main data-slot="quote-screen" data-status={status} className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
       <Card className="h-fit w-full max-w-md">
@@ -193,8 +196,8 @@ export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, 
           {status === "open" && <Open quote={quote} onApprove={onApprove} onDecline={onDecline} pending={pending} problem={problem} />}
           {status === "approved" && <Approved quote={quote} depositPaid={depositPaid} cardSaved={cardSaved} onAddCard={onAddCard} addCard={addCard} />}
           {status === "declined" && <Declined quote={quote} />}
-          {status === "replaced" && <Gone title="This quote was replaced." line="Text Ryan or call Ryan with a question." quote={quote} />}
-          {status === "old-link" && <Gone title="This quote link is old or wrong." line="Sign in, or text or call Ryan." quote={null} />}
+          {status === "replaced" && <Gone title="This quote was replaced." line={`Text ${name} or call ${name} with a question.`} quote={quote} />}
+          {status === "old-link" && <Gone title="This quote link is old or wrong." line={`Sign in, or text or call ${name}.`} quote={null} />}
         </CardContent>
       </Card>
     </main>

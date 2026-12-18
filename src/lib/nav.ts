@@ -1,3 +1,4 @@
+import { DEFAULT_COMPANY_DETAILS, callLine } from "@/lib/settings/company"
 import { CITY_DATA } from "@/lib/city-data"
 
 // One source of truth for site navigation. The header renders it as
@@ -53,10 +54,14 @@ export const PRIMARY_LINKS: NavLink[] = [
   { label: "Blog", href: "/blog" },
 ]
 
-export const PHONE_DISPLAY = "(970) 692-7270"
-export const PHONE_TEL = "tel:9706927270"
-/** The one line that sends a customer to Ryan by phone, used wherever a customer is told to call or text. */
-export const CALL_LINE = `Text or call Ryan at ${PHONE_DISPLAY}.`
+/**
+ * The marketing site's phone, from the company's seed (`DEFAULT_COMPANY`, src/lib/settings/defaults.ts): the marketing pages are static and import no server code, so they read the seed
+ * and not what Settings, Company settings saved (the account, checkout, booking, texts and emails read the saved values through `loadCompany`).
+ */
+export const PHONE_DISPLAY = DEFAULT_COMPANY_DETAILS.phoneDisplay
+export const PHONE_TEL = DEFAULT_COMPANY_DETAILS.phoneTel
+/** The one line that sends a customer to Ryan by phone, used wherever a customer is told to call or text (`callLine(company)` where the saved company is in hand). */
+export const CALL_LINE = callLine()
 
 /**
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and

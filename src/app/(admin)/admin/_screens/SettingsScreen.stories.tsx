@@ -179,13 +179,37 @@ export const ApiKeys: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
+/** Company settings: the business's name, phone, email and address in Jobber's own labels, which every text, email and customer page reads. */
+export const Company: Story = {
+  args: { defaultTab: "company" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const phone = await canvas.findByRole("textbox", { name: "Phone number" })
+    await expect(phone).toHaveValue("(970) 692-7270")
+    await userEvent.clear(phone)
+    await userEvent.type(phone, "303-555-0199")
+    await userEvent.tab()
+    await expect(phone).toHaveValue("(303) 555-0199")
+    await expect(await canvas.findByText("1 unsaved change")).toBeInTheDocument()
+  },
+}
+
+/** On a phone, Company settings open, with "Settings" to go back. */
+export const PhoneCompany: Story = {
+  args: { defaultTab: "company" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("textbox", { name: "Zip code" })).toHaveValue("80516")
+  },
+}
+
 /** Seven changes already logged, newest first under the tabs. */
 export const WithChanges: Story = {
   args: { data: { ...data, settingsChanges: [...data.settingsChanges, ...more] } },
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
-/** On a phone Settings is a list of its five entries; pressing one opens it with a way back. */
+/** On a phone Settings is a list of its six entries; pressing one opens it with a way back. */
 export const Phone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
 }

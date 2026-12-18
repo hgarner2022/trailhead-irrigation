@@ -1,6 +1,7 @@
 import { googleCalendarUrl } from "./calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "./editable"
-import { ACCOUNT_NAME, BUSINESS, RYAN_DOES, TEXT_RYAN_LINE, longDay, noteLine, timeText, whenText, whoIsComing } from "./format"
+import { ACCOUNT_NAME, RYAN_DOES, businessOf, longDay, noteLine, timeText, whenText, whoIsComing, type Company } from "./format"
+import { textLine, textName } from "@/lib/settings/company"
 import { EMAIL_COLORS, button, customerDoc, esc, greetingName, links, paragraph, paragraphHtml, summary, type Part } from "./layout"
 import { lastChangeDay } from "@/sms/texts"
 import type { RenderedEmail, VisitData } from "./types"
@@ -27,27 +28,28 @@ const intro = (key: EditableMessage["key"], d: VisitData, o?: Opts) => {
 }
 
 /** The same calendar links the visit emails carry, as text links. */
-export const calendarLinks = (v: VisitData["visit"]) => links([{ href: googleCalendarUrl(v), label: "Add to Google Calendar" }, { href: v.icsUrl, label: "Add to Apple or Outlook calendar" }])
+export const calendarLinks = (v: VisitData["visit"], company?: Company) => links([{ href: googleCalendarUrl(v, company), label: "Add to Google Calendar" }, { href: v.icsUrl, label: "Add to Apple or Outlook calendar" }])
 
 /** The visit summary: the day and exact time as the key figure, who is coming and where under it. */
 export const visitSummary = (v: VisitData["visit"]) => summary({ key: { label: "Your visit", value: whenText(v.day, v.startTime) }, facts: [["Who is coming", whoIsComing(v)], ["Where", v.location]] })
 
 /** The line under the summary and the one button: "Need to change it? Text Ryan" past the cut-off (`late`), else the last day to change online, else the account. */
-export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"] }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
+export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"]; company?: Company }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
   const v = d.visit
+  const BUSINESS = businessOf(d.company)
   const phone = `<a class="lnk" href="${esc(BUSINESS.phoneTel)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.phone)}</a>`
   const ask: Part = o.late
-    ? paragraphHtml(`Need to change it? Text Ryan at ${phone}.`, TEXT_RYAN_LINE)
+    ? paragraphHtml(`Need to change it? ${esc(textName(BUSINESS.company))} at ${phone}.`, textLine(BUSINESS.company))
     : v.visitUrl
       ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day, v.cutoffDays)}.`)
       : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
-  const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), "Text Ryan") : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
+  const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), textName(BUSINESS.company)) : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   return { ask, action }
 }
 
 function build(d: VisitData, subject: string, title: string, sentence: string, preheader: string, o: { late?: boolean } = {}): RenderedEmail {
   const { ask, action } = visitAsk(d, o)
-  return { subject, ...customerDoc(d, { preheader, title, lead: sentence, parts: [visitSummary(d.visit), ask, action, calendarLinks(d.visit)], why: WHY }) }
+  return { subject, ...customerDoc(d, { preheader, title, lead: sentence, parts: [visitSummary(d.visit), ask, action, calendarLinks(d.visit, d.company)], why: WHY }) }
 }
 
 export const dateSetEmail = (d: VisitData, o?: Opts): RenderedEmail =>

@@ -10,6 +10,7 @@ import { nextRow, portalTimeline } from "@/lib/portal/timeline"
 import { preferenceOf } from "@/lib/admin/format"
 import type { TimingKind } from "@/lib/portal/preference-words"
 import { visitPageOf } from "@/lib/portal/visit-page"
+import type { Company } from "@/lib/settings/company"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
@@ -33,6 +34,8 @@ export interface HomeScreenProps extends VisitActions {
   jobs: PortalJobType[]
   /** ISO day */
   today: string
+  /** the business's details (Settings, Company settings) for the Text Ryan link; the seed's when absent */
+  company?: Company
   /** the newest pass the customer holds, with the card and season line; absent for a customer who never held one */
   pass?: Pass | null
   /** the days `visits.areaDays` offers for the visits the customer may reschedule, by visit id, up to five each */
@@ -48,7 +51,7 @@ export interface HomeScreenProps extends VisitActions {
   catalogue?: readonly ServiceEntry[]
 }
 
-export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
+export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
@@ -62,7 +65,7 @@ export function HomeScreen({ customer, jobs, today, pass, days = {}, times, offe
   const asking = Boolean(ask) && next?.visit.kind === ask
   // wide screens only: the next few visits after the one above, then the latest past ones (the Visits tab holds them all)
   const latest = [...timeline.upcoming.slice(next ? 1 : 0), ...timeline.past].slice(0, 3)
-  const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
+  const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today, company), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
     <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
       <h1 className="sr-only">Your Trailhead account</h1>

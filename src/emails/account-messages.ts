@@ -1,4 +1,8 @@
-import { ACCOUNT_NAME, BUSINESS, SEE_JOB, dollars, longDay, noteLine } from "./format"
+import { ACCOUNT_NAME, SEE_JOB, businessOf, dollars, longDay, noteLine, type Company } from "./format"
+
+/** The company's phone and first name in a sentence (Settings, Company settings); the seed's when the row carries none. */
+const phoneOf = (d: { company?: Company }) => businessOf(d.company).phone
+const nameOf = (d: { company?: Company }) => businessOf(d.company).company.contactName
 import { doneWords, linesOf, sentence } from "./job-table"
 import { button, customerDoc, links, paragraph, small, summary, type Part } from "./layout"
 import { visitReport } from "./visit-report"
@@ -58,9 +62,9 @@ export function cardFailedEmail(d: CardFailedData): RenderedEmail {
     ? `Your ${d.visitName}${at(d.address)} is done, but your ${d.card ?? "card"} didn't go through${d.amount !== null ? ` for ${dollars(d.amount)}` : ""}.`
     : `Here is the link to update the card in ${account}.`
   // CP 2: no "right away", no "it takes a minute", no promise of a reply; with no link the phone is the way.
-  const how = d.updateUrl ? (d.visitName ? "Add a new card." : "") : `Call or text Ryan at ${BUSINESS.phone} to update your card.`
+  const how = d.updateUrl ? (d.visitName ? "Add a new card." : "") : `Call or text ${nameOf(d)} at ${phoneOf(d)} to update your card.`
   const out = customerDoc(d, {
-    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text Ryan at ${BUSINESS.phone}.`,
+    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text ${nameOf(d)} at ${phoneOf(d)}.`,
     title: d.visitName ? "Your card needs a quick update" : "Update your card",
     lead,
     parts: [...(how ? [paragraph(how)] : []), d.updateUrl ? button(d.updateUrl, "Update your card") : button(d.signInUrl, `Open ${account}`), ...(d.updateUrl ? [small(`The link is good for 24 hours. Your ${ACCOUNT_NAME} can make a new one.`)] : [])],
@@ -74,12 +78,12 @@ export function cardExpiringEmail(d: CardExpiringData): RenderedEmail {
   // CP 8: stop at the fact; "on schedule" was a consequence nobody decided.
   const lead = `The card we have for your visits ${d.cardState}${d.left > 0 ? `, and ${dollars(d.left)} of visits are still to come` : ""}.`
   const out = customerDoc(d, {
-    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text Ryan at ${BUSINESS.phone}.`,
+    preheader: d.updateUrl ? "The link is good for 24 hours." : `Call or text ${nameOf(d)} at ${phoneOf(d)}.`,
     title: d.cardState.includes("expires") ? "Your card expires soon" : "Your card needs replacing",
     lead,
     parts: [
       summary({ key: { label: card, value: d.cardState } }),
-      ...(d.updateUrl ? [] : [paragraph(`Call or text Ryan at ${BUSINESS.phone} to add a new card.`)]),
+      ...(d.updateUrl ? [] : [paragraph(`Call or text ${nameOf(d)} at ${phoneOf(d)} to add a new card.`)]),
       d.updateUrl ? button(d.updateUrl, "Add a new card") : button(d.signInUrl, `Open ${account}`),
       ...(d.updateUrl ? [small("The link is good for 24 hours.")] : []),
     ],
@@ -96,7 +100,7 @@ export function cancelledEmail(d: CancelledData): RenderedEmail {
     preheader: "Nothing more will be charged. Book Online whenever you want a visit.",
     title: "Your Season Pass is canceled",
     lead: `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`,
-    parts: [paragraph(`If you want a visit later, Book Online or call ${BUSINESS.phone}.`), button(`${d.origin}/book`, "Book Online")],
+    parts: [paragraph(`If you want a visit later, Book Online or call ${phoneOf(d)}.`), button(`${d.origin}/book`, "Book Online")],
     why: `You are getting this because your ${pass} was canceled.`,
   })
   return { subject: `Your ${pass} is canceled`, ...out }
@@ -108,10 +112,10 @@ export const visitCancelledMoney = (paid: number) => (paid > 0 ? `The ${dollars(
 export function visitCancelledEmail(d: VisitCancelledData): RenderedEmail {
   const when = d.day ? ` on ${longDay(d.day)}` : ""
   const out = customerDoc(d, {
-    preheader: "Text or call Ryan whenever you want it back on the schedule.",
+    preheader: `Text or call ${nameOf(d)} whenever you want it back on the schedule.`,
     title: `Your ${d.serviceName} is canceled`,
     lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${visitCancelledMoney(d.paid)}`,
-    parts: [paragraph(`Changed your mind? Text or call Ryan at ${BUSINESS.phone} to add it back.`), button(d.visitUrl ?? d.signInUrl, "See your visit")],
+    parts: [paragraph(`Changed your mind? Text or call ${nameOf(d)} at ${phoneOf(d)} to add it back.`), button(d.visitUrl ?? d.signInUrl, "See your visit")],
     why: "You are getting this because you canceled a visit in your Trailhead account.",
   })
   return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }
@@ -130,6 +134,8 @@ export interface CanceledByUsData {
   visitUrl: string
   /** Ryan's one line, said after the money sentence; the text carries it the same way */
   note?: string
+  /** the business's details, laid on at send time; absent reads the seed */
+  company?: Company
 }
 
 /** A visit the office canceled, sent only when the office presses Cancel and text the customer (kind `visit-cancelled-by-us`). The fact, what is and is not charged (the same two sentences as a canceled-by-you visit, without the promise), and the phone. */
@@ -140,7 +146,7 @@ export function canceledByUsEmail(d: CanceledByUsData): RenderedEmail {
     preheader: `See your visit in your ${ACCOUNT_NAME}.`,
     title: `Your ${d.serviceName} is canceled`,
     lead: `Your ${d.serviceName}${at(d.address)}${when} is canceled. ${money}`,
-    parts: [...(noteLine(d.note) ? [paragraph(noteLine(d.note))] : []), paragraph(`Text or call Ryan at ${BUSINESS.phone}.`), button(d.visitUrl, "See your visit")],
+    parts: [...(noteLine(d.note) ? [paragraph(noteLine(d.note))] : []), paragraph(`Text or call ${nameOf(d)} at ${phoneOf(d)}.`), button(d.visitUrl, "See your visit")],
     why: "You are getting this because a visit of yours was canceled.",
   })
   return { subject: `Canceled: your ${d.serviceName}${at(d.address)}`, ...out }

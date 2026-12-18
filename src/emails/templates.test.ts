@@ -638,3 +638,18 @@ describe("the date-moved email for a move Ryan made", () => {
     expect(plain.text).not.toContain("please confirm")
   })
 })
+
+describe("the business's details come from Settings, Company settings", () => {
+  it("a saved name, phone, address and first name reach an email's words and footer", async () => {
+    const { companyOf } = await import("@/lib/settings/company")
+    const company = companyOf({ name: "Trailhead Sprinklers", phone: "+13035550199", street: "1 Main St", city: "Lafayette", zip: "80026", contactName: "Sam" })
+    const out = renderEmail("day-before", DATA["day-before"], undefined, company)!
+    expect(out.text).toContain("Need to change it? Text Sam at (303) 555-0199.")
+    expect(out.html).toContain("Trailhead Sprinklers")
+    expect(out.html).toContain("1 Main St, Lafayette, CO 80026")
+    expect(out.html).toContain("tel:3035550199")
+    expect(out.html).not.toContain("692-7270")
+    // with no company the email is the seed's, as before
+    expect(renderEmail("day-before", DATA["day-before"])!.text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
+  })
+})

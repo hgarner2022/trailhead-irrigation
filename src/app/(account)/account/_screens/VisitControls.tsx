@@ -1,6 +1,6 @@
 import { CancelVisitSheet } from "@/components/blocks/CancelVisitSheet"
 import { RescheduleSheet, type SheetResult } from "@/components/blocks/RescheduleSheet"
-import { TextRyan } from "@/components/blocks/TextRyan"
+import { ContactName, TextRyan } from "@/components/blocks/TextRyan"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import type { PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
 import { cancelConsequence, cancelFactsOf, timelineDay } from "@/lib/portal/words"
@@ -63,7 +63,9 @@ export function VisitControls(props: VisitControlsProps) {
       </div>
       {visit.reschedule === "text" && (
         <div className="space-y-2">
-          <p className="text-base text-muted-foreground">To pick another day, text Ryan.</p>
+          <p className="text-base text-muted-foreground">
+                    To pick another day, text <ContactName />.
+                  </p>
           <TextRyan textHref={textHref} why={false} quiet={quiet} />
         </div>
       )}

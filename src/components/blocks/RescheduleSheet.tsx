@@ -8,6 +8,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { DAY_FAILED, longDay } from "@/lib/portal/words"
 import { DayCalendar } from "./DayCalendar"
 import { TextRyan } from "./TextRyan"
+import { useCompany } from "./company-context"
+import { textName } from "@/lib/settings/company"
 import { clock12, dayAtTime, startDay, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 
@@ -47,6 +49,7 @@ export interface RescheduleSheetProps {
 }
 
 export function RescheduleSheet({ service, address, currentDay, days, textHref, onPick, offers, onPickTime, onHold, currentStart, className, quiet = false, channel }: RescheduleSheetProps) {
+  const company = useCompany()
   const timed = offers !== undefined
   // a day-only sheet offers its days as open days with no times to choose among
   const calendar = useMemo<readonly DayTimeOffer[]>(() => offers ?? days.map((day) => ({ day, times: [] })), [offers, days])
@@ -117,7 +120,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
             {calendar.length === 0 || (timed && !calendar.some((o) => o.times.length > 0)) ? (
               <div className="space-y-3 px-4 pb-6 sm:px-6">
                 <p data-slot="no-open-days" className="text-base text-foreground">
-                  No open days left. Text Ryan.
+                  {`No open days left. ${textName(company)}.`}
                 </p>
                 <TextRyan textHref={textHref} why={false} />
               </div>
@@ -139,12 +142,12 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                   <p className="text-base text-muted-foreground">
                     {"None of these? "}
                     <a href={textHref} className="-my-3 inline-block py-3 font-semibold text-primary-deep underline underline-offset-2">
-                      Text Ryan
+                      {textName(company)}
                     </a>
                   </p>
                   {error && (
                     <p role="alert" className="text-sm text-destructive">
-                      {error === DAY_FAILED ? `${error} Try again, or text Ryan.` : error}
+                      {error === DAY_FAILED ? `${error} Try again, or text ${company.contactName}.` : error}
                     </p>
                   )}
                 </div>

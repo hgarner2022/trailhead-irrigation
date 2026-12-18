@@ -549,6 +549,23 @@ export interface OrganizationSettings {
   seasonPass?: SeasonPassSettings
   /** how long before a visit the customer may still change it online (Settings › Services, "Changes online"); absent in a row that never saved it, which reads the default (`cutoffDaysOf`) */
   changeOnline?: ChangeOnlineSettings
+  /** the business's own details (Settings, Company settings): what every text, email and customer page says for the name, phone, email and address; absent in a row that never saved it, which reads the defaults (`companyOf`) */
+  company?: CompanySettings
+}
+
+/**
+ * The business's own details, shaped after Jobber's Company settings: the company name, phone number, email address and address. `contactName` is the first name in the
+ * customer's "Text Ryan" and "Call Ryan" (on no screen yet). The phone is stored in E.164 ("+19706927270") and printed through `formatPhone`.
+ */
+export interface CompanySettings {
+  name: string
+  phone: string
+  email: string
+  street: string
+  city: string
+  state: string
+  zip: string
+  contactName: string
 }
 
 /** The whole days before a visit's day on which the customer may no longer change or cancel it online: 1 closes the day before (a Wednesday visit changes until Monday 11:59 pm). */

@@ -1,5 +1,7 @@
 "use server"
 
+import { loadCompany } from "@/lib/settings/server/company"
+import { saveFailedLine } from "@/lib/settings/company"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { signOut } from "@/auth"
@@ -22,7 +24,6 @@ import { drainAfter } from "@/lib/queue/drain-after"
 type Result = { ok: true } | { ok: false; message: string }
 
 const failure = (error: unknown, fallback: string): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : fallback })
-const SAVE_FAILED = "We couldn't save that. Try again. Text or call Ryan at (970) 692-7270."
 
 /** Moves a visit to the day and exact time the customer tapped (one of the offered days and times, or gives a waiting visit its day and time): the customer is texted the date and time. */
 export async function changeMyTime(visitId: string, pick: { day: string; start: string }): Promise<Result> {
@@ -113,7 +114,7 @@ export async function saveContact(fields: { firstName: string; lastName: string;
   try {
     await callApi(await ctxFromAccount(), customersUpdateSelf, { firstName: fields.firstName, lastName: fields.lastName, ...(fields.phone.trim() ? { phone: fields.phone.trim() } : {}) })
   } catch (error) {
-    return failure(error, SAVE_FAILED)
+    return failure(error, saveFailedLine(await loadCompany()))
   }
   revalidatePath("/account", "layout")
   return { ok: true }
@@ -124,7 +125,7 @@ export async function saveEmailOffers(on: boolean): Promise<Result> {
   try {
     await callApi(await ctxFromAccount(), consentSetEmailMarketing, { on })
   } catch (error) {
-    return failure(error, SAVE_FAILED)
+    return failure(error, saveFailedLine(await loadCompany()))
   }
   revalidatePath("/account", "layout")
   return { ok: true }
@@ -135,7 +136,7 @@ export async function saveYard(propertyId: string, fields: Record<string, unknow
   try {
     await callApi(await ctxFromAccount(), propertiesUpdateSelf, { id: propertyId, ...fields })
   } catch (error) {
-    return failure(error, SAVE_FAILED)
+    return failure(error, saveFailedLine(await loadCompany()))
   }
   revalidatePath("/account", "layout")
   return { ok: true }

@@ -1,4 +1,6 @@
 import "server-only"
+import { callLine, DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { createHash } from "node:crypto"
 import { eq } from "drizzle-orm"
 import type Stripe from "stripe"
@@ -41,11 +43,14 @@ export const TERMS_MESSAGE = "Accept the terms to continue."
 
 const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
 
+/** "...Try again in an hour. Text or call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings). */
+export const tooManyLine = (company?: Company) => `We've started a few passes for that email this hour. Try again in an hour. ${callLine(company)}`
+
 const MESSAGE: Record<CheckoutProblem, string> = {
   "out-of-area": "We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
   "email-unreachable": "We can't find that email's mail server. Check the spelling.",
   "slow-down": "That was a lot of requests at once. Wait a minute and try again.",
-  "too-many": "We've started a few passes for that email this hour. Try again in an hour. Text or call Ryan at (970) 692-7270.",
+  "too-many": tooManyLine(),
   invalid: "One of your answers didn't save. Go back a step and check each one.",
   unavailable: "We couldn't open the card form. We haven't charged you. Try again.",
   expired: "That card form timed out. We haven't charged you. Press Try again for a fresh one.",
@@ -121,7 +126,13 @@ export async function beginCheckoutWith(deps: CheckoutDeps, f: CheckoutSubmissio
     return { ok: true, passId: pass.id, sessionId: session.id, clientSecret: session.clientSecret }
   } catch (error) {
     logCheckoutFailure("beginCheckout", "contact", known, error)
-    return { ok: false, ...problemOf(error) }
+    const problem = problemOf(error)
+    if (problem.problem !== "too-many") return { ok: false, ...problem }
+    const company = await deps
+      .ctx()
+      .then((ctx) => loadCompany(ctx.db, ctx.organizationId))
+      .catch(() => DEFAULT_COMPANY_DETAILS)
+    return { ok: false, ...problem, message: tooManyLine(company) }
   }
 }
 

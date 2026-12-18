@@ -10,6 +10,7 @@ import { normalizePhone } from "@/lib/format/contact"
 import { currentConsent, mayMessage } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { isFirstText, savedTemplates } from "./saved"
+import { loadCompany } from "@/lib/settings/server/company"
 
 export type MessageKind = "purchase-confirmation" | "booking-confirmation" | "date-set" | "date-moved" | "day-before" | "date-confirm" | "on-the-way" | "receipt" | "refund" | "card-failed" | "card-expiring" | "cancelled" | "visit-cancelled" | "visit-cancelled-by-us" | "note" | "invoice" | "invoice-reminder" | "quote" | "quote-reminder" | "quote-approved"
 
@@ -60,17 +61,18 @@ export async function queueMessage(db: Database, req: MessageRequest): Promise<b
   let values: typeof s.messageLog.$inferInsert | null = null
   if (channel === "sms") {
     const optOut = await isFirstText(db, req.organizationId, customer.phone!)
-    values = { ...common, channel: "sms", to: customer.phone!, subject: null, body: SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates: await savedTemplates(db, req.organizationId) }) }
+    values = { ...common, channel: "sms", to: customer.phone!, subject: null, body: SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates: await savedTemplates(db, req.organizationId), company: await loadCompany(db, req.organizationId) }) }
   } else if (channel === "email") {
     const noTwin = TEXT_ONLY_KINDS.includes(req.kind)
     // A text with no email twin (on my way) goes as a plain email of the text's own words while texts are paused.
-    const data = noTwin ? { origin: readAppUrl(), firstName: customer.firstName, plainBody: textBody(req, false, await savedTemplates(db, req.organizationId)) } : req.data
-    const rendered = renderEmail(req.kind, data, await savedTemplates(db, req.organizationId))
+    const company = await loadCompany(db, req.organizationId)
+    const data = noTwin ? { origin: readAppUrl(), firstName: customer.firstName, plainBody: textBody(req, false, await savedTemplates(db, req.organizationId), company) } : req.data
+    const rendered = renderEmail(req.kind, data, await savedTemplates(db, req.organizationId), company)
     if (!rendered) throw new Error(`No email template for ${req.kind}`)
     values = { ...common, data, channel: "email", to: customer.email!, subject: rendered.subject, body: rendered.text }
   } else if (BY_TEXT.has(req.kind) && textsPaused()) {
     // Paused and nobody to email: kept as a row that was never sent, with the reason, so the admin shows it. Nothing is queued.
-    await db.insert(s.messageLog).values({ ...common, channel: customer.phone ? "sms" : "email", to: customer.phone ?? customer.email ?? "none", subject: null, body: textBody(req, false, await savedTemplates(db, req.organizationId)), status: "skipped", error: PAUSED_NO_EMAIL }).onConflictDoNothing()
+    await db.insert(s.messageLog).values({ ...common, channel: customer.phone ? "sms" : "email", to: customer.phone ?? customer.email ?? "none", subject: null, body: textBody(req, false, await savedTemplates(db, req.organizationId), await loadCompany(db, req.organizationId)), status: "skipped", error: PAUSED_NO_EMAIL }).onConflictDoNothing()
     return false
   }
   if (!values) return false
@@ -81,7 +83,7 @@ export async function queueMessage(db: Database, req: MessageRequest): Promise<b
 }
 
 /** The words of the text a request would have sent. */
-const textBody = (req: MessageRequest, optOut: boolean, templates: Awaited<ReturnType<typeof savedTemplates>>) => SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates })
+const textBody = (req: MessageRequest, optOut: boolean, templates: Awaited<ReturnType<typeof savedTemplates>>, company?: Awaited<ReturnType<typeof loadCompany>>) => SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates, company })
 
 export type StaffKind = "admin-alert" | "not-closed-crew"
 
@@ -138,7 +140,7 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
     if (!customer.email || !mayMessage(consent, "note", "email", Boolean(customer.phone))) return { ok: false, reason: "paused-no-email" }
     const words = `Trailhead: ${req.text.trim()}`
     const data = { origin: readAppUrl(), firstName: customer.firstName, plainBody: words }
-    const rendered = renderEmail("note", data)!
+    const rendered = renderEmail("note", data, undefined, await loadCompany(db, req.organizationId))!
     const [sent] = await db
       .insert(s.messageLog)
       .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "email", kind: "note", key: req.key, to: customer.email, subject: rendered.subject, body: rendered.text, data, status: "queued", sentBy: req.sentBy ?? null })

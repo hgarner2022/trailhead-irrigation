@@ -1,10 +1,13 @@
-// Pure wording helpers shared by the email and text templates. No imports, so a template stays a pure function.
+// Pure wording helpers shared by the email and text templates. Only pure imports (the company's seed and reader), so a template stays a pure function.
+import { DEFAULT_COMPANY_DETAILS, textLine, type Company } from "@/lib/settings/company"
+
+export type { Company }
 
 /** What every message calls the customer's page: the one name in every link, button and sentence (`your ${ACCOUNT_NAME}`). The portal design (docs/plans/2026-11-18-customer-portal-design.md) set it. */
 export const ACCOUNT_NAME = "Trailhead account"
 
-/** The change line of the day-before text and email: that day the online cut-off has passed, so the customer is sent to Ryan, never to "pick another day". */
-export const TEXT_RYAN_LINE = "Need to change it? Text Ryan at (970) 692-7270."
+/** The change line of the day-before text and email: that day the online cut-off has passed, so the customer is sent to Ryan, never to "pick another day". At the seed's company; a message reads `textLine(company)`. */
+export const TEXT_RYAN_LINE = textLine()
 
 /** The receipt's own number, the payment id's short form: "R-1A2B3C4D". The receipt email and the receipt page in the account both carry it. */
 export const receiptNumber = (paymentId: string) => `R-${paymentId.replace(/-/g, "").slice(0, 8).toUpperCase()}`
@@ -15,12 +18,9 @@ export const SEE_JOB = "See it in your account"
 /** The line above the footer of every customer email. */
 export const SIGN_OFF = "The Trailhead crew"
 
-export const BUSINESS = {
-  name: "Trailhead Lawn & Irrigation",
-  address: "137 Morgan Circle North, Erie, CO 80516",
-  phone: "(970) 692-7270",
-  phoneTel: "tel:9706927270",
-}
+/** The business as a message prints it, from the company's details (Settings, Company settings); `BUSINESS` is the seed's, `businessOf(d.company)` what a message renders with. */
+export const businessOf = (c: Company = DEFAULT_COMPANY_DETAILS) => ({ name: c.name, address: c.addressLine, phone: c.phoneDisplay, phoneTel: c.phoneTel, company: c })
+export const BUSINESS = businessOf()
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

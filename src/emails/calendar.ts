@@ -1,6 +1,6 @@
 // Add-to-calendar, pure: Google's render link and the body of an .ics file. The app serves the .ics at
 // /api/visits/[id]/calendar.ics?token=, so Apple and Outlook calendars take it.
-import { BUSINESS, type VisitFacts } from "./format"
+import { businessOf, type Company, type VisitFacts } from "./format"
 
 const TZ = "America/Denver"
 
@@ -24,12 +24,13 @@ const wall = (day: string, time: string, plusMinutes = 0) => {
 export type CalendarVisit = Pick<VisitFacts, "id" | "name" | "day" | "startTime" | "location" | "icsUrl" | "minutes">
 
 const title = (v: CalendarVisit) => `Trailhead: your ${v.name}`
-const details = (v: CalendarVisit) => `${BUSINESS.name} is coming for your ${v.name}. Questions: ${BUSINESS.phone}.`
+/** The entry's note, with the company's name and phone (Settings, Company settings; the seed's when none is given). */
+const details = (v: CalendarVisit, company?: Company) => `${businessOf(company).name} is coming for your ${v.name}. Questions: ${businessOf(company).phone}.`
 
 /** The calendar.google.com render link. A visit with a time runs its own length (`minutes`, the service's catalogue minutes) from that start in Mountain time; one without is an all-day event. */
-export function googleCalendarUrl(v: CalendarVisit): string {
+export function googleCalendarUrl(v: CalendarVisit, company?: Company): string {
   const dates = v.startTime ? `${wall(v.day, v.startTime)}/${wall(v.day, v.startTime, v.minutes ?? DEFAULT_VISIT_MINUTES)}` : `${compact(v.day)}/${compact(addOneDay(v.day))}`
-  const q = new URLSearchParams({ action: "TEMPLATE", text: title(v), dates, details: details(v), location: v.location })
+  const q = new URLSearchParams({ action: "TEMPLATE", text: title(v), dates, details: details(v, company), location: v.location })
   if (v.startTime) q.set("ctz", TZ)
   return `https://calendar.google.com/calendar/render?${q.toString()}`
 }
@@ -51,14 +52,14 @@ function mountainToUtc(day: string, time: string, plusMinutes = 0): string {
   return `${compact(day)}T${String(hour).padStart(2, "0")}${String(minute).padStart(2, "0")}00Z`
 }
 
-export function icsFile(v: CalendarVisit, stamp: Date, url: string): string {
+export function icsFile(v: CalendarVisit, stamp: Date, url: string, company?: Company): string {
   const when = v.startTime
     ? [`DTSTART:${mountainToUtc(v.day, v.startTime)}`, `DTEND:${mountainToUtc(v.day, v.startTime, v.minutes ?? DEFAULT_VISIT_MINUTES)}`]
     : [`DTSTART;VALUE=DATE:${compact(v.day)}`, `DTEND;VALUE=DATE:${compact(addOneDay(v.day))}`]
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trailhead Lawn & Irrigation//Visits//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:visit-${v.id}@trailheadirrigation.com`, `DTSTAMP:${stamp.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}`, ...when,
-    `SUMMARY:${escapeIcs(title(v))}`, `LOCATION:${escapeIcs(v.location)}`, `DESCRIPTION:${escapeIcs(details(v))}`, `URL:${url}`,
+    `SUMMARY:${escapeIcs(title(v))}`, `LOCATION:${escapeIcs(v.location)}`, `DESCRIPTION:${escapeIcs(details(v, company))}`, `URL:${url}`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n") + "\r\n"
 }

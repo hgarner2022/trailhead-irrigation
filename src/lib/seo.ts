@@ -1,3 +1,4 @@
+import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
 import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
 
 const SITE_URL = "https://www.trailheadirrigation.com"
@@ -23,14 +24,15 @@ export const siteConfig = {
   name: "Trailhead Lawn & Irrigation LLC",
   description:
     "Owner-run sprinkler company in Erie, CO with ten years of Front Range irrigation experience. Repairs, spring turn-ons, fall blowouts and new systems. Book online in two minutes.",
-  phone: "(970) 692-7270",
-  phoneTel: "9706927270",
-  email: "ryan@trailheadirrigation.com",
+  // the company's seed (Settings, Company settings): marketing is static and reads the seed, not the saved values
+  phone: DEFAULT_COMPANY_DETAILS.phoneDisplay,
+  phoneTel: DEFAULT_COMPANY_DETAILS.phoneTel.replace("tel:", ""),
+  email: DEFAULT_COMPANY_DETAILS.email,
   address: {
-    street: "137 Morgan Circle North",
-    locality: "Erie",
-    region: "CO",
-    postalCode: "80516",
+    street: DEFAULT_COMPANY_DETAILS.street,
+    locality: DEFAULT_COMPANY_DETAILS.city,
+    region: DEFAULT_COMPANY_DETAILS.state,
+    postalCode: DEFAULT_COMPANY_DETAILS.zip,
     country: "US",
   },
   serviceArea: ["Weld County", "Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield", "Northern Colorado"],
@@ -50,10 +52,10 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
     image: `${SITE_URL}/images/logo-new.png`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "137 Morgan Circle North",
-      addressLocality: "Erie",
-      addressRegion: "CO",
-      postalCode: "80516",
+      streetAddress: siteConfig.address.street,
+      addressLocality: siteConfig.address.locality,
+      addressRegion: siteConfig.address.region,
+      postalCode: siteConfig.address.postalCode,
       addressCountry: "US",
     },
     geo: {

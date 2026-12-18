@@ -2,7 +2,7 @@
 // An email supplies its words and picks parts; it never writes a size, a colour or a margin. Five sizes only (32 headline, 28 key figure, 18 lead, 16 everything
 // you read, 14 labels and footer), one filled button, text links for the rest. Every part returns its HTML and its plain-text lines together, so the two never drift.
 // Email cannot read CSS variables, so the brand hex values live in ONE block below; the design gate allows hex there and nowhere else under src/emails.
-import { ACCOUNT_NAME, BUSINESS, SIGN_OFF } from "./format"
+import { ACCOUNT_NAME, SIGN_OFF, businessOf, type Company } from "./format"
 
 // email-colors:start
 export const EMAIL_COLORS = {
@@ -174,6 +174,8 @@ export interface Doc {
   accountUrl?: string
   /** marketing only: the opt-out link */
   unsubscribeUrl?: string
+  /** the business's details for the footer and the title (Settings, Company settings); absent reads the seed */
+  company?: Company
 }
 
 const PAD = "&zwnj;&nbsp;".repeat(40)
@@ -182,6 +184,7 @@ const PAD = "&zwnj;&nbsp;".repeat(40)
 const STYLE = `@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.cta{width:100%!important}.cta td{display:block!important}.k,.v{display:block!important;width:auto!important}.k{padding-bottom:0!important}.v{padding-top:0!important}.hl{font-size:30px!important}}@media (prefers-color-scheme:dark){body,.pg{background:${C.charcoal}!important}.card{background:${C.navy}!important}.hl,.kf,.tr{color:${C.white}!important}.ink{color:${C.cream}!important}.q{color:${C.border}!important}.sum{background:${C.charcoal}!important;border-color:${C.muted}!important}.rl{border-color:${C.muted}!important}.lnk{color:${C.primaryLight}!important}.ft{background:${C.charcoal}!important;border-color:${C.muted}!important}.ft a{color:${C.border}!important}}`
 
 export function compose(d: Doc): { html: string; text: string } {
+  const BUSINESS = businessOf(d.company)
   const head = [headline(d.title), ...(d.greeting ? [greeting(d.greeting)] : []), ...(d.lead ? [lead(d.lead)] : []), ...d.parts]
   const footerLinks = [`<a href="${BUSINESS.phoneTel}" style="color:${C.quiet};text-decoration:underline">${esc(BUSINESS.phone)}</a>`, ...(d.accountUrl ? [`<a href="${esc(d.accountUrl)}" style="color:${C.quiet};text-decoration:underline">Your ${ACCOUNT_NAME}</a>`] : [])]
   const html = `<!doctype html>
@@ -211,5 +214,5 @@ ${d.signOff ? `<tr><td class="px ink" style="padding:0 32px 32px;${t(SIZES.body,
 }
 
 /** A customer email: the frame with the customer's greeting, the account link and "The Trailhead crew" filled in. */
-export const customerDoc = (d: { origin: string; firstName: string; accountUrl: string }, o: Omit<Doc, "origin" | "greeting" | "accountUrl"> & { signOff?: string }) =>
-  compose({ origin: d.origin, greeting: greetingLine(d.firstName), accountUrl: d.accountUrl, signOff: SIGN_OFF, ...o })
+export const customerDoc = (d: { origin: string; firstName: string; accountUrl: string; company?: Company }, o: Omit<Doc, "origin" | "greeting" | "accountUrl"> & { signOff?: string }) =>
+  compose({ origin: d.origin, greeting: greetingLine(d.firstName), accountUrl: d.accountUrl, signOff: SIGN_OFF, company: d.company, ...o })

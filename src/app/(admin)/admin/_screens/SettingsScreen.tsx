@@ -20,6 +20,7 @@ import { timeOffRowsOf } from "@/lib/admin/schedule-live"
 import { timeOffWords } from "./design/schedule-prototype-model"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
+import { Company } from "./settings-tabs/Company"
 import { ApiKeys } from "./settings-tabs/ApiKeys"
 import { messageProblems } from "./settings-messages"
 import { Messages } from "./settings-tabs/Messages"
@@ -32,7 +33,7 @@ import type { Apply } from "./settings-tabs/fields"
 import { changeWords, pendingLines } from "./settings-tabs/change-words"
 
 // Where Ryan and Hannah set the rules the scheduler and the messages follow:
-// the people, the services, billing, the customer messages and the API keys (step 6 took the Areas and
+// the people, the services, billing, the customer messages, the API keys and the company's own details (Company settings, Dec 18 2026) (step 6 took the Areas and
 // Capacity and windows tabs off the screen; their columns stay in the database until the engine step).
 // The five entries are a list at the left (on a phone a list that drills into one entry, with a way
 // back). Every edit goes through a reducer that also writes the change log; nothing saves while typing:
@@ -41,7 +42,7 @@ import { changeWords, pendingLines } from "./settings-tabs/change-words"
 // route's page.tsx supplies `data` and `today`; the log's times count up from `today` so a render
 // is the same each time.
 
-export type SettingsTab = "people" | "services" | "billing" | "messages" | "keys"
+export type SettingsTab = "people" | "services" | "billing" | "messages" | "keys" | "company"
 
 export interface SettingsScreenProps {
   data: AdminData
@@ -77,6 +78,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "billing", label: "Billing" },
   { value: "messages", label: "Messages" },
   { value: "keys", label: "API keys" },
+  { value: "company", label: "Company settings" },
 ]
 
 export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture" }: SettingsScreenProps) {
@@ -226,6 +228,11 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           <TabsContent value="messages">
             <fieldset disabled={readOnly} className="min-w-0">
               <Messages state={shown} apply={apply} data={{ ...data, settings: state.settings }} />
+            </fieldset>
+          </TabsContent>
+          <TabsContent value="company">
+            <fieldset disabled={readOnly} className="min-w-0">
+              <Company state={shown} apply={apply} />
             </fieldset>
           </TabsContent>
           <TabsContent value="keys">

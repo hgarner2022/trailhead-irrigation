@@ -5,6 +5,8 @@ import { callApi } from "../../core/call"
 import { ORG, adminKey, apiDb, ctxFor, owner, readKey, writeKey } from "../../test-helpers"
 import { settingsChangesList, settingsGet, settingsUpdate } from "./handlers"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
+import { loadCompany } from "@/lib/settings/server/company"
+import { cutoffRefusal } from "@/lib/portal/words"
 
 let db: TestDb
 beforeAll(async () => {
@@ -96,6 +98,23 @@ describe("settings", () => {
     for (const value of [{ closedDays: 0 }, { closedDays: 15 }, { closedDays: 1.5 }, { closedDays: "2" }, {}])
       await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "changeOnline", value })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "changeOnline", value: { closedDays: 3 } })).rejects.toMatchObject({ code: "forbidden" })
+    await fresh.close()
+  })
+  it("reads the business's details at the seed until anyone saves them, keeps what is saved clean, logs one row per changed field and refuses a bad value", async () => {
+    const fresh = await apiDb()
+    const seed = { name: "Trailhead Lawn & Irrigation", phone: "+19706927270", email: "ryan@trailheadirrigation.com", street: "137 Morgan Circle North", city: "Erie", state: "CO", zip: "80516", contactName: "Ryan" }
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).company).toEqual(seed)
+    expect(cutoffRefusal(await loadCompany(fresh, ORG))).toBe("This visit is within 24 hours, so it can't be changed online. Text or call Ryan at (970) 692-7270.")
+    const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...seed, phone: "303.555.0199", email: " Office@Example.com ", state: "co", contactName: "Sam" } })
+    expect(out.company).toEqual({ ...seed, phone: "+13035550199", email: "office@example.com", contactName: "Sam" })
+    const log = (await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data
+    expect(log.map((c) => c.field).sort()).toEqual(["company.contactName", "company.email", "company.phone"])
+    expect(log.find((c) => c.field === "company.phone")).toMatchObject({ from: "(970) 692-7270", to: "(303) 555-0199" })
+    // the saved details reach every server reader through loadCompany
+    expect(cutoffRefusal(await loadCompany(fresh, ORG))).toBe("This visit is within 24 hours, so it can't be changed online. Text or call Sam at (303) 555-0199.")
+    for (const bad of [{ phone: "555-0199" }, { email: "office@" }, { name: "  " }, { zip: "8051" }, { state: "Colorado" }])
+      await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...seed, ...bad } })).rejects.toMatchObject({ code: "invalid" })
+    await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "company", value: seed })).rejects.toMatchObject({ code: "forbidden" })
     await fresh.close()
   })
   it("lists the ten messages the office edits before anyone saves one, then logs a changed message by name and refuses words that break a rule", async () => {

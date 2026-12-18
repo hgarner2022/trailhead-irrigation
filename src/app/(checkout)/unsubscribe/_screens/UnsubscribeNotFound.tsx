@@ -1,14 +1,18 @@
+"use client"
+
 import Image from "next/image"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { TextRyan } from "@/components/blocks/TextRyan"
 import { Card, CardContent } from "@/components/ui/card"
-import { textRyanHref } from "@/lib/portal/words"
+import { useCompany } from "@/components/blocks/company-context"
 
-// What /unsubscribe says when the link is wrong, old or missing: the link is the problem, the way on is Ryan. Same card as the page, no marketing chrome. Pure render, server component.
+// What /unsubscribe says when the link is wrong, old or missing: the link is the problem, the way on is Ryan. Same card as the page, no marketing chrome. Pure render; a client component for the company's details (`useCompany`).
 
-export const UNSUBSCRIBE_NOT_FOUND_LINE = "This link is old or wrong. Text Ryan."
+export const unsubscribeNotFoundLine = (name: string) => `This link is old or wrong. Text ${name}.`
+export const UNSUBSCRIBE_NOT_FOUND_LINE = unsubscribeNotFoundLine("Ryan")
 
 export function UnsubscribeNotFound() {
+  const company = useCompany()
   return (
     <main data-slot="unsubscribe-not-found" className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
       <Card className="h-fit w-full max-w-md">
@@ -19,9 +23,9 @@ export function UnsubscribeNotFound() {
             size="page"
             titleAs="h1"
             title="We can't open that link"
-            line={UNSUBSCRIBE_NOT_FOUND_LINE}
+            line={unsubscribeNotFoundLine(company.contactName)}
             className="mt-5"
-            action={<TextRyan textHref={textRyanHref("Hi Ryan, my unsubscribe link did not open.")} why={false} quiet />}
+            action={<TextRyan message="my unsubscribe link did not open." why={false} quiet />}
           />
         </CardContent>
       </Card>

@@ -6,7 +6,8 @@ import type { ContactChannel } from "@/components/blocks/ContactPreference"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { givenConsent } from "@/lib/consent/given"
 import type { ServiceEntry } from "@/lib/booking/services"
-import { PHONE_DISPLAY } from "@/lib/nav"
+import { callAtLine } from "@/lib/settings/company"
+import { useCompany } from "@/components/blocks/company-context"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import type { BookedPassSummary, BookRequest, BookResult, PassBookRequest, RequestSend } from "./booking-form-types"
 import type { CardChoice, Extras } from "./booking-form-model"
@@ -26,7 +27,7 @@ export function enterMovesOn(e: { key: string; defaultPrevented: boolean; target
   return !(e.key !== "Enter" || e.defaultPrevented || el.tagName !== "INPUT" || !TYPING.has(el.type) || el.getAttribute("role") === "combobox" || done)
 }
 
-export const CALL_RYAN = `Call Ryan at ${PHONE_DISPLAY}.`
+export const CALL_RYAN = callAtLine()
 
 /** The answers as plain values for the host: the booking the customer chose, not the screen's state. */
 export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields; pick: { day: string; start: string } | null; channel: ContactChannel; extras: Extras; card: CardChoice; termsAt: string | null; when?: string }): BookRequest {
@@ -147,6 +148,8 @@ export function liveSend(a: {
 }
 
 export function useLiveBooking(live: boolean, done = false) {
+  // "Call Ryan at (970) 692-7270." with the company's first name and phone (Settings, Company settings)
+  const callRyan = callAtLine(useCompany())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // The card Stripe saved, read back from the booking's own setup session (null when it could not be read); the stories keep the sample Visa (undefined).
@@ -168,10 +171,10 @@ export function useLiveBooking(live: boolean, done = false) {
    */
   const press = async (send: (() => Promise<BookResult>) | null, done: (result: Extract<BookResult, { ok: true }>) => void, slotTaken?: (message: string) => void) => {
     if (busy || !live) return
-    if (!send) return setError(CALL_RYAN)
+    if (!send) return setError(callRyan)
     setBusy(true)
     setError(null)
-    const result = await send().catch((): BookResult => ({ ok: false, message: `Something went wrong. ${CALL_RYAN}` }))
+    const result = await send().catch((): BookResult => ({ ok: false, message: `Something went wrong. ${callRyan}` }))
     setBusy(false)
     if (result.ok) done(result)
     // the time is gone: the host's own step says so (the day step), not this one

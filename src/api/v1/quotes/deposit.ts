@@ -2,7 +2,8 @@ import "server-only"
 import { and, eq, isNull } from "drizzle-orm"
 import type Stripe from "stripe"
 import * as s from "@/db/schema"
-import { BUSINESS } from "@/emails/format"
+import { noCardFormLine } from "@/lib/settings/company"
+import { loadCompany } from "@/lib/settings/server/company"
 import { readAppUrl } from "@/lib/env"
 import { baseData, brandWords, receiptNumber } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
@@ -44,15 +45,14 @@ export function depositReceipt(quote: Pick<QuoteRow, "number">, amount: number) 
 
 export type StartDeposit = { url: string } | { approved: QuoteRow }
 
-const NO_FORM = `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.`
 
 /** A Stripe call for the card page that did not go through (Stripe not answering, practice mode with a live key): no page is opened, the pay page's own sentence is the answer, and nothing is written. */
-async function orNoForm<T>(what: string, call: () => Promise<T>): Promise<T> {
+async function orNoForm<T>(ctx: Ctx, what: string, call: () => Promise<T>): Promise<T> {
   try {
     return await call()
   } catch (error) {
     console.error(`Could not ${what} for a quote's deposit`, error instanceof Error ? error.message : "unknown error")
-    throw new ApiError("unprocessable", NO_FORM)
+    throw new ApiError("unprocessable", noCardFormLine(await loadCompany(ctx.db, ctx.organizationId)))
   }
 }
 
@@ -72,7 +72,7 @@ export async function startQuoteDeposit(ctx: Ctx, stripe: Stripe, quoteId: strin
   if (quote.stripeCheckoutSessionId) {
     // A failure to read the session is a failure to open the form: never a second session beside one that may have been paid.
     const held = quote.stripeCheckoutSessionId
-    const prior = await orNoForm("read the card page", () => stripe.checkout.sessions.retrieve(held))
+    const prior = await orNoForm(ctx, "read the card page", () => stripe.checkout.sessions.retrieve(held))
     if (prior.payment_status === "paid") {
       await applyQuoteDeposit(ctx, stripe, prior, origin)
       return { approved: await loadQuote(ctx, quote.id) }
@@ -82,7 +82,7 @@ export async function startQuoteDeposit(ctx: Ctx, stripe: Stripe, quoteId: strin
   const link = quoteUrl(origin, quote.id, quote.number)
   const metadata = { purpose: "quote", quoteId: quote.id }
   const amount = quote.depositAmount
-  const session = await orNoForm("open the card page", async () => stripe.checkout.sessions.create(
+  const session = await orNoForm(ctx, "open the card page", async () => stripe.checkout.sessions.create(
     {
       mode: "payment",
       customer: await ensureStripeCustomer(ctx.db, stripe, quote.customerId, ctx.now, ctx.organizationId),
@@ -100,7 +100,7 @@ export async function startQuoteDeposit(ctx: Ctx, stripe: Stripe, quoteId: strin
     // Two presses of the button in one minute open one session.
     { idempotencyKey: `quote-deposit-${quote.id}-${Math.floor(ctx.now.getTime() / 60_000)}` },
   ))
-  if (!session.url) throw new ApiError("unprocessable", NO_FORM)
+  if (!session.url) throw new ApiError("unprocessable", noCardFormLine(await loadCompany(ctx.db, ctx.organizationId)))
   await ctx.db.update(s.quote).set({ stripeCheckoutSessionId: session.id, updatedAt: ctx.now }).where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId)))
   return { url: session.url }
 }

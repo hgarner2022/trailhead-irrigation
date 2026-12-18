@@ -1,6 +1,7 @@
 import "server-only"
 import { withinCutoff } from "@/lib/portal/change-day"
-import { CUTOFF_REFUSAL } from "@/lib/portal/words"
+import { cutoffRefusal } from "@/lib/portal/words"
+import { loadCompany } from "@/lib/settings/server/company"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
@@ -11,5 +12,5 @@ export const isCustomerCaller = (ctx: Pick<Ctx, "principal">): boolean => ctx.pr
 /** Refuses a customer a change to a booked day that is inside the cut-off, with the words the screen shows (the rule itself is `withinCutoff`, its closed days the saved setting). */
 export async function assertBeforeCutoff(ctx: Ctx, visit: { status: string; scheduledOn: string | null }): Promise<void> {
   if (!isCustomerCaller(ctx) || visit.status !== "scheduled" || !visit.scheduledOn) return
-  if (withinCutoff(visit, ctx.now, await loadCutoffDays(ctx.db, ctx.organizationId))) throw new ApiError("unprocessable", CUTOFF_REFUSAL)
+  if (withinCutoff(visit, ctx.now, await loadCutoffDays(ctx.db, ctx.organizationId))) throw new ApiError("unprocessable", cutoffRefusal(await loadCompany(ctx.db, ctx.organizationId)))
 }

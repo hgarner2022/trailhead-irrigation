@@ -10,6 +10,7 @@ import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { monthDayWords } from "@/lib/services-window"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
+import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
 
@@ -45,6 +46,30 @@ const ChangeOnline = z
 /** The saved closed days as the API reads them: a row that never saved them reads the default. */
 const changeOnlineOf = (settings: typeof s.organization.$inferSelect.settings) => ({ closedDays: cutoffDaysOf(settings) })
 
+const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName"]
+const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string() })
+/** The business's own details (Settings, Company settings), each field checked by the same rule the screen keeps (`companyProblem`) and stored clean: the phone in E.164, the email lower case, the state in capitals. */
+const Company = z
+  .object({
+    name: z.string().describe("Company name: what every text, email and customer page calls the business."),
+    phone: z.string().describe("Phone number: a ten-digit US number, any common form; stored as +1 and ten digits."),
+    email: z.string().describe("Email address: where the website's contact form goes."),
+    street: z.string().describe("Street 1."),
+    city: z.string(),
+    state: z.string().describe("Two letters: CO."),
+    zip: z.string().describe("Zip code: five digits, or five and four."),
+    contactName: z.string().describe("The first name in the customer's Text Ryan and Call Ryan, and in Text or call Ryan at (phone)."),
+  })
+  .superRefine((v, ctx) => {
+    for (const field of COMPANY_FIELDS) {
+      const problem = companyProblem(field, v[field])
+      if (problem) ctx.addIssue({ code: "custom", path: [field], message: problem })
+    }
+  })
+  .transform((v) => Object.fromEntries(COMPANY_FIELDS.map((f) => [f, cleanCompanyField(f, v[f])])) as z.infer<typeof CompanyShape>)
+/** The saved details as the API reads them: a row that never saved them, or a field that fails its rule, reads the seed. */
+const companyOut = (settings: typeof s.organization.$inferSelect.settings) => companySettingsOf(companyOf(settings.company))
+
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
 export const SECTIONS = {
   windows: z.array(Window).min(1).max(3),
@@ -62,6 +87,7 @@ export const SECTIONS = {
   billing: Billing,
   seasonPass: SeasonPass,
   changeOnline: ChangeOnline,
+  company: Company,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -75,6 +101,7 @@ export const SettingsOut = z.object({
   billing: Billing,
   seasonPass: SeasonPass,
   changeOnline: ChangeOnline,
+  company: CompanyShape,
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -92,7 +119,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -151,6 +178,11 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
     const b = after as z.infer<typeof ChangeOnline>
     return a.closedDays === b.closedDays ? [] : [{ field: "changeOnline.closedDays", from: closedDaysWords(a.closedDays), to: closedDaysWords(b.closedDays) }]
   }
+  if (section === "company") {
+    const a = before as z.infer<typeof CompanyShape>
+    const b = after as z.infer<typeof CompanyShape>
+    return COMPANY_FIELDS.filter((f) => a[f] !== b[f]).map((f) => ({ field: `company.${f}`, from: companyValueWords(f, a[f]), to: companyValueWords(f, b[f]) }))
+  }
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
 }
@@ -158,7 +190,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing and how long before a visit the customer may still change it online. People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, and the business's own details (company). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -176,7 +208,7 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     const leaves = changedLeaves(input.section, before, parsed.data)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
     const settings = { ...org.settings, [input.section]: parsed.data }
