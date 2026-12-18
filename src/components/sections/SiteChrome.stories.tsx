@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
 import { expect, within } from "storybook/test"
 import { Footer } from "./Footer"
 import { Header } from "./Header"
@@ -9,7 +10,7 @@ type Story = StoryObj<typeof meta>
 
 /** The top bar holds the logo, the nav, the phone and the one Book Online button; Sign in is not in it. */
 export const TopBar: Story = {
-  render: () => <Header />,
+  render: () => <Header company={DEFAULT_COMPANY_DETAILS} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
     await expect(c.queryByRole("link", { name: "Sign in" })).toBeNull()
@@ -19,7 +20,7 @@ export const TopBar: Story = {
 
 /** The account link sits in the footer's Company column. */
 export const FooterWithSignIn: Story = {
-  render: () => <Footer />,
+  render: () => <Footer company={DEFAULT_COMPANY_DETAILS} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/account/sign-in")
   },

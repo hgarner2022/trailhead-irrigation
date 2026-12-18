@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { Phone } from "lucide-react"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { loadSiteFacts } from "@/lib/site/facts"
 
 export const metadata: Metadata = {
   // Plain title (no brand). Root layout's title.template appends
@@ -20,7 +20,9 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/book` },
 }
 
-export default function BookPage() {
+export default async function BookPage() {
+  // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
+  const { company } = await loadSiteFacts()
   return (
     <>
       <script
@@ -125,11 +127,11 @@ export default function BookPage() {
               Get an installation quote
             </Link>
             <a
-              href={PHONE_TEL}
+              href={company.phoneTel}
               className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               <Phone className="w-4 h-4" />
-              {PHONE_DISPLAY}
+              {company.phoneDisplay}
             </a>
           </div>
         </div>

@@ -32,21 +32,22 @@ const LAWN_PRESETS = [
   { label: "X-Large (≈12,000 sq ft)", value: 12000 },
 ]
 
-export function CalculatorClient() {
+/** `rachio` is the installed price of each Rachio service row (Settings, Services), handed in by the page from `loadSiteFacts`. */
+export function CalculatorClient({ rachio }: { rachio: { controller8Zone: number; controller16Zone: number } }) {
   const [sqft, setSqft] = useState<number>(3500)
 
   const result = useMemo(() => {
     const annualGallons = sqft * GALLONS_PER_SQFT_PER_WEEK * WATERING_WEEKS_PER_YEAR
     const gallonsSaved = Math.round(annualGallons * SMART_CONTROLLER_REDUCTION)
     const dollarsSaved = Math.round(gallonsSaved * WATER_RATE_PER_GALLON)
-    const installCost = sqft <= 5000 ? 350 : 420
+    const installCost = sqft <= 5000 ? rachio.controller8Zone : rachio.controller16Zone
     return {
       annualGallons: Math.round(annualGallons),
       gallonsSaved,
       dollarsSaved,
       installCost,
     }
-  }, [sqft])
+  }, [sqft, rachio])
 
   return (
     <section className="bg-background section-padding-y">

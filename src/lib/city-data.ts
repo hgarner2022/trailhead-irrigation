@@ -1,3 +1,5 @@
+import { dollars, type Prices } from "@/lib/catalogue/prices"
+
 export interface CityData {
   slug: string
   name: string
@@ -24,7 +26,8 @@ export interface CityData {
   winterNote?: string
   introText: string
   whyLocal: string
-  faqs: { question: string; answer: string }[]
+  /** An answer that states a price is a function of the published prices (`Prices`, from the service rows Settings edits); read them with `cityFaqs`. */
+  faqs: { question: string; answer: string | ((p: Prices) => string) }[]
   relatedBlogSlugs: string[]
   /**
    * Field-guide content for the Nov 2026 city page template. Optional so a
@@ -143,7 +146,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How much does sprinkler repair cost in Longmont?",
-        answer: "Sprinkler repair is $145 an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.",
+        answer: (p) => `Sprinkler repair is ${dollars(p.repair.hourly)} an hour, plus parts. We come out, diagnose the problem and take care of small fixes where we can. If there's more going on, we walk you through what we found before we start.`,
       },
       {
         question: "Does Longmont require backflow testing?",
@@ -212,7 +215,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How do I winterize my sprinklers in Louisville?",
-        answer: "Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower towns. A blowout is $95 for up to 6 zones, plus $10 for each additional zone.",
+        answer: (p) => `Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower towns. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
       },
     ],
     relatedBlogSlugs: ["when-to-winterize-sprinklers-colorado", "what-to-expect-sprinkler-installation", "smart-irrigation-controllers-worth-it"],
@@ -332,7 +335,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How much is a sprinkler blowout in Firestone?",
-        answer: "A sprinkler blowout is $95 for up to 6 zones, plus $10 for each additional zone. Book between late September and October to get on the schedule before the first freeze.",
+        answer: (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. Book between late September and October to get on the schedule before the first freeze.`,
       },
     ],
     relatedBlogSlugs: ["when-to-winterize-sprinklers-colorado", "signs-irrigation-system-needs-repair", "how-to-adjust-sprinkler-heads"],
@@ -403,7 +406,7 @@ export const CITY_DATA: CityData[] = [
       {
         question: "How much is a sprinkler blowout in Broomfield?",
         answer:
-          "A sprinkler blowout is $95 for up to 6 zones, plus $10 for each additional zone. Book in September or October to get a date before the first hard freeze.",
+          (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. Book in September or October to get a date before the first hard freeze.`,
       },
       {
         question: "Do you service older sprinkler systems in Original Broomfield?",
@@ -441,3 +444,7 @@ export const CITY_DATA: CityData[] = [
 export function getCityData(slug: string): CityData | undefined {
   return CITY_DATA.find((c) => c.slug === slug)
 }
+
+/** A city's questions with every answer as text, the prices read from `p` (the service rows, through `loadSiteFacts`). */
+export const cityFaqs = (city: CityData, p: Prices): { question: string; answer: string }[] =>
+  city.faqs.map((f) => ({ question: f.question, answer: typeof f.answer === "function" ? f.answer(p) : f.answer }))

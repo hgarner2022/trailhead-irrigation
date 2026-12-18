@@ -13,13 +13,13 @@ import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/se
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { aboutLength, dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// The price, the zone rule and the visit length are read from the service rows Settings edits (`sitePrices`); revalidated daily.
+// The price, the zone rule and the visit length are read from the service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   return {
     title: "Spring Sprinkler Turn-On in Erie, CO",
     description: `Spring sprinkler turn-on in Erie, CO: ${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones. We run every zone, adjust heads, check for leaks and program the controller. Late April through May.`,
@@ -124,7 +124,7 @@ const turnOnFaqs = (p: Prices) => [
 const TURN_ON_REVIEWS = reviewsFor("turn-on", 3)
 
 export default async function SpringTurnOnPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const TURN_ON_FAQS = turnOnFaqs(p)
   return (
     <>

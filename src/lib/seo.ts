@@ -1,5 +1,5 @@
-import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
-import { reviewCountOf } from "@/lib/settings/reviews"
+import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
+import { DEFAULT_REVIEW_COUNT } from "@/lib/settings/reviews"
 import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
 
 const SITE_URL = "https://www.trailheadirrigation.com"
@@ -25,22 +25,21 @@ export const siteConfig = {
   name: "Trailhead Lawn & Irrigation LLC",
   description:
     "Owner-run sprinkler company in Erie, CO with ten years of Front Range irrigation experience. Repairs, spring turn-ons, fall blowouts and new systems. Book online in two minutes.",
-  // the company's seed (Settings, Company settings): marketing is static and reads the seed, not the saved values
-  phone: DEFAULT_COMPANY_DETAILS.phoneDisplay,
-  phoneTel: DEFAULT_COMPANY_DETAILS.phoneTel.replace("tel:", ""),
-  email: DEFAULT_COMPANY_DETAILS.email,
-  address: {
-    street: DEFAULT_COMPANY_DETAILS.street,
-    locality: DEFAULT_COMPANY_DETAILS.city,
-    region: DEFAULT_COMPANY_DETAILS.state,
-    postalCode: DEFAULT_COMPANY_DETAILS.zip,
-    country: "US",
-  },
   serviceArea: ["Weld County", "Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield", "Northern Colorado"],
 }
 
+// The phone, email and address are the company's (Settings, Company settings), handed in by the (site) layout from `loadSiteFacts`; the seed's when left out.
+const postalAddress = (c: Company) => ({
+  "@type": "PostalAddress",
+  streetAddress: c.street,
+  addressLocality: c.city,
+  addressRegion: c.state,
+  postalCode: c.zip,
+  addressCountry: "US",
+})
+
 /** The business, with its price range from the cheapest published visit (the blowout) to the top of the installation range. */
-export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
+export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES, company: Company = DEFAULT_COMPANY_DETAILS, reviewCount: number = DEFAULT_REVIEW_COUNT) {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -48,17 +47,10 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
     name: siteConfig.name,
     description: siteConfig.description,
     url: SITE_URL,
-    telephone: siteConfig.phone,
-    email: siteConfig.email,
+    telephone: company.phoneDisplay,
+    email: company.email,
     image: `${SITE_URL}/images/logo-new.png`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.locality,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: "US",
-    },
+    address: postalAddress(company),
     geo: {
       "@type": "GeoCoordinates",
       latitude: 40.0503,
@@ -99,10 +91,10 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "5.0",
-      // Verified against the public Google Business Profile on 2026-10-28.
-      // Re-check this whenever reviews are added; a count that drifts from
-      // Google's real total is a structured-data mismatch.
-      reviewCount: String(reviewCountOf()),
+      // Settings data (settings.reviewCount, read through loadSiteFacts; the seed 39 was verified against the
+      // public Google Business Profile on 2026-10-28). Re-check it whenever reviews are added; a count that
+      // drifts from Google's real total is a structured-data mismatch.
+      reviewCount: String(reviewCount),
       bestRating: "5",
       worstRating: "1",
     },
@@ -110,7 +102,7 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
   }
 }
 
-export function organizationJsonLd() {
+export function organizationJsonLd(company: Company = DEFAULT_COMPANY_DETAILS) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -124,16 +116,9 @@ export function organizationJsonLd() {
       height: 600,
     },
     image: `${SITE_URL}/images/logo-new.png`,
-    telephone: siteConfig.phone,
-    email: siteConfig.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.locality,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country,
-    },
+    telephone: company.phoneDisplay,
+    email: company.email,
+    address: postalAddress(company),
     sameAs: SAME_AS_PROFILES,
   }
 }
@@ -166,7 +151,7 @@ type ServiceDef = {
   }
 }
 
-/** The Service entities at the prices given (`sitePrices`, from the service rows); every number is read, none typed. */
+/** The Service entities at the prices given (`loadSiteFacts`, from the service rows); every number is read, none typed. */
 const servicesFor = (p: Prices): ServiceDef[] => [
   {
     id: "sprinkler-installation",

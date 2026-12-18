@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
 import { join } from "node:path"
 import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
@@ -7,7 +8,7 @@ import { Footer } from "./Footer"
 // UX audit row 16: the footer is the crawlable copy so it stays, but its links are tappable: 44px below md, compact from md. Markup unchanged.
 describe("Footer tap targets", () => {
   it("every link in the three link columns is 44px below md and back to compact from md", () => {
-    render(<Footer />)
+    render(<Footer company={DEFAULT_COMPANY_DETAILS} />)
     for (const heading of ["Services", "Service areas", "Company"]) {
       const links = screen.getByRole("navigation", { name: heading }).querySelectorAll("a")
       expect(links.length).toBeGreaterThan(0)
@@ -18,7 +19,7 @@ describe("Footer tap targets", () => {
     }
   })
   it("the phone, the email and the legal links are 44px below md too", () => {
-    render(<Footer />)
+    render(<Footer company={DEFAULT_COMPANY_DETAILS} />)
     for (const name of [/\(970\) 692-7270/, /ryan@trailheadirrigation\.com/, "Privacy Policy", "Terms & Conditions"]) {
       const link = screen.getByRole("link", { name })
       expect(link.className).toContain("min-h-11")
@@ -26,7 +27,7 @@ describe("Footer tap targets", () => {
     }
   })
   it("the account link (Sign in for a guest) is in the Company column at 44px, and the header no longer has it", () => {
-    render(<Footer />)
+    render(<Footer company={DEFAULT_COMPANY_DETAILS} />)
     const link = within(screen.getByRole("navigation", { name: "Company" })).getByRole("link", { name: "Sign in" })
     expect(link).toHaveAttribute("href", "/account/sign-in")
     expect(link.className).toContain("min-h-11")

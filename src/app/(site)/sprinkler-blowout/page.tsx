@@ -13,9 +13,9 @@ import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
-import { sitePrices } from "@/lib/catalogue/site"
+import { loadSiteFacts } from "@/lib/site/facts"
 
-// The page re-renders once a day so the season copy below tracks the calendar, and the price follows the service rows Settings edits (`sitePrices`).
+// The page re-renders once a day so the season copy below tracks the calendar, and the price follows the service rows Settings edits (`loadSiteFacts`).
 export const revalidate = 86400
 
 /**
@@ -157,7 +157,7 @@ const DEFINITIONS = [
 const BLOWOUT_REVIEWS = pickReviews("Daniel Cooperider", "Jen Wilbers", "Paul Griffin")
 
 export default async function SprinklerBlowoutPage() {
-  const p = await sitePrices()
+  const p = (await loadSiteFacts()).prices
   const BLOWOUT_FAQS = blowoutFaqs(p)
   const season = SEASON_COPY[blowoutPhase(new Date())]
   return (

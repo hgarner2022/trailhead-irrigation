@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { loadSiteFacts } from "@/lib/site/facts"
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -13,7 +13,9 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "June 12, 2026"
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
+  const { company } = await loadSiteFacts()
   return (
     <>
       <script
@@ -180,9 +182,9 @@ export default function TermsPage() {
           </p>
           <ul className="list-disc pl-6 flex flex-col gap-2">
             <li><strong className="text-foreground">Trailhead Lawn &amp; Irrigation LLC</strong></li>
-            <li>137 Morgan Circle North, Erie, CO 80516</li>
-            <li>Phone: <a href={PHONE_TEL} className="text-primary hover:underline">{PHONE_DISPLAY}</a></li>
-            <li>Email: <a href="mailto:ryan@trailheadirrigation.com" className="text-primary hover:underline">ryan@trailheadirrigation.com</a></li>
+            <li>{company.addressLine}</li>
+            <li>Phone: <a href={company.phoneTel} className="text-primary hover:underline">{company.phoneDisplay}</a></li>
+            <li>Email: <a href={`mailto:${company.email}`} className="text-primary hover:underline">{company.email}</a></li>
           </ul>
         </div>
       </section>

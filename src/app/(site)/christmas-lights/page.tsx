@@ -8,7 +8,7 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/nav"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
@@ -147,7 +147,9 @@ const FAQS = [
 
 const XMAS_REVIEWS = reviewsFor("repair", 3)
 
-export default function ChristmasLightsPage() {
+export default async function ChristmasLightsPage() {
+  // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.
+  const { company } = await loadSiteFacts()
   return (
     <>
       <script
@@ -219,7 +221,7 @@ export default function ChristmasLightsPage() {
               take them down. All you have to do is look at them.
             </p>
             <a
-              href={PHONE_TEL}
+              href={company.phoneTel}
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "text-base shadow-lg shadow-primary/30"
@@ -229,7 +231,7 @@ export default function ChristmasLightsPage() {
               Get a Free Quote
             </a>
             <p className="text-sm text-white/60 mt-4">
-              Call {PHONE_DISPLAY} and we will come look at the house.
+              Call {company.phoneDisplay} and we will come look at the house.
             </p>
           </div>
         </div>

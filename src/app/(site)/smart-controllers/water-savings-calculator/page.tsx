@@ -4,6 +4,7 @@ import { CTAStrip } from "@/components/sections/CTAStrip"
 import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
 import { CalculatorClient } from "./calculator-client"
+import { loadSiteFacts } from "@/lib/site/facts"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { StepList } from "@/components/sections/StepList"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -43,7 +44,9 @@ const CALCULATOR_FAQS = [
 
 const CONTROLLER_REVIEWS = reviewsFor("smart-controller", 3)
 
-export default function WaterSavingsCalculatorPage() {
+export default async function WaterSavingsCalculatorPage() {
+  // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`).
+  const { rachio } = (await loadSiteFacts()).prices
   return (
     <>
       <script
@@ -73,7 +76,7 @@ export default function WaterSavingsCalculatorPage() {
         description="Estimate the water and money a smart controller could save on your lawn, using EPA WaterSense averages. It is an estimate, not a guarantee."
       />
 
-      <CalculatorClient />
+      <CalculatorClient rachio={rachio} />
 
       {/* HOW IT WORKS */}
       <section className="bg-cream section-padding-y">
