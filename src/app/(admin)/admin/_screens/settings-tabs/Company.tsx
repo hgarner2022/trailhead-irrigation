@@ -26,8 +26,7 @@ export function Company({ state, apply }: { state: SettingsState; apply: Apply }
       title="Company settings"
       changes={state.changes}
       rows={[
-        { id: "company-details", title: "Company details", single: true, children: <>{DETAILS.map(field)}</> },
-        { id: "company-address", title: "Company address", single: true, children: <>{ADDRESS.map(field)}</> },
+        { id: "company-details", title: "Company details", single: true, children: <>{[...DETAILS, ...ADDRESS].map(field)}</> },
       ]}
     />
   )
