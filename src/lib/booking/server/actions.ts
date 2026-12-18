@@ -4,7 +4,7 @@ import * as s from "@/db/schema"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
-import { bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsKnownAddress, bookingsKnownEmail, bookingsPassDays } from "@/api/v1/bookings/handlers"
+import { bookingsCardSaved, bookingsCardSession, bookingsCreate, bookingsCreatePass, bookingsKnownAddress, bookingsKnownEmail, bookingsPassDays } from "@/api/v1/bookings/handlers"
 import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 import { scheduleHold, scheduleSlots } from "@/api/v1/schedule/handlers"
 import { bookingsAddPhoto } from "@/api/v1/photos/request-handlers"
@@ -14,8 +14,12 @@ import { PHOTO_GRANT_MINUTES, PHOTO_WORDS } from "@/lib/photos/rules"
 import { photosConfigured } from "@/lib/photos/store"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { PHONE_DISPLAY } from "@/lib/nav"
+import { googleCalendarUrl } from "@/emails/calendar"
+import { readAppUrl } from "@/lib/env"
+import { brandWords, loadVisitFacts } from "@/lib/messaging/data"
+import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { SERVICE_ZIPS, serviceability } from "@/lib/places"
-import type { BookRequest, BookResult, PassBookRequest, RequestSend } from "@/app/(booking)/booking/_screens/booking-form-types"
+import type { BookedVisitFacts, BookRequest, BookResult, PassBookRequest, RequestSend } from "@/app/(booking)/booking/_screens/booking-form-types"
 
 // What the booking page's server actions do, with the caller's context given, so it is tested without Next. Each answers a problem for the screen and never throws: the form shows a sentence, not an error page.
 
@@ -26,6 +30,29 @@ export function problemWords(error: unknown): string {
   if (error instanceof ApiError && ["unprocessable", "rate_limited", "conflict"].includes(error.code)) return error.message
   return GENERIC
 }
+
+/** A refused booking for the screen: the sentence, and `slot-taken` when the time is gone (the form goes back to the day step with fresh offers, as the Season Pass checkout does). */
+export function refusal(error: unknown): Extract<BookResult, { ok: false }> {
+  const message = problemWords(error)
+  return message === SLOT_REFUSAL ? { ok: false, message, problem: "slot-taken" } : { ok: false, message }
+}
+
+/**
+ * A booked visit as the Booked screen shows it, read the way the messages read it (`loadVisitFacts`): who is coming only once the day-before message for that day exists (so never at
+ * booking: the screen says "We're coming"), and the calendar links the date emails carry (Google's link and the signed .ics, which needs no sign-in). Null on any trouble: the screen then has no
+ * calendar row.
+ */
+async function bookedVisit(ctx: Ctx, visitId: string, kind: string): Promise<BookedVisitFacts | null> {
+  try {
+    const facts = await loadVisitFacts(ctx.db, visitId, readAppUrl())
+    if (!facts) return null
+    return { kind, who: facts.who ?? null, calendar: { googleHref: googleCalendarUrl(facts), icsHref: facts.icsUrl } }
+  } catch {
+    return null
+  }
+}
+
+const savedCardWords = (card: { brand: string | null; last4: string } | null | undefined) => (card ? brandWords(card.brand, card.last4) : null)
 
 /** The five digit ZIP of a place, or the first ZIP of its town when a picked address has no ZIP yet (the town is then the ZIP's own). */
 export function zipOf(place: { zip: string; town: string }): string {
@@ -85,6 +112,15 @@ export async function beginBookingCard(ctx: Ctx, q: { clientKey: string; email: 
   }
 }
 
+/** The card Stripe's form just saved on this booking's setup session, "Visa ending 4242", for Review; null when it cannot be read (the session is not finished, or any trouble). */
+export async function bookingCardSaved(ctx: Ctx, q: { clientKey: string; sessionId: string }): Promise<string | null> {
+  try {
+    return savedCardWords(await callApi(ctx, bookingsCardSaved, { clientKey: q.clientKey, setupSessionId: q.sessionId }))
+  } catch {
+    return null
+  }
+}
+
 /** The booking form's request, made as the `bookings.create` call. */
 export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: string | null) => ({
   clientKey,
@@ -106,11 +142,13 @@ export const bookingInputOf = (r: BookRequest, clientKey: string, sessionId: str
 export async function makeBooking(ctx: Ctx, r: BookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
     const out = await callApi(ctx, bookingsCreate, bookingInputOf(r, clientKey, sessionId))
-    if (!withPhotos) return { ok: true }
+    const booked = out.status === "booked" ? await bookedVisit(ctx, out.visitId, out.service.key) : null
+    const facts = out.status === "booked" ? { card: savedCardWords(out.card), ...(booked ? { visits: [booked] } : {}) } : {}
+    if (!withPhotos) return { ok: true, ...facts }
     const grant = out.status === "booked" ? await visitGrant(ctx, out.visitId, r.email) : grantFor(ctx, { kind: "request", id: out.requestId })
-    return grant ? { ok: true, photoGrant: grant } : { ok: true }
+    return grant ? { ok: true, photoGrant: grant, ...facts } : { ok: true, ...facts }
   } catch (error) {
-    return { ok: false, message: problemWords(error) }
+    return refusal(error)
   }
 }
 
@@ -206,11 +244,13 @@ export const passInputOf = (r: PassBookRequest, clientKey: string, sessionId: st
 export async function makePassBooking(ctx: Ctx, r: PassBookRequest, clientKey: string, sessionId: string | null, withPhotos = false): Promise<BookResult> {
   try {
     const out = await callApi(ctx, bookingsCreatePass, passInputOf(r, clientKey, sessionId))
+    const visits = (await Promise.all(out.visits.filter((v) => v.day && v.start).map((v) => bookedVisit(ctx, v.visitId, v.kind)))).filter((v): v is BookedVisitFacts => v !== null)
+    const facts = { card: savedCardWords(out.card), visits, purchase: { number: out.number, zones: out.zones, passTotal: out.price, inspection: r.inspection } }
     const first = out.visits[0]?.visitId
     const grant = withPhotos && first ? await visitGrant(ctx, first, r.email) : undefined
-    return grant ? { ok: true, photoGrant: grant } : { ok: true }
+    return grant ? { ok: true, photoGrant: grant, ...facts } : { ok: true, ...facts }
   } catch (error) {
-    return { ok: false, message: problemWords(error) }
+    return refusal(error)
   }
 }
 

@@ -76,9 +76,10 @@ export async function payStripeSession(sessionId: string, intent: string): Promi
   if (!response.ok) throw new Error(`the pretend Stripe has no session ${sessionId}`)
 }
 
-/** The pretend customer finishes Stripe's embedded card form: the newest open setup session (the booking form's card step) saves Visa 4242 from now on. Returns its id. */
-export async function saveStripeCard(): Promise<string> {
-  const response = await fetch(`${STACK_ORIGIN}/__e2e/stripe-save-card`, { method: "POST" })
+/** The pretend customer finishes Stripe's embedded card form: the newest open setup session (the booking form's card step) saves Visa 4242 (or the card given) from now on. Returns its id. */
+export async function saveStripeCard(card: { brand?: string; last4?: string } = {}): Promise<string> {
+  const query = new URLSearchParams(Object.entries(card).filter((e): e is [string, string] => Boolean(e[1]))).toString()
+  const response = await fetch(`${STACK_ORIGIN}/__e2e/stripe-save-card${query ? `?${query}` : ""}`, { method: "POST" })
   if (!response.ok) throw new Error("the pretend Stripe has no open setup session")
   return ((await response.json()) as { session: string }).session
 }

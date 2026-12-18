@@ -33,7 +33,8 @@ async function main() {
       }
       // the pretend customer finishes Stripe's embedded card form (setup mode): that session saves a card from now on
       if (path === "/__e2e/stripe-save-card" && req.method === "POST") {
-        const saved = saveSetupCard(new URL(req.url ?? "/", "http://127.0.0.1").searchParams.get("session") ?? undefined)
+        const q = new URL(req.url ?? "/", "http://127.0.0.1").searchParams
+        const saved = saveSetupCard(q.get("session") ?? undefined, { ...(q.get("brand") ? { brand: q.get("brand")! } : {}), ...(q.get("last4") ? { last4: q.get("last4")! } : {}) })
         return res.writeHead(saved ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify({ session: saved })), true
       }
       if (path === "/__e2e/query" && req.method === "POST") {

@@ -28,16 +28,16 @@ export function paySession(id: string, paymentIntent: string): boolean {
 
 /**
  * The pretend customer finished Stripe's embedded card form for a setup session (the booking form's card step): from now on the session reads complete, with a Stripe customer and the
- * saved card, as `checkout.sessions.retrieve(id, { expand: ["setup_intent.payment_method"] })` answers it. No id: the newest open setup session. Returns the id, or null when there is none.
+ * saved card (Visa 4242 unless a brand and last four are given), as `checkout.sessions.retrieve(id, { expand: ["setup_intent.payment_method"] })` answers it. No id: the newest open setup session. Returns the id, or null when there is none.
  */
-export function saveSetupCard(id?: string): string | null {
+export function saveSetupCard(id?: string, card: { brand?: string; last4?: string } = {}): string | null {
   const open = [...sessions.values()].filter((x) => x.mode === "setup" && x.status === "open")
   const session = id ? sessions.get(id) : open[open.length - 1]
   if (!session || session.mode !== "setup") return null
   const sid = String(session.id)
   sessions.set(sid, {
     ...session, status: "complete", customer: "cus_e2e_stripe",
-    setup_intent: { id: `seti_${sid}`, object: "setup_intent", status: "succeeded", payment_method: { id: `pm_${sid}`, object: "payment_method", type: "card", customer: "cus_e2e_stripe", card: CARD } },
+    setup_intent: { id: `seti_${sid}`, object: "setup_intent", status: "succeeded", payment_method: { id: `pm_${sid}`, object: "payment_method", type: "card", customer: "cus_e2e_stripe", card: { ...CARD, ...card } } },
   })
   return sid
 }

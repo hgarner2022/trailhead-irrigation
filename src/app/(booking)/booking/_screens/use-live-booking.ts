@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { fireSeasonPassPurchase } from "@/lib/analytics"
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { givenConsent } from "@/lib/consent/given"
@@ -17,6 +18,13 @@ import { passSummaryOf } from "./booking-pass-model"
 // The live form's one extra: Book on the review step hands the answers to the host (`onBook` for one service, `onBookPass` for a Season Pass) and waits for its answer. A refusal stays on the review
 // step as a sentence. A request is sent the same way: a service we quote ("Send to Ryan" on the contact step) and a Season Pass with no open day go to `onRequest`; one service with no open day
 // goes to `onBook` with no day, which the server makes a request. A host with no `onRequest` points the customer to Ryan.
+
+const TYPING = new Set(["text", "email", "tel", "radio"])
+/** Enter moves on from a one-line field or a chosen card; never from a button, a box, a textarea or the address list, and never on the last screen. */
+export function enterMovesOn(e: { key: string; defaultPrevented: boolean; target: EventTarget | null }, done: boolean): boolean {
+  const el = e.target as HTMLInputElement
+  return !(e.key !== "Enter" || e.defaultPrevented || el.tagName !== "INPUT" || !TYPING.has(el.type) || el.getAttribute("role") === "combobox" || done)
+}
 
 export const CALL_RYAN = `Call Ryan at ${PHONE_DISPLAY}.`
 
@@ -138,14 +146,27 @@ export function liveSend(a: {
   return () => a.onBook(request, photos)
 }
 
-export function useLiveBooking(live: boolean) {
+export function useLiveBooking(live: boolean, done = false) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The card Stripe saved, read back from the booking's own setup session (null when it could not be read); the stories keep the sample Visa (undefined).
+  const [savedCard, setSavedCard] = useState<string | null | undefined>(undefined)
+  // What the booking answered: the card it kept, who is coming and the calendar links of each visit booked on a day, a Season Pass's number for the measurement.
+  const [answer, setAnswer] = useState<Extract<BookResult, { ok: true }> | null>(null)
+  // The time picked was taken before Book: the day step says so, as the Season Pass checkout does, until another time is picked.
+  const [slotTaken, setSlotTaken] = useState<string | null>(null)
+  // One measurement per sale: a Season Pass reserved here is the same `season_pass_purchase` the checkout's done step fires (src/lib/analytics.ts), once, with the pass number and no personal data.
+  const measured = useRef(false)
+  useEffect(() => {
+    if (!done || measured.current || !answer?.purchase) return
+    measured.current = true
+    fireSeasonPassPurchase(answer.purchase)
+  }, [done, answer])
   /**
    * Book was pressed: `send` is null when there is nothing the host can send (a request with no `onRequest`); `done` runs once the host says it went through, with its answer (the form keeps only
    * as many photos as the host says it kept, so "You added 2 photos." counts only those).
    */
-  const press = async (send: (() => Promise<BookResult>) | null, done: (result: Extract<BookResult, { ok: true }>) => void) => {
+  const press = async (send: (() => Promise<BookResult>) | null, done: (result: Extract<BookResult, { ok: true }>) => void, slotTaken?: (message: string) => void) => {
     if (busy || !live) return
     if (!send) return setError(CALL_RYAN)
     setBusy(true)
@@ -153,7 +174,9 @@ export function useLiveBooking(live: boolean) {
     const result = await send().catch((): BookResult => ({ ok: false, message: `Something went wrong. ${CALL_RYAN}` }))
     setBusy(false)
     if (result.ok) done(result)
+    // the time is gone: the host's own step says so (the day step), not this one
+    else if (result.problem === "slot-taken" && slotTaken) slotTaken(result.message)
     else setError(result.message)
   }
-  return { error, press }
+  return { error, press, savedCard, setSavedCard, answer, setAnswer, slotTaken, setSlotTaken }
 }

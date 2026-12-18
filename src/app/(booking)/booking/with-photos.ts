@@ -15,5 +15,8 @@ export async function withPhotos(
   const result = await book(files.length > 0)
   if (!result.ok || files.length === 0) return result
   const kept = result.photoGrant ? await send(files, result.photoGrant) : 0
-  return { ok: true, photos: kept }
+  // the rest of the answer (the card, the visits) goes on to the form; the grant stays here
+  const { photoGrant, ...rest } = result
+  void photoGrant
+  return { ...rest, photos: kept }
 }

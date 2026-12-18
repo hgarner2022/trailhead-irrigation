@@ -11,7 +11,7 @@ import type { BookRequest, PassBookRequest } from "@/app/(booking)/booking/_scre
 import { givenConsent } from "@/lib/consent/given"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { readPhotoGrant } from "@/lib/messaging/tokens"
-import { addBookingPhoto, beginBookingCard, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers, problemWords, zipOf } from "./actions"
+import { addBookingPhoto, beginBookingCard, bookingCardSaved, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers, problemWords, zipOf } from "./actions"
 
 // the photo store is mocked: nothing reaches the real one
 const { blobFiles } = vi.hoisted(() => ({ blobFiles: new Map<string, { size: number; contentType: string }>() }))
@@ -75,9 +75,9 @@ describe("the booking page's server logic", () => {
     const offers = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-23", until: "2027-05-05" })
     const at = (i: number) => ({ day: offers[i]!.day, start: offers[i]!.times[0]!.start })
     // no photos: no grant
-    await expect(makeBooking(ctx("198.51.100.60"), request({ ...at(1), email: "photo.none@example.com", street: "61 Photo Ave" }), "page-photo-key-0", null)).resolves.toEqual({ ok: true })
+    await expect(makeBooking(ctx("198.51.100.60"), request({ ...at(1), email: "photo.none@example.com", street: "61 Photo Ave" }), "page-photo-key-0", null)).resolves.toMatchObject({ ok: true })
     const made = await makeBooking(ctx("198.51.100.61"), request({ ...at(2), email: "photo.owner@example.com", street: "62 Photo Ave" }), "page-photo-key-1", null, true)
-    expect(made).toEqual({ ok: true, photoGrant: expect.stringMatching(/^visit\./) })
+    expect(made).toMatchObject({ ok: true, photoGrant: expect.stringMatching(/^visit\./) })
     const grant = (made as { photoGrant: string }).photoGrant
     const visitId = readPhotoGrant(grant, new Date("2027-04-20T15:00:00Z"))!.id
     const [visit] = await db.select().from(s.visit).where(eq(s.visit.id, visitId))
@@ -88,21 +88,27 @@ describe("the booking page's server logic", () => {
     expect(await addBookingPhoto(ctx("198.51.100.62"), grant, "photos/another-visit/a.jpg")).toEqual({ ok: false, message: "Upload failed. Try again." })
     expect(await db.select().from(s.photo).where(eq(s.photo.visitId, visitId))).toEqual([expect.objectContaining({ addedBy: "customer", blobKey: `photos/${visitId}/a.jpg` })])
     // the same address with another email books as that customer: no grant, so nothing of this person lands on their visit
-    await expect(makeBooking(ctx("198.51.100.63"), request({ ...at(3), email: "someone.else@example.com", street: "62 Photo Ave" }), "page-photo-key-2", null, true)).resolves.toEqual({ ok: true })
+    await expect(makeBooking(ctx("198.51.100.63"), request({ ...at(3), email: "someone.else@example.com", street: "62 Photo Ave" }), "page-photo-key-2", null, true)).resolves.not.toHaveProperty("photoGrant")
     // the store not set up: no grant
     vi.stubEnv("BLOB_READ_WRITE_TOKEN", "")
-    await expect(makeBooking(ctx("198.51.100.64"), request({ ...at(4), email: "photo.nostore@example.com", street: "64 Photo Ave" }), "page-photo-key-3", null, true)).resolves.toEqual({ ok: true })
+    await expect(makeBooking(ctx("198.51.100.64"), request({ ...at(4), email: "photo.nostore@example.com", street: "64 Photo Ave" }), "page-photo-key-3", null, true)).resolves.not.toHaveProperty("photoGrant")
   })
 
   it("books from the form's request, and a refusal is a sentence", async () => {
     const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
     const pick = { day: first!.day, start: first!.times.at(-1)!.start }
-    await expect(makeBooking(ctx(), request(pick), "page-book-key-1", null)).resolves.toEqual({ ok: true })
+    // the answer the Booked screen reads: no card kept ("Not now"), and the visit with who is coming as the messages may say it (nobody yet: that goes with the day-before message) and its calendar links
+    const booked = await makeBooking(ctx(), request(pick), "page-book-key-1", null)
+    expect(booked).toEqual({
+      ok: true,
+      card: null,
+      visits: [{ kind: "repair", who: null, calendar: { googleHref: expect.stringMatching(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Trailhead/), icsHref: expect.stringMatching(/^https:\/\/site\.test\/api\/visits\/[^/]+\/calendar\.ics\?token=/) } }],
+    })
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.email, "ann.actor@example.com"))
     expect(customer).toMatchObject({ firstName: "Ann", lastName: "Actor" })
     // the same time again by a second customer takes the other person; a third finds none left and is refused in the app's own words
-    await expect(makeBooking(ctx(), request({ ...pick, email: "other.actor@example.com", street: "32 Action Ave" }), "page-book-key-2", null)).resolves.toEqual({ ok: true })
-    await expect(makeBooking(ctx(), request({ ...pick, email: "third.actor@example.com", street: "34 Action Ave" }), "page-book-key-4", null)).resolves.toEqual({ ok: false, message: "That day is not one of the days on offer; pick another." })
+    await expect(makeBooking(ctx(), request({ ...pick, email: "other.actor@example.com", street: "32 Action Ave" }), "page-book-key-2", null)).resolves.toMatchObject({ ok: true })
+    await expect(makeBooking(ctx(), request({ ...pick, email: "third.actor@example.com", street: "34 Action Ave" }), "page-book-key-4", null)).resolves.toEqual({ ok: false, message: "That day is not one of the days on offer; pick another.", problem: "slot-taken" })
     // an address out of the area
     await expect(makeBooking(ctx(), request({ ...pick, street: "1 Pearl St", zip: "80301", city: "Boulder" }), "page-book-key-3", null)).resolves.toMatchObject({ ok: false, message: expect.stringContaining("We don't serve Boulder yet.") })
   })
@@ -112,8 +118,12 @@ describe("the booking page's server logic", () => {
     getStripe.mockReturnValue(stub.stripe)
     expect(await beginBookingCard(ctx(), { clientKey: "page-card-key-1", email: "card.page@example.com", firstName: "Cara", lastName: "Page" })).toMatchObject({ ok: true, clientSecret: "cs_secret" })
     const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-23", until: "2027-05-05" })
+    // Stripe's form said saved: the card is read back from this booking's own session for Review, and a session made for another booking names nothing
+    expect(await bookingCardSaved(ctx(), { clientKey: "page-card-key-1", sessionId: "cs_page" })).toBe("Visa ending 1111")
+    expect(await bookingCardSaved(ctx(), { clientKey: "page-card-key-2", sessionId: "cs_page" })).toBeNull()
+    expect(await bookingCardSaved(ctx(), { clientKey: "page-card-key-1", sessionId: "cs_missing" })).toBeNull()
     const out = await makeBooking(ctx(), request({ day: first!.day, start: first!.times[1]!.start, email: "card.page@example.com", street: "33 Action Ave", card: "saved" }), "page-card-key-1", "cs_page")
-    expect(out).toEqual({ ok: true })
+    expect(out).toMatchObject({ ok: true, card: "Visa ending 1111" })
     expect((await db.select().from(s.customer).where(eq(s.customer.email, "card.page@example.com")))[0]).toMatchObject({ cardLast4: "1111" })
   })
 
@@ -163,7 +173,10 @@ describe("a Season Pass from the booking page", () => {
     const request = pass({ visits: [{ ...pick, preference: null }, { kind: "blowout", day: null, start: null, preference: "recommended" }] })
     // without the card a pass is not sold, and the customer reads the generic line
     await expect(makePassBooking(buyer, { ...request, card: "skipped" }, "page-pass-key-1", null)).resolves.toEqual({ ok: false, message: GENERIC })
-    await expect(makePassBooking(buyer, request, "page-pass-key-1", "cs_pp")).resolves.toEqual({ ok: true })
+    const sold = await makePassBooking(buyer, request, "page-pass-key-1", "cs_pp")
+    // the card kept, the one visit with a day (its calendar links, nobody named yet) and what season_pass_purchase carries
+    expect(sold).toMatchObject({ ok: true, card: "Visa ending 4242", visits: [{ kind: "turn-on", who: null, calendar: { icsHref: expect.stringContaining("/calendar.ics?token=") } }], purchase: { number: expect.stringMatching(/^TH-\d{4}-\d{4}$/), zones: 8, inspection: false } })
+    expect((sold as { visits: unknown[] }).visits).toHaveLength(1)
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.email, "pat.passer@example.com"))
     expect(customer).toMatchObject({ cardLast4: "4242" })
     expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, "page-pass-key-1"))).toHaveLength(0)

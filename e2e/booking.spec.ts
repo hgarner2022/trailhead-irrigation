@@ -5,7 +5,8 @@ import { expect, saveStripeCard, signIn, sql, test } from "./fixtures"
 // The new booking form, wired to the real backend and open here only (APP_BOOKING_FORM=on is set in e2e/harness/env.mjs and nowhere else).
 // 1. A new customer books a repair at an exact time, and the office sees it. 2. A request for a quote ("Send to Ryan") lands in the office's Requests and makes nothing else.
 // 3. Nothing on the website leads to the form. 4. A card saved through the pretend Stripe is kept on the customer. 5. A fall blowout (a service with no dates of its own) is
-// booked inside its season. 6. A service we quote named in the address opens the request path. 7. With no day open, "Send to Ryan" lands as a request.
+// booked inside its season. 6. A service we quote named in the address opens the request path. 7. With no day open, "Send to Ryan" lands as a request. 8. A time taken before Book goes back
+// to the day step. 9. The browser's Back after a refused Continue on Details goes one step at a time.
 
 test("a new customer books a repair at an exact time and the office sees it", async ({ page, browser }) => {
   await page.goto("/booking")
@@ -169,14 +170,31 @@ test("a card saved on the card step is kept on the customer and nothing is charg
   await expect(page.getByRole("heading", { level: 1, name: "Card" })).toBeVisible()
   // the pretend form is drawn once this booking's setup session exists, so the session saved is this one
   await expect(page.getByRole("button", { name: "Save card (pretend Stripe)" })).toBeVisible()
-  await saveStripeCard()
+  // one primary on this step: Stripe's own button. The bar has Back and no Continue or Save card that would do nothing.
+  const bar = page.locator("[data-slot=flow-actions]")
+  await expect(bar.getByRole("button", { name: "Back" })).toBeVisible()
+  await expect(bar.getByRole("button")).toHaveCount(1)
+  await saveStripeCard({ brand: "mastercard", last4: "4444" })
   await page.getByRole("button", { name: "Save card (pretend Stripe)" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
+  // the card just saved, read back from the booking's own session, never the sample Visa
+  await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
+  await expect(page.getByText("Visa ending 4242")).toHaveCount(0)
   await page.getByRole("button", { name: "Confirm and book" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
+  // nobody is named before the day-before message, as the texts say it; the calendar links are the visit's own and the .ics opens with no sign-in
+  await expect(page.getByText(/We're coming tomorrow at \d{1,2}:\d{2} (am|pm)\./)).toBeVisible()
+  await expect(page.getByText(/Ryan is coming/)).toHaveCount(0)
+  const ics = await page.getByRole("link", { name: "Apple or Outlook" }).getAttribute("href")
+  expect(ics).toMatch(/\/api\/visits\/[^/]+\/calendar\.ics\?token=/)
+  const file = await page.request.get(ics!)
+  expect(file.status()).toBe(200)
+  expect(await file.text()).toContain("BEGIN:VCALENDAR")
+  expect(await page.getByRole("link", { name: "Google" }).getAttribute("href")).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=/)
 
   const [customer] = await sql<{ card_last4: string | null; stripe_payment_method_id: string | null }>("select card_last4, stripe_payment_method_id from customer where email = 'carla.card@example.com'")
-  expect(customer).toMatchObject({ card_last4: "4242" })
+  expect(customer).toMatchObject({ card_last4: "4444" })
   expect(customer?.stripe_payment_method_id).toMatch(/^pm_/)
   expect(await sql("select c.id from charge c join customer u on u.id = c.customer_id where u.email = 'carla.card@example.com'")).toEqual([])
 })
@@ -250,4 +268,65 @@ test("with no day open, Send to Ryan sends a request with what would suit the cu
   } finally {
     await sql("delete from time_off where created_by = 'e2e'")
   }
+})
+
+test("a time taken before Book goes back to the day step with the sentence there and the open days asked again", async ({ page }) => {
+  await typeAddress(page, "2230 E2E Taken Way")
+  await page.getByRole("button", { name: /^Sprinkler repair/ }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByText("Yes", { exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await pickFirstTime(page)
+  await fillContact(page, "Tia", "Taken", "tia.taken@example.com", "(303) 555-0195")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Not now" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
+  // someone else takes the day while the customer reads Review: every person is off on the day held for this booking
+  const [held] = await sql<{ day: string }>("select day::text from slot_hold order by created_at desc limit 1")
+  await sql(
+    `insert into time_off (id, organization_id, person_id, from_day, to_day, created_by)
+     select 'off_e2e_taken_' || p.id, p.organization_id, p.id, $1::date, $1::date, 'e2e' from person p`,
+    [held!.day],
+  )
+  try {
+    await page.getByRole("button", { name: "Confirm and book" }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText("That day is not one of the days on offer; pick another.")).toBeVisible()
+    // the days are asked again (the ones on screen stay until the new ones arrive): another time books
+    await page.waitForLoadState("networkidle")
+    await expect(page.getByRole("heading", { level: 2, name: /9999/ })).toHaveCount(0)
+    await pickFirstTime(page)
+    await page.getByRole("button", { name: "Continue" }).click()
+    await page.getByRole("button", { name: "Not now" }).click()
+    await page.getByRole("button", { name: "Confirm and book" }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
+    const [visit] = await sql<{ day: string }>("select v.scheduled_on::text as day from visit v join customer c on c.id = v.customer_id where c.email = 'tia.taken@example.com'")
+    expect(visit?.day).not.toBe(held!.day)
+  } finally {
+    await sql("delete from time_off where created_by = 'e2e'")
+  }
+})
+
+test("the browser's Back after a refused Continue on Details goes one step at a time, and the counter is the booking's own", async ({ page }) => {
+  await page.goto("/booking?service=repair")
+  await expect(page.getByText("Step 1 of 7")).toBeVisible()
+  await page.getByRole("combobox", { name: "Street address" }).fill("2232 E2E Back Way")
+  await expect(page.getByText("We can't find it. Enter it here.")).toBeVisible()
+  await page.getByLabel("City").fill("Erie")
+  await page.getByLabel("ZIP").fill("80516")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+  await expect(page.getByText("Step 2 of 7")).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await expect(page.getByText("Step 3 of 7")).toBeVisible()
+  // Continue with no answer is refused and adds no history entry
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByText("Yes", { exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
 })

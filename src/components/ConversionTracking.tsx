@@ -3,6 +3,9 @@
 import { useEffect } from "react"
 import { fireEvent } from "@/lib/analytics"
 
+/** A link to Book Online: the Jobber page at /book (and /book/...) or the booking form at /booking. */
+export const isBookHref = (href: string) => ["/book", "/booking"].some((path) => href === path || href.startsWith(`${path}/`) || href.startsWith(`${path}?`))
+
 /**
  * Global conversion tracker.
  *
@@ -13,9 +16,9 @@ import { fireEvent } from "@/lib/analytics"
  *
  * Events fired:
  *   - phone_click  → user tapped/clicked any tel: link
- *   - book_click   → user clicked any link to /book or /book/...
+ *   - book_click   → user clicked any link to /book or /book/..., or to the booking form at /booking
  *
- * `season_pass_purchase` fires once from the checkout's done step (src/lib/analytics.ts).
+ * `season_pass_purchase` fires once from the checkout's done step and from the booking form's Booked screen for a Season Pass (src/lib/analytics.ts).
  *
  * Form-submit conversions (e.g. the contact form) fire their own gtag()
  * call directly inside the form's onSubmit handler — this component does
@@ -46,8 +49,8 @@ export function ConversionTracking() {
         return
       }
 
-      // /book and /book/* links
-      if (href === "/book" || href.startsWith("/book/") || href.startsWith("/book?")) {
+      // /book and /book/* links, and the booking form (/booking)
+      if (isBookHref(href)) {
         fireEvent("book_click", {
           link_text: link.textContent?.trim().slice(0, 80) ?? "",
           page_path: window.location.pathname,

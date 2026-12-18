@@ -19,10 +19,16 @@ export { money }
 
 /** The card step's answer: saved, or put off ("Not now", a one-off only), or not asked yet. The stories draw Stripe's form and a saved card is always this Visa. */
 export type CardChoice = "saved" | "file" | "skipped" | null
+/** The stories' and the prototype's saved card; the live form names the card Stripe saved (`saved` below). */
 export const CARD_SAVED = "Visa ending 4242"
 export const CARD_NONE = "No card"
-/** "file" is the card on file, offered only after the contact step and only to the email on file (`cardToOffer`); its words are the brand and last four it was given. */
-export const cardWords = (card: CardChoice, onFile?: string | null) => (card === "file" && onFile ? onFile : card === "saved" ? CARD_SAVED : CARD_NONE)
+/**
+ * "file" is the card on file, offered only after the contact step and only to the email on file (`cardToOffer`); its words are the brand and last four it was given. A saved card is `saved`, the
+ * brand and last four the live form read back from the booking's own setup session ("Mastercard ending 4444"); left out (the stories) it is the sample Visa, and null (the live form could not read
+ * it) is null: the screen then names no card rather than a wrong one.
+ */
+export const cardWords = (card: CardChoice, onFile?: string | null, saved?: string | null): string | null =>
+  card === "file" && onFile ? onFile : card === "saved" ? (saved === undefined ? CARD_SAVED : saved) : CARD_NONE
 /** The one line on the card step: when the card is charged, which is how a saved card is used. */
 export const cardCharged = (pass: boolean) => (pass ? CARD_FOR_PASS : "Charged after the visit.")
 
@@ -81,6 +87,8 @@ export interface ReviewInput {
   card?: CardChoice
   /** the card on file that was offered and used */
   cardOnFile?: string | null
+  /** the live form: the card Stripe saved, read back ("Visa ending 4242"), or null when it could not be read; left out in the stories */
+  cardSaved?: string | null
   /** the address is a property Trailhead already has: its mark reads On file, any other New */
   onFile?: boolean
   go: (step: FormStep) => void
@@ -110,7 +118,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
     when && !i.plan ? { label: "Day and time", value: when, onChange: () => i.go("day") } : null,
     ...passRows,
     { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: ch("contact") },
-    i.quote || i.callback ? null : { label: "Card", value: cardWords(i.card ?? null, i.cardOnFile), onChange: ch("card") },
+    i.quote || i.callback ? null : ((value) => (value ? { label: "Card", value, onChange: ch("card") } : null))(cardWords(i.card ?? null, i.cardOnFile, i.cardSaved)),
     priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : i.plan ? { label: "Season total", value: money(priceFor(i.service, f.zones, i.plan) ?? 0) } : null,
   ]
   return rows.filter((r): r is ReviewRow => r !== null)

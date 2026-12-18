@@ -32,7 +32,7 @@ import { createRequest } from "../requests/create"
 import { servicePriceFor } from "../visits/office"
 import { emitEvent } from "../webhooks/deliver"
 import { assertBookerRoom, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker } from "./booker"
-import { bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
+import { bookingCardSavedInput, bookingCardSavedOutput, bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
 
 export { MAX_BOOKINGS_PER_ADDRESS_PER_HOUR, MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./booker"
 
@@ -245,3 +245,21 @@ export const bookingsCardSession = defineHandler({
   },
 })
 
+
+export const bookingsCardSaved = defineHandler({
+  name: "bookings.cardSaved",
+  tech: "deny",
+  method: "POST",
+  path: "/bookings/card-saved",
+  scope: "write",
+  checkout: true,
+  summary:
+    "The booking form's card step, after Stripe's form says the card is saved: the brand and last four of the card on this booking's own finished setup session (`bookings.cardSession` with the same `clientKey`), so Review can name it. Reads Stripe and writes nothing; a session that is not finished or belongs to another booking is refused in the words `bookings.create` uses.",
+  input: bookingCardSavedInput,
+  output: bookingCardSavedOutput,
+  async run(ctx, input) {
+    assertBookingOpen(ctx)
+    const card = await readBookingCard({ choice: "saved", setupSessionId: input.setupSessionId }, input.clientKey)
+    return { brand: card!.brand ?? null, last4: card!.last4 }
+  },
+})

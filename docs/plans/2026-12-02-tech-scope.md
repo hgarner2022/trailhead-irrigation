@@ -71,6 +71,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `areas.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.addPhoto` | POST `write` | No | Refused: the booking browser's own second step (a photo through its upload grant); a tech adds a visit photo with `photos.add`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.cancel` | POST `write` | No | Refused: the legacy alias of `jobs.cancel`, which a tech uses instead. | `keeps the admin-only calls closed to a tech`; sweep |
+| `bookings.cardSaved` | POST `write` | No | Refused: the public booking form's card step reading back the card its own setup session saved (Dec 18 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.create` | POST `write` | No | Refused (not implemented; the checkout's). | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.createPass` | POST `write` | No | Refused: the public booking form's Season Pass sale; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `bookings.knownAddress` | POST `read` | No | Refused: the public booking form's repeat-customer address lookup (Dec 17 2026); a tech reads their own customer's property on the visit. | `keeps the admin-only calls closed to a tech`; sweep |
