@@ -14,6 +14,8 @@ import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // The visit price is the repair row Settings edits; no visit length is published (nobody has said how long a repair takes, Hannah Nov 30 2026), the hourly rate is REPAIR_HOURLY_RATE (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
@@ -117,6 +119,8 @@ const repairFaqs = (p: Prices) => [
 const REPAIR_REVIEWS = reviewsFor("repair", 3)
 
 export default async function SprinklerRepairPage() {
+  // The card's Book Online opens this service through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const p = (await loadSiteFacts()).prices
   const REPAIR_FAQS = repairFaqs(p)
   const STEPS = steps(p)
@@ -167,7 +171,7 @@ export default async function SprinklerRepairPage() {
               headline={dollars(p.repair.hourly)}
               sub="an hour, plus parts"
               points={["We come out and diagnose the problem", "Small fixes taken care of where we can"]}
-              cta={{ href: "/book", label: "Book Online" }}
+              cta={{ href: bookLink(book, "repair"), label: "Book Online" }}
             />
           </div>
         </div>

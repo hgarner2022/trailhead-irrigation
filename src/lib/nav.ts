@@ -60,20 +60,24 @@ export const CALL_LINE = callLine()
 
 /**
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and
- * at the top of the mobile menu, not in the header bar.
+ * at the top of the mobile menu, not in the header bar. The spring chip books a turn-on: its link is `turnOnHref`, which the
+ * page hands in from `bookLink(links, "spring-turn-on")` (src/lib/booking-links.ts); the Jobber page when none is given.
  */
-export function getSeasonalPromo(date: Date): NavLink {
+export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH): NavLink {
   const m = date.getMonth() // 0 = January
   if (m === 10) return { label: "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
   if (m === 11 || m <= 2) return { label: "Book your Season Pass now", href: "/season-pass" }
-  if (m <= 4) return { label: "Now booking: spring turn-ons", href: "/book" }
+  if (m <= 4) return { label: "Now booking: spring turn-ons", href: turnOnHref }
   if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
   return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }
 }
 
+/** The Jobber booking page (the embed): where every Book Online button goes while APP_BOOKING_LINKS is off. The one place the website writes it. */
+export const JOBBER_BOOK_PATH = "/book"
+
 /**
- * Where the app booking form will live, once it replaces the Jobber iframe on /book. Nothing links here yet: `bookHref` is ready for the
- * service pages to adopt when the route exists, and every live Book Online button still goes to /book.
+ * The app's own booking form (served only while APP_BOOKING_FORM=on). A marketing page never links here itself: every Book Online button goes
+ * through `bookLink` (src/lib/booking-links.ts), which uses `bookHref` only while APP_BOOKING_LINKS is on.
  */
 export const BOOKING_PATH = "/booking"
 /** The booking form's entry keys (`CATALOGUE` in src/lib/booking/services.ts; a test holds the two lists together). Kept here so nav.ts pulls no catalogue code into the header. */
@@ -84,7 +88,7 @@ const BOOKING_ALIASES: Record<string, BookingKey> = { winterization: "fall-blowo
 
 /**
  * The booking form opened on one service: `/booking?service=fall-blowout`, with `&zones=8` when a zone count is known. An unknown key opens the
- * form's list. Pure; not yet used by any live link (the route does not exist).
+ * form's list. Pure; read only by `bookLink`.
  */
 export function bookHref(key: string, zones?: number): string {
   const service = (BOOKING_KEYS as readonly string[]).includes(key) ? key : BOOKING_ALIASES[key]

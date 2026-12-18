@@ -2,6 +2,8 @@ import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { RidgeEdge } from "@/components/sections/RidgeEdge"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // One primary action, one quiet secondary. The phone number is a text link
 // rather than a second button so the block never reads as a choice. The
@@ -10,6 +12,8 @@ import { loadSiteFacts } from "@/lib/site/facts"
 // The phone and the address are the company's (Settings, Company settings), read when the page is built (`loadSiteFacts`).
 export async function CTAStrip() {
   const { company } = await loadSiteFacts()
+  // Book Online goes through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   return (
     <>
       {/* The page ends at the Front Range skyline. The edge overlaps only
@@ -28,7 +32,7 @@ export async function CTAStrip() {
               Pick a time online and we&apos;ll take it from there. Repairs, turn-ons, blowouts and new systems, in Erie and across the Front Range.
             </p>
             <div className="flex flex-col items-center gap-4">
-              <Link href="/book" className={buttonVariants({ size: "lg" })}>
+              <Link href={bookLink(book)} className={buttonVariants({ size: "lg" })}>
                 Book Online
               </Link>
               <a

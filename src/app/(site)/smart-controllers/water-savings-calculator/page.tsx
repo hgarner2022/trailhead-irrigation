@@ -5,6 +5,8 @@ import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/se
 import { FaqList } from "@/components/sections/FaqList"
 import { CalculatorClient } from "./calculator-client"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { StepList } from "@/components/sections/StepList"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -47,6 +49,8 @@ const CONTROLLER_REVIEWS = reviewsFor("smart-controller", 3)
 export default async function WaterSavingsCalculatorPage() {
   // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`).
   const { rachio } = (await loadSiteFacts()).prices
+  // The result's Book Online opens the Rachio install through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   return (
     <>
       <script
@@ -76,7 +80,7 @@ export default async function WaterSavingsCalculatorPage() {
         description="Estimate the water and money a smart controller could save on your lawn, using EPA WaterSense averages. It is an estimate, not a guarantee."
       />
 
-      <CalculatorClient rachio={rachio} />
+      <CalculatorClient rachio={rachio} bookHref={bookLink(book, "rachio-install")} />
 
       {/* HOW IT WORKS */}
       <section className="bg-cream section-padding-y">

@@ -17,6 +17,8 @@ import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList, type DefinitionItem } from "@/components/sections/DefinitionList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // The installed prices are the Rachio service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
@@ -155,6 +157,8 @@ const SERVICE_AREA_CITIES = [
 const CONTROLLER_REVIEWS = pickReviews("Brian Taylor", "Jeremy Hampton")
 
 export default async function SmartControllersPage() {
+  // The card's Book Online opens this service through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const p = (await loadSiteFacts()).prices
   const FAQS = smartControllerFaqs(p)
   const COMPETITORS = competitors(p)
@@ -260,7 +264,7 @@ export default async function SmartControllersPage() {
                 `${dollars(p.rachio.controller16Zone)} installed for up to 16 zones`,
                 "Rebate or install programs in Erie, Longmont, Louisville and Lafayette",
               ]}
-              cta={{ href: "/book", label: "Book Online" }}
+              cta={{ href: bookLink(book, "rachio-install"), label: "Book Online" }}
             />
           </div>
         </div>

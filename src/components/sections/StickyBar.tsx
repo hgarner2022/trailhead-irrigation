@@ -6,15 +6,17 @@ import { Phone } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { Company } from "@/lib/settings/company"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 
 // Phone-only bottom bar with the two actions that convert on mobile.
 // Hidden on the pages that carry a form, so it can never sit on top of a
 // submit button (a Jobber form hidden under a bar is a bug we've shipped
 // before). Rendered on the server so it never pops in after load.
+// The new booking form has its own layout (the (booking) group), where this bar is not rendered at all.
 const HIDDEN_ON = ["/book", "/contact", "/aeration"]
 
-/** The phone comes from the company's details (Settings), handed in by the layout (`loadSiteFacts`). */
-export function StickyBar({ company }: { company: Pick<Company, "phoneTel"> }) {
+/** The phone comes from the company's details (Settings), handed in by the layout (`loadSiteFacts`); Book Online is the one booking helper's plain link (src/lib/booking-links.ts), /book while APP_BOOKING_LINKS is off. */
+export function StickyBar({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { company: Pick<Company, "phoneTel">; bookHref?: string }) {
   const pathname = usePathname()
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
 
@@ -34,7 +36,7 @@ export function StickyBar({ company }: { company: Pick<Company, "phoneTel"> }) {
             <Phone className="h-4 w-4" aria-hidden="true" />
             Call
           </a>
-          <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "flex-[1.4]")}>
+          <Link href={bookHref} className={cn(buttonVariants({ size: "lg" }), "flex-[1.4]")}>
             Book Online
           </Link>
         </div>

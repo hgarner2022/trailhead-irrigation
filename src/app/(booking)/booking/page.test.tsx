@@ -39,16 +39,16 @@ function files(dir: string, out: string[] = []): string[] {
   return out
 }
 
-describe("nothing on the website leads to the new booking form", () => {
+describe("nothing on the website leads to the new booking form while APP_BOOKING_LINKS is off", () => {
   const link = /["'`(]\/booking(?:[?#"'`)/]|$)/
   it("no marketing page or shared marketing component links to /booking", () => {
     const marketing = [...files(join(root, "src/app/(site)")), ...files(join(root, "src/components/sections"))]
     const offenders = marketing.filter((f) => /\.(ts|tsx)$/.test(f) && !/\.(test|stories)\./.test(f)).filter((f) => link.test(readFileSync(f, "utf8")))
     expect(offenders).toEqual([])
   })
-  it("the navigation's own link helpers for the form are used by nobody yet", () => {
+  it("the navigation's own link helpers for the form are read only by the one booking helper, which uses them only while APP_BOOKING_LINKS is on", () => {
     const users = files(join(root, "src")).filter((f) => /\.(ts|tsx)$/.test(f) && !/\.(test|stories)\./.test(f) && !f.endsWith("src/lib/nav.ts")).filter((f) => /\bBOOKING_PATH\b|\bbookHref\(/.test(readFileSync(f, "utf8")))
-    expect(users).toEqual([])
+    expect(users.map((f) => f.slice(root.length + 1))).toEqual(["src/lib/booking-links.ts"])
   })
   it("the sitemap, llms.txt, robots.txt and pricing.md do not name it", () => {
     for (const f of ["src/app/sitemap.ts", "src/lib/site/published-text.ts", "public/robots.txt"]) expect(readFileSync(join(root, f), "utf8"), f).not.toMatch(/\/booking(?![a-z])/)

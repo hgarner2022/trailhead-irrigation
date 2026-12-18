@@ -3,6 +3,8 @@ import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { WaterSavingsCalculator } from "@/components/sections/WaterSavingsCalculator"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
@@ -84,6 +86,8 @@ const EFFICIENCY_REVIEWS = recentReviews(3)
 export default async function WaterEfficiencyPage() {
   // The calculator's installed controller prices are the Rachio service rows Settings edits (`loadSiteFacts`).
   const { rachio } = (await loadSiteFacts()).prices
+  // The calculator's Book Online is the plain one (its results name several upgrades), through the one booking helper (src/lib/booking-links.ts).
+  const book = await loadBookLinks()
   const FAQS = WATER_EFFICIENCY_FAQS
   return (
     <>
@@ -174,7 +178,7 @@ export default async function WaterEfficiencyPage() {
       </section>
 
       {/* The water savings estimate (its own navy band) */}
-      <WaterSavingsCalculator rachio={rachio} />
+      <WaterSavingsCalculator rachio={rachio} bookHref={bookLink(book)} />
 
       {/* Service area map */}
       <ServiceAreaMap title="Where we do water efficiency work" bg="cream" />

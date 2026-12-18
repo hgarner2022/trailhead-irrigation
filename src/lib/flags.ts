@@ -27,3 +27,14 @@ export function bookingFormEnabled(): boolean {
 export function publicApiEnabled(): boolean {
   return process.env.APP_PUBLIC_API === "on"
 }
+
+/**
+ * APP_BOOKING_LINKS=on points the website's Book Online buttons at the new booking form (/booking) by where the customer started: a service page's
+ * button opens that service, the Season Pass page's opens the pass with the zones chosen, every other Book Online opens the list. It counts only
+ * while APP_BOOKING_FORM is on too, so a button never leads to a not-found page. Off by default: every button goes where it always has (/book, the
+ * Jobber embed, or /contact). Read when a marketing page is built or revalidated (the pages stay static), so a change needs a redeploy.
+ * The links themselves are `bookLink` (src/lib/booking-links.ts).
+ */
+export function bookingLinksEnabled(): boolean {
+  return process.env.APP_BOOKING_LINKS === "on" && bookingFormEnabled()
+}

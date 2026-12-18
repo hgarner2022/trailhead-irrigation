@@ -10,6 +10,8 @@ import { Droplets, Shield } from "lucide-react"
 import { siteConfig, breadcrumbJsonLd, personJsonLd, reviewsJsonLd } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 export const metadata: Metadata = {
   title: "About Ryan Garner | Erie Sprinkler Contractor",
@@ -20,7 +22,9 @@ export const metadata: Metadata = {
 
 const ABOUT_REVIEWS = pickReviews("Jodi L", "Nangchen", "Alyson Tobyne")
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  // Book Online through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   return (
     <>
       <script
@@ -109,7 +113,7 @@ export default function AboutPage() {
                   for my boys, and I want this company to do some good in the community we live in.
                 </p>
               </div>
-              <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "w-fit mt-2")}>
+              <Link href={bookLink(book)} className={cn(buttonVariants({ size: "lg" }), "w-fit mt-2")}>
                 Book Online
               </Link>
           </SplitSection>

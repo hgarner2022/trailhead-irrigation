@@ -14,6 +14,8 @@ import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { aboutLength, dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 // The price, the zone rule and the visit length are read from the service rows Settings edits (`loadSiteFacts`); revalidated daily.
 export const revalidate = 86400
@@ -124,6 +126,8 @@ const turnOnFaqs = (p: Prices) => [
 const TURN_ON_REVIEWS = reviewsFor("turn-on", 3)
 
 export default async function SpringTurnOnPage() {
+  // The card's Book Online opens this service through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const p = (await loadSiteFacts()).prices
   const TURN_ON_FAQS = turnOnFaqs(p)
   return (
@@ -177,7 +181,7 @@ export default async function SpringTurnOnPage() {
                 "Every zone run, heads adjusted, leaks checked and the controller programmed",
                 `${dollars(p.turnOn.extraZonePrice)} for each additional zone`,
               ]}
-              cta={{ href: "/book", label: "Book Online" }}
+              cta={{ href: bookLink(book, "spring-turn-on"), label: "Book Online" }}
             />
           </div>
         </div>

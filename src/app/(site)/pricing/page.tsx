@@ -14,6 +14,8 @@ import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
+import { bookLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 export const metadata: Metadata = {
   title: "Sprinkler Pricing in Erie, CO",
@@ -68,6 +70,8 @@ const pricingFaqs = (p: Prices) => [
 const VALUE_REVIEWS = pickReviews("Lori Ginn", "Lauren Shields", "Nicole Duke")
 
 export default async function PricingPage() {
+  // Each card's Book Online opens its service through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
+  const book = await loadBookLinks()
   const p = (await loadSiteFacts()).prices
   const PRICING_FAQS = pricingFaqs(p)
   return (
@@ -111,6 +115,7 @@ export default async function PricingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ServicePriceCard
               title="Spring turn-on and system check"
+              bookHref={bookLink(book, "spring-turn-on")}
               icon={Sun}
               price={dollars(p.turnOn.price)}
               priceUnit={`up to ${p.turnOn.includedZones} zones`}
@@ -129,6 +134,7 @@ export default async function PricingPage() {
             />
             <ServicePriceCard
               title="Mid-season sprinkler inspection and tune-up"
+              bookHref={bookLink(book, "inspection")}
               icon={Search}
               price={dollars(p.inspection.price)}
               priceUnit={`up to ${p.inspection.includedZones} zones`}
@@ -147,6 +153,7 @@ export default async function PricingPage() {
             />
             <ServicePriceCard
               title="Winterization (blowout)"
+              bookHref={bookLink(book, "fall-blowout")}
               icon={Snowflake}
               price={dollars(p.blowout.price)}
               priceUnit={`up to ${p.blowout.includedZones} zones`}
@@ -207,7 +214,7 @@ export default async function PricingPage() {
                   "A price before any bigger work starts",
                 ]}
               />
-              <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "w-fit")}>
+              <Link href={bookLink(book, "repair")} className={cn(buttonVariants({ size: "lg" }), "w-fit")}>
                 Book Online
               </Link>
             </div>
