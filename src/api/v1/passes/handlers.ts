@@ -30,6 +30,7 @@ import { insertPassVisits, makePassRows, windowLabel } from "@/lib/pass/server/r
 import { loadPassRecord, type PassRecord } from "@/lib/pass/server/record"
 import { CONSENT_SNAPSHOT, consentSnapshot } from "@/lib/pass/server/consent-snapshot"
 import { outOfAreaMessage } from "@/lib/places"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { queueCardUpdateLink } from "@/lib/pass/server/card-link"
 import { queueCancelledEmail } from "@/lib/pass/server/cancel"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
@@ -154,8 +155,9 @@ export const passesCreate = defineHandler({
     const accessNote = input.accessNote ? cleanText(input.accessNote) : null
     const visitor = ctx.principal.kind === "public"
     if (visitor) {
-      const step = failedCheckoutStep({ property: input.property, zones: input.zones, needsCustomerHome: input.needsCustomerHome ?? false, customer: { ...input.customer, email }, today: day })
-      if (step === "address") throw new ApiError("unprocessable", outOfAreaMessage({ ok: false, place: input.property.town }), [{ path: "reason", message: "out-of-area" }])
+      const area = await loadServiceArea(ctx.db, org)
+      const step = failedCheckoutStep({ property: input.property, zones: input.zones, needsCustomerHome: input.needsCustomerHome ?? false, customer: { ...input.customer, email }, today: day }, area)
+      if (step === "address") throw new ApiError("unprocessable", outOfAreaMessage({ ok: false, place: input.property.town }, area), [{ path: "reason", message: "out-of-area" }])
       if (step) throw new ApiError("invalid", `The ${step} step is not complete`, [{ path: "reason", message: step }])
       if (!(await emailDomainReachable(email))) throw new ApiError("unprocessable", "We can't find that email's mail server. Check the spelling.", [{ path: "reason", message: "email-unreachable" }])
     }

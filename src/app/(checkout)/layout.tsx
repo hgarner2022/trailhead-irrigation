@@ -3,6 +3,8 @@ import "../app.css"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { CompanyProvider } from "@/components/blocks/company-context"
 import { loadCompany } from "@/lib/settings/server/company"
+import { ServiceAreaProvider } from "@/components/blocks/service-area-context"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { fontClassName } from "@/lib/fonts"
 
 // The checkout has its own root layout on app.css, measured by GA4 and never indexed.
@@ -18,7 +20,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" className={fontClassName}>
       <body className="font-sans antialiased bg-cream text-foreground">
-        <CompanyProvider company={await loadCompany()}>{children}</CompanyProvider>
+        <CompanyProvider company={await loadCompany()}>
+          <ServiceAreaProvider area={await loadServiceArea()}>{children}</ServiceAreaProvider>
+        </CompanyProvider>
         <GoogleAnalytics />
       </body>
     </html>

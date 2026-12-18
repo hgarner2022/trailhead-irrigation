@@ -5,7 +5,8 @@
 import type { TimingPreference } from "@/lib/admin/types"
 import { askedPreferences, exactVisits, type PassPlan } from "@/lib/booking/pass-visits"
 import { emailProblem } from "@/lib/email-check"
-import { SERVICE_ZIPS, outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
+import { isServedZip, outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
+import type { ServiceArea } from "@/lib/settings/service-area"
 import { CITY_PROBLEM, STREET_PROBLEM, typedProblems, type TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
 import { pickComplete, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import type { ServiceEntry } from "@/lib/booking/services"
@@ -93,6 +94,8 @@ export interface FormAnswers {
   when: string
   /** a Season Pass: Our recommended, Early season or Late season for each visit that is months away */
   prefs?: Record<string, TimingPreference>
+  /** the service area the address is checked against (Settings, `useServiceArea`); the seed's when absent */
+  area?: ServiceArea
   }
 
 /** Whether the day step ends in a call or a text from Ryan: no open day at all. */
@@ -112,7 +115,7 @@ export function canContinue(step: FormStep, a: FormAnswers): boolean {
     case "contact":
       return contactOk(a.fields)
     case "address":
-      return areaState(a.fields.place) === "ok"
+      return areaState(a.fields.place, a.area) === "ok"
     case "day":
       return callbackMode(a) || Object.keys(a.offers).every((key) => pickComplete(a.offers[key] ?? [], a.picks[key] ?? { day: null, start: null }))
     default:
@@ -139,10 +142,10 @@ export function problemsFor(step: FormStep, a: FormAnswers): string[] {
  * we serve), which asks for the city instead of turning the customer away, or a typed city that is not the town of its ZIP, which is a quiet error beside the city.
  */
 export type AreaState = "none" | "ok" | "outside" | "needs-city" | "mismatch"
-export function areaState(place: PlaceSuggestion | null): AreaState {
+export function areaState(place: PlaceSuggestion | null, area?: ServiceArea): AreaState {
   if (!place) return "none"
-  if (serviceability(place).ok) return zipCityMismatch(place) ? "mismatch" : "ok"
-  return place.town.trim() === "" && !SERVICE_ZIPS[place.zip] ? "needs-city" : "outside"
+  if (serviceability(place, area).ok) return zipCityMismatch(place, area) ? "mismatch" : "ok"
+  return place.town.trim() === "" && !isServedZip(place.zip, area) ? "needs-city" : "outside"
 }
 
 export const townOf = (f: CheckoutFields) => f.town ?? f.place?.town ?? null
@@ -165,13 +168,13 @@ export function problemList(step: FormStep, a: FormAnswers): Problem[] {
     case "day":
       return canContinue(step, a) ? [] : [{ message: DAY_PROBLEM, field: "[data-slot=time-chips] input" }]
     case "address": {
-      const area = areaState(a.fields.place)
+      const area = areaState(a.fields.place, a.area)
       // An address outside the six cities is a dead end: the line beside the box says so, and a press of Continue says it again at the top.
       if (area === "ok") return []
-      if (area === "outside") return [{ message: outOfAreaMessage(serviceability(a.fields.place!) as Extract<ReturnType<typeof serviceability>, { ok: false }>), field: "[role=combobox], [name=address]" }]
-      if (area === "mismatch") return [{ message: zipCityMismatch(a.fields.place!)!, field: "[name=city]" }]
+      if (area === "outside") return [{ message: outOfAreaMessage(serviceability(a.fields.place!, a.area) as Extract<ReturnType<typeof serviceability>, { ok: false }>, a.area), field: "[role=combobox], [name=address]" }]
+      if (area === "mismatch") return [{ message: zipCityMismatch(a.fields.place!, a.area)!, field: "[name=city]" }]
       // The typed fields name each of their own gaps; a pick with no city asks for the city.
-      if (a.addressTyped && a.typed) return typedProblems(a.typed)
+      if (a.addressTyped && a.typed) return typedProblems(a.typed, a.area)
       if (area === "needs-city" || a.addressTyped) return [{ message: a.fields.place === null && a.fields.address.trim().length < 3 ? STREET_PROBLEM : CITY_PROBLEM, field: a.fields.place === null && a.fields.address.trim().length < 3 ? "[name=address]" : "[name=city]" }]
       return [{ message: PICK_ADDRESS_PROBLEM, field: "[role=combobox]" }]
     }

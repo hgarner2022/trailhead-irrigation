@@ -5,6 +5,7 @@
  * `useCheckoutState`, the thin hook the screen calls, lives in use-checkout-state.ts.
  */
 import type { Consent, Pass, PassVisit, TimingPreference, Town } from "@/lib/admin/types"
+import type { ServiceArea } from "@/lib/settings/service-area"
 import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
 import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
@@ -36,8 +37,6 @@ const CARD_STEP = STEPS.findIndex((s) => s.key === "card") + 1
 /** Stripe closes a card form's session after this long; the pass is kept, the form is asked for again. */
 export const SESSION_MAX_AGE_MS = 45 * 60 * 1000
 
-export const TOWNS: readonly Town[] = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
-
 /** The month each visit lands in, as the pass windows write them; the preference carries the rest. */
 export const VISIT_WINDOWS = { "turn-on": "May", inspection: "July", blowout: "October" } as const
 
@@ -55,6 +54,8 @@ export interface CheckoutFields {
   /** YYYY-MM-DD in Mountain time; decides which visits are still on sale this season */
   today: string
   passVisits?: readonly SeasonPassVisit[] // priced from the service rows (`loadPassVisits`), the defaults when absent; the page's, never stored
+  /** the ZIP codes the address is checked against (Settings, Service area: `useServiceArea` on the screen, `loadServiceArea` on the server); the seed's when absent; never stored */
+  serviceArea?: ServiceArea
   zones: number
   /** the July inspection, an add-on; off unless the customer adds it */
   inspection: boolean
@@ -158,10 +159,10 @@ export const ACCESS_PROBLEM = "Tell us whether we can get to the system without 
 export const PICK_ADDRESS = "Pick your address from the list."
 
 /** The line under the address box: outside the six towns, or nothing picked after Enter; null when the step can pass. */
-export function addressProblem(state: Pick<CheckoutFields, "place">, attempted: boolean): string | null {
+export function addressProblem(state: Pick<CheckoutFields, "place" | "serviceArea">, attempted: boolean): string | null {
   if (state.place) {
-    const check = serviceability(state.place)
-    return check.ok ? zipCityMismatch(state.place) : outOfAreaMessage(check)
+    const check = serviceability(state.place, state.serviceArea)
+    return check.ok ? zipCityMismatch(state.place, state.serviceArea) : outOfAreaMessage(check, state.serviceArea)
   }
   return attempted ? PICK_ADDRESS : null
 }
@@ -183,7 +184,7 @@ export function stepProblems(state: CheckoutState): string[] {
 export function canContinue(state: CheckoutState): boolean {
   switch (STEPS[state.step - 1]?.key) {
     case "address":
-      return state.place !== null && serviceability(state.place).ok && zipCityMismatch(state.place) === null && state.access !== null
+      return state.place !== null && serviceability(state.place, state.serviceArea).ok && zipCityMismatch(state.place, state.serviceArea) === null && state.access !== null
     case "zones":
       return Number.isInteger(state.zones) && state.zones >= MIN_ZONES && state.zones <= MAX_ZONES
     // The add-on starts answered (off), and both preferences start on the recommendation.
@@ -213,7 +214,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
     case "typeAddress":
       return { ...state, address: action.text, place: null, town: null }
     case "pickPlace": {
-      const check = serviceability(action.place)
+      const check = serviceability(action.place, state.serviceArea)
       return { ...state, address: action.place.label, place: action.place, town: check.ok ? check.town : null, offers: null }
     }
     case "offered":

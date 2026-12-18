@@ -5,6 +5,7 @@ import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { requireCustomer } from "@/lib/auth/guard"
 import { loadInspectionChoice, loadPassPage } from "@/lib/pass/server/pass-page"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
+import { loadPassVisits } from "@/lib/catalogue/load"
 import { cancelMyVisit } from "../actions"
 import { addInspection, cancelPass, changePreference, startCardUpdate } from "./actions"
 import { PassPageScreen } from "./_screens/PassPageScreen"
@@ -19,7 +20,7 @@ export default async function PassPage() {
   // An admin who opens this page holds no pass of their own; `passes.list` would show them everyone's.
   const ctx = principal.type === "customer" ? await ctxFromAccount() : null
   const data = ctx ? await loadPassPage(ctx, { pickDays: false }) : null
-  if (!ctx || !data) return <PassEmptyScreen />
+  if (!ctx || !data) return <PassEmptyScreen passVisits={await loadPassVisits(ctx?.organizationId)} />
   const { pass, passes, today } = data
   // "Add July inspection": the server's open times for this yard and the saved timing, never sample days
   const inspection = await loadInspectionChoice(ctx, pass)

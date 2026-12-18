@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, CompanySettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { AreaGroup, BillingSettings, CompanySettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -68,6 +68,29 @@ export const DEFAULT_COMPANY: CompanySettings = {
   zip: "80516",
   contactName: "Ryan",
 }
+
+/**
+ * SEED: the service area (Settings, Service area) until the office saves it: the USPS ZIP codes of the six towns, each with its town (a county address with an Erie mailing address carries
+ * the Erie ZIP). The ONE place they are typed in code; everything else reads them through `serviceAreaOf` (src/lib/settings/service-area.ts) or `loadServiceArea`, and
+ * service-area-literals.test.ts fails when the list is typed anywhere else in src.
+ */
+export const DEFAULT_SERVICE_AREA: ServiceAreaSettings = {
+  zips: {
+    "80516": "Erie",
+    "80501": "Longmont",
+    "80503": "Longmont",
+    "80504": "Longmont",
+    "80027": "Louisville",
+    "80026": "Lafayette",
+    "80520": "Firestone",
+    "80020": "Broomfield",
+    "80021": "Broomfield",
+    "80023": "Broomfield",
+  },
+}
+
+/** SEED: the Google review count the review schema states (`aggregateRating.reviewCount`) until the office saves one; re-verify it against the Google Business Profile when it changes. */
+export const DEFAULT_REVIEW_COUNT = 39
 
 /** The settings an organization starts with for `season`. People and areas are rows, so they are not here. */
 export const defaultSettings = (season: number): Omit<OrganizationSettings, "people" | "areas"> => ({

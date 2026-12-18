@@ -11,6 +11,7 @@ import { addressKey, sameEmail } from "@/lib/booking/known-address"
 import { customerHasCard } from "@/lib/customer/card"
 import { cleanText } from "@/lib/format/contact"
 import { serviceability } from "@/lib/places"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { BookingProperty } from "./schemas"
 import { propertyOnFile } from "./booker"
 
@@ -45,7 +46,7 @@ export const knownEmailOutput = z.object({
 /** The property held for this street and ZIP, or none; the ZIP names the town as the booking does (booker.ts), so the answer and the booking always agree. */
 async function findProperty(ctx: Ctx, input: z.infer<typeof knownAddressInput>) {
   const line1 = cleanText(input.property.address)
-  const where = serviceability({ town: "", state: "CO", zip: input.property.zip })
+  const where = serviceability({ town: "", state: "CO", zip: input.property.zip }, await loadServiceArea(ctx.db, ctx.organizationId))
   if (!where.ok || !addressKey({ line1, zip: input.property.zip })) return undefined
   return propertyOnFile(ctx, line1, where.town)
 }

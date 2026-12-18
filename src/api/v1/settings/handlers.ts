@@ -11,6 +11,9 @@ import { monthDayWords } from "@/lib/services-window"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
 import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
+import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
+import { reviewCountOf } from "@/lib/settings/reviews"
+import { TOWN_NAMES } from "@/lib/admin/types"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
 
@@ -70,6 +73,18 @@ const Company = z
 /** The saved details as the API reads them: a row that never saved them, or a field that fails its rule, reads the seed. */
 const companyOut = (settings: typeof s.organization.$inferSelect.settings) => companySettingsOf(companyOf(settings.company))
 
+const ServiceAreaShape = z.object({ zips: z.record(z.string(), Town) })
+/** The ZIP codes Trailhead serves, each with its town (Settings, Service area): at least one, each five digits, each with one of the six towns. */
+const ServiceArea = z
+  .object({ zips: z.record(z.string(), Town).describe("Each ZIP code served (five digits) with the town it is in, one of the six. The ZIP decides whether a yard is served and which town it is in.") })
+  .superRefine((v, ctx) => {
+    const problem = serviceAreaProblem(v.zips)
+    if (problem) ctx.addIssue({ code: "custom", path: ["zips"], message: problem })
+  })
+/** The saved service area as the API reads it: a row that never saved it, or a value that fails its rule, reads the seed. */
+const serviceAreaOut = (settings: typeof s.organization.$inferSelect.settings) => serviceAreaSettingsOf(serviceAreaOf(settings.serviceArea))
+const ReviewCount = z.number().int().min(0).max(100_000).describe("How many Google reviews the business has: the review schema's reviewCount.")
+
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
 export const SECTIONS = {
   windows: z.array(Window).min(1).max(3),
@@ -88,6 +103,8 @@ export const SECTIONS = {
   seasonPass: SeasonPass,
   changeOnline: ChangeOnline,
   company: Company,
+  serviceArea: ServiceArea,
+  reviewCount: ReviewCount,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -102,6 +119,8 @@ export const SettingsOut = z.object({
   seasonPass: SeasonPass,
   changeOnline: ChangeOnline,
   company: CompanyShape,
+  serviceArea: ServiceAreaShape,
+  reviewCount: ReviewCount,
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -119,7 +138,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -183,6 +202,15 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
     const b = after as z.infer<typeof CompanyShape>
     return COMPANY_FIELDS.filter((f) => a[f] !== b[f]).map((f) => ({ field: `company.${f}`, from: companyValueWords(f, a[f]), to: companyValueWords(f, b[f]) }))
   }
+  if (section === "serviceArea") {
+    const a = serviceAreaOf(before as z.infer<typeof ServiceAreaShape>)
+    const b = serviceAreaOf(after as z.infer<typeof ServiceAreaShape>)
+    return TOWN_NAMES.flatMap((town) => {
+      const [was, now] = [zipListWords(zipsOfTown(a, town)), zipListWords(zipsOfTown(b, town))]
+      return was === now ? [] : [{ field: `serviceArea.${town}`, from: was, to: now }]
+    })
+  }
+  if (section === "reviewCount") return [{ field: "reviewCount", from: String(before), to: String(after) }]
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
 }
@@ -190,7 +218,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, and the business's own details (company). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea) and the Google review count (reviewCount). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -208,7 +236,7 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     const leaves = changedLeaves(input.section, before, parsed.data)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
     const settings = { ...org.settings, [input.section]: parsed.data }

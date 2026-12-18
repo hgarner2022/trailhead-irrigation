@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
-import type { AdminData, Client, Town } from "@/lib/admin/types"
+import { TOWN_NAMES, type AdminData, type Client, type Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
 import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
 
@@ -14,7 +14,8 @@ import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
 // is offered as "gmail.com", never forced). A sheet that needs the email (New pass: the confirmation and the pass card go
 // by email) says so, and asks it of an existing customer who has none on file. Pure render over `CustomerChoice`.
 
-export const TOWNS: Town[] = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"]
+/** The towns a property can be in (the database's six) */
+export const TOWNS: readonly Town[] = TOWN_NAMES
 export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 type-admin-body"
 export const LABEL = "mb-1 block type-admin-label text-foreground"
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")

@@ -8,6 +8,7 @@ import { emailDomainReachable } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { enqueueGeocode } from "@/lib/geocode"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { getStripe } from "@/lib/stripe/client"
 import { paymentMethodFromSession, type SavedCard } from "@/lib/stripe/checkout"
 import { assertSiteBookingRoom } from "../../core/public-caps"
@@ -79,8 +80,9 @@ export async function resolveBooker(ctx: Ctx, input: Pick<BookingCreateInput, "p
   const contact = { firstName: cleanName(input.contact.firstName), lastName: cleanName(input.contact.lastName), email, phone: normalizePhone(input.contact.phone) ?? input.contact.phone }
 
   // The ZIP decides whether Trailhead serves the yard and which town it is in; a typed city that disagrees with it is only a note on the form.
-  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip })
-  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where), [{ path: "reason", message: "out-of-area" }])
+  const area = await loadServiceArea(ctx.db, org)
+  const where = serviceability({ town: input.property.city ?? "", state: "CO", zip: input.property.zip }, area)
+  if (!where.ok) throw new ApiError("unprocessable", outOfAreaMessage(where, area), [{ path: "reason", message: "out-of-area" }])
   const town = where.town
   const line1 = cleanText(input.property.address)
   if (!addressKey({ line1, zip: input.property.zip })) throw new ApiError("invalid", "Give the street address", [{ path: "property.address", message: "An address is needed" }])

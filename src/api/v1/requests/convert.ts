@@ -6,6 +6,8 @@ import { changedFields } from "@/lib/events/diff"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { enqueueGeocode } from "@/lib/geocode"
 import { serviceability } from "@/lib/places"
+import type { ServiceArea } from "@/lib/settings/service-area"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { KIND_MINUTES, type OfficeKind } from "@/lib/admin/visit-defaults"
 import { LINE_NAMES } from "@/lib/jobs/lines"
@@ -24,8 +26,8 @@ import { loadRequest } from "./queries"
 type Town = (typeof s.townEnum.enumValues)[number]
 
 /** The town the work is in: the ZIP decides, else a typed town that is one of the six, else the placeholder the office replaces when they call. */
-function townOf(r: Pick<RequestRow, "zip" | "town">): Town {
-  const place = serviceability({ town: r.town ?? "", state: "CO", zip: r.zip ?? "" })
+function townOf(r: Pick<RequestRow, "zip" | "town">, area: ServiceArea): Town {
+  const place = serviceability({ town: r.town ?? "", state: "CO", zip: r.zip ?? "" }, area)
   return place.ok ? place.town : PLACEHOLDER_TOWN
 }
 
@@ -44,7 +46,7 @@ async function customerFor(ctx: Ctx, r: RequestRow): Promise<string> {
 /** The property the work is at: the customer's own property on the same normalized street, else a new one (a placeholder street when the request gave none). */
 async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise<string> {
   const org = ctx.organizationId
-  const town = townOf(r)
+  const town = townOf(r, await loadServiceArea(ctx.db, ctx.organizationId))
   const existing = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
   if (r.street) {
     const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!))

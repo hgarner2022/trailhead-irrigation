@@ -8,7 +8,8 @@ import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { catalogueOf } from "@/lib/catalogue/rows"
 import { cleanEmail } from "@/lib/format/contact"
-import { outOfAreaMessage, SERVICE_AREA_SENTENCE, serviceability } from "@/lib/places"
+import { outOfAreaMessage, serviceability } from "@/lib/places"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { Day } from "../shared"
 
 // The three lookups the public endpoint adds beside the booking form's own calls (schedule.slots, schedule.hold, bookings.create). They are NOT in the API's registry
@@ -64,13 +65,14 @@ export const publicCheckAddress = defineHandler({
   path: "/public/check-address",
   scope: "read",
   checkout: true,
-  summary: "Whether Trailhead serves a ZIP code (the six towns of Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield; the ZIP decides) and which town it is. It looks at nothing but the ZIP: it never says whether anyone lives at an address or is a customer.",
+  summary: "Whether Trailhead serves a ZIP code (the service area's ZIP codes, Settings data; the ZIP decides) and which town it is. It looks at nothing but the ZIP: it never says whether anyone lives at an address or is a customer.",
   input: z.object({ zip: z.string().regex(/^\d{5}$/, "Five digits") }),
   output: z.object({ served: z.boolean(), town: z.string().nullable(), message: z.string() }),
   async run(ctx, input) {
     assertBookingOpen(ctx)
-    const where = serviceability({ town: "", state: "CO", zip: input.zip })
-    return where.ok ? { served: true, town: where.town, message: SERVICE_AREA_SENTENCE } : { served: false, town: null, message: outOfAreaMessage(where) }
+    const area = await loadServiceArea(ctx.db, ctx.organizationId)
+    const where = serviceability({ town: "", state: "CO", zip: input.zip }, area)
+    return where.ok ? { served: true, town: where.town, message: area.sentence } : { served: false, town: null, message: outOfAreaMessage(where, area) }
   },
 })
 

@@ -1,4 +1,5 @@
 import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
+import { reviewCountOf } from "@/lib/settings/reviews"
 import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
 
 const SITE_URL = "https://www.trailheadirrigation.com"
@@ -101,7 +102,7 @@ export function localBusinessJsonLd(p: Prices = DEFAULT_PRICES) {
       // Verified against the public Google Business Profile on 2026-10-28.
       // Re-check this whenever reviews are added; a count that drifts from
       // Google's real total is a structured-data mismatch.
-      reviewCount: "39",
+      reviewCount: String(reviewCountOf()),
       bestRating: "5",
       worstRating: "1",
     },

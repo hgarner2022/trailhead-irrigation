@@ -143,6 +143,18 @@ describe("the tools", () => {
     expect(Object.keys(withAddress.out).sort()).toEqual(["message", "served", "town"])
   })
 
+  it("checks a ZIP against the service area as Settings saved it", async () => {
+    const [org] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ORG))
+    expect((await call("public.checkAddress", { zip: "80514" })).out).toMatchObject({ served: false, message: "We don't serve 80514 yet. We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield." })
+    await db.update(s.organization).set({ settings: { ...org!.settings, serviceArea: { zips: { "80516": "Erie", "80514": "Erie" } } } }).where(eq(s.organization.id, ORG))
+    try {
+      expect((await call("public.checkAddress", { zip: "80514" })).out).toEqual({ served: true, town: "Erie", message: "We work in Erie." })
+      expect((await call("public.checkAddress", { zip: "80501" })).out).toEqual({ served: false, town: null, message: "We don't serve 80501 yet. We work in Erie." })
+    } finally {
+      await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
+    }
+  })
+
   it("offers open days and exact times, holds one, books it, and reads the booking back by key and email", async () => {
     const times = await openTimes()
     expect(times.length).toBeGreaterThan(3)
