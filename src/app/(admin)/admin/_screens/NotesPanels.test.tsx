@@ -105,9 +105,9 @@ describe("the job panel", () => {  // Dana's pass, a job of the Jobs screen, car
     render(<JobScreen data={data()} today={JOBS_TODAY} jobId="job_p-office" actions={actions()} />)
     expect(lines()[0]).toBe("Nov 10 · Ryan · Andrea would like the first Monday in May if it can be done.")
     expect(lines()).toContain("Nov 8 · the customer · Spring turn-on timing changed from early May to late April")
-    // Change the pass is under More on the page's header, and the story still comes after the season
-    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Season" }).compareDocumentPosition(block()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Change the pass is the page header's own button, and the story still comes after the season
+    expect(within(document.querySelector('[data-slot="record-page-actions"]') as HTMLElement).getByRole("button", { name: "Change the pass" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Season Pass" }).compareDocumentPosition(block()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it("adds a note about the job, for a tech too", async () => {

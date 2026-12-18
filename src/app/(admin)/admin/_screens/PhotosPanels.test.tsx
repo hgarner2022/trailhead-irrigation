@@ -113,10 +113,11 @@ describe("the visit panel's Photos", () => {
 describe("the job page's Photos", () => {
   const jobPage = () => within(document.querySelector('[data-slot="record-page"]') as HTMLElement)
   const jobActions = (photos?: PhotoActions): JobActions => ({ addLine: vi.fn(), updateLine: vi.fn(), cancelLine: vi.fn(), recordPayment: vi.fn(), addVisit: vi.fn(), cancelJob: vi.fn(), addNote: vi.fn(), ...(photos ? { photos } : {}) }) as unknown as JobActions
-  const view = (data: AdminData, actions?: JobActions, readOnly = false) =>
+  const visitPhotoActions = (): VisitActions => ({ photos: photoActions() }) as unknown as VisitActions
+  const view = (data: AdminData, actions?: JobActions, readOnly = false, visitActions?: VisitActions) =>
     render(
       <UndoToastProvider>
-        <JobScreen data={data} today={JOBS_TODAY} jobId="job-e" readOnly={readOnly} actions={actions} />
+        <JobScreen data={data} today={JOBS_TODAY} jobId="job-e" readOnly={readOnly} actions={actions} visitActions={visitActions} />
       </UndoToastProvider>,
     )
 
@@ -139,12 +140,14 @@ describe("the job page's Photos", () => {
     expect(within(theirs).queryByRole("button", { name: "Remove" })).toBeNull()
   })
 
-  it("a job with several visits keeps one group per visit and no Add photo (adding is on each visit)", () => {
-    view(withReturnVisit(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), "job-e"), jobActions(photoActions()))
-    const section = jobPage().getByRole("heading", { name: "Photos" }).closest("section")!
-    expect(within(section).getByText(/Repair/)).toBeInTheDocument()
-    expect(section.querySelectorAll('[data-slot="photo"]')).toHaveLength(2)
-    expect(within(section).queryByRole("button", { name: "Add photo" })).toBeNull()
+  it("a job with several visits has no Photos card: each visit's photos are in its own row, with Add photo there", async () => {
+    view(withReturnVisit(dataWith(jobsData, [photo(1, "office-paid"), photo(2, "office-paid")]), "job-e"), jobActions(photoActions()), false, visitPhotoActions())
+    expect(document.getElementById("photos-h")).toBeNull()
+    const shut = document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="false"] > button')!
+    await userEvent.click(shut)
+    const open = document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
+    expect(open.querySelectorAll('[data-slot="photo"]')).toHaveLength(2)
+    expect(within(open).getByRole("button", { name: "Add photo" })).toBeInTheDocument()
   })
 
   it("a one-visit job with no photos still has Ours with Add photo; with several visits and none there is no Photos section; the catalog's fixtures have none", () => {
@@ -154,7 +157,7 @@ describe("the job page's Photos", () => {
     expect(within(section).getByRole("button", { name: "Add photo" })).toBeInTheDocument()
     unmount()
     const two = view(withReturnVisit(dataWith(jobsData, []), "job-e"), jobActions(photoActions()))
-    expect(jobPage().queryByRole("heading", { name: "Photos" })).toBeNull()
+    expect(document.getElementById("photos-h")).toBeNull()
     two.unmount()
     view(dataWith(jobsData, undefined), jobActions(photoActions()))
     expect(jobPage().queryByRole("heading", { name: "Photos" })).toBeNull()

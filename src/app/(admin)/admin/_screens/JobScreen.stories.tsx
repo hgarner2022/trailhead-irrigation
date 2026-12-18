@@ -70,19 +70,35 @@ export const CanceledPhone: Story = { args: { jobId: "job-h" }, globals: phone }
 /** A priced installation: part paid, a canceled line struck through, Edit on each live line. */
 export const CancelledLine: Story = { args: { jobId: cancelledLineJobId }, globals: wide }
 export const CancelledLinePhone: Story = { args: { jobId: cancelledLineJobId }, globals: phone }
-/** A Season Pass: its season in place of lines and visits, with Change the pass, Send card link, Resend confirmation and Cancel pass. */
-export const SeasonPass: Story = { args: { jobId: passJobId }, globals: wide }
+/** A Season Pass, as the prototype's pass page: its visits as rows that open in place (the one ahead open, with its own Move), the season card, its lines; Change the pass, Send card link, Resend confirmation and Cancel pass in the header. */
+export const SeasonPass: Story = {
+  args: { jobId: passJobId },
+  globals: wide,
+  play: async () => {
+    const visits = await body.findByRole("region", { name: "Visits" })
+    const open = visits.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')
+    await expect(open).not.toBeNull()
+    await expect(within(open!).getByText("When")).toBeInTheDocument()
+    await expect(body.getByRole("button", { name: "Change the pass" })).toBeInTheDocument()
+  },
+}
 export const SeasonPassPhone: Story = { args: { jobId: passJobId }, globals: phone }
 /** A tech reads the whole job; the page has no job buttons. */
 export const TechView: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: wide }
 export const TechViewPhone: Story = { args: { jobId: ownedJobId, readOnly: true }, globals: phone }
 
-/** A job with a return visit: the one that draws a Visits card, each row opening that visit in place. */
+/** A job with a return visit: the one that draws a Visits card, each row opening that visit in place on the page, one at a time, with its own buttons, checklist, photos and notes. */
 export const TwoVisits: Story = {
   args: { data: withReturnVisit(jobPageData, "job-d"), jobId: "job-d" },
   globals: wide,
-  play: async () => {
-    await expect(await body.findByRole("region", { name: "Visits" })).toBeInTheDocument()
+  play: async ({ userEvent }) => {
+    const visits = await body.findByRole("region", { name: "Visits" })
+    const rows = [...visits.querySelectorAll<HTMLElement>('[data-slot="trip-row"] > button[aria-expanded]')]
+    await expect(rows).toHaveLength(2)
+    const shut = rows.find((r) => r.getAttribute("aria-expanded") === "false")!
+    await userEvent.click(shut)
+    await expect(shut).toHaveAttribute("aria-expanded", "true")
+    await expect(visits.querySelectorAll('[data-slot="trip-row"][data-open="true"]')).toHaveLength(1)
   },
 }
 export const TwoVisitsPhone: Story = { args: { data: withReturnVisit(jobPageData, "job-d"), jobId: "job-d" }, globals: phone }

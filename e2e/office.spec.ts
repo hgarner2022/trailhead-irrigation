@@ -155,12 +155,14 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
     "after Sell pass the Jobs list did not show the new pass",
   )
 
-  // The row opens the pass job's page: "Season Pass <year>" as the title and the season in its own card.
+  // The row opens the pass job's page: "Season Pass <year>" as the title, its two visits as rows that open in place (the prototype's pass page), the season in its own card.
   await row.getByRole("button", { name: /^Season Pass/ }).click()
   await page.waitForURL(/\/admin\/jobs\/[^/?]+$/)
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Season Pass \d{4}$/)
   await expect(page.getByRole("region", { name: "Season Pass" })).toBeVisible()
-  await expect(page.getByRole("region", { name: "What's included" })).toHaveCount(0)
+  const passVisits = page.getByRole("region", { name: "Visits", exact: true })
+  await expect(passVisits.locator("[data-slot=trip-row]")).toHaveCount(2)
+  await expect(passVisits.locator("[data-slot=trip-row][data-open=true]")).toHaveCount(1)
   await page.screenshot({ path: "test-results/job-pass-1280.png", fullPage: true })
   await page.setViewportSize({ width: 375, height: 812 })
   await page.reload()

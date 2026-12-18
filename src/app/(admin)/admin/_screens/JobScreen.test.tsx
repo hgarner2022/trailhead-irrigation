@@ -48,8 +48,9 @@ const card = (name: string) => within(page().getByRole("region", { name }))
 const ask = () => within(screen.getAllByRole("dialog").at(-1)!)
 const footerButtons = () => [...document.querySelectorAll('[data-slot="record-footer"] button, [data-slot="record-footer"] a')].map((b) => b.textContent)
 const primary = () => document.querySelector<HTMLElement>('[data-slot="record-footer"] > :first-child')!
+const header = () => within(document.querySelector('[data-slot="record-page-actions"]') as HTMLElement)
 const more = async (name: string | RegExp) => {
-  await userEvent.click(page().getByRole("button", { name: "More" }))
+  await userEvent.click(header().getByRole("button", { name: "More" }))
   await userEvent.click(await screen.findByRole("menuitem", { name }))
 }
 
@@ -69,11 +70,12 @@ describe("the job page", () => {
     expect(page().getByRole("region", { name: "Visits" })).toBeInTheDocument()
   })
 
-  it("names a Season Pass with its season and shows the season in place of lines and visits", () => {
+  it("names a Season Pass with its season: its visits as rows, the season card, and its lines read-only", () => {
     view("job_p-office", { actions: jobActions() })
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Season Pass 2027")
+    expect(page().getByRole("region", { name: "Visits" })).toBeInTheDocument()
     expect(page().getByRole("region", { name: "Season Pass" })).toBeInTheDocument()
-    expect(page().queryByRole("region", { name: "What's included" })).toBeNull()
+    expect(page().getByRole("region", { name: "What's included" })).toBeInTheDocument()
     expect(page().queryByRole("button", { name: "Add a line" })).toBeNull()
   })
 
@@ -95,14 +97,45 @@ describe("the job page", () => {
     expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument()
   })
 
-  it("lists every visit with its day, who has it and its pills, and a row opens that visit in place", async () => {
-    view("job-a", { data: withReturnVisit(jobsData, "job-a") })
+  it("lists every visit with its day, who has it and its pills, and a row opens that visit in place on the page, one at a time", async () => {
+    view("job-a", { data: withReturnVisit(jobsData, "job-a"), actions: jobActions(), visitActions: visitActions() as VisitActions })
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="trip-row"] > button[aria-expanded]')]
+    expect(rows).toHaveLength(2)
     const row = card("Visits").getByRole("button", { name: /Repair.*Thu, Nov 19/ })
     expect(row).toHaveTextContent(/Thu, Nov 19, (Any time|\d+(:\d+)? to \d+(:\d+)? [ap]m), Ryan Garner/)
     expect(row).toHaveTextContent("Scheduled")
-    await userEvent.click(row)
-    expect(await screen.findByRole("heading", { name: "At the property" })).toBeInTheDocument()
-    expect(document.querySelector('[data-slot="record-page"]')).toBeInTheDocument()
+    // the visit that leads is open to begin with: its facts and its own buttons, and no panel over the page
+    const open = () => document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
+    expect(within(open()).getByText("When")).toBeInTheDocument()
+    expect(within(open()).getByRole("button", { name: "Move" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "At the property" })).toBeNull()
+    // the other row opens in its place, and the first shuts
+    const other = rows.find((r) => r.getAttribute("aria-expanded") === "false")!
+    await userEvent.click(other)
+    expect(other).toHaveAttribute("aria-expanded", "true")
+    expect(document.querySelectorAll('[data-slot="trip-row"][data-open="true"]')).toHaveLength(1)
+    // pressing an open row shuts it
+    await userEvent.click(other)
+    expect(document.querySelectorAll('[data-slot="trip-row"][data-open="true"]')).toHaveLength(0)
+  })
+
+  it("an open visit's Move opens the visit's own Move dialog, and the header holds the job's buttons, not the visit's", async () => {
+    view("job-a", { data: withReturnVisit(jobsData, "job-a"), actions: jobActions(), visitActions: visitActions() as VisitActions })
+    expect(header().queryByRole("button", { name: "Move" })).toBeNull()
+    expect(header().queryByRole("button", { name: "Open visit" })).toBeNull()
+    const open = document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
+    await userEvent.click(within(open).getByRole("button", { name: "Move" }))
+    expect(await ask().findByRole("heading", { name: "Move" })).toBeInTheDocument()
+  })
+
+  it("a visit of this job named in ?visit= opens its row in place, not the panel", () => {
+    const data = withReturnVisit(jobsData, "job-a")
+    const ids = data.visits.filter((v) => v.jobId === "job-a").map((v) => v.id)
+    const later = ids.find((id) => id !== ids[0])!
+    view("job-a", { data, defaultVisitId: later })
+    expect(screen.queryByRole("heading", { name: "At the property" })).toBeNull()
+    const open = document.querySelectorAll('[data-slot="trip-row"][data-open="true"]')
+    expect(open).toHaveLength(1)
   })
 
   it("a done job that is unpaid leads with Collect $145; it opens How is this paid? and Record sends the amount owed", async () => {
@@ -242,10 +275,11 @@ describe("the job page", () => {
   it("a Season Pass keeps its own buttons: Change the pass, Send card link, Resend confirmation, Cancel pass", async () => {
     const actions = jobActions()
     view("job_p-office", { actions })
-    await more("Change the pass")
+    // the pass's own buttons are the header's; each visit's are on its row
+    await userEvent.click(header().getByRole("button", { name: "Change the pass" }))
     expect(await ask().findByRole("heading", { name: "Change the pass" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
-    await userEvent.click(page().getByRole("button", { name: "More" }))
+    await userEvent.click(header().getByRole("button", { name: "More" }))
     for (const name of ["Send card link", "Resend confirmation", "Cancel pass"]) expect(await screen.findByRole("menuitem", { name })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("menuitem", { name: "Send card link" }))
     await waitFor(() => expect(actions.pass!.sendCardUpdateLink).toHaveBeenCalled())

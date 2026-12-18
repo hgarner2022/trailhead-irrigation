@@ -126,8 +126,18 @@ export function billingOf(facts: JobFacts, card: { brand?: string; last4?: strin
   return { ...base, emptyLine: "Nothing to bill until the visit is complete." }
 }
 
-/** The Visits card is for a job with more than one visit; a one-visit job's facts are the band and the header acts on that visit (the prototype's one-visit page). A Season Pass has its season card instead. */
-export const showVisitsCard = (facts: Pick<JobFacts, "pass" | "visits">): boolean => !facts.pass && facts.visits.length > 1
+/**
+ * The Visits card is for a job with more than one visit, and for every Season Pass with a visit (the prototype's `design/JobPageTrips.tsx`): each
+ * visit is a row that opens in place with its own buttons, and the header holds the job's (or the pass's) own. A one-visit job has none: its
+ * facts are the band and the header acts on that visit (the prototype's one-visit page).
+ */
+export const showVisitsCard = (facts: Pick<JobFacts, "pass" | "visits">): boolean => (facts.pass ? facts.visits.length > 0 : facts.visits.length > 1)
+
+/** The visit open to begin with in the Visits card: the one the address names when it is this job's, else the visit that leads (`focusVisitOf`). */
+export function openTripOf(visits: readonly Visit[], wanted?: string): string | null {
+  if (wanted && visits.some((v) => v.id === wanted)) return wanted
+  return focusVisitOf(visits)?.id ?? null
+}
 
 /** The yard the page is at and the property row it is, from the job's visits (the lead visit first): `id` is what `properties.update` takes. */
 export function propertyOfJob(facts: Pick<JobFacts, "visits" | "yard" | "client">, focus?: Visit): { id?: string; yard?: Yard } {
