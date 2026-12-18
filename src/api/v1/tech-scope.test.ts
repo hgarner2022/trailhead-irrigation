@@ -599,7 +599,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "passes.sell": [one({ customerId: f.customer, zones: 6, paysBy: "at-visit", termsAccepted: true }), one({ customerId: mine.customerId, propertyId: f.property, zones: 6, paysBy: "at-visit", termsAccepted: true })],
   "passes.cancel": [one({ id: f.pass }), ...(f.legacyPass ? [one({ id: f.legacyPass })] : [])],
   "passes.resendConfirmation": [one({ id: f.pass })], "passes.sendCardUpdateLink": [one({ id: f.pass })], "passes.startCardUpdate": [one({ id: f.pass })],
-  "passes.updatePreference": [one({ id: f.pass, kind: "turn-on", preference: "earlier" })], "passes.addInspection": [one({ id: f.pass })], "passes.skipVisit": [one({ id: f.pass, kind: "turn-on" })],
+  "passes.updatePreference": [one({ id: f.pass, kind: "turn-on", preference: "earlier" })], "passes.addInspection": [one({ id: f.pass })], "passes.inspectionDays": [one({ id: f.pass })], "passes.skipVisit": [one({ id: f.pass, kind: "turn-on" })],
   "payments.list": [one({ jobId: f.job }), one({ customerId: f.customer })],
   "payments.record": [one({ jobId: f.job, amount: 5, method: "cash" }), one({ jobId: mine.jobId, visitId: f.visit, amount: 5, method: "cash" })],
   "payments.refund": [one({ paymentId: f.payment })], "payments.chargeCard": [one({ visitId: f.visit })], "payments.receipt": [one({ id: f.payment })],

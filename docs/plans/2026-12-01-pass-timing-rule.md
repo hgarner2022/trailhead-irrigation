@@ -24,7 +24,7 @@ The July inspection add-on, same rule, this year only: bought Jan to Jun 16 it i
 
 ## Same rule from the account
 
-"Add July inspection" on the pass page: if July is open or opens within 14 days the customer picks a day on the calendar, otherwise a timing preference (Early, Mid or Late July). The add-on shows as a visit on the pass with that day or preference.
+"Add July inspection" on the pass page: if July is open or opens within 14 days the customer picks a day on the calendar, otherwise a timing preference (Early, Mid or Late July). The add-on shows as a visit on the pass with that day or preference. (Dec 17 2026: the calendar's days and times are the server's open times for the yard, `passes.inspectionDays`, on the saved timing; `passes.addInspection` books the picked day and time as chosen by the customer or keeps the preference on the inspection visit.)
 
 ## Settled (Hannah, Dec 1 2026)
 

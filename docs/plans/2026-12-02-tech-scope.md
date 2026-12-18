@@ -117,6 +117,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `passes.consent` | POST `write` | No | Refused: the public checkout's call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.create` | POST `write` | No | Refused: the public checkout's call; a tech sells with `passes.sell`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `passes.get` | GET `read` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
+| `passes.inspectionDays` | GET `read` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs; only the tech's own open starts are offered (`ownOffers`). | `reads their pass and changes it`; sweep |
 | `passes.list` | GET `read` | Yes, own rows | `passScope` (`inScope` on the job). | `reads their pass and changes it`; sweep |
 | `passes.resendConfirmation` | POST `write` | Yes, own records | `id` as a pass: checked by `callApi` before the handler runs. | `reads their pass and changes it`; sweep |
 | `passes.sell` | POST `write` | Yes, own records | `customerId` and `propertyId` checked; the yard (whose zone count the sale writes) is only one they see; `admitCreated`, then `job.sold` names the tech. | `reads their pass and changes it`; sweep |

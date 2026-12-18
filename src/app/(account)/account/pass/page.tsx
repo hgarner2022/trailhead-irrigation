@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { PassEmptyScreen } from "./_screens/PassEmptyScreen"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { requireCustomer } from "@/lib/auth/guard"
-import { loadPassPage } from "@/lib/pass/server/pass-page"
+import { loadInspectionChoice, loadPassPage } from "@/lib/pass/server/pass-page"
 import { cancelMyVisit } from "../actions"
 import { addInspection, cancelPass, changePreference, startCardUpdate } from "./actions"
 import { PassPageScreen } from "./_screens/PassPageScreen"
@@ -16,9 +16,12 @@ export const dynamic = "force-dynamic"
 export default async function PassPage() {
   const principal = await requireCustomer()
   // An admin who opens this page holds no pass of their own; `passes.list` would show them everyone's.
-  const data = principal.type === "customer" ? await loadPassPage(await ctxFromAccount(), { pickDays: false }) : null
-  if (!data) return <PassEmptyScreen />
+  const ctx = principal.type === "customer" ? await ctxFromAccount() : null
+  const data = ctx ? await loadPassPage(ctx, { pickDays: false }) : null
+  if (!ctx || !data) return <PassEmptyScreen />
   const { pass, passes, today } = data
+  // "Add July inspection": the server's open times for this yard and the saved timing, never sample days
+  const inspection = await loadInspectionChoice(ctx, pass)
   return (
     <PassPageScreen
       pass={pass}
@@ -27,6 +30,8 @@ export default async function PassPage() {
       onCancel={cancelPass.bind(null, pass.id)}
       onUpdateCard={startCardUpdate.bind(null, pass.id)}
       onChangePreference={changePreference.bind(null, pass.id)}
+      timing={inspection.timing}
+      inspectionDays={inspection.days}
       onAddInspection={addInspection}
       onCancelVisit={cancelMyVisit}
     />
