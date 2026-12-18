@@ -6,6 +6,10 @@ export interface InvoiceActions {
   remind: (invoiceId: string, number: string) => Promise<ActionOutcome>
   /** `payments.record` on a job: a check, Venmo or cash, which settles the job's open invoice when it has one */
   record: (jobId: string, input: { method: "check" | "venmo" | "cash"; amount: number; reference?: string }) => Promise<ActionOutcome>
+  /** `invoices.chargeCard`: the card on file pays the open invoice; a declined card is refused in words and nothing is written. Left out where the page offers no card. */
+  chargeCard?: (invoiceId: string) => Promise<ActionOutcome>
+  /** `invoices.resend`: the same invoice and pay link again, once a day; left out where the page offers no Resend */
+  resend?: (invoiceId: string) => Promise<ActionOutcome>
   /** `invoices.cancel` (an admin's) */
   cancel: (invoiceId: string) => Promise<ActionOutcome>
 }

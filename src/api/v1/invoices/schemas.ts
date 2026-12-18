@@ -49,6 +49,7 @@ export const PayViewOut = z.object({
   status: z.enum(["sent", "paid", "overdue", "cancelled"]),
   receiptUrl: z.string().nullable().describe("The card receipt of the payment that settled the invoice, once there is one."),
   receiptId: Id.nullable().describe("The payment that settled the invoice, whose printable receipt page is the one receipt the customer is sent to, once there is one."),
+  savedCard: z.string().nullable().describe("The card on file, \"Visa ending 4242\", told only to the visitor of the signed pay link and only while the invoice is open and the customer has a card Stripe can charge: the page then offers to pay with it in one tap."),
   report: z
     .object({ items: z.array(z.object({ label: z.string(), done: z.boolean() })), photos: z.array(z.object({ url: z.string() })) })
     .optional()
@@ -84,4 +85,10 @@ export const InvoiceTotalsOut = z.object({
   pastDue: z.object({ total: z.number().int(), count: z.number().int() }),
   sentThisMonth: z.object({ total: z.number().int(), count: z.number().int() }),
   paidThisMonth: z.object({ total: z.number().int(), count: z.number().int() }),
+})
+
+/** What a card-on-file payment of an invoice answers: paid (with the payment row, whose receipt page the customer can open) or declined (nothing written, the invoice still open). */
+export const InvoiceCardOut = z.object({
+  outcome: z.enum(["paid", "declined"]),
+  paymentId: Id.nullable().describe("The payment row, once paid."),
 })

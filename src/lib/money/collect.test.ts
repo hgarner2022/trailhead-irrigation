@@ -63,6 +63,12 @@ describe("collectPlan", () => {
     expect(values(collectPlan({ ...base, card, invoiceOpen: true }).options)).toEqual(["check", "venmo", "cash"])
   })
 
+  it("the open invoice's own Collect payment offers the card on file first, to pay the invoice, and still no invoice and no Pay later", () => {
+    const plan = collectPlan({ ...base, card, invoiceOpen: true, payingInvoice: true })
+    expect(values(plan.options)).toEqual(["card", "check", "venmo", "cash"])
+    expect(plan.initial).toBe("card")
+  })
+
   it("a visit with no price yet asks what came and offers only the money in hand", () => {
     const p = collectPlan({ ...base, amount: 0, card })
     expect(p.needsAmount).toBe(true)

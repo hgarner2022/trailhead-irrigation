@@ -17,17 +17,10 @@ export type StartBillPayment = { ok: true; url: string } | { ok: false; message:
 const NO_FORM = `We couldn't open the card form. Try again. Text or call Ryan at ${BUSINESS.phone}.`
 
 /**
- * The pay page's button: opens a Stripe Checkout Session in payment mode for the invoice's total and returns the address to send the
- * customer to. The token is checked here again (the action is reachable by anyone). An invoice that is paid or canceled, or whose job
- * was paid by check, Venmo or cash in the meantime, opens nothing. The card is kept only when the customer ticks Stripe's own "Save my payment method for future use" box (`saved_payment_method_options.payment_method_save`,
- * unticked by default; it needs the Stripe `customer` the session already has, so a pass holder or a customer with a card gets the same box), and
- * both it and its payment intent carry the invoice id so the webhook finds the invoice. The session's id is stored on the invoice.
+ * Whether an invoice can be paid now, and the one sentence when it cannot: paid or canceled, paid by check, Venmo or cash in the meantime, part paid another way, or nothing to
+ * pay. The amount a payable invoice asks is always its frozen total. The pay page's card form and its card-on-file tap both read it, so they never disagree.
  */
-export async function startBillPayment(db: Database, stripe: Stripe, input: { invoiceId: string; token: string | null; origin: string; now?: Date }): Promise<StartBillPayment> {
-  const now = input.now ?? new Date()
-  if (!verifyToken("invoice-pay", input.invoiceId, input.token)) return { ok: false, message: "This link didn't work. Use the link in your text or email." }
-  const [invoice] = await db.select().from(s.invoice).where(eq(s.invoice.id, input.invoiceId))
-  if (!invoice) return { ok: false, message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
+export async function invoicePayable(db: Database, invoice: typeof s.invoice.$inferSelect, now: Date): Promise<{ ok: true } | { ok: false; message: string }> {
   const status = invoiceStatus(invoice, paidDay(now))
   if (status === "paid") return { ok: false, message: "This invoice is already paid." }
   if (status === "cancelled") return { ok: false, message: "This invoice was canceled." }
@@ -44,6 +37,24 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
   const arrivedSince = paidTotal(payments.filter((p) => p.createdAt > invoice.createdAt))
   if (arrivedSince > 0 && owed < invoice.total) return { ok: false, message: "Part of this invoice was paid another way. Please call us for the new amount." }
   if (invoice.total <= 0) return { ok: false, message: "There is nothing to pay on this invoice." }
+  return { ok: true }
+}
+
+/**
+ * The pay page's button: opens a Stripe Checkout Session in payment mode for the invoice's total and returns the address to send the
+ * customer to. The token is checked here again (the action is reachable by anyone). An invoice that is paid or canceled, or whose job
+ * was paid by check, Venmo or cash in the meantime, opens nothing. The card is kept only when the customer ticks Stripe's own "Save my payment method for future use" box (`saved_payment_method_options.payment_method_save`,
+ * unticked by default; it needs the Stripe `customer` the session already has, so a pass holder or a customer with a card gets the same box), and
+ * both it and its payment intent carry the invoice id so the webhook finds the invoice. The session's id is stored on the invoice.
+ */
+export async function startBillPayment(db: Database, stripe: Stripe, input: { invoiceId: string; token: string | null; origin: string; now?: Date }): Promise<StartBillPayment> {
+  const now = input.now ?? new Date()
+  if (!verifyToken("invoice-pay", input.invoiceId, input.token)) return { ok: false, message: "This link didn't work. Use the link in your text or email." }
+  const [invoice] = await db.select().from(s.invoice).where(eq(s.invoice.id, input.invoiceId))
+  if (!invoice) return { ok: false, message: `We couldn't find this invoice. Text or call Ryan at ${BUSINESS.phone}.` }
+  const payable = await invoicePayable(db, invoice, now)
+  if (!payable.ok) return payable
+  const org = invoice.organizationId
   try {
     const customer = await ensureStripeCustomer(db, stripe, invoice.customerId, now, org)
     const metadata = { purpose: "invoice", invoiceId: invoice.id }

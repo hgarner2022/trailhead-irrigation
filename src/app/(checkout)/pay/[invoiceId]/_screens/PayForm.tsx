@@ -2,12 +2,12 @@
 
 import { useActionState } from "react"
 import { Button } from "@/components/ui/button"
+import { PAY_RETRY } from "./pay-model"
 
 /** What the pay page's action answers when it could not open the card form: the sentence to show. It redirects to Stripe when it can. */
 export type PayAction = () => Promise<{ message: string } | undefined | void>
 
-/** What shows under the button when the request never arrived (no connection): the button stays so it can be pressed again. */
-export const PAY_RETRY = "Try again."
+export { PAY_RETRY }
 
 /** Runs the action; a redirect to Stripe passes through, a request that fails to arrive answers the one line. */
 async function attempt(action?: PayAction): Promise<{ message: string } | null> {

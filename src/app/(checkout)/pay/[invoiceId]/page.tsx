@@ -7,7 +7,7 @@ import { invoicesPayView } from "@/api/v1/invoices/handlers"
 import { ctxForInvoice } from "@/lib/admin/api-ctx"
 import { verifyToken } from "@/lib/messaging/tokens"
 import { clientIpFrom } from "../../season-pass/checkout/client-ip"
-import { startPayment } from "./actions"
+import { payWithSavedCard, startPayment } from "./actions"
 import { PayScreen } from "./_screens/PayScreen"
 
 // The pay page: the invoice behind a signed link, public and never indexed. Dynamic, since what it shows (open, overdue, paid)
@@ -28,5 +28,6 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     if (error instanceof ApiError && error.status === 404) notFound()
     throw error
   })
-  return <PayScreen bill={bill} payAction={startPayment.bind(null, invoiceId, token)} />
+  // The one tap is offered only when `invoices.payView` told this visitor the card on file (an open invoice, a card Stripe can charge).
+  return <PayScreen bill={bill} payAction={startPayment.bind(null, invoiceId, token)} payWithSavedAction={bill.savedCard ? payWithSavedCard.bind(null, invoiceId, token) : undefined} />
 }

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { InvoiceScreen } from "@/app/(admin)/admin/_screens/invoices/InvoiceScreen"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
-import { cancelInvoice, recordInvoicePayment, remindInvoice } from "../../invoice-actions"
+import { cancelInvoice, chargeInvoiceCard, recordInvoicePayment, remindInvoice, resendInvoice } from "../../invoice-actions"
 import { loadInvoicePage } from "../load"
 
 export const metadata: Metadata = { title: "Invoice" }
@@ -16,5 +16,5 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const invoice = await loadInvoicePage(await ctxFromSession(), id, { tech: principal.role === "tech" })
   if (!invoice) notFound()
-  return <InvoiceScreen invoice={invoice} actions={{ remind: remindInvoice, record: recordInvoicePayment, cancel: cancelInvoice }} />
+  return <InvoiceScreen invoice={invoice} actions={{ remind: remindInvoice, record: recordInvoicePayment, chargeCard: chargeInvoiceCard, resend: resendInvoice, cancel: cancelInvoice }} />
 }

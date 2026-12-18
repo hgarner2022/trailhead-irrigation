@@ -17,7 +17,7 @@ import { ToastProvider } from "@/components/blocks/Toast"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { jobUrl } from "@/lib/admin/links"
 import { invoiceHeading } from "@/lib/admin/record-title"
-import { CancelInvoiceConfirm, CollectInvoice, ReminderConfirm } from "./InvoiceDialogs"
+import { CancelInvoiceConfirm, CollectInvoice, ReminderConfirm, ResendConfirm } from "./InvoiceDialogs"
 import type { InvoiceActions } from "./invoice-actions-types"
 import { INVOICE_PILL, type InvoicePageData } from "./invoices-model"
 
@@ -26,11 +26,11 @@ import { INVOICE_PILL, type InvoicePageData } from "./invoices-model"
 // Cancel invoice in the destructive colour), the summary band (Amount, Sent, Due, Paid on: each scrolls to its section on this page and none leaves it),
 // then Lines (frozen, with the tax), Payments and Messages; the aside holds the one `CustomerCard` (the page's only link to the customer), the Job (its
 // chip, once) and Notes and history, last, as on every record page. Every action that reaches the customer confirms with the exact effect first.
-// Left out because the data does not exist yet: the Reminders section (there is no reminder schedule; each reminder shows in Messages and in the history),
-// "Resend the invoice" (the API has no resend) and the card on file as a way to pay while an invoice is out (the API refuses it).
+// Left out because the data does not exist yet: the Reminders section (there is no reminder schedule; each reminder shows in Messages and in the history).
+// More holds "Resend the invoice" (`invoices.resend`, once a day, the remind rule) while it is out. Collect payment offers the card on file (`invoices.chargeCard`) when the customer has one and the person may see it.
 
 const scrollTo = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
-type Dialog = "remind" | "collect" | "cancel" | null
+type Dialog = "remind" | "collect" | "resend" | "cancel" | null
 
 export interface InvoiceScreenProps {
   invoice: InvoicePageData
@@ -56,7 +56,8 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
     { label: "Paid on", value: d.refundedOn ? "Refunded" : d.paidOn ? d.paidOn.label.split(",")[0]! : "Not paid", sub: d.refundedOn ? d.refundedOn.label : d.paidOn ? (d.paidOn.label.split(", ")[1] ?? "") : status === "canceled" ? "Canceled" : `${d.unpaid} unpaid`, icon: CheckCircle2, ...(payRow ? { onClick: scrollTo("payments-h") } : {}) },
   ]
 
-  const more: FooterAction[] = d.payUrl && out ? [{ label: "Open pay page", href: d.payUrl, external: true }] : []
+  // The prototype's More: Resend the invoice, then Open pay page (Cancel invoice is the menu's destructive item).
+  const more: FooterAction[] = [...(out && d.canRemind && actions.resend ? [act("Resend the invoice", () => setDialog("resend"))] : []), ...(d.payUrl && out ? [{ label: "Open pay page", href: d.payUrl, external: true }] : [])]
   const actionsBar = (
     <RecordFooter
       primary={out && d.canRemind ? act(d.remindedToday ? "Reminded today" : "Send a payment reminder", () => setDialog("remind"), d.remindedToday) : out && d.canCollect ? act("Collect payment", () => setDialog("collect")) : undefined}
@@ -111,7 +112,8 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
       </RecordPage>
 
       {dialog === "remind" && <ReminderConfirm contact={contact} invoice={{ id: d.id, number: d.number }} actions={actions} onClose={close} />}
-      {dialog === "collect" && <CollectInvoice contact={contact} invoice={{ id: d.id, jobId: d.job.id, number: d.number, jobName: d.jobName, unpaid: d.balance }} actions={actions} onClose={close} />}
+      {dialog === "collect" && <CollectInvoice contact={contact} invoice={{ id: d.id, jobId: d.job.id, number: d.number, jobName: d.jobName, unpaid: d.balance }} {...(d.card ? { card: d.card } : {})} actions={actions} onClose={close} />}
+      {dialog === "resend" && <ResendConfirm contact={contact} invoice={{ id: d.id, number: d.number, amount: d.amount }} actions={actions} onClose={close} />}
       {dialog === "cancel" && <CancelInvoiceConfirm invoice={{ id: d.id, number: d.number }} actions={actions} onClose={close} />}
     </>
   )

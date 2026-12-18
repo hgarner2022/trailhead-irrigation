@@ -7,13 +7,14 @@ import { bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSessi
 import { checklistList, checklistUpdate } from "./checklist/handlers"
 import { conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread } from "./conversations/handlers"
 import { customersList, customersGet, customersCreate, customersUpdate, consentsList, consentsRecord } from "./customers/handlers"
+import { customersSendCardUpdateLink } from "./customers/card-link"
 import { customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy } from "./customers/standing"
 import { customersDelete } from "./customers/delete"
 import { jobsCancel } from "./jobs/cancel"
 import { jobsCreate } from "./jobs/handlers"
 import { linesAdd, linesUpdate, linesCancel } from "./lines/handlers"
 import { eventsList, eventsNote } from "./events/handlers"
-import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows } from "./invoices/handlers"
+import { invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard, invoicesResend } from "./invoices/handlers"
 import { mirrorUpsert } from "./mirror/handlers"
 import { messagesList, messagesRefreshDelivery, messagesSend } from "./messages/handlers"
 import { organizationGet } from "./organization/handlers"
@@ -56,9 +57,9 @@ export const handlers: AnyHandler[] = [
   bookingsCreate, bookingsCreatePass, bookingsPassDays, bookingsCardSession, bookingsCancel, bookingsAddPhoto, bookingsKnownAddress, bookingsKnownEmail,
   checklistList, checklistUpdate,
   conversationsList, conversationsGet, conversationsMarkRead, conversationsMarkUnread,
-  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, customersDelete, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate,
+  customersList, customersGet, customersCreate, customersUpdate, customersArchive, customersUnarchive, customersSetDoNotService, customersSetContactBy, customersDelete, consentsList, consentsRecord, consentSetEmailMarketing, consentUnsubscribe, customersMe, customersUpdateSelf, customersStartCardUpdate, customersSendCardUpdateLink,
   eventsList, eventsNote,
-  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows,
+  invoicesSend, invoicesList, invoicesGet, invoicesRemind, invoicesCancel, invoicesPayView, invoicesRows, invoicesPayWithSavedCard, invoicesChargeCard, invoicesResend,
   jobsCreate, jobsCancel, jobsList, jobsGet, visitsCancelSelf,
   linesAdd, linesUpdate, linesCancel,
   messagesList, messagesRefreshDelivery, messagesSend,

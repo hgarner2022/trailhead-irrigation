@@ -18,7 +18,7 @@ export interface PayScreenProps {
   bill: PayBill
   /** opens Stripe's card form (redirects); a stub in stories */
   payAction: PayAction
-  /** pays with the card on file in one tap, for a bill that carries `savedCard`; left out where the page cannot (the live page today) */
+  /** pays with the card on file in one tap, for a bill that carries `savedCard` (the live page binds `payWithSavedCard`; left out when the visitor was told no card) */
   payWithSavedAction?: PayAction
 }
 

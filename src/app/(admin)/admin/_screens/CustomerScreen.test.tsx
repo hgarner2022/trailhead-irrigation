@@ -118,6 +118,22 @@ describe("the live Customer page", () => {
     await waitFor(() => expect(actions.sendCardUpdateLink).toHaveBeenCalledWith("p-office"))
   })
 
+  it("sends the card link to a customer with no pass through the customer's own call", async () => {
+    const sendCustomerCardLink = vi.fn().mockResolvedValue(ok)
+    const { actions } = setup({ actions: { sendCustomerCardLink }, live: { passId: undefined } })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    await userEvent.click(screen.getByRole("menuitem", { name: "Send card link" }))
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send the link" }))
+    await waitFor(() => expect(sendCustomerCardLink).toHaveBeenCalledWith("c-dana"))
+    expect(actions.sendCardUpdateLink).not.toHaveBeenCalled()
+  })
+
+  it("offers no Send card link with neither a pass nor the customer's call", async () => {
+    setup({ live: { passId: undefined } })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    expect(screen.queryByRole("menuitem", { name: "Send card link" })).toBeNull()
+  })
+
   it("reminds about an invoice that is out, from Billing; without the record action there is no Collect payment", async () => {
     const { onRemind } = setup({ invoices: [invoice] })
     await userEvent.click(screen.getByRole("button", { name: /Remind/ }))
